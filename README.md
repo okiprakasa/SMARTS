@@ -27,6 +27,12 @@ cd pwa && python3 -m http.server 8080
 
 lalu buka http://localhost:8080.
 
+## Login & sinkronisasi (opsional)
+
+Secara bawaan aplikasi berjalan tanpa login dan data hanya ada di HP. Untuk mewajibkan login dan menyinkronkan
+data antarperangkat lewat Firebase (Authentication + Cloud Firestore), ikuti [FIREBASE.md](FIREBASE.md) lalu isi
+`js/firebase-config.js`. Aturan keamanan database ada di [firestore.rules](firestore.rules).
+
 ## Memasang di HP
 
 - **Android (Chrome)**: buka alamat aplikasi → menu ⋮ → *Instal aplikasi* / *Tambahkan ke layar utama*
@@ -77,6 +83,12 @@ js/reports.js         tata letak 3 dokumen PDF
 js/pdf.js             penulis PDF minimal (tanpa pustaka luar)
 js/qr.js              pembuat kode QR
 js/db.js              penyimpanan IndexedDB + cadangan
-js/seed.js            data awal 12 kantor
+js/seed.js            data awal 106 kantor DJBC (3 KPU + 103 KPPBC)
+js/viz.js             ilustrasi tangki di kalkulator
+js/panduan.js         halaman panduan/tutorial
+js/sync.js            login Firebase & sinkronisasi Firestore
+js/firebase-config.js konfigurasi Firebase (null = tanpa login)
+firestore.rules       aturan keamanan Firestore
+FIREBASE.md           langkah menyiapkan Firebase
 tests/index.html      uji otomatis perhitungan
 ```

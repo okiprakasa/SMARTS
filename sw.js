@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v2.1.0';
+const VERSION = 'v2.2.0';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -17,6 +17,8 @@ const ASSETS = [
   './js/util.js',
   './js/viz.js',
   './js/panduan.js',
+  './js/sync.js',
+  './js/firebase-config.js',
   './img/logo_bc.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -41,9 +43,23 @@ self.addEventListener('message', (e) => {
 });
 
 // Cache-first untuk aset aplikasi; navigasi selalu jatuh ke index.html saat offline.
+// SDK Firebase (URL berversi, tidak pernah berubah) disimpan di cache tersendiri agar login tetap bisa offline.
+const FIREBASE_CACHE = 'firebase-sdk';
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method === 'GET' && url.origin === 'https://www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
+    e.respondWith((async () => {
+      const cache = await caches.open(FIREBASE_CACHE);
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok) cache.put(req, res.clone());
+      return res;
+    })());
+    return;
+  }
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true });

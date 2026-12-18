@@ -1,0 +1,189 @@
+// Login (Firebase Authentication) & sinkronisasi data (Cloud Firestore).
+//
+// Prinsip: aplikasi tetap membaca/menulis IndexedDB lokal (cepat & offline). Saat pengguna masuk,
+// setiap perubahan lokal dikirim ke Firestore, dan perubahan dari perangkat lain diterapkan ke lokal.
+// Konflik diselesaikan "yang terakhir diubah menang" memakai _ubah (milidetik).
+//
+// Struktur Firestore:  users/{uid}/{store}/{id}  = { j: JSON rekaman | null, u: _ubah, h: true bila dihapus }
+//                      users/{uid}/meta/setelan  = { j: JSON setelan bersama, u: waktu ubah }
+import { FIREBASE_CONFIG, DOMAIN_DIIZINKAN } from './firebase-config.js';
+import { db, STORES, setKaitSinkron } from './db.js';
+
+const VERSI_SDK = '13.5.1';
+const CDN = `https://www.gstatic.com/firebasejs/${VERSI_SDK}/`;
+/** Kunci setelan yang ikut disinkronkan (sisanya khusus perangkat, mis. tema). */
+export const KUNCI_SETELAN_SINKRON = ['profilId', 'opts', 'jenisBarangDiBa', 'counters'];
+
+let fb = null;          // { auth, fs, A, F }
+let lepas = [];         // fungsi berhenti-dengar onSnapshot
+let uidAktif = null;
+let tertunda = 0;       // jumlah tulisan yang belum dikonfirmasi server
+let onStatus = () => {};
+
+export const aktif = () => !!FIREBASE_CONFIG;
+export const siap = () => !!fb;
+export const emailDiizinkanOtomatis = (email) => DOMAIN_DIIZINKAN.some((d) => String(email).toLowerCase().endsWith('@' + d));
+
+/** Muat SDK Firebase dari CDN (di-cache service worker setelah pertama kali). */
+export async function muat() {
+  if (fb) return fb;
+  const [appM, A, F] = await Promise.all([
+    import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js'),
+  ]);
+  const app = appM.initializeApp(FIREBASE_CONFIG);
+  const auth = A.getAuth(app);
+  auth.languageCode = 'id';
+  const fs = F.initializeFirestore(app, {
+    localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }),
+  });
+  fb = { auth, fs, A, F };
+  return fb;
+}
+
+// ------------------------------------------------------------------ akun
+export const pantauAkun = (cb) => fb.A.onAuthStateChanged(fb.auth, cb);
+export const pengguna = () => fb?.auth.currentUser || null;
+export const masuk = (email, pw) => fb.A.signInWithEmailAndPassword(fb.auth, email.trim(), pw);
+export async function daftar(email, pw) {
+  const cred = await fb.A.createUserWithEmailAndPassword(fb.auth, email.trim(), pw);
+  await fb.A.sendEmailVerification(cred.user, { url: location.origin + location.pathname });
+  return cred.user;
+}
+export const kirimUlangVerifikasi = () => fb.A.sendEmailVerification(fb.auth.currentUser, { url: location.origin + location.pathname });
+export const lupaPassword = (email) => fb.A.sendPasswordResetEmail(fb.auth, email.trim(), { url: location.origin + location.pathname });
+export async function muatUlangPengguna() {
+  await fb.A.reload(fb.auth.currentUser);
+  // token perlu diperbarui agar email_verified terbaca oleh aturan Firestore
+  await fb.auth.currentUser.getIdToken(true);
+  return fb.auth.currentUser;
+}
+
+/** Pesan galat Firebase dalam bahasa Indonesia. */
+export function pesanGalat(e) {
+  const c = e?.code || '';
+  const M = {
+    'auth/invalid-email': 'Format email tidak valid.',
+    'auth/missing-password': 'Password wajib diisi.',
+    'auth/invalid-credential': 'Email atau password salah.',
+    'auth/wrong-password': 'Email atau password salah.',
+    'auth/user-not-found': 'Akun dengan email ini belum terdaftar.',
+    'auth/email-already-in-use': 'Email ini sudah terdaftar. Silakan masuk atau gunakan "Lupa password".',
+    'auth/weak-password': 'Password terlalu lemah (minimal 8 karakter, kombinasikan huruf & angka).',
+    'auth/password-does-not-meet-requirements': 'Password belum memenuhi syarat keamanan (panjang, huruf besar/kecil, angka).',
+    'auth/too-many-requests': 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.',
+    'auth/network-request-failed': 'Tidak ada koneksi internet.',
+    'auth/user-disabled': 'Akun ini dinonaktifkan admin.',
+    'auth/operation-not-allowed': 'Login email/password belum diaktifkan di Firebase Console.',
+    'auth/unauthorized-domain': 'Domain aplikasi belum didaftarkan di Firebase (Authentication › Settings › Authorized domains).',
+    'auth/invalid-api-key': 'Konfigurasi Firebase tidak valid (apiKey).',
+    'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Konfigurasi Firebase tidak valid (apiKey).',
+    'permission-denied': 'Akun belum diizinkan mengakses data.',
+    unavailable: 'Server tidak dapat dihubungi. Data tetap tersimpan di perangkat.',
+  };
+  return M[c] || e?.message || 'Terjadi kesalahan.';
+}
+
+// ------------------------------------------------------------------ sinkronisasi
+const refStore = (store, id) => fb.F.doc(fb.fs, 'users', uidAktif, store, id);
+const refSetelan = () => fb.F.doc(fb.fs, 'users', uidAktif, 'meta', 'setelan');
+
+function lacak(p) {
+  tertunda++;
+  onStatus();
+  p.catch((e) => console.warn('sinkron gagal', e)).finally(() => { tertunda--; onStatus(); });
+}
+const kirim = (store, rec) => lacak(fb.F.setDoc(refStore(store, rec.id), { j: JSON.stringify(rec), u: rec._ubah, h: false }));
+const kirimHapus = (store, id) => lacak(fb.F.setDoc(refStore(store, id), { j: null, u: Date.now(), h: true }));
+
+export function kirimSetelan(settings) {
+  if (!uidAktif || !fb) return;
+  const bagi = Object.fromEntries(KUNCI_SETELAN_SINKRON.map((k) => [k, settings[k] ?? null]));
+  lacak(fb.F.setDoc(refSetelan(), { j: JSON.stringify(bagi), u: settings._ubahSinkron || Date.now() }));
+}
+
+export const statusSinkron = () => ({ aktif: !!uidAktif, tertunda, online: navigator.onLine });
+
+/**
+ * Mulai sinkronisasi untuk pengguna. Resolve setelah data awal setiap koleksi diterima
+ * (atau setelah batas waktu bila offline).
+ * @param {object} h { terapkan(): setelah ada perubahan dari cloud, setelan(remote|null, u, dariServer), galat(e), status() }
+ */
+export function mulai(uid, h) {
+  berhenti();
+  uidAktif = uid;
+  onStatus = h.status || (() => {});
+  setKaitSinkron({ put: kirim, del: kirimHapus });
+
+  let menunggu = STORES.length + 1;
+  let selesaiAwal;
+  const awal = new Promise((res) => { selesaiAwal = res; });
+  const satuSelesai = () => { if (--menunggu === 0) selesaiAwal(); };
+  setTimeout(selesaiAwal, 8000);
+
+  for (const store of STORES) {
+    let pertama = true;
+    let sudahRekonsiliasi = false;
+    const un = fb.F.onSnapshot(fb.F.collection(fb.fs, 'users', uid, store), { includeMetadataChanges: true }, async (snap) => {
+      let berubah = false;
+      const remoteU = new Map();
+      for (const d of snap.docs) remoteU.set(d.id, d.data().u || 0);
+      for (const ch of snap.docChanges()) {
+        if (ch.type === 'removed') continue;
+        const r = ch.doc.data();
+        const lokal = await db.get(store, ch.doc.id);
+        if (lokal && (lokal._ubah || 0) >= (r.u || 0)) continue;
+        if (r.h) { if (lokal) { await db.delLokal(store, ch.doc.id); berubah = true; } } else if (r.j) {
+          await db.putLokal(store, JSON.parse(r.j));
+          berubah = true;
+        }
+      }
+      if (pertama) { pertama = false; satuSelesai(); }
+      if (!sudahRekonsiliasi && !snap.metadata.fromCache) {
+        // Hanya setelah data dari server diterima: kirim data lokal yang lebih baru / belum ada di cloud
+        // (mis. data sebelum login). Jangan dilakukan dari cache offline agar tidak menimpa data cloud yang lebih baru.
+        sudahRekonsiliasi = true;
+        for (const rec of await db.all(store)) {
+          if ((rec._ubah || 0) > 0 && (rec._ubah || 0) > (remoteU.get(rec.id) ?? -1)) kirim(store, rec);
+        }
+      }
+      if (berubah) h.terapkan();
+    }, (e) => { h.galat?.(e); satuSelesai(); });
+    lepas.push(un);
+  }
+
+  let pertamaSet = true;
+  lepas.push(fb.F.onSnapshot(refSetelan(), { includeMetadataChanges: true }, async (snap) => {
+    const r = snap.data();
+    // dariServer=false: data dari cache offline (jangan dipakai untuk menimpa cloud)
+    await h.setelan(r?.j ? JSON.parse(r.j) : null, r?.u || 0, !snap.metadata.fromCache);
+    if (pertamaSet) { pertamaSet = false; satuSelesai(); }
+  }, (e) => { h.galat?.(e); satuSelesai(); }));
+
+  window.addEventListener('online', onStatus);
+  window.addEventListener('offline', onStatus);
+  return awal;
+}
+
+export function berhenti() {
+  lepas.forEach((f) => f());
+  lepas = [];
+  uidAktif = null;
+  setKaitSinkron(null);
+}
+
+/**
+ * Keluar dengan aman: tunggu perubahan terkirim (bila online), lalu hapus cache Firestore di perangkat.
+ * @returns {Promise<boolean>} false bila masih ada perubahan yang belum terkirim (offline).
+ */
+export async function keluar({ paksa = false } = {}) {
+  if (!fb) return true;
+  if (tertunda > 0 && !paksa) {
+    if (!navigator.onLine) return false;
+    await Promise.race([fb.F.waitForPendingWrites(fb.fs), new Promise((r) => setTimeout(r, 10000))]);
+    if (tertunda > 0) return false;
+  }
+  berhenti();
+  await fb.A.signOut(fb.auth);
+  try { await fb.F.terminate(fb.fs); await fb.F.clearIndexedDbPersistence(fb.fs); } catch (e) { console.warn(e); }
+  return true;
+}

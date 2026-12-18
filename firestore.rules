@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// Aturan keamanan Cloud Firestore untuk Sounding Calculator.
+// Salin seluruh isi file ini ke Firebase Console › Firestore Database › Rules, lalu Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function emailTerverifikasi() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // Boleh memakai aplikasi: email @kemenkeu.go.id, atau email yang didaftarkan admin di koleksi "izin"
+    // (ID dokumen = alamat email, huruf kecil). Ubah domain di sini DAN di js/firebase-config.js bila perlu.
+    function diizinkan() {
+      return emailTerverifikasi() && (
+        request.auth.token.email.lower().matches('.*@kemenkeu[.]go[.]id$') ||
+        exists(/databases/$(database)/documents/izin/$(request.auth.token.email.lower()))
+      );
+    }
+
+    // Data setiap pengguna hanya dapat dibaca & diubah oleh pemiliknya sendiri.
+    match /users/{uid}/{koleksi}/{id} {
+      allow read: if diizinkan() && request.auth.uid == uid;
+      allow create, update: if diizinkan() && request.auth.uid == uid
+        && koleksi in ['kantor', 'pegawai', 'perusahaan', 'penggunaJasa', 'tangki', 'sounding', 'laporan', 'meta']
+        && request.resource.data.keys().hasOnly(['j', 'u', 'h'])
+        && request.resource.data.u is number
+        && (request.resource.data.get('j', null) == null || (request.resource.data.j is string && request.resource.data.j.size() < 900000));
+      allow delete: if diizinkan() && request.auth.uid == uid;
+    }
+
+    // Daftar izin: pengguna hanya bisa memeriksa dokumen izinnya sendiri; hanya admin (lewat Console) yang mengubah.
+    match /izin/{email} {
+      allow read: if request.auth != null && request.auth.token.email.lower() == email;
+      allow write: if false;
+    }
+  }
+}

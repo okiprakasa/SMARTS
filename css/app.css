@@ -440,3 +440,18 @@ path.vz-outline[fill] { fill-opacity: 1; }
 .pd-eg td { padding: 6px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .pd-eg td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .pd-faq p { margin: 0 0 12px; }
+
+/* ---------------------------------------------------------------- akun */
+.loading { display: grid; place-items: center; gap: 14px; padding: 80px 20px; color: var(--muted); text-align: center; }
+.spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--primary); animation: putar .8s linear infinite; }
+@keyframes putar { to { transform: rotate(360deg); } }
+.auth { max-width: 440px; margin: 16px auto 0; }
+.auth .alert { margin-top: 12px; }
+.pw-wrap { position: relative; }
+.pw-wrap .input { padding-right: 46px; }
+.pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: none; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+.sync-st { margin: 10px 2px 0; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.sync-st::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: none; }
+.sync-st.ok { color: var(--ok); } .sync-st.ok::before { background: var(--ok); }
+.sync-st.busy { color: var(--warn); } .sync-st.busy::before { background: var(--warn); }
+.sync-st.off { color: var(--muted); }

@@ -1,4 +1,5 @@
-// Penyimpanan lokal (IndexedDB) — semua data tetap di perangkat, berjalan offline.
+// Penyimpanan lokal (IndexedDB) — aplikasi selalu bekerja dari data di perangkat (offline).
+// Bila login Firebase aktif, setiap perubahan juga dikirim ke cloud lewat kait sinkronisasi.
 
 const DB_NAME = 'sounding-calculator';
 const DB_VER = 1;
@@ -32,14 +33,34 @@ function tx(store, mode, fn) {
   }));
 }
 
+// Kait sinkronisasi (diisi oleh sync.js saat pengguna masuk). Null = hanya lokal.
+let kait = null;
+export function setKaitSinkron(k) { kait = k; }
+
 export const db = {
   all: (store) => tx(store, 'readonly', (s) => s.getAll()),
   get: (store, id) => tx(store, 'readonly', (s) => s.get(id)),
-  put: (store, obj) => tx(store, 'readwrite', (s) => { s.put(obj); return obj; }),
-  del: (store, id) => tx(store, 'readwrite', (s) => { s.delete(id); }),
+  /**
+   * Simpan rekaman. _ubah (waktu ubah) dipakai sinkronisasi: data terbaru menang.
+   * sentuh=false untuk data bawaan (kantor awal) agar tidak menimpa data di cloud.
+   */
+  async put(store, obj, { sentuh = true } = {}) {
+    const rec = sentuh ? { ...obj, _ubah: Date.now() } : { _ubah: 0, ...obj };
+    await tx(store, 'readwrite', (s) => { s.put(rec); });
+    if (kait && rec._ubah > 0) kait.put(store, rec);
+    return rec;
+  },
+  async del(store, id) {
+    await tx(store, 'readwrite', (s) => { s.delete(id); });
+    if (kait) kait.del(store, id);
+  },
+  /** Tulis/hapus lokal saja — dipakai saat menerima perubahan dari cloud. */
+  putLokal: (store, rec) => tx(store, 'readwrite', (s) => { s.put(rec); }),
+  delLokal: (store, id) => tx(store, 'readwrite', (s) => { s.delete(id); }),
   clear: (store) => tx(store, 'readwrite', (s) => { s.clear(); }),
   kvGet: (k) => tx('kv', 'readonly', (s) => s.get(k)),
   kvSet: (k, v) => tx('kv', 'readwrite', (s) => { s.put(v, k); }),
+  kvDel: (k) => tx('kv', 'readwrite', (s) => { s.delete(k); }),
 
   async exportAll() {
     const out = { app: 'sounding-calculator-pwa', versi: 1, dibuat: new Date().toISOString(), data: {} };

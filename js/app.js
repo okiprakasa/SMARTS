@@ -3,6 +3,8 @@ import { db, mintaPersisten, STORES } from './db.js';
 import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI } from './seed.js';
 import { svgTangki, panelTabel, catatanViz } from './viz.js';
 import { htmlPanduan } from './panduan.js';
+import * as sync from './sync.js';
+import { DOMAIN_DIIZINKAN } from './firebase-config.js';
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile } from './reports.js';
 import {
@@ -11,7 +13,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.1.0';
+export const APP_VERSION = '2.2.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -59,9 +61,12 @@ async function loadAll() {
   S.kantor.sort((a, b) => a.kota.localeCompare(b.kota));
   S.tangki.sort((a, b) => a.nomor.localeCompare(b.nomor));
 }
+const DOMAIN_INFO = DOMAIN_DIIZINKAN.map((d) => '@' + d).join(', ');
 async function saveSettings(patch) {
-  S.settings = { ...S.settings, ...patch };
+  const bersama = Object.keys(patch).some((k) => sync.KUNCI_SETELAN_SINKRON.includes(k));
+  S.settings = { ...S.settings, ...patch, ...(bersama ? { _ubahSinkron: Date.now() } : {}) };
   await db.kvSet('settings', S.settings);
+  if (bersama) sync.kirimSetelan(S.settings);
 }
 const profil = () => byId(S.pegawai, S.settings.profilId) || S.pegawai[0];
 const kantorProfil = () => byId(S.kantor, profil()?.kantorId) || S.kantor[0];
@@ -1135,6 +1140,14 @@ function renderSetelan() {
   main().innerHTML = `
     <button class="card pd-link" id="btnPanduanSet">${I.book}<span><b>Panduan &amp; Tutorial</b><br><span class="small muted">Apa itu sounding, langkah di lapangan, dan cara memakai aplikasi</span></span>${I.chevron}</button>
 
+    ${sync.aktif() ? `<div class="card">
+      <div class="card-title"><h3>Akun &amp; Sinkronisasi</h3></div>
+      ${S.akun?.email ? `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>
+        <p id="syncStatus" class="sync-st"></p>
+        <button class="btn ghost block" id="btnKeluar" style="margin-top:10px">Keluar dari akun</button>`
+        : '<p class="small muted" style="margin:0">Offline — belum tersambung ke server. Sinkronisasi berjalan setelah aplikasi dibuka saat online.</p>'}
+    </div>` : ''}
+
     <div class="card">
       <div class="card-title"><h3>Profil Saya</h3></div>
       ${p ? `<dl class="kv-mini"><dt>Nama</dt><dd>${esc(p.nama)}</dd><dt>NIP</dt><dd>${esc(nipSpasi(p.nip))}</dd><dt>Pangkat</dt><dd>${esc(pangkatDari(p.gol))} (${esc(p.gol)})</dd><dt>Jabatan</dt><dd>${esc(p.jabatan)}</dd><dt>Kantor</dt><dd>${esc(singkatKantor(k?.kantor))}</dd></dl>` : '<p class="muted">Belum ada profil.</p>'}
@@ -1180,7 +1193,8 @@ function renderSetelan() {
       </div>
       <input type="file" id="fileRestore" accept="application/json,.json" class="hidden">
       <button class="btn ghost block" id="btnCsv" style="margin-top:10px">${I.doc} Ekspor Sounding ke CSV (Excel)</button>
-      <button class="btn danger-ghost block" id="btnWipe" style="margin-top:10px">${I.trash} Hapus Semua Data</button>
+      ${S.akun?.email ? '<p class="tiny muted" style="margin:10px 2px 0">Saat login, data tersimpan di cloud. Untuk menghapus data dari perangkat ini, gunakan <b>Keluar dari akun</b>.</p>'
+        : `<button class="btn danger-ghost block" id="btnWipe" style="margin-top:10px">${I.trash} Hapus Semua Data</button>`}
     </div>
 
     <div class="card">
@@ -1265,6 +1279,9 @@ function renderSetelan() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `sounding-${todayIso()}.csv`; a.click();
   };
+  $('#btnKeluar')?.addEventListener('click', () => keluarAkun());
+  updateStatusSinkron();
+  if (!$('#btnWipe')) return;
   $('#btnWipe').onclick = async () => {
     if (!(await confirmBox('Hapus SEMUA data (sounding, laporan, master, setelan) dari perangkat ini? Tindakan ini tidak dapat dibatalkan. Buat cadangan terlebih dahulu bila perlu.', { ok: 'Hapus Semua', danger: true }))) return;
     for (const s of STORES) await db.clear(s);
@@ -1276,6 +1293,7 @@ function renderSetelan() {
 
 // ================================================================== ONBOARDING
 function renderOnboarding() {
+  S.diOnboarding = true;
   $('#tabbar').classList.add('hidden');
   setTopbar('Sounding Calculator', 'Selamat datang');
   main().innerHTML = `
@@ -1315,6 +1333,7 @@ function renderOnboarding() {
     await saveSettings({ profilId: rec.id, onboarded: true });
     await loadAll();
     S.calc.pegawaiId = rec.id;
+    S.diOnboarding = false;
     go('hitung');
     toast(`Selamat datang, ${rec.nama}!`, 'ok');
   };
@@ -1409,6 +1428,248 @@ function renderInstallBanner() {
   pasangHandlerInstall(slot, renderInstallBanner);
 }
 
+// ================================================================== AKUN (Firebase)
+function sembunyikanNavigasi() {
+  $('#tabbar').classList.add('hidden');
+  $$('.fab, .resultbar').forEach((e) => e.remove());
+  main().classList.remove('with-result');
+}
+
+function renderMemuat(teks) {
+  sembunyikanNavigasi();
+  setTopbar('Sounding Calculator', teks);
+  main().innerHTML = `<div class="loading"><div class="spinner"></div><p>${esc(teks)}</p></div>`;
+}
+
+const cekPassword = (pw) => (pw.length < 8 ? 'Password minimal 8 karakter.'
+  : !/[A-Za-z]/.test(pw) || !/\d/.test(pw) ? 'Password harus berisi huruf dan angka.' : '');
+
+function renderLogin(mode = 'masuk', pesan = '') {
+  sembunyikanNavigasi();
+  const daftar = mode === 'daftar';
+  setTopbar('Sounding Calculator', daftar ? 'Buat akun baru' : 'Masuk ke akun Anda');
+  main().innerHTML = `
+    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
+      <p>Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat. Tetap bisa dipakai offline.</p></div>
+    <div class="card auth">
+      <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
+      ${pesan ? `<div class="alert err">${I.info}<span>${esc(pesan)}</span></div>` : ''}
+      <div id="authMsg"></div>
+      <form id="fAuth" class="grid" style="margin-top:12px" novalidate>
+        <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@kemenkeu.go.id"></div>
+        <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password" autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Minimal 8 karakter, huruf & angka' : 'Password'}">
+          <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div></div>
+        ${daftar ? `<div class="field"><label for="aPw2">Ulangi Password</label><input class="input" id="aPw2" name="pw2" type="password" autocomplete="new-password"></div>` : ''}
+        <button class="btn block" type="submit" id="btnAuth">${daftar ? 'Daftar' : 'Masuk'}</button>
+      </form>
+      ${daftar ? '' : '<button class="btn ghost sm block" id="btnLupa" style="margin-top:8px">Lupa password?</button>'}
+    </div>
+    <p class="tiny muted" style="text-align:center;margin:12px 16px">Email ${DOMAIN_INFO} otomatis diizinkan. Email lain perlu didaftarkan oleh admin terlebih dahulu.</p>`;
+  const f = $('#fAuth');
+  const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${I.info}<span>${t}</span></div>` : ''; };
+  $('#segAuth').onclick = (e) => { const b = e.target.closest('button[data-m]'); if (b) renderLogin(b.dataset.m); };
+  main().querySelectorAll('[data-eye]').forEach((b) => { b.onclick = () => { const i = $('#' + b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; }; });
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const email = f.email.value.trim();
+    const pw = f.pw.value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return pesanForm('Format email tidak valid.');
+    if (daftar) {
+      const ep = cekPassword(pw);
+      if (ep) return pesanForm(ep);
+      if (pw !== f.pw2.value) return pesanForm('Ulangi password tidak sama.');
+    } else if (!pw) return pesanForm('Password wajib diisi.');
+    const btn = $('#btnAuth');
+    btn.disabled = true; btn.textContent = 'Memproses…';
+    try {
+      if (daftar) await sync.daftar(email, pw); else await sync.masuk(email, pw);
+      // lanjutan ditangani pantauAkun()
+    } catch (err) {
+      pesanForm(esc(sync.pesanGalat(err)));
+      btn.disabled = false; btn.textContent = daftar ? 'Daftar' : 'Masuk';
+    }
+  };
+  $('#btnLupa')?.addEventListener('click', async () => {
+    const email = f.email.value.trim();
+    if (!email) { pesanForm('Isi email Anda terlebih dahulu, lalu ketuk "Lupa password?" lagi.'); f.email.focus(); return; }
+    try {
+      await sync.lupaPassword(email);
+      pesanForm(`Tautan untuk membuat password baru telah dikirim ke <b>${esc(email)}</b> (cek juga folder Spam).`, 'ok');
+    } catch (err) { pesanForm(esc(sync.pesanGalat(err))); }
+  });
+}
+
+function renderVerifikasi(user) {
+  sembunyikanNavigasi();
+  setTopbar('Sounding Calculator', 'Verifikasi email');
+  main().innerHTML = `
+    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Verifikasi Email</h2>
+      <p>Kami mengirim tautan verifikasi ke <b>${esc(user.email)}</b>. Buka email tersebut (cek juga folder <b>Spam</b>), ketuk tautannya, lalu kembali ke sini.</p></div>
+    <div class="card auth grid">
+      <div id="authMsg"></div>
+      <button class="btn block" id="btnSudah">Saya sudah verifikasi</button>
+      <button class="btn ghost block" id="btnUlang">Kirim ulang email</button>
+      <button class="btn ghost block" id="btnKeluarV">Keluar / ganti akun</button>
+    </div>`;
+  const msg = (t, j = 'err') => { $('#authMsg').innerHTML = `<div class="alert ${j}" style="margin:0">${I.info}<span>${t}</span></div>`; };
+  $('#btnSudah').onclick = async () => {
+    try {
+      const u = await sync.muatUlangPengguna();
+      if (u.emailVerified) masukAkun(u); else msg('Email belum terverifikasi. Ketuk tautan di email terlebih dahulu.');
+    } catch (err) { msg(esc(sync.pesanGalat(err))); }
+  };
+  $('#btnUlang').onclick = async () => {
+    try { await sync.kirimUlangVerifikasi(); msg('Email verifikasi dikirim ulang.', 'ok'); } catch (err) { msg(esc(sync.pesanGalat(err))); }
+  };
+  $('#btnKeluarV').onclick = () => keluarAkun();
+}
+
+function renderDitolak() {
+  sembunyikanNavigasi();
+  setTopbar('Sounding Calculator', 'Akun belum diizinkan');
+  main().innerHTML = `
+    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Akun Belum Diizinkan</h2>
+      <p>Akun <b>${esc(S.akun?.email || '')}</b> belum memiliki izin. Email ${DOMAIN_INFO} diizinkan otomatis; email lain harus didaftarkan admin.
+      Hubungi admin aplikasi dan sebutkan alamat email Anda.</p></div>
+    <div class="card auth grid">
+      <button class="btn block" id="btnCobaLagi">Coba lagi</button>
+      <button class="btn ghost block" id="btnKeluarD">Keluar / ganti akun</button>
+    </div>`;
+  $('#btnCobaLagi').onclick = () => location.reload();
+  $('#btnKeluarD').onclick = () => keluarAkun({ tanpaTanya: true });
+}
+
+/** Rekaman lokal dari sebelum login diberi _ubah agar ikut terkirim ke akun (kecuali kantor bawaan). */
+async function adopsiDataLokal() {
+  const samaSeed = (r) => {
+    const a = KANTOR_AWAL.find((x) => x.id === r.id);
+    return a && Object.keys(a).every((k) => a[k] === r[k]);
+  };
+  for (const s of STORES) {
+    for (const r of await db.all(s)) {
+      if (r._ubah) continue;
+      if (s === 'kantor' && samaSeed(r)) continue;
+      await db.putLokal(s, { ...r, _ubah: r.updatedAt || 1 });
+    }
+  }
+  // setelan lama dianggap paling tua: bila akun sudah punya setelan di cloud, setelan cloud yang dipakai
+  if (!S.settings._ubahSinkron && S.settings.profilId) await db.kvSet('settings', (S.settings = { ...S.settings, _ubahSinkron: 1 }));
+}
+
+async function hapusDataLokal() {
+  for (const s of STORES) await db.clear(s);
+  localStorage.removeItem(CALC_KEY);
+  S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat };
+  await db.kvSet('settings', S.settings);
+  for (const k of KANTOR_AWAL) await db.put('kantor', k, { sentuh: false });
+  await loadAll();
+}
+
+async function terimaSetelan(remote, u, dariServer) {
+  const lokalU = S.settings._ubahSinkron || 0;
+  if (remote && u > lokalU) {
+    // nomor urut BA digabung (ambil yang terbesar) agar tidak dobel antarperangkat
+    const counters = { ...(S.settings.counters || {}) };
+    for (const [k, v] of Object.entries(remote.counters || {})) counters[k] = Math.max(counters[k] || 0, v || 0);
+    S.settings = { ...S.settings, ...remote, counters, opts: { ...DEFAULT_SETTINGS.opts, ...(remote.opts || {}) }, _ubahSinkron: u };
+    await db.kvSet('settings', S.settings);
+    terapkanRemote();
+  } else if (dariServer && lokalU > u && S.settings.profilId) {
+    sync.kirimSetelan(S.settings);
+  }
+}
+
+function galatSinkron(e) {
+  console.warn('sinkron', e);
+  if (e?.code === 'permission-denied' && !S.akunDitolak) {
+    S.akunDitolak = true;
+    sync.berhenti();
+    renderDitolak();
+  }
+}
+
+function updateStatusSinkron() {
+  const el = $('#syncStatus');
+  if (!el) return;
+  const st = sync.statusSinkron();
+  el.className = 'sync-st ' + (!st.online ? 'off' : st.tertunda ? 'busy' : 'ok');
+  el.textContent = !st.online ? `Offline${st.tertunda ? ` — ${st.tertunda} perubahan menunggu koneksi` : ' — perubahan akan dikirim saat online'}`
+    : st.tertunda ? `Mengirim ${st.tertunda} perubahan…` : 'Tersinkron dengan cloud';
+}
+
+const terapkanRemote = debounce(async () => {
+  await loadAll();
+  if (!S.akunSiap || S.akunDitolak) return;
+  if ($('#sheet-root').children.length || S.view) return;
+  if (S.diOnboarding && S.pegawai.length) { S.diOnboarding = false; go('hitung'); return; }
+  if (S.tab === 'data') renderData();
+  else if (S.tab === 'master') renderMaster();
+  else if (S.tab === 'setelan') renderSetelan();
+}, 400);
+
+async function masukAkun(user) {
+  if (S.akunSiap && S.akun?.uid === user.uid) return;
+  renderMemuat('Menyinkronkan data…');
+  const prev = await db.kvGet('akunUid');
+  if (prev && prev !== user.uid) await hapusDataLokal();
+  else if (!prev) await adopsiDataLokal();
+  await db.kvSet('akunUid', user.uid);
+  S.akun = { uid: user.uid, email: user.email };
+  S.akunDitolak = false;
+  await sync.mulai(user.uid, { terapkan: terapkanRemote, setelan: terimaSetelan, galat: galatSinkron, status: updateStatusSinkron });
+  if (S.akunDitolak) return;
+  await loadAll();
+  S.akunSiap = true;
+  S.calc = loadDraft() || newCalc();
+  if (S.editId && !byId(S.sounding, S.editId)) S.editId = null;
+  lanjutApp();
+}
+
+async function keluarAkun({ tanpaTanya = false } = {}) {
+  if (!tanpaTanya && !(await confirmBox('Keluar dari akun? Demi keamanan, data di perangkat ini akan dihapus. Data Anda tetap aman di cloud dan muncul kembali saat masuk lagi.', { ok: 'Keluar' }))) return;
+  let ok = await sync.keluar();
+  if (!ok) {
+    const n = sync.statusSinkron().tertunda;
+    if (!(await confirmBox(`Masih ada ${n} perubahan yang belum terkirim karena perangkat offline. Jika keluar sekarang, perubahan tersebut HILANG. Sebaiknya sambungkan internet dulu.`, { ok: 'Tetap keluar', danger: true }))) return;
+    ok = await sync.keluar({ paksa: true });
+  }
+  await hapusDataLokal();
+  await db.kvDel('akunUid');
+  location.reload();
+}
+
+async function bootAkun() {
+  renderMemuat('Menyiapkan akun…');
+  try {
+    await sync.muat();
+  } catch (e) {
+    console.warn(e);
+    // SDK gagal dimuat (offline & belum pernah di-cache). Bila perangkat ini sudah pernah login, pakai data lokal.
+    if (await db.kvGet('akunUid')) {
+      S.akun = { offline: true };
+      lanjutApp();
+      toast('Offline: memakai data di perangkat. Sinkronisasi berjalan setelah aplikasi dibuka saat online.');
+      return;
+    }
+    renderLogin('masuk', 'Butuh koneksi internet untuk masuk pertama kali.');
+    return;
+  }
+  sync.pantauAkun((user) => {
+    if (!user) {
+      if (S.akunSiap) location.reload();
+      else renderLogin();
+      return;
+    }
+    if (!user.emailVerified) { renderVerifikasi(user); return; }
+    masukAkun(user);
+  });
+}
+
+function lanjutApp() {
+  if (!S.pegawai.length) renderOnboarding(); else go('hitung');
+  mintaPersisten();
+}
+
 // ================================================================== BOOT
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
@@ -1455,17 +1716,16 @@ async function boot() {
       // Tambahkan kantor bawaan yang belum ada & lengkapi zona waktu, tanpa menimpa data yang sudah diubah pengguna
       for (const awal of KANTOR_AWAL) {
         const k = byId(S.kantor, awal.id);
-        if (!k) await db.put('kantor', awal);
-        else if (!k.tz) await db.put('kantor', { ...k, tz: awal.tz });
+        if (!k) await db.put('kantor', awal, { sentuh: false });
+        else if (!k.tz) await db.put('kantor', { ...k, tz: awal.tz }, { sentuh: false });
       }
       await saveSettings({ seedVersi: SEED_VERSI });
       await loadAll();
     }
     S.calc = loadDraft() || newCalc();
     if (S.editId && !byId(S.sounding, S.editId)) S.editId = null;
-    if (!S.pegawai.length) renderOnboarding();
-    else go('hitung');
-    mintaPersisten();
+    if (sync.aktif()) await bootAkun();
+    else lanjutApp();
   } catch (e) {
     console.error(e);
     main().innerHTML = `<div class="alert err">Gagal memuat penyimpanan lokal: ${esc(e.message)}. Pastikan browser tidak dalam mode privat.</div>`;

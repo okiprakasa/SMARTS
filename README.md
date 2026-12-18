@@ -1,0 +1,82 @@
+# Sounding Calculator (PWA)
+
+Versi web progresif dari aplikasi Android **SMARTS – Sounding Mobile Apps Report & Sampling**.
+Menghitung barang curah dalam tangki timbun dan langsung menghasilkan:
+
+- **Laporan Hitung Barang Curah** (per sounding, dengan QR ringkasan data)
+- **BA Pemeriksaan Fisik sebelum Pengajuan PEB dalam Bentuk Curah** (+ lembar lanjutan untuk >1 tangki)
+- **BA Pengambilan Contoh Barang**
+
+Berjalan 100% offline setelah dibuka sekali, bisa dipasang di Android & iPhone, tanpa server/backend.
+Semua data tersimpan di perangkat (IndexedDB); gunakan menu **Setelan → Cadangkan** secara berkala.
+
+## Hosting (wajib HTTPS)
+
+Service worker & instalasi hanya aktif di HTTPS (atau `localhost`). Cukup unggah isi folder `pwa/`
+apa adanya ke hosting statis mana pun — tidak ada proses build:
+
+- **GitHub Pages**: push folder ini ke repo, Settings → Pages → pilih branch/folder.
+- **Netlify / Cloudflare Pages**: drag & drop folder `pwa/`.
+- Server kantor: salin ke direktori web yang memakai HTTPS.
+
+Uji lokal:
+
+```bash
+cd pwa && python3 -m http.server 8080
+```
+
+lalu buka http://localhost:8080.
+
+## Memasang di HP
+
+- **Android (Chrome)**: buka alamat aplikasi → menu ⋮ → *Instal aplikasi* / *Tambahkan ke layar utama*
+  (atau tombol **Pasang** di menu Setelan).
+- **iPhone/iPad (Safari)**: buka alamat aplikasi → tombol *Bagikan* → *Tambah ke Layar Utama*.
+
+Setelah dipasang, aplikasi terbuka layar penuh dan tetap bisa dipakai tanpa sinyal.
+
+## Memperbarui aplikasi
+
+Setelah mengganti file di hosting, naikkan `VERSION` di `sw.js` (mis. `v2.0.1`). Pengguna akan melihat
+notifikasi *"Versi baru aplikasi tersedia → Muat ulang"*. Data di perangkat tidak terhapus.
+
+## Rumus
+
+| Tahap | Rumus | Pembulatan |
+|---|---|---|
+| Tinggi rata-rata | (simplo + duplo + triplo) / n | 1 mm (opsi 0,1 mm) |
+| Suhu rata-rata | (atas + tengah + bawah) / n | 0,1 °C (opsi 1 °C cara lama) |
+| Tinggi terkoreksi | tinggi rata-rata + tinggi meja | – |
+| V app – interpolasi | V1 + (sisa mm / 10) × (V2 − V1) | – |
+| V app – fraksi | V(cm) + V fraksi (sisa mm) | – |
+| Faktor koreksi | 1 + (T − T kalibrasi) × α | – |
+| V obs | V app × faktor | 3 desimal (L) |
+| Volume | V obs / 1000 | 3 desimal (KL) |
+| Massa | KL × density | 3 desimal (MT) |
+| KGM | MT × 1000 | bilangan bulat |
+| Hasil per tangki | awal − akhir | – |
+
+Setiap tahap dibulatkan **satu kali**, setengah menjauhi nol, dengan koreksi galat biner
+(tidak ada pembulatan bertingkat seperti versi lama).
+
+## Pengujian
+
+Buka `tests/index.html` di browser (melalui server lokal di atas) — semua uji harus *lulus*.
+
+## Struktur
+
+```
+index.html            kerangka aplikasi
+manifest.webmanifest  manifest PWA
+sw.js                 service worker (cache offline)
+css/app.css           tampilan (terang/gelap)
+js/app.js             antarmuka & alur kerja
+js/calc.js            perhitungan sounding
+js/util.js            pembulatan, format angka/tanggal, NIP/NPWP, terbilang
+js/reports.js         tata letak 3 dokumen PDF
+js/pdf.js             penulis PDF minimal (tanpa pustaka luar)
+js/qr.js              pembuat kode QR
+js/db.js              penyimpanan IndexedDB + cadangan
+js/seed.js            data awal 12 kantor
+tests/index.html      uji otomatis perhitungan
+```

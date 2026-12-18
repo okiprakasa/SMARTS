@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uji Perhitungan — Sounding Calculator</title>
+  <style>
+    body { font: 14px/1.5 -apple-system, Segoe UI, Roboto, sans-serif; margin: 20px; }
+    .ok { color: #1a8f5a; } .bad { color: #c62845; font-weight: 700; }
+    li { margin: 2px 0; }
+  </style>
+</head>
+<body>
+  <h1>Uji Perhitungan &amp; Pembulatan</h1>
+  <p id="sum"></p>
+  <ol id="out"></ol>
+  <script type="module">
+    import { round, fmt, parseNum, terbilang, pangkatDari, cekNip, formatNpwp, cekNpwp } from '../js/util.js';
+    import { hitung, infoTabel, hasilPasangan, totalHasil } from '../js/calc.js';
+    import { qrEncode } from '../js/qr.js';
+
+    const out = document.getElementById('out');
+    let pass = 0, fail = 0;
+    const eq = (name, got, exp) => {
+      const ok = Object.is(got, exp) || JSON.stringify(got) === JSON.stringify(exp);
+      ok ? pass++ : fail++;
+      out.insertAdjacentHTML('beforeend', `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${name}${ok ? '' : ` — dapat <code>${JSON.stringify(got)}</code>, harus <code>${JSON.stringify(exp)}</code>`}</li>`);
+    };
+
+    // --- pembulatan
+    eq('round 1.0005 → 1.001 (galat biner)', round(1.0005, 3), 1.001);
+    eq('round 2.675 → 2.68', round(2.675, 2), 2.68);
+    eq('round 0.4999 → 0 (bukan 1 seperti bug lama)', round(0.4999, 0), 0);
+    eq('round 1234.5 → 1235', round(1234.5, 0), 1235);
+    eq('round -1.0005 → -1.001', round(-1.0005, 3), -1.001);
+    eq('round 3595150.0005 → 3595150.001', round(3595150.0005, 3), 3595150.001);
+    eq('round 1e-7, 3 → 0', round(1e-7, 3), 0);
+    eq('round 0.1+0.2, 1 → 0.3', round(0.1 + 0.2, 1), 0.3);
+
+    // --- format
+    eq('fmt 1234567.891', fmt(1234567.891, 3), '1.234.567,891');
+    eq('fmt trim', fmt(877.8, 3, true), '877,8');
+    eq('fmt 0 dec', fmt(1234567.5, 0), '1.234.568');
+    eq('fmt negatif', fmt(-1234.5, 1), '-1.234,5');
+    eq('parse "0,9046"', parseNum('0,9046'), 0.9046);
+    eq('parse "1.234,5"', parseNum('1.234,5'), 1234.5);
+    eq('parse "3595150"', parseNum('3595150'), 3595150);
+    eq('parse "abc"', Number.isNaN(parseNum('abc')), true);
+    eq('parse "1.2.3" invalid', Number.isNaN(parseNum('1.2.3')), true);
+
+    // --- terbilang, pangkat, NIP, NPWP
+    eq('terbilang 18', terbilang(18), 'delapan belas');
+    eq('terbilang 2026', terbilang(2026), 'dua ribu dua puluh enam');
+    eq('terbilang 11', terbilang(11), 'sebelas');
+    eq('terbilang 31', terbilang(31), 'tiga puluh satu');
+    eq('terbilang 1999', terbilang(1999), 'seribu sembilan ratus sembilan puluh sembilan');
+    eq('pangkat II/a', pangkatDari('II/a'), 'Pengatur Muda');
+    eq('pangkat II/d', pangkatDari('II/d'), 'Pengatur Tingkat I');
+    eq('NIP valid', cekNip('199001012010011001'), '');
+    eq('NIP 17 digit', cekNip('19900101201001100') !== '', true);
+    eq('NPWP 15', formatNpwp('012345678901000'), '01.234.567.8-901.000');
+    eq('NPWP 16 valid', cekNpwp('0012345678901000'), '');
+    eq('NPWP 14 invalid', cekNpwp('12345678901234') !== '', true);
+
+    // --- tabel
+    eq('infoTabel 12345', infoTabel(12345), { h: 12345, cmMm: 12340, cmM: 12.34, nextCmMm: 12350, nextCmM: 12.35, sisaMm: 5 });
+    eq('infoTabel 12340 (sisa 0)', infoTabel(12340).sisaMm, 0);
+    eq('infoTabel 1199.9999999 → floor 1190', infoTabel(1199.99).cmMm, 1190);
+
+    // --- interpolasi
+    const base = { tinggi: [12000, 12001, 12000], suhu: [50, 50, 49], suhuKalibrasi: 40, tinggiMeja: 200, muai: 0.0000348, density: 0.9046 };
+    const ri = hitung({ ...base, metode: 'interpolasi', v1: 3595150, v2: 3598084 });
+    // tinggi rata = 12000.333 → 12000; terkoreksi 12200 → cm 12.20, sisa 0 → vApp = v1
+    eq('tinggi rata', ri.tinggiRata, 12000);
+    eq('suhu rata 49,7 (0,1 °C)', ri.suhuRata, 49.7);
+    eq('tinggi terkoreksi', ri.tinggiTerkoreksiM, 12.2);
+    eq('vApp sisa 0 = V1', ri.vApp, 3595150);
+    // faktor = 1 + 9.7*0.0000348 = 1.00033756 ; vObs = 3595150*1.00033756 = 3596363.578834 → 3596363.579
+    eq('vObs', ri.vObs, 3596363.579);
+    eq('volume KL', ri.volumeKL, 3596.364);
+    // 3596.364 * 0.9046 = 3253.2708744 → 3253.271
+    eq('massa MT', ri.massaMT, 3253.271);
+    eq('KGM', ri.kgm, 3253271);
+
+    const ri2 = hitung({ ...base, tinggi: [12345, 12346, 12347], metode: 'interpolasi', v1: 3595150, v2: 3598084 });
+    // rata 12346 → +200 = 12546 → cm 12540, sisa 6 → vApp = 3595150 + 0.6*2934 = 3596910.4
+    eq('interpolasi sisa 6 mm', ri2.vApp, 3596910.4);
+
+    // --- fraksi
+    const rf = hitung({ ...base, tinggi: [12345, 12346, 12347], metode: 'fraksi', v1: 3595150, vFraksi: 1760.4 });
+    eq('fraksi vApp', rf.vApp, 3596910.4);
+    eq('fraksi = interpolasi bila tabel linier', rf.massaMT, ri2.massaMT);
+    const rf0 = hitung({ ...base, metode: 'fraksi', v1: 3595150 });
+    eq('fraksi sisa 0 tidak butuh V fraksi', rf0.ok, true);
+
+    // --- suhu cara lama (bulat)
+    const rOld = hitung({ ...base, metode: 'interpolasi', v1: 3595150, v2: 3598084 }, { desSuhu: 0 });
+    eq('suhu 49,67 → 50 (cara lama)', rOld.suhuRata, 50);
+
+    // --- validasi
+    const rErr = hitung({ ...base, metode: 'interpolasi', v1: 3595150 });
+    eq('error V2 kosong', rErr.ok, false);
+    const rWarn = hitung({ ...base, tinggi: [12000, 12010, 12000], metode: 'interpolasi', v1: 1, v2: 2 });
+    eq('peringatan selisih > 3 mm', rWarn.warn.length > 0, true);
+
+    // --- pasangan
+    eq('hasil pasangan', hasilPasangan(3253.271, 120.5), 3132.771);
+    eq('awal kosong', hasilPasangan(NaN, 10), -10);
+    eq('total', totalHasil([0.1, 0.2, 1000.0005]), 1000.301);
+
+    // --- QR dapat dibuat (versi bervariasi)
+    const q1 = qrEncode('HELLO', 'M');
+    eq('QR versi 1 = 21 modul', q1.size, 21);
+    const q2 = qrEncode('x'.repeat(600), 'L');
+    eq('QR 600 byte muat', q2.size > 60, true);
+
+    // --- verifikasi QR dengan BarcodeDetector bila tersedia
+    if ('BarcodeDetector' in window) {
+      const txt = 'LAPORAN HITUNG BARANG CURAH\nTangki R17-A\nHasil 3.253,371 MT (3.253.371 KGM)\nSuhu 49,7 °C';
+      const q = qrEncode(txt, 'L');
+      const s = 6, c = document.createElement('canvas');
+      c.width = c.height = (q.size + 8) * s;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+      q.modules.forEach((row, y) => row.forEach((v, x) => v && g.fillRect((x + 4) * s, (y + 4) * s, s, s)));
+      try {
+        const res = await new BarcodeDetector({ formats: ['qr_code'] }).detect(c);
+        eq('QR terbaca oleh BarcodeDetector', res[0]?.rawValue, txt);
+      } catch (e) { out.insertAdjacentHTML('beforeend', `<li>BarcodeDetector gagal: ${e.message}</li>`); }
+    } else {
+      out.insertAdjacentHTML('beforeend', '<li>(BarcodeDetector tidak tersedia; uji baca QR dilewati)</li>');
+    }
+
+    document.getElementById('sum').innerHTML = `<b class="${fail ? 'bad' : 'ok'}">${pass} lulus, ${fail} gagal</b>`;
+    window.__result = { pass, fail };
+  </script>
+</body>
+</html>

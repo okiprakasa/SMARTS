@@ -1,0 +1,138 @@
+// Mesin hitung sounding barang curah (cair) dalam tangki darat.
+//
+// Alur perhitungan (sama dengan versi Android, dengan perbaikan pembulatan):
+//   1. Tinggi cairan rata-rata  = rata-rata simplo/duplo/triplo, dibulatkan ke 1 mm
+//   2. Suhu cairan rata-rata    = rata-rata atas/tengah/bawah, dibulatkan (default 0,1 °C)
+//   3. Tinggi terkoreksi (mm)   = tinggi rata-rata + tinggi meja ukur
+//   4. Pembacaan tabel kalibrasi:
+//        - level cm  = tinggi terkoreksi dibulatkan ke bawah per 10 mm
+//        - sisa mm   = tinggi terkoreksi - level cm
+//      Metode Fraksi     : V app = V tabel(cm) + V fraksi(mm)
+//      Metode Interpolasi: V app = V1 + (sisa mm / 10) × (V2 − V1)
+//   5. Faktor koreksi tangki  = 1 + (suhu cairan − suhu kalibrasi) × koefisien muai
+//   6. V obs (L)  = V app × faktor koreksi          (3 desimal)
+//   7. Volume (KL)= V obs / 1000                    (3 desimal)
+//   8. Massa (MT) = Volume (KL) × density (MT/KL)   (3 desimal)
+//   9. KGM        = Massa × 1000                    (bilangan bulat)
+//
+// Setiap pembulatan dilakukan SEKALI pada digit tujuan (tanpa pembulatan bertingkat).
+
+import { round, isNum } from './util.js';
+
+export const DEFAULT_OPTS = {
+  desTinggi: 0, // desimal tinggi rata-rata (mm)
+  desSuhu: 1,   // desimal suhu rata-rata (°C)
+  desVolume: 3, // desimal liter
+  desMassa: 3,  // desimal MT
+};
+
+const avg = (arr) => {
+  const v = arr.filter(isNum);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN;
+};
+
+/** Informasi baris tabel yang perlu dibaca untuk tinggi terkoreksi (mm). */
+export function infoTabel(tinggiTerkoreksiMm) {
+  if (!isNum(tinggiTerkoreksiMm)) return null;
+  const h = round(tinggiTerkoreksiMm, 3);
+  const cmLevel = Math.floor(round(h / 10, 6)) * 10; // mm, kelipatan 10
+  const sisa = round(h - cmLevel, 3); // 0 <= sisa < 10
+  return {
+    h,
+    cmMm: cmLevel,
+    cmM: round(cmLevel / 1000, 2),
+    nextCmMm: cmLevel + 10,
+    nextCmM: round((cmLevel + 10) / 1000, 2),
+    sisaMm: sisa,
+  };
+}
+
+/**
+ * Hitung satu sounding.
+ * @param {object} i input: metode, tinggi[3], suhu[3], suhuKalibrasi, tinggiMeja, muai,
+ *                  v1, v2 (interpolasi), vFraksi (fraksi), density
+ */
+export function hitung(i, opts = {}) {
+  const o = { ...DEFAULT_OPTS, ...opts };
+  const err = [];
+  const warn = [];
+  const r = { ok: false, err, warn };
+
+  const tinggi = (i.tinggi || []).filter(isNum);
+  const suhu = (i.suhu || []).filter(isNum);
+
+  r.tinggiRataRaw = avg(tinggi);
+  r.tinggiRata = round(r.tinggiRataRaw, o.desTinggi);
+  r.suhuRataRaw = avg(suhu);
+  r.suhuRata = round(r.suhuRataRaw, o.desSuhu);
+
+  if (!tinggi.length) err.push('Tinggi cairan belum diisi');
+  if (tinggi.some((t) => t < 0)) err.push('Tinggi cairan tidak boleh negatif');
+  if (tinggi.length > 1 && Math.max(...tinggi) - Math.min(...tinggi) > 3) {
+    warn.push(`Selisih bacaan tinggi cairan ${round(Math.max(...tinggi) - Math.min(...tinggi), 1)} mm (> 3 mm). Pertimbangkan pengukuran ulang.`);
+  }
+  if (tinggi.length && tinggi.length < 3) warn.push('Tinggi cairan diukur kurang dari 3 kali (simplo/duplo/triplo).');
+  if (!suhu.length) err.push('Suhu cairan belum diisi');
+  if (!isNum(i.tinggiMeja)) err.push('Tinggi meja ukur belum diisi');
+  if (!isNum(i.suhuKalibrasi)) err.push('Suhu kalibrasi tangki belum diisi');
+  if (!isNum(i.muai)) err.push('Koefisien muai tangki belum diisi');
+  else if (i.muai < 0 || i.muai > 0.001) warn.push('Koefisien muai tidak lazim (umumnya 0,00001–0,0001 per °C).');
+  if (!isNum(i.density)) err.push('Density cairan belum diisi');
+  else if (i.density <= 0) err.push('Density harus lebih dari 0');
+  else if (i.density < 0.5 || i.density > 2) warn.push('Density tidak lazim (umumnya 0,5–2,0 MT/KL). Pastikan satuannya MT/KL (= kg/L).');
+
+  if (isNum(r.tinggiRata) && isNum(i.tinggiMeja)) {
+    r.tinggiTerkoreksiMm = round(r.tinggiRata + i.tinggiMeja, 3);
+    r.tinggiTerkoreksiM = round(r.tinggiTerkoreksiMm / 1000, 3);
+    r.tabel = infoTabel(r.tinggiTerkoreksiMm);
+  }
+
+  // volume app dari tabel kalibrasi
+  if (r.tabel) {
+    if (i.metode === 'fraksi') {
+      const vf = r.tabel.sisaMm === 0 ? 0 : i.vFraksi;
+      if (!isNum(i.v1)) err.push(`Volume tabel kalibrasi (${r.tabel.cmM.toFixed(2)} m) belum diisi`);
+      if (!isNum(vf)) err.push(`Volume tabel fraksi (${r.tabel.sisaMm} mm) belum diisi`);
+      if (isNum(i.v1) && isNum(vf)) {
+        r.vFraksi = vf;
+        r.vApp = round(i.v1 + vf, o.desVolume);
+      }
+    } else {
+      if (!isNum(i.v1)) err.push(`Volume tabel kalibrasi (${r.tabel.cmM.toFixed(2)} m) belum diisi`);
+      if (!isNum(i.v2)) err.push(`Volume tabel kalibrasi (${r.tabel.nextCmM.toFixed(2)} m) belum diisi`);
+      if (isNum(i.v1) && isNum(i.v2)) {
+        if (i.v2 < i.v1) warn.push('Volume tabel atas lebih kecil dari tabel bawah. Periksa kembali pembacaan tabel.');
+        r.fraksiInterpolasi = round(r.tabel.sisaMm / 10, 6);
+        r.vMid = i.v1 + r.fraksiInterpolasi * (i.v2 - i.v1);
+        r.vApp = round(r.vMid, o.desVolume);
+      }
+    }
+  }
+
+  if (isNum(r.suhuRata) && isNum(i.suhuKalibrasi) && isNum(i.muai)) {
+    r.faktorKoreksi = 1 + (r.suhuRata - i.suhuKalibrasi) * i.muai;
+  }
+
+  if (isNum(r.vApp) && isNum(r.faktorKoreksi)) {
+    r.vObs = round(r.vApp * r.faktorKoreksi, o.desVolume);
+    r.volumeKL = round(r.vObs / 1000, 3);
+    if (isNum(i.density) && i.density > 0) {
+      r.massaMT = round(r.volumeKL * i.density, o.desMassa);
+      r.kgm = round(r.massaMT * 1000, 0);
+    }
+  }
+
+  r.ok = err.length === 0 && isNum(r.massaMT);
+  return r;
+}
+
+/** Hasil satu pasangan sounding (awal − akhir) dalam MT. */
+export function hasilPasangan(awalMT, akhirMT) {
+  const a = isNum(awalMT) ? awalMT : 0;
+  const b = isNum(akhirMT) ? akhirMT : 0;
+  return round(a - b, 3);
+}
+
+export function totalHasil(list) {
+  return round(list.reduce((s, v) => s + (isNum(v) ? v : 0), 0), 3);
+}

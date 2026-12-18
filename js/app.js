@@ -1,6 +1,8 @@
 // Sounding Calculator PWA — antarmuka utama.
 import { db, mintaPersisten, STORES } from './db.js';
-import { KANTOR_AWAL, DEFAULT_SETTINGS } from './seed.js';
+import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI } from './seed.js';
+import { svgTangki, panelTabel, catatanViz } from './viz.js';
+import { htmlPanduan } from './panduan.js';
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile } from './reports.js';
 import {
@@ -9,10 +11,10 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '2.1.0';
 
 // ------------------------------------------------------------------ ikon
-const svg = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const I = {
   x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
@@ -30,6 +32,9 @@ const I = {
   tank: svg('<ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>'),
   info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),
   chevron: svg('<path d="M9 6l6 6-6 6"/>'),
+  help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7v.4M12 17v.5"/>'),
+  phone: svg('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>'),
+  book: svg('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>'),
 };
 
 // ------------------------------------------------------------------ state
@@ -119,6 +124,17 @@ document.addEventListener('keydown', (e) => {
 });
 
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${String(v) === String(sel ?? '') ? 'selected' : ''}>${esc(label)}</option>`;
+/** Pilihan kantor dikelompokkan per Kanwil (KPU di grup sendiri). */
+function opsiKantor(sel) {
+  const grup = new Map();
+  for (const k of S.kantor) {
+    const g = k.kanwil ? namaCase(k.kanwil.replace(/^KANTOR WILAYAH DIREKTORAT JENDERAL BEA DAN CUKAI\s*/i, 'Kanwil ').toLowerCase()).replace(/\bDan\b/g, 'dan').replace(/\bDi Yogyakarta/, 'DI Yogyakarta').replace(/\bIi\b/, 'II') : 'Kantor Pelayanan Utama';
+    if (!grup.has(g)) grup.set(g, []);
+    grup.get(g).push(k);
+  }
+  const urut = [...grup.keys()].sort((a, b) => (a === 'Kantor Pelayanan Utama' ? -1 : b === 'Kantor Pelayanan Utama' ? 1 : a.localeCompare(b)));
+  return urut.map((g) => `<optgroup label="${esc(g)}">${grup.get(g).map((k) => opt(k.id, `${k.kota} — ${singkatKantor(k.kantor)}`, sel)).join('')}</optgroup>`).join('');
+}
 
 function setTopbar(title, sub, actions = '') {
   $('#title').textContent = title;
@@ -191,10 +207,13 @@ function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal' } 
 function renderHitung() {
   const c = S.calc;
   setTopbar(S.editId ? 'Edit Sounding' : 'Kalkulator Sounding', 'Hitung barang curah dalam tangki',
-    `<button class="icon-btn" id="btnReset" aria-label="Kosongkan form" title="Kosongkan form">${I.reset}</button>`);
+    `<button class="icon-btn" id="btnHelp" aria-label="Panduan" title="Panduan">${I.help}</button><button class="icon-btn" id="btnReset" aria-label="Kosongkan form" title="Kosongkan form">${I.reset}</button>`);
   const tangkiOpts = S.tangki.map((t) => opt(t.id, `${t.nomor} — ${byId(S.perusahaan, t.perusahaanId)?.nama || 'tanpa perusahaan'}`, c.tangkiId)).join('');
   const editing = S.editId ? byId(S.sounding, S.editId) : null;
   main().innerHTML = `
+    <div id="installSlot"></div>
+    ${!S.settings.panduanDilihat && !editing ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span>
+      <div class="pd-ajak-btn"><button class="btn sm" id="btnPanduanAjak">Buka Panduan</button><button class="btn sm ghost" id="btnPanduanTutup">Nanti saja</button></div></div></div>` : ''}
     ${editing ? `<div class="banner-edit"><span>Mengedit sounding Tangki ${esc(editing.noTangki)} · ${esc(waktuPendek(editing.waktu, editing.tz))}</span>
       <button class="btn sm ghost" id="btnBatalEdit">Batal</button></div>` : ''}
 
@@ -227,16 +246,19 @@ function renderHitung() {
       <div class="card-title"><h3><span class="step">2</span>Data Tangki</h3></div>
       ${S.tangki.length ? `<div class="field" style="margin-bottom:12px"><label for="selTangki">Isi dari tangki tersimpan</label>
         <select id="selTangki" class="input"><option value="">— Pilih tangki (opsional) —</option>${tangkiOpts}</select></div>` : ''}
-      <div class="grid g3">
+      <div class="grid g2">
         ${numField('Suhu Kalibrasi', 'suhuKalibrasi', c.suhuKalibrasi, '°C', { ph: '40' })}
-        ${numField('Tinggi Meja', 'tinggiMeja', c.tinggiMeja, 'mm', { ph: '200' })}
-        ${numField('Koef. Muai', 'muai', c.muai, '/°C', { ph: '0,0000348' })}
+        ${numField('Tinggi Meja Ukur', 'tinggiMeja', c.tinggiMeja, 'mm', { ph: '200' })}
+      </div>
+      <div class="grid" style="margin-top:12px">
+        ${numField('Koefisien Muai Tangki', 'muai', c.muai, 'per °C', { ph: '0,0000348' })}
       </div>
     </div>
 
     <div class="card">
       <div class="card-title"><h3><span class="step">3</span>Data Tabel Kalibrasi</h3></div>
-      <div class="alert info" id="tabelInfo" style="margin:0 0 12px">${I.info}<span>Isi tinggi cairan &amp; tinggi meja untuk mengetahui baris tabel yang harus dibaca.</span></div>
+      <div class="viz" id="viz"><div class="viz-pic" id="vizSvg"></div><div class="viz-side" id="vizSide"></div></div>
+      <p class="viz-cap">${catatanViz}</p>
       <div class="grid g2">
         ${numField('Tabel Kalibrasi', 'v1', c.v1, 'L', { ph: '3595150' })}
         <div id="wrapV2">${numField('Tabel Kalibrasi berikutnya', 'v2', c.v2, 'L', { ph: '3598084' })}</div>
@@ -288,6 +310,10 @@ function renderHitung() {
     updateCalc();
   };
   $('#selTangki')?.addEventListener('change', (e) => isiDariTangki(e.target.value));
+  $('#vizSide').onclick = (e) => {
+    const b = e.target.closest('[data-go]');
+    if (b) { const inp = $(`#f-${b.dataset.go}`); inp?.focus(); inp?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  };
   $('#btnDetail').onclick = () => {
     S.showDetail = !S.showDetail;
     $('#detailWrap').classList.toggle('hidden', !S.showDetail);
@@ -299,6 +325,10 @@ function renderHitung() {
       S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung();
     }
   };
+  $('#btnHelp').onclick = () => bukaPanduan();
+  $('#btnPanduanAjak')?.addEventListener('click', () => bukaPanduan());
+  $('#btnPanduanTutup')?.addEventListener('click', async () => { await saveSettings({ panduanDilihat: true }); renderHitung(); });
+  renderInstallBanner();
   $('#btnBatalEdit')?.addEventListener('click', () => { S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung(); });
   updateCalc();
 }
@@ -342,15 +372,21 @@ function updateCalc() {
     lv1.textContent = `Tabel Kalibrasi (${fmt(tb.cmM, 2)} m)`;
     lv2.textContent = `Tabel Kalibrasi (${fmt(tb.nextCmM, 2)} m)`;
     lvf.textContent = `Tabel Fraksi (${fmtRaw(tb.sisaMm)} mm)`;
-    $('#tabelInfo').innerHTML = `${I.info}<span>Tinggi terkoreksi <b>${fmt(r.tinggiTerkoreksiM, 3)} m</b>. Baca tabel kalibrasi pada <b>${fmt(tb.cmM, 2)} m</b>${fraksi ? ` dan tabel fraksi <b>${fmtRaw(tb.sisaMm)} mm</b>` : ` dan <b>${fmt(tb.nextCmM, 2)} m</b>`}.</span>`;
     const nol = fraksi && tb.sisaMm === 0;
     fVf.disabled = nol;
     if (nol) fVf.placeholder = '0 (tidak perlu)'; else fVf.placeholder = '877,8';
   } else {
     lv1.textContent = 'Tabel Kalibrasi'; lv2.textContent = 'Tabel Kalibrasi berikutnya'; lvf.textContent = 'Tabel Fraksi';
-    $('#tabelInfo').innerHTML = `${I.info}<span>Isi tinggi cairan &amp; tinggi meja untuk mengetahui baris tabel yang harus dibaca.</span>`;
     fVf.disabled = false;
   }
+
+  const vz = {
+    tinggiRata: r.tinggiRata, meja: parseNum(c.tinggiMeja), terkoreksi: isNum(r.tinggiTerkoreksiM) ? r.tinggiTerkoreksiM * 1000 : NaN,
+    suhu: c.s.map(parseNum), tabel: tb, metode: c.metode, v1: parseNum(c.v1), v2: parseNum(c.v2), vf: parseNum(c.vFraksi),
+    desTinggi: S.settings.opts.desTinggi,
+  };
+  $('#vizSvg').innerHTML = svgTangki(vz);
+  $('#vizSide').innerHTML = panelTabel(vz);
 
   const row = (l, v, f = '') => `<tr><td>${l}${f ? `<span class="formula">${f}</span>` : ''}</td><td>${v}</td></tr>`;
   const n = (v, d = 3, t = false) => (isNum(v) ? fmt(v, d, t) : '–');
@@ -759,6 +795,7 @@ function renderLapForm() {
       </div>
       <div class="card">
         <div class="card-title"><h3><span class="step">3</span>BA Pemeriksaan Fisik (BA-PFP)</h3></div>
+        ${kantorProfil()?.formatBaSounding ? '' : `<div class="alert info" style="margin:0 0 12px">${I.info}<span>Format nomor BA kantor ${esc(kantorProfil()?.kota || '')} belum diisi, jadi nomor diketik manual. Isi di <b>Master › Kantor</b> (mis. <code>BA-PFP-X/KBC.xxxxxx/</code>) agar nomor urut terisi otomatis.</span></div>`}
         <div class="grid">
           ${f('Nomor BA *', 'noBaPfp', L.noBaPfp, 'autocapitalize="characters"')}
           <div class="grid g2">
@@ -1040,7 +1077,7 @@ function formMaster(type, row, onSaved) {
   const body = `<form id="fMaster" class="grid" autocomplete="off">${fields.map((fd) => {
     let input;
     if (fd.type === 'select') {
-      input = `<select class="input" name="${fd.k}">${fd.req ? '' : '<option value="">—</option>'}${fd.options.map(([v, l]) => opt(v, l, val(fd.k) || (fd.k === 'kantorId' ? kantorProfil()?.id : ''))).join('')}</select>`;
+      input = `<select class="input" name="${fd.k}">${fd.req ? '' : '<option value="">—</option>'}${fd.k === 'kantorId' ? opsiKantor(val(fd.k) || kantorProfil()?.id) : fd.options.map(([v, l]) => opt(v, l, val(fd.k))).join('')}</select>`;
       if (fd.addPerusahaan) input += `<button type="button" class="btn sm ghost" id="btnAddPr" style="align-self:flex-start;margin-top:4px">${I.plus} Perusahaan baru</button>`;
     } else if (fd.type === 'textarea') {
       input = `<textarea class="input" name="${fd.k}" placeholder="${esc(fd.ph || '')}" rows="3">${esc(val(fd.k))}</textarea>`;
@@ -1095,8 +1132,9 @@ function renderSetelan() {
   const p = profil();
   const k = kantorProfil();
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   main().innerHTML = `
+    <button class="card pd-link" id="btnPanduanSet">${I.book}<span><b>Panduan &amp; Tutorial</b><br><span class="small muted">Apa itu sounding, langkah di lapangan, dan cara memakai aplikasi</span></span>${I.chevron}</button>
+
     <div class="card">
       <div class="card-title"><h3>Profil Saya</h3></div>
       ${p ? `<dl class="kv-mini"><dt>Nama</dt><dd>${esc(p.nama)}</dd><dt>NIP</dt><dd>${esc(nipSpasi(p.nip))}</dd><dt>Pangkat</dt><dd>${esc(pangkatDari(p.gol))} (${esc(p.gol)})</dd><dt>Jabatan</dt><dd>${esc(p.jabatan)}</dd><dt>Kantor</dt><dd>${esc(singkatKantor(k?.kantor))}</dd></dl>` : '<p class="muted">Belum ada profil.</p>'}
@@ -1129,10 +1167,7 @@ function renderSetelan() {
 
     <div class="card">
       <div class="card-title"><h3>Aplikasi Offline</h3></div>
-      ${standalone ? '<div class="alert ok" style="margin:0">Aplikasi sudah terpasang dan dapat dipakai tanpa internet.</div>'
-        : S.installEvt ? `<button class="btn block" id="btnInstall">${I.download} Pasang ke Layar Utama</button>`
-          : ios ? '<div class="alert info" style="margin:0"><span>iPhone/iPad: buka di <b>Safari</b>, ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas), lalu pilih <b>Tambah ke Layar Utama</b>.</span></div>'
-            : '<div class="alert info" style="margin:0"><span>Android: buka menu <b>⋮</b> di Chrome, lalu pilih <b>Instal aplikasi</b> / <b>Tambahkan ke layar utama</b>.</span></div>'}
+      ${standalone ? '<div class="alert ok" style="margin:0">Aplikasi sudah terpasang dan dapat dipakai tanpa internet.</div>' : htmlInstall(true)}
       <p class="tiny muted" id="swStatus" style="margin:10px 2px 0"></p>
     </div>
 
@@ -1185,12 +1220,8 @@ function renderSetelan() {
   segVal('#segDS', (v) => saveSettings({ opts: { ...st.opts, desSuhu: +v } }));
   segVal('#segTheme', async (v) => { await saveSettings({ theme: v }); applyTheme(); });
   $('#swJenis').onchange = (e) => saveSettings({ jenisBarangDiBa: e.target.checked });
-  $('#btnInstall')?.addEventListener('click', async () => {
-    S.installEvt.prompt();
-    await S.installEvt.userChoice;
-    S.installEvt = null;
-    renderSetelan();
-  });
+  $('#btnPanduanSet').onclick = () => bukaPanduan();
+  pasangHandlerInstall(main(), () => renderSetelan());
   navigator.serviceWorker?.getRegistration().then((r) => {
     const el = $('#swStatus');
     if (el) el.textContent = r?.active ? '✓ Siap dipakai offline (file aplikasi sudah tersimpan di perangkat).' : 'Mode offline aktif setelah aplikasi dibuka melalui HTTPS.';
@@ -1261,7 +1292,7 @@ function renderOnboarding() {
         </div>
         <div class="field"><label>Jabatan *</label><input class="input" name="jabatan" list="dlJab" placeholder="Cth: Pemeriksa Bea dan Cukai Ahli Pertama">
           <datalist id="dlJab">${JABATAN_SARAN.map((x) => `<option value="${esc(x)}">`).join('')}</datalist></div>
-        <div class="field"><label>Kantor *</label><select class="input" name="kantorId">${S.kantor.map((x) => opt(x.id, `${x.kota} — ${singkatKantor(x.kantor)}`, '')).join('')}</select>
+        <div class="field"><label>Kantor *</label><select class="input" name="kantorId" required><option value="">— Pilih kantor Anda —</option>${opsiKantor('')}</select>
           <span class="hint">Kantor lain dapat ditambahkan nanti di menu Master &gt; Kantor.</span></div>
         <button class="btn block" type="submit">Mulai Menggunakan</button>
       </form>
@@ -1301,12 +1332,97 @@ function renderOnboarding() {
   };
 }
 
+// ================================================================== PANDUAN
+function bukaPanduan() {
+  const dari = S.tab;
+  S.view = 'panduan';
+  $$('.fab, .resultbar').forEach((e) => e.remove());
+  main().classList.remove('with-result');
+  setTopbar('Panduan', 'Sounding & cara memakai aplikasi',
+    `<button class="icon-btn" id="btnBack" aria-label="Kembali">${I.back}</button>`);
+  main().innerHTML = htmlPanduan();
+  window.scrollTo({ top: 0 });
+  $('#btnBack').onclick = () => go(dari);
+  if (!S.settings.panduanDilihat) saveSettings({ panduanDilihat: true });
+}
+
+// ================================================================== INSTAL
+const UA = navigator.userAgent;
+const isAndroid = /android/i.test(UA);
+const isIOS = !isAndroid && (/iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+// Browser di dalam aplikasi lain (WhatsApp, Instagram, Facebook, dll.) tidak bisa memasang PWA
+const isInApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|MicroMessenger|TikTok|musical_ly|; wv\)|GSA\//i.test(UA);
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ikonBagikan = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+
+/** Petunjuk/tombol pemasangan sesuai perangkat. lengkap=true untuk halaman Setelan (tanpa tombol tutup). */
+function htmlInstall(lengkap = false) {
+  if (isStandalone()) return '';
+  const tutup = lengkap ? '' : `<button class="icon-btn" data-inst="tutup" aria-label="Tutup">${I.x}</button>`;
+  if (S.installEvt) {
+    return `<div class="inst"><div class="inst-ic">${I.phone}</div><div class="inst-tx"><b>Pasang aplikasi di HP</b><span>Buka langsung dari layar utama dan pakai tanpa internet.</span>
+      <button class="btn sm" data-inst="pasang">${I.download} Pasang sekarang</button></div>${tutup}</div>`;
+  }
+  let isi;
+  if (isInApp) {
+    const br = isIOS ? 'Safari' : 'Chrome';
+    isi = `<b>Buka di ${br} untuk memasang</b><span>Halaman ini terbuka di dalam aplikasi lain (mis. WhatsApp) yang tidak bisa memasang aplikasi.
+      Ketuk menu <b>⋮</b> / <b>…</b> lalu pilih <b>Buka di ${br}</b> atau <b>Buka di browser</b>.</span>
+      <button class="btn sm ghost" data-inst="salin">Salin alamat</button>`;
+  } else if (isIOS) {
+    isi = `<b>Pasang di iPhone/iPad</b><span>Di Safari, ketuk tombol <b>Bagikan</b> <span class="inst-share">${ikonBagikan}</span>, gulir ke bawah, pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.</span>`;
+  } else if (isAndroid) {
+    isi = `<b>Pasang di Android</b><span>Ketuk menu <b>⋮</b> di kanan atas Chrome, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</span>`;
+  } else if (lengkap) {
+    isi = '<b>Pasang di komputer</b><span>Klik ikon instal di kolom alamat Chrome/Edge, atau buka alamat ini di HP untuk memasangnya.</span>';
+  } else return '';
+  return `<div class="inst"><div class="inst-ic">${I.phone}</div><div class="inst-tx">${isi}</div>${tutup}</div>`;
+}
+
+function pasangHandlerInstall(root, sesudah) {
+  root.querySelectorAll('[data-inst]').forEach((b) => {
+    b.onclick = async () => {
+      const a = b.dataset.inst;
+      if (a === 'pasang' && S.installEvt) {
+        S.installEvt.prompt();
+        const { outcome } = await S.installEvt.userChoice;
+        S.installEvt = null;
+        if (outcome === 'accepted') toast('Aplikasi sedang dipasang', 'ok');
+      } else if (a === 'tutup') {
+        localStorage.setItem('installTutup', String(Date.now()));
+      } else if (a === 'salin') {
+        const url = location.href.split('?')[0];
+        try { await navigator.clipboard.writeText(url); toast('Alamat disalin, tempel di Chrome/Safari', 'ok'); } catch { toast(url); }
+        return;
+      }
+      sesudah();
+    };
+  });
+}
+
+function renderInstallBanner() {
+  const slot = $('#installSlot');
+  if (!slot) return;
+  const tutup = +localStorage.getItem('installTutup') || 0;
+  const sembunyi = Date.now() - tutup < 3 * 864e5 && !S.installEvt;
+  slot.innerHTML = sembunyi ? '' : htmlInstall(false);
+  pasangHandlerInstall(slot, renderInstallBanner);
+}
+
 // ================================================================== BOOT
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   S.installEvt = e;
-  if (S.tab === 'setelan' && !S.view) renderSetelan();
+  if (S.view) return;
+  if (S.tab === 'setelan') renderSetelan();
+  else renderInstallBanner();
 });
+window.addEventListener('appinstalled', () => {
+  S.installEvt = null;
+  toast('Aplikasi terpasang di layar utama', 'ok');
+  renderInstallBanner();
+});
+
 
 function daftarSW() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
@@ -1335,17 +1451,15 @@ async function boot() {
     S.settings = { ...DEFAULT_SETTINGS, ...(stored || {}), opts: { ...DEFAULT_SETTINGS.opts, ...(stored?.opts || {}) } };
     applyTheme();
     await loadAll();
-    if (!S.kantor.length) {
-      for (const k of KANTOR_AWAL) await db.put('kantor', k);
-      await loadAll();
-    } else {
-      // Lengkapi zona waktu kantor bawaan dari versi sebelumnya
-      let ubah = false;
-      for (const k of S.kantor) {
-        const awal = KANTOR_AWAL.find((x) => x.id === k.id);
-        if (!k.tz && awal) { await db.put('kantor', { ...k, tz: awal.tz }); ubah = true; }
+    if ((S.settings.seedVersi || 0) < SEED_VERSI) {
+      // Tambahkan kantor bawaan yang belum ada & lengkapi zona waktu, tanpa menimpa data yang sudah diubah pengguna
+      for (const awal of KANTOR_AWAL) {
+        const k = byId(S.kantor, awal.id);
+        if (!k) await db.put('kantor', awal);
+        else if (!k.tz) await db.put('kantor', { ...k, tz: awal.tz });
       }
-      if (ubah) await loadAll();
+      await saveSettings({ seedVersi: SEED_VERSI });
+      await loadAll();
     }
     S.calc = loadDraft() || newCalc();
     if (S.editId && !byId(S.sounding, S.editId)) S.editId = null;

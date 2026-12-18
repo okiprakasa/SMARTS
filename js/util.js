@@ -212,7 +212,9 @@ export function singkatKantor(k) {
   return String(k || '').toUpperCase()
     .replace('KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI', 'KPPBC')
     .replace('KANTOR PENGAWASAN DAN PELAYANAN BEA CUKAI', 'KPPBC')
-    .replace('TIPE MADYA PABEAN', 'TMP');
+    .replace('KANTOR PELAYANAN UTAMA BEA DAN CUKAI', 'KPU BC')
+    .replace('TIPE MADYA PABEAN', 'TMP')
+    .replace('TIPE MADYA CUKAI', 'TMC');
 }
 /** Kebalikan singkatKantor, untuk kop surat. */
 export function panjangKantor(k) {
@@ -221,7 +223,8 @@ export function panjangKantor(k) {
     .replace(/\bKPU\b/, 'KANTOR PELAYANAN UTAMA')
     .replace(/\bDJBC\b/, 'DIREKTORAT JENDERAL BEA DAN CUKAI')
     .replace(/\bKPPBC\b/, 'KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI')
-    .replace(/\bTMP\b/, 'TIPE MADYA PABEAN');
+    .replace(/\bTMP\b/, 'TIPE MADYA PABEAN')
+    .replace(/\bTMC\b/, 'TIPE MADYA CUKAI');
 }
 
 export function debounce(fn, ms = 300) {

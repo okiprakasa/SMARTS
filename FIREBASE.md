@@ -42,7 +42,7 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
 
 1. Menu **Settings** (ikon roda gigi) → **Project settings** → tab **General** → gulir ke bagian **Your apps**
    → ketuk ikon **Web** (`</>`). (Bisa juga dari **Project Overview** → **+ Add app** → **Web**.)
-2. App nickname: `Sounding Calculator PWA`. **Jangan** centang *Also set up Firebase Hosting* → **Register app**.
+2. App nickname: `SMARTS`. **Jangan** centang *Also set up Firebase Hosting* → **Register app**.
 3. Pada langkah *Add Firebase SDK* pilih **Use a `<script>` tag** atau **npm** (sama saja), lalu salin bagian
    `const firebaseConfig = { apiKey: …, authDomain: …, projectId: …, storageBucket: …, messagingSenderId: …, appId: … };`
    → **Continue to console**.

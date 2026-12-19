@@ -10,7 +10,7 @@ export function htmlPanduan() {
   <div class="card pd-hero">
     <div class="pd-hero-pic">${demo}</div>
     <div>
-      <h2>Panduan Sounding Calculator</h2>
+      <h2>Panduan SMARTS</h2>
       <p class="small muted">Pelajari dasar sounding tangki timbun dan cara membuat Laporan Hitung serta BA langsung dari HP. Ketuk setiap judul untuk membuka.</p>
     </div>
   </div>

@@ -1,4 +1,4 @@
-# Sounding Calculator (PWA)
+# SMARTS — Sounding Mobile Apps Report & Sampling (PWA)
 
 Versi web progresif dari aplikasi Android **SMARTS – Sounding Mobile Apps Report & Sampling**.
 Menghitung barang curah dalam tangki timbun dan langsung menghasilkan:

@@ -1,4 +1,4 @@
-// Sounding Calculator PWA — antarmuka utama.
+// SMARTS (Sounding Mobile Apps Report & Sampling) PWA — antarmuka utama.
 import { db, mintaPersisten, STORES } from './db.js';
 import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI } from './seed.js';
 import { svgTangki, panelTabel, catatanViz } from './viz.js';
@@ -12,7 +12,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.2.9';
+export const APP_VERSION = '2.3.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1217,7 +1217,7 @@ function renderSetelan() {
           <li>PMK 112/PMK.03/2022 s.t.d.d. PMK 136/2023: NPWP 16 digit &amp; NITKU</li>
         </ul>
         <p>Selalu cocokkan format BA dengan lampiran peraturan yang berlaku di kantor Anda. Nama kantor, kanwil, dan format nomor dapat diubah di menu Master &gt; Kantor.</p></details>
-      <p class="tiny muted" style="margin-top:10px">Sounding Calculator PWA v${APP_VERSION}. Dikembangkan dari aplikasi Android "SMARTS — Sounding Mobile Apps Report &amp; Sampling".</p>
+      <p class="tiny muted" style="margin-top:10px"><b>SMARTS</b> — Sounding Mobile Apps Report &amp; Sampling, versi ${APP_VERSION} (PWA). Dikembangkan dari aplikasi Android SMARTS.</p>
     </div>`;
 
   $('#selProfil')?.addEventListener('change', async (e) => { await saveSettings({ profilId: e.target.value }); renderSetelan(); });
@@ -1247,7 +1247,7 @@ function renderSetelan() {
     const name = `cadangan-sounding-${todayIso()}.json`;
     const file = new File([blob], name, { type: 'application/json' });
     if (navigator.canShare?.({ files: [file] }) && /android|iphone|ipad/i.test(navigator.userAgent)) {
-      try { await navigator.share({ files: [file], title: 'Cadangan Sounding Calculator' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      try { await navigator.share({ files: [file], title: 'Cadangan SMARTS' }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name; a.click();
@@ -1295,7 +1295,7 @@ function renderSetelan() {
 function renderOnboarding() {
   S.diOnboarding = true;
   $('#tabbar').classList.add('hidden');
-  setTopbar('Sounding Calculator', 'Selamat datang');
+  setTopbar('SMARTS', 'Selamat datang');
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Selamat Datang</h2>
       <p>Hitung muatan barang curah dari hasil sounding tangki dan terbitkan Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh — tanpa internet.</p></div>
@@ -1434,9 +1434,9 @@ function htmlInstall(lengkap = false) {
 function bukaPetunjukPasang() {
   sheet({
     title: 'Pasang Aplikasi',
-    body: `<div class="lk-hero"><img src="icons/icon-192.png" alt=""><div><b>Sounding Calculator</b><span>Layar penuh · bisa offline</span></div></div>
+    body: `<div class="lk-hero"><img src="icons/icon-192.png" alt=""><div><b>SMARTS</b><span>Sounding Mobile Apps Report &amp; Sampling</span></div></div>
       ${htmlLangkahPasang()}
-      <p class="tiny muted" style="margin:16px 2px 0">Setelah terpasang, buka aplikasi dari ikon <b>Sounding Calculator</b> di layar utama.</p>`,
+      <p class="tiny muted" style="margin:16px 2px 0">Setelah terpasang, buka aplikasi dari ikon <b>SMARTS</b> di layar utama.</p>`,
     foot: isInApp ? '<button class="btn block" data-inst="salin">Salin alamat aplikasi</button>' : '<button class="btn block" data-close>Mengerti</button>',
     onMount: (el) => pasangHandlerInstall(el, () => {}),
   });
@@ -1494,7 +1494,7 @@ function sembunyikanNavigasi() {
 
 function renderMemuat(teks) {
   sembunyikanNavigasi();
-  setTopbar('Sounding Calculator', teks);
+  setTopbar('SMARTS', teks);
   main().innerHTML = `<div class="loading"><div class="spinner"></div><p>${esc(teks)}</p></div>`;
 }
 
@@ -1504,7 +1504,7 @@ const cekPassword = (pw) => (pw.length < 8 ? 'Password minimal 8 karakter.'
 function renderLogin(mode = 'masuk', pesan = '') {
   sembunyikanNavigasi();
   const daftar = mode === 'daftar';
-  setTopbar('Sounding Calculator', daftar ? 'Buat akun baru' : 'Masuk ke akun Anda');
+  setTopbar('SMARTS', 'Sounding Mobile Apps Report & Sampling');
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
       <p>Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat. Tetap bisa dipakai offline.</p></div>
@@ -1559,7 +1559,7 @@ function renderLogin(mode = 'masuk', pesan = '') {
 
 function renderVerifikasi(user) {
   sembunyikanNavigasi();
-  setTopbar('Sounding Calculator', 'Verifikasi email');
+  setTopbar('SMARTS', 'Verifikasi email');
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Verifikasi Email</h2>
       <p>Kami mengirim tautan verifikasi ke <b>${esc(user.email)}</b>. Buka email tersebut (cek juga folder <b>Spam</b>), ketuk tautannya, lalu kembali ke sini.</p></div>
@@ -1592,7 +1592,7 @@ function renderVerifikasi(user) {
 
 function renderDitolak() {
   sembunyikanNavigasi();
-  setTopbar('Sounding Calculator', 'Akses ditolak server');
+  setTopbar('SMARTS', 'Akses ditolak server');
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2 id="dtJudul">Memeriksa Akses…</h2>
       <p id="dtTeks">Akun <b>${esc(S.akun?.email || '')}</b> ditolak saat mengakses database. Sedang mencari penyebabnya…</p></div>

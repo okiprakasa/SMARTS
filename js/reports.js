@@ -1,11 +1,12 @@
 // Tata letak dokumen PDF:
-//  1. Laporan Hitung Barang Curah (per sounding, dengan QR Code verifikasi)
+//  1. Laporan Hitung Barang Curah (per sounding, dengan QR Code tautan ke laporan versi web)
 //  2. Berita Acara Pemeriksaan Fisik sebelum Pengajuan PEB dalam Bentuk Curah
 //     (+ Lembar Lanjutan bila lebih dari 1 tangki/pasangan sounding)
 //  3. Berita Acara Pengambilan Contoh Barang
 
 import { PdfDoc, wrap, textWidth, loadJpeg } from './pdf.js';
 import { qrEncode } from './qr.js';
+import { tautanLaporan } from './tautan.js';
 import {
   fmt, fmtRaw, kgm, waktuPanjang, tglPanjang, parseLocal, HARI, BULAN, terbilang,
   nipSpasi, formatNpwp, singkatKantor, panjangKantor,
@@ -171,13 +172,19 @@ export async function pdfLaporanHitung(s) {
   doc.text(s.penggunaJasa?.jabatan || '', xL, y, { size: 11 });
   doc.text(`NIP ${nipSpasi(s.pegawai?.nip)}`, xR, y, { size: 11 });
 
-  // QR verifikasi
-  const qrSize = 92;
-  const qy = Math.max(y + 24, doc.H - qrSize - 40);
-  try {
-    doc.qr(qrEncode(isiQr(s), 'L'), W / 2 - qrSize / 2, qy, qrSize);
-    doc.text('Pindai QR untuk melihat ringkasan data perhitungan', W / 2, qy + qrSize + 8, { size: 7.5, align: 'center' });
-  } catch { /* data QR terlalu panjang: lewati */ }
+  // QR: tautan ke laporan versi web (data ada di dalam tautan). Bila gagal, kembali ke ringkasan teks.
+  const qrSize = 116;
+  const qy = Math.max(y + 20, doc.H - qrSize - 40);
+  let qr = null;
+  let caption = 'Pindai QR untuk membuka laporan ini versi web';
+  try { qr = qrEncode(await tautanLaporan(s), 'L'); } catch (e) { console.warn('QR tautan', e); }
+  if (!qr) {
+    try { qr = qrEncode(isiQr(s), 'L'); caption = 'Pindai QR untuk melihat ringkasan data perhitungan'; } catch { /* terlalu panjang */ }
+  }
+  if (qr) {
+    doc.qr(qr, W / 2 - qrSize / 2, qy, qrSize);
+    doc.text(caption, W / 2, qy + qrSize + 8, { size: 7.5, align: 'center' });
+  }
 
   return doc;
 }

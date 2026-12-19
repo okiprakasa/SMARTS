@@ -497,3 +497,25 @@ path.vz-outline[fill] { fill-opacity: 1; }
   .resultbar .btn { padding: 8px 14px; font-size: 15px; gap: 6px; }
 }
 @media (max-width: 350px) { .resultbar .r-value { font-size: 20px; } }
+
+/* ---------------------------------------------------------------- laporan web (lihat.html) */
+main.lihat { padding-bottom: calc(var(--safe-b) + 28px); }
+.lihat-hero { background: var(--primary); color: #fff; border-radius: var(--radius); padding: 16px 18px; margin-bottom: 12px; box-shadow: var(--shadow); }
+:root[data-theme="dark"] .lihat-hero { background: #1b3a66; }
+.lihat-label { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .8; }
+.lihat-nilai { font-size: 30px; font-weight: 800; line-height: 1.15; margin-top: 2px; }
+.lihat-sub { font-size: 14px; opacity: .9; }
+.lihat-meta { font-size: 14px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, .2); }
+.lihat .detail td:first-child { color: var(--muted); padding-right: 10px; }
+.lihat .detail td:last-child { overflow-wrap: anywhere; }
+.lihat .detail tr.total td { white-space: normal; }
+.lihat .detail tr.total td:first-child { color: var(--primary); }
+.lihat-catatan { text-align: center; margin: 14px 8px 0; line-height: 1.5; }
+@media (max-width: 480px) {
+  .lihat .detail tr { display: block; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .lihat .detail tr:last-child { border-bottom: 0; }
+  .lihat .detail td { display: block; padding: 0; border: 0; text-align: left !important; }
+  .lihat .detail td:first-child { font-size: 13px; padding: 0 0 1px; }
+  .lihat .detail td:last-child { font-size: 16px; overflow-wrap: break-word; }
+  .lihat .detail tr.total td:last-child { font-size: 18px; }
+}

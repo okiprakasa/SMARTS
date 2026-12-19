@@ -13,7 +13,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.2.6';
+export const APP_VERSION = '2.2.7';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1475,7 +1475,7 @@ function renderInstallBanner() {
     slot.innerHTML = bisaPasang() ? htmlChipPasang(false) : '';
   } else {
     const tutup = +localStorage.getItem('installTutup') || 0;
-    const sembunyi = Date.now() - tutup < 3 * 864e5 && !S.installEvt;
+    const sembunyi = Date.now() - tutup < 3 * 864e5;
     slot.innerHTML = sembunyi ? '' : htmlInstall(false);
   }
   pasangHandlerInstall(slot, renderInstallBanner);

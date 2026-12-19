@@ -559,7 +559,6 @@ export const KAMUS = [
   ["Masukkan PIN Laporan BA untuk melanjutkan.", "Enter the BA Report PIN to continue.", "输入 BA 报告 PIN 以继续。"],
   ["Buka", "Open", "打开"],
   ["Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat.", "Your soundings and reports are stored safely in the cloud and synced across all devices.", "您的检尺和报告安全保存在云端并在所有设备间同步。"],
-  ["Tetap bisa dipakai offline.", "Still usable offline.", "离线仍可使用。"],
   ["Cek Keaslian Dokumen", "Check Document Authenticity", "核验文件真伪"],
   ["Tanpa akun, cukup kode dokumen", "No account needed, just the document code", "无需账户，只需输入文件代码"],
   ["Ketik kode di bawah QR Code pada laporan atau berita acara", "Type the code below the QR Code on a report or BA", "输入报告或 BA 上二维码下方的代码"],

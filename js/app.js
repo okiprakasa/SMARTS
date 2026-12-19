@@ -18,7 +18,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.17.0';
+export const APP_VERSION = '2.17.1';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -2593,10 +2593,8 @@ function renderLogin(mode = 'masuk', pesan = '') {
   const daftar = mode === 'daftar';
   setTopbar('Sounding Mobile Apps Report & Sampling', '');
   main().innerHTML = `
-    <div class="login-atas"><span class="tiny muted">Versi ${APP_VERSION}</span>${htmlPilihBahasa()}</div>
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
-      <p>Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat.</p>
-      <p>Tetap bisa dipakai offline.</p></div>
+      <p>Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat.</p></div>
     <div class="card auth">
       <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
       ${pesan ? `<div class="alert err">${I.warn}<span>${esc(pesan)}</span></div>` : ''}
@@ -2612,12 +2610,15 @@ function renderLogin(mode = 'masuk', pesan = '') {
     </div>
     ${daftar ? '<div class="tiny muted login-catatan"><p>Gunakan email pribadi (mis. Gmail).</p><p>Setelah mendaftar, buka tautan verifikasi yang dikirim ke email Anda.</p></div>' : ''}
     <div class="login-cek">${htmlCekKeaslian('Tanpa akun, cukup kode dokumen')}</div>`;
-  slotInstall();
-  $('#segBahasa').onclick = async (e) => {
+  if (!daftar) slotInstall(); // formulir Daftar lebih panjang: ajakan memasang cukup di tab Masuk
+  main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">
+      <div class="login-bahasa" id="loginBahasa" role="group" aria-label="Bahasa">${BAHASA.map(([v, l]) => `<button type="button" data-v="${v}" lang="${v}" aria-pressed="${bahasa() === v}">${l}</button>`).join('')}</div>
+      <span>Versi ${APP_VERSION}</span></footer>`);
+  $('#loginBahasa').onclick = async (e) => {
     const b = e.target.closest('button[data-v]');
     if (!b) return;
     await gantiBahasa(b.dataset.v); // isian email & password tidak hilang
-    $$('#segBahasa button').forEach((x) => x.classList.toggle('active', x === b));
+    $$('#loginBahasa button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === bahasa()));
   };
   const f = $('#fAuth');
   const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span></div>` : ''; };

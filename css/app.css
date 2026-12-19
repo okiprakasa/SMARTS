@@ -558,6 +558,18 @@ main:has(#fAuth) .inst-bawah { margin: 8px auto 0; }
 :root.tinggi-700 main:has(#fAuth) .welcome { padding-top: 0; }
 :root.tinggi-700 .login-fitur { display: none; } /* layar sangat pendek: formulir & tautan didahulukan */
 :root.tinggi-700 .login-cek .pd-link { min-height: 42px; }
+/* halaman Buat PIN: satu layar tanpa gulir (menu bawah tidak tampil, jadi ruangnya tidak perlu disisakan) */
+main:has(#fWajibPin) { padding-bottom: calc(var(--safe-b) + 8px); min-height: 0 !important; }
+main:has(#fWajibPin) .welcome { padding: 4px 10px 0; }
+main:has(#fWajibPin) .welcome img { width: 56px; height: 56px; border-radius: 16px; }
+main:has(#fWajibPin) .welcome h2 { margin-top: 8px; }
+main:has(#fWajibPin) .welcome p { font-size: 14px; line-height: 1.4; }
+main:has(#fWajibPin) .auth { margin-top: 12px; }
+:root.tinggi-840 main:has(#fWajibPin) .welcome img { display: none; }
+:root.tinggi-840 main:has(#fWajibPin) .langkah-ke { margin-top: 0; }
+:root.tinggi-700 main:has(#fWajibPin) { padding-top: 6px; }
+:root.tinggi-700 main:has(#fWajibPin) .auth { margin-top: 8px; padding: 10px 14px; gap: 8px; }
+:root.tinggi-700 main:has(#fWajibPin) .auth .alert { margin-top: 0; }
 :root.tinggi-700 #fAuth .input, :root.tinggi-700 #fAuth .btn, :root.tinggi-700 .btn.btn-google { min-height: 46px; padding-top: 8px; padding-bottom: 8px; }
 :root.tinggi-700 .login-kaki { padding-top: 2px; }
 /* isi Ketentuan & Kebijakan Privasi */

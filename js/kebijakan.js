@@ -6,7 +6,7 @@
 
 export const VERSI_KEBIJAKAN = '2026-12-19';
 const BERLAKU = '19 Desember 2026';
-export const EMAIL_PENGEMBANG = 'okimatra@kemenkeu.go.id';
+export const EMAIL_PENGEMBANG = 'okiprakasa@gmail.com';
 
 export const KETENTUAN = [
   '<b>Bukan aplikasi resmi.</b> SMARTS adalah alat bantu yang dikembangkan secara pribadi oleh Oki Matra Prakasa. SMARTS bukan aplikasi resmi Direktorat Jenderal Bea dan Cukai (DJBC), tidak mewakili DJBC, dan tidak menggantikan sistem resminya.',

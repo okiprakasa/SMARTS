@@ -38,23 +38,38 @@ export async function muat() {
   // tanpa popupRedirectResolver di sini: skrip apis.google.com untuk login Google baru dimuat saat tombolnya diketuk
   const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] });
   auth.languageCode = 'id';
+  // sisa keluar akun yang belum selesai dibersihkan: bila masih tertahan, sesi ini memakai memori saja
+  const cacheSiap = !localStorage.getItem(KUNCI_BERSIH) || await hapusSisaCache();
   const fs = F.initializeFirestore(app, {
-    localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }),
+    localCache: cacheSiap ? F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) : F.memoryLocalCache(),
   });
   fb = { auth, fs, A, F };
-  if (localStorage.getItem(KUNCI_BERSIH)) await bersihkanCache(); // sisa keluar akun yang belum selesai dibersihkan
   return fb;
 }
 
 const KUNCI_BERSIH = 'bersihkanCloud';
 /**
+ * Hapus sisa cache Firestore SEBELUM Firestore dinyalakan. Jangan memakai clearIndexedDbPersistence di sini: bila tertahan
+ * tab/aplikasi lain, antrean Firestore ikut macet dan semua baca/tulis ke server tidak pernah dijawab (bug 3.3.0: PIN tidak bisa dibuat).
+ * Resolve false bila belum terhapus dalam batas waktu; basis data itu jangan dibuka dulu pada sesi ini.
+ */
+export function hapusSisaCache(ms = 2500) {
+  const nama = `firestore/[DEFAULT]/${FIREBASE_CONFIG.projectId}/main`;
+  const hapus = new Promise((res) => {
+    const q = indexedDB.deleteDatabase(nama);
+    q.onsuccess = () => { localStorage.removeItem(KUNCI_BERSIH); res(true); };
+    q.onerror = () => res(false);
+  });
+  return Promise.race([hapus, jeda(ms).then(() => false)]);
+}
+/**
  * Hapus salinan data Firestore di perangkat. Dibatasi 2,5 detik: browser bisa menahan penghapusan selama masih ada tab lain
  * yang terbuka, dan keluar akun tidak boleh ikut tertahan. Yang belum sempat terhapus diulang saat aplikasi dibuka lagi (muat()).
  */
-async function bersihkanCache({ tutup = false } = {}) {
+async function bersihkanCache() {
   localStorage.setItem(KUNCI_BERSIH, '1');
   const hapus = async () => {
-    if (tutup) await fb.F.terminate(fb.fs);
+    await fb.F.terminate(fb.fs);
     await fb.F.clearIndexedDbPersistence(fb.fs);
     localStorage.removeItem(KUNCI_BERSIH);
   };
@@ -465,6 +480,23 @@ export function kirimPin(rec) {
   lacak(fb.F.setDoc(refPin(), { j: JSON.stringify(rec), u: rec.u }));
 }
 
+/**
+ * Tanya langsung ke server apakah akun ini sudah punya PIN, lewat REST: tidak bergantung pada cache & koneksi langsung
+ * Firestore yang bisa tertahan di sebagian HP. Resolve rekaman PIN atau null; melempar galat bila server tidak menjawab/menolak.
+ */
+export async function ambilPin() {
+  const u = wajibOnline();
+  const minta = async () => {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/users/${u.uid}/meta/pin`,
+      { headers: { Authorization: `Bearer ${await u.getIdToken()}` }, cache: 'no-store' });
+    if (r.status === 404) return null;
+    if (!r.ok) throw Object.assign(new Error(`Server menolak (${r.status})`), { code: r.status === 403 ? 'permission-denied' : 'unavailable' });
+    const j = (await r.json()).fields?.j?.stringValue;
+    return j ? JSON.parse(j) : null;
+  };
+  return batasWaktu(minta());
+}
+
 /** Daftarkan identitas pemilik akun bila belum ada. Resolve identitas yang berlaku di server, atau null bila tanpa akun/offline. */
 export async function daftarkanIdentitas(ident) {
   if (!uidAktif || !fb || !navigator.onLine) return null;
@@ -592,7 +624,7 @@ export async function hapusAkun() {
   }
   await fb.A.deleteUser(u);
   kosongkanCatatan();
-  await bersihkanCache({ tutup: true });
+  await bersihkanCache();
 }
 
 export function berhenti() {
@@ -617,6 +649,6 @@ export async function keluar({ paksa = false } = {}) {
   berhenti();
   if (u && navigator.onLine) await Promise.race([fb.F.deleteDoc(refMeta(u.uid, `perangkat_${idPerangkat()}`)).catch(() => {}), jeda(3000)]);
   await fb.A.signOut(fb.auth);
-  await bersihkanCache({ tutup: true });
+  await bersihkanCache();
   return true;
 }

@@ -4,6 +4,11 @@
 // Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
 
 export const RIWAYAT = [
+  { v: '3.3.1', tgl: '2026-12-19', poin: [
+    'Perbaikan: PIN tidak bisa dibuat dan muncul "Belum tersambung ke server" padahal HP sedang online.',
+    'Halaman Buat PIN kini muat satu layar, tidak perlu digulir.',
+    'Email pengembang untuk Masukan & Lapor Bug diganti ke okiprakasa@gmail.com.',
+  ] },
   { v: '3.3.0', tgl: '2026-12-19', poin: [
     'Nama dan NIP yang pertama didaftarkan kini terikat ke email akun dan tidak bisa diubah. Golongan, jabatan, dan kantor tetap bisa diubah.',
     'Profil Anda tidak bisa dihapus dari Data Master atau diganti ke petugas lain. Data petugas lain tetap bisa ditambah, diubah, dan dihapus.',

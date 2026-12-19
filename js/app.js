@@ -27,7 +27,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.3.0';
+export const APP_VERSION = '3.3.1';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -2919,7 +2919,7 @@ function renderWajibPin() {
   const pesan = pesanLembar($('#wpMsg'));
   const salah = (id, t) => { pesan(esc(t)); $('#' + id).focus(); };
   hanyaAngka(f);
-  $('#wpBaru').focus();
+  $('#wpBaru').focus({ preventScroll: true });
   $('#btnKeluarP').onclick = () => keluarAkun();
   f.onsubmit = async (e) => {
     e.preventDefault();
@@ -2930,9 +2930,19 @@ function renderWajibPin() {
     if (ep) return salah('wpBaru', ep);
     if (baru !== $('#wpUlang').value) return salah('wpUlang', 'Ulangi PIN baru tidak sama.');
     // tanpa jawaban server, PIN yang mungkin sudah ada di akun ini bisa tertimpa
-    if (!S.pinDicek) return pesan('Belum tersambung ke server. Periksa koneksi internet, lalu coba lagi.');
     btn.disabled = true; btn.textContent = 'Memproses…';
     try {
+      if (!S.pinDicek) {
+        let ada;
+        try { ada = await sync.ambilPin(); } catch (err) {
+          if (err?.code === 'permission-denied') throw err;
+          console.warn('cek PIN', err);
+          throw new Error('Belum tersambung ke server. Periksa koneksi internet, lalu coba lagi.');
+        }
+        if (!f.isConnected) return; // server keburu menjawab lewat sinkronisasi dan layarnya sudah berganti
+        await terimaPin(ada, true);
+        if (ada) { toast('Akun ini sudah punya PIN. Pakai PIN yang lama.'); await lanjutApp(); return; }
+      }
       await simpanPin(baru);
       toast('PIN dibuat', 'ok');
       if (S.bioBisa && !S.bio) tawarkanBiometrik(); else await lanjutApp();

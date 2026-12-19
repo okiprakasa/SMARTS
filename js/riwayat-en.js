@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.5.1': [
+    "Tidier Sounding cards: the date is no longer repeated (it is already on the badge at the left), and the measurement time moved into the row with liquid height and temperature, so it no longer collides with the check code. The method label (Interpolation/Fraction) was removed from the card; it is still in the Calculation Report and still searchable.",
+    "The check code now has its own row at the bottom of Sounding and BA Report cards, easy to read and tap to copy. A code that is no longer valid is no longer struck through: its row turns orange and says \"Reprint needed\" (tap to copy the old code).",
+    "BA Report cards: the date line that repeated the badge was removed to keep the card compact.",
+    "A softer date badge (no dark band on top), so the top of the card feels less stiff.",
+  ],
   '3.5.0': [
     'New: Product Types master data (Data Master › Product Types): name, physical form, and a density range with its temperature. One tap fills in examples for CPO, Olein, and Stearin.',
     'Calculator: pick a product type under Density to see the normal density range at the liquid temperature. It is only a comparison: the density used in the calculation is always the one you enter.',

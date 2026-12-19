@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.5.1', tgl: '2026-12-20', poin: [
+    "Kartu Sounding lebih rapi: tanggal tidak lagi diulang (sudah ada di lencana kiri), jam pengukuran pindah ke deretan bersama tinggi dan suhu cairan, sehingga tidak lagi bertabrakan dengan kode cek. Tulisan metode (Interpolasi/Fraksi) dihapus dari kartu; tetap ada di Laporan Hitung dan tetap bisa dicari.",
+    "Kode cek kini satu baris sendiri di bawah kartu Sounding dan Laporan BA, mudah dibaca dan diketuk untuk disalin. Kode yang sudah tidak berlaku tidak lagi dicoret: barisnya berwarna oranye bertuliskan \"Perlu cetak ulang\" (ketuk untuk menyalin kode lamanya).",
+    "Kartu Laporan BA: baris tanggal yang sama dengan lencana dihapus agar kartu lebih ringkas.",
+    "Lencana tanggal lebih lembut (tanpa pita gelap di atas) sehingga bagian atas kartu tidak terasa kaku.",
+  ] },
   { v: '3.5.0', tgl: '2026-12-20', poin: [
     'Baru: data master Jenis Barang (Data Master › Jenis Barang): nama, bentuk fisik, serta rentang density dan suhunya. Sekali ketuk untuk mengisi contoh CPO, Olein, dan Stearin.',
     'Kalkulator: pilih jenis barang di bawah Density untuk melihat rentang density yang wajar pada suhu cairan. Hanya pembanding: density yang dipakai menghitung tetap yang Anda isi.',

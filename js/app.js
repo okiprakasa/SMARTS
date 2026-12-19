@@ -30,7 +30,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.5.0';
+export const APP_VERSION = '3.5.1';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1188,14 +1188,18 @@ function renderIsiData() {
   pasangFab(isS ? `${I.plus} Sounding Baru` : `${I.plus} Buat Laporan BA`, () => (isS ? go('hitung') : bukaLapForm()));
 }
 
-/** Kode cek dokumen (QR) di kartu daftar; dicoret bila datanya sudah berubah sejak dicetak. */
+/** Kode cek dokumen (QR) di kartu daftar: satu baris sendiri di bawah kartu agar tidak berebut tempat dengan isi lain.
+ *  Bila datanya sudah berubah sejak dicetak, baris jadi oranye "Data berubah, cetak ulang" (tanpa coretan agar tetap terbaca). */
 function htmlKode(v) {
   if (!v?.kode) return '';
-  const isi = `${v.usang ? 'Kode lama, cetak ulang' : 'Kode cek'}<b>${esc(kodeTampil(v.kode))}</b>`;
-  // Setelan "Salin kode cek sekali ketuk": kode jadi tombol; bila mati, teksnya bisa dipilih manual seperti biasa
+  const kode = esc(kodeTampil(v.kode));
+  const isi = v.usang
+    ? `${I.warn}<span class="ik-lbl">Perlu cetak ulang</span><span class="ik-kode">${kode}</span>`
+    : `<span class="ik-lbl">Kode cek</span><b class="ik-kode">${kode}</b>`;
+  // Setelan "Salin kode cek sekali ketuk": baris jadi tombol; bila mati, teksnya bisa dipilih manual seperti biasa
   return S.settings.salinKode
-    ? `<button type="button" class="item-kode bisa-salin ${v.usang ? 'usang' : ''}" data-a="salinKode" data-kode="${esc(kodeTampil(v.kode))}" title="Ketuk untuk menyalin">${isi}<span class="salin-ic">${I.copy}</span></button>`
-    : `<span class="item-kode ${v.usang ? 'usang' : ''}">${isi}</span>`;
+    ? `<button type="button" class="item-kode bisa-salin ${v.usang ? 'usang' : ''}" data-a="salinKode" data-kode="${kode}" title="Ketuk untuk menyalin">${isi}<span class="salin-ic">${I.copy}</span></button>`
+    : `<div class="item-kode ${v.usang ? 'usang' : ''}">${isi}</div>`;
 }
 /** Salin teks ke clipboard; cadangan execCommand untuk browser lama / browser di dalam aplikasi. */
 async function salinTeks(teks) {
@@ -1230,11 +1234,13 @@ function lencanaTgl(iso) {
   const libur = d.getDay() === 0 ? ' minggu' : '';
   return `<div class="it-tgl${libur}" data-tetap title="${esc(d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}"><small>${esc(hari)}</small><b>${d.getDate()}</b><small>${esc(bln)}</small></div>`;
 }
-/** Tinggi & suhu cairan di kartu sounding: membedakan sounding awal/akhir tangki yang sama sekilas. */
+/** Jam, tinggi & suhu cairan di kartu sounding: membedakan sounding awal/akhir tangki yang sama sekilas.
+ *  Tanggal tidak diulang (sudah di lencana kiri); metode hitung tidak ditampilkan (ada di Laporan Hitung, tetap bisa dicari). */
 function ukurSounding(s) {
   const h = s.hasil || {};
-  const isi = [isNum(h.tinggiRata) ? `<span>${I.tinggi}${fmt(h.tinggiRata, S.settings.opts.desTinggi)} mm</span>` : '', isNum(h.suhuRata) ? `<span>${I.suhu}${fmt(h.suhuRata, S.settings.opts.desSuhu)} °C</span>` : ''].filter(Boolean);
-  return `<div class="it-ukur">${isi.join('')}<small>${s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi'}</small></div>`;
+  const p = parseLocal(s.waktu);
+  const isi = [p ? `<span class="jam" title="${esc(waktuPendek(s.waktu, s.tz))}">${I.jam}${p.hh}.${p.mi}</span>` : '', isNum(h.tinggiRata) ? `<span>${I.tinggi}${fmt(h.tinggiRata, S.settings.opts.desTinggi)} mm</span>` : '', isNum(h.suhuRata) ? `<span>${I.suhu}${fmt(h.suhuRata, S.settings.opts.desSuhu)} °C</span>` : ''].filter(Boolean);
+  return `<div class="it-ukur">${isi.join('')}</div>`;
 }
 const cariKode = (v) => (v?.kode ? [kodeTampil(v.kode), v.kode] : []);
 
@@ -1251,11 +1257,11 @@ function renderList() {
       <div class="item" data-id="${s.id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
         <div class="item-head ada-tgl">${lencanaTgl(s.waktu)}
           <div><div class="item-title">Tangki ${esc(s.noTangki)}</div>
-            <div class="it-pt">${esc(s.perusahaan?.nama || '-')}</div>
-            ${barisMeta(I.jam, esc(waktuPendek(s.waktu, s.tz)), 'utuh')}</div>
-          <div class="item-value">${kgm(s.hasil.massaMT)} KGM<small>${fmt(s.hasil.massaMT, 3)} MT</small>${htmlKode(s.verifikasi)}</div>
+            <div class="it-pt">${esc(s.perusahaan?.nama || '-')}</div></div>
+          <div class="item-value">${kgm(s.hasil.massaMT)} KGM<small>${fmt(s.hasil.massaMT, 3)} MT</small></div>
         </div>
         ${ukurSounding(s)}
+        ${htmlKode(s.verifikasi)}
         <div class="item-actions">
           <button class="btn sm secondary" data-a="pdfS" data-id="${s.id}">${I.pdf} Laporan Hitung</button>
           <button class="icon-btn" data-a="editS" data-id="${s.id}" title="Edit" aria-label="Edit">${I.edit}</button>
@@ -1276,13 +1282,11 @@ function renderList() {
       return `<div class="item" data-id="${r.id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
         <div class="item-title item-nomor">${r.noBaPfp ? esc(r.noBaPfp).replace(/-/g, '\u2011').replace('/', '/<wbr>') : '<span class="badge badge-tunggu">Menunggu nomor BA</span>'}</div>
         <div class="item-head ada-tgl">${lencanaTgl(r.tglBaPfp)}
-          <div><div class="it-pt">${esc(s0?.perusahaan?.nama || '-')}</div>
-            ${barisMeta(I.kalender, esc(tglPanjang(r.tglBaPfp)))}
-            ${barisMeta(I.tank, `Tangki ${esc(tangki)}`)}
-            ${barisMeta(I.kotak, esc(r.produk || ''), 'kuat')}
-            ${barisMeta(I.kapal, esc(r.sarkut || ''), 'kapal')}</div>
-          <div class="item-value">${kgm(r.totalMT)} KGM<small>${fmt(r.totalMT, 3)} MT</small>${htmlKode(r.verifikasi)}</div>
+          <div><div class="it-pt">${esc(s0?.perusahaan?.nama || '-')}</div></div>
+          <div class="item-value">${kgm(r.totalMT)} KGM<small>${fmt(r.totalMT, 3)} MT</small></div>
         </div>
+        <div class="it-rinci">${barisMeta(I.tank, `Tangki ${esc(tangki)}`)}${barisMeta(I.kotak, esc(r.produk || ''), 'kuat')}${barisMeta(I.kapal, esc(r.sarkut || ''), 'kapal')}</div>
+        ${htmlKode(r.verifikasi)}
         <div class="item-actions">
           <button class="btn sm secondary" data-a="pdfL" data-id="${r.id}">${I.pdf} Cetak PDF BA</button>
           <button class="icon-btn" data-a="editL" data-id="${r.id}" title="Edit" aria-label="Edit">${I.edit}</button>

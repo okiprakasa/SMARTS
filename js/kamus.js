@@ -166,6 +166,7 @@ export const KAMUS = [
   ["Buat Laporan BA", "Create BA Report", "创建 BA 报告"],
   ["Kode lama, cetak ulang", "Old code, reprint", "旧代码，请重新打印"],
   ["Kode cek", "Check code", "核验码"],
+  ["Perlu cetak ulang", "Reprint needed", "需重新打印"],
   ["Online", "Online", "在线"],
   ["Mengirim", "Sending", "发送中"],
   ["Offline — data tersimpan di perangkat dan dikirim otomatis saat online.", "Offline — data is saved on this device and sent automatically when online.", "离线 — 数据保存在本设备上，联网后自动发送。"],

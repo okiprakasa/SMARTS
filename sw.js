@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v3.1.0';
+const VERSION = 'v3.2.0';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -23,6 +23,11 @@ const ASSETS = [
   './js/viz.js',
   './js/panduan.js',
   './js/istilah.js',
+  './js/isi-istilah.js',
+  './js/abjad.js',
+  './js/latihan.js',
+  './js/soal.js',
+  './js/peraturan.js',
   './js/gerak.js',
   './js/kebijakan.js',
   './js/riwayat.js',

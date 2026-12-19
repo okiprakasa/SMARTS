@@ -40,7 +40,23 @@ export async function muat() {
     localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }),
   });
   fb = { auth, fs, A, F };
+  if (localStorage.getItem(KUNCI_BERSIH)) await bersihkanCache(); // sisa keluar akun yang belum selesai dibersihkan
   return fb;
+}
+
+const KUNCI_BERSIH = 'bersihkanCloud';
+/**
+ * Hapus salinan data Firestore di perangkat. Dibatasi 2,5 detik: browser bisa menahan penghapusan selama masih ada tab lain
+ * yang terbuka, dan keluar akun tidak boleh ikut tertahan. Yang belum sempat terhapus diulang saat aplikasi dibuka lagi (muat()).
+ */
+async function bersihkanCache({ tutup = false } = {}) {
+  localStorage.setItem(KUNCI_BERSIH, '1');
+  const hapus = async () => {
+    if (tutup) await fb.F.terminate(fb.fs);
+    await fb.F.clearIndexedDbPersistence(fb.fs);
+    localStorage.removeItem(KUNCI_BERSIH);
+  };
+  await Promise.race([hapus().catch((e) => console.warn('bersihkan cache', e)), jeda(2500)]);
 }
 
 // ------------------------------------------------------------------ akun
@@ -548,7 +564,7 @@ export async function hapusAkun() {
   }
   await fb.A.deleteUser(u);
   kosongkanCatatan();
-  try { await F.terminate(fs); await F.clearIndexedDbPersistence(fs); } catch (e) { console.warn(e); }
+  await bersihkanCache({ tutup: true });
 }
 
 export function berhenti() {
@@ -573,6 +589,6 @@ export async function keluar({ paksa = false } = {}) {
   berhenti();
   if (u && navigator.onLine) await Promise.race([fb.F.deleteDoc(refMeta(u.uid, `perangkat_${idPerangkat()}`)).catch(() => {}), jeda(3000)]);
   await fb.A.signOut(fb.auth);
-  try { await fb.F.terminate(fb.fs); await fb.F.clearIndexedDbPersistence(fb.fs); } catch (e) { console.warn(e); }
+  await bersihkanCache({ tutup: true });
   return true;
 }

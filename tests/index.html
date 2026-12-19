@@ -26,7 +26,11 @@
     import { KANTOR_AWAL, gabungKantor, namaUnit } from '../js/seed.js';
     import { namaBa, namaFile } from '../js/reports.js';
     import { jsonBa, dariJsonBa } from '../js/tautan.js';
-    import { ISTILAH, SOAL, SOAL_HITUNG, TERKAIT, KATEGORI, buatSesi } from '../js/istilah.js';
+    import { TERKAIT } from '../js/istilah.js';
+    import { ISTILAH, KATEGORI } from '../js/isi-istilah.js';
+    import { SOAL } from '../js/soal.js';
+    import { SOAL_HITUNG, HITUNGAN, MODE, cocok, buatSesi } from '../js/latihan.js';
+    import { PERATURAN } from '../js/peraturan.js';
     import { KETENTUAN, PRIVASI, DISCLAIMER } from '../js/kebijakan.js';
     import { isiAwalAkhir } from '../js/viz.js';
     import { tr, setBahasa, bahasa } from '../js/bahasa.js';
@@ -218,7 +222,15 @@
 
     // --- bantuan kolom & gambar awal/akhir di form BA
     {
+      const hit = Object.values(HITUNGAN).flat().flatMap((f) => Array.from({ length: 40 }, f));
+      eq('hitungan: jawaban benar diterima (dengan & tanpa titik ribuan)', hit.filter((s) => !cocok(fmt(s.jawab, s.des), s) || !cocok(String(s.jawab).replace('.', ','), s)).map((s) => s.jenis), []);
+      eq('hitungan: jawaban meleset 1% ditolak', hit.filter((s) => s.jenis !== 'Faktor koreksi' && cocok(String(s.jawab * 1.01 + s.tol).replace('.', ','), s)).map((s) => s.jenis), []);
+      eq('hitungan: langkah terakhir memuat jawabannya', hit.filter((s) => !s.langkah.join(' ').includes('<b>')).map((s) => s.jenis), []);
+      eq('hitungan: rujukan istilah ada', hit.flatMap((s) => [...s.langkah.join(' ').matchAll(/\{([^|}]*)\|/g)].map((m) => m[1])).filter((id) => !ISTILAH[id]), []);
+      eq('latihan: setiap jenis 10 soal', MODE.map(([k]) => buatSesi(k).soal.length), [10, 10, 10]);
+      eq('peraturan: tautan https & isi lengkap', PERATURAN.filter((p) => [p.pdf, p.laman].some((u) => u && !u.startsWith('https://')) || !p.laman || !p.guna || !p.status || !p.sumber).map((p) => p.no), []);
       const ada = new Set(KAMUS.map((r) => r[0]));
+      eq('peraturan: ada di kamus', PERATURAN.flatMap((p) => [p.guna, p.status, p.sumber]).filter((x) => !ada.has(x)), []);
       eq('bantuan: semua teks ada di kamus', Object.values(BANTUAN).flatMap((b) => [b.j, b.h, b.apa, b.cari, b.awas]).filter((x) => x && !ada.has(x)), []);
       eq('gambar awal/akhir sebanding berat', isiAwalAkhir(1000, 200).map((x) => round(x, 3)), [0.85, 0.17]);
       eq('gambar akhir kosong', isiAwalAkhir(1000, 0), [0.85, 0]);
@@ -245,7 +257,15 @@
       eq('latihan: 4 jawaban berbeda', [...SOAL, ...Array.from({ length: 60 }, (_, i) => SOAL_HITUNG[i % SOAL_HITUNG.length]())].filter((x) => new Set(x[1]).size !== 4).map((x) => x[0]), []);
       const ses = buatSesi();
       eq('latihan: 10 soal, satu jawaban benar', [ses.soal.length, ses.soal.every((x) => x.pil.filter((p) => p.benar).length === 1)], [10, true]);
+      const hit = Object.values(HITUNGAN).flat().flatMap((f) => Array.from({ length: 40 }, f));
+      eq('hitungan: jawaban benar diterima (dengan & tanpa titik ribuan)', hit.filter((s) => !cocok(fmt(s.jawab, s.des), s) || !cocok(String(s.jawab).replace('.', ','), s)).map((s) => s.jenis), []);
+      eq('hitungan: jawaban meleset 1% ditolak', hit.filter((s) => s.jenis !== 'Faktor koreksi' && cocok(String(s.jawab * 1.01 + s.tol).replace('.', ','), s)).map((s) => s.jenis), []);
+      eq('hitungan: langkah terakhir memuat jawabannya', hit.filter((s) => !s.langkah.join(' ').includes('<b>')).map((s) => s.jenis), []);
+      eq('hitungan: rujukan istilah ada', hit.flatMap((s) => [...s.langkah.join(' ').matchAll(/\{([^|}]*)\|/g)].map((m) => m[1])).filter((id) => !ISTILAH[id]), []);
+      eq('latihan: setiap jenis 10 soal', MODE.map(([k]) => buatSesi(k).soal.length), [10, 10, 10]);
+      eq('peraturan: tautan https & isi lengkap', PERATURAN.filter((p) => [p.pdf, p.laman].some((u) => u && !u.startsWith('https://')) || !p.laman || !p.guna || !p.status || !p.sumber).map((p) => p.no), []);
       const ada = new Set(KAMUS.map((r) => r[0]));
+      eq('peraturan: ada di kamus', PERATURAN.flatMap((p) => [p.guna, p.status, p.sumber]).filter((x) => !ada.has(x)), []);
       eq('kebijakan & daftar periksa ada di kamus', [...KETENTUAN, ...PRIVASI, ...DISCLAIMER, ...PERIKSA.flatMap(([, l]) => l.map((x) => x[1]))].filter((x) => !ada.has(x) && !ada.has(x.replace(/&/g, '&amp;'))), []);
     }
 

@@ -1,6 +1,7 @@
 // Halaman Panduan: pengenalan sounding & cara memakai aplikasi.
 import { svgTangki } from './viz.js';
 import { htmlAsisten } from './asisten.js';
+import { htmlPeraturan } from './peraturan.js';
 
 const sec = (id, judul, isi, buka = false) =>
   `<details class="acc" id="pd-${id}" ${buka ? 'open' : ''}><summary>${judul}</summary><div class="acc-body">${isi}</div></details>`;
@@ -19,8 +20,7 @@ export function htmlPanduan({ tinggi = null } = {}) {
   ${htmlAsisten()}
 
   ${sec('apa', '1. Apa itu sounding?', `
-    <p><b>Sounding</b> adalah pengukuran tinggi cairan di dalam tangki timbun menggunakan <b>pita ukur</b> (sounding tape) berbandul.
-    Pita diturunkan dari <b>lubang ukur</b> (gauge hatch) di atap tangki sampai bandul menyentuh <b>meja ukur</b> (datum plate),
+    <p><b>Sounding</b> adalah pengukuran tinggi cairan di dalam tangki timbun menggunakan <b>sounding tape</b>, yaitu pita ukur dengan pemberat (bandul) di ujungnya. Pita diturunkan dari <b>lubang ukur</b> (gauge hatch) di atap tangki sampai bandul menyentuh <b>meja ukur</b> (datum plate),
     lalu dibaca batas basahnya.</p>
     <p>Tinggi cairan diubah menjadi volume memakai <b>tabel kalibrasi tangki</b> (tabel tera). Volume itu dikoreksi karena dinding
     tangki memuai saat panas, lalu dikalikan <b>density</b> untuk mendapat berat (MT/KGM).</p>
@@ -34,10 +34,10 @@ export function htmlPanduan({ tinggi = null } = {}) {
 
   ${sec('lapangan', '2. Langkah sounding di lapangan', `
     <ol class="pd-steps">
-      <li><b>Siapkan</b> pita ukur berbandul, termometer, botol contoh, alat tulis, dan APD. Pastikan tabel kalibrasi tangki yang benar tersedia.</li>
-      <li><b>Pastikan cairan tenang</b>: tidak sedang dipompa masuk/keluar, kerangan (valve) tertutup.</li>
+      <li><b>Siapkan</b> sounding tape (pita ukur), termometer, botol contoh, alat tulis, dan APD. Pastikan tabel kalibrasi tangki yang benar tersedia.</li>
+      <li><b>Pastikan cairan sudah diam</b>: pompa mati, valve tertutup, dan permukaannya tidak bergelombang.</li>
       <li><b>Ukur tinggi cairan 3 kali</b> (simplo, duplo, triplo) dalam milimeter. Bila selisihnya lebih dari 3 mm, ulangi pengukuran — aplikasi akan memberi peringatan.</li>
-      <li><b>Ukur suhu di 3 titik</b>: atas, tengah, bawah cairan. Turunkan termometer elektronik (atau termometer dalam wadah) lewat lubang ukur ke tiap kedalaman, lalu tunggu angkanya stabil.</li>
+      <li><b>Ukur suhu di 3 titik</b>: atas, tengah, bawah cairan. Turunkan termometer elektronik (atau termometer dalam wadah) lewat gauge hatch (lubang ukur) ke tiap kedalaman, lalu tunggu angkanya stabil.</li>
       <li><b>Ambil contoh barang</b> bila diperlukan, dengan cara yang representatif (lihat bagian 3), lalu catat jumlah/kemasannya untuk BA Pengambilan Contoh.</li>
       <li>Lakukan sounding <b>awal</b> (sebelum muat) dan <b>akhir</b> (sesudah muat). Jumlah barang = hasil awal − hasil akhir.</li>
     </ol>`)}
@@ -55,11 +55,11 @@ export function htmlPanduan({ tinggi = null } = {}) {
 
     <h4 class="pd-sub">Sebelum mengambil</h4>
     <ol class="pd-steps">
-      <li>Teliti dokumen pelengkap pabean dan <b>instruksi pemeriksaan</b>; pastikan barang sesuai dokumen.</li>
+      <li>Periksa dokumen pelengkap pabean dan <b>instruksi pemeriksaan</b>; pastikan barang sesuai dokumen.</li>
       <li>Baca label barang dan <b>MSDS</b>; pahami sifatnya (mudah terbakar, panas, dll.).</li>
       <li>Siapkan alat keselamatan, alat sampling (mis. bottle/zone sampler), dan <b>wadah yang bersih dan kering</b>.</li>
       <li>Minta pemilik barang/kuasanya menyiapkan tangki dan <b>menyaksikan</b> pengambilan.</li>
-      <li>Kenali titik pengambilan (sampling point) yang berlaku. Ambil di tempat yang terlindung dari debu, hujan, dan perubahan suhu.</li>
+      <li>Tentukan sampling point (titik pengambilan contoh). Ambil di tempat yang terlindung dari debu, hujan, dan perubahan suhu.</li>
     </ol>
 
     <h4 class="pd-sub">Tangki silinder vertikal (tangki darat atau tangki kapal)</h4>
@@ -88,8 +88,8 @@ export function htmlPanduan({ tinggi = null } = {}) {
     <h4 class="pd-sub">Tangki mobil, tangki horizontal, dan isotank</h4>
     <p class="small">Caranya sama: barang homogen 5 titik (atas, 3× tengah, bawah), tidak homogen setiap 30 cm (10 cm pada lapisan berbeda).</p>
 
-    <h4 class="pd-sub">Dari pipa penyalur (saat pemompaan)</h4>
-    <p class="small">Atur laju alir agar cukup turbulen. Setelah laju dan tekanan konstan, ambil pada interval waktu tertentu dengan volume sama hingga mencapai jumlah minimal:</p>
+    <h4 class="pd-sub">Dari pipa (saat dipompa)</h4>
+    <p class="small">Atur flow rate agar alirannya cukup deras dan tercampur (turbulen). Setelah flow rate dan tekanan stabil, ambil contoh dengan jeda waktu dan volume yang sama sampai jumlah minimal tercapai:</p>
     <table class="pd-eg">
       <tr><td>Bobot isi tangki ≤ 20 ton</td><td><b>1 L</b></td></tr>
       <tr><td>&gt; 20 s.d. 50 ton</td><td><b>5 L</b></td></tr>
@@ -103,7 +103,7 @@ export function htmlPanduan({ tinggi = null } = {}) {
       <li>Bagian lainnya dari tangki-tangki yang jenis/karakternya sama (warna, bau, bentuk) <b>dicampur hingga homogen</b>, lalu diambil secukupnya untuk uji laboratorium.</li>
       <li>Tuang ke wadah yang bersih, kering, dan <b>tertutup rapat</b>.</li>
       <li>Beri <b>label</b> dan <b>tanda pengaman (segel)</b>. Label memuat: no. &amp; tgl. permohonan, nama barang, bentuk/warna/bau, nama perusahaan, nama/no./tgl. dokumen, nama pemohon, catatan.</li>
-      <li>Simpan terhindar dari cahaya, perubahan suhu, dan kelembapan.</li>
+      <li>Simpan di tempat yang terlindung dari cahaya, perubahan suhu, dan lembap.</li>
       <li>Catat hasilnya di lembar instruksi pemeriksaan, lalu buat <b>BA Pengambilan Contoh Barang</b> (SMARTS membuatnya otomatis sesuai format PER-24 angka 3.7).</li>
     </ol>`)}
 
@@ -174,7 +174,7 @@ export function htmlPanduan({ tinggi = null } = {}) {
       <p><b>Hasil berbeda dengan aplikasi lama?</b><br>Versi lama membulatkan suhu ke 1 °C dan membulatkan berulang kali. Suhu 1 °C masih bisa dipilih di Setelan › Pembulatan, tetapi bertanda Non-API.</p>
       <p><b>Hasil BA negatif?</b><br>Sounding akhir lebih besar dari awal — periksa apakah awal/akhir tertukar.</p>
       <p><b>Nomor BA tidak terisi otomatis?</b><br>Format nomor dibentuk otomatis dari kode kantor. Bila kode kantor Anda belum ada di aplikasi, nomor diketik manual sampai kodenya ditambahkan lewat pembaruan aplikasi.</p>
-      <p><b>Muncul pengingat "Belum sinkron"?</b><br>Ada data yang belum sampai ke server atau laporan yang belum mendapat nomor BA selama 1, 3, atau 7 hari. Sambungkan internet lalu ketuk <b>Sinkronkan</b>. Jangan menghapus data browser atau mencopot aplikasi sebelum sinkron.</p>
+      <p><b>Muncul pengingat "Belum sinkron"?</b><br>Ada data yang belum sampai ke server atau laporan yang belum mendapat nomor BA selama 1, 3, atau 7 hari. Sambungkan internet lalu ketuk <b>Sinkronkan</b>. Jangan menghapus data browser atau meng-uninstall aplikasi sebelum sinkron.</p>
       <p><b>Mengecek keaslian dokumen lain?</b><br>Di halaman hasil pindai QR, ketuk <b>← Cek kode lain</b> lalu ketik kode cek dokumen. Tombol <b>Cetak PDF</b> di halaman itu mencetak laporan seperti aslinya (untuk BA yang QR-nya terbit sejak versi 2.10).</p>
       <p><b>Arti tanda *) di BA Pemeriksaan Fisik?</b><br>Bagian bertanda *) (Data Umum dan Hasil <i>Sounding</i>) diisi bila jumlah barang ditetapkan dengan metode <i>sounding</i> tangki. Bila memakai cara lain (timbangan, flowmeter), bagian itu dikosongkan. Tanda ini sama di halaman pertama dan di Lembar Lanjutan.</p>
       <p><b>Nomor BA dari mana? Kenapa tidak bisa diketik?</b><br>Nomor BA-PFP dan BA-PCB diambil dari register pusat di server (satu urutan per format nomor kantor per tahun), sehingga tidak ada nomor ganda antarpetugas. Nomor terbit saat laporan disimpan. Bila offline, laporan tetap tersimpan dan nomornya terbit otomatis setelah online; PDF yang dicetak sebelum itu belum bernomor dan belum ber-QR. Nomor laporan yang dihapus dicatat BATAL dan tidak dipakai ulang.</p>
@@ -182,22 +182,7 @@ export function htmlPanduan({ tinggi = null } = {}) {
       <p><b>Apa itu Lembar Lanjutan?</b><br>Halaman pertama BA hanya memuat satu tangki. Tangki kedua dan seterusnya dicetak di Lembar Lanjutan (2 tangki per halaman), dan Jumlah Barang di halaman pertama adalah total semua tangki.</p>
     </div>`)}
 
-  ${sec('hukum', '8. Dasar hukum &amp; standar', `
-    <ul>
-      <li><b>PMK 155/PMK.04/2022</b> tentang Ketentuan Kepabeanan di Bidang Ekspor</li>
-      <li><b>PER-9/BC/2023</b> tentang Tata Laksana Kepabeanan di Bidang Ekspor</li>
-      <li><b>PER-08/BC/2020 s.t.d.d. PER-11/BC/2023</b>: pemeriksaan fisik sebelum PEB untuk kelapa sawit, CPO, dan produk turunannya; format BA Pemeriksaan Fisik dalam bentuk curah (Lampiran II huruf D)</li>
-      <li><b>PER-24/BC/2024</b> tentang Petunjuk Teknis Pengambilan Contoh Barang (mencabut PER-22/BC/2016): tata cara sampling minyak dan lemak nabati (Lampiran huruf D) dan format BA Pengambilan Contoh Barang (angka 3.7)</li>
-      <li><b>PMK 112/PMK.03/2022 s.t.d.d. PMK 136/2023</b>: NPWP 16 digit dan NITKU</li>
-    </ul>
-    <p class="small">Peraturan di atas mengatur satuan, tetapi tidak mengatur rumus pembulatan. Untuk itu SMARTS mengacu pada standar internasional pengukuran tangki:</p>
-    <ul>
-      <li><b>API MPMS 3.1A</b>: pengukuran tinggi cairan manual; 3 pembacaan berturut-turut dalam rentang 3 mm, dirata-rata ke 1 mm</li>
-      <li><b>API MPMS 7</b>: pengukuran suhu cairan di tangki (atas, tengah, bawah); resolusi termometer elektronik 0,1 °C</li>
-      <li><b>API MPMS 12.1.1</b>: perhitungan volume tangki darat; faktor koreksi dinding tangki (CTSh) dibulatkan 5 desimal</li>
-      <li><b>Aturan SMARTS (bukan kutipan API)</b>: setiap tahap dibulatkan sekali, setengah ke atas</li>
-    </ul>
-    <p class="tiny muted">Selalu cocokkan dengan peraturan terbaru dan tabel kalibrasi tangki yang berlaku.</p>`)}
+  ${sec('hukum', '8. Peraturan rujukan &amp; standar', htmlPeraturan())}
   `;
 }
 
@@ -245,7 +230,7 @@ export function pasangPanduan(root = document) {
       <tr><th>Titik</th><th>Dari dasar</th><th>Di bawah permukaan</th></tr>
       ${baris('Atas (1×)', t.atas, '#0353a4')}${baris('Tengah (3×)', t.tengah, '#1a8f5a')}${baris('Bawah (1×)', t.bawah, '#c62845')}
     </table>
-    <p class="tiny muted" style="margin:6px 2px 0">Bila tidak homogen: minimal <b>${t.titik30} titik</b> (tiap 30 cm dari permukaan sampai dasar), dirapatkan tiap 10 cm pada lapisan yang berbeda.</p>`;
+    <p class="tiny muted" style="margin:6px 2px 0">Bila tidak homogen: minimal <b>${t.titik30} titik</b> (tiap 30 cm dari permukaan sampai dasar), lebih rapat (tiap 10 cm) pada lapisan yang berbeda.</p>`;
   };
   inp.addEventListener('input', tulis);
   tulis();

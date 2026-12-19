@@ -5,7 +5,7 @@ import { bahasa, tr } from './bahasa.js';
 
 const KB = [
   { t: 'Apa itu sounding?', k: ['sounding', 'pengertian sounding', 'pita ukur', 'gauge hatch'], s: 'apa',
-    a: '<b>Sounding</b> adalah pengukuran tinggi cairan di tangki timbun dengan pita ukur berbandul dari lubang ukur di atap sampai ke meja ukur. Tinggi itu diubah menjadi volume memakai <b>tabel kalibrasi</b>, dikoreksi suhu, lalu dikali <b>density</b> untuk mendapat berat (MT/KGM).' },
+    a: '<b>Sounding</b> adalah pengukuran tinggi cairan di tangki timbun dengan sounding tape (pita ukur) yang diturunkan dari gauge hatch (lubang ukur) di atap sampai ke meja ukur. Tinggi itu diubah menjadi volume memakai <b>tabel kalibrasi</b>, dikoreksi suhu, lalu dikali <b>density</b> untuk mendapat berat (MT/KGM).' },
   { t: 'Latihan dengan data contoh', k: ['contoh data', 'data contoh', 'isi contoh', 'latihan', 'belajar', 'coba coba', 'pemula', 'pertama kali', 'petugas baru', 'mode latihan'], s: 'pakai',
     a: 'Di tab <b>Hitung</b>, ketuk <b>Isi Data Contoh</b>. Semua kolom terisi dan hasilnya langsung tampil. Data latihan <b>tidak bisa disimpan</b>, jadi tidak tercampur dengan data resmi. Ketuk <b>Selesai</b> untuk kembali; isian Anda sebelumnya dipulihkan.' },
   { t: 'Daftar periksa lapangan', k: ['daftar periksa', 'checklist', 'ceklis', 'persiapan', 'peralatan', 'alat yang dibawa', 'sebelum sounding'], s: 'lapangan',
@@ -69,7 +69,7 @@ const KB = [
   { t: 'Barang tidak homogen atau berlapis', k: ['tidak homogen', 'berlapis', 'lapisan', 'dua fase', 'endapan', 'homogen', 'pemanasan', 'aduk'], s: 'sampling',
     a: 'Homogenkan dulu dengan pengadukan dan/atau pemanasan bila memungkinkan. Bila tetap berlapis, ambil contoh setiap <b>minimal 30 cm</b> dari permukaan sampai dasar, dan setiap <b>minimal 10 cm</b> pada lapisan yang berbeda. Volume tiap pengambilan sama, semuanya dicampur menjadi satu contoh.' },
   { t: 'Sampling dari pipa atau flexitank', k: ['pipa', 'pipa penyalur', 'pemompaan', 'flexitank', 'flexibag', 'isotank', 'tangki mobil', 'horizontal'], s: 'sampling',
-    a: '<b>Pipa penyalur</b>: setelah laju alir dan tekanan konstan, ambil pada interval waktu dengan volume sama, minimal 1 L (≤20 ton), 5 L (>20–50 ton), atau 10 L (>50–500 ton). <b>Flexitank</b>: saat pemuatan lewat pipa khusus 30 cm, minimal 5 L. <b>Tangki mobil/horizontal/isotank</b>: cara 5 titik atau tiap 30 cm seperti tangki vertikal.' },
+    a: '<b>Pipa</b>: setelah flow rate dan tekanan stabil, ambil dengan jeda waktu dan volume yang sama, minimal 1 L (≤20 ton), 5 L (>20–50 ton), atau 10 L (>50–500 ton). <b>Flexitank</b>: saat pemuatan lewat pipa khusus 30 cm, minimal 5 L. <b>Tangki mobil/horizontal/isotank</b>: cara 5 titik atau tiap 30 cm seperti tangki vertikal.' },
   { t: 'Setelah sampling: arsip, label, segel', k: ['label', 'label contoh', 'segel', 'tanda pengaman', 'arsip', 'dibagi dua', 'wadah', 'menyimpan contoh', 'simpan contoh', 'laboratorium', 'blbc'], s: 'sampling',
     a: 'Contoh dari setiap tangki <b>dibagi dua</b>: satu untuk <b>arsip</b> petugas, satu lagi dicampur dengan tangki lain yang karakternya sama untuk uji lab. Masukkan ke wadah bersih, kering, tertutup rapat, beri <b>label</b> (no./tgl. permohonan, nama barang, bentuk/warna/bau, perusahaan, dokumen, pemohon) dan <b>segel</b>, simpan jauh dari cahaya dan perubahan suhu, lalu buat BA Pengambilan Contoh Barang.' },
   { t: 'Bagaimana QR verifikasi bekerja?', k: ['qr', 'qr code', 'kode qr', 'verifikasi', 'keaslian', 'asli', 'palsu', 'scan', 'pindai'],
@@ -101,7 +101,7 @@ const KB = [
   { t: 'Menambah pegawai, perusahaan, tangki', k: ['master', 'pegawai', 'petugas', 'perusahaan', 'pengguna jasa', 'tambah data', 'saksi', 'kantor'],
     a: 'Buka tab <b>Laporan</b> › <b>Data Master</b>, pilih jenis data (Petugas BC, Tangki, Perusahaan, Pengguna Jasa), lalu tekan tombol <b>Tambah</b> di bawah. Data kantor sudah tetap dan diperbarui lewat pembaruan aplikasi. Profil Anda (petugas utama) diatur di <b>Setelan › Profil Saya</b>.' },
   { t: 'Dasar peraturan format BA', k: ['peraturan', 'dasar hukum', 'per 11', 'per-11', 'per 24', 'per-24', 'pmk', 'lampiran', 'format ba'],
-    a: '• <b>BA Pemeriksaan Fisik sebelum PEB dalam bentuk curah</b>: PER-11/BC/2023 (perubahan PER-08/BC/2020) Lampiran II huruf D.<br>• <b>BA Pengambilan Contoh Barang</b> dan <b>tata cara sampling</b>: PER-24/BC/2024 (mencabut PER-22/BC/2016), format BA di Lampiran angka 3.7, sampling minyak nabati di Lampiran huruf D.<br>• Ekspor umum: PMK 155/PMK.04/2022 dan PER-9/BC/2023.' },
+    a: '• <b>BA Pemeriksaan Fisik sebelum PEB dalam bentuk curah</b>: PER-11/BC/2023 (perubahan PER-08/BC/2020) Lampiran II huruf D.<br>• <b>BA Pengambilan Contoh Barang</b> dan <b>tata cara sampling</b>: PER-24/BC/2024, format BA di Lampiran angka 3.7, sampling minyak nabati di Lampiran huruf D.<br>• Ekspor umum: PMK 155/PMK.04/2022 dan PER-9/BC/2023.' },
   { t: 'Jenis Barang di BA', k: ['jenis barang', 'nama barang', 'produk', 'identifikasi'],
     a: 'Format BAP curah di lampiran tidak memuat baris Jenis Barang, tetapi Pasal 13 PER-11/BC/2023 menyebut hasil pemeriksaan meliputi jumlah dan identifikasi barang. Baris ini bisa dinyalakan/dimatikan di <b>Setelan › Cantumkan Jenis Barang pada BA</b>.' },
   { t: 'Mode gelap', k: ['gelap', 'dark', 'terang', 'tema', 'warna'],

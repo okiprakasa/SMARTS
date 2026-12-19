@@ -11,7 +11,7 @@ Menghitung barang curah dalam tangki timbun dan langsung menghasilkan:
 - **BA Pengambilan Contoh Barang**, format PER-24/BC/2024 Lampiran angka 3.7
 
 Panduan memuat **Asisten SMARTS**: tanya-jawab berbasis kata kunci (js/asisten.js) yang bekerja offline,
-tanpa layanan AI. Tambah/ubah jawaban di larik `KB` pada berkas itu. Di sebelahnya ada **Istilah** (pop-up bertingkat) dan **Latihan** soal (js/istilah.js).
+tanpa layanan AI. Tambah/ubah jawaban di larik `KB` pada berkas itu. Di sebelahnya ada **Istilah** (pop-up bertingkat, isinya di js/isi-istilah.js) dan **Latihan** (js/latihan.js; soal pengetahuan di js/soal.js, hitungan dibuat acak).
 
 Berjalan 100% offline setelah dibuka sekali, bisa dipasang di Android & iPhone, tanpa server/backend.
 Semua data tersimpan di perangkat (IndexedDB); gunakan menu **Setelan → Cadangkan** secara berkala.
@@ -103,7 +103,11 @@ Empat menu di `URUT_TAB`: **hitung · data · panduan · setelan**, dipindah lew
 | Nomor BA | app.js `nomorBerikut`, `catatNomor`, `penomoranBaru`; kode kantor di seed.js |
 | PDF & nama file PDF | reports.js `pdfLaporanHitung`, `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi` |
-| Panduan / Istilah / Latihan | app.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (rumus di bagian 6), istilah.js (`ISTILAH`, `SOAL`, `SOAL_HITUNG`, `TERKAIT`), asisten.js (`KB`) |
+| Panduan / Istilah / Latihan | app.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (rumus di bagian 6), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), asisten.js (`KB`) |
+| Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`): cek tautan & status sebelum mengubahnya |
+| Pilih kantor, bilah A–Z | app.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
+| Density & keterangan kolom rawan | app.js `calcInput`, `tulisBacaan`; bantuan.js `koreksiDensity` |
+| Keluar akun | app.js `keluarAkun`, `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
 | Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
 | Setelan, Info, Cek Update | app.js `renderSetelan`, `pasangCekUpdate`, `daftarSW` |
 | Login, persetujuan, disclaimer | app.js `renderLogin`, `htmlFormAuth`, `bukaKebijakan`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah agar disetujui ulang) |
@@ -153,7 +157,12 @@ js/seed.js            data tetap kantor DJBC (PMK 58/2026) beserta kode unit unt
 js/viz.js             ilustrasi tangki di kalkulator & form Laporan BA
 js/bantuan.js         data contoh (mode latihan), penjelasan kolom, daftar periksa, koreksi density
 js/panduan.js         halaman panduan/tutorial
-js/istilah.js         istilah (pop-up bertingkat) & latihan soal
+js/istilah.js         tampilan istilah: kelompok, daftar A–Z, pop-up bertingkat
+js/isi-istilah.js     isi istilah
+js/abjad.js           daftar per huruf dengan bilah A–Z (istilah, pemilih kantor)
+js/latihan.js         latihan: campuran, pengetahuan, hitungan
+js/soal.js            bank soal pengetahuan
+js/peraturan.js       peraturan rujukan beserta tautan naskahnya
 js/asisten.js         Asisten SMARTS: tanya-jawab kata kunci
 js/gerak.js           kapsul segmen, geser layar antar menu, tombol Kembali HP
 js/kebijakan.js       Ketentuan Penggunaan, Kebijakan Privasi, Disclaimer

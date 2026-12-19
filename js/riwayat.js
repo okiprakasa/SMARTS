@@ -4,6 +4,20 @@
 // Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
 
 export const RIWAYAT = [
+  { v: '3.2.0', tgl: '2026-12-19', poin: [
+    'Isian density dirancang ulang: pilih dulu density-nya diukur pada suhu berapa. Bila dari laboratorium pada suhu lain, aplikasi langsung mengoreksinya ke suhu cairan.',
+    'Kolom yang rawan salah arti (suhu kalibrasi, tinggi meja, koefisien muai, tabel kalibrasi) kini punya keterangan singkat yang membacakan ulang angka Anda.',
+    'Perbaikan: Keluar dari akun kini langsung kembali ke halaman login, tidak perlu memuat ulang dulu.',
+    'Halaman login: persetujuan dipindah ke bawah formulir dan diringkas sehingga muat satu layar lagi. Pesan "Sesi Anda sudah berakhir" bisa ditutup.',
+    'Dasar Hukum menjadi Peraturan Rujukan: naskahnya bisa dibuka atau diunduh, lengkap dengan statusnya, dan ditegaskan bahwa ini rujukan, bukan jaminan.',
+    'Istilah: tampilan baru dengan kelompok berwarna, indeks A–Z, tombol istilah acak, dan banyak istilah tambahan.',
+    'Latihan: bank soal jauh lebih banyak, dan ada jenis baru Hitungan (ketik jawaban sendiri, dengan petunjuk dan langkah penyelesaian).',
+    'Memilih kantor kini lewat daftar dengan pencarian dan indeks A–Z.',
+    'Data Master: pilihan Petugas BC, Tangki, Perusahaan, dan Pengguna Jasa memakai ikon agar berbeda dari tab utama.',
+    'Angka total di tab disembunyikan. Bisa ditampilkan lagi di Setelan › Aplikasi › Tampilkan jumlah data.',
+    'Kalimat yang kaku diperbaiki di seluruh aplikasi; istilah yang lebih lazim dalam bahasa Inggris ditulis dalam bahasa Inggris, mis. valve, gauge hatch, dan sounding tape.',
+    'Tombol Panduan & Tutorial di Setelan dihapus karena sudah ada menu Panduan.',
+  ] },
   { v: '3.1.0', tgl: '2026-12-19', poin: [
     'Perbaikan: ruang kosong panjang di bawah halaman yang isinya pendek, mis. Setelan › Akun, pada HP yang memakai mode "Situs desktop".',
     'Pop-up Istilah: ada tanda tingkat (L1, L2, …), tombol Salin, kelompok istilah, dan istilah terkait. Tombol "Tutup semua" lebih menonjol dan langsung kembali ke halaman.',

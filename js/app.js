@@ -13,7 +13,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.2.4';
+export const APP_VERSION = '2.2.5';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -130,15 +130,11 @@ document.addEventListener('keydown', (e) => {
 
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${String(v) === String(sel ?? '') ? 'selected' : ''}>${esc(label)}</option>`;
 /** Pilihan kantor dikelompokkan per Kanwil (KPU di grup sendiri). */
+/** Pilihan kantor: satu daftar urut abjad nama kantor (kota), tanpa pengelompokan Kanwil. */
 function opsiKantor(sel) {
-  const grup = new Map();
-  for (const k of S.kantor) {
-    const g = k.kanwil ? namaCase(k.kanwil.replace(/^KANTOR WILAYAH DIREKTORAT JENDERAL BEA DAN CUKAI\s*/i, 'Kanwil ').toLowerCase()).replace(/\bDan\b/g, 'dan').replace(/\bDi Yogyakarta/, 'DI Yogyakarta').replace(/\bIi\b/, 'II') : 'Kantor Pelayanan Utama';
-    if (!grup.has(g)) grup.set(g, []);
-    grup.get(g).push(k);
-  }
-  const urut = [...grup.keys()].sort((a, b) => (a === 'Kantor Pelayanan Utama' ? -1 : b === 'Kantor Pelayanan Utama' ? 1 : a.localeCompare(b)));
-  return urut.map((g) => `<optgroup label="${esc(g)}">${grup.get(g).map((k) => opt(k.id, `${k.kota} — ${singkatKantor(k.kantor)}`, sel)).join('')}</optgroup>`).join('');
+  return [...S.kantor]
+    .sort((a, b) => a.kota.localeCompare(b.kota, 'id', { sensitivity: 'base' }) || singkatKantor(a.kantor).localeCompare(singkatKantor(b.kantor), 'id'))
+    .map((k) => opt(k.id, `${k.kota} — ${singkatKantor(k.kantor)}`, sel)).join('');
 }
 
 function setTopbar(title, sub, actions = '') {

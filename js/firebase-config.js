@@ -4,7 +4,15 @@
 // Nilai ini BUKAN rahasia (memang dikirim ke browser); keamanan data diatur oleh firestore.rules.
 //
 // Biarkan null agar aplikasi berjalan tanpa login (data hanya tersimpan di perangkat).
-export const FIREBASE_CONFIG = null;
+export const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAhPXzkaUAmu5DQdNRnyRgBg17qu7czsos",
+  authDomain: "sounding-calculator-pwa.firebaseapp.com",
+  projectId: "sounding-calculator-pwa",
+  storageBucket: "sounding-calculator-pwa.firebasestorage.app",
+  messagingSenderId: "173837246979",
+  appId: "1:173837246979:web:5445ac4c6fd1a3ac5a2436",
+  measurementId: "G-TV1QBZBRT3"
+};
 /* Contoh:
 export const FIREBASE_CONFIG = {
   apiKey: 'AIza...',

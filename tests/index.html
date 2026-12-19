@@ -102,6 +102,17 @@
     eq('error V2 kosong', rErr.ok, false);
     const rWarn = hitung({ ...base, tinggi: [12000, 12010, 12000], metode: 'interpolasi', v1: 1, v2: 2 });
     eq('peringatan selisih > 3 mm', rWarn.warn.length > 0, true);
+    eq('selisih tinggi hanya peringatan (tetap ok)', rWarn.ok, true);
+    const rTurun = hitung({ ...base, metode: 'interpolasi', v1: 3598084, v2: 3595150 });
+    eq('tabel atas < bawah = galat', [rTurun.ok, rTurun.err.some((e) => e.includes('Tidak mungkin'))], [false, true]);
+    eq('V1 negatif = galat', hitung({ ...base, metode: 'interpolasi', v1: -5, v2: 10 }).ok, false);
+    eq('V fraksi negatif = galat', hitung({ ...base, tinggi: [12345, 12345, 12345], metode: 'fraksi', v1: 100, vFraksi: -1 }).ok, false);
+    eq('suhu negatif = galat', hitung({ ...base, suhu: [-1, 30, 30], metode: 'interpolasi', v1: 1, v2: 2 }).ok, false);
+    eq('tinggi meja negatif = galat', hitung({ ...base, tinggiMeja: -10, metode: 'interpolasi', v1: 1, v2: 2 }).ok, false);
+    eq('koef. muai negatif = galat', hitung({ ...base, muai: -0.00003, metode: 'interpolasi', v1: 1, v2: 2 }).ok, false);
+    const rSuhu = hitung({ ...base, suhu: [50, 44, 40], metode: 'interpolasi', v1: 1, v2: 2 });
+    eq('selisih suhu > 5 °C hanya peringatan', [rSuhu.ok, rSuhu.warn.some((w) => w.includes('suhu'))], [true, true]);
+    eq('tabel sama (V1 = V2) masih boleh', hitung({ ...base, metode: 'interpolasi', v1: 10, v2: 10 }).ok, true);
 
     // --- pasangan
     eq('hasil pasangan', hasilPasangan(3253.271, 120.5), 3132.771);

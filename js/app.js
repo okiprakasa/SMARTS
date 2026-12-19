@@ -13,7 +13,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.5.0';
+export const APP_VERSION = '2.5.1';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -410,11 +410,11 @@ function updateCalc() {
   let al = '';
   if (r.warn.length) al += `<div class="alert warn">${I.info}<ul>${r.warn.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
   if (anyInput && r.err.length) al += `<div class="alert err">${I.info}<ul>${r.err.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
-  if (isNum(r.massaMT) && r.massaMT < 0) al += '<div class="alert err">Hasil bernilai negatif. Periksa data.</div>';
   $('#alerts').innerHTML = al;
 
-  $('#rVal').textContent = isNum(r.kgm) ? `${fmt(r.kgm, 0)} KGM` : '0 KGM';
-  $('#rSub').textContent = isNum(r.massaMT) ? `${fmt(r.massaMT, 3)} MT · ${fmt(r.volumeKL, 3)} KL` : 'Lengkapi data untuk melihat hasil';
+  const salah = isNum(r.kgm) && r.err.length > 0; // ada data yang tidak masuk akal: jangan tampilkan angka
+  $('#rVal').textContent = salah ? '– KGM' : isNum(r.kgm) ? `${fmt(r.kgm, 0)} KGM` : '0 KGM';
+  $('#rSub').textContent = salah ? 'Perbaiki data bertanda merah' : isNum(r.massaMT) ? `${fmt(r.massaMT, 3)} MT · ${fmt(r.volumeKL, 3)} KL` : 'Lengkapi data untuk melihat hasil';
   $('#btnSimpan').disabled = !(r.ok && r.massaMT >= 0);
 }
 
@@ -510,7 +510,7 @@ async function simpanSounding(simpanTangki) {
   if (!c.lokasi.trim()) miss.push('Lokasi sounding');
   if (!peg) miss.push('Petugas');
   if (miss.length) { toast(`${miss.join(', ')} belum diisi`, 'err'); return false; }
-  if (!r.ok) { toast('Data perhitungan belum lengkap', 'err'); return false; }
+  if (!r.ok) { toast(r.err[0] || 'Data perhitungan belum lengkap', 'err'); return false; }
   const dup = S.sounding.find((s) => s.id !== S.editId && s.noTangki === noTangki && s.waktu === c.waktu);
   if (dup) { toast(`Sounding tangki ${noTangki} pada waktu yang sama sudah ada`, 'err'); return false; }
 
@@ -752,8 +752,9 @@ function renderPairs() {
     const akhirFilter = (s) => s.id !== p.awalId && !dipakaiLain.has(s.id) && (!a || s.noTangki.toLowerCase() === a.noTangki.toLowerCase());
     const awalFilter = (s) => s.id !== p.akhirId && !dipakaiLain.has(s.id) && (!b || s.noTangki.toLowerCase() === b.noTangki.toLowerCase());
     let peringatan = '';
-    if (a && b && (a.waktu || '') > (b.waktu || '')) peringatan = '<div class="alert warn">Waktu sounding akhir lebih awal dari sounding awal.</div>';
-    if (valid && hasilMT < 0) peringatan += '<div class="alert warn">Hasil negatif (akhir lebih besar dari awal). Periksa urutan awal/akhir.</div>';
+    if (a && b && (a.waktu || '') > (b.waktu || '')) peringatan = '<div class="alert err">Waktu sounding akhir lebih awal dari sounding awal. Tukar pilihan awal/akhir.</div>';
+    if (valid && hasilMT < 0) peringatan += '<div class="alert err">Hasil negatif: sounding akhir lebih besar dari sounding awal. Tidak mungkin untuk barang yang dikeluarkan dari tangki; periksa urutan awal/akhir.</div>';
+    else if (valid && hasilMT === 0) peringatan += '<div class="alert warn">Hasil 0 MT: tidak ada barang yang keluar dari tangki ini.</div>';
     return `<div class="pair" data-i="${i}">
       <div class="pair-head"><span>Tangki ${i + 1}${a || b ? ` · ${esc((a || b).noTangki)}` : ''}</span>
         ${L.pairs.length > 1 ? `<button class="icon-btn danger" data-del="${i}" aria-label="Hapus pasangan">${I.trash}</button>` : ''}</div>
@@ -862,12 +863,18 @@ async function simpanLaporan() {
   const kosong = Object.entries(wajib).filter(([k]) => !String(L[k] || '').trim()).map(([, v]) => v);
   if (kosong.length) err.push(`${kosong.join(', ')} belum diisi.`);
   if (/X\//.test(L.noBaPfp) || /X\//.test(L.noBaPcb)) err.push('Nomor BA masih mengandung "X". Ganti dengan nomor urut.');
+  pairs.forEach((p, i) => {
+    if (!p.valid) return;
+    if (p.a && p.b && (p.a.waktu || '') > (p.b.waktu || '')) err.push(`Tangki ${i + 1}: waktu sounding akhir lebih awal dari sounding awal.`);
+    if (p.hasilMT < 0) err.push(`Tangki ${i + 1}: hasil negatif (sounding akhir lebih besar dari awal).`);
+  });
+  if (!err.length && pairs.every((p) => p.hasilMT === 0)) err.push('Jumlah barang 0 MT. Tidak ada barang yang diperiksa.');
   if (err.length) {
     sheet({ title: 'Data belum lengkap', body: `<div class="alert err" style="margin:0"><ul>${err.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`, foot: '<button class="btn" data-close>OK</button>' });
     return;
   }
   const warn = [];
-  if (pairs.some((p) => p.hasilMT < 0)) warn.push('Ada hasil sounding bernilai negatif.');
+  if (pairs.some((p) => p.hasilMT === 0)) warn.push('Ada tangki dengan hasil 0 MT.');
   if (String(L.form3d).replace(/\s/g, '').length < 23) warn.push('Nomor Form 3D tampaknya belum lengkap (kurang dari 23 karakter).');
   const dup = S.laporan.find((r) => r.id !== L.id && r.noBaPfp.toUpperCase() === L.noBaPfp.toUpperCase());
   if (dup) warn.push(`Nomor BA-PFP ${L.noBaPfp} sudah dipakai laporan lain.`);

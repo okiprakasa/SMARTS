@@ -69,14 +69,24 @@ export function hitung(i, opts = {}) {
   if (!tinggi.length) err.push('Tinggi cairan belum diisi');
   if (tinggi.some((t) => t < 0)) err.push('Tinggi cairan tidak boleh negatif');
   if (tinggi.length > 1 && Math.max(...tinggi) - Math.min(...tinggi) > 3) {
-    warn.push(`Selisih bacaan tinggi cairan ${round(Math.max(...tinggi) - Math.min(...tinggi), 1)} mm (> 3 mm). Pertimbangkan pengukuran ulang.`);
+    warn.push(`Selisih bacaan tinggi cairan ${String(round(Math.max(...tinggi) - Math.min(...tinggi), 1)).replace('.', ',')} mm (> 3 mm). Pertimbangkan pengukuran ulang.`);
   }
   if (tinggi.length && tinggi.length < 3) warn.push('Tinggi cairan diukur kurang dari 3 kali (simplo/duplo/triplo).');
   if (!suhu.length) err.push('Suhu cairan belum diisi');
+  else if (suhu.some((t) => t < 0)) err.push('Suhu cairan tidak boleh negatif');
+  else {
+    if (suhu.some((t) => t > 100)) warn.push('Suhu cairan di atas 100 °C tidak lazim. Pastikan satuannya °C.');
+    const sel = Math.max(...suhu) - Math.min(...suhu);
+    if (suhu.length > 1 && sel > 5) warn.push(`Selisih suhu atas/tengah/bawah ${String(round(sel, 1)).replace('.', ',')} °C (> 5 °C). Pertimbangkan pengukuran ulang.`);
+  }
   if (!isNum(i.tinggiMeja)) err.push('Tinggi meja ukur belum diisi');
+  else if (i.tinggiMeja < 0) err.push('Tinggi meja ukur tidak boleh negatif');
   if (!isNum(i.suhuKalibrasi)) err.push('Suhu kalibrasi tangki belum diisi');
+  else if (i.suhuKalibrasi < 0) err.push('Suhu kalibrasi tangki tidak boleh negatif');
+  else if (i.suhuKalibrasi > 60) warn.push('Suhu kalibrasi tangki tidak lazim (umumnya 15–40 °C). Periksa tabel kalibrasi.');
   if (!isNum(i.muai)) err.push('Koefisien muai tangki belum diisi');
-  else if (i.muai < 0 || i.muai > 0.001) warn.push('Koefisien muai tidak lazim (umumnya 0,00001–0,0001 per °C).');
+  else if (i.muai < 0) err.push('Koefisien muai tangki tidak boleh negatif');
+  else if (i.muai > 0.001) warn.push('Koefisien muai tidak lazim (umumnya 0,00001–0,0001 per °C).');
   if (!isNum(i.density)) err.push('Density cairan belum diisi');
   else if (i.density <= 0) err.push('Density harus lebih dari 0');
   else if (i.density < 0.5 || i.density > 2) warn.push('Density tidak lazim (umumnya 0,5–2,0 MT/KL). Pastikan satuannya MT/KL (= kg/L).');
@@ -91,17 +101,24 @@ export function hitung(i, opts = {}) {
   if (r.tabel) {
     if (i.metode === 'fraksi') {
       const vf = r.tabel.sisaMm === 0 ? 0 : i.vFraksi;
-      if (!isNum(i.v1)) err.push(`Volume tabel kalibrasi (${r.tabel.cmM.toFixed(2)} m) belum diisi`);
+      if (!isNum(i.v1)) err.push(`Volume tabel kalibrasi (${r.tabel.cmM.toFixed(2).replace('.', ',')} m) belum diisi`);
       if (!isNum(vf)) err.push(`Volume tabel fraksi (${r.tabel.sisaMm} mm) belum diisi`);
+      if (isNum(i.v1) && i.v1 < 0) err.push('Volume tabel kalibrasi tidak boleh negatif');
+      if (isNum(vf) && vf < 0) err.push('Volume tabel fraksi tidak boleh negatif');
       if (isNum(i.v1) && isNum(vf)) {
         r.vFraksi = vf;
         r.vApp = round(i.v1 + vf, o.desVolume);
       }
     } else {
-      if (!isNum(i.v1)) err.push(`Volume tabel kalibrasi (${r.tabel.cmM.toFixed(2)} m) belum diisi`);
-      if (!isNum(i.v2)) err.push(`Volume tabel kalibrasi (${r.tabel.nextCmM.toFixed(2)} m) belum diisi`);
+      if (!isNum(i.v1)) err.push(`Volume tabel kalibrasi (${r.tabel.cmM.toFixed(2).replace('.', ',')} m) belum diisi`);
+      if (!isNum(i.v2)) err.push(`Volume tabel kalibrasi (${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m) belum diisi`);
+      if (isNum(i.v1) && i.v1 < 0) err.push(`Volume tabel kalibrasi (${r.tabel.cmM.toFixed(2).replace('.', ',')} m) tidak boleh negatif`);
+      if (isNum(i.v2) && i.v2 < 0) err.push(`Volume tabel kalibrasi (${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m) tidak boleh negatif`);
+      if (isNum(i.v1) && isNum(i.v2) && i.v2 < i.v1) {
+        // tabel kalibrasi selalu naik: makin tinggi cairan, makin besar volumenya
+        err.push(`Volume tabel ${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m lebih kecil dari ${r.tabel.cmM.toFixed(2).replace('.', ',')} m. Tidak mungkin: volume tabel kalibrasi selalu bertambah seiring tinggi. Periksa kembali pembacaan tabel (mungkin tertukar).`);
+      }
       if (isNum(i.v1) && isNum(i.v2)) {
-        if (i.v2 < i.v1) warn.push('Volume tabel atas lebih kecil dari tabel bawah. Periksa kembali pembacaan tabel.');
         r.fraksiInterpolasi = round(r.tabel.sisaMm / 10, 6);
         r.vMid = i.v1 + r.fraksiInterpolasi * (i.v2 - i.v1);
         r.vApp = round(r.vMid, o.desVolume);
@@ -111,6 +128,7 @@ export function hitung(i, opts = {}) {
 
   if (isNum(r.suhuRata) && isNum(i.suhuKalibrasi) && isNum(i.muai)) {
     r.faktorKoreksi = 1 + (r.suhuRata - i.suhuKalibrasi) * i.muai;
+    if (r.faktorKoreksi <= 0) err.push('Faktor koreksi tangki tidak masuk akal (≤ 0). Periksa suhu dan koefisien muai.');
   }
 
   if (isNum(r.vApp) && isNum(r.faktorKoreksi)) {
@@ -120,6 +138,11 @@ export function hitung(i, opts = {}) {
       r.massaMT = round(r.volumeKL * i.density, o.desMassa);
       r.kgm = round(r.massaMT * 1000, 0);
     }
+  }
+
+  // pengaman terakhir: hasil perhitungan tidak boleh negatif
+  if (!err.length && [r.vApp, r.vObs, r.massaMT].some((v) => isNum(v) && v < 0)) {
+    err.push('Hasil perhitungan bernilai negatif. Periksa kembali data.');
   }
 
   r.ok = err.length === 0 && isNum(r.massaMT);

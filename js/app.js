@@ -17,7 +17,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.14.1';
+export const APP_VERSION = '2.14.2';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -257,8 +257,8 @@ function renderHitung() {
     ${c.contoh ? `<div class="latihan" role="status"><div><b>Mode latihan</b><p>Angka di bawah adalah contoh dan tidak bisa disimpan. Coba ubah angkanya, atau ketuk <b>?</b> untuk penjelasan kolom.</p></div>
       <button class="btn sm" id="btnContohSelesai">Selesai</button></div>` : ''}
     <div class="alat">
-      ${c.contoh || editing ? '' : `<button class="btn sm secondary" id="btnContoh">${I.flask} Isi data contoh</button>`}
-      <button class="btn sm ghost" id="btnPeriksa">${I.check} Daftar periksa</button>
+      <button class="btn sm secondary" id="btnPeriksa">${I.check} Daftar Periksa</button>
+      ${c.contoh || editing ? '' : `<button class="btn sm ghost" id="btnContoh">${I.flask} Isi Data Contoh</button>`}
     </div>
 
     <div class="card">

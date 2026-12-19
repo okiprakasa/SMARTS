@@ -22,6 +22,9 @@
     import { namaPerangkat } from '../js/sync.js';
     import { CONTOH, koreksiDensity, tampakRibuan, cariPasangan } from '../js/bantuan.js';
     import { buatPin, cocokPin, cekPinBaru } from '../js/pin.js';
+    import { KAMUS } from '../js/kamus.js';
+    import { tr, setBahasa, bahasa } from '../js/bahasa.js';
+    import { cari } from '../js/asisten.js';
 
     const out = document.getElementById('out');
     let pass = 0, fail = 0;
@@ -168,6 +171,30 @@
       eq('pasangan sounding awal terdekat', cariPasangan(akhir, semua, [])?.id, '2');
       eq('yang sudah dipakai di BA dilewati', cariPasangan(akhir, semua, [{ pairs: [{ awalId: '2', akhirId: '0' }] }])?.id, '1');
       eq('tanpa pasangan', cariPasangan(semua[0], semua, []), null);
+    }
+
+    // --- bahasa
+    {
+      const ph = (s) => [...new Set(s.match(/\{\d\}/g) || [])].sort().join();
+      eq('kamus: tiga bahasa terisi & bagian berubah sama', KAMUS.filter((r) => r.length !== 3 || r.some((x) => !x) || ph(r[0]) !== ph(r[1]) || ph(r[0]) !== ph(r[2])).map((r) => r[0]), []);
+      eq('kamus: tidak ada kunci ganda', new Set(KAMUS.map((r) => r[0])).size, KAMUS.length);
+      const semula = bahasa();
+      setBahasa('id');
+      eq('Indonesia apa adanya', tr('Simpan'), 'Simpan');
+      setBahasa('en');
+      eq('Inggris', tr('Simpan'), 'Save');
+      eq('dengan angka', tr('Tersimpan: Tangki R17-A · 3.254.871 KGM'), 'Saved: Tank R17-A · 3.254.871 KGM');
+      eq('kolom wajib', tr('Perusahaan *'), 'Company *');
+      eq('nama file tetap', tr('Laporan Hitung Tangki R17-A 20261219-1841.pdf · 57 KB'), 'Laporan Hitung Tangki R17-A 20261219-1841.pdf · 57 KB');
+      eq('daftar kolom', tr('Nomor tangki, Petugas belum diisi'), 'Tank number, Officer: not filled in');
+      eq('tanggal', tr('Jumat, 18 Desember 2026 Pukul 14.05 WITA'), 'Friday, 18 December 2026 14:05 WITA');
+      eq('dua kalimat', tr('Data dihapus. Laporan dihapus.'), 'Data deleted. Report deleted.');
+      eq('data pengguna tidak berubah', tr('PT Maju Jaya'), 'PT Maju Jaya');
+      eq('asisten Inggris', [cari('how do I change my password')[0]?.e.t, cari('rounding')[0]?.e.t], ['Login, lupa/ganti password, email verifikasi', 'Aturan pembulatan']);
+      setBahasa('zh');
+      eq('Cina', [tr('Simpan'), tr('18 Desember 2026')], ['保存', '2026年12月18日']);
+      eq('asisten Cina', cari('怎么取样')[0]?.e.t, 'Cara sampling yang representatif');
+      setBahasa(semula);
     }
 
     // --- pasangan

@@ -4,6 +4,7 @@ import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, POLA_KODE_UNIT, kodeTerkunci
 import { svgTangki, panelTabel, catatanViz } from './viz.js';
 import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
+import { BAHASA, bahasa, setBahasa, tr } from './bahasa.js';
 import * as sync from './sync.js';
 import { CONTOH, BANTUAN, PERIKSA, koreksiDensity, tampakRibuan, cariPasangan } from './bantuan.js';
 import { PANJANG_PIN, buatPin, cekPinBaru, periksaPin, lupakanSalah } from './pin.js';
@@ -17,7 +18,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.14.2';
+export const APP_VERSION = '2.15.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -832,7 +833,7 @@ function renderList() {
   const q = S.q.trim().toLowerCase();
   const el = $('#list');
   if (S.dataTab === 'sounding') {
-    const list = S.sounding.filter((s) => !q || cocokCari(q, ['Tangki', s.noTangki, s.input.metode, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, s.penggunaJasa?.nama, waktuPendek(s.waktu, s.tz), tglPanjang(s.waktu), cariMassa(s.hasil.massaMT), cariKode(s.verifikasi)]));
+    const list = S.sounding.filter((s) => !q || cocokCari(q, ['Tangki', tr('Tangki'), s.noTangki, s.input.metode, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, s.penggunaJasa?.nama, waktuPendek(s.waktu, s.tz), tglPanjang(s.waktu), cariMassa(s.hasil.massaMT), cariKode(s.verifikasi)]));
     if (!list.length) {
       el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>${S.sounding.length ? 'Tidak ada hasil pencarian.' : 'Belum ada data sounding.<br>Hitung dan simpan dari tab <b>Hitung</b>.'}</p></div>`;
       return;
@@ -853,7 +854,7 @@ function renderList() {
         </div>
       </div>`).join('');
   } else {
-    const list = S.laporan.filter((r) => !q || cocokCari(q, [r.noBaPfp || 'Menunggu nomor BA', r.noBaPcb, r.form3d, r.produk, r.sarkut, 'Tangki', r.pairs.map((p) => (p.awal || p.akhir)?.noTangki), (r.pairs[0].awal || r.pairs[0].akhir)?.perusahaan?.nama, tglPanjang(r.tglBaPfp), waktuPendek(r.tglBaPfp).slice(0, 10), cariMassa(r.totalMT), cariKode(r.verifikasi)]));
+    const list = S.laporan.filter((r) => !q || cocokCari(q, [r.noBaPfp || `Menunggu nomor BA ${tr('Menunggu nomor BA')}`, tr('Tangki'), tr(tglPanjang(r.tglBaPfp)), r.noBaPcb, r.form3d, r.produk, r.sarkut, 'Tangki', r.pairs.map((p) => (p.awal || p.akhir)?.noTangki), (r.pairs[0].awal || r.pairs[0].akhir)?.perusahaan?.nama, tglPanjang(r.tglBaPfp), waktuPendek(r.tglBaPfp).slice(0, 10), cariMassa(r.totalMT), cariKode(r.verifikasi)]));
     if (!list.length) {
       el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>${S.laporan.length ? 'Tidak ada hasil pencarian.' : 'Belum ada laporan BA.<br>Buat dari minimal satu pasangan sounding awal & akhir.'}</p></div>`;
       return;
@@ -1862,6 +1863,9 @@ function renderSetelan() {
       <div class="seg" id="segTheme">
         ${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([v, l]) => `<button data-v="${v}" class="${st.theme === v ? 'active' : ''}">${l}</button>`).join('')}
       </div>
+      <div class="field" style="margin-top:12px"><label>Bahasa</label>
+        <div class="seg" id="segBahasa">${BAHASA.map(([v, l]) => `<button data-v="${v}" lang="${v}" class="${bahasa() === v ? 'active' : ''}">${l}</button>`).join('')}</div></div>
+      <p class="tiny muted" style="margin:8px 2px 0">Bahasa hanya mengubah tampilan aplikasi di perangkat ini. Dokumen PDF tetap berbahasa Indonesia sesuai format peraturan, dan angka tetap ditulis gaya Indonesia (1.234,56).</p>
       <label class="switch" style="margin-top:12px"><span>Petunjuk langkah berikutnya<br><span class="tiny muted">Tampil setelah sounding disimpan. Cocok untuk petugas baru.</span></span>
         <input type="checkbox" id="swPemandu" ${st.pemandu ? 'checked' : ''}><span class="track"></span></label>
     </div>
@@ -1870,6 +1874,13 @@ function renderSetelan() {
       <div class="card-title"><h3>Aplikasi Offline</h3></div>
       ${standalone ? '<div class="alert ok" style="margin:0">Aplikasi sudah terpasang dan dapat dipakai tanpa internet.</div>' : htmlInstall(true)}
       <p class="tiny muted" id="swStatus" style="margin:10px 2px 0"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h3>Pembaruan Aplikasi</h3></div>
+      <p class="small muted" style="margin:0 0 10px">Versi terpasang: ${APP_VERSION}</p>
+      <button class="btn ghost block" id="btnCekUpdate">${I.reset} <span>Check Update</span></button>
+      <p class="tiny muted" id="updStatus" role="status" style="margin:8px 2px 0"></p>
     </div>
 
     <div class="card">
@@ -1929,6 +1940,8 @@ function renderSetelan() {
   segVal('#segDS', (v) => saveSettings({ opts: { ...st.opts, desSuhu: +v } }));
   segVal('#segDF', (v) => saveSettings({ opts: { ...st.opts, desFaktor: +v < 0 ? null : +v } }));
   segVal('#segTheme', async (v) => { await saveSettings({ theme: v }); applyTheme(); });
+  segVal('#segBahasa', async (v) => { setBahasa(v); await db.kvSet('bahasa', v); });
+  pasangCekUpdate();
   $('#swJenis').onchange = (e) => saveSettings({ jenisBarangDiBa: e.target.checked });
   $('#swPemandu').onchange = (e) => saveSettings({ pemandu: e.target.checked });
   $('#btnPanduanSet').onclick = () => bukaPanduan();
@@ -2849,6 +2862,55 @@ window.addEventListener('appinstalled', () => {
   renderInstallBanner();
 });
 
+
+/** Tunggu service worker baru selesai mengunduh; mengembalikan false bila gagal. */
+function tungguTerunduh(w) {
+  return new Promise((res) => {
+    const cek = () => { if (w.state === 'redundant') res(false); else if (w.state !== 'installing') res(true); };
+    w.addEventListener('statechange', cek);
+    cek();
+  });
+}
+/** Tombol "Check Update" di Setelan: tanya server, unduh, lalu tombolnya berubah menjadi "Pasang Pembaruan". */
+function pasangCekUpdate() {
+  const btn = $('#btnCekUpdate');
+  const label = $('span', btn);
+  const ket = (t) => { $('#updStatus').textContent = t; };
+  const tampil = (el) => el.isConnected; // Setelan bisa digambar ulang selagi menunggu
+  const siapPasang = (reg) => {
+    label.textContent = 'Pasang Pembaruan';
+    btn.classList.remove('ghost');
+    btn.disabled = false;
+    ket('Pembaruan siap dipasang. Isian yang belum disimpan tetap ada sebagai draf.');
+    btn.onclick = () => { btn.disabled = true; if (reg.waiting) reg.waiting.postMessage('skipWaiting'); else location.reload(); };
+  };
+  const cek = async () => {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (!tampil(btn)) return;
+    if (!reg) { ket('Pembaruan tidak tersedia di browser ini. Muat ulang halaman untuk memakai versi terbaru.'); return; }
+    if (!reg.waiting && !navigator.onLine) { ket('Perangkat sedang offline. Sambungkan internet untuk memeriksa pembaruan.'); return; }
+    btn.disabled = true;
+    ket('Memeriksa pembaruan…');
+    try {
+      if (navigator.onLine) await reg.update();
+      const w = reg.installing;
+      if (w) {
+        if (tampil(btn)) ket('Mengunduh pembaruan…');
+        if (!(await tungguTerunduh(w))) throw new Error('unduhan gagal');
+      }
+      if (!tampil(btn)) return;
+      if (reg.waiting) { siapPasang(reg); return; }
+      ket('Aplikasi sudah versi terbaru.');
+    } catch {
+      if (!tampil(btn)) return;
+      if (reg.waiting) { siapPasang(reg); return; }
+      ket('Tidak bisa memeriksa pembaruan. Periksa internet, lalu coba lagi.');
+    }
+    btn.disabled = false;
+  };
+  btn.onclick = cek;
+  navigator.serviceWorker?.getRegistration().then((reg) => { if (reg?.waiting && navigator.serviceWorker.controller && tampil(btn)) siapPasang(reg); });
+}
 
 function daftarSW() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;

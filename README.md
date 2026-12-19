@@ -16,6 +16,9 @@ tanpa layanan AI. Tambah/ubah jawaban di larik `KB` pada berkas itu.
 Berjalan 100% offline setelah dibuka sekali, bisa dipasang di Android & iPhone, tanpa server/backend.
 Semua data tersimpan di perangkat (IndexedDB); gunakan menu **Setelan → Cadangkan** secara berkala.
 
+Bahasa tampilan (Indonesia, English, 中文) dipilih di **Setelan → Tampilan**; dokumen PDF tetap berbahasa Indonesia.
+**Setelan → Check Update** memeriksa dan memasang versi terbaru aplikasi.
+
 ## Hosting (wajib HTTPS)
 
 Service worker & instalasi hanya aktif di HTTPS (atau `localhost`). Cukup unggah isi folder `pwa/`
@@ -98,6 +101,8 @@ js/sync.js            login Firebase & sinkronisasi Firestore
 js/sandi.js           syarat password akun
 js/awal.js            skrip awal halaman (anti-bingkai, tema, pengaman splash)
 js/pin.js             PIN untuk membuat, mengubah, dan menghapus laporan BA
+js/bahasa.js          terjemahan tampilan (teks di kode tetap Indonesia)
+js/kamus.js           kamus Indonesia – Inggris – Mandarin; teks baru di layar ditambahkan di sini
 js/tautan.js          kode verifikasi & tautan QR (cadangan offline: data dimampatkan ke dalam tautan)
 lihat.html, js/lihat.js  halaman verifikasi & laporan versi web yang dibuka dari QR
 js/firebase-config.js konfigurasi Firebase (null = tanpa login)

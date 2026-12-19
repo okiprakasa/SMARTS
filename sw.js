@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v2.14.2';
+const VERSION = 'v2.15.0';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -12,6 +12,8 @@ const ASSETS = [
   './js/lebar.js',
   './js/calc.js',
   './js/bantuan.js',
+  './js/bahasa.js',
+  './js/kamus.js',
   './js/db.js',
   './js/pdf.js',
   './js/qr.js',
@@ -113,9 +115,19 @@ async function ingatkanTunda({ online = false } = {}) {
   if (!online && !list.some((x) => tingkat(x.t) > (sudah[x.id] || 0))) return;
   const hari = Math.floor((Date.now() - Math.min(...list.map((x) => x.t))) / 864e5);
   const nomor = list.filter((x) => x.nomor).length;
-  const isi = [nomor ? `${nomor} laporan BA belum mendapat nomor` : '', list.length - nomor ? `${list.length - nomor} data belum terkirim` : ''].filter(Boolean).join(', ');
-  await self.registration.showNotification(online ? 'Internet sudah tersambung' : `Belum sinkron selama ${hari} hari`, {
-    body: `${isi}. Buka SMARTS untuk menyinkronkan.`, tag: 'tunda', renotify: true, icon: './icons/icon-192.png', badge: './icons/icon-192.png', lang: 'id',
+  const kirim = list.length - nomor;
+  const bhs = await kv('readonly', (s) => s.get('bahasa')); // dipilih di Setelan
+  const T = {
+    id: { lang: 'id', nomor: `${nomor} laporan BA belum mendapat nomor`, kirim: `${kirim} data belum terkirim`, pisah: ', ',
+      judul: online ? 'Internet sudah tersambung' : `Belum sinkron selama ${hari} hari`, ajak: '. Buka SMARTS untuk menyinkronkan.' },
+    en: { lang: 'en', nomor: `BA reports without a number: ${nomor}`, kirim: `items not sent: ${kirim}`, pisah: ', ',
+      judul: online ? 'Back online' : `Not synced for ${hari} day(s)`, ajak: '. Open SMARTS to sync.' },
+    zh: { lang: 'zh-Hans', nomor: `${nomor} 份 BA 报告尚无编号`, kirim: `${kirim} 条数据未发送`, pisah: '，',
+      judul: online ? '已连接互联网' : `已 ${hari} 天未同步`, ajak: '。请打开 SMARTS 进行同步。' },
+  }[['en', 'zh'].includes(bhs) ? bhs : 'id'];
+  const isi = [nomor ? T.nomor : '', kirim ? T.kirim : ''].filter(Boolean).join(T.pisah);
+  await self.registration.showNotification(T.judul, {
+    body: isi + T.ajak, tag: 'tunda', renotify: true, icon: './icons/icon-192.png', badge: './icons/icon-192.png', lang: T.lang,
   });
   if (!online) await kv('readwrite', (s) => s.put(Object.fromEntries(list.map((x) => [x.id, tingkat(x.t)])), 'tundaNotif'));
 }

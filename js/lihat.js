@@ -2,6 +2,7 @@
 import { bacaKode, dariJsonLaporan, dariJsonBa, tautanVerifikasi, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile } from './reports.js';
+import './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
 import { fmt, fmtRaw, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
 const isi = document.getElementById('isi');
@@ -219,9 +220,9 @@ async function verifikasi(kode) {
        Data di bawah hanya untuk arsip dan tidak boleh dipakai sebagai dasar.`);
   } else if (v.status === 'diubah') {
     st = kotak('warn', 'Dokumen sudah DIUBAH — versi ini tidak berlaku',
-      `${terbit} Data dokumen ini diubah oleh penerbitnya${sejak(v.statusPada)}.${alasan}
+      `<span>${terbit} Data dokumen ini diubah oleh penerbitnya${sejak(v.statusPada)}.${alasan}
        ${v.pengganti ? `Versi terbaru diterbitkan${v.penggantiPada ? ` pada ${esc(tglTerbit(v.penggantiPada))}` : ''}.` : 'Versi terbaru belum dicetak ulang.'}
-       Data di bawah adalah versi lama.${linkBaru}`);
+       Data di bawah adalah versi lama.</span>${linkBaru}`);
   } else {
     st = kotak('ok', 'Dokumen asli — terdaftar di SMARTS', `${terbit} Data di bawah diambil dari server dan tidak dapat diubah.`);
   }

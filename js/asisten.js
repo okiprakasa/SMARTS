@@ -1,6 +1,8 @@
 // Asisten Panduan: tanya-jawab offline berbasis kata kunci (tanpa AI, tanpa internet).
 // Setiap entri: t = judul pertanyaan, k = kata kunci (frasa diberi bobot lebih), a = jawaban (HTML), s = id bagian panduan terkait.
 
+import { bahasa, tr } from './bahasa.js';
+
 const KB = [
   { t: 'Apa itu sounding?', k: ['sounding', 'pengertian sounding', 'pita ukur', 'gauge hatch'], s: 'apa',
     a: '<b>Sounding</b> adalah pengukuran tinggi cairan di tangki timbun dengan pita ukur berbandul dari lubang ukur di atap sampai ke meja ukur. Tinggi itu diubah menjadi volume memakai <b>tabel kalibrasi</b>, dikoreksi suhu, lalu dikali <b>density</b> untuk mendapat berat (MT/KGM).' },
@@ -106,14 +108,73 @@ const KB = [
     a: 'Atur di <b>Setelan › Tampilan</b>: Otomatis (ikut HP), Terang, atau Gelap.' },
 ];
 
+// Kata kunci tambahan saat tampilan berbahasa Inggris/Cina: [judul entri KB, Inggris, Cina]. Judulnya sendiri juga ikut dicari.
+const KATA = [
+  ['Apa itu sounding?', 'sounding,gauging,gauge tape,dip', '检尺,量油尺,液位测量'],
+  ['Latihan dengan data contoh', 'practice,sample data,example,beginner,first time,training', '练习,示例,新手,第一次'],
+  ['Daftar periksa lapangan', 'checklist,preparation,equipment,tools,before sounding', '清单,准备,工具'],
+  ['Titik ribuan saat mengetik angka', 'thousands separator,typing numbers,comma,dot', '千位,分隔符,小数点,逗号'],
+  ['Simplo, duplo, triplo itu apa?', 'simplo,duplo,triplo,three times,average', '三次,平均'],
+  ['Selisih bacaan lebih dari 3 mm, bagaimana?', 'difference,3 mm,warning,yellow,measure again', '相差,警告,黄,重新测量'],
+  ['Kenapa tombol Simpan tidak bisa ditekan?', 'cannot save,save button,red,blocked,error', '无法保存,不能保存,红,错误'],
+  ['Tinggi meja ukur dan tinggi terkoreksi', 'datum plate,corrected height,datum', '基准板,修正后高度'],
+  ['Beda metode Interpolasi dan Fraksi', 'interpolation,fraction,method,fraction table,v1,v2', '插值,小数表,方法'],
+  ['Suhu kalibrasi, koefisien muai, faktor koreksi', 'calibration temperature,expansion coefficient,correction factor', '标定温度,膨胀系数,修正系数'],
+  ['Density cairan', 'density,mt kl', '密度'],
+  ['Bagaimana rumus perhitungannya?', 'formula,calculation,how to calculate,kgm,volume,final result', '公式,怎么算,如何计算,体积'],
+  ['Aturan pembulatan', 'rounding,rounded,decimal,decimals,api mpms,standard', '舍入,小数位,标准,四舍五入'],
+  ['Density harus pada suhu berapa?', 'density temperature,density 15,in air,in vacuo,laboratory density', '密度温度,实验室密度,空气中,真空'],
+  ['Koefisien muai 0,0000348 atau 2α?', 'linear coefficient,ctsh,steel coefficient,0 0000348', '线膨胀,0 0000348'],
+  ['Arti tanda *) di BA Pemeriksaan Fisik', 'asterisk,star,footnote', '星号,注释'],
+  ['Apa itu Lembar Lanjutan BA?', 'continuation sheet,continuation,second tank', '续页,第二个储罐'],
+  ['Cara menyimpan sounding', 'save sounding,how to save,tank data', '保存检尺,如何保存'],
+  ['Membuat Laporan BA', 'ba,ba report,create ba,create report,physical inspection,berita acara,peb', 'ba,创建报告,实物查验,ba 报告,创建 ba'],
+  ['Tangki kosong di awal atau akhir', 'empty,empty tank,0 mt,zero', '空罐,空'],
+  ['Lebih dari satu tangki', 'more than one,several tanks,multiple tanks,add tank', '多个储罐,多于一个,添加储罐'],
+  ['Nomor BA otomatis', 'ba number,automatic number,number format,kbc', '编号,自动编号,ba 编号'],
+  ['Pengingat data belum sinkron', 'reminder,notification,not synced,not sent', '提醒,通知,未同步,未发送'],
+  ['Mencari laporan atau kode cek', 'search,find,check code,verification code', '搜索,查找,核验码'],
+  ['Laporan BA dihapus: nomornya bagaimana?', 'deleted number,void number,missing number,reuse number', '作废编号,编号删除,编号丢失'],
+  ['Status QR bila data diubah atau dihapus', 'qr status,cancelled,not valid,old qr,latest version', '二维码状态,作废,无效,最新版本'],
+  ['Nomor instruksi pemeriksaan', 'instruction,inspection instruction', '查验指令,指令'],
+  ['Jumlah contoh barang', 'sample quantity,bottle,ml,milliliter,how many ml', '样品数量,瓶,毫升'],
+  ['Form 3D', 'form 3d,3d', 'form 3d,3d'],
+  ['Cara sampling yang representatif', 'sampling,representative,take samples,per 24,cpo', '取样,代表性,如何取样'],
+  ['Titik pengambilan contoh di tangki', 'sampling point,sampling points,top middle bottom,5 points,depth', '取样点,几点,深度'],
+  ['Barang tidak homogen atau berlapis', 'homogeneous,non homogeneous,layered,layers,stir,heating', '均质,非均质,分层,搅拌,加热'],
+  ['Sampling dari pipa atau flexitank', 'pipe,pumping,flexitank,flexibag,isotank,tank truck', '管道,液袋,罐车,集装罐'],
+  ['Setelah sampling: arsip, label, segel', 'label,seal,archive,container,laboratory,blbc', '标签,封志,存档,容器,实验室'],
+  ['Bagaimana QR verifikasi bekerja?', 'qr,qr code,verification,authentic,genuine,fake,scan', '二维码,核验,真伪,扫描'],
+  ['QR tertulis "Belum diverifikasi server"', 'not verified,offline qr,printed offline', '未经核验,离线打印,离线二维码'],
+  ['Cetak, unduh, atau kirim PDF', 'print,pdf,download,share,send,whatsapp', '打印,下载,分享,发送'],
+  ['PIN Laporan BA', 'pin,change pin,forgot pin,create pin,reset pin', 'pin,忘记 pin,更改 pin'],
+  ['Mengubah atau menghapus data', 'edit,change data,delete,duplicate,wrong input', '修改,删除,复制'],
+  ['Isian hilang saat pindah halaman?', 'lost,draft,resume,unfinished', '草稿,丢失,继续填写'],
+  ['Bisa dipakai offline? Sinkron antar HP?', 'offline,without internet,sync,cloud,other phone', '离线,无网络,同步,云端'],
+  ['Login, lupa/ganti password, email verifikasi', 'login,sign in,sign up,password,forgot password,change password,account,verification email', '登录,注册,密码,忘记密码,账户,邮件'],
+  ['Keluar dari semua perangkat, HP hilang', 'sign out,logout,all devices,lost phone,stolen,device,session', '退出,所有设备,手机丢失,设备'],
+  ['Kunci aplikasi', 'app lock,lock,locked', '应用锁,锁定'],
+  ['Memasang aplikasi di HP', 'install,home screen,iphone,android', '安装,主屏幕'],
+  ['Tampilan kecil / harus di-zoom', 'small,zoom,desktop site,display', '太小,过小,缩放,桌面版'],
+  ['Cadangan data', 'backup,back up,restore,csv,excel,export,new phone', '备份,恢复,导出,换手机'],
+  ['Menambah pegawai, perusahaan, tangki', 'master,officer,company,service user,add data,office,witness', '主数据,添加,关员,公司,海关'],
+  ['Dasar peraturan format BA', 'regulation,legal basis,per 11,per 24,pmk,annex', '法规,法律依据,附件'],
+  ['Jenis Barang di BA', 'type of goods,goods name,product', '货物种类,货物名称'],
+  ['Mode gelap', 'dark,dark mode,light,theme', '深色,浅色,主题'],
+];
+
 const SARAN_AWAL = ['Apa itu sounding?', 'Beda metode Interpolasi dan Fraksi', 'Membuat Laporan BA', 'Cara sampling yang representatif', 'Bagaimana QR verifikasi bekerja?']
   .map((t) => KB.findIndex((e) => e.t === t)).filter((i) => i >= 0);
 
 // kata sehari-hari → bentuk baku, agar "gimana bikin BA" sama dengan "bagaimana buat BA"
 const SINONIM = { bikin: 'buat', membuat: 'buat', bikinin: 'buat', gimana: 'bagaimana', gmn: 'bagaimana', gk: 'tidak', gak: 'tidak', nggak: 'tidak', ga: 'tidak', tdk: 'tidak', kode: 'kode', qrcode: 'qr', instal: 'install', hp: 'hp', sandi: 'password', densitas: 'density', sampel: 'sampling', sample: 'sampling', sampelnya: 'sampling' };
-const norm = (s) => ` ${String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+const norm = (s) => ` ${String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim()
   .split(' ').map((w) => SINONIM[w] || w).join(' ')} `;
-const KBN = KB.map((e) => ({ ...e, kn: e.k.map(norm), tn: norm(e.t) }));
+const KBN = KB.map((e) => {
+  const x = KATA.find((b) => b[0] === e.t) || [e.t, '', ''];
+  const daftar = (s) => s.split(',').filter(Boolean).map(norm);
+  return { ...e, kn: e.k.map(norm), tn: norm(e.t), en: daftar(x[1]), zh: daftar(x[2]).map((k) => k.trim()) };
+});
 
 /** Cari jawaban paling cocok. Mengembalikan [{e, skor}] terurut. */
 export function cari(tanya) {
@@ -125,6 +186,14 @@ export function cari(tanya) {
       if (q.includes(k)) skor += k.trim().includes(' ') ? 3 : 2;
     }
     for (const w of kata) if (e.tn.includes(` ${w} `)) skor += 0.5;
+    // bahasa lain: kata kunci Indonesia tetap berlaku. Bahasa Cina tidak memakai spasi, jadi dicocokkan tanpa batas kata.
+    if (bahasa() === 'en') {
+      for (const k of e.en) if (q.includes(k)) skor += k.trim().includes(' ') ? 3 : 2;
+      const judul = norm(tr(e.t));
+      for (const w of kata) if (judul.includes(` ${w} `)) skor += 0.5;
+    } else if (bahasa() === 'zh') {
+      for (const k of e.zh) if (q.includes(k)) skor += k.length > 2 ? 3 : 2;
+    }
     return { e, skor };
   }).filter((x) => x.skor >= 2).sort((a, b) => b.skor - a.skor);
 }
@@ -175,7 +244,7 @@ export function pasangAsisten(root = document) {
         return;
       }
       const e = hasil[0].e;
-      tambah('bot', `<b>${esc(e.t)}</b><br>${e.a}${e.s ? `<br><a href="#pd-${e.s}" class="ast-link" data-buka="${e.s}">Baca selengkapnya di Panduan ›</a>` : ''}`);
+      tambah('bot', `<b>${esc(e.t)}</b><br><span>${e.a}</span>${e.s ? `<br><a href="#pd-${e.s}" class="ast-link" data-buka="${e.s}">Baca selengkapnya di Panduan ›</a>` : ''}`);
       const lain = hasil.slice(1, 4).map((x) => KBN.indexOf(x.e));
       saran.innerHTML = (lain.length ? lain : SARAN_AWAL.filter((i) => KBN[i] !== e).slice(0, 3)).map(chip).join('');
     }, 380);

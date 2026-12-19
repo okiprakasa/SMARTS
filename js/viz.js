@@ -139,3 +139,40 @@ export function tandaViz(d) {
 
 export const catatanViz = 'Pita ukur dibaca dari <b>meja ukur</b> (datum plate), sedangkan tabel kalibrasi dihitung dari <b>dasar tangki</b>; karena itu tinggi meja ditambahkan. Suhu diukur di 3 titik: atas, tengah, bawah.';
 
+// ------------------------------------------------------------------ sounding awal & akhir (form Laporan BA)
+/** Tangki kecil: isi & semula = bagian tangki yang terisi (0–1); di antaranya digambar putus-putus sebagai barang yang keluar. */
+function tangkiMini(isi, semula, samar) {
+  const X = 8, W = 84, RY2 = 8, ATAS = 20, DASAR = 100;
+  const y = (f) => DASAR - f * (DASAR - ATAS);
+  const badan = (y1, y2) => `M${X} ${y1} V${y2} A${W / 2} ${RY2} 0 0 0 ${X + W} ${y2} V${y1} A${W / 2} ${RY2} 0 0 1 ${X} ${y1}z`;
+  const tutup = (yy, k) => `<ellipse cx="${X + W / 2}" cy="${yy}" rx="${W / 2}" ry="${RY2}" class="${k}"/>`;
+  return `<svg viewBox="0 0 100 112" aria-hidden="true">
+    <path d="${badan(ATAS, DASAR)}" class="vb-dinding"/>
+    ${semula > isi ? `<path d="${badan(y(semula), y(isi))}" class="vb-keluar"/>${tutup(y(semula), 'vb-keluar')}` : ''}
+    ${isi > 0 ? `<g class="${samar ? 'vb-samar' : ''}"><path d="${badan(y(isi), DASAR)}" class="vb-cair"/>${tutup(y(isi), 'vb-muka')}</g>` : ''}
+    <path d="M${X} ${ATAS} V${DASAR} A${W / 2} ${RY2} 0 0 0 ${X + W} ${DASAR} V${ATAS}" class="vb-garis"/>${tutup(ATAS, 'vb-garis')}
+  </svg>`;
+}
+
+/**
+ * Isi tangki sebelum & sesudah muat, sebanding dengan berat hasil sounding.
+ * @param {number|null} awal, akhir: MT; null = belum dipilih (digambar samar sebagai contoh)
+ */
+export function isiAwalAkhir(awal, akhir) {
+  const a = isNum(awal), b = isNum(akhir);
+  if (a && b) {
+    const maks = Math.max(awal, akhir);
+    return maks > 0 ? [0.85 * awal / maks, 0.85 * akhir / maks] : [0, 0];
+  }
+  return [a && awal <= 0 ? 0 : 0.85, b && akhir <= 0 ? 0 : 0.25];
+}
+export function vizAwalAkhir({ awal, akhir, tertukar = false }) {
+  const a = isNum(awal), b = isNum(akhir);
+  const [fa, fb] = isiAwalAkhir(awal, akhir);
+  const nilai = (ada, v) => (ada ? `<b class="num">${fmt(v, 3)} MT</b>` : '<b class="muted">Belum dipilih</b>');
+  return `<div class="vb ${tertukar ? 'salah' : ''}" role="group" aria-label="Ilustrasi isi tangki sebelum dan sesudah muat">
+    <div class="vb-t">${tangkiMini(fa, 0, !a)}<span>Awal</span><small>sebelum muat</small>${nilai(a, awal)}</div>
+    <svg class="vb-panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+    <div class="vb-t">${tangkiMini(fb, fa, !b)}<span>Akhir</span><small>sesudah muat</small>${nilai(b, akhir)}</div>
+  </div>${tertukar ? '' : '<p class="vb-ket"><i class="vb-kotak"></i><span>Putus-putus = barang yang keluar</span></p>'}`;
+}

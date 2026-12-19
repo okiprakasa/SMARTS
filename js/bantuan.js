@@ -8,7 +8,7 @@ export const CONTOH = {
   v1: '3595150', v2: '3598084', vFraksi: '1760,4', density: '0,9046',
 };
 
-/** Penjelasan kolom: j = judul, apa = artinya, cari = dari mana angkanya, awas = kesalahan yang sering terjadi. */
+/** Penjelasan kolom: j = judul, apa = artinya, cari = dari mana angkanya, awas = kesalahan yang sering terjadi, h = judul pengganti untuk bagian cari. */
 export const BANTUAN = {
   metode: { j: 'Interpolasi atau Fraksi?',
     apa: 'Cara membaca volume di antara dua baris tabel kalibrasi. Pilihannya mengikuti bentuk tabel tangki, bukan selera petugas.',
@@ -48,6 +48,34 @@ export const BANTUAN = {
     apa: 'Massa jenis cairan dalam MT/KL (sama dengan kg/L), dipakai untuk mengubah volume menjadi berat.',
     cari: 'Dari hasil uji laboratorium atau pengukuran di lapangan, pada <b>suhu cairan saat sounding</b>.',
     awas: 'Bila hasil laboratorium memakai suhu lain (misalnya 15 °C), koreksi dulu dengan tombol di bawah.' },
+
+  // form Laporan BA (h = judul bagian "cari")
+  baSounding: { j: 'Sounding Awal dan Akhir', h: 'Cara memilih',
+    apa: 'Sounding <b>awal</b> diukur sebelum muat, sounding <b>akhir</b> sesudah muat. Jumlah barang adalah hasil awal dikurangi hasil akhir.',
+    cari: 'Pilih dari sounding yang sudah disimpan di tab Hitung. Setelah salah satu dipilih, pilihan lainnya hanya menampilkan tangki yang sama. Pilih <b>Kosong (0 MT)</b> bila tangki kosong saat itu.',
+    awas: 'Hasil negatif biasanya berarti pilihan awal dan akhir tertukar.' },
+  baContoh: { j: 'Jumlah Contoh Barang', h: 'Cara mengisi',
+    apa: 'Jumlah wadah dan isi contoh barang yang diambil. Teksnya tercetak apa adanya di kedua BA.',
+    cari: 'Tulis jumlah wadah, lalu isi tiap wadah dalam mililiter, misalnya <b>1 botol @ 1.000 ml</b>.',
+    awas: 'Sesuaikan dengan contoh yang benar-benar diambil. Isian awalnya hanya nilai yang umum dipakai.' },
+  baWaktu: { j: 'Waktu Pengajuan Contoh', h: 'Cara mengisi',
+    apa: 'Tanggal dan jam contoh barang diambil atau diajukan. Tercetak di BA Pemeriksaan Fisik.',
+    cari: 'Awalnya terisi waktu saat form dibuka. Ganti dengan waktu sebenarnya, lalu periksa zona waktunya.',
+    awas: 'Jangan tertukar dengan waktu sounding (saat tangki diukur) atau tanggal BA (tanggal dokumen).' },
+  baNomor: { j: 'Nomor BA Otomatis', h: 'Kapan nomornya terbit?',
+    apa: 'Nomor urut dari register pusat kantor. Tidak perlu diketik dan tidak bisa diubah.',
+    cari: 'Nomor terbit saat laporan disimpan. Bila offline, laporan tetap tersimpan dan nomornya terbit otomatis setelah online.' },
+  baNomorManual: { j: 'Nomor BA', h: 'Cara mengisi',
+    apa: 'Nomor dokumen yang tercetak di bawah judul BA. BA-PFP dan BA-PCB punya nomor sendiri-sendiri.',
+    cari: 'Ikuti penomoran kantor Anda. Bila kolom sudah terisi, cocokkan nomor urutnya dengan buku nomor kantor.',
+    awas: 'Bila masih ada huruf <b>X</b> di tempat nomor urut, ganti dengan angkanya.' },
+  baForm3d: { j: 'Nomor Form 3D', h: 'Cara mengisi',
+    apa: 'Nomor dokumen Form 3D untuk barang yang diperiksa. Tercetak di BA Pengambilan Contoh.',
+    cari: 'Salin lengkap dari dokumennya. Untuk sebagian kantor, bagian depannya sudah terisi; lanjutkan sampai selesai.',
+    awas: 'Nomor lengkap umumnya paling sedikit 23 karakter. Jumlah yang sudah diketik tampil di bawah kolom.' },
+  baOrang: { j: 'Petugas dan Saksi Tambahan', h: 'Cara mengisi',
+    apa: 'Orang kedua yang ikut tercantum di BA Pengambilan Contoh. Petugas dan saksi pertama diambil otomatis dari sounding tangki 1.',
+    cari: 'Pilih bila memang ada orang kedua. Namanya berasal dari tab Master. Bila tidak ada, biarkan <b>Tidak ada</b>.' },
 };
 
 /** Daftar periksa; isinya mengikuti Panduan bagian 2 dan 3. */

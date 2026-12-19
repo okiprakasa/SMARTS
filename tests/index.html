@@ -20,10 +20,11 @@
     import { qrEncode } from '../js/qr.js';
     import { cekPassword, syaratSandi } from '../js/sandi.js';
     import { namaPerangkat } from '../js/sync.js';
-    import { CONTOH, koreksiDensity, tampakRibuan, cariPasangan } from '../js/bantuan.js';
+    import { CONTOH, BANTUAN, koreksiDensity, tampakRibuan, cariPasangan } from '../js/bantuan.js';
     import { buatPin, cocokPin, cekPinBaru } from '../js/pin.js';
     import { KAMUS } from '../js/kamus.js';
     import { KANTOR_AWAL, gabungKantor } from '../js/seed.js';
+    import { isiAwalAkhir } from '../js/viz.js';
     import { tr, setBahasa, bahasa } from '../js/bahasa.js';
     import { cari } from '../js/asisten.js';
 
@@ -207,6 +208,16 @@
       eq('Cina', [tr('Simpan'), tr('18 Desember 2026')], ['保存', '2026年12月18日']);
       eq('asisten Cina', cari('怎么取样')[0]?.e.t, 'Cara sampling yang representatif');
       setBahasa(semula);
+    }
+
+    // --- bantuan kolom & gambar awal/akhir di form BA
+    {
+      const ada = new Set(KAMUS.map((r) => r[0]));
+      eq('bantuan: semua teks ada di kamus', Object.values(BANTUAN).flatMap((b) => [b.j, b.h, b.apa, b.cari, b.awas]).filter((x) => x && !ada.has(x)), []);
+      eq('gambar awal/akhir sebanding berat', isiAwalAkhir(1000, 200).map((x) => round(x, 3)), [0.85, 0.17]);
+      eq('gambar akhir kosong', isiAwalAkhir(1000, 0), [0.85, 0]);
+      eq('gambar tertukar: akhir lebih tinggi', isiAwalAkhir(200, 1000).map((x) => round(x, 3)), [0.17, 0.85]);
+      eq('gambar keduanya kosong / belum dipilih', [isiAwalAkhir(0, 0), isiAwalAkhir(null, null)], [[0, 0], [0.85, 0.25]]);
     }
 
     // --- pasangan

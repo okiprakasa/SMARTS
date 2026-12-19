@@ -1,7 +1,7 @@
 // SMARTS (Sounding Mobile Apps Report & Sampling) PWA — antarmuka utama.
 import { db, mintaPersisten, STORES, setPencatat } from './db.js';
 import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, gabungKantor } from './seed.js';
-import { svgTangki, panelTabel, tandaViz, catatanViz } from './viz.js';
+import { svgTangki, panelTabel, tandaViz, catatanViz, vizAwalAkhir } from './viz.js';
 import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
 import { BAHASA, bahasa, setBahasa, tr } from './bahasa.js';
@@ -18,7 +18,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.17.2';
+export const APP_VERSION = '2.18.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -436,7 +436,7 @@ function bukaBantuan(k) {
   const b = BANTUAN[k];
   sheet({
     title: b.j,
-    body: `<div class="bantu-isi"><p>${b.apa}</p><h4>Dari mana angkanya?</h4><p>${b.cari}</p>
+    body: `<div class="bantu-isi"><p>${b.apa}</p><h4>${b.h || 'Dari mana angkanya?'}</h4><p>${b.cari}</p>
       ${b.awas ? `<div class="alert warn">${I.warn}<span>${b.awas}</span></div>` : ''}</div>`,
     foot: `${k === 'density' ? '<button class="btn secondary" id="btnKorDens">Koreksi suhu</button>' : ''}<button class="btn" data-close>Mengerti</button>`,
     onMount: (el, close) => $('#btnKorDens', el)?.addEventListener('click', () => { close(); bukaKoreksiDensity(); }),
@@ -1059,6 +1059,10 @@ function renderPairs() {
     if (a && b && (a.waktu || '') > (b.waktu || '')) peringatan = '<div class="alert err">Waktu sounding akhir lebih awal dari sounding awal. Tukar pilihan awal/akhir.</div>';
     if (valid && hasilMT < 0) peringatan += '<div class="alert err">Hasil negatif: sounding akhir lebih besar dari sounding awal. Tidak mungkin untuk barang yang dikeluarkan dari tangki; periksa urutan awal/akhir.</div>';
     else if (valid && hasilMT === 0) peringatan += '<div class="alert warn">Hasil 0 MT: tidak ada barang yang keluar dari tangki ini.</div>';
+    // gambar: selalu ada di tangki pertama (sebagai contoh), di tangki lain setelah ada yang dipilih
+    const mt = (id, s) => (id === '0' ? 0 : s ? s.hasil.massaMT : null);
+    const gambar = i === 0 || p.awalId || p.akhirId
+      ? vizAwalAkhir({ awal: mt(p.awalId, a), akhir: mt(p.akhirId, b), tertukar: (valid && hasilMT < 0) || !!(a && b && (a.waktu || '') > (b.waktu || '')) }) : '';
     return `<div class="pair" data-i="${i}">
       <div class="pair-head"><span>Tangki ${i + 1}${a || b ? ` · ${esc((a || b).noTangki)}` : ''}</span>
         ${L.pairs.length > 1 ? `<button class="icon-btn danger" data-del="${i}" aria-label="Hapus pasangan">${I.trash}</button>` : ''}</div>
@@ -1068,6 +1072,7 @@ function renderPairs() {
         <div class="field"><label>Sounding Akhir</label><select class="input" data-p="akhirId">
           <option value="">— Pilih sounding akhir —</option>${opt('0', 'Kosong (0 MT)', p.akhirId)}${opsiSounding(p.akhirId, akhirFilter)}</select>${infoSounding(b)}</div>
       </div>
+      ${gambar}
       <div class="pair-result"><span>Hasil sounding<br><small class="muted">awal − akhir</small></span>${valid ? duaBaris(hasilMT) : '<b>–</b>'}</div>
       ${peringatan}</div>`;
   }).join('');
@@ -1107,13 +1112,14 @@ function renderLapForm() {
   const L = S.lap;
   $$('.fab').forEach((e) => e.remove()); // tombol "Buat Laporan BA" dari daftar tidak boleh menutupi form
   setTopbar(L.id ? 'Edit Laporan BA' : 'Laporan BA Baru', 'BA Pemeriksaan Fisik & BA Pengambilan Contoh',
-    `<button class="icon-btn" id="btnBack" aria-label="Kembali">${I.back}</button>`);
+    `<button class="icon-btn" id="btnBack" aria-label="Kembali">${I.back}</button><button class="icon-btn" id="btnHelp" aria-label="Panduan" title="Panduan">${I.help}</button>`);
   const satu = orangPertama(L);
   const pegOpts = S.pegawai.map((p) => {
     const sama = p.id === satu.peg?.id || samaNama(p.nama, satu.peg?.nama);
     return `<option value="${esc(p.id)}" ${p.id === L.petugas2Id ? 'selected' : ''} ${sama ? 'disabled' : ''}>${esc(p.nama)}${sama ? ' (sudah petugas 1)' : ''}</option>`;
   }).join('');
-  const f = (label, name, val, extra = '') => `<div class="field"><label>${label}</label><input class="input" name="${name}" value="${esc(val ?? '')}" ${extra}></div>`;
+  // k = kunci BANTUAN (tombol ?), bawah = keterangan di bawah kolom
+  const f = (label, name, val, extra = '', k = '', bawah = '') => `<div class="field ${k ? 'ada-bantu' : ''}"><label>${label}</label><input class="input" name="${name}" value="${esc(val ?? '')}" ${extra}>${bawah}${k ? tombolBantu(k) : ''}</div>`;
   // kolom dengan saran dari laporan sebelumnya: ketuk untuk mengisi
   const fSaran = (label, name, val, ph) => {
     const daftar = pernahDipakai(name);
@@ -1122,14 +1128,14 @@ function renderLapForm() {
       <div class="saran">${daftar.filter((v) => v !== val).slice(0, 3).map((v) => `<button type="button" data-isi="${name}" data-nilai="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>`;
   };
   const terkunci = nomorTerkunci(L);
-  const fNomor = (name) => (!terkunci ? f('Nomor BA *', name, L[name], 'autocapitalize="characters" style="font-size:16px"')
-    : `<div class="field"><label>Nomor BA <span class="badge gray">otomatis</span></label>
+  const fNomor = (name) => (!terkunci ? f('Nomor BA *', name, L[name], 'autocapitalize="characters" style="font-size:16px"', 'baNomorManual')
+    : `<div class="field ada-bantu"><label>Nomor BA <span class="badge gray">otomatis</span></label>
         <input class="input panjang" value="${esc(L[name] || '')}" placeholder="Terbit saat disimpan" readonly tabindex="-1" aria-readonly="true" style="opacity:.8">
-        <span class="tiny muted">${L[name] ? 'Nomor dari register pusat kantor; tidak dapat diubah.' : 'Nomor urut diambil dari register pusat kantor saat laporan disimpan. Bila offline, nomor terbit otomatis setelah online.'}</span></div>`);
+        <span class="tiny muted">${L[name] ? 'Nomor dari register pusat kantor; tidak dapat diubah.' : 'Nomor urut diambil dari register pusat kantor saat laporan disimpan. Bila offline, nomor terbit otomatis setelah online.'}</span>${tombolBantu('baNomor')}</div>`);
   main().innerHTML = `
     ${!S.sounding.length && !L.id ? `<div class="alert warn" style="margin:0 0 12px">Belum ada data sounding. Simpan sounding awal &amp; akhir dari tab Hitung terlebih dahulu.</div>` : ''}
     <div class="card">
-      <div class="card-title"><h3><span class="step">1</span>Hasil Sounding per Tangki</h3></div>
+      <div class="card-title"><h3><span class="step">1</span>Hasil Sounding per Tangki</h3>${tombolBantu('baSounding')}</div>
       <div id="pairs"></div>
       <button class="btn ghost block" id="btnAddPair">${I.plus} Tambah Tangki</button>
       <div class="total-box" id="lapTotal" style="margin-top:12px"></div>
@@ -1141,8 +1147,8 @@ function renderLapForm() {
           ${fSaran('Jenis Barang / Produk *', 'produk', L.produk, 'Cth: RBD Palm Olein')}
           ${fSaran('Bentuk Fisik / Warna / Bau *', 'bentuk', L.bentuk, 'Cth: Cair, kuning jernih')}
           ${fSaran('Nama Sarana Pengangkut *', 'sarkut', L.sarkut, 'Cth: MT. MESON V.01/11')}
-          ${f('Jumlah Contoh Barang (ml) *', 'jumlahContoh', L.jumlahContoh, 'placeholder="Cth: 1 botol @ 1.000 ml"')}
-          <div class="field"><label>Waktu Pengajuan Contoh *</label><input class="input" type="datetime-local" name="waktuAju" value="${esc(L.waktuAju)}"></div>
+          ${f('Jumlah Contoh Barang (ml) *', 'jumlahContoh', L.jumlahContoh, 'placeholder="Cth: 1 botol @ 1.000 ml"', 'baContoh')}
+          <div class="field ada-bantu"><label>Waktu Pengajuan Contoh *</label><input class="input" type="datetime-local" name="waktuAju" value="${esc(L.waktuAju)}">${tombolBantu('baWaktu')}</div>
           <div class="field"><span class="label">Zona Waktu</span>${segZona('tzAju', L.tzAju)}</div>
         </div>
       </div>
@@ -1160,13 +1166,13 @@ function renderLapForm() {
         <div class="grid">
           ${fNomor('noBaPcb')}
           <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPcb" value="${esc(L.tglBaPcb)}"></div>
-          ${f('Nomor Form 3D *', 'form3d', L.form3d, 'autocapitalize="characters" spellcheck="false" style="font-size:16px"')}
+          ${f('Nomor Form 3D *', 'form3d', L.form3d, 'autocapitalize="characters" spellcheck="false" style="font-size:16px"', 'baForm3d', '<span class="hint" id="hintForm3d"></span>')}
           <div class="field"><label>Nomor Instruksi Pemeriksaan <span class="badge gray">opsional</span></label>
             <input class="input" name="noInstruksi" value="${esc(L.noInstruksi ?? '')}" autocapitalize="characters" placeholder="Kosongkan bila tidak ada"></div>
         </div>
       </div>
       <div class="card">
-        <div class="card-title"><h3>Petugas & Saksi Tambahan <span class="badge gray">opsional</span></h3></div>
+        <div class="card-title"><h3>Petugas & Saksi Tambahan <span class="badge gray">opsional</span></h3>${tombolBantu('baOrang')}</div>
         <div class="grid">
           <div class="field"><label>Petugas Pengambil Contoh 2</label><select class="input" name="petugas2Id"><option value="">— Tidak ada —</option>${pegOpts}</select></div>
           <div class="field"><label>Saksi 2</label><select class="input" name="saksi2Id"><option value="">— Tidak ada —</option>${opsiPenggunaJasa(L.saksi2Id, satu.pj)}</select><span class="hint" id="infoSaksi2"></span></div>
@@ -1178,8 +1184,11 @@ function renderLapForm() {
       <button class="btn" id="btnLapSimpan">${I.save} Simpan</button>
     </div>`;
   renderPairs();
+  hitungForm3d();
 
   simpanDrafLap();
+  $$('[data-bantu]', main()).forEach((b) => { b.onclick = () => bukaBantuan(b.dataset.bantu); });
+  $('#btnHelp').onclick = () => bukaPanduan('ba');
   // Kembali: draf tetap disimpan (bisa dilanjutkan dari daftar). Batal: draf dibuang.
   $('#btnBack').onclick = () => { Object.assign(L, ambilForm($('#fLap'))); tulisDrafLap(false); S.view = null; go('data'); };
   $('#btnLapBatal').onclick = async () => {
@@ -1199,7 +1208,7 @@ function renderLapForm() {
     const b = e.target.closest('[data-del]');
     if (b) { L.pairs.splice(+b.dataset.del, 1); renderPairs(); simpanDrafLap(); }
   };
-  $('#fLap').oninput = () => { Object.assign(L, ambilForm($('#fLap'))); simpanDrafLap(); };
+  $('#fLap').oninput = () => { Object.assign(L, ambilForm($('#fLap'))); hitungForm3d(); simpanDrafLap(); };
   $('#fLap').onchange = () => { Object.assign(L, ambilForm($('#fLap'))); $('#infoSaksi2').textContent = infoPJ(L.saksi2Id); simpanDrafLap(); };
   $('#fLap').onclick = (e) => {
     const b = e.target.closest('[data-isi]');
@@ -1209,6 +1218,16 @@ function renderLapForm() {
     simpanDrafLap();
   };
   $('#btnLapSimpan').onclick = simpanLaporan;
+}
+
+/** Nomor Form 3D yang lengkap paling sedikit sekian karakter (tanpa spasi). */
+const MIN_FORM3D = 23;
+const panjangForm3d = (v) => String(v || '').replace(/\s/g, '').length;
+function hitungForm3d() {
+  const el = $('#hintForm3d');
+  if (!el) return;
+  const n = panjangForm3d(S.lap.form3d);
+  el.textContent = n >= MIN_FORM3D ? `${n} karakter` : `${n} dari minimal ${MIN_FORM3D} karakter`;
 }
 
 /** Nomor BA di form tidak bisa diketik: laporan bernomor pusat, atau laporan baru saat mode pusat aktif. */
@@ -1245,7 +1264,7 @@ async function simpanLaporan() {
   }
   const warn = [];
   if (pairs.some((p) => p.hasilMT === 0)) warn.push('Ada tangki dengan hasil 0 MT.');
-  if (String(L.form3d).replace(/\s/g, '').length < 23) warn.push('Nomor Form 3D tampaknya belum lengkap (kurang dari 23 karakter).');
+  if (panjangForm3d(L.form3d) < MIN_FORM3D) warn.push(`Nomor Form 3D tampaknya belum lengkap (kurang dari ${MIN_FORM3D} karakter).`);
   const dup = !terkunci && S.laporan.find((r) => r.id !== L.id && r.noBaPfp && r.noBaPfp.toUpperCase() === L.noBaPfp.toUpperCase());
   if (dup) warn.push(`Nomor BA-PFP ${L.noBaPfp} sudah dipakai laporan lain.`);
   if (warn.length && !(await confirmBox(`${warn.join(' ')} Tetap simpan?`, { ok: 'Tetap Simpan' }))) return;
@@ -2074,8 +2093,12 @@ function renderOnboarding() {
 }
 
 // ================================================================== PANDUAN
-function bukaPanduan() {
+/** bagian = id di halaman Panduan (tanpa "pd-") yang langsung dibuka. Dari form BA: isian disimpan dan Kembali membuka form lagi. */
+function bukaPanduan(bagian = '') {
   const dari = S.tab;
+  const dariLap = S.view === 'lap';
+  const gulir = window.scrollY;
+  if (dariLap) { Object.assign(S.lap, ambilForm($('#fLap'))); tulisDrafLap(true); }
   S.view = 'panduan';
   $$('.fab, .resultbar').forEach((e) => e.remove());
   main().classList.remove('with-result');
@@ -2088,7 +2111,14 @@ function bukaPanduan() {
   pasangAsisten(main());
   animasiMasuk();
   window.scrollTo({ top: 0 });
-  $('#btnBack').onclick = () => go(dari);
+  const tuju = bagian && document.getElementById(`pd-${bagian}`);
+  if (tuju) { tuju.closest('details').open = true; tuju.scrollIntoView({ block: 'start' }); }
+  $('#btnBack').onclick = () => {
+    if (!dariLap) { go(dari); return; }
+    S.view = 'lap';
+    go(dari, { keepView: true });
+    window.scrollTo({ top: gulir });
+  };
   if (!S.settings.panduanDilihat) saveSettings({ panduanDilihat: true });
 }
 

@@ -768,3 +768,22 @@ button.vz-row { width: 100%; border-width: 0 0 0 3px; font: inherit; text-align:
 
 /* Data Master: empat pilihan, dua baris dua kolom */
 .seg.dua { display: grid; grid-template-columns: 1fr 1fr; }
+
+/* ================================================================ v2.18 ilustrasi sounding awal & akhir di form BA */
+.vb { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: 6px; align-items: center; margin-top: 12px; padding: 10px 8px 8px;
+  border-radius: 12px; background: linear-gradient(180deg, var(--primary-soft), transparent); }
+.vb-t { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 13px; line-height: 1.35; }
+.vb-t svg { width: 100%; max-width: 104px; height: auto; }
+.vb-t span { font-weight: 700; margin-top: 2px; }
+.vb-t small { font-size: 12px; color: var(--muted); }
+.vb-dinding { fill: var(--card); }
+.vb-garis { fill: none; stroke: var(--muted); stroke-width: 1.4; }
+.vb-cair { fill: #e3a422; }
+.vb-muka { fill: #ffdc85; stroke: #b67a10; stroke-width: .6; }
+.vb-samar { opacity: .35; }
+.vb-keluar { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 1.2; stroke-dasharray: 3 2.5; }
+.vb-panah { width: 24px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vb-ket { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 4px 2px 0; font-size: 12px; color: var(--muted); text-align: center; }
+.vb-kotak { flex: none; width: 14px; height: 10px; border: 1.2px dashed var(--primary); border-radius: 2px; background: var(--primary-soft); }
+.vb.salah { background: var(--danger-soft); }
+#pd-ba { scroll-margin-top: 90px; }

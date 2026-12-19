@@ -37,7 +37,7 @@ export function htmlPanduan({ tinggi = null } = {}) {
       <li><b>Siapkan</b> pita ukur berbandul, termometer, botol contoh, alat tulis, dan APD. Pastikan tabel kalibrasi tangki yang benar tersedia.</li>
       <li><b>Pastikan cairan tenang</b>: tidak sedang dipompa masuk/keluar, kerangan (valve) tertutup.</li>
       <li><b>Ukur tinggi cairan 3 kali</b> (simplo, duplo, triplo) dalam milimeter. Bila selisihnya lebih dari 3 mm, ulangi pengukuran — aplikasi akan memberi peringatan.</li>
-      <li><b>Ukur suhu di 3 titik</b>: atas, tengah, bawah cairan.</li>
+      <li><b>Ukur suhu di 3 titik</b>: atas, tengah, bawah cairan. Turunkan termometer elektronik (atau termometer dalam wadah) lewat lubang ukur ke tiap kedalaman, lalu tunggu angkanya stabil.</li>
       <li><b>Ambil contoh barang</b> bila diperlukan, dengan cara yang representatif (lihat bagian 3), lalu catat jumlah/kemasannya untuk BA Pengambilan Contoh.</li>
       <li>Lakukan sounding <b>awal</b> (sebelum muat) dan <b>akhir</b> (sesudah muat). Jumlah barang = hasil awal − hasil akhir.</li>
     </ol>`)}
@@ -112,14 +112,14 @@ export function htmlPanduan({ tinggi = null } = {}) {
       Ketuk <b>?</b> di samping nama kolom untuk penjelasannya, dan <b>Daftar Periksa</b> sebelum naik ke tangki.</p>
     <ol class="pd-steps">
       <li><b>Isi profil</b> (nama, NIP, golongan, kantor) saat pertama kali membuka aplikasi.</li>
-      <li><b>Master</b> (opsional tapi menghemat waktu): simpan data <b>perusahaan</b>, <b>pengguna jasa</b> (penanda tangan perusahaan) dan <b>tangki</b>
+      <li><b>Laporan › Data Master</b> (opsional tapi menghemat waktu): simpan data <b>perusahaan</b>, <b>pengguna jasa</b> (penanda tangan perusahaan) dan <b>tangki</b>
         (suhu kalibrasi, tinggi meja, koefisien muai). Format nomor BA dibentuk otomatis dari kode kantor Anda.</li>
       <li><b>Hitung</b>: pilih metode tabel (Interpolasi/Fraksi), isi tinggi &amp; suhu, data tangki (atau pilih tangki tersimpan),
         lalu nilai dari tabel kalibrasi. Gambar tangki menunjukkan <b>baris tabel mana yang harus dibaca</b>. Hasil langsung muncul di bawah.</li>
       <li>Ketuk <b>Simpan</b>, pilih pengguna jasa, nomor tangki, waktu, dan lokasi. Laporan Hitung (PDF) bisa langsung dibuka atau dibagikan.</li>
       <li id="pd-ba">Setelah sounding awal dan akhir tersimpan, buka <b>Laporan › Laporan BA › Buat Laporan BA</b>. Pilih pasangan awal/akhir untuk setiap tangki
         (pilihan otomatis disaring per tangki). Gunakan <b>Kosong (0)</b> bila tangki kosong saat awal/akhir.</li>
-      <li>Isi jenis barang, bentuk fisik, sarana pengangkut, data contoh, nomor &amp; tanggal BA, dan nomor Form 3D, lalu <b>Simpan</b>.</li>
+      <li>Isi jenis barang, bentuk fisik, sarana pengangkut, data contoh, nomor &amp; tanggal BA, dan dasar dokumennya (Form 3D, PEB, atau PIB), lalu <b>Simpan</b>.</li>
       <li>Ketuk <b>Cetak PDF BA</b> untuk membuat PDF: BA Pemeriksaan Fisik (dengan lembar lanjutan bila lebih dari satu tangki) dan BA Pengambilan Contoh Barang.
         Bagikan lewat WhatsApp/email atau cetak.</li>
     </ol>`)}

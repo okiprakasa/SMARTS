@@ -11,28 +11,28 @@ Menghitung barang curah dalam tangki timbun dan langsung menghasilkan:
 - **BA Pengambilan Contoh Barang**, format PER-24/BC/2024 Lampiran angka 3.7
 
 Panduan memuat **Asisten SMARTS**: tanya-jawab berbasis kata kunci (js/asisten.js) yang bekerja offline,
-tanpa layanan AI. Tambah/ubah jawaban di larik `KB` pada berkas itu.
+tanpa layanan AI. Tambah/ubah jawaban di larik `KB` pada berkas itu. Di sebelahnya ada **Istilah** (pop-up bertingkat) dan **Latihan** soal (js/istilah.js).
 
 Berjalan 100% offline setelah dibuka sekali, bisa dipasang di Android & iPhone, tanpa server/backend.
 Semua data tersimpan di perangkat (IndexedDB); gunakan menu **Setelan → Cadangkan** secara berkala.
 
 Bahasa tampilan (Indonesia, English, 中文) dipilih di halaman login atau **Setelan → Tampilan**; dokumen PDF tetap berbahasa Indonesia.
 Masuk bisa dengan email & password atau **akun Google** (aktifkan dulu di Firebase Console, lihat FIREBASE.md). PIN Laporan BA bisa digantikan **sidik jari / Face ID** per perangkat (Setelan → PIN Laporan BA).
-**Setelan → Check Update** memeriksa dan memasang versi terbaru aplikasi.
+**Setelan → Info → Cek Update** memeriksa dan memasang versi terbaru aplikasi.
 
 ## Hosting (wajib HTTPS)
 
-Service worker & instalasi hanya aktif di HTTPS (atau `localhost`). Cukup unggah isi folder `pwa/`
+Service worker & instalasi hanya aktif di HTTPS (atau `localhost`). Cukup unggah isi folder repo ini
 apa adanya ke hosting statis mana pun — tidak ada proses build:
 
 - **GitHub Pages**: push folder ini ke repo, Settings → Pages → pilih branch/folder.
-- **Netlify / Cloudflare Pages**: drag & drop folder `pwa/`.
+- **Netlify / Cloudflare Pages**: drag & drop folder ini.
 - Server kantor: salin ke direktori web yang memakai HTTPS.
 
 Uji lokal:
 
 ```bash
-cd pwa && python3 -m http.server 8080
+python3 -m http.server 8080
 ```
 
 lalu buka http://localhost:8080.
@@ -80,6 +80,59 @@ Setiap tahap dibulatkan **satu kali**, setengah menjauhi nol, dengan koreksi gal
 
 Buka `tests/index.html` di browser (melalui server lokal di atas) — semua uji harus *lulus*.
 
+## Peta kode
+
+> **Baca bagian ini dulu sebelum membuka kode.** Cari fungsinya dengan `grep -n "^function nama\|^async function nama" js/app.js`, lalu
+> baca bagian itu saja (`sed -n 'a,bp'`). Jangan membaca utuh `js/app.js` (±3.800 baris) dan `js/kamus.js` (±1.400 baris panjang).
+> Daftar semua bagian: `grep -nE "^// [-=]{5,}" js/app.js`.
+
+Tanpa proses build dan tanpa pustaka luar (kecuali Firebase dari gstatic): modul ES biasa. CSP melarang skrip di dalam HTML.
+
+### Alur halaman
+
+`boot()` → `bootAkun()` → `renderLogin` / `renderVerifikasi` / `renderWajibPin` / `renderOnboarding` → `lanjutApp()` → `go('hitung')`.
+Keadaan aplikasi ada di objek `S` (`S.tab`, `S.view`, `S.dataTab`, `S.settings`, `S.sounding`, `S.laporan`, `S.lap`, …).
+Empat menu di `URUT_TAB`: **hitung · data · panduan · setelan**, dipindah lewat `go(tab)`. Layar penuh di atas menu memakai `S.view` (`'lap'` = form BA).
+
+| Yang ingin diubah | Letaknya |
+|---|---|
+| Kalkulator | app.js `renderHitung`, `updateCalc`, `bukaSimpanSounding`, `simpanSounding`; rumus di calc.js |
+| Kartu & daftar Sounding / Laporan BA | app.js `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
+| Data Master (petugas, tangki, perusahaan, pengguna jasa) | app.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
+| Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB | app.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan` |
+| Nomor BA | app.js `nomorBerikut`, `catatNomor`, `penomoranBaru`; kode kantor di seed.js |
+| PDF & nama file PDF | reports.js `pdfLaporanHitung`, `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
+| Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi` |
+| Panduan / Istilah / Latihan | app.js `renderPanduan`, `bukaPanduan`; isi di panduan.js, istilah.js (`ISTILAH`, `SOAL`, `SOAL_HITUNG`, `TERKAIT`), asisten.js (`KB`) |
+| Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
+| Setelan, Info, Cek Update | app.js `renderSetelan`, `pasangCekUpdate`, `daftarSW` |
+| Login, persetujuan, disclaimer | app.js `renderLogin`, `htmlFormAuth`, `bukaKebijakan`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah agar disetujui ulang) |
+| Sinkronisasi & data tertunda | sync.js; app.js `prosesServer`, `dataTertunda`, `renderSinkronBar` |
+| Nama & kode kantor | seed.js `KANTOR_AWAL`, `namaUnit` (pola: daerah · jenis kantor) |
+| Pop-up, pesan singkat | app.js `sheet`, `confirmBox`, `toast` |
+| Transisi, geser menu, tombol Kembali | gerak.js; app.js `animasiMasuk`, `pilihSeg`, `lembarPergi` |
+| Tampilan | css/app.css; aturan terbaru di bagian `v3.0` paling bawah |
+
+### Aturan yang mudah terlewat
+
+- **Teks layar baru wajib ditambah ke `js/kamus.js`** (`[Indonesia, Inggris, Mandarin]`, sama persis dengan teks di layar; `&` ditulis `&amp;`).
+  Elemen ber-`data-tetap` tidak diterjemahkan (isi Istilah & Latihan memang hanya Indonesia).
+- **Lebar layar memakai kelas** `maks-420`, `min-520`, `tinggi-840`, … pada `<html>` (lebar.js), bukan media query.
+- **Tombol Kembali**: kedalaman riwayat = jumlah pop-up + `S.view` + (menu bukan Hitung). Lapisan baru cukup memakai `sheet()` atau `S.view`; `sinkronKembali()` mengurus sisanya.
+- Berkas JS baru harus masuk `ASSETS` di `sw.js`.
+
+### Menguji
+
+1. `python3 -m http.server 8080`, lalu buka `/tests/index.html`: semua harus lulus.
+2. Uji tampilan di ukuran HP (375 × 812), terang dan gelap. Di localhost tersedia `window.__app` untuk melompati login: `__app.lanjutApp()`, `__app.go('data')`, `__app.renderLogin()`, `__app.db.put(…)`.
+3. Perubahan tidak tampak? Service worker masih memakai salinan lama: hapus registrasi dan cache-nya, lalu muat ulang.
+
+### Merilis
+
+1. Naikkan `APP_VERSION` (js/app.js) dan `VERSION` (sw.js) ke angka yang sama.
+2. Tambah entri paling atas di js/riwayat.js. Perbarui bagian ini bila strukturnya berubah.
+3. Commit `vX.Y.Z: ringkasan perubahan`, lalu push ke `main` (GitHub Pages menayangkannya otomatis).
+
 ## Struktur
 
 ```
@@ -95,10 +148,15 @@ js/pdf.js             penulis PDF minimal (tanpa pustaka luar)
 js/qr.js              pembuat kode QR
 js/lebar.js           kelas lebar layar (tetap benar pada mode "Situs desktop")
 js/db.js              penyimpanan IndexedDB + cadangan
-js/seed.js            data tetap 107 kantor DJBC (3 KPU + 104 KPPBC) beserta kode unit untuk nomor BA; ubah di sini lalu rilis versi baru
+js/seed.js            data tetap kantor DJBC (PMK 58/2026) beserta kode unit untuk nomor BA; ubah di sini lalu rilis versi baru
 js/viz.js             ilustrasi tangki di kalkulator & form Laporan BA
 js/bantuan.js         data contoh (mode latihan), penjelasan kolom, daftar periksa, koreksi density
 js/panduan.js         halaman panduan/tutorial
+js/istilah.js         istilah (pop-up bertingkat) & latihan soal
+js/asisten.js         Asisten SMARTS: tanya-jawab kata kunci
+js/gerak.js           kapsul segmen, geser layar antar menu, tombol Kembali HP
+js/kebijakan.js       Ketentuan Penggunaan, Kebijakan Privasi, Disclaimer
+js/biometrik.js       sidik jari / Face ID (WebAuthn)
 js/riwayat.js         riwayat pembaruan per versi (wajib ditambah setiap rilis)
 js/sync.js            login Firebase & sinkronisasi Firestore
 js/sandi.js           syarat password akun

@@ -1,7 +1,7 @@
 // Halaman laporan web yang dibuka dari QR Code Laporan Hitung (lihat.html#kode).
 import { bacaKode, dariJsonLaporan, dariJsonBa, tautanVerifikasi, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
-import { pdfLaporanHitung, pdfLaporanBa, namaFile } from './reports.js';
+import { pdfLaporanHitung, pdfLaporanBa, namaFile, namaBa } from './reports.js';
 import './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
 import { fmt, fmtRaw, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
@@ -117,7 +117,7 @@ function tampilkanBa(b, status = '') {
     ${kartu('Berita Acara', baris([
       ['BA Pemeriksaan Fisik', b.noPfp], ['Tanggal BA-PFP', b.tglPfp ? tglPanjang(b.tglPfp) : ''],
       ['BA Pengambilan Contoh', b.noPcb], ['Tanggal BA-PCB', b.tglPcb ? tglPanjang(b.tglPcb) : ''],
-      ['Nomor Form 3D', b.form3d], ['Instruksi Pemeriksaan', b.instruksi || '-'],
+      [{ peb: 'Nomor PEB', pib: 'Nomor PIB' }[b.dok] || 'Nomor Form 3D', b.form3d], ['Instruksi Pemeriksaan', b.instruksi || '-'],
       ['Kantor', b.kantor ? singkatKantor(b.kantor) : ''],
     ]))}
     ${kartu('Eksportir & Barang', baris([
@@ -234,11 +234,11 @@ async function verifikasi(kode) {
   if (v.status) isi.classList.add('lihat-usang');
   if (tanpaPdf) return;
   if (ba) {
-    siapkanPdf(kode, (vf) => pdfLaporanBa(cetakBa, { jenisBarangDiBa: cetakBa.jenisBarangDiBa, verifikasi: vf }), namaFile('BA PFP', data.noPfp));
+    siapkanPdf(kode, (vf) => pdfLaporanBa(cetakBa, { jenisBarangDiBa: cetakBa.jenisBarangDiBa, verifikasi: vf }), namaBa(data.noPfp, kodeTampil(kode)));
   } else {
     const s = dariJsonLaporan(v.d);
     s.hasil.faktorKoreksiRaw = 1 + (s.hasil.suhuRata - s.input.suhuKalibrasi) * s.input.muai; // tidak disimpan di server; sama dengan calc.js
-    siapkanPdf(kode, (vf) => pdfLaporanHitung(s, { verifikasi: vf }), namaFile('Laporan Hitung', `Tangki ${s.noTangki}`));
+    siapkanPdf(kode, (vf) => pdfLaporanHitung(s, { verifikasi: vf }), namaFile('Laporan Hitung', `Tangki ${s.noTangki}`, kodeTampil(kode)));
   }
 }
 

@@ -20,10 +20,14 @@
     import { qrEncode } from '../js/qr.js';
     import { cekPassword, syaratSandi } from '../js/sandi.js';
     import { namaPerangkat } from '../js/sync.js';
-    import { CONTOH, BANTUAN, koreksiDensity, tampakRibuan, cariPasangan } from '../js/bantuan.js';
+    import { CONTOH, BANTUAN, PERIKSA, koreksiDensity, tampakRibuan, cariPasangan } from '../js/bantuan.js';
     import { buatPin, cocokPin, cekPinBaru } from '../js/pin.js';
     import { KAMUS } from '../js/kamus.js';
-    import { KANTOR_AWAL, gabungKantor } from '../js/seed.js';
+    import { KANTOR_AWAL, gabungKantor, namaUnit } from '../js/seed.js';
+    import { namaBa, namaFile } from '../js/reports.js';
+    import { jsonBa, dariJsonBa } from '../js/tautan.js';
+    import { ISTILAH, SOAL, SOAL_HITUNG, TERKAIT, KATEGORI, buatSesi } from '../js/istilah.js';
+    import { KETENTUAN, PRIVASI, DISCLAIMER } from '../js/kebijakan.js';
     import { isiAwalAkhir } from '../js/viz.js';
     import { tr, setBahasa, bahasa } from '../js/bahasa.js';
     import { cari } from '../js/asisten.js';
@@ -220,6 +224,29 @@
       eq('gambar akhir kosong', isiAwalAkhir(1000, 0), [0.85, 0]);
       eq('gambar tertukar: akhir lebih tinggi', isiAwalAkhir(200, 1000).map((x) => round(x, 3)), [0.17, 0.85]);
       eq('gambar keduanya kosong / belum dipilih', [isiAwalAkhir(0, 0), isiAwalAkhir(null, null)], [[0, 0], [0.85, 0.25]]);
+    }
+
+    // --- v3.0: nama kantor, nama file, dasar dokumen, istilah, latihan
+    {
+      const n = (id) => namaUnit(KANTOR_AWAL.find((k) => k.id === id));
+      eq('kantor: daerah dulu lalu jenisnya', ['k-banjarmasin', 'k-tanjung-priok', 'k-kanwil-aceh', 'k-blbc-medan', 'k-lab-bc-gresik', 'k-pso-sorong', 'k-direktorat-kepatuhan-internal'].map(n),
+        ['Banjarmasin · KPPBC Madya', 'Tanjung Priok · KPU', 'Aceh · Kanwil', 'Medan · BLBC', 'Gresik · Lab BC (Satpel BLBC Surabaya)', 'Sorong · PSO', 'Jakarta · Direktorat Kepatuhan Internal']);
+      eq('kantor: nama tampilan tidak kembar', new Set(KANTOR_AWAL.map(namaUnit)).size, KANTOR_AWAL.length);
+      eq('nama PDF BA: nomor + kode cek', namaBa('BA-PFP-1/KBC.1603/2026', 'K7Q2M-9XAB3'), 'BA-PFP-1-KBC.1603-2026 K7Q2M-9XAB3.pdf');
+      eq('nama PDF BA tanpa nomor diberi waktu', /^BA tanpa nomor \d{8}-\d{4}\.pdf$/.test(namaBa('', '')), true);
+      eq('nama PDF Laporan Hitung ber-kode', namaFile('Laporan Hitung', 'Tangki R17', 'K7Q2M-9XAB3'), 'Laporan Hitung Tangki R17 K7Q2M-9XAB3.pdf');
+      const ba = { form3d: 'X1', pairs: [{ awal: null, akhir: null, hasilMT: 0 }] };
+      eq('sidik BA lama (Form 3D) tidak berubah', jsonBa(ba).includes('"dok"'), false);
+      eq('dasar dokumen PEB ikut tersimpan', JSON.parse(jsonBa({ ...ba, jenisDok: 'peb' })).dok, 'peb');
+      const teks = [...Object.values(ISTILAH).flatMap((x) => [x[3], x[4]]), ...SOAL.map((x) => x[2]), ...SOAL_HITUNG.map((f) => f()[2])];
+      eq('istilah: semua rujukan ada', teks.flatMap((t) => [...t.matchAll(/\{([^|}]*)\|/g)].map((m) => m[1])).concat(Object.values(TERKAIT).flat()).filter((id) => !ISTILAH[id]), []);
+      eq('istilah: kelompok dikenal & isi lengkap', Object.entries(ISTILAH).filter(([, x]) => !KATEGORI.some(([k]) => k === x[0]) || x.slice(0, 5).some((y) => !y)).map(([k]) => k), []);
+      eq('istilah: kolom bantuan dikenal', Object.keys(TERKAIT).filter((k) => !BANTUAN[k]), []);
+      eq('latihan: 4 jawaban berbeda', [...SOAL, ...Array.from({ length: 60 }, (_, i) => SOAL_HITUNG[i % SOAL_HITUNG.length]())].filter((x) => new Set(x[1]).size !== 4).map((x) => x[0]), []);
+      const ses = buatSesi();
+      eq('latihan: 10 soal, satu jawaban benar', [ses.soal.length, ses.soal.every((x) => x.pil.filter((p) => p.benar).length === 1)], [10, true]);
+      const ada = new Set(KAMUS.map((r) => r[0]));
+      eq('kebijakan & daftar periksa ada di kamus', [...KETENTUAN, ...PRIVASI, ...DISCLAIMER, ...PERIKSA.flatMap(([, l]) => l.map((x) => x[1]))].filter((x) => !ada.has(x) && !ada.has(x.replace(/&/g, '&amp;'))), []);
     }
 
     // --- pasangan

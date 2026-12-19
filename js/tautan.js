@@ -91,7 +91,7 @@ export function jsonBa(r, { lengkap = false, jenisDiBa } = {}) {
   const dasar = {
     t: 'ba', v: 1,
     noPfp: r.noBaPfp || '', tglPfp: r.tglBaPfp || '', noPcb: r.noBaPcb || '', tglPcb: r.tglBaPcb || '',
-    form3d: r.form3d || '', instruksi: r.noInstruksi || '', kantor: r.kantor?.kantor || '',
+    form3d: r.form3d || '', ...(r.jenisDok ? { dok: r.jenisDok } : {}), instruksi: r.noInstruksi || '', kantor: r.kantor?.kantor || '',
     eksportir: { nama: pr.nama || '', npwp: pr.npwp || '' }, lokasi: s0.lokasi || '', sarkut: r.sarkut || '',
     produk: r.produk || '', jumlahContoh: r.jumlahContoh || '', totalMT: r.totalMT ?? null,
     tangki: r.pairs.map((p) => ({ no: (p.awal || p.akhir)?.noTangki || '', awal: sn(p.awal), akhir: sn(p.akhir), mt: p.hasilMT ?? null })),
@@ -120,7 +120,7 @@ export function dariJsonBa(b) {
     hasil: { suhuRata: num(u[0]), tinggiRata: num(u[1]), vApp: num(u[3]), massaMT: num(r.mt) },
   } : null);
   return {
-    noBaPfp: b.noPfp, tglBaPfp: b.tglPfp, noBaPcb: b.noPcb, tglBaPcb: b.tglPcb, form3d: b.form3d, noInstruksi: b.instruksi,
+    noBaPfp: b.noPfp, tglBaPfp: b.tglPfp, noBaPcb: b.noPcb, tglBaPcb: b.tglPcb, form3d: b.form3d, ...(b.dok ? { jenisDok: b.dok } : {}), noInstruksi: b.instruksi,
     kantor: { kantor: b.kantor, kanwil: x.kw }, lokasiBa: x.lb, sarkut: b.sarkut, produk: b.produk, bentuk: x.bf,
     jumlahContoh: b.jumlahContoh, waktuAju: x.wa, tzAju: x.tz, totalMT: num(b.totalMT),
     petugas2: orang[1] || null, saksi2: sk2 || null, jenisBarangDiBa: !!x.jb,

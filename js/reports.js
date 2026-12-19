@@ -426,8 +426,10 @@ function halamanBaSampling(doc, r) {
   y += 4;
   const segs = [
     { t: `Berdasarkan instruksi pemeriksaan nomor: ${String(r.noInstruksi || '').trim() || '-'} atas ` },
-    { t: 'PIB', strike: true }, { t: '/' }, { t: 'PEB', strike: true },
-    { t: `/dokumen form 3d nomor ${r.form3d} telah melakukan pengambilan contoh barang yang ditimbun di ${s0.lokasi} berupa:` },
+    // yang dicoret adalah dua dasar dokumen yang tidak dipakai
+    { t: 'PIB', strike: r.jenisDok !== 'pib' }, { t: '/' }, { t: 'PEB', strike: r.jenisDok !== 'peb' }, { t: '/' },
+    { t: 'dokumen form 3d', strike: r.jenisDok === 'pib' || r.jenisDok === 'peb' },
+    { t: ` nomor ${r.form3d} telah melakukan pengambilan contoh barang yang ditimbun di ${s0.lokasi} berupa:` },
   ];
   y = runsWrap(doc, segs, x0, y, x1 - x0);
   doc.text(`a. ${r.produk}`, x0 + 12, y, { size: F });
@@ -524,9 +526,14 @@ export async function pdfLaporanBa(r, opt = {}) {
   return doc;
 }
 
-export function namaFile(prefix, label) {
+const amanFile = (s) => String(s).replace(/[\\/:*?"<>|]+/g, '-');
+/** Nama PDF BA: nomor BA + kode cek, tanpa waktu, sehingga cetak ulang dokumen yang sama bernama sama. Belum bernomor: diberi waktu. */
+export const namaBa = (nomor, kode) => (nomor ? `${amanFile(nomor)}${kode ? ` ${kode}` : ''}.pdf` : namaFile('BA', 'tanpa nomor'));
+/** Dengan kode cek: tanpa waktu. Tanpa kode: diberi waktu agar dokumen berbeda tidak saling menimpa. */
+export function namaFile(prefix, label, kode = '') {
+  if (kode) return `${prefix} ${amanFile(label)} ${kode}.pdf`;
   const d = new Date();
   const pad = (v) => String(v).padStart(2, '0');
   const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
-  return `${prefix} ${String(label).replace(/[\\/:*?"<>|]+/g, '-')} ${stamp}.pdf`;
+  return `${prefix} ${amanFile(label)} ${stamp}.pdf`;
 }

@@ -4,6 +4,24 @@
 // Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
 
 export const RIWAYAT = [
+  { v: '3.0.0', tgl: '2026-12-19', poin: [
+    'Menu baru: Panduan, berisi cara memakai aplikasi, Istilah (arti istilah sounding, sampling, sawit, mutu, dan dokumen dalam pop-up bertingkat), serta Latihan soal dengan pembahasan.',
+    'Data Master kini berada di menu Laporan, bersama Sounding dan Laporan BA.',
+    'Geser layar ke kiri atau kanan untuk berpindah menu. Perpindahan antar menu, antar bagian, dan pop-up kini lebih halus.',
+    'Perbaikan: tombol Kembali di HP tidak lagi langsung keluar aplikasi. Kembali menutup pop-up, lalu form, lalu ke Hitung; baru sesudah itu keluar.',
+    'Kartu sounding dan laporan BA ditata ulang agar lebih mudah dibaca.',
+    'BA Pengambilan Contoh: dasar dokumennya bisa Form 3D, PEB, atau PIB; dua yang tidak dipakai dicoret otomatis.',
+    'Nama file PDF BA kini nomor BA dan kode cek saja, tanpa waktu. Laporan Hitung yang ber-kode cek juga tanpa waktu.',
+    'Nama kantor memakai satu pola: daerah dulu, lalu jenis kantornya, mis. "Banjarmasin · KPPBC Madya" dan "Aceh · Kanwil".',
+    'Halaman login: persetujuan kini mencakup Disclaimer yang diperkuat. Pindah Masuk dan Daftar tidak lagi mengubah seluruh halaman, dan isian tidak hilang.',
+    'Tombol Cek Update pindah ke samping nomor versi di Setelan › Info.',
+    'Daftar Periksa: ditambah pengingat selisih suhu lebih dari 5 °C, dan penjelasan density diperjelas.',
+  ] },
+  { v: '2.26.0', tgl: '2026-12-19', poin: [
+    'Baru: tombol "Sinkronkan semua" di atas daftar tab Laporan, muncul bila ada sounding atau laporan BA yang belum sinkron ke server. Satu ketukan mengirim semuanya sekaligus, tidak perlu satu per satu.',
+    'Bila data sudah tertunda 1 hari atau lebih, tombol yang sama ada di kotak pengingat, sehingga tidak muncul dua kali.',
+    'Saat sinkron berjalan tombolnya bertuliskan "Menyinkronkan…" dan tidak bisa diketuk ulang.',
+  ] },
   { v: '2.25.0', tgl: '2026-12-19', poin: [
     'Lencana koneksi di bilah atas lebih ringkas: saat Online cukup titik hijau tanpa tulisan, sehingga judul halaman (mis. Kalkulator Sounding) tidak terpotong. Tulisan "Offline" atau "Mengirim" tetap muncul karena perlu diperhatikan. Ketuk titiknya untuk keterangan.',
     'Kartu sounding kini menampilkan tinggi dan suhu cairan (mis. 8.245 mm · 31,5 °C), memudahkan membedakan sounding awal dan akhir tangki yang sama.',
@@ -36,7 +54,6 @@ export const RIWAYAT = [
     'Notifikasi pengingat bisa dimatikan lagi dari Setelan › Akun (sebelumnya setelah aktif tidak bisa dimatikan).',
     'Kartu sounding di tab Laporan tidak lagi menampilkan nama petugas; tanggal sejajar dengan kode cek.',
     'Rumus Perhitungan langsung tampil tanpa perlu dibuka, tulisan "Aktif" pada PIN Laporan BA dihapus (PIN memang wajib), dan pilihan Tema diberi label.',
-    'Tentang: keterangan bahwa aplikasi dibuat dengan bantuan Claude (AI).',
     'Halaman login: tombol Pasang Aplikasi kini selalu terlihat di samping Cek Keaslian Dokumen, juga di HP berlayar pendek.',
   ] },
   { v: '2.20.0', tgl: '2026-12-19', poin: [

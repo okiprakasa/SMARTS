@@ -195,6 +195,19 @@ const UNIT_LAIN = [
     .map((n) => [`Direktorat ${n}`, `DIREKTORAT ${n}`, '', 'Jakarta', 'WIB', 'pusat']),
 ];
 
+const besarAwal = (s) => s.toLowerCase().replace(/(^|\s)\S/g, (x) => x.toUpperCase());
+/** Nama tampilan satu pola: daerah dulu, baru jenis kantornya (k.kota unit selain KPPBC diawali jenisnya, mis. "BLBC Medan"). */
+export function namaUnit(k) {
+  const kota = String(k.kota || '');
+  const tanpa = (awalan) => (kota.startsWith(`${awalan} `) ? kota.slice(awalan.length + 1) : kota);
+  if (k.jenisUnit === 'kanwil') return `${tanpa('Kanwil')} · Kanwil`;
+  if (k.jenisUnit === 'blbc') return `${tanpa('BLBC')} · BLBC`;
+  if (k.jenisUnit === 'satpel') return `${tanpa('Lab BC')} · Lab BC (Satpel BLBC ${besarAwal(String(k.kanwil).split(' ').pop())})`;
+  if (k.jenisUnit === 'pso') return `${tanpa('PSO')} · PSO`;
+  if (k.jenisUnit === 'pusat') return `Jakarta · ${kota}`;
+  return `${kota} · ${/PELAYANAN UTAMA/i.test(k.kantor) ? 'KPU' : 'KPPBC'}${k.kelas && k.kelas !== 'Utama' ? ` ${k.kelas}` : ''}`;
+}
+
 /** Kanwil, BLBC, PSO, Kantor Pusat: kop langsung di bawah DJBC; satpel laboratorium: di bawah BLBC induknya. Nomor BA manual. */
 export const KANTOR_AWAL = [...KANTOR_KPPBC, ...UNIT_LAIN.map(([kota, kantor, induk, lokasiBa, tz, jenisUnit, idLama]) => ({
   id: idLama || 'k-' + slug(kota), kota, kantor: kantor.toUpperCase(), kanwil: induk.toUpperCase(), lokasiBa, kodeUnit: '',

@@ -69,13 +69,13 @@ export const BANTUAN = {
     apa: 'Nomor dokumen yang tercetak di bawah judul BA. BA-PFP dan BA-PCB punya nomor sendiri-sendiri.',
     cari: 'Ikuti penomoran kantor Anda. Bila kolom sudah terisi, cocokkan nomor urutnya dengan buku nomor kantor.',
     awas: 'Bila masih ada huruf <b>X</b> di tempat nomor urut, ganti dengan angkanya.' },
-  baForm3d: { j: 'Nomor Form 3D', h: 'Cara mengisi',
-    apa: 'Nomor dokumen Form 3D untuk barang yang diperiksa. Tercetak di BA Pengambilan Contoh.',
-    cari: 'Salin lengkap dari dokumennya. Untuk sebagian kantor, bagian depannya sudah terisi; lanjutkan sampai selesai.',
-    awas: 'Nomor lengkap umumnya paling sedikit 23 karakter. Jumlah yang sudah diketik tampil di bawah kolom.' },
+  baForm3d: { j: 'Dasar Dokumen', h: 'Cara mengisi',
+    apa: 'Dokumen yang menjadi dasar pengambilan contoh. Nomornya tercetak di BA Pengambilan Contoh, dan dua pilihan lain dicoret.',
+    cari: 'Pilih <b>Form 3D</b> bila pemeriksaan dilakukan sebelum PEB diajukan (umumnya begitu), <b>PEB</b> bila nomornya sudah ada, atau <b>PIB</b> untuk barang impor. Lalu salin nomornya lengkap.',
+    awas: 'Nomor Form 3D yang lengkap umumnya paling sedikit 23 karakter. Jumlah yang sudah diketik tampil di bawah kolom.' },
   baOrang: { j: 'Petugas dan Saksi Tambahan', h: 'Cara mengisi',
     apa: 'Orang kedua yang ikut tercantum di BA Pengambilan Contoh. Petugas dan saksi pertama diambil otomatis dari sounding tangki 1.',
-    cari: 'Pilih bila memang ada orang kedua. Namanya berasal dari tab Master. Bila tidak ada, biarkan <b>Tidak ada</b>.' },
+    cari: 'Pilih bila memang ada orang kedua. Namanya berasal dari Laporan › Data Master. Bila tidak ada, biarkan <b>Tidak ada</b>.' },
 };
 
 /** Daftar periksa; isinya mengikuti Panduan bagian 2 dan 3. */
@@ -90,12 +90,12 @@ export const PERIKSA = [
   ]],
   ['Di atas tangki', [
     ['tinggi', 'Tinggi cairan dibaca 3 kali, selisih paling banyak 3 mm'],
-    ['suhu', 'Suhu diukur di atas, tengah, dan bawah'],
+    ['suhu', 'Suhu cairan diukur di atas, tengah, dan bawah; bila selisihnya lebih dari 5 °C, diukur ulang'],
     ['contoh', 'Contoh barang diambil bila diperlukan (lihat Panduan bagian 3)'],
   ]],
   ['Setelah turun', [
     ['volume', 'Volume dibaca pada baris tabel yang ditunjukkan aplikasi'],
-    ['density', 'Density sesuai suhu cairan saat sounding'],
+    ['density', 'Density yang diisi adalah density pada suhu cairan yang baru diukur (bukan pada 15 °C atau suhu laboratorium)'],
     ['simpan', 'Hasil disimpan dan dicocokkan dengan catatan saksi'],
     ['akhir', 'Sounding akhir dijadwalkan setelah pemuatan selesai'],
   ]],

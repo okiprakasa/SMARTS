@@ -27,7 +27,8 @@
     import { isiAwalAkhir } from '../js/viz.js';
     import { tr, setBahasa, bahasa } from '../js/bahasa.js';
     import { cari } from '../js/asisten.js';
-    import { periksaTandaTangan } from '../js/biometrik.js';
+    import { periksaTandaTangan, namaCara } from '../js/biometrik.js';
+    import { RIWAYAT } from '../js/riwayat.js';
 
     const out = document.getElementById('out');
     let pass = 0, fail = 0;
@@ -266,6 +267,19 @@
       eq('biometrik: tanda tangan sah diterima', await periksaTandaTangan(rec, authData.buffer, klien.buffer, der.buffer), true);
       const ubah = authData.slice(); ubah[32] = 0x01;
       eq('biometrik: data yang diubah ditolak', await periksaTandaTangan(rec, ubah.buffer, klien.buffer, der.buffer), false);
+    }
+
+    // --- riwayat pembaruan & nama biometrik
+    {
+      const sw = await (await fetch('../sw.js')).text();
+      const app = await (await fetch('../js/app.js')).text();
+      const vSw = sw.match(/VERSION = 'v([\d.]+)'/)[1];
+      eq('riwayat: entri teratas = versi aplikasi (sw.js)', RIWAYAT[0].v, vSw);
+      eq('riwayat: entri teratas = APP_VERSION', RIWAYAT[0].v, app.match(/APP_VERSION = '([\d.]+)'/)[1]);
+      eq('riwayat: versi unik, tanggal & isi terisi', new Set(RIWAYAT.map((r) => r.v)).size === RIWAYAT.length && RIWAYAT.every((r) => /^\d{4}-\d\d-\d\d$/.test(r.tgl) && r.poin.length && r.poin.every(Boolean)), true);
+      eq('biometrik: satu nama per perangkat', [
+        namaCara('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 852), namaCara('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 667),
+        namaCara('Mozilla/5.0 (Linux; Android 14)', 900), namaCara('Mozilla/5.0 (Windows NT 10.0)', 900)], ['Face ID', 'Touch ID', 'sidik jari', 'Windows Hello']);
     }
 
     document.getElementById('sum').innerHTML = `<b class="${fail ? 'bad' : 'ok'}">${pass} lulus, ${fail} gagal</b>`;

@@ -17,7 +17,7 @@ export const PRIVASI = [
   'Data disimpan di perangkat Anda dan disinkronkan ke Google Firebase (Cloud Firestore) agar sama di semua perangkat. Aturan keamanan server membatasi data akun hanya dapat dibaca dan diubah oleh Anda.',
   'Saat dokumen diterbitkan dengan QR, ringkasan dokumen, email penerbit, dan waktu terbit disimpan di server verifikasi. Siapa pun yang memegang kode dokumen dapat membuka ringkasan itu untuk memastikan keasliannya.',
   'SMARTS tidak memakai iklan atau pelacak, dan tidak menjual atau membagikan data kepada pihak lain selain penyedia layanan di atas, kecuali bila diwajibkan oleh hukum.',
-  'Anda dapat menghapus data di perangkat lewat Setelan › Hapus Semua Data. Untuk menghapus akun beserta datanya di server, hubungi pengembang aplikasi.',
+  'Anda dapat menghapus data di perangkat lewat Setelan › Hapus Semua Data. Akun beserta seluruh datanya di server dapat Anda hapus sendiri lewat Setelan › Akun › Hapus akun.',
 ];
 
 const daftar = (butir) => `<div class="kebijakan"><ol>${butir.map((t) => `<li>${t}</li>`).join('')}</ol></div>`;

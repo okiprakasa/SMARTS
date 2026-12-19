@@ -53,7 +53,8 @@ Setelah dipasang, aplikasi terbuka layar penuh dan tetap bisa dipakai tanpa siny
 
 ## Memperbarui aplikasi
 
-Setelah mengganti file di hosting, naikkan `VERSION` di `sw.js` (mis. `v2.0.1`). Pengguna akan melihat
+Setelah mengganti file di hosting, naikkan `VERSION` di `sw.js` dan `APP_VERSION` di `js/app.js` (mis. `v2.0.1`),
+lalu **tambahkan entri di paling atas `js/riwayat.js`** berisi apa saja yang berubah atau diperbaiki (tampil di Setelan › Info › Riwayat Pembaruan). Pengguna akan melihat
 notifikasi *"Versi baru aplikasi tersedia → Muat ulang"*. Data di perangkat tidak terhapus.
 
 ## Rumus
@@ -98,6 +99,7 @@ js/seed.js            data tetap 107 kantor DJBC (3 KPU + 104 KPPBC) beserta kod
 js/viz.js             ilustrasi tangki di kalkulator & form Laporan BA
 js/bantuan.js         data contoh (mode latihan), penjelasan kolom, daftar periksa, koreksi density
 js/panduan.js         halaman panduan/tutorial
+js/riwayat.js         riwayat pembaruan per versi (wajib ditambah setiap rilis)
 js/sync.js            login Firebase & sinkronisasi Firestore
 js/sandi.js           syarat password akun
 js/awal.js            skrip awal halaman (anti-bingkai, tema, pengaman splash)

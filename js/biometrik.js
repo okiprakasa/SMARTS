@@ -20,13 +20,17 @@ export async function tersedia() {
   } catch { return false; }
 }
 
-/** Nama yang dikenal pengguna di perangkat ini. */
-export function namaCara() {
-  const ua = navigator.userAgent;
-  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'Face ID / Touch ID';
-  if (/Macintosh/.test(ua)) return 'Touch ID';
+/**
+ * Satu nama yang dikenal pengguna di perangkat ini (browser tidak memberi tahu jenis biometriknya, jadi ditebak):
+ * iPhone berlayar tinggi (≥ 812 pt, sejak iPhone X) = Face ID, iPhone bertombol Home (SE, 8) = Touch ID;
+ * iPad & Mac = Touch ID; Windows = Windows Hello; Android & lainnya = sidik jari (yang paling umum, dan pembuka wajah
+ * di kebanyakan HP Android tidak diizinkan untuk keperluan ini).
+ */
+export function namaCara(ua = navigator.userAgent, layar = Math.max(screen.width, screen.height)) {
+  if (/iPhone|iPod/.test(ua)) return layar >= 812 ? 'Face ID' : 'Touch ID';
+  if (/iPad|Macintosh/.test(ua)) return 'Touch ID';
   if (/Windows/.test(ua)) return 'Windows Hello';
-  return 'sidik jari / wajah';
+  return 'sidik jari';
 }
 
 /** Daftarkan perangkat ini. Resolve rekaman yang disimpan di kv 'biometrik'. */

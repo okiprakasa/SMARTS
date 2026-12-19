@@ -803,3 +803,37 @@ button.vz-row { width: 100%; border-width: 0 0 0 3px; font: inherit; text-align:
 .vb-kotak { flex: none; width: 14px; height: 10px; border: 1.2px dashed var(--primary); border-radius: 2px; background: var(--primary-soft); }
 .vb.salah { background: var(--danger-soft); }
 #pd-ba { scroll-margin-top: 90px; }
+
+/* ---------------------------------------------------------------- v2.20: setelan bertab, tentang, riwayat, belum sinkron */
+.set-tab { margin-bottom: 12px; background: var(--card); }
+.set-tab button { flex: 1; }
+.link-btn { display: block; margin: 10px auto 0; padding: 6px 10px; border: 0; background: none; color: var(--primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+.tentang { text-align: center; padding: 22px 18px 18px; }
+.tentang-logo { width: 64px; height: 64px; }
+.tentang-nama { font-weight: 800; letter-spacing: .2em; font-size: 22px; color: var(--primary); margin-top: 6px; }
+.tentang-sub { margin: 2px 0 10px; font-size: 14px; color: var(--muted); }
+.tentang-versi { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 12px; border-radius: 20px; background: var(--primary-soft); color: var(--primary); }
+.tentang-ket { margin: 12px auto 0; max-width: 380px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.tentang-oleh { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; }
+.tentang-oleh span { display: block; color: var(--muted); }
+.tentang-oleh b { font-size: 15px; }
+.dasar-hukum { margin: 0; padding-left: 18px; }
+.dasar-hukum li { font-size: 13.5px; color: var(--muted); margin-bottom: 6px; line-height: 1.45; }
+
+.riwayat .rw { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.riwayat .rw:last-child { border-bottom: 0; }
+.rw-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rw-head .tiny { margin-left: auto; }
+.riwayat ul { margin: 6px 0 0; padding-left: 18px; }
+.riwayat li { font-size: 13.5px; line-height: 1.45; margin-bottom: 3px; }
+.riwayat .rw:not(.baru) li { color: var(--muted); }
+.hapus-daftar { margin: 0; padding-left: 18px; }
+.hapus-daftar li { margin-bottom: 3px; }
+
+.item.tunda { background: var(--warn-soft); border-color: #e0a63a; border-left-width: 5px; }
+.tunda-tanda { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--warn); margin: -2px 0 8px; }
+.tunda-tanda[hidden] { display: none; }
+.tunda-tanda .ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="dark"] .tunda-tanda { color: #f0b45a; }
+:root[data-theme="dark"] .item.tunda { border-color: #8a6420; }

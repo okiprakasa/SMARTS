@@ -178,7 +178,7 @@ const berparagraf = (el) => {
 };
 function telusuri(n) {
   if (n.nodeType === 3) { pasangTeks(n); return; }
-  if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+  if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.hasAttribute('data-tetap')) return;
   pasangAtribut(n);
   if (n.tagName === 'TEXTAREA') return;
   if (berparagraf(n) && pasangParagraf(n)) return;
@@ -192,7 +192,8 @@ const pengamat = new MutationObserver((daftar) => {
     if (m.type === 'characterData') perlu.add(m.target);
     for (const n of m.addedNodes) perlu.add(n);
   }
-  for (const n of perlu) if (n.isConnected) telusuri(n);
+  // data-tetap: isi yang sengaja tidak diterjemahkan (mis. Riwayat Pembaruan)
+  for (const n of perlu) if (n.isConnected && !(n.nodeType === 1 ? n : n.parentElement)?.closest('[data-tetap]')) telusuri(n);
   pengamat.takeRecords(); // perubahan buatan sendiri tidak diproses ulang
 });
 

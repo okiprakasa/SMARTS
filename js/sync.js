@@ -526,6 +526,31 @@ export function mulai(uid, h) {
   return awal;
 }
 
+/**
+ * Hapus akun yang sedang masuk beserta seluruh datanya di server (users/{uid}/...), lalu akun login-nya.
+ * Harus dipanggil tepat setelah konfirmasiAkun() (Firebase mewajibkan login baru untuk menghapus akun).
+ * Perangkat lain dikeluarkan dulu. Yang tetap ada: meta/sesi (tidak bisa dihapus menurut aturan, hanya berisi waktu),
+ * catatan verifikasi QR dokumen yang sudah terbit dan register nomor BA (agar dokumen tercetak tetap bisa dicek).
+ */
+export async function hapusAkun() {
+  const u = wajibOnline();
+  await keluarkanPerangkatLain();
+  berhenti();
+  const { F, fs } = fb;
+  for (const koleksi of [...STORES, 'meta']) {
+    const snap = await batasWaktu(F.getDocsFromServer(F.collection(fs, 'users', u.uid, koleksi)));
+    const docs = snap.docs.filter((d) => !(koleksi === 'meta' && d.id === 'sesi'));
+    for (let i = 0; i < docs.length; i += 400) {
+      const b = F.writeBatch(fs);
+      docs.slice(i, i + 400).forEach((d) => b.delete(d.ref));
+      await batasWaktu(b.commit(), 30000);
+    }
+  }
+  await fb.A.deleteUser(u);
+  kosongkanCatatan();
+  try { await F.terminate(fs); await F.clearIndexedDbPersistence(fs); } catch (e) { console.warn(e); }
+}
+
 export function berhenti() {
   lepas.forEach((f) => f());
   lepas = [];

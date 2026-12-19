@@ -5,6 +5,7 @@ import { svgTangki, panelTabel, tandaViz, catatanViz, vizAwalAkhir } from './viz
 import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
 import { htmlKetentuan, htmlPrivasi } from './kebijakan.js';
+import { RIWAYAT } from './riwayat.js';
 import * as biometrik from './biometrik.js';
 import { BAHASA, bahasa, setBahasa, tr } from './bahasa.js';
 import * as sync from './sync.js';
@@ -20,7 +21,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.19.1';
+export const APP_VERSION = '2.20.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -52,6 +53,9 @@ const I = {
   globe: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/>'),
   sidik: svg('<path d="M7.5 5.2A8 8 0 0 1 20 11.5v1M4 9a8 8 0 0 1 1.6-2.4M4 13.5v-1.8"/><path d="M8 18.5c.9-1.6 1.3-3.6 1.3-6a2.7 2.7 0 0 1 5.4 0c0 3-.5 5.6-1.6 7.8"/><path d="M12 12.5c0 3.4-.8 6.2-2.3 8.3M17.6 15.5c-.2 1.7-.6 3.3-1.2 4.7M5.2 17c.8-1.3 1.1-2.8 1.1-4.5"/>'),
   perisai: svg('<path d="M12 3l7.5 2.8v5.7c0 4.5-3.1 7.9-7.5 9.5-4.4-1.6-7.5-5-7.5-9.5V5.8z"/><path d="M8.8 12l2.3 2.3 4.2-4.4"/>'),
+  pesan: svg('<path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16h-6.5L6 20v-4h0a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>'),
+  riwayat: svg('<path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 2"/>'),
+  awan: svg('<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18.5z"/><path d="M12 11v3.5M12 17h.01"/>'),
   flask: svg('<path d="M9 3h6M10 3v6.5L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.5V3M7.6 14.5h8.8"/>'),
 };
 
@@ -265,8 +269,8 @@ function renderHitung() {
     ${c.contoh ? `<div class="latihan" role="status"><div><b>Mode latihan</b><p>Angka di bawah adalah contoh dan tidak bisa disimpan. Coba ubah angkanya, atau ketuk <b>?</b> untuk penjelasan kolom.</p></div>
       <button class="btn sm" id="btnContohSelesai">Selesai</button></div>` : ''}
     <div class="alat">
-      <button class="btn sm secondary" id="btnPeriksa">${I.check} Daftar Periksa</button>
-      ${c.contoh || editing ? '' : `<button class="btn sm ghost" id="btnContoh">${I.flask} Isi Data Contoh</button>`}
+      <button type="button" class="btn sm ghost" id="btnPeriksa">${I.check} Daftar Periksa</button>
+      ${c.contoh || editing ? '' : `<button type="button" class="btn sm ghost" id="btnContoh">${I.flask} Isi Data Contoh</button>`}
     </div>
 
     <div class="card">
@@ -846,7 +850,7 @@ function renderList() {
       return;
     }
     el.innerHTML = list.map((s) => `
-      <div class="item">
+      <div class="item" data-id="${s.id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
         <div class="item-head">
           <div><div class="item-title">Tangki ${esc(s.noTangki)} <span class="badge gray">${s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi'}</span></div>
             <div class="item-sub">${esc(s.perusahaan?.nama || '-')}</div>
@@ -873,7 +877,7 @@ function renderList() {
       const tangki = semua.slice(0, 3).join(', ') + (semua.length > 3 ? ` +${semua.length - 3}` : '');
       // jenis barang & sarana pengangkut hanya tampil saat mencari, agar kartu ringkas tetapi alasan cocoknya terlihat
       const rinci = q ? [r.produk, r.sarkut].filter(Boolean).join(' · ') : '';
-      return `<div class="item">
+      return `<div class="item" data-id="${r.id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
         <div class="item-title item-nomor">${r.noBaPfp ? esc(r.noBaPfp).replace(/-/g, '\u2011').replace('/', '/<wbr>') : '<span class="badge badge-tunggu">Menunggu nomor BA</span>'}</div>
         <div class="item-head">
           <div><div class="item-sub">${esc(s0?.perusahaan?.nama || '-')}</div>
@@ -890,6 +894,7 @@ function renderList() {
         </div></div>`;
     }).join('');
   }
+  tandaiTunda();
   el.onclick = async (e) => {
     const b = e.target.closest('[data-a]');
     if (!b) return;
@@ -1447,9 +1452,24 @@ const titipkanTunda = debounce(async (list) => {
 }, 800);
 
 /** Kotak pengingat di tab Hitung & Laporan; tampil selama ada data yang tertunda 1 hari atau lebih. */
+/** Kartu di tab Laporan yang datanya belum sampai ke server: diwarnai dan diberi tanda. */
+function tandaiTunda(semua = dataTertunda()) {
+  const ids = new Set(semua.filter((x) => !x.nomor || sync.belumTerkirim().some((b) => b.id === x.id)).map((x) => x.id));
+  const nomor = new Set(semua.filter((x) => x.nomor).map((x) => x.id));
+  for (const el of $$('#list .item[data-id]')) {
+    const id = el.dataset.id;
+    const tunda = ids.has(id) || nomor.has(id);
+    el.classList.toggle('tunda', tunda);
+    const t = $('.tunda-tanda', el);
+    t.hidden = !tunda;
+    if (tunda) $('span', t).textContent = ids.has(id) ? 'Belum sinkron ke server' : 'Belum sinkron: menunggu nomor BA dari server';
+  }
+}
+
 function renderPengingat() {
   const semua = dataTertunda();
   if (sync.aktif()) titipkanTunda(semua);
+  tandaiTunda(semua);
   const el = $('#ingatSlot');
   if (!el) return;
   const list = semua.filter((x) => tingkatTunda(x.t));
@@ -1821,10 +1841,13 @@ function renderSetelan() {
   const p = profil();
   const k = kantorProfil();
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const grup = S.setelanTab || 'akun';
   main().innerHTML = `
-    <button class="card pd-link" id="btnPanduanSet">${I.book}<span><b>Panduan &amp; Tutorial</b><br><span class="small muted">Apa itu sounding, langkah di lapangan, dan cara memakai aplikasi</span></span>${I.chevron}</button>
-    ${htmlCekKeaslian('Ketik kode di bawah QR Code pada laporan atau berita acara')}
+    <div class="seg set-tab" id="segSetelan" role="tablist" aria-label="Bagian setelan">
+      ${[['akun', 'Akun'], ['aplikasi', 'Aplikasi'], ['info', 'Info']].map(([v, l]) => `<button type="button" role="tab" data-g="${v}" aria-selected="${grup === v}" class="${grup === v ? 'active' : ''}">${l}</button>`).join('')}
+    </div>
 
+    <div class="set-grup${grup === 'akun' ? '' : ' hidden'}" data-grup="akun">
     ${sync.aktif() ? `<div class="card">
       <div class="card-title"><h3>Akun &amp; Sinkronisasi</h3></div>
       ${S.akun?.email ? `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>
@@ -1832,7 +1855,8 @@ function renderSetelan() {
         ${htmlNotif()}
         ${sync.punyaPassword() ? '<button class="btn ghost block" id="btnGantiPw" style="margin-top:10px">Ganti password</button>' : ''}
         <button class="btn ghost block" id="btnPerangkat" style="margin-top:10px">Perangkat &amp; sesi</button>
-        <button class="btn ghost block" id="btnKeluar" style="margin-top:10px">Keluar dari akun</button>`
+        <button class="btn ghost block" id="btnKeluar" style="margin-top:10px">Keluar dari akun</button>
+        <button class="btn danger-ghost block" id="btnHapusAkun" style="margin-top:10px">${I.trash} Hapus akun</button>`
         : '<p class="small muted" style="margin:0">Offline — belum tersambung ke server. Sinkronisasi berjalan setelah aplikasi dibuka saat online.</p>'}
     </div>` : ''}
 
@@ -1840,7 +1864,7 @@ function renderSetelan() {
       <div class="card-title"><h3>PIN Laporan BA</h3></div>
       <p class="small muted" style="margin:0 0 10px">${S.pinBa ? 'Aktif. PIN diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.' : 'Belum dibuat. PIN akan diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'}</p>
       <button class="btn ghost block" id="btnPin">${S.pinBa ? 'Ganti PIN' : 'Buat PIN'}</button>
-      ${S.pinBa && S.akun?.email ? '<button class="btn ghost sm block" id="btnLupaPin" style="margin-top:8px">Lupa PIN?</button>' : ''}
+      ${S.pinBa && S.akun?.email ? '<button type="button" class="link-btn" id="btnLupaPin">Lupa PIN?</button>' : ''}
       ${S.pinBa && S.bioBisa ? `<label class="switch" style="margin-top:14px"><span>Buka dengan ${biometrik.namaCara()}</span><input type="checkbox" id="swBio"${S.bio ? ' checked' : ''}><span class="track"></span></label>
       <p class="tiny muted" style="margin:4px 2px 0">Pengganti PIN di perangkat ini, untuk laporan BA dan membuka kunci aplikasi. PIN tetap bisa dipakai.</p>` : ''}
       ${sync.aktif() ? `<div class="field" style="margin-top:14px"><label>Kunci aplikasi bila ditinggalkan</label>
@@ -1854,6 +1878,21 @@ function renderSetelan() {
       <div class="field" style="margin-top:12px"><label>Petugas utama (otomatis dipilih)</label>
         <select class="input" id="selProfil">${S.pegawai.map((x) => opt(x.id, x.nama, st.profilId)).join('')}</select></div>
       ${p ? `<button class="btn sm ghost" id="btnEditProfil" style="margin-top:10px">${I.edit} Ubah data profil</button>` : ''}
+    </div>
+
+    </div>
+
+    <div class="set-grup${grup === 'aplikasi' ? '' : ' hidden'}" data-grup="aplikasi">
+    <div class="card">
+      <div class="card-title"><h3>Tampilan</h3></div>
+      <div class="seg" id="segTheme">
+        ${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([v, l]) => `<button data-v="${v}" class="${st.theme === v ? 'active' : ''}">${l}</button>`).join('')}
+      </div>
+      <div class="field" style="margin-top:12px"><label>Bahasa</label>
+        ${htmlPilihBahasa()}</div>
+      <p class="tiny muted" style="margin:8px 2px 0">Bahasa hanya mengubah tampilan aplikasi di perangkat ini. Dokumen PDF tetap berbahasa Indonesia sesuai format peraturan, dan angka tetap ditulis gaya Indonesia (1.234,56).</p>
+      <label class="switch" style="margin-top:12px"><span>Petunjuk langkah berikutnya<br><span class="tiny muted">Tampil setelah sounding disimpan. Cocok untuk petugas baru.</span></span>
+        <input type="checkbox" id="swPemandu" ${st.pemandu ? 'checked' : ''}><span class="track"></span></label>
     </div>
 
     <div class="card">
@@ -1878,18 +1917,6 @@ function renderSetelan() {
       <div class="card-title"><h3>Format Laporan</h3></div>
       <label class="switch"><span>Cantumkan <b>Jenis Barang</b> pada BA Pemeriksaan Fisik<br><span class="tiny muted">PER-11/BC/2023: hasil pemeriksaan fisik meliputi jumlah dan identifikasi barang.</span></span>
         <input type="checkbox" id="swJenis" ${st.jenisBarangDiBa ? 'checked' : ''}><span class="track"></span></label>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><h3>Tampilan</h3></div>
-      <div class="seg" id="segTheme">
-        ${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([v, l]) => `<button data-v="${v}" class="${st.theme === v ? 'active' : ''}">${l}</button>`).join('')}
-      </div>
-      <div class="field" style="margin-top:12px"><label>Bahasa</label>
-        ${htmlPilihBahasa()}</div>
-      <p class="tiny muted" style="margin:8px 2px 0">Bahasa hanya mengubah tampilan aplikasi di perangkat ini. Dokumen PDF tetap berbahasa Indonesia sesuai format peraturan, dan angka tetap ditulis gaya Indonesia (1.234,56).</p>
-      <label class="switch" style="margin-top:12px"><span>Petunjuk langkah berikutnya<br><span class="tiny muted">Tampil setelah sounding disimpan. Cocok untuk petugas baru.</span></span>
-        <input type="checkbox" id="swPemandu" ${st.pemandu ? 'checked' : ''}><span class="track"></span></label>
     </div>
 
     <div class="card">
@@ -1918,9 +1945,26 @@ function renderSetelan() {
         : `<button class="btn danger-ghost block" id="btnWipe" style="margin-top:10px">${I.trash} Hapus Semua Data</button>`}
     </div>
 
+    </div>
+
+    <div class="set-grup${grup === 'info' ? '' : ' hidden'}" data-grup="info">
+    <div class="card tentang">
+      <img src="icons/logo.svg" alt="" class="tentang-logo">
+      <div class="tentang-nama">SMARTS</div>
+      <p class="tentang-sub">Sounding Mobile Apps Report &amp; Sampling</p>
+      <span class="tentang-versi">Versi ${APP_VERSION}</span>
+      <p class="tentang-ket">Alat bantu hitung sounding barang curah dan penyusun Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh Barang.</p>
+      <div class="tentang-oleh"><span>Dikembangkan oleh</span><b>Oki Matra Prakasa</b></div>
+    </div>
+
+    <button class="card pd-link" id="btnPanduanSet">${I.book}<span><b>Panduan &amp; Tutorial</b><br><span class="small muted">Apa itu sounding, langkah di lapangan, dan cara memakai aplikasi</span></span>${I.chevron}</button>
+    ${htmlCekKeaslian('Ketik kode di bawah QR Code pada laporan atau berita acara')}
+    <button class="card pd-link" id="btnMasukan">${I.pesan}<span><b>Masukan &amp; Lapor Bug</b><br><span class="small muted">Kirim saran, pertanyaan, atau laporan masalah ke pengembang</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnRiwayat">${I.riwayat}<span><b>Riwayat Pembaruan</b><br><span class="small muted">Apa saja yang baru dan diperbaiki di setiap versi</span></span>${I.chevron}</button>
+
     <div class="card">
-      <div class="card-title"><h3>Tentang &amp; Dasar Hukum</h3></div>
-      <details class="help"><summary>Rumus perhitungan</summary>
+      <div class="card-title"><h3>Rumus Perhitungan</h3></div>
+      <details class="help"><summary>Lihat urutan rumus</summary>
         <ol>
           <li>Tinggi rata-rata = (simplo + duplo + triplo) ÷ 3</li>
           <li>Tinggi terkoreksi = tinggi rata-rata + tinggi meja ukur</li>
@@ -1930,16 +1974,22 @@ function renderSetelan() {
           <li>Massa (MT) = Volume (KL) × density (MT/KL); KGM = MT × 1.000</li>
           <li>Hasil per tangki = sounding awal − sounding akhir; Jumlah barang = total seluruh tangki</li>
         </ol></details>
-      <details class="help"><summary>Dasar hukum yang dirujuk</summary>
-        <ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h3>Dasar Hukum</h3></div>
+      <ul class="dasar-hukum">
           <li>PMK 155/PMK.04/2022 tentang Ketentuan Kepabeanan di Bidang Ekspor</li>
           <li>PER-9/BC/2023 tentang Tata Laksana Kepabeanan di Bidang Ekspor</li>
           <li>PER-08/BC/2020 tentang Tata Laksana Ekspor Kelapa Sawit, CPO, dan Produk Turunannya s.t.d.d. PER-11/BC/2023 (pemeriksaan fisik sebelum PEB; hasil pemeriksaan meliputi jumlah dan identifikasi barang; format BA Pemeriksaan Fisik: Lampiran II huruf D)</li>
           <li>PER-24/BC/2024 tentang Petunjuk Teknis Pengambilan Contoh Barang (mencabut PER-22/BC/2016): tata cara sampling minyak dan lemak nabati (Lampiran huruf D) dan format BA Pengambilan Contoh Barang (angka 3.7)</li>
           <li>PMK 112/PMK.03/2022 s.t.d.d. PMK 136/2023: NPWP 16 digit &amp; NITKU</li>
           <li>Standar teknis (karena peraturan tidak mengatur pembulatan): API MPMS 3.1A (tinggi cairan), 7 (suhu), 12.1.1 (volume tangki darat, CTSh 5 desimal). Pembulatan satu kali per tahap, setengah ke atas, adalah aturan SMARTS</li>
-        </ul>
-        <p>Selalu cocokkan format BA dengan lampiran peraturan yang berlaku di kantor Anda. Data kantor dan format nomor diperbarui lewat pembaruan aplikasi.</p></details>
+      </ul>
+      <p class="tiny muted" style="margin:10px 2px 0">Selalu cocokkan format BA dengan lampiran peraturan yang berlaku di kantor Anda. Data kantor dan format nomor diperbarui lewat pembaruan aplikasi.</p>    </div>
+
+    <div class="card">
+      <div class="card-title"><h3>Ketentuan &amp; Kebijakan</h3></div>
       <details class="help"><summary>Ketentuan Penggunaan</summary>${htmlKetentuan()}</details>
       <details class="help"><summary>Kebijakan Privasi</summary>${htmlPrivasi()}</details>
       <details class="help"><summary>Disclaimer</summary>
@@ -1947,9 +1997,20 @@ function renderSetelan() {
         <p>Hasil perhitungan bergantung pada data yang dimasukkan (tinggi cairan, suhu, tabel kalibrasi, density). Petugas tetap bertanggung jawab memeriksa kebenaran data dan hasil sebelum menandatangani dokumen.</p>
         <p>Format dokumen disusun mengikuti peraturan yang berlaku saat versi ini dibuat. Bila terbit peraturan baru, yang berlaku adalah peraturan tersebut.</p>
         <p>Pengembang tidak bertanggung jawab atas kerugian akibat kesalahan input, salah pakai, atau perubahan peraturan.</p></details>
-      <p class="tiny muted" style="margin-top:10px"><b>SMARTS</b> — Sounding Mobile Apps Report &amp; Sampling, versi ${APP_VERSION}.<br>Dikembangkan oleh <b>Oki Matra Prakasa</b>.</p>
+    </div>
     </div>`;
 
+  $('#segSetelan').onclick = (e) => {
+    const b = e.target.closest('button[data-g]');
+    if (!b) return;
+    S.setelanTab = b.dataset.g;
+    $$('#segSetelan button').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); });
+    $$('.set-grup').forEach((g) => g.classList.toggle('hidden', g.dataset.grup !== S.setelanTab));
+    window.scrollTo({ top: 0 });
+  };
+  $('#btnMasukan').onclick = () => bukaMasukan();
+  $('#btnRiwayat').onclick = () => bukaRiwayat();
+  $('#btnHapusAkun')?.addEventListener('click', () => formHapusAkun());
   $('#selProfil')?.addEventListener('change', async (e) => { await saveSettings({ profilId: e.target.value }); renderSetelan(); });
   $('#btnEditProfil')?.addEventListener('click', () => formMaster('pegawai', p, () => renderSetelan()));
   const segVal = (id, fn) => {
@@ -2037,6 +2098,154 @@ function renderSetelan() {
     hapusSemuaDraf();
     location.reload();
   };
+}
+
+// ------------------------------------------------------------------ riwayat pembaruan
+function bukaRiwayat() {
+  const tgl = (t) => tglPanjang(t);
+  sheet({
+    title: 'Riwayat Pembaruan',
+    body: `<p class="small muted" style="margin:0 0 6px">Perubahan, fitur baru, dan perbaikan di setiap versi SMARTS, terbaru di atas.</p>
+      <div class="riwayat" data-tetap>${RIWAYAT.map((r, i) => `<section class="rw${i === 0 ? ' baru' : ''}">
+        <div class="rw-head"><b>Versi ${esc(r.v)}</b>${r.v === APP_VERSION ? '<span class="badge">Terpasang</span>' : ''}<span class="tiny muted">${esc(tgl(r.tgl))}</span></div>
+        <ul>${r.poin.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>`,
+    foot: '<button class="btn" data-close>Tutup</button>',
+  });
+}
+
+// ------------------------------------------------------------------ masukan & lapor bug
+const EMAIL_PENGEMBANG = 'okimatra@kemenkeu.go.id';
+const REPO_GITHUB = 'https://github.com/okiprakasa/SMARTS';
+const JENIS_MASUKAN = [['saran', 'Saran'], ['bug', 'Lapor Bug'], ['tanya', 'Pertanyaan']];
+function infoTeknis() {
+  return [`Versi SMARTS: ${APP_VERSION}`, `Perangkat: ${sync.namaPerangkat()}`, `Terpasang: ${isStandalone() ? 'ya' : 'tidak (browser)'}`,
+    `Layar: ${innerWidth}×${innerHeight}`, `Bahasa: ${bahasa()}`, `Online: ${navigator.onLine ? 'ya' : 'tidak'}`].join('\n');
+}
+function bukaMasukan() {
+  let jenis = 'saran';
+  sheet({
+    title: 'Masukan & Lapor Bug',
+    body: `<div id="mkMsg" role="alert"></div>
+      <div class="seg" id="segMasukan" role="group" aria-label="Jenis masukan">${JENIS_MASUKAN.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === jenis ? 'active' : ''}">${l}</button>`).join('')}</div>
+      <div class="field" style="margin-top:12px"><label for="mkJudul">Judul singkat</label><input class="input" id="mkJudul" maxlength="120" placeholder="Cth: Tombol simpan tidak bisa diketuk"></div>
+      <div class="field" style="margin-top:10px"><label for="mkIsi">Isi</label><textarea class="input" id="mkIsi" rows="6" maxlength="4000" placeholder="Ceritakan saran Anda, atau langkah sampai masalah muncul."></textarea></div>
+      <label class="switch" style="margin-top:12px"><span>Sertakan info perangkat<br><span class="tiny muted">Versi aplikasi, jenis HP dan browser, ukuran layar. Membantu menelusuri bug.</span></span>
+        <input type="checkbox" id="mkInfo" checked><span class="track"></span></label>
+      <div class="grid" style="margin-top:14px">
+        <button type="button" class="btn" id="mkEmail">${I.pesan} Kirim lewat Email</button>
+        <button type="button" class="btn ghost" id="mkGithub">${I.share} Kirim ke GitHub</button>
+        <button type="button" class="btn ghost sm" id="mkSalin">${I.copy} Salin teks</button>
+      </div>
+      <p class="tiny muted" style="margin:10px 2px 0"><b>Email</b> membuka aplikasi email Anda dengan pesan siap kirim ke ${EMAIL_PENGEMBANG}. <b>GitHub</b> membutuhkan akun GitHub dan laporannya terlihat publik, jadi jangan tulis data pribadi atau data perusahaan. Bila keduanya tidak bisa, salin teksnya lalu kirim lewat aplikasi lain.</p>`,
+    onMount: (el) => {
+      const q = (id) => $('#' + id, el);
+      const pesan = pesanLembar(q('mkMsg'));
+      q('segMasukan').onclick = (e) => {
+        const b = e.target.closest('button[data-v]');
+        if (!b) return;
+        jenis = b.dataset.v;
+        $$('#segMasukan button', el).forEach((x) => x.classList.toggle('active', x === b));
+        q('mkIsi').placeholder = jenis === 'bug' ? 'Langkah sampai masalah muncul, apa yang terjadi, dan apa yang seharusnya terjadi.'
+          : jenis === 'tanya' ? 'Tulis pertanyaan Anda.' : 'Ceritakan saran Anda, atau langkah sampai masalah muncul.';
+      };
+      const label = () => JENIS_MASUKAN.find(([v]) => v === jenis)[1];
+      const siapkan = () => {
+        const judul = q('mkJudul').value.trim();
+        const isi = q('mkIsi').value.trim();
+        if (!isi) { pesan('Isi masukan wajib diisi.'); q('mkIsi').focus(); return null; }
+        pesan('');
+        return { judul: `[${label()}] ${judul || isi.split('\n')[0].slice(0, 60)}`, isi, info: q('mkInfo').checked ? infoTeknis() : '' };
+      };
+      q('mkEmail').onclick = () => {
+        const m = siapkan();
+        if (!m) return;
+        const badan = `${m.isi}\n\n${m.info ? `---\n${m.info}\n` : ''}${S.akun?.email ? `Akun: ${S.akun.email}\n` : ''}`;
+        location.href = `mailto:${EMAIL_PENGEMBANG}?subject=${encodeURIComponent(`SMARTS ${m.judul}`)}&body=${encodeURIComponent(badan)}`;
+      };
+      q('mkGithub').onclick = () => {
+        const m = siapkan();
+        if (!m) return;
+        const badan = `${m.isi}\n\n${m.info ? `<details><summary>Info perangkat</summary>\n\n\`\`\`\n${m.info}\n\`\`\`\n</details>\n` : ''}`;
+        const lbl = { bug: 'bug', saran: 'enhancement', tanya: 'question' }[jenis];
+        window.open(`${REPO_GITHUB}/issues/new?title=${encodeURIComponent(m.judul)}&labels=${lbl}&body=${encodeURIComponent(badan)}`, '_blank', 'noopener');
+      };
+      q('mkSalin').onclick = async () => {
+        const m = siapkan();
+        if (!m) return;
+        try {
+          await navigator.clipboard.writeText(`Kepada: ${EMAIL_PENGEMBANG}\n${m.judul}\n\n${m.isi}${m.info ? `\n\n---\n${m.info}` : ''}`);
+          toast('Teks disalin', 'ok');
+        } catch { pesan('Teks tidak dapat disalin di browser ini.'); }
+      };
+    },
+  });
+}
+
+// ------------------------------------------------------------------ hapus akun
+/** Hapus akun: ketik ulang email, konfirmasi password/akun Google, lalu PIN atau biometrik perangkat. */
+function formHapusAkun() {
+  const email = S.akun.email;
+  const pakaiPw = sync.punyaPassword();
+  sheet({
+    title: 'Hapus Akun',
+    body: `<div class="alert err" style="margin:0 0 12px">${I.warn}<span>Tindakan ini permanen dan tidak dapat dibatalkan.</span></div>
+      <p class="small" style="margin:0 0 6px"><b>Yang dihapus:</b></p>
+      <ul class="small muted hapus-daftar">
+        <li>Akun login <b>${esc(email)}</b></li>
+        <li>Semua data di server: sounding, laporan BA, master data, setelan, dan PIN</li>
+        <li>Semua data di perangkat ini; perangkat lain otomatis keluar</li>
+      </ul>
+      <p class="small" style="margin:10px 0 6px"><b>Yang tetap ada:</b></p>
+      <ul class="small muted hapus-daftar">
+        <li>Catatan verifikasi QR dokumen yang sudah dicetak, agar keasliannya tetap bisa dicek</li>
+        <li>Nomor BA yang sudah terbit di register nomor kantor</li>
+      </ul>
+      <p class="tiny muted" style="margin:8px 2px 12px">Butuh salinan? Batalkan dulu, lalu buat cadangan di Setelan › Aplikasi › Cadangan Data.</p>
+      <div id="haMsg" role="alert"></div>
+      <form id="fHapusAkun" class="grid" novalidate>
+        <div class="field"><label for="haEmail">Ketik <b>${esc(email)}</b> untuk konfirmasi</label>
+          <input class="input" id="haEmail" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+        ${pakaiPw ? `<input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
+        ${isianPassword('haPw', 'Password Akun', 'current-password')}` : `<p class="small muted" style="margin:0">Setelah itu Anda diminta memilih akun Google yang sama, lalu PIN${S.bio ? ` atau ${biometrik.namaCara()}` : ''}.</p>`}
+      </form>`,
+    foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn danger" type="submit" form="fHapusAkun" id="haKirim" disabled>Hapus akun saya</button>',
+    onMount: (el, close) => {
+      const q = (id) => $('#' + id, el);
+      const pesan = pesanLembar(q('haMsg'));
+      const btn = q('haKirim');
+      const cocok = () => q('haEmail').value.trim().toLowerCase() === email.toLowerCase();
+      pasangMata(el);
+      q('haEmail').addEventListener('input', () => { btn.disabled = !cocok(); });
+      q('fHapusAkun').onsubmit = async (e) => {
+        e.preventDefault();
+        if (btn.disabled || !cocok()) return;
+        if (!navigator.onLine) { pesan('Menghapus akun butuh internet.'); return; }
+        if (pakaiPw && !q('haPw').value) { pesan('Password akun wajib diisi.'); q('haPw').focus(); return; }
+        pesan('');
+        btn.disabled = true; btn.textContent = 'Memeriksa…';
+        try {
+          // akun Google: jendela pilih akun harus dibuka langsung dari ketukan, jadi dikonfirmasi sebelum PIN
+          await sync.konfirmasiAkun(q('haPw')?.value, { salah: 'Password akun salah.', coba: 3 });
+          if (!(await mintaPin('menghapus akun'))) { btn.disabled = false; btn.textContent = 'Hapus akun saya'; return; }
+          btn.textContent = 'Menghapus…';
+          S.sedangKeluar = true;
+          renderMemuat('Menghapus akun…');
+          close();
+          await sync.hapusAkun();
+          await hapusDataLokal();
+          await db.kvDel('akunUid');
+          localStorage.removeItem(KUNCI_WAJIB);
+          sessionStorage.setItem('pesanLogin', 'Akun Anda dan seluruh datanya sudah dihapus.');
+          location.reload();
+        } catch (err) {
+          S.sedangKeluar = false;
+          if (sync.dibatalkan(err)) { btn.disabled = false; btn.textContent = 'Hapus akun saya'; return; }
+          const teks = `Akun belum terhapus: ${sync.pesanGalat(err)}`;
+          if (el.isConnected) { pesan(esc(teks)); btn.disabled = false; btn.textContent = 'Hapus akun saya'; } else { toast(teks, 'err'); go('setelan'); }
+        }
+      };
+    },
+  });
 }
 
 // ================================================================== ONBOARDING

@@ -34,10 +34,20 @@ const KB = [
     a: 'Isi format nomor kantor di <b>Master › Kantor</b> (mis. <code>BA-PFP-X/KBC.xxxxxx/</code>). Huruf <b>X</b> diganti nomor urut berikutnya secara otomatis; tahun ditambahkan di belakang. Nomor yang masih berisi "X" tidak bisa disimpan.' },
   { t: 'Nomor instruksi pemeriksaan', k: ['instruksi', 'instruksi pemeriksaan', 'nomor instruksi'],
     a: 'Kolom <b>Nomor Instruksi Pemeriksaan</b> di bagian BA-PCB bersifat <b>opsional</b>. Bila kosong, BA mencetak "-" sesuai kebiasaan; bila diisi, nomornya tercetak pada kalimat "Berdasarkan instruksi pemeriksaan nomor: …".' },
-  { t: 'Jumlah contoh barang', k: ['jumlah contoh', 'contoh barang', 'sampel', 'sample', 'botol', 'ml', 'mililiter'],
-    a: 'Menurut petunjuk pengisian BAP (PER-11/BC/2023), jumlah contoh barang ditulis dalam <b>mililiter (ml)</b>, misalnya "1 botol @ 1.000 ml". Teks yang sama dipakai di BA-PCB: "Yang selanjutnya dikemas dalam …".' },
+  { t: 'Jumlah contoh barang', k: ['jumlah contoh', 'berapa ml', 'botol', 'ml', 'mililiter', 'dikemas dalam'],
+    a: 'Menurut petunjuk pengisian BAP (PER-11/BC/2023), jumlah contoh barang ditulis dalam <b>mililiter (ml)</b>, misalnya "1 botol @ 1.000 ml". Teks yang sama dipakai di BA-PCB: "Yang selanjutnya dikemas dalam …". PER-24/BC/2024 mensyaratkan contoh cairan <b>minimal 250 mL</b> untuk uji laboratorium.', s: 'sampling' },
   { t: 'Form 3D', k: ['form 3d', '3d', 'dokumen form'],
     a: 'Nomor <b>Form 3D</b> diisi di bagian BA-PCB dan tercetak pada kalimat "atas PIB/PEB/dokumen form 3d nomor …" (PIB/PEB dicoret karena pemeriksaan dilakukan sebelum PEB). Aplikasi mengingatkan bila nomornya tampak kurang dari 23 karakter.' },
+  { t: 'Cara sampling yang representatif', k: ['sampling', 'representatif', 'mewakili', 'ambil contoh', 'pengambilan contoh', 'ambil sampling', 'cara sampling', 'per 24', 'cpo', 'contoh barang'], s: 'sampling',
+    a: 'Menurut <b>PER-24/BC/2024</b> Lampiran huruf D (minyak &amp; lemak nabati): perhatikan K3, keterwakilan, kecukupan jumlah (min. 250 mL), dan cuaca. Homogenkan dulu bila berlapis. Untuk tangki: barang homogen diambil di <b>5 titik</b> (1 atas, 3 tengah, 1 bawah) berurutan atas → tengah → bawah dengan volume sama, lalu dicampur. Barang tidak homogen diambil setiap <b>30 cm</b> dari permukaan sampai dasar.' },
+  { t: 'Titik pengambilan contoh di tangki', k: ['titik sampling', 'sampling point', 'atas tengah bawah', 'top middle bottom', 'kedalaman', 'berapa titik', '5 titik', 'lima titik'], s: 'sampling',
+    a: 'Barang homogen: <b>atas</b> 1× (1/10 kedalaman di bawah permukaan), <b>tengah</b> 3× (setengah tinggi cairan), <b>bawah</b> 1× (1/10 tinggi cairan dari dasar). Di Panduan bagian 3 ada kalkulator: isi tinggi cairan, kedalaman tiap titik langsung dihitung (otomatis terisi dari tinggi terkoreksi di Kalkulator).' },
+  { t: 'Barang tidak homogen atau berlapis', k: ['tidak homogen', 'berlapis', 'lapisan', 'dua fase', 'endapan', 'homogen', 'pemanasan', 'aduk'], s: 'sampling',
+    a: 'Homogenkan dulu dengan pengadukan dan/atau pemanasan bila memungkinkan. Bila tetap berlapis, ambil contoh setiap <b>minimal 30 cm</b> dari permukaan sampai dasar, dan setiap <b>minimal 10 cm</b> pada lapisan yang berbeda. Volume tiap pengambilan sama, semuanya dicampur menjadi satu contoh.' },
+  { t: 'Sampling dari pipa atau flexitank', k: ['pipa', 'pipa penyalur', 'pemompaan', 'flexitank', 'flexibag', 'isotank', 'tangki mobil', 'horizontal'], s: 'sampling',
+    a: '<b>Pipa penyalur</b>: setelah laju alir dan tekanan konstan, ambil pada interval waktu dengan volume sama, minimal 1 L (≤20 ton), 5 L (>20–50 ton), atau 10 L (>50–500 ton). <b>Flexitank</b>: saat pemuatan lewat pipa khusus 30 cm, minimal 5 L. <b>Tangki mobil/horizontal/isotank</b>: cara 5 titik atau tiap 30 cm seperti tangki vertikal.' },
+  { t: 'Setelah sampling: arsip, label, segel', k: ['label', 'label contoh', 'segel', 'tanda pengaman', 'arsip', 'dibagi dua', 'wadah', 'menyimpan contoh', 'simpan contoh', 'laboratorium', 'blbc'], s: 'sampling',
+    a: 'Contoh dari setiap tangki <b>dibagi dua</b>: satu untuk <b>arsip</b> petugas, satu lagi dicampur dengan tangki lain yang karakternya sama untuk uji lab. Masukkan ke wadah bersih, kering, tertutup rapat, beri <b>label</b> (no./tgl. permohonan, nama barang, bentuk/warna/bau, perusahaan, dokumen, pemohon) dan <b>segel</b>, simpan jauh dari cahaya dan perubahan suhu, lalu buat BA Pengambilan Contoh Barang.' },
   { t: 'Bagaimana QR verifikasi bekerja?', k: ['qr', 'qr code', 'kode qr', 'verifikasi', 'keaslian', 'asli', 'palsu', 'scan', 'pindai'],
     a: 'Saat dokumen dicetak (login & online), salinan datanya didaftarkan ke server dengan <b>kode acak</b>. Siapa pun — <b>tanpa akun</b> — yang memindai QR akan melihat <b>"Dokumen asli — terdaftar di SMARTS"</b> beserta isi dokumen dari server. Kode yang tidak terdaftar tampil <b>"Dokumen TIDAK terdaftar"</b>. Kode juga tercetak di bawah QR untuk diketik manual.' },
   { t: 'QR tertulis "Belum diverifikasi server"', k: ['belum diverifikasi', 'offline qr', 'qr offline', 'cetak offline'],
@@ -61,17 +71,17 @@ const KB = [
   { t: 'Menambah pegawai, perusahaan, tangki', k: ['master', 'pegawai', 'petugas', 'perusahaan', 'pengguna jasa', 'tambah data', 'saksi', 'kantor'],
     a: 'Buka tab <b>Master</b>, pilih jenis data (Pegawai, Perusahaan, Pengguna Jasa, Tangki, Kantor), lalu tekan tombol <b>Tambah</b> di bawah. Profil Anda (petugas utama) diatur di <b>Setelan › Profil Saya</b>.' },
   { t: 'Dasar peraturan format BA', k: ['peraturan', 'dasar hukum', 'per 11', 'per-11', 'per 24', 'per-24', 'pmk', 'lampiran', 'format ba'],
-    a: '• <b>BA Pemeriksaan Fisik sebelum PEB dalam bentuk curah</b>: PER-11/BC/2023 (perubahan PER-08/BC/2020) Lampiran II huruf D.<br>• <b>BA Pengambilan Contoh Barang</b>: PER-24/BC/2024 Lampiran angka 3.7.<br>• Ekspor umum: PMK 155/PMK.04/2022 dan PER-9/BC/2023.' },
+    a: '• <b>BA Pemeriksaan Fisik sebelum PEB dalam bentuk curah</b>: PER-11/BC/2023 (perubahan PER-08/BC/2020) Lampiran II huruf D.<br>• <b>BA Pengambilan Contoh Barang</b> dan <b>tata cara sampling</b>: PER-24/BC/2024 (mencabut PER-22/BC/2016), format BA di Lampiran angka 3.7, sampling minyak nabati di Lampiran huruf D.<br>• Ekspor umum: PMK 155/PMK.04/2022 dan PER-9/BC/2023.' },
   { t: 'Jenis Barang di BA', k: ['jenis barang', 'nama barang', 'produk', 'identifikasi'],
     a: 'Format BAP curah di lampiran tidak memuat baris Jenis Barang, tetapi Pasal 13 PER-11/BC/2023 menyebut hasil pemeriksaan meliputi jumlah dan identifikasi barang. Baris ini bisa dinyalakan/dimatikan di <b>Setelan › Cantumkan Jenis Barang pada BA</b>.' },
   { t: 'Mode gelap', k: ['gelap', 'dark', 'terang', 'tema', 'warna'],
     a: 'Atur di <b>Setelan › Tampilan</b>: Otomatis (ikut HP), Terang, atau Gelap.' },
 ];
 
-const SARAN_AWAL = [0, 5, 11, 18, 22];
+const SARAN_AWAL = [0, 5, 11, 18, 23];
 
 // kata sehari-hari → bentuk baku, agar "gimana bikin BA" sama dengan "bagaimana buat BA"
-const SINONIM = { bikin: 'buat', membuat: 'buat', bikinin: 'buat', gimana: 'bagaimana', gmn: 'bagaimana', gk: 'tidak', gak: 'tidak', nggak: 'tidak', ga: 'tidak', tdk: 'tidak', kode: 'kode', qrcode: 'qr', instal: 'install', hp: 'hp', sandi: 'password', densitas: 'density' };
+const SINONIM = { bikin: 'buat', membuat: 'buat', bikinin: 'buat', gimana: 'bagaimana', gmn: 'bagaimana', gk: 'tidak', gak: 'tidak', nggak: 'tidak', ga: 'tidak', tdk: 'tidak', kode: 'kode', qrcode: 'qr', instal: 'install', hp: 'hp', sandi: 'password', densitas: 'density', sampel: 'sampling', sample: 'sampling', sampelnya: 'sampling' };
 const norm = (s) => ` ${String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
   .split(' ').map((w) => SINONIM[w] || w).join(' ')} `;
 const KBN = KB.map((e) => ({ ...e, kn: e.k.map(norm), tn: norm(e.t) }));

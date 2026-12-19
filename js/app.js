@@ -2,7 +2,7 @@
 import { db, mintaPersisten, STORES } from './db.js';
 import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI } from './seed.js';
 import { svgTangki, panelTabel, catatanViz } from './viz.js';
-import { htmlPanduan } from './panduan.js';
+import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
 import * as sync from './sync.js';
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
@@ -14,7 +14,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.7.0';
+export const APP_VERSION = '2.7.1';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1323,7 +1323,8 @@ function renderSetelan() {
         <ul>
           <li>PMK 155/PMK.04/2022 tentang Ketentuan Kepabeanan di Bidang Ekspor</li>
           <li>PER-9/BC/2023 tentang Tata Laksana Kepabeanan di Bidang Ekspor</li>
-          <li>PER-08/BC/2020 tentang Tata Laksana Ekspor Kelapa Sawit, CPO, dan Produk Turunannya s.t.d.d. PER-11/BC/2023 (pemeriksaan fisik sebelum PEB; hasil pemeriksaan meliputi jumlah dan identifikasi barang)</li>
+          <li>PER-08/BC/2020 tentang Tata Laksana Ekspor Kelapa Sawit, CPO, dan Produk Turunannya s.t.d.d. PER-11/BC/2023 (pemeriksaan fisik sebelum PEB; hasil pemeriksaan meliputi jumlah dan identifikasi barang; format BA Pemeriksaan Fisik: Lampiran II huruf D)</li>
+          <li>PER-24/BC/2024 tentang Petunjuk Teknis Pengambilan Contoh Barang (mencabut PER-22/BC/2016): tata cara sampling minyak dan lemak nabati (Lampiran huruf D) dan format BA Pengambilan Contoh Barang (angka 3.7)</li>
           <li>PMK 112/PMK.03/2022 s.t.d.d. PMK 136/2023: NPWP 16 digit &amp; NITKU</li>
         </ul>
         <p>Selalu cocokkan format BA dengan lampiran peraturan yang berlaku di kantor Anda. Nama kantor, kanwil, dan format nomor dapat diubah di menu Master &gt; Kantor.</p></details>
@@ -1471,7 +1472,10 @@ function bukaPanduan() {
   main().classList.remove('with-result');
   setTopbar('Panduan', 'Sounding & cara memakai aplikasi',
     `<button class="icon-btn" id="btnBack" aria-label="Kembali">${I.back}</button>`);
-  main().innerHTML = htmlPanduan();
+  let tinggi = null;
+  try { tinggi = hitung(calcInput(S.calc), S.settings.opts).tinggiTerkoreksiMm ?? null; } catch { /* kalkulator kosong */ }
+  main().innerHTML = htmlPanduan({ tinggi });
+  pasangPanduan(main());
   pasangAsisten(main());
   animasiMasuk();
   window.scrollTo({ top: 0 });

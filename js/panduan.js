@@ -5,7 +5,7 @@ import { htmlAsisten } from './asisten.js';
 const sec = (id, judul, isi, buka = false) =>
   `<details class="acc" id="pd-${id}" ${buka ? 'open' : ''}><summary>${judul}</summary><div class="acc-body">${isi}</div></details>`;
 
-export function htmlPanduan() {
+export function htmlPanduan({ tinggi = null } = {}) {
   const demo = svgTangki({ tinggiRata: 12346, meja: 200, terkoreksi: 12546, suhu: [50, 50, 49] });
   return `
   <div class="card pd-hero">
@@ -38,11 +38,76 @@ export function htmlPanduan() {
       <li><b>Pastikan cairan tenang</b>: tidak sedang dipompa masuk/keluar, kerangan (valve) tertutup.</li>
       <li><b>Ukur tinggi cairan 3 kali</b> (simplo, duplo, triplo) dalam milimeter. Bila selisihnya lebih dari 3 mm, ulangi pengukuran — aplikasi akan memberi peringatan.</li>
       <li><b>Ukur suhu di 3 titik</b>: atas, tengah, bawah cairan.</li>
-      <li><b>Ambil contoh barang</b> bila diperlukan dan catat jumlah/kemasannya untuk BA Pengambilan Contoh.</li>
+      <li><b>Ambil contoh barang</b> bila diperlukan, dengan cara yang representatif (lihat bagian 3), lalu catat jumlah/kemasannya untuk BA Pengambilan Contoh.</li>
       <li>Lakukan sounding <b>awal</b> (sebelum muat) dan <b>akhir</b> (sesudah muat). Jumlah barang = hasil awal − hasil akhir.</li>
     </ol>`)}
 
-  ${sec('pakai', '3. Cara memakai aplikasi', `
+  ${sec('sampling', '3. Pengambilan contoh barang (sampling) yang representatif', `
+    <p class="small">Dasar: <b>PER-24/BC/2024</b> tentang Petunjuk Teknis Pengambilan Contoh Barang, Lampiran huruf D
+      (minyak dan lemak dari tumbuhan dan hewan, termasuk CPO dan turunannya; acuan ISO 5555:2001 dengan modifikasi).
+      Contoh barang harus <b>mewakili keseluruhan barang</b> (lot) yang akan diuji.</p>
+
+    <div class="pd-terms">
+      <div><b>Empat hal yang wajib diperhatikan</b><span>K3 (alat keselamatan), keterwakilan barang secara menyeluruh, kecukupan jumlah contoh untuk uji laboratorium, serta cuaca dan kondisi lingkungan yang memungkinkan (Pasal 3).</span></div>
+      <div><b>Jumlah minimal</b><span>250 mL untuk cairan; 250 gram untuk semi padat dan padatan.</span></div>
+      <div><b>Homogen dulu</b><span>Bila barang terdiri dari dua fase (padat &amp; cair) atau berlapis, homogenkan dengan pengadukan dan/atau pemanasan sebelum diambil.</span></div>
+    </div>
+
+    <h4 class="pd-sub">Sebelum mengambil</h4>
+    <ol class="pd-steps">
+      <li>Teliti dokumen pelengkap pabean dan <b>instruksi pemeriksaan</b>; pastikan barang sesuai dokumen.</li>
+      <li>Baca label barang dan <b>MSDS</b>; pahami sifatnya (mudah terbakar, panas, dll.).</li>
+      <li>Siapkan alat keselamatan, alat sampling (mis. bottle/zone sampler), dan <b>wadah yang bersih dan kering</b>.</li>
+      <li>Minta pemilik barang/kuasanya menyiapkan tangki dan <b>menyaksikan</b> pengambilan.</li>
+      <li>Kenali titik pengambilan (sampling point) yang berlaku. Ambil di tempat yang terlindung dari debu, hujan, dan perubahan suhu.</li>
+    </ol>
+
+    <h4 class="pd-sub">Tangki silinder vertikal (tangki darat atau tangki kapal)</h4>
+    <div class="pd-two">
+      <div class="pd-box"><b>Barang homogen: 5 titik</b>
+        <p>1 titik <b>atas</b> (top), 3 titik <b>tengah</b> (middle), 1 titik <b>bawah</b> (bottom). Ambil berurutan
+          <b>atas → tengah → bawah</b>, volume tiap pengambilan <b>sama</b>, lalu kelimanya dicampur menjadi satu contoh.</p></div>
+      <div class="pd-box"><b>Barang tidak homogen / berlapis</b>
+        <p>Ambil setiap <b>minimal 30 cm</b> dari permukaan cairan sampai dasar. Pada lapisan yang berbeda, ambil setiap
+          <b>minimal 10 cm</b>. Volume tiap pengambilan sama, lalu semuanya dicampur menjadi satu contoh.</p></div>
+    </div>
+
+    <div class="pd-samp">
+      <div class="pd-samp-pic">${svgSampling()}</div>
+      <div>
+        <label class="field"><span class="label">Tinggi cairan dari dasar (mm)</span>
+          <input class="input" id="sampH" inputmode="decimal" placeholder="mis. 12546" value="${tinggi ? Math.round(tinggi) : ''}"></label>
+        ${tinggi ? '<p class="tiny muted" style="margin:4px 2px 0">Terisi dari tinggi terkoreksi di Kalkulator.</p>' : ''}
+        <div id="sampOut" class="pd-samp-out"></div>
+      </div>
+    </div>
+    <p class="tiny muted">Catatan: teks PER-24 menulis titik <i>top</i> pada "sepersepuluh tinggi cairan dari dasar" dan <i>bottom</i> pada
+      "9/10 tinggi cairan dari dasar". Agar sesuai label top/bottom dan acuan ISO 5555, SMARTS menghitung titik atas = 1/10 kedalaman
+      di bawah permukaan dan titik bawah = 1/10 tinggi cairan dari dasar. Bila kantor/BLBC Anda menafsirkan lain, ikuti arahan tersebut.</p>
+
+    <h4 class="pd-sub">Tangki mobil, tangki horizontal, dan isotank</h4>
+    <p class="small">Caranya sama: barang homogen 5 titik (atas, 3× tengah, bawah), tidak homogen setiap 30 cm (10 cm pada lapisan berbeda).</p>
+
+    <h4 class="pd-sub">Dari pipa penyalur (saat pemompaan)</h4>
+    <p class="small">Atur laju alir agar cukup turbulen. Setelah laju dan tekanan konstan, ambil pada interval waktu tertentu dengan volume sama hingga mencapai jumlah minimal:</p>
+    <table class="pd-eg">
+      <tr><td>Bobot isi tangki ≤ 20 ton</td><td><b>1 L</b></td></tr>
+      <tr><td>&gt; 20 s.d. 50 ton</td><td><b>5 L</b></td></tr>
+      <tr><td>&gt; 50 s.d. 500 ton</td><td><b>10 L</b></td></tr>
+    </table>
+    <p class="small">Flexitank: diambil saat pemuatan dengan pipa khusus 30 cm (dripcock &amp; butterfly valve), minimal <b>5 L</b>; atau setelah terisi lewat tutup atas dengan cara 5 titik / tiap 30 cm.</p>
+
+    <h4 class="pd-sub">Setelah mengambil</h4>
+    <ol class="pd-steps">
+      <li>Contoh dari <b>setiap tangki dibagi dua</b>: satu bagian disimpan petugas sebagai <b>arsip</b>.</li>
+      <li>Bagian lainnya dari tangki-tangki yang jenis/karakternya sama (warna, bau, bentuk) <b>dicampur hingga homogen</b>, lalu diambil secukupnya untuk uji laboratorium.</li>
+      <li>Tuang ke wadah yang bersih, kering, dan <b>tertutup rapat</b>.</li>
+      <li>Beri <b>label</b> dan <b>tanda pengaman (segel)</b>. Label memuat: no. &amp; tgl. permohonan, nama barang, bentuk/warna/bau, nama perusahaan, nama/no./tgl. dokumen, nama pemohon, catatan.</li>
+      <li>Simpan terhindar dari cahaya, perubahan suhu, dan kelembapan.</li>
+      <li>Catat hasilnya di lembar instruksi pemeriksaan, lalu buat <b>BA Pengambilan Contoh Barang</b> (SMARTS membuatnya otomatis sesuai format PER-24 angka 3.7).</li>
+    </ol>`)}
+
+  ${sec('pakai', '4. Cara memakai aplikasi', `
     <ol class="pd-steps">
       <li><b>Isi profil</b> (nama, NIP, golongan, kantor) saat pertama kali membuka aplikasi.</li>
       <li><b>Master</b> (opsional tapi menghemat waktu): simpan data <b>perusahaan</b>, <b>pengguna jasa</b> (penanda tangan perusahaan) dan <b>tangki</b>
@@ -57,7 +122,7 @@ export function htmlPanduan() {
         Bagikan lewat WhatsApp/email atau cetak.</li>
     </ol>`)}
 
-  ${sec('metode', '4. Interpolasi atau fraksi?', `
+  ${sec('metode', '5. Interpolasi atau fraksi?', `
     <p>Pakai metode yang sesuai dengan tabel kalibrasi tangki:</p>
     <div class="pd-two">
       <div class="pd-box"><b>Interpolasi</b><p>Tabel hanya berisi volume per 1 cm. Volume di antara dua baris dihitung sebanding sisa mm:</p>
@@ -66,7 +131,7 @@ export function htmlPanduan() {
         <code>V = V(cm) + V fraksi(mm)</code></div>
     </div>`)}
 
-  ${sec('contoh', '5. Contoh perhitungan', `
+  ${sec('contoh', '6. Contoh perhitungan', `
     <table class="pd-eg">
       <tr><td>Bacaan 12.345 / 12.346 / 12.347 mm</td><td>rata-rata <b>12.346 mm</b></td></tr>
       <tr><td>Suhu 50 / 50 / 49 °C</td><td>rata-rata <b>49,7 °C</b></td></tr>
@@ -80,7 +145,7 @@ export function htmlPanduan() {
     </table>
     <p class="tiny muted">Setiap tahap dibulatkan satu kali (setengah ke atas): tinggi 1 mm, suhu 0,1 °C, volume 3 desimal, massa 3 desimal, KGM bilangan bulat. Pengaturan ada di Setelan.</p>`)}
 
-  ${sec('faq', '6. Pertanyaan umum', `
+  ${sec('faq', '7. Pertanyaan umum', `
     <div class="pd-faq">
       <p><b>Apakah perlu internet?</b><br>Tidak. Setelah dipasang, semua fitur berjalan offline. Data tersimpan di HP Anda.</p>
       <p><b>Bagaimana memasang aplikasi?</b><br>Android (Chrome): ketuk tombol <b>Pasang</b> di aplikasi atau menu ⋮ › <i>Instal aplikasi</i>.
@@ -91,4 +156,54 @@ export function htmlPanduan() {
       <p><b>Nomor BA tidak terisi otomatis?</b><br>Isi format nomor BA kantor Anda di Master › Kantor, contoh <code>BA-PFP-X/KBC.150504/</code> (X = nomor urut).</p>
     </div>`)}
   `;
+}
+
+/** Gambar tangki dengan 5 titik sampling (barang homogen). */
+function svgSampling() {
+  const titik = (y, n, warna, teks) => `${Array.from({ length: n }, (_, i) => `<circle cx="${70 + (i - (n - 1) / 2) * 16}" cy="${y}" r="5" fill="${warna}"/>`).join('')}
+    <line x1="112" y1="${y}" x2="128" y2="${y}" stroke="${warna}" stroke-width="1.5"/><text x="132" y="${y + 4}" font-size="11" fill="currentColor">${teks}</text>`;
+  return `<svg viewBox="0 0 200 190" role="img" aria-label="Titik pengambilan contoh pada tangki">
+    <rect x="20" y="40" width="100" height="130" rx="6" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>
+    <rect x="21" y="60" width="98" height="109" rx="5" fill="#f4ab29" opacity=".35"/>
+    <line x1="21" y1="60" x2="119" y2="60" stroke="#f4ab29" stroke-width="2"/>
+    <text x="22" y="54" font-size="10" fill="currentColor" opacity=".7">permukaan</text>
+    <text x="22" y="183" font-size="10" fill="currentColor" opacity=".7">dasar</text>
+    <line x1="70" y1="20" x2="70" y2="60" stroke="#ff5a4e" stroke-width="2" stroke-dasharray="3 3"/>
+    ${titik(71, 1, '#0353a4', 'atas · 1×')}
+    ${titik(114, 3, '#1a8f5a', 'tengah · 3×')}
+    ${titik(158, 1, '#c62845', 'bawah · 1×')}
+  </svg>`;
+}
+
+const fmtMm = (v) => Math.round(v).toLocaleString('id-ID');
+
+/** Hitung titik sampling dari tinggi cairan (mm, diukur dari dasar). */
+export function titikSampling(h) {
+  if (!(h > 0)) return null;
+  const n30 = Math.floor(h / 300) + 1;
+  return {
+    atas: { dariDasar: h * 0.9, dariPermukaan: h * 0.1 },
+    tengah: { dariDasar: h * 0.5, dariPermukaan: h * 0.5 },
+    bawah: { dariDasar: h * 0.1, dariPermukaan: h * 0.9 },
+    titik30: n30,
+  };
+}
+
+export function pasangPanduan(root = document) {
+  const inp = root.querySelector('#sampH');
+  const out = root.querySelector('#sampOut');
+  if (!inp || !out) return;
+  const tulis = () => {
+    const h = parseFloat(String(inp.value).replace(/\./g, '').replace(',', '.'));
+    const t = titikSampling(h);
+    if (!t) { out.innerHTML = '<p class="tiny muted">Isi tinggi cairan untuk melihat kedalaman tiap titik.</p>'; return; }
+    const baris = (nama, x, w) => `<tr><td><span class="pd-dot" style="background:${w}"></span>${nama}</td><td><b>${fmtMm(x.dariDasar)}</b> mm</td><td>${fmtMm(x.dariPermukaan)} mm</td></tr>`;
+    out.innerHTML = `<table class="pd-eg pd-samp-tab">
+      <tr><th>Titik</th><th>Dari dasar</th><th>Di bawah permukaan</th></tr>
+      ${baris('Atas (1×)', t.atas, '#0353a4')}${baris('Tengah (3×)', t.tengah, '#1a8f5a')}${baris('Bawah (1×)', t.bawah, '#c62845')}
+    </table>
+    <p class="tiny muted" style="margin:6px 2px 0">Bila tidak homogen: minimal <b>${t.titik30} titik</b> (tiap 30 cm dari permukaan sampai dasar), dirapatkan tiap 10 cm pada lapisan yang berbeda.</p>`;
+  };
+  inp.addEventListener('input', tulis);
+  tulis();
 }

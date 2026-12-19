@@ -4,6 +4,7 @@ import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, gabungKantor } from './seed.
 import { svgTangki, panelTabel, tandaViz, catatanViz, vizAwalAkhir } from './viz.js';
 import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
+import { htmlKetentuan, htmlPrivasi } from './kebijakan.js';
 import { BAHASA, bahasa, setBahasa, tr } from './bahasa.js';
 import * as sync from './sync.js';
 import { CONTOH, BANTUAN, PERIKSA, koreksiDensity, tampakRibuan, cariPasangan } from './bantuan.js';
@@ -18,7 +19,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.18.0';
+export const APP_VERSION = '2.18.1';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1934,6 +1935,8 @@ function renderSetelan() {
           <li>Standar teknis (karena peraturan tidak mengatur pembulatan): API MPMS 3.1A (tinggi cairan), 7 (suhu), 12.1.1 (volume tangki darat, CTSh 5 desimal). Pembulatan satu kali per tahap, setengah ke atas, adalah aturan SMARTS</li>
         </ul>
         <p>Selalu cocokkan format BA dengan lampiran peraturan yang berlaku di kantor Anda. Data kantor dan format nomor diperbarui lewat pembaruan aplikasi.</p></details>
+      <details class="help"><summary>Ketentuan Penggunaan</summary>${htmlKetentuan()}</details>
+      <details class="help"><summary>Kebijakan Privasi</summary>${htmlPrivasi()}</details>
       <details class="help"><summary>Disclaimer</summary>
         <p>SMARTS adalah alat bantu hitung dan penyusun dokumen, bukan aplikasi resmi Direktorat Jenderal Bea dan Cukai, dan tidak menggantikan sistem resmi DJBC.</p>
         <p>Hasil perhitungan bergantung pada data yang dimasukkan (tinggi cairan, suhu, tabel kalibrasi, density). Petugas tetap bertanggung jawab memeriksa kebenaran data dan hasil sebelum menandatangani dokumen.</p>
@@ -2619,16 +2622,21 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { if (!$('#kunci')) catatAktif(); } else if (S.tab && !S.sedangKeluar) kunciBilaPerlu();
 });
 
-const KODE_BAHASA = { id: 'ID', en: 'EN', zh: '中文' };
+/** Ketentuan Penggunaan atau Kebijakan Privasi dalam lembar bawah (berjalan offline, ikut bahasa tampilan). */
+function bukaKebijakan(jenis) {
+  const ketentuan = jenis === 'ketentuan';
+  sheet({ title: ketentuan ? 'Ketentuan Penggunaan' : 'Kebijakan Privasi', body: ketentuan ? htmlKetentuan() : htmlPrivasi(),
+    foot: '<button class="btn block" data-close>Tutup</button>' });
+}
 function renderLogin(mode = 'masuk', pesan = '') {
   sembunyikanNavigasi();
   const daftar = mode === 'daftar';
-  // di bilah atas: selalu terlihat tanpa gulir, setinggi apa pun layarnya
-  setTopbar('Sounding Mobile Apps Report & Sampling', '', `<label class="pilih-bahasa">${I.globe}<span id="kodeBahasa">${KODE_BAHASA[bahasa()]}</span>
-    <select id="pilihBahasa" aria-label="Bahasa">${BAHASA.map(([v, l]) => `<option value="${v}" lang="${v}"${bahasa() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`);
+  setTopbar('Sounding Mobile Apps Report & Sampling', '');
+  $('#title').innerHTML = 'Sounding Mobile Apps<br>Report &amp; Sampling'; // dua baris tetap, tidak patah sembarang
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
-      <p>Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat.</p></div>
+      <p>Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat.</p>
+      <p>Tetap bisa dipakai offline.</p></div>
     <div class="card auth">
       <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
       ${pesan ? `<div class="alert err">${I.warn}<span>${esc(pesan)}</span></div>` : ''}
@@ -2645,11 +2653,18 @@ function renderLogin(mode = 'masuk', pesan = '') {
     ${daftar ? '<div class="tiny muted login-catatan"><p>Gunakan email pribadi (mis. Gmail).</p><p>Setelah mendaftar, buka tautan verifikasi yang dikirim ke email Anda.</p></div>' : ''}
     <div class="login-cek">${htmlCekKeaslian('Tanpa akun, cukup kode dokumen')}</div>`;
   if (!daftar) slotInstall(); // formulir Daftar lebih panjang: ajakan memasang cukup di tab Masuk
-  main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">Versi ${APP_VERSION}</footer>`);
-  $('#pilihBahasa').onchange = async (e) => {
-    $('#kodeBahasa').textContent = KODE_BAHASA[e.target.value];
-    await gantiBahasa(e.target.value); // isian email & password tidak hilang
+  // bahasa di samping versi: teks yang bisa diketuk, tidak sendirian di bilah atas
+  main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">
+      <p class="login-setuju">Dengan melanjutkan, Anda menyetujui <button type="button" data-kebijakan="ketentuan">Ketentuan Penggunaan</button> dan <button type="button" data-kebijakan="privasi">Kebijakan Privasi</button></p>
+      <div class="login-baris"><div class="login-bahasa" id="loginBahasa" role="group" aria-label="Bahasa">${I.globe}${BAHASA.map(([v, l]) => `<button type="button" data-v="${v}" lang="${v}" aria-pressed="${bahasa() === v}">${l}</button>`).join('')}</div>
+      <span class="login-versi">Versi ${APP_VERSION}</span></div></footer>`);
+  $('#loginBahasa').onclick = async (e) => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    await gantiBahasa(b.dataset.v); // isian email & password tidak hilang
+    $$('#loginBahasa button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === bahasa()));
   };
+  $$('[data-kebijakan]').forEach((b) => { b.onclick = () => bukaKebijakan(b.dataset.kebijakan); });
   const f = $('#fAuth');
   const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span></div>` : ''; };
   $('#segAuth').onclick = (e) => { const b = e.target.closest('button[data-m]'); if (b) renderLogin(b.dataset.m); };

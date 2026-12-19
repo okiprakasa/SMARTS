@@ -78,12 +78,23 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
   dari server. Kode yang tidak terdaftar menampilkan **"Dokumen TIDAK terdaftar"**.
 - Aturan mengizinkan membaca satu kode tanpa login, tetapi tidak mengizinkan mendaftar semua kode;
   dokumen yang sudah terbit tidak bisa diubah atau dihapus dari aplikasi.
-- Bila sounding diubah lalu dicetak ulang, kode baru diterbitkan; kode lama tetap menunjukkan data lama.
+- Bila data diubah, kode lama ditandai **DIUBAH** (dengan tanggal); setelah dicetak ulang, kode baru diterbitkan
+  dan halaman kode lama menautkan ke versi terbaru. Bila data dihapus, semua kodenya ditandai **DIBATALKAN**.
+  Isi dokumen (`d`) tetap tidak bisa diubah; hanya kolom status yang boleh diisi oleh penerbitnya.
+- Halaman QR menampilkan setelan pembulatan yang dipakai saat menghitung.
 - Bila dicetak saat offline, QR berisi data laporan langsung (tanpa server) dan halaman menandainya
   **"Belum diverifikasi server"**. Cetak ulang saat online untuk mendapatkan QR verifikasi.
 - Laporan BA juga diberi QR verifikasi kecil di pojok kanan bawah halaman BA-PFP dan BA-PCB
   (isi: nomor BA, eksportir, hasil per tangki, petugas, saksi).
 - Mencabut satu dokumen: hapus dokumennya di Firebase Console › Firestore › `verifikasi`.
+
+## Register nomor BA terpusat (sejak v2.9.0)
+
+- Koleksi `nomorBa/{tahun}_{format}`: `n` = nomor terakhir. Aturan hanya mengizinkan naik tepat satu.
+- `nomorBa/{seri}/terbit/{n}`: siapa yang menerbitkan, untuk laporan apa, kapan; `status: 'batal'` bila laporannya dihapus.
+- Nomor awal suatu seri diambil dari nomor terakhir yang pernah dipakai petugas pertama di perangkatnya.
+  Untuk mengoreksi nomor awal, ubah `n` di Console (hanya admin).
+- Tanpa aturan `firestore.rules` versi terbaru, nomor BA tidak bisa terbit (laporan tetap tersimpan tanpa nomor).
 - **Setiap kali `firestore.rules` berubah, salin ulang seluruh isinya ke Console › Rules lalu Publish.**
 
 ## Opsional (keamanan tambahan)

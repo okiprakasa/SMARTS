@@ -14,7 +14,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.8.0';
+export const APP_VERSION = '2.9.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -552,6 +552,9 @@ async function simpanSounding(simpanTangki) {
     perusahaan: pr ? { id: pr.id, nama: pr.nama, npwp: pr.npwp, nitku: pr.nitku || '', alamat: pr.alamat } : {},
     kantor: snapKantor(byId(S.kantor, peg.kantorId)),
   };
+  if (prev?.verifikasi) rec.verifikasi = prev.verifikasi;
+  if (prev?.verifikasiLama) rec.verifikasiLama = prev.verifikasiLama;
+  await tandaiBilaBerubah(rec, jsonLaporan(dataSounding(rec)), 'Data sounding diubah oleh petugas');
   await db.put('sounding', rec);
   if (simpanTangki && !S.tangki.some((t) => t.nomor === noTangki && t.perusahaanId === pr?.id)) {
     await db.put('tangki', {
@@ -607,12 +610,7 @@ function renderData() {
   };
   $('#q').oninput = (e) => { S.q = e.target.value; renderList(); };
   renderList();
-  $$('.fab').forEach((e) => e.remove());
-  const fab = document.createElement('button');
-  fab.className = 'btn fab';
-  fab.innerHTML = isS ? `${I.plus} Sounding Baru` : `${I.plus} Buat Laporan BA`;
-  fab.onclick = () => (isS ? go('hitung') : bukaLapForm());
-  document.body.appendChild(fab);
+  pasangFab(isS ? `${I.plus} Sounding Baru` : `${I.plus} Buat Laporan BA`, () => (isS ? go('hitung') : bukaLapForm()));
 }
 
 function renderList() {
@@ -650,7 +648,7 @@ function renderList() {
       const tangki = [...new Set(r.pairs.map((p) => (p.awal || p.akhir)?.noTangki))].join(', ');
       return `<div class="item">
         <div class="item-head">
-          <div><div class="item-title">${esc(r.noBaPfp)}</div>
+          <div><div class="item-title">${r.noBaPfp ? esc(r.noBaPfp) : '<span class="badge badge-tunggu">Menunggu nomor BA</span>'}</div>
             <div class="item-sub">${esc(s0?.perusahaan?.nama || '')} · ${esc(r.produk)}</div>
             <div class="item-sub">${esc(tglPanjang(r.tglBaPfp))} · Tangki ${esc(tangki)} · ${esc(r.sarkut)}</div></div>
           <div class="item-value">${kgm(r.totalMT)} KGM<small>${fmt(r.totalMT, 3)} MT</small></div>
@@ -681,7 +679,9 @@ function renderList() {
     if (act === 'delS') {
       const s = byId(S.sounding, id);
       const dipakai = S.laporan.some((r) => r.pairs.some((p) => p.awalId === id || p.akhirId === id));
-      if (await confirmBox(`Hapus sounding Tangki ${s.noTangki} (${waktuPendek(s.waktu, s.tz)})?${dipakai ? ' Data ini dipakai di laporan BA; laporan tetap menyimpan salinannya.' : ''}`, { ok: 'Hapus', danger: true })) {
+      const qr = s.verifikasi?.kode ? ' QR Laporan Hitung yang sudah dicetak akan berstatus DIBATALKAN sejak saat ini.' : '';
+      if (await confirmBox(`Hapus sounding Tangki ${s.noTangki} (${waktuPendek(s.waktu, s.tz)})?${dipakai ? ' Data ini dipakai di laporan BA; laporan tetap menyimpan salinannya.' : ''}${qr}`, { ok: 'Hapus', danger: true })) {
+        batalkanDokumen(s, 'Data sounding dihapus oleh petugas');
         await db.del('sounding', id); await loadAll(); renderData(); toast('Data dihapus');
       }
     }
@@ -690,7 +690,12 @@ function renderList() {
     if (act === 'dupL') bukaLapForm(byId(S.laporan, id), true);
     if (act === 'delL') {
       const r = byId(S.laporan, id);
-      if (await confirmBox(`Hapus laporan ${r.noBaPfp}?`, { ok: 'Hapus', danger: true })) {
+      const pusat = r.penomoran?.mode === 'pusat' && (r.noBaPfp || r.noBaPcb);
+      const catatan = [pusat ? 'Nomor BA ini tercatat BATAL di register pusat dan tidak dipakai lagi.' : '',
+        r.verifikasi?.kode ? 'QR BA yang sudah dicetak akan berstatus DIBATALKAN sejak saat ini.' : ''].filter(Boolean).join(' ');
+      if (await confirmBox(`Hapus laporan ${r.noBaPfp || '(belum bernomor)'}? ${catatan}`, { ok: 'Hapus', danger: true })) {
+        batalkanDokumen(r, 'Laporan BA dihapus oleh petugas');
+        if (pusat) for (const j of ['pfp', 'pcb']) if (r.penomoran[j]?.n) antre({ jenis: 'nomor', seri: r.penomoran[j].seri, n: r.penomoran[j].n, alasan: 'Laporan BA dihapus oleh petugas' });
         await db.del('laporan', id); await loadAll(); renderData(); toast('Laporan dihapus');
       }
     }
@@ -698,6 +703,15 @@ function renderList() {
 }
 
 // ------------------------------------------------------------------ penomoran BA
+/**
+ * Mode nomor pusat: bila Firebase aktif dan format nomor kantor profil lengkap, nomor BA-PFP & BA-PCB
+ * diambil dari register pusat (Firestore nomorBa/) saat laporan disimpan, tidak bisa diketik/diubah.
+ * Offline: laporan tersimpan tanpa nomor dan nomornya terbit otomatis setelah online (seperti QR).
+ */
+const modePusat = () => sync.aktif() && !!kantorProfil()?.formatBaSounding && !!kantorProfil()?.formatBaSampling;
+const nomorTertunda = (r) => r?.penomoran?.mode === 'pusat' && (!r.noBaPfp || !r.noBaPcb);
+const tahunDari = (tgl) => Number(String(tgl || '').slice(0, 4)) || new Date().getFullYear();
+
 function nomorDari(format, n, year) {
   const f = format || '';
   return (f.includes('X') ? f.replace('X', String(n)) : f) + year;
@@ -766,14 +780,15 @@ async function bukaLapForm(r = null, duplikat = false) {
     S.lap.petugas2Id = r.petugas2?.id || '';
     S.lap.saksi2Id = r.saksi2?.id || '';
     if (duplikat) {
-      delete S.lap.id;
-      Object.assign(S.lap, { noBaPfp: nomorBerikut('pfp'), noBaPcb: nomorBerikut('pcb'), tglBaPfp: todayIso(), tglBaPcb: todayIso(), pairs: [{ awalId: '', akhirId: '' }] });
+      for (const k2 of ['id', 'penomoran', 'verifikasi', 'verifikasiLama', 'createdAt']) delete S.lap[k2];
+      const pusat = modePusat();
+      Object.assign(S.lap, { noBaPfp: pusat ? '' : nomorBerikut('pfp'), noBaPcb: pusat ? '' : nomorBerikut('pcb'), tglBaPfp: todayIso(), tglBaPcb: todayIso(), pairs: [{ awalId: '', akhirId: '' }] });
     }
   } else {
     S.lap = {
       pairs: [{ awalId: '', akhirId: '' }], produk: '', bentuk: '', sarkut: '', jumlahContoh: '1 botol @ 1.000 ml',
-      waktuAju: nowLocalIso(), tzAju: tzDefault(), noBaPfp: nomorBerikut('pfp'), tglBaPfp: todayIso(),
-      lokasiBa: k?.lokasiBa || '', noBaPcb: nomorBerikut('pcb'), tglBaPcb: todayIso(),
+      waktuAju: nowLocalIso(), tzAju: tzDefault(), noBaPfp: modePusat() ? '' : nomorBerikut('pfp'), tglBaPfp: todayIso(),
+      lokasiBa: k?.lokasiBa || '', noBaPcb: modePusat() ? '' : nomorBerikut('pcb'), tglBaPcb: todayIso(),
       form3d: k?.format3d ? k.format3d + year : '', petugas2Id: '', saksi2Id: '', _arsip: {},
     };
   }
@@ -863,6 +878,11 @@ function renderLapForm() {
     return `<option value="${esc(p.id)}" ${p.id === L.petugas2Id ? 'selected' : ''} ${sama ? 'disabled' : ''}>${esc(p.nama)}${sama ? ' (sudah petugas 1)' : ''}</option>`;
   }).join('');
   const f = (label, name, val, extra = '') => `<div class="field"><label>${label}</label><input class="input" name="${name}" value="${esc(val ?? '')}" ${extra}></div>`;
+  const terkunci = nomorTerkunci(L);
+  const fNomor = (name) => (!terkunci ? f('Nomor BA *', name, L[name], 'autocapitalize="characters"')
+    : `<div class="field"><label>Nomor BA <span class="badge gray">otomatis</span></label>
+        <input class="input" value="${esc(L[name] || '')}" placeholder="Terbit otomatis dari server saat disimpan" readonly tabindex="-1" aria-readonly="true" style="opacity:.8">
+        <span class="tiny muted">${L[name] ? 'Nomor dari register pusat kantor; tidak dapat diubah.' : 'Nomor urut diambil dari register pusat kantor saat laporan disimpan. Bila offline, nomor terbit otomatis setelah online.'}</span></div>`);
   main().innerHTML = `
     ${!S.sounding.length && !L.id ? `<div class="alert warn" style="margin:0 0 12px">Belum ada data sounding. Simpan sounding awal &amp; akhir dari tab Hitung terlebih dahulu.</div>` : ''}
     <div class="card">
@@ -887,9 +907,9 @@ function renderLapForm() {
       </div>
       <div class="card">
         <div class="card-title"><h3><span class="step">3</span>BA Pemeriksaan Fisik (BA-PFP)</h3></div>
-        ${kantorProfil()?.formatBaSounding ? '' : `<div class="alert info" style="margin:0 0 12px">${I.info}<span>Format nomor BA kantor ${esc(kantorProfil()?.kota || '')} belum diisi, jadi nomor diketik manual. Isi di <b>Master › Kantor</b> (mis. <code>BA-PFP-X/KBC.xxxxxx/</code>) agar nomor urut terisi otomatis.</span></div>`}
+        ${terkunci || kantorProfil()?.formatBaSounding ? '' : `<div class="alert info" style="margin:0 0 12px">${I.info}<span>Format nomor BA kantor ${esc(kantorProfil()?.kota || '')} belum diisi, jadi nomor diketik manual. Isi di <b>Master › Kantor</b> (mis. <code>BA-PFP-X/KBC.xxxxxx/</code>) agar nomor urut terisi otomatis.</span></div>`}
         <div class="grid">
-          ${f('Nomor BA *', 'noBaPfp', L.noBaPfp, 'autocapitalize="characters"')}
+          ${fNomor('noBaPfp')}
           <div class="grid g2">
             <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPfp" value="${esc(L.tglBaPfp)}"></div>
             ${f('Tempat Penandatanganan *', 'lokasiBa', L.lokasiBa)}
@@ -899,7 +919,7 @@ function renderLapForm() {
       <div class="card">
         <div class="card-title"><h3><span class="step">4</span>BA Pengambilan Contoh (BA-PCB)</h3></div>
         <div class="grid">
-          ${f('Nomor BA *', 'noBaPcb', L.noBaPcb, 'autocapitalize="characters"')}
+          ${fNomor('noBaPcb')}
           <div class="grid g2">
             <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPcb" value="${esc(L.tglBaPcb)}"></div>
             ${f('Nomor Form 3D *', 'form3d', L.form3d, 'autocapitalize="characters"')}
@@ -947,16 +967,21 @@ function renderLapForm() {
   $('#btnLapSimpan').onclick = simpanLaporan;
 }
 
+/** Nomor BA di form tidak bisa diketik: laporan bernomor pusat, atau laporan baru saat mode pusat aktif. */
+const nomorTerkunci = (L) => L.penomoran?.mode === 'pusat' || (!L.id && modePusat());
+
 async function simpanLaporan() {
   const L = S.lap;
   Object.assign(L, ambilForm($('#fLap')));
   const pairs = L.pairs.map((p) => ({ ...p, ...hitungPair(p) }));
   const err = [];
   if (pairs.some((p) => !p.valid)) err.push('Lengkapi pilihan sounding awal & akhir setiap tangki (keduanya tidak boleh kosong).');
+  const terkunci = nomorTerkunci(L);
   const wajib = { produk: 'Jenis barang', bentuk: 'Bentuk fisik', sarkut: 'Nama sarana pengangkut', jumlahContoh: 'Jumlah contoh', waktuAju: 'Waktu pengajuan contoh', noBaPfp: 'Nomor BA-PFP', tglBaPfp: 'Tanggal BA-PFP', lokasiBa: 'Tempat penandatanganan', noBaPcb: 'Nomor BA-PCB', tglBaPcb: 'Tanggal BA-PCB', form3d: 'Nomor Form 3D' };
+  if (terkunci) { delete wajib.noBaPfp; delete wajib.noBaPcb; }
   const kosong = Object.entries(wajib).filter(([k]) => !String(L[k] || '').trim()).map(([, v]) => v);
   if (kosong.length) err.push(`${kosong.join(', ')} belum diisi.`);
-  if (/X\//.test(L.noBaPfp) || /X\//.test(L.noBaPcb)) err.push('Nomor BA masih mengandung "X". Ganti dengan nomor urut.');
+  if (!terkunci && (/X\//.test(L.noBaPfp) || /X\//.test(L.noBaPcb))) err.push('Nomor BA masih mengandung "X". Ganti dengan nomor urut.');
   {
     const satu = orangPertama(L);
     const p2 = byId(S.pegawai, L.petugas2Id);
@@ -977,7 +1002,7 @@ async function simpanLaporan() {
   const warn = [];
   if (pairs.some((p) => p.hasilMT === 0)) warn.push('Ada tangki dengan hasil 0 MT.');
   if (String(L.form3d).replace(/\s/g, '').length < 23) warn.push('Nomor Form 3D tampaknya belum lengkap (kurang dari 23 karakter).');
-  const dup = S.laporan.find((r) => r.id !== L.id && r.noBaPfp.toUpperCase() === L.noBaPfp.toUpperCase());
+  const dup = !terkunci && S.laporan.find((r) => r.id !== L.id && r.noBaPfp && r.noBaPfp.toUpperCase() === L.noBaPfp.toUpperCase());
   if (dup) warn.push(`Nomor BA-PFP ${L.noBaPfp} sudah dipakai laporan lain.`);
   if (warn.length && !(await confirmBox(`${warn.join(' ')} Tetap simpan?`, { ok: 'Tetap Simpan' }))) return;
 
@@ -998,23 +1023,129 @@ async function simpanLaporan() {
     totalMT: totalHasil(pairs.map((p) => p.hasilMT)),
     produk: titleCase(L.produk), bentuk: L.bentuk, sarkut: L.sarkut, jumlahContoh: L.jumlahContoh,
     waktuAju: L.waktuAju, tzAju: L.tzAju,
-    noBaPfp: L.noBaPfp.toUpperCase(), tglBaPfp: L.tglBaPfp, lokasiBa: titleCase(L.lokasiBa),
-    noBaPcb: L.noBaPcb.toUpperCase(), tglBaPcb: L.tglBaPcb, form3d: L.form3d.toUpperCase(),
+    noBaPfp: terkunci ? (prev?.noBaPfp || '') : L.noBaPfp.toUpperCase(), tglBaPfp: L.tglBaPfp, lokasiBa: titleCase(L.lokasiBa),
+    noBaPcb: terkunci ? (prev?.noBaPcb || '') : L.noBaPcb.toUpperCase(), tglBaPcb: L.tglBaPcb, form3d: L.form3d.toUpperCase(),
     noInstruksi: String(L.noInstruksi || '').trim().toUpperCase(),
     petugas2: p2 ? snapPegawai(p2) : null,
     saksi2: sk2 ? { id: sk2.id, nama: sk2.nama, jabatan: sk2.jabatan, perusahaan: byId(S.perusahaan, sk2.perusahaanId)?.nama || '' } : null,
     kantor: ref?.kantor || snapKantor(kantorProfil()),
   };
+  if (terkunci) rec.penomoran = penomoranBaru(prev?.penomoran, rec);
+  // QR yang sudah terbit: pertahankan kodenya; bila isinya berubah, QR lama ditandai "diubah"
+  if (prev?.verifikasi) rec.verifikasi = prev.verifikasi;
+  if (prev?.verifikasiLama) rec.verifikasiLama = prev.verifikasiLama;
+  await tandaiBilaBerubah(rec, jsonBa(rec), 'Data laporan BA diubah oleh petugas');
   await db.put('laporan', rec);
   buangDrafLap();
-  await catatNomor('pfp', rec.noBaPfp);
-  await catatNomor('pcb', rec.noBaPcb);
+  if (!terkunci) {
+    await catatNomor('pfp', rec.noBaPfp);
+    await catatNomor('pcb', rec.noBaPcb);
+  }
   await loadAll();
   S.view = null;
   S.dataTab = 'laporan';
   go('data');
-  toast('Laporan BA tersimpan', 'ok', { label: 'Buat PDF', fn: () => cetakLaporan(rec.id) });
+  if (nomorTertunda(rec)) {
+    toast(navigator.onLine && sync.siap() && S.akun?.uid ? 'Laporan tersimpan. Mengambil nomor BA dari server…' : 'Laporan tersimpan. Nomor BA terbit otomatis setelah perangkat online.', navigator.onLine ? '' : 'err');
+    prosesServer();
+  } else toast('Laporan BA tersimpan', 'ok', { label: 'Buat PDF', fn: () => cetakLaporan(rec.id) });
 }
+
+/** Data penomoran pusat sebuah laporan: format & tahun per jenis; n & seri terisi setelah nomor terbit. */
+function penomoranBaru(lama, rec) {
+  const k = kantorProfil();
+  const p = lama ? JSON.parse(JSON.stringify(lama)) : { mode: 'pusat', kantorId: k?.id || '' };
+  const isi = (j, format, tgl) => {
+    if (p[j]?.n) return; // sudah terbit: tidak berubah
+    p[j] = { format: p[j]?.format || format, tahun: tahunDari(tgl) };
+  };
+  isi('pfp', k?.formatBaSounding, rec.tglBaPfp);
+  isi('pcb', k?.formatBaSampling, rec.tglBaPcb);
+  return p;
+}
+
+// ------------------------------------------------------------------ status QR & antrean server
+/**
+ * Bila isi dokumen (yang sudah punya QR terbit) berubah, tandai QR lama "diubah" di server.
+ * Rekaman tetap menyimpan kode lama agar saat dicetak ulang kode baru dicatat sebagai penggantinya.
+ */
+async function tandaiBilaBerubah(rec, dSidik, alasan) {
+  const v = rec.verifikasi;
+  if (!v?.kode || v.usang) return;
+  if ((await sidik(dSidik)) === v.h) return;
+  rec.verifikasi = { ...v, usang: true };
+  antre({ jenis: 'verif', kode: v.kode, status: 'diubah', alasan });
+}
+/** Data dihapus: semua QR yang pernah terbit untuk data ini dibatalkan. */
+function batalkanDokumen(rec, alasan) {
+  for (const kode of [rec?.verifikasi?.kode, ...(rec?.verifikasiLama || [])].filter(Boolean)) {
+    antre({ jenis: 'verif', kode, status: 'dibatalkan', alasan });
+  }
+}
+
+// Perubahan status di server dikerjakan lewat antrean (tersimpan di perangkat) agar tetap jalan saat offline.
+const KUNCI_ANTRE = 'antreanServer';
+function bacaAntre() { try { return JSON.parse(localStorage.getItem(KUNCI_ANTRE)) || []; } catch { return []; } }
+function tulisAntre(a) { try { localStorage.setItem(KUNCI_ANTRE, JSON.stringify(a)); } catch { /* penuh */ } }
+function antre(op) {
+  if (!sync.aktif() || !S.akun?.uid) return;
+  tulisAntre([...bacaAntre(), { ...op, id: uid(), uid: S.akun.uid }]);
+  prosesServer();
+}
+
+let prosesBerjalan = null;
+/** Kirim antrean status & ambil nomor BA yang tertunda. Aman dipanggil berkali-kali. */
+function prosesServer() {
+  if (!sync.aktif() || !sync.siap() || !S.akun?.uid || !navigator.onLine) return Promise.resolve();
+  prosesBerjalan ||= jalankanServer().finally(() => { prosesBerjalan = null; });
+  return prosesBerjalan;
+}
+async function jalankanServer() {
+  const tolak = (e) => {
+    if (e?.code === 'permission-denied') {
+      if (!S.aturanLama) toast('Server menolak: aturan database (firestore.rules) perlu diperbarui di Firebase Console. Nomor BA & status QR menunggu sampai aturan dipasang.', 'err');
+      S.aturanLama = true;
+    } else console.warn('server', e);
+  };
+  // baca ulang antrean setiap putaran: operasi yang ditambahkan selama proses ikut dikerjakan
+  for (let op; (op = bacaAntre().find((x) => x.uid === S.akun.uid));) {
+    try {
+      if (op.jenis === 'verif') await sync.ubahStatusVerifikasi(op);
+      else if (op.jenis === 'nomor') await sync.batalkanNomor(op);
+      tulisAntre(bacaAntre().filter((x) => x.id !== op.id));
+    } catch (e) { tolak(e); return; }
+  }
+  const terbit = [];
+  for (const r0 of S.laporan.filter(nomorTertunda)) {
+    try {
+      const p = JSON.parse(JSON.stringify(r0.penomoran));
+      const nomor = { pfp: r0.noBaPfp, pcb: r0.noBaPcb };
+      for (const j of ['pfp', 'pcb']) {
+        if (nomor[j] || !p[j]?.format) continue;
+        const { format, tahun } = p[j];
+        const awal = (S.settings.counters?.[`${j}-${p.kantorId}-${tahun}`] || 0) + 1;
+        const { n, seri } = await sync.ambilNomor({ format, tahun, kunci: `${r0.id}_${j}`, awal, nomorDari: (x) => nomorDari(format, x, tahun) });
+        p[j] = { ...p[j], n, seri };
+        nomor[j] = nomorDari(format, n, tahun);
+      }
+      const kini = await db.get('laporan', r0.id);
+      if (!kini) { // dihapus selagi nomor diambil: nomor langsung dibatalkan
+        for (const j of ['pfp', 'pcb']) if (p[j]?.n) await sync.batalkanNomor({ seri: p[j].seri, n: p[j].n, alasan: 'Laporan BA dihapus sebelum nomor tercatat' }).catch(() => {});
+        continue;
+      }
+      await db.put('laporan', { ...kini, noBaPfp: nomor.pfp, noBaPcb: nomor.pcb, penomoran: p });
+      terbit.push(nomor.pfp);
+    } catch (e) { tolak(e); break; }
+  }
+  if (terbit.length) {
+    S.aturanLama = false;
+    await loadAll();
+    if (S.tab === 'data' && !S.view) renderData();
+    toast(`Nomor BA terbit: ${terbit.join(', ')}`, 'ok', terbit.length === 1 ? { label: 'Buat PDF', fn: () => cetakLaporan(S.laporan.find((r) => r.noBaPfp === terbit[0])?.id) } : undefined);
+  }
+}
+window.addEventListener('online', () => setTimeout(prosesServer, 1500));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') prosesServer(); });
 
 // ------------------------------------------------------------------ PDF
 /**
@@ -1022,11 +1153,11 @@ async function simpanLaporan() {
  * Kode disimpan di rekaman sounding sehingga cetak ulang memakai kode yang sama selama datanya tidak berubah.
  * Mengembalikan null bila tidak bisa (QR lalu memakai tautan berisi data, tanpa verifikasi server).
  */
-async function siapkanVerifikasi(s, store = 'sounding', d = jsonLaporan(s)) {
+async function siapkanVerifikasi(s, store, d, dSidik) {
   if (!sync.aktif() || !S.akun) return null;
   try {
-    const h = await sidik(d);
-    let kode = s.verifikasi?.h === h ? s.verifikasi.kode : null;
+    const h = await sidik(dSidik);
+    let kode = s.verifikasi?.h === h && !s.verifikasi.usang ? s.verifikasi.kode : null;
     if (!kode) {
       toast('Mendaftarkan kode verifikasi dokumen…');
       kode = kodeAcak();
@@ -1035,31 +1166,47 @@ async function siapkanVerifikasi(s, store = 'sounding', d = jsonLaporan(s)) {
         return null;
       }
       const rec = byId(store === 'laporan' ? S.laporan : S.sounding, s.id);
-      if (rec) { await db.put(store, { ...rec, verifikasi: { kode, h } }); await loadAll(); }
+      const lama = s.verifikasi?.kode;
+      if (lama && lama !== kode) antre({ jenis: 'verif', kode: lama, status: 'diubah', pengganti: kode, alasan: 'Data diubah dan dicetak ulang' });
+      if (rec) {
+        const verifikasiLama = lama && lama !== kode ? [...(rec.verifikasiLama || []), lama] : rec.verifikasiLama;
+        await db.put(store, { ...rec, verifikasi: { kode, h }, ...(verifikasiLama ? { verifikasiLama } : {}) });
+        await loadAll();
+      }
     }
     const url = tautanVerifikasi(kode);
     return { kode, url, kodeTampil: kodeTampil(kode), situs: new URL('lihat.html', document.baseURI).href.replace(/^https?:\/\//, '') };
   } catch (e) { console.warn('verifikasi', e); return null; }
 }
 
+/** Data sounding untuk QR: email akun yang login dipakai untuk sounding lama yang belum menyimpan email petugas. */
+const dataSounding = (s) => ({ ...s, emailPetugas: s.emailPetugas || S.akun?.email || '' });
+
 async function cetakSounding(id) {
   const s = byId(S.sounding, id);
   if (!s) return;
   try {
     // email akun yang login dipakai untuk sounding lama yang belum menyimpan email petugas
-    const data = { ...s, emailPetugas: s.emailPetugas || S.akun?.email || '' };
-    const verifikasi = await siapkanVerifikasi(data);
+    const data = dataSounding(s);
+    const verifikasi = await siapkanVerifikasi(data, 'sounding', jsonLaporan(data, { bulat: true }), jsonLaporan(data));
     const doc = await pdfLaporanHitung(data, { verifikasi });
     tampilkanPdf(doc.output(), namaFile('Laporan Hitung', `Tangki ${s.noTangki}`), `Laporan Hitung Tangki ${s.noTangki}`);
   } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); }
 }
 async function cetakLaporan(id) {
-  const r = byId(S.laporan, id);
+  let r = byId(S.laporan, id);
   if (!r) return;
   try {
-    const verifikasi = await siapkanVerifikasi(r, 'laporan', jsonBa(r));
-    const doc = await pdfLaporanBa(r, { jenisBarangDiBa: S.settings.jenisBarangDiBa, verifikasi });
-    tampilkanPdf(doc.output(), namaFile('BA PFP', r.noBaPfp), `BA ${r.noBaPfp}`);
+    if (nomorTertunda(r)) { await prosesServer(); r = byId(S.laporan, id) || r; }
+    const tunda = nomorTertunda(r);
+    // nomor belum terbit: PDF tanpa nomor & tanpa QR (cetak ulang setelah online)
+    const verifikasi = tunda ? null : await siapkanVerifikasi(r, 'laporan', jsonBa(r, { lengkap: true }), jsonBa(r));
+    const TITIK = '....................................';
+    const cetak = tunda ? { ...r, noBaPfp: r.noBaPfp || TITIK, noBaPcb: r.noBaPcb || TITIK } : r;
+    if (tunda) toast(S.aturanLama ? 'Nomor BA belum terbit: aturan database di Firebase perlu diperbarui. PDF dibuat tanpa nomor dan QR.'
+      : 'Nomor BA belum terbit (perangkat offline). PDF dibuat tanpa nomor dan QR; cetak ulang setelah online.', 'err');
+    const doc = await pdfLaporanBa(cetak, { jenisBarangDiBa: S.settings.jenisBarangDiBa, verifikasi });
+    tampilkanPdf(doc.output(), namaFile('BA PFP', r.noBaPfp || 'tanpa nomor'), `BA ${r.noBaPfp || '(menunggu nomor)'}`);
   } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); }
 }
 
@@ -1203,10 +1350,16 @@ function renderMaster() {
       }
     }
   };
+  pasangFab(`${I.plus} Tambah ${m.single}`, () => formMaster(t, null));
+}
+
+/** Satu tombol mengambang per layar: yang lama selalu dibuang dulu agar tidak menumpuk saat digambar ulang. */
+function pasangFab(html, fn) {
+  $$('.fab').forEach((e) => e.remove());
   const fab = document.createElement('button');
   fab.className = 'btn fab';
-  fab.innerHTML = `${I.plus} Tambah ${m.single}`;
-  fab.onclick = () => formMaster(t, null);
+  fab.innerHTML = html;
+  fab.onclick = fn;
   document.body.appendChild(fab);
 }
 
@@ -1374,7 +1527,12 @@ function renderSetelan() {
           <li>Standar teknis (karena peraturan tidak mengatur pembulatan): API MPMS 3.1A (tinggi cairan), 7 (suhu), 12.1.1 (volume tangki darat, CTSh 5 desimal), 12.2 (aturan pembulatan)</li>
         </ul>
         <p>Selalu cocokkan format BA dengan lampiran peraturan yang berlaku di kantor Anda. Nama kantor, kanwil, dan format nomor dapat diubah di menu Master &gt; Kantor.</p></details>
-      <p class="tiny muted" style="margin-top:10px"><b>SMARTS</b> — Sounding Mobile Apps Report &amp; Sampling, versi ${APP_VERSION} (PWA). Dikembangkan dari aplikasi Android SMARTS.</p>
+      <details class="help"><summary>Disclaimer</summary>
+        <p>SMARTS adalah alat bantu hitung dan penyusun dokumen, bukan aplikasi resmi Direktorat Jenderal Bea dan Cukai, dan tidak menggantikan sistem resmi DJBC.</p>
+        <p>Hasil perhitungan bergantung pada data yang dimasukkan (tinggi cairan, suhu, tabel kalibrasi, density). Petugas tetap bertanggung jawab memeriksa kebenaran data dan hasil sebelum menandatangani dokumen.</p>
+        <p>Format dokumen disusun mengikuti peraturan yang berlaku saat versi ini dibuat. Bila terbit peraturan baru, yang berlaku adalah peraturan tersebut.</p>
+        <p>Pengembang tidak bertanggung jawab atas kerugian akibat kesalahan input, salah pakai, atau perubahan peraturan.</p></details>
+      <p class="tiny muted" style="margin-top:10px"><b>SMARTS</b> — Sounding Mobile Apps Report &amp; Sampling, versi ${APP_VERSION}.<br>Dikembangkan oleh <b>Oki Matra Prakasa</b>.</p>
     </div>`;
 
   $('#selProfil')?.addEventListener('change', async (e) => { await saveSettings({ profilId: e.target.value }); renderSetelan(); });
@@ -1875,6 +2033,7 @@ async function masukAkun(user) {
   S.calc = loadDraft() || newCalc();
   if (S.editId && !byId(S.sounding, S.editId)) S.editId = null;
   lanjutApp();
+  setTimeout(prosesServer, 1500);
 }
 
 async function keluarAkun({ tanpaTanya = false } = {}) {
@@ -1898,7 +2057,7 @@ async function bootAkun() {
     console.warn(e);
     // SDK gagal dimuat (offline & belum pernah di-cache). Bila perangkat ini sudah pernah login, pakai data lokal.
     if (await db.kvGet('akunUid')) {
-      S.akun = { offline: true };
+      S.akun = { offline: true, uid: await db.kvGet('akunUid') }; // uid: agar antrean status QR tetap tercatat
       lanjutApp();
       toast('Offline: memakai data di perangkat. Sinkronisasi berjalan setelah aplikasi dibuka saat online.');
       return;

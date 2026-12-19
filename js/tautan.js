@@ -13,7 +13,19 @@ const VERSI = 1;
 const n = (x) => (Number.isFinite(x) ? x : null);
 const num = (x) => (x === null || x === undefined ? NaN : x);
 
-function kemas(s) {
+/**
+ * Setelan pembulatan yang dipakai saat menghitung (tersimpan di rekaman sounding).
+ * desFaktor tidak ada pada rekaman sebelum v2.8.0 = faktor koreksi tidak dibulatkan.
+ */
+export function teksPembulatan(o) {
+  if (!o) return '';
+  const f = Number.isFinite(o.desFaktor) ? `${o.desFaktor} desimal` : 'tidak dibulatkan';
+  return `Tinggi ${o.desTinggi === 1 ? '0,1 mm' : '1 mm'} · suhu ${o.desSuhu === 0 ? '1 °C' : '0,1 °C'} · faktor koreksi ${f}`
+    + ' · volume L, KL & MT 3 desimal · KGM bilangan bulat · setengah ke atas, satu kali per tahap';
+}
+const kemasBulat = (o) => (o ? [o.desTinggi ?? 0, o.desSuhu ?? 1, Number.isFinite(o.desFaktor) ? o.desFaktor : null] : null);
+
+function kemas(s, bulat = true) {
   const i = s.input || {};
   const h = s.hasil || {};
   const t = h.tabel || {};
@@ -32,16 +44,21 @@ function kemas(s) {
     [g.nama || '', g.nip || '', g.pangkat || '', g.gol || '', g.jabatan || ''],
     [pj.nama || '', pj.jabatan || ''],
     s.emailPetugas || '',
+    // elemen ke-13 (opsional): setelan pembulatan. Tidak ikut dihitung dalam sidik (lihat jsonLaporan).
+    ...(bulat && s.opts ? [kemasBulat(s.opts)] : []),
   ];
 }
 
-/** Data laporan dalam bentuk JSON ringkas (disimpan di server untuk verifikasi). */
-export const jsonLaporan = (s) => JSON.stringify(kemas(s));
+/**
+ * Data laporan dalam bentuk JSON ringkas (disimpan di server untuk verifikasi).
+ * bulat=false dipakai untuk sidik (deteksi perubahan data) agar sama dengan versi sebelumnya.
+ */
+export const jsonLaporan = (s, { bulat = false } = {}) => JSON.stringify(kemas(s, bulat));
 /** Kebalikan jsonLaporan. */
 export const dariJsonLaporan = (json) => bongkar(JSON.parse(json));
 
 /** Ringkasan Laporan BA (BA-PFP & BA-PCB) untuk verifikasi: objek {t:'ba', ...} dalam JSON. */
-export function jsonBa(r) {
+export function jsonBa(r, { lengkap = false } = {}) {
   const s0 = r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
   const pr = s0.perusahaan || {};
   const pj = s0.penggunaJasa || {};
@@ -57,6 +74,8 @@ export function jsonBa(r) {
     produk: r.produk || '', jumlahContoh: r.jumlahContoh || '', totalMT: r.totalMT ?? null,
     tangki: r.pairs.map((p) => ({ no: (p.awal || p.akhir)?.noTangki || '', awal: sn(p.awal), akhir: sn(p.akhir), mt: p.hasilMT ?? null })),
     petugas, saksi,
+    // setelan pembulatan sounding yang dipakai (tidak ikut sidik)
+    ...(lengkap ? { bulat: [...new Set(r.pairs.flatMap((p) => [p.awal, p.akhir]).filter((x) => x?.opts).map((x) => teksPembulatan(x.opts)))] } : {}),
   });
 }
 
@@ -79,7 +98,7 @@ export const tautanVerifikasi = (kode, dasar = document.baseURI) => `${new URL('
 
 function bongkar(a) {
   if (!Array.isArray(a) || a[0] !== VERSI) throw new Error('Versi data tidak dikenal');
-  const [, noTangki, lokasi, waktu, tz, [pNama, pAlamat, pNpwp], kantor, inp, hs, peg, pj, email] = a;
+  const [, noTangki, lokasi, waktu, tz, [pNama, pAlamat, pNpwp], kantor, inp, hs, peg, pj, email, bulat] = a;
   const [metode, t0, t1, t2, s0, s1, s2, suhuKalibrasi, tinggiMeja, muai, v1, v2, vFraksi, density] = inp;
   const [tinggiRata, suhuRata, cmM, nextCmM, sisaMm, hvFraksi, tinggiTerkoreksiM, vApp, faktorKoreksi, vObs, volumeKL, massaMT] = hs;
   return {
@@ -101,6 +120,7 @@ function bongkar(a) {
     pegawai: { nama: peg[0], nip: peg[1], pangkat: peg[2], gol: peg[3], jabatan: peg[4] },
     penggunaJasa: { nama: pj[0], jabatan: pj[1] },
     emailPetugas: email,
+    opts: Array.isArray(bulat) ? { desTinggi: bulat[0], desSuhu: bulat[1], desFaktor: bulat[2] } : null,
   };
 }
 

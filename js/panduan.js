@@ -160,6 +160,8 @@ export function htmlPanduan({ tinggi = null } = {}) {
       <p><b>Hasil BA negatif?</b><br>Sounding akhir lebih besar dari awal — periksa apakah awal/akhir tertukar.</p>
       <p><b>Nomor BA tidak terisi otomatis?</b><br>Isi format nomor BA kantor Anda di Master › Kantor, contoh <code>BA-PFP-X/KBC.150504/</code> (X = nomor urut).</p>
       <p><b>Arti tanda *) di BA Pemeriksaan Fisik?</b><br>Bagian bertanda *) (Data Umum dan Hasil <i>Sounding</i>) diisi bila jumlah barang ditetapkan dengan metode <i>sounding</i> tangki. Bila memakai cara lain (timbangan, flowmeter), bagian itu dikosongkan. Tanda ini sama di halaman pertama dan di Lembar Lanjutan.</p>
+      <p><b>Nomor BA dari mana? Kenapa tidak bisa diketik?</b><br>Nomor BA-PFP dan BA-PCB diambil dari register pusat di server (satu urutan per format nomor kantor per tahun), sehingga tidak ada nomor ganda antarpetugas. Nomor terbit saat laporan disimpan. Bila offline, laporan tetap tersimpan dan nomornya terbit otomatis setelah online; PDF yang dicetak sebelum itu belum bernomor dan belum ber-QR. Nomor laporan yang dihapus dicatat BATAL dan tidak dipakai ulang.</p>
+      <p><b>QR dokumen yang datanya diubah atau dihapus?</b><br>Saat dipindai, QR lama tampil <b>"Dokumen sudah DIUBAH"</b> (oranye, dengan tautan ke versi terbaru setelah dicetak ulang) atau <b>"Dokumen DIBATALKAN"</b> (merah) beserta tanggalnya. Halaman QR juga menampilkan setelan pembulatan yang dipakai saat menghitung.</p>
       <p><b>Apa itu Lembar Lanjutan?</b><br>Halaman pertama BA hanya memuat satu tangki. Tangki kedua dan seterusnya dicetak di Lembar Lanjutan (2 tangki per halaman), dan Jumlah Barang di halaman pertama adalah total semua tangki.</p>
     </div>`)}
 

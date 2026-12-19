@@ -1,5 +1,5 @@
 // Halaman laporan web yang dibuka dari QR Code Laporan Hitung (lihat.html#kode).
-import { bacaKode, dariJsonLaporan, POLA_KODE, kodeBersih, kodeTampil } from './tautan.js';
+import { bacaKode, dariJsonLaporan, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { fmt, fmtRaw, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
@@ -75,6 +75,8 @@ function tampilkan(s, status = '') {
       ['Hasil Akhir Muatan', `${fmt(h.massaMT, 3)} MT (${kgm(h.massaMT)} KGM)`, true],
     ]))}
 
+    ${s.opts ? kartu('Pembulatan yang Dipakai', `<p class="small" style="margin:0">${esc(teksPembulatan(s.opts))}</p>`) : ''}
+
     ${kartu('Pemeriksa Bea dan Cukai', baris([
       ['Nama', g.nama],
       ['NIP', g.nip ? nipSpasi(g.nip) : ''],
@@ -119,12 +121,13 @@ function tampilkanBa(b, status = '') {
     ]))).join('')}
     ${kartu('Pemeriksa Bea dan Cukai', baris(b.petugas.flatMap((p, i) => [[`Petugas ${i + 1}`, p.nama], ['NIP', p.nip ? nipSpasi(p.nip) : '']])))}
     ${kartu('Yang Menyaksikan', baris(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])))}
+    ${b.bulat?.length ? kartu('Pembulatan yang Dipakai', b.bulat.map((t) => `<p class="small" style="margin:0 0 6px">${esc(t)}</p>`).join('')) : ''}
     <p class="tiny muted lihat-catatan">Cocokkan isi halaman ini dengan dokumen fisik yang ditandatangani.
       Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>`;
 }
 
 // ------------------------------------------------------------ verifikasi ke server (tanpa login)
-const ikon = { ok: '✓', no: '✕', info: 'i' };
+const ikon = { ok: '✓', no: '✕', info: 'i', warn: '!' };
 const kotak = (jenis, judul, teks) => `<section class="verif verif-${jenis}" role="status">
   <div class="verif-ikon" aria-hidden="true">${ikon[jenis] || '!'}</div>
   <div><div class="verif-judul">${judul}</div><div class="verif-teks">${teks}</div></div></section>`;
@@ -144,7 +147,11 @@ async function ambilVerifikasi(kode) {
   if (res.status === 404) return null;
   if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { jenis: 'server' });
   const f = (await res.json()).fields || {};
-  return { d: f.d?.stringValue, email: f.email?.stringValue || '', dibuat: f.dibuat?.timestampValue || '' };
+  return {
+    d: f.d?.stringValue, email: f.email?.stringValue || '', dibuat: f.dibuat?.timestampValue || '',
+    status: f.status?.stringValue || '', statusPada: f.statusPada?.timestampValue || '', alasan: f.alasan?.stringValue || '',
+    pengganti: f.pengganti?.stringValue || '', penggantiPada: f.penggantiPada?.timestampValue || '',
+  };
 }
 
 async function verifikasi(kode) {
@@ -169,9 +176,26 @@ async function verifikasi(kode) {
   }
   const data = JSON.parse(v.d);
   const tampil = data?.t === 'ba' ? (st) => tampilkanBa(data, st) : (st) => tampilkan(dariJsonLaporan(v.d), st);
-  tampil(kotak('ok', 'Dokumen asli — terdaftar di SMARTS',
-    `Kode <b>${esc(k)}</b> diterbitkan oleh akun <b>${esc(v.email)}</b>${v.dibuat ? ` pada ${esc(tglTerbit(v.dibuat))}` : ''}.
-     Data di bawah diambil dari server dan tidak dapat diubah.`));
+  const terbit = `Kode <b>${esc(k)}</b> diterbitkan oleh akun <b>${esc(v.email)}</b>${v.dibuat ? ` pada ${esc(tglTerbit(v.dibuat))}` : ''}.`;
+  const sejak = (t) => (t ? ` sejak <b>${esc(tglTerbit(t))}</b>` : '');
+  const alasan = v.alasan ? ` Keterangan: ${esc(v.alasan)}.` : '';
+  const linkBaru = v.pengganti
+    ? `<br><a class="btn primary" style="margin-top:10px" href="?v=${esc(v.pengganti)}">Lihat versi terbaru (${esc(kodeTampil(v.pengganti))})</a>` : '';
+  let st;
+  if (v.status === 'dibatalkan') {
+    st = kotak('no', 'Dokumen DIBATALKAN — tidak berlaku',
+      `${terbit} Dokumen ini dibatalkan oleh penerbitnya${sejak(v.statusPada)}.${alasan}
+       Data di bawah hanya untuk arsip dan tidak boleh dipakai sebagai dasar.`);
+  } else if (v.status === 'diubah') {
+    st = kotak('warn', 'Dokumen sudah DIUBAH — versi ini tidak berlaku',
+      `${terbit} Data dokumen ini diubah oleh penerbitnya${sejak(v.statusPada)}.${alasan}
+       ${v.pengganti ? `Versi terbaru diterbitkan${v.penggantiPada ? ` pada ${esc(tglTerbit(v.penggantiPada))}` : ''}.` : 'Versi terbaru belum dicetak ulang.'}
+       Data di bawah adalah versi lama.${linkBaru}`);
+  } else {
+    st = kotak('ok', 'Dokumen asli — terdaftar di SMARTS', `${terbit} Data di bawah diambil dari server dan tidak dapat diubah.`);
+  }
+  tampil(st);
+  if (v.status) isi.classList.add('lihat-usang');
 }
 
 function formKode(nilai = '') {
@@ -181,7 +205,7 @@ function formKode(nilai = '') {
         autocomplete="off" autocapitalize="characters" maxlength="14" value="${esc(nilai)}" aria-label="Kode verifikasi">
       <button class="btn primary" type="submit">Periksa</button>
     </form>
-    <p class="tiny muted" style="margin:8px 0 0">Kode tercetak di bawah QR Code pada Laporan Hitung Barang Curah.</p></section>`;
+    <p class="tiny muted" style="margin:8px 0 0">Kode tercetak di bawah QR Code pada Laporan Hitung Barang Curah dan Berita Acara.</p></section>`;
 }
 document.addEventListener('submit', (e) => {
   if (e.target.id !== 'fKode') return;

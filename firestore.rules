@@ -26,9 +26,10 @@ service cloud.firestore {
       allow delete: if diizinkan() && request.auth.uid == uid;
     }
 
-    // Verifikasi dokumen (QR Laporan Hitung): siapa pun boleh MEMBACA satu kode (tanpa login),
+    // Verifikasi dokumen (QR Laporan Hitung & BA): siapa pun boleh MEMBACA satu kode (tanpa login),
     // tetapi tidak boleh mendaftar semua kode. Hanya pengguna terverifikasi yang boleh menerbitkan,
-    // atas nama dirinya sendiri, dan dokumen yang sudah terbit tidak bisa diubah/dihapus.
+    // atas nama dirinya sendiri. Isi dokumen (d, uid, email, dibuat) tidak bisa diubah/dihapus;
+    // penerbitnya hanya boleh menandai status: 'diubah' (ada versi baru) atau 'dibatalkan' (data dihapus).
     match /verifikasi/{kode} {
       allow get: if true;
       allow list: if false;
@@ -39,7 +40,71 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.dibuat == request.time
         && request.resource.data.d is string && request.resource.data.d.size() < 8000;
-      allow update, delete: if false;
+      allow update: if diizinkan()
+        && resource.data.uid == request.auth.uid
+        && resource.data.get('status', '') != 'dibatalkan'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusPada', 'alasan', 'pengganti', 'penggantiPada'])
+        && request.resource.data.status in ['diubah', 'dibatalkan']
+        && (request.resource.data.statusPada == request.time || request.resource.data.statusPada == resource.data.get('statusPada', null))
+        && request.resource.data.get('alasan', '') is string && request.resource.data.get('alasan', '').size() < 300
+        && (request.resource.data.get('pengganti', null) == null || request.resource.data.pengganti.matches('^[A-HJ-NP-Z2-9]{10}$'))
+        && (request.resource.data.get('penggantiPada', null) == null
+            || request.resource.data.penggantiPada == request.time
+            || request.resource.data.penggantiPada == resource.data.get('penggantiPada', null));
+      allow delete: if false;
+    }
+
+    // Register nomor BA terpusat, satu seri per format nomor kantor per tahun.
+    // Nomor hanya bisa naik tepat satu, setiap nomor tercatat penerbit & laporannya, dan tidak bisa dihapus.
+    match /nomorBa/{seri} {
+      function seriDoc() { return /databases/$(database)/documents/nomorBa/$(seri); }
+      allow get: if diizinkan();
+      allow list: if false;
+      allow create: if diizinkan()
+        && request.resource.data.keys().hasOnly(['n', 'diubah'])
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 100000
+        && request.resource.data.diubah == request.time
+        && existsAfter(/databases/$(database)/documents/nomorBa/$(seri)/terbit/$(string(request.resource.data.n)));
+      allow update: if diizinkan()
+        && request.resource.data.keys().hasOnly(['n', 'diubah'])
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.diubah == request.time
+        && existsAfter(/databases/$(database)/documents/nomorBa/$(seri)/terbit/$(string(request.resource.data.n)));
+      allow delete: if false;
+
+      match /terbit/{n} {
+        allow get: if diizinkan();
+        allow list: if false;
+        allow create: if diizinkan()
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'laporan', 'nomor', 'dibuat'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.dibuat == request.time
+          && request.resource.data.nomor is string && request.resource.data.nomor.size() < 120
+          && request.resource.data.laporan is string && request.resource.data.laporan.size() < 120
+          && getAfter(seriDoc()).data.n == int(n)
+          && existsAfter(/databases/$(database)/documents/nomorBa/$(seri)/laporan/$(request.resource.data.laporan));
+        // penerbit boleh menandai nomornya batal (laporan dihapus); nomor tidak pernah dipakai ulang
+        allow update: if diizinkan()
+          && resource.data.uid == request.auth.uid
+          && resource.data.get('status', null) == null
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusPada', 'alasan'])
+          && request.resource.data.status == 'batal'
+          && request.resource.data.statusPada == request.time
+          && request.resource.data.alasan is string && request.resource.data.alasan.size() < 300;
+        allow delete: if false;
+      }
+
+      match /laporan/{kunci} {
+        allow get: if diizinkan();
+        allow list: if false;
+        allow create: if diizinkan()
+          && request.resource.data.keys().hasOnly(['n', 'uid'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.n == getAfter(seriDoc()).data.n
+          && existsAfter(/databases/$(database)/documents/nomorBa/$(seri)/terbit/$(string(request.resource.data.n)));
+        allow update, delete: if false;
+      }
     }
   }
 }

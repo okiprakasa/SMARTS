@@ -599,3 +599,12 @@ main.masuk > *:nth-child(3) { animation-delay: .06s; }
 .pd-samp-tab td:first-child { text-align: left; }
 .pd-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
 @media (max-width: 400px) { .pd-samp { grid-template-columns: 1fr; } .pd-samp-pic { max-width: 170px; margin: 0 auto; } }
+
+/* v2.9 status dokumen QR: diubah / dibatalkan */
+.verif-warn { background: #fff1e0; border-color: #e07b12; color: #6b3a06; } .verif-warn .verif-ikon { background: #e07b12; }
+:root[data-theme="dark"] .verif-warn { background: #3a2410; color: #f6d3a8; }
+.lihat-usang .lihat-hero { filter: grayscale(1); opacity: .7; }
+.lihat-usang .lihat-hero .lihat-nilai { text-decoration: line-through; text-decoration-thickness: 2px; }
+.lihat-usang > .card { opacity: .8; }
+.badge-tunggu { background: #fff1e0; color: #8a4a06; }
+:root[data-theme="dark"] .badge-tunggu { background: #3a2410; color: #f6d3a8; }

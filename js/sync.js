@@ -141,6 +141,83 @@ export async function terbitkanVerifikasi(kode, d, batasMs = 12000) {
   } catch (e) { console.warn('verifikasi gagal', e); return false; }
 }
 
+const batasWaktu = (p, ms = 15000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('Server tidak menjawab'), { code: 'unavailable' })), ms))]);
+function wajibOnline() {
+  const u = pengguna();
+  if (!fb || !u || !u.emailVerified) throw Object.assign(new Error('Belum masuk akun'), { code: 'unauthenticated' });
+  if (!navigator.onLine) throw Object.assign(new Error('Offline'), { code: 'unavailable' });
+  return u;
+}
+
+/**
+ * Tandai status dokumen verifikasi milik sendiri:
+ *  - 'diubah'     : data dokumen sudah diubah setelah terbit (pengganti = kode versi baru, bila sudah dicetak ulang)
+ *  - 'dibatalkan' : data dihapus; dokumen tidak berlaku lagi.
+ * Waktu status pertama dipertahankan. Dokumen yang sudah dibatalkan tidak berubah lagi.
+ */
+export async function ubahStatusVerifikasi({ kode, status, pengganti = null, alasan = '' }) {
+  const u = wajibOnline();
+  const { F, fs } = fb;
+  const ref = F.doc(fs, 'verifikasi', kode);
+  return batasWaktu(F.runTransaction(fs, async (tx) => {
+    const sn = await tx.get(ref);
+    if (!sn.exists()) return false;
+    const v = sn.data();
+    if (v.uid !== u.uid || v.status === 'dibatalkan') return false;
+    const patch = {};
+    if (status === 'dibatalkan') Object.assign(patch, { status, statusPada: F.serverTimestamp(), alasan: String(alasan).slice(0, 280) });
+    else {
+      if (v.status !== 'diubah') Object.assign(patch, { status: 'diubah', statusPada: F.serverTimestamp(), alasan: String(alasan).slice(0, 280) });
+      if (pengganti && v.pengganti !== pengganti) Object.assign(patch, { pengganti, penggantiPada: F.serverTimestamp() });
+    }
+    if (!Object.keys(patch).length) return false;
+    tx.update(ref, patch);
+    return true;
+  }));
+}
+
+// ------------------------------------------------------------------ nomor BA terpusat
+// nomorBa/{seri}                     = { n: nomor terakhir, diubah }
+// nomorBa/{seri}/terbit/{n}          = { uid, email, laporan, nomor, dibuat, [status: 'batal', statusPada, alasan] }
+// nomorBa/{seri}/laporan/{lapId_jenis} = { n, uid }  (kunci agar satu laporan tidak mendapat dua nomor)
+// Aturan Firestore memastikan nomor hanya bisa naik tepat satu dan setiap nomor tercatat penerbitnya.
+/** Id seri: tahun + format nomor ('/' tidak boleh ada di id dokumen). */
+export const idSeri = (format, tahun) => `${tahun}_${String(format).replace(/\//g, '~')}`;
+
+/** Ambil nomor urut berikutnya dari register pusat (idempoten per laporan & jenis). */
+export async function ambilNomor({ format, tahun, kunci, awal = 1, nomorDari }) {
+  const u = wajibOnline();
+  const { F, fs } = fb;
+  const seri = idSeri(format, tahun);
+  const refC = F.doc(fs, 'nomorBa', seri);
+  const refL = F.doc(fs, 'nomorBa', seri, 'laporan', kunci);
+  return batasWaktu(F.runTransaction(fs, async (tx) => {
+    const sL = await tx.get(refL);
+    if (sL.exists()) return { n: sL.data().n, seri };
+    const sC = await tx.get(refC);
+    const n = sC.exists() ? sC.data().n + 1 : Math.max(1, Math.floor(awal) || 1);
+    tx.set(refC, { n, diubah: F.serverTimestamp() });
+    tx.set(F.doc(fs, 'nomorBa', seri, 'terbit', String(n)), {
+      uid: u.uid, email: u.email, laporan: kunci, nomor: nomorDari(n), dibuat: F.serverTimestamp(),
+    });
+    tx.set(refL, { n, uid: u.uid });
+    return { n, seri };
+  }));
+}
+
+/** Tandai nomor BA yang sudah terbit sebagai batal (laporannya dihapus). Nomor tidak dipakai ulang. */
+export async function batalkanNomor({ seri, n, alasan = '' }) {
+  const u = wajibOnline();
+  const { F, fs } = fb;
+  const ref = F.doc(fs, 'nomorBa', seri, 'terbit', String(n));
+  return batasWaktu(F.runTransaction(fs, async (tx) => {
+    const sn = await tx.get(ref);
+    if (!sn.exists() || sn.data().uid !== u.uid || sn.data().status) return false;
+    tx.update(ref, { status: 'batal', statusPada: F.serverTimestamp(), alasan: String(alasan).slice(0, 280) });
+    return true;
+  }));
+}
+
 // ------------------------------------------------------------------ sinkronisasi
 const refStore = (store, id) => fb.F.doc(fb.fs, 'users', uidAktif, store, id);
 const refSetelan = () => fb.F.doc(fb.fs, 'users', uidAktif, 'meta', 'setelan');

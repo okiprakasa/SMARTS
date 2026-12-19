@@ -14,7 +14,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.10.0';
+export const APP_VERSION = '2.11.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1627,6 +1627,7 @@ function renderSetelan() {
       ${S.akun?.email ? `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>
         <p id="syncStatus" class="sync-st"></p>
         ${htmlNotif()}
+        <button class="btn ghost block" id="btnGantiPw" style="margin-top:10px">Ganti password</button>
         <button class="btn ghost block" id="btnKeluar" style="margin-top:10px">Keluar dari akun</button>`
         : '<p class="small muted" style="margin:0">Offline — belum tersambung ke server. Sinkronisasi berjalan setelah aplikasi dibuka saat online.</p>'}
     </div>` : ''}
@@ -1772,6 +1773,7 @@ function renderSetelan() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `sounding-${todayIso()}.csv`; a.click();
   };
+  $('#btnGantiPw')?.addEventListener('click', () => formGantiPassword());
   $('#btnKeluar')?.addEventListener('click', () => keluarAkun());
   $('#btnNotif')?.addEventListener('click', async () => { await aktifkanNotif(); renderSetelan(); });
   updateStatusSinkron();
@@ -2000,6 +2002,67 @@ function renderMemuat(teks) {
 
 const cekPassword = (pw) => (pw.length < 8 ? 'Password minimal 8 karakter.'
   : !/[A-Za-z]/.test(pw) || !/\d/.test(pw) ? 'Password harus berisi huruf dan angka.' : '');
+
+/** Lembar ganti password (Setelan › Akun & Sinkronisasi). */
+function formGantiPassword() {
+  const email = S.akun.email;
+  const isian = (id, label, ac, ph = '') => `<div class="field"><label for="${id}">${label}</label><div class="pw-wrap">
+    <input class="input" id="${id}" type="password" autocomplete="${ac}" placeholder="${ph}">
+    <button type="button" class="pw-eye" data-eye="${id}" aria-label="Tampilkan password">${I.eye}</button></div></div>`;
+  sheet({
+    title: 'Ganti Password',
+    body: `<div id="gpMsg" role="alert"></div>
+      <form id="fGantiPw" class="grid" novalidate>
+        <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
+        ${isian('gpLama', 'Password Saat Ini', 'current-password')}
+        ${isian('gpBaru', 'Password Baru', 'new-password', 'Minimal 8 karakter, huruf & angka')}
+        ${isian('gpUlang', 'Ulangi Password Baru', 'new-password')}
+      </form>
+      <button type="button" class="btn ghost sm block" id="gpLupa" style="margin-top:10px">Lupa password saat ini?</button>
+      <p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Setelah diganti, perangkat lain dengan akun ini harus masuk lagi memakai password baru.</p>`,
+    foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fGantiPw" id="gpSimpan">Simpan</button>',
+    onMount: (el, close) => {
+      const q = (id) => el.querySelector('#' + id);
+      const pesan = (t, jenis = 'err') => {
+        q('gpMsg').innerHTML = t ? `<div class="alert ${jenis}" style="margin:0 0 12px">${I.info}<span>${t}</span></div>` : '';
+        if (t) q('gpMsg').scrollIntoView({ block: 'nearest' });
+      };
+      const salah = (id, t) => { pesan(t); q(id).focus(); };
+      el.querySelectorAll('[data-eye]').forEach((b) => { b.onclick = () => { const i = q(b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; }; });
+      q('fGantiPw').onsubmit = async (e) => {
+        e.preventDefault();
+        const btn = q('gpSimpan');
+        if (btn.disabled) return;
+        const lama = q('gpLama').value;
+        const baru = q('gpBaru').value;
+        if (!lama) return salah('gpLama', 'Password saat ini wajib diisi.');
+        const ep = cekPassword(baru);
+        if (ep) return salah('gpBaru', ep);
+        if (baru === lama) return salah('gpBaru', 'Password baru harus berbeda dari password saat ini.');
+        if (baru !== q('gpUlang').value) return salah('gpUlang', 'Ulangi password baru tidak sama.');
+        pesan('');
+        btn.disabled = true; btn.textContent = 'Memproses…';
+        try {
+          await sync.gantiPassword(lama, baru);
+          close();
+          toast('Password berhasil diganti', 'ok');
+        } catch (err) {
+          // lembar sudah ditutup saat proses berjalan: hasilnya tetap harus terlihat
+          if (el.isConnected) pesan(esc(sync.pesanGalat(err))); else toast(sync.pesanGalat(err), 'err');
+          btn.disabled = false; btn.textContent = 'Simpan';
+        }
+      };
+      q('gpLupa').onclick = async () => {
+        const b = q('gpLupa');
+        b.disabled = true;
+        try {
+          await sync.lupaPassword(email);
+          pesan(`Tautan untuk membuat password baru telah dikirim ke <b>${esc(email)}</b> (cek juga folder Spam).`, 'ok');
+        } catch (err) { pesan(esc(sync.pesanGalat(err))); b.disabled = false; }
+      };
+    },
+  });
+}
 
 function renderLogin(mode = 'masuk', pesan = '') {
   sembunyikanNavigasi();

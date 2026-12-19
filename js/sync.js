@@ -70,6 +70,20 @@ export async function lupaPassword(email) {
     await fb.A.sendPasswordResetEmail(fb.auth, email.trim());
   }
 }
+/**
+ * Ganti password akun yang sedang masuk. Password lama selalu diperiksa ulang ke server (syarat Firebase bila
+ * sesi sudah lama, sekaligus mencegah orang lain yang memegang HP mengganti password).
+ */
+export async function gantiPassword(lama, baru) {
+  const user = fb.auth.currentUser;
+  try {
+    await fb.A.reauthenticateWithCredential(user, fb.A.EmailAuthProvider.credential(user.email, lama));
+  } catch (e) {
+    if (['auth/invalid-credential', 'auth/wrong-password'].includes(e?.code)) throw new Error('Password saat ini salah.');
+    throw e;
+  }
+  await fb.A.updatePassword(user, baru);
+}
 export async function muatUlangPengguna() {
   await fb.A.reload(fb.auth.currentUser);
   // token perlu diperbarui agar email_verified terbaca oleh aturan Firestore

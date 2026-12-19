@@ -4,6 +4,12 @@
 // Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
 
 export const RIWAYAT = [
+  { v: '3.4.0', tgl: '2026-12-20', poin: [
+    'Baru: Tabel Kalibrasi per tangki (Data Master › Tangki › Tabel kalibrasi). Tidak perlu mengetik seluruh tabel: setiap sounding yang disimpan dengan tangki terpilih otomatis mencatat baris V1, V2, atau fraksi yang dipakai.',
+    'Baris tabel bisa juga ditempel dari Excel (kolom tinggi dalam cm, meter, atau mm, ditebak otomatis), atau diambil sekaligus dari sounding lama.',
+    'Kalkulator: setelah tangki dipilih dan tinggi cairan diketik, V1, V2, dan fraksi terisi sendiri bila barisnya ada di tabel. Angka yang Anda ketik sendiri tidak pernah ditimpa; bila berbeda dari tabel, muncul peringatan.',
+    'Baris yang volumenya tidak naik dari baris sebelumnya diberi tanda merah agar salah ketik mudah ditemukan.',
+  ] },
   { v: '3.3.2', tgl: '2026-12-20', poin: [
     'Istilah kini mengikuti bahasa pilihan (Indonesia, English, 中文): isi pop-up bertingkat, daftar Istilah, dan kata yang bisa diketuk di Panduan, penjelasan "?" dan Kalkulator.',
     'Latihan kini tersedia dalam bahasa Inggris dan Mandarin, termasuk pembahasannya.',

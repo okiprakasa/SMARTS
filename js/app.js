@@ -5,6 +5,8 @@ import { svgTangki, panelTabel, tandaViz, catatanViz, vizAwalAkhir } from './viz
 import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
 import { pasangPembacaAngka } from './angka.js';
+import { bacaTabel, ringkasTabel, barisDariSounding, pelajari } from './tabel.js';
+import { bukaTabelTangki } from './tabel-ui.js';
 import { bukaIstilah, htmlTerkait, htmlIstilah, pasangIstilah, tandaiIstilah } from './istilah.js';
 import { pasangLatihan } from './latihan.js';
 import { htmlAbjad, pasangAbjad } from './abjad.js';
@@ -28,7 +30,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.3.2';
+export const APP_VERSION = '3.4.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -493,7 +495,7 @@ function renderHitung() {
       <div class="card-title"><h3><i class="ik ber-no">${I.tinggi}<span class="step">3</span></i>Data Tabel Kalibrasi</h3></div>
       <div class="viz" id="viz"><div class="viz-tanda" id="vizTanda"></div><div class="viz-pic" id="vizSvg"></div><div class="viz-side" id="vizSide"></div></div>
       <p class="viz-cap">${catatanViz}</p>
-      <div class="grid g2">
+      <div class="grid g2 sejajar">
         ${numField('Tabel Kalibrasi', 'v1', c.v1, 'L', { ph: CONTOH.v1, ket: true, baca: true })}
         <div id="wrapV2">${numField('Tabel Kalibrasi', 'v2', c.v2, 'L', { ph: CONTOH.v2, ket: true, baca: true })}</div>
         <div id="wrapVf">${numField('Tabel Fraksi', 'vFraksi', c.vFraksi, 'L', { ph: CONTOH.vFraksi, ket: true, baca: true })}</div>
@@ -543,6 +545,7 @@ function renderHitung() {
     // waktu sounding = saat bacaan pertama diketik, bukan saat sounding sebelumnya disimpan
     if (a === 't' && !S.editId && !S.calc.t.some((x) => String(x).trim())) S.calc.waktu = nowLocalIso();
     if (b !== undefined) S.calc[a][+b] = e.target.value; else S.calc[a] = e.target.value;
+    if (S.calc.otomatis?.[a]) delete S.calc.otomatis[a]; // diketik sendiri: tidak lagi mengikuti tabel tersimpan
     e.target.classList.toggle('invalid', e.target.value.trim() !== '' && !isNum(parseNum(e.target.value)));
     saveDraft();
     updateCalc();
@@ -696,9 +699,37 @@ function langkahSetelahSimpan(rec) {
   });
 }
 
+/** Angka untuk kolom isian (koma desimal, tanpa pemisah ribuan). */
+const angkaIsian = (v) => String(+v.toFixed(3)).replace('.', ',');
+/**
+ * Isi V1/V2/fraksi dari tabel kalibrasi tangki terpilih. Hanya kolom yang kosong atau yang sebelumnya diisi otomatis;
+ * angka yang diketik petugas tidak pernah ditimpa. Mengembalikan true bila ada yang berubah.
+ */
+function isiDariTabel(c, tb) {
+  const t = !c.contoh && byId(S.tangki, c.tangkiId);
+  c.otomatis ||= {};
+  if (!t || (!t.tabel && !t.fraksi)) { if (Object.keys(c.otomatis).length) c.otomatis = {}; return false; }
+  const m = bacaTabel(t.tabel); const f = bacaTabel(t.fraksi);
+  const k = tb ? Math.round(tb.cmMm / 10) : null;
+  const mau = { v1: tb ? m.get(k) : undefined, v2: tb ? m.get(k + 1) : undefined, vFraksi: tb && Number.isInteger(tb.sisaMm) && tb.sisaMm > 0 ? f.get(tb.sisaMm) : undefined };
+  let ubah = false;
+  for (const key of ['v1', 'v2', 'vFraksi']) {
+    const kini = String(c[key] ?? '').trim();
+    if (kini && !c.otomatis[key]) continue;
+    const baru = mau[key] !== undefined ? angkaIsian(mau[key]) : '';
+    if (baru !== kini) {
+      c[key] = baru; ubah = true;
+      const inp = document.getElementById(`f-${key}`);
+      if (inp && document.activeElement !== inp) { inp.value = baru; inp.classList.remove('invalid'); }
+    }
+    if (baru) c.otomatis[key] = true; else delete c.otomatis[key];
+  }
+  return ubah;
+}
 function isiDariTangki(id) {
   const t = byId(S.tangki, id);
   S.calc.tangkiId = id;
+  S.calc.otomatis = {};
   if (t) {
     Object.assign(S.calc, {
       suhuKalibrasi: t.suhuKalibrasi ?? '', tinggiMeja: t.tinggiMeja ?? '', muai: t.muai ?? '',
@@ -725,7 +756,15 @@ function tulisBacaan(c, inp, r) {
   else tulis('tinggiMeja', `= ${fmtRaw(round(mj / 10, 2))} cm${mj > 0 && mj < 5 ? '. Pastikan satuannya mm.' : ''}`, mj > 0 && mj < 5);
   if (!isNum(inp.muai)) tulis('muai', 'Salin dari dokumen tabel, hitung jumlah nolnya');
   else if (isNum(r.faktorKoreksiRaw)) { const p = round((r.faktorKoreksiRaw - 1) * 100, 3); tulis('muai', `Volume dikoreksi ${p > 0 ? '+' : ''}${fmt(p, 3)}%`, Math.abs(p) > 0.5); } else tulis('muai', '');
-  for (const k of ['v1', 'v2', 'vFraksi']) tulis(k, isNum(inp[k]) && inp[k] >= 1000 ? `${fmt(inp[k], 1, true)} liter` : '');
+  const tk = !c.contoh && byId(S.tangki, c.tangkiId);
+  const tb = r.tabel;
+  const simpan = tk && tb ? { v1: bacaTabel(tk.tabel).get(Math.round(tb.cmMm / 10)), v2: bacaTabel(tk.tabel).get(Math.round(tb.cmMm / 10) + 1), vFraksi: bacaTabel(tk.fraksi).get(tb.sisaMm) } : {};
+  for (const k of ['v1', 'v2', 'vFraksi']) {
+    const liter = isNum(inp[k]) && inp[k] >= 1000 ? `${fmt(inp[k], 1, true)} liter` : '';
+    if (c.otomatis?.[k]) tulis(k, `Dari tabel Tangki ${tk.nomor}${liter ? ` · ${liter}` : ''}`);
+    else if (isNum(simpan[k]) && isNum(inp[k]) && Math.abs(simpan[k] - inp[k]) > 0.0005) tulis(k, `Berbeda dengan tabel tersimpan (${fmt(simpan[k], 3, true)} L). Periksa lagi.`, true);
+    else tulis(k, liter);
+  }
 
   const lab = c.densAsal === 'lab';
   $$('#densPilih button').forEach((b) => { const ya = (b.dataset.d === 'lab') === lab; b.classList.toggle('active', ya); b.setAttribute('aria-checked', ya); });
@@ -742,7 +781,8 @@ function tulisBacaan(c, inp, r) {
 function updateCalc() {
   const c = S.calc;
   const inp = calcInput(c);
-  const r = hitung(inp, S.settings.opts);
+  let r = hitung(inp, S.settings.opts);
+  if (isiDariTabel(c, r.tabel)) { saveDraft(); return updateCalc(); } // V1/V2/fraksi baru terisi dari tabel tangki: hitung ulang
   lastCalc = r;
   for (const [k, v, u] of [...c.t.map((x, i) => [['Simplo', 'Duplo', 'Triplo'][i], x, 'mm']), ['Tinggi meja ukur', c.tinggiMeja, 'mm'], ['Tabel kalibrasi', c.v1, 'L'],
     ...(c.metode === 'fraksi' ? [['Tabel fraksi', c.vFraksi, 'L']] : [['Tabel kalibrasi berikutnya', c.v2, 'L']])]) {
@@ -972,11 +1012,17 @@ async function simpanSounding(simpanTangki) {
   if (prev?.verifikasiLama) rec.verifikasiLama = prev.verifikasiLama;
   await tandaiBilaBerubah(rec, jsonLaporan(dataSounding(rec)), 'Data sounding diubah oleh petugas');
   await db.put('sounding', rec);
+  // baris tabel kalibrasi yang dipakai sounding ini dicatat ke tangkinya (baris yang sudah ada tidak ditimpa)
+  const baris = barisDariSounding(r.tabel, c.metode, parseNum(c.v1), parseNum(c.v2), parseNum(c.vFraksi));
+  const tk = byId(S.tangki, c.tangkiId);
+  if (tk) { const baru = pelajari(tk, baris); if (baru) await db.put('tangki', baru); }
   if (simpanTangki && !S.tangki.some((t) => t.nomor === noTangki && t.perusahaanId === pr?.id)) {
-    await db.put('tangki', {
+    const t0 = {
       id: uid(), nomor: noTangki, perusahaanId: pr?.id || '', lokasi: rec.lokasi,
       suhuKalibrasi: c.suhuKalibrasi, tinggiMeja: c.tinggiMeja, muai: c.muai, metode: c.metode,
-    });
+    };
+    await db.put('tangki', pelajari({ ...t0, tabel: '', fraksi: '' }, baris) || t0);
+    c.tangkiId = t0.id; // sounding berikutnya (mis. sounding akhir) langsung memakai tabel tangki ini
   }
   await loadAll();
   const wasEdit = !!S.editId;
@@ -2011,6 +2057,22 @@ const urutMaster = (t, list) => (t === 'pegawai' ? [...list].sort((a, b) => (b.i
 /** Warna lingkaran inisial: tetap untuk nama yang sama. */
 const warnaNama = (s = '') => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 6;
 const infoMk = (ikon, isi, kelas = '') => (isi ? `<span class="mk-i ${kelas}">${ikon}<span>${isi}</span></span>` : '');
+/** Tombol Tabel Kalibrasi di kartu tangki, dengan jumlah baris tersimpan. */
+function tombolTabel(r) {
+  const n = ringkasTabel(r);
+  return `<button class="btn sm ghost mk-tabel" data-a="tabel" data-id="${r.id}">${I.table} Tabel kalibrasi${n.baris || n.fraksi ? ` <span class="badge">${n.baris + n.fraksi}</span>` : ''}</button>`;
+}
+/** Baris tabel yang pernah dipakai sounding tersimpan untuk tangki ini (yang terbaru menang). */
+function barisSoundingTangki(t) {
+  const cm = {}; const fraksi = {};
+  for (const s of S.sounding) {
+    if (s.noTangki !== t.nomor || (t.perusahaanId && s.perusahaan?.id && s.perusahaan.id !== t.perusahaanId)) continue;
+    const b = barisDariSounding(s.hasil?.tabel, s.input?.metode, s.input?.v1, s.input?.v2, s.input?.vFraksi);
+    for (const [k, v] of Object.entries(b.cm)) cm[k] ??= v;
+    for (const [k, v] of Object.entries(b.fraksi)) fraksi[k] ??= v;
+  }
+  return { cm, fraksi };
+}
 /** Kartu Data Master: kepala (lingkaran inisial/ikon, nama, keterangan), baris info berikon, tombol Ubah & Hapus. */
 function kartuMaster(t, r) {
   const saya = t === 'pegawai' && r.id === profil()?.id;
@@ -2032,6 +2094,7 @@ function kartuMaster(t, r) {
     <div class="mk-info">${info.join('')}</div>
     <div class="item-actions">
       <button class="btn sm secondary" data-a="edit" data-id="${r.id}">${I.edit} Ubah</button>
+      ${t === 'tangki' ? tombolTabel(r) : ''}
       ${saya ? '<span class="tiny muted mk-kunci">Profil tidak bisa dihapus</span>' : `<button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="Hapus">${I.trash}</button>`}
     </div></div>`;
 }
@@ -2072,6 +2135,12 @@ function renderMaster() {
     if (!b) return;
     const r = byId(list, b.dataset.id);
     if (b.dataset.a === 'edit') formMaster(t, r);
+    if (b.dataset.a === 'tabel') {
+      bukaTabelTangki(r, {
+        sheet, toast, konfirmasi: confirmBox, dariSounding: barisSoundingTangki(r),
+        simpan: async (rek) => { await db.put('tangki', rek); await loadAll(); renderMaster(); },
+      });
+    }
     if (b.dataset.a === 'del') {
       const why = m.canDelete?.(r);
       if (why) { toast(why, 'err'); return; }

@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v2.20.0';
+const VERSION = 'v2.21.0';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -109,6 +109,7 @@ function kv(mode, fn) {
 }
 async function ingatkanTunda({ online = false } = {}) {
   if (self.Notification?.permission !== 'granted') return;
+  if (await kv('readonly', (s) => s.get('notifMati'))) return; // dimatikan di Setelan
   const jendela = await self.clients.matchAll({ type: 'window' });
   if (jendela.some((c) => c.visibilityState === 'visible')) return; // aplikasi sedang dibuka: sudah ada pengingat di layar
   const list = (await kv('readonly', (s) => s.get('tunda'))) || [];

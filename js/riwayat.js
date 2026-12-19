@@ -4,6 +4,17 @@
 // Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
 
 export const RIWAYAT = [
+  { v: '2.21.0', tgl: '2026-12-19', poin: [
+    'Akun baru: setelah PIN wajib dibuat, aplikasi menawarkan sidik jari / Face ID (boleh dilewati). Halaman PIN dan isi profil diberi tanda Langkah 1 dan 2.',
+    'Baru: Cuaca dan Catatan Lapangan (opsional) saat menyimpan sounding, mis. angin kencang atau tidak ada pemompaan. Ikut tercetak di Laporan Hitung sebagai Kondisi Lapangan dan tampil di halaman cek keaslian.',
+    'Profil Saya ditata ulang: lingkaran inisial, nama dan jabatan di atas, data NIP, pangkat, kantor dalam daftar rapi. Ganti petugas utama lewat daftar pilihan, bukan kotak pilihan besar.',
+    'Tombol tema terang/gelap kini ada di bilah atas semua halaman, untuk cepat berganti saat silau di atas tangki atau sounding malam.',
+    'Notifikasi pengingat bisa dimatikan lagi dari Setelan › Akun (sebelumnya setelah aktif tidak bisa dimatikan).',
+    'Kartu sounding di tab Laporan tidak lagi menampilkan nama petugas; tanggal sejajar dengan kode cek.',
+    'Rumus Perhitungan langsung tampil tanpa perlu dibuka, tulisan "Aktif" pada PIN Laporan BA dihapus (PIN memang wajib), dan pilihan Tema diberi label.',
+    'Tentang: keterangan bahwa aplikasi dibuat dengan bantuan Claude (AI).',
+    'Halaman login: tombol Pasang Aplikasi kini selalu terlihat di samping Cek Keaslian Dokumen, juga di HP berlayar pendek.',
+  ] },
   { v: '2.20.0', tgl: '2026-12-19', poin: [
     'Kartu sounding dan laporan BA yang belum tersinkron ke server kini berwarna kuning dengan tanda "Belum sinkron", dan kembali normal setelah terkirim.',
     'Setelan dibagi tiga bagian: Akun, Aplikasi, dan Info, agar tidak perlu menggulir panjang.',

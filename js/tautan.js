@@ -45,7 +45,9 @@ function kemas(s, bulat = true) {
     [pj.nama || '', pj.jabatan || ''],
     s.emailPetugas || '',
     // elemen ke-13 (opsional): setelan pembulatan. Tidak ikut dihitung dalam sidik (lihat jsonLaporan).
-    ...(bulat && s.opts ? [kemasBulat(s.opts)] : []),
+    // elemen ke-14 (opsional, sejak v2.21): cuaca & catatan lapangan; hanya ada bila diisi, jadi sidik laporan lama tidak berubah.
+    ...(bulat && s.opts ? [kemasBulat(s.opts)] : s.cuaca || s.catatan ? [null] : []),
+    ...(s.cuaca || s.catatan ? [[s.cuaca || '', s.catatan || '']] : []),
   ];
 }
 
@@ -145,7 +147,7 @@ export const tautanVerifikasi = (kode, dasar = document.baseURI) => `${new URL('
 
 function bongkar(a) {
   if (!Array.isArray(a) || a[0] !== VERSI) throw new Error('Versi data tidak dikenal');
-  const [, noTangki, lokasi, waktu, tz, [pNama, pAlamat, pNpwp], kantor, inp, hs, peg, pj, email, bulat] = a;
+  const [, noTangki, lokasi, waktu, tz, [pNama, pAlamat, pNpwp], kantor, inp, hs, peg, pj, email, bulat, ket] = a;
   const [metode, t0, t1, t2, s0, s1, s2, suhuKalibrasi, tinggiMeja, muai, v1, v2, vFraksi, density] = inp;
   const [tinggiRata, suhuRata, cmM, nextCmM, sisaMm, hvFraksi, tinggiTerkoreksiM, vApp, faktorKoreksi, vObs, volumeKL, massaMT] = hs;
   return {
@@ -168,6 +170,8 @@ function bongkar(a) {
     penggunaJasa: { nama: pj[0], jabatan: pj[1] },
     emailPetugas: email,
     opts: Array.isArray(bulat) ? { desTinggi: bulat[0], desSuhu: bulat[1], desFaktor: bulat[2] } : null,
+    cuaca: Array.isArray(ket) ? ket[0] || '' : '',
+    catatan: Array.isArray(ket) ? ket[1] || '' : '',
   };
 }
 

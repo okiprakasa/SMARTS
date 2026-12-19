@@ -45,6 +45,8 @@ function tampilkan(s, status = '') {
       ['Nomor Tangki', s.noTangki],
       ['Waktu Sounding', s.waktu ? waktuPanjang(s.waktu, s.tz, true) : ''],
       ['Lokasi Sounding', s.lokasi],
+      ['Cuaca', s.cuaca],
+      ['Catatan Lapangan', s.catatan],
       ['Kantor', s.kantor.kantor ? singkatKantor(s.kantor.kantor) : ''],
     ]))}
 

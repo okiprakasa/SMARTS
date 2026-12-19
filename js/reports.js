@@ -99,6 +99,9 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
   const W = doc.W;
   const h = s.hasil;
   const i = s.input;
+  // cuaca & catatan lapangan (opsional) dalam satu baris; jarak dirapatkan agar tetap satu halaman bersama QR
+  const kondisi = [s.cuaca ? `Cuaca ${s.cuaca.toLowerCase()}` : '', s.catatan || ''].filter(Boolean).join('. ');
+  const jarak = kondisi ? 4 : 8;
 
   // kop
   const lg = await logo();
@@ -125,7 +128,8 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
     { l: 'Nomor Tangki', v: s.noTangki },
     { l: 'Waktu Sounding', v: waktuPanjang(s.waktu, s.tz, true) },
     { l: 'Lokasi Sounding', v: s.lokasi },
-  ], y, o) + 8;
+    ...(kondisi ? [{ l: 'Kondisi Lapangan', v: kondisi }] : []),
+  ], y, o) + jarak;
 
   judul('Data Lapangan');
   const tinggiList = i.tinggi.filter(Number.isFinite).map((t) => fmtRaw(t)).join(' / ');
@@ -133,14 +137,14 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
   y = kv(doc, [
     { l: 'Tinggi Cairan', v: `${m3(h.tinggiRata / 1000)}  (bacaan: ${tinggiList} mm)` },
     { l: 'Suhu Cairan', v: `${fmtRaw(h.suhuRata)} °C  (atas/tengah/bawah: ${suhuList} °C)` },
-  ], y, o) + 8;
+  ], y, o) + jarak;
 
   judul('Data Tangki');
   y = kv(doc, [
     { l: 'Suhu Kalibrasi Tangki', v: `${fmtRaw(i.suhuKalibrasi)} °C` },
     { l: 'Tinggi Meja', v: `${fmtRaw(i.tinggiMeja)} mm` },
     { l: 'Koefisien Muai Tangki', v: fmtRaw(i.muai) },
-  ], y, o) + 8;
+  ], y, o) + jarak;
 
   judul('Data Tabel');
   const rowsTabel = i.metode === 'fraksi'
@@ -154,7 +158,7 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
       { l: `Tabel Kalibrasi (${fmt(h.tabel.nextCmM, 2)} m)`, v: liter(i.v2) },
     ];
   rowsTabel.push({ l: 'Massa Jenis Cairan', v: `${fmtRaw(i.density)} MT/KL` });
-  y = kv(doc, rowsTabel, y, o) + 8;
+  y = kv(doc, rowsTabel, y, o) + jarak;
 
   judul(`${L} ${metodeNama(s)}`);
   y = kv(doc, [
@@ -166,7 +170,7 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
     { l: 'Volume Obs', v: liter(h.vObs) },
     { l: 'Volume', v: `${fmt(h.volumeKL, 3)} KL` },
     { l: 'Hasil Akhir Muatan', v: `${fmt(h.massaMT, 3)} MT (${kgm(h.massaMT)} KGM)`, font: 'bold' },
-  ], y, o) + 22;
+  ], y, o) + (kondisi ? 16 : 22);
 
   // tanda tangan
   const xL = 40, xR = W / 2 + 30;
@@ -175,7 +179,7 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
   y += 15;
   doc.text('Eksportir/Pengguna Jasa', xL, y, { size: 11 });
   doc.text('Pemeriksa Bea dan Cukai', xR, y, { size: 11 });
-  y += 62;
+  y += kondisi ? 50 : 62;
   doc.text(s.penggunaJasa?.nama || '', xL, y, { size: 11, underline: true });
   doc.text(s.pegawai?.nama || '', xR, y, { size: 11, underline: true });
   y += 15;
@@ -184,7 +188,7 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
 
   // QR: tautan verifikasi (dicek ke server) bila ada; bila tidak, tautan berisi data; terakhir ringkasan teks.
   const qrSize = verifikasi ? 96 : 116;
-  const qy = Math.max(y + 20, doc.H - qrSize - (verifikasi ? 50 : 40));
+  const qy = Math.max(y + (s.cuaca || s.catatan ? 12 : 20), doc.H - qrSize - (verifikasi ? 50 : 40));
   let qr = null;
   let caption = 'Pindai QR untuk membuka laporan ini versi web';
   if (verifikasi) {

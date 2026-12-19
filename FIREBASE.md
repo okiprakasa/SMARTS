@@ -6,39 +6,58 @@ diisi, setiap pengguna wajib masuk dan datanya tersinkron di semua perangkat —
 Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian kantor
 (kuota harian Firestore: 50.000 baca, 20.000 tulis, penyimpanan 1 GiB).
 
+> Menu Firebase Console sekarang dikelompokkan per kategori di sisi kiri: **Project Overview**, **Settings**,
+> lalu *Product categories*: **Databases & Storage**, **Security**, **AI services**, **Hosting & Serverless**,
+> **DevOps & Engagement**, **Analytics**. Ketuk kategori (tanda ›) untuk membuka isinya. Di HP, menu ini
+> terbuka lewat ikon ☰ di kiri atas. Jika ada nama menu yang sedikit berbeda, gunakan kotak
+> **Search for products** di atas menu dan ketik nama produknya (mis. `Authentication`, `Firestore`).
+
 ## 1. Buat project
 
-1. Buka <https://console.firebase.google.com> → **Create a project** (Buat project).
-2. Nama, mis. `sounding-calculator`. Google Analytics boleh dimatikan.
+1. Buka <https://console.firebase.google.com> → **Create a project** / **Get started with a Firebase project**.
+2. Nama, mis. `sounding-calculator` → setujui ketentuan → **Continue**.
+3. Gemini dan Google Analytics boleh dimatikan → **Create project** → tunggu selesai → **Continue**.
+4. Pastikan paket di kiri bawah menu tertulis **Spark — No-cost ($0/month)**. Tidak perlu *Upgrade*.
 
 ## 2. Aktifkan login Email/Password
 
-1. Menu **Build › Authentication** → **Get started**.
-2. Tab **Sign-in method** → **Email/Password** → aktifkan **Email/Password** (bukan "Email link") → **Save**.
-3. Tab **Settings › Authorized domains** → **Add domain** → `okiprakasa.github.io`.
-4. (Disarankan) **Settings › Password policy**: wajibkan minimal 8 karakter, huruf & angka.
+1. Menu **Security › Authentication** → **Get started**.
+2. Tab **Sign-in method** → **Email/Password** → aktifkan sakelar **Email/Password**
+   (biarkan *Email link (passwordless sign-in)* mati) → **Save**.
+3. Tab **Settings** → **Authorized domains** → **Add domain** → ketik `okiprakasa.github.io` → **Add**.
+   (`localhost` dan domain `…firebaseapp.com` sudah ada dari awal, biarkan saja.)
+4. (Disarankan) Tab **Settings** → **Password policy** → aktifkan *Require enforcement*, minimal 8 karakter,
+   centang huruf kecil/besar sesuai kebutuhan dan **numeric character** → **Save**.
 
 ## 3. Buat database Firestore
 
-1. Menu **Build › Firestore Database** → **Create database**.
-2. Lokasi: **asia-southeast2 (Jakarta)** — tidak dapat diubah kemudian.
-3. Pilih **Start in production mode**.
-4. Tab **Rules** → hapus isinya, tempel seluruh isi file [`firestore.rules`](firestore.rules) → **Publish**.
+1. Menu **Databases & Storage › Firestore** → **Create database**.
+2. Bila diminta memilih edisi, pilih **Standard edition** → **Next**.
+3. **Database ID** biarkan `(default)`. **Location**: **asia-southeast2 (Jakarta)** — tidak dapat diubah kemudian → **Next**.
+4. Pilih **Start in production mode** → **Create**.
+5. Setelah database jadi, buka tab **Rules** → hapus semua isinya, tempel seluruh isi file
+   [`firestore.rules`](firestore.rules) → **Publish**.
 
 ## 4. Daftarkan aplikasi web & ambil konfigurasi
 
-1. Ikon roda gigi → **Project settings** → bagian **Your apps** → ikon **Web** (`</>`).
-2. Nickname: `Sounding Calculator PWA`. **Jangan** centang Firebase Hosting → **Register app**.
-3. Salin objek `firebaseConfig` yang ditampilkan (apiKey, authDomain, projectId, …).
+1. Menu **Settings** (ikon roda gigi) → **Project settings** → tab **General** → gulir ke bagian **Your apps**
+   → ketuk ikon **Web** (`</>`). (Bisa juga dari **Project Overview** → **+ Add app** → **Web**.)
+2. App nickname: `Sounding Calculator PWA`. **Jangan** centang *Also set up Firebase Hosting* → **Register app**.
+3. Pada langkah *Add Firebase SDK* pilih **Use a `<script>` tag** atau **npm** (sama saja), lalu salin bagian
+   `const firebaseConfig = { apiKey: …, authDomain: …, projectId: …, storageBucket: …, messagingSenderId: …, appId: … };`
+   → **Continue to console**.
+   Konfigurasi ini bisa dilihat lagi kapan saja di **Project settings › General › Your apps › SDK setup and configuration › Config**.
 4. Tempel ke [`js/firebase-config.js`](js/firebase-config.js) menggantikan `null`, lalu commit & push
    (atau kirimkan ke pengembang untuk dipasang). Nilai ini **bukan rahasia**; keamanan diatur oleh aturan Firestore.
 
 ## 5. Siapa yang boleh memakai
 
 - Email **@kemenkeu.go.id** otomatis diizinkan setelah emailnya diverifikasi.
-- Email lain: buka **Firestore Database › Data** → **Start collection** `izin` → **Document ID** = alamat email
-  (huruf kecil, mis. `nama@gmail.com`) → tambahkan field `aktif` (boolean) `true` → **Save**.
-- Mencabut akses: hapus dokumen izinnya, atau **Authentication › Users** → menu ⋮ → **Disable account**.
+- Email lain: menu **Databases & Storage › Firestore** → tab **Data** → **+ Start collection** →
+  Collection ID `izin` → **Next** → **Document ID** = alamat email (huruf kecil, mis. `nama@gmail.com`) →
+  Field `aktif`, Type **boolean**, Value **true** → **Save**. Untuk email berikutnya: buka koleksi `izin` → **+ Add document**.
+- Mencabut akses: hapus dokumen izinnya, atau **Security › Authentication** → tab **Users** → menu ⋮ di baris pengguna
+  → **Disable account**.
 - Mengganti domain resmi: ubah di `firestore.rules` **dan** `DOMAIN_DIIZINKAN` di `js/firebase-config.js`.
 
 ## Cara kerja
@@ -55,4 +74,4 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
 
 - **Batasi API key**: Google Cloud Console › APIs & Services › Credentials › kunci "Browser key" →
   *Application restrictions* › *Websites* → `https://okiprakasa.github.io/*`.
-- **Email template**: Authentication › Templates — sesuaikan nama pengirim/teks email verifikasi & reset password.
+- **Email template**: Security › Authentication › tab **Templates** — sesuaikan nama pengirim/teks email verifikasi & reset password.

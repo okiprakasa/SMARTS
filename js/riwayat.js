@@ -4,6 +4,11 @@
 // Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
 
 export const RIWAYAT = [
+  { v: '2.25.0', tgl: '2026-12-19', poin: [
+    'Lencana koneksi di bilah atas lebih ringkas: saat Online cukup titik hijau tanpa tulisan, sehingga judul halaman (mis. Kalkulator Sounding) tidak terpotong. Tulisan "Offline" atau "Mengirim" tetap muncul karena perlu diperhatikan. Ketuk titiknya untuk keterangan.',
+    'Kartu sounding kini menampilkan tinggi dan suhu cairan (mis. 8.245 mm · 31,5 °C), memudahkan membedakan sounding awal dan akhir tangki yang sama.',
+    'Kartu Laporan BA kini selalu menampilkan jenis barang dan sarana pengangkut, sebelumnya hanya saat mencari.',
+  ] },
   { v: '2.24.0', tgl: '2026-12-19', poin: [
     'Baru: lencana status koneksi di bilah atas semua halaman. Hijau "Online", merah "Offline", kuning berkedip "Mengirim" saat ada perubahan yang sedang dikirim ke server. Ketuk lencananya untuk keterangan. Di layar sempit hanya tampil titik warnanya.',
     'Baru: kode cek di kartu sounding dan laporan BA (tab Laporan) cukup diketuk sekali, kodenya langsung tersalin, tanpa perlu memilih teks lalu salin manual.',

@@ -85,8 +85,11 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.25; }
 .net-st.off .titik { background: #ff6b6b; box-shadow: 0 0 0 2px rgba(255, 107, 107, .35); }
 .net-st.busy .titik { background: #ffc145; box-shadow: 0 0 0 2px rgba(255, 193, 69, .35); animation: net-kedip 1s ease-in-out infinite alternate; }
 @keyframes net-kedip { to { opacity: .35; } }
+/* saat Online cukup titik hijaunya (keadaan normal tidak perlu tulisan); tulisan hanya untuk Offline / Mengirim */
+.net-st.ok { width: 28px; padding: 0; justify-content: center; }
+.net-st.ok .net-teks { display: none; }
 /* layar sempit: titik saja */
-@media (max-width: 380px) { .net-st { padding: 0 9px; } .net-st .net-teks { display: none; } }
+@media (max-width: 380px) { .net-st { width: 28px; padding: 0; justify-content: center; } .net-st .net-teks { display: none; } }
 .topbar .icon-btn { color: #fff; background: rgba(255, 255, 255, .14); }
 
 main {
@@ -735,6 +738,7 @@ main.masuk > *:nth-child(3) { animation-delay: .06s; }
 
 .item-head > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 .item-rinci { font-size: 12.5px; }
+.item-ukur { font-variant-numeric: tabular-nums; }
 .item-kode { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .item-kode b { display: block; font-size: 13.5px; letter-spacing: .04em; color: var(--text); }
 .item-kode.usang b { text-decoration: line-through; opacity: .7; }

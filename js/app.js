@@ -21,7 +21,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.24.0';
+export const APP_VERSION = '2.25.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -898,6 +898,12 @@ function cocokCari(q, isian) {
   });
 }
 const cariMassa = (mt) => [`${kgm(mt)} KGM`, `${fmt(mt, 3)} MT`];
+/** Baris tinggi & suhu cairan di kartu sounding: membedakan sounding awal/akhir tangki yang sama sekilas. */
+function ukurSounding(s) {
+  const h = s.hasil || {};
+  const isi = [isNum(h.tinggiRata) ? `${fmt(h.tinggiRata, S.settings.opts.desTinggi)} mm` : '', isNum(h.suhuRata) ? `${fmt(h.suhuRata, S.settings.opts.desSuhu)} °C` : ''].filter(Boolean);
+  return isi.length ? `<div class="item-sub item-rinci item-ukur">${isi.join(' · ')}</div>` : '';
+}
 const cariKode = (v) => (v?.kode ? [kodeTampil(v.kode), v.kode] : []);
 
 function renderList() {
@@ -914,7 +920,8 @@ function renderList() {
         <div class="item-head">
           <div><div class="item-title">Tangki ${esc(s.noTangki)} <span class="badge gray">${s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi'}</span></div>
             <div class="item-sub">${esc(s.perusahaan?.nama || '-')}</div>
-            <div class="item-sub">${esc(waktuPendek(s.waktu, s.tz))}</div></div>
+            <div class="item-sub">${esc(waktuPendek(s.waktu, s.tz))}</div>
+            ${ukurSounding(s)}</div>
           <div class="item-value">${kgm(s.hasil.massaMT)} KGM<small>${fmt(s.hasil.massaMT, 3)} MT</small>${htmlKode(s.verifikasi)}</div>
         </div>
         <div class="item-actions">
@@ -934,8 +941,8 @@ function renderList() {
       const s0 = r.pairs[0].awal || r.pairs[0].akhir;
       const semua = [...new Set(r.pairs.map((p) => (p.awal || p.akhir)?.noTangki).filter(Boolean))];
       const tangki = semua.slice(0, 3).join(', ') + (semua.length > 3 ? ` +${semua.length - 3}` : '');
-      // jenis barang & sarana pengangkut hanya tampil saat mencari, agar kartu ringkas tetapi alasan cocoknya terlihat
-      const rinci = q ? [r.produk, r.sarkut].filter(Boolean).join(' · ') : '';
+      // jenis barang & sarana pengangkut mengisi baris di samping kode cek
+      const rinci = [r.produk, r.sarkut].filter(Boolean).join(' · ');
       return `<div class="item" data-id="${r.id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
         <div class="item-title item-nomor">${r.noBaPfp ? esc(r.noBaPfp).replace(/-/g, '\u2011').replace('/', '/<wbr>') : '<span class="badge badge-tunggu">Menunggu nomor BA</span>'}</div>
         <div class="item-head">

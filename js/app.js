@@ -13,7 +13,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.2.5';
+export const APP_VERSION = '2.2.6';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1370,40 +1370,86 @@ const isIOS = !isAndroid && (/iphone|ipad|ipod/i.test(UA) || (navigator.platform
 const isInApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|MicroMessenger|TikTok|musical_ly|; wv\)|GSA\//i.test(UA);
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ikonBagikan = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const ikonTambah = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
+const ikonTitik = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>';
+const lk = (ic) => `<span class="lk-ic">${ic}</span>`;
 
-/** Petunjuk/tombol pemasangan sesuai perangkat. lengkap=true untuk halaman Setelan (tanpa tombol tutup). */
-function htmlInstall(lengkap = false) {
-  if (isStandalone()) return '';
-  const tutup = lengkap ? '' : `<button class="icon-btn" data-inst="tutup" aria-label="Tutup">${I.x}</button>`;
-  if (S.installEvt) {
-    return `<div class="inst"><div class="inst-ic">${I.phone}</div><div class="inst-tx"><b>Pasang aplikasi di HP</b><span>Buka langsung dari layar utama dan pakai tanpa internet.</span>
-      <button class="btn sm" data-inst="pasang">${I.download} Pasang sekarang</button></div>${tutup}</div>`;
-  }
-  let isi;
+/** Bisa ditawarkan pemasangan di perangkat ini? */
+const bisaPasang = () => !isStandalone() && !!(S.installEvt || isIOS || isAndroid || isInApp);
+
+/** Langkah pemasangan sesuai perangkat (dipakai di lembar petunjuk & Setelan). */
+function htmlLangkahPasang() {
+  let langkah;
   if (isInApp) {
     const br = isIOS ? 'Safari' : 'Chrome';
-    isi = `<b>Buka di ${br} untuk memasang</b><span>Halaman ini terbuka di dalam aplikasi lain (mis. WhatsApp) yang tidak bisa memasang aplikasi.
-      Ketuk menu <b>⋮</b> / <b>…</b> lalu pilih <b>Buka di ${br}</b> atau <b>Buka di browser</b>.</span>
-      <button class="btn sm ghost" data-inst="salin">Salin alamat</button>`;
+    langkah = [
+      `Halaman ini terbuka di dalam aplikasi lain (mis. WhatsApp), yang tidak bisa memasang aplikasi.`,
+      `Ketuk menu ${lk(ikonTitik)} atau <b>…</b> di pojok layar, lalu pilih <b>Buka di ${br}</b> / <b>Buka di browser</b>.`,
+      `Di ${br}, ikuti petunjuk pemasangan yang muncul.`,
+    ];
   } else if (isIOS) {
-    isi = `<b>Pasang di iPhone/iPad</b><span>Di Safari, ketuk tombol <b>Bagikan</b> <span class="inst-share">${ikonBagikan}</span>, gulir ke bawah, pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.</span>`;
+    langkah = [
+      `Ketuk tombol <b>Bagikan</b> ${lk(ikonBagikan)} di bilah Safari (bawah layar di iPhone, atas di iPad).`,
+      `Gulir ke bawah, lalu pilih <b>Tambah ke Layar Utama</b> ${lk(ikonTambah)}.`,
+      `Ketuk <b>Tambah</b> di kanan atas.`,
+    ];
   } else if (isAndroid) {
-    isi = `<b>Pasang di Android</b><span>Ketuk menu <b>⋮</b> di kanan atas Chrome, lalu pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.</span>`;
-  } else if (lengkap) {
-    isi = '<b>Pasang di komputer</b><span>Klik ikon instal di kolom alamat Chrome/Edge, atau buka alamat ini di HP untuk memasangnya.</span>';
-  } else return '';
-  return `<div class="inst"><div class="inst-ic">${I.phone}</div><div class="inst-tx">${isi}</div>${tutup}</div>`;
+    langkah = [
+      `Ketuk menu ${lk(ikonTitik)} di kanan atas Chrome.`,
+      `Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.`,
+      `Ketuk <b>Instal</b>.`,
+    ];
+  } else {
+    langkah = [
+      `Klik ikon instal ${lk(I.download)} di ujung kanan kolom alamat Chrome/Edge, lalu <b>Instal</b>.`,
+      `Atau buka alamat ini di HP dan pasang dari sana.`,
+    ];
+  }
+  return `<ol class="langkah">${langkah.map((t, i) => `<li><span class="lk-no">${i + 1}</span><div>${t}</div></li>`).join('')}</ol>`;
+}
+
+/** Baris ringkas ajakan memasang. denganTutup = tampilkan tombol × (tab Hitung). */
+function htmlChipPasang(denganTutup) {
+  return `<div class="inst-chip-wrap"><button class="inst-chip" data-inst="buka">
+      <img class="inst-chip-logo" src="icons/icon-192.png" alt="">
+      <span class="inst-chip-tx"><b>Pasang di layar utama</b><small>Bisa dipakai tanpa internet</small></span>
+      <span class="inst-chip-cta">${S.installEvt ? 'Pasang' : 'Caranya'}</span>
+    </button>${denganTutup ? `<button class="inst-chip-x" data-inst="tutup" aria-label="Sembunyikan">${I.x}</button>` : ''}</div>`;
+}
+
+/** lengkap=true untuk kartu di Setelan (langkah langsung terlihat). */
+function htmlInstall(lengkap = false) {
+  if (isStandalone()) return '';
+  if (lengkap) {
+    if (S.installEvt) return htmlChipPasang(false);
+    return `${htmlLangkahPasang()}${isInApp ? '<button class="btn sm ghost" data-inst="salin" style="margin-top:12px">Salin alamat</button>' : ''}`;
+  }
+  return bisaPasang() ? htmlChipPasang(true) : '';
+}
+
+function bukaPetunjukPasang() {
+  sheet({
+    title: 'Pasang Aplikasi',
+    body: `<div class="lk-hero"><img src="icons/icon-192.png" alt=""><div><b>Sounding Calculator</b><span>Layar penuh · bisa offline</span></div></div>
+      ${htmlLangkahPasang()}
+      <p class="tiny muted" style="margin:16px 2px 0">Setelah terpasang, buka aplikasi dari ikon <b>Sounding Calculator</b> di layar utama.</p>`,
+    foot: isInApp ? '<button class="btn block" data-inst="salin">Salin alamat aplikasi</button>' : '<button class="btn block" data-close>Mengerti</button>',
+    onMount: (el) => pasangHandlerInstall(el, () => {}),
+  });
 }
 
 function pasangHandlerInstall(root, sesudah) {
   root.querySelectorAll('[data-inst]').forEach((b) => {
     b.onclick = async () => {
       const a = b.dataset.inst;
-      if (a === 'pasang' && S.installEvt) {
+      if ((a === 'pasang' || a === 'buka') && S.installEvt) {
         S.installEvt.prompt();
         const { outcome } = await S.installEvt.userChoice;
         S.installEvt = null;
         if (outcome === 'accepted') toast('Aplikasi sedang dipasang', 'ok');
+      } else if (a === 'buka') {
+        bukaPetunjukPasang();
+        return;
       } else if (a === 'tutup') {
         localStorage.setItem('installTutup', String(Date.now()));
       } else if (a === 'salin') {
@@ -1416,18 +1462,22 @@ function pasangHandlerInstall(root, sesudah) {
   });
 }
 
-/** Pasang slot tombol instal di bagian atas halaman yang sedang tampil (login, verifikasi, onboarding). */
+/** Slot ajakan memasang di bagian bawah halaman login, verifikasi & perkenalan. */
 function slotInstall() {
-  if (!$('#installSlot')) main().insertAdjacentHTML('afterbegin', '<div id="installSlot" class="inst-atas"></div>');
+  if (!$('#installSlot')) main().insertAdjacentHTML('beforeend', '<div id="installSlot" class="inst-bawah" data-bawah="1"></div>');
   renderInstallBanner();
 }
 
 function renderInstallBanner() {
   const slot = $('#installSlot');
   if (!slot) return;
-  const tutup = +localStorage.getItem('installTutup') || 0;
-  const sembunyi = Date.now() - tutup < 3 * 864e5 && !S.installEvt;
-  slot.innerHTML = sembunyi ? '' : htmlInstall(false);
+  if (slot.dataset.bawah) {
+    slot.innerHTML = bisaPasang() ? htmlChipPasang(false) : '';
+  } else {
+    const tutup = +localStorage.getItem('installTutup') || 0;
+    const sembunyi = Date.now() - tutup < 3 * 864e5 && !S.installEvt;
+    slot.innerHTML = sembunyi ? '' : htmlInstall(false);
+  }
   pasangHandlerInstall(slot, renderInstallBanner);
 }
 

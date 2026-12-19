@@ -30,7 +30,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.7.2';
+export const APP_VERSION = '3.7.3';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -43,6 +43,7 @@ const I = {
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
   pdf: svg('<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v3.5A1.5 1.5 0 0 0 15.5 8H19"/><path d="M9 12.5h6M9 16.5h3.5"/>'),
   edit: svg('<path d="M4 20l1-4.5L15.8 4.7a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M13.5 7l3.5 3.5"/>'),
+  keluar: svg('<path d="M14 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H14M10.5 12H20M16.5 8.5 20 12l-3.5 3.5"/>'),
   trash: svg('<path d="M4 6.5h16M9 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M6 6.5l.8 12.1A2.5 2.5 0 0 0 9.3 21h5.4a2.5 2.5 0 0 0 2.5-2.4L18 6.5M10 11v5.5M14 11v5.5"/>'),
   copy: svg('<rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 5.5a2 2 0 0 0-2-2h-7a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/>'),
   back: svg('<path d="M15 5l-7 7 7 7"/>'),
@@ -2493,8 +2494,7 @@ function renderSetelan() {
         ${umum() ? '' : htmlNotif()}
         ${umum() && !sync.punyaPassword() ? '' : '<button class="btn ghost block" id="btnGantiPw" style="margin-top:10px">Ganti password</button>'}
         <button class="btn ghost block" id="btnPerangkat" style="margin-top:10px">Perangkat &amp; sesi</button>
-        <button class="btn ghost block" id="btnKeluar" style="margin-top:10px">Keluar dari akun</button>
-        <button class="btn danger-ghost block" id="btnHapusAkun" style="margin-top:10px">${I.trash} Hapus akun</button>`
+        <button class="btn secondary block" id="btnKeluar" style="margin-top:10px">${I.keluar} Keluar dari akun</button>`
         : '<p class="small muted" style="margin:0">Offline — belum tersambung ke server. Sinkronisasi berjalan setelah aplikasi dibuka saat online.</p>'}
     </div>` : ''}
 
@@ -2510,6 +2510,8 @@ function renderSetelan() {
       <p class="tiny muted" style="margin:8px 2px 0">Bila aktif, PIN yang sama diminta untuk membuka aplikasi. Berlaku di perangkat ini saja.</p>` : ''}
     </div>
 
+    ${sync.aktif() && S.akun?.email ? `<div class="hapus-akun"><button type="button" class="link-btn danger-teks" id="btnHapusAkun">Hapus akun</button>
+      <p>Menghapus akun dan datanya secara permanen. Bukan untuk keluar.</p></div>` : ''}
     </div>
 
     <div class="set-grup${grup === 'aplikasi' ? '' : ' hidden'}" data-grup="aplikasi">

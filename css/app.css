@@ -1551,3 +1551,11 @@ main.ringkas .ada-bantu > label { padding-right: 0; }
 main.ringkas .dens-pilih button { align-content: center; }
 .dens-pilih button::after { box-sizing: border-box; }
 main.ringkas .dens-pilih button::after { top: calc(50% - 9px); }
+
+/* v3.7.3 — Hapus akun dijauhkan dari Keluar (paling bawah, teks kecil) agar tidak dikira tombol keluar */
+.hapus-akun { margin: 18px 0 8px; text-align: center; }
+.hapus-akun .link-btn { min-height: 44px; padding: 6px 14px; color: var(--danger); }
+.hapus-akun p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+#btnKeluar { border: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent); }
+:root[data-theme="dark"] #btnKeluar { background: color-mix(in srgb, var(--primary) 22%, transparent); }
+:root[data-theme="dark"] .hapus-akun .link-btn { color: #ff8a80; }

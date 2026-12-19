@@ -1270,6 +1270,7 @@ export const KAMUS = [
   ["Akun", "Account", "账户"],
   ["Aplikasi", "App", "应用"],
   ["Info", "Info", "信息"],
+  ["Menghapus akun dan datanya secara permanen. Bukan untuk keluar.", "Permanently deletes the account and its data. This is not for signing out.", "永久删除账户及其数据。这不是退出登录。"],
   ["Hapus akun", "Delete account", "删除账户"],
   ["Hapus Akun", "Delete Account", "删除账户"],
   ["Hapus akun saya", "Delete my account", "删除我的账户"],

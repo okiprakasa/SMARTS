@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.7.3': [
+    'Settings › Account: the Sign out button now has a color and an icon. Delete account has moved to the very bottom as small text with an explanation, so it is not mistaken for signing out.',
+  ],
   '3.7.2': [
     'New: a Compact view switch in the Calculator for experienced users. Hint text and ? buttons are hidden; warnings and results stay visible. The choice is remembered on this device.',
     'The dot and comma rule is now a single sentence at the top of the Calculator that applies to every number box, instead of appearing in each box.',

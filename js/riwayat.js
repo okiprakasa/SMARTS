@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.7.3', tgl: '2026-12-20', poin: [
+    'Setelan › Akun: tombol Keluar dari akun kini berwarna dan berikon. Hapus akun dipindah ke paling bawah halaman sebagai teks kecil dengan penjelasan, agar tidak dikira tombol keluar.',
+  ] },
   { v: '3.7.2', tgl: '2026-12-20', poin: [
     'Baru: sakelar Tampilan ringkas di Kalkulator, untuk yang sudah terbiasa. Teks petunjuk dan tombol ? disembunyikan; peringatan dan hasil tetap tampil. Pilihannya diingat di perangkat ini.',
     'Aturan titik dan koma kini cukup satu kalimat di atas Kalkulator yang berlaku untuk semua kotak angka, tidak lagi muncul di setiap kotak.',

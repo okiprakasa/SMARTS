@@ -30,7 +30,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.5.1';
+export const APP_VERSION = '3.5.2';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1189,17 +1189,19 @@ function renderIsiData() {
 }
 
 /** Kode cek dokumen (QR) di kartu daftar: satu baris sendiri di bawah kartu agar tidak berebut tempat dengan isi lain.
- *  Bila datanya sudah berubah sejak dicetak, baris jadi oranye "Data berubah, cetak ulang" (tanpa coretan agar tetap terbaca). */
-function htmlKode(v) {
+ *  Bila datanya sudah berubah sejak dicetak, baris itu sendiri jadi tombol "cetak ulang" (oranye) yang langsung membuat PDF baru,
+ *  jadi petugas tidak perlu menebak harus menekan tombol yang mana. aksi: 'pdfS' (sounding) atau 'pdfL' (laporan BA). */
+function htmlKode(v, aksi, id) {
   if (!v?.kode) return '';
   const kode = esc(kodeTampil(v.kode));
-  const isi = v.usang
-    ? `${I.warn}<span class="ik-lbl">Perlu cetak ulang</span><span class="ik-kode">${kode}</span>`
-    : `<span class="ik-lbl">Kode cek</span><b class="ik-kode">${kode}</b>`;
+  if (v.usang) {
+    return `<button type="button" class="item-kode usang cetak-ulang" data-a="${aksi}" data-id="${id}">${I.warn}<span class="ik-lbl">Data diubah. Ketuk untuk cetak ulang</span><span class="salin-ic">${I.chevron}</span></button>`;
+  }
+  const isi = `<span class="ik-lbl">Kode cek</span><b class="ik-kode">${kode}</b>`;
   // Setelan "Salin kode cek sekali ketuk": baris jadi tombol; bila mati, teksnya bisa dipilih manual seperti biasa
   return S.settings.salinKode
-    ? `<button type="button" class="item-kode bisa-salin ${v.usang ? 'usang' : ''}" data-a="salinKode" data-kode="${kode}" title="Ketuk untuk menyalin">${isi}<span class="salin-ic">${I.copy}</span></button>`
-    : `<div class="item-kode ${v.usang ? 'usang' : ''}">${isi}</div>`;
+    ? `<button type="button" class="item-kode bisa-salin" data-a="salinKode" data-kode="${kode}" title="Ketuk untuk menyalin">${isi}<span class="salin-ic">${I.copy}</span></button>`
+    : `<div class="item-kode">${isi}</div>`;
 }
 /** Salin teks ke clipboard; cadangan execCommand untuk browser lama / browser di dalam aplikasi. */
 async function salinTeks(teks) {
@@ -1261,9 +1263,9 @@ function renderList() {
           <div class="item-value">${kgm(s.hasil.massaMT)} KGM<small>${fmt(s.hasil.massaMT, 3)} MT</small></div>
         </div>
         ${ukurSounding(s)}
-        ${htmlKode(s.verifikasi)}
+        ${htmlKode(s.verifikasi, 'pdfS', s.id)}
         <div class="item-actions">
-          <button class="btn sm secondary" data-a="pdfS" data-id="${s.id}">${I.pdf} Laporan Hitung</button>
+          <button class="btn sm secondary" data-a="pdfS" data-id="${s.id}">${I.pdf} ${s.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Hitung'}</button>
           <button class="icon-btn" data-a="editS" data-id="${s.id}" title="Edit" aria-label="Edit">${I.edit}</button>
           <button class="icon-btn" data-a="dupS" data-id="${s.id}" title="Duplikat ke kalkulator" aria-label="Duplikat">${I.copy}</button>
           <button class="icon-btn danger" data-a="delS" data-id="${s.id}" title="Hapus" aria-label="Hapus">${I.trash}</button>
@@ -1286,9 +1288,9 @@ function renderList() {
           <div class="item-value">${kgm(r.totalMT)} KGM<small>${fmt(r.totalMT, 3)} MT</small></div>
         </div>
         <div class="it-rinci">${barisMeta(I.tank, `Tangki ${esc(tangki)}`)}${barisMeta(I.kotak, esc(r.produk || ''), 'kuat')}${barisMeta(I.kapal, esc(r.sarkut || ''), 'kapal')}</div>
-        ${htmlKode(r.verifikasi)}
+        ${htmlKode(r.verifikasi, 'pdfL', r.id)}
         <div class="item-actions">
-          <button class="btn sm secondary" data-a="pdfL" data-id="${r.id}">${I.pdf} Cetak PDF BA</button>
+          <button class="btn sm secondary" data-a="pdfL" data-id="${r.id}">${I.pdf} ${r.verifikasi?.usang ? 'Cetak Ulang' : 'Cetak PDF BA'}</button>
           <button class="icon-btn" data-a="editL" data-id="${r.id}" title="Edit" aria-label="Edit">${I.edit}</button>
           <button class="icon-btn" data-a="dupL" data-id="${r.id}" title="Duplikat" aria-label="Duplikat">${I.copy}</button>
           <button class="icon-btn danger" data-a="delL" data-id="${r.id}" title="Hapus" aria-label="Hapus">${I.trash}</button>
@@ -1303,7 +1305,7 @@ function renderList() {
     const act = b.dataset.a;
     if (act === 'salinKode') {
       const ok = await salinTeks(b.dataset.kode);
-      toast(ok ? (b.classList.contains('usang') ? `Kode lama ${b.dataset.kode} disalin (sudah tidak berlaku, cetak ulang)` : `Kode cek ${b.dataset.kode} disalin`) : 'Kode tidak dapat disalin di browser ini.', ok ? 'ok' : 'err');
+      toast(ok ? `Kode cek ${b.dataset.kode} disalin` : 'Kode tidak dapat disalin di browser ini.', ok ? 'ok' : 'err');
       return;
     }
     if (act === 'pdfS') cetakSounding(id);

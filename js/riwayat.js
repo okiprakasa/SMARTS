@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.5.2', tgl: '2026-12-20', poin: [
+    'Kalkulator lebih tenang dan mudah diikuti: kartu langkah tidak lagi menempel satu sama lain, dan warna-warni di tiap langkah diganti satu warna yang sama. Langkah yang sudah selesai cukup ditandai centang hijau.',
+    'Kotak Rata-rata tinggi dan suhu cairan kini abu-abu polos, tidak lagi biru dan merah muda.',
+    'Lencana tanggal kembali bergaya kalender: pita hari di atas, tanggal besar, dan bulan di bawah.',
+    'Sounding atau Laporan BA yang datanya sudah diubah kini jelas cara memperbaikinya: baris oranye bertuliskan "Data diubah. Ketuk untuk cetak ulang" langsung membuat PDF baru, dan tombol PDF-nya berganti nama jadi "Cetak Ulang".',
+  ] },
   { v: '3.5.1', tgl: '2026-12-20', poin: [
     "Kartu Sounding lebih rapi: tanggal tidak lagi diulang (sudah ada di lencana kiri), jam pengukuran pindah ke deretan bersama tinggi dan suhu cairan, sehingga tidak lagi bertabrakan dengan kode cek. Tulisan metode (Interpolasi/Fraksi) dihapus dari kartu; tetap ada di Laporan Hitung dan tetap bisa dicari.",
     "Kode cek kini satu baris sendiri di bawah kartu Sounding dan Laporan BA, mudah dibaca dan diketuk untuk disalin. Kode yang sudah tidak berlaku tidak lagi dicoret: barisnya berwarna oranye bertuliskan \"Perlu cetak ulang\" (ketuk untuk menyalin kode lamanya).",

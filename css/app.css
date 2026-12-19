@@ -1450,3 +1450,37 @@ main { touch-action: pan-y pinch-zoom; }
 .viz-lipat > .viz-cap { padding-bottom: 10px; }
 .subtab button { font-size: 12.5px; padding-left: 0; padding-right: 0; }
 .subtab i { width: 44px; height: 44px; }
+
+/* v3.5.2 — Kalkulator lebih tenang: kartu langkah tidak menempel, satu warna aksen saja.
+   (.langkah di atas juga dipakai daftar langkah Panduan dengan margin:0, jadi jarak kartu dipulihkan di sini) */
+.card.langkah { margin-bottom: 12px; }
+.card:is(.k-sounding, .k-alat, .k-barang, .k-sampling, .k-mutu, .k-dokumen) { --w: var(--primary); }
+.card:is(.k-sounding, .k-alat, .k-barang, .k-sampling, .k-mutu, .k-dokumen) .card-title .ik { background: var(--bg); color: var(--muted); }
+.langkah:not(.tutup) .card-title .ik { background: var(--primary-soft); color: var(--primary); }
+.judul-langkah small { color: var(--muted); opacity: 1; font-weight: 600; letter-spacing: .04em; }
+.langkah.tutup, .langkah.selesai.tutup { border-left: 1px solid var(--line); }
+.langkah:not(.tutup) { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--primary) 30%, transparent), var(--shadow, 0 1px 2px rgba(0,0,0,.06)); }
+.langkah.tutup .lk-ringkas { color: var(--muted); }
+.langkah.selesai .lk-ringkas { color: var(--text); }
+.langkah.selesai .lk-ringkas::before { color: var(--ok); }
+.viz-lipat { background: var(--bg); }
+
+/* Lencana tanggal gaya kalender: pita hari di atas, tanggal besar, bulan di bawah */
+.item-head.ada-tgl > .it-tgl { padding: 0 0 6px; overflow: hidden; background: var(--primary-soft); color: var(--primary); gap: 0; }
+.it-tgl small:first-child { align-self: stretch; padding: 3px 0 2px; margin-bottom: 3px; background: var(--primary); color: #fff; font-size: 10px; letter-spacing: .06em; }
+.it-tgl.minggu small:first-child { background: var(--danger); color: #fff; }
+.it-tgl b { font-size: 21px; color: var(--primary); margin: 0; }
+.it-tgl small:last-child { color: var(--primary); opacity: .8; font-size: 10px; }
+:root[data-theme="dark"] .item-head.ada-tgl > .it-tgl { color: #a9c9f2; }
+:root[data-theme="dark"] .it-tgl small:first-child { background: #2b5fa3; }
+:root[data-theme="dark"] .it-tgl b, :root[data-theme="dark"] .it-tgl small:last-child { color: #cfe0f7; }
+
+/* Data sudah diubah: baris kode jadi tombol cetak ulang, tombol PDF ikut oranye */
+.item-kode.cetak-ulang { border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); cursor: pointer; }
+.item-kode.cetak-ulang .ik-lbl { flex: 1; min-width: 0; }
+.item-kode.cetak-ulang ~ .item-actions .btn.secondary[data-a^="pdf"] { background: var(--warn-soft); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+:root[data-theme="dark"] .item-kode.cetak-ulang ~ .item-actions .btn.secondary[data-a^="pdf"] { color: #f0b860; }
+/* Data Lapangan: kolom tinggi & suhu tanpa warna berbeda; rata-rata cukup kotak abu-abu */
+.lap .avg-chip { background: var(--bg); color: var(--text); }
+.lap .avg-chip span { color: var(--muted); }
+.lap-judul > .ic { stroke: var(--muted); }

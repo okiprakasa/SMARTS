@@ -167,6 +167,8 @@ export const KAMUS = [
   ["Kode lama, cetak ulang", "Old code, reprint", "旧代码，请重新打印"],
   ["Kode cek", "Check code", "核验码"],
   ["Perlu cetak ulang", "Reprint needed", "需重新打印"],
+  ["Data diubah. Ketuk untuk cetak ulang", "Data changed. Tap to reprint", "数据已修改。点按重新打印"],
+  ["Cetak Ulang", "Reprint", "重新打印"],
   ["Online", "Online", "在线"],
   ["Mengirim", "Sending", "发送中"],
   ["Offline — data tersimpan di perangkat dan dikirim otomatis saat online.", "Offline — data is saved on this device and sent automatically when online.", "离线 — 数据保存在本设备上，联网后自动发送。"],

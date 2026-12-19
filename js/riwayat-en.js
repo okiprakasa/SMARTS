@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.5.2': [
+    'A calmer, easier Calculator: step cards no longer stick to each other, and the different colours on each step were replaced by a single colour. A finished step is simply marked with a green tick.',
+    'The Average boxes for liquid height and temperature are now plain grey instead of blue and pink.',
+    'The date badge is back to a calendar style: weekday band on top, large date, and month below.',
+    'A Sounding or BA Report whose data has changed now shows clearly how to fix it: the orange line "Data changed. Tap to reprint" makes a new PDF right away, and its PDF button is renamed "Reprint".',
+  ],
   '3.5.1': [
     "Tidier Sounding cards: the date is no longer repeated (it is already on the badge at the left), and the measurement time moved into the row with liquid height and temperature, so it no longer collides with the check code. The method label (Interpolation/Fraction) was removed from the card; it is still in the Calculation Report and still searchable.",
     "The check code now has its own row at the bottom of Sounding and BA Report cards, easy to read and tap to copy. A code that is no longer valid is no longer struck through: its row turns orange and says \"Reprint needed\" (tap to copy the old code).",

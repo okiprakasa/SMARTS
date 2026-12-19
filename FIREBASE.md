@@ -149,3 +149,48 @@ perangkat" dilakukan dengan memilih ulang akun Google yang sama, dan tombol "Gan
 - **Batasi API key**: Google Cloud Console › APIs & Services › Credentials › kunci "Browser key" →
   *Application restrictions* › *Websites* → `https://okiprakasa.github.io/*`.
 - **Email template**: Security › Authentication › tab **Templates** — sesuaikan nama pengirim/teks email verifikasi & reset password.
+
+## Verifikasi email dinas (sejak v3.6.0, butuh paket Blaze)
+
+Email bertautan dari Firebase ditahan karantina Microsoft Defender Kemenkeu (dianggap *Phish*). Karena itu email dinas
+diverifikasi dengan **kode 6 angka tanpa tautan**, dikirim oleh Cloud Functions (`functions/index.js`) dari Gmail khusus
+aplikasi `smarts.noreply@gmail.com`. Login akun tetap memakai email pribadi; email dinas hanya bukti pegawai Kemenkeu.
+
+**Biaya.** Blaze adalah paket bayar sesuai pemakaian dengan kuota gratis yang sama seperti Spark; untuk skala SMARTS
+pemakaian Cloud Functions jauh di bawah kuota gratis. Biaya kecil yang mungkin muncul: penyimpanan berkas fungsi di
+Artifact Registry bila lebih dari kuota gratis (lihat langkah 6). Wajib pasang *budget alert* (langkah 2).
+
+1. **Upgrade ke Blaze**: Firebase Console › kiri bawah **Spark** › **Upgrade** › pilih/buat akun billing (perlu kartu).
+2. **Budget alert**: console.cloud.google.com › **Billing** › **Budgets & alerts** › **Create budget**: proyek
+   `sounding-calculator-pwa`, jumlah mis. Rp15.000/bulan, peringatan 50%, 90%, 100% ke email Anda.
+   Ini hanya peringatan, tidak menghentikan tagihan.
+3. **Pasang Firebase CLI** di komputer (sekali saja; butuh Node.js 22 dari nodejs.org):
+   ```bash
+   npm install -g firebase-tools
+   firebase login
+   ```
+4. **Simpan Sandi Aplikasi Gmail sebagai rahasia** (dari folder proyek ini). Saat diminta, tempel Sandi Aplikasi 16 huruf
+   akun `smarts.noreply@gmail.com`; sandi tersimpan di Secret Manager Google, tidak di kode:
+   ```bash
+   firebase functions:secrets:set GMAIL_SANDI_APLIKASI
+   ```
+5. **Pasang fungsi dan aturan Firestore**:
+   ```bash
+   cd functions && npm install && cd ..
+   firebase deploy --only functions,firestore:rules
+   ```
+   Bila ditanya hapus fungsi lain atau aktifkan API (Cloud Functions, Cloud Build, Artifact Registry, Secret Manager),
+   jawab **Yes** untuk mengaktifkan API.
+6. **Bersihkan berkas fungsi lama otomatis** (agar Artifact Registry tetap dalam kuota gratis):
+   ```bash
+   firebase functions:artifacts:setpolicy --location asia-southeast2
+   ```
+   Bila perintah ini tidak dikenal (Firebase CLI lama), perbarui dulu dengan `npm install -g firebase-tools`.
+7. **Tes**: aplikasi › Setelan › Akun › **Verifikasi email dinas** › masukkan alamat @kemenkeu.go.id › **Kirim Kode**.
+   Bila email kode juga ditahan karantina Defender, verifikasi email dinas tidak bisa dipakai di instansi ini.
+
+Data di Firestore (semuanya ditulis server; aplikasi hanya boleh membaca `statusDinas` miliknya sendiri):
+`kodeDinas/{uid}` kode yang berlaku (tersimpan sebagai sidik SHA-256, 15 menit, maks 5 salah), `statusDinas/{uid}`
+email dinas terverifikasi, `emailDinasTerpakai/{email}` agar satu email dinas hanya untuk satu akun,
+`kirimDinasHarian/{tanggal}` batas 300 email per hari seluruh aplikasi (per akun: 5 per hari, jeda 1 menit).
+Akun yang dihapus otomatis melepas email dinasnya.

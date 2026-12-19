@@ -232,8 +232,14 @@ export function pesanGalat(e) {
     'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Konfigurasi Firebase tidak valid (apiKey).',
     'auth/internal-error': 'Penyimpanan di perangkat ini sedang lambat atau terjadi gangguan. Tutup lalu buka lagi aplikasi, kemudian coba lagi.',
     'permission-denied': 'Akun belum diizinkan mengakses data.',
+    'functions/not-found': 'Layanan verifikasi email dinas belum dipasang di server.',
+    'functions/internal': 'Layanan verifikasi email dinas belum aktif atau sedang gangguan. Coba lagi nanti.',
+    'functions/unavailable': 'Server tidak dapat dihubungi. Periksa koneksi lalu coba lagi.',
+    'functions/deadline-exceeded': 'Server terlalu lama menjawab. Coba lagi.',
     unavailable: 'Server tidak dapat dihubungi. Data tetap tersimpan di perangkat.',
   };
+  // galat Cloud Functions membawa pesan Indonesia dari server; pesan umum hanya bila server tidak memberi pesan
+  if (c.startsWith('functions/') && e?.message && e.message !== c.slice(10)) return e.message;
   return M[c] || e?.message || 'Terjadi kesalahan.';
 }
 
@@ -349,6 +355,26 @@ function wajibOnline() {
   if (!fb || !u || !u.emailVerified) throw Object.assign(new Error('Belum masuk akun'), { code: 'unauthenticated' });
   if (!navigator.onLine) throw Object.assign(new Error('Offline'), { code: 'unavailable' });
   return u;
+}
+
+// ------------------------------------------------------------------ email dinas (Cloud Functions, functions/index.js)
+// Kode 6 angka dikirim ke email @kemenkeu.go.id oleh server; aplikasi tidak pernah melihat atau membuat kodenya.
+let modFungsi = null;
+async function panggil(nama, data) {
+  wajibOnline();
+  modFungsi ||= await import(CDN + 'firebase-functions.js');
+  const f = modFungsi.httpsCallable(modFungsi.getFunctions(fb.auth.app, 'asia-southeast2'), nama, { timeout: 30000 });
+  return (await f(data)).data;
+}
+/** Minta kode verifikasi dikirim ke email dinas. */
+export const kirimKodeDinas = (email) => panggil('kirimKodeDinas', { email });
+/** Cocokkan kode. Hasil { ok: true, email } atau { ok: false, sisa }. */
+export const cekKodeDinas = (kode) => panggil('cekKodeDinas', { kode });
+/** Email dinas terverifikasi akun ini, atau null. */
+export async function statusDinas() {
+  const u = wajibOnline();
+  const s = await batasWaktu(fb.F.getDoc(fb.F.doc(fb.fs, 'statusDinas', u.uid)));
+  return s.exists() ? s.data().email : null;
 }
 
 /**

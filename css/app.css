@@ -1509,3 +1509,8 @@ main { touch-action: pan-y pinch-zoom; }
 :root.maks-330 .abj-sorot { width: 10px; margin-left: -5px; }
 .abj-kel h4 { padding: 12px 2px 6px; }
 .abj-hrf { min-width: 26px; height: 26px; border-radius: 8px; font-size: 14px; }
+
+/* v3.6.0 — email dinas terverifikasi */
+.badge.green { background: var(--ok-soft, #e7f6ec); color: var(--ok, #1a7f43); }
+:root[data-theme="dark"] .badge.green { color: #6fd6a3; }
+.link-btn:disabled { color: var(--muted); text-decoration: none; cursor: default; }

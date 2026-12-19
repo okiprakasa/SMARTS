@@ -84,6 +84,14 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Email dinas terverifikasi (sejak v3.6.0), ditulis HANYA oleh Cloud Functions (functions/index.js) setelah kode 6 angka
+    // yang dikirim ke email @kemenkeu.go.id cocok. Aplikasi hanya boleh membaca status miliknya sendiri.
+    // kodeDinas, emailDinasTerpakai, dan kirimDinasHarian sengaja tidak punya aturan: tertutup untuk aplikasi.
+    match /statusDinas/{uid} {
+      allow get: if diizinkan() && uid == request.auth.uid;
+      allow list, write: if false;
+    }
+
     // Register nomor BA terpusat, satu seri per format nomor kantor per tahun.
     // Nomor hanya bisa naik tepat satu, setiap nomor tercatat penerbit & laporannya, dan tidak bisa dihapus.
     match /nomorBa/{seri} {

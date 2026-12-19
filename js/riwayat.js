@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.6.0', tgl: '2026-12-20', poin: [
+    'Baru: verifikasi email dinas di Setelan › Akun. Masukkan alamat @kemenkeu.go.id, lalu ketik kode 6 angka yang dikirim ke email itu. Emailnya tanpa tautan, sehingga tidak ditahan karantina email Kemenkeu. Email login akun tidak berubah.',
+    'Email dinas yang sudah terverifikasi tampil di kartu Akun dengan lencana hijau "terverifikasi". Satu email dinas hanya bisa dipakai satu akun.',
+  ] },
   { v: '3.5.3', tgl: '2026-12-20', poin: [
     'Kalkulator: keempat langkah kini langsung terbuka, jadi isian sebelumnya bisa dicek cukup dengan menggulir ke atas. Langkah mana pun tetap bisa diciutkan dengan mengetuk judulnya.',
     'Ikon di tiap kartu Kalkulator kembali berwarna lembut (biru, ungu, kuning tua, hijau tosca) agar langkah mudah dibedakan tanpa mengganggu.',

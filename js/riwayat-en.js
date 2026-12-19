@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.6.0': [
+    'New: work email verification in Settings › Account. Enter your @kemenkeu.go.id address, then type the 6-digit code sent to it. The email has no link, so it is not held by the Ministry email quarantine. Your account login email does not change.',
+    'A verified work email is shown on the Account card with a green "verified" badge. One work email can be used by only one account.',
+  ],
   '3.5.3': [
     'Calculator: all four steps are now open right away, so you can check earlier entries just by scrolling up. Any step can still be collapsed by tapping its title.',
     'The icons on each Calculator card are softly coloured again (blue, purple, amber, teal) so the steps are easy to tell apart without being distracting.',

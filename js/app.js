@@ -30,7 +30,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.5.3';
+export const APP_VERSION = '3.6.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -2465,9 +2465,11 @@ function renderSetelan() {
 
     ${sync.aktif() ? `<div class="card">
       <div class="card-title"><h3>Akun &amp; Sinkronisasi</h3></div>
-      ${S.akun?.email ? `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>
+      ${S.akun?.email ? `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd>
+        <dt class="dinas hidden">Email dinas</dt><dd class="dinas hidden" id="ddDinas"></dd></dl>
         <p id="syncStatus" class="sync-st"></p>
         ${htmlNotif()}
+        <button class="btn ghost block dinas hidden" id="btnDinas" style="margin-top:10px">Verifikasi email dinas</button>
         ${sync.punyaPassword() ? '<button class="btn ghost block" id="btnGantiPw" style="margin-top:10px">Ganti password</button>' : ''}
         <button class="btn ghost block" id="btnPerangkat" style="margin-top:10px">Perangkat &amp; sesi</button>
         <button class="btn ghost block" id="btnKeluar" style="margin-top:10px">Keluar dari akun</button>
@@ -2668,6 +2670,8 @@ function renderSetelan() {
   });
   $('#swBio')?.addEventListener('change', (e) => aturBiometrik(e.target));
   $('#btnGantiPw')?.addEventListener('click', () => formGantiPassword());
+  $('#btnDinas')?.addEventListener('click', () => formEmailDinas());
+  muatStatusDinas();
   $('#btnPerangkat')?.addEventListener('click', () => formPerangkat());
   $('#btnKeluar')?.addEventListener('click', () => keluarAkun());
   $('#btnNotif')?.addEventListener('click', async () => { await aktifkanNotif(); renderSetelan(); });
@@ -3409,6 +3413,100 @@ function formGantiPassword() {
       <button type="button" class="btn ghost sm block" id="gpLupa" style="margin-top:10px">Lupa password saat ini?</button>${CATATAN_GANTI}`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fGantiPw" id="gpSimpan">Simpan</button>',
     onMount: (el, close) => pasangGantiPw(el, email, close),
+  });
+}
+
+// ------------------------------------------------------------------ email dinas
+// Bukti pegawai Kemenkeu: kode 6 angka dikirim server (Cloud Functions) ke email @kemenkeu.go.id, tanpa tautan,
+// karena email bertautan dari Firebase ditahan karantina email Kemenkeu.
+// Baris & tombolnya baru tampil setelah status terbaca dari server: sebelum firestore.rules v3.6.0 & fungsinya dipasang
+// (satu perintah deploy, lihat FIREBASE.md), server menolak bacaan itu dan fitur ini tetap tersembunyi.
+// S.dinasAktif: undefined = belum dicek, true = server siap, false = belum dipasang. S.emailDinas: email terverifikasi atau null.
+const POLA_DINAS = /^[a-z0-9._%+-]+@kemenkeu\.go\.id$/i;
+const htmlStatusDinas = () => (S.emailDinas ? `${esc(S.emailDinas)} <span class="badge green">terverifikasi</span>` : '<span class="muted">Belum diverifikasi</span>');
+function tampilkanDinas() {
+  const aktif = S.dinasAktif === true;
+  $$('.dinas', main()).forEach((x) => x.classList.toggle('hidden', !aktif));
+  if (!aktif) return;
+  $('#ddDinas').innerHTML = htmlStatusDinas();
+  $('#btnDinas').textContent = S.emailDinas ? 'Ganti email dinas' : 'Verifikasi email dinas';
+}
+function muatStatusDinas() {
+  if (!$('#ddDinas')) return;
+  tampilkanDinas();
+  if (S.dinasAktif !== undefined || !navigator.onLine || !sync.siap()) return;
+  sync.statusDinas()
+    .then((e) => { S.emailDinas = e; S.dinasAktif = true; })
+    .catch((e) => { if (e?.code === 'permission-denied') S.dinasAktif = false; }) // galat lain (jaringan): dicoba lagi lain kali
+    .finally(() => { if ($('#ddDinas')) tampilkanDinas(); });
+}
+function formEmailDinas() {
+  sheet({
+    title: 'Email Dinas',
+    body: `<p class="small muted" style="margin:0 0 12px">Membuktikan Anda pegawai Kemenkeu. Kode 6 angka dikirim ke email dinas Anda, tanpa tautan yang perlu diklik. Email login akun tidak berubah.</p>
+      <div id="edMsg" role="alert"></div>
+      <form id="fDinas" class="grid" novalidate>
+        <div class="field"><label for="edEmail">Email dinas</label>
+          <input class="input" id="edEmail" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="nama@kemenkeu.go.id" value="${esc(S.emailDinas || '')}"></div>
+        <div id="edTahapKode" class="hidden">
+          <div class="field"><label for="edKode">Kode verifikasi</label>
+            <input class="input pin-in" id="edKode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></div>
+          <p class="tiny muted" style="margin:6px 2px 0">Cek kotak masuk email dinas, termasuk tab Lainnya (Other). Kode berlaku 15 menit.</p>
+          <button type="button" class="link-btn" id="edUlang">Kirim ulang kode</button>
+        </div>
+      </form>`,
+    foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fDinas" id="edKirim">Kirim Kode</button>',
+    onMount: (el, close) => {
+      const q = (id) => $('#' + id, el);
+      const pesan = pesanLembar(q('edMsg'));
+      let tahap = 'email';
+      let jedaUlang = null;
+      const mulaiJeda = () => {
+        let s = 60;
+        const b = q('edUlang');
+        clearInterval(jedaUlang);
+        b.disabled = true;
+        const tulis = () => { b.textContent = s > 0 ? `Kirim ulang kode (${s} dtk)` : 'Kirim ulang kode'; b.disabled = s > 0; };
+        tulis();
+        jedaUlang = setInterval(() => { s -= 1; tulis(); if (s <= 0 || !el.isConnected) clearInterval(jedaUlang); }, 1000);
+      };
+      const kirim = async () => {
+        const email = q('edEmail').value.trim().toLowerCase();
+        if (!POLA_DINAS.test(email)) { pesan('Gunakan alamat email dinas yang berakhiran @kemenkeu.go.id.'); q('edEmail').focus(); return; }
+        if (!navigator.onLine) { pesan('Butuh koneksi internet.'); return; }
+        const btn = q('edKirim');
+        btn.disabled = true;
+        pesan('Mengirim kode…', 'info');
+        try {
+          await sync.kirimKodeDinas(email);
+          tahap = 'kode';
+          q('edTahapKode').classList.remove('hidden');
+          q('edEmail').readOnly = true;
+          btn.textContent = 'Verifikasi';
+          pesan(`Kode dikirim ke <b>${esc(email)}</b>.`, 'info');
+          mulaiJeda();
+          q('edKode').focus();
+        } catch (e) { pesan(esc(sync.pesanGalat(e))); } finally { btn.disabled = false; }
+      };
+      const cek = async () => {
+        const kode = q('edKode').value.replace(/\D/g, '');
+        if (kode.length !== 6) { pesan('Masukkan 6 angka kode dari email.'); q('edKode').focus(); return; }
+        const btn = q('edKirim');
+        btn.disabled = true;
+        try {
+          const h = await sync.cekKodeDinas(kode);
+          if (!h.ok) { pesan(h.sisa > 0 ? `Kode salah. Sisa ${h.sisa} kali percobaan.` : 'Kode salah terlalu sering. Minta kode baru.'); q('edKode').select(); return; }
+          S.emailDinas = h.email;
+          close();
+          toast('Email dinas terverifikasi', 'ok');
+          if (S.tab === 'setelan' && !S.view) renderSetelan();
+        } catch (e) { pesan(esc(sync.pesanGalat(e))); } finally { btn.disabled = false; }
+      };
+      q('fDinas').addEventListener('submit', (e) => { e.preventDefault(); if (tahap === 'email') kirim(); else cek(); });
+      q('edUlang').onclick = () => { q('edKode').value = ''; kirim(); };
+      q('edKode').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 6); if (e.target.value.length === 6) cek(); });
+      setTimeout(() => q('edEmail').focus(), 50);
+    },
   });
 }
 

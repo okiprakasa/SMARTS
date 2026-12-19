@@ -5,6 +5,7 @@ import { svgTangki, panelTabel, catatanViz } from './viz.js';
 import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
 import * as sync from './sync.js';
+import { PANJANG_PIN, buatPin, cekPinBaru, periksaPin, lupakanSalah } from './pin.js';
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile } from './reports.js';
 import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
@@ -14,7 +15,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.11.0';
+export const APP_VERSION = '2.12.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -54,6 +55,7 @@ const byId = (list, id) => list.find((x) => x.id === id);
 
 async function loadAll() {
   for (const s of STORES) S[s] = await db.all(s);
+  S.pinBa = (await db.kvGet('pinBa')) || null;
   S.kantor = S.kantor.map(lengkapiKantor);
   S.sounding.sort((a, b) => (b.waktu || '').localeCompare(a.waktu || '') || b.updatedAt - a.updatedAt);
   S.laporan.sort((a, b) => b.updatedAt - a.updatedAt);
@@ -727,7 +729,7 @@ function renderList() {
       const pusat = r.penomoran?.mode === 'pusat' && (r.noBaPfp || r.noBaPcb);
       const catatan = [pusat ? 'Nomor BA ini tercatat BATAL di register pusat dan tidak dipakai lagi.' : '',
         r.verifikasi?.kode ? 'QR BA yang sudah dicetak akan berstatus DIBATALKAN sejak saat ini.' : ''].filter(Boolean).join(' ');
-      if (await confirmBox(`Hapus laporan ${r.noBaPfp || '(belum bernomor)'}? ${catatan}`, { ok: 'Hapus', danger: true })) {
+      if (await confirmBox(`Hapus laporan ${r.noBaPfp || '(belum bernomor)'}? ${catatan}`, { ok: 'Hapus', danger: true }) && await mintaPin('menghapus laporan BA')) {
         batalkanDokumen(r, 'Laporan BA dihapus oleh petugas');
         if (pusat) for (const j of ['pfp', 'pcb']) if (r.penomoran[j]?.n) antre({ jenis: 'nomor', seri: r.penomoran[j].seri, n: r.penomoran[j].n, alasan: 'Laporan BA dihapus oleh petugas' });
         await db.del('laporan', id); await loadAll(); renderData(); toast('Laporan dihapus');
@@ -1058,6 +1060,7 @@ async function simpanLaporan() {
   const dup = !terkunci && S.laporan.find((r) => r.id !== L.id && r.noBaPfp && r.noBaPfp.toUpperCase() === L.noBaPfp.toUpperCase());
   if (dup) warn.push(`Nomor BA-PFP ${L.noBaPfp} sudah dipakai laporan lain.`);
   if (warn.length && !(await confirmBox(`${warn.join(' ')} Tetap simpan?`, { ok: 'Tetap Simpan' }))) return;
+  if (!(await mintaPin(L.id ? 'menyimpan perubahan laporan BA' : 'membuat laporan BA'))) return;
 
   const prev = L.id ? byId(S.laporan, L.id) : null;
   const ref = pairs[0].a || pairs[0].b;
@@ -1633,6 +1636,13 @@ function renderSetelan() {
     </div>` : ''}
 
     <div class="card">
+      <div class="card-title"><h3>PIN Laporan BA</h3></div>
+      <p class="small muted" style="margin:0 0 10px">${S.pinBa ? 'Aktif. PIN diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.' : 'Belum dibuat. PIN akan diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'}</p>
+      <button class="btn ghost block" id="btnPin">${S.pinBa ? 'Ganti PIN' : 'Buat PIN'}</button>
+      ${S.pinBa && S.akun?.email ? '<button class="btn ghost sm block" id="btnLupaPin" style="margin-top:8px">Lupa PIN?</button>' : ''}
+    </div>
+
+    <div class="card">
       <div class="card-title"><h3>Profil Saya</h3></div>
       ${p ? `<dl class="kv-mini"><dt>Nama</dt><dd>${esc(p.nama)}</dd><dt>NIP</dt><dd>${esc(nipSpasi(p.nip))}</dd><dt>Pangkat</dt><dd>${esc(pangkatDari(p.gol))} (${esc(p.gol)})</dd><dt>Jabatan</dt><dd>${esc(p.jabatan)}</dd><dt>Kantor</dt><dd>${esc(singkatKantor(k?.kantor))}</dd></dl>` : '<p class="muted">Belum ada profil.</p>'}
       <div class="field" style="margin-top:12px"><label>Petugas utama (otomatis dipilih)</label>
@@ -1773,6 +1783,9 @@ function renderSetelan() {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `sounding-${todayIso()}.csv`; a.click();
   };
+  const aturPin = async (mode) => { if (await formPin(mode)) renderSetelan(); };
+  $('#btnPin').onclick = () => aturPin(S.pinBa ? 'ganti' : 'buat');
+  $('#btnLupaPin')?.addEventListener('click', () => aturPin('lupa'));
   $('#btnGantiPw')?.addEventListener('click', () => formGantiPassword());
   $('#btnKeluar')?.addEventListener('click', () => keluarAkun());
   $('#btnNotif')?.addEventListener('click', async () => { await aktifkanNotif(); renderSetelan(); });
@@ -1782,6 +1795,8 @@ function renderSetelan() {
     if (!(await confirmBox('Hapus SEMUA data (sounding, laporan, master, setelan) dari perangkat ini? Tindakan ini tidak dapat dibatalkan. Buat cadangan terlebih dahulu bila perlu.', { ok: 'Hapus Semua', danger: true }))) return;
     for (const s of STORES) await db.clear(s);
     await db.kvSet('settings', { ...DEFAULT_SETTINGS });
+    await db.kvDel('pinBa');
+    lupakanSalah();
     localStorage.removeItem(CALC_KEY);
     hapusSemuaDraf();
     location.reload();
@@ -2003,32 +2018,141 @@ function renderMemuat(teks) {
 const cekPassword = (pw) => (pw.length < 8 ? 'Password minimal 8 karakter.'
   : !/[A-Za-z]/.test(pw) || !/\d/.test(pw) ? 'Password harus berisi huruf dan angka.' : '');
 
+const isianPassword = (id, label, ac, ph = '') => `<div class="field"><label for="${id}">${label}</label><div class="pw-wrap">
+    <input class="input" id="${id}" type="password" autocomplete="${ac}" placeholder="${ph}">
+    <button type="button" class="pw-eye" data-eye="${id}" aria-label="Tampilkan password">${I.eye}</button></div></div>`;
+const pasangMata = (el) => $$('[data-eye]', el).forEach((b) => { b.onclick = () => { const i = $('#' + b.dataset.eye, el); i.type = i.type === 'password' ? 'text' : 'password'; }; });
+const pesanLembar = (wadah) => (t, jenis = 'err') => {
+  wadah.innerHTML = t ? `<div class="alert ${jenis}" style="margin:0 0 12px">${I.info}<span>${t}</span></div>` : '';
+  if (t) wadah.scrollIntoView({ block: 'nearest' });
+};
+
+// ------------------------------------------------------------------ PIN Laporan BA
+// Bukan type="password": agar pengelola password browser tidak menawarkan menyimpan PIN sebagai password akun.
+const isianPin = (id, label) => `<div class="field"><label for="${id}">${label}</label>
+    <input class="input pin-in" id="${id}" type="text" inputmode="numeric" maxlength="${PANJANG_PIN}" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${'•'.repeat(PANJANG_PIN)}"></div>`;
+const hanyaAngka = (el) => $$('.pin-in', el).forEach((i) => i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, ''); }));
+
+/** Lembar yang menghasilkan true/false: isi(el, selesai) memanggil selesai() bila berhasil; ditutup = false. */
+function lembarTanya(opsi, isi) {
+  return new Promise((res) => {
+    let ok = false;
+    sheet({
+      ...opsi,
+      onMount: (el, close) => {
+        const obs = new MutationObserver(() => { if (!el.isConnected) { obs.disconnect(); res(ok); } });
+        obs.observe($('#sheet-root'), { childList: true });
+        isi(el, () => { if (el.isConnected) { ok = true; close(); } });
+      },
+    });
+  });
+}
+
+/** Minta PIN sebelum membuat/mengubah/menghapus laporan BA. Bila PIN belum ada, pengguna diminta membuatnya dulu. */
+function mintaPin(aksi) {
+  if (!S.pinBa) return formPin('buat', aksi);
+  return lembarTanya({
+    title: 'Masukkan PIN',
+    body: `<div id="pnMsg" role="alert"></div>
+      <form id="fPin" class="grid" novalidate>${isianPin('pnCek', `PIN untuk ${esc(aksi)}`)}</form>
+      ${S.akun?.email ? '<button type="button" class="btn ghost sm block" id="pnLupa" style="margin-top:10px">Lupa PIN?</button>' : ''}`,
+    foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fPin">Lanjut</button>',
+  }, (el, selesai) => {
+    const f = $('#fPin', el);
+    const i = $('#pnCek', el);
+    const pesan = pesanLembar($('#pnMsg', el));
+    let sibuk = false;
+    hanyaAngka(el);
+    i.focus();
+    i.addEventListener('input', () => { if (i.value.length === PANJANG_PIN) f.requestSubmit(); });
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      if (sibuk) return;
+      if (i.value.length !== PANJANG_PIN) { pesan(`PIN harus ${PANJANG_PIN} angka.`); i.focus(); return; }
+      sibuk = true;
+      try {
+        const salah = await periksaPin(i.value, S.pinBa);
+        if (!salah) { selesai(); return; }
+        pesan(esc(salah)); i.value = ''; i.focus();
+      } catch (err) { pesan(esc(err.message)); } finally { sibuk = false; }
+    };
+    $('#pnLupa', el)?.addEventListener('click', async () => { if (await formPin('lupa')) selesai(); });
+  });
+}
+
+/** Buat, ganti (dengan PIN lama), atau buat ulang PIN yang lupa (dengan password akun). Resolve true bila tersimpan. */
+function formPin(mode, aksi = '') {
+  const email = S.akun?.email;
+  return lembarTanya({
+    title: { buat: 'Buat PIN Laporan BA', ganti: 'Ganti PIN', lupa: 'Buat Ulang PIN' }[mode],
+    body: `<div id="pbMsg" role="alert"></div>
+      ${mode === 'buat' ? `<p class="small muted" style="margin:0 0 12px">${aksi ? `Buat PIN dulu untuk ${esc(aksi)}. ` : ''}PIN ini diminta setiap kali membuat, mengubah, atau menghapus laporan BA, dan berlaku di semua perangkat dengan akun yang sama.</p>` : ''}
+      ${mode === 'lupa' ? `<p class="small muted" style="margin:0 0 12px">Masukkan password akun <b>${esc(email)}</b> untuk membuat PIN baru. Butuh internet.</p>` : ''}
+      <form id="fPinBaru" class="grid" novalidate>
+        ${mode === 'lupa' ? `<input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>${isianPassword('pbPw', 'Password Akun', 'current-password')}` : ''}
+        ${mode === 'ganti' ? isianPin('pbLama', 'PIN Saat Ini') : ''}
+        ${isianPin('pbBaru', `PIN Baru (${PANJANG_PIN} angka)`)}
+        ${isianPin('pbUlang', 'Ulangi PIN Baru')}
+      </form>`,
+    foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fPinBaru" id="pbSimpan">Simpan PIN</button>',
+  }, (el, selesai) => {
+    const q = (id) => $('#' + id, el);
+    const pesan = pesanLembar(q('pbMsg'));
+    const salah = (id, t) => { pesan(esc(t)); q(id).focus(); };
+    hanyaAngka(el);
+    pasangMata(el);
+    $('form input:not([hidden])', el).focus();
+    q('fPinBaru').onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = q('pbSimpan');
+      if (btn.disabled) return;
+      const baru = q('pbBaru').value;
+      if (mode === 'lupa' && !q('pbPw').value) return salah('pbPw', 'Password akun wajib diisi.');
+      if (mode === 'ganti' && q('pbLama').value.length !== PANJANG_PIN) return salah('pbLama', 'PIN saat ini belum lengkap.');
+      const ep = cekPinBaru(baru);
+      if (ep) return salah('pbBaru', ep);
+      if (baru !== q('pbUlang').value) return salah('pbUlang', 'Ulangi PIN baru tidak sama.');
+      pesan('');
+      btn.disabled = true; btn.textContent = 'Memproses…';
+      try {
+        if (mode === 'lupa') await sync.cekPasswordAkun(q('pbPw').value, { salah: 'Password akun salah.' });
+        if (mode === 'ganti') {
+          const ps = await periksaPin(q('pbLama').value, S.pinBa);
+          if (ps) { q('pbLama').value = ''; salah('pbLama', ps); return; }
+        }
+        if (!el.isConnected) return; // dibatalkan selagi memproses
+        const rec = await buatPin(baru);
+        await db.kvSet('pinBa', rec);
+        S.pinBa = rec;
+        lupakanSalah();
+        sync.kirimPin(rec);
+        toast(mode === 'buat' ? 'PIN dibuat' : 'PIN berhasil diganti', 'ok');
+        selesai();
+      } catch (err) { pesan(esc(sync.pesanGalat(err))); } finally { btn.disabled = false; btn.textContent = 'Simpan PIN'; }
+    };
+  });
+}
+
 /** Lembar ganti password (Setelan › Akun & Sinkronisasi). */
 function formGantiPassword() {
   const email = S.akun.email;
-  const isian = (id, label, ac, ph = '') => `<div class="field"><label for="${id}">${label}</label><div class="pw-wrap">
-    <input class="input" id="${id}" type="password" autocomplete="${ac}" placeholder="${ph}">
-    <button type="button" class="pw-eye" data-eye="${id}" aria-label="Tampilkan password">${I.eye}</button></div></div>`;
   sheet({
     title: 'Ganti Password',
     body: `<div id="gpMsg" role="alert"></div>
       <form id="fGantiPw" class="grid" novalidate>
         <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
-        ${isian('gpLama', 'Password Saat Ini', 'current-password')}
-        ${isian('gpBaru', 'Password Baru', 'new-password', 'Minimal 8 karakter, huruf & angka')}
-        ${isian('gpUlang', 'Ulangi Password Baru', 'new-password')}
+        ${isianPassword('gpLama', 'Password Saat Ini', 'current-password')}
+        ${isianPassword('gpBaru', 'Password Baru', 'new-password', 'Minimal 8 karakter, huruf & angka')}
+        ${isianPassword('gpUlang', 'Ulangi Password Baru', 'new-password')}
       </form>
       <button type="button" class="btn ghost sm block" id="gpLupa" style="margin-top:10px">Lupa password saat ini?</button>
       <p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Setelah diganti, perangkat lain dengan akun ini harus masuk lagi memakai password baru.</p>`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fGantiPw" id="gpSimpan">Simpan</button>',
     onMount: (el, close) => {
       const q = (id) => el.querySelector('#' + id);
-      const pesan = (t, jenis = 'err') => {
-        q('gpMsg').innerHTML = t ? `<div class="alert ${jenis}" style="margin:0 0 12px">${I.info}<span>${t}</span></div>` : '';
-        if (t) q('gpMsg').scrollIntoView({ block: 'nearest' });
-      };
+      const pesan = pesanLembar(q('gpMsg'));
       const salah = (id, t) => { pesan(t); q(id).focus(); };
-      el.querySelectorAll('[data-eye]').forEach((b) => { b.onclick = () => { const i = q(b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password'; }; });
+      pasangMata(el);
       q('fGantiPw').onsubmit = async (e) => {
         e.preventDefault();
         const btn = q('gpSimpan');
@@ -2043,9 +2167,9 @@ function formGantiPassword() {
         pesan('');
         btn.disabled = true; btn.textContent = 'Memproses…';
         try {
-          await sync.gantiPassword(lama, baru);
+          const sesi = await sync.gantiPassword(lama, baru);
           close();
-          toast('Password berhasil diganti', 'ok');
+          toast(sesi ? 'Password berhasil diganti' : 'Password berhasil diganti. Bila nanti diminta masuk lagi, pakai password baru.', 'ok');
         } catch (err) {
           // lembar sudah ditutup saat proses berjalan: hasilnya tetap harus terlihat
           if (el.isConnected) pesan(esc(sync.pesanGalat(err))); else toast(sync.pesanGalat(err), 'err');
@@ -2211,6 +2335,8 @@ async function hapusDataLokal() {
   localStorage.removeItem(CALC_KEY);
   sync.kosongkanCatatan();
   localStorage.removeItem(KUNCI_INGAT);
+  await db.kvDel('pinBa');
+  lupakanSalah();
   await db.kvDel('tunda');
   await db.kvDel('tundaNotif');
   hapusSemuaDraf();
@@ -2232,6 +2358,17 @@ async function terimaSetelan(remote, u, dariServer) {
   } else if (dariServer && lokalU > u && S.settings.profilId) {
     sync.kirimSetelan(S.settings);
   }
+}
+
+/** PIN dari akun: yang terakhir diganti yang berlaku di semua perangkat. */
+async function terimaPin(remote, dariServer) {
+  const lokal = await db.kvGet('pinBa');
+  if (remote && remote.u > (lokal?.u || 0)) {
+    await db.kvSet('pinBa', remote);
+    S.pinBa = remote;
+    lupakanSalah();
+    terapkanRemote();
+  } else if (dariServer && lokal && lokal.u > (remote?.u || 0)) sync.kirimPin(lokal);
 }
 
 function galatSinkron(e) {
@@ -2272,7 +2409,7 @@ async function masukAkun(user) {
   await db.kvSet('akunUid', user.uid);
   S.akun = { uid: user.uid, email: user.email };
   S.akunDitolak = false;
-  await sync.mulai(user.uid, { terapkan: terapkanRemote, setelan: terimaSetelan, galat: galatSinkron, status: updateStatusSinkron });
+  await sync.mulai(user.uid, { terapkan: terapkanRemote, setelan: terimaSetelan, pin: terimaPin, galat: galatSinkron, status: updateStatusSinkron });
   if (S.akunDitolak) return;
   await loadAll();
   S.akunSiap = true;

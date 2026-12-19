@@ -6,6 +6,7 @@
 //
 // Struktur Firestore:  users/{uid}/{store}/{id}  = { j: JSON rekaman | null, u: _ubah, h: true bila dihapus }
 //                      users/{uid}/meta/setelan  = { j: JSON setelan bersama, u: waktu ubah }
+//                      users/{uid}/meta/pin      = { j: JSON sidik PIN Laporan BA (lihat pin.js), u: waktu ubah }
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { db, STORES, setKaitSinkron } from './db.js';
 
@@ -42,7 +43,14 @@ export async function muat() {
 // ------------------------------------------------------------------ akun
 export const pantauAkun = (cb) => fb.A.onAuthStateChanged(fb.auth, cb);
 export const pengguna = () => fb?.auth.currentUser || null;
-export const masuk = (email, pw) => fb.A.signInWithEmailAndPassword(fb.auth, email.trim(), pw);
+export async function masuk(email, pw) {
+  const kirimMasuk = () => fb.A.signInWithEmailAndPassword(fb.auth, email.trim(), pw);
+  try { return await kirimMasuk(); } catch (e) {
+    if (!gagalSimpanSesi(e)) throw e;
+    await jeda(500); // penyimpanan HP sedang lambat: coba sekali lagi
+    return kirimMasuk();
+  }
+}
 // Tautan "lanjut" di email memakai alamat aplikasi; bila domainnya belum diizinkan di Firebase, kirim tanpa tautan lanjut.
 const GALAT_URL = ['auth/unauthorized-continue-uri', 'auth/invalid-continue-uri', 'auth/missing-continue-uri', 'auth/unauthorized-domain'];
 async function kirimVerifikasi(user) {
@@ -71,18 +79,49 @@ export async function lupaPassword(email) {
   }
 }
 /**
+ * Server sudah menjawab, tetapi SDK gagal menyimpan sesi ke IndexedDB perangkat (mis. DB_TIMEOUT: penyimpanan HP lambat;
+ * SDK menyerah setelah 2,5 detik tanpa mencoba lagi). Bukan penolakan dari server; token baru tetap terpakai di memori.
+ */
+const gagalSimpanSesi = (e) => e?.code === 'auth/internal-error' && !!e.customData?.originalError;
+const jeda = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Periksa password akun yang sedang masuk ke server. Resolve false bila benar tetapi sesinya gagal disimpan di perangkat. */
+export async function cekPasswordAkun(pw, { salah = 'Password saat ini salah.', coba = 1 } = {}) {
+  const user = fb.auth.currentUser;
+  for (let i = 1; ; i++) {
+    try {
+      await fb.A.reauthenticateWithCredential(user, fb.A.EmailAuthProvider.credential(user.email, pw));
+      return true;
+    } catch (e) {
+      if (['auth/invalid-credential', 'auth/wrong-password'].includes(e?.code)) throw new Error(salah);
+      if (!gagalSimpanSesi(e)) throw e;
+      console.warn('sesi gagal disimpan', e);
+      if (i >= coba) return false;
+      await jeda(500);
+    }
+  }
+}
+/**
  * Ganti password akun yang sedang masuk. Password lama selalu diperiksa ulang ke server (syarat Firebase bila
  * sesi sudah lama, sekaligus mencegah orang lain yang memegang HP mengganti password).
+ * Resolve false bila password sudah diganti tetapi sesinya gagal disimpan (mungkin diminta masuk lagi).
  */
 export async function gantiPassword(lama, baru) {
-  const user = fb.auth.currentUser;
+  await cekPasswordAkun(lama);
   try {
-    await fb.A.reauthenticateWithCredential(user, fb.A.EmailAuthProvider.credential(user.email, lama));
+    await fb.A.updatePassword(fb.auth.currentUser, baru);
+    return true;
   } catch (e) {
-    if (['auth/invalid-credential', 'auth/wrong-password'].includes(e?.code)) throw new Error('Password saat ini salah.');
-    throw e;
+    if (!gagalSimpanSesi(e)) throw e;
   }
-  await fb.A.updatePassword(user, baru);
+  // server kemungkinan besar sudah mengganti: pastikan dengan password baru, sekaligus menyimpan ulang sesinya
+  const BELUM = 'Password belum berhasil diganti. Silakan coba lagi.';
+  try {
+    return await cekPasswordAkun(baru, { salah: BELUM, coba: 3 });
+  } catch (e) {
+    if (e.message === BELUM) throw e;
+    throw new Error('Password kemungkinan sudah diganti, tetapi belum bisa dipastikan. Coba masuk dengan password baru.');
+  }
 }
 export async function muatUlangPengguna() {
   await fb.A.reload(fb.auth.currentUser);
@@ -112,6 +151,7 @@ export function pesanGalat(e) {
     'auth/unauthorized-domain': 'Domain aplikasi belum didaftarkan di Firebase (Security › Authentication › Settings › Authorized domains).',
     'auth/invalid-api-key': 'Konfigurasi Firebase tidak valid (apiKey).',
     'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Konfigurasi Firebase tidak valid (apiKey).',
+    'auth/internal-error': 'Penyimpanan di perangkat ini sedang lambat atau terjadi gangguan. Tutup lalu buka lagi aplikasi, kemudian coba lagi.',
     'permission-denied': 'Akun belum diizinkan mengakses data.',
     unavailable: 'Server tidak dapat dihubungi. Data tetap tersimpan di perangkat.',
   };
@@ -286,12 +326,18 @@ export function kirimSetelan(settings) {
   lacak(fb.F.setDoc(refSetelan(), { j: JSON.stringify(bagi), u: settings._ubahSinkron || Date.now() }));
 }
 
+const refPin = () => fb.F.doc(fb.fs, 'users', uidAktif, 'meta', 'pin');
+export function kirimPin(rec) {
+  if (!uidAktif || !fb) return;
+  lacak(fb.F.setDoc(refPin(), { j: JSON.stringify(rec), u: rec.u }));
+}
+
 export const statusSinkron = () => ({ aktif: !!uidAktif, tertunda, online: navigator.onLine });
 
 /**
  * Mulai sinkronisasi untuk pengguna. Resolve setelah data awal setiap koleksi diterima
  * (atau setelah batas waktu bila offline).
- * @param {object} h { terapkan(): setelah ada perubahan dari cloud, setelan(remote|null, u, dariServer), galat(e), status() }
+ * @param {object} h { terapkan(): setelah ada perubahan dari cloud, setelan(remote|null, u, dariServer), pin(remote|null, dariServer), galat(e), status() }
  */
 export function mulai(uid, h) {
   berhenti();
@@ -299,7 +345,7 @@ export function mulai(uid, h) {
   onStatus = h.status || (() => {});
   setKaitSinkron({ put: kirim, del: kirimHapus });
 
-  let menunggu = STORES.length + 1;
+  let menunggu = STORES.length + 2;
   let selesaiAwal;
   const awal = new Promise((res) => { selesaiAwal = res; });
   const satuSelesai = () => { if (--menunggu === 0) selesaiAwal(); };
@@ -346,6 +392,13 @@ export function mulai(uid, h) {
     // dariServer=false: data dari cache offline (jangan dipakai untuk menimpa cloud)
     await h.setelan(r?.j ? JSON.parse(r.j) : null, r?.u || 0, !snap.metadata.fromCache);
     if (pertamaSet) { pertamaSet = false; satuSelesai(); }
+  }, (e) => { h.galat?.(e); satuSelesai(); }));
+
+  let pertamaPin = true;
+  lepas.push(fb.F.onSnapshot(refPin(), { includeMetadataChanges: true }, async (snap) => {
+    const r = snap.data();
+    await h.pin(r?.j ? JSON.parse(r.j) : null, !snap.metadata.fromCache);
+    if (pertamaPin) { pertamaPin = false; satuSelesai(); }
   }, (e) => { h.galat?.(e); satuSelesai(); }));
 
   window.addEventListener('online', onStatus);

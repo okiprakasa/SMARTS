@@ -18,6 +18,7 @@
     import { round, fmt, parseNum, terbilang, pangkatDari, cekNip, formatNpwp, cekNpwp } from '../js/util.js';
     import { hitung, infoTabel, hasilPasangan, totalHasil } from '../js/calc.js';
     import { qrEncode } from '../js/qr.js';
+    import { buatPin, cocokPin, cekPinBaru } from '../js/pin.js';
 
     const out = document.getElementById('out');
     let pass = 0, fail = 0;
@@ -26,6 +27,16 @@
       ok ? pass++ : fail++;
       out.insertAdjacentHTML('beforeend', `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${name}${ok ? '' : ` — dapat <code>${JSON.stringify(got)}</code>, harus <code>${JSON.stringify(exp)}</code>`}</li>`);
     };
+
+    // --- PIN Laporan BA
+    {
+      const p = await buatPin('482915');
+      eq('PIN benar cocok', await cocokPin('482915', p), true);
+      eq('PIN salah ditolak', await cocokPin('482916', p), false);
+      eq('PIN asli tidak tersimpan', JSON.stringify(p).includes('482915'), false);
+      eq('PIN baru wajar', cekPinBaru('482915'), '');
+      eq('PIN lemah/kurang ditolak', ['111111', '123456', '987654', '48291', '48291a'].every((x) => cekPinBaru(x) !== ''), true);
+    }
 
     // --- pembulatan
     eq('round 1.0005 → 1.001 (galat biner)', round(1.0005, 3), 1.001);

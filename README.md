@@ -94,6 +94,7 @@ js/seed.js            data awal 107 kantor DJBC (3 KPU + 104 KPPBC) beserta kode
 js/viz.js             ilustrasi tangki di kalkulator
 js/panduan.js         halaman panduan/tutorial
 js/sync.js            login Firebase & sinkronisasi Firestore
+js/pin.js             PIN untuk membuat, mengubah, dan menghapus laporan BA
 js/tautan.js          kode verifikasi & tautan QR (cadangan offline: data dimampatkan ke dalam tautan)
 lihat.html, js/lihat.js  halaman verifikasi & laporan versi web yang dibuka dari QR
 js/firebase-config.js konfigurasi Firebase (null = tanpa login)

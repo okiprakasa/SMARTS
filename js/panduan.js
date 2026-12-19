@@ -156,6 +156,7 @@ export function htmlPanduan({ tinggi = null } = {}) {
       <p><b>Bagaimana memasang aplikasi?</b><br>Android (Chrome): ketuk tombol <b>Pasang</b> di aplikasi atau menu ⋮ › <i>Instal aplikasi</i>.
         iPhone (Safari): tombol <b>Bagikan</b> › <i>Tambah ke Layar Utama</i>. Jika dibuka dari WhatsApp/Instagram, buka dulu di Chrome/Safari.</p>
       <p><b>Ganti HP atau takut data hilang?</b><br>Setelan › <b>Cadangkan</b> untuk menyimpan file cadangan, lalu <b>Pulihkan</b> di HP baru.</p>
+      <p><b>Kapan PIN diminta?</b><br>Saat membuat, mengubah, dan menghapus laporan BA; mencetak tidak perlu PIN. Ganti PIN atau buat ulang bila lupa di Setelan › <b>PIN Laporan BA</b>.</p>
       <p><b>Hasil berbeda dengan aplikasi lama?</b><br>Versi lama membulatkan suhu ke 1 °C dan membulatkan berulang kali. Cara lama masih bisa dipilih di Setelan › Pembulatan.</p>
       <p><b>Hasil BA negatif?</b><br>Sounding akhir lebih besar dari awal — periksa apakah awal/akhir tertukar.</p>
       <p><b>Nomor BA tidak terisi otomatis?</b><br>Format nomor dibentuk otomatis dari kode kantor. Bila kantor Anda bertanda "Kode KBC belum diisi" di Master › Kantor, isi kodenya sekali (contoh <code>KBC.1501</code>).</p>

@@ -478,6 +478,7 @@ path.vz-outline[fill] { fill-opacity: 1; }
 @keyframes putar { to { transform: rotate(360deg); } }
 .auth { max-width: 440px; margin: 16px auto 0; }
 .auth .alert { margin-top: 12px; }
+.pin-in { -webkit-text-security: disc; text-align: center; letter-spacing: .5em; font-size: 20px; }
 .pw-wrap { position: relative; }
 .pw-wrap .input { padding-right: 46px; }
 .pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: none; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }

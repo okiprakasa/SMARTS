@@ -276,6 +276,7 @@ input[type="datetime-local"].input, input[type="date"].input { min-height: 50px;
 }
 .item-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .item-title { font-weight: 700; font-size: 16.5px; }
+.item-nomor { margin-bottom: 4px; }
 .item-sub { font-size: 14px; color: var(--muted); margin-top: 2px; }
 .item-value { text-align: right; font-weight: 800; color: var(--primary); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .item-value small { display: block; font-weight: 600; color: var(--muted); font-size: 12px; }
@@ -651,6 +652,7 @@ main.masuk > *:nth-child(3) { animation-delay: .06s; }
   font-weight: 600; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .item-head > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.item-rinci { font-size: 12.5px; }
 .item-kode { display: block; margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
 .item-kode b { display: block; font-size: 13.5px; letter-spacing: .04em; color: var(--text); }
 .item-kode.usang b { text-decoration: line-through; opacity: .7; }

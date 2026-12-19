@@ -18,7 +18,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.16.0';
+export const APP_VERSION = '2.16.1';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -844,7 +844,8 @@ function renderList() {
         <div class="item-head">
           <div><div class="item-title">Tangki ${esc(s.noTangki)} <span class="badge gray">${s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi'}</span></div>
             <div class="item-sub">${esc(s.perusahaan?.nama || '-')}</div>
-            <div class="item-sub">${esc(waktuPendek(s.waktu, s.tz))} · ${esc(s.pegawai?.nama || '')}</div></div>
+            <div class="item-sub">${esc(waktuPendek(s.waktu, s.tz))}</div>
+            ${s.pegawai?.nama ? `<div class="item-sub">${esc(s.pegawai.nama)}</div>` : ''}</div>
           <div class="item-value">${kgm(s.hasil.massaMT)} KGM<small>${fmt(s.hasil.massaMT, 3)} MT</small>${htmlKode(s.verifikasi)}</div>
         </div>
         <div class="item-actions">
@@ -862,12 +863,17 @@ function renderList() {
     }
     el.innerHTML = list.map((r) => {
       const s0 = r.pairs[0].awal || r.pairs[0].akhir;
-      const tangki = [...new Set(r.pairs.map((p) => (p.awal || p.akhir)?.noTangki))].join(', ');
+      const semua = [...new Set(r.pairs.map((p) => (p.awal || p.akhir)?.noTangki).filter(Boolean))];
+      const tangki = semua.slice(0, 3).join(', ') + (semua.length > 3 ? ` +${semua.length - 3}` : '');
+      // jenis barang & sarana pengangkut hanya tampil saat mencari, agar kartu ringkas tetapi alasan cocoknya terlihat
+      const rinci = q ? [r.produk, r.sarkut].filter(Boolean).join(' · ') : '';
       return `<div class="item">
+        <div class="item-title item-nomor">${r.noBaPfp ? esc(r.noBaPfp).replace(/-/g, '\u2011').replace('/', '/<wbr>') : '<span class="badge badge-tunggu">Menunggu nomor BA</span>'}</div>
         <div class="item-head">
-          <div><div class="item-title">${r.noBaPfp ? esc(r.noBaPfp).replace(/-/g, '\u2011').replace('/', '/<wbr>') : '<span class="badge badge-tunggu">Menunggu nomor BA</span>'}</div>
-            <div class="item-sub">${esc(s0?.perusahaan?.nama || '')} · ${esc(r.produk)}</div>
-            <div class="item-sub">${esc(tglPanjang(r.tglBaPfp))} · Tangki ${esc(tangki)} · ${esc(r.sarkut)}</div></div>
+          <div><div class="item-sub">${esc(s0?.perusahaan?.nama || '-')}</div>
+            <div class="item-sub">${esc(tglPanjang(r.tglBaPfp))}</div>
+            <div class="item-sub">Tangki ${esc(tangki)}</div>
+            ${rinci ? `<div class="item-sub item-rinci">${esc(rinci)}</div>` : ''}</div>
           <div class="item-value">${kgm(r.totalMT)} KGM<small>${fmt(r.totalMT, 3)} MT</small>${htmlKode(r.verifikasi)}</div>
         </div>
         <div class="item-actions">

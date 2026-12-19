@@ -6,7 +6,7 @@
 //
 // Struktur Firestore:  users/{uid}/{store}/{id}  = { j: JSON rekaman | null, u: _ubah, h: true bila dihapus }
 //                      users/{uid}/meta/setelan  = { j: JSON setelan bersama, u: waktu ubah }
-import { FIREBASE_CONFIG, DOMAIN_DIIZINKAN } from './firebase-config.js';
+import { FIREBASE_CONFIG } from './firebase-config.js';
 import { db, STORES, setKaitSinkron } from './db.js';
 
 const VERSI_SDK = '13.5.1';
@@ -22,7 +22,6 @@ let onStatus = () => {};
 
 export const aktif = () => !!FIREBASE_CONFIG;
 export const siap = () => !!fb;
-export const emailDiizinkanOtomatis = (email) => DOMAIN_DIIZINKAN.some((d) => String(email).toLowerCase().endsWith('@' + d));
 
 /** Muat SDK Firebase dari CDN (di-cache service worker setelah pertama kali). */
 export async function muat() {
@@ -96,7 +95,7 @@ export function pesanGalat(e) {
     'auth/network-request-failed': 'Tidak ada koneksi internet.',
     'auth/user-disabled': 'Akun ini dinonaktifkan admin.',
     'auth/operation-not-allowed': 'Login email/password belum diaktifkan di Firebase Console.',
-    'auth/unauthorized-domain': 'Domain aplikasi belum didaftarkan di Firebase (Authentication › Settings › Authorized domains).',
+    'auth/unauthorized-domain': 'Domain aplikasi belum didaftarkan di Firebase (Security › Authentication › Settings › Authorized domains).',
     'auth/invalid-api-key': 'Konfigurasi Firebase tidak valid (apiKey).',
     'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Konfigurasi Firebase tidak valid (apiKey).',
     'permission-denied': 'Akun belum diizinkan mengakses data.',
@@ -106,18 +105,19 @@ export function pesanGalat(e) {
 }
 
 /**
- * Cari tahu kenapa server menolak akses: email belum terverifikasi di token, aturan Firestore belum
- * terpasang (dokumen izin milik sendiri pun tak bisa dibaca), atau email memang belum terdaftar.
+ * Cari tahu kenapa server menolak akses: email belum terverifikasi di token, atau aturan Firestore
+ * yang terpasang belum sesuai (dokumen setelan milik sendiri pun tak bisa dibaca).
  */
 export async function diagnosaIzin() {
   const u = fb?.auth.currentUser;
   if (!u) return null;
   const email = (u.email || '').toLowerCase();
   const tok = await u.getIdTokenResult(true);
-  const hasil = { email, verifikasi: tok.claims.email_verified === true, domain: emailDiizinkanOtomatis(email) };
+  const hasil = { email, verifikasi: tok.claims.email_verified === true };
+  if (!hasil.verifikasi) return hasil;
   try {
-    const snap = await fb.F.getDocFromServer(fb.F.doc(fb.fs, 'izin', email));
-    hasil.izin = snap.exists() ? 'ada' : 'tidak-ada';
+    await fb.F.getDocFromServer(fb.F.doc(fb.fs, 'users', u.uid, 'meta', 'setelan'));
+    hasil.izin = 'ok';
   } catch (e) {
     hasil.izin = e?.code === 'permission-denied' ? 'aturan' : 'galat';
     hasil.galat = e?.code || e?.message;

@@ -4,7 +4,6 @@ import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI } from './seed.js';
 import { svgTangki, panelTabel, catatanViz } from './viz.js';
 import { htmlPanduan } from './panduan.js';
 import * as sync from './sync.js';
-import { DOMAIN_DIIZINKAN } from './firebase-config.js';
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile } from './reports.js';
 import {
@@ -13,7 +12,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.2.7';
+export const APP_VERSION = '2.2.8';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -61,7 +60,6 @@ async function loadAll() {
   S.kantor.sort((a, b) => a.kota.localeCompare(b.kota));
   S.tangki.sort((a, b) => a.nomor.localeCompare(b.nomor));
 }
-const DOMAIN_INFO = DOMAIN_DIIZINKAN.map((d) => '@' + d).join(', ');
 async function saveSettings(patch) {
   const bersama = Object.keys(patch).some((k) => sync.KUNCI_SETELAN_SINKRON.includes(k));
   S.settings = { ...S.settings, ...patch, ...(bersama ? { _ubahSinkron: Date.now() } : {}) };
@@ -526,6 +524,7 @@ async function simpanSounding(simpanTangki) {
     waktu: c.waktu,
     tz: c.tz,
     pegawai: snapPegawai(peg),
+    emailPetugas: S.akun?.email || prev?.emailPetugas || '',
     penggunaJasa: { id: pj.id, nama: pj.nama, jabatan: pj.jabatan },
     perusahaan: pr ? { id: pr.id, nama: pr.nama, npwp: pr.npwp, nitku: pr.nitku || '', alamat: pr.alamat } : {},
     kantor: snapKantor(byId(S.kantor, peg.kantorId)),
@@ -907,7 +906,8 @@ async function cetakSounding(id) {
   const s = byId(S.sounding, id);
   if (!s) return;
   try {
-    const doc = await pdfLaporanHitung(s);
+    // email akun yang login dipakai untuk sounding lama yang belum menyimpan email petugas
+    const doc = await pdfLaporanHitung({ ...s, emailPetugas: s.emailPetugas || S.akun?.email || '' });
     tampilkanPdf(doc.output(), namaFile('Laporan Hitung', `Tangki ${s.noTangki}`), `Laporan Hitung Tangki ${s.noTangki}`);
   } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); }
 }
@@ -1509,7 +1509,7 @@ function renderLogin(mode = 'masuk', pesan = '') {
       ${pesan ? `<div class="alert err">${I.info}<span>${esc(pesan)}</span></div>` : ''}
       <div id="authMsg"></div>
       <form id="fAuth" class="grid" style="margin-top:12px" novalidate>
-        <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@kemenkeu.go.id"></div>
+        <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@gmail.com"></div>
         <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password" autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Minimal 8 karakter, huruf & angka' : 'Password'}">
           <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div></div>
         ${daftar ? `<div class="field"><label for="aPw2">Ulangi Password</label><input class="input" id="aPw2" name="pw2" type="password" autocomplete="new-password"></div>` : ''}
@@ -1517,7 +1517,7 @@ function renderLogin(mode = 'masuk', pesan = '') {
       </form>
       ${daftar ? '' : '<button class="btn ghost sm block" id="btnLupa" style="margin-top:8px">Lupa password?</button>'}
     </div>
-    <p class="tiny muted" style="text-align:center;margin:12px 16px">Email ${DOMAIN_INFO} otomatis diizinkan. Email lain perlu didaftarkan oleh admin terlebih dahulu.</p>`;
+    <p class="tiny muted" style="text-align:center;margin:12px 16px">Gunakan email pribadi (mis. Gmail). Setelah mendaftar, buka tautan verifikasi yang dikirim ke email Anda.</p>`;
   slotInstall();
   const f = $('#fAuth');
   const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${I.info}<span>${t}</span></div>` : ''; };
@@ -1613,12 +1613,9 @@ function renderDitolak() {
       isi('Email Belum Terverifikasi', `Server belum menerima verifikasi email ${email}.`,
         'Buka tautan verifikasi di email Anda (cek juga folder Spam), lalu ketuk Coba lagi. Bila tetap gagal, ketuk Keluar lalu masuk kembali.');
     } else if (d.izin === 'aturan') {
-      isi('Aturan Database Belum Terpasang', `Akun ${email} sudah benar, tetapi aturan keamanan database belum dipasang atau belum sesuai, sehingga semua akses ditolak.`, ATURAN);
-    } else if (d.izin === 'ada' || d.domain) {
-      isi('Aturan Database Belum Sesuai', `Akun ${email} sudah ${d.domain ? 'diizinkan otomatis' : 'terdaftar di daftar izin'}, tetapi database masih menolak. Kemungkinan aturan keamanan yang terpasang bukan versi terbaru.`, ATURAN);
-    } else if (d.izin === 'tidak-ada') {
-      isi('Akun Belum Diizinkan', `Akun ${email} belum memiliki izin. Email ${DOMAIN_INFO} diizinkan otomatis; email lain harus didaftarkan admin.`,
-        `Untuk admin: di koleksi <b>izin</b>, ID dokumen harus persis <b>${esc(d.email)}</b> (huruf kecil, tanpa spasi).`);
+      isi('Aturan Database Belum Sesuai', `Akun ${email} sudah terverifikasi, tetapi aturan keamanan database yang terpasang belum versi terbaru, sehingga akses ditolak.`, ATURAN);
+    } else if (d.izin === 'ok') {
+      isi('Akses Sudah Terbuka', `Akun ${email} sekarang sudah bisa mengakses database.`, 'Ketuk <b>Coba lagi</b> untuk melanjutkan.');
     } else {
       isi('Tidak Dapat Memeriksa Akses', `Pemeriksaan akses untuk ${email} gagal.`, esc(sync.pesanGalat({ code: d.galat })));
     }

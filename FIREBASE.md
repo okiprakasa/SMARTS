@@ -52,13 +52,12 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
 
 ## 5. Siapa yang boleh memakai
 
-- Email **@kemenkeu.go.id** otomatis diizinkan setelah emailnya diverifikasi.
-- Email lain: menu **Databases & Storage › Firestore** → tab **Data** → **+ Start collection** →
-  Collection ID `izin` → **Next** → **Document ID** = alamat email (huruf kecil, mis. `nama@gmail.com`) →
-  Field `aktif`, Type **boolean**, Value **true** → **Save**. Untuk email berikutnya: buka koleksi `izin` → **+ Add document**.
-- Mencabut akses: hapus dokumen izinnya, atau **Security › Authentication** → tab **Users** → menu ⋮ di baris pengguna
-  → **Disable account**.
-- Mengganti domain resmi: ubah di `firestore.rules` **dan** `DOMAIN_DIIZINKAN` di `js/firebase-config.js`.
+- **Siapa pun yang emailnya sudah diverifikasi bisa langsung memakai aplikasi**; tidak perlu didaftarkan admin.
+  Setiap pengguna tetap hanya bisa melihat datanya sendiri.
+- Gunakan email pribadi (mis. Gmail): email verifikasi Firebase diblokir server email @kemenkeu.go.id
+  sehingga tidak pernah sampai.
+- Mencabut akses seseorang: **Security › Authentication** → tab **Users** → menu ⋮ di baris pengguna → **Disable account**.
+- Koleksi `izin` dari versi sebelumnya tidak dipakai lagi dan boleh dihapus.
 
 ## Cara kerja
 

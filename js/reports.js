@@ -78,6 +78,7 @@ function isiQr(s) {
     `Volume ${fmt(h.volumeKL, 3)} KL`,
     `Hasil ${fmt(h.massaMT, 3)} MT (${kgm(h.massaMT)} KGM)`,
     `${s.pegawai?.nama || ''}, NIP ${s.pegawai?.nip || ''}`,
+    ...(s.emailPetugas ? [`Email ${s.emailPetugas}`] : []),
   ];
   return baris.join('\n');
 }

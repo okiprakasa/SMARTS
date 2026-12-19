@@ -24,6 +24,5 @@ export const FIREBASE_CONFIG = {
 };
 */
 
-// Domain email yang otomatis boleh memakai aplikasi (harus sama dengan firestore.rules).
-// Email lain perlu didaftarkan admin di koleksi "izin" (ID dokumen = alamat email).
-export const DOMAIN_DIIZINKAN = ['kemenkeu.go.id'];
+// Siapa yang boleh masuk diatur di firestore.rules: semua email yang sudah diverifikasi.
+// Gunakan email pribadi (mis. Gmail); email verifikasi Firebase diblokir server email @kemenkeu.go.id.

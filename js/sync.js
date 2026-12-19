@@ -105,6 +105,26 @@ export function pesanGalat(e) {
   return M[c] || e?.message || 'Terjadi kesalahan.';
 }
 
+/**
+ * Cari tahu kenapa server menolak akses: email belum terverifikasi di token, aturan Firestore belum
+ * terpasang (dokumen izin milik sendiri pun tak bisa dibaca), atau email memang belum terdaftar.
+ */
+export async function diagnosaIzin() {
+  const u = fb?.auth.currentUser;
+  if (!u) return null;
+  const email = (u.email || '').toLowerCase();
+  const tok = await u.getIdTokenResult(true);
+  const hasil = { email, verifikasi: tok.claims.email_verified === true, domain: emailDiizinkanOtomatis(email) };
+  try {
+    const snap = await fb.F.getDocFromServer(fb.F.doc(fb.fs, 'izin', email));
+    hasil.izin = snap.exists() ? 'ada' : 'tidak-ada';
+  } catch (e) {
+    hasil.izin = e?.code === 'permission-denied' ? 'aturan' : 'galat';
+    hasil.galat = e?.code || e?.message;
+  }
+  return hasil;
+}
+
 // ------------------------------------------------------------------ sinkronisasi
 const refStore = (store, id) => fb.F.doc(fb.fs, 'users', uidAktif, store, id);
 const refSetelan = () => fb.F.doc(fb.fs, 'users', uidAktif, 'meta', 'setelan');

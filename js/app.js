@@ -13,7 +13,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.2.2';
+export const APP_VERSION = '2.2.3';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1533,17 +1533,40 @@ function renderVerifikasi(user) {
 
 function renderDitolak() {
   sembunyikanNavigasi();
-  setTopbar('Sounding Calculator', 'Akun belum diizinkan');
+  setTopbar('Sounding Calculator', 'Akses ditolak server');
   main().innerHTML = `
-    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Akun Belum Diizinkan</h2>
-      <p>Akun <b>${esc(S.akun?.email || '')}</b> belum memiliki izin. Email ${DOMAIN_INFO} diizinkan otomatis; email lain harus didaftarkan admin.
-      Hubungi admin aplikasi dan sebutkan alamat email Anda.</p></div>
+    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2 id="dtJudul">Memeriksa Akses…</h2>
+      <p id="dtTeks">Akun <b>${esc(S.akun?.email || '')}</b> ditolak saat mengakses database. Sedang mencari penyebabnya…</p></div>
     <div class="card auth grid">
+      <div id="dtDetail"></div>
       <button class="btn block" id="btnCobaLagi">Coba lagi</button>
       <button class="btn ghost block" id="btnKeluarD">Keluar / ganti akun</button>
     </div>`;
   $('#btnCobaLagi').onclick = () => location.reload();
   $('#btnKeluarD').onclick = () => keluarAkun({ tanpaTanya: true });
+  const isi = (judul, teks, detail = '') => {
+    $('#dtJudul').textContent = judul;
+    $('#dtTeks').innerHTML = teks;
+    $('#dtDetail').innerHTML = detail ? `<div class="alert warn" style="margin:0">${I.info}<span>${detail}</span></div>` : '';
+  };
+  const email = `<b>${esc(S.akun?.email || '')}</b>`;
+  const ATURAN = 'Untuk admin: buka Firebase Console › <b>Databases &amp; Storage › Firestore</b> › tab <b>Rules</b>, hapus isinya, tempel seluruh isi file <b>firestore.rules</b>, lalu klik <b>Publish</b>. Tunggu ±1 menit, lalu ketuk Coba lagi.';
+  sync.diagnosaIzin().then((d) => {
+    if (!d) return;
+    if (!d.verifikasi) {
+      isi('Email Belum Terverifikasi', `Server belum menerima verifikasi email ${email}.`,
+        'Buka tautan verifikasi di email Anda (cek juga folder Spam), lalu ketuk Coba lagi. Bila tetap gagal, ketuk Keluar lalu masuk kembali.');
+    } else if (d.izin === 'aturan') {
+      isi('Aturan Database Belum Terpasang', `Akun ${email} sudah benar, tetapi aturan keamanan database belum dipasang atau belum sesuai, sehingga semua akses ditolak.`, ATURAN);
+    } else if (d.izin === 'ada' || d.domain) {
+      isi('Aturan Database Belum Sesuai', `Akun ${email} sudah ${d.domain ? 'diizinkan otomatis' : 'terdaftar di daftar izin'}, tetapi database masih menolak. Kemungkinan aturan keamanan yang terpasang bukan versi terbaru.`, ATURAN);
+    } else if (d.izin === 'tidak-ada') {
+      isi('Akun Belum Diizinkan', `Akun ${email} belum memiliki izin. Email ${DOMAIN_INFO} diizinkan otomatis; email lain harus didaftarkan admin.`,
+        `Untuk admin: di koleksi <b>izin</b>, ID dokumen harus persis <b>${esc(d.email)}</b> (huruf kecil, tanpa spasi).`);
+    } else {
+      isi('Tidak Dapat Memeriksa Akses', `Pemeriksaan akses untuk ${email} gagal.`, esc(sync.pesanGalat({ code: d.galat })));
+    }
+  }).catch((e) => isi('Tidak Dapat Memeriksa Akses', `Pemeriksaan akses gagal.`, esc(sync.pesanGalat(e))));
 }
 
 /** Rekaman lokal dari sebelum login diberi _ubah agar ikut terkirim ke akun (kecuali kantor bawaan). */

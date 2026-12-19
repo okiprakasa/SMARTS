@@ -13,7 +13,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.2.1';
+export const APP_VERSION = '2.2.2';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1512,6 +1512,7 @@ function renderVerifikasi(user) {
       <button class="btn ghost block" id="btnKeluarV">Keluar / ganti akun</button>
     </div>`;
   const msg = (t, j = 'err') => { $('#authMsg').innerHTML = `<div class="alert ${j}" style="margin:0">${I.info}<span>${t}</span></div>`; };
+  if (sync.galatVerifikasi) msg(`Email verifikasi gagal dikirim: ${esc(sync.pesanGalat(sync.galatVerifikasi))} Ketuk "Kirim ulang email".`);
   $('#btnSudah').onclick = async () => {
     try {
       const u = await sync.muatUlangPengguna();
@@ -1519,7 +1520,13 @@ function renderVerifikasi(user) {
     } catch (err) { msg(esc(sync.pesanGalat(err))); }
   };
   $('#btnUlang').onclick = async () => {
-    try { await sync.kirimUlangVerifikasi(); msg('Email verifikasi dikirim ulang.', 'ok'); } catch (err) { msg(esc(sync.pesanGalat(err))); }
+    const b = $('#btnUlang');
+    b.disabled = true;
+    try {
+      await sync.kirimUlangVerifikasi();
+      msg(`Email verifikasi dikirim ulang ke <b>${esc(user.email)}</b>. Pengirimnya <b>noreply@…firebaseapp.com</b>; bisa butuh beberapa menit. Cek folder Spam/Junk/Karantina.`, 'ok');
+    } catch (err) { msg(esc(sync.pesanGalat(err))); }
+    setTimeout(() => { b.disabled = false; }, 30000);
   };
   $('#btnKeluarV').onclick = () => keluarAkun();
 }

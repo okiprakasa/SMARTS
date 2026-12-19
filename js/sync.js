@@ -44,13 +44,33 @@ export async function muat() {
 export const pantauAkun = (cb) => fb.A.onAuthStateChanged(fb.auth, cb);
 export const pengguna = () => fb?.auth.currentUser || null;
 export const masuk = (email, pw) => fb.A.signInWithEmailAndPassword(fb.auth, email.trim(), pw);
+// Tautan "lanjut" di email memakai alamat aplikasi; bila domainnya belum diizinkan di Firebase, kirim tanpa tautan lanjut.
+const GALAT_URL = ['auth/unauthorized-continue-uri', 'auth/invalid-continue-uri', 'auth/missing-continue-uri', 'auth/unauthorized-domain'];
+async function kirimVerifikasi(user) {
+  try {
+    await fb.A.sendEmailVerification(user, { url: location.origin + location.pathname });
+  } catch (e) {
+    if (!GALAT_URL.includes(e?.code)) throw e;
+    await fb.A.sendEmailVerification(user);
+  }
+}
+/** Galat pengiriman email verifikasi saat mendaftar (akun tetap sudah dibuat), untuk ditampilkan di layar verifikasi. */
+export let galatVerifikasi = null;
 export async function daftar(email, pw) {
   const cred = await fb.A.createUserWithEmailAndPassword(fb.auth, email.trim(), pw);
-  await fb.A.sendEmailVerification(cred.user, { url: location.origin + location.pathname });
+  galatVerifikasi = null;
+  try { await kirimVerifikasi(cred.user); } catch (e) { galatVerifikasi = e; console.warn('kirim verifikasi', e); }
   return cred.user;
 }
-export const kirimUlangVerifikasi = () => fb.A.sendEmailVerification(fb.auth.currentUser, { url: location.origin + location.pathname });
-export const lupaPassword = (email) => fb.A.sendPasswordResetEmail(fb.auth, email.trim(), { url: location.origin + location.pathname });
+export const kirimUlangVerifikasi = () => kirimVerifikasi(fb.auth.currentUser);
+export async function lupaPassword(email) {
+  try {
+    await fb.A.sendPasswordResetEmail(fb.auth, email.trim(), { url: location.origin + location.pathname });
+  } catch (e) {
+    if (!GALAT_URL.includes(e?.code)) throw e;
+    await fb.A.sendPasswordResetEmail(fb.auth, email.trim());
+  }
+}
 export async function muatUlangPengguna() {
   await fb.A.reload(fb.auth.currentUser);
   // token perlu diperbarui agar email_verified terbaca oleh aturan Firestore
@@ -71,6 +91,8 @@ export function pesanGalat(e) {
     'auth/weak-password': 'Password terlalu lemah (minimal 8 karakter, kombinasikan huruf & angka).',
     'auth/password-does-not-meet-requirements': 'Password belum memenuhi syarat keamanan (panjang, huruf besar/kecil, angka).',
     'auth/too-many-requests': 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.',
+    'auth/quota-exceeded': 'Batas pengiriman email harian Firebase tercapai. Coba lagi besok.',
+    'auth/requires-recent-login': 'Sesi sudah lama. Keluar lalu masuk kembali.',
     'auth/network-request-failed': 'Tidak ada koneksi internet.',
     'auth/user-disabled': 'Akun ini dinonaktifkan admin.',
     'auth/operation-not-allowed': 'Login email/password belum diaktifkan di Firebase Console.',

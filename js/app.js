@@ -30,7 +30,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.4.0';
+export const APP_VERSION = '3.5.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -92,6 +92,8 @@ const S = {
   tab: 'hitung', dataTab: 'sounding', masterTab: 'pegawai', panduanTab: 'panduan', q: '', qMaster: '',
   calc: null, editId: null, view: null, lap: null, installEvt: null, showDetail: true,
 };
+// Jenis Barang disimpan di setelan tersinkron (daftarnya kecil); dibaca seperti data master lain lewat S.jenisBarang.
+Object.defineProperty(S, 'jenisBarang', { get: () => [...(S.settings?.jenisBarang || [])].sort((a, b) => a.nama.localeCompare(b.nama)) });
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const main = () => $('#main');
@@ -458,8 +460,8 @@ function renderHitung() {
       <p class="tiny muted" style="margin:8px 2px 0" id="metodeHint"></p>
     </div>
 
-    <div class="card k-sounding">
-      <div class="card-title"><h3><i class="ik ber-no">${I.check}<span class="step">1</span></i>Data Lapangan</h3></div>
+    <div class="card k-sounding langkah" data-l="1">
+      <div class="card-title lk-kepala" role="button" tabindex="0" aria-expanded="true"><h3><i class="ik">${I.check}</i><span class="judul-langkah"><small>Langkah 1 dari 4</small><span>Data Lapangan</span><em class="lk-ringkas" id="lkRingkas1" data-tetap></em></span></h3><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div class="lap">
         <div class="lap-kol">
           <div class="lap-judul">${I.tinggi}Tinggi Cairan${tombolBantu('tinggi')}</div>
@@ -478,8 +480,8 @@ function renderHitung() {
       </div>
     </div>
 
-    <div class="card k-alat">
-      <div class="card-title"><h3><i class="ik ber-no">${I.tank}<span class="step">2</span></i>Data Tangki</h3></div>
+    <div class="card k-alat langkah" data-l="2">
+      <div class="card-title lk-kepala" role="button" tabindex="0" aria-expanded="true"><h3><i class="ik">${I.tank}</i><span class="judul-langkah"><small>Langkah 2 dari 4</small><span>Data Tangki</span><em class="lk-ringkas" id="lkRingkas2" data-tetap></em></span></h3><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       ${S.tangki.length && !c.contoh ? `<div class="field" style="margin-bottom:12px"><label for="selTangki">Isi dari tangki tersimpan</label>
         <select id="selTangki" class="input"><option value="">— Pilih tangki (opsional) —</option>${tangkiOpts}</select></div>` : ''}
       <div class="grid g2 sejajar">
@@ -491,10 +493,11 @@ function renderHitung() {
       </div>
     </div>
 
-    <div class="card k-barang">
-      <div class="card-title"><h3><i class="ik ber-no">${I.tinggi}<span class="step">3</span></i>Data Tabel Kalibrasi</h3></div>
+    <div class="card k-barang langkah" data-l="3">
+      <div class="card-title lk-kepala" role="button" tabindex="0" aria-expanded="true"><h3><i class="ik">${I.tinggi}</i><span class="judul-langkah"><small>Langkah 3 dari 4</small><span>Data Tabel Kalibrasi</span><em class="lk-ringkas" id="lkRingkas3" data-tetap></em></span></h3><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
+      <details class="viz-lipat" id="vizLipat" ${localStorage.getItem('vizBuka') === '1' ? 'open' : ''}><summary>${I.tinggi}<span>Baris mana yang dibaca di tabel?</span><b class="num" id="vizRingkas" data-tetap></b></summary>
       <div class="viz" id="viz"><div class="viz-tanda" id="vizTanda"></div><div class="viz-pic" id="vizSvg"></div><div class="viz-side" id="vizSide"></div></div>
-      <p class="viz-cap">${catatanViz}</p>
+      <p class="viz-cap">${catatanViz}</p></details>
       <div class="grid g2 sejajar">
         ${numField('Tabel Kalibrasi', 'v1', c.v1, 'L', { ph: CONTOH.v1, ket: true, baca: true })}
         <div id="wrapV2">${numField('Tabel Kalibrasi', 'v2', c.v2, 'L', { ph: CONTOH.v2, ket: true, baca: true })}</div>
@@ -502,8 +505,8 @@ function renderHitung() {
       </div>
     </div>
 
-    <div class="card dens k-sampling">
-      <div class="card-title"><h3><i class="ik ber-no">${I.flask}<span class="step">4</span></i>Density Cairan</h3>${tombolBantu('density')}</div>
+    <div class="card dens k-sampling langkah" data-l="4">
+      <div class="card-title lk-kepala" role="button" tabindex="0" aria-expanded="true"><h3><i class="ik">${I.flask}</i><span class="judul-langkah"><small>Langkah 4 dari 4</small><span>Density Cairan</span><em class="lk-ringkas" id="lkRingkas4" data-tetap></em></span></h3>${tombolBantu('density')}<i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <p class="dens-tanya" id="densTanya">Density yang Anda punya diukur pada suhu berapa?</p>
       <div class="dens-pilih" id="densPilih" role="radiogroup" aria-labelledby="densTanya">
         <button type="button" role="radio" data-d="cairan"><b>Suhu cairan</b><span id="densSuhu"></span></button>
@@ -519,6 +522,10 @@ function renderHitung() {
           ${numField('Koefisien', 'koefDens', c.koefDens, 'per °C', { ph: '0,00068', hint: 'Nilai umum minyak nabati. Ganti bila barangnya lain.' })}</details>
         <div class="dens-alur" id="densAlur" aria-live="polite"></div>
       </div>
+      ${S.jenisBarang.some((j) => isNum(parseNum(j.densMin))) ? `<div class="dens-banding" id="densBanding">
+        <div class="db-kepala"><b>Bandingkan dengan</b><span class="tiny muted">hanya pembanding, tidak mengubah hitungan</span></div>
+        <div class="db-pilih" role="radiogroup">${S.jenisBarang.filter((j) => isNum(parseNum(j.densMin))).map((j) => `<button type="button" role="radio" data-j="${j.id}" data-tetap>${esc(j.nama)}</button>`).join('')}</div>
+        <div class="db-hasil" id="densBandingHasil" aria-live="polite"></div></div>` : ''}
     </div>
 
     <div class="card k-mutu">
@@ -555,9 +562,31 @@ function renderHitung() {
       e.preventDefault();
       const inputs = $$('input[data-k]', main()).filter((x) => !x.disabled && x.offsetParent);
       const i = inputs.indexOf(e.target);
-      if (inputs[i + 1]) inputs[i + 1].focus(); else e.target.blur();
+      const lanjut = inputs[i + 1];
+      // kolom terakhir di langkah ini: pindah ke kolom kosong berikutnya, langkahnya ikut terbuka
+      if (lanjut && lanjut.closest('.langkah') === e.target.closest('.langkah')) lanjut.focus();
+      else { const l = kolomBerikut(); if (l) keKolom(l.k); else { e.target.blur(); bukaLangkah(0); } }
     }
   };
+  const ketukKepala = (e) => {
+    const h = e.target.closest('.lk-kepala');
+    if (!h || e.target.closest('.bantu-btn, button')) return;
+    const n = +h.closest('.langkah').dataset.l;
+    bukaLangkah(S.langkahBuka === n ? 0 : n);
+    if (S.langkahBuka === n) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  $$('.lk-kepala', main()).forEach((h) => {
+    h.addEventListener('click', ketukKepala);
+    h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ketukKepala(e); } });
+  });
+  $('#vizLipat').addEventListener('toggle', (e) => localStorage.setItem('vizBuka', e.target.open ? '1' : '0'));
+  // langkah yang terbuka pertama kali: yang pertama belum lengkap (sounding yang sudah lengkap: semua menciut)
+  {
+    const kosong = kolomBerikut(true);
+    const pertama = kosong.length ? langkahKolom(kosong[0]) : 0;
+    bukaLangkah(S.langkahBuka !== undefined && S.langkahJejak === S.editId ? S.langkahBuka : pertama, false);
+    S.langkahJejak = S.editId;
+  }
   $('#segMetode').onclick = (e) => {
     const b = e.target.closest('button[data-m]');
     if (!b) return;
@@ -575,6 +604,12 @@ function renderHitung() {
     animasiMasuk($(b.dataset.d === 'lab' ? '#densLab' : '#densCairan'), b.dataset.d === 'lab' ? 1 : -1);
   };
   $('#selTangki')?.addEventListener('change', (e) => isiDariTangki(e.target.value));
+  $('#densBanding')?.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-j]');
+    if (!b) return;
+    S.calc.jenisId = S.calc.jenisId === b.dataset.j ? '' : b.dataset.j; // ketuk lagi untuk melepas
+    saveDraft(); updateCalc();
+  });
   $('#viz').onclick = (e) => {
     const b = e.target.closest('[data-go]');
     if (b) keKolom(b.dataset.go);
@@ -608,13 +643,28 @@ function renderHitung() {
 }
 
 // ------------------------------------------------------------------ bantuan petugas baru
+/** Langkah (1–4) tempat sebuah kolom Kalkulator berada. */
+const langkahKolom = (k) => (/^[ts]\./.test(k) ? 1 : ['suhuKalibrasi', 'tinggiMeja', 'muai'].includes(k) ? 2 : ['v1', 'v2', 'vFraksi'].includes(k) ? 3 : 4);
+/** Hanya satu langkah terbuka; yang lain menciut jadi satu baris ringkasan. n = 0: semua menciut. */
+function bukaLangkah(n, animasi = true) {
+  S.langkahBuka = n;
+  $$('.langkah', main()).forEach((el) => {
+    const buka = +el.dataset.l === n;
+    const tadi = !el.classList.contains('tutup');
+    el.classList.toggle('tutup', !buka);
+    $('.lk-kepala', el).setAttribute('aria-expanded', buka);
+    if (buka && !tadi && animasi) animasiMasuk(el, 1);
+  });
+}
 function keKolom(k) {
+  const l = langkahKolom(k);
+  if (S.langkahBuka !== l) bukaLangkah(l);
   const inp = document.getElementById(`f-${k}`);
   inp?.focus({ preventScroll: true });
   inp?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 /** Kolom pertama yang masih kosong atau bukan angka, sesuai urutan kerja di lapangan. */
-function kolomBerikut() {
+function kolomBerikut(semua = false) {
   const c = S.calc;
   const tb = lastCalc?.tabel;
   const fraksi = c.metode === 'fraksi';
@@ -623,7 +673,9 @@ function kolomBerikut() {
     ['v1', tb ? `tabel baris ${fmt(tb.cmM, 2)} m` : 'tabel kalibrasi'],
     ...(fraksi ? (tb?.sisaMm === 0 ? [] : [['vFraksi', tb ? `tabel fraksi ${fmtRaw(tb.sisaMm)} mm` : 'tabel fraksi']]) : [['v2', tb ? `tabel baris ${fmt(tb.nextCmM, 2)} m` : 'tabel berikutnya']]),
     ...(c.densAsal === 'lab' ? [['rhoLab', 'density laboratorium'], ['suhuLab', 'suhu pengujian'], ['koefDens', 'perubahan density per °C']] : [['density', 'density']])];
-  const x = urut.find(([k]) => { const [a, b] = k.split('.'); return !isNum(parseNum(b === undefined ? c[a] : c[a][+b])); });
+  const kosong = urut.filter(([k]) => { const [a, b] = k.split('.'); return !isNum(parseNum(b === undefined ? c[a] : c[a][+b])); });
+  if (semua) return kosong.map(([k]) => k);
+  const x = kosong[0];
   return x ? { k: x[0], label: x[1] } : null;
 }
 
@@ -699,6 +751,45 @@ function langkahSetelahSimpan(rec) {
   });
 }
 
+/** Ringkasan satu baris di kepala tiap langkah + tanda selesai. */
+function tulisRingkasLangkah(c, r, inp) {
+  const kosong = new Set(kolomBerikut(true).map(langkahKolom));
+  const tk = !c.contoh && byId(S.tangki, c.tangkiId);
+  const ada = (v) => isNum(v);
+  const teks = {
+    1: [ada(r.tinggiRata) ? `${fmt(r.tinggiRata, 0)} mm` : '', ada(r.suhuRata) ? `${fmtRaw(round(r.suhuRata, 2))} °C` : ''],
+    2: [tk ? tr(`Tangki ${tk.nomor}`) : '', ada(inp.suhuKalibrasi) ? `${fmtRaw(inp.suhuKalibrasi)} °C` : '', ada(inp.tinggiMeja) ? tr(`meja ${fmtRaw(inp.tinggiMeja)} mm`) : ''],
+    3: [ada(inp.v1) ? `${fmt(inp.v1, 0, true)} L` : '', c.metode === 'fraksi' ? (ada(r.vFraksi) ? `+ ${fmt(r.vFraksi, 1, true)} L` : '') : (ada(inp.v2) ? `${fmt(inp.v2, 0, true)} L` : '')],
+    4: [inp.density > 0 ? `${fmt(inp.density, 4)} MT/KL` : ''],
+  };
+  for (const n of [1, 2, 3, 4]) {
+    const el = $(`.langkah[data-l="${n}"]`, main());
+    if (!el) continue;
+    const isi = teks[n].filter(Boolean);
+    const selesai = !kosong.has(n);
+    el.classList.toggle('selesai', selesai);
+    $(`#lkRingkas${n}`).textContent = isi.length ? isi.join(n === 3 && c.metode !== 'fraksi' ? ' → ' : ' · ') : tr('Belum diisi');
+  }
+  const tb = r.tabel;
+  const vr = $('#vizRingkas');
+  if (vr) vr.textContent = tb ? `${fmt(tb.cmM, 2)} m${c.metode === 'fraksi' ? ` + ${fmtRaw(tb.sisaMm)} mm` : ` & ${fmt(tb.nextCmM, 2)} m`}` : '';
+}
+/** Density pembanding dari data master Jenis Barang: rentang wajar pada suhu cairan. Tidak pernah dipakai menghitung. */
+function tulisBanding(c, r, inp) {
+  const box = $('#densBanding');
+  if (!box) return;
+  const j = byId(S.jenisBarang, c.jenisId);
+  $$('button[data-j]', box).forEach((b) => { const ya = b.dataset.j === j?.id; b.classList.toggle('active', ya); b.setAttribute('aria-checked', ya); });
+  const out = $('#densBandingHasil');
+  if (!j) { out.innerHTML = ''; out.className = 'db-hasil'; return; }
+  const g = rentangDensity(j, r.suhuRata, parseNum(c.koefDens) || 0.00068);
+  if (!g) { out.className = 'db-hasil'; out.innerHTML = '<span class="small muted">Isi suhu cairan dulu untuk melihat rentang wajarnya.</span>'; return; }
+  const d = inp.density; const ada = isNum(d) && d > 0;
+  const pas = ada && d >= g.min - 0.0005 && d <= g.max + 0.0005;
+  out.className = `db-hasil ${ada ? (pas ? 'pas' : 'jauh') : ''}`;
+  out.innerHTML = `<div class="db-rentang"><span>Umumnya ${esc(j.nama)} pada ${fmtRaw(round(r.suhuRata, 2))} °C</span><b class="num" data-tetap>${fmt(g.min, 4)} – ${fmt(g.max, 4)}</b></div>
+    ${ada ? `<p>${pas ? `${I.check}<span>Density yang dipakai (${fmt(d, 4)}) dalam rentang wajar.</span>` : `${I.info}<span>Density yang dipakai (${fmt(d, 4)}) di luar rentang wajar. Tidak selalu salah, tapi periksa lagi suhu ukurnya dan angkanya.</span>`}</p>` : ''}`;
+}
 /** Angka untuk kolom isian (koma desimal, tanpa pemisah ribuan). */
 const angkaIsian = (v) => String(+v.toFixed(3)).replace('.', ',');
 /**
@@ -774,6 +865,8 @@ function tulisBacaan(c, inp, r) {
   // salah memakai density 15 °C adalah kekeliruan paling umum: tunjukkan besarnya (koefisien minyak nabati)
   const lebih = isNum(r.suhuRata) && inp.density > 0 ? round((0.00068 * (r.suhuRata - 15)) / inp.density * 100, 1) : NaN;
   if (!lab) tulis('density', lebih >= 0.5 ? `Pastikan angkanya pada ${suhu}. Bila ternyata pada 15 °C, beratnya kelebihan sekitar ${fmt(lebih, 1)}%.` : suhu ? `Harus density pada ${suhu}, bukan pada 15 °C` : 'Harus density pada suhu cairan, bukan pada 15 °C');
+  tulisBanding(c, r, inp);
+  tulisRingkasLangkah(c, r, inp);
   const titik = (nilai, ket, kelas = '') => `<div class="${kelas}"><b class="num" data-tetap>${nilai}</b><span>${ket}</span></div>`;
   const rho = parseNum(c.rhoLab); const sl = parseNum(c.suhuLab);
   $('#densAlur').innerHTML = `${titik(isNum(rho) ? fmt(rho, 4) : '–', isNum(sl) ? `pada ${fmtRaw(sl)} °C` : 'pada suhu uji')}<i aria-hidden="true">${I.chevron}</i>${titik(isNum(inp.density) ? fmt(inp.density, 4) : '–', suhu ? `pada ${suhu}, dipakai menghitung` : 'isi suhu cairan dulu', 'jadi')}`;
@@ -1422,6 +1515,8 @@ function kunciOrang2() {
 /** Isian dari laporan sebelumnya (terbaru dulu), untuk ditawarkan lagi. Ikut tersinkron karena diambil dari laporan. */
 function pernahDipakai(k, maks = 30) {
   const ada = new Map();
+  // nama dan bentuk dari data master Jenis Barang didahulukan
+  if (k === 'produk' || k === 'bentuk') for (const j of S.jenisBarang) { const v = String(j[k === 'produk' ? 'nama' : 'bentuk'] || '').trim(); if (v && !ada.has(v.toLowerCase())) ada.set(v.toLowerCase(), v); }
   for (const r of S.laporan) { const v = String(r[k] || '').trim(); if (v && !ada.has(v.toLowerCase())) ada.set(v.toLowerCase(), v); }
   return [...ada.values()].slice(0, maks);
 }
@@ -1536,7 +1631,11 @@ function renderLapForm() {
   $('#fLap').onclick = (e) => {
     const b = e.target.closest('[data-isi]');
     if (!b) return;
-    $('#fLap').elements[b.dataset.isi].value = b.dataset.nilai;
+    const f = $('#fLap').elements;
+    f[b.dataset.isi].value = b.dataset.nilai;
+    // memilih jenis barang dari data master: bentuk fisiknya ikut terisi bila masih kosong
+    const j = b.dataset.isi === 'produk' && S.jenisBarang.find((x) => x.nama.toLowerCase() === b.dataset.nilai.toLowerCase());
+    if (j?.bentuk && f.bentuk && !f.bentuk.value.trim()) f.bentuk.value = j.bentuk;
     Object.assign(L, ambilForm($('#fLap')));
     simpanDrafLap();
   };
@@ -2051,7 +2150,51 @@ const MASTER = {
     clean: (v) => ({ ...v, nomor: v.nomor.toUpperCase() }),
   },
 };
-const MASTER_ORDER = ['pegawai', 'tangki', 'perusahaan', 'penggunaJasa'];
+MASTER.jenisBarang = {
+  label: 'Jenis Barang', single: 'Jenis Barang',
+  fields: () => [
+    { k: 'nama', l: 'Nama Barang', req: true, ph: 'Cth: RBD Palm Olein' },
+    { k: 'bentuk', l: 'Bentuk Fisik / Warna / Bau', ph: 'Cth: Cair, kuning jernih', hint: 'Muncul sebagai saran saat mengisi Laporan BA.' },
+    { k: 'densMin', l: 'Density terendah (MT/KL)', mode: 'decimal', ph: '0,8960' },
+    { k: 'densMax', l: 'Density tertinggi (MT/KL)', mode: 'decimal', ph: '0,8975' },
+    { k: 'suhuRef', l: 'Pada suhu (°C)', mode: 'decimal', ph: '40',
+      hint: 'Opsional. Hanya pembanding di Kalkulator: density yang dipakai menghitung tetap yang Anda isi, karena density setiap barang bisa berbeda.' },
+  ],
+  validate: (v) => {
+    const isi = ['densMin', 'densMax', 'suhuRef'].filter((k) => String(v[k] || '').trim());
+    if (!isi.length) return '';
+    if (isi.length < 3) return 'Isi density terendah, tertinggi, dan suhunya sekaligus, atau kosongkan ketiganya.';
+    const [a, b, t] = ['densMin', 'densMax', 'suhuRef'].map((k) => parseNum(v[k]));
+    if (![a, b, t].every(isNum)) return 'Density dan suhu harus berupa angka.';
+    if (a > b) return 'Density terendah tidak boleh lebih besar dari yang tertinggi.';
+    if (a < 0.5 || b > 1.5) return 'Density dalam MT/KL, umumnya sekitar 0,8–1,0.';
+    return '';
+  },
+  clean: (v) => ({ ...v, nama: v.nama.trim().replace(/\s+/g, ' '), bentuk: (v.bentuk || '').trim() }),
+};
+/** Contoh awal (angka perkiraan umum, tetap bisa diubah): apparent density sawit pada suhu acuannya. */
+const CONTOH_JENIS = [
+  { nama: 'CPO', bentuk: 'Cair/semi padat, jingga kemerahan, bau khas', densMin: '0,8889', densMax: '0,8896', suhuRef: '50' },
+  { nama: 'RBD Palm Olein', bentuk: 'Cair, kuning jernih, hampir tidak berbau', densMin: '0,8960', densMax: '0,8975', suhuRef: '40' },
+  { nama: 'RBD Palm Stearin', bentuk: 'Padat/semi padat, putih kekuningan', densMin: '0,8813', densMax: '0,8844', suhuRef: '60' },
+];
+/** Data master yang disimpan di setelan tersinkron, bukan di tabel database sendiri. */
+async function putMaster(type, rec) {
+  if (type !== 'jenisBarang') return db.put(type, rec);
+  await saveSettings({ jenisBarang: [...(S.settings.jenisBarang || []).filter((x) => x.id !== rec.id), rec] });
+}
+async function delMaster(type, id) {
+  if (type !== 'jenisBarang') return db.del(type, id);
+  await saveSettings({ jenisBarang: (S.settings.jenisBarang || []).filter((x) => x.id !== id) });
+}
+/** Rentang density pembanding pada suhu cairan: density turun ±0,00068 MT/KL per °C (minyak nabati). */
+function rentangDensity(j, suhu, koef = 0.00068) {
+  const [a, b, t] = [j?.densMin, j?.densMax, j?.suhuRef].map(parseNum);
+  if (![a, b, t].every(isNum) || !isNum(suhu)) return null;
+  const geser = koef * (suhu - t);
+  return { min: a - geser, max: b - geser };
+}
+const MASTER_ORDER = ['pegawai', 'tangki', 'perusahaan', 'penggunaJasa', 'jenisBarang'];
 /** Profil petugas sendiri selalu paling atas. */
 const urutMaster = (t, list) => (t === 'pegawai' ? [...list].sort((a, b) => (b.id === profil()?.id) - (a.id === profil()?.id)) : list);
 /** Warna lingkaran inisial: tetap untuk nama yang sama. */
@@ -2084,6 +2227,9 @@ function kartuMaster(t, r) {
     pegawai: () => [av(r.nama), esc(r.nama), esc(r.jabatan), [infoMk(I.kartuId, `NIP ${esc(nipSpasi(r.nip))}`, 'num'), infoMk(I.bintang, `${esc(pangkatDari(r.gol))} (${esc(r.gol)})`), infoMk(I.gedung, esc(labelKantor(byId(S.kantor, r.kantorId))))]],
     perusahaan: () => [ik(I.gedung), esc(r.nama), `NPWP <span class="num">${esc(formatNpwp(r.npwp))}</span>`, [infoMk(I.peta, esc(r.alamat)), r.nitku ? infoMk(I.kartuId, `NITKU ${esc(r.nitku)}`, 'num') : '', infoMk(I.orang, `${S.penggunaJasa.filter((p) => p.perusahaanId === r.id).length} pengguna jasa`)]],
     penggunaJasa: () => [av(r.nama), esc(r.nama), esc(r.jabatan), [infoMk(I.gedung, per(r.perusahaanId))]],
+    jenisBarang: () => [ik(I.kotak), esc(r.nama), esc(r.bentuk || ''), [isNum(parseNum(r.densMin))
+      ? infoMk(I.flask, `Density pembanding <b class="num">${fmt(parseNum(r.densMin), 4)} – ${fmt(parseNum(r.densMax), 4)}</b> MT/KL pada ${koma(parseNum(r.suhuRef))} °C`)
+      : infoMk(I.flask, 'Tanpa density pembanding', 'redup')]],
     tangki: () => [ik(I.tank), `Tangki ${esc(r.nomor)}`, per(r.perusahaanId), [infoMk(I.peta, esc(r.lokasi || '')),
       `<span class="mk-angka"><span>${I.suhu}<b class="num">${koma(r.suhuKalibrasi)} °C</b><small>Suhu kalibrasi</small></span><span>${I.tinggi}<b class="num">${koma(r.tinggiMeja)} mm</b><small>Tinggi meja</small></span><span>${I.table}<b class="num">${koma(r.muai)}</b><small>Muai /°C</small></span></span>`,
       infoMk(I.table, r.metode === 'fraksi' ? 'Metode Fraksi' : 'Metode Interpolasi')]],
@@ -2098,7 +2244,7 @@ function kartuMaster(t, r) {
       ${saya ? '<span class="tiny muted mk-kunci">Profil tidak bisa dihapus</span>' : `<button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="Hapus">${I.trash}</button>`}
     </div></div>`;
 }
-const MASTER_IKON = { pegawai: I.lencana, tangki: I.tank, perusahaan: I.gedung, penggunaJasa: I.orang };
+const MASTER_IKON = { pegawai: I.lencana, tangki: I.tank, perusahaan: I.gedung, penggunaJasa: I.orang, jenisBarang: I.kotak };
 
 function renderMaster() {
   const t = S.masterTab;
@@ -2110,7 +2256,7 @@ function renderMaster() {
     </div>
     ${t === 'tangki' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data tetap tangki (suhu kalibrasi, tinggi meja, koefisien muai) agar tidak perlu diketik ulang.</p>' : ''}
     ${list.length > 8 ? `<input class="input search" id="qM" type="search" placeholder="Cari ${m.label.toLowerCase()}…" value="${esc(S.qMaster)}">` : ''}
-    <div id="mList">${list.length ? urutMaster(t, list).map((r) => kartuMaster(t, r)).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p></div>`}</div>`;
+    <div id="mList">${list.length ? urutMaster(t, list).map((r) => kartuMaster(t, r)).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p>${t === 'jenisBarang' ? '<button type="button" class="btn secondary" data-a="contoh">Isi contoh: CPO, Olein, Stearin</button>' : ''}</div>`}</div>`;
   $('#segMaster').onclick = (e) => {
     const b = e.target.closest('button[data-t]');
     if (!b || b.dataset.t === S.masterTab) return;
@@ -2133,6 +2279,11 @@ function renderMaster() {
   $('#mList').onclick = async (e) => {
     const b = e.target.closest('[data-a]');
     if (!b) return;
+    if (b.dataset.a === 'contoh') {
+      await saveSettings({ jenisBarang: CONTOH_JENIS.map((j) => ({ ...j, id: uid() })) });
+      renderMaster(); toast('Contoh ditambahkan. Sesuaikan angkanya dengan data Anda.', 'ok');
+      return;
+    }
     const r = byId(list, b.dataset.id);
     if (b.dataset.a === 'edit') formMaster(t, r);
     if (b.dataset.a === 'tabel') {
@@ -2145,7 +2296,7 @@ function renderMaster() {
       const why = m.canDelete?.(r);
       if (why) { toast(why, 'err'); return; }
       if (await confirmBox(`Hapus ${m.single.toLowerCase()} ini?`, { ok: 'Hapus', danger: true })) {
-        await db.del(t, r.id);
+        await delMaster(t, r.id);
         await loadAll(); renderMaster(); toast('Data dihapus');
       }
     }
@@ -2225,7 +2376,7 @@ function formMaster(type, row, onSaved) {
         const msg = m.validate?.(v);
         if (msg) { toast(msg, 'err'); return; }
         const rec = { ...(row || {}), ...(m.clean ? m.clean(v, row) : v), id: row?.id || uid() };
-        await db.put(type, rec);
+        await putMaster(type, rec);
         localStorage.removeItem(drafKey);
         if (type === 'pegawai' && !S.settings.profilId) await saveSettings({ profilId: rec.id });
         await loadAll();
@@ -2534,14 +2685,22 @@ function renderSetelan() {
 }
 
 // ------------------------------------------------------------------ riwayat pembaruan
-function bukaRiwayat() {
-  const tgl = (t) => tglPanjang(t);
+async function bukaRiwayat() {
+  const tgl = (t) => tr(tglPanjang(t));
+  // terjemahan riwayat ada di file terpisah dan baru dimuat saat dibutuhkan; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia
+  const b = bahasa();
+  let terj = {};
+  try {
+    if (b === 'en') terj = (await import('./riwayat-en.js')).RIWAYAT_EN;
+    else if (b === 'zh') terj = (await import('./riwayat-zh.js')).RIWAYAT_ZH;
+  } catch { /* offline & belum tersimpan: tampil Bahasa Indonesia */ }
+  const poin = (r) => (terj[r.v]?.length === r.poin.length ? terj[r.v] : r.poin);
   sheet({
     title: 'Riwayat Pembaruan',
     body: `<p class="small muted" style="margin:0 0 6px">Perubahan, fitur baru, dan perbaikan di setiap versi SMARTS, terbaru di atas.</p>
       <div class="riwayat" data-tetap>${RIWAYAT.map((r, i) => `<section class="rw${i === 0 ? ' baru' : ''}">
-        <div class="rw-head"><b>Versi ${esc(r.v)}</b>${r.v === APP_VERSION ? '<span class="badge">Terpasang</span>' : ''}<span class="tiny muted">${esc(tgl(r.tgl))}</span></div>
-        <ul>${r.poin.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>`,
+        <div class="rw-head"><b>${esc(tr('Versi {0}').replace('{0}', r.v))}</b>${r.v === APP_VERSION ? `<span class="badge">${esc(tr('Terpasang'))}</span>` : ''}<span class="tiny muted">${esc(tgl(r.tgl))}</span></div>
+        <ul>${poin(r).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>`,
     foot: '<button class="btn" data-close>Tutup</button>',
   });
 }

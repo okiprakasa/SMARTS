@@ -1,9 +1,18 @@
 // Riwayat pembaruan (Setelan › Info › Riwayat Pembaruan), terbaru di atas.
 // WAJIB: setiap rilis (naik versi di app.js & sw.js) tambahkan satu entri di paling atas, berisi apa saja yang
 // berubah, ditambahkan, atau bug yang diperbaiki, dengan bahasa yang mudah dipahami petugas.
-// Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
+// Terjemahannya di riwayat-en.js dan riwayat-zh.js (kunci = nomor versi, jumlah poin harus sama). Tambahkan juga di sana
+// setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.5.0', tgl: '2026-12-20', poin: [
+    'Baru: data master Jenis Barang (Data Master › Jenis Barang): nama, bentuk fisik, serta rentang density dan suhunya. Sekali ketuk untuk mengisi contoh CPO, Olein, dan Stearin.',
+    'Kalkulator: pilih jenis barang di bawah Density untuk melihat rentang density yang wajar pada suhu cairan. Hanya pembanding: density yang dipakai menghitung tetap yang Anda isi.',
+    'Laporan BA: nama dan bentuk fisik dari data master muncul sebagai saran; memilih jenis barang mengisi bentuk fisiknya bila kolom itu masih kosong.',
+    'Kalkulator lebih tenang: hanya langkah yang sedang diisi yang terbuka; langkah yang selesai menciut jadi satu baris ringkas berwarna dengan tanda centang. Penjelasan, gambar tabel, dan rincian perhitungan baru muncul bila diketuk.',
+    'Nomor langkah tidak lagi berupa lingkaran angka kecil di ikon (yang terkesan seperti notifikasi), diganti tulisan kecil "Langkah 1 dari 4" di atas judul.',
+    'Riwayat Pembaruan kini mengikuti bahasa pilihan (Indonesia, English, 中文).',
+  ] },
   { v: '3.4.0', tgl: '2026-12-20', poin: [
     'Baru: Tabel Kalibrasi per tangki (Data Master › Tangki › Tabel kalibrasi). Tidak perlu mengetik seluruh tabel: setiap sounding yang disimpan dengan tangki terpilih otomatis mencatat baris V1, V2, atau fraksi yang dipakai.',
     'Baris tabel bisa juga ditempel dari Excel (kolom tinggi dalam cm, meter, atau mm, ditebak otomatis), atau diambil sekaligus dari sounding lama.',

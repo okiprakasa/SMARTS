@@ -17,7 +17,7 @@ import { db, STORES, setKaitSinkron } from './db.js';
 const VERSI_SDK = '13.5.1';
 const CDN = `https://www.gstatic.com/firebasejs/${VERSI_SDK}/`;
 /** Kunci setelan yang ikut disinkronkan (sisanya khusus perangkat, mis. tema). */
-export const KUNCI_SETELAN_SINKRON = ['profilId', 'opts', 'jenisBarangDiBa', 'counters'];
+export const KUNCI_SETELAN_SINKRON = ['profilId', 'opts', 'jenisBarangDiBa', 'counters', 'jenisBarang']; // jenisBarang: data master kecil, ikut setelan agar tidak perlu koleksi baru di Firebase
 
 let fb = null;          // { auth, fs, A, F }
 let lepas = [];         // fungsi berhenti-dengar onSnapshot

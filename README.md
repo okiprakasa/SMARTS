@@ -17,7 +17,7 @@ Berjalan 100% offline setelah dibuka sekali, bisa dipasang di Android & iPhone, 
 Semua data tersimpan di perangkat (IndexedDB); gunakan menu **Setelan → Cadangkan** secara berkala.
 
 Bahasa tampilan (Indonesia, English, 中文) dipilih di halaman login atau **Setelan → Tampilan**; dokumen PDF tetap berbahasa Indonesia.
-Masuk bisa dengan email & password atau **akun Google** (aktifkan dulu di Firebase Console, lihat FIREBASE.md). PIN Laporan BA bisa digantikan **sidik jari / Face ID** per perangkat (Setelan → PIN Laporan BA).
+Ada dua jenis akun: **Pegawai** (email dinas @kemenkeu.go.id, semua fitur) dan **Umum** (email lain, tanpa NIP; hanya Kalkulator, Panduan, dan Latihan). Verifikasi dan lupa password memakai kode 6 angka dari email (lihat FIREBASE.md). PIN Laporan BA bisa digantikan **sidik jari / Face ID** per perangkat (Setelan → PIN Laporan BA).
 **Setelan → Info → Cek Update** memeriksa dan memasang versi terbaru aplikasi.
 
 ## Hosting (wajib HTTPS)
@@ -90,9 +90,9 @@ Tanpa proses build dan tanpa pustaka luar (kecuali Firebase dari gstatic): modul
 
 ### Alur halaman
 
-`boot()` → `bootAkun()` → `renderLogin` / `renderVerifikasi` / `renderWajibPin` / `renderOnboarding` → `lanjutApp()` → `go('hitung')`.
+`boot()` → `bootAkun()` → `renderLogin` / `renderVerifikasi` / `renderWajibPin` / `renderOnboarding` → `lanjutApp()` → `go('hitung')`. Akun Umum melewati PIN dan onboarding.
 Keadaan aplikasi ada di objek `S` (`S.tab`, `S.view`, `S.dataTab`, `S.settings`, `S.sounding`, `S.laporan`, `S.lap`, …).
-Empat menu di `URUT_TAB`: **hitung · data · panduan · setelan**, dipindah lewat `go(tab)`. Layar penuh di atas menu memakai `S.view` (`'lap'` = form BA).
+Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum tanpa `data`), dipindah lewat `go(tab)`. Layar penuh di atas menu memakai `S.view` (`'lap'` = form BA).
 
 | Yang ingin diubah | Letaknya |
 |---|---|
@@ -110,6 +110,8 @@ Empat menu di `URUT_TAB`: **hitung · data · panduan · setelan**, dipindah lew
 | Keluar akun | app.js `keluarAkun`, `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
 | Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
 | Setelan, Info, Cek Update | app.js `renderSetelan`, `pasangCekUpdate`, `daftarSW` |
+| Jenis akun Pegawai / Umum | app.js `umum()` (bagian yang disembunyikan), `urutTab`, `KET_JENIS`, `cekJenis`; penegaknya `pegawai()` di firestore.rules; sync.js `emailDinas`, `mulai` |
+| Verifikasi email & lupa password (kode) | app.js `renderVerifikasi`, `formResetPassword`; server functions/index.js |
 | Login, persetujuan, disclaimer | app.js `renderLogin`, `htmlFormAuth`, `bukaKebijakan`, `renderSetujuUlang`, `catatSetuju`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah agar disetujui ulang) |
 | Identitas akun (nama & NIP terkunci) | identitas.js; app.js `terapkanIdentitas`, `kunciIdentitas`, `terimaIdentitas`, `tanyaIdentitas`, `milikAkun`; server `meta/identitas` |
 | Sinkronisasi & data tertunda | sync.js; app.js `prosesServer`, `dataTertunda`, `renderSinkronBar` |

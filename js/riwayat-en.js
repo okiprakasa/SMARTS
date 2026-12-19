@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.7.0': [
+    'New: two account types, Employee and Public. Employees sign up with a @kemenkeu.go.id work email and use all features. Public users sign up with any email and go straight in without creating a PIN or entering a name and NIP.',
+    'Public accounts have the Calculator, Guide, Quiz and Settings. Sounding data, BA Reports and Master Data are for Employee accounts only.',
+    'Email verification at sign-up now uses a 6-digit code typed in the app instead of a link. The email is no longer held by the Ministry email quarantine.',
+    'Forgot password also uses a 6-digit code: the new password is created right in the app, and other devices are signed out automatically.',
+    'Sign in with Google has been removed. Existing accounts can create a password via "Forgot password?" on the Sign in screen. Accounts with an email other than @kemenkeu.go.id become Public accounts.',
+  ],
   '3.6.0': [
     'New: work email verification in Settings › Account. Enter your @kemenkeu.go.id address, then type the 6-digit code sent to it. The email has no link, so it is not held by the Ministry email quarantine. Your account login email does not change.',
     'A verified work email is shown on the Account card with a green "verified" badge. One work email can be used by only one account.',

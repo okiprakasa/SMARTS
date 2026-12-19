@@ -509,11 +509,6 @@ main:has(#fAuth) > * { width: 100%; flex: none; }
 .pilih-bahasa select option { color: #111; background: #fff; }
 .pilih-bahasa:active { background: rgba(255, 255, 255, .24); }
 .pilih-bahasa:focus-within { outline: 2px solid rgba(255, 255, 255, .8); outline-offset: 2px; }
-/* tombol Masuk dengan Google & pemisah "atau dengan email" */
-.btn.btn-google { gap: 10px; margin-top: 12px; background: var(--card); color: var(--text); border: 1.5px solid var(--line); font-weight: 600; }
-.btn-google .logo-g { width: 20px; height: 20px; flex: none; }
-.atau { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; font-size: 12.5px; color: var(--muted); }
-.atau::before, .atau::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 #fAuth { margin-top: 8px; }
 /* dasar layar: persetujuan kebijakan dan versi */
 .login-kaki { max-width: 440px; margin: auto auto 0; padding-top: 10px; text-align: center; font-size: 12px; line-height: 1.4; color: var(--muted); }
@@ -552,8 +547,6 @@ main:has(#fAuth) .inst-bawah { margin: 8px auto 0; }
 :root.tinggi-840 .login-cek .pd-link { min-height: 46px; padding: 4px 0; }
 :root.tinggi-840 .login-cek .pd-link > .ic:first-child { padding: 5px; }
 :root.tinggi-840 main:has(#fAuth) .inst-bawah { display: none; }
-:root.tinggi-840 .atau { margin-top: 8px; }
-:root.tinggi-840 .btn.btn-google { margin-top: 10px; }
 :root.tinggi-700 main:has(#fAuth) { padding-top: 6px; padding-bottom: calc(var(--safe-b) + 2px); }
 :root.tinggi-700 main:has(#fAuth) .welcome { padding-top: 0; }
 :root.tinggi-700 .login-fitur { display: none; } /* layar sangat pendek: formulir & tautan didahulukan */
@@ -570,15 +563,15 @@ main:has(#fWajibPin) .auth { margin-top: 12px; }
 :root.tinggi-700 main:has(#fWajibPin) { padding-top: 6px; }
 :root.tinggi-700 main:has(#fWajibPin) .auth { margin-top: 8px; padding: 10px 14px; gap: 8px; }
 :root.tinggi-700 main:has(#fWajibPin) .auth .alert { margin-top: 0; }
-:root.tinggi-700 #fAuth .input, :root.tinggi-700 #fAuth .btn, :root.tinggi-700 .btn.btn-google { min-height: 46px; padding-top: 8px; padding-bottom: 8px; }
+:root.tinggi-700 #fAuth .input, :root.tinggi-700 #fAuth .btn { min-height: 46px; padding-top: 8px; padding-bottom: 8px; }
 :root.tinggi-700 .login-kaki { padding-top: 2px; }
 /* isi Ketentuan & Kebijakan Privasi */
 .kebijakan p, .kebijakan li { font-size: 14px; line-height: 1.5; }
 .kebijakan ol { padding-left: 20px; margin: 8px 0; }
 .kebijakan li + li { margin-top: 6px; }
-.saran-google { padding-left: 20px; margin: 8px 0 0; }
-.saran-google li + li { margin-top: 6px; }
 .pin-in { -webkit-text-security: disc; text-align: center; letter-spacing: .5em; font-size: 20px; }
+.kode-in { text-align: center; letter-spacing: .4em; font-size: 22px; font-variant-numeric: tabular-nums; }
+.isian-catatan { margin: 6px 2px 0; }
 #kunci { position: fixed; inset: 0; z-index: 40; overflow: auto; padding: calc(var(--safe-t) + 24px) 16px 24px; background: var(--bg); }
 .terkunci #app, .terkunci #sheet-root > .tertutup { display: none; }
 .syarat { list-style: none; margin: 8px 2px 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 12px; color: var(--muted); }
@@ -959,8 +952,10 @@ ol.rumus li::marker { color: var(--primary); font-weight: 700; }
 .tabbar button { position: relative; }
 .tabbar button svg { position: relative; }
 .tabbar button.active svg { background: none; }
-.tabbar { --lebar-tab: min(25%, 190px); }
-.tabbar::before { content: ""; position: absolute; top: calc((var(--nav-h) - 39px) / 2); left: calc(50% - 2 * var(--lebar-tab)); width: var(--lebar-tab); height: 39px; transform: translateX(calc(var(--tab, 0) * 100%));
+.tabbar { --lebar-tab: min(25%, 190px); --n-tab: 4; }
+.tabbar.umum { --lebar-tab: min(100% / 3, 190px); --n-tab: 3; } /* akun Umum: tanpa menu Laporan */
+.tabbar.umum [data-tab="data"] { display: none; }
+.tabbar::before { content: ""; position: absolute; top: calc((var(--nav-h) - 39px) / 2); left: calc(50% - var(--n-tab) / 2 * var(--lebar-tab)); width: var(--lebar-tab); height: 39px; transform: translateX(calc(var(--tab, 0) * 100%));
   background: var(--primary-soft); clip-path: inset(0 calc(50% - 35.5px) round 20px); transition: transform .34s cubic-bezier(.2, .8, .2, 1); }
 main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saja: ikut membesar pada "Situs desktop" (lebar.js) */
 

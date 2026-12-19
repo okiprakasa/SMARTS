@@ -1,15 +1,19 @@
-// Cloud Functions SMARTS: verifikasi email dinas (@kemenkeu.go.id) dengan kode 6 angka.
+// Cloud Functions SMARTS: verifikasi email akun dan lupa password dengan kode 6 angka.
 //
-// Kenapa kode, bukan tautan: email verifikasi bawaan Firebase (berisi tautan …firebaseapp.com) ditahan karantina
-// Microsoft Defender Kemenkeu sebagai Phish. Email ini dikirim dari Gmail khusus aplikasi, tanpa tautan sama sekali.
+// Sejak v3.7.0 ada dua jenis akun, ditentukan dari email yang sudah terverifikasi: Pegawai (@kemenkeu.go.id, boleh memakai
+// data & laporan) dan Umum (email lain, hanya kalkulator & panduan). Kenapa kode, bukan tautan: email bawaan Firebase
+// (verifikasi & reset password, berisi tautan …firebaseapp.com) ditahan karantina Microsoft Defender Kemenkeu sebagai Phish.
+// Email kode ini dikirim dari Gmail khusus aplikasi, tanpa tautan sama sekali.
 //
 // Firestore (hanya server yang menulis; aturan menolak semua akses aplikasi kecuali baca statusDinas milik sendiri):
-//   kodeDinas/{uid}            = { email, hash, kadaluarsa, salah, kirimPada, tgl, nHari }   kode yang sedang berlaku
+//   kodeDinas/{uid}            = { email, hash, kadaluarsa, salah, kirimPada, tgl, nHari }   kode verifikasi akun baru
+//   kodeReset/{sidik email}    = { email, hash, kadaluarsa, salah, kirimPada, tgl, nHari }   kode lupa password
 //   statusDinas/{uid}          = { email, pada }                                              email dinas terverifikasi
 //   emailDinasTerpakai/{email} = { uid, pada }                                                satu email untuk satu akun
 //   kirimDinasHarian/{tgl}     = { n }                                                        batas kirim seluruh aplikasi
+//   kirimIpHarian/{tgl_sidik}  = { n }                                                        batas kirim per IP (lupa password & akun Umum)
 //
-// Rahasia: GMAIL_SANDI_APLIKASI = Sandi Aplikasi akun Gmail pengirim (lihat FIREBASE.md bagian 9).
+// Rahasia: GMAIL_SANDI_APLIKASI = Sandi Aplikasi akun Gmail pengirim (lihat FIREBASE.md).
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const { defineSecret } = require('firebase-functions/params');
@@ -20,6 +24,7 @@ const nodemailer = require('nodemailer');
 
 admin.initializeApp();
 const db = admin.firestore();
+const auth = admin.auth();
 const { FieldValue, Timestamp } = admin.firestore;
 
 const WILAYAH = 'asia-southeast2'; // Jakarta, sama dengan Firestore
@@ -27,52 +32,63 @@ setGlobalOptions({ region: WILAYAH, maxInstances: 3 });
 
 const SANDI = defineSecret('GMAIL_SANDI_APLIKASI');
 const PENGIRIM = 'smarts.noreply@gmail.com';
-const POLA_EMAIL = /^[a-z0-9._%+-]+@kemenkeu\.go\.id$/;
+const POLA_DINAS = /^[a-z0-9._%+-]+@kemenkeu\.go\.id$/;
+const POLA_EMAIL = /^[a-z0-9._%+'-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+const emailSah = (e) => e.length <= 254 && POLA_EMAIL.test(e);
 const BERLAKU_MS = 15 * 60 * 1000;   // kode berlaku 15 menit
 const JEDA_MS = 60 * 1000;           // kirim ulang paling cepat 1 menit
-const MAKS_PER_HARI = 5;             // per akun
+const MAKS_PER_HARI = 5;             // per akun / per email
+const MAKS_IP_HARIAN = 20;           // kode lupa password & akun Umum per alamat IP
 const MAKS_APLIKASI_HARIAN = 300;    // seluruh aplikasi (batas Gmail sekitar 500/hari)
+const MAKS_UMUM_HARIAN = 200;        // email Umum berhenti lebih dulu, sisanya dicadangkan untuk pegawai
 const MAKS_SALAH = 5;                // salah ketik per kode
 
 /** Tanggal hari ini di WIB (YYYY-MM-DD), untuk batas harian. */
 const hariIni = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
-const sidik = (uid, email, kode) => crypto.createHash('sha256').update(`${uid}|${email}|${kode}`).digest('hex');
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const sidik = (kunci, email, kode) => sha(`${kunci}|${email}|${kode}`);
+const normalEmail = (e) => String(e || '').trim().toLowerCase();
 
-function wajibMasuk(req) {
-  const a = req.auth;
-  if (!a) throw new HttpsError('unauthenticated', 'Masuk akun dulu.');
-  if (a.token.email_verified !== true) throw new HttpsError('permission-denied', 'Verifikasi email akun Anda dulu.');
-  return a.uid;
+// Syarat password: sama dengan js/sandi.js (Admin SDK tidak menjalankan Password policy Firebase Console).
+const SIMBOL = /[\^$*.[\]{}()?"!@#%&/\\,><':;|_~]/;
+const UMUM = ['password', 'passwort', 'katasandi', 'sandi', 'rahasia', 'admin', 'qwerty', 'qwertyuiop', 'smarts', 'sounding', 'beacukai', 'bismillah', 'indonesia', 'kemenkeu', 'abc', 'abcd'];
+function cekPassword(pw, email) {
+  if (typeof pw !== 'string' || pw.length < 8 || pw.length > 128 || !/[A-Z]/.test(pw) || !/[a-z]/.test(pw) || !/\d/.test(pw) || !SIMBOL.test(pw)) {
+    return 'Password minimal 8 karakter dengan huruf besar, huruf kecil, angka, dan simbol.';
+  }
+  const kecil = pw.toLowerCase();
+  const nama = email.split('@')[0];
+  if (nama.length >= 4 && kecil.includes(nama)) return 'Password tidak boleh memuat nama email Anda.';
+  if (UMUM.includes(kecil.replace(/[^a-z]/g, ''))) return 'Password terlalu umum dan mudah ditebak. Pakai kata lain.';
+  return '';
 }
 
-exports.kirimKodeDinas = onCall({ secrets: [SANDI] }, async (req) => {
-  const uid = wajibMasuk(req);
-  const email = String(req.data?.email || '').trim().toLowerCase();
-  if (!POLA_EMAIL.test(email)) throw new HttpsError('invalid-argument', 'Gunakan alamat email dinas @kemenkeu.go.id.');
-
-  const terpakai = await db.doc(`emailDinasTerpakai/${email}`).get();
-  if (terpakai.exists && terpakai.data().uid !== uid) throw new HttpsError('already-exists', 'Email dinas ini sudah dipakai akun SMARTS lain.');
-
+/**
+ * Buat kode baru di refK (dengan batas jeda, harian per kunci, dan harian aplikasi), lalu kirim emailnya.
+ * refBatas: dokumen batas tambahan { ref, maks, pesan } (mis. per IP), boleh null.
+ */
+async function buatDanKirimKode({ refK, kunci, email, subjek, isi, refBatas = null }) {
   const kode = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   const tgl = hariIni();
-  const refK = db.doc(`kodeDinas/${uid}`);
   const refH = db.doc(`kirimDinasHarian/${tgl}`);
   await db.runTransaction(async (tx) => {
-    const [sK, sH] = await Promise.all([tx.get(refK), tx.get(refH)]);
+    const [sK, sH, sB] = await Promise.all([tx.get(refK), tx.get(refH), refBatas ? tx.get(refBatas.ref) : null]);
     const k = sK.exists ? sK.data() : null;
     const nHari = k && k.tgl === tgl ? k.nHari || 0 : 0;
     if (k?.kirimPada && Date.now() - k.kirimPada.toMillis() < JEDA_MS) {
       throw new HttpsError('resource-exhausted', 'Tunggu satu menit sebelum meminta kode lagi.');
     }
     if (nHari >= MAKS_PER_HARI) throw new HttpsError('resource-exhausted', `Batas ${MAKS_PER_HARI} kali kirim kode per hari tercapai. Coba lagi besok.`);
-    if ((sH.exists ? sH.data().n : 0) >= MAKS_APLIKASI_HARIAN) {
+    if (refBatas && (sB.exists ? sB.data().n : 0) >= refBatas.maks) throw new HttpsError('resource-exhausted', refBatas.pesan);
+    if ((sH.exists ? sH.data().n : 0) >= (POLA_DINAS.test(email) ? MAKS_APLIKASI_HARIAN : MAKS_UMUM_HARIAN)) {
       throw new HttpsError('resource-exhausted', 'Batas pengiriman email aplikasi hari ini tercapai. Coba lagi besok.');
     }
     tx.set(refK, {
-      email, hash: sidik(uid, email, kode), kadaluarsa: Timestamp.fromMillis(Date.now() + BERLAKU_MS),
+      email, hash: sidik(kunci, email, kode), kadaluarsa: Timestamp.fromMillis(Date.now() + BERLAKU_MS),
       salah: 0, kirimPada: FieldValue.serverTimestamp(), tgl, nHari: nHari + 1,
     });
     tx.set(refH, { n: FieldValue.increment(1) }, { merge: true });
+    if (refBatas) tx.set(refBatas.ref, { n: FieldValue.increment(1) }, { merge: true });
   });
 
   const kirim = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: PENGIRIM, pass: SANDI.value() } });
@@ -80,12 +96,12 @@ exports.kirimKodeDinas = onCall({ secrets: [SANDI] }, async (req) => {
     await kirim.sendMail({
       from: `"SMARTS" <${PENGIRIM}>`,
       to: email,
-      subject: `Kode verifikasi SMARTS: ${kode}`,
+      subject: `${subjek}: ${kode}`,
       text: [
-        `Kode verifikasi email dinas SMARTS Anda: ${kode}`,
+        `${isi}: ${kode}`,
         '',
-        'Kode berlaku 15 menit. Masukkan kode ini di aplikasi SMARTS, menu Setelan, Email Dinas.',
-        'Jangan berikan kode ini kepada siapa pun.',
+        'Kode berlaku 15 menit. Masukkan kode ini di aplikasi SMARTS.',
+        'Jangan berikan kode ini kepada siapa pun, termasuk yang mengaku petugas SMARTS.',
         '',
         'Bila Anda tidak meminta kode ini, abaikan email ini.',
       ].join('\n'),
@@ -96,39 +112,123 @@ exports.kirimKodeDinas = onCall({ secrets: [SANDI] }, async (req) => {
     throw new HttpsError('unavailable', 'Email kode gagal dikirim. Coba lagi beberapa saat lagi.');
   }
   return { email, berlakuMenit: BERLAKU_MS / 60000 };
-});
+}
 
-exports.cekKodeDinas = onCall(async (req) => {
-  const uid = wajibMasuk(req);
-  const kode = String(req.data?.kode || '').replace(/\D/g, '');
+/**
+ * Periksa kode di refK. Salah: hitungan salah bertambah dan resolve { ok: false, sisa }.
+ * Benar: resolve { ok: true, email } TANPA menghapus kode (dihapus setelah tindakannya berhasil).
+ */
+async function periksaKode(refK, kunci, kode) {
   if (kode.length !== 6) throw new HttpsError('invalid-argument', 'Kode terdiri dari 6 angka.');
-  const refK = db.doc(`kodeDinas/${uid}`);
-  const refS = db.doc(`statusDinas/${uid}`);
   return db.runTransaction(async (tx) => {
     const sK = await tx.get(refK);
     if (!sK.exists) throw new HttpsError('failed-precondition', 'Belum ada kode yang berlaku. Minta kode baru.');
     const k = sK.data();
     if (k.kadaluarsa.toMillis() < Date.now()) throw new HttpsError('deadline-exceeded', 'Kode sudah kedaluwarsa. Minta kode baru.');
     if ((k.salah || 0) >= MAKS_SALAH) throw new HttpsError('resource-exhausted', 'Terlalu banyak kode salah. Minta kode baru.');
-    const cocok = crypto.timingSafeEqual(Buffer.from(sidik(uid, k.email, kode)), Buffer.from(k.hash));
+    const cocok = crypto.timingSafeEqual(Buffer.from(sidik(kunci, k.email, kode)), Buffer.from(k.hash));
     if (!cocok) {
       const salah = (k.salah || 0) + 1;
       tx.update(refK, { salah });
       return { ok: false, sisa: MAKS_SALAH - salah };
     }
-    const refT = db.doc(`emailDinasTerpakai/${k.email}`);
-    const [sT, sS] = await Promise.all([tx.get(refT), tx.get(refS)]);
-    if (sT.exists && sT.data().uid !== uid) throw new HttpsError('already-exists', 'Email dinas ini sudah dipakai akun SMARTS lain.');
-    const lama = sS.exists ? sS.data().email : null;
-    if (lama && lama !== k.email) tx.delete(db.doc(`emailDinasTerpakai/${lama}`));
-    tx.set(refT, { uid, pada: FieldValue.serverTimestamp() });
-    tx.set(refS, { email: k.email, pada: FieldValue.serverTimestamp() });
-    tx.delete(refK);
     return { ok: true, email: k.email };
+  });
+}
+
+/** Batas kirim per alamat IP per hari. */
+const batasIp = (req) => ({
+  ref: db.doc(`kirimIpHarian/${hariIni()}_${sha(String(req.rawRequest?.ip || 'tanpa-ip')).slice(0, 32)}`),
+  maks: MAKS_IP_HARIAN, pesan: 'Terlalu banyak permintaan kode dari jaringan ini hari ini. Coba lagi besok.',
+});
+
+/**
+ * Tandai email akun terbukti milik pemiliknya: emailVerified di Firebase Auth, dan untuk email dinas catatan statusDinas.
+ * Emailnya ikut ditulis agar yang terverifikasi pasti email yang menerima kode, bukan email yang diganti sesudahnya.
+ */
+async function tandaiTerverifikasi(uid, email, tambahan = {}) {
+  await auth.updateUser(uid, { email, emailVerified: true, ...tambahan });
+  if (!POLA_DINAS.test(email)) return;
+  const b = db.batch();
+  b.set(db.doc(`emailDinasTerpakai/${email}`), { uid, pada: FieldValue.serverTimestamp() });
+  b.set(db.doc(`statusDinas/${uid}`), { email, pada: FieldValue.serverTimestamp() });
+  await b.commit();
+}
+
+/** Akun yang sedang masuk, dengan email yang BELUM terverifikasi. */
+function akunBaru(req) {
+  const a = req.auth;
+  if (!a) throw new HttpsError('unauthenticated', 'Masuk akun dulu.');
+  const email = normalEmail(a.token.email);
+  if (!emailSah(email)) throw new HttpsError('invalid-argument', 'Format email tidak valid.');
+  if (a.token.email_verified === true) throw new HttpsError('already-exists', 'Email akun ini sudah terverifikasi.');
+  return { uid: a.uid, email };
+}
+
+// ------------------------------------------------------------------ verifikasi akun baru
+// (Nama fungsi dipertahankan dari v3.6.0 agar tidak perlu menghapus fungsi lama di server.)
+exports.kirimKodeDinas = onCall({ secrets: [SANDI] }, async (req) => {
+  const { uid, email } = akunBaru(req);
+  return buatDanKirimKode({
+    refK: db.doc(`kodeDinas/${uid}`), kunci: uid, email,
+    subjek: 'Kode verifikasi akun SMARTS', isi: 'Kode verifikasi akun SMARTS Anda',
+    refBatas: POLA_DINAS.test(email) ? null : batasIp(req), // satu kantor bisa berbagi satu IP: pegawai tidak dibatasi per IP
   });
 });
 
-// Akun dihapus: lepaskan email dinasnya agar bisa dipakai lagi.
+exports.cekKodeDinas = onCall(async (req) => {
+  const { uid, email } = akunBaru(req);
+  const refK = db.doc(`kodeDinas/${uid}`);
+  const h = await periksaKode(refK, uid, String(req.data?.kode || '').replace(/\D/g, ''));
+  if (!h.ok) return h;
+  if (h.email !== email) { await refK.delete(); throw new HttpsError('failed-precondition', 'Belum ada kode yang berlaku. Minta kode baru.'); }
+  await tandaiTerverifikasi(uid, h.email);
+  await refK.delete();
+  return h;
+});
+
+// ------------------------------------------------------------------ lupa password (tanpa login)
+// Jawaban tidak membedakan email terdaftar atau tidak, agar tidak bisa dipakai menebak siapa yang punya akun.
+const refReset = (email) => db.doc(`kodeReset/${sha(email)}`);
+const cariAkun = (email) => auth.getUserByEmail(email).catch((e) => {
+  if (e?.code === 'auth/user-not-found') return null;
+  throw e;
+});
+
+exports.kirimKodeReset = onCall({ secrets: [SANDI] }, async (req) => {
+  const email = normalEmail(req.data?.email);
+  if (!emailSah(email)) throw new HttpsError('invalid-argument', 'Format email tidak valid.');
+  const akun = await cariAkun(email);
+  if (!akun || akun.disabled) return { email, berlakuMenit: BERLAKU_MS / 60000 };
+  return buatDanKirimKode({
+    refK: refReset(email), kunci: 'reset', email,
+    subjek: 'Kode buat password baru SMARTS', isi: 'Kode untuk membuat password baru akun SMARTS Anda',
+    refBatas: batasIp(req),
+  });
+});
+
+exports.cekKodeReset = onCall(async (req) => {
+  const email = normalEmail(req.data?.email);
+  const password = req.data?.password;
+  if (!emailSah(email)) throw new HttpsError('invalid-argument', 'Format email tidak valid.');
+  const ep = cekPassword(password, email);
+  if (ep) throw new HttpsError('invalid-argument', ep);
+  const refK = refReset(email);
+  const h = await periksaKode(refK, 'reset', String(req.data?.kode || '').replace(/\D/g, ''));
+  if (!h.ok) return h;
+  const akun = await cariAkun(email);
+  if (!akun || akun.disabled) { await refK.delete(); throw new HttpsError('failed-precondition', 'Akun tidak ditemukan. Minta kode baru.'); }
+  // kode terbukti diterima di email itu: password diganti, email ikut terverifikasi
+  await tandaiTerverifikasi(akun.uid, email, { password });
+  // keluarkan semua perangkat: token jangka panjang dicabut, token yang masih aktif ditolak aturan lewat batas sesi
+  await auth.revokeRefreshTokens(akun.uid);
+  await db.doc(`users/${akun.uid}/meta/sesi`).set({ u: Math.floor(Date.now() / 1000) });
+  await refK.delete();
+  return { ok: true, email };
+});
+
+// Akun dihapus (dari aplikasi maupun Console): lepaskan email dinasnya dan hapus sisa data users/{uid}.
+// meta/sesi dibiarkan (hanya berisi waktu): token perangkat lain yang masih aktif tetap ditolak aturan.
 exports.bersihkanEmailDinas = functionsV1.region(WILAYAH).auth.user().onDelete(async (user) => {
   const refS = db.doc(`statusDinas/${user.uid}`);
   const sS = await refS.get();
@@ -140,5 +240,11 @@ exports.bersihkanEmailDinas = functionsV1.region(WILAYAH).auth.user().onDelete(a
     b.delete(refS);
   }
   b.delete(db.doc(`kodeDinas/${user.uid}`));
+  if (user.email) b.delete(refReset(normalEmail(user.email)));
   await b.commit();
+  for (const kol of await db.doc(`users/${user.uid}`).listCollections()) {
+    const tulis = db.bulkWriter();
+    for (const d of await kol.listDocuments()) if (!(kol.id === 'meta' && d.id === 'sesi')) tulis.delete(d);
+    await tulis.close();
+  }
 });

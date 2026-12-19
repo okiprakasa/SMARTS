@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.7.0', tgl: '2026-12-20', poin: [
+    'Baru: dua jenis akun, Pegawai dan Umum. Pegawai mendaftar dengan email dinas @kemenkeu.go.id dan memakai semua fitur. Umum mendaftar dengan email apa saja dan langsung masuk tanpa membuat PIN atau mengisi nama dan NIP.',
+    'Akun Umum berisi Kalkulator, Panduan, Latihan, dan Setelan. Data sounding, Laporan BA, dan Data Master hanya untuk akun Pegawai.',
+    'Verifikasi email saat mendaftar kini memakai kode 6 angka yang diketik di aplikasi, bukan tautan. Emailnya tidak lagi ditahan karantina email Kemenkeu.',
+    'Lupa password juga memakai kode 6 angka: password baru dibuat langsung di aplikasi, dan perangkat lain otomatis keluar.',
+    'Masuk dengan Google dihapus. Akun lama bisa membuat password lewat "Lupa password?" di layar Masuk. Akun dengan email selain @kemenkeu.go.id menjadi akun Umum.',
+  ] },
   { v: '3.6.0', tgl: '2026-12-20', poin: [
     'Baru: verifikasi email dinas di Setelan › Akun. Masukkan alamat @kemenkeu.go.id, lalu ketik kode 6 angka yang dikirim ke email itu. Emailnya tanpa tautan, sehingga tidak ditahan karantina email Kemenkeu. Email login akun tidak berubah.',
     'Email dinas yang sudah terverifikasi tampil di kartu Akun dengan lencana hijau "terverifikasi". Satu email dinas hanya bisa dipakai satu akun.',

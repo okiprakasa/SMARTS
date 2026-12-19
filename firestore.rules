@@ -9,10 +9,21 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.email_verified == true;
     }
 
-    // Boleh memakai aplikasi: semua pengguna yang emailnya sudah diverifikasi.
+    // Jenis akun ditentukan dari email terverifikasi (sejak v3.7.0): @kemenkeu.go.id = Pegawai, selain itu = Umum.
+    function emailDinas() {
+      return request.auth.token.email is string && request.auth.token.email.lower().matches('^[a-z0-9._%+-]+@kemenkeu[.]go[.]id$');
+    }
+
+    // Boleh masuk: email sudah diverifikasi (kode 6 angka, functions/index.js). Akun Umum berhenti di sini: hanya
+    // boleh membaca & menulis meta (setelan, persetujuan, perangkat) miliknya sendiri.
     // Mencabut akses: Firebase Console › Security › Authentication › Users › Disable account.
     function diizinkan() {
       return emailTerverifikasi() && sesiBerlaku();
+    }
+
+    // Data & laporan (sounding, laporan BA, data master, verifikasi QR, nomor BA): khusus Pegawai.
+    function pegawai() {
+      return emailTerverifikasi() && emailDinas() && sesiBerlaku();
     }
 
     // "Keluar dari semua perangkat": users/{uid}/meta/sesi.u = batas waktu login (detik).
@@ -24,20 +35,20 @@ service cloud.firestore {
 
     // Data setiap pengguna hanya dapat dibaca & diubah oleh pemiliknya sendiri.
     match /users/{uid}/{koleksi}/{id} {
-      allow read: if diizinkan() && request.auth.uid == uid;
-      allow create, update: if diizinkan() && request.auth.uid == uid
+      allow read: if diizinkan() && request.auth.uid == uid && (koleksi == 'meta' || pegawai());
+      allow create, update: if diizinkan() && request.auth.uid == uid && (koleksi == 'meta' || pegawai())
         && !(koleksi == 'meta' && id in ['sesi', 'identitas'])
         && koleksi in ['kantor', 'pegawai', 'perusahaan', 'penggunaJasa', 'tangki', 'sounding', 'laporan', 'meta']
         && request.resource.data.keys().hasOnly(['j', 'u', 'h'])
         && request.resource.data.u is number
         && (request.resource.data.get('j', null) == null || (request.resource.data.j is string && request.resource.data.j.size() < 900000));
-      allow delete: if diizinkan() && request.auth.uid == uid && !(koleksi == 'meta' && id in ['sesi', 'identitas']);
+      allow delete: if diizinkan() && request.auth.uid == uid && (koleksi == 'meta' || pegawai()) && !(koleksi == 'meta' && id in ['sesi', 'identitas']);
     }
 
     // Identitas pemilik akun (nama & NIP): ditulis sekali, tidak bisa diubah. Hanya terhapus bersama akunnya
     // (sesi yang baru saja memasukkan password) atau oleh admin lewat Console. Boleh dibaca lewat aturan di atas.
     match /users/{uid}/meta/identitas {
-      allow create: if diizinkan() && request.auth.uid == uid
+      allow create: if pegawai() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['j', 'u'])
         && request.resource.data.u is number
         && request.resource.data.j is string && request.resource.data.j.size() < 2000;
@@ -57,20 +68,20 @@ service cloud.firestore {
     }
 
     // Verifikasi dokumen (QR Laporan Hitung & BA): siapa pun boleh MEMBACA satu kode (tanpa login),
-    // tetapi tidak boleh mendaftar semua kode. Hanya pengguna terverifikasi yang boleh menerbitkan,
+    // tetapi tidak boleh mendaftar semua kode. Hanya pegawai terverifikasi yang boleh menerbitkan,
     // atas nama dirinya sendiri. Isi dokumen (d, uid, email, dibuat) tidak bisa diubah/dihapus;
     // penerbitnya hanya boleh menandai status: 'diubah' (ada versi baru) atau 'dibatalkan' (data dihapus).
     match /verifikasi/{kode} {
       allow get: if true;
       allow list: if false;
-      allow create: if diizinkan()
+      allow create: if pegawai()
         && kode.matches('^[A-HJ-NP-Z2-9]{10}$')
         && request.resource.data.keys().hasOnly(['d', 'uid', 'email', 'dibuat'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.dibuat == request.time
         && request.resource.data.d is string && request.resource.data.d.size() < 8000;
-      allow update: if diizinkan()
+      allow update: if pegawai()
         && resource.data.uid == request.auth.uid
         && resource.data.get('status', '') != 'dibatalkan'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusPada', 'alasan', 'pengganti', 'penggantiPada'])
@@ -84,9 +95,9 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Email dinas terverifikasi (sejak v3.6.0), ditulis HANYA oleh Cloud Functions (functions/index.js) setelah kode 6 angka
+    // Email dinas terverifikasi, ditulis HANYA oleh Cloud Functions (functions/index.js) setelah kode 6 angka
     // yang dikirim ke email @kemenkeu.go.id cocok. Aplikasi hanya boleh membaca status miliknya sendiri.
-    // kodeDinas, emailDinasTerpakai, dan kirimDinasHarian sengaja tidak punya aturan: tertutup untuk aplikasi.
+    // kodeDinas, kodeReset, emailDinasTerpakai, kirimDinasHarian, dan kirimIpHarian sengaja tidak punya aturan: tertutup untuk aplikasi.
     match /statusDinas/{uid} {
       allow get: if diizinkan() && uid == request.auth.uid;
       allow list, write: if false;
@@ -96,14 +107,14 @@ service cloud.firestore {
     // Nomor hanya bisa naik tepat satu, setiap nomor tercatat penerbit & laporannya, dan tidak bisa dihapus.
     match /nomorBa/{seri} {
       function seriDoc() { return /databases/$(database)/documents/nomorBa/$(seri); }
-      allow get: if diizinkan();
+      allow get: if pegawai();
       allow list: if false;
-      allow create: if diizinkan()
+      allow create: if pegawai()
         && request.resource.data.keys().hasOnly(['n', 'diubah'])
         && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 100000
         && request.resource.data.diubah == request.time
         && existsAfter(/databases/$(database)/documents/nomorBa/$(seri)/terbit/$(string(request.resource.data.n)));
-      allow update: if diizinkan()
+      allow update: if pegawai()
         && request.resource.data.keys().hasOnly(['n', 'diubah'])
         && request.resource.data.n == resource.data.n + 1
         && request.resource.data.diubah == request.time
@@ -111,9 +122,9 @@ service cloud.firestore {
       allow delete: if false;
 
       match /terbit/{n} {
-        allow get: if diizinkan();
+        allow get: if pegawai();
         allow list: if false;
-        allow create: if diizinkan()
+        allow create: if pegawai()
           && request.resource.data.keys().hasOnly(['uid', 'email', 'laporan', 'nomor', 'dibuat'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.email == request.auth.token.email
@@ -123,7 +134,7 @@ service cloud.firestore {
           && getAfter(seriDoc()).data.n == int(n)
           && existsAfter(/databases/$(database)/documents/nomorBa/$(seri)/laporan/$(request.resource.data.laporan));
         // penerbit boleh menandai nomornya batal (laporan dihapus); nomor tidak pernah dipakai ulang
-        allow update: if diizinkan()
+        allow update: if pegawai()
           && resource.data.uid == request.auth.uid
           && resource.data.get('status', null) == null
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'statusPada', 'alasan'])
@@ -134,9 +145,9 @@ service cloud.firestore {
       }
 
       match /laporan/{kunci} {
-        allow get: if diizinkan();
+        allow get: if pegawai();
         allow list: if false;
-        allow create: if diizinkan()
+        allow create: if pegawai()
           && request.resource.data.keys().hasOnly(['n', 'uid'])
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.n == getAfter(seriDoc()).data.n

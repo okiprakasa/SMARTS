@@ -24,5 +24,6 @@ export const FIREBASE_CONFIG = {
 };
 */
 
-// Siapa yang boleh masuk diatur di firestore.rules: semua email yang sudah diverifikasi.
-// Gunakan email pribadi (mis. Gmail); email verifikasi Firebase diblokir server email @kemenkeu.go.id.
+// Siapa yang boleh masuk diatur di firestore.rules: semua email yang sudah diverifikasi dengan kode 6 angka; data & laporan
+// hanya untuk email dinas @kemenkeu.go.id
+// (Cloud Functions, functions/index.js). Email bertautan bawaan Firebase diblokir server email Kemenkeu.

@@ -33,17 +33,10 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
 5. Tab **Settings** → **User actions** → pastikan **Email enumeration protection** aktif (agar orang lain tidak bisa
    mengecek email mana yang terdaftar).
 
-### 2a. Aktifkan login Google (sejak v2.19.0)
+### 2a. Matikan login Google (sejak v3.7.0)
 
-1. **Security › Authentication** → tab **Sign-in method** → **Add new provider** → **Google**.
-2. Nyalakan sakelar **Enable**, pilih **Project support email** (email Anda) → **Save**.
-3. Pastikan `okiprakasa.github.io` sudah ada di **Settings › Authorized domains** (langkah 2.3).
-4. Tab **Settings** → **User account linking**: biarkan **Link accounts that use the same email** (bawaan).
-   Pengguna lama yang mendaftar dengan Gmail lalu memilih "Masuk dengan Google" tetap memakai akun (uid) dan data yang sama.
-
-Tanpa langkah ini, tombol "Masuk dengan Google" menampilkan pesan *Cara masuk ini belum diaktifkan di Firebase Console*.
-Akun Google tidak perlu verifikasi email dan tidak punya password SMARTS: konfirmasi untuk "Lupa PIN" dan "Keluar dari semua
-perangkat" dilakukan dengan memilih ulang akun Google yang sama, dan tombol "Ganti password" disembunyikan.
+Akun SMARTS kini memakai email dan password. Tombol "Masuk dengan Google" sudah dihapus dari aplikasi; matikan juga di server:
+**Security › Authentication** → tab **Sign-in method** → **Google** → matikan sakelar **Enable** → **Save**.
 
 ## 3. Buat database Firestore
 
@@ -68,10 +61,18 @@ perangkat" dilakukan dengan memilih ulang akun Google yang sama, dan tombol "Gan
 
 ## 5. Siapa yang boleh memakai
 
-- **Siapa pun yang emailnya sudah diverifikasi bisa langsung memakai aplikasi**; tidak perlu didaftarkan admin.
-  Setiap pengguna tetap hanya bisa melihat datanya sendiri.
-- Gunakan email pribadi (mis. Gmail): email verifikasi Firebase diblokir server email @kemenkeu.go.id
-  sehingga tidak pernah sampai.
+- Sejak v3.7.0 ada dua jenis akun, ditentukan dari **email yang sudah diverifikasi** (bukan dari pilihan di layar Daftar):
+  | Jenis | Email | Yang bisa dipakai |
+  |---|---|---|
+  | **Pegawai** | @kemenkeu.go.id | Semua fitur; wajib membuat PIN serta mengisi nama dan NIP |
+  | **Umum** | email lain | Kalkulator, Panduan, Latihan, Setelan; tanpa NIP dan PIN |
+
+  Akun Umum tidak bisa membuka data sounding, Laporan BA, data master, nomor BA, maupun menerbitkan QR: menunya disembunyikan
+  aplikasi dan aksesnya ditolak `firestore.rules` (fungsi `pegawai()`). Setiap pengguna tetap hanya bisa melihat datanya sendiri.
+- Verifikasi email dan lupa password memakai **kode 6 angka** dari Cloud Functions (lihat bagian di bawah), bukan tautan
+  bawaan Firebase: email bertautan dari Firebase ditahan karantina email Kemenkeu sehingga tidak pernah sampai.
+- Email dinas sudah dipakai orang lain yang belum memverifikasinya: pemilik asli cukup ketuk **Lupa password?**. Kode dikirim
+  ke email dinasnya, password diganti, dan akun itu menjadi miliknya (akun yang belum terverifikasi tidak bisa membuka data).
 - Mencabut akses seseorang: **Security › Authentication** → tab **Users** → menu ⋮ di baris pengguna → **Disable account**.
 - Koleksi `izin` dari versi sebelumnya tidak dipakai lagi dan boleh dihapus.
 
@@ -129,7 +130,7 @@ perangkat" dilakukan dengan memilih ulang akun Google yang sama, dan tombol "Gan
 - **Sidik jari / Face ID** (Setelan › PIN Laporan BA, sejak v2.19.0): pengganti PIN di satu perangkat, memakai WebAuthn
   (kunci di chip keamanan HP, `js/biometrik.js`). Tidak ada yang dikirim ke server; dicabut otomatis saat keluar dari akun.
 - **Content-Security-Policy** di `index.html` & `lihat.html` hanya mengizinkan kode aplikasi sendiri dan SDK Firebase; `index.html`
-  juga mengizinkan skrip `apis.google.com` dan bingkai `sounding-calculator-pwa.firebaseapp.com` untuk login Google.
+  juga mengizinkan alamat Cloud Functions (`asia-southeast2-sounding-calculator-pwa.cloudfunctions.net`) untuk kode verifikasi.
   Bila menambah layanan lain (mis. reCAPTCHA), alamatnya harus ditambahkan di sana.
 - Setiap akses Firestore sekarang membaca `meta/sesi` (dihitung 1 baca per permintaan dari kuota 50.000/hari).
 
@@ -150,11 +151,12 @@ perangkat" dilakukan dengan memilih ulang akun Google yang sama, dan tombol "Gan
   *Application restrictions* › *Websites* → `https://okiprakasa.github.io/*`.
 - **Email template**: Security › Authentication › tab **Templates** — sesuaikan nama pengirim/teks email verifikasi & reset password.
 
-## Verifikasi email dinas (sejak v3.6.0, butuh paket Blaze)
+## Kode verifikasi email & lupa password (sejak v3.6.0, butuh paket Blaze)
 
-Email bertautan dari Firebase ditahan karantina Microsoft Defender Kemenkeu (dianggap *Phish*). Karena itu email dinas
+Email bertautan dari Firebase ditahan karantina Microsoft Defender Kemenkeu (dianggap *Phish*). Karena itu email akun
 diverifikasi dengan **kode 6 angka tanpa tautan**, dikirim oleh Cloud Functions (`functions/index.js`) dari Gmail khusus
-aplikasi `smarts.noreply@gmail.com`. Login akun tetap memakai email pribadi; email dinas hanya bukti pegawai Kemenkeu.
+aplikasi `smarts.noreply@gmail.com`. Sejak v3.7.0 kode dipakai semua akun baru (Pegawai dan Umum) dan lupa password.
+**Tanpa fungsi ini tidak ada yang bisa mendaftar atau membuat password baru**, jadi sandi aplikasi Gmail pengirim harus tetap berlaku.
 
 **Biaya.** Blaze adalah paket bayar sesuai pemakaian dengan kuota gratis yang sama seperti Spark; untuk skala SMARTS
 pemakaian Cloud Functions jauh di bawah kuota gratis. Biaya kecil yang mungkin muncul: penyimpanan berkas fungsi di
@@ -186,11 +188,15 @@ Artifact Registry bila lebih dari kuota gratis (lihat langkah 6). Wajib pasang *
    firebase functions:artifacts:setpolicy --location asia-southeast2
    ```
    Bila perintah ini tidak dikenal (Firebase CLI lama), perbarui dulu dengan `npm install -g firebase-tools`.
-7. **Tes**: aplikasi › Setelan › Akun › **Verifikasi email dinas** › masukkan alamat @kemenkeu.go.id › **Kirim Kode**.
-   Bila email kode juga ditahan karantina Defender, verifikasi email dinas tidak bisa dipakai di instansi ini.
+7. **Tes**: aplikasi › **Daftar** sebagai Pegawai (alamat @kemenkeu.go.id) atau Umum (email lain) › masukkan kode dari email. Lalu keluar, isi email di layar
+   Masuk › **Lupa password?** › masukkan kode dan password baru.
 
 Data di Firestore (semuanya ditulis server; aplikasi hanya boleh membaca `statusDinas` miliknya sendiri):
-`kodeDinas/{uid}` kode yang berlaku (tersimpan sebagai sidik SHA-256, 15 menit, maks 5 salah), `statusDinas/{uid}`
+`kodeDinas/{uid}` kode verifikasi akun baru yang berlaku (tersimpan sebagai sidik SHA-256, 15 menit, maks 5 salah),
+`kodeReset/{sidik email}` kode lupa password (sama, ditambah batas 20 permintaan per IP per hari di `kirimIpHarian`, yang juga berlaku untuk verifikasi akun Umum;
+jawaban tidak membedakan email terdaftar atau tidak; setelah berhasil semua perangkat dikeluarkan), `statusDinas/{uid}`
 email dinas terverifikasi, `emailDinasTerpakai/{email}` agar satu email dinas hanya untuk satu akun,
-`kirimDinasHarian/{tanggal}` batas 300 email per hari seluruh aplikasi (per akun: 5 per hari, jeda 1 menit).
+`kirimDinasHarian/{tanggal}` batas 300 email per hari seluruh aplikasi; email Umum berhenti di 200 agar pegawai tetap kebagian (per akun: 5 per hari, jeda 1 menit).
+
+Saat akun dihapus (dari aplikasi atau Console), `bersihkanEmailDinas` juga menghapus isi `users/{uid}` kecuali `meta/sesi`.
 Akun yang dihapus otomatis melepas email dinasnya.

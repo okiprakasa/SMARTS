@@ -1,4 +1,5 @@
-// Syarat password akun. Samakan dengan Password policy di Firebase Console (lihat FIREBASE.md) agar server juga menolaknya.
+// Syarat password akun. Samakan dengan Password policy di Firebase Console (lihat FIREBASE.md) dan cekPassword di
+// functions/index.js (lupa password lewat kode) agar server juga menolaknya.
 export const MIN_SANDI = 8;
 // Hanya simbol yang diakui Firebase; tanda seperti - + = boleh dipakai tetapi tidak dihitung sebagai simbol.
 const SIMBOL = /[\^$*.[\]{}()?"!@#%&/\\,><':;|_~]/;

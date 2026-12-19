@@ -35,7 +35,6 @@ export async function muat() {
     import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js'),
   ]);
   const app = appM.initializeApp(FIREBASE_CONFIG);
-  // tanpa popupRedirectResolver di sini: skrip apis.google.com untuk login Google baru dimuat saat tombolnya diketuk
   const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] });
   auth.languageCode = 'id';
   // sisa keluar akun yang belum selesai dibersihkan: bila masih tertahan, sesi ini memakai memori saja
@@ -80,32 +79,14 @@ async function bersihkanCache() {
 export const pantauAkun = (cb) => fb.A.onAuthStateChanged(fb.auth, cb);
 export const pengguna = () => fb?.auth.currentUser || null;
 
-// Login Google: jendela pilih akun Google (popup; di aplikasi terpasang Android terbuka sebagai tab Chrome).
-// Harus dipanggil langsung dari ketukan tombol, tanpa await sebelumnya, agar popup tidak diblokir browser.
-const penyediaGoogle = () => {
-  const p = new fb.A.GoogleAuthProvider();
-  p.setCustomParameters({ prompt: 'select_account' });
-  return p;
-};
-export const masukGoogle = () => fb.A.signInWithPopup(fb.auth, penyediaGoogle(), fb.A.browserPopupRedirectResolver);
-/** Akun ini bisa masuk memakai password (bukan hanya Google)? */
+/** Akun ini bisa masuk memakai password? (Sejak v3.7.0 semua akun memakai email + password.) */
 export const punyaPassword = () => !!fb?.auth.currentUser?.providerData.some((p) => p.providerId === 'password');
-/** Ketukan yang dibatalkan pengguna (jendela Google ditutup): tidak perlu pesan galat. */
-export const dibatalkan = (e) => ['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'].includes(e?.code);
-/**
- * Konfirmasi identitas untuk tindakan penting: password bila akun punya password, selain itu memilih ulang akun Google.
- * Akun Google harus akun yang sama dengan yang sedang masuk.
- */
-export async function konfirmasiAkun(pw, opsi) {
-  if (punyaPassword()) return cekPasswordAkun(pw, opsi);
-  try {
-    await fb.A.reauthenticateWithPopup(fb.auth.currentUser, penyediaGoogle(), fb.A.browserPopupRedirectResolver);
-    return true;
-  } catch (e) {
-    if (e?.code === 'auth/user-mismatch') throw new Error('Akun Google yang dipilih berbeda dengan akun yang sedang masuk.');
-    throw e;
-  }
-}
+/** Konfirmasi identitas untuk tindakan penting dengan password akun. */
+export const konfirmasiAkun = (pw, opsi) => cekPasswordAkun(pw, opsi);
+
+/** Email dinas Kemenkeu = akun Pegawai; email lain = akun Umum (tanpa data & laporan). Server memeriksa hal yang sama (firestore.rules). */
+export const POLA_DINAS = /^[a-z0-9._%+-]+@kemenkeu\.go\.id$/i;
+export const emailDinas = (e) => POLA_DINAS.test(String(e || '').trim());
 
 export async function masuk(email, pw) {
   const kirimMasuk = () => fb.A.signInWithEmailAndPassword(fb.auth, email.trim(), pw);
@@ -115,34 +96,31 @@ export async function masuk(email, pw) {
     return kirimMasuk();
   }
 }
-// Tautan "lanjut" di email memakai alamat aplikasi; bila domainnya belum diizinkan di Firebase, kirim tanpa tautan lanjut.
-const GALAT_URL = ['auth/unauthorized-continue-uri', 'auth/invalid-continue-uri', 'auth/missing-continue-uri', 'auth/unauthorized-domain'];
-async function kirimVerifikasi(user) {
-  try {
-    await fb.A.sendEmailVerification(user, { url: location.origin + location.pathname });
-  } catch (e) {
-    if (!GALAT_URL.includes(e?.code)) throw e;
-    await fb.A.sendEmailVerification(user);
-  }
-}
-/** Galat pengiriman email verifikasi saat mendaftar (akun tetap sudah dibuat), untuk ditampilkan di layar verifikasi. */
+// Verifikasi email & lupa password memakai kode 6 angka dari Cloud Functions (functions/index.js), bukan tautan Firebase:
+// email bertautan ditahan karantina email Kemenkeu.
+/** Galat pengiriman kode verifikasi saat mendaftar (akun tetap sudah dibuat), untuk ditampilkan di layar verifikasi. */
 export let galatVerifikasi = null;
 export async function daftar(email, pw) {
   const cred = await fb.A.createUserWithEmailAndPassword(fb.auth, email.trim(), pw);
   galatVerifikasi = null;
-  try { await kirimVerifikasi(cred.user); } catch (e) { galatVerifikasi = e; console.warn('kirim verifikasi', e); }
+  try { await kirimUlangVerifikasi(); } catch (e) { galatVerifikasi = e; console.warn('kirim kode verifikasi', e); }
   return cred.user;
 }
-export const kirimUlangVerifikasi = () => kirimVerifikasi(fb.auth.currentUser);
-export async function lupaPassword(email) {
-  try {
-    await fb.A.sendPasswordResetEmail(fb.auth, email.trim(), { url: location.origin + location.pathname });
-  } catch (e) {
-    if (e?.code === 'auth/user-not-found') return; // jangan membocorkan email mana yang terdaftar
-    if (!GALAT_URL.includes(e?.code)) throw e;
-    await fb.A.sendPasswordResetEmail(fb.auth, email.trim());
+/** Kirim (ulang) kode verifikasi ke email akun yang sedang masuk. */
+export const kirimUlangVerifikasi = () => panggil('kirimKodeDinas', {}, { akun: 'baru' });
+/** Cocokkan kode verifikasi akun. Benar: token diperbarui agar server langsung melihat email terverifikasi. Hasil { ok, sisa }. */
+export async function cekKodeVerifikasi(kode) {
+  const h = await panggil('cekKodeDinas', { kode }, { akun: 'baru' });
+  if (h.ok) {
+    await fb.auth.currentUser.getIdToken(true);
+    await fb.A.reload(fb.auth.currentUser);
   }
+  return h;
 }
+/** Minta kode untuk membuat password baru (tanpa login). Selalu berhasil walau email tidak terdaftar. */
+export const lupaPassword = (email) => panggil('kirimKodeReset', { email: email.trim().toLowerCase() }, { akun: null });
+/** Buat password baru dengan kode dari email. Hasil { ok: true } atau { ok: false, sisa }. Semua perangkat dikeluarkan. */
+export const resetPassword = (email, kode, password) => panggil('cekKodeReset', { email: email.trim().toLowerCase(), kode, password }, { akun: null });
 /**
  * Server sudah menjawab, tetapi SDK gagal menyimpan sesi ke IndexedDB perangkat (mis. DB_TIMEOUT: penyimpanan HP lambat;
  * SDK menyerah setelah 2,5 detik tanpa mencoba lagi). Bukan penolakan dari server; token baru tetap terpakai di memori.
@@ -213,7 +191,7 @@ export function pesanGalat(e) {
     'auth/wrong-password': 'Email atau password salah.',
     'auth/user-not-found': 'Email atau password salah.',
     'auth/user-token-expired': 'Sesi sudah berakhir. Silakan masuk lagi.',
-    'auth/email-already-in-use': 'Email ini sudah terdaftar. Silakan masuk atau gunakan "Lupa password".',
+    'auth/email-already-in-use': 'Email ini sudah terdaftar. Silakan masuk, atau ketuk "Lupa password?" bila belum pernah membuat password.',
     'auth/weak-password': 'Password terlalu lemah (minimal 8 karakter dengan huruf besar, huruf kecil, angka, dan simbol).',
     'auth/password-does-not-meet-requirements': 'Password belum memenuhi syarat keamanan (minimal 8 karakter dengan huruf besar, huruf kecil, angka, dan simbol). Bila ini password lama Anda, ketuk "Lupa password?" untuk membuat yang baru.',
     'auth/too-many-requests': 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.',
@@ -222,24 +200,21 @@ export function pesanGalat(e) {
     'auth/network-request-failed': 'Tidak ada koneksi internet.',
     'auth/user-disabled': 'Akun ini dinonaktifkan admin.',
     'auth/operation-not-allowed': 'Cara masuk ini belum diaktifkan di Firebase Console (Security › Authentication › Sign-in method).',
-    'auth/popup-blocked': 'Jendela login Google diblokir browser. Ketuk tombolnya sekali lagi.',
-    'auth/popup-closed-by-user': 'Login Google dibatalkan.',
     'auth/account-exists-with-different-credential': 'Email ini sudah terdaftar dengan cara masuk lain. Masuk dengan email dan password.',
-    'auth/web-storage-unsupported': 'Browser ini memblokir penyimpanan yang dibutuhkan login Google. Buka aplikasi di Chrome atau Safari.',
-    'auth/operation-not-supported-in-this-environment': 'Login Google tidak didukung di browser ini. Buka aplikasi di Chrome atau Safari.',
     'auth/unauthorized-domain': 'Domain aplikasi belum didaftarkan di Firebase (Security › Authentication › Settings › Authorized domains).',
     'auth/invalid-api-key': 'Konfigurasi Firebase tidak valid (apiKey).',
     'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Konfigurasi Firebase tidak valid (apiKey).',
     'auth/internal-error': 'Penyimpanan di perangkat ini sedang lambat atau terjadi gangguan. Tutup lalu buka lagi aplikasi, kemudian coba lagi.',
     'permission-denied': 'Akun belum diizinkan mengakses data.',
-    'functions/not-found': 'Layanan verifikasi email dinas belum dipasang di server.',
-    'functions/internal': 'Layanan verifikasi email dinas belum aktif atau sedang gangguan. Coba lagi nanti.',
+    'functions/not-found': 'Layanan kode verifikasi belum dipasang di server.',
+    'functions/internal': 'Layanan kode verifikasi belum aktif atau sedang gangguan. Coba lagi nanti.',
     'functions/unavailable': 'Server tidak dapat dihubungi. Periksa koneksi lalu coba lagi.',
     'functions/deadline-exceeded': 'Server terlalu lama menjawab. Coba lagi.',
     unavailable: 'Server tidak dapat dihubungi. Data tetap tersimpan di perangkat.',
   };
   // galat Cloud Functions membawa pesan Indonesia dari server; pesan umum hanya bila server tidak memberi pesan
-  if (c.startsWith('functions/') && e?.message && e.message !== c.slice(10)) return e.message;
+  // (galat jaringan/CORS, mis. fungsi belum terpasang, hanya membawa kodenya: "internal [0]")
+  if (c.startsWith('functions/') && e?.message && !e.message.startsWith(c.slice(10))) return e.message;
   return M[c] || e?.message || 'Terjadi kesalahan.';
 }
 
@@ -357,24 +332,18 @@ function wajibOnline() {
   return u;
 }
 
-// ------------------------------------------------------------------ email dinas (Cloud Functions, functions/index.js)
-// Kode 6 angka dikirim ke email @kemenkeu.go.id oleh server; aplikasi tidak pernah melihat atau membuat kodenya.
+// ------------------------------------------------------------------ Cloud Functions (functions/index.js)
 let modFungsi = null;
-async function panggil(nama, data) {
-  wajibOnline();
+/** akun: 'aktif' = harus masuk & terverifikasi, 'baru' = harus masuk (belum terverifikasi), null = tanpa login. */
+async function panggil(nama, data, { akun = 'aktif' } = {}) {
+  if (akun === 'aktif') wajibOnline();
+  else {
+    if (!fb || (akun === 'baru' && !pengguna())) throw Object.assign(new Error('Belum masuk akun'), { code: 'unauthenticated' });
+    if (!navigator.onLine) throw Object.assign(new Error('Offline'), { code: 'unavailable' });
+  }
   modFungsi ||= await import(CDN + 'firebase-functions.js');
   const f = modFungsi.httpsCallable(modFungsi.getFunctions(fb.auth.app, 'asia-southeast2'), nama, { timeout: 30000 });
   return (await f(data)).data;
-}
-/** Minta kode verifikasi dikirim ke email dinas. */
-export const kirimKodeDinas = (email) => panggil('kirimKodeDinas', { email });
-/** Cocokkan kode. Hasil { ok: true, email } atau { ok: false, sisa }. */
-export const cekKodeDinas = (kode) => panggil('cekKodeDinas', { kode });
-/** Email dinas terverifikasi akun ini, atau null. */
-export async function statusDinas() {
-  const u = wajibOnline();
-  const s = await batasWaktu(fb.F.getDoc(fb.F.doc(fb.fs, 'statusDinas', u.uid)));
-  return s.exists() ? s.data().email : null;
 }
 
 /**
@@ -546,22 +515,24 @@ export const statusSinkron = () => ({ aktif: !!uidAktif, tertunda, online: navig
 
 /**
  * Mulai sinkronisasi untuk pengguna. Resolve setelah data awal setiap koleksi diterima
- * (atau setelah batas waktu bila offline).
+ * (atau setelah batas waktu bila offline). Akun Umum hanya menyinkronkan setelan: koleksi data, PIN, dan identitas khusus pegawai.
  * @param {object} h { terapkan(): setelah ada perubahan dari cloud, setelan(remote|null, u, dariServer), pin(remote|null, dariServer), identitas(remote|null, dariServer), dicabut(): sesi dikeluarkan dari perangkat lain, galat(e), status() }
  */
 export function mulai(uid, h) {
   berhenti();
   uidAktif = uid;
   onStatus = h.status || (() => {});
-  setKaitSinkron({ put: kirim, del: kirimHapus });
+  const pegawai = emailDinas(pengguna()?.email);
+  const koleksi = pegawai ? STORES : [];
+  if (pegawai) setKaitSinkron({ put: kirim, del: kirimHapus });
 
-  let menunggu = STORES.length + 3;
+  let menunggu = koleksi.length + (pegawai ? 3 : 1);
   let selesaiAwal;
   const awal = new Promise((res) => { selesaiAwal = res; });
   const satuSelesai = () => { if (--menunggu === 0) selesaiAwal(); };
   setTimeout(selesaiAwal, 8000);
 
-  for (const store of STORES) {
+  for (const store of koleksi) {
     let pertama = true;
     let sudahRekonsiliasi = false;
     const un = fb.F.onSnapshot(fb.F.collection(fb.fs, 'users', uid, store), { includeMetadataChanges: true }, async (snap) => {
@@ -605,14 +576,14 @@ export function mulai(uid, h) {
   }, (e) => { h.galat?.(e); satuSelesai(); }));
 
   let pertamaPin = true;
-  lepas.push(fb.F.onSnapshot(refPin(), { includeMetadataChanges: true }, async (snap) => {
+  if (pegawai) lepas.push(fb.F.onSnapshot(refPin(), { includeMetadataChanges: true }, async (snap) => {
     const r = snap.data();
     await h.pin(r?.j ? JSON.parse(r.j) : null, !snap.metadata.fromCache);
     if (pertamaPin) { pertamaPin = false; satuSelesai(); }
   }, (e) => { h.galat?.(e); satuSelesai(); }));
 
   let pertamaIdent = true;
-  lepas.push(fb.F.onSnapshot(refMeta(uid, 'identitas'), { includeMetadataChanges: true }, async (snap) => {
+  if (pegawai) lepas.push(fb.F.onSnapshot(refMeta(uid, 'identitas'), { includeMetadataChanges: true }, async (snap) => {
     const r = snap.data();
     await h.identitas(r?.j ? JSON.parse(r.j) : null, !snap.metadata.fromCache);
     if (pertamaIdent) { pertamaIdent = false; satuSelesai(); }
@@ -639,7 +610,7 @@ export async function hapusAkun() {
   await keluarkanPerangkatLain();
   berhenti();
   const { F, fs } = fb;
-  for (const koleksi of [...STORES, 'meta']) {
+  for (const koleksi of emailDinas(u.email) ? [...STORES, 'meta'] : ['meta']) { // sisa lain dihapus server (bersihkanEmailDinas)
     const snap = await batasWaktu(F.getDocsFromServer(F.collection(fs, 'users', u.uid, koleksi)));
     const docs = snap.docs.filter((d) => !(koleksi === 'meta' && d.id === 'sesi'));
     for (let i = 0; i < docs.length; i += 400) {

@@ -1,5 +1,9 @@
-// Data awal kantor DJBC (3 KPU + 104 KPPBC, 20 Kanwil) menurut daftar kantor di
-// https://www.beacukai.go.id/daftar-kantor-bea-cukai (diakses Desember 2026).
+// Data awal kantor DJBC: 3 KPU + 104 KPPBC menurut daftar kantor di https://www.beacukai.go.id/daftar-kantor-bea-cukai
+// (diakses Desember 2026), ditambah unit lain yang juga bisa dipilih sebagai kantor petugas:
+// - 20 Kantor Wilayah (susunan yang masih berjalan; PMK 58/2026 menata ulang menjadi 22 Kanwil, mulai beroperasi
+//   menurut Keputusan Direktur Jenderal yang belum terbit saat data ini disusun),
+// - 3 Balai Laboratorium Bea dan Cukai (PMK 121/2024), 6 Pangkalan Sarana Operasi (PMK 132/2024),
+// - Sekretariat Direktorat Jenderal dan 12 Direktorat di Kantor Pusat (PMK 124/2024 Pasal 686).
 // Data kantor tetap: pengguna tidak bisa mengubahnya. Perubahan dilakukan di berkas ini lalu dirilis sebagai versi baru.
 //
 // Format nomor BA dibentuk otomatis dari kode unit kantor: BA-PFP-X/<kode>/<tahun> dan BA-PCB-X/<kode>/<tahun>
@@ -148,7 +152,34 @@ const DATA = [
   ]],
 ];
 
-export const KANTOR_AWAL = DATA.flatMap(([kanwil, tzKanwil, list]) => list.map(([kota, jenis, lokasiBa, tz]) => {
+/** Kanwil: [nama, tempat kedudukan, zona waktu] */
+const KANWIL = [
+  ['Aceh', 'Banda Aceh', 'WIB'], ['Sumatera Utara', 'Medan', 'WIB'], ['Riau', 'Pekanbaru', 'WIB'],
+  ['Khusus Kepulauan Riau', 'Tanjung Balai Karimun', 'WIB'], ['Sumatera Bagian Timur', 'Palembang', 'WIB'],
+  ['Sumatera Bagian Barat', 'Bandar Lampung', 'WIB'], ['Banten', 'Tangerang Selatan', 'WIB'], ['Jakarta', 'Jakarta', 'WIB'],
+  ['Jawa Barat', 'Bandung', 'WIB'], ['Jawa Tengah dan DI Yogyakarta', 'Semarang', 'WIB'], ['Jawa Timur I', 'Sidoarjo', 'WIB'],
+  ['Jawa Timur II', 'Malang', 'WIB'], ['Bali, Nusa Tenggara Barat dan Nusa Tenggara Timur', 'Badung', 'WITA'],
+  ['Kalimantan Bagian Barat', 'Pontianak', 'WIB'], ['Kalimantan Bagian Selatan', 'Banjarmasin', 'WITA'],
+  ['Kalimantan Bagian Timur', 'Balikpapan', 'WITA'], ['Sulawesi Bagian Selatan', 'Makassar', 'WITA'],
+  ['Sulawesi Bagian Utara', 'Manado', 'WITA'], ['Maluku', 'Ambon', 'WIT'], ['Khusus Papua', 'Sorong', 'WIT'],
+];
+
+/** Unit selain KPU/KPPBC: [nama tampilan (kota), nama lengkap, tempat penandatanganan, zona waktu, jenis unit] */
+const UNIT_LAIN = [
+  ...KANWIL.map(([n, lokasi, tz]) => [`Kanwil ${n}`, `KANTOR WILAYAH DIREKTORAT JENDERAL BEA DAN CUKAI ${n}`, lokasi, tz, 'kanwil']),
+  ...['Jakarta', 'Medan', 'Surabaya'].map((n) => [`BLBC ${n}`, `BALAI LABORATORIUM BEA DAN CUKAI KELAS I ${n}`, n, 'WIB', 'blbc']),
+  ...[['Tipe A', 'Tanjung Balai Karimun', 'Tanjung Balai Karimun', 'WIB'], ['Tipe B', 'Lhokseumawe', 'Lhokseumawe', 'WIB'],
+    ['Tipe B', 'Tanjung Priok', 'Jakarta', 'WIB'], ['Tipe B', 'Pantoloan', 'Palu', 'WITA'], ['Tipe B', 'Sorong', 'Sorong', 'WIT'],
+    ['Tipe B', 'Kupang', 'Kupang', 'WITA']]
+    .map(([tipe, n, lokasi, tz]) => [`PSO ${n}`, `PANGKALAN SARANA OPERASI BEA DAN CUKAI ${tipe} ${n}`, lokasi, tz, 'pso']),
+  ['Sekretariat Direktorat Jenderal', 'SEKRETARIAT DIREKTORAT JENDERAL BEA DAN CUKAI', 'Jakarta', 'WIB', 'pusat'],
+  ...['Teknis Kepabeanan', 'Fasilitas Kepabeanan', 'Teknis dan Fasilitas Cukai', 'Kerja Sama Internasional Kepabeanan dan Cukai',
+    'Keberatan Banding dan Peraturan', 'Informasi Kepabeanan dan Cukai', 'Kepatuhan Internal', 'Audit Kepabeanan dan Cukai',
+    'Penindakan dan Penyidikan', 'Penerimaan dan Perencanaan Strategis', 'Interdiksi Narkotika', 'Komunikasi dan Bimbingan Pengguna Jasa']
+    .map((n) => [`Direktorat ${n}`, `DIREKTORAT ${n}`, 'Jakarta', 'WIB', 'pusat']),
+];
+
+const KANTOR_KPPBC = DATA.flatMap(([kanwil, tzKanwil, list]) => list.map(([kota, jenis, lokasiBa, tz]) => {
   const kode = KODE_UNIT[kota] || '';
   return {
     id: 'k-' + slug(kota),
@@ -163,6 +194,12 @@ export const KANTOR_AWAL = DATA.flatMap(([kanwil, tzKanwil, list]) => list.map((
     tz: tz || tzKanwil,
   };
 }));
+
+/** Kanwil, BLBC, PSO, dan Kantor Pusat: kop surat langsung di bawah DJBC (kanwil kosong), nomor BA diketik manual. */
+export const KANTOR_AWAL = [...KANTOR_KPPBC, ...UNIT_LAIN.map(([kota, kantor, lokasiBa, tz, jenisUnit]) => ({
+  id: 'k-' + slug(kota), kota, kantor: kantor.toUpperCase(), kanwil: '', lokasiBa, kodeUnit: '',
+  formatBaSounding: '', formatBaSampling: '', format3d: '', tz, jenisUnit,
+}))];
 
 const KODE_RESMI = new Map(KANTOR_AWAL.filter((k) => k.kodeUnit).map((k) => [k.id, k.kodeUnit]));
 
@@ -192,7 +229,7 @@ export function gabungKantor(tersimpan) {
 }
 
 /** Versi data kantor bawaan; naikkan jika DATA berubah agar kantor baru ditambahkan ke data pengguna. */
-export const SEED_VERSI = 3;
+export const SEED_VERSI = 4;
 
 export const DEFAULT_SETTINGS = {
   onboarded: false,

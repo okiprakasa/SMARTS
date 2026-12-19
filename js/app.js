@@ -21,7 +21,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.21.0';
+export const APP_VERSION = '2.22.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -155,8 +155,9 @@ document.addEventListener('keydown', (e) => {
 });
 
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${String(v) === String(sel ?? '') ? 'selected' : ''}>${esc(label)}</option>`;
-/** "Banjarmasin · KPPBC TMP B": nama kota tidak diulang agar muat satu baris. */
+/** "Banjarmasin · KPPBC TMP B": nama kota tidak diulang agar muat satu baris. Kanwil, BLBC, PSO, Direktorat: namanya saja. */
 function labelKantor(k) {
+  if (k.jenisUnit) return k.kota;
   const pendek = singkatKantor(k.kantor);
   const kota = k.kota.toUpperCase();
   return `${k.kota} · ${pendek.endsWith(kota) ? pendek.slice(0, -kota.length).trim() : pendek}`;

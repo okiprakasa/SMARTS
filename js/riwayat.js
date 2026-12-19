@@ -4,6 +4,11 @@
 // Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
 
 export const RIWAYAT = [
+  { v: '2.22.0', tgl: '2026-12-19', poin: [
+    'Daftar kantor dilengkapi dengan unit DJBC selain KPU dan KPPBC: 20 Kantor Wilayah, 3 Balai Laboratorium Bea dan Cukai (Jakarta, Medan, Surabaya), 6 Pangkalan Sarana Operasi, serta Sekretariat Direktorat Jenderal dan 12 Direktorat di Kantor Pusat.',
+    'Kop surat untuk unit tersebut langsung di bawah Direktorat Jenderal Bea dan Cukai. Nomor BA-nya diketik manual karena belum ada kode unit.',
+    'Di daftar pilihan kantor, unit ini tampil dengan namanya saja, mis. "Kanwil Jawa Timur I", "BLBC Jakarta", "Direktorat Teknis Kepabeanan".',
+  ] },
   { v: '2.21.0', tgl: '2026-12-19', poin: [
     'Akun baru: setelah PIN wajib dibuat, aplikasi menawarkan sidik jari / Face ID (boleh dilewati). Halaman PIN dan isi profil diberi tanda Langkah 1 dan 2.',
     'Baru: Cuaca dan Catatan Lapangan (opsional) saat menyimpan sounding, mis. angin kencang atau tidak ada pemompaan. Ikut tercetak di Laporan Hitung sebagai Kondisi Lapangan dan tampil di halaman cek keaslian.',

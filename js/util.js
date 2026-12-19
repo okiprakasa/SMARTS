@@ -212,6 +212,10 @@ export const titleCase = (s) => String(s || '').trim().replace(/^\p{Ll}/u, (c) =
 /** Singkat nama kantor: "KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI TIPE MADYA PABEAN C X" -> "KPPBC TMP C X" */
 export function singkatKantor(k) {
   return String(k || '').toUpperCase()
+    .replace('KANTOR WILAYAH DIREKTORAT JENDERAL BEA DAN CUKAI', 'KANWIL DJBC')
+    .replace('BALAI LABORATORIUM BEA DAN CUKAI', 'BLBC')
+    .replace('PANGKALAN SARANA OPERASI BEA DAN CUKAI', 'PSO BC')
+    .replace('SEKRETARIAT DIREKTORAT JENDERAL BEA DAN CUKAI', 'SEKRETARIAT DJBC')
     .replace('KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI', 'KPPBC')
     .replace('KANTOR PENGAWASAN DAN PELAYANAN BEA CUKAI', 'KPPBC')
     .replace('KANTOR PELAYANAN UTAMA BEA DAN CUKAI', 'KPU BC')
@@ -225,6 +229,8 @@ export function panjangKantor(k) {
     .replace(/\bKPU\b/, 'KANTOR PELAYANAN UTAMA')
     .replace(/\bDJBC\b/, 'DIREKTORAT JENDERAL BEA DAN CUKAI')
     .replace(/\bKPPBC\b/, 'KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI')
+    .replace(/\bBLBC\b/, 'BALAI LABORATORIUM BEA DAN CUKAI')
+    .replace(/\bPSO BC\b/, 'PANGKALAN SARANA OPERASI BEA DAN CUKAI')
     .replace(/\bTMP\b/, 'TIPE MADYA PABEAN')
     .replace(/\bTMC\b/, 'TIPE MADYA CUKAI');
 }

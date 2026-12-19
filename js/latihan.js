@@ -5,6 +5,7 @@ import { hitung } from './calc.js';
 import { isiIstilah, panahKeluar } from './istilah.js';
 import { SITUS_CPO } from './isi-istilah.js';
 import { SOAL } from './soal.js';
+import { bhs } from './latihan-bahasa.js';
 
 const acak = (n) => Math.floor(Math.random() * n);
 const antara = (a, b) => a + acak(b - a + 1);
@@ -210,8 +211,11 @@ export function buatSesi(mode = 'campuran') {
   return { mode, soal, i: 0, jawab: [], petunjuk: false };
 }
 const benarkah = (s, j) => (s.pil ? s.pil[j].benar : cocok(j, s));
-const kunci = (s) => (s.pil ? s.pil.find((p) => p.benar).teks : `${fmt(s.jawab, s.des, true)} ${s.satuan}`.trim());
-const langkah = (s) => `<ol class="lat-langkah">${s.langkah.map((l) => `<li>${isiIstilah(l)}</li>`).join('')}</ol>`;
+const kunci = (s) => (s.pil ? bhs(s.pil.find((p) => p.benar).teks) : `${fmt(s.jawab, s.des, true)} ${s.satuan}`.trim());
+// teks soal disimpan berbahasa Indonesia dan diterjemahkan saat tampil (bhs), jadi ganti bahasa di tengah latihan tetap aman
+const langkah = (s) => `<ol class="lat-langkah">${s.langkah.map((l) => `<li>${isiIstilah(bhs(l))}</li>`).join('')}</ol>`;
+const IK_KIRI = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+const IK_MENU = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>';
 
 export function pasangLatihan(el) {
   const mulai = (mode) => { sesi = buatSesi(mode); gambar(); window.scrollTo({ top: 0 }); };
@@ -222,11 +226,11 @@ export function pasangLatihan(el) {
       <a class="card pd-link" href="${SITUS_CPO}#latihan" target="_blank" rel="noopener">${panahKeluar}<span><b>Latihan lanjutan</b><br><span class="small muted">Soal klasifikasi dan proses di situs Peta Produk Sawit (perlu internet)</span></span></a>`;
     el.querySelector('.lat-mode').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b) mulai(b.dataset.mode); };
   };
-  const isiGanda = (s, j, sudah) => `<div class="lat-pil" data-tetap>${s.pil.map((p, k) => `<button type="button" data-p="${k}" ${sudah ? 'disabled' : ''} class="${!sudah ? '' : p.benar ? 'benar' : k === j ? 'salah' : 'redup'}"><span>${'ABCD'[k]}</span>${esc(p.teks)}</button>`).join('')}</div>`;
-  const isiHitung = (s, j, sudah) => `<dl class="lat-data" data-tetap>${s.data.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  const isiGanda = (s, j, sudah) => `<div class="lat-pil" data-tetap>${s.pil.map((p, k) => `<button type="button" data-p="${k}" ${sudah ? 'disabled' : ''} class="${!sudah ? '' : p.benar ? 'benar' : k === j ? 'salah' : 'redup'}"><span>${'ABCD'[k]}</span>${esc(bhs(p.teks))}</button>`).join('')}</div>`;
+  const isiHitung = (s, j, sudah) => `<dl class="lat-data" data-tetap>${s.data.map(([k, v]) => `<div><dt>${esc(bhs(k))}</dt><dd>${esc(bhs(v))}</dd></div>`).join('')}</dl>
     <form id="latHit" autocomplete="off"><label class="label" for="latJwb">Jawaban Anda</label>
       <div class="input-unit"><input class="input num ${sudah ? (benarkah(s, j) ? 'lat-ok' : 'lat-no') : ''}" id="latJwb" inputmode="decimal" enterkeyhint="done" value="${sudah ? esc(j) : ''}" ${sudah ? 'readonly' : ''}><span class="unit" data-tetap>${esc(s.satuan)}</span></div>
-      ${sudah ? '' : `${sesi.petunjuk ? `<p class="lat-petunjuk" data-tetap>${esc(s.petunjuk)}</p>` : ''}
+      ${sudah ? '' : `${sesi.petunjuk ? `<p class="lat-petunjuk" data-tetap>${esc(bhs(s.petunjuk))}</p>` : ''}
         <div class="lat-tombol">${sesi.petunjuk ? '' : '<button type="button" class="btn ghost" id="latPetunjuk">Petunjuk</button>'}<button class="btn" type="submit">Periksa Jawaban</button></div>`}</form>`;
   const gambar = () => {
     if (!sesi) { awal(); return; }
@@ -237,14 +241,29 @@ export function pasangLatihan(el) {
     const sudah = j !== undefined;
     const ok = sudah && benarkah(s, j);
     el.innerHTML = `<div class="card lat m-${sesi.mode}">
-      <div class="lat-atas"><span>Soal ${sesi.i + 1} dari ${n}</span><button type="button" class="link-btn" id="latUdahan">Akhiri</button></div>
-      <div class="lat-bar"><i style="width:${((sesi.i + (sudah ? 1 : 0)) / n) * 100}%"></i></div>
-      ${s.jenis ? `<span class="lat-jenis" data-tetap>${esc(s.jenis)}</span>` : ''}
-      <p class="lat-tanya" data-tetap>${esc(s.tanya)}</p>
+      <div class="lat-atas"><button type="button" class="lat-nav" id="latSebelum" ${sesi.i ? '' : 'disabled'}>${IK_KIRI}<span>Sebelumnya</span></button>
+        <span class="lat-no">Soal ${sesi.i + 1} dari ${n}</span>
+        <button type="button" class="lat-nav" id="latMenu">${IK_MENU}<span>Menu latihan</span></button></div>
+      <div class="lat-titik" role="group" aria-label="Lompat ke soal">${sesi.soal.map((x, k) => {
+        const j2 = sesi.jawab[k]; const bisa = k <= sesi.jawab.length; // soal yang sudah dijawab dan satu soal berikutnya
+        return `<button type="button" data-ke="${k}" class="${k === sesi.i ? 'kini' : ''} ${j2 === undefined ? '' : benarkah(x, j2) ? 'ok' : 'no'}" ${bisa ? '' : 'disabled'} aria-label="${k + 1}"></button>`;
+      }).join('')}</div>
+      ${s.jenis ? `<span class="lat-jenis" data-tetap>${esc(bhs(s.jenis))}</span>` : ''}
+      <p class="lat-tanya" data-tetap>${esc(bhs(s.tanya))}</p>
       ${s.pil ? isiGanda(s, j, sudah) : isiHitung(s, j, sudah)}
-      ${sudah ? `<div class="lat-bahas ${ok ? 'ok' : 'no'}" role="status"><b>${ok ? 'Benar' : 'Belum tepat'}</b>${s.pil ? `<p data-tetap>${isiIstilah(s.bahas)}</p>` : `<div data-tetap>${langkah(s)}</div>`}</div>
+      ${sudah ? `<div class="lat-bahas ${ok ? 'ok' : 'no'}" role="status"><b>${ok ? 'Benar' : 'Belum tepat'}</b>${s.pil ? `<p data-tetap>${isiIstilah(bhs(s.bahas))}</p>` : `<div data-tetap>${langkah(s)}</div>`}</div>
         <button class="btn block" id="latLanjut">${sesi.i + 1 < n ? 'Soal berikutnya' : 'Lihat hasil'}</button>` : ''}</div>`;
-    el.querySelector('#latUdahan').onclick = () => { sesi = null; gambar(); };
+    // Menu latihan: kembali ke pilihan jenis latihan (sesi dihapus). Bila sudah ada jawaban, ketuk sekali lagi untuk memastikan.
+    const menu = el.querySelector('#latMenu');
+    menu.onclick = () => {
+      if (!sesi.jawab.length || menu.classList.contains('yakin')) { sesi = null; gambar(); window.scrollTo({ top: 0 }); return; }
+      menu.classList.add('yakin');
+      menu.querySelector('span').textContent = 'Ketuk lagi untuk keluar';
+      setTimeout(() => { if (menu.isConnected) { menu.classList.remove('yakin'); menu.querySelector('span').textContent = 'Menu latihan'; } }, 3000);
+    };
+    const ke = (k) => { if (k < 0 || k > sesi.jawab.length || k >= n) return; sesi.i = k; sesi.petunjuk = false; gambar(); };
+    el.querySelector('#latSebelum').onclick = () => ke(sesi.i - 1);
+    el.querySelector('.lat-titik').onclick = (e) => { const b = e.target.closest('[data-ke]'); if (b && !b.disabled) ke(+b.dataset.ke); };
     const jawab = (v) => { sesi.jawab[sesi.i] = v; gambar(); el.querySelector('#latLanjut')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
     el.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => jawab(+b.dataset.p); });
     const f = el.querySelector('#latHit');
@@ -266,7 +285,7 @@ export function pasangLatihan(el) {
         <p>${sesi.soal.length - salah.length} dari ${sesi.soal.length} jawaban benar</p>
         ${nilai > lama && lama ? '<p class="small muted">Nilai terbaik baru.</p>' : ''}
         <div class="lat-tombol"><button class="btn ghost" id="latGanti">Pilih jenis lain</button><button class="btn" id="latMulai">Latihan Lagi</button></div></div>
-      ${salah.length ? `<div class="card"><div class="card-title"><h3>Perlu dipelajari lagi</h3></div><div data-tetap>${salah.map((s) => `<div class="lat-ulas"><p>${esc(s.tanya)}</p>${s.data ? `<p class="small muted">${s.data.map(([k, v]) => `${esc(k)}: ${esc(v)}`).join(' · ')}</p>` : ''}<b>${esc(kunci(s))}</b>${s.pil ? `<p class="small muted">${isiIstilah(s.bahas)}</p>` : `<div class="small muted">${langkah(s)}</div>`}</div>`).join('')}</div></div>` : ''}`;
+      ${salah.length ? `<div class="card"><div class="card-title"><h3>Perlu dipelajari lagi</h3></div><div data-tetap>${salah.map((s) => `<div class="lat-ulas"><p>${esc(bhs(s.tanya))}</p>${s.data ? `<p class="small muted">${s.data.map(([k, v]) => `${esc(bhs(k))}: ${esc(bhs(v))}`).join(' · ')}</p>` : ''}<b>${esc(kunci(s))}</b>${s.pil ? `<p class="small muted">${isiIstilah(bhs(s.bahas))}</p>` : `<div class="small muted">${langkah(s)}</div>`}</div>`).join('')}</div></div>` : ''}`;
     el.querySelector('#latMulai').onclick = () => mulai(mode);
     el.querySelector('#latGanti').onclick = () => { sesi = null; gambar(); window.scrollTo({ top: 0 }); };
   };

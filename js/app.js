@@ -4,6 +4,7 @@ import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, gabungKantor, namaUnit } fro
 import { svgTangki, panelTabel, tandaViz, catatanViz, vizAwalAkhir } from './viz.js';
 import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
+import { pasangPembacaAngka } from './angka.js';
 import { bukaIstilah, htmlTerkait, htmlIstilah, pasangIstilah, tandaiIstilah } from './istilah.js';
 import { pasangLatihan } from './latihan.js';
 import { htmlAbjad, pasangAbjad } from './abjad.js';
@@ -27,11 +28,15 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.3.1';
+export const APP_VERSION = '3.3.2';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const I = {
+  kartuId: svg('<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16c.6-1.5 1.8-2.3 3.2-2.3s2.6.8 3.2 2.3M14.5 10h4M14.5 13.5h3"/>'),
+  bintang: svg('<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>'),
+  peta: svg('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
+  koin: svg('<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.2h3.7a1.8 1.8 0 0 1 0 3.6H10.6a1.8 1.8 0 0 0 0 3.6h3.9M12 7.5v1.7M12 16.4v1.6"/>'),
   x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
   pdf: svg('<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v3.5A1.5 1.5 0 0 0 15.5 8H19"/><path d="M9 12.5h6M9 16.5h3.5"/>'),
@@ -162,7 +167,11 @@ function sheet({ title, body, foot = '', onMount }) {
     if (!el.isConnected) return;
     lembarPergi(el);
     el.remove();
-    if (!root.children.length) document.body.style.overflow = '';
+    if (!root.children.length) {
+      document.body.style.overflow = '';
+      // pembaruan dari server yang tertahan selama lembar terbuka
+      if (S.gambarNanti) { S.gambarNanti = false; setTimeout(() => terapkanRemote(), 0); }
+    }
   };
   el.addEventListener('mousedown', (e) => { el._down = e.target; });
   el.addEventListener('click', (e) => {
@@ -576,6 +585,8 @@ function renderHitung() {
   $('#rMain').onclick = () => { const l = kolomBerikut(); if (l) keKolom(l.k); };
   $$('[data-bantu]', main()).forEach((b) => { b.onclick = () => bukaBantuan(b.dataset.bantu); });
   $('#btnContoh')?.addEventListener('click', isiContoh);
+  tandaiIstilah(main(), '.viz-cap');
+  pasangPembacaAngka(main(), () => S.tab === 'hitung' && !S.view);
   $('#btnContohSelesai')?.addEventListener('click', selesaiContoh);
   $('#btnPeriksa').onclick = bukaPeriksa;
   $('#btnReset').onclick = async () => {
@@ -639,7 +650,7 @@ function bukaBantuan(k) {
       ${b.awas ? `<div class="alert warn">${I.warn}<span>${b.awas}</span></div>` : ''}</div>
       ${htmlTerkait(k)}`,
     foot: '<button class="btn" data-close>Mengerti</button>',
-    onMount: (el) => el.classList.add('sheet-bantu'), // ikut tertutup oleh "Tutup semua" di pop-up istilah
+    onMount: (el) => { el.classList.add('sheet-bantu'); tandaiIstilah(el, '.bantu-isi'); }, // ikut tertutup oleh "Tutup semua" di pop-up istilah
   });
 }
 
@@ -738,9 +749,14 @@ function updateCalc() {
     if (tampakRibuan(v)) r.warn.unshift(`${k} "${String(v).trim()}" terbaca ${fmtRaw(parseNum(v))} ${u}. Bila titiknya pemisah ribuan, ketik ${String(v).trim().replace('.', '')} tanpa titik.`);
   }
   const fraksi = c.metode === 'fraksi';
-  $('#metodeHint').textContent = fraksi
-    ? 'V app = V tabel kalibrasi (level cm) + V tabel fraksi (sisa mm).'
-    : 'V app = V1 + (sisa mm ÷ 10) × (V2 − V1) — interpolasi linier antar baris cm.';
+  const mh = $('#metodeHint');
+  if (mh.dataset.m !== c.metode) { // ditulis ulang hanya saat metode berganti, agar istilah yang bisa diketuk tidak hilang saat mengetik
+    mh.dataset.m = c.metode;
+    mh.textContent = fraksi
+      ? 'V app = V tabel kalibrasi (level cm) + V tabel fraksi (sisa mm).'
+      : 'V app = V1 + (sisa mm ÷ 10) × (V2 − V1) — interpolasi linier antar baris cm.';
+    tandaiIstilah(mh, '#metodeHint');
+  }
   $('#wrapV2').classList.toggle('hidden', fraksi);
   $('#wrapVf').classList.toggle('hidden', !fraksi);
 
@@ -1065,6 +1081,16 @@ function cocokCari(q, isian) {
 const cariMassa = (mt) => [`${kgm(mt)} KGM`, `${fmt(mt, 3)} MT`];
 /** Baris rincian kartu: ikon kecil + teks. */
 const barisMeta = (ikon, isi, kelas = '') => (isi ? `<div class="it-meta ${kelas}">${ikon}<span>${isi}</span></div>` : '');
+/** Lencana tanggal di kiri kartu: nama hari, tanggal, bulan (bahasa aktif). Hari lebih mudah diingat daripada tanggal. */
+function lencanaTgl(iso) {
+  const d = iso && new Date(`${String(iso).slice(0, 10)}T12:00:00`);
+  if (!d || Number.isNaN(+d)) return '';
+  const loc = { en: 'en-GB', zh: 'zh-CN' }[bahasa()] || 'id-ID';
+  const hari = d.toLocaleDateString(loc, { weekday: 'short' }).replace('.', '');
+  const bln = d.toLocaleDateString(loc, { month: 'short' }).replace('.', '');
+  const libur = d.getDay() === 0 ? ' minggu' : '';
+  return `<div class="it-tgl${libur}" data-tetap title="${esc(d.toLocaleDateString(loc, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}"><small>${esc(hari)}</small><b>${d.getDate()}</b><small>${esc(bln)}</small></div>`;
+}
 /** Tinggi & suhu cairan di kartu sounding: membedakan sounding awal/akhir tangki yang sama sekilas. */
 function ukurSounding(s) {
   const h = s.hasil || {};
@@ -1084,7 +1110,7 @@ function renderList() {
     }
     el.innerHTML = list.map((s) => `
       <div class="item" data-id="${s.id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
-        <div class="item-head">
+        <div class="item-head ada-tgl">${lencanaTgl(s.waktu)}
           <div><div class="item-title">Tangki ${esc(s.noTangki)}</div>
             <div class="it-pt">${esc(s.perusahaan?.nama || '-')}</div>
             ${barisMeta(I.jam, esc(waktuPendek(s.waktu, s.tz)), 'utuh')}</div>
@@ -1110,7 +1136,7 @@ function renderList() {
       const tangki = semua.slice(0, 3).join(', ') + (semua.length > 3 ? ` +${semua.length - 3}` : '');
       return `<div class="item" data-id="${r.id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
         <div class="item-title item-nomor">${r.noBaPfp ? esc(r.noBaPfp).replace(/-/g, '\u2011').replace('/', '/<wbr>') : '<span class="badge badge-tunggu">Menunggu nomor BA</span>'}</div>
-        <div class="item-head">
+        <div class="item-head ada-tgl">${lencanaTgl(r.tglBaPfp)}
           <div><div class="it-pt">${esc(s0?.perusahaan?.nama || '-')}</div>
             ${barisMeta(I.kalender, esc(tglPanjang(r.tglBaPfp)))}
             ${barisMeta(I.tank, `Tangki ${esc(tangki)}`)}
@@ -1852,6 +1878,7 @@ async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = null) {
         const verifikasiLama = lama && lama !== kode ? [...(rec.verifikasiLama || []), lama] : rec.verifikasiLama;
         await db.put(store, { ...rec, verifikasi: { kode, h, ...(hx ? { hx } : {}) }, ...(verifikasiLama ? { verifikasiLama } : {}) });
         await loadAll();
+        gambarUlangDaftar(); // kode lama yang dicoret langsung berganti kode baru di kartu, tanpa memuat ulang aplikasi
       }
     }
     const url = tautanVerifikasi(kode);
@@ -1979,6 +2006,35 @@ const MASTER = {
   },
 };
 const MASTER_ORDER = ['pegawai', 'tangki', 'perusahaan', 'penggunaJasa'];
+/** Profil petugas sendiri selalu paling atas. */
+const urutMaster = (t, list) => (t === 'pegawai' ? [...list].sort((a, b) => (b.id === profil()?.id) - (a.id === profil()?.id)) : list);
+/** Warna lingkaran inisial: tetap untuk nama yang sama. */
+const warnaNama = (s = '') => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 6;
+const infoMk = (ikon, isi, kelas = '') => (isi ? `<span class="mk-i ${kelas}">${ikon}<span>${isi}</span></span>` : '');
+/** Kartu Data Master: kepala (lingkaran inisial/ikon, nama, keterangan), baris info berikon, tombol Ubah & Hapus. */
+function kartuMaster(t, r) {
+  const saya = t === 'pegawai' && r.id === profil()?.id;
+  const per = (id) => esc(byId(S.perusahaan, id)?.nama || '-');
+  const koma = (v) => esc(isNum(v) ? fmtRaw(v) : String(v ?? '').replace('.', ','));
+  const av = (nama) => `<span class="mk-av w${warnaNama(nama)}" aria-hidden="true">${esc(inisial(nama))}</span>`;
+  const ik = (ikon) => `<span class="mk-av mk-ik" aria-hidden="true">${ikon}</span>`;
+  const k = {
+    pegawai: () => [av(r.nama), esc(r.nama), esc(r.jabatan), [infoMk(I.kartuId, `NIP ${esc(nipSpasi(r.nip))}`, 'num'), infoMk(I.bintang, `${esc(pangkatDari(r.gol))} (${esc(r.gol)})`), infoMk(I.gedung, esc(labelKantor(byId(S.kantor, r.kantorId))))]],
+    perusahaan: () => [ik(I.gedung), esc(r.nama), `NPWP <span class="num">${esc(formatNpwp(r.npwp))}</span>`, [infoMk(I.peta, esc(r.alamat)), r.nitku ? infoMk(I.kartuId, `NITKU ${esc(r.nitku)}`, 'num') : '', infoMk(I.orang, `${S.penggunaJasa.filter((p) => p.perusahaanId === r.id).length} pengguna jasa`)]],
+    penggunaJasa: () => [av(r.nama), esc(r.nama), esc(r.jabatan), [infoMk(I.gedung, per(r.perusahaanId))]],
+    tangki: () => [ik(I.tank), `Tangki ${esc(r.nomor)}`, per(r.perusahaanId), [infoMk(I.peta, esc(r.lokasi || '')),
+      `<span class="mk-angka"><span>${I.suhu}<b class="num">${koma(r.suhuKalibrasi)} °C</b><small>Suhu kalibrasi</small></span><span>${I.tinggi}<b class="num">${koma(r.tinggiMeja)} mm</b><small>Tinggi meja</small></span><span>${I.table}<b class="num">${koma(r.muai)}</b><small>Muai /°C</small></span></span>`,
+      infoMk(I.table, r.metode === 'fraksi' ? 'Metode Fraksi' : 'Metode Interpolasi')]],
+  }[t]();
+  const [ava, nama, ket, info] = k;
+  return `<div class="item mk mk-${t}${saya ? ' mk-saya' : ''}" data-id="${r.id}">
+    <div class="mk-kepala">${ava}<div class="mk-nama"><b>${nama}</b><span>${ket}</span></div>${saya ? `<span class="mk-lencana">${I.check}Profil saya</span>` : ''}</div>
+    <div class="mk-info">${info.join('')}</div>
+    <div class="item-actions">
+      <button class="btn sm secondary" data-a="edit" data-id="${r.id}">${I.edit} Ubah</button>
+      ${saya ? '<span class="tiny muted mk-kunci">Profil tidak bisa dihapus</span>' : `<button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="Hapus">${I.trash}</button>`}
+    </div></div>`;
+}
 const MASTER_IKON = { pegawai: I.lencana, tangki: I.tank, perusahaan: I.gedung, penggunaJasa: I.orang };
 
 function renderMaster() {
@@ -1991,12 +2047,7 @@ function renderMaster() {
     </div>
     ${t === 'tangki' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data tetap tangki (suhu kalibrasi, tinggi meja, koefisien muai) agar tidak perlu diketik ulang.</p>' : ''}
     ${list.length > 8 ? `<input class="input search" id="qM" type="search" placeholder="Cari ${m.label.toLowerCase()}…" value="${esc(S.qMaster)}">` : ''}
-    <div id="mList">${list.length ? list.map((r) => `
-      <div class="item"><div class="item-head"><div><div class="item-title">${m.title(r)}</div><div class="item-sub">${m.sub(r)}</div></div></div>
-        <div class="item-actions">
-          <button class="btn sm secondary" data-a="edit" data-id="${r.id}">${I.edit} Ubah</button>
-          ${t === 'pegawai' && r.id === profil()?.id ? '' : `<button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="Hapus">${I.trash}</button>`}
-        </div></div>`).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p></div>`}</div>`;
+    <div id="mList">${list.length ? urutMaster(t, list).map((r) => kartuMaster(t, r)).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p></div>`}</div>`;
   $('#segMaster').onclick = (e) => {
     const b = e.target.closest('button[data-t]');
     if (!b || b.dataset.t === S.masterTab) return;
@@ -2009,7 +2060,7 @@ function renderMaster() {
     const saring = () => {
       const q = S.qMaster.trim().toLowerCase();
       let n = 0;
-      $$('#mList .item').forEach((e) => { const ok = !q || cocokCari(q, [$('.item-head', e).innerText || $('.item-head', e).textContent]); e.classList.toggle('hidden', !ok); n += ok; });
+      $$('#mList .item').forEach((e) => { const ok = !q || cocokCari(q, [$('.mk-kepala', e).textContent, $('.mk-info', e).textContent]); e.classList.toggle('hidden', !ok); n += ok; });
       $('#mKosong')?.remove();
       if (!n) $('#mList').insertAdjacentHTML('beforeend', '<p class="muted" id="mKosong" style="text-align:center;padding:24px">Tidak ada hasil pencarian.</p>');
     };
@@ -2123,6 +2174,34 @@ const htmlCekKeaslian = (ket) => `<a class="card pd-link pd-utama" href="lihat.h
 const htmlPilihBahasa = () => `<div class="seg" id="segBahasa" role="group" aria-label="Bahasa">${BAHASA.map(([v, l]) => `<button type="button" data-v="${v}" lang="${v}" class="${bahasa() === v ? 'active' : ''}">${l}</button>`).join('')}</div>`;
 const gantiBahasa = async (v) => { setBahasa(v); await db.kvSet('bahasa', v); };
 
+// ------------------------------------------------------------------ cadangan
+// Selain data utama (db.exportAll): isian yang belum disimpan & kebiasaan di perangkat ini.
+// Sengaja TIDAK ikut: PIN (file cadangan bisa dibagikan; PIN 6 angka mudah ditebak dari sidiknya), sidik jari/Face ID
+// (terikat perangkat), identitas akun & antrean server (dipulihkan dari akun saat login).
+const kunciLokalCadangan = () => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'latihanTerbaik', 'latihanTerbaik-teori', 'latihanTerbaik-hitungan', 'installTutup',
+  ...Object.keys(localStorage).filter((k) => k.startsWith('drafMaster:'))];
+async function buatCadangan() {
+  const data = await db.exportAll();
+  data.versi = 2;
+  data.lokal = {};
+  for (const k of kunciLokalCadangan()) { const v = localStorage.getItem(k); if (v !== null) data.lokal[k] = v; }
+  data.bahasa = bahasa();
+  data.jumlah = Object.fromEntries(Object.entries(data.data).map(([k, v]) => [k, v.length])); // untuk dibaca manusia
+  return data;
+}
+/** Ganti semua: isian lokal ikut diganti. Gabung: hanya mengisi yang belum ada di perangkat ini. */
+async function pulihkanTambahan(json, ganti) {
+  const lokal = json?.lokal && typeof json.lokal === 'object' ? json.lokal : {};
+  const boleh = (k) => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'installTutup'].includes(k) || /^latihanTerbaik(-teori|-hitungan)?$/.test(k) || /^drafMaster:\w+:[\w-]+$/.test(k);
+  for (const [k, v] of Object.entries(lokal)) {
+    if (!boleh(k) || typeof v !== 'string') continue;
+    if (/^latihanTerbaik/.test(k)) { if (+v > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, v); continue; } // nilai terbaik: ambil yang tertinggi
+    if (ganti || localStorage.getItem(k) === null) try { localStorage.setItem(k, v); } catch { /* penuh */ }
+  }
+  if (lokal[CALC_KEY] && ganti) S.calc = loadDraft() || S.calc;
+  if (ganti && BAHASA.some(([b]) => b === json.bahasa) && json.bahasa !== bahasa()) await gantiBahasa(json.bahasa);
+}
+
 // ================================================================== SETELAN
 /** Dua huruf awal nama untuk lingkaran profil ("Budi Santoso" → "BS"). */
 const inisial = (nama = '') => nama.split(/\s+/).filter((x) => /^\p{L}/u.test(x)).slice(0, 2).map((x) => x[0]).join('').toUpperCase() || '?';
@@ -2235,6 +2314,7 @@ function renderSetelan() {
     <div class="card">
       <div class="card-title"><h3>Cadangan Data</h3></div>
       <p class="small muted" style="margin:0 0 10px">${S.akun?.email ? 'Data sudah tersimpan di cloud akun Anda. Cadangan berguna sebagai salinan tambahan.' : 'Data hanya tersimpan di perangkat ini. Buat cadangan secara berkala, atau untuk memindahkan data ke HP lain.'}</p>
+      <p class="tiny muted" style="margin:0 0 10px">Berisi sounding, laporan BA, data master, setelan, bahasa, isian yang belum disimpan (kalkulator, draf BA & data master), centang Daftar Periksa, dan nilai Latihan. PIN dan sidik jari tidak ikut demi keamanan.</p>
       <div class="grid g2">
         <button class="btn secondary" id="btnBackup">${I.download} Cadangkan</button>
         <label class="btn ghost" for="fileRestore">${I.upload} Pulihkan</label>
@@ -2314,9 +2394,9 @@ function renderSetelan() {
   });
 
   $('#btnBackup').onclick = async () => {
-    const data = await db.exportAll();
+    const data = await buatCadangan();
     const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
-    const name = `cadangan-sounding-${todayIso()}.json`;
+    const name = `cadangan-smarts-${todayIso()}.json`;
     const file = new File([blob], name, { type: 'application/json' });
     if (navigator.canShare?.({ files: [file] }) && /android|iphone|ipad/i.test(navigator.userAgent)) {
       try { await navigator.share({ files: [file], title: 'Cadangan SMARTS' }); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -2332,6 +2412,7 @@ function renderSetelan() {
       const json = JSON.parse(await file.text());
       const replace = await confirmBox('Ganti semua data di perangkat ini dengan isi cadangan? Pilih "Batal" untuk menggabungkan.', { ok: 'Ganti Semua' });
       const n = await db.importAll(json, { replace });
+      await pulihkanTambahan(json, replace);
       if (replace) S.settings = { ...DEFAULT_SETTINGS, ...(await db.kvGet('settings')) };
       await loadAll();
       applyTheme();
@@ -2587,6 +2668,7 @@ function renderOnboarding() {
     try {
       const json = JSON.parse(await e.target.files[0].text());
       await db.importAll(json, { replace: true });
+      await pulihkanTambahan(json, true);
       S.settings = { ...DEFAULT_SETTINGS, ...(await db.kvGet('settings')), onboarded: true };
       await db.kvSet('settings', S.settings);
       await loadAll();
@@ -2628,7 +2710,7 @@ function renderIsiPanduan() {
   try { if (!S.calc.contoh) tinggi = hitung(calcInput(S.calc), S.settings.opts).tinggiTerkoreksiMm ?? null; } catch { /* kalkulator kosong */ }
   el.innerHTML = htmlPanduan({ tinggi });
   pasangPanduan(el);
-  if (bahasa() === 'id') tandaiIstilah(el); // isi istilah hanya berbahasa Indonesia, dan tombolnya memecah kalimat yang diterjemahkan
+  tandaiIstilah(el); // bahasa lain: ditandai sesudah teksnya diterjemahkan
   pasangAsisten(el);
 }
 /**
@@ -3686,10 +3768,17 @@ function updateStatusSinkron() {
     : st.tertunda ? `Mengirim ${st.tertunda} perubahan…` : 'Tersinkron dengan cloud';
 }
 
+/** Kartu di tab Laporan digambar ulang di tempat (juga saat ada lembar terbuka di atasnya); posisi gulir tetap. */
+function gambarUlangDaftar() {
+  if (S.tab !== 'data' || S.view || !$('#list') || !['sounding', 'laporan'].includes(S.dataTab)) return;
+  const y = scrollY;
+  renderList();
+  window.scrollTo({ top: y, behavior: 'instant' });
+}
 const terapkanRemote = debounce(async () => {
   await loadAll();
   if (!S.akunSiap || S.akunDitolak) return;
-  if ($('#sheet-root').children.length || S.view) return;
+  if ($('#sheet-root').children.length || S.view) { S.gambarNanti = true; gambarUlangDaftar(); return; }
   if (S.diWajibPin) { if (!(await perluPin())) lanjutApp(); return; }
   if (S.diOnboarding && S.pegawai.length) { S.diOnboarding = false; go('hitung'); return; }
   if (S.tab === 'data') renderData();

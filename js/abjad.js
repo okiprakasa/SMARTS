@@ -1,54 +1,112 @@
-// Daftar panjang yang dikelompokkan per huruf, dengan bilah A–Z di kanan (ketuk atau geser untuk melompat).
+// Daftar panjang yang dikelompokkan per huruf, dengan bilah A–Z mendatar yang menempel di atas daftar.
+// Ketuk huruf untuk melompat, atau geser jari di sepanjang bilah: huruf di bawah jari membesar dan daftar langsung mengikuti.
 // Dipakai Istilah (menggulir halaman) dan pemilih kantor (menggulir lembar).
 import { esc } from './util.js';
 
-const huruf = (s) => { const c = String(s).trim().charAt(0).toUpperCase(); return c >= 'A' && c <= 'Z' ? c : '#'; };
+const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+// Huruf awal pinyin aksara Cina: aksara pertama setiap huruf menurut urutan pinyin (tidak ada I, U, V).
+const PINYIN = [['A', '阿'], ['B', '芭'], ['C', '擦'], ['D', '搭'], ['E', '蛾'], ['F', '发'], ['G', '噶'], ['H', '哈'], ['J', '击'], ['K', '喀'], ['L', '垃'], ['M', '妈'],
+  ['N', '拿'], ['O', '哦'], ['P', '啪'], ['Q', '期'], ['R', '然'], ['S', '撒'], ['T', '塌'], ['W', '挖'], ['X', '昔'], ['Y', '压'], ['Z', '匝']];
+let kolZh = null;
+const huruf = (s) => {
+  const c = String(s).trim().charAt(0);
+  const l = c.normalize('NFD').charAt(0).toUpperCase();
+  if (l >= 'A' && l <= 'Z') return l;
+  if (/\p{Script=Han}/u.test(c)) {
+    kolZh ||= new Intl.Collator('zh-u-co-pinyin');
+    let h = '#';
+    for (const [x, batas] of PINYIN) { if (kolZh.compare(c, batas) >= 0) h = x; else break; }
+    return h;
+  }
+  return '#';
+};
 
 /** daftar sudah urut abjad. nama(x) = teks penentu hurufnya; baris(x) = HTML satu baris. */
 export function htmlAbjad(daftar, nama, baris) {
   const kel = new Map();
   for (const x of daftar) { const h = huruf(nama(x)); if (!kel.has(h)) kel.set(h, []); kel.get(h).push(x); }
-  const ada = [...kel.keys()];
-  return `<div class="abj" data-tetap><div class="abj-isi">${ada.map((h) => `<section class="abj-kel" data-kel="${h}"><h4>${h}</h4><div class="abj-baris">${kel.get(h).map(baris).join('')}</div></section>`).join('')}</div>
-    ${ada.length > 3 ? `<nav class="abj-rel" aria-label="Lompat ke abjad">${ada.map((h) => `<button type="button" data-h="${esc(h)}" aria-label="${esc(h)}"><span>${esc(h)}</span></button>`).join('')}</nav>` : ''}</div>`;
+  // urutan kelompok mengikuti A–Z (pinyin bisa membuat urutan daftar sedikit berbeda dari huruf Latin)
+  const ada = [...AZ, '#'].filter((h) => kel.has(h));
+  const isi = ada.map((h) => `<section class="abj-kel" data-kel="${h}"><h4><span class="abj-hrf">${h}</span><small>${kel.get(h).length}</small></h4><div class="abj-baris">${kel.get(h).map(baris).join('')}</div></section>`).join('');
+  if (ada.length <= 3) return `<div class="abj" data-tetap><div class="abj-isi">${isi}</div></div>`;
+  const bilah = [...AZ, ...(kel.has('#') ? ['#'] : [])].map((h) => (kel.has(h)
+    ? `<button type="button" data-h="${esc(h)}" aria-label="${esc(h)}, ${kel.get(h).length}"><span>${esc(h)}</span></button>`
+    : `<button type="button" class="kosong" tabindex="-1" aria-hidden="true" disabled><span>${esc(h)}</span></button>`)).join('');
+  return `<div class="abj" data-tetap>
+    <nav class="abj-pita" aria-label="Lompat ke abjad"><div class="abj-rel"><i class="abj-sorot" aria-hidden="true"></i>${bilah}</div>
+      <div class="abj-gel" aria-hidden="true"><b></b><small></small></div></nav>
+    <div class="abj-isi">${isi}</div></div>`;
 }
 
 /** Pasang setelah htmlAbjad digambar. Panggil ulang setiap kali daftarnya digambar ulang. */
 export function pasangAbjad(wadah) {
-  const rel = wadah.querySelector('.abj-rel');
-  if (!rel) return;
+  const pita = wadah.querySelector('.abj-pita');
+  if (!pita) return;
+  const rel = pita.querySelector('.abj-rel');
+  const sorot = rel.querySelector('.abj-sorot');
+  const gel = pita.querySelector('.abj-gel');
+  const tombol = [...rel.querySelectorAll('button[data-h]')];
   const kel = [...wadah.querySelectorAll('.abj-kel')];
-  const tandai = (h) => rel.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.h === h));
+  const jumlah = Object.fromEntries(kel.map((k) => [k.dataset.kel, k.querySelectorAll('.abj-baris > *').length]));
+
   let kini = '';
+  const tandai = (h) => {
+    const b = tombol.find((x) => x.dataset.h === h);
+    tombol.forEach((x) => { x.classList.toggle('active', x === b); if (x === b) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
+    if (!b) return;
+    sorot.style.transform = `translateX(${b.offsetLeft + b.offsetWidth / 2}px)`;
+    sorot.classList.add('ada');
+  };
   const lompat = (h) => {
     if (!h || h === kini) return;
     kini = h;
     tandai(h);
-    navigator.vibrate?.(5);
+    navigator.vibrate?.(4);
     kel.find((k) => k.dataset.kel === h)?.scrollIntoView({ block: 'start', behavior: 'instant' });
   };
-  // geser jari di sepanjang bilah: huruf di bawah jari langsung dituju
+
+  // geser jari: huruf terdekat yang ada isinya (huruf pudar dilewati); hurufnya tampil besar di tengah layar
   let geser = false;
   const dariTitik = (e) => {
     const r = rel.getBoundingClientRect();
-    return document.elementFromPoint(r.left + r.width / 2, e.clientY)?.closest('.abj-rel button')?.dataset.h;
+    const x = Math.min(Math.max(e.clientX, r.left), r.right - 1);
+    let dekat = null; let jarak = Infinity;
+    for (const b of tombol) { const q = b.getBoundingClientRect(); const d = Math.abs(q.left + q.width / 2 - x); if (d < jarak) { jarak = d; dekat = b; } }
+    return dekat;
   };
-  rel.addEventListener('pointerdown', (e) => { geser = true; kini = ''; rel.setPointerCapture(e.pointerId); rel.classList.add('geser'); lompat(dariTitik(e)); e.preventDefault(); });
-  rel.addEventListener('pointermove', (e) => { if (geser) lompat(dariTitik(e)); });
-  const lepas = () => { geser = false; rel.classList.remove('geser'); };
+  const tunjuk = (e) => {
+    const b = dariTitik(e);
+    if (!b) return;
+    const h = b.dataset.h;
+    gel.querySelector('b').textContent = h;
+    gel.querySelector('small').textContent = jumlah[h] ?? '';
+    lompat(h);
+  };
+  rel.addEventListener('pointerdown', (e) => {
+    if (e.button > 0) return;
+    geser = true; kini = '';
+    rel.setPointerCapture(e.pointerId);
+    pita.classList.add('geser');
+    tunjuk(e);
+    e.preventDefault();
+  });
+  rel.addEventListener('pointermove', (e) => { if (geser) tunjuk(e); });
+  const lepas = () => { if (!geser) return; geser = false; pita.classList.remove('geser'); };
   rel.addEventListener('pointerup', lepas);
   rel.addEventListener('pointercancel', lepas);
-  rel.addEventListener('click', (e) => { if (e.detail === 0) { kini = ''; lompat(e.target.closest('button')?.dataset.h); } }); // papan ketik & pembaca layar
+  rel.addEventListener('click', (e) => { if (e.detail === 0) { kini = ''; lompat(e.target.closest('button[data-h]')?.dataset.h); } }); // papan ketik & pembaca layar
 
   // huruf yang sedang terlihat ikut ditandai saat digulir
   const ikuti = () => {
-    if (!rel.isConnected) { document.removeEventListener('scroll', ikuti, true); return; }
+    if (!rel.isConnected) { document.removeEventListener('scroll', ikuti, true); removeEventListener('resize', ikuti); return; }
     if (geser) return;
-    const batas = rel.getBoundingClientRect().top + 12;
+    const batas = pita.getBoundingClientRect().bottom + 24;
     let h = kel[0].dataset.kel;
     for (const k of kel) if (k.getBoundingClientRect().top <= batas) h = k.dataset.kel; else break;
+    kini = h;
     tandai(h);
   };
   document.addEventListener('scroll', ikuti, { capture: true, passive: true });
-  ikuti();
+  addEventListener('resize', ikuti, { passive: true });
+  requestAnimationFrame(ikuti);
 }

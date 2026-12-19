@@ -4,6 +4,19 @@
 // Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
 
 export const RIWAYAT = [
+  { v: '3.3.2', tgl: '2026-12-20', poin: [
+    'Istilah kini mengikuti bahasa pilihan (Indonesia, English, 中文): isi pop-up bertingkat, daftar Istilah, dan kata yang bisa diketuk di Panduan, penjelasan "?" dan Kalkulator.',
+    'Latihan kini tersedia dalam bahasa Inggris dan Mandarin, termasuk pembahasannya.',
+    'Latihan: tombol Sebelumnya untuk melihat ulang soal yang sudah dijawab, titik kemajuan (hijau benar, merah salah) yang bisa diketuk, dan tombol Menu latihan untuk kembali ke pilihan jenis latihan.',
+    'Navigasi abjad Istilah dan pemilih kantor dirancang ulang: bilah A–Z mendatar yang menempel di atas daftar, bisa diketuk atau digeser dengan jari, dengan huruf besar yang muncul di atas jari. Bahasa Mandarin dikelompokkan menurut pinyin.',
+    'Kalkulator: pembaca angka di bawah kolom yang sedang diisi membacakan ulang angka Anda (ribuan dan desimal dibedakan warnanya). Bila ketikan meragukan seperti 12.345, tinggal pilih "ribuan" atau "desimal".',
+    'Kolom Tinggi Cairan dan Suhu Cairan kini sejajar walaupun judulnya turun ke dua baris.',
+    'Perbaikan: kode cek yang tercoret ("Kode lama, cetak ulang") langsung berganti kode baru setelah dicetak ulang, tanpa perlu menarik layar untuk memuat ulang. Data dari server yang masuk saat lembar terbuka juga langsung tampil begitu lembarnya ditutup.',
+    'Kartu Sounding dan Laporan BA punya lencana tanggal di kiri dengan nama hari, karena hari sering lebih mudah diingat daripada tanggal.',
+    'Data Master dirancang ulang: kartu berwarna dengan inisial atau ikon, baris keterangan berikon, dan data tangki dalam kotak angka. Profil Anda selalu paling atas dan diberi warna berbeda.',
+    'Cadangan Data kini juga menyimpan bahasa, isian kalkulator yang belum disimpan, draf Laporan BA dan Data Master, centang Daftar Periksa, dan nilai Latihan. PIN dan sidik jari sengaja tidak ikut demi keamanan.',
+    'Kolom pencarian lebih ringan: tulisan petunjuknya lebih kecil dan ada ikon kaca pembesar.',
+  ] },
   { v: '3.3.1', tgl: '2026-12-19', poin: [
     'Perbaikan: PIN tidak bisa dibuat dan muncul "Belum tersambung ke server" padahal HP sedang online.',
     'Halaman Buat PIN kini muat satu layar, tidak perlu digulir.',

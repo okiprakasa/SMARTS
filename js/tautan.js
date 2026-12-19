@@ -57,8 +57,28 @@ export const jsonLaporan = (s, { bulat = false } = {}) => JSON.stringify(kemas(s
 /** Kebalikan jsonLaporan. */
 export const dariJsonLaporan = (json) => bongkar(JSON.parse(json));
 
-/** Ringkasan Laporan BA (BA-PFP & BA-PCB) untuk verifikasi: objek {t:'ba', ...} dalam JSON. */
-export function jsonBa(r, { lengkap = false } = {}) {
+/** Rincian yang hanya diperlukan untuk mencetak ulang PDF BA dari halaman verifikasi (lihat dariJsonBa). */
+function rincianCetak(r, s0, jenisDiBa) {
+  const pr = s0.perusahaan || {};
+  const ukur = (s) => (s ? [n(s.hasil?.suhuRata), n(s.hasil?.tinggiRata), n(s.input?.density), n(s.hasil?.vApp)] : null);
+  return {
+    al: pr.alamat || '', ni: pr.nitku || '', kw: r.kantor?.kanwil || '', lb: r.lokasiBa || '', bf: r.bentuk || '',
+    wa: r.waktuAju || '', tz: r.tzAju || '',
+    pg: [s0.pegawai, r.petugas2].filter(Boolean).map((p) => [p.pangkat || '', p.gol || '', p.jabatan || '']),
+    tk: r.pairs.map((p) => {
+      const s = p.awal || p.akhir || {};
+      const beda = s.pegawai && s.pegawai.nip !== s0.pegawai?.nip;
+      return { d: [n(s.input?.suhuKalibrasi), n(s.input?.tinggiMeja)], a: ukur(p.awal), b: ukur(p.akhir), ...(beda ? { g: [s.pegawai.nama || '', s.pegawai.nip || ''] } : {}) };
+    }),
+    ...(jenisDiBa === undefined ? {} : { jb: !!jenisDiBa }),
+  };
+}
+
+/**
+ * Ringkasan Laporan BA (BA-PFP & BA-PCB) untuk verifikasi: objek {t:'ba', ...} dalam JSON.
+ * lengkap=true menambah rincian cetak ulang (x); dilewati bila datanya terlalu besar untuk aturan server (8.000 huruf).
+ */
+export function jsonBa(r, { lengkap = false, jenisDiBa } = {}) {
   const s0 = r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
   const pr = s0.perusahaan || {};
   const pj = s0.penggunaJasa || {};
@@ -66,7 +86,7 @@ export function jsonBa(r, { lengkap = false } = {}) {
   const petugas = [s0.pegawai, r.petugas2].filter(Boolean).map((p) => ({ nama: p.nama || '', nip: p.nip || '' }));
   const saksi = [{ nama: pj.nama || '', jabatan: pj.jabatan || '', perusahaan: pr.nama || '' }];
   if (r.saksi2) saksi.push({ nama: r.saksi2.nama || '', jabatan: r.saksi2.jabatan || '', perusahaan: r.saksi2.perusahaan || '' });
-  return JSON.stringify({
+  const dasar = {
     t: 'ba', v: 1,
     noPfp: r.noBaPfp || '', tglPfp: r.tglBaPfp || '', noPcb: r.noBaPcb || '', tglPcb: r.tglBaPcb || '',
     form3d: r.form3d || '', instruksi: r.noInstruksi || '', kantor: r.kantor?.kantor || '',
@@ -76,7 +96,34 @@ export function jsonBa(r, { lengkap = false } = {}) {
     petugas, saksi,
     // setelan pembulatan sounding yang dipakai (tidak ikut sidik)
     ...(lengkap ? { bulat: [...new Set(r.pairs.flatMap((p) => [p.awal, p.akhir]).filter((x) => x?.opts).map((x) => teksPembulatan(x.opts)))] } : {}),
-  });
+  };
+  if (!lengkap) return JSON.stringify(dasar);
+  const penuh = JSON.stringify({ ...dasar, x: rincianCetak(r, s0, jenisDiBa) });
+  return penuh.length < 7900 ? penuh : JSON.stringify(dasar);
+}
+
+/** Susun kembali laporan BA dari data verifikasi agar PDF-nya bisa dicetak. null bila rinciannya tidak ada (terbit sebelum v2.10). */
+export function dariJsonBa(b) {
+  const x = b?.x;
+  if (!x) return null;
+  const orang = b.petugas.map((p, i) => ({ ...p, pangkat: x.pg[i]?.[0], gol: x.pg[i]?.[1], jabatan: x.pg[i]?.[2] }));
+  const [sk1 = {}, sk2] = b.saksi;
+  const dasar = {
+    lokasi: b.lokasi, perusahaan: { ...b.eksportir, alamat: x.al, nitku: x.ni },
+    penggunaJasa: { nama: sk1.nama, jabatan: sk1.jabatan },
+  };
+  const sounding = (r, u, t, i) => (r && u ? {
+    ...dasar, noTangki: t.no, waktu: r.w, tz: r.tz, pegawai: i.g ? { nama: i.g[0], nip: i.g[1] } : orang[0],
+    input: { suhuKalibrasi: num(i.d[0]), tinggiMeja: num(i.d[1]), density: num(u[2]) },
+    hasil: { suhuRata: num(u[0]), tinggiRata: num(u[1]), vApp: num(u[3]), massaMT: num(r.mt) },
+  } : null);
+  return {
+    noBaPfp: b.noPfp, tglBaPfp: b.tglPfp, noBaPcb: b.noPcb, tglBaPcb: b.tglPcb, form3d: b.form3d, noInstruksi: b.instruksi,
+    kantor: { kantor: b.kantor, kanwil: x.kw }, lokasiBa: x.lb, sarkut: b.sarkut, produk: b.produk, bentuk: x.bf,
+    jumlahContoh: b.jumlahContoh, waktuAju: x.wa, tzAju: x.tz, totalMT: num(b.totalMT),
+    petugas2: orang[1] || null, saksi2: sk2 || null, jenisBarangDiBa: !!x.jb,
+    pairs: b.tangki.map((t, k) => ({ awal: sounding(t.awal, x.tk[k].a, t, x.tk[k]), akhir: sounding(t.akhir, x.tk[k].b, t, x.tk[k]), hasilMT: num(t.mt) })),
+  };
 }
 
 // ------------------------------------------------------------ kode verifikasi

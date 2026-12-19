@@ -1,16 +1,24 @@
 // Halaman laporan web yang dibuka dari QR Code Laporan Hitung (lihat.html#kode).
-import { bacaKode, dariJsonLaporan, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
+import { bacaKode, dariJsonLaporan, dariJsonBa, tautanVerifikasi, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
+import { pdfLaporanHitung, pdfLaporanBa, namaFile } from './reports.js';
 import { fmt, fmtRaw, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
 const isi = document.getElementById('isi');
 const m3 = (v) => `${fmt(v, 3)} m`;
 const liter = (v) => `${fmt(v, 3, true)} L`;
-const ada = (v) => v !== undefined && v !== null && v !== '' && !(typeof v === 'number' && Number.isNaN(v));
+const ada = (v) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length) && !(typeof v === 'number' && Number.isNaN(v));
+
+// angka dan satuannya tidak boleh terpisah baris
+const rapat = (t) => String(t).replace(/ (?=(?:mm|m|°C|L|KL|MT|KGM|MT\/KL|WIB|WITA|WIT)(?![\w]))/g, '\u00a0');
+/** Isi sel: teks, atau larik teks (satu baris per butir). */
+const sel = (v) => (Array.isArray(v) ? v.map((t) => `<span class="baris2">${esc(rapat(t))}</span>`).join('') : esc(rapat(v)));
+const mtKgm = (v) => (Number.isFinite(v) ? [`${fmt(v, 3)} MT`, `${kgm(v)} KGM`] : '');
+const bacaan = (nilai, nama, satuan) => nilai.map((v, i) => (Number.isFinite(v) ? `${nama[i]}: ${fmtRaw(v)} ${satuan}` : '')).filter(Boolean);
 
 function baris(rows) {
   return `<table class="detail">${rows.filter((r) => ada(r[1])).map(([l, v, kuat]) =>
-    `<tr${kuat ? ' class="total"' : ''}><td>${esc(l)}</td><td class="num">${esc(v)}</td></tr>`).join('')}</table>`;
+    `<tr${kuat ? ' class="total"' : ''}><td>${esc(l)}</td><td class="num">${sel(v)}</td></tr>`).join('')}</table>`;
 }
 const kartu = (judul, html) => `<section class="card"><div class="card-title"><h3>${esc(judul)}</h3></div>${html}</section>`;
 
@@ -18,16 +26,14 @@ function tampilkan(s, status = '') {
   const i = s.input;
   const h = s.hasil;
   const fraksi = i.metode === 'fraksi';
-  const tinggiList = i.tinggi.filter(Number.isFinite).map(fmtRaw).join(' / ');
-  const suhuList = i.suhu.filter(Number.isFinite).map(fmtRaw).join(' / ');
   const g = s.pegawai;
   document.title = `Laporan Hitung Tangki ${s.noTangki} — SMARTS`;
 
   isi.innerHTML = `${status}
     <section class="lihat-hero">
       <div class="lihat-label">Hasil Akhir Muatan</div>
-      <div class="lihat-nilai num">${esc(kgm(h.massaMT))} KGM</div>
-      <div class="lihat-sub num">${esc(fmt(h.massaMT, 3))} MT · ${esc(fmt(h.volumeKL, 3))} KL</div>
+      <div class="lihat-nilai num">${esc(fmt(h.massaMT, 3))} MT</div>
+      <div class="lihat-sub num">${esc(kgm(h.massaMT))} KGM · ${esc(fmt(h.volumeKL, 3))} KL</div>
       <div class="lihat-meta">Tangki <b>${esc(s.noTangki)}</b> · ${esc(s.perusahaan.nama || '-')}</div>
     </section>
 
@@ -43,9 +49,9 @@ function tampilkan(s, status = '') {
 
     ${kartu('Data Lapangan', baris([
       ['Tinggi Cairan', `${m3(h.tinggiRata / 1000)}`],
-      ['Bacaan Tinggi (simplo/duplo/triplo)', tinggiList ? `${tinggiList} mm` : ''],
+      ['Bacaan Tinggi', bacaan(i.tinggi, ['Simplo', 'Duplo', 'Triplo'], 'mm')],
       ['Suhu Cairan', `${fmtRaw(h.suhuRata)} °C`],
-      ['Suhu (atas/tengah/bawah)', suhuList ? `${suhuList} °C` : ''],
+      ['Bacaan Suhu', bacaan(i.suhu, ['Atas', 'Tengah', 'Bawah'], '°C')],
     ]))}
 
     ${kartu('Data Tangki', baris([
@@ -72,7 +78,7 @@ function tampilkan(s, status = '') {
       ['Faktor Koreksi Tangki', Number.isFinite(h.faktorKoreksi) ? fmtRaw(Number(h.faktorKoreksi.toPrecision(12))) : ''],
       ['Volume Obs', liter(h.vObs)],
       ['Volume', `${fmt(h.volumeKL, 3)} KL`],
-      ['Hasil Akhir Muatan', `${fmt(h.massaMT, 3)} MT (${kgm(h.massaMT)} KGM)`, true],
+      ['Hasil Akhir Muatan', mtKgm(h.massaMT), true],
     ]))}
 
     ${s.opts ? kartu('Pembulatan yang Dipakai', `<p class="small" style="margin:0">${esc(teksPembulatan(s.opts))}</p>`) : ''}
@@ -97,13 +103,12 @@ function tampilkan(s, status = '') {
 /** Ringkasan Laporan BA (BA-PFP & BA-PCB) dari data verifikasi. */
 function tampilkanBa(b, status = '') {
   document.title = `${b.noPfp} — SMARTS`;
-  const mtKgm = (v) => (Number.isFinite(v) ? `${fmt(v, 3)} MT (${kgm(v)} KGM)` : '');
-  const sn = (x) => (x ? `${x.w ? waktuPendek(x.w, x.tz) + ' · ' : ''}${mtKgm(x.mt)}` : 'Kosong (0 MT)');
+  const sn = (x) => (x ? [x.w ? waktuPendek(x.w, x.tz) : '', ...mtKgm(x.mt)].filter(Boolean) : 'Kosong (0 MT)');
   isi.innerHTML = `${status}
     <section class="lihat-hero">
       <div class="lihat-label">Jumlah Barang</div>
-      <div class="lihat-nilai num">${esc(kgm(b.totalMT))} KGM</div>
-      <div class="lihat-sub num">${esc(fmt(b.totalMT, 3))} MT · ${b.tangki.length} tangki</div>
+      <div class="lihat-nilai num">${esc(fmt(b.totalMT, 3))} MT</div>
+      <div class="lihat-sub num">${esc(kgm(b.totalMT))} KGM · ${b.tangki.length} tangki</div>
       <div class="lihat-meta">${esc(b.eksportir.nama || '-')}</div>
     </section>
     ${kartu('Berita Acara', baris([
@@ -154,6 +159,29 @@ async function ambilVerifikasi(kode) {
   };
 }
 
+// ------------------------------------------------------------ cetak PDF dari halaman ini
+/** Tombol kembali ke kolom kode & cetak PDF. catatan = alasan PDF tidak tersedia. */
+const tombolAksi = (catatan = '') => `<div class="lihat-aksi">
+  <a class="btn ghost" href="lihat.html">← Cek kode lain</a>
+  ${catatan ? `<p class="tiny muted" style="grid-column:auto;align-self:center">${esc(catatan)}</p>`
+    : '<a class="btn" id="btnPdf" aria-disabled="true" target="_blank" rel="noopener">Menyiapkan PDF…</a>'}</div>`;
+
+/** PDF disusun dari data server dengan tata letak yang sama seperti di aplikasi, lalu dipasang ke tombol. */
+async function siapkanPdf(kode, buat, nama) {
+  const a = document.getElementById('btnPdf');
+  if (!a) return;
+  try {
+    const v = { kode, url: tautanVerifikasi(kode), kodeTampil: kodeTampil(kode), situs: new URL('lihat.html', document.baseURI).href.replace(/^https?:\/\//, '') };
+    const doc = await buat(v);
+    a.href = URL.createObjectURL(new File([doc.output()], nama, { type: 'application/pdf' }));
+    a.textContent = 'Cetak PDF';
+    a.removeAttribute('aria-disabled');
+  } catch (e) {
+    console.error('PDF', e);
+    a.textContent = 'PDF gagal dibuat';
+  }
+}
+
 async function verifikasi(kode) {
   const k = kodeTampil(kode);
   if (!POLA_KODE.test(kode)) {
@@ -175,7 +203,9 @@ async function verifikasi(kode) {
     return;
   }
   const data = JSON.parse(v.d);
-  const tampil = data?.t === 'ba' ? (st) => tampilkanBa(data, st) : (st) => tampilkan(dariJsonLaporan(v.d), st);
+  const ba = data?.t === 'ba';
+  const cetakBa = ba ? dariJsonBa(data) : null;
+  const tampil = ba ? (st) => tampilkanBa(data, st) : (st) => tampilkan(dariJsonLaporan(v.d), st);
   const terbit = `Kode <b>${esc(k)}</b> diterbitkan oleh akun <b>${esc(v.email)}</b>${v.dibuat ? ` pada ${esc(tglTerbit(v.dibuat))}` : ''}.`;
   const sejak = (t) => (t ? ` sejak <b>${esc(tglTerbit(t))}</b>` : '');
   const alasan = v.alasan ? ` Keterangan: ${esc(v.alasan)}.` : '';
@@ -194,8 +224,18 @@ async function verifikasi(kode) {
   } else {
     st = kotak('ok', 'Dokumen asli — terdaftar di SMARTS', `${terbit} Data di bawah diambil dari server dan tidak dapat diubah.`);
   }
-  tampil(st);
+  const tanpaPdf = v.status ? 'PDF tidak tersedia karena dokumen ini tidak berlaku.'
+    : ba && !cetakBa ? 'PDF tidak tersedia: BA ini terbit sebelum SMARTS 2.10.' : '';
+  tampil(st + tombolAksi(tanpaPdf));
   if (v.status) isi.classList.add('lihat-usang');
+  if (tanpaPdf) return;
+  if (ba) {
+    siapkanPdf(kode, (vf) => pdfLaporanBa(cetakBa, { jenisBarangDiBa: cetakBa.jenisBarangDiBa, verifikasi: vf }), namaFile('BA PFP', data.noPfp));
+  } else {
+    const s = dariJsonLaporan(v.d);
+    s.hasil.faktorKoreksiRaw = 1 + (s.hasil.suhuRata - s.input.suhuKalibrasi) * s.input.muai; // tidak disimpan di server; sama dengan calc.js
+    siapkanPdf(kode, (vf) => pdfLaporanHitung(s, { verifikasi: vf }), namaFile('Laporan Hitung', `Tangki ${s.noTangki}`));
+  }
 }
 
 function formKode(nilai = '') {
@@ -215,6 +255,7 @@ document.addEventListener('submit', (e) => {
 });
 
 async function mulai() {
+  isi.classList.remove('lihat-usang');
   document.title = 'Laporan Hitung Barang Curah — SMARTS';
   const kode = kodeBersih(new URLSearchParams(location.search).get('v'));
   if (kode) return verifikasi(kode);

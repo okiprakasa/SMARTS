@@ -111,14 +111,14 @@ export function htmlPanduan({ tinggi = null } = {}) {
     <ol class="pd-steps">
       <li><b>Isi profil</b> (nama, NIP, golongan, kantor) saat pertama kali membuka aplikasi.</li>
       <li><b>Master</b> (opsional tapi menghemat waktu): simpan data <b>perusahaan</b>, <b>pengguna jasa</b> (penanda tangan perusahaan) dan <b>tangki</b>
-        (suhu kalibrasi, tinggi meja, koefisien muai). Lengkapi juga <b>format nomor BA</b> kantor Anda di Master › Kantor.</li>
+        (suhu kalibrasi, tinggi meja, koefisien muai). Format nomor BA dibentuk otomatis dari kode kantor Anda.</li>
       <li><b>Hitung</b>: pilih metode tabel (Interpolasi/Fraksi), isi tinggi &amp; suhu, data tangki (atau pilih tangki tersimpan),
         lalu nilai dari tabel kalibrasi. Gambar tangki menunjukkan <b>baris tabel mana yang harus dibaca</b>. Hasil langsung muncul di bawah.</li>
       <li>Ketuk <b>Simpan</b>, pilih pengguna jasa, nomor tangki, waktu, dan lokasi. Laporan Hitung (PDF) bisa langsung dibuka atau dibagikan.</li>
       <li>Setelah sounding awal dan akhir tersimpan, buka <b>Laporan › Laporan BA › Buat Laporan BA</b>. Pilih pasangan awal/akhir untuk setiap tangki
         (pilihan otomatis disaring per tangki). Gunakan <b>Kosong (0)</b> bila tangki kosong saat awal/akhir.</li>
-      <li>Isi jenis barang, bentuk fisik, sarana pengangkut, data contoh, nomor &amp; tanggal BA, dan nomor Form 3D, lalu <b>Simpan Laporan</b>.</li>
-      <li>Ketuk <b>BA PFP + BA Contoh</b> untuk membuat PDF: BA Pemeriksaan Fisik (dengan lembar lanjutan bila lebih dari satu tangki) dan BA Pengambilan Contoh Barang.
+      <li>Isi jenis barang, bentuk fisik, sarana pengangkut, data contoh, nomor &amp; tanggal BA, dan nomor Form 3D, lalu <b>Simpan</b>.</li>
+      <li>Ketuk <b>Cetak PDF BA</b> untuk membuat PDF: BA Pemeriksaan Fisik (dengan lembar lanjutan bila lebih dari satu tangki) dan BA Pengambilan Contoh Barang.
         Bagikan lewat WhatsApp/email atau cetak.</li>
     </ol>`)}
 
@@ -158,7 +158,9 @@ export function htmlPanduan({ tinggi = null } = {}) {
       <p><b>Ganti HP atau takut data hilang?</b><br>Setelan › <b>Cadangkan</b> untuk menyimpan file cadangan, lalu <b>Pulihkan</b> di HP baru.</p>
       <p><b>Hasil berbeda dengan aplikasi lama?</b><br>Versi lama membulatkan suhu ke 1 °C dan membulatkan berulang kali. Cara lama masih bisa dipilih di Setelan › Pembulatan.</p>
       <p><b>Hasil BA negatif?</b><br>Sounding akhir lebih besar dari awal — periksa apakah awal/akhir tertukar.</p>
-      <p><b>Nomor BA tidak terisi otomatis?</b><br>Isi format nomor BA kantor Anda di Master › Kantor, contoh <code>BA-PFP-X/KBC.150504/</code> (X = nomor urut).</p>
+      <p><b>Nomor BA tidak terisi otomatis?</b><br>Format nomor dibentuk otomatis dari kode kantor. Bila kantor Anda bertanda "Kode KBC belum diisi" di Master › Kantor, isi kodenya sekali (contoh <code>KBC.1501</code>).</p>
+      <p><b>Muncul pengingat "Belum sinkron"?</b><br>Ada data yang belum sampai ke server atau laporan yang belum mendapat nomor BA selama 1, 3, atau 7 hari. Sambungkan internet lalu ketuk <b>Sinkronkan</b>. Jangan menghapus data browser atau mencopot aplikasi sebelum sinkron.</p>
+      <p><b>Mengecek keaslian dokumen lain?</b><br>Di halaman hasil pindai QR, ketuk <b>← Cek kode lain</b> lalu ketik kode cek dokumen. Tombol <b>Cetak PDF</b> di halaman itu mencetak laporan seperti aslinya (untuk BA yang QR-nya terbit sejak versi 2.10).</p>
       <p><b>Arti tanda *) di BA Pemeriksaan Fisik?</b><br>Bagian bertanda *) (Data Umum dan Hasil <i>Sounding</i>) diisi bila jumlah barang ditetapkan dengan metode <i>sounding</i> tangki. Bila memakai cara lain (timbangan, flowmeter), bagian itu dikosongkan. Tanda ini sama di halaman pertama dan di Lembar Lanjutan.</p>
       <p><b>Nomor BA dari mana? Kenapa tidak bisa diketik?</b><br>Nomor BA-PFP dan BA-PCB diambil dari register pusat di server (satu urutan per format nomor kantor per tahun), sehingga tidak ada nomor ganda antarpetugas. Nomor terbit saat laporan disimpan. Bila offline, laporan tetap tersimpan dan nomornya terbit otomatis setelah online; PDF yang dicetak sebelum itu belum bernomor dan belum ber-QR. Nomor laporan yang dihapus dicatat BATAL dan tidak dipakai ulang.</p>
       <p><b>QR dokumen yang datanya diubah atau dihapus?</b><br>Saat dipindai, QR lama tampil <b>"Dokumen sudah DIUBAH"</b> (oranye, dengan tautan ke versi terbaru setelah dicetak ulang) atau <b>"Dokumen DIBATALKAN"</b> (merah) beserta tanggalnya. Halaman QR juga menampilkan setelan pembulatan yang dipakai saat menghitung.</p>

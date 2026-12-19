@@ -36,6 +36,9 @@ function tx(store, mode, fn) {
 // Kait sinkronisasi (diisi oleh sync.js saat pengguna masuk). Null = hanya lokal.
 let kait = null;
 export function setKaitSinkron(k) { kait = k; }
+// Pencatat perubahan yang belum sampai ke server; terpasang terus (juga saat offline/SDK belum dimuat).
+let pencatat = null;
+export function setPencatat(fn) { pencatat = fn; }
 
 export const db = {
   all: (store) => tx(store, 'readonly', (s) => s.getAll()),
@@ -47,11 +50,13 @@ export const db = {
   async put(store, obj, { sentuh = true } = {}) {
     const rec = sentuh ? { ...obj, _ubah: Date.now() } : { _ubah: 0, ...obj };
     await tx(store, 'readwrite', (s) => { s.put(rec); });
+    if (rec._ubah > 0) pencatat?.(store, rec.id, rec._ubah);
     if (kait && rec._ubah > 0) kait.put(store, rec);
     return rec;
   },
   async del(store, id) {
     await tx(store, 'readwrite', (s) => { s.delete(id); });
+    pencatat?.(store, id, 0);
     if (kait) kait.del(store, id);
   },
   /** Tulis/hapus lokal saja — dipakai saat menerima perubahan dari cloud. */

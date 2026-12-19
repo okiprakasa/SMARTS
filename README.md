@@ -88,8 +88,9 @@ js/util.js            pembulatan, format angka/tanggal, NIP/NPWP, terbilang
 js/reports.js         tata letak 3 dokumen PDF
 js/pdf.js             penulis PDF minimal (tanpa pustaka luar)
 js/qr.js              pembuat kode QR
+js/lebar.js           kelas lebar layar (tetap benar pada mode "Situs desktop")
 js/db.js              penyimpanan IndexedDB + cadangan
-js/seed.js            data awal 106 kantor DJBC (3 KPU + 103 KPPBC)
+js/seed.js            data awal 107 kantor DJBC (3 KPU + 104 KPPBC) beserta kode unit untuk nomor BA
 js/viz.js             ilustrasi tangki di kalkulator
 js/panduan.js         halaman panduan/tutorial
 js/sync.js            login Firebase & sinkronisasi Firestore

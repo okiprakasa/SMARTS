@@ -218,6 +218,38 @@ export async function batalkanNomor({ seri, n, alasan = '' }) {
   }));
 }
 
+// ------------------------------------------------------------------ catatan data yang belum sampai ke server
+// Disimpan di perangkat (bukan hanya hitungan di memori) agar umur data yang tertunda tetap diketahui setelah
+// aplikasi ditutup. { 'store/id': [waktu pertama tertunda, _ubah terakhir] }; hanya sounding & laporan.
+const KUNCI_CATATAN = 'belumTerkirim';
+const bacaCatatan = () => { try { return JSON.parse(localStorage.getItem(KUNCI_CATATAN)) || {}; } catch { return {}; } };
+const tulisCatatan = (c) => { try { localStorage.setItem(KUNCI_CATATAN, JSON.stringify(c)); } catch { /* penuh */ } };
+/** Dipanggil setiap rekaman disimpan; ubah = 0 berarti rekaman dihapus (tidak perlu diingatkan lagi). */
+export function catatPerubahan(store, id, ubah) {
+  if (store !== 'sounding' && store !== 'laporan') return;
+  const c = bacaCatatan();
+  const k = `${store}/${id}`;
+  if (ubah) c[k] = [c[k]?.[0] || Date.now(), ubah]; else delete c[k];
+  tulisCatatan(c);
+}
+/** Server sudah menyimpan versi `u` (atau yang lebih baru) dari rekaman-rekaman ini. */
+function hapusCatatan(daftar) {
+  const c = bacaCatatan();
+  let berubah = false;
+  for (const [store, id, u] of daftar) {
+    const k = `${store}/${id}`;
+    if (c[k] && c[k][1] <= u) { delete c[k]; berubah = true; }
+  }
+  if (berubah) tulisCatatan(c);
+  return berubah;
+}
+export const kosongkanCatatan = () => localStorage.removeItem(KUNCI_CATATAN);
+/** Rekaman yang belum sampai ke server: [{ store, id, t: waktu pertama tertunda }]. */
+export const belumTerkirim = () => Object.entries(bacaCatatan()).map(([k, [t]]) => {
+  const i = k.indexOf('/');
+  return { store: k.slice(0, i), id: k.slice(i + 1), t };
+});
+
 // ------------------------------------------------------------------ sinkronisasi
 const refStore = (store, id) => fb.F.doc(fb.fs, 'users', uidAktif, store, id);
 const refSetelan = () => fb.F.doc(fb.fs, 'users', uidAktif, 'meta', 'setelan');
@@ -227,7 +259,11 @@ function lacak(p) {
   onStatus();
   p.catch((e) => console.warn('sinkron gagal', e)).finally(() => { tertunda--; onStatus(); });
 }
-const kirim = (store, rec) => lacak(fb.F.setDoc(refStore(store, rec.id), { j: JSON.stringify(rec), u: rec._ubah, h: false }));
+const kirim = (store, rec) => {
+  const p = fb.F.setDoc(refStore(store, rec.id), { j: JSON.stringify(rec), u: rec._ubah, h: false });
+  p.then(() => { if (hapusCatatan([[store, rec.id, rec._ubah]])) onStatus(); }, () => {});
+  lacak(p);
+};
 const kirimHapus = (store, id) => lacak(fb.F.setDoc(refStore(store, id), { j: null, u: Date.now(), h: true }));
 
 export function kirimSetelan(settings) {
@@ -271,6 +307,10 @@ export function mulai(uid, h) {
           await db.putLokal(store, JSON.parse(r.j));
           berubah = true;
         }
+      }
+      if (!snap.metadata.fromCache) {
+        const sampai = snap.docs.filter((d) => !d.metadata.hasPendingWrites).map((d) => [store, d.id, d.data().u || 0]);
+        if (hapusCatatan(sampai)) onStatus();
       }
       if (pertama) { pertama = false; satuSelesai(); }
       if (!sudahRekonsiliasi && !snap.metadata.fromCache) {

@@ -1,6 +1,6 @@
 // SMARTS (Sounding Mobile Apps Report & Sampling) PWA — antarmuka utama.
-import { db, mintaPersisten, STORES } from './db.js';
-import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI } from './seed.js';
+import { db, mintaPersisten, STORES, setPencatat } from './db.js';
+import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, POLA_KODE_UNIT, kodeTerkunci, lengkapiKantor } from './seed.js';
 import { svgTangki, panelTabel, catatanViz } from './viz.js';
 import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
@@ -14,7 +14,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.9.0';
+export const APP_VERSION = '2.10.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -44,7 +44,7 @@ const I = {
 const S = {
   settings: { ...DEFAULT_SETTINGS },
   kantor: [], pegawai: [], perusahaan: [], penggunaJasa: [], tangki: [], sounding: [], laporan: [],
-  tab: 'hitung', dataTab: 'sounding', masterTab: 'pegawai', q: '',
+  tab: 'hitung', dataTab: 'sounding', masterTab: 'pegawai', q: '', qMaster: '',
   calc: null, editId: null, view: null, lap: null, installEvt: null, showDetail: true,
 };
 const $ = (sel, el = document) => el.querySelector(sel);
@@ -54,6 +54,7 @@ const byId = (list, id) => list.find((x) => x.id === id);
 
 async function loadAll() {
   for (const s of STORES) S[s] = await db.all(s);
+  S.kantor = S.kantor.map(lengkapiKantor);
   S.sounding.sort((a, b) => (b.waktu || '').localeCompare(a.waktu || '') || b.updatedAt - a.updatedAt);
   S.laporan.sort((a, b) => b.updatedAt - a.updatedAt);
   S.pegawai.sort((a, b) => a.nama.localeCompare(b.nama));
@@ -129,12 +130,22 @@ document.addEventListener('keydown', (e) => {
 });
 
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${String(v) === String(sel ?? '') ? 'selected' : ''}>${esc(label)}</option>`;
-/** Pilihan kantor dikelompokkan per Kanwil (KPU di grup sendiri). */
+/** "Banjarmasin · KPPBC TMP B": nama kota tidak diulang agar muat satu baris. */
+function labelKantor(k) {
+  const pendek = singkatKantor(k.kantor);
+  const kota = k.kota.toUpperCase();
+  return `${k.kota} · ${pendek.endsWith(kota) ? pendek.slice(0, -kota.length).trim() : pendek}`;
+}
+/** Hasil dalam dua baris: MT di atas, KGM di bawah. */
+const duaBaris = (mt) => `<b class="mtkgm"><span>${fmt(mt, 3)} MT</span><span>${kgm(mt)} KGM</span></b>`;
+/** Pilihan zona waktu sebagai tombol sebaris (radio), terbaca oleh ambilForm. */
+const segZona = (name, nilai) => `<div class="seg zona" role="radiogroup" aria-label="Zona waktu">${['WIB', 'WITA', 'WIT'].concat(nilai && !['WIB', 'WITA', 'WIT'].includes(nilai) ? [nilai] : [])
+  .map((z) => `<label><input type="radio" name="${name}" value="${esc(z)}" ${z === nilai ? 'checked' : ''}><span>${esc(z)}</span></label>`).join('')}</div>`;
 /** Pilihan kantor: satu daftar urut abjad nama kantor (kota), tanpa pengelompokan Kanwil. */
 function opsiKantor(sel) {
   return [...S.kantor]
     .sort((a, b) => a.kota.localeCompare(b.kota, 'id', { sensitivity: 'base' }) || singkatKantor(a.kantor).localeCompare(singkatKantor(b.kantor), 'id'))
-    .map((k) => opt(k.id, `${k.kota} — ${singkatKantor(k.kantor)}`, sel)).join('');
+    .map((k) => opt(k.id, labelKantor(k), sel)).join('');
 }
 
 function setTopbar(title, sub, actions = '') {
@@ -224,7 +235,7 @@ function renderHitung() {
   const tangkiOpts = S.tangki.map((t) => opt(t.id, `${t.nomor} — ${byId(S.perusahaan, t.perusahaanId)?.nama || 'tanpa perusahaan'}`, c.tangkiId)).join('');
   const editing = S.editId ? byId(S.sounding, S.editId) : null;
   main().innerHTML = `
-    <div id="installSlot"></div>
+    <div id="installSlot"></div><div id="ingatSlot"></div>
     ${!S.settings.panduanDilihat && !editing ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span>
       <div class="pd-ajak-btn"><button class="btn sm" id="btnPanduanAjak">Buka Panduan</button><button class="btn sm ghost" id="btnPanduanTutup">Nanti saja</button></div></div></div>` : ''}
     ${editing ? `<div class="banner-edit"><span>Mengedit sounding Tangki ${esc(editing.noTangki)} · ${esc(waktuPendek(editing.waktu, editing.tz))}</span>
@@ -346,6 +357,7 @@ function renderHitung() {
   $('#btnPanduanAjak')?.addEventListener('click', () => bukaPanduan());
   $('#btnPanduanTutup')?.addEventListener('click', async () => { await saveSettings({ panduanDilihat: true }); renderHitung(); });
   renderInstallBanner();
+  renderPengingat();
   $('#btnBatalEdit')?.addEventListener('click', () => { S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung(); });
   updateCalc();
 }
@@ -386,8 +398,8 @@ function updateCalc() {
   const lv1 = $('#lbl-v1'), lv2 = $('#lbl-v2'), lvf = $('#lbl-vFraksi');
   const fVf = $('#f-vFraksi');
   if (tb) {
-    lv1.textContent = `Tabel Kalibrasi (${fmt(tb.cmM, 2)} m)`;
-    lv2.textContent = `Tabel Kalibrasi (${fmt(tb.nextCmM, 2)} m)`;
+    lv1.textContent = `Tabel Kalibrasi (${fmt(tb.cmM, 2)}\u00a0m)`;
+    lv2.textContent = `Tabel Kalibrasi (${fmt(tb.nextCmM, 2)}\u00a0m)`;
     lvf.textContent = `Tabel Fraksi (${fmtRaw(tb.sisaMm)} mm)`;
     const nol = fraksi && tb.sisaMm === 0;
     fVf.disabled = nol;
@@ -431,6 +443,12 @@ function updateCalc() {
   $('#btnSimpan').disabled = !(r.ok && r.massaMT >= 0);
 }
 
+/** Nama saja agar pilihan muat satu baris; jabatan ditampilkan di bawah kolom (infoPJ). Jabatan disertakan bila namanya kembar. */
+const namaPJ = (u) => (S.penggunaJasa.some((x) => x.id !== u.id && x.perusahaanId === u.perusahaanId && samaNama(x.nama, u.nama)) ? `${u.nama} (${u.jabatan || '-'})` : u.nama);
+function infoPJ(id) {
+  const u = byId(S.penggunaJasa, id);
+  return u ? [u.jabatan, byId(S.perusahaan, u.perusahaanId)?.nama].filter(Boolean).join(' · ') : '';
+}
 function opsiPenggunaJasa(sel, kecuali = null) {
   const groups = S.perusahaan.map((p) => {
     const list = S.penggunaJasa.filter((u) => u.perusahaanId === p.id);
@@ -439,7 +457,7 @@ function opsiPenggunaJasa(sel, kecuali = null) {
       const sama = kecuali && (u.id === kecuali.id || samaNama(u.nama, kecuali.nama));
       return sama
         ? `<option value="${esc(u.id)}" disabled>${esc(u.nama)} (sudah saksi 1)</option>`
-        : opt(u.id, `${u.nama} (${u.jabatan || '-'})`, sel);
+        : opt(u.id, namaPJ(u), sel);
     }).join('')}</optgroup>`;
   }).join('');
   return groups;
@@ -458,14 +476,12 @@ function bukaSimpanSounding() {
     body: `
       <div class="alert ok" style="margin:0 0 14px"><span>Hasil: <b>${fmt(r.kgm, 0)} KGM</b> (${fmt(r.massaMT, 3)} MT)</span></div>
       <form id="fSimpan" class="grid" autocomplete="off">
-        <div class="grid g2">
           <div class="field"><label>Nomor Tangki *</label><input class="input" name="noTangki" list="dlTangki" value="${esc(c.noTangki)}" placeholder="Cth: R17-A" autocapitalize="characters" required>
             <datalist id="dlTangki">${[...new Set([...S.tangki.map((t) => t.nomor), ...S.sounding.map((s) => s.noTangki)])].map((n) => `<option value="${esc(n)}">`).join('')}</datalist></div>
-          <div class="field"><label>Zona Waktu</label><select class="input" name="tz">${['WIB', 'WITA', 'WIT'].concat(['WIB', 'WITA', 'WIT'].includes(c.tz) ? [] : [c.tz]).map((z) => opt(z, z, c.tz)).join('')}</select></div>
-        </div>
         <div class="field"><label>Waktu Sounding *</label><input class="input" type="datetime-local" name="waktu" value="${esc(c.waktu)}" required></div>
+        <div class="field"><span class="label">Zona Waktu</span>${segZona('tz', c.tz)}</div>
         <div class="field"><label>Pengguna Jasa / Saksi *</label>
-          ${tanpaPJ ? `<div class="alert warn" style="margin:0">Belum ada data pengguna jasa.</div>` : `<select class="input" name="penggunaJasaId" required><option value="">— Pilih —</option>${opsiPenggunaJasa(c.penggunaJasaId)}</select>`}
+          ${tanpaPJ ? `<div class="alert warn" style="margin:0">Belum ada data pengguna jasa.</div>` : `<select class="input" name="penggunaJasaId" required><option value="">— Pilih —</option>${opsiPenggunaJasa(c.penggunaJasaId)}</select><span class="hint" id="infoPj">${esc(infoPJ(c.penggunaJasaId))}</span>`}
           <button type="button" class="btn sm ghost" id="btnTambahPJ" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah pengguna jasa</button></div>
         <div class="field"><label>Lokasi Sounding *</label><input class="input" name="lokasi" value="${esc(c.lokasi)}" placeholder="Cth: Tangki Timbun PT Maju Jaya"></div>
         <div class="field"><label>Petugas Sounding *</label><select class="input" name="pegawaiId" required>${pegOpts}</select></div>
@@ -480,7 +496,7 @@ function bukaSimpanSounding() {
         const pr = byId(S.perusahaan, pj?.perusahaanId);
         if (pr && !f.lokasi.value.trim()) f.lokasi.value = `Tangki Timbun ${pr.nama}`;
       };
-      pjSel?.addEventListener('change', isiLokasi);
+      pjSel?.addEventListener('change', () => { isiLokasi(); $('#infoPj', el).textContent = infoPJ(pjSel.value); });
       isiLokasi();
       $('#btnTambahPJ', el).onclick = () => formMaster('penggunaJasa', null, (row) => {
         S.calc.penggunaJasaId = row.id;
@@ -503,7 +519,7 @@ function ambilForm(f) {
   const o = {};
   for (const el of f.elements) {
     if (!el.name) continue;
-    if (el.type === 'checkbox') o[el.name] = el.checked ? 'on' : '';
+    if (el.type === 'radio') { if (el.checked) o[el.name] = el.value; } else if (el.type === 'checkbox') o[el.name] = el.checked ? 'on' : '';
     else o[el.name] = el.value.trim();
   }
   return o;
@@ -590,14 +606,14 @@ function renderData() {
   const draf = bacaDrafLap();
   setTopbar('Data & Laporan', `${S.sounding.length} sounding · ${S.laporan.length} laporan BA`);
   const isS = S.dataTab === 'sounding';
-  main().innerHTML = `
+  main().innerHTML = `<div id="ingatSlot"></div>
     <div class="seg" id="segData" style="margin-bottom:12px">
       <button data-t="sounding" class="${isS ? 'active' : ''}">Sounding (${S.sounding.length})</button>
       <button data-t="laporan" class="${!isS ? 'active' : ''}">Laporan BA (${S.laporan.length})</button>
     </div>
     ${draf?.lap ? `<div class="alert info draf-bar" style="margin:0 0 12px">${I.info}<span style="flex:1">Ada Laporan BA yang belum selesai diisi${draf.lap.noBaPfp ? ` (<b>${esc(draf.lap.noBaPfp)}</b>)` : ''}, terakhir diubah ${esc(new Date(draf.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}.</span>
       <button class="btn sm" id="btnDrafLanjut">Lanjutkan</button><button class="btn sm ghost" id="btnDrafBuang">Buang</button></div>` : ''}
-    <input class="input search" id="q" type="search" placeholder="Cari tangki, perusahaan, nomor BA…" value="${esc(S.q)}">
+    <input class="input search" id="q" type="search" placeholder="Cari tangki, nomor BA, kode cek…" value="${esc(S.q)}">
     <div id="list"></div>`;
   $('#btnDrafLanjut')?.addEventListener('click', () => { lanjutkanDrafLap(); S.dataTab = 'laporan'; renderData(); });
   $('#btnDrafBuang')?.addEventListener('click', async () => {
@@ -610,14 +626,32 @@ function renderData() {
   };
   $('#q').oninput = (e) => { S.q = e.target.value; renderList(); };
   renderList();
+  renderPengingat();
   pasangFab(isS ? `${I.plus} Sounding Baru` : `${I.plus} Buat Laporan BA`, () => (isS ? go('hitung') : bukaLapForm()));
 }
+
+/** Kode cek dokumen (QR) di kartu daftar; dicoret bila datanya sudah berubah sejak dicetak. */
+function htmlKode(v) {
+  if (!v?.kode) return '';
+  return `<span class="item-kode ${v.usang ? 'usang' : ''}">${v.usang ? 'Kode lama, cetak ulang' : 'Kode cek'}<b>${esc(kodeTampil(v.kode))}</b></span>`;
+}
+/** Semua yang tampil di kartu bisa dicari; tiap kata harus ada, tanda baca boleh diabaikan ("8um99wj3ud", "3264121"). */
+function cocokCari(q, isian) {
+  const teks = isian.flat().filter(Boolean).join(' ').toLowerCase();
+  const polos = teks.replace(/[^a-z0-9]+/g, '');
+  return q.split(/\s+/).every((kata) => {
+    const p = kata.replace(/[^a-z0-9]+/g, '');
+    return teks.includes(kata) || (p.length > 2 && polos.includes(p));
+  });
+}
+const cariMassa = (mt) => [`${kgm(mt)} KGM`, `${fmt(mt, 3)} MT`];
+const cariKode = (v) => (v?.kode ? [kodeTampil(v.kode), v.kode] : []);
 
 function renderList() {
   const q = S.q.trim().toLowerCase();
   const el = $('#list');
   if (S.dataTab === 'sounding') {
-    const list = S.sounding.filter((s) => !q || [s.noTangki, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, waktuPendek(s.waktu)].join(' ').toLowerCase().includes(q));
+    const list = S.sounding.filter((s) => !q || cocokCari(q, ['Tangki', s.noTangki, s.input.metode, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, s.penggunaJasa?.nama, waktuPendek(s.waktu, s.tz), tglPanjang(s.waktu), cariMassa(s.hasil.massaMT), cariKode(s.verifikasi)]));
     if (!list.length) {
       el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>${S.sounding.length ? 'Tidak ada hasil pencarian.' : 'Belum ada data sounding.<br>Hitung dan simpan dari tab <b>Hitung</b>.'}</p></div>`;
       return;
@@ -628,7 +662,7 @@ function renderList() {
           <div><div class="item-title">Tangki ${esc(s.noTangki)} <span class="badge gray">${s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi'}</span></div>
             <div class="item-sub">${esc(s.perusahaan?.nama || '-')}</div>
             <div class="item-sub">${esc(waktuPendek(s.waktu, s.tz))} · ${esc(s.pegawai?.nama || '')}</div></div>
-          <div class="item-value">${kgm(s.hasil.massaMT)} KGM<small>${fmt(s.hasil.massaMT, 3)} MT</small></div>
+          <div class="item-value">${kgm(s.hasil.massaMT)} KGM<small>${fmt(s.hasil.massaMT, 3)} MT</small>${htmlKode(s.verifikasi)}</div>
         </div>
         <div class="item-actions">
           <button class="btn sm secondary" data-a="pdfS" data-id="${s.id}">${I.pdf} Laporan Hitung</button>
@@ -638,7 +672,7 @@ function renderList() {
         </div>
       </div>`).join('');
   } else {
-    const list = S.laporan.filter((r) => !q || [r.noBaPfp, r.noBaPcb, r.produk, r.sarkut, ...r.pairs.map((p) => (p.awal || p.akhir)?.noTangki), (r.pairs[0].awal || r.pairs[0].akhir)?.perusahaan?.nama].join(' ').toLowerCase().includes(q));
+    const list = S.laporan.filter((r) => !q || cocokCari(q, [r.noBaPfp || 'Menunggu nomor BA', r.noBaPcb, r.form3d, r.produk, r.sarkut, 'Tangki', r.pairs.map((p) => (p.awal || p.akhir)?.noTangki), (r.pairs[0].awal || r.pairs[0].akhir)?.perusahaan?.nama, tglPanjang(r.tglBaPfp), waktuPendek(r.tglBaPfp).slice(0, 10), cariMassa(r.totalMT), cariKode(r.verifikasi)]));
     if (!list.length) {
       el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>${S.laporan.length ? 'Tidak ada hasil pencarian.' : 'Belum ada laporan BA.<br>Buat dari minimal satu pasangan sounding awal & akhir.'}</p></div>`;
       return;
@@ -648,13 +682,13 @@ function renderList() {
       const tangki = [...new Set(r.pairs.map((p) => (p.awal || p.akhir)?.noTangki))].join(', ');
       return `<div class="item">
         <div class="item-head">
-          <div><div class="item-title">${r.noBaPfp ? esc(r.noBaPfp) : '<span class="badge badge-tunggu">Menunggu nomor BA</span>'}</div>
+          <div><div class="item-title">${r.noBaPfp ? esc(r.noBaPfp).replace(/-/g, '\u2011').replace('/', '/<wbr>') : '<span class="badge badge-tunggu">Menunggu nomor BA</span>'}</div>
             <div class="item-sub">${esc(s0?.perusahaan?.nama || '')} · ${esc(r.produk)}</div>
             <div class="item-sub">${esc(tglPanjang(r.tglBaPfp))} · Tangki ${esc(tangki)} · ${esc(r.sarkut)}</div></div>
-          <div class="item-value">${kgm(r.totalMT)} KGM<small>${fmt(r.totalMT, 3)} MT</small></div>
+          <div class="item-value">${kgm(r.totalMT)} KGM<small>${fmt(r.totalMT, 3)} MT</small>${htmlKode(r.verifikasi)}</div>
         </div>
         <div class="item-actions">
-          <button class="btn sm secondary" data-a="pdfL" data-id="${r.id}">${I.pdf} BA PFP + BA Contoh</button>
+          <button class="btn sm secondary" data-a="pdfL" data-id="${r.id}">${I.pdf} Cetak PDF BA</button>
           <button class="icon-btn" data-a="editL" data-id="${r.id}" title="Edit" aria-label="Edit">${I.edit}</button>
           <button class="icon-btn" data-a="dupL" data-id="${r.id}" title="Duplikat" aria-label="Duplikat">${I.copy}</button>
           <button class="icon-btn danger" data-a="delL" data-id="${r.id}" title="Hapus" aria-label="Hapus">${I.trash}</button>
@@ -797,7 +831,8 @@ async function bukaLapForm(r = null, duplikat = false) {
 }
 
 const cariSounding = (id) => byId(S.sounding, id) || S.lap?._arsip?.[id] || null;
-const labelSounding = (s) => `${s.noTangki} · ${waktuPendek(s.waktu, s.tz)} · ${kgm(s.hasil.massaMT)} KGM`;
+const labelSounding = (s) => `${s.noTangki} · ${waktuPendek(s.waktu).replace(/\/\d\d(\d\d) /, '/$1 ')}`; // zona & hasil tampil di bawah kolom agar tidak terpotong
+const infoSounding = (s) => (s ? `<span class="hint num">${esc(s.tz)} · ${fmt(s.hasil.massaMT, 3)} MT · ${kgm(s.hasil.massaMT)} KGM</span>` : '');
 
 function opsiSounding(selId, filterFn) {
   const list = S.sounding.filter(filterFn);
@@ -838,15 +873,15 @@ function renderPairs() {
         ${L.pairs.length > 1 ? `<button class="icon-btn danger" data-del="${i}" aria-label="Hapus pasangan">${I.trash}</button>` : ''}</div>
       <div class="grid">
         <div class="field"><label>Sounding Awal</label><select class="input" data-p="awalId">
-          <option value="">— Pilih sounding awal —</option>${opt('0', 'Kosong (0 MT)', p.awalId)}${opsiSounding(p.awalId, awalFilter)}</select></div>
+          <option value="">— Pilih sounding awal —</option>${opt('0', 'Kosong (0 MT)', p.awalId)}${opsiSounding(p.awalId, awalFilter)}</select>${infoSounding(a)}</div>
         <div class="field"><label>Sounding Akhir</label><select class="input" data-p="akhirId">
-          <option value="">— Pilih sounding akhir —</option>${opt('0', 'Kosong (0 MT)', p.akhirId)}${opsiSounding(p.akhirId, akhirFilter)}</select></div>
+          <option value="">— Pilih sounding akhir —</option>${opt('0', 'Kosong (0 MT)', p.akhirId)}${opsiSounding(p.akhirId, akhirFilter)}</select>${infoSounding(b)}</div>
       </div>
-      <div class="pair-result"><span>Hasil sounding (awal − akhir)</span><b>${valid ? `${fmt(hasilMT, 3)} MT · ${kgm(hasilMT)} KGM` : '–'}</b></div>
+      <div class="pair-result"><span>Hasil sounding<br><small class="muted">awal − akhir</small></span>${valid ? duaBaris(hasilMT) : '<b>–</b>'}</div>
       ${peringatan}</div>`;
   }).join('');
   const tot = totalHasil(L.pairs.map((p) => hitungPair(p).hasilMT));
-  $('#lapTotal').innerHTML = `<span>Jumlah Barang</span><b class="num">${fmt(tot, 3)} MT · ${kgm(tot)} KGM</b>`;
+  $('#lapTotal').innerHTML = `<span>Jumlah Barang</span>${duaBaris(tot)}`;
   kunciOrang2();
 }
 
@@ -860,16 +895,26 @@ function kunciOrang2() {
       const rec = (sel.name === 'petugas2Id' ? S.pegawai : S.penggunaJasa).find((x) => x.id === o.value);
       const sama = !!kecuali && (o.value === kecuali.id || samaNama(rec?.nama, kecuali.nama));
       o.disabled = sama;
-      o.textContent = sel.name === 'petugas2Id' ? `${rec?.nama || ''}${sama ? label : ''}` : `${rec?.nama || ''} ${sama ? label : `(${rec?.jabatan || '-'})`}`;
+      o.textContent = sel.name === 'petugas2Id' ? `${rec?.nama || ''}${sama ? label : ''}` : `${rec ? (sama ? rec.nama : namaPJ(rec)) : ''}${sama ? label : ''}`;
       if (sama && o.selected) { sel.value = ''; S.lap[sel.name] = ''; }
     }
   };
   atur(document.querySelector('select[name=petugas2Id]'), satu.peg, ' (sudah petugas 1)');
-  atur(document.querySelector('select[name=saksi2Id]'), satu.pj, '(sudah saksi 1)');
+  atur(document.querySelector('select[name=saksi2Id]'), satu.pj, ' (sudah saksi 1)');
+  const info = $('#infoSaksi2');
+  if (info) info.textContent = infoPJ($('select[name=saksi2Id]')?.value);
+}
+
+/** Isian dari laporan sebelumnya (terbaru dulu), untuk ditawarkan lagi. Ikut tersinkron karena diambil dari laporan. */
+function pernahDipakai(k, maks = 30) {
+  const ada = new Map();
+  for (const r of S.laporan) { const v = String(r[k] || '').trim(); if (v && !ada.has(v.toLowerCase())) ada.set(v.toLowerCase(), v); }
+  return [...ada.values()].slice(0, maks);
 }
 
 function renderLapForm() {
   const L = S.lap;
+  $$('.fab').forEach((e) => e.remove()); // tombol "Buat Laporan BA" dari daftar tidak boleh menutupi form
   setTopbar(L.id ? 'Edit Laporan BA' : 'Laporan BA Baru', 'BA Pemeriksaan Fisik & BA Pengambilan Contoh',
     `<button class="icon-btn" id="btnBack" aria-label="Kembali">${I.back}</button>`);
   const satu = orangPertama(L);
@@ -878,10 +923,17 @@ function renderLapForm() {
     return `<option value="${esc(p.id)}" ${p.id === L.petugas2Id ? 'selected' : ''} ${sama ? 'disabled' : ''}>${esc(p.nama)}${sama ? ' (sudah petugas 1)' : ''}</option>`;
   }).join('');
   const f = (label, name, val, extra = '') => `<div class="field"><label>${label}</label><input class="input" name="${name}" value="${esc(val ?? '')}" ${extra}></div>`;
+  // kolom dengan saran dari laporan sebelumnya: ketuk untuk mengisi
+  const fSaran = (label, name, val, ph) => {
+    const daftar = pernahDipakai(name);
+    return `<div class="field"><label>${label}</label><input class="input" name="${name}" value="${esc(val ?? '')}" placeholder="${ph}" list="dl-${name}">
+      <datalist id="dl-${name}">${daftar.map((v) => `<option value="${esc(v)}">`).join('')}</datalist>
+      <div class="saran">${daftar.filter((v) => v !== val).slice(0, 3).map((v) => `<button type="button" data-isi="${name}" data-nilai="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>`;
+  };
   const terkunci = nomorTerkunci(L);
-  const fNomor = (name) => (!terkunci ? f('Nomor BA *', name, L[name], 'autocapitalize="characters"')
+  const fNomor = (name) => (!terkunci ? f('Nomor BA *', name, L[name], 'autocapitalize="characters" style="font-size:16px"')
     : `<div class="field"><label>Nomor BA <span class="badge gray">otomatis</span></label>
-        <input class="input" value="${esc(L[name] || '')}" placeholder="Terbit otomatis dari server saat disimpan" readonly tabindex="-1" aria-readonly="true" style="opacity:.8">
+        <input class="input panjang" value="${esc(L[name] || '')}" placeholder="Terbit saat disimpan" readonly tabindex="-1" aria-readonly="true" style="opacity:.8">
         <span class="tiny muted">${L[name] ? 'Nomor dari register pusat kantor; tidak dapat diubah.' : 'Nomor urut diambil dari register pusat kantor saat laporan disimpan. Bila offline, nomor terbit otomatis setelah online.'}</span></div>`);
   main().innerHTML = `
     ${!S.sounding.length && !L.id ? `<div class="alert warn" style="margin:0 0 12px">Belum ada data sounding. Simpan sounding awal &amp; akhir dari tab Hitung terlebih dahulu.</div>` : ''}
@@ -895,50 +947,44 @@ function renderLapForm() {
       <div class="card">
         <div class="card-title"><h3><span class="step">2</span>Data Barang & Sarana Pengangkut</h3></div>
         <div class="grid">
-          ${f('Jenis Barang / Produk *', 'produk', L.produk, 'placeholder="Cth: RBD Palm Olein"')}
-          ${f('Bentuk Fisik / Warna / Bau *', 'bentuk', L.bentuk, 'placeholder="Cth: Cairan, kuning jernih, khas minyak sawit"')}
-          ${f('Nama Sarana Pengangkut *', 'sarkut', L.sarkut, 'placeholder="Cth: MT. MESON V.01/11"')}
-          <div class="grid g2">
-            ${f('Jumlah Contoh Barang (ml) *', 'jumlahContoh', L.jumlahContoh, 'placeholder="Cth: 1 botol @ 1.000 ml"')}
-            <div class="field"><label>Zona Waktu</label><select class="input" name="tzAju">${['WIB', 'WITA', 'WIT'].map((z) => opt(z, z, L.tzAju)).join('')}</select></div>
-          </div>
+          ${fSaran('Jenis Barang / Produk *', 'produk', L.produk, 'Cth: RBD Palm Olein')}
+          ${fSaran('Bentuk Fisik / Warna / Bau *', 'bentuk', L.bentuk, 'Cth: Cair, kuning jernih')}
+          ${fSaran('Nama Sarana Pengangkut *', 'sarkut', L.sarkut, 'Cth: MT. MESON V.01/11')}
+          ${f('Jumlah Contoh Barang (ml) *', 'jumlahContoh', L.jumlahContoh, 'placeholder="Cth: 1 botol @ 1.000 ml"')}
           <div class="field"><label>Waktu Pengajuan Contoh *</label><input class="input" type="datetime-local" name="waktuAju" value="${esc(L.waktuAju)}"></div>
+          <div class="field"><span class="label">Zona Waktu</span>${segZona('tzAju', L.tzAju)}</div>
         </div>
       </div>
       <div class="card">
         <div class="card-title"><h3><span class="step">3</span>BA Pemeriksaan Fisik (BA-PFP)</h3></div>
-        ${terkunci || kantorProfil()?.formatBaSounding ? '' : `<div class="alert info" style="margin:0 0 12px">${I.info}<span>Format nomor BA kantor ${esc(kantorProfil()?.kota || '')} belum diisi, jadi nomor diketik manual. Isi di <b>Master › Kantor</b> (mis. <code>BA-PFP-X/KBC.xxxxxx/</code>) agar nomor urut terisi otomatis.</span></div>`}
+        ${terkunci || kantorProfil()?.formatBaSounding ? '' : `<div class="alert info" style="margin:0 0 12px">${I.info}<span>Kode unit kantor ${esc(kantorProfil()?.kota || '')} belum diketahui, jadi nomor diketik manual. Isi sekali di <b>Master › Kantor</b> (mis. <code>KBC.xxxx</code>) agar nomor BA terbit otomatis.</span></div>`}
         <div class="grid">
           ${fNomor('noBaPfp')}
-          <div class="grid g2">
-            <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPfp" value="${esc(L.tglBaPfp)}"></div>
-            ${f('Tempat Penandatanganan *', 'lokasiBa', L.lokasiBa)}
-          </div>
+          <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPfp" value="${esc(L.tglBaPfp)}"></div>
+          ${f('Tempat Penandatanganan *', 'lokasiBa', L.lokasiBa)}
         </div>
       </div>
       <div class="card">
-        <div class="card-title"><h3><span class="step">4</span>BA Pengambilan Contoh (BA-PCB)</h3></div>
+        <div class="card-title"><h3><span class="step">4</span>BA Pengambilan Contoh (BA‑PCB)</h3></div>
         <div class="grid">
           ${fNomor('noBaPcb')}
-          <div class="grid g2">
-            <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPcb" value="${esc(L.tglBaPcb)}"></div>
-            ${f('Nomor Form 3D *', 'form3d', L.form3d, 'autocapitalize="characters"')}
-          </div>
+          <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPcb" value="${esc(L.tglBaPcb)}"></div>
+          ${f('Nomor Form 3D *', 'form3d', L.form3d, 'autocapitalize="characters" spellcheck="false" style="font-size:16px"')}
           <div class="field"><label>Nomor Instruksi Pemeriksaan <span class="badge gray">opsional</span></label>
-            <input class="input" name="noInstruksi" value="${esc(L.noInstruksi ?? '')}" autocapitalize="characters" placeholder="Kosongkan bila tidak ada (tercetak “-”)"></div>
+            <input class="input" name="noInstruksi" value="${esc(L.noInstruksi ?? '')}" autocapitalize="characters" placeholder="Kosongkan bila tidak ada"></div>
         </div>
       </div>
       <div class="card">
         <div class="card-title"><h3>Petugas & Saksi Tambahan <span class="badge gray">opsional</span></h3></div>
-        <div class="grid g2">
+        <div class="grid">
           <div class="field"><label>Petugas Pengambil Contoh 2</label><select class="input" name="petugas2Id"><option value="">— Tidak ada —</option>${pegOpts}</select></div>
-          <div class="field"><label>Saksi 2</label><select class="input" name="saksi2Id"><option value="">— Tidak ada —</option>${opsiPenggunaJasa(L.saksi2Id, satu.pj)}</select></div>
+          <div class="field"><label>Saksi 2</label><select class="input" name="saksi2Id"><option value="">— Tidak ada —</option>${opsiPenggunaJasa(L.saksi2Id, satu.pj)}</select><span class="hint" id="infoSaksi2"></span></div>
         </div>
       </div>
     </form>
     <div class="btn-row" style="margin-bottom:12px">
       <button class="btn ghost" id="btnLapBatal">Batal</button>
-      <button class="btn" id="btnLapSimpan">${I.save} Simpan Laporan</button>
+      <button class="btn" id="btnLapSimpan">${I.save} Simpan</button>
     </div>`;
   renderPairs();
 
@@ -963,7 +1009,14 @@ function renderLapForm() {
     if (b) { L.pairs.splice(+b.dataset.del, 1); renderPairs(); simpanDrafLap(); }
   };
   $('#fLap').oninput = () => { Object.assign(L, ambilForm($('#fLap'))); simpanDrafLap(); };
-  $('#fLap').onchange = () => { Object.assign(L, ambilForm($('#fLap'))); simpanDrafLap(); };
+  $('#fLap').onchange = () => { Object.assign(L, ambilForm($('#fLap'))); $('#infoSaksi2').textContent = infoPJ(L.saksi2Id); simpanDrafLap(); };
+  $('#fLap').onclick = (e) => {
+    const b = e.target.closest('[data-isi]');
+    if (!b) return;
+    $('#fLap').elements[b.dataset.isi].value = b.dataset.nilai;
+    Object.assign(L, ambilForm($('#fLap')));
+    simpanDrafLap();
+  };
   $('#btnLapSimpan').onclick = simpanLaporan;
 }
 
@@ -1034,7 +1087,7 @@ async function simpanLaporan() {
   // QR yang sudah terbit: pertahankan kodenya; bila isinya berubah, QR lama ditandai "diubah"
   if (prev?.verifikasi) rec.verifikasi = prev.verifikasi;
   if (prev?.verifikasiLama) rec.verifikasiLama = prev.verifikasiLama;
-  await tandaiBilaBerubah(rec, jsonBa(rec), 'Data laporan BA diubah oleh petugas');
+  await tandaiBilaBerubah(rec, jsonBa(rec), 'Data laporan BA diubah oleh petugas', jsonBa(rec, { lengkap: true }));
   await db.put('laporan', rec);
   buangDrafLap();
   if (!terkunci) {
@@ -1069,10 +1122,10 @@ function penomoranBaru(lama, rec) {
  * Bila isi dokumen (yang sudah punya QR terbit) berubah, tandai QR lama "diubah" di server.
  * Rekaman tetap menyimpan kode lama agar saat dicetak ulang kode baru dicatat sebagai penggantinya.
  */
-async function tandaiBilaBerubah(rec, dSidik, alasan) {
+async function tandaiBilaBerubah(rec, dSidik, alasan, dSidikLengkap = null) {
   const v = rec.verifikasi;
   if (!v?.kode || v.usang) return;
-  if ((await sidik(dSidik)) === v.h) return;
+  if (v.hx && dSidikLengkap ? (await sidik(dSidikLengkap)) === v.hx : (await sidik(dSidik)) === v.h) return;
   rec.verifikasi = { ...v, usang: true };
   antre({ jenis: 'verif', kode: v.kode, status: 'diubah', alasan });
 }
@@ -1140,24 +1193,134 @@ async function jalankanServer() {
   if (terbit.length) {
     S.aturanLama = false;
     await loadAll();
-    if (S.tab === 'data' && !S.view) renderData();
+    if (S.tab === 'data' && !S.view) renderData(); else renderPengingat();
     toast(`Nomor BA terbit: ${terbit.join(', ')}`, 'ok', terbit.length === 1 ? { label: 'Buat PDF', fn: () => cetakLaporan(S.laporan.find((r) => r.noBaPfp === terbit[0])?.id) } : undefined);
   }
 }
 window.addEventListener('online', () => setTimeout(prosesServer, 1500));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') prosesServer(); });
 
+// ------------------------------------------------------------------ pengingat data belum sinkron (1, 3, 7 hari)
+const HARI_MS = 864e5;
+const KUNCI_INGAT = 'ingatTunda'; // { id: tingkat terakhir yang sudah diingatkan }
+const tingkatTunda = (t) => { const h = (Date.now() - t) / HARI_MS; return h >= 7 ? 7 : h >= 3 ? 3 : h >= 1 ? 1 : 0; };
+
+/** Sounding/laporan yang belum sampai ke server, dan laporan yang belum mendapat nomor BA: [{ id, t, label, nomor }]. */
+function dataTertunda() {
+  if (!sync.aktif()) return [];
+  const m = new Map();
+  for (const { store, id, t } of sync.belumTerkirim()) if (byId(S[store], id)) m.set(id, { id, t, store });
+  for (const r of S.laporan.filter(nomorTertunda)) m.set(r.id, { id: r.id, store: 'laporan', nomor: true, t: Math.min(m.get(r.id)?.t || Infinity, r.createdAt || r.updatedAt || Date.now()) });
+  return [...m.values()].sort((a, b) => a.t - b.t).map((x) => {
+    const r = byId(S[x.store], x.id);
+    return { ...x, label: x.store === 'laporan' ? `${r.noBaPfp || `Laporan BA ${r.produk}`} · ${tglPanjang(r.tglBaPfp)}` : `Sounding tangki ${r.noTangki} · ${waktuPendek(r.waktu, r.tz)}` };
+  });
+}
+function teksTunda(list) {
+  const nomor = list.filter((x) => x.nomor).length;
+  const kirim = list.length - nomor;
+  return [nomor ? `${nomor} laporan BA belum mendapat nomor` : '', kirim ? `${kirim} data belum terkirim ke server` : ''].filter(Boolean).join(' dan ');
+}
+
+/** Simpan ringkasannya untuk service worker (notifikasi saat aplikasi tertutup) & angka di ikon aplikasi. */
+const titipkanTunda = debounce(async (list) => {
+  await db.kvSet('tunda', list.map(({ id, t, nomor }) => ({ id, t, nomor: !!nomor })));
+  if (navigator.setAppBadge) (list.length ? navigator.setAppBadge(list.length) : navigator.clearAppBadge()).catch(() => {});
+  if (list.length && !navigator.onLine && 'Notification' in window && Notification.permission === 'granted') {
+    navigator.serviceWorker?.ready.then((reg) => reg.sync?.register('tunda-online')).catch(() => {});
+  }
+}, 800);
+
+/** Kotak pengingat di tab Hitung & Laporan; tampil selama ada data yang tertunda 1 hari atau lebih. */
+function renderPengingat() {
+  const semua = dataTertunda();
+  if (sync.aktif()) titipkanTunda(semua);
+  const el = $('#ingatSlot');
+  if (!el) return;
+  const list = semua.filter((x) => tingkatTunda(x.t));
+  if (!list.length) { el.innerHTML = ''; return; }
+  const tk = tingkatTunda(list[0].t);
+  const hari = Math.floor((Date.now() - list[0].t) / HARI_MS);
+  el.innerHTML = `<div class="ingat t${tk}" role="status"><b>Belum sinkron selama ${hari} hari</b>
+    <p>${teksTunda(list)}. ${S.aturanLama ? 'Aturan database di Firebase perlu diperbarui oleh admin.' : navigator.onLine ? 'Biarkan aplikasi terbuka sampai selesai terkirim.' : 'Sambungkan internet agar data terkirim dan nomor BA terbit.'}</p>
+    <div class="ingat-btn"><button class="btn sm" data-sinkron>Sinkronkan</button><button class="btn sm ghost" data-rinci>Lihat rincian</button></div></div>`;
+  $('[data-sinkron]', el).onclick = sinkronkanSekarang;
+  $('[data-rinci]', el).onclick = () => bukaRincianTunda();
+}
+async function sinkronkanSekarang() {
+  if (!navigator.onLine) { toast('Perangkat masih offline. Sambungkan internet dulu.', 'err'); return; }
+  if (!sync.siap()) { location.reload(); return; } // aplikasi dibuka saat offline: muat ulang agar tersambung ke server
+  toast('Menyinkronkan…');
+  await prosesServer();
+  await new Promise((res) => setTimeout(res, 2500));
+  renderPengingat();
+  const sisa = dataTertunda();
+  toast(sisa.length ? `Masih tertunda: ${teksTunda(sisa)}` : 'Semua data sudah sinkron', sisa.length ? 'err' : 'ok');
+}
+function bukaRincianTunda(judul = 'Data Belum Sinkron') {
+  const list = dataTertunda();
+  const bisaNotif = 'Notification' in window && Notification.permission === 'default';
+  sheet({
+    title: judul,
+    body: `<p class="small muted" style="margin:0 0 4px">Data aman di perangkat ini, tetapi belum ada di server. Jangan hapus data browser atau mencopot aplikasi sebelum sinkron.</p>
+      ${list.map((x) => `<div class="list-row"><div><b>${esc(x.label)}</b><div class="tiny muted">${x.nomor ? 'Belum mendapat nomor BA' : 'Belum terkirim'} · sejak ${esc(new Date(x.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}</div></div></div>`).join('')}
+      ${bisaNotif ? '<button class="btn secondary block" id="btnNotifR" style="margin-top:12px">Aktifkan notifikasi pengingat</button>' : ''}`,
+    foot: '<button class="btn ghost" data-close>Nanti</button><button class="btn" id="btnSinkronR">Sinkronkan</button>',
+    onMount: (el, close) => {
+      $('#btnSinkronR', el).onclick = () => { close(); sinkronkanSekarang(); };
+      $('#btnNotifR', el)?.addEventListener('click', async (e) => { const b = e.currentTarget; await aktifkanNotif(); b.remove(); });
+    },
+  });
+}
+/** Saat aplikasi dibuka: ingatkan sekali untuk setiap tingkat (1, 3, 7 hari) per data. */
+function munculkanPengingat() {
+  if (!S.pegawai.length || S.view || $('#sheet-root').children.length) return;
+  let sudah = {};
+  try { sudah = JSON.parse(localStorage.getItem(KUNCI_INGAT)) || {}; } catch { /* abaikan */ }
+  const list = dataTertunda().filter((x) => tingkatTunda(x.t));
+  const baru = list.some((x) => tingkatTunda(x.t) > (sudah[x.id] || 0));
+  localStorage.setItem(KUNCI_INGAT, JSON.stringify(Object.fromEntries(list.map((x) => [x.id, tingkatTunda(x.t)]))));
+  if (baru) bukaRincianTunda(`Belum Sinkron ${Math.floor((Date.now() - list[0].t) / HARI_MS)} Hari`);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.tab) setTimeout(munculkanPengingat, 8000); });
+
+/** Notifikasi sistem. Pemeriksaan berkala saat aplikasi tertutup hanya didukung Chrome Android pada aplikasi terpasang. */
+async function aktifkanNotif() {
+  if (!('Notification' in window)) { toast('Perangkat ini tidak mendukung notifikasi', 'err'); return; }
+  if ((await Notification.requestPermission()) !== 'granted') { toast('Izin notifikasi ditolak. Ubah di pengaturan browser bila diperlukan.', 'err'); return; }
+  await daftarkanCekBerkala();
+  toast('Notifikasi pengingat aktif', 'ok');
+}
+async function daftarkanCekBerkala() {
+  try {
+    const reg = await navigator.serviceWorker?.ready;
+    await reg?.periodicSync?.register('cek-tunda', { minInterval: 12 * 36e5 });
+  } catch { /* tidak didukung / belum terpasang: pengingat tetap muncul saat aplikasi dibuka */ }
+}
+function htmlNotif() {
+  if (!('Notification' in window)) return '';
+  const st = Notification.permission;
+  const ket = 'Diingatkan bila ada data yang belum sinkron selama 1, 3, dan 7 hari.';
+  if (st === 'granted') return `<p class="tiny muted" style="margin:10px 2px 0">✓ Notifikasi pengingat aktif. ${ket}</p>`;
+  if (st === 'denied') return `<p class="tiny muted" style="margin:10px 2px 0">Notifikasi diblokir di browser. Pengingat tetap tampil saat aplikasi dibuka.</p>`;
+  return `<button class="btn secondary block" id="btnNotif" style="margin-top:10px">Aktifkan notifikasi pengingat</button><p class="tiny muted" style="margin:6px 2px 0">${ket}</p>`;
+}
+
 // ------------------------------------------------------------------ PDF
 /**
  * Terbitkan kode verifikasi untuk QR Laporan Hitung (butuh login & internet).
  * Kode disimpan di rekaman sounding sehingga cetak ulang memakai kode yang sama selama datanya tidak berubah.
+ * dSidikLengkap (BA sejak v2.10): isi PDF selengkapnya, karena PDF-nya bisa dicetak ulang dari halaman verifikasi.
  * Mengembalikan null bila tidak bisa (QR lalu memakai tautan berisi data, tanpa verifikasi server).
  */
-async function siapkanVerifikasi(s, store, d, dSidik) {
+async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = null) {
   if (!sync.aktif() || !S.akun) return null;
   try {
     const h = await sidik(dSidik);
-    let kode = s.verifikasi?.h === h && !s.verifikasi.usang ? s.verifikasi.kode : null;
+    const hx = dSidikLengkap ? await sidik(dSidikLengkap) : null;
+    const v0 = s.verifikasi;
+    const sama = v0?.hx && hx ? v0.hx === hx : v0?.h === h; // QR BA sebelum v2.10 hanya punya h
+    let kode = sama && !v0.usang ? v0.kode : null;
     if (!kode) {
       toast('Mendaftarkan kode verifikasi dokumen…');
       kode = kodeAcak();
@@ -1170,7 +1333,7 @@ async function siapkanVerifikasi(s, store, d, dSidik) {
       if (lama && lama !== kode) antre({ jenis: 'verif', kode: lama, status: 'diubah', pengganti: kode, alasan: 'Data diubah dan dicetak ulang' });
       if (rec) {
         const verifikasiLama = lama && lama !== kode ? [...(rec.verifikasiLama || []), lama] : rec.verifikasiLama;
-        await db.put(store, { ...rec, verifikasi: { kode, h }, ...(verifikasiLama ? { verifikasiLama } : {}) });
+        await db.put(store, { ...rec, verifikasi: { kode, h, ...(hx ? { hx } : {}) }, ...(verifikasiLama ? { verifikasiLama } : {}) });
         await loadAll();
       }
     }
@@ -1200,7 +1363,7 @@ async function cetakLaporan(id) {
     if (nomorTertunda(r)) { await prosesServer(); r = byId(S.laporan, id) || r; }
     const tunda = nomorTertunda(r);
     // nomor belum terbit: PDF tanpa nomor & tanpa QR (cetak ulang setelah online)
-    const verifikasi = tunda ? null : await siapkanVerifikasi(r, 'laporan', jsonBa(r, { lengkap: true }), jsonBa(r));
+    const verifikasi = tunda ? null : await siapkanVerifikasi(r, 'laporan', jsonBa(r, { lengkap: true, jenisDiBa: S.settings.jenisBarangDiBa }), jsonBa(r), jsonBa(r, { lengkap: true }));
     const TITIK = '....................................';
     const cetak = tunda ? { ...r, noBaPfp: r.noBaPfp || TITIK, noBaPcb: r.noBaPcb || TITIK } : r;
     if (tunda) toast(S.aturanLama ? 'Nomor BA belum terbit: aturan database di Firebase perlu diperbarui. PDF dibuat tanpa nomor dan QR.'
@@ -1259,14 +1422,15 @@ const MASTER = {
       { k: 'kantor', l: 'Nama Kantor (lengkap)', req: true, type: 'textarea', ph: 'KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI TIPE MADYA PABEAN C …' },
       { k: 'kanwil', l: 'Nama Kanwil (lengkap)', req: true, type: 'textarea', ph: 'KANTOR WILAYAH DIREKTORAT JENDERAL BEA DAN CUKAI …' },
       { k: 'lokasiBa', l: 'Tempat Penandatanganan BA', req: true, ph: 'Cth: Kotabaru' },
-      { k: 'formatBaSounding', l: 'Format Nomor BA-PFP (tanpa tahun, X = nomor urut)', req: true, ph: 'BA-PFP-X/KBC.150504/' },
-      { k: 'formatBaSampling', l: 'Format Nomor BA-PCB (tanpa tahun, X = nomor urut)', req: true, ph: 'BA-PCB-X/KBC.150504/' },
+      { k: 'kodeUnit', l: 'Kode Unit untuk Nomor BA', ph: 'KBC.xxxx', kunci: (r) => kodeTerkunci(r?.id),
+        hint: (r) => `${kodeTerkunci(r?.id) ? 'Otomatis sesuai kode kantor, tidak dapat diubah.' : 'Kode pada nomor surat dinas kantor Anda; format nomor BA dibentuk otomatis.'} Hasil: BA-PFP-1/${r?.kodeUnit || 'KBC.xxxx'}/${new Date().getFullYear()} dan BA-PCB-1/${r?.kodeUnit || 'KBC.xxxx'}/${new Date().getFullYear()}` },
       { k: 'format3d', l: 'Awalan Nomor Form 3D (tanpa tahun)', ph: 'DP100200' },
       { k: 'tz', l: 'Zona Waktu', type: 'select', req: true, options: [['WIB', 'WIB'], ['WITA', 'WITA'], ['WIT', 'WIT']] },
     ],
     title: (r) => esc(r.kota),
-    sub: (r) => `${esc(singkatKantor(r.kantor))}<br>${esc(r.formatBaSounding)}${new Date().getFullYear()}`,
-    clean: (v) => ({ ...v, kantor: v.kantor.toUpperCase(), kanwil: v.kanwil.toUpperCase() }),
+    sub: (r) => `${esc(singkatKantor(r.kantor))}<br>${r.kodeUnit ? `${esc(r.kodeUnit)}/${new Date().getFullYear()}` : '<span class="badge badge-tunggu">Kode KBC belum diisi</span>'}`,
+    validate: (v) => (v.kodeUnit && !POLA_KODE_UNIT.test(v.kodeUnit.toUpperCase()) ? 'Kode unit harus seperti KBC.1501 atau KPU.1' : ''),
+    clean: (v) => lengkapiKantor({ ...v, kodeUnit: (v.kodeUnit || '').toUpperCase(), kantor: v.kantor.toUpperCase(), kanwil: v.kanwil.toUpperCase() }),
     canDelete: (r) => (S.pegawai.some((p) => p.kantorId === r.id) ? 'Kantor masih dipakai oleh data petugas.' : ''),
   },
   perusahaan: {
@@ -1318,10 +1482,11 @@ function renderMaster() {
   const m = MASTER[t];
   const list = S[t];
   main().innerHTML = `
-    <div class="seg scroll" id="segMaster" style="margin-bottom:12px">
+    <div class="seg bungkus" id="segMaster" style="margin-bottom:12px">
       ${MASTER_ORDER.map((k) => `<button data-t="${k}" class="${k === t ? 'active' : ''}">${MASTER[k].label} (${S[k].length})</button>`).join('')}
     </div>
     ${t === 'tangki' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data tetap tangki (suhu kalibrasi, tinggi meja, koefisien muai) agar tidak perlu diketik ulang.</p>' : ''}
+    ${list.length > 8 ? `<input class="input search" id="qM" type="search" placeholder="Cari ${m.label.toLowerCase()}…" value="${esc(S.qMaster)}">` : ''}
     <div id="mList">${list.length ? list.map((r) => `
       <div class="item"><div class="item-head"><div><div class="item-title">${m.title(r)}</div><div class="item-sub">${m.sub(r)}</div></div></div>
         <div class="item-actions">
@@ -1331,9 +1496,19 @@ function renderMaster() {
         </div></div>`).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p></div>`}</div>`;
   $('#segMaster').onclick = (e) => {
     const b = e.target.closest('button[data-t]');
-    if (b) { S.masterTab = b.dataset.t; renderMaster(); }
+    if (b) { S.masterTab = b.dataset.t; S.qMaster = ''; renderMaster(); }
   };
-  $('#segMaster .active')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  if ($('#qM')) {
+    const saring = () => {
+      const q = S.qMaster.trim().toLowerCase();
+      let n = 0;
+      $$('#mList .item').forEach((e) => { const ok = !q || cocokCari(q, [$('.item-head', e).innerText || $('.item-head', e).textContent]); e.classList.toggle('hidden', !ok); n += ok; });
+      $('#mKosong')?.remove();
+      if (!n) $('#mList').insertAdjacentHTML('beforeend', '<p class="muted" id="mKosong" style="text-align:center;padding:24px">Tidak ada hasil pencarian.</p>');
+    };
+    $('#qM').oninput = (e) => { S.qMaster = e.target.value; saring(); };
+    if (S.qMaster) saring();
+  } else S.qMaster = '';
   $('#mList').onclick = async (e) => {
     const b = e.target.closest('[data-a]');
     if (!b) return;
@@ -1383,10 +1558,11 @@ function formMaster(type, row, onSaved) {
     } else if (fd.type === 'textarea') {
       input = `<textarea class="input" name="${fd.k}" placeholder="${esc(fd.ph || '')}" rows="3">${esc(val(fd.k))}</textarea>`;
     } else {
-      input = `<input class="input" name="${fd.k}" value="${esc(val(fd.k))}" placeholder="${esc(fd.ph || '')}" ${fd.mode ? `inputmode="${fd.mode}"` : ''} ${fd.list ? `list="dl-${fd.k}"` : ''}>`;
+      const kunci = fd.kunci?.(row);
+      input = `<input class="input" name="${fd.k}" value="${esc(kunci ? row[fd.k] : val(fd.k))}" ${kunci ? 'readonly tabindex="-1" style="opacity:.8"' : ''} placeholder="${esc(fd.ph || '')}" ${fd.mode ? `inputmode="${fd.mode}"` : ''} ${fd.list ? `list="dl-${fd.k}"` : ''}>`;
       if (fd.list) input += `<datalist id="dl-${fd.k}">${fd.list.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`;
     }
-    return `<div class="field"><label>${esc(fd.l)}${fd.req ? ' *' : ''}</label>${input}${fd.hint ? `<span class="hint">${esc(fd.hint)}</span>` : ''}</div>`;
+    return `<div class="field"><label>${esc(fd.l)}${fd.req ? ' *' : ''}</label>${input}${fd.hint ? `<span class="hint">${esc(typeof fd.hint === 'function' ? fd.hint(row) : fd.hint)}</span>` : ''}</div>`;
   }).join('')}${type === 'pegawai' && !row ? `<label class="switch"><span>Jadikan profil saya (petugas utama)</span><input type="checkbox" name="_profil" ${S.pegawai.length ? '' : 'checked'}><span class="track"></span></label>` : ''}</form>`;
 
   sheet({
@@ -1438,7 +1614,7 @@ function formMaster(type, row, onSaved) {
 
 // ================================================================== SETELAN
 function renderSetelan() {
-  setTopbar('Setelan', `Versi ${APP_VERSION} · data tersimpan di perangkat ini`);
+  setTopbar('Setelan', `Versi ${APP_VERSION} `);
   const st = S.settings;
   const p = profil();
   const k = kantorProfil();
@@ -1450,6 +1626,7 @@ function renderSetelan() {
       <div class="card-title"><h3>Akun &amp; Sinkronisasi</h3></div>
       ${S.akun?.email ? `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>
         <p id="syncStatus" class="sync-st"></p>
+        ${htmlNotif()}
         <button class="btn ghost block" id="btnKeluar" style="margin-top:10px">Keluar dari akun</button>`
         : '<p class="small muted" style="margin:0">Offline — belum tersambung ke server. Sinkronisasi berjalan setelah aplikasi dibuka saat online.</p>'}
     </div>` : ''}
@@ -1494,7 +1671,7 @@ function renderSetelan() {
 
     <div class="card">
       <div class="card-title"><h3>Cadangan Data</h3></div>
-      <p class="small muted" style="margin:0 0 10px">Data hanya tersimpan di perangkat ini. Buat cadangan secara berkala, atau untuk memindahkan data ke HP lain.</p>
+      <p class="small muted" style="margin:0 0 10px">${S.akun?.email ? 'Data sudah tersimpan di cloud akun Anda. Cadangan berguna sebagai salinan tambahan.' : 'Data hanya tersimpan di perangkat ini. Buat cadangan secara berkala, atau untuk memindahkan data ke HP lain.'}</p>
       <div class="grid g2">
         <button class="btn secondary" id="btnBackup">${I.download} Cadangkan</button>
         <label class="btn ghost" for="fileRestore">${I.share} Pulihkan</label>
@@ -1596,6 +1773,7 @@ function renderSetelan() {
     a.href = URL.createObjectURL(blob); a.download = `sounding-${todayIso()}.csv`; a.click();
   };
   $('#btnKeluar')?.addEventListener('click', () => keluarAkun());
+  $('#btnNotif')?.addEventListener('click', async () => { await aktifkanNotif(); renderSetelan(); });
   updateStatusSinkron();
   if (!$('#btnWipe')) return;
   $('#btnWipe').onclick = async () => {
@@ -1968,6 +2146,10 @@ async function adopsiDataLokal() {
 async function hapusDataLokal() {
   for (const s of STORES) await db.clear(s);
   localStorage.removeItem(CALC_KEY);
+  sync.kosongkanCatatan();
+  localStorage.removeItem(KUNCI_INGAT);
+  await db.kvDel('tunda');
+  await db.kvDel('tundaNotif');
   hapusSemuaDraf();
   S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat };
   await db.kvSet('settings', S.settings);
@@ -1999,6 +2181,7 @@ function galatSinkron(e) {
 }
 
 function updateStatusSinkron() {
+  renderPengingat();
   const el = $('#syncStatus');
   if (!el) return;
   const st = sync.statusSinkron();
@@ -2079,6 +2262,8 @@ async function bootAkun() {
 function lanjutApp() {
   if (!S.pegawai.length) renderOnboarding(); else go('hitung');
   mintaPersisten();
+  // beri waktu sinkronisasi awal dulu: yang masih tertunda sesudahnya baru diingatkan
+  setTimeout(munculkanPengingat, navigator.onLine ? 12000 : 2500);
 }
 
 // ================================================================== BOOT
@@ -2132,6 +2317,8 @@ function tutupSplash() {
   setTimeout(() => sp.remove(), 350);
 }
 
+if (sync.aktif()) setPencatat((...a) => { sync.catatPerubahan(...a); renderPengingat(); });
+
 async function boot() {
   const t0 = Date.now();
   setTimeout(tutupSplash, 4000); // pengaman bila ada yang macet
@@ -2145,6 +2332,7 @@ async function boot() {
       for (const awal of KANTOR_AWAL) {
         const k = byId(S.kantor, awal.id);
         if (!k) await db.put('kantor', awal, { sentuh: false });
+        else if (k._ubah === 0) await db.put('kantor', awal, { sentuh: false }); // belum pernah diubah pengguna
         else if (!k.tz) await db.put('kantor', { ...k, tz: awal.tz }, { sentuh: false });
       }
       await saveSettings({ seedVersi: SEED_VERSI });
@@ -2161,6 +2349,7 @@ async function boot() {
     main().innerHTML = `<div class="alert err">Gagal memuat penyimpanan lokal: ${esc(e.message)}. Pastikan browser tidak dalam mode privat.</div>`;
   }
   daftarSW();
+  if ('Notification' in window && Notification.permission === 'granted') daftarkanCekBerkala();
 }
 
 boot();

@@ -10,20 +10,7 @@
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/app.css">
-  <script>
-    // Bila Chrome Android memakai "Situs desktop", meta viewport diabaikan dan halaman tampil 980px lalu mengecil.
-    // Perbesar kembali agar lebar aplikasi = lebar layar HP.
-    (function () {
-      var d = document.documentElement;
-      function pas() {
-        d.style.zoom = '';
-        var lebar = screen.width;
-        if (matchMedia('(pointer: coarse)').matches && lebar < 900 && innerWidth > lebar * 1.25) d.style.zoom = (innerWidth / lebar).toFixed(3);
-      }
-      pas();
-      addEventListener('resize', pas);
-    })();
-  </script>
+  <script src="js/lebar.js"></script>
   <script>document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';</script>
 </head>
 <body>
@@ -36,6 +23,7 @@
           <h1>Verifikasi Dokumen</h1>
         </div>
       </div>
+      <div id="topbar-actions"></div>
     </div>
   </header>
   <main id="isi" class="lihat">

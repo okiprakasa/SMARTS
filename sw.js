@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v2.9.0';
+const VERSION = 'v2.10.0';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -8,6 +8,7 @@ const ASSETS = [
   './manifest.webmanifest',
   './css/app.css',
   './js/app.js',
+  './js/lebar.js',
   './js/calc.js',
   './js/db.js',
   './js/pdf.js',
@@ -77,5 +78,49 @@ self.addEventListener('fetch', (e) => {
       if (req.mode === 'navigate') return (await cache.match('./index.html')) || Response.error();
       throw err;
     }
+  })());
+});
+
+// ------------------------------------------------------------ pengingat data belum sinkron (1, 3, 7 hari)
+// Ringkasannya dititipkan aplikasi di IndexedDB (kv 'tunda'). Pemeriksaan berkala hanya jalan di browser yang
+// mendukung Periodic Background Sync (Chrome Android, aplikasi terpasang); selain itu pengingat muncul saat aplikasi dibuka.
+function kv(mode, fn) {
+  return new Promise((res, rej) => {
+    const buka = indexedDB.open('sounding-calculator');
+    buka.onupgradeneeded = () => buka.transaction.abort(); // basis data belum dibuat aplikasi: jangan membuat yang kosong
+    buka.onerror = () => rej(buka.error);
+    buka.onsuccess = () => {
+      const d = buka.result;
+      const t = d.transaction('kv', mode);
+      const q = fn(t.objectStore('kv'));
+      t.oncomplete = () => { d.close(); res(q.result); };
+      t.onerror = () => { d.close(); rej(t.error); };
+    };
+  });
+}
+async function ingatkanTunda({ online = false } = {}) {
+  if (self.Notification?.permission !== 'granted') return;
+  const jendela = await self.clients.matchAll({ type: 'window' });
+  if (jendela.some((c) => c.visibilityState === 'visible')) return; // aplikasi sedang dibuka: sudah ada pengingat di layar
+  const list = (await kv('readonly', (s) => s.get('tunda'))) || [];
+  if (!list.length) return;
+  const tingkat = (t) => { const h = (Date.now() - t) / 864e5; return h >= 7 ? 7 : h >= 3 ? 3 : h >= 1 ? 1 : 0; };
+  const sudah = (await kv('readonly', (s) => s.get('tundaNotif'))) || {};
+  if (!online && !list.some((x) => tingkat(x.t) > (sudah[x.id] || 0))) return;
+  const hari = Math.floor((Date.now() - Math.min(...list.map((x) => x.t))) / 864e5);
+  const nomor = list.filter((x) => x.nomor).length;
+  const isi = [nomor ? `${nomor} laporan BA belum mendapat nomor` : '', list.length - nomor ? `${list.length - nomor} data belum terkirim` : ''].filter(Boolean).join(', ');
+  await self.registration.showNotification(online ? 'Internet sudah tersambung' : `Belum sinkron selama ${hari} hari`, {
+    body: `${isi}. Buka SMARTS untuk menyinkronkan.`, tag: 'tunda', renotify: true, icon: './icons/icon-192.png', badge: './icons/icon-192.png', lang: 'id',
+  });
+  if (!online) await kv('readwrite', (s) => s.put(Object.fromEntries(list.map((x) => [x.id, tingkat(x.t)])), 'tundaNotif'));
+}
+self.addEventListener('periodicsync', (e) => { if (e.tag === 'cek-tunda') e.waitUntil(ingatkanTunda()); });
+self.addEventListener('sync', (e) => { if (e.tag === 'tunda-online') e.waitUntil(ingatkanTunda({ online: true })); });
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const c = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((x) => !x.url.includes('lihat.html'));
+    if (c) await c.focus(); else await self.clients.openWindow('./');
   })());
 });

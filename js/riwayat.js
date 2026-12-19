@@ -14,6 +14,7 @@ export const RIWAYAT = [
     'Ikon di tiap kartu Kalkulator kembali berwarna lembut (biru, ungu, kuning tua, hijau tosca) agar langkah mudah dibedakan tanpa mengganggu.',
     'Bilah huruf A–Z di Istilah dan pemilih kantor lebih rapi: hanya huruf yang ada isinya yang tampil, hurufnya lebih lega, dan huruf aktif ditandai garis bawah kecil yang tidak lagi menutupi huruf di sebelahnya.',
     'Bilah huruf kini menempel tepat di bawah bilah judul tanpa celah, dengan peralihan lembut ke daftar di bawahnya.',
+    'Daftar dengan email: kolom Ulangi Password kini juga punya tombol mata untuk menampilkan password yang diketik.',
   ] },
   { v: '3.5.2', tgl: '2026-12-20', poin: [
     'Kalkulator lebih tenang dan mudah diikuti: kartu langkah tidak lagi menempel satu sama lain, dan warna-warni di tiap langkah diganti satu warna yang sama. Langkah yang sudah selesai cukup ditandai centang hijau.',

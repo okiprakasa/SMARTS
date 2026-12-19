@@ -10,6 +10,7 @@ export const RIWAYAT_EN = {
     'The icons on each Calculator card are softly coloured again (blue, purple, amber, teal) so the steps are easy to tell apart without being distracting.',
     'The A–Z letter bar in Glossary and the office picker is tidier: only letters with entries are shown, letters have more room, and the active letter is marked with a small underline that no longer covers its neighbours.',
     'The letter bar now sticks right below the title bar with no gap, with a soft fade into the list below.',
+    'Sign up with email: the Repeat Password field now also has an eye button to show the password you typed.',
   ],
   '3.5.2': [
     'A calmer, easier Calculator: step cards no longer stick to each other, and the different colours on each step were replaced by a single colour. A finished step is simply marked with a green tick.',

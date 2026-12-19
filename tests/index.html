@@ -18,6 +18,8 @@
     import { round, fmt, parseNum, terbilang, pangkatDari, cekNip, formatNpwp, cekNpwp } from '../js/util.js';
     import { hitung, infoTabel, hasilPasangan, totalHasil } from '../js/calc.js';
     import { qrEncode } from '../js/qr.js';
+    import { cekPassword, syaratSandi } from '../js/sandi.js';
+    import { namaPerangkat } from '../js/sync.js';
     import { buatPin, cocokPin, cekPinBaru } from '../js/pin.js';
 
     const out = document.getElementById('out');
@@ -37,6 +39,14 @@
       eq('PIN baru wajar', cekPinBaru('482915'), '');
       eq('PIN lemah/kurang ditolak', ['111111', '123456', '987654', '48291', '48291a'].every((x) => cekPinBaru(x) !== ''), true);
     }
+
+    // --- password & perangkat
+    eq('password kuat diterima', ['Tangki#2026', 'aB3_xyzq', 'Xy9!Xy9!'].map((x) => cekPassword(x)), ['', '', '']);
+    eq('password kurang syarat ditolak', ['Ab1!xyz', 'tangki#2026', 'TANGKI#2026', 'Tangki#Baru', 'Tangki2026', ''].every((x) => cekPassword(x) !== ''), true);
+    eq('simbol di luar daftar Firebase tidak dihitung', syaratSandi('Tangki-2026')[4].ok, false);
+    eq('password umum ditolak', ['Password1!', 'BeaCukai#2026'].every((x) => cekPassword(x) !== ''), true);
+    eq('password memuat nama email ditolak', cekPassword('Budi.santoso#1', 'budi.santoso@contoh.id') !== '', true);
+    eq('nama perangkat', namaPerangkat('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36'), 'Android · Chrome');
 
     // --- pembulatan
     eq('round 1.0005 → 1.001 (galat biner)', round(1.0005, 3), 1.001);
@@ -111,9 +121,9 @@
     eq('massa MT dgn faktor 5 desimal', r5.massaMT, 3253.278);
     eq('koefisien linier memberi peringatan', hitung({ ...base, muai: 0.0000116, metode: 'interpolasi', v1: 3595150, v2: 3598084 }).warn.some((w) => w.includes('linier')), true);
 
-    // --- suhu cara lama (bulat)
+    // --- suhu 1 °C (opsi non-API)
     const rOld = hitung({ ...base, metode: 'interpolasi', v1: 3595150, v2: 3598084 }, { desSuhu: 0 });
-    eq('suhu 49,67 → 50 (cara lama)', rOld.suhuRata, 50);
+    eq('suhu 49,67 → 50 (opsi 1 °C)', rOld.suhuRata, 50);
 
     // --- validasi
     const rErr = hitung({ ...base, metode: 'interpolasi', v1: 3595150 });

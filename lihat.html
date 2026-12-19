@@ -2,6 +2,9 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
+  <!-- Hanya kode dari aplikasi sendiri dan SDK Firebase yang boleh jalan; data hanya boleh dikirim ke server Firebase. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Laporan Hitung Barang Curah — SMARTS</title>
   <meta name="description" content="Laporan Hitung Barang Curah dari kode QR dokumen SMARTS.">
@@ -10,8 +13,8 @@
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="stylesheet" href="css/app.css">
+  <script src="js/awal.js" data-tema></script>
   <script src="js/lebar.js"></script>
-  <script>document.documentElement.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';</script>
 </head>
 <body>
   <header class="topbar">

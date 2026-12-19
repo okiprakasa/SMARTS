@@ -7,6 +7,8 @@
 // Struktur Firestore:  users/{uid}/{store}/{id}  = { j: JSON rekaman | null, u: _ubah, h: true bila dihapus }
 //                      users/{uid}/meta/setelan  = { j: JSON setelan bersama, u: waktu ubah }
 //                      users/{uid}/meta/pin      = { j: JSON sidik PIN Laporan BA (lihat pin.js), u: waktu ubah }
+//                      users/{uid}/meta/sesi     = { u: batas waktu login (detik); sesi yang login sebelumnya harus keluar }
+//                      users/{uid}/meta/perangkat_{id} = { j: JSON { n: nama, a: waktu login (detik) }, u: terakhir dibuka }
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { db, STORES, setKaitSinkron } from './db.js';
 
@@ -31,7 +33,8 @@ export async function muat() {
     import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js'),
   ]);
   const app = appM.initializeApp(FIREBASE_CONFIG);
-  const auth = A.getAuth(app);
+  // tanpa popupRedirectResolver (hanya dipakai login Google dsb.): tidak memuat skrip apis.google.com yang dilarang CSP
+  const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] });
   auth.languageCode = 'id';
   const fs = F.initializeFirestore(app, {
     localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }),
@@ -74,6 +77,7 @@ export async function lupaPassword(email) {
   try {
     await fb.A.sendPasswordResetEmail(fb.auth, email.trim(), { url: location.origin + location.pathname });
   } catch (e) {
+    if (e?.code === 'auth/user-not-found') return; // jangan membocorkan email mana yang terdaftar
     if (!GALAT_URL.includes(e?.code)) throw e;
     await fb.A.sendPasswordResetEmail(fb.auth, email.trim());
   }
@@ -104,9 +108,17 @@ export async function cekPasswordAkun(pw, { salah = 'Password saat ini salah.', 
 /**
  * Ganti password akun yang sedang masuk. Password lama selalu diperiksa ulang ke server (syarat Firebase bila
  * sesi sudah lama, sekaligus mencegah orang lain yang memegang HP mengganti password).
- * Resolve false bila password sudah diganti tetapi sesinya gagal disimpan (mungkin diminta masuk lagi).
+ * Semua perangkat lain ikut dikeluarkan.
+ * Resolve { sesi: false bila sesinya gagal disimpan (mungkin diminta masuk lagi), lain: perangkat lain sudah dikeluarkan }.
  */
 export async function gantiPassword(lama, baru) {
+  const sesi = await tukarPassword(lama, baru);
+  // Firebase hanya mencabut token jangka panjang; token yang masih aktif (sampai 1 jam) dihentikan lewat batas sesi
+  let lain = true;
+  try { await keluarkanPerangkatLain(); } catch (e) { lain = false; console.warn('keluarkan perangkat lain', e); }
+  return { sesi, lain };
+}
+async function tukarPassword(lama, baru) {
   await cekPasswordAkun(lama);
   try {
     await fb.A.updatePassword(fb.auth.currentUser, baru);
@@ -138,10 +150,11 @@ export function pesanGalat(e) {
     'auth/missing-password': 'Password wajib diisi.',
     'auth/invalid-credential': 'Email atau password salah.',
     'auth/wrong-password': 'Email atau password salah.',
-    'auth/user-not-found': 'Akun dengan email ini belum terdaftar.',
+    'auth/user-not-found': 'Email atau password salah.',
+    'auth/user-token-expired': 'Sesi sudah berakhir. Silakan masuk lagi.',
     'auth/email-already-in-use': 'Email ini sudah terdaftar. Silakan masuk atau gunakan "Lupa password".',
-    'auth/weak-password': 'Password terlalu lemah (minimal 8 karakter, kombinasikan huruf & angka).',
-    'auth/password-does-not-meet-requirements': 'Password belum memenuhi syarat keamanan (panjang, huruf besar/kecil, angka).',
+    'auth/weak-password': 'Password terlalu lemah (minimal 8 karakter dengan huruf besar, huruf kecil, angka, dan simbol).',
+    'auth/password-does-not-meet-requirements': 'Password belum memenuhi syarat keamanan (minimal 8 karakter dengan huruf besar, huruf kecil, angka, dan simbol). Bila ini password lama Anda, ketuk "Lupa password?" untuk membuat yang baru.',
     'auth/too-many-requests': 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.',
     'auth/quota-exceeded': 'Batas pengiriman email harian Firebase tercapai. Coba lagi besok.',
     'auth/requires-recent-login': 'Sesi sudah lama. Keluar lalu masuk kembali.',
@@ -177,6 +190,75 @@ export async function diagnosaIzin() {
     hasil.galat = e?.code || e?.message;
   }
   return hasil;
+}
+
+// ------------------------------------------------------------------ sesi & perangkat
+const KUNCI_PERANGKAT = 'idPerangkat';
+const refMeta = (uid, id) => fb.F.doc(fb.fs, 'users', uid, 'meta', id);
+/** Waktu login sesi ini (detik, jam server). */
+const waktuLogin = async (u) => Number((await u.getIdTokenResult()).claims.auth_time);
+
+function idPerangkat() {
+  let id = localStorage.getItem(KUNCI_PERANGKAT);
+  if (!id) {
+    id = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    localStorage.setItem(KUNCI_PERANGKAT, id);
+  }
+  return id;
+}
+export function namaPerangkat(ua = navigator.userAgent) {
+  const os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
+    : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Perangkat lain';
+  const br = /Edg/.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /SamsungBrowser/.test(ua) ? 'Samsung Internet'
+    : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Browser';
+  return `${os} · ${br}`;
+}
+/** Catat perangkat ini di akun agar terlihat di daftar perangkat. Gagal = diabaikan (hanya informasi). */
+async function catatPerangkat(u) {
+  if (!navigator.onLine) return;
+  try {
+    const a = await waktuLogin(u);
+    if (uidAktif === u.uid) await fb.F.setDoc(refMeta(u.uid, `perangkat_${idPerangkat()}`), { j: JSON.stringify({ n: namaPerangkat(), a }), u: Date.now() });
+  } catch (e) { console.warn('catat perangkat', e); }
+}
+/** Perangkat yang masih masuk: [{ nama, u: terakhir dibuka, ini }], terbaru dulu. Catatan sesi yang sudah dicabut dibersihkan. */
+export async function daftarPerangkat() {
+  const u = wajibOnline();
+  const snap = await batasWaktu(fb.F.getDocsFromServer(fb.F.collection(fb.fs, 'users', u.uid, 'meta')));
+  const batas = snap.docs.find((d) => d.id === 'sesi')?.data().u || 0;
+  const hasil = [];
+  for (const d of snap.docs) {
+    if (!d.id.startsWith('perangkat_')) continue;
+    const { n, a } = JSON.parse(d.data().j);
+    if (a < batas) fb.F.deleteDoc(d.ref).catch(() => {});
+    else hasil.push({ nama: n, u: d.data().u, ini: d.id === `perangkat_${idPerangkat()}` });
+  }
+  return hasil.sort((x, y) => y.ini - x.ini || y.u - x.u);
+}
+/**
+ * Keluarkan semua sesi lain. Harus dipanggil tepat setelah password diperiksa ulang: waktu login sesi ini menjadi
+ * terbaru, lalu dipakai sebagai batas. Memakai jam server, jadi jam HP yang salah tidak berpengaruh.
+ */
+export async function keluarkanPerangkatLain() {
+  const u = wajibOnline();
+  const tulis = async () => batasWaktu(fb.F.setDoc(refMeta(u.uid, 'sesi'), { u: await waktuLogin(u) }));
+  try { await tulis(); } catch (e) {
+    if (e?.code !== 'permission-denied') throw e;
+    await jeda(1500); // koneksi Firestore mungkin masih memakai token sebelum password diperiksa ulang
+    await tulis();
+  }
+  await catatPerangkat(u);
+}
+/** Apakah sesi ini sudah dikeluarkan dari perangkat lain? batas = isi meta/sesi; tanpa batas dibaca dari server. */
+export async function sesiDicabut(batas) {
+  const u = fb?.auth.currentUser;
+  if (!u) return false;
+  if (batas === undefined) batas = (await batasWaktu(fb.F.getDocFromServer(refMeta(u.uid, 'sesi')))).data()?.u;
+  if (!batas || await waktuLogin(u) >= batas) return false;
+  // tab lain di perangkat ini mungkin baru memasukkan password: beri waktu token barunya sampai ke tab ini
+  await jeda(2500);
+  const kini = fb.auth.currentUser;
+  return !!kini && await waktuLogin(kini) < batas;
 }
 
 // ------------------------------------------------------------------ verifikasi dokumen
@@ -337,7 +419,7 @@ export const statusSinkron = () => ({ aktif: !!uidAktif, tertunda, online: navig
 /**
  * Mulai sinkronisasi untuk pengguna. Resolve setelah data awal setiap koleksi diterima
  * (atau setelah batas waktu bila offline).
- * @param {object} h { terapkan(): setelah ada perubahan dari cloud, setelan(remote|null, u, dariServer), pin(remote|null, dariServer), galat(e), status() }
+ * @param {object} h { terapkan(): setelah ada perubahan dari cloud, setelan(remote|null, u, dariServer), pin(remote|null, dariServer), dicabut(): sesi dikeluarkan dari perangkat lain, galat(e), status() }
  */
 export function mulai(uid, h) {
   berhenti();
@@ -401,6 +483,11 @@ export function mulai(uid, h) {
     if (pertamaPin) { pertamaPin = false; satuSelesai(); }
   }, (e) => { h.galat?.(e); satuSelesai(); }));
 
+  lepas.push(fb.F.onSnapshot(refMeta(uid, 'sesi'), { includeMetadataChanges: true }, async (snap) => {
+    try { if (await sesiDicabut(snap.data()?.u || 0)) h.dicabut?.(); } catch (e) { console.warn('cek sesi', e); }
+  }, (e) => console.warn('cek sesi', e)));
+  catatPerangkat(fb.auth.currentUser);
+
   window.addEventListener('online', onStatus);
   window.addEventListener('offline', onStatus);
   return awal;
@@ -424,7 +511,9 @@ export async function keluar({ paksa = false } = {}) {
     await Promise.race([fb.F.waitForPendingWrites(fb.fs), new Promise((r) => setTimeout(r, 10000))]);
     if (tertunda > 0) return false;
   }
+  const u = fb.auth.currentUser;
   berhenti();
+  if (u && navigator.onLine) await Promise.race([fb.F.deleteDoc(refMeta(u.uid, `perangkat_${idPerangkat()}`)).catch(() => {}), jeda(3000)]);
   await fb.A.signOut(fb.auth);
   try { await fb.F.terminate(fb.fs); await fb.F.clearIndexedDbPersistence(fb.fs); } catch (e) { console.warn(e); }
   return true;

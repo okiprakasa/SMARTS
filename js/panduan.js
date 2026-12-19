@@ -157,7 +157,8 @@ export function htmlPanduan({ tinggi = null } = {}) {
         iPhone (Safari): tombol <b>Bagikan</b> › <i>Tambah ke Layar Utama</i>. Jika dibuka dari WhatsApp/Instagram, buka dulu di Chrome/Safari.</p>
       <p><b>Ganti HP atau takut data hilang?</b><br>Setelan › <b>Cadangkan</b> untuk menyimpan file cadangan, lalu <b>Pulihkan</b> di HP baru.</p>
       <p><b>Kapan PIN diminta?</b><br>Saat membuat, mengubah, dan menghapus laporan BA; mencetak tidak perlu PIN. Ganti PIN atau buat ulang bila lupa di Setelan › <b>PIN Laporan BA</b>.</p>
-      <p><b>Hasil berbeda dengan aplikasi lama?</b><br>Versi lama membulatkan suhu ke 1 °C dan membulatkan berulang kali. Cara lama masih bisa dipilih di Setelan › Pembulatan.</p>
+      <p><b>HP hilang atau pernah masuk di HP orang lain?</b><br>Setelan › <b>Perangkat &amp; sesi</b> › <b>Keluar dari semua</b>, lalu ganti password. Aktifkan juga <b>Kunci aplikasi</b> di Setelan agar aplikasi meminta PIN setelah ditinggalkan.</p>
+      <p><b>Hasil berbeda dengan aplikasi lama?</b><br>Versi lama membulatkan suhu ke 1 °C dan membulatkan berulang kali. Suhu 1 °C masih bisa dipilih di Setelan › Pembulatan, tetapi bertanda Non-API.</p>
       <p><b>Hasil BA negatif?</b><br>Sounding akhir lebih besar dari awal — periksa apakah awal/akhir tertukar.</p>
       <p><b>Nomor BA tidak terisi otomatis?</b><br>Format nomor dibentuk otomatis dari kode kantor. Bila kantor Anda bertanda "Kode KBC belum diisi" di Master › Kantor, isi kodenya sekali (contoh <code>KBC.1501</code>).</p>
       <p><b>Muncul pengingat "Belum sinkron"?</b><br>Ada data yang belum sampai ke server atau laporan yang belum mendapat nomor BA selama 1, 3, atau 7 hari. Sambungkan internet lalu ketuk <b>Sinkronkan</b>. Jangan menghapus data browser atau mencopot aplikasi sebelum sinkron.</p>
@@ -176,12 +177,12 @@ export function htmlPanduan({ tinggi = null } = {}) {
       <li><b>PER-24/BC/2024</b> tentang Petunjuk Teknis Pengambilan Contoh Barang (mencabut PER-22/BC/2016): tata cara sampling minyak dan lemak nabati (Lampiran huruf D) dan format BA Pengambilan Contoh Barang (angka 3.7)</li>
       <li><b>PMK 112/PMK.03/2022 s.t.d.d. PMK 136/2023</b>: NPWP 16 digit dan NITKU</li>
     </ul>
-    <p class="small">Peraturan di atas mengatur satuan, tetapi tidak mengatur rumus pembulatan. Untuk itu SMARTS memakai standar internasional pengukuran tangki:</p>
+    <p class="small">Peraturan di atas mengatur satuan, tetapi tidak mengatur rumus pembulatan. Untuk itu SMARTS mengacu pada standar internasional pengukuran tangki:</p>
     <ul>
       <li><b>API MPMS 3.1A</b>: pengukuran tinggi cairan manual; 3 pembacaan berturut-turut dalam rentang 3 mm, dirata-rata ke 1 mm</li>
-      <li><b>API MPMS 7</b>: pengukuran suhu cairan di tangki (atas, tengah, bawah)</li>
+      <li><b>API MPMS 7</b>: pengukuran suhu cairan di tangki (atas, tengah, bawah); resolusi termometer elektronik 0,1 °C</li>
       <li><b>API MPMS 12.1.1</b>: perhitungan volume tangki darat; faktor koreksi dinding tangki (CTSh) dibulatkan 5 desimal</li>
-      <li><b>API MPMS 12.2</b>: aturan pembulatan; setiap tahap dibulatkan sekali, setengah ke atas</li>
+      <li><b>Aturan SMARTS (bukan kutipan API)</b>: setiap tahap dibulatkan sekali, setengah ke atas</li>
     </ul>
     <p class="tiny muted">Selalu cocokkan dengan peraturan terbaru dan tabel kalibrasi tangki yang berlaku.</p>`)}
   `;

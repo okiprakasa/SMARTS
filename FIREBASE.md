@@ -26,8 +26,12 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
    (biarkan *Email link (passwordless sign-in)* mati) → **Save**.
 3. Tab **Settings** → **Authorized domains** → **Add domain** → ketik `okiprakasa.github.io` → **Add**.
    (`localhost` dan domain `…firebaseapp.com` sudah ada dari awal, biarkan saja.)
-4. (Disarankan) Tab **Settings** → **Password policy** → aktifkan *Require enforcement*, minimal 8 karakter,
-   centang huruf kecil/besar sesuai kebutuhan dan **numeric character** → **Save**.
+4. (Wajib sejak v2.13.0) Tab **Settings** → **Password policy** → pilih *Require enforcement*, minimal **8** karakter, centang
+   **uppercase**, **lowercase**, **numeric**, dan **special character** → **Save**. Tanpa ini syarat password hanya diperiksa
+   aplikasi; halaman "lupa password" dari Firebase tidak ikut memeriksanya. *Force upgrade on sign-in* biarkan mati:
+   aplikasi sendiri yang meminta pengguna lama mengganti password lemah saat masuk.
+5. Tab **Settings** → **User actions** → pastikan **Email enumeration protection** aktif (agar orang lain tidak bisa
+   mengecek email mana yang terdaftar).
 
 ## 3. Buat database Firestore
 
@@ -96,6 +100,23 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
   Untuk mengoreksi nomor awal, ubah `n` di Console (hanya admin).
 - Tanpa aturan `firestore.rules` versi terbaru, nomor BA tidak bisa terbit (laporan tetap tersimpan tanpa nomor).
 - **Setiap kali `firestore.rules` berubah, salin ulang seluruh isinya ke Console › Rules lalu Publish.**
+
+## Keamanan akun (sejak v2.13.0)
+
+- **Password**: minimal 8 karakter dengan huruf besar, huruf kecil, angka, dan simbol (`js/sandi.js`). Pengguna yang masuk
+  dengan password lama yang lemah diminta menggantinya dulu. Sesi yang sudah masuk tidak terganggu sampai masuk berikutnya.
+- **Keluar dari semua perangkat** (Setelan › Perangkat & sesi): setelah password diperiksa, waktu login terbaru ditulis ke
+  `users/{uid}/meta/sesi` (`u`, detik). Aplikasi di perangkat lain langsung keluar, dan `firestore.rules` menolak setiap sesi yang
+  login sebelum waktu itu. **Penolakan oleh server baru berlaku setelah `firestore.rules` versi ini di-Publish**; sebelum itu
+  hanya aplikasinya yang keluar. Ganti password juga mengeluarkan perangkat lain.
+- Perangkat yang sedang offline baru keluar saat tersambung internet. Datanya dihapus; bila ada perubahan yang belum terkirim,
+  datanya disimpan tetapi tidak dibuka sampai akun yang sama masuk lagi.
+- `users/{uid}/meta/perangkat_{id}`: daftar perangkat (nama browser/OS, waktu login, terakhir dibuka).
+- **Kunci aplikasi** (Setelan): meminta PIN bila aplikasi ditinggalkan 1/5/15 menit. Mengunci tampilan, tidak mengenkripsi
+  data di perangkat; tetap pakai kunci layar HP.
+- **Content-Security-Policy** di `index.html` & `lihat.html` hanya mengizinkan kode aplikasi sendiri dan SDK Firebase.
+  Bila menambah layanan lain (reCAPTCHA, login Google, dsb.), alamatnya harus ditambahkan di sana.
+- Setiap akses Firestore sekarang membaca `meta/sesi` (dihitung 1 baca per permintaan dari kuota 50.000/hari).
 
 ## Opsional (keamanan tambahan)
 

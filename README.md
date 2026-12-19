@@ -56,12 +56,12 @@ notifikasi *"Versi baru aplikasi tersedia → Muat ulang"*. Data di perangkat ti
 
 | Tahap | Rumus | Pembulatan |
 |---|---|---|
-| Tinggi rata-rata | (simplo + duplo + triplo) / n | 1 mm (opsi 0,1 mm) |
-| Suhu rata-rata | (atas + tengah + bawah) / n | 0,1 °C (opsi 1 °C cara lama) |
+| Tinggi rata-rata | (simplo + duplo + triplo) / n | 1 mm, API MPMS 3.1A (opsi 0,1 mm, non-API) |
+| Suhu rata-rata | (atas + tengah + bawah) / n | 0,1 °C, API MPMS 7 (opsi 1 °C, non-API) |
 | Tinggi terkoreksi | tinggi rata-rata + tinggi meja | – |
 | V app – interpolasi | V1 + (sisa mm / 10) × (V2 − V1) | – |
 | V app – fraksi | V(cm) + V fraksi (sisa mm) | – |
-| Faktor koreksi | 1 + (T − T kalibrasi) × α | – |
+| Faktor koreksi | 1 + (T − T kalibrasi) × α | 5 desimal, API MPMS 12.1.1 (opsi tidak dibulatkan, non-API) |
 | V obs | V app × faktor | 3 desimal (L) |
 | Volume | V obs / 1000 | 3 desimal (KL) |
 | Massa | KL × density | 3 desimal (MT) |
@@ -94,6 +94,8 @@ js/seed.js            data awal 107 kantor DJBC (3 KPU + 104 KPPBC) beserta kode
 js/viz.js             ilustrasi tangki di kalkulator
 js/panduan.js         halaman panduan/tutorial
 js/sync.js            login Firebase & sinkronisasi Firestore
+js/sandi.js           syarat password akun
+js/awal.js            skrip awal halaman (anti-bingkai, tema, pengaman splash)
 js/pin.js             PIN untuk membuat, mengubah, dan menghapus laporan BA
 js/tautan.js          kode verifikasi & tautan QR (cadangan offline: data dimampatkan ke dalam tautan)
 lihat.html, js/lihat.js  halaman verifikasi & laporan versi web yang dibuka dari QR

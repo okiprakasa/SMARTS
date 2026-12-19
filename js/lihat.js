@@ -193,7 +193,8 @@ async function verifikasi(kode) {
     isi.innerHTML = kotak('info', 'Belum dapat memeriksa keaslian',
       e.jenis === 'jaringan' ? 'Tidak dapat terhubung ke server. Periksa koneksi internet, lalu muat ulang halaman ini.'
         : 'Server verifikasi sedang bermasalah. Coba lagi beberapa saat lagi.')
-      + `<p style="text-align:center"><button class="btn primary" onclick="location.reload()">Coba lagi</button></p>`;
+      + '<p style="text-align:center"><button class="btn primary" id="btnCoba">Coba lagi</button></p>';
+    document.getElementById('btnCoba').onclick = () => location.reload();
     return;
   }
   if (!v || !v.d) {

@@ -12,18 +12,36 @@ service cloud.firestore {
     // Boleh memakai aplikasi: semua pengguna yang emailnya sudah diverifikasi.
     // Mencabut akses: Firebase Console › Security › Authentication › Users › Disable account.
     function diizinkan() {
-      return emailTerverifikasi();
+      return emailTerverifikasi() && sesiBerlaku();
+    }
+
+    // "Keluar dari semua perangkat": users/{uid}/meta/sesi.u = batas waktu login (detik).
+    // Sesi yang login sebelum batas itu ditolak server, walaupun tokennya belum kedaluwarsa.
+    function sesiBerlaku() {
+      let sesi = /databases/$(database)/documents/users/$(request.auth.uid)/meta/sesi;
+      return !exists(sesi) || request.auth.token.auth_time >= get(sesi).data.u;
     }
 
     // Data setiap pengguna hanya dapat dibaca & diubah oleh pemiliknya sendiri.
     match /users/{uid}/{koleksi}/{id} {
       allow read: if diizinkan() && request.auth.uid == uid;
       allow create, update: if diizinkan() && request.auth.uid == uid
+        && !(koleksi == 'meta' && id == 'sesi')
         && koleksi in ['kantor', 'pegawai', 'perusahaan', 'penggunaJasa', 'tangki', 'sounding', 'laporan', 'meta']
         && request.resource.data.keys().hasOnly(['j', 'u', 'h'])
         && request.resource.data.u is number
         && (request.resource.data.get('j', null) == null || (request.resource.data.j is string && request.resource.data.j.size() < 900000));
-      allow delete: if diizinkan() && request.auth.uid == uid;
+      allow delete: if diizinkan() && request.auth.uid == uid && !(koleksi == 'meta' && id == 'sesi');
+    }
+
+    // Batas sesi: tetap boleh dibaca sesi yang sudah dicabut (agar aplikasinya tahu harus keluar).
+    // Hanya bisa dimajukan, dan hanya oleh sesi yang baru saja (≤ 5 menit) memasukkan password.
+    match /users/{uid}/meta/sesi {
+      allow get: if emailTerverifikasi() && request.auth.uid == uid;
+      allow create, update: if diizinkan() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['u'])
+        && request.resource.data.u == request.auth.token.auth_time
+        && request.time.toMillis() - request.auth.token.auth_time * 1000 < 300000;
     }
 
     // Verifikasi dokumen (QR Laporan Hitung & BA): siapa pun boleh MEMBACA satu kode (tanpa login),

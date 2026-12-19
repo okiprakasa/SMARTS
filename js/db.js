@@ -79,7 +79,11 @@ export const db = {
     let n = 0;
     for (const s of STORES) {
       if (replace) await db.clear(s);
-      for (const row of json.data[s] || []) { await db.put(s, row); n++; }
+      for (const row of json.data[s] || []) {
+        // id dipakai di atribut HTML: jangan terima id berisi markup dari file yang diutak-atik
+        if (typeof row?.id !== 'string' || /[<>"'&\s]/.test(row.id)) continue;
+        await db.put(s, row); n++;
+      }
     }
     if (json.settings && replace) await db.kvSet('settings', json.settings);
     return n;

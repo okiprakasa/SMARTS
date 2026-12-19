@@ -10,6 +10,7 @@
 //      Metode Fraksi     : V app = V tabel(cm) + V fraksi(mm)
 //      Metode Interpolasi: V app = V1 + (sisa mm / 10) × (V2 − V1)
 //   5. Faktor koreksi tangki  = 1 + (suhu cairan − suhu kalibrasi) × koefisien muai
+//                               (bawaan aplikasi: dibulatkan 5 desimal seperti CTSh pada API MPMS 12.1.1)
 //   6. V obs (L)  = V app × faktor koreksi          (3 desimal)
 //   7. Volume (KL)= V obs / 1000                    (3 desimal)
 //   8. Massa (MT) = Volume (KL) × density (MT/KL)   (3 desimal)
@@ -24,6 +25,7 @@ export const DEFAULT_OPTS = {
   desSuhu: 1,   // desimal suhu rata-rata (°C)
   desVolume: 3, // desimal liter
   desMassa: 3,  // desimal MT
+  desFaktor: null, // desimal faktor koreksi tangki (null = tidak dibulatkan; API MPMS 12.1.1: 5)
 };
 
 const avg = (arr) => {
@@ -87,6 +89,7 @@ export function hitung(i, opts = {}) {
   if (!isNum(i.muai)) err.push('Koefisien muai tangki belum diisi');
   else if (i.muai < 0) err.push('Koefisien muai tangki tidak boleh negatif');
   else if (i.muai > 0.001) warn.push('Koefisien muai tidak lazim (umumnya 0,00001–0,0001 per °C).');
+  else if (i.muai > 0 && i.muai < 0.00002) warn.push('Koefisien muai ini tampak seperti koefisien muai linier baja (α ≈ 0,0000116). Tabel kalibrasi tangki umumnya mencantumkan koefisien koreksi dinding, misalnya 0,0000348 per °C. Pastikan nilainya sama dengan dokumen tabel kalibrasi.');
   if (!isNum(i.density)) err.push('Density cairan belum diisi');
   else if (i.density <= 0) err.push('Density harus lebih dari 0');
   else if (i.density < 0.5 || i.density > 2) warn.push('Density tidak lazim (umumnya 0,5–2,0 MT/KL). Pastikan satuannya MT/KL (= kg/L).');
@@ -127,7 +130,8 @@ export function hitung(i, opts = {}) {
   }
 
   if (isNum(r.suhuRata) && isNum(i.suhuKalibrasi) && isNum(i.muai)) {
-    r.faktorKoreksi = 1 + (r.suhuRata - i.suhuKalibrasi) * i.muai;
+    r.faktorKoreksiRaw = 1 + (r.suhuRata - i.suhuKalibrasi) * i.muai;
+    r.faktorKoreksi = isNum(o.desFaktor) ? round(r.faktorKoreksiRaw, o.desFaktor) : r.faktorKoreksiRaw;
     if (r.faktorKoreksi <= 0) err.push('Faktor koreksi tangki tidak masuk akal (≤ 0). Periksa suhu dan koefisien muai.');
   }
 

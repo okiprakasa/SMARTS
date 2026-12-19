@@ -137,7 +137,7 @@ export const SEED_VERSI = 2;
 export const DEFAULT_SETTINGS = {
   onboarded: false,
   profilId: null,
-  opts: { desTinggi: 0, desSuhu: 1 },
+  opts: { desTinggi: 0, desSuhu: 1, desFaktor: 5 },
   jenisBarangDiBa: true,
   counters: {},
   theme: 'auto',

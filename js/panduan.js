@@ -138,12 +138,17 @@ export function htmlPanduan({ tinggi = null } = {}) {
       <tr><td>+ tinggi meja 200 mm</td><td>terkoreksi <b>12,546 m</b></td></tr>
       <tr><td>Baca tabel 12,54 m &amp; 12,55 m</td><td>V1 3.595.150 · V2 3.598.084 L</td></tr>
       <tr><td>V app = 3.595.150 + 0,6 × 2.934</td><td><b>3.596.910,4 L</b></td></tr>
-      <tr><td>Faktor = 1 + (49,7 − 40) × 0,0000348</td><td><b>1,00033756</b></td></tr>
-      <tr><td>V obs = V app × faktor</td><td><b>3.598.124,573 L</b></td></tr>
-      <tr><td>Volume ÷ 1.000</td><td><b>3.598,125 KL</b></td></tr>
-      <tr><td>× density 0,9046</td><td><b>3.254,864 MT = 3.254.864 KGM</b></td></tr>
+      <tr><td>Faktor = 1 + (49,7 − 40) × 0,0000348 = 1,00033756</td><td>5 desimal <b>1,00034</b></td></tr>
+      <tr><td>V obs = V app × faktor</td><td><b>3.598.133,350 L</b></td></tr>
+      <tr><td>Volume ÷ 1.000</td><td><b>3.598,133 KL</b></td></tr>
+      <tr><td>× density 0,9046</td><td><b>3.254,871 MT = 3.254.871 KGM</b></td></tr>
     </table>
-    <p class="tiny muted">Setiap tahap dibulatkan satu kali (setengah ke atas): tinggi 1 mm, suhu 0,1 °C, volume 3 desimal, massa 3 desimal, KGM bilangan bulat. Pengaturan ada di Setelan.</p>`)}
+    <p class="tiny muted">Setiap tahap dibulatkan satu kali (setengah ke atas) dan hasilnya dipakai di tahap berikutnya: tinggi 1 mm, suhu 0,1 °C,
+      faktor koreksi 5 desimal (API MPMS 12.1.1), volume liter 3 desimal, KL dan MT 3 desimal, KGM bilangan bulat. Pengaturan ada di Setelan › Pembulatan.</p>
+    <div class="pd-terms" style="margin-top:8px">
+      <div><b>Density yang dipakai</b><span>Density harus pada <b>suhu cairan saat sounding</b> (PER-11: density cairan pelaksanaan sounding, MT/KL). Bila laboratorium memberi density pada suhu acuan (mis. 15 °C), koreksi dulu ke suhu sounding; untuk minyak nabati koreksinya sekitar 0,00068 kg/L per °C. Bila kontrak memakai berat di udara (<i>in air</i>), pakai density in air (sekitar 0,0011 kg/L lebih kecil dari density in vacuo).</span></div>
+      <div><b>Koefisien muai tangki</b><span>Isi sesuai yang tercantum di tabel kalibrasi tangki (umumnya 0,0000348 per °C), karena tabel itulah dokumen tera resminya. Standar API MPMS 12.1.1 memakai 2α (sekitar 0,000023 untuk baja), jadi hasilnya bisa sedikit berbeda dari laporan surveyor yang memakai API.</span></div>
+    </div>`)}
 
   ${sec('faq', '7. Pertanyaan umum', `
     <div class="pd-faq">
@@ -154,7 +159,26 @@ export function htmlPanduan({ tinggi = null } = {}) {
       <p><b>Hasil berbeda dengan aplikasi lama?</b><br>Versi lama membulatkan suhu ke 1 °C dan membulatkan berulang kali. Cara lama masih bisa dipilih di Setelan › Pembulatan.</p>
       <p><b>Hasil BA negatif?</b><br>Sounding akhir lebih besar dari awal — periksa apakah awal/akhir tertukar.</p>
       <p><b>Nomor BA tidak terisi otomatis?</b><br>Isi format nomor BA kantor Anda di Master › Kantor, contoh <code>BA-PFP-X/KBC.150504/</code> (X = nomor urut).</p>
+      <p><b>Arti tanda *) di BA Pemeriksaan Fisik?</b><br>Bagian bertanda *) (Data Umum dan Hasil <i>Sounding</i>) diisi bila jumlah barang ditetapkan dengan metode <i>sounding</i> tangki. Bila memakai cara lain (timbangan, flowmeter), bagian itu dikosongkan. Tanda ini sama di halaman pertama dan di Lembar Lanjutan.</p>
+      <p><b>Apa itu Lembar Lanjutan?</b><br>Halaman pertama BA hanya memuat satu tangki. Tangki kedua dan seterusnya dicetak di Lembar Lanjutan (2 tangki per halaman), dan Jumlah Barang di halaman pertama adalah total semua tangki.</p>
     </div>`)}
+
+  ${sec('hukum', '8. Dasar hukum &amp; standar', `
+    <ul>
+      <li><b>PMK 155/PMK.04/2022</b> tentang Ketentuan Kepabeanan di Bidang Ekspor</li>
+      <li><b>PER-9/BC/2023</b> tentang Tata Laksana Kepabeanan di Bidang Ekspor</li>
+      <li><b>PER-08/BC/2020 s.t.d.d. PER-11/BC/2023</b>: pemeriksaan fisik sebelum PEB untuk kelapa sawit, CPO, dan produk turunannya; format BA Pemeriksaan Fisik dalam bentuk curah (Lampiran II huruf D)</li>
+      <li><b>PER-24/BC/2024</b> tentang Petunjuk Teknis Pengambilan Contoh Barang (mencabut PER-22/BC/2016): tata cara sampling minyak dan lemak nabati (Lampiran huruf D) dan format BA Pengambilan Contoh Barang (angka 3.7)</li>
+      <li><b>PMK 112/PMK.03/2022 s.t.d.d. PMK 136/2023</b>: NPWP 16 digit dan NITKU</li>
+    </ul>
+    <p class="small">Peraturan di atas mengatur satuan, tetapi tidak mengatur rumus pembulatan. Untuk itu SMARTS memakai standar internasional pengukuran tangki:</p>
+    <ul>
+      <li><b>API MPMS 3.1A</b>: pengukuran tinggi cairan manual; 3 pembacaan berturut-turut dalam rentang 3 mm, dirata-rata ke 1 mm</li>
+      <li><b>API MPMS 7</b>: pengukuran suhu cairan di tangki (atas, tengah, bawah)</li>
+      <li><b>API MPMS 12.1.1</b>: perhitungan volume tangki darat; faktor koreksi dinding tangki (CTSh) dibulatkan 5 desimal</li>
+      <li><b>API MPMS 12.2</b>: aturan pembulatan; setiap tahap dibulatkan sekali, setengah ke atas</li>
+    </ul>
+    <p class="tiny muted">Selalu cocokkan dengan peraturan terbaru dan tabel kalibrasi tangki yang berlaku.</p>`)}
   `;
 }
 

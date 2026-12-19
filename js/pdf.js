@@ -93,9 +93,15 @@ export class PdfDoc {
     this.addPage();
   }
 
+  /** Apakah persegi (x0..x1, y0..y1) bebas dari teks pada halaman aktif? */
+  kosong(x0, x1, y0, y1) {
+    return !this.jejak.some(([a, b, c, d]) => a < x1 && b > x0 && c < y1 && d > y0);
+  }
+
   addPage() {
     this.ops = [];
     this.pages.push(this.ops);
+    this.jejak = []; // kotak teks pada halaman aktif: [x0, x1, yAtas, yBawah] — untuk mencari ruang kosong
     return this;
   }
 
@@ -111,6 +117,7 @@ export class PdfDoc {
     if (opts.align === 'center') xx = x - w / 2;
     else if (opts.align === 'right') xx = x - w;
     this.ops.push(`BT /${FONTS[font]} ${n2(size)} Tf ${n2(xx)} ${n2(this.H - y)} Td (${escPdf(str)}) Tj ET`);
+    if (w > 0) this.jejak.push([xx, xx + w, y - size, y + size * 0.25]);
     if (opts.underline) this.line(xx, y + size * 0.15, xx + w, y + size * 0.15, size * 0.05);
     if (opts.strike) this.line(xx, y - size * 0.3, xx + w, y - size * 0.3, size * 0.05);
     return w;

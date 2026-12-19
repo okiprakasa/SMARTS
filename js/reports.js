@@ -160,7 +160,9 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
   y = kv(doc, [
     { l: 'Tinggi Terkoreksi', v: m3(h.tinggiTerkoreksiM) },
     { l: 'Volume App', v: liter(h.vApp) },
-    { l: 'Faktor Koreksi Tangki', v: `1 + (${fmtRaw(h.suhuRata)} − ${fmtRaw(i.suhuKalibrasi)}) × ${fmtRaw(i.muai)} = ${fmtRaw(Number(h.faktorKoreksi.toPrecision(12)))}` },
+    { l: 'Faktor Koreksi Tangki', v: `1 + (${fmtRaw(h.suhuRata)} − ${fmtRaw(i.suhuKalibrasi)}) × ${fmtRaw(i.muai)} = ${
+      Number.isFinite(h.faktorKoreksiRaw) && Math.abs(h.faktorKoreksiRaw - h.faktorKoreksi) > 1e-12
+        ? `${fmtRaw(Number(h.faktorKoreksiRaw.toPrecision(12)))}, dibulatkan ` : ''}${fmtRaw(Number(h.faktorKoreksi.toPrecision(12)))}` },
     { l: 'Volume Obs', v: liter(h.vObs) },
     { l: 'Volume', v: `${fmt(h.volumeKL, 3)} KL` },
     { l: 'Hasil Akhir Muatan', v: `${fmt(h.massaMT, 3)} MT (${kgm(h.massaMT)} KGM)`, font: 'bold' },
@@ -320,6 +322,7 @@ function halamanBa1(doc, r, opt) {
     { n: 'c.', l: 'Alamat', v: pr.alamat },
   ], y + LD, X.list) + 4;
 
+  const ruangQr = { yMulai: y - F, yAkhir: null };
   y = blokPasangan(doc, y, p0, 3, X, '*)');
 
   doc.text('5. Keterangan :', X.num, y, { size: F });
@@ -344,9 +347,10 @@ function halamanBa1(doc, r, opt) {
 
   doc.text('Mengetahui :', X.num, y, { size: F });
   y += 8;
+  ruangQr.yAkhir = y - 4;
   const bottom = ttdBawah(doc, y, r, s0.pegawai, X);
   doc.rect(X.x0, top, X.x1 - X.x0, bottom - top);
-  return bottom;
+  return { bottom, ruangQr };
 }
 
 function halamanLanjutan(doc, r, pairs, X) {
@@ -429,29 +433,43 @@ function halamanBaSampling(doc, r) {
 
   // tanda tangan
   const xL = x0, xR = doc.W / 2 + 20;
-  // format PER-24/BC/2024 Lampiran angka 3.7: hanya nomor urut & nama
+  // urutan & nomor sesuai PER-24/BC/2024 angka 3.7; di bawah nama: jabatan (saksi) dan NIP (petugas)
   doc.text('Yang menyaksikan,', xL, y, { size: F });
   doc.text('Yang mengambil contoh barang,', xR, y, { size: F });
-  let yl = y + 52, yr = y + 52;
-  saksi.forEach((sk, i) => {
-    doc.text(`${i + 1}. ${sk.nama || ''}`, xL, yl, { size: F });
-    yl += 60;
-  });
-  petugas.forEach((p, i) => {
-    doc.text(`${i + 1}. ${p.nama}`, xR, yr, { size: F });
-    yr += 60;
-  });
+  const RUANG = 72; // ruang tanda tangan di atas nama
+  const lebar = xR - xL - 30;
+  const tulisOrang = (x, yy, i, nama, bawah) => {
+    doc.text(`${i + 1}. ${nama || ''}`, x, yy, { size: F });
+    let yb = yy + LD;
+    for (const ln of bawah ? wrap(bawah, lebar, F) : []) { doc.text(ln, x + 12, yb, { size: F }); yb += LD; }
+    return yb;
+  };
+  let yl = y + RUANG, yr = y + RUANG;
+  saksi.forEach((sk, i) => { yl = tulisOrang(xL, yl, i, sk.nama, sk.jabatan) + RUANG - LD; });
+  petugas.forEach((p, i) => { yr = tulisOrang(xR, yr, i, p.nama, p.nip ? `NIP ${nipSpasi(p.nip)}` : '') + RUANG - LD; });
+  yl -= RUANG - LD; yr -= RUANG - LD;
   doc.text('*) coret yang tidak perlu', x0, Math.max(yl, yr) + 10, { size: 8, font: 'italic' });
   return Math.max(yl, yr) + 10;
 }
 
-/** QR verifikasi kecil di pojok kanan bawah halaman BA (bila masih ada ruang). */
-function qrBa(doc, v, yBawahIsi) {
+/**
+ * QR verifikasi kecil di kanan halaman BA. Dicoba di pojok kanan bawah; bila tidak muat,
+ * dicari ruang kosong di sisi kanan isi (antara yMulai dan yAkhir) tanpa menimpa teks.
+ */
+function qrBa(doc, v, yBawahIsi, { yMulai = null, yAkhir = null } = {}) {
   if (!v) return;
   const size = 62;
-  const x = doc.W - 20 - size - 4;
-  const y = doc.H - 20 - size - 22;
-  if (y < yBawahIsi + 6) return; // tidak cukup ruang: lewati, jangan menimpa isi
+  const x = doc.W - 20 - size - 14;
+  let y = doc.H - 20 - size - 22;
+  if (y < yBawahIsi + 6) {
+    y = null;
+    if (yMulai !== null && yAkhir !== null) {
+      for (let yy = yMulai; yy + size + 22 <= yAkhir; yy += 4) {
+        if (doc.kosong(x - 10, x + size + 4, yy - 4, yy + size + 22)) { y = yy; break; }
+      }
+    }
+    if (y === null) return; // tidak ada ruang: lewati, jangan menimpa isi
+  }
   try {
     doc.qr(qrEncode(v.url, 'M'), x, y, size);
     doc.text('Pindai untuk cek keaslian', x + size / 2, y + size + 8, { size: 6.5, align: 'center' });
@@ -489,7 +507,7 @@ function runsWrap(doc, segs, x, y, maxW) {
 export async function pdfLaporanBa(r, opt = {}) {
   const doc = new PdfDoc({ title: `BA ${r.noBaPfp}`, author: refSounding(r.pairs[0])?.pegawai?.nama });
   const b1 = halamanBa1(doc, r, opt);
-  qrBa(doc, opt.verifikasi, b1);
+  qrBa(doc, opt.verifikasi, b1.bottom, b1.ruangQr);
   const sisa = r.pairs.slice(1);
   const X = kolom(doc);
   for (let i = 0; i < sisa.length; i += 2) {

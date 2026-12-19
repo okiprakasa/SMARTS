@@ -17,11 +17,19 @@ const KB = [
   { t: 'Suhu kalibrasi, koefisien muai, faktor koreksi', k: ['suhu kalibrasi', 'suhu tetap', 'koefisien', 'muai', 'faktor koreksi', 'koreksi suhu'],
     a: 'Dinding tangki memuai saat panas. <b>Faktor koreksi = 1 + (suhu cairan − suhu kalibrasi) × koefisien muai</b>. Volume obs = V app × faktor koreksi. Suhu kalibrasi (suhu tetap tangki) dan koefisien muai ada di dokumen tabel kalibrasi tangki.' },
   { t: 'Density cairan', k: ['density', 'densitas', 'massa jenis', 'berat jenis', 'mt kl'],
-    a: '<b>Density</b> (massa jenis) dalam <b>MT/KL</b> (sama dengan kg/L), dari hasil uji sesuai suhu cairan saat sounding. Massa (MT) = Volume (KL) × density. Aplikasi memberi peringatan bila nilainya di luar 0,5–2,0.' },
+    a: '<b>Density</b> (massa jenis) dalam <b>MT/KL</b> (sama dengan kg/L), dari hasil uji <b>pada suhu cairan saat sounding</b>. Bila laboratorium memberi density pada suhu acuan (mis. 15 °C), koreksi dulu ke suhu sounding (minyak nabati sekitar 0,00068 kg/L per °C). Massa (MT) = Volume (KL) × density. Aplikasi memberi peringatan bila nilainya di luar 0,5–2,0.' },
   { t: 'Bagaimana rumus perhitungannya?', k: ['rumus', 'cara hitung', 'perhitungan', 'kgm', 'mt', 'volume obs', 'volume app', 'hasil akhir'], s: 'hitung',
     a: '1) Tinggi terkoreksi = rata-rata bacaan + tinggi meja.<br>2) V app dari tabel (interpolasi/fraksi), liter.<br>3) V obs = V app × faktor koreksi.<br>4) Volume KL = V obs ÷ 1.000.<br>5) Massa MT = KL × density; KGM = MT × 1.000.<br>Hasil BA per tangki = sounding awal − sounding akhir.' },
-  { t: 'Aturan pembulatan', k: ['pembulatan', 'dibulatkan', 'desimal', 'angka di belakang koma', 'bulat'],
-    a: 'Bawaan: rata-rata tinggi dibulatkan ke mm (0 desimal), rata-rata suhu 1 desimal, volume liter 3 desimal, massa MT 3 desimal (KGM bulat). Pembulatan memakai cara "setengah ke atas" yang tepat (bebas galat biner komputer).' },
+  { t: 'Aturan pembulatan', k: ['pembulatan', 'dibulatkan', 'desimal', 'angka di belakang koma', 'bulat', 'standar', 'api mpms', 'ilmiah'], s: 'contoh',
+    a: 'PER-11/BC/2023 hanya mengatur satuan (mm, °C, MT/KL, L, MT), tidak mengatur pembulatan. SMARTS memakai praktik standar internasional: tinggi dibaca 1 mm dari 3 pembacaan yang selisihnya ≤ 3 mm (API MPMS 3.1A), suhu 0,1 °C, faktor koreksi tangki 5 desimal (CTSh, API MPMS 12.1.1), volume liter 3 desimal, KL dan MT 3 desimal (= 1 liter dan 1 kg), KGM bulat. Setiap tahap dibulatkan sekali, setengah ke atas, dan nilai yang sudah dibulatkan dipakai di tahap berikutnya.' },
+  { t: 'Density harus pada suhu berapa?', k: ['density suhu', 'density 15', 'koreksi density', 'in air', 'in vacuo', 'vakum', 'udara', 'berat di udara', 'density laboratorium'],
+    a: 'Density harus pada <b>suhu cairan saat sounding</b> (PER-11: density cairan pelaksanaan sounding, MT/KL). Bila laboratorium memberi density pada suhu acuan (mis. 15 °C), koreksi dulu ke suhu sounding (minyak nabati sekitar 0,00068 kg/L per °C). Bila kontrak memakai berat di udara, pakai density <i>in air</i> (sekitar 0,0011 kg/L lebih kecil dari density <i>in vacuo</i>).' },
+  { t: 'Koefisien muai 0,0000348 atau 2α?', k: ['0 0000348', '0000348', '2 alfa', 'alfa', 'koefisien linier', 'ctsh', 'koefisien muai baja'],
+    a: 'Isi koefisien sesuai <b>tabel kalibrasi tangki</b> (dokumen tera resminya), umumnya 0,0000348 per °C. Standar API MPMS 12.1.1 memakai 1 + 2αΔT (α baja ≈ 0,0000116), sehingga hasilnya bisa sedikit berbeda dari laporan surveyor yang memakai API. Bila Anda mengisi angka sekitar 0,0000116, SMARTS memberi peringatan karena itu koefisien linier.' },
+  { t: 'Arti tanda *) di BA Pemeriksaan Fisik', k: ['bintang', 'tanda bintang', 'metode sounding', 'diisi dalam hal', 'catatan kaki', 'footnote'],
+    a: 'Catatan "*) diisi dalam hal pemeriksaan dilakukan menggunakan metode sounding pada tangki" berasal dari format PER-11/BC/2023. Artinya bagian bertanda *), yaitu <b>Data Umum</b> dan <b>Hasil Sounding</b>, hanya diisi bila jumlah barang ditetapkan dengan sounding tangki. Bila memakai cara lain (mis. timbangan atau flowmeter), bagian itu dikosongkan. Di SMARTS selalu diisi karena pemeriksaannya memang memakai sounding.' },
+  { t: 'Apa itu Lembar Lanjutan BA?', k: ['lembar lanjutan', 'lanjutan', 'halaman lanjutan', 'tangki kedua', 'tangki ke 2'],
+    a: 'Halaman pertama BA Pemeriksaan Fisik hanya memuat <b>satu tangki</b>. Bila barang diambil dari lebih dari satu tangki, data tangki kedua dan seterusnya dicetak di <b>Lembar Lanjutan</b> (format PER-11/BC/2023, 2 tangki per halaman), dan Jumlah Barang di halaman pertama adalah total semua tangki. Tanda *) di judul lembar lanjutan bermakna sama: diisi bila memakai metode sounding.' },
   { t: 'Cara menyimpan sounding', k: ['simpan sounding', 'menyimpan', 'save', 'data tangki', 'nomor tangki'],
     a: 'Isi data di tab <b>Hitung</b>, lalu tekan <b>Simpan</b> di bilah hasil bawah. Lengkapi nomor tangki, lokasi, waktu, pengguna jasa, dan petugas. Data tangki (suhu kalibrasi, tinggi meja, koefisien) bisa disimpan agar sounding berikutnya cukup memilih tangki.' },
   { t: 'Membuat Laporan BA', k: ['ba', 'buat ba', 'laporan ba', 'berita acara', 'ba pfp', 'ba pcb', 'pemeriksaan fisik', 'buat laporan', 'peb'], s: 'ba',
@@ -78,7 +86,8 @@ const KB = [
     a: 'Atur di <b>Setelan › Tampilan</b>: Otomatis (ikut HP), Terang, atau Gelap.' },
 ];
 
-const SARAN_AWAL = [0, 5, 11, 18, 23];
+const SARAN_AWAL = ['Apa itu sounding?', 'Beda metode Interpolasi dan Fraksi', 'Membuat Laporan BA', 'Cara sampling yang representatif', 'Bagaimana QR verifikasi bekerja?']
+  .map((t) => KB.findIndex((e) => e.t === t)).filter((i) => i >= 0);
 
 // kata sehari-hari → bentuk baku, agar "gimana bikin BA" sama dengan "bagaimana buat BA"
 const SINONIM = { bikin: 'buat', membuat: 'buat', bikinin: 'buat', gimana: 'bagaimana', gmn: 'bagaimana', gk: 'tidak', gak: 'tidak', nggak: 'tidak', ga: 'tidak', tdk: 'tidak', kode: 'kode', qrcode: 'qr', instal: 'install', hp: 'hp', sandi: 'password', densitas: 'density', sampel: 'sampling', sample: 'sampling', sampelnya: 'sampling' };

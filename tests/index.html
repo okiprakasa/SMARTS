@@ -93,6 +93,13 @@
     const rf0 = hitung({ ...base, metode: 'fraksi', v1: 3595150 });
     eq('fraksi sisa 0 tidak butuh V fraksi', rf0.ok, true);
 
+    // --- faktor koreksi 5 desimal (API MPMS 12.1.1)
+    const r5 = hitung({ ...base, metode: 'interpolasi', v1: 3595150, v2: 3598084 }, { desFaktor: 5 });
+    eq('faktor 1,00033756 → 1,00034', r5.faktorKoreksi, 1.00034);
+    eq('vObs dgn faktor 5 desimal', r5.vObs, 3596372.351);
+    eq('massa MT dgn faktor 5 desimal', r5.massaMT, 3253.278);
+    eq('koefisien linier memberi peringatan', hitung({ ...base, muai: 0.0000116, metode: 'interpolasi', v1: 3595150, v2: 3598084 }).warn.some((w) => w.includes('linier')), true);
+
     // --- suhu cara lama (bulat)
     const rOld = hitung({ ...base, metode: 'interpolasi', v1: 3595150, v2: 3598084 }, { desSuhu: 0 });
     eq('suhu 49,67 → 50 (cara lama)', rOld.suhuRata, 50);

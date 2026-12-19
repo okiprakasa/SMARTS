@@ -14,7 +14,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.7.1';
+export const APP_VERSION = '2.8.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -412,7 +412,7 @@ function updateCalc() {
     fraksi
       ? row('Volume app', isNum(r.vApp) ? `${n(r.vApp, 3, true)} L` : '–', 'V tabel + V fraksi')
       : row('Volume app', isNum(r.vApp) ? `${n(r.vApp, 3, true)} L` : '–', isNum(r.fraksiInterpolasi) ? `V1 + ${fmtRaw(r.fraksiInterpolasi)} × (V2 − V1)` : 'interpolasi'),
-    row('Faktor koreksi tangki', isNum(r.faktorKoreksi) ? fmtRaw(Number(r.faktorKoreksi.toPrecision(12))) : '–', '1 + (suhu − suhu kalibrasi) × koef. muai'),
+    row('Faktor koreksi tangki', isNum(r.faktorKoreksi) ? fmtRaw(Number(r.faktorKoreksi.toPrecision(12))) : '–', `1 + (suhu − suhu kalibrasi) × koef. muai${isNum(S.settings.opts.desFaktor) ? `, ${S.settings.opts.desFaktor} desimal` : ''}`),
     row('Volume obs', isNum(r.vObs) ? `${n(r.vObs, 3, true)} L` : '–', 'V app × faktor koreksi'),
     row('Volume', isNum(r.volumeKL) ? `${n(r.volumeKL)} KL` : '–', 'V obs ÷ 1.000'),
     row('Massa', isNum(r.massaMT) ? `${n(r.massaMT)} MT` : '–', 'Volume × density'),
@@ -431,11 +431,16 @@ function updateCalc() {
   $('#btnSimpan').disabled = !(r.ok && r.massaMT >= 0);
 }
 
-function opsiPenggunaJasa(sel) {
+function opsiPenggunaJasa(sel, kecuali = null) {
   const groups = S.perusahaan.map((p) => {
     const list = S.penggunaJasa.filter((u) => u.perusahaanId === p.id);
     if (!list.length) return '';
-    return `<optgroup label="${esc(p.nama)}">${list.map((u) => opt(u.id, `${u.nama} (${u.jabatan || '-'})`, sel)).join('')}</optgroup>`;
+    return `<optgroup label="${esc(p.nama)}">${list.map((u) => {
+      const sama = kecuali && (u.id === kecuali.id || samaNama(u.nama, kecuali.nama));
+      return sama
+        ? `<option value="${esc(u.id)}" disabled>${esc(u.nama)} (sudah saksi 1)</option>`
+        : opt(u.id, `${u.nama} (${u.jabatan || '-'})`, sel);
+    }).join('')}</optgroup>`;
   }).join('');
   return groups;
 }
@@ -785,6 +790,14 @@ function opsiSounding(selId, filterFn) {
   return (arsip ? opt(selId, `[arsip] ${labelSounding(arsip)}`, selId) : '') + list.map((s) => opt(s.id, labelSounding(s), selId)).join('');
 }
 
+/** Petugas & saksi pertama laporan = petugas & pengguna jasa pada sounding tangki pertama. */
+function orangPertama(L) {
+  const p = L.pairs?.[0];
+  const s = p ? (p.awalId && p.awalId !== '0' ? cariSounding(p.awalId) : null) || (p.akhirId && p.akhirId !== '0' ? cariSounding(p.akhirId) : null) : null;
+  return { peg: s?.pegawai || null, pj: s?.penggunaJasa || null };
+}
+const samaNama = (a, b) => !!a && !!b && String(a).trim().toLowerCase().replace(/\s+/g, ' ') === String(b).trim().toLowerCase().replace(/\s+/g, ' ');
+
 function hitungPair(p) {
   const a = p.awalId === '0' ? null : cariSounding(p.awalId);
   const b = p.akhirId === '0' ? null : cariSounding(p.akhirId);
@@ -819,13 +832,36 @@ function renderPairs() {
   }).join('');
   const tot = totalHasil(L.pairs.map((p) => hitungPair(p).hasilMT));
   $('#lapTotal').innerHTML = `<span>Jumlah Barang</span><b class="num">${fmt(tot, 3)} MT · ${kgm(tot)} KGM</b>`;
+  kunciOrang2();
+}
+
+/** Petugas/saksi yang sudah jadi orang pertama (dari sounding tangki 1) tidak bisa dipilih lagi sebagai orang kedua. */
+function kunciOrang2() {
+  const satu = orangPertama(S.lap);
+  const atur = (sel, kecuali, label) => {
+    if (!sel) return;
+    for (const o of sel.options) {
+      if (!o.value) continue;
+      const rec = (sel.name === 'petugas2Id' ? S.pegawai : S.penggunaJasa).find((x) => x.id === o.value);
+      const sama = !!kecuali && (o.value === kecuali.id || samaNama(rec?.nama, kecuali.nama));
+      o.disabled = sama;
+      o.textContent = sel.name === 'petugas2Id' ? `${rec?.nama || ''}${sama ? label : ''}` : `${rec?.nama || ''} ${sama ? label : `(${rec?.jabatan || '-'})`}`;
+      if (sama && o.selected) { sel.value = ''; S.lap[sel.name] = ''; }
+    }
+  };
+  atur(document.querySelector('select[name=petugas2Id]'), satu.peg, ' (sudah petugas 1)');
+  atur(document.querySelector('select[name=saksi2Id]'), satu.pj, '(sudah saksi 1)');
 }
 
 function renderLapForm() {
   const L = S.lap;
   setTopbar(L.id ? 'Edit Laporan BA' : 'Laporan BA Baru', 'BA Pemeriksaan Fisik & BA Pengambilan Contoh',
     `<button class="icon-btn" id="btnBack" aria-label="Kembali">${I.back}</button>`);
-  const pegOpts = S.pegawai.map((p) => opt(p.id, p.nama, L.petugas2Id)).join('');
+  const satu = orangPertama(L);
+  const pegOpts = S.pegawai.map((p) => {
+    const sama = p.id === satu.peg?.id || samaNama(p.nama, satu.peg?.nama);
+    return `<option value="${esc(p.id)}" ${p.id === L.petugas2Id ? 'selected' : ''} ${sama ? 'disabled' : ''}>${esc(p.nama)}${sama ? ' (sudah petugas 1)' : ''}</option>`;
+  }).join('');
   const f = (label, name, val, extra = '') => `<div class="field"><label>${label}</label><input class="input" name="${name}" value="${esc(val ?? '')}" ${extra}></div>`;
   main().innerHTML = `
     ${!S.sounding.length && !L.id ? `<div class="alert warn" style="margin:0 0 12px">Belum ada data sounding. Simpan sounding awal &amp; akhir dari tab Hitung terlebih dahulu.</div>` : ''}
@@ -876,7 +912,7 @@ function renderLapForm() {
         <div class="card-title"><h3>Petugas & Saksi Tambahan <span class="badge gray">opsional</span></h3></div>
         <div class="grid g2">
           <div class="field"><label>Petugas Pengambil Contoh 2</label><select class="input" name="petugas2Id"><option value="">— Tidak ada —</option>${pegOpts}</select></div>
-          <div class="field"><label>Saksi 2</label><select class="input" name="saksi2Id"><option value="">— Tidak ada —</option>${opsiPenggunaJasa(L.saksi2Id)}</select></div>
+          <div class="field"><label>Saksi 2</label><select class="input" name="saksi2Id"><option value="">— Tidak ada —</option>${opsiPenggunaJasa(L.saksi2Id, satu.pj)}</select></div>
         </div>
       </div>
     </form>
@@ -921,6 +957,13 @@ async function simpanLaporan() {
   const kosong = Object.entries(wajib).filter(([k]) => !String(L[k] || '').trim()).map(([, v]) => v);
   if (kosong.length) err.push(`${kosong.join(', ')} belum diisi.`);
   if (/X\//.test(L.noBaPfp) || /X\//.test(L.noBaPcb)) err.push('Nomor BA masih mengandung "X". Ganti dengan nomor urut.');
+  {
+    const satu = orangPertama(L);
+    const p2 = byId(S.pegawai, L.petugas2Id);
+    const s2 = byId(S.penggunaJasa, L.saksi2Id);
+    if (p2 && (p2.id === satu.peg?.id || samaNama(p2.nama, satu.peg?.nama))) err.push(`Petugas Pengambil Contoh 2 (${p2.nama}) sama dengan petugas pertama. Pilih petugas lain atau "Tidak ada".`);
+    if (s2 && (s2.id === satu.pj?.id || samaNama(s2.nama, satu.pj?.nama))) err.push(`Saksi 2 (${s2.nama}) sama dengan saksi pertama. Pilih saksi lain atau "Tidak ada".`);
+  }
   pairs.forEach((p, i) => {
     if (!p.valid) return;
     if (p.a && p.b && (p.a.waktu || '') > (p.b.waktu || '')) err.push(`Tangki ${i + 1}: waktu sounding akhir lebih awal dari sounding awal.`);
@@ -1272,7 +1315,9 @@ function renderSetelan() {
         <div class="seg" id="segDT"><button data-v="0" class="${st.opts.desTinggi === 0 ? 'active' : ''}">1 mm</button><button data-v="1" class="${st.opts.desTinggi === 1 ? 'active' : ''}">0,1 mm</button></div></div>
       <div class="field" style="margin-top:12px"><label>Suhu cairan rata-rata</label>
         <div class="seg" id="segDS"><button data-v="1" class="${st.opts.desSuhu === 1 ? 'active' : ''}">0,1 °C</button><button data-v="0" class="${st.opts.desSuhu === 0 ? 'active' : ''}">1 °C (cara lama)</button></div></div>
-      <p class="tiny muted" style="margin:10px 2px 0">Volume dibulatkan 3 desimal (L), volume KL &amp; massa MT 3 desimal, KGM bilangan bulat. Pembulatan setengah ke atas, satu kali per tahap (tanpa pembulatan bertingkat). Perubahan hanya berlaku untuk perhitungan baru.</p>
+      <div class="field" style="margin-top:12px"><label>Faktor koreksi tangki</label>
+        <div class="seg" id="segDF"><button data-v="5" class="${st.opts.desFaktor === 5 ? 'active' : ''}">5 desimal (API)</button><button data-v="-1" class="${st.opts.desFaktor == null ? 'active' : ''}">Tidak dibulatkan</button></div></div>
+      <p class="tiny muted" style="margin:10px 2px 0">Tinggi dibaca 1 mm dan suhu 0,1 °C. Faktor koreksi tangki 5 desimal (CTSh, API MPMS 12.1.1). Volume liter 3 desimal, volume KL dan massa MT 3 desimal (= 1 liter dan 1 kg), KGM bilangan bulat. Setiap tahap dibulatkan satu kali, setengah ke atas, lalu nilai yang sudah dibulatkan dipakai di tahap berikutnya. Perubahan hanya berlaku untuk perhitungan baru; sounding yang sudah tersimpan tidak berubah.</p>
     </div>
 
     <div class="card">
@@ -1314,7 +1359,7 @@ function renderSetelan() {
           <li>Tinggi rata-rata = (simplo + duplo + triplo) ÷ 3</li>
           <li>Tinggi terkoreksi = tinggi rata-rata + tinggi meja ukur</li>
           <li>Interpolasi: V app = V1 + (sisa mm ÷ 10) × (V2 − V1). Fraksi: V app = V tabel + V fraksi</li>
-          <li>Faktor koreksi = 1 + (suhu cairan − suhu kalibrasi) × koefisien muai</li>
+          <li>Faktor koreksi = 1 + (suhu cairan − suhu kalibrasi) × koefisien muai, dibulatkan 5 desimal (API MPMS 12.1.1)</li>
           <li>V obs = V app × faktor koreksi; Volume (KL) = V obs ÷ 1.000</li>
           <li>Massa (MT) = Volume (KL) × density (MT/KL); KGM = MT × 1.000</li>
           <li>Hasil per tangki = sounding awal − sounding akhir; Jumlah barang = total seluruh tangki</li>
@@ -1326,6 +1371,7 @@ function renderSetelan() {
           <li>PER-08/BC/2020 tentang Tata Laksana Ekspor Kelapa Sawit, CPO, dan Produk Turunannya s.t.d.d. PER-11/BC/2023 (pemeriksaan fisik sebelum PEB; hasil pemeriksaan meliputi jumlah dan identifikasi barang; format BA Pemeriksaan Fisik: Lampiran II huruf D)</li>
           <li>PER-24/BC/2024 tentang Petunjuk Teknis Pengambilan Contoh Barang (mencabut PER-22/BC/2016): tata cara sampling minyak dan lemak nabati (Lampiran huruf D) dan format BA Pengambilan Contoh Barang (angka 3.7)</li>
           <li>PMK 112/PMK.03/2022 s.t.d.d. PMK 136/2023: NPWP 16 digit &amp; NITKU</li>
+          <li>Standar teknis (karena peraturan tidak mengatur pembulatan): API MPMS 3.1A (tinggi cairan), 7 (suhu), 12.1.1 (volume tangki darat, CTSh 5 desimal), 12.2 (aturan pembulatan)</li>
         </ul>
         <p>Selalu cocokkan format BA dengan lampiran peraturan yang berlaku di kantor Anda. Nama kantor, kanwil, dan format nomor dapat diubah di menu Master &gt; Kantor.</p></details>
       <p class="tiny muted" style="margin-top:10px"><b>SMARTS</b> — Sounding Mobile Apps Report &amp; Sampling, versi ${APP_VERSION} (PWA). Dikembangkan dari aplikasi Android SMARTS.</p>
@@ -1343,6 +1389,7 @@ function renderSetelan() {
   };
   segVal('#segDT', (v) => saveSettings({ opts: { ...st.opts, desTinggi: +v } }));
   segVal('#segDS', (v) => saveSettings({ opts: { ...st.opts, desSuhu: +v } }));
+  segVal('#segDF', (v) => saveSettings({ opts: { ...st.opts, desFaktor: +v < 0 ? null : +v } }));
   segVal('#segTheme', async (v) => { await saveSettings({ theme: v }); applyTheme(); });
   $('#swJenis').onchange = (e) => saveSettings({ jenisBarangDiBa: e.target.checked });
   $('#btnPanduanSet').onclick = () => bukaPanduan();
@@ -1900,6 +1947,14 @@ function daftarSW() {
       w?.addEventListener('statechange', () => {
         if (w.state === 'installed' && navigator.serviceWorker.controller) tawarkan(w);
       });
+    });
+    // Aplikasi terpasang jarang ditutup penuh: cek pembaruan setiap kali kembali ke layar (paling sering 1×/10 menit)
+    let terakhirCek = Date.now();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && navigator.onLine && Date.now() - terakhirCek > 10 * 60 * 1000) {
+        terakhirCek = Date.now();
+        reg.update().catch(() => {});
+      }
     });
   }).catch(() => {});
   // Muat ulang hanya saat pembaruan (sudah ada SW sebelumnya), bukan pada kunjungan pertama

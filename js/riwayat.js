@@ -4,6 +4,11 @@
 // Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
 
 export const RIWAYAT = [
+  { v: '2.24.0', tgl: '2026-12-19', poin: [
+    'Baru: lencana status koneksi di bilah atas semua halaman. Hijau "Online", merah "Offline", kuning berkedip "Mengirim" saat ada perubahan yang sedang dikirim ke server. Ketuk lencananya untuk keterangan. Di layar sempit hanya tampil titik warnanya.',
+    'Baru: kode cek di kartu sounding dan laporan BA (tab Laporan) cukup diketuk sekali, kodenya langsung tersalin, tanpa perlu memilih teks lalu salin manual.',
+    'Pilihan ini bisa dimatikan di Setelan › Aplikasi › Tampilan › "Salin kode cek sekali ketuk"; bila dimatikan, kode bisa dipilih dan disalin manual seperti sebelumnya.',
+  ] },
   { v: '2.23.0', tgl: '2026-12-19', poin: [
     'Daftar kantor kini mengikuti PMK 58/2026: 22 Kantor Wilayah dengan nama baru (mis. Kanwil Riau dan Sumatera Barat, Kanwil Kalimantan Tengah dan Selatan), 3 KPU, dan 108 KPPBC kelas Madya atau Pratama, mis. "Belawan · KPPBC Madya".',
     'Kantor baru: KPPBC Selat Panjang, Serang, Pekalongan, dan Mamuju, serta Kanwil Daerah Istimewa Yogyakarta dan Jawa Tengah II dan Kanwil Nusa Tenggara Timur.',

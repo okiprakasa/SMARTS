@@ -21,7 +21,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.23.0';
+export const APP_VERSION = '2.24.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -871,7 +871,22 @@ function renderData() {
 /** Kode cek dokumen (QR) di kartu daftar; dicoret bila datanya sudah berubah sejak dicetak. */
 function htmlKode(v) {
   if (!v?.kode) return '';
-  return `<span class="item-kode ${v.usang ? 'usang' : ''}">${v.usang ? 'Kode lama, cetak ulang' : 'Kode cek'}<b>${esc(kodeTampil(v.kode))}</b></span>`;
+  const isi = `${v.usang ? 'Kode lama, cetak ulang' : 'Kode cek'}<b>${esc(kodeTampil(v.kode))}</b>`;
+  // Setelan "Salin kode cek sekali ketuk": kode jadi tombol; bila mati, teksnya bisa dipilih manual seperti biasa
+  return S.settings.salinKode
+    ? `<button type="button" class="item-kode bisa-salin ${v.usang ? 'usang' : ''}" data-a="salinKode" data-kode="${esc(kodeTampil(v.kode))}" title="Ketuk untuk menyalin">${isi}<span class="salin-ic">${I.copy}</span></button>`
+    : `<span class="item-kode ${v.usang ? 'usang' : ''}">${isi}</span>`;
+}
+/** Salin teks ke clipboard; cadangan execCommand untuk browser lama / browser di dalam aplikasi. */
+async function salinTeks(teks) {
+  try { await navigator.clipboard.writeText(teks); return true; } catch { /* coba cara lama */ }
+  const ta = document.createElement('textarea');
+  ta.value = teks; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, teks.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { ok = false; }
+  ta.remove();
+  return ok;
 }
 /** Semua yang tampil di kartu bisa dicari; tiap kata harus ada, tanda baca boleh diabaikan ("8um99wj3ud", "3264121"). */
 function cocokCari(q, isian) {
@@ -944,6 +959,11 @@ function renderList() {
     if (!b) return;
     const id = b.dataset.id;
     const act = b.dataset.a;
+    if (act === 'salinKode') {
+      const ok = await salinTeks(b.dataset.kode);
+      toast(ok ? (b.classList.contains('usang') ? `Kode lama ${b.dataset.kode} disalin (sudah tidak berlaku, cetak ulang)` : `Kode cek ${b.dataset.kode} disalin`) : 'Kode tidak dapat disalin di browser ini.', ok ? 'ok' : 'err');
+      return;
+    }
     if (act === 'pdfS') cetakSounding(id);
     if (act === 'editS' || act === 'dupS') {
       const s = byId(S.sounding, id);
@@ -1983,6 +2003,8 @@ function renderSetelan() {
       <p class="tiny muted" style="margin:8px 2px 0">Bahasa hanya mengubah tampilan aplikasi di perangkat ini. Dokumen PDF tetap berbahasa Indonesia sesuai format peraturan, dan angka tetap ditulis gaya Indonesia (1.234,56).</p>
       <label class="switch" style="margin-top:12px"><span>Petunjuk langkah berikutnya<br><span class="tiny muted">Tampil setelah sounding disimpan. Cocok untuk petugas baru.</span></span>
         <input type="checkbox" id="swPemandu" ${st.pemandu ? 'checked' : ''}><span class="track"></span></label>
+      <label class="switch" style="margin-top:12px"><span>Salin kode cek sekali ketuk<br><span class="tiny muted">Ketuk kode cek di kartu sounding atau laporan BA, kodenya langsung tersalin.</span></span>
+        <input type="checkbox" id="swSalinKode" ${st.salinKode ? 'checked' : ''}><span class="track"></span></label>
     </div>
 
     <div class="card">
@@ -2120,6 +2142,7 @@ function renderSetelan() {
   pasangCekUpdate();
   $('#swJenis').onchange = (e) => saveSettings({ jenisBarangDiBa: e.target.checked });
   $('#swPemandu').onchange = (e) => saveSettings({ pemandu: e.target.checked });
+  $('#swSalinKode').onchange = (e) => saveSettings({ salinKode: e.target.checked });
   $('#btnPanduanSet').onclick = () => bukaPanduan();
   pasangHandlerInstall(main(), () => renderSetelan());
   navigator.serviceWorker?.getRegistration().then((r) => {
@@ -3291,7 +3314,29 @@ function galatSinkron(e) {
   }
 }
 
+/** Lencana Online/Offline di bilah atas (semua halaman). Saat online dan ada perubahan menunggu: "Mengirim". */
+function updateLencanaNet() {
+  const b = $('#netStatus');
+  if (!b) return;
+  const online = navigator.onLine;
+  const tunda = S.akun?.uid && sync.aktif() ? sync.statusSinkron().tertunda : 0;
+  const kls = !online ? 'off' : tunda ? 'busy' : 'ok';
+  const teks = !online ? 'Offline' : tunda ? 'Mengirim' : 'Online';
+  b.hidden = false;
+  b.className = 'net-st ' + kls;
+  b.innerHTML = `<span class="titik" aria-hidden="true"></span><span class="net-teks">${tr(teks)}</span>`;
+  b.title = !online ? tr('Offline — data tersimpan di perangkat dan dikirim otomatis saat online.')
+    : tunda ? tr('Online — sedang mengirim perubahan ke server.') : tr('Online — tersambung ke internet.');
+  b.setAttribute('aria-label', b.title);
+}
+window.addEventListener('online', updateLencanaNet);
+window.addEventListener('offline', updateLencanaNet);
+document.addEventListener('DOMContentLoaded', updateLencanaNet);
+updateLencanaNet();
+$('#netStatus')?.addEventListener('click', (e) => toast(e.currentTarget.title, navigator.onLine ? '' : 'err'));
+
 function updateStatusSinkron() {
+  updateLencanaNet();
   renderPengingat();
   const el = $('#syncStatus');
   if (!el) return;

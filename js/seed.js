@@ -241,4 +241,5 @@ export const DEFAULT_SETTINGS = {
   seedVersi: 0,
   panduanDilihat: false,
   pemandu: true,
+  salinKode: true, // ketuk kode cek di kartu Laporan langsung tersalin
 };

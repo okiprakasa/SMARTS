@@ -18,7 +18,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.17.1';
+export const APP_VERSION = '2.17.2';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -47,6 +47,7 @@ const I = {
   warn: svg('<path d="M10.3 4.5L2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/>'),
   check: svg('<path d="M9 4.5H7.5A2.5 2.5 0 0 0 5 7v11.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V7a2.5 2.5 0 0 0-2.5-2.5H15"/><rect x="9" y="3" width="6" height="3.5" rx="1.2"/><path d="M9 13.5l2.2 2.2 4-4.2"/>'),
   table: svg('<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M3.5 14.75h17M10 9.5V20"/>'),
+  globe: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/>'),
   perisai: svg('<path d="M12 3l7.5 2.8v5.7c0 4.5-3.1 7.9-7.5 9.5-4.4-1.6-7.5-5-7.5-9.5V5.8z"/><path d="M8.8 12l2.3 2.3 4.2-4.4"/>'),
   flask: svg('<path d="M9 3h6M10 3v6.5L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.5V3M7.6 14.5h8.8"/>'),
 };
@@ -2588,10 +2589,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { if (!$('#kunci')) catatAktif(); } else if (S.tab && !S.sedangKeluar) kunciBilaPerlu();
 });
 
+const KODE_BAHASA = { id: 'ID', en: 'EN', zh: '中文' };
 function renderLogin(mode = 'masuk', pesan = '') {
   sembunyikanNavigasi();
   const daftar = mode === 'daftar';
-  setTopbar('Sounding Mobile Apps Report & Sampling', '');
+  // di bilah atas: selalu terlihat tanpa gulir, setinggi apa pun layarnya
+  setTopbar('Sounding Mobile Apps Report & Sampling', '', `<label class="pilih-bahasa">${I.globe}<span id="kodeBahasa">${KODE_BAHASA[bahasa()]}</span>
+    <select id="pilihBahasa" aria-label="Bahasa">${BAHASA.map(([v, l]) => `<option value="${v}" lang="${v}"${bahasa() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`);
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
       <p>Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat.</p></div>
@@ -2611,14 +2615,10 @@ function renderLogin(mode = 'masuk', pesan = '') {
     ${daftar ? '<div class="tiny muted login-catatan"><p>Gunakan email pribadi (mis. Gmail).</p><p>Setelah mendaftar, buka tautan verifikasi yang dikirim ke email Anda.</p></div>' : ''}
     <div class="login-cek">${htmlCekKeaslian('Tanpa akun, cukup kode dokumen')}</div>`;
   if (!daftar) slotInstall(); // formulir Daftar lebih panjang: ajakan memasang cukup di tab Masuk
-  main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">
-      <div class="login-bahasa" id="loginBahasa" role="group" aria-label="Bahasa">${BAHASA.map(([v, l]) => `<button type="button" data-v="${v}" lang="${v}" aria-pressed="${bahasa() === v}">${l}</button>`).join('')}</div>
-      <span>Versi ${APP_VERSION}</span></footer>`);
-  $('#loginBahasa').onclick = async (e) => {
-    const b = e.target.closest('button[data-v]');
-    if (!b) return;
-    await gantiBahasa(b.dataset.v); // isian email & password tidak hilang
-    $$('#loginBahasa button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === bahasa()));
+  main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">Versi ${APP_VERSION}</footer>`);
+  $('#pilihBahasa').onchange = async (e) => {
+    $('#kodeBahasa').textContent = KODE_BAHASA[e.target.value];
+    await gantiBahasa(e.target.value); // isian email & password tidak hilang
   };
   const f = $('#fAuth');
   const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span></div>` : ''; };

@@ -12,7 +12,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.2.8';
+export const APP_VERSION = '2.2.9';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -227,18 +227,22 @@ function renderHitung() {
 
     <div class="card">
       <div class="card-title"><h3><span class="step">1</span>Data Lapangan</h3></div>
-      <div class="grid g3">
-        ${numField('Simplo', 't.0', c.t[0], 'mm', { ph: '12000' })}
-        ${numField('Duplo', 't.1', c.t[1], 'mm', { ph: '12001' })}
-        ${numField('Triplo', 't.2', c.t[2], 'mm', { ph: '12000' })}
+      <div class="lap">
+        <div class="lap-kol">
+          <div class="lap-judul">Tinggi Cairan</div>
+          ${numField('Simplo', 't.0', c.t[0], 'mm', { ph: '12000' })}
+          ${numField('Duplo', 't.1', c.t[1], 'mm', { ph: '12001' })}
+          ${numField('Triplo', 't.2', c.t[2], 'mm', { ph: '12000' })}
+          <div class="avg-chip v"><span>Rata-rata</span><b id="avgT">–</b></div>
+        </div>
+        <div class="lap-kol">
+          <div class="lap-judul">Suhu Cairan</div>
+          ${numField('Atas', 's.0', c.s[0], '°C', { ph: '50' })}
+          ${numField('Tengah', 's.1', c.s[1], '°C', { ph: '50' })}
+          ${numField('Bawah', 's.2', c.s[2], '°C', { ph: '49' })}
+          <div class="avg-chip v"><span>Rata-rata</span><b id="avgS">–</b></div>
+        </div>
       </div>
-      <div class="avg-chip"><span>Tinggi cairan rata-rata</span><b id="avgT">–</b></div>
-      <div class="grid g3" style="margin-top:14px">
-        ${numField('Suhu Atas', 's.0', c.s[0], '°C', { ph: '50' })}
-        ${numField('Suhu Tengah', 's.1', c.s[1], '°C', { ph: '50' })}
-        ${numField('Suhu Bawah', 's.2', c.s[2], '°C', { ph: '49' })}
-      </div>
-      <div class="avg-chip"><span>Suhu cairan rata-rata</span><b id="avgS">–</b></div>
     </div>
 
     <div class="card">

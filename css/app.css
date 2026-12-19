@@ -541,6 +541,8 @@ main:has(#fAuth) .inst-bawah { margin: 8px auto 0; }
 .kebijakan p, .kebijakan li { font-size: 14px; line-height: 1.5; }
 .kebijakan ol { padding-left: 20px; margin: 8px 0; }
 .kebijakan li + li { margin-top: 6px; }
+.saran-google { padding-left: 20px; margin: 8px 0 0; }
+.saran-google li + li { margin-top: 6px; }
 .pin-in { -webkit-text-security: disc; text-align: center; letter-spacing: .5em; font-size: 20px; }
 #kunci { position: fixed; inset: 0; z-index: 40; overflow: auto; padding: calc(var(--safe-t) + 24px) 16px 24px; background: var(--bg); }
 .terkunci #app, .terkunci #sheet-root > .tertutup { display: none; }

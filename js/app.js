@@ -20,7 +20,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.19.0';
+export const APP_VERSION = '2.19.1';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -2671,6 +2671,41 @@ const KODE_BAHASA = { id: 'ID', en: 'EN', zh: '中文' };
 // logo resmi Google "G" (warna asli), untuk tombol Masuk dengan Google
 const LOGO_GOOGLE = '<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.5 5.8c4.4-4 6.8-10 6.8-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
 
+const KUNCI_GOOGLE_IOS = 'googleIosTahu';
+/**
+ * Tempat login Google sering gagal: aplikasi yang dipasang di layar utama iPhone (jendela Google kadang tidak kembali
+ * ke aplikasi) dan browser di dalam aplikasi lain seperti WhatsApp (selalu ditolak Google).
+ */
+const risikoGoogle = () => (isInApp ? 'inapp' : isIOS && isStandalone() ? 'ios' : '');
+
+/** Lembar saran: pakai email & password, buka di Safari/Chrome, atau (iPhone) tetap coba login Google. */
+function saranGoogle(jenis, lanjut, gagal = false) {
+  const ios = jenis === 'ios';
+  const alamat = location.origin + location.pathname;
+  sheet({
+    title: ios ? 'Login Google di iPhone' : 'Buka di Chrome atau Safari',
+    body: ios ? `<p>${gagal ? 'Login Google tidak berhasil di aplikasi yang dipasang di layar utama iPhone.' : 'Di aplikasi yang dipasang di layar utama iPhone, login Google kadang tidak kembali ke aplikasi.'}</p>
+      <p>${gagal ? 'Pilih salah satu:' : 'Bila itu terjadi, pilih salah satu:'}</p>
+      <ol class="saran-google"><li><b>Masuk dengan email dan password</b> di halaman ini.</li>
+        <li>Buka SMARTS di <b>Safari</b>, lalu login Google di sana. Data Anda tetap sama karena tersinkron.</li></ol>`
+      : `<p>Google tidak mengizinkan login dari browser di dalam aplikasi lain (mis. WhatsApp atau Instagram).</p>
+      <p>Salin alamat lalu buka di <b>Chrome</b> atau <b>Safari</b>, atau masuk dengan email dan password.</p>`,
+    foot: `<button type="button" class="btn ghost" data-saran="email">Pakai email &amp; password</button>
+      ${ios && !gagal ? '<button type="button" class="btn" data-saran="google">Lanjut login Google</button>' : '<button type="button" class="btn" data-saran="salin">Salin alamat</button>'}`,
+    onMount: (el, close) => {
+      if (ios && !gagal) $('.sheet-body', el).insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost sm block" data-saran="salin" style="margin-top:12px">Salin alamat untuk Safari</button>');
+      el.addEventListener('click', async (e) => {
+        const a = e.target.closest('[data-saran]')?.dataset.saran;
+        if (a === 'email') { close(); $('#aEmail')?.focus(); }
+        if (a === 'google') { localStorage.setItem(KUNCI_GOOGLE_IOS, '1'); close(); lanjut(); } // masih dalam ketukan: jendela Google tidak diblokir
+        if (a === 'salin') {
+          try { await navigator.clipboard.writeText(alamat); toast(ios ? 'Alamat disalin, tempel di Safari' : 'Alamat disalin, tempel di Chrome/Safari', 'ok'); } catch { toast(alamat); }
+        }
+      });
+    },
+  });
+}
+
 /** Ketentuan Penggunaan atau Kebijakan Privasi dalam lembar bawah (berjalan offline, ikut bahasa tampilan). */
 function bukaKebijakan(jenis) {
   const ketentuan = jenis === 'ketentuan';
@@ -2718,7 +2753,7 @@ function renderLogin(mode = 'masuk', pesan = '') {
   const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span></div>` : ''; };
   $('#segAuth').onclick = (e) => { const b = e.target.closest('button[data-m]'); if (b) renderLogin(b.dataset.m); };
   // akun Google: email sudah terverifikasi Google, tanpa password; lanjutannya ditangani pantauAkun()
-  $('#btnGoogle').onclick = async () => {
+  const mulaiGoogle = async () => {
     const b = $('#btnGoogle');
     if (b.disabled) return;
     pesanForm('');
@@ -2728,9 +2763,17 @@ function renderLogin(mode = 'masuk', pesan = '') {
       b.disabled = true;
       await proses;
     } catch (err) {
-      if (!sync.dibatalkan(err)) pesanForm(esc(sync.pesanGalat(err)));
       b.disabled = false;
+      if (sync.dibatalkan(err)) return;
+      pesanForm(esc(sync.pesanGalat(err)));
+      if (risikoGoogle()) saranGoogle(risikoGoogle(), mulaiGoogle, true);
     }
+  };
+  $('#btnGoogle').onclick = () => {
+    const r = risikoGoogle();
+    // iPhone terpasang: dijelaskan sekali sebelum mencoba; browser dalam aplikasi lain: Google selalu menolak
+    if (r === 'inapp' || (r === 'ios' && !localStorage.getItem(KUNCI_GOOGLE_IOS))) saranGoogle(r, mulaiGoogle);
+    else mulaiGoogle();
   };
   pasangMata(main());
   pasangSyarat(main());

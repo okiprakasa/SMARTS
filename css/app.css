@@ -101,7 +101,7 @@ main.with-result { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 120px); }
 }
 .tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .tabbar button.active { color: var(--primary); }
-.tabbar button.active svg { stroke-width: 2.1; }
+.tabbar button.active svg { stroke-width: 2; }
 
 /* ---------------------------------------------------------------- cards & sections */
 .card {

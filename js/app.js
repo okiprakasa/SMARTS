@@ -17,30 +17,36 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.14.0';
+export const APP_VERSION = '2.14.1';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const I = {
   x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
-  pdf: svg('<path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5z"/><path d="M14 2.5v5h5M9 15h6M9 11h3"/>'),
-  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>'),
-  trash: svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'),
-  copy: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+  pdf: svg('<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v3.5A1.5 1.5 0 0 0 15.5 8H19"/><path d="M9 12.5h6M9 16.5h3.5"/>'),
+  edit: svg('<path d="M4 20l1-4.5L15.8 4.7a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M13.5 7l3.5 3.5"/>'),
+  trash: svg('<path d="M4 6.5h16M9 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M6 6.5l.8 12.1A2.5 2.5 0 0 0 9.3 21h5.4a2.5 2.5 0 0 0 2.5-2.4L18 6.5M10 11v5.5M14 11v5.5"/>'),
+  copy: svg('<rect x="8.5" y="8.5" width="12" height="12" rx="3"/><path d="M15.5 5.5a2 2 0 0 0-2-2h-7a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/>'),
   back: svg('<path d="M15 5l-7 7 7 7"/>'),
   reset: svg('<path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5"/>'),
   share: svg('<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>'),
-  download: svg('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>'),
+  download: svg('<path d="M12 3.5V15M7 10.5l5 5 5-5M4.5 20.5h15"/>'),
   eye: svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
-  save: svg('<path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 3v5h7M8 21v-7h8v7"/>'),
-  doc: svg('<path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5z"/><path d="M14 2.5v5h5"/>'),
+  save: svg('<path d="M6 3.5h9.5l5 5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5z"/><path d="M8 3.5V8h6M7.5 20.5V15A1.5 1.5 0 0 1 9 13.5h6a1.5 1.5 0 0 1 1.5 1.5v5.5"/>'),
+  doc: svg('<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v3.5A1.5 1.5 0 0 0 15.5 8H19"/>'),
   tank: svg('<ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>'),
   info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),
   chevron: svg('<path d="M9 6l6 6-6 6"/>'),
   help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7v.4M12 17v.5"/>'),
   phone: svg('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>'),
-  book: svg('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/>'),
+  book: svg('<path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13c-3.5 0-6.5.5-8.5 2zM12 6.5v13"/>'),
+  docPlus: svg('<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v3.5A1.5 1.5 0 0 0 15.5 8H19"/><path d="M12 11.5v6M9 14.5h6"/>'),
+  upload: svg('<path d="M12 15.5V4M7 8.5l5-5 5 5M4.5 20.5h15"/>'),
+  warn: svg('<path d="M10.3 4.5L2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/>'),
+  check: svg('<path d="M9 4.5H7.5A2.5 2.5 0 0 0 5 7v11.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V7a2.5 2.5 0 0 0-2.5-2.5H15"/><rect x="9" y="3" width="6" height="3.5" rx="1.2"/><path d="M9 13.5l2.2 2.2 4-4.2"/>'),
+  table: svg('<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M3.5 14.75h17M10 9.5V20"/>'),
+  flask: svg('<path d="M9 3h6M10 3v6.5L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.5V3M7.6 14.5h8.8"/>'),
 };
 
 // ------------------------------------------------------------------ state
@@ -251,8 +257,8 @@ function renderHitung() {
     ${c.contoh ? `<div class="latihan" role="status"><div><b>Mode latihan</b><p>Angka di bawah adalah contoh dan tidak bisa disimpan. Coba ubah angkanya, atau ketuk <b>?</b> untuk penjelasan kolom.</p></div>
       <button class="btn sm" id="btnContohSelesai">Selesai</button></div>` : ''}
     <div class="alat">
-      ${c.contoh || editing ? '' : `<button class="btn sm secondary" id="btnContoh">${I.edit} Isi data contoh</button>`}
-      <button class="btn sm ghost" id="btnPeriksa">${I.doc} Daftar periksa</button>
+      ${c.contoh || editing ? '' : `<button class="btn sm secondary" id="btnContoh">${I.flask} Isi data contoh</button>`}
+      <button class="btn sm ghost" id="btnPeriksa">${I.check} Daftar periksa</button>
     </div>
 
     <div class="card">
@@ -427,7 +433,7 @@ function bukaBantuan(k) {
   sheet({
     title: b.j,
     body: `<div class="bantu-isi"><p>${b.apa}</p><h4>Dari mana angkanya?</h4><p>${b.cari}</p>
-      ${b.awas ? `<div class="alert warn">${I.info}<span>${b.awas}</span></div>` : ''}</div>`,
+      ${b.awas ? `<div class="alert warn">${I.warn}<span>${b.awas}</span></div>` : ''}</div>`,
     foot: `${k === 'density' ? '<button class="btn secondary" id="btnKorDens">Koreksi suhu</button>' : ''}<button class="btn" data-close>Mengerti</button>`,
     onMount: (el, close) => $('#btnKorDens', el)?.addEventListener('click', () => { close(); bukaKoreksiDensity(); }),
   });
@@ -505,7 +511,7 @@ function langkahSetelahSimpan(rec) {
         : `<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li>
           <li>Setelah pemuatan selesai, ukur lagi tangki ini sebagai <b>sounding akhir</b>. Data tangkinya sudah terisi di tab Hitung.</li><li>Buat Laporan BA dari pasangan sounding awal dan akhir.</li></ol>`}
       <p class="tiny muted" style="margin:12px 0 0">Petunjuk ini bisa dimatikan di Setelan › Tampilan.</p>`,
-    foot: `<button class="btn ghost" id="lsPdf">${I.pdf} Laporan Hitung</button>${awal ? `<button class="btn" id="lsBa">${I.doc} Buat BA</button>` : '<button class="btn" data-close>Lanjut</button>'}`,
+    foot: `<button class="btn ghost" id="lsPdf">${I.pdf} Laporan Hitung</button>${awal ? `<button class="btn" id="lsBa">${I.docPlus} Buat BA</button>` : '<button class="btn" data-close>Lanjut</button>'}`,
     onMount: (el, close) => {
       $('#lsPdf', el).onclick = () => { close(); cetakSounding(rec.id); };
       $('#lsBa', el)?.addEventListener('click', () => { close(); S.dataTab = 'laporan'; bukaLapForm(null, false, [{ awalId: awal.id, akhirId: rec.id }]); });
@@ -588,11 +594,11 @@ function updateCalc() {
 
   const anyInput = [...c.t, ...c.s, c.v1, c.density].some((v) => String(v).trim());
   let al = '';
-  if (r.warn.length) al += `<div class="alert warn">${I.info}<ul>${r.warn.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
+  if (r.warn.length) al += `<div class="alert warn">${I.warn}<ul>${r.warn.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
   // yang belum diisi bukan kesalahan: tampil tenang; merah hanya untuk nilai yang mustahil
   const kurang = r.err.filter((w) => w.endsWith('belum diisi'));
   const keliru = r.err.filter((w) => !w.endsWith('belum diisi'));
-  if (anyInput && keliru.length) al += `<div class="alert err">${I.info}<ul>${keliru.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
+  if (anyInput && keliru.length) al += `<div class="alert err">${I.warn}<ul>${keliru.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
   if (anyInput && kurang.length) al += `<div class="alert info">${I.info}<ul>${kurang.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
   $('#alerts').innerHTML = al;
 
@@ -645,7 +651,7 @@ function bukaSimpanSounding() {
     title: S.editId ? 'Perbarui Data Sounding' : 'Simpan Data Sounding',
     body: `
       <div class="alert ok" style="margin:0 0 14px"><span>Hasil: <b>${fmt(r.kgm, 0)} KGM</b> (${fmt(r.massaMT, 3)} MT)</span></div>
-      ${r.warn.length ? `<div class="alert warn" style="margin:0 0 14px">${I.info}<div><b>Periksa dulu sebelum menyimpan</b><ul>${r.warn.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div></div>` : ''}
+      ${r.warn.length ? `<div class="alert warn" style="margin:0 0 14px">${I.warn}<div><b>Periksa dulu sebelum menyimpan</b><ul>${r.warn.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div></div>` : ''}
       <form id="fSimpan" class="grid" autocomplete="off">
           <div class="field"><label>Nomor Tangki *</label><input class="input" name="noTangki" list="dlTangki" value="${esc(c.noTangki)}" placeholder="Cth: R17-A" autocapitalize="characters" required>
             <datalist id="dlTangki">${[...new Set([...S.tangki.map((t) => t.nomor), ...S.sounding.map((s) => s.noTangki)])].map((n) => `<option value="${esc(n)}">`).join('')}</datalist></div>
@@ -773,7 +779,7 @@ async function simpanSounding(simpanTangki) {
 }
 
 // ================================================================== DATA / LAPORAN
-const EMPTY_ICON = svg('<path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5z"/><path d="M14 2.5v5h5"/>');
+const EMPTY_ICON = I.doc;
 
 function renderData() {
   if (S.view !== 'lap' && bacaDrafLap()?.terbuka && lanjutkanDrafLap()) S.dataTab = 'laporan'; // kembali ke BA yang sedang diisi
@@ -1871,10 +1877,10 @@ function renderSetelan() {
       <p class="small muted" style="margin:0 0 10px">${S.akun?.email ? 'Data sudah tersimpan di cloud akun Anda. Cadangan berguna sebagai salinan tambahan.' : 'Data hanya tersimpan di perangkat ini. Buat cadangan secara berkala, atau untuk memindahkan data ke HP lain.'}</p>
       <div class="grid g2">
         <button class="btn secondary" id="btnBackup">${I.download} Cadangkan</button>
-        <label class="btn ghost" for="fileRestore">${I.share} Pulihkan</label>
+        <label class="btn ghost" for="fileRestore">${I.upload} Pulihkan</label>
       </div>
       <input type="file" id="fileRestore" accept="application/json,.json" class="hidden">
-      <button class="btn ghost block" id="btnCsv" style="margin-top:10px">${I.doc} Ekspor Sounding ke CSV (Excel)</button>
+      <button class="btn ghost block" id="btnCsv" style="margin-top:10px">${I.table} Ekspor Sounding ke CSV (Excel)</button>
       ${S.akun?.email ? '<p class="tiny muted" style="margin:10px 2px 0">Saat login, data tersimpan di cloud. Untuk menghapus data dari perangkat ini, gunakan <b>Keluar dari akun</b>.</p>'
         : `<button class="btn danger-ghost block" id="btnWipe" style="margin-top:10px">${I.trash} Hapus Semua Data</button>`}
     </div>
@@ -2220,7 +2226,7 @@ const pasangSyarat = (el) => $$('[data-syarat]', el).forEach((ul) => {
   isi();
 });
 const pesanLembar = (wadah) => (t, jenis = 'err') => {
-  wadah.innerHTML = t ? `<div class="alert ${jenis}" style="margin:0 0 12px">${I.info}<span>${t}</span></div>` : '';
+  wadah.innerHTML = t ? `<div class="alert ${jenis}" style="margin:0 0 12px">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span></div>` : '';
   if (t) wadah.scrollIntoView({ block: 'nearest' });
 };
 
@@ -2536,7 +2542,7 @@ function renderLogin(mode = 'masuk', pesan = '') {
       <p>Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat. Tetap bisa dipakai offline.</p></div>
     <div class="card auth">
       <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
-      ${pesan ? `<div class="alert err">${I.info}<span>${esc(pesan)}</span></div>` : ''}
+      ${pesan ? `<div class="alert err">${I.warn}<span>${esc(pesan)}</span></div>` : ''}
       <div id="authMsg"></div>
       <form id="fAuth" class="grid" style="margin-top:12px" novalidate>
         <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@gmail.com"></div>
@@ -2550,7 +2556,7 @@ function renderLogin(mode = 'masuk', pesan = '') {
     <p class="tiny muted" style="text-align:center;margin:12px 16px">Gunakan email pribadi (mis. Gmail). Setelah mendaftar, buka tautan verifikasi yang dikirim ke email Anda.</p>`;
   slotInstall();
   const f = $('#fAuth');
-  const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${I.info}<span>${t}</span></div>` : ''; };
+  const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span></div>` : ''; };
   $('#segAuth').onclick = (e) => { const b = e.target.closest('button[data-m]'); if (b) renderLogin(b.dataset.m); };
   pasangMata(main());
   pasangSyarat(main());
@@ -2600,7 +2606,7 @@ function renderVerifikasi(user) {
       <button class="btn ghost block" id="btnKeluarV">Keluar / ganti akun</button>
     </div>`;
   slotInstall();
-  const msg = (t, j = 'err') => { $('#authMsg').innerHTML = `<div class="alert ${j}" style="margin:0">${I.info}<span>${t}</span></div>`; };
+  const msg = (t, j = 'err') => { $('#authMsg').innerHTML = `<div class="alert ${j}" style="margin:0">${/err|warn/.test(j) ? I.warn : I.info}<span>${t}</span></div>`; };
   if (sync.galatVerifikasi) msg(`Email verifikasi gagal dikirim: ${esc(sync.pesanGalat(sync.galatVerifikasi))} Ketuk "Kirim ulang email".`);
   $('#btnSudah').onclick = async () => {
     try {
@@ -2637,7 +2643,7 @@ function renderDitolak() {
   const isi = (judul, teks, detail = '') => {
     $('#dtJudul').textContent = judul;
     $('#dtTeks').innerHTML = teks;
-    $('#dtDetail').innerHTML = detail ? `<div class="alert warn" style="margin:0">${I.info}<span>${detail}</span></div>` : '';
+    $('#dtDetail').innerHTML = detail ? `<div class="alert warn" style="margin:0">${I.warn}<span>${detail}</span></div>` : '';
   };
   const email = `<b>${esc(S.akun?.email || '')}</b>`;
   const ATURAN = 'Untuk admin: buka Firebase Console › <b>Databases &amp; Storage › Firestore</b> › tab <b>Rules</b>, hapus isinya, tempel seluruh isi file <b>firestore.rules</b>, lalu klik <b>Publish</b>. Tunggu ±1 menit, lalu ketuk Coba lagi.';

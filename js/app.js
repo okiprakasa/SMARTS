@@ -6,14 +6,14 @@ import { htmlPanduan } from './panduan.js';
 import * as sync from './sync.js';
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile } from './reports.js';
-import { jsonLaporan, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
+import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import {
   parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase,
   namaCase, waktuPendek, tglPanjang, nowLocalIso, todayIso, detectTz, parseLocal,
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.5.1';
+export const APP_VERSION = '2.6.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -103,13 +103,13 @@ function sheet({ title, body, foot = '', onMount }) {
   return { el, close };
 }
 
-function confirmBox(msg, { ok = 'Ya', danger = false, title = 'Konfirmasi' } = {}) {
+function confirmBox(msg, { ok = 'Ya', batal = 'Batal', danger = false, title = 'Konfirmasi' } = {}) {
   return new Promise((res) => {
     let done = false;
     const { close } = sheet({
       title,
       body: `<p style="margin:4px 0 8px">${esc(msg)}</p>`,
-      foot: `<button class="btn ghost" data-close>Batal</button><button class="btn ${danger ? 'danger' : ''}" data-ok>${esc(ok)}</button>`,
+      foot: `<button class="btn ghost" data-close>${esc(batal)}</button><button class="btn ${danger ? 'danger' : ''}" data-ok>${esc(ok)}</button>`,
       onMount: (el, cl) => {
         el.querySelector('[data-ok]').onclick = () => { done = true; cl(); res(true); };
         const obs = new MutationObserver(() => { if (!el.isConnected) { obs.disconnect(); if (!done) res(false); } });
@@ -152,6 +152,8 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThe
 
 // ------------------------------------------------------------------ navigasi
 function go(tab, { keepView = false } = {}) {
+  // pindah tab saat mengisi BA: simpan isian terakhir agar bisa dilanjutkan
+  if (S.view === 'lap' && !keepView && $('#fLap')) { Object.assign(S.lap, ambilForm($('#fLap'))); tulisDrafLap(true); }
   S.tab = tab;
   if (!keepView) S.view = null;
   $$('#tabbar button').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
@@ -564,7 +566,9 @@ async function simpanSounding(simpanTangki) {
 const EMPTY_ICON = svg('<path d="M14 2.5H7a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7.5z"/><path d="M14 2.5v5h5"/>');
 
 function renderData() {
+  if (S.view !== 'lap' && bacaDrafLap()?.terbuka && lanjutkanDrafLap()) S.dataTab = 'laporan'; // kembali ke BA yang sedang diisi
   if (S.view === 'lap') return renderLapForm();
+  const draf = bacaDrafLap();
   setTopbar('Data & Laporan', `${S.sounding.length} sounding · ${S.laporan.length} laporan BA`);
   const isS = S.dataTab === 'sounding';
   main().innerHTML = `
@@ -572,14 +576,22 @@ function renderData() {
       <button data-t="sounding" class="${isS ? 'active' : ''}">Sounding (${S.sounding.length})</button>
       <button data-t="laporan" class="${!isS ? 'active' : ''}">Laporan BA (${S.laporan.length})</button>
     </div>
+    ${draf?.lap ? `<div class="alert info draf-bar" style="margin:0 0 12px">${I.info}<span style="flex:1">Ada Laporan BA yang belum selesai diisi${draf.lap.noBaPfp ? ` (<b>${esc(draf.lap.noBaPfp)}</b>)` : ''}, terakhir diubah ${esc(new Date(draf.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}.</span>
+      <button class="btn sm" id="btnDrafLanjut">Lanjutkan</button><button class="btn sm ghost" id="btnDrafBuang">Buang</button></div>` : ''}
     <input class="input search" id="q" type="search" placeholder="Cari tangki, perusahaan, nomor BA…" value="${esc(S.q)}">
     <div id="list"></div>`;
+  $('#btnDrafLanjut')?.addEventListener('click', () => { lanjutkanDrafLap(); S.dataTab = 'laporan'; renderData(); });
+  $('#btnDrafBuang')?.addEventListener('click', async () => {
+    if (!(await confirmBox('Buang isian Laporan BA yang belum disimpan?', { ok: 'Buang', danger: true }))) return;
+    buangDrafLap(); renderData();
+  });
   $('#segData').onclick = (e) => {
     const b = e.target.closest('button[data-t]');
     if (b) { S.dataTab = b.dataset.t; renderData(); }
   };
   $('#q').oninput = (e) => { S.q = e.target.value; renderList(); };
   renderList();
+  $$('.fab').forEach((e) => e.remove());
   const fab = document.createElement('button');
   fab.className = 'btn fab';
   fab.innerHTML = isS ? `${I.plus} Sounding Baru` : `${I.plus} Buat Laporan BA`;
@@ -697,7 +709,34 @@ async function catatNomor(type, nomor) {
 }
 
 // ------------------------------------------------------------------ form laporan
-function bukaLapForm(r = null, duplikat = false) {
+/** Hapus semua draf isian (dipanggil saat data perangkat dihapus/keluar akun). */
+function hapusSemuaDraf() {
+  Object.keys(localStorage).filter((k) => k === 'lapDraft' || k.startsWith('drafMaster:')).forEach((k) => localStorage.removeItem(k));
+}
+// Draf BA: isian yang belum disimpan disimpan di perangkat agar tidak hilang saat pindah halaman/menutup aplikasi.
+const LAP_KEY = 'lapDraft';
+function bacaDrafLap() { try { return JSON.parse(localStorage.getItem(LAP_KEY)); } catch { return null; } }
+function tulisDrafLap(terbuka) {
+  if (!S.lap) return;
+  try { localStorage.setItem(LAP_KEY, JSON.stringify({ lap: S.lap, t: Date.now(), terbuka })); } catch { /* penuh */ }
+}
+// hanya selama form BA masih terbuka (setelah Simpan/Batal/Kembali tidak menulis lagi)
+const simpanDrafLap = debounce(() => { if (S.view === 'lap') tulisDrafLap(true); }, 300);
+const buangDrafLap = () => localStorage.removeItem(LAP_KEY);
+function lanjutkanDrafLap() {
+  const d = bacaDrafLap();
+  if (!d?.lap) return false;
+  S.lap = d.lap;
+  S.view = 'lap';
+  return true;
+}
+
+async function bukaLapForm(r = null, duplikat = false) {
+  if (bacaDrafLap()?.lap) {
+    const lanjut = await confirmBox('Masih ada Laporan BA yang belum selesai diisi. Lanjutkan isian tersebut?', { ok: 'Lanjutkan Draf', batal: 'Buang & Buat Baru' });
+    if (lanjut) { lanjutkanDrafLap(); go('data', { keepView: true }); return; }
+    buangDrafLap();
+  }
   const k = kantorProfil();
   const year = new Date().getFullYear();
   if (r) {
@@ -716,7 +755,7 @@ function bukaLapForm(r = null, duplikat = false) {
     }
   } else {
     S.lap = {
-      pairs: [{ awalId: '', akhirId: '' }], produk: '', bentuk: '', sarkut: '', jumlahContoh: '1 botol',
+      pairs: [{ awalId: '', akhirId: '' }], produk: '', bentuk: '', sarkut: '', jumlahContoh: '1 botol @ 1.000 ml',
       waktuAju: nowLocalIso(), tzAju: tzDefault(), noBaPfp: nomorBerikut('pfp'), tglBaPfp: todayIso(),
       lokasiBa: k?.lokasiBa || '', noBaPcb: nomorBerikut('pcb'), tglBaPcb: todayIso(),
       form3d: k?.format3d ? k.format3d + year : '', petugas2Id: '', saksi2Id: '', _arsip: {},
@@ -793,7 +832,7 @@ function renderLapForm() {
           ${f('Bentuk Fisik / Warna / Bau *', 'bentuk', L.bentuk, 'placeholder="Cth: Cairan, kuning jernih, khas minyak sawit"')}
           ${f('Nama Sarana Pengangkut *', 'sarkut', L.sarkut, 'placeholder="Cth: MT. MESON V.01/11"')}
           <div class="grid g2">
-            ${f('Jumlah Contoh Barang *', 'jumlahContoh', L.jumlahContoh, 'placeholder="Cth: 1 botol @1 liter"')}
+            ${f('Jumlah Contoh Barang (ml) *', 'jumlahContoh', L.jumlahContoh, 'placeholder="Cth: 1 botol @ 1.000 ml"')}
             <div class="field"><label>Zona Waktu</label><select class="input" name="tzAju">${['WIB', 'WITA', 'WIT'].map((z) => opt(z, z, L.tzAju)).join('')}</select></div>
           </div>
           <div class="field"><label>Waktu Pengajuan Contoh *</label><input class="input" type="datetime-local" name="waktuAju" value="${esc(L.waktuAju)}"></div>
@@ -818,6 +857,8 @@ function renderLapForm() {
             <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPcb" value="${esc(L.tglBaPcb)}"></div>
             ${f('Nomor Form 3D *', 'form3d', L.form3d, 'autocapitalize="characters"')}
           </div>
+          <div class="field"><label>Nomor Instruksi Pemeriksaan <span class="badge gray">opsional</span></label>
+            <input class="input" name="noInstruksi" value="${esc(L.noInstruksi ?? '')}" autocapitalize="characters" placeholder="Kosongkan bila tidak ada (tercetak “-”)"></div>
         </div>
       </div>
       <div class="card">
@@ -834,22 +875,28 @@ function renderLapForm() {
     </div>`;
   renderPairs();
 
-  $('#btnBack').onclick = () => { S.view = null; go('data'); };
-  $('#btnLapBatal').onclick = () => { S.view = null; go('data'); };
-  $('#btnAddPair').onclick = () => { L.pairs.push({ awalId: '', akhirId: '' }); renderPairs(); };
+  simpanDrafLap();
+  // Kembali: draf tetap disimpan (bisa dilanjutkan dari daftar). Batal: draf dibuang.
+  $('#btnBack').onclick = () => { Object.assign(L, ambilForm($('#fLap'))); tulisDrafLap(false); S.view = null; go('data'); };
+  $('#btnLapBatal').onclick = async () => {
+    if (!(await confirmBox('Buang isian Laporan BA ini? Isian yang belum disimpan akan hilang.', { ok: 'Buang', danger: true }))) return;
+    buangDrafLap(); S.view = null; go('data');
+  };
+  $('#btnAddPair').onclick = () => { L.pairs.push({ awalId: '', akhirId: '' }); renderPairs(); simpanDrafLap(); };
   $('#pairs').onchange = (e) => {
     const sel = e.target.closest('[data-p]');
     if (!sel) return;
     const i = +sel.closest('.pair').dataset.i;
     L.pairs[i][sel.dataset.p] = sel.value;
     renderPairs();
+    simpanDrafLap();
   };
   $('#pairs').onclick = (e) => {
     const b = e.target.closest('[data-del]');
-    if (b) { L.pairs.splice(+b.dataset.del, 1); renderPairs(); }
+    if (b) { L.pairs.splice(+b.dataset.del, 1); renderPairs(); simpanDrafLap(); }
   };
-  $('#fLap').oninput = () => Object.assign(L, ambilForm($('#fLap')));
-  $('#fLap').onchange = () => Object.assign(L, ambilForm($('#fLap')));
+  $('#fLap').oninput = () => { Object.assign(L, ambilForm($('#fLap'))); simpanDrafLap(); };
+  $('#fLap').onchange = () => { Object.assign(L, ambilForm($('#fLap'))); simpanDrafLap(); };
   $('#btnLapSimpan').onclick = simpanLaporan;
 }
 
@@ -899,11 +946,13 @@ async function simpanLaporan() {
     waktuAju: L.waktuAju, tzAju: L.tzAju,
     noBaPfp: L.noBaPfp.toUpperCase(), tglBaPfp: L.tglBaPfp, lokasiBa: titleCase(L.lokasiBa),
     noBaPcb: L.noBaPcb.toUpperCase(), tglBaPcb: L.tglBaPcb, form3d: L.form3d.toUpperCase(),
+    noInstruksi: String(L.noInstruksi || '').trim().toUpperCase(),
     petugas2: p2 ? snapPegawai(p2) : null,
     saksi2: sk2 ? { id: sk2.id, nama: sk2.nama, jabatan: sk2.jabatan, perusahaan: byId(S.perusahaan, sk2.perusahaanId)?.nama || '' } : null,
     kantor: ref?.kantor || snapKantor(kantorProfil()),
   };
   await db.put('laporan', rec);
+  buangDrafLap();
   await catatNomor('pfp', rec.noBaPfp);
   await catatNomor('pcb', rec.noBaPcb);
   await loadAll();
@@ -919,10 +968,9 @@ async function simpanLaporan() {
  * Kode disimpan di rekaman sounding sehingga cetak ulang memakai kode yang sama selama datanya tidak berubah.
  * Mengembalikan null bila tidak bisa (QR lalu memakai tautan berisi data, tanpa verifikasi server).
  */
-async function siapkanVerifikasi(s) {
+async function siapkanVerifikasi(s, store = 'sounding', d = jsonLaporan(s)) {
   if (!sync.aktif() || !S.akun) return null;
   try {
-    const d = jsonLaporan(s);
     const h = await sidik(d);
     let kode = s.verifikasi?.h === h ? s.verifikasi.kode : null;
     if (!kode) {
@@ -932,8 +980,8 @@ async function siapkanVerifikasi(s) {
         toast('Kode verifikasi belum bisa didaftarkan (periksa internet). QR berisi data tanpa verifikasi; cetak ulang saat online.', 'err');
         return null;
       }
-      const rec = byId(S.sounding, s.id);
-      if (rec) { await db.put('sounding', { ...rec, verifikasi: { kode, h } }); await loadAll(); }
+      const rec = byId(store === 'laporan' ? S.laporan : S.sounding, s.id);
+      if (rec) { await db.put(store, { ...rec, verifikasi: { kode, h } }); await loadAll(); }
     }
     const url = tautanVerifikasi(kode);
     return { kode, url, kodeTampil: kodeTampil(kode), situs: new URL('lihat.html', document.baseURI).href.replace(/^https?:\/\//, '') };
@@ -955,7 +1003,8 @@ async function cetakLaporan(id) {
   const r = byId(S.laporan, id);
   if (!r) return;
   try {
-    const doc = await pdfLaporanBa(r, { jenisBarangDiBa: S.settings.jenisBarangDiBa });
+    const verifikasi = await siapkanVerifikasi(r, 'laporan', jsonBa(r));
+    const doc = await pdfLaporanBa(r, { jenisBarangDiBa: S.settings.jenisBarangDiBa, verifikasi });
     tampilkanPdf(doc.output(), namaFile('BA PFP', r.noBaPfp), `BA ${r.noBaPfp}`);
   } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); }
 }
@@ -1114,7 +1163,11 @@ function formMaster(type, row, onSaved) {
     return;
   }
   const fields = m.fields();
-  const val = (k) => row?.[k] ?? '';
+  // isian yang belum disimpan dipulihkan bila form yang sama dibuka lagi
+  const drafKey = `drafMaster:${type}:${row?.id || 'baru'}`;
+  let draf = null;
+  try { draf = JSON.parse(localStorage.getItem(drafKey)); } catch { /* abaikan */ }
+  const val = (k) => draf?.[k] ?? row?.[k] ?? '';
   const body = `<form id="fMaster" class="grid" autocomplete="off">${fields.map((fd) => {
     let input;
     if (fd.type === 'select') {
@@ -1132,8 +1185,17 @@ function formMaster(type, row, onSaved) {
   sheet({
     title: `${row ? 'Ubah' : 'Tambah'} ${m.single}`,
     body,
-    foot: `<button class="btn ghost" data-close>Batal</button><button class="btn" id="btnMSave">${I.save} Simpan</button>`,
+    foot: `<button class="btn ghost" data-close id="btnMBatal">Batal</button><button class="btn" id="btnMSave">${I.save} Simpan</button>`,
     onMount: (el, close) => {
+      if (draf) {
+        $('.sheet-body', el).insertAdjacentHTML('afterbegin', `<div class="alert info" style="margin:0 0 10px">${I.info}<span>Melanjutkan isian yang belum disimpan.</span></div>`);
+      }
+      const simpanDraf = debounce(() => {
+        try { localStorage.setItem(drafKey, JSON.stringify(ambilForm($('#fMaster', el)))); } catch { /* penuh */ }
+      }, 300);
+      $('#fMaster', el).addEventListener('input', simpanDraf);
+      $('#fMaster', el).addEventListener('change', simpanDraf);
+      $('#btnMBatal', el).addEventListener('click', () => localStorage.removeItem(drafKey));
       if (type === 'penggunaJasa' && !S.perusahaan.length) {
         $('.sheet-body', el).insertAdjacentHTML('afterbegin', '<div class="alert warn" style="margin:0 0 10px">Belum ada perusahaan. Tambahkan perusahaan terlebih dahulu.</div>');
       }
@@ -1155,6 +1217,7 @@ function formMaster(type, row, onSaved) {
         delete v._profil;
         const rec = { ...(row || {}), ...(m.clean ? m.clean(v) : v), id: row?.id || uid() };
         await db.put(type, rec);
+        localStorage.removeItem(drafKey);
         if (jadiProfil || (type === 'pegawai' && !S.settings.profilId)) await saveSettings({ profilId: rec.id });
         await loadAll();
         close();
@@ -1323,6 +1386,7 @@ function renderSetelan() {
     for (const s of STORES) await db.clear(s);
     await db.kvSet('settings', { ...DEFAULT_SETTINGS });
     localStorage.removeItem(CALC_KEY);
+    hapusSemuaDraf();
     location.reload();
   };
 }
@@ -1682,6 +1746,7 @@ async function adopsiDataLokal() {
 async function hapusDataLokal() {
   for (const s of STORES) await db.clear(s);
   localStorage.removeItem(CALC_KEY);
+  hapusSemuaDraf();
   S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat };
   await db.kvSet('settings', S.settings);
   for (const k of KANTOR_AWAL) await db.put('kantor', k, { sentuh: false });

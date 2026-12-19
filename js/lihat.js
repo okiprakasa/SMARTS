@@ -1,7 +1,7 @@
 // Halaman laporan web yang dibuka dari QR Code Laporan Hitung (lihat.html#kode).
 import { bacaKode, dariJsonLaporan, POLA_KODE, kodeBersih, kodeTampil } from './tautan.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
-import { fmt, fmtRaw, kgm, waktuPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
+import { fmt, fmtRaw, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
 const isi = document.getElementById('isi');
 const m3 = (v) => `${fmt(v, 3)} m`;
@@ -92,6 +92,37 @@ function tampilkan(s, status = '') {
       Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>`;
 }
 
+/** Ringkasan Laporan BA (BA-PFP & BA-PCB) dari data verifikasi. */
+function tampilkanBa(b, status = '') {
+  document.title = `${b.noPfp} — SMARTS`;
+  const mtKgm = (v) => (Number.isFinite(v) ? `${fmt(v, 3)} MT (${kgm(v)} KGM)` : '');
+  const sn = (x) => (x ? `${x.w ? waktuPendek(x.w, x.tz) + ' · ' : ''}${mtKgm(x.mt)}` : 'Kosong (0 MT)');
+  isi.innerHTML = `${status}
+    <section class="lihat-hero">
+      <div class="lihat-label">Jumlah Barang</div>
+      <div class="lihat-nilai num">${esc(kgm(b.totalMT))} KGM</div>
+      <div class="lihat-sub num">${esc(fmt(b.totalMT, 3))} MT · ${b.tangki.length} tangki</div>
+      <div class="lihat-meta">${esc(b.eksportir.nama || '-')}</div>
+    </section>
+    ${kartu('Berita Acara', baris([
+      ['BA Pemeriksaan Fisik', b.noPfp], ['Tanggal BA-PFP', b.tglPfp ? tglPanjang(b.tglPfp) : ''],
+      ['BA Pengambilan Contoh', b.noPcb], ['Tanggal BA-PCB', b.tglPcb ? tglPanjang(b.tglPcb) : ''],
+      ['Nomor Form 3D', b.form3d], ['Instruksi Pemeriksaan', b.instruksi || '-'],
+      ['Kantor', b.kantor ? singkatKantor(b.kantor) : ''],
+    ]))}
+    ${kartu('Eksportir & Barang', baris([
+      ['Nama Eksportir', b.eksportir.nama], ['NPWP', b.eksportir.npwp ? formatNpwp(b.eksportir.npwp) : ''],
+      ['Lokasi', b.lokasi], ['Sarana Pengangkut', b.sarkut], ['Jenis Barang', b.produk], ['Jumlah Contoh', b.jumlahContoh],
+    ]))}
+    ${b.tangki.map((t, i) => kartu(`Tangki ${i + 1}${t.no ? ' · ' + t.no : ''}`, baris([
+      ['Sounding Awal', sn(t.awal)], ['Sounding Akhir', sn(t.akhir)], ['Hasil Sounding', mtKgm(t.mt), true],
+    ]))).join('')}
+    ${kartu('Pemeriksa Bea dan Cukai', baris(b.petugas.flatMap((p, i) => [[`Petugas ${i + 1}`, p.nama], ['NIP', p.nip ? nipSpasi(p.nip) : '']])))}
+    ${kartu('Yang Menyaksikan', baris(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])))}
+    <p class="tiny muted lihat-catatan">Cocokkan isi halaman ini dengan dokumen fisik yang ditandatangani.
+      Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>`;
+}
+
 // ------------------------------------------------------------ verifikasi ke server (tanpa login)
 const ikon = { ok: '✓', no: '✕', info: 'i' };
 const kotak = (jenis, judul, teks) => `<section class="verif verif-${jenis}" role="status">
@@ -136,8 +167,9 @@ async function verifikasi(kode) {
        dari aplikasi SMARTS atau telah dipalsukan. Pastikan kode diketik dengan benar.`) + formKode();
     return;
   }
-  const s = dariJsonLaporan(v.d);
-  tampilkan(s, kotak('ok', 'Dokumen asli — terdaftar di SMARTS',
+  const data = JSON.parse(v.d);
+  const tampil = data?.t === 'ba' ? (st) => tampilkanBa(data, st) : (st) => tampilkan(dariJsonLaporan(v.d), st);
+  tampil(kotak('ok', 'Dokumen asli — terdaftar di SMARTS',
     `Kode <b>${esc(k)}</b> diterbitkan oleh akun <b>${esc(v.email)}</b>${v.dibuat ? ` pada ${esc(tglTerbit(v.dibuat))}` : ''}.
      Data di bawah diambil dari server dan tidak dapat diubah.`));
 }

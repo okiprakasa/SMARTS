@@ -53,6 +53,14 @@ function para(doc, str, x, y, maxW, { size = 10, lead = 12.5, font = 'normal', a
 }
 
 function waktuTanpaHari(iso, tz) { return waktuPanjang(iso, tz, false); }
+/** Format BAP PER-11/BC/2023: dd/mm/yy hh:mm (petunjuk pengisian nomor 13, 19, 28). */
+function waktuBap(iso, tz) {
+  const p = parseLocal(iso);
+  if (!p) return '';
+  const dd = (v) => String(v).padStart(2, '0');
+  return `${dd(p.d)}/${dd(p.m)}/${String(p.y).slice(-2)} ${p.hh}:${p.mi}${tz ? ' ' + tz : ''}`;
+}
+const CATATAN_SOUNDING = '*) diisi dalam hal pemeriksaan dilakukan menggunakan metode sounding pada tangki';
 
 function isiQr(s) {
   const h = s.hasil;
@@ -211,9 +219,9 @@ function blokSounding(doc, y, label, s, X) {
   }
   const h = s.hasil;
   return kv(doc, [
-    { n: '1)', l: 'Waktu dan Pukul', v: waktuTanpaHari(s.waktu, s.tz) },
+    { n: '1)', l: 'Waktu dan Pukul', v: waktuBap(s.waktu, s.tz) },
     { n: '2)', l: 'Suhu', v: `${fmtRaw(h.suhuRata)} °C` },
-    { n: '3)', l: 'Tinggi Cairan', v: m3(h.tinggiRata / 1000) },
+    { n: '3)', l: 'Tinggi Cairan', v: `${fmtRaw(h.tinggiRata)} mm` },
     { n: '4)', l: [{ t: 'Density', font: 'italic' }, { t: ' Cairan' }], v: `${fmtRaw(s.input.density)} MT/KL` },
     { n: '5)', l: 'Volume Tinggi', v: liter(h.vApp) },
     { n: '6)', l: 'Volume Tangki', v: mtKgm(h.massaMT) },
@@ -243,11 +251,11 @@ function kolom(doc) {
   };
 }
 
-function blokPasangan(doc, y, p, nomor, X) {
+function blokPasangan(doc, y, p, nomor, X, bintang = '') {
   const s = refSounding(p);
-  doc.text(`${nomor}. Data Umum :`, X.num, y, { size: F });
+  doc.text(`${nomor}. Data Umum :${bintang}`, X.num, y, { size: F });
   y = kv(doc, dataUmumTangki(s), y + LD, X.list) + 4;
-  doc.runs([{ t: `${nomor + 1}. Hasil ` }, { t: 'Sounding', font: 'italic' }, { t: ' :' }], X.num, y, F);
+  doc.runs([{ t: `${nomor + 1}. Hasil ` }, { t: 'Sounding', font: 'italic' }, { t: bintang || ' :' }], X.num, y, F);
   y += LD;
   y = blokSounding(doc, y, ['a. ', ' Awal :'], p.awal, X);
   y = blokSounding(doc, y, ['b. ', ' Akhir :'], p.akhir, X);
@@ -266,7 +274,7 @@ function kopBa(doc, r, y, X, lanjutan) {
   }
   const cx = (X.x0 + X.x1) / 2;
   doc.text(`${lanjutan ? 'LEMBAR LANJUTAN ' : ''}BERITA ACARA PEMERIKSAAN FISIK SEBELUM PENGAJUAN PEB`, cx, y, { size: F, font: 'bold', align: 'center' });
-  doc.text('DALAM BENTUK CURAH', cx, y + LD, { size: F, font: 'bold', align: 'center' });
+  doc.text(lanjutan ? 'DALAM BENTUK CURAH*)' : 'DALAM BENTUK CURAH', cx, y + LD, { size: F, font: 'bold', align: 'center' });
   doc.text(`Nomor: ${r.noBaPfp}     Tanggal: ${tglPanjang(r.tglBaPfp)}`, cx, y + 2 * LD, { size: F, align: 'center' });
   return y + 4 * LD;
 }
@@ -300,7 +308,7 @@ function halamanBa1(doc, r, opt) {
 
   doc.text('1. Telah dilakukan pemeriksaan fisik sebelum pengajuan PEB atas barang ekspor pada :', X.num, y, { size: F });
   y = kv(doc, [
-    { n: 'a.', l: 'Lokasi', v: s0.lokasi },
+    { n: 'a.', l: 'Lokasi dan tanggal', v: [s0.lokasi, tglPanjang(r.tglBaPfp)].filter(Boolean).join(', ') },
     { n: 'b.', l: 'Nama Sarana Pengangkut', v: r.sarkut },
   ], y + LD, X.list) + 4;
 
@@ -312,7 +320,7 @@ function halamanBa1(doc, r, opt) {
     { n: 'c.', l: 'Alamat', v: pr.alamat },
   ], y + LD, X.list) + 4;
 
-  y = blokPasangan(doc, y, p0, 3, X);
+  y = blokPasangan(doc, y, p0, 3, X, '*)');
 
   doc.text('5. Keterangan :', X.num, y, { size: F });
   const ket = [];
@@ -328,14 +336,17 @@ function halamanBa1(doc, r, opt) {
   ket.forEach((k, i) => { k.n = huruf[i] + '.'; });
   y = kv(doc, ket, y + LD, X.list);
   y = kv(doc, [
-    { n: '1)', l: 'Waktu dan Pukul', v: waktuTanpaHari(r.waktuAju, r.tzAju) },
+    { n: '1)', l: 'Waktu dan Pukul', v: waktuBap(r.waktuAju, r.tzAju) },
     { n: '2)', l: 'Jumlah Contoh Barang', v: r.jumlahContoh },
-  ], y, X.list2) + 6;
+  ], y, X.list2) + 2;
+  doc.text(CATATAN_SOUNDING, X.num, y, { size: 8, font: 'italic' });
+  y += LD;
 
   doc.text('Mengetahui :', X.num, y, { size: F });
   y += 8;
   const bottom = ttdBawah(doc, y, r, s0.pegawai, X);
   doc.rect(X.x0, top, X.x1 - X.x0, bottom - top);
+  return bottom;
 }
 
 function halamanLanjutan(doc, r, pairs, X) {
@@ -353,6 +364,7 @@ function halamanLanjutan(doc, r, pairs, X) {
   const peg = refSounding(pairs[0])?.pegawai;
   const bottom = ttdBawah(doc, y, r, peg, X, { kiri: false });
   doc.rect(X.x0, top, X.x1 - X.x0, bottom - top);
+  doc.text(CATATAN_SOUNDING, X.x0, bottom + 12, { size: 8, font: 'italic' });
 }
 
 // ------------------------------------------------------------ 3. BA Pengambilan Contoh
@@ -405,7 +417,7 @@ function halamanBaSampling(doc, r) {
   // "Berdasarkan instruksi pemeriksaan nomor : - atas PIB/PEB/dokumen form 3d nomor ..."
   y += 4;
   const segs = [
-    { t: 'Berdasarkan instruksi pemeriksaan nomor : -   atas ' },
+    { t: `Berdasarkan instruksi pemeriksaan nomor : ${String(r.noInstruksi || '').trim() || '-'}   atas ` },
     { t: 'PIB', strike: true }, { t: '/' }, { t: 'PEB', strike: true },
     { t: `/dokumen form 3d nomor ${r.form3d} telah melakukan pengambilan Contoh Barang yang ditimbun di ${s0.lokasi} berupa :` },
   ];
@@ -422,7 +434,12 @@ function halamanBaSampling(doc, r) {
   let yl = y + 52, yr = y + 52;
   saksi.forEach((sk, i) => {
     doc.text(`${i + 1}. ${sk.nama || ''}`, xL, yl, { size: F });
-    yl += 60;
+    // jabatan & perusahaan saksi di bawah nama (setara NIP pada petugas)
+    let yy = yl + LD;
+    for (const baris of [sk.jabatan, sk.perusahaan].filter(Boolean)) {
+      for (const ln of wrap(baris, xR - xL - 30, F)) { doc.text(ln, xL + 12, yy, { size: F }); yy += LD; }
+    }
+    yl = Math.max(yl + 60, yy + 22);
   });
   petugas.forEach((p, i) => {
     doc.text(`${i + 1}. ${p.nama}`, xR, yr, { size: F });
@@ -430,6 +447,21 @@ function halamanBaSampling(doc, r) {
     yr += 60;
   });
   doc.text('*) coret yang tidak perlu', x0, Math.max(yl, yr) + 10, { size: 8, font: 'italic' });
+  return Math.max(yl, yr) + 10;
+}
+
+/** QR verifikasi kecil di pojok kanan bawah halaman BA (bila masih ada ruang). */
+function qrBa(doc, v, yBawahIsi) {
+  if (!v) return;
+  const size = 62;
+  const x = doc.W - 20 - size - 4;
+  const y = doc.H - 20 - size - 22;
+  if (y < yBawahIsi + 6) return; // tidak cukup ruang: lewati, jangan menimpa isi
+  try {
+    doc.qr(qrEncode(v.url, 'M'), x, y, size);
+    doc.text('Pindai untuk cek keaslian', x + size / 2, y + size + 8, { size: 6.5, align: 'center' });
+    doc.text(v.kodeTampil, x + size / 2, y + size + 16, { size: 7, font: 'bold', align: 'center' });
+  } catch { /* lewati */ }
 }
 
 /** Teks kaya yang dibungkus per kata (untuk paragraf dengan coretan). */
@@ -461,7 +493,8 @@ function runsWrap(doc, segs, x, y, maxW) {
 
 export async function pdfLaporanBa(r, opt = {}) {
   const doc = new PdfDoc({ title: `BA ${r.noBaPfp}`, author: refSounding(r.pairs[0])?.pegawai?.nama });
-  halamanBa1(doc, r, opt);
+  const b1 = halamanBa1(doc, r, opt);
+  qrBa(doc, opt.verifikasi, b1);
   const sisa = r.pairs.slice(1);
   const X = kolom(doc);
   for (let i = 0; i < sisa.length; i += 2) {
@@ -469,7 +502,8 @@ export async function pdfLaporanBa(r, opt = {}) {
     halamanLanjutan(doc, r, sisa.slice(i, i + 2), X);
   }
   doc.addPage();
-  halamanBaSampling(doc, r);
+  const b2 = halamanBaSampling(doc, r);
+  qrBa(doc, opt.verifikasi, b2);
   return doc;
 }
 

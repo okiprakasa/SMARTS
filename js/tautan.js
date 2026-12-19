@@ -40,6 +40,26 @@ export const jsonLaporan = (s) => JSON.stringify(kemas(s));
 /** Kebalikan jsonLaporan. */
 export const dariJsonLaporan = (json) => bongkar(JSON.parse(json));
 
+/** Ringkasan Laporan BA (BA-PFP & BA-PCB) untuk verifikasi: objek {t:'ba', ...} dalam JSON. */
+export function jsonBa(r) {
+  const s0 = r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
+  const pr = s0.perusahaan || {};
+  const pj = s0.penggunaJasa || {};
+  const sn = (s) => (s ? { w: s.waktu || '', tz: s.tz || '', mt: s.hasil?.massaMT ?? null } : null);
+  const petugas = [s0.pegawai, r.petugas2].filter(Boolean).map((p) => ({ nama: p.nama || '', nip: p.nip || '' }));
+  const saksi = [{ nama: pj.nama || '', jabatan: pj.jabatan || '', perusahaan: pr.nama || '' }];
+  if (r.saksi2) saksi.push({ nama: r.saksi2.nama || '', jabatan: r.saksi2.jabatan || '', perusahaan: r.saksi2.perusahaan || '' });
+  return JSON.stringify({
+    t: 'ba', v: 1,
+    noPfp: r.noBaPfp || '', tglPfp: r.tglBaPfp || '', noPcb: r.noBaPcb || '', tglPcb: r.tglBaPcb || '',
+    form3d: r.form3d || '', instruksi: r.noInstruksi || '', kantor: r.kantor?.kantor || '',
+    eksportir: { nama: pr.nama || '', npwp: pr.npwp || '' }, lokasi: s0.lokasi || '', sarkut: r.sarkut || '',
+    produk: r.produk || '', jumlahContoh: r.jumlahContoh || '', totalMT: r.totalMT ?? null,
+    tangki: r.pairs.map((p) => ({ no: (p.awal || p.akhir)?.noTangki || '', awal: sn(p.awal), akhir: sn(p.akhir), mt: p.hasilMT ?? null })),
+    petugas, saksi,
+  });
+}
+
 // ------------------------------------------------------------ kode verifikasi
 const HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // tanpa I, O, 0, 1 agar tidak tertukar saat diketik
 export const POLA_KODE = /^[A-HJ-NP-Z2-9]{10}$/;

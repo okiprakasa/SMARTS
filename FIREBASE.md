@@ -81,6 +81,8 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
 - Bila sounding diubah lalu dicetak ulang, kode baru diterbitkan; kode lama tetap menunjukkan data lama.
 - Bila dicetak saat offline, QR berisi data laporan langsung (tanpa server) dan halaman menandainya
   **"Belum diverifikasi server"**. Cetak ulang saat online untuk mendapatkan QR verifikasi.
+- Laporan BA juga diberi QR verifikasi kecil di pojok kanan bawah halaman BA-PFP dan BA-PCB
+  (isi: nomor BA, eksportir, hasil per tangki, petugas, saksi).
 - Mencabut satu dokumen: hapus dokumennya di Firebase Console › Firestore › `verifikasi`.
 - **Setiap kali `firestore.rules` berubah, salin ulang seluruh isinya ke Console › Rules lalu Publish.**
 

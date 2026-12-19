@@ -13,7 +13,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.2.3';
+export const APP_VERSION = '2.2.4';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1317,6 +1317,7 @@ function renderOnboarding() {
     </div>
     <p class="tiny muted" style="text-align:center">Punya file cadangan? <label for="fileOn" style="color:var(--primary);font-weight:700;cursor:pointer">Pulihkan dari cadangan</label></p>
     <input type="file" id="fileOn" accept="application/json,.json" class="hidden">`;
+  slotInstall();
   const f = $('#fOn');
   f.gol.onchange = () => { $('#pangkatOn').value = pangkatDari(f.gol.value); };
   f.nip.oninput = () => { $('#nipErr').textContent = f.nip.value.replace(/\D/g, '').length >= 18 ? cekNip(f.nip.value.replace(/\D/g, '')) : ''; };
@@ -1419,6 +1420,12 @@ function pasangHandlerInstall(root, sesudah) {
   });
 }
 
+/** Pasang slot tombol instal di bagian atas halaman yang sedang tampil (login, verifikasi, onboarding). */
+function slotInstall() {
+  if (!$('#installSlot')) main().insertAdjacentHTML('afterbegin', '<div id="installSlot" class="inst-atas"></div>');
+  renderInstallBanner();
+}
+
 function renderInstallBanner() {
   const slot = $('#installSlot');
   if (!slot) return;
@@ -1465,6 +1472,7 @@ function renderLogin(mode = 'masuk', pesan = '') {
       ${daftar ? '' : '<button class="btn ghost sm block" id="btnLupa" style="margin-top:8px">Lupa password?</button>'}
     </div>
     <p class="tiny muted" style="text-align:center;margin:12px 16px">Email ${DOMAIN_INFO} otomatis diizinkan. Email lain perlu didaftarkan oleh admin terlebih dahulu.</p>`;
+  slotInstall();
   const f = $('#fAuth');
   const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${I.info}<span>${t}</span></div>` : ''; };
   $('#segAuth').onclick = (e) => { const b = e.target.closest('button[data-m]'); if (b) renderLogin(b.dataset.m); };
@@ -1511,6 +1519,7 @@ function renderVerifikasi(user) {
       <button class="btn ghost block" id="btnUlang">Kirim ulang email</button>
       <button class="btn ghost block" id="btnKeluarV">Keluar / ganti akun</button>
     </div>`;
+  slotInstall();
   const msg = (t, j = 'err') => { $('#authMsg').innerHTML = `<div class="alert ${j}" style="margin:0">${I.info}<span>${t}</span></div>`; };
   if (sync.galatVerifikasi) msg(`Email verifikasi gagal dikirim: ${esc(sync.pesanGalat(sync.galatVerifikasi))} Ketuk "Kirim ulang email".`);
   $('#btnSudah').onclick = async () => {
@@ -1542,6 +1551,7 @@ function renderDitolak() {
       <button class="btn block" id="btnCobaLagi">Coba lagi</button>
       <button class="btn ghost block" id="btnKeluarD">Keluar / ganti akun</button>
     </div>`;
+  slotInstall();
   $('#btnCobaLagi').onclick = () => location.reload();
   $('#btnKeluarD').onclick = () => keluarAkun({ tanpaTanya: true });
   const isi = (judul, teks, detail = '') => {

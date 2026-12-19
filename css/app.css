@@ -455,3 +455,5 @@ path.vz-outline[fill] { fill-opacity: 1; }
 .sync-st.ok { color: var(--ok); } .sync-st.ok::before { background: var(--ok); }
 .sync-st.busy { color: var(--warn); } .sync-st.busy::before { background: var(--warn); }
 .sync-st.off { color: var(--muted); }
+
+.inst-atas:not(:empty) { max-width: 440px; margin: 4px auto 8px; }

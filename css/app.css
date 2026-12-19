@@ -487,17 +487,24 @@ main:has(#fAuth) { flex: 1; width: 100%; display: flex; flex-direction: column; 
 main:has(#fAuth) > * { width: 100%; flex: none; }
 .login-cek { max-width: 440px; margin: 0 auto; }
 #app:has(#fAuth) .brand h1 { white-space: normal; font-size: 15.5px; line-height: 1.2; }
-/* dasar layar: persetujuan kebijakan, lalu bahasa · versi */
+/* pilihan bahasa di bilah atas: tombol berbingkai (bola dunia, kode, panah), select asli transparan di atasnya */
+.pilih-bahasa { position: relative; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 9px 0 8px; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 999px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.pilih-bahasa .ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.pilih-bahasa .panah { font-size: 11px; opacity: .85; margin-left: 1px; }
+.pilih-bahasa select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+.pilih-bahasa select option { color: #111; background: #fff; }
+.pilih-bahasa:active { background: rgba(255, 255, 255, .24); }
+.pilih-bahasa:focus-within { outline: 2px solid rgba(255, 255, 255, .8); outline-offset: 2px; }
+/* tombol Masuk dengan Google & pemisah "atau dengan email" */
+.btn.btn-google { gap: 10px; margin-top: 12px; background: var(--card); color: var(--text); border: 1.5px solid var(--line); font-weight: 600; }
+.btn-google .logo-g { width: 20px; height: 20px; flex: none; }
+.atau { display: flex; align-items: center; gap: 10px; margin: 12px 0 2px; font-size: 12.5px; color: var(--muted); }
+.atau::before, .atau::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+#fAuth { margin-top: 8px; }
+/* dasar layar: persetujuan kebijakan dan versi */
 .login-kaki { max-width: 440px; margin: auto auto 0; padding-top: 10px; text-align: center; font-size: 12px; line-height: 1.4; color: var(--muted); }
 .login-setuju { margin: 0 8px 2px; }
 .login-setuju button { border: 0; background: none; padding: 0; font: inherit; color: var(--primary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-.login-baris { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
-.login-bahasa { display: flex; align-items: center; }
-.login-bahasa .ic { width: 16px; height: 16px; margin-right: 2px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.login-bahasa button { position: relative; border: 0; background: none; font: inherit; font-size: 13px; color: var(--muted); min-height: 36px; padding: 4px 8px; cursor: pointer; }
-.login-bahasa button + button::before { content: ""; position: absolute; left: 0; top: 50%; height: 11px; margin-top: -5.5px; border-left: 1px solid var(--muted); opacity: .45; }
-.login-bahasa button[aria-pressed="true"] { color: var(--primary); font-weight: 700; }
-.login-versi::before { content: "·"; margin: 0 6px 0 2px; }
 main:has(#fAuth) .welcome { padding: 8px 10px 0; }
 main:has(#fAuth) .welcome img { width: 56px; height: 56px; border-radius: 16px; }
 main:has(#fAuth) .welcome h2 { margin-top: 6px; }
@@ -509,25 +516,27 @@ main:has(#fAuth) .auth { margin-top: 10px; }
 .login-cek .card { margin: 10px 0 0; padding: 10px 14px; }
 main:has(#fAuth) .inst-bawah { margin: 8px auto 0; }
 /* layar pendek (kelas dari lebar.js, tetap benar saat "Situs desktop" aktif): hiasan & keterangan dikurangi, isian tetap */
-:root.tinggi-920 main:has(#fAuth) .welcome img { display: none; }
-:root.tinggi-920 main:has(#fAuth) .welcome h2 { margin-top: 0; }
-:root.tinggi-920 main:has(#fAuth) .auth { padding: 10px 14px; }
-:root.tinggi-840 main:has(#fAuth) .welcome h2 { display: none; }
+#fAuth:has(#aPw:placeholder-shown) .syarat { display: none; } /* syarat password muncul begitu mulai mengetik */
+:root.tinggi-960 main:has(#fAuth) .welcome img { display: none; }
+:root.tinggi-960 main:has(#fAuth) .welcome h2 { display: none; }
+:root.tinggi-960 main:has(#fAuth) .auth { padding: 10px 14px; }
+:root.tinggi-960 main:has(.login-catatan) .welcome { display: none; } /* tab Daftar: formulirnya lebih panjang */
+:root.tinggi-960 main:has(#fAuth):has(.login-catatan) .auth { margin-top: 0; }
 :root.tinggi-840 #segAuth button { padding-top: 7px; padding-bottom: 7px; min-height: 0; }
 :root.tinggi-840 #fAuth { gap: 8px; margin-top: 8px !important; }
 :root.tinggi-840 #btnLupa { border: 0; background: none; min-height: 36px; padding: 4px; margin-top: 4px !important; }
+:root.tinggi-840 .login-cek br, :root.tinggi-840 .login-cek .small { display: none; }
+:root.tinggi-840 .login-cek .card { margin-top: 8px; }
+:root.tinggi-840 main:has(#fAuth) .inst-bawah, :root.tinggi-840 main:has(.login-catatan) .login-cek { display: none; }
+:root.tinggi-840 .login-catatan { padding: 0; margin: 6px 0; font-size: 12px; }
+:root.tinggi-840 .atau { margin-top: 8px; }
+:root.tinggi-840 .btn.btn-google { margin-top: 10px; }
 :root.tinggi-700 main:has(#fAuth) { padding-top: 6px; padding-bottom: calc(var(--safe-b) + 2px); }
-:root.tinggi-700 main:has(#fAuth) .welcome { padding-top: 4px; }
+:root.tinggi-700 main:has(#fAuth) .welcome { padding-top: 0; }
 :root.tinggi-700 main:has(#fAuth) .welcome p { font-size: 13px; }
-:root.tinggi-700 .login-cek br, :root.tinggi-700 .login-cek .small { display: none; }
-:root.tinggi-700 .login-cek .card { margin-top: 8px; }
-:root.tinggi-700 main:has(.login-catatan) .welcome { display: none; }
-:root.tinggi-700 main:has(#fAuth):has(.login-catatan) .auth { margin-top: 0; }
-:root.tinggi-700 .login-catatan { padding: 0; margin: 5px 0; font-size: 12px; }
-:root.tinggi-700 #fAuth .input, :root.tinggi-700 #fAuth .btn { min-height: 46px; padding-top: 8px; padding-bottom: 8px; }
+:root.tinggi-700 main:has(#fAuth) .welcome p:first-of-type { display: none; } /* tinggal "Tetap bisa dipakai offline." */
+:root.tinggi-700 #fAuth .input, :root.tinggi-700 #fAuth .btn, :root.tinggi-700 .btn.btn-google { min-height: 46px; padding-top: 8px; padding-bottom: 8px; }
 :root.tinggi-700 .login-kaki { padding-top: 2px; }
-:root.tinggi-700 .login-bahasa button { min-height: 32px; }
-:root.tinggi-700 main:has(#fAuth) .inst-bawah, :root.tinggi-700 main:has(.login-catatan) .login-cek { display: none; }
 /* isi Ketentuan & Kebijakan Privasi */
 .kebijakan p, .kebijakan li { font-size: 14px; line-height: 1.5; }
 .kebijakan ol { padding-left: 20px; margin: 8px 0; }

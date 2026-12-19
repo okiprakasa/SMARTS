@@ -5,6 +5,7 @@ import { svgTangki, panelTabel, tandaViz, catatanViz, vizAwalAkhir } from './viz
 import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
 import { htmlKetentuan, htmlPrivasi } from './kebijakan.js';
+import * as biometrik from './biometrik.js';
 import { BAHASA, bahasa, setBahasa, tr } from './bahasa.js';
 import * as sync from './sync.js';
 import { CONTOH, BANTUAN, PERIKSA, koreksiDensity, tampakRibuan, cariPasangan } from './bantuan.js';
@@ -19,7 +20,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.18.1';
+export const APP_VERSION = '2.19.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -49,6 +50,7 @@ const I = {
   check: svg('<path d="M9 4.5H7.5A2.5 2.5 0 0 0 5 7v11.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V7a2.5 2.5 0 0 0-2.5-2.5H15"/><rect x="9" y="3" width="6" height="3.5" rx="1.2"/><path d="M9 13.5l2.2 2.2 4-4.2"/>'),
   table: svg('<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M3.5 14.75h17M10 9.5V20"/>'),
   globe: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5s1.2-6.2 3.6-8.5z"/>'),
+  sidik: svg('<path d="M7.5 5.2A8 8 0 0 1 20 11.5v1M4 9a8 8 0 0 1 1.6-2.4M4 13.5v-1.8"/><path d="M8 18.5c.9-1.6 1.3-3.6 1.3-6a2.7 2.7 0 0 1 5.4 0c0 3-.5 5.6-1.6 7.8"/><path d="M12 12.5c0 3.4-.8 6.2-2.3 8.3M17.6 15.5c-.2 1.7-.6 3.3-1.2 4.7M5.2 17c.8-1.3 1.1-2.8 1.1-4.5"/>'),
   perisai: svg('<path d="M12 3l7.5 2.8v5.7c0 4.5-3.1 7.9-7.5 9.5-4.4-1.6-7.5-5-7.5-9.5V5.8z"/><path d="M8.8 12l2.3 2.3 4.2-4.4"/>'),
   flask: svg('<path d="M9 3h6M10 3v6.5L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.5V3M7.6 14.5h8.8"/>'),
 };
@@ -68,6 +70,7 @@ const byId = (list, id) => list.find((x) => x.id === id);
 async function loadAll() {
   for (const s of STORES) S[s] = await db.all(s);
   S.pinBa = (await db.kvGet('pinBa')) || null;
+  S.bio = (await db.kvGet('biometrik')) || null; // sidik jari / Face ID di perangkat ini
   S.kantor = gabungKantor(S.kantor);
   S.sounding.sort((a, b) => (b.waktu || '').localeCompare(a.waktu || '') || b.updatedAt - a.updatedAt);
   S.laporan.sort((a, b) => b.updatedAt - a.updatedAt);
@@ -1827,7 +1830,7 @@ function renderSetelan() {
       ${S.akun?.email ? `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>
         <p id="syncStatus" class="sync-st"></p>
         ${htmlNotif()}
-        <button class="btn ghost block" id="btnGantiPw" style="margin-top:10px">Ganti password</button>
+        ${sync.punyaPassword() ? '<button class="btn ghost block" id="btnGantiPw" style="margin-top:10px">Ganti password</button>' : ''}
         <button class="btn ghost block" id="btnPerangkat" style="margin-top:10px">Perangkat &amp; sesi</button>
         <button class="btn ghost block" id="btnKeluar" style="margin-top:10px">Keluar dari akun</button>`
         : '<p class="small muted" style="margin:0">Offline — belum tersambung ke server. Sinkronisasi berjalan setelah aplikasi dibuka saat online.</p>'}
@@ -1838,6 +1841,8 @@ function renderSetelan() {
       <p class="small muted" style="margin:0 0 10px">${S.pinBa ? 'Aktif. PIN diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.' : 'Belum dibuat. PIN akan diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'}</p>
       <button class="btn ghost block" id="btnPin">${S.pinBa ? 'Ganti PIN' : 'Buat PIN'}</button>
       ${S.pinBa && S.akun?.email ? '<button class="btn ghost sm block" id="btnLupaPin" style="margin-top:8px">Lupa PIN?</button>' : ''}
+      ${S.pinBa && S.bioBisa ? `<label class="switch" style="margin-top:14px"><span>Buka dengan ${biometrik.namaCara()}</span><input type="checkbox" id="swBio"${S.bio ? ' checked' : ''}><span class="track"></span></label>
+      <p class="tiny muted" style="margin:4px 2px 0">Pengganti PIN di perangkat ini, untuk laporan BA dan membuka kunci aplikasi. PIN tetap bisa dipakai.</p>` : ''}
       ${sync.aktif() ? `<div class="field" style="margin-top:14px"><label>Kunci aplikasi bila ditinggalkan</label>
         <div class="seg" id="segKunci">${[[0, 'Mati'], [1, '1 mnt'], [5, '5 mnt'], [15, '15 mnt']].map(([v, l]) => `<button data-v="${v}" class="${(st.kunciApp || 0) === v ? 'active' : ''}">${l}</button>`).join('')}</div></div>
       <p class="tiny muted" style="margin:8px 2px 0">Bila aktif, PIN yang sama diminta untuk membuka aplikasi. Berlaku di perangkat ini saja.</p>` : ''}
@@ -2015,6 +2020,7 @@ function renderSetelan() {
     if (+v === (st.kunciApp || 0) || !(await mintaPin('mengubah kunci aplikasi'))) return;
     await saveSettings({ kunciApp: +v });
   });
+  $('#swBio')?.addEventListener('change', (e) => aturBiometrik(e.target));
   $('#btnGantiPw')?.addEventListener('click', () => formGantiPassword());
   $('#btnPerangkat')?.addEventListener('click', () => formPerangkat());
   $('#btnKeluar')?.addEventListener('click', () => keluarAkun());
@@ -2301,6 +2307,7 @@ function mintaPin(aksi) {
   return lembarTanya({
     title: 'Masukkan PIN',
     body: `<div id="pnMsg" role="alert"></div>
+      ${S.bio ? `<button type="button" class="btn block" id="pnBio" style="margin-bottom:12px">${I.sidik} Pakai ${biometrik.namaCara()}</button>` : ''}
       <form id="fPin" class="grid" novalidate>${isianPin('pnCek', `PIN untuk ${esc(aksi)}`)}</form>
       ${S.akun?.email ? '<button type="button" class="btn ghost sm block" id="pnLupa" style="margin-top:10px">Lupa PIN?</button>' : ''}`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fPin">Lanjut</button>',
@@ -2310,7 +2317,8 @@ function mintaPin(aksi) {
     const pesan = pesanLembar($('#pnMsg', el));
     let sibuk = false;
     hanyaAngka(el);
-    i.focus();
+    // sidik jari / Face ID langsung ditawarkan (masih dalam ketukan pengguna); batal = isi PIN
+    if (S.bio) { const b = $('#pnBio', el); b.onclick = () => cobaBiometrik(b, selesai); cobaBiometrik(b, selesai); } else i.focus();
     i.addEventListener('input', () => { if (i.value.length === PANJANG_PIN) f.requestSubmit(); });
     f.onsubmit = async (e) => {
       e.preventDefault();
@@ -2325,6 +2333,36 @@ function mintaPin(aksi) {
     };
     $('#pnLupa', el)?.addEventListener('click', async () => { if (await formPin('lupa')) selesai(); });
   });
+}
+
+/** Minta sidik jari / Face ID; berhasil = selesai(). Gagal atau batal: tidak apa-apa, PIN tetap bisa diisi. */
+async function cobaBiometrik(tombol, selesai) {
+  if (tombol.disabled) return;
+  tombol.disabled = true;
+  try { if (await biometrik.verifikasi(S.bio)) selesai(); } finally { tombol.disabled = false; }
+}
+
+/** Sakelar Setelan › PIN: daftarkan perangkat ini (lalu buktikan dengan PIN), atau matikan. */
+async function aturBiometrik(sw) {
+  if (!sw.checked) {
+    await db.kvDel('biometrik');
+    S.bio = null;
+    toast(`${biometrik.namaCara()} dimatikan`);
+    return;
+  }
+  let rec;
+  try {
+    rec = await biometrik.daftarkan({ uid: S.akun?.uid || 'lokal', email: S.akun?.email || '' }); // langsung dari ketukan sakelar
+  } catch (err) {
+    sw.checked = false;
+    if (err?.name !== 'NotAllowedError' && err?.name !== 'AbortError') toast(`${biometrik.namaCara()} tidak dapat diaktifkan: ${err?.message || err}`, 'err');
+    return;
+  }
+  // hanya pemilik PIN yang boleh menggantikan PIN dengan sidik jarinya sendiri
+  if (!(await mintaPin(`mengaktifkan ${biometrik.namaCara()}`))) { sw.checked = false; return; }
+  await db.kvSet('biometrik', rec);
+  S.bio = rec;
+  toast(`${biometrik.namaCara()} aktif di perangkat ini`, 'ok');
 }
 
 async function simpanPin(pin) {
@@ -2379,13 +2417,15 @@ function renderWajibPin() {
 /** Buat, ganti (dengan PIN lama), atau buat ulang PIN yang lupa (dengan password akun). Resolve true bila tersimpan. */
 function formPin(mode, aksi = '') {
   const email = S.akun?.email;
+  const pakaiPw = sync.punyaPassword();
   return lembarTanya({
     title: { buat: 'Buat PIN Laporan BA', ganti: 'Ganti PIN', lupa: 'Buat Ulang PIN' }[mode],
     body: `<div id="pbMsg" role="alert"></div>
       ${mode === 'buat' ? `<p class="small muted" style="margin:0 0 12px">${aksi ? `Buat PIN dulu untuk ${esc(aksi)}. ` : ''}PIN ini diminta setiap kali membuat, mengubah, atau menghapus laporan BA, dan berlaku di semua perangkat dengan akun yang sama.</p>` : ''}
-      ${mode === 'lupa' ? `<p class="small muted" style="margin:0 0 12px">Masukkan password akun <b>${esc(email)}</b> untuk membuat PIN baru. Butuh internet.</p>` : ''}
+      ${mode === 'lupa' ? (pakaiPw ? `<p class="small muted" style="margin:0 0 12px">Masukkan password akun <b>${esc(email)}</b> untuk membuat PIN baru. Butuh internet.</p>`
+        : `<p class="small muted" style="margin:0 0 12px">Saat menyimpan, pilih akun Google <b>${esc(email)}</b> untuk konfirmasi. Butuh internet.</p>`) : ''}
       <form id="fPinBaru" class="grid" novalidate>
-        ${mode === 'lupa' ? `<input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>${isianPassword('pbPw', 'Password Akun', 'current-password')}` : ''}
+        ${mode === 'lupa' && pakaiPw ? `<input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>${isianPassword('pbPw', 'Password Akun', 'current-password')}` : ''}
         ${mode === 'ganti' ? isianPin('pbLama', 'PIN Saat Ini') : ''}
         ${isianPin('pbBaru', `PIN Baru (${PANJANG_PIN} angka)`)}
         ${isianPin('pbUlang', 'Ulangi PIN Baru')}
@@ -2403,7 +2443,7 @@ function formPin(mode, aksi = '') {
       const btn = q('pbSimpan');
       if (btn.disabled) return;
       const baru = q('pbBaru').value;
-      if (mode === 'lupa' && !q('pbPw').value) return salah('pbPw', 'Password akun wajib diisi.');
+      if (mode === 'lupa' && pakaiPw && !q('pbPw').value) return salah('pbPw', 'Password akun wajib diisi.');
       if (mode === 'ganti' && q('pbLama').value.length !== PANJANG_PIN) return salah('pbLama', 'PIN saat ini belum lengkap.');
       const ep = cekPinBaru(baru);
       if (ep) return salah('pbBaru', ep);
@@ -2411,7 +2451,7 @@ function formPin(mode, aksi = '') {
       pesan('');
       btn.disabled = true; btn.textContent = 'Memproses…';
       try {
-        if (mode === 'lupa') await sync.cekPasswordAkun(q('pbPw').value, { salah: 'Password akun salah.' });
+        if (mode === 'lupa') await sync.konfirmasiAkun(q('pbPw')?.value, { salah: 'Password akun salah.' });
         if (mode === 'ganti') {
           const ps = await periksaPin(q('pbLama').value, S.pinBa);
           if (ps) { q('pbLama').value = ''; salah('pbLama', ps); return; }
@@ -2420,7 +2460,7 @@ function formPin(mode, aksi = '') {
         await simpanPin(baru);
         toast(mode === 'buat' ? 'PIN dibuat' : 'PIN berhasil diganti', 'ok');
         selesai();
-      } catch (err) { pesan(esc(sync.pesanGalat(err))); } finally { btn.disabled = false; btn.textContent = 'Simpan PIN'; }
+      } catch (err) { if (!sync.dibatalkan(err)) pesan(esc(sync.pesanGalat(err))); } finally { btn.disabled = false; btn.textContent = 'Simpan PIN'; }
     };
   });
 }
@@ -2510,14 +2550,15 @@ function renderWajibGanti(user) {
 /** Lembar daftar perangkat yang masuk + keluar dari semua perangkat. */
 function formPerangkat() {
   const email = S.akun.email;
+  const pakaiPw = sync.punyaPassword();
   sheet({
     title: 'Perangkat & Sesi',
     body: `<div id="psDaftar"><p class="small muted">Memuat daftar perangkat…</p></div>
       <p class="tiny muted" style="margin:8px 2px 14px">Perangkat muncul di sini setelah membuka SMARTS versi 2.13 atau lebih baru.</p>
       <div id="psMsg" role="alert"></div>
       <form id="fPerangkat" class="grid" novalidate>
-        <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
-        ${isianPassword('psPw', 'Password Akun', 'current-password')}
+        ${pakaiPw ? `<input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
+        ${isianPassword('psPw', 'Password Akun', 'current-password')}` : '<p class="small muted" style="margin:0">Untuk konfirmasi, Anda akan diminta memilih akun Google yang sama.</p>'}
         <label class="switch"><span>Keluar juga dari perangkat ini</span><input type="checkbox" id="psIni" checked><span class="track"></span></label>
       </form>
       <p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Perangkat lain keluar saat tersambung internet dan datanya dihapus dari perangkat itu; perubahan yang belum terkirim disimpan terkunci sampai akun ini masuk lagi di sana. Bila password mungkin diketahui orang lain, <b>ganti password</b> juga.</p>`,
@@ -2537,18 +2578,20 @@ function formPerangkat() {
       q('fPerangkat').onsubmit = async (e) => {
         e.preventDefault();
         if (btn.disabled) return;
-        if (!q('psPw').value) { pesan('Password akun wajib diisi.'); q('psPw').focus(); return; }
+        if (pakaiPw && !q('psPw').value) { pesan('Password akun wajib diisi.'); q('psPw').focus(); return; }
         const ini = q('psIni').checked;
         pesan('');
         btn.disabled = true; btn.textContent = 'Memproses…';
         try {
-          await sync.cekPasswordAkun(q('psPw').value, { salah: 'Password akun salah.', coba: 3 });
+          await sync.konfirmasiAkun(q('psPw')?.value, { salah: 'Password akun salah.', coba: 3 });
           await sync.keluarkanPerangkatLain();
           if (ini) { close(); await keluarAkun({ tanpaTanya: true }); return; }
-          q('psPw').value = '';
+          if (q('psPw')) q('psPw').value = '';
           pesan('Semua perangkat lain sudah dikeluarkan.', 'ok');
           muat();
-        } catch (err) { if (el.isConnected) pesan(esc(sync.pesanGalat(err))); else toast(sync.pesanGalat(err), 'err'); }
+        } catch (err) {
+          if (sync.dibatalkan(err)) { /* jendela Google ditutup */ } else if (el.isConnected) pesan(esc(sync.pesanGalat(err))); else toast(sync.pesanGalat(err), 'err');
+        }
         btn.disabled = false; tombol();
       };
     },
@@ -2586,7 +2629,8 @@ function kunciBilaPerlu() {
   const el = document.createElement('div');
   el.id = 'kunci';
   el.innerHTML = `<div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Aplikasi Terkunci</h2><p>Masukkan PIN Laporan BA untuk melanjutkan.</p></div>
-    <form class="card auth grid" id="fKunci" novalidate><div id="kcMsg" role="alert"></div>${isianPin('kcPin', 'PIN')}
+    <form class="card auth grid" id="fKunci" novalidate><div id="kcMsg" role="alert"></div>
+      ${S.bio ? `<button type="button" class="btn block" id="kcBio">${I.sidik} Buka dengan ${biometrik.namaCara()}</button>` : ''}${isianPin('kcPin', 'PIN')}
       <button class="btn block" type="submit">Buka</button>
       ${S.akun?.email ? '<button type="button" class="btn ghost sm block" id="kcLupa">Lupa PIN?</button>' : ''}</form>`;
   // lembar yang sedang terbuka ikut disembunyikan (isinya tidak hilang); lembar "Lupa PIN" yang dibuka sesudahnya tetap tampil
@@ -2603,7 +2647,8 @@ function kunciBilaPerlu() {
   };
   let sibuk = false;
   hanyaAngka(el);
-  i.focus();
+  // Safari baru mengizinkan sidik jari / Face ID setelah ketukan: bila percobaan otomatis ditolak, tombolnya tetap ada
+  if (S.bio) { const b = $('#kcBio', el); b.onclick = () => cobaBiometrik(b, buka); cobaBiometrik(b, buka); } else i.focus();
   i.addEventListener('input', () => { if (i.value.length === PANJANG_PIN) $('#fKunci', el).requestSubmit(); });
   $('#fKunci', el).onsubmit = async (e) => {
     e.preventDefault();
@@ -2622,6 +2667,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { if (!$('#kunci')) catatAktif(); } else if (S.tab && !S.sedangKeluar) kunciBilaPerlu();
 });
 
+const KODE_BAHASA = { id: 'ID', en: 'EN', zh: '中文' };
+// logo resmi Google "G" (warna asli), untuk tombol Masuk dengan Google
+const LOGO_GOOGLE = '<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.5 5.8c4.4-4 6.8-10 6.8-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
+
 /** Ketentuan Penggunaan atau Kebijakan Privasi dalam lembar bawah (berjalan offline, ikut bahasa tampilan). */
 function bukaKebijakan(jenis) {
   const ketentuan = jenis === 'ketentuan';
@@ -2631,7 +2680,9 @@ function bukaKebijakan(jenis) {
 function renderLogin(mode = 'masuk', pesan = '') {
   sembunyikanNavigasi();
   const daftar = mode === 'daftar';
-  setTopbar('Sounding Mobile Apps Report & Sampling', '');
+  // bahasa di bilah atas: tombol berbingkai (ikon bola dunia, kode bahasa, panah) agar jelas bisa diketuk
+  setTopbar('Sounding Mobile Apps Report & Sampling', '', `<label class="pilih-bahasa" title="Bahasa / Language">${I.globe}<span id="kodeBahasa">${KODE_BAHASA[bahasa()]}</span><span class="panah" aria-hidden="true">▾</span>
+    <select id="pilihBahasa" aria-label="Bahasa / Language">${BAHASA.map(([v, l]) => `<option value="${v}" lang="${v}"${bahasa() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`);
   $('#title').innerHTML = 'Sounding Mobile Apps<br>Report &amp; Sampling'; // dua baris tetap, tidak patah sembarang
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
@@ -2641,7 +2692,9 @@ function renderLogin(mode = 'masuk', pesan = '') {
       <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
       ${pesan ? `<div class="alert err">${I.warn}<span>${esc(pesan)}</span></div>` : ''}
       <div id="authMsg"></div>
-      <form id="fAuth" class="grid" style="margin-top:12px" novalidate>
+      <button type="button" class="btn ghost block btn-google" id="btnGoogle">${LOGO_GOOGLE}<span>${daftar ? 'Daftar dengan Google' : 'Masuk dengan Google'}</span></button>
+      <div class="atau"><span>atau dengan email</span></div>
+      <form id="fAuth" class="grid" novalidate>
         <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@gmail.com"></div>
         <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password" autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Buat password' : 'Password'}">
           <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div>${daftar ? htmlSyarat('aPw') : ''}</div>
@@ -2653,21 +2706,32 @@ function renderLogin(mode = 'masuk', pesan = '') {
     ${daftar ? '<div class="tiny muted login-catatan"><p>Gunakan email pribadi (mis. Gmail).</p><p>Setelah mendaftar, buka tautan verifikasi yang dikirim ke email Anda.</p></div>' : ''}
     <div class="login-cek">${htmlCekKeaslian('Tanpa akun, cukup kode dokumen')}</div>`;
   if (!daftar) slotInstall(); // formulir Daftar lebih panjang: ajakan memasang cukup di tab Masuk
-  // bahasa di samping versi: teks yang bisa diketuk, tidak sendirian di bilah atas
   main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">
       <p class="login-setuju">Dengan melanjutkan, Anda menyetujui <button type="button" data-kebijakan="ketentuan">Ketentuan Penggunaan</button> dan <button type="button" data-kebijakan="privasi">Kebijakan Privasi</button></p>
-      <div class="login-baris"><div class="login-bahasa" id="loginBahasa" role="group" aria-label="Bahasa">${I.globe}${BAHASA.map(([v, l]) => `<button type="button" data-v="${v}" lang="${v}" aria-pressed="${bahasa() === v}">${l}</button>`).join('')}</div>
-      <span class="login-versi">Versi ${APP_VERSION}</span></div></footer>`);
-  $('#loginBahasa').onclick = async (e) => {
-    const b = e.target.closest('button[data-v]');
-    if (!b) return;
-    await gantiBahasa(b.dataset.v); // isian email & password tidak hilang
-    $$('#loginBahasa button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === bahasa()));
+      <span>Versi ${APP_VERSION}</span></footer>`);
+  $('#pilihBahasa').onchange = async (e) => {
+    $('#kodeBahasa').textContent = KODE_BAHASA[e.target.value];
+    await gantiBahasa(e.target.value); // isian email & password tidak hilang
   };
   $$('[data-kebijakan]').forEach((b) => { b.onclick = () => bukaKebijakan(b.dataset.kebijakan); });
   const f = $('#fAuth');
   const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span></div>` : ''; };
   $('#segAuth').onclick = (e) => { const b = e.target.closest('button[data-m]'); if (b) renderLogin(b.dataset.m); };
+  // akun Google: email sudah terverifikasi Google, tanpa password; lanjutannya ditangani pantauAkun()
+  $('#btnGoogle').onclick = async () => {
+    const b = $('#btnGoogle');
+    if (b.disabled) return;
+    pesanForm('');
+    localStorage.removeItem(KUNCI_WAJIB);
+    try {
+      const proses = sync.masukGoogle(); // dipanggil langsung dari ketukan agar jendela Google tidak diblokir
+      b.disabled = true;
+      await proses;
+    } catch (err) {
+      if (!sync.dibatalkan(err)) pesanForm(esc(sync.pesanGalat(err)));
+      b.disabled = false;
+    }
+  };
   pasangMata(main());
   pasangSyarat(main());
   f.onsubmit = async (e) => {
@@ -2796,6 +2860,8 @@ async function hapusDataLokal() {
   sync.kosongkanCatatan();
   localStorage.removeItem(KUNCI_INGAT);
   await db.kvDel('pinBa');
+  await db.kvDel('biometrik');
+  S.bio = null;
   await db.kvDel(KV_WAJIB_PIN);
   lupakanSalah();
   await db.kvDel('tunda');
@@ -2941,6 +3007,7 @@ async function bootAkun() {
 }
 
 async function lanjutApp() {
+  S.bioBisa = await biometrik.tersedia();
   if (await perluPin()) { renderWajibPin(); return; }
   S.diWajibPin = false;
   if (S.pinBa) await db.kvDel(KV_WAJIB_PIN);

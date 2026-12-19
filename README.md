@@ -17,6 +17,7 @@ Berjalan 100% offline setelah dibuka sekali, bisa dipasang di Android & iPhone, 
 Semua data tersimpan di perangkat (IndexedDB); gunakan menu **Setelan → Cadangkan** secara berkala.
 
 Bahasa tampilan (Indonesia, English, 中文) dipilih di halaman login atau **Setelan → Tampilan**; dokumen PDF tetap berbahasa Indonesia.
+Masuk bisa dengan email & password atau **akun Google** (aktifkan dulu di Firebase Console, lihat FIREBASE.md). PIN Laporan BA bisa digantikan **sidik jari / Face ID** per perangkat (Setelan → PIN Laporan BA).
 **Setelan → Check Update** memeriksa dan memasang versi terbaru aplikasi.
 
 ## Hosting (wajib HTTPS)

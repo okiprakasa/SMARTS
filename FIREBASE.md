@@ -33,6 +33,18 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
 5. Tab **Settings** → **User actions** → pastikan **Email enumeration protection** aktif (agar orang lain tidak bisa
    mengecek email mana yang terdaftar).
 
+### 2a. Aktifkan login Google (sejak v2.19.0)
+
+1. **Security › Authentication** → tab **Sign-in method** → **Add new provider** → **Google**.
+2. Nyalakan sakelar **Enable**, pilih **Project support email** (email Anda) → **Save**.
+3. Pastikan `okiprakasa.github.io` sudah ada di **Settings › Authorized domains** (langkah 2.3).
+4. Tab **Settings** → **User account linking**: biarkan **Link accounts that use the same email** (bawaan).
+   Pengguna lama yang mendaftar dengan Gmail lalu memilih "Masuk dengan Google" tetap memakai akun (uid) dan data yang sama.
+
+Tanpa langkah ini, tombol "Masuk dengan Google" menampilkan pesan *Cara masuk ini belum diaktifkan di Firebase Console*.
+Akun Google tidak perlu verifikasi email dan tidak punya password SMARTS: konfirmasi untuk "Lupa PIN" dan "Keluar dari semua
+perangkat" dilakukan dengan memilih ulang akun Google yang sama, dan tombol "Ganti password" disembunyikan.
+
 ## 3. Buat database Firestore
 
 1. Menu **Databases & Storage › Firestore** → **Create database**.
@@ -114,8 +126,11 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
 - `users/{uid}/meta/perangkat_{id}`: daftar perangkat (nama browser/OS, waktu login, terakhir dibuka).
 - **Kunci aplikasi** (Setelan): meminta PIN bila aplikasi ditinggalkan 1/5/15 menit. Mengunci tampilan, tidak mengenkripsi
   data di perangkat; tetap pakai kunci layar HP.
-- **Content-Security-Policy** di `index.html` & `lihat.html` hanya mengizinkan kode aplikasi sendiri dan SDK Firebase.
-  Bila menambah layanan lain (reCAPTCHA, login Google, dsb.), alamatnya harus ditambahkan di sana.
+- **Sidik jari / Face ID** (Setelan › PIN Laporan BA, sejak v2.19.0): pengganti PIN di satu perangkat, memakai WebAuthn
+  (kunci di chip keamanan HP, `js/biometrik.js`). Tidak ada yang dikirim ke server; dicabut otomatis saat keluar dari akun.
+- **Content-Security-Policy** di `index.html` & `lihat.html` hanya mengizinkan kode aplikasi sendiri dan SDK Firebase; `index.html`
+  juga mengizinkan skrip `apis.google.com` dan bingkai `sounding-calculator-pwa.firebaseapp.com` untuk login Google.
+  Bila menambah layanan lain (mis. reCAPTCHA), alamatnya harus ditambahkan di sana.
 - Setiap akses Firestore sekarang membaca `meta/sesi` (dihitung 1 baca per permintaan dari kuota 50.000/hari).
 
 ## Opsional (keamanan tambahan)

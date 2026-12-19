@@ -8,7 +8,7 @@
   var d = document.documentElement;
   var MAKS = [330, 340, 350, 400, 420, 480];
   var MIN = [520, 600, 700];
-  var TINGGI = [700, 840, 920];
+  var TINGGI = [700, 840, 960];
   function pas() {
     var layar = screen.width;
     var zoom = matchMedia('(pointer: coarse)').matches && layar < 900 && innerWidth > layar * 1.25 ? innerWidth / layar : 1;

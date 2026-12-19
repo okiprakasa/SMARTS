@@ -12,7 +12,8 @@ export const KETENTUAN = [
 
 export const PRIVASI = [
   'Data yang disimpan: email akun, data yang Anda isi (kantor, pegawai, perusahaan, tangki, sounding, dan laporan), serta daftar perangkat yang dipakai masuk (nama browser dan sistem operasi, waktu masuk, dan terakhir dibuka).',
-  'Password dikelola Firebase Authentication milik Google dan tidak dapat dilihat oleh pengembang. PIN hanya disimpan di perangkat dalam bentuk tersandi.',
+  'Password dikelola Firebase Authentication milik Google dan tidak dapat dilihat oleh pengembang. Bila masuk dengan Google, Firebase menerima nama dan email akun Google Anda; password Google tidak pernah sampai ke SMARTS.',
+  'PIN disimpan dalam bentuk tersandi dan ikut disinkronkan agar berlaku di semua perangkat. Sidik jari dan wajah diperiksa oleh HP Anda sendiri dan tidak pernah dikirim ke SMARTS.',
   'Data disimpan di perangkat Anda dan disinkronkan ke Google Firebase (Cloud Firestore) agar sama di semua perangkat. Aturan keamanan server membatasi data akun hanya dapat dibaca dan diubah oleh Anda.',
   'Saat dokumen diterbitkan dengan QR, ringkasan dokumen, email penerbit, dan waktu terbit disimpan di server verifikasi. Siapa pun yang memegang kode dokumen dapat membuka ringkasan itu untuk memastikan keasliannya.',
   'SMARTS tidak memakai iklan atau pelacak, dan tidak menjual atau membagikan data kepada pihak lain selain penyedia layanan di atas, kecuali bila diwajibkan oleh hukum.',

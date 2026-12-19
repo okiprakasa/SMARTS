@@ -21,7 +21,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.22.0';
+export const APP_VERSION = '2.23.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -55,6 +55,8 @@ const I = {
   perisai: svg('<path d="M12 3l7.5 2.8v5.7c0 4.5-3.1 7.9-7.5 9.5-4.4-1.6-7.5-5-7.5-9.5V5.8z"/><path d="M8.8 12l2.3 2.3 4.2-4.4"/>'),
   pesan: svg('<path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16h-6.5L6 20v-4h0a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M8.5 8.5h7M8.5 11.5h4.5"/>'),
   riwayat: svg('<path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4.5l3 2"/>'),
+  awanCek: svg('<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18.5z"/><path d="M9.5 14l1.8 1.8 3.4-3.5"/>'),
+  luring: svg('<path d="M2.5 8.5a15 15 0 0 1 3.8-2.4M10 5.1a15 15 0 0 1 11.5 3.4M5.5 12a10 10 0 0 1 3.2-1.9M15.8 10.3A10 10 0 0 1 18.5 12M8.8 15.6a5 5 0 0 1 6.4 0M12 19h.01M3.5 3.5l17 17"/>'),
   awan: svg('<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18.5z"/><path d="M12 11v3.5M12 17h.01"/>'),
   matahari: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>'),
   bulan: svg('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
@@ -155,12 +157,17 @@ document.addEventListener('keydown', (e) => {
 });
 
 const opt = (v, label, sel) => `<option value="${esc(v)}" ${String(v) === String(sel ?? '') ? 'selected' : ''}>${esc(label)}</option>`;
-/** "Banjarmasin · KPPBC TMP B": nama kota tidak diulang agar muat satu baris. Kanwil, BLBC, PSO, Direktorat: namanya saja. */
+/**
+ * "Banjarmasin · KPPBC Madya": nama kota tidak diulang agar muat satu baris. Kanwil, BLBC, PSO, Direktorat: namanya saja;
+ * satuan pelayanan laboratorium: "Lab BC Gresik · Satpel BLBC Surabaya".
+ */
 function labelKantor(k) {
+  if (k.jenisUnit === 'satpel') return `${k.kota} · Satpel BLBC ${titleCase(String(k.kanwil).split(' ').pop().toLowerCase())}`;
   if (k.jenisUnit) return k.kota;
   const pendek = singkatKantor(k.kantor);
   const kota = k.kota.toUpperCase();
-  return `${k.kota} · ${pendek.endsWith(kota) ? pendek.slice(0, -kota.length).trim() : pendek}`;
+  const jenis = pendek.endsWith(kota) ? pendek.slice(0, -kota.length).trim() : pendek;
+  return `${k.kota} · ${jenis}${k.kelas && k.kelas !== 'Utama' ? ' ' + k.kelas : ''}`;
 }
 /** Hasil dalam dua baris: MT di atas, KGM di bawah. */
 const duaBaris = (mt) => `<b class="mtkgm"><span>${fmt(mt, 3)} MT</span><span>${kgm(mt)} KGM</span></b>`;
@@ -3048,8 +3055,7 @@ function renderLogin(mode = 'masuk', pesan = '') {
   $('#title').innerHTML = 'Sounding Mobile Apps<br>Report &amp; Sampling'; // dua baris tetap, tidak patah sembarang
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
-      <p>Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat.</p>
-      <p>Tetap bisa dipakai offline.</p></div>
+      <div class="login-fitur"><span>${I.awanCek}Tersinkron di cloud</span><span>${I.luring}Tetap jalan offline</span></div></div>
     <div class="card auth">
       <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
       ${pesan ? `<div class="alert err">${I.warn}<span>${esc(pesan)}</span></div>` : ''}
@@ -3066,9 +3072,10 @@ function renderLogin(mode = 'masuk', pesan = '') {
       ${daftar ? '' : '<button class="btn ghost sm block" id="btnLupa" style="margin-top:8px">Lupa password?</button>'}
     </div>
     ${daftar ? '<div class="tiny muted login-catatan"><p>Gunakan email pribadi (mis. Gmail).</p><p>Setelah mendaftar, buka tautan verifikasi yang dikirim ke email Anda.</p></div>' : ''}
-    <div class="login-cek${bisaPasang() ? ' dua' : ''}">${htmlCekKeaslian('Tanpa akun, cukup kode dokumen')}${bisaPasang()
-      ? `<button type="button" class="card pd-link" data-inst="buka">${I.download}<span><b>Pasang Aplikasi</b><br><span class="small muted">Di layar utama, bisa offline</span></span>${I.chevron}</button>` : ''}</div>`;
-  // pasang aplikasi bersebelahan dengan Cek Keaslian agar halaman login tetap satu layar
+    <nav class="card login-cek" aria-label="Lainnya">
+      <a class="pd-link" href="lihat.html">${I.perisai}<span><b>Cek Keaslian Dokumen</b><span class="small muted">Tanpa akun, cukup kode dokumen</span></span>${I.chevron}</a>${bisaPasang()
+      ? `<button type="button" class="pd-link" data-inst="buka">${I.download}<span><b>Pasang Aplikasi</b><span class="small muted">Di layar utama, bisa offline</span></span>${I.chevron}</button>` : ''}</nav>`;
+  // satu kartu, baris atas-bawah: label utuh tanpa terpotong; baris Pasang hilang bila tak bisa dipasang
   pasangHandlerInstall($('.login-cek'), () => { if (!bisaPasang()) $('.login-cek [data-inst]')?.remove(); });
   main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">
       <p class="login-setuju">Dengan melanjutkan, Anda menyetujui <button type="button" data-kebijakan="ketentuan">Ketentuan Penggunaan</button> dan <button type="button" data-kebijakan="privasi">Kebijakan Privasi</button></p>

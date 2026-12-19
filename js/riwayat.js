@@ -4,6 +4,15 @@
 // Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
 
 export const RIWAYAT = [
+  { v: '2.23.0', tgl: '2026-12-19', poin: [
+    'Daftar kantor kini mengikuti PMK 58/2026: 22 Kantor Wilayah dengan nama baru (mis. Kanwil Riau dan Sumatera Barat, Kanwil Kalimantan Tengah dan Selatan), 3 KPU, dan 108 KPPBC kelas Madya atau Pratama, mis. "Belawan · KPPBC Madya".',
+    'Kantor baru: KPPBC Selat Panjang, Serang, Pekalongan, dan Mamuju, serta Kanwil Daerah Istimewa Yogyakarta dan Jawa Tengah II dan Kanwil Nusa Tenggara Timur.',
+    'Kantor yang berganti: Teluk Bayur menjadi Padang, Sidoarjo menjadi Surabaya, Sintete menjadi Singkawang, Pantoloan menjadi Palu. Profil petugas di kantor tersebut otomatis pindah ke kantor penggantinya; Surabaya, Singkawang, dan Palu meneruskan kode nomor BA kantor lamanya.',
+    'Ejaan nama kantor disesuaikan: Kualanamu, Tanjungpinang, Pangkalpinang, Palangka Raya.',
+    'Baru: 27 satuan pelayanan Balai Laboratorium Bea dan Cukai (Laboratorium Bea dan Cukai), mis. "Lab BC Gresik · Satpel BLBC Surabaya". Kop suratnya mencantumkan BLBC induknya.',
+    'Laporan yang sudah dibuat tetap memakai nama kantor saat laporan dibuat.',
+    'Halaman login lebih ringkas: keterangan panjang di atas diganti dua label kecil "Tersinkron di cloud" dan "Tetap jalan offline"; Cek Keaslian Dokumen dan Pasang Aplikasi kini satu kartu bersusun atas-bawah sehingga labelnya tidak terpotong.',
+  ] },
   { v: '2.22.0', tgl: '2026-12-19', poin: [
     'Daftar kantor dilengkapi dengan unit DJBC selain KPU dan KPPBC: 20 Kantor Wilayah, 3 Balai Laboratorium Bea dan Cukai (Jakarta, Medan, Surabaya), 6 Pangkalan Sarana Operasi, serta Sekretariat Direktorat Jenderal dan 12 Direktorat di Kantor Pusat.',
     'Kop surat untuk unit tersebut langsung di bawah Direktorat Jenderal Bea dan Cukai. Nomor BA-nya diketik manual karena belum ada kode unit.',

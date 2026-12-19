@@ -1,8 +1,7 @@
-// Data awal kantor DJBC: 3 KPU + 104 KPPBC menurut daftar kantor di https://www.beacukai.go.id/daftar-kantor-bea-cukai
-// (diakses Desember 2026), ditambah unit lain yang juga bisa dipilih sebagai kantor petugas:
-// - 20 Kantor Wilayah (susunan yang masih berjalan; PMK 58/2026 menata ulang menjadi 22 Kanwil, mulai beroperasi
-//   menurut Keputusan Direktur Jenderal yang belum terbit saat data ini disusun),
-// - 3 Balai Laboratorium Bea dan Cukai (PMK 121/2024), 6 Pangkalan Sarana Operasi (PMK 132/2024),
+// Data awal kantor DJBC menurut PMK 58/2026 (Organisasi dan Tata Kerja Instansi Vertikal DJBC, Lampiran I & II):
+// 22 Kantor Wilayah, 3 KPU, dan 108 KPPBC kelas Madya/Pratama. Ditambah unit lain yang juga bisa dipilih:
+// - 3 Balai Laboratorium Bea dan Cukai Kelas I dan 27 satuan pelayanannya (PMK 121/2024 Lampiran I),
+// - 6 Pangkalan Sarana Operasi (PMK 132/2024),
 // - Sekretariat Direktorat Jenderal dan 12 Direktorat di Kantor Pusat (PMK 124/2024 Pasal 686).
 // Data kantor tetap: pengguna tidak bisa mengubahnya. Perubahan dilakukan di berkas ini lalu dirilis sebagai versi baru.
 //
@@ -15,20 +14,19 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g
  * Kode unit untuk penomoran naskah dinas.
  * - 12 kantor memakai kode dari aplikasi Android (sebagian sampai tingkat seksi, mis. KBC.150105). Jangan diubah:
  *   register nomor yang sudah berjalan memakai kode ini.
- * - Kantor lain memakai kode tingkat kantor KBC.<kanwil><urutan kantor>, mengikuti urutan di Lampiran
- *   KMK 249/KM.1/2017 (WBC.15/KPP.MP.01 = KBC.1501) dan PMK 183/PMK.01/2020. Dicocokkan dengan nomor surat yang
- *   terbit, mis. KBC.0402 Tanjung Pinang, KBC.0603 Bandar Lampung, KBC.1001 Tanjung Emas, KBC.1301 Ngurah Rai,
- *   KBC.1302 Denpasar, KBC.1303 Mataram, KPU.1 Tanjung Priok.
- * - Teluk Bayur sengaja kosong: kantornya pindah dari Kanwil Sumbagbar ke Riau dan kode barunya belum dipastikan.
+ * - Kantor lain memakai kode tingkat kantor KBC.<kanwil><urutan kantor> dari susunan sebelum PMK 58/2026 (Lampiran
+ *   KMK 249/KM.1/2017 dan PMK 183/PMK.01/2020), dicocokkan dengan nomor surat yang terbit. Kantor pengganti
+ *   (Palu untuk Pantoloan, Surabaya untuk Sidoarjo, Singkawang untuk Sintete) meneruskan kode kantor lamanya.
+ * - Kantor baru (Selat Panjang, Serang, Pekalongan, Mamuju) dan Padang (dulu Teluk Bayur) belum punya kode: nomor manual.
  */
 const KODE_UNIT = {
   'Tanjung Priok': 'KPU.1', Batam: 'KPU.2', 'Soekarno-Hatta': 'KPU.3',
   Sabang: 'KBC.0101', 'Banda Aceh': 'KBC.0102', Meulaboh: 'KBC.0103', Lhokseumawe: 'KBC.0104', Langsa: 'KBC.0105',
   Belawan: 'KBC.0201', Medan: 'KBC.0202', Pematangsiantar: 'KBC.0203', Sibolga: 'KBC.0204', 'Teluk Nibung': 'KBC.0205',
-  'Kuala Tanjung': 'KBC.0206', 'Kuala Namu': 'KBC.0207',
+  'Kuala Tanjung': 'KBC.0206', Kualanamu: 'KBC.0207',
   Pekanbaru: 'KBC.0301', Dumai: 'KBC.0302', Tembilahan: 'KBC.0303', Bengkalis: 'KBC.0304',
-  'Tanjung Balai Karimun': 'KBC.0401', 'Tanjung Pinang': 'KBC.0402',
-  Palembang: 'KBC.0501', Jambi: 'KBC.0502', 'Pangkal Pinang': 'KBC.0503', Tanjungpandan: 'KBC.0504',
+  'Tanjung Balai Karimun': 'KBC.0401', Tanjungpinang: 'KBC.0402',
+  Palembang: 'KBC.0501', Jambi: 'KBC.0502', Pangkalpinang: 'KBC.0503', Tanjungpandan: 'KBC.0504',
   Bengkulu: 'KBC.0602', 'Bandar Lampung': 'KBC.0603',
   Merak: 'KBC.0701', Tangerang: 'KBC.0702',
   Jakarta: 'KBC.0801', Marunda: 'KBC.0802', 'Kantor Pos Pasar Baru': 'KBC.0803',
@@ -37,17 +35,17 @@ const KODE_UNIT = {
   'Tanjung Emas': 'KBC.100106', Kudus: 'KBC.1002', Surakarta: 'KBC.1003', Cilacap: 'KBC.1004', Purwokerto: 'KBC.1005',
   Tegal: 'KBC.1006', Semarang: 'KBC.1007', Yogyakarta: 'KBC.1008', Magelang: 'KBC.1009',
   'Tanjung Perak': 'KBC.110102', Pasuruan: 'KBC.1102', Juanda: 'KBC.1103', Gresik: 'KBC.110408', Madura: 'KBC.1105',
-  Bojonegoro: 'KBC.1106', Sidoarjo: 'KBC.1107',
+  Bojonegoro: 'KBC.1106', Surabaya: 'KBC.1107',
   Malang: 'KBC.1201', Kediri: 'KBC.1202', Blitar: 'KBC.1203', Madiun: 'KBC.1204', Jember: 'KBC.1205',
   Banyuwangi: 'KBC.1206', Probolinggo: 'KBC.1207',
   'Ngurah Rai': 'KBC.1301', Denpasar: 'KBC.1302', Mataram: 'KBC.1303', Sumbawa: 'KBC.1304', Kupang: 'KBC.1305',
   Atambua: 'KBC.1306', 'Labuan Bajo': 'KBC.1307',
-  Pontianak: 'KBC.1401', Entikong: 'KBC.1402', 'Nanga Badau': 'KBC.1403', Sintete: 'KBC.1404', Ketapang: 'KBC.1405',
+  Pontianak: 'KBC.1401', Entikong: 'KBC.1402', 'Nanga Badau': 'KBC.1403', Singkawang: 'KBC.1404', Ketapang: 'KBC.1405',
   'Jagoi Babang': 'KBC.1406',
-  Banjarmasin: 'KBC.150105', Sampit: 'KBC.1502', 'Pangkalan Bun': 'KBC.1503', Palangkaraya: 'KBC.1504', Kotabaru: 'KBC.150504',
+  Banjarmasin: 'KBC.150105', Sampit: 'KBC.1502', 'Pangkalan Bun': 'KBC.1503', 'Palangka Raya': 'KBC.1504', Kotabaru: 'KBC.150504',
   Balikpapan: 'KBC.160107', Samarinda: 'KBC.1602', Bontang: 'KBC.1603', Sangatta: 'KBC.1604', Tarakan: 'KBC.1605', Nunukan: 'KBC.1606',
   Makassar: 'KBC.1701', Parepare: 'KBC.1702', Malili: 'KBC.1703', Kendari: 'KBC.1704',
-  Pantoloan: 'KBC.180104', Morowali: 'KBC.1802', Luwuk: 'KBC.1803', Bitung: 'KBC.180404', Manado: 'KBC.1805', Gorontalo: 'KBC.1806',
+  Palu: 'KBC.180104', Morowali: 'KBC.1802', Luwuk: 'KBC.1803', Bitung: 'KBC.180404', Manado: 'KBC.1805', Gorontalo: 'KBC.1806',
   Ambon: 'KBC.1901', Tual: 'KBC.1902', Ternate: 'KBC.1903',
   Sorong: 'KBC.2001', Manokwari: 'KBC.2002', Fakfak: 'KBC.2003', Jayapura: 'KBC.2004', Timika: 'KBC.2005', Biak: 'KBC.2006', Merauke: 'KBC.2007',
 };
@@ -55,137 +53,105 @@ const KODE_UNIT = {
 // Awalan Form 3D yang sudah diketahui (dari aplikasi Android)
 const AWALAN_3D = {
   Balikpapan: 'DP100300', Banjarmasin: 'DP100100', Bitung: 'DP111100', Bontang: 'DP100600', Gresik: 'DP070300', Kotabaru: 'DP100200',
-  'Pangkalan Bun': 'DP090800', Pantoloan: 'DP110800', Samarinda: 'DP100500', Sampit: 'DP090700', 'Tanjung Emas': 'DP060100', 'Tanjung Perak': 'DP070100',
+  'Pangkalan Bun': 'DP090800', Palu: 'DP110800', Samarinda: 'DP100500', Sampit: 'DP090700', 'Tanjung Emas': 'DP060100', 'Tanjung Perak': 'DP070100',
 };
 
 const formatBa = (jenis, kode) => (kode ? `BA-${jenis}-X/${kode}/` : '');
 
-const JENIS = {
-  A: 'KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI TIPE MADYA PABEAN A',
-  B: 'KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI TIPE MADYA PABEAN B',
-  C: 'KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI TIPE MADYA PABEAN C',
-  '': 'KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI TIPE MADYA PABEAN',
-  TMC: 'KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI TIPE MADYA CUKAI',
-  'KPU-A': 'KANTOR PELAYANAN UTAMA BEA DAN CUKAI TIPE A',
-  'KPU-B': 'KANTOR PELAYANAN UTAMA BEA DAN CUKAI TIPE B',
-  'KPU-C': 'KANTOR PELAYANAN UTAMA BEA DAN CUKAI TIPE C',
-};
-
 /**
- * [kota/nama kantor, jenis, tempat penandatanganan (default = nama), zona waktu (default = zona kanwil)]
+ * Kanwil: [nama, tempat kedudukan, zona waktu, id lama (bila nama Kanwil berubah), daftar kantor].
+ * Kantor: [nama, kelas M (Madya) / P (Pratama) / U (KPU), tempat penandatanganan (default = nama), zona waktu
+ * (default = zona Kanwil), id lama (kantor yang berganti nama: profil petugas tetap menunjuk kantor yang sama)].
  */
 const DATA = [
-  ['', 'WIB', [
-    ['Tanjung Priok', 'KPU-A', 'Jakarta'],
-    ['Batam', 'KPU-B'],
-    ['Soekarno-Hatta', 'KPU-C', 'Tangerang'],
+  ['', 'Jakarta', 'WIB', '', [
+    ['Tanjung Priok', 'U', 'Jakarta'], ['Batam', 'U'], ['Soekarno-Hatta', 'U', 'Tangerang'],
   ]],
-  ['Aceh', 'WIB', [
-    ['Banda Aceh', 'C'], ['Sabang', 'C'], ['Lhokseumawe', 'C'], ['Meulaboh', 'C'], ['Langsa', 'C'],
+  ['Aceh', 'Banda Aceh', 'WIB', '', [
+    ['Sabang', 'P'], ['Banda Aceh', 'P'], ['Meulaboh', 'P'], ['Lhokseumawe', 'P'], ['Langsa', 'P'],
   ]],
-  ['Sumatera Utara', 'WIB', [
-    ['Belawan', ''], ['Medan', 'B'], ['Kuala Namu', 'B', 'Deli Serdang'], ['Teluk Nibung', 'C', 'Tanjungbalai'],
-    ['Pematangsiantar', 'C'], ['Sibolga', 'C'], ['Kuala Tanjung', 'C', 'Batu Bara'],
+  ['Sumatera Utara', 'Medan', 'WIB', '', [
+    ['Belawan', 'M', 'Medan'], ['Medan', 'M'], ['Pematangsiantar', 'P'], ['Sibolga', 'P'], ['Teluk Nibung', 'P', 'Tanjungbalai'],
+    ['Kuala Tanjung', 'P', 'Batu Bara'], ['Kualanamu', 'M', 'Deli Serdang', '', 'k-kuala-namu'],
   ]],
-  ['Riau', 'WIB', [
-    ['Pekanbaru', 'B'], ['Dumai', 'B'], ['Bengkalis', 'C'], ['Tembilahan', 'C'], ['Teluk Bayur', 'B', 'Padang'],
+  ['Riau dan Sumatera Barat', 'Pekanbaru', 'WIB', 'k-kanwil-riau', [
+    ['Pekanbaru', 'M'], ['Dumai', 'M'], ['Tembilahan', 'P'], ['Bengkalis', 'P'], ['Padang', 'M', '', '', 'k-teluk-bayur'],
+    ['Selat Panjang', 'P', 'Selatpanjang'],
   ]],
-  ['Khusus Kepulauan Riau', 'WIB', [
-    ['Tanjung Balai Karimun', 'B'], ['Tanjung Pinang', 'B'],
+  ['Kepulauan Riau', 'Tanjung Balai Karimun', 'WIB', 'k-kanwil-khusus-kepulauan-riau', [
+    ['Tanjung Balai Karimun', 'M'], ['Tanjungpinang', 'M', '', '', 'k-tanjung-pinang'],
   ]],
-  ['Sumatera Bagian Timur', 'WIB', [
-    ['Palembang', 'B'], ['Jambi', 'B'], ['Pangkal Pinang', 'C'], ['Tanjungpandan', 'C'],
+  ['Sumatera Selatan, Jambi, dan Kepulauan Bangka Belitung', 'Palembang', 'WIB', 'k-kanwil-sumatera-bagian-timur', [
+    ['Palembang', 'M'], ['Jambi', 'M'], ['Pangkalpinang', 'P', '', '', 'k-pangkal-pinang'], ['Tanjungpandan', 'P'],
   ]],
-  ['Sumatera Bagian Barat', 'WIB', [
-    ['Bandar Lampung', 'B'], ['Bengkulu', 'C'],
+  ['Lampung dan Bengkulu', 'Bandar Lampung', 'WIB', 'k-kanwil-sumatera-bagian-barat', [
+    ['Bandar Lampung', 'M'], ['Bengkulu', 'P'],
   ]],
-  ['Banten', 'WIB', [
-    ['Merak', '', 'Cilegon'], ['Tangerang', 'A'],
+  ['Banten', 'Tangerang Selatan', 'WIB', '', [
+    ['Merak', 'M', 'Cilegon'], ['Tangerang', 'M'], ['Serang', 'P'],
   ]],
-  ['Jakarta', 'WIB', [
-    ['Jakarta', 'A'], ['Marunda', 'A', 'Jakarta'], ['Kantor Pos Pasar Baru', 'C', 'Jakarta'],
+  ['Jakarta', 'Jakarta', 'WIB', '', [
+    ['Jakarta', 'M'], ['Marunda', 'M', 'Jakarta'], ['Kantor Pos Pasar Baru', 'P', 'Jakarta'], ['Bekasi', 'M'],
+    ['Cikarang', 'M', 'Bekasi'],
   ]],
-  ['Jawa Barat', 'WIB', [
-    ['Bekasi', 'A'], ['Cikarang', '', 'Bekasi'], ['Bogor', 'A'], ['Purwakarta', 'A'], ['Bandung', 'A'],
-    ['Cirebon', 'C'], ['Tasikmalaya', 'C'],
+  ['Jawa Barat', 'Bandung', 'WIB', '', [
+    ['Bogor', 'M'], ['Purwakarta', 'M'], ['Bandung', 'M'], ['Cirebon', 'M'], ['Tasikmalaya', 'P'],
   ]],
-  ['Jawa Tengah dan DI Yogyakarta', 'WIB', [
-    ['Tanjung Emas', '', 'Semarang'], ['Semarang', 'A'], ['Kudus', 'TMC'], ['Surakarta', 'B'], ['Cilacap', 'C'],
-    ['Yogyakarta', 'B'], ['Purwokerto', 'C'], ['Tegal', 'C'], ['Magelang', 'C'],
+  ['Jawa Tengah I', 'Semarang', 'WIB', 'k-kanwil-jawa-tengah-dan-di-yogyakarta', [
+    ['Tanjung Emas', 'M', 'Semarang'], ['Kudus', 'M'], ['Tegal', 'P'], ['Semarang', 'M'], ['Pekalongan', 'P'],
   ]],
-  ['Jawa Timur I', 'WIB', [
-    ['Tanjung Perak', '', 'Surabaya'], ['Pasuruan', 'A'], ['Juanda', '', 'Sidoarjo'], ['Gresik', 'B'],
-    ['Sidoarjo', 'B'], ['Madura', 'C', 'Pamekasan'], ['Bojonegoro', 'C'],
+  ['Daerah Istimewa Yogyakarta dan Jawa Tengah II', 'Yogyakarta', 'WIB', '', [
+    ['Surakarta', 'M', 'Karanganyar'], ['Cilacap', 'P'], ['Purwokerto', 'P'], ['Yogyakarta', 'M', 'Sleman'], ['Magelang', 'P'],
   ]],
-  ['Jawa Timur II', 'WIB', [
-    ['Malang', 'TMC'], ['Kediri', 'TMC'], ['Blitar', 'C'], ['Madiun', 'C'], ['Jember', 'C'],
-    ['Banyuwangi', 'C'], ['Probolinggo', 'C'],
+  ['Jawa Timur I', 'Sidoarjo', 'WIB', '', [
+    ['Tanjung Perak', 'M', 'Surabaya'], ['Pasuruan', 'M'], ['Juanda', 'M', 'Sidoarjo'], ['Gresik', 'M'],
+    ['Madura', 'P', 'Sumenep'], ['Bojonegoro', 'P'], ['Surabaya', 'M', 'Sidoarjo', '', 'k-sidoarjo'],
   ]],
-  ['Bali, Nusa Tenggara Barat dan Nusa Tenggara Timur', 'WITA', [
-    ['Ngurah Rai', '', 'Badung'], ['Denpasar', 'A'], ['Mataram', 'C'], ['Sumbawa', 'C', 'Sumbawa Besar'], ['Labuan Bajo', 'C'],
-    ['Kupang', 'C'], ['Atambua', 'B'],
+  ['Jawa Timur II', 'Malang', 'WIB', '', [
+    ['Malang', 'M'], ['Kediri', 'M'], ['Blitar', 'P'], ['Madiun', 'P'], ['Jember', 'P'], ['Banyuwangi', 'P'], ['Probolinggo', 'P'],
   ]],
-  ['Kalimantan Bagian Barat', 'WIB', [
-    ['Pontianak', 'B'], ['Entikong', 'C'], ['Sintete', 'C', 'Sambas'], ['Nanga Badau', 'C'], ['Ketapang', 'C'],
-    ['Jagoi Babang', 'C'],
+  ['Bali dan Nusa Tenggara Barat', 'Badung', 'WITA', 'k-kanwil-bali-nusa-tenggara-barat-dan-nusa-tenggara-timur', [
+    ['Ngurah Rai', 'M', 'Badung'], ['Denpasar', 'M'], ['Mataram', 'P'], ['Sumbawa', 'P', 'Sumbawa Besar'],
   ]],
-  ['Kalimantan Bagian Selatan', 'WITA', [
-    ['Banjarmasin', 'B'], ['Kotabaru', 'C'], ['Sampit', 'C', 'Sampit, Kotawaringin Timur', 'WIB'],
-    ['Pangkalan Bun', 'C', 'Pangkalan Bun', 'WIB'], ['Palangkaraya', 'C', 'Palangka Raya', 'WIB'],
+  ['Nusa Tenggara Timur', 'Kupang', 'WITA', '', [
+    ['Kupang', 'P'], ['Atambua', 'M'], ['Labuan Bajo', 'P'],
   ]],
-  ['Kalimantan Bagian Timur', 'WITA', [
-    ['Balikpapan', 'B'], ['Samarinda', 'B'], ['Bontang', 'C'], ['Sangatta', 'C'], ['Tarakan', 'B'], ['Nunukan', 'C'],
+  ['Kalimantan Barat', 'Pontianak', 'WIB', 'k-kanwil-kalimantan-bagian-barat', [
+    ['Pontianak', 'M'], ['Entikong', 'P'], ['Nanga Badau', 'P'], ['Singkawang', 'P', '', '', 'k-sintete'], ['Ketapang', 'P'],
+    ['Jagoi Babang', 'P'],
   ]],
-  ['Sulawesi Bagian Selatan', 'WITA', [
-    ['Makassar', 'B'], ['Parepare', 'C'], ['Malili', 'C'], ['Kendari', 'C'],
+  ['Kalimantan Tengah dan Selatan', 'Banjarmasin', 'WITA', 'k-kanwil-kalimantan-bagian-selatan', [
+    ['Sampit', 'P', 'Sampit, Kotawaringin Timur', 'WIB'], ['Pangkalan Bun', 'P', '', 'WIB'],
+    ['Palangka Raya', 'P', '', 'WIB', 'k-palangkaraya'], ['Banjarmasin', 'M'], ['Kotabaru', 'P'],
   ]],
-  ['Sulawesi Bagian Utara', 'WITA', [
-    ['Pantoloan', 'C', 'Pasangkayu'], ['Morowali', 'C'], ['Luwuk', 'C'], ['Bitung', 'C'], ['Manado', 'C'],
-    ['Gorontalo', 'C'],
+  ['Kalimantan Timur dan Utara', 'Balikpapan', 'WITA', 'k-kanwil-kalimantan-bagian-timur', [
+    ['Balikpapan', 'M'], ['Samarinda', 'M'], ['Bontang', 'P'], ['Sangatta', 'P'], ['Tarakan', 'M'], ['Nunukan', 'P'],
   ]],
-  ['Maluku', 'WIT', [
-    ['Ambon', 'C'], ['Tual', 'C'], ['Ternate', 'C'],
+  ['Sulawesi Selatan, Barat, dan Tenggara', 'Makassar', 'WITA', 'k-kanwil-sulawesi-bagian-selatan', [
+    ['Makassar', 'M'], ['Parepare', 'P'], ['Malili', 'P'], ['Kendari', 'P'], ['Mamuju', 'P'],
   ]],
-  ['Khusus Papua', 'WIT', [
-    ['Sorong', 'C'], ['Manokwari', 'C'], ['Fakfak', 'C'], ['Jayapura', 'C'], ['Biak', 'C'], ['Merauke', 'C'],
-    ['Timika', 'C'],
+  ['Sulawesi Utara, Tengah, dan Gorontalo', 'Manado', 'WITA', 'k-kanwil-sulawesi-bagian-utara', [
+    ['Palu', 'P', '', '', 'k-pantoloan'], ['Morowali', 'P'], ['Luwuk', 'P'], ['Bitung', 'P'], ['Manado', 'P'], ['Gorontalo', 'P'],
+  ]],
+  ['Maluku dan Maluku Utara', 'Ambon', 'WIT', 'k-kanwil-maluku', [
+    ['Ambon', 'P'], ['Tual', 'P'], ['Ternate', 'P'],
+  ]],
+  ['Papua', 'Sorong', 'WIT', 'k-kanwil-khusus-papua', [
+    ['Sorong', 'P'], ['Manokwari', 'P'], ['Fakfak', 'P'], ['Jayapura', 'P'], ['Timika', 'P'], ['Biak', 'P'], ['Merauke', 'P'],
   ]],
 ];
 
-/** Kanwil: [nama, tempat kedudukan, zona waktu] */
-const KANWIL = [
-  ['Aceh', 'Banda Aceh', 'WIB'], ['Sumatera Utara', 'Medan', 'WIB'], ['Riau', 'Pekanbaru', 'WIB'],
-  ['Khusus Kepulauan Riau', 'Tanjung Balai Karimun', 'WIB'], ['Sumatera Bagian Timur', 'Palembang', 'WIB'],
-  ['Sumatera Bagian Barat', 'Bandar Lampung', 'WIB'], ['Banten', 'Tangerang Selatan', 'WIB'], ['Jakarta', 'Jakarta', 'WIB'],
-  ['Jawa Barat', 'Bandung', 'WIB'], ['Jawa Tengah dan DI Yogyakarta', 'Semarang', 'WIB'], ['Jawa Timur I', 'Sidoarjo', 'WIB'],
-  ['Jawa Timur II', 'Malang', 'WIB'], ['Bali, Nusa Tenggara Barat dan Nusa Tenggara Timur', 'Badung', 'WITA'],
-  ['Kalimantan Bagian Barat', 'Pontianak', 'WIB'], ['Kalimantan Bagian Selatan', 'Banjarmasin', 'WITA'],
-  ['Kalimantan Bagian Timur', 'Balikpapan', 'WITA'], ['Sulawesi Bagian Selatan', 'Makassar', 'WITA'],
-  ['Sulawesi Bagian Utara', 'Manado', 'WITA'], ['Maluku', 'Ambon', 'WIT'], ['Khusus Papua', 'Sorong', 'WIT'],
-];
+const KELAS = { M: 'Madya', P: 'Pratama', U: 'Utama' };
+const namaKanwil = (n) => `KANTOR WILAYAH DIREKTORAT JENDERAL BEA DAN CUKAI ${n}`.toUpperCase();
 
-/** Unit selain KPU/KPPBC: [nama tampilan (kota), nama lengkap, tempat penandatanganan, zona waktu, jenis unit] */
-const UNIT_LAIN = [
-  ...KANWIL.map(([n, lokasi, tz]) => [`Kanwil ${n}`, `KANTOR WILAYAH DIREKTORAT JENDERAL BEA DAN CUKAI ${n}`, lokasi, tz, 'kanwil']),
-  ...['Jakarta', 'Medan', 'Surabaya'].map((n) => [`BLBC ${n}`, `BALAI LABORATORIUM BEA DAN CUKAI KELAS I ${n}`, n, 'WIB', 'blbc']),
-  ...[['Tipe A', 'Tanjung Balai Karimun', 'Tanjung Balai Karimun', 'WIB'], ['Tipe B', 'Lhokseumawe', 'Lhokseumawe', 'WIB'],
-    ['Tipe B', 'Tanjung Priok', 'Jakarta', 'WIB'], ['Tipe B', 'Pantoloan', 'Palu', 'WITA'], ['Tipe B', 'Sorong', 'Sorong', 'WIT'],
-    ['Tipe B', 'Kupang', 'Kupang', 'WITA']]
-    .map(([tipe, n, lokasi, tz]) => [`PSO ${n}`, `PANGKALAN SARANA OPERASI BEA DAN CUKAI ${tipe} ${n}`, lokasi, tz, 'pso']),
-  ['Sekretariat Direktorat Jenderal', 'SEKRETARIAT DIREKTORAT JENDERAL BEA DAN CUKAI', 'Jakarta', 'WIB', 'pusat'],
-  ...['Teknis Kepabeanan', 'Fasilitas Kepabeanan', 'Teknis dan Fasilitas Cukai', 'Kerja Sama Internasional Kepabeanan dan Cukai',
-    'Keberatan Banding dan Peraturan', 'Informasi Kepabeanan dan Cukai', 'Kepatuhan Internal', 'Audit Kepabeanan dan Cukai',
-    'Penindakan dan Penyidikan', 'Penerimaan dan Perencanaan Strategis', 'Interdiksi Narkotika', 'Komunikasi dan Bimbingan Pengguna Jasa']
-    .map((n) => [`Direktorat ${n}`, `DIREKTORAT ${n}`, 'Jakarta', 'WIB', 'pusat']),
-];
-
-const KANTOR_KPPBC = DATA.flatMap(([kanwil, tzKanwil, list]) => list.map(([kota, jenis, lokasiBa, tz]) => {
+const KANTOR_KPPBC = DATA.flatMap(([kanwil, , tzKanwil, , list]) => list.map(([kota, kelas, lokasiBa, tz, idLama]) => {
   const kode = KODE_UNIT[kota] || '';
   return {
-    id: 'k-' + slug(kota),
+    id: idLama || 'k-' + slug(kota),
     kota,
-    kantor: `${JENIS[jenis]} ${kota}`.toUpperCase(),
-    kanwil: kanwil ? `KANTOR WILAYAH DIREKTORAT JENDERAL BEA DAN CUKAI ${kanwil}`.toUpperCase() : '',
+    kantor: `${kelas === 'U' ? 'KANTOR PELAYANAN UTAMA BEA DAN CUKAI' : 'KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI'} ${kota}`.toUpperCase(),
+    kelas: KELAS[kelas],
+    kanwil: kanwil ? namaKanwil(kanwil) : '',
     lokasiBa: lokasiBa || kota,
     kodeUnit: kode,
     formatBaSounding: formatBa('PFP', kode),
@@ -195,9 +161,43 @@ const KANTOR_KPPBC = DATA.flatMap(([kanwil, tzKanwil, list]) => list.map(([kota,
   };
 }));
 
-/** Kanwil, BLBC, PSO, dan Kantor Pusat: kop surat langsung di bawah DJBC (kanwil kosong), nomor BA diketik manual. */
-export const KANTOR_AWAL = [...KANTOR_KPPBC, ...UNIT_LAIN.map(([kota, kantor, lokasiBa, tz, jenisUnit]) => ({
-  id: 'k-' + slug(kota), kota, kantor: kantor.toUpperCase(), kanwil: '', lokasiBa, kodeUnit: '',
+/** Balai Laboratorium: [kota, satuan pelayanan (Laboratorium Bea dan Cukai ...)] */
+const BLBC = [
+  ['Medan', ['Banda Aceh', 'Pekanbaru', 'Teluk Bayur', 'Batam', 'Kuala Tanjung', 'Tanjung Pandan', 'Dumai', 'Jambi', 'Palembang', 'Lampung']],
+  ['Jakarta', ['Tanjung Priok', 'Soekarno Hatta', 'Merak', 'Bandung', 'Pontianak', 'Kantor Pos Pasar Baru', 'Cikarang']],
+  ['Surabaya', ['Tanjung Emas', 'Sampit', 'Pangkalan Bun', 'Banjarmasin', 'Kotabaru', 'Balikpapan', 'Ngurah Rai', 'Bitung',
+    'Pantoloan', 'Gresik']],
+];
+const ZONA_LAB = { Sampit: 'WIB', 'Pangkalan Bun': 'WIB', Banjarmasin: 'WITA', Kotabaru: 'WITA', Balikpapan: 'WITA',
+  'Ngurah Rai': 'WITA', Bitung: 'WITA', Pantoloan: 'WITA' };
+const LOKASI_LAB = { 'Tanjung Priok': 'Jakarta', 'Soekarno Hatta': 'Tangerang', 'Kantor Pos Pasar Baru': 'Jakarta',
+  Cikarang: 'Bekasi', 'Tanjung Emas': 'Semarang', 'Ngurah Rai': 'Badung', Lampung: 'Bandar Lampung', 'Kuala Tanjung': 'Batu Bara' };
+
+/**
+ * Unit selain KPU/KPPBC: [nama tampilan, nama lengkap, induk (baris kop di atas nama unit), tempat penandatanganan,
+ * zona waktu, jenis unit, id lama].
+ */
+const UNIT_LAIN = [
+  ...DATA.filter(([n]) => n).map(([n, lokasi, tz, idLama]) => [`Kanwil ${n}`, namaKanwil(n), '', lokasi, tz, 'kanwil', idLama]),
+  ...BLBC.flatMap(([n, satpel]) => [
+    [`BLBC ${n}`, `BALAI LABORATORIUM BEA DAN CUKAI KELAS I ${n}`, '', n, 'WIB', 'blbc'],
+    ...satpel.map((s) => [`Lab BC ${s}`, `LABORATORIUM BEA DAN CUKAI ${s}`,
+      `BALAI LABORATORIUM BEA DAN CUKAI KELAS I ${n}`, LOKASI_LAB[s] || s, ZONA_LAB[s] || 'WIB', 'satpel']),
+  ]),
+  ...[['Tipe A', 'Tanjung Balai Karimun', 'Tanjung Balai Karimun', 'WIB'], ['Tipe B', 'Lhokseumawe', 'Lhokseumawe', 'WIB'],
+    ['Tipe B', 'Tanjung Priok', 'Jakarta', 'WIB'], ['Tipe B', 'Pantoloan', 'Palu', 'WITA'], ['Tipe B', 'Sorong', 'Sorong', 'WIT'],
+    ['Tipe B', 'Kupang', 'Kupang', 'WITA']]
+    .map(([tipe, n, lokasi, tz]) => [`PSO ${n}`, `PANGKALAN SARANA OPERASI BEA DAN CUKAI ${tipe} ${n}`, '', lokasi, tz, 'pso']),
+  ['Sekretariat Direktorat Jenderal', 'SEKRETARIAT DIREKTORAT JENDERAL BEA DAN CUKAI', '', 'Jakarta', 'WIB', 'pusat'],
+  ...['Teknis Kepabeanan', 'Fasilitas Kepabeanan', 'Teknis dan Fasilitas Cukai', 'Kerja Sama Internasional Kepabeanan dan Cukai',
+    'Keberatan Banding dan Peraturan', 'Informasi Kepabeanan dan Cukai', 'Kepatuhan Internal', 'Audit Kepabeanan dan Cukai',
+    'Penindakan dan Penyidikan', 'Penerimaan dan Perencanaan Strategis', 'Interdiksi Narkotika', 'Komunikasi dan Bimbingan Pengguna Jasa']
+    .map((n) => [`Direktorat ${n}`, `DIREKTORAT ${n}`, '', 'Jakarta', 'WIB', 'pusat']),
+];
+
+/** Kanwil, BLBC, PSO, Kantor Pusat: kop langsung di bawah DJBC; satpel laboratorium: di bawah BLBC induknya. Nomor BA manual. */
+export const KANTOR_AWAL = [...KANTOR_KPPBC, ...UNIT_LAIN.map(([kota, kantor, induk, lokasiBa, tz, jenisUnit, idLama]) => ({
+  id: idLama || 'k-' + slug(kota), kota, kantor: kantor.toUpperCase(), kanwil: induk.toUpperCase(), lokasiBa, kodeUnit: '',
   formatBaSounding: '', formatBaSampling: '', format3d: '', tz, jenisUnit,
 }))];
 
@@ -229,7 +229,7 @@ export function gabungKantor(tersimpan) {
 }
 
 /** Versi data kantor bawaan; naikkan jika DATA berubah agar kantor baru ditambahkan ke data pengguna. */
-export const SEED_VERSI = 4;
+export const SEED_VERSI = 5;
 
 export const DEFAULT_SETTINGS = {
   onboarded: false,

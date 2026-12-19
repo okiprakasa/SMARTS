@@ -29,9 +29,8 @@ export function htmlAbjad(daftar, nama, baris) {
   const ada = [...AZ, '#'].filter((h) => kel.has(h));
   const isi = ada.map((h) => `<section class="abj-kel" data-kel="${h}"><h4><span class="abj-hrf">${h}</span><small>${kel.get(h).length}</small></h4><div class="abj-baris">${kel.get(h).map(baris).join('')}</div></section>`).join('');
   if (ada.length <= 3) return `<div class="abj" data-tetap><div class="abj-isi">${isi}</div></div>`;
-  const bilah = [...AZ, ...(kel.has('#') ? ['#'] : [])].map((h) => (kel.has(h)
-    ? `<button type="button" data-h="${esc(h)}" aria-label="${esc(h)}, ${kel.get(h).length}"><span>${esc(h)}</span></button>`
-    : `<button type="button" class="kosong" tabindex="-1" aria-hidden="true" disabled><span>${esc(h)}</span></button>`)).join('');
+  // hanya huruf yang ada isinya: tiap huruf jadi lebih lega dan mudah diketuk
+  const bilah = ada.map((h) => `<button type="button" data-h="${esc(h)}" aria-label="${esc(h)}, ${kel.get(h).length}"><span>${esc(h)}</span></button>`).join('');
   return `<div class="abj" data-tetap>
     <nav class="abj-pita" aria-label="Lompat ke abjad"><div class="abj-rel"><i class="abj-sorot" aria-hidden="true"></i>${bilah}</div>
       <div class="abj-gel" aria-hidden="true"><b></b><small></small></div></nav>
@@ -97,8 +96,18 @@ export function pasangAbjad(wadah) {
   rel.addEventListener('click', (e) => { if (e.detail === 0) { kini = ''; lompat(e.target.closest('button[data-h]')?.dataset.h); } }); // papan ketik & pembaca layar
 
   // huruf yang sedang terlihat ikut ditandai saat digulir
+  // di halaman (bukan lembar): menempel tepat di bawah bilah atas, berapa pun tingginya (poni, ukuran huruf)
+  const abj = pita.closest('.abj');
+  const bilahAtas = abj.closest('.sheet') ? null : document.querySelector('.topbar');
+  let atas = 0;
+  const pasAtas = () => {
+    const t = bilahAtas ? Math.round(bilahAtas.getBoundingClientRect().height) : 0;
+    if (t && t !== atas) { atas = t; abj.style.setProperty('--abj-atas', `${t}px`); }
+  };
+  pasAtas();
   const ikuti = () => {
     if (!rel.isConnected) { document.removeEventListener('scroll', ikuti, true); removeEventListener('resize', ikuti); return; }
+    pasAtas();
     if (geser) return;
     const batas = pita.getBoundingClientRect().bottom + 24;
     let h = kel[0].dataset.kel;

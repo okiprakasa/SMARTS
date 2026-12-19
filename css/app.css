@@ -1484,3 +1484,28 @@ main { touch-action: pan-y pinch-zoom; }
 .lap .avg-chip { background: var(--bg); color: var(--text); }
 .lap .avg-chip span { color: var(--muted); }
 .lap-judul > .ic { stroke: var(--muted); }
+
+/* v3.5.3 — Kalkulator: ikon tiap kartu kembali berwarna (pudar, tidak mencolok); bingkai & aksen tetap satu warna */
+.k-sounding { --ikw: #0b6bcb; } .k-alat { --ikw: #6d5bd0; } .k-barang { --ikw: #b8720a; }
+.k-sampling { --ikw: #0a8f80; } .k-mutu { --ikw: #c2416b; } .k-dokumen { --ikw: #3d7a1f; }
+:root[data-theme="dark"] .k-sounding { --ikw: #6cb2f7; } :root[data-theme="dark"] .k-alat { --ikw: #a99bf5; }
+:root[data-theme="dark"] .k-barang { --ikw: #f0b155; } :root[data-theme="dark"] .k-sampling { --ikw: #4fd0bf; }
+:root[data-theme="dark"] .k-mutu { --ikw: #f286a9; } :root[data-theme="dark"] .k-dokumen { --ikw: #93cf72; }
+.card:is(.k-sounding, .k-alat, .k-barang, .k-sampling, .k-mutu, .k-dokumen) .card-title .ik { background: color-mix(in srgb, var(--ikw) 12%, transparent); color: var(--ikw); }
+/* semua langkah terbuka: tidak perlu bingkai penanda "langkah aktif" */
+.card.langkah:not(.tutup) { box-shadow: var(--shadow, 0 1px 2px rgba(0,0,0,.06)); }
+
+/* v3.5.3 — bilah abjad: hanya huruf yang ada isinya, huruf lebih lega, penanda garis bawah (tidak menutup huruf tetangga),
+   menempel tepat di bawah bilah atas dengan peralihan lembut ke daftar */
+.abj { --abj-bg: var(--bg); --abj-pita: 50px; }
+.sheet-kantor .abj { --abj-bg: var(--card); }
+.abj-pita { margin: 0 -12px; padding: 8px 12px 6px; background: var(--abj-bg); }
+.abj-pita::after, .abj-kel h4::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; background: linear-gradient(var(--abj-bg), transparent); pointer-events: none; }
+.sheet-kantor .abj-pita { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+.abj-rel { height: 36px; padding: 0 8px; border-radius: 18px; }
+.abj-rel button { color: color-mix(in srgb, var(--text) 58%, transparent); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.abj-rel button.active { color: var(--primary); font-weight: 800; transform: scale(1.18); }
+.abj-sorot { top: auto; bottom: 4px; width: 12px; height: 3px; margin-left: -6px; border-radius: 2px; }
+:root.maks-330 .abj-sorot { width: 10px; margin-left: -5px; }
+.abj-kel h4 { padding: 12px 2px 6px; }
+.abj-hrf { min-width: 26px; height: 26px; border-radius: 8px; font-size: 14px; }

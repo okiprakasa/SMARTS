@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.5.3': [
+    'Calculator: all four steps are now open right away, so you can check earlier entries just by scrolling up. Any step can still be collapsed by tapping its title.',
+    'The icons on each Calculator card are softly coloured again (blue, purple, amber, teal) so the steps are easy to tell apart without being distracting.',
+    'The A–Z letter bar in Glossary and the office picker is tidier: only letters with entries are shown, letters have more room, and the active letter is marked with a small underline that no longer covers its neighbours.',
+    'The letter bar now sticks right below the title bar with no gap, with a soft fade into the list below.',
+  ],
   '3.5.2': [
     'A calmer, easier Calculator: step cards no longer stick to each other, and the different colours on each step were replaced by a single colour. A finished step is simply marked with a green tick.',
     'The Average boxes for liquid height and temperature are now plain grey instead of blue and pink.',

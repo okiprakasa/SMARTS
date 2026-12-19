@@ -30,7 +30,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.5.2';
+export const APP_VERSION = '3.5.3';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -565,28 +565,27 @@ function renderHitung() {
       const lanjut = inputs[i + 1];
       // kolom terakhir di langkah ini: pindah ke kolom kosong berikutnya, langkahnya ikut terbuka
       if (lanjut && lanjut.closest('.langkah') === e.target.closest('.langkah')) lanjut.focus();
-      else { const l = kolomBerikut(); if (l) keKolom(l.k); else { e.target.blur(); bukaLangkah(0); } }
+      else { const l = kolomBerikut(); if (l) keKolom(l.k); else e.target.blur(); }
     }
   };
   const ketukKepala = (e) => {
     const h = e.target.closest('.lk-kepala');
     if (!h || e.target.closest('.bantu-btn, button')) return;
     const n = +h.closest('.langkah').dataset.l;
-    bukaLangkah(S.langkahBuka === n ? 0 : n);
-    if (S.langkahBuka === n) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const buka = !langkahTerbuka(n);
+    aturLangkah(n, buka);
+    if (buka) h.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
   $$('.lk-kepala', main()).forEach((h) => {
     h.addEventListener('click', ketukKepala);
     h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ketukKepala(e); } });
   });
   $('#vizLipat').addEventListener('toggle', (e) => localStorage.setItem('vizBuka', e.target.open ? '1' : '0'));
-  // langkah yang terbuka pertama kali: yang pertama belum lengkap (sounding yang sudah lengkap: semua menciut)
-  {
-    const kosong = kolomBerikut(true);
-    const pertama = kosong.length ? langkahKolom(kosong[0]) : 0;
-    bukaLangkah(S.langkahBuka !== undefined && S.langkahJejak === S.editId ? S.langkahBuka : pertama, false);
-    S.langkahJejak = S.editId;
-  }
+  // semua langkah terbuka (petugas biasa menggulir ke atas untuk mengecek isian tadi);
+  // langkah yang diciutkan sendiri tetap ciut selama masih sounding yang sama
+  if (S.langkahJejak !== S.editId || !S.langkahTutup) S.langkahTutup = new Set();
+  S.langkahJejak = S.editId;
+  $$('.langkah', main()).forEach((el) => aturLangkah(+el.dataset.l, !S.langkahTutup.has(+el.dataset.l), false));
   $('#segMetode').onclick = (e) => {
     const b = e.target.closest('button[data-m]');
     if (!b) return;
@@ -645,20 +644,21 @@ function renderHitung() {
 // ------------------------------------------------------------------ bantuan petugas baru
 /** Langkah (1–4) tempat sebuah kolom Kalkulator berada. */
 const langkahKolom = (k) => (/^[ts]\./.test(k) ? 1 : ['suhuKalibrasi', 'tinggiMeja', 'muai'].includes(k) ? 2 : ['v1', 'v2', 'vFraksi'].includes(k) ? 3 : 4);
-/** Hanya satu langkah terbuka; yang lain menciut jadi satu baris ringkasan. n = 0: semua menciut. */
-function bukaLangkah(n, animasi = true) {
-  S.langkahBuka = n;
-  $$('.langkah', main()).forEach((el) => {
-    const buka = +el.dataset.l === n;
-    const tadi = !el.classList.contains('tutup');
-    el.classList.toggle('tutup', !buka);
-    $('.lk-kepala', el).setAttribute('aria-expanded', buka);
-    if (buka && !tadi && animasi) animasiMasuk(el, 1);
-  });
+/** Semua langkah terbuka sejak awal; petugas boleh menciutkan langkah mana saja jadi satu baris ringkasan. */
+const langkahTerbuka = (n) => !S.langkahTutup?.has(n);
+function aturLangkah(n, buka, animasi = true) {
+  const el = $(`.langkah[data-l="${n}"]`, main());
+  if (!el) return;
+  S.langkahTutup ||= new Set();
+  if (buka) S.langkahTutup.delete(n); else S.langkahTutup.add(n);
+  const tadi = !el.classList.contains('tutup');
+  el.classList.toggle('tutup', !buka);
+  $('.lk-kepala', el).setAttribute('aria-expanded', buka);
+  if (buka && !tadi && animasi) animasiMasuk(el, 1);
 }
 function keKolom(k) {
   const l = langkahKolom(k);
-  if (S.langkahBuka !== l) bukaLangkah(l);
+  if (!langkahTerbuka(l)) aturLangkah(l, true);
   const inp = document.getElementById(`f-${k}`);
   inp?.focus({ preventScroll: true });
   inp?.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -3631,7 +3631,8 @@ const htmlFormAuth = (daftar) => `<button type="button" class="btn ghost block b
         <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@gmail.com"></div>
         <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password" autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Buat password' : 'Password'}">
           <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div>${daftar ? htmlSyarat('aPw') : ''}</div>
-        ${daftar ? `<div class="field"><label for="aPw2">Ulangi Password</label><input class="input" id="aPw2" name="pw2" type="password" autocomplete="new-password"></div>` : ''}
+        ${daftar ? `<div class="field"><label for="aPw2">Ulangi Password</label><div class="pw-wrap"><input class="input" id="aPw2" name="pw2" type="password" autocomplete="new-password">
+          <button type="button" class="pw-eye" data-eye="aPw2" aria-label="Tampilkan password">${I.eye}</button></div></div>` : ''}
         <button class="btn block" type="submit" id="btnAuth">${daftar ? 'Daftar' : 'Masuk'}</button>
       </form>
       ${daftar ? '' : '<button class="btn ghost sm block" id="btnLupa" style="margin-top:8px">Lupa password?</button>'}`;

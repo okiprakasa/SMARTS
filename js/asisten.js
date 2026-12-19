@@ -79,7 +79,7 @@ const KB = [
   { t: 'Cetak, unduh, atau kirim PDF', k: ['cetak', 'print', 'pdf', 'unduh', 'download', 'bagikan', 'kirim', 'whatsapp', 'share'],
     a: 'Di tab <b>Laporan</b>, ketuk ikon PDF pada sounding (Laporan Hitung) atau laporan BA. Muncul pilihan <b>Buka / Cetak</b>, <b>Bagikan</b> (WhatsApp, Email, Drive…), dan <b>Unduh</b>.' },
   { t: 'PIN Laporan BA', k: ['pin', 'pin ba', 'ganti pin', 'ubah pin', 'lupa pin', 'buat pin', 'reset pin'],
-    a: 'PIN 6 angka diminta saat <b>membuat, mengubah, dan menghapus laporan BA</b>; mencetak tidak perlu PIN. PIN dibuat saat pertama kali dibutuhkan dan berlaku di semua perangkat dengan akun yang sama. Ganti di <b>Setelan › PIN Laporan BA</b>. Lupa PIN: ketuk <b>Lupa PIN?</b> lalu masukkan password akun (butuh internet). Salah 5 kali: terkunci 5 menit.' },
+    a: 'PIN 6 angka diminta saat <b>membuat, mengubah, dan menghapus laporan BA</b>; mencetak tidak perlu PIN. Akun baru membuat PIN setelah login pertama. PIN berlaku di semua perangkat dengan akun yang sama. Ganti di <b>Setelan › PIN Laporan BA</b>. Lupa PIN: ketuk <b>Lupa PIN?</b> lalu masukkan password akun (butuh internet). Salah 5 kali: terkunci 5 menit.' },
   { t: 'Mengubah atau menghapus data', k: ['edit', 'ubah', 'hapus', 'koreksi data', 'salah input', 'duplikat'],
     a: 'Di tab <b>Laporan</b>, setiap sounding/laporan punya tombol ubah, duplikat, dan hapus. Bila dokumennya sudah punya QR, QR lama otomatis berstatus <b>diubah</b> (atau <b>dibatalkan</b> bila dihapus) dan cetak ulang menerbitkan kode baru. Nomor BA tidak berubah saat laporan diedit.' },
   { t: 'Isian hilang saat pindah halaman?', k: ['hilang', 'draf', 'draft', 'pindah halaman', 'lanjutkan', 'belum selesai', 'tersimpan sebagian'],

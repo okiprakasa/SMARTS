@@ -18,7 +18,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.16.1';
+export const APP_VERSION = '2.17.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -47,6 +47,7 @@ const I = {
   warn: svg('<path d="M10.3 4.5L2.9 17.5A2 2 0 0 0 4.6 20.5h14.8a2 2 0 0 0 1.7-3L13.7 4.5a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/>'),
   check: svg('<path d="M9 4.5H7.5A2.5 2.5 0 0 0 5 7v11.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V7a2.5 2.5 0 0 0-2.5-2.5H15"/><rect x="9" y="3" width="6" height="3.5" rx="1.2"/><path d="M9 13.5l2.2 2.2 4-4.2"/>'),
   table: svg('<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M3.5 14.75h17M10 9.5V20"/>'),
+  perisai: svg('<path d="M12 3l7.5 2.8v5.7c0 4.5-3.1 7.9-7.5 9.5-4.4-1.6-7.5-5-7.5-9.5V5.8z"/><path d="M8.8 12l2.3 2.3 4.2-4.4"/>'),
   flask: svg('<path d="M9 3h6M10 3v6.5L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.5V3M7.6 14.5h8.8"/>'),
 };
 
@@ -329,7 +330,7 @@ function renderHitung() {
   const bar = document.createElement('div');
   bar.className = 'resultbar';
   bar.innerHTML = `<div class="resultbar-inner">
-      <div class="r-main" id="rMain"><div class="r-label">HASIL AKHIR</div><div class="r-value num" id="rVal">0 KGM</div><div class="r-sub num" id="rSub">0,000 MT</div></div>
+      <div class="r-main" id="rMain" role="group" aria-label="Hasil akhir"><div class="r-value num" id="rVal">0 KGM</div><div class="r-sub num" id="rSub">0,000 MT</div></div>
       <button class="btn" id="btnSimpan">${I.save}<span>${S.editId ? 'Perbarui' : 'Simpan'}</span></button></div>`;
   document.body.appendChild(bar);
 
@@ -1784,6 +1785,11 @@ function formMaster(type, row, onSaved) {
   });
 }
 
+/** Tautan ke halaman verifikasi (lihat.html), yang bisa dipakai tanpa akun. */
+const htmlCekKeaslian = (ket) => `<a class="card pd-link" href="lihat.html">${I.perisai}<span><b>Cek Keaslian Dokumen</b><br><span class="small muted">${ket}</span></span>${I.chevron}</a>`;
+const htmlPilihBahasa = () => `<div class="seg" id="segBahasa" role="group" aria-label="Bahasa">${BAHASA.map(([v, l]) => `<button type="button" data-v="${v}" lang="${v}" class="${bahasa() === v ? 'active' : ''}">${l}</button>`).join('')}</div>`;
+const gantiBahasa = async (v) => { setBahasa(v); await db.kvSet('bahasa', v); };
+
 // ================================================================== SETELAN
 function renderSetelan() {
   setTopbar('Setelan', `Versi ${APP_VERSION} `);
@@ -1793,6 +1799,7 @@ function renderSetelan() {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   main().innerHTML = `
     <button class="card pd-link" id="btnPanduanSet">${I.book}<span><b>Panduan &amp; Tutorial</b><br><span class="small muted">Apa itu sounding, langkah di lapangan, dan cara memakai aplikasi</span></span>${I.chevron}</button>
+    ${htmlCekKeaslian('Ketik kode di bawah QR Code pada laporan atau berita acara')}
 
     ${sync.aktif() ? `<div class="card">
       <div class="card-title"><h3>Akun &amp; Sinkronisasi</h3></div>
@@ -1853,7 +1860,7 @@ function renderSetelan() {
         ${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([v, l]) => `<button data-v="${v}" class="${st.theme === v ? 'active' : ''}">${l}</button>`).join('')}
       </div>
       <div class="field" style="margin-top:12px"><label>Bahasa</label>
-        <div class="seg" id="segBahasa">${BAHASA.map(([v, l]) => `<button data-v="${v}" lang="${v}" class="${bahasa() === v ? 'active' : ''}">${l}</button>`).join('')}</div></div>
+        ${htmlPilihBahasa()}</div>
       <p class="tiny muted" style="margin:8px 2px 0">Bahasa hanya mengubah tampilan aplikasi di perangkat ini. Dokumen PDF tetap berbahasa Indonesia sesuai format peraturan, dan angka tetap ditulis gaya Indonesia (1.234,56).</p>
       <label class="switch" style="margin-top:12px"><span>Petunjuk langkah berikutnya<br><span class="tiny muted">Tampil setelah sounding disimpan. Cocok untuk petugas baru.</span></span>
         <input type="checkbox" id="swPemandu" ${st.pemandu ? 'checked' : ''}><span class="track"></span></label>
@@ -1929,7 +1936,7 @@ function renderSetelan() {
   segVal('#segDS', (v) => saveSettings({ opts: { ...st.opts, desSuhu: +v } }));
   segVal('#segDF', (v) => saveSettings({ opts: { ...st.opts, desFaktor: +v < 0 ? null : +v } }));
   segVal('#segTheme', async (v) => { await saveSettings({ theme: v }); applyTheme(); });
-  segVal('#segBahasa', async (v) => { setBahasa(v); await db.kvSet('bahasa', v); });
+  segVal('#segBahasa', gantiBahasa);
   pasangCekUpdate();
   $('#swJenis').onchange = (e) => saveSettings({ jenisBarangDiBa: e.target.checked });
   $('#swPemandu').onchange = (e) => saveSettings({ pemandu: e.target.checked });
@@ -2046,6 +2053,7 @@ function renderOnboarding() {
     await saveSettings({ profilId: rec.id, onboarded: true });
     await loadAll();
     S.calc.pegawaiId = rec.id;
+    if (sync.aktif() && !S.pinBa) await db.kvSet(KV_WAJIB_PIN, true);
     S.diOnboarding = false;
     go('hitung');
     toast(`Selamat datang, ${rec.nama}!`, 'ok');
@@ -2285,6 +2293,55 @@ function mintaPin(aksi) {
   });
 }
 
+async function simpanPin(pin) {
+  const rec = await buatPin(pin);
+  await db.kvSet('pinBa', rec);
+  S.pinBa = rec;
+  lupakanSalah();
+  sync.kirimPin(rec);
+}
+
+/** Akun baru (belum punya profil) wajib membuat PIN. Ditandai juga bila profil sempat dibuat saat offline tanpa PIN. */
+const KV_WAJIB_PIN = 'wajibPin';
+const perluPin = async () => !!S.akun?.email && !S.pinBa && (!S.pegawai.length || !!(await db.kvGet(KV_WAJIB_PIN)));
+
+function renderWajibPin() {
+  S.diWajibPin = true;
+  sembunyikanNavigasi();
+  setTopbar('Buat PIN', '');
+  main().innerHTML = `
+    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Buat PIN</h2>
+      <p>PIN ini diminta setiap kali membuat, mengubah, atau menghapus laporan BA, dan berlaku di semua perangkat dengan akun yang sama.</p></div>
+    <form class="card auth grid" id="fWajibPin" novalidate><div id="wpMsg" role="alert"></div>
+      ${isianPin('wpBaru', `PIN Baru (${PANJANG_PIN} angka)`)}
+      ${isianPin('wpUlang', 'Ulangi PIN Baru')}
+      <button class="btn block" type="submit" id="wpSimpan">Simpan PIN</button>
+      <button type="button" class="btn ghost sm block" id="btnKeluarP">Keluar / ganti akun</button></form>`;
+  const f = $('#fWajibPin');
+  const pesan = pesanLembar($('#wpMsg'));
+  const salah = (id, t) => { pesan(esc(t)); $('#' + id).focus(); };
+  hanyaAngka(f);
+  $('#wpBaru').focus();
+  $('#btnKeluarP').onclick = () => keluarAkun();
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const btn = $('#wpSimpan');
+    if (btn.disabled) return;
+    const baru = $('#wpBaru').value;
+    const ep = cekPinBaru(baru);
+    if (ep) return salah('wpBaru', ep);
+    if (baru !== $('#wpUlang').value) return salah('wpUlang', 'Ulangi PIN baru tidak sama.');
+    // tanpa jawaban server, PIN yang mungkin sudah ada di akun ini bisa tertimpa
+    if (!S.pinDicek) return pesan('Belum tersambung ke server. Periksa koneksi internet, lalu coba lagi.');
+    btn.disabled = true; btn.textContent = 'Memproses…';
+    try {
+      await simpanPin(baru);
+      toast('PIN dibuat', 'ok');
+      await lanjutApp();
+    } catch (err) { pesan(esc(sync.pesanGalat(err))); btn.disabled = false; btn.textContent = 'Simpan PIN'; }
+  };
+}
+
 /** Buat, ganti (dengan PIN lama), atau buat ulang PIN yang lupa (dengan password akun). Resolve true bila tersimpan. */
 function formPin(mode, aksi = '') {
   const email = S.akun?.email;
@@ -2326,11 +2383,7 @@ function formPin(mode, aksi = '') {
           if (ps) { q('pbLama').value = ''; salah('pbLama', ps); return; }
         }
         if (!el.isConnected) return; // dibatalkan selagi memproses
-        const rec = await buatPin(baru);
-        await db.kvSet('pinBa', rec);
-        S.pinBa = rec;
-        lupakanSalah();
-        sync.kirimPin(rec);
+        await simpanPin(baru);
         toast(mode === 'buat' ? 'PIN dibuat' : 'PIN berhasil diganti', 'ok');
         selesai();
       } catch (err) { pesan(esc(sync.pesanGalat(err))); } finally { btn.disabled = false; btn.textContent = 'Simpan PIN'; }
@@ -2540,8 +2593,10 @@ function renderLogin(mode = 'masuk', pesan = '') {
   const daftar = mode === 'daftar';
   setTopbar('Sounding Mobile Apps Report & Sampling', '');
   main().innerHTML = `
+    <div class="login-atas"><span class="tiny muted">Versi ${APP_VERSION}</span>${htmlPilihBahasa()}</div>
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
-      <p>Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat. Tetap bisa dipakai offline.</p></div>
+      <p>Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat.</p>
+      <p>Tetap bisa dipakai offline.</p></div>
     <div class="card auth">
       <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
       ${pesan ? `<div class="alert err">${I.warn}<span>${esc(pesan)}</span></div>` : ''}
@@ -2555,8 +2610,15 @@ function renderLogin(mode = 'masuk', pesan = '') {
       </form>
       ${daftar ? '' : '<button class="btn ghost sm block" id="btnLupa" style="margin-top:8px">Lupa password?</button>'}
     </div>
-    <p class="tiny muted" style="text-align:center;margin:12px 16px">Gunakan email pribadi (mis. Gmail). Setelah mendaftar, buka tautan verifikasi yang dikirim ke email Anda.</p>`;
+    ${daftar ? '<div class="tiny muted login-catatan"><p>Gunakan email pribadi (mis. Gmail).</p><p>Setelah mendaftar, buka tautan verifikasi yang dikirim ke email Anda.</p></div>' : ''}
+    <div class="login-cek">${htmlCekKeaslian('Tanpa akun, cukup kode dokumen')}</div>`;
   slotInstall();
+  $('#segBahasa').onclick = async (e) => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    await gantiBahasa(b.dataset.v); // isian email & password tidak hilang
+    $$('#segBahasa button').forEach((x) => x.classList.toggle('active', x === b));
+  };
   const f = $('#fAuth');
   const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span></div>` : ''; };
   $('#segAuth').onclick = (e) => { const b = e.target.closest('button[data-m]'); if (b) renderLogin(b.dataset.m); };
@@ -2688,6 +2750,7 @@ async function hapusDataLokal() {
   sync.kosongkanCatatan();
   localStorage.removeItem(KUNCI_INGAT);
   await db.kvDel('pinBa');
+  await db.kvDel(KV_WAJIB_PIN);
   lupakanSalah();
   await db.kvDel('tunda');
   await db.kvDel('tundaNotif');
@@ -2714,6 +2777,7 @@ async function terimaSetelan(remote, u, dariServer) {
 
 /** PIN dari akun: yang terakhir diganti yang berlaku di semua perangkat. */
 async function terimaPin(remote, dariServer) {
+  if (dariServer) S.pinDicek = true;
   const lokal = await db.kvGet('pinBa');
   if (remote && remote.u > (lokal?.u || 0)) {
     await db.kvSet('pinBa', remote);
@@ -2750,6 +2814,7 @@ const terapkanRemote = debounce(async () => {
   await loadAll();
   if (!S.akunSiap || S.akunDitolak) return;
   if ($('#sheet-root').children.length || S.view) return;
+  if (S.diWajibPin) { if (!(await perluPin())) lanjutApp(); return; }
   if (S.diOnboarding && S.pegawai.length) { S.diOnboarding = false; go('hitung'); return; }
   if (S.tab === 'data') renderData();
   else if (S.tab === 'master') renderMaster();
@@ -2778,7 +2843,7 @@ async function masukAkun(user) {
   S.akunSiap = true;
   S.calc = loadDraft() || newCalc();
   if (S.editId && !byId(S.sounding, S.editId)) S.editId = null;
-  lanjutApp();
+  await lanjutApp();
   setTimeout(prosesServer, 1500);
 }
 
@@ -2806,7 +2871,7 @@ async function bootAkun() {
     // SDK gagal dimuat (offline & belum pernah di-cache). Bila perangkat ini sudah pernah login, pakai data lokal.
     if (await db.kvGet('akunUid') && !(await db.kvGet(KV_TERKUNCI))) {
       S.akun = { offline: true, uid: await db.kvGet('akunUid') }; // uid: agar antrean status QR tetap tercatat
-      lanjutApp();
+      await lanjutApp();
       toast('Offline: memakai data di perangkat. Sinkronisasi berjalan setelah aplikasi dibuka saat online.');
       return;
     }
@@ -2829,7 +2894,10 @@ async function bootAkun() {
   });
 }
 
-function lanjutApp() {
+async function lanjutApp() {
+  if (await perluPin()) { renderWajibPin(); return; }
+  S.diWajibPin = false;
+  if (S.pinBa) await db.kvDel(KV_WAJIB_PIN);
   kunciBilaPerlu();
   if (!S.pegawai.length) renderOnboarding(); else go('hitung');
   mintaPersisten();
@@ -2961,7 +3029,7 @@ async function boot() {
     S.calc = loadDraft() || newCalc();
     if (S.editId && !byId(S.sounding, S.editId)) S.editId = null;
     if (sync.aktif()) await bootAkun();
-    else lanjutApp();
+    else await lanjutApp();
     setTimeout(tutupSplash, Math.max(0, 600 - (Date.now() - t0)));
   } catch (e) {
     tutupSplash();

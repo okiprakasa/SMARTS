@@ -16,7 +16,7 @@ tanpa layanan AI. Tambah/ubah jawaban di larik `KB` pada berkas itu.
 Berjalan 100% offline setelah dibuka sekali, bisa dipasang di Android & iPhone, tanpa server/backend.
 Semua data tersimpan di perangkat (IndexedDB); gunakan menu **Setelan → Cadangkan** secara berkala.
 
-Bahasa tampilan (Indonesia, English, 中文) dipilih di **Setelan → Tampilan**; dokumen PDF tetap berbahasa Indonesia.
+Bahasa tampilan (Indonesia, English, 中文) dipilih di halaman login atau **Setelan → Tampilan**; dokumen PDF tetap berbahasa Indonesia.
 **Setelan → Check Update** memeriksa dan memasang versi terbaru aplikasi.
 
 ## Hosting (wajib HTTPS)

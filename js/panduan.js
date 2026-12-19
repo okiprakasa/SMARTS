@@ -108,6 +108,8 @@ export function htmlPanduan({ tinggi = null } = {}) {
     </ol>`)}
 
   ${sec('pakai', '4. Cara memakai aplikasi', `
+    <p><b>Baru pertama kali?</b> Di tab Hitung, ketuk <b>Isi data contoh</b> untuk berlatih. Semua kolom terisi dan hasilnya langsung tampil; data latihan tidak disimpan.
+      Ketuk <b>?</b> di samping nama kolom untuk penjelasannya, dan <b>Daftar periksa</b> sebelum naik ke tangki.</p>
     <ol class="pd-steps">
       <li><b>Isi profil</b> (nama, NIP, golongan, kantor) saat pertama kali membuka aplikasi.</li>
       <li><b>Master</b> (opsional tapi menghemat waktu): simpan data <b>perusahaan</b>, <b>pengguna jasa</b> (penanda tangan perusahaan) dan <b>tangki</b>

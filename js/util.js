@@ -35,6 +35,8 @@ export function parseNum(v) {
     else s = s.replace(/,/g, '');
   } else if (hasComma) {
     s = s.replace(',', '.');
+  } else if (/^[1-9]\d{0,2}(\.\d{3}){2,}$/.test(s)) {
+    s = s.replace(/\./g, ''); // "3.595.150": dua titik atau lebih pasti pemisah ribuan
   }
   if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) return NaN;
   return Number(s);

@@ -20,6 +20,7 @@
     import { qrEncode } from '../js/qr.js';
     import { cekPassword, syaratSandi } from '../js/sandi.js';
     import { namaPerangkat } from '../js/sync.js';
+    import { CONTOH, koreksiDensity, tampakRibuan, cariPasangan } from '../js/bantuan.js';
     import { buatPin, cocokPin, cekPinBaru } from '../js/pin.js';
 
     const out = document.getElementById('out');
@@ -141,6 +142,33 @@
     const rSuhu = hitung({ ...base, suhu: [50, 44, 40], metode: 'interpolasi', v1: 1, v2: 2 });
     eq('selisih suhu > 5 °C hanya peringatan', [rSuhu.ok, rSuhu.warn.some((w) => w.includes('suhu'))], [true, true]);
     eq('tabel sama (V1 = V2) masih boleh', hitung({ ...base, metode: 'interpolasi', v1: 10, v2: 10 }).ok, true);
+
+    // --- bantuan petugas baru
+    {
+      const n = (x) => (Array.isArray(x) ? x.map(parseNum) : parseNum(x));
+      const c = { tinggi: n(CONTOH.t), suhu: n(CONTOH.s), ...Object.fromEntries(['suhuKalibrasi', 'tinggiMeja', 'muai', 'v1', 'v2', 'vFraksi', 'density'].map((k) => [k, n(CONTOH[k])])) };
+      for (const metode of ['interpolasi', 'fraksi']) {
+        const r = hitung({ ...c, metode }, { desFaktor: 5 });
+        eq(`data contoh ${metode} = contoh Panduan, tanpa peringatan`, [r.kgm, r.ok, r.warn.length], [3254871, true, 0]);
+      }
+      const w = (x) => hitung({ ...c, metode: 'interpolasi', ...x }).warn.length;
+      eq('V2 salah digit diperingatkan', [w({ v2: 3698084 }), w({ v2: 3595190 })], [1, 1]);
+      eq('fraksi salah digit diperingatkan', hitung({ ...c, metode: 'fraksi', vFraksi: 17604 }).warn.length, 1);
+      eq('cairan di bawah 1 m tidak diperiksa', w({ tinggi: [300, 300, 300], v1: 90000, v2: 99000 }), 0);
+    }
+    eq('parse "3.595.150" (ribuan)', parseNum('3.595.150'), 3595150);
+    eq('parse "12.345" tetap desimal', parseNum('12.345'), 12.345);
+    eq('titik ribuan dikenali', ['12.345', '200.5', '0.905', '12345', '12,345'].map(tampakRibuan), [true, false, false, false, false]);
+    eq('koreksi density 15 → 50 °C', koreksiDensity(0.92, 15, 50, 0.00068), 0.8962);
+    eq('koreksi density belum lengkap', Number.isNaN(koreksiDensity(0.92, NaN, 50, 0.00068)), true);
+    {
+      const s = (id, waktu, massaMT, noTangki = 'A', p = 'x') => ({ id, waktu, noTangki, perusahaan: { id: p }, hasil: { massaMT } });
+      const akhir = s('3', '2026-01-03T08:00', 10);
+      const semua = [s('1', '2026-01-01T08:00', 90), s('2', '2026-01-02T08:00', 50), akhir, s('4', '2026-01-02T09:00', 80, 'B'), s('5', '2026-01-02T10:00', 80, 'A', 'y'), s('6', '2026-01-02T11:00', 5)];
+      eq('pasangan sounding awal terdekat', cariPasangan(akhir, semua, [])?.id, '2');
+      eq('yang sudah dipakai di BA dilewati', cariPasangan(akhir, semua, [{ pairs: [{ awalId: '2', akhirId: '0' }] }])?.id, '1');
+      eq('tanpa pasangan', cariPasangan(semua[0], semua, []), null);
+    }
 
     // --- pasangan
     eq('hasil pasangan', hasilPasangan(3253.271, 120.5), 3132.771);

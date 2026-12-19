@@ -127,6 +127,7 @@ export function hitung(i, opts = {}) {
         r.vApp = round(r.vMid, o.desVolume);
       }
     }
+    periksaTabel(i, r, warn);
   }
 
   if (isNum(r.suhuRata) && isNum(i.suhuKalibrasi) && isNum(i.muai)) {
@@ -151,6 +152,24 @@ export function hitung(i, opts = {}) {
 
   r.ok = err.length === 0 && isNum(r.massaMT);
   return r;
+}
+
+/**
+ * Salah ketik/baca tabel: pada tangki tegak, tambahan volume per cm kira-kira sama dengan V1 ÷ tinggi.
+ * Hanya peringatan, longgar (di luar 0,5–2 kali), dan dilewati di bawah 1 m karena dasar tangki tidak rata.
+ */
+function periksaTabel(i, r, warn) {
+  const { cmMm, sisaMm } = r.tabel;
+  if (r.tinggiTerkoreksiMm > 30000) warn.push('Tinggi cairan lebih dari 30 m tidak lazim. Pastikan satuannya milimeter.');
+  if (cmMm < 1000 || !(i.v1 > 0)) return;
+  const perMm = i.v1 / cmMm;
+  const janggal = (v, wajar) => v < wajar * 0.5 || v > wajar * 2;
+  const kira = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+$)/g, '.');
+  if (i.metode === 'fraksi') {
+    if (sisaMm > 0 && i.vFraksi >= 0 && janggal(i.vFraksi, perMm * sisaMm)) warn.push(`Volume fraksi tidak sebanding dengan tabel kalibrasi (perkiraan sekitar ${kira(perMm * sisaMm)} L). Periksa baris dan jumlah digitnya.`);
+  } else if (i.v2 >= i.v1 && janggal(i.v2 - i.v1, perMm * 10)) {
+    warn.push(`Selisih dua baris tabel ${kira(i.v2 - i.v1)} L tidak lazim (perkiraan sekitar ${kira(perMm * 10)} L per cm). Periksa baris dan jumlah digitnya.`);
+  }
 }
 
 /** Hasil satu pasangan sounding (awal − akhir) dalam MT. */

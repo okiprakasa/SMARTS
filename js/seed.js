@@ -191,4 +191,5 @@ export const DEFAULT_SETTINGS = {
   theme: 'auto',
   seedVersi: 0,
   panduanDilihat: false,
+  pemandu: true,
 };

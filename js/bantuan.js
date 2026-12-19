@@ -1,0 +1,91 @@
+// Bantuan untuk petugas baru: data contoh (latihan), penjelasan tiap kolom, daftar periksa lapangan, koreksi density.
+import { round, isNum } from './util.js';
+
+/** Data contoh = placeholder di form Hitung = contoh di Panduan bagian 6 (hasil 3.254.871 KGM dengan setelan bawaan). */
+export const CONTOH = {
+  t: ['12345', '12346', '12347'], s: ['50', '50', '49'],
+  suhuKalibrasi: '40', tinggiMeja: '200', muai: '0,0000348',
+  v1: '3595150', v2: '3598084', vFraksi: '1760,4', density: '0,9046',
+};
+
+/** Penjelasan kolom: j = judul, apa = artinya, cari = dari mana angkanya, awas = kesalahan yang sering terjadi. */
+export const BANTUAN = {
+  metode: { j: 'Interpolasi atau Fraksi?',
+    apa: 'Cara membaca volume di antara dua baris tabel kalibrasi. Pilihannya mengikuti bentuk tabel tangki, bukan selera petugas.',
+    cari: 'Lihat dokumen tabel kalibrasi. Ada lampiran volume per mm (1–9 mm)? Pilih <b>Fraksi</b>. Hanya ada volume per cm? Pilih <b>Interpolasi</b>.' },
+  tinggi: { j: 'Tinggi Cairan (simplo, duplo, triplo)',
+    apa: 'Tiga kali pembacaan batas basah pada pita ukur, dari meja ukur sampai permukaan cairan. Aplikasi menghitung rata-ratanya.',
+    cari: 'Turunkan pita dari lubang ukur sampai bandul menyentuh meja ukur, angkat, lalu baca batas basahnya. Ulangi sampai tiga kali.',
+    awas: 'Satuannya <b>milimeter</b>: 12,345 m ditulis <b>12345</b>, tanpa titik. Bila selisih ketiganya lebih dari 3 mm, ukur ulang.' },
+  suhu: { j: 'Suhu Cairan (atas, tengah, bawah)',
+    apa: 'Suhu cairan di tiga kedalaman. Rata-ratanya dipakai untuk mengoreksi pemuaian dinding tangki.',
+    cari: 'Turunkan termometer ke bagian atas, tengah, dan bawah cairan. Tunggu angkanya stabil sebelum dibaca.',
+    awas: 'Isi suhu <b>cairan</b> dalam °C, bukan suhu udara. Bila selisihnya lebih dari 5 °C, periksa ulang.' },
+  suhuKalibrasi: { j: 'Suhu Kalibrasi',
+    apa: 'Suhu acuan dinding tangki saat tabel kalibrasi dibuat. Nilainya tetap untuk setiap tangki.',
+    cari: 'Tercantum di dokumen tabel kalibrasi, biasanya di halaman depan atau catatan. Sering disebut suhu tetap atau suhu acuan.',
+    awas: 'Jangan diisi suhu cairan hari ini.' },
+  tinggiMeja: { j: 'Tinggi Meja Ukur',
+    apa: 'Jarak meja ukur (tempat bandul berhenti) dari dasar tangki. Ditambahkan ke bacaan pita karena tabel dihitung dari dasar tangki.',
+    cari: 'Tercantum di dokumen tabel kalibrasi atau di pelat dekat lubang ukur. Tanyakan ke petugas tangki bila tidak ada.',
+    awas: 'Satuannya <b>milimeter</b>: 20 cm ditulis 200. Isi 0 hanya bila tabel memang sudah dihitung dari meja ukur.' },
+  muai: { j: 'Koefisien Muai Tangki',
+    apa: 'Besar pemuaian tangki untuk setiap kenaikan 1 °C.',
+    cari: 'Salin dari dokumen tabel kalibrasi, misalnya 0,0000348.',
+    awas: 'Hitung jumlah nolnya. Kurang satu nol membuat koreksi sepuluh kali lebih besar.' },
+  v1: { j: 'Tabel Kalibrasi',
+    apa: 'Volume (liter) pada baris tabel tepat di bawah atau sama dengan tinggi terkoreksi.',
+    cari: 'Isi dulu tinggi cairan dan tinggi meja. Setelah itu nama kolom dan gambar tangki menunjukkan baris yang harus dibaca, misalnya <b>12,54 m</b>.',
+    awas: 'Pastikan nomor tangki pada tabel sama dengan tangki yang diukur. Ketik angkanya tanpa titik ribuan.' },
+  v2: { j: 'Tabel Kalibrasi Berikutnya',
+    apa: 'Volume (liter) pada baris 1 cm di atas baris pertama.',
+    cari: 'Baca baris persis sesudahnya di tabel yang sama.',
+    awas: 'Nilainya harus lebih besar dari baris pertama. Bila lebih kecil, kemungkinan tertukar atau salah baris.' },
+  vFraksi: { j: 'Tabel Fraksi',
+    apa: 'Volume tambahan (liter) untuk sisa milimeter di atas baris cm.',
+    cari: 'Buka lampiran fraksi, lalu cari baris mm yang ditunjukkan pada nama kolom. Bila tabel fraksi dibagi per cincin atau rentang tinggi, pakai bagian yang sesuai tinggi cairan.' },
+  density: { j: 'Density Cairan',
+    apa: 'Massa jenis cairan dalam MT/KL (sama dengan kg/L), dipakai untuk mengubah volume menjadi berat.',
+    cari: 'Dari hasil uji laboratorium atau pengukuran di lapangan, pada <b>suhu cairan saat sounding</b>.',
+    awas: 'Bila hasil laboratorium memakai suhu lain (misalnya 15 °C), koreksi dulu dengan tombol di bawah.' },
+};
+
+/** Daftar periksa; isinya mengikuti Panduan bagian 2 dan 3. */
+export const PERIKSA = [
+  ['Sebelum naik ke tangki', [
+    ['alat', 'Pita ukur berbandul, termometer, alat tulis, dan botol contoh lengkap'],
+    ['apd', 'Alat pelindung diri dipakai dan izin dari petugas tangki sudah ada'],
+    ['cuaca', 'Cuaca aman (tidak hujan atau petir)'],
+    ['tabel', 'Tabel kalibrasi sesuai nomor tangki yang akan diukur'],
+    ['tenang', 'Pompa berhenti, kerangan tertutup, dan cairan tenang'],
+    ['saksi', 'Pengguna jasa atau wakilnya hadir menyaksikan'],
+  ]],
+  ['Di atas tangki', [
+    ['tinggi', 'Tinggi cairan dibaca 3 kali, selisih paling banyak 3 mm'],
+    ['suhu', 'Suhu diukur di atas, tengah, dan bawah'],
+    ['contoh', 'Contoh barang diambil bila diperlukan (lihat Panduan bagian 3)'],
+  ]],
+  ['Setelah turun', [
+    ['volume', 'Volume dibaca pada baris tabel yang ditunjukkan aplikasi'],
+    ['density', 'Density sesuai suhu cairan saat sounding'],
+    ['simpan', 'Hasil disimpan dan dicocokkan dengan catatan saksi'],
+    ['akhir', 'Sounding akhir dijadwalkan setelah pemuatan selesai'],
+  ]],
+];
+
+/** Perkiraan density pada suhu sounding: ρ = ρ lab − koefisien × (suhu cairan − suhu lab), 4 desimal. */
+export function koreksiDensity(rho, suhuLab, suhuCairan, koef) {
+  if (![rho, suhuLab, suhuCairan, koef].every(isNum)) return NaN;
+  return round(rho - koef * (suhuCairan - suhuLab), 4);
+}
+
+/** "12.345" dibaca sebagai 12,345 padahal biasanya maksudnya dua belas ribu lebih. */
+export const tampakRibuan = (s) => /^[1-9]\d{0,2}\.\d{3}$/.test(String(s ?? '').trim());
+
+/** Sounding awal untuk sounding yang baru disimpan: tangki & perusahaan sama, paling akhir sebelumnya, isi lebih banyak, belum dipakai di BA. */
+export function cariPasangan(rec, sounding, laporan) {
+  const dipakai = new Set(laporan.flatMap((r) => r.pairs.flatMap((p) => [p.awalId, p.akhirId])));
+  return sounding.filter((s) => s.id !== rec.id && !dipakai.has(s.id) && s.noTangki === rec.noTangki
+    && s.perusahaan?.id === rec.perusahaan?.id && s.waktu < rec.waktu && s.hasil.massaMT > rec.hasil.massaMT)
+    .sort((a, b) => b.waktu.localeCompare(a.waktu))[0] || null;
+}

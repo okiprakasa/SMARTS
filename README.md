@@ -92,6 +92,7 @@ js/lebar.js           kelas lebar layar (tetap benar pada mode "Situs desktop")
 js/db.js              penyimpanan IndexedDB + cadangan
 js/seed.js            data awal 107 kantor DJBC (3 KPU + 104 KPPBC) beserta kode unit untuk nomor BA
 js/viz.js             ilustrasi tangki di kalkulator
+js/bantuan.js         data contoh (mode latihan), penjelasan kolom, daftar periksa, koreksi density
 js/panduan.js         halaman panduan/tutorial
 js/sync.js            login Firebase & sinkronisasi Firestore
 js/sandi.js           syarat password akun

@@ -948,7 +948,7 @@ ol.rumus li::marker { color: var(--primary); font-weight: 700; }
 .tabbar { --lebar-tab: min(25%, 190px); }
 .tabbar::before { content: ""; position: absolute; top: calc((var(--nav-h) - 39px) / 2); left: calc(50% - 2 * var(--lebar-tab)); width: var(--lebar-tab); height: 39px; transform: translateX(calc(var(--tab, 0) * 100%));
   background: var(--primary-soft); clip-path: inset(0 calc(50% - 35.5px) round 20px); transition: transform .34s cubic-bezier(.2, .8, .2, 1); }
-main { min-height: calc(100vh - 70px); }
+main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saja: ikut membesar pada "Situs desktop" (lebar.js) */
 
 /* lembar: yang ditutup turun perlahan; lembar di bawahnya mundur sedikit */
 .sheet-backdrop.pergi { pointer-events: none; animation: fade .2s ease reverse both; }
@@ -984,9 +984,15 @@ button.item-kode { padding-left: 7px; padding-right: 24px; }
 #list .item-actions { padding-top: 12px; border-top: 1px solid var(--line); }
 #list .item-actions .btn { margin-right: auto; }
 
-/* versi & cek update berdampingan */
-.tentang-baris { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
-.tentang-baris .btn { min-height: 36px; padding: 4px 12px; font-size: 13.5px; border-radius: 20px; }
+/* versi & cek update dalam satu kapsul */
+.tentang-baris { display: inline-flex; align-items: stretch; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; font-size: 14px; font-weight: 600; line-height: 1.2; }
+.tentang-baris > * { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; }
+.tentang-baris .tentang-versi { border-radius: 0; background: none; color: var(--muted); font: inherit; font-variant-numeric: tabular-nums; }
+.tentang-baris button { border: 0; border-left: 1px solid var(--line); background: var(--primary-soft); color: var(--primary); font: inherit; cursor: pointer; }
+.tentang-baris button .ic { width: 16px; height: 16px; }
+.tentang-baris button:disabled { opacity: .55; }
+.tentang-baris button.siap { background: var(--primary); color: #fff; }
+:root[data-theme="dark"] .tentang-baris button.siap { color: #07111f; }
 #updStatus { margin: 8px 0 0; }
 #updStatus:empty { display: none; }
 
@@ -1013,6 +1019,14 @@ button.item-kode { padding-left: 7px; padding-right: 24px; }
 .ist-guna p { margin: 2px 0 0; font-size: 15px; }
 .ist-situs { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 0; font-size: 14px; font-weight: 600; color: var(--primary); text-decoration: none; }
 .ist-situs .ic, .pd-link > .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ist-situs.atas { margin: 0 4px 8px; }
+.sheet-istilah .sheet-head h2 { flex: 1; min-width: 0; }
+.sheet-istilah .sheet-head { gap: 8px; }
+.ist-tingkat { flex: none; padding: 3px 9px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ist-label { display: block; margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ist-guna + .ist-label { margin: 16px 0 8px; }
+.ist-chip { display: flex; flex-wrap: wrap; gap: 8px; }
+.ist-chip button { min-height: 38px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--primary); font-size: 14px; font-weight: 600; cursor: pointer; }
 .ist-terkait { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; font-size: 14.5px; }
 
 /* Panduan › Latihan */

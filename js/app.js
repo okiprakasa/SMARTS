@@ -23,7 +23,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.0.0';
+export const APP_VERSION = '3.1.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -301,7 +301,7 @@ pasangGeser(main(), {
   tetangga: (arah) => URUT_TAB[URUT_TAB.indexOf(S.tab) + arah] || null,
   pindah: (tab, arah) => { navigator.vibrate?.(8); go(tab, { arah }); },
 });
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-ist]'); if (b) bukaIstilah(b.dataset.ist, sheet); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-ist]'); if (b) bukaIstilah(b.dataset.ist, { sheet, toast, salin: salinTeks, ikon: I.copy }); });
 
 // ================================================================== HITUNG
 const CALC_KEY = 'calcDraft';
@@ -539,7 +539,10 @@ function bukaBantuan(k) {
       ${b.awas ? `<div class="alert warn">${I.warn}<span>${b.awas}</span></div>` : ''}</div>
       ${htmlTerkait(k)}`,
     foot: `${k === 'density' ? '<button class="btn secondary" id="btnKorDens">Koreksi suhu</button>' : ''}<button class="btn" data-close>Mengerti</button>`,
-    onMount: (el, close) => $('#btnKorDens', el)?.addEventListener('click', () => { close(); bukaKoreksiDensity(); }),
+    onMount: (el, close) => {
+      el.classList.add('sheet-bantu'); // ikut tertutup oleh "Tutup semua" di pop-up istilah
+      $('#btnKorDens', el)?.addEventListener('click', () => { close(); bukaKoreksiDensity(); });
+    },
   });
 }
 
@@ -2182,29 +2185,16 @@ function renderSetelan() {
       <img src="icons/logo.svg" alt="" class="tentang-logo">
       <div class="tentang-nama">SMARTS</div>
       <p class="tentang-sub">Sounding Mobile Apps Report &amp; Sampling</p>
-      <div class="tentang-baris"><span class="tentang-versi">Versi ${APP_VERSION}</span><button type="button" class="btn sm ghost" id="btnCekUpdate">${I.reset} <span>Cek Update</span></button></div>
+      <div class="tentang-baris"><span class="tentang-versi">Versi ${APP_VERSION}</span><button type="button" id="btnCekUpdate">${I.reset} <span>Cek Update</span></button></div>
       <p class="tiny muted" id="updStatus" role="status"></p>
       <p class="tentang-ket">Alat bantu hitung sounding barang curah dan penyusun Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh Barang.</p>
       <div class="tentang-oleh"><span>Dikembangkan oleh</span><b>Oki Matra Prakasa</b></div>
     </div>
 
-    <button class="card pd-link" id="btnPanduanSet">${I.book}<span><b>Panduan &amp; Tutorial</b><br><span class="small muted">Apa itu sounding, langkah di lapangan, dan cara memakai aplikasi</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnPanduanSet">${I.book}<span><b>Panduan &amp; Tutorial</b><br><span class="small muted">Apa itu sounding, langkah di lapangan, rumus perhitungan, dan cara memakai aplikasi</span></span>${I.chevron}</button>
     ${htmlCekKeaslian('Ketik kode di bawah QR Code pada laporan atau berita acara')}
     <button class="card pd-link" id="btnMasukan">${I.pesan}<span><b>Masukan &amp; Lapor Bug</b><br><span class="small muted">Kirim saran, pertanyaan, atau laporan masalah ke pengembang</span></span>${I.chevron}</button>
     <button class="card pd-link" id="btnRiwayat">${I.riwayat}<span><b>Riwayat Pembaruan</b><br><span class="small muted">Apa saja yang baru dan diperbaiki di setiap versi</span></span>${I.chevron}</button>
-
-    <div class="card">
-      <div class="card-title"><h3>Rumus Perhitungan</h3></div>
-        <ol class="rumus">
-          <li>Tinggi rata-rata = (simplo + duplo + triplo) ÷ 3</li>
-          <li>Tinggi terkoreksi = tinggi rata-rata + tinggi meja ukur</li>
-          <li>Interpolasi: V app = V1 + (sisa mm ÷ 10) × (V2 − V1). Fraksi: V app = V tabel + V fraksi</li>
-          <li>Faktor koreksi = 1 + (suhu cairan − suhu kalibrasi) × koefisien muai, dibulatkan 5 desimal (API MPMS 12.1.1)</li>
-          <li>V obs = V app × faktor koreksi; Volume (KL) = V obs ÷ 1.000</li>
-          <li>Massa (MT) = Volume (KL) × density (MT/KL); KGM = MT × 1.000</li>
-          <li>Hasil per tangki = sounding awal − sounding akhir; Jumlah barang = total seluruh tangki</li>
-        </ol>
-    </div>
 
     <div class="card">
       <div class="card-title"><h3>Dasar Hukum</h3></div>
@@ -3650,7 +3640,7 @@ function pasangCekUpdate() {
   const tampil = (el) => el.isConnected; // Setelan bisa digambar ulang selagi menunggu
   const siapPasang = (reg) => {
     label.textContent = 'Pasang Pembaruan';
-    btn.classList.remove('ghost');
+    btn.classList.add('siap');
     btn.disabled = false;
     ket('Pembaruan siap dipasang. Isian yang belum disimpan tetap ada sebagai draf.');
     btn.onclick = () => { btn.disabled = true; if (reg.waiting) reg.waiting.postMessage('skipWaiting'); else location.reload(); };

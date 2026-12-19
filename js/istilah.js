@@ -73,28 +73,51 @@ const panahKeluar = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><pat
 
 // ------------------------------------------------------------------ pop-up bertingkat
 let tumpukan = []; // [{ id, el, close }] dari yang paling bawah
+/** Istilah yang menyebut istilah ini tetapi belum disebut di penjelasannya sendiri, sekelompok lebih dulu. */
+function terkait(id) {
+  const rujuk = (x) => [...`${x[3]} ${x[4]}`.matchAll(/\{(\w+)\|/g)].map((m) => m[1]);
+  const sudah = rujuk(ISTILAH[id]);
+  return Object.entries(ISTILAH).filter(([k, x]) => k !== id && !sudah.includes(k) && rujuk(x).includes(id))
+    .sort((a, b) => (b[1][0] === ISTILAH[id][0]) - (a[1][0] === ISTILAH[id][0])).slice(0, 4).map(([k]) => k);
+}
+/** Lembar istilah dan penjelasan "?" yang bertumpuk paling atas; berhenti di form agar isiannya tidak ikut tertutup. */
+function lembarIstilah() {
+  const hasil = [];
+  for (let el = document.querySelector('#sheet-root')?.lastElementChild; el?.matches('.sheet-istilah, .sheet-bantu'); el = el.previousElementSibling) hasil.push(el);
+  return hasil;
+}
 /** Buka arti sebuah istilah. Bila istilahnya sudah terbuka di tingkat bawah, kembali ke sana (tidak berputar-putar). */
-export function bukaIstilah(id, sheet) {
+export function bukaIstilah(id, alat) {
+  const { sheet, toast, salin, ikon } = alat;
   const x = ISTILAH[id];
   if (!x) return;
   tumpukan = tumpukan.filter((t) => t.el.isConnected);
   const ada = tumpukan.findIndex((t) => t.id === id);
   if (ada >= 0) { tumpukan.splice(ada + 1).reverse().forEach((t) => t.close()); return; }
-  const [, nama, singkat, arti, guna, hal] = x;
+  const [kat, nama, singkat, arti, guna, hal] = x;
+  const berlapis = lembarIstilah().length > 0;
+  const lain = terkait(id);
   const jejak = tumpukan.map((t, i) => `<button type="button" data-tingkat="${i}">${esc(ISTILAH[t.id][1])}</button><span aria-hidden="true">›</span>`).join('');
   const h = sheet({
     title: nama,
     body: `${jejak ? `<nav class="ist-jejak" data-tetap aria-label="Istilah yang sedang dibuka">${jejak}<b>${esc(nama)}</b></nav>` : ''}
-      <div class="ist-isi" data-tetap><p class="ist-singkat">${esc(singkat)}</p><p>${isiIstilah(arti)}</p>
-        <div class="ist-guna"><b>Di lapangan</b><p>${isiIstilah(guna)}</p></div></div>
+      <div class="ist-isi" data-tetap><span class="ist-label">${KATEGORI.find(([k]) => k === kat)[1]}</span><p class="ist-singkat">${esc(singkat)}</p><p>${isiIstilah(arti)}</p>
+        <div class="ist-guna"><b>Di lapangan</b><p>${isiIstilah(guna)}</p></div>
+        ${lain.length ? `<span class="ist-label">Terkait</span><div class="ist-chip">${lain.map((k) => `<button type="button" data-ist="${k}">${esc(ISTILAH[k][1])}</button>`).join('')}</div>` : ''}</div>
       ${hal ? `<a class="ist-situs" href="${SITUS_CPO}#${hal}" target="_blank" rel="noopener">${panahKeluar}<span>Selengkapnya di situs Peta Produk Sawit</span></a>` : ''}`,
-    foot: `${tumpukan.length ? '<button class="btn ghost" data-tutup-semua>Tutup semua</button>' : ''}<button class="btn" data-close>${tumpukan.length ? 'Kembali' : 'Tutup'}</button>`,
+    foot: berlapis ? '<button class="btn ghost" data-close>Kembali</button><button class="btn" data-tutup-semua>Tutup semua</button>' : '<button class="btn" data-close>Tutup</button>',
     onMount: (el) => {
       el.classList.add('sheet-istilah');
+      const tingkat = tumpukan.length + 1;
+      el.querySelector('.sheet-head [data-close]').insertAdjacentHTML('beforebegin',
+        `<span class="ist-tingkat" data-tetap role="img" aria-label="Tingkat ${tingkat}" title="Tingkat ${tingkat}">L${tingkat}</span><button type="button" class="icon-btn" data-salin-ist aria-label="Salin" title="Salin">${ikon}</button>`);
       el.addEventListener('click', (e) => {
         const b = e.target.closest('[data-tingkat]');
-        if (b) bukaIstilah(tumpukan[+b.dataset.tingkat].id, sheet);
-        if (e.target.closest('[data-tutup-semua]')) tumpukan.splice(0).reverse().forEach((t) => t.close());
+        if (b) bukaIstilah(tumpukan[+b.dataset.tingkat].id, alat);
+        if (e.target.closest('[data-salin-ist]')) {
+          salin(`${nama} (${singkat})\n${polos(arti)}\n\nDi lapangan: ${polos(guna)}`).then((ok) => toast(ok ? 'Teks disalin' : 'Teks tidak dapat disalin di browser ini.', ok ? 'ok' : 'err'));
+        }
+        if (e.target.closest('[data-tutup-semua]')) lembarIstilah().forEach((l) => l.querySelector('[data-close]').click());
       });
     },
   });
@@ -112,17 +135,18 @@ export { TERKAIT };
 const st = { q: '', kat: '' };
 export function htmlIstilah() {
   return `<p class="small muted pd-antar">Istilah yang sering ditemui saat sounding dan mengambil contoh. Kata bergaris titik di dalam pop-up bisa diketuk lagi.</p>
+    <a class="ist-situs atas" href="${SITUS_CPO}" target="_blank" rel="noopener">${panahKeluar}<span>Lebih lengkap di situs Peta Produk Sawit</span></a>
     <input class="input search" id="qIst" type="search" placeholder="Cari istilah…" value="${esc(st.q)}">
     <div class="ist-kat" id="katIst" role="group" aria-label="Kelompok istilah"><button type="button" data-k="">Semua</button>${KATEGORI.map(([k, l]) => `<button type="button" data-k="${k}">${l}</button>`).join('')}</div>
-    <div id="daftarIst"></div>
-    <a class="card pd-link" href="${SITUS_CPO}" target="_blank" rel="noopener">${panahKeluar}<span><b>Situs Peta Produk Sawit</b><br><span class="small muted">Proses, klasifikasi HS, uji laboratorium, dan kamus lengkap (perlu internet)</span></span></a>`;
+    <div id="daftarIst"></div>`;
 }
 export function pasangIstilah(root) {
   const el = root.querySelector('#daftarIst');
   const tulis = () => {
     const q = st.q.trim().toLowerCase();
     root.querySelectorAll('#katIst button').forEach((b) => { const ya = b.dataset.k === st.kat; b.classList.toggle('active', ya); b.setAttribute('aria-pressed', ya); });
-    const cocok = Object.entries(ISTILAH).filter(([, x]) => (!st.kat || x[0] === st.kat) && (!q || q.split(/\s+/).every((w) => polos(x.slice(1, 5).join(' ')).toLowerCase().includes(w))));
+    const cocok = Object.entries(ISTILAH).filter(([, x]) => (!st.kat || x[0] === st.kat) && (!q || q.split(/\s+/).every((w) => polos(x.slice(1, 5).join(' ')).toLowerCase().includes(w))))
+      .sort((a, b) => a[1][1].localeCompare(b[1][1], 'id', { sensitivity: 'base' }));
     // yang namanya cocok tampil lebih dulu daripada yang hanya disebut di penjelasan
     if (q) cocok.sort((a, b) => `${b[1][1]} ${b[1][2]}`.toLowerCase().includes(q) - `${a[1][1]} ${a[1][2]}`.toLowerCase().includes(q));
     el.innerHTML = cocok.length ? `<div class="card ist-daftar" data-tetap>${cocok.map(([id, x]) => `<button type="button" data-ist="${id}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></button>`).join('')}</div>`

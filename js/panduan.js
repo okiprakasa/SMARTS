@@ -133,7 +133,18 @@ export function htmlPanduan({ tinggi = null } = {}) {
         <code>V = V(cm) + V fraksi(mm)</code></div>
     </div>`)}
 
-  ${sec('contoh', '6. Contoh perhitungan', `
+  ${sec('contoh', '6. Rumus &amp; contoh perhitungan', `
+    <h4 class="pd-sub">Urutan rumus</h4>
+    <ol class="rumus">
+      <li>Tinggi rata-rata = (simplo + duplo + triplo) ÷ 3</li>
+      <li>Tinggi terkoreksi = tinggi rata-rata + tinggi meja ukur</li>
+      <li>Interpolasi: V app = V1 + (sisa mm ÷ 10) × (V2 − V1). Fraksi: V app = V tabel + V fraksi</li>
+      <li>Faktor koreksi = 1 + (suhu cairan − suhu kalibrasi) × koefisien muai, dibulatkan 5 desimal (API MPMS 12.1.1)</li>
+      <li>V obs = V app × faktor koreksi; Volume (KL) = V obs ÷ 1.000</li>
+      <li>Massa (MT) = Volume (KL) × density (MT/KL); KGM = MT × 1.000</li>
+      <li>Hasil per tangki = sounding awal − sounding akhir; Jumlah barang = total seluruh tangki</li>
+    </ol>
+    <h4 class="pd-sub">Contoh dengan angka</h4>
     <table class="pd-eg">
       <tr><td>Bacaan 12.345 / 12.346 / 12.347 mm</td><td>rata-rata <b>12.346 mm</b></td></tr>
       <tr><td>Suhu 50 / 50 / 49 °C</td><td>rata-rata <b>49,7 °C</b></td></tr>

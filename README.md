@@ -103,7 +103,7 @@ Empat menu di `URUT_TAB`: **hitung · data · panduan · setelan**, dipindah lew
 | Nomor BA | app.js `nomorBerikut`, `catatNomor`, `penomoranBaru`; kode kantor di seed.js |
 | PDF & nama file PDF | reports.js `pdfLaporanHitung`, `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi` |
-| Panduan / Istilah / Latihan | app.js `renderPanduan`, `bukaPanduan`; isi di panduan.js, istilah.js (`ISTILAH`, `SOAL`, `SOAL_HITUNG`, `TERKAIT`), asisten.js (`KB`) |
+| Panduan / Istilah / Latihan | app.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (rumus di bagian 6), istilah.js (`ISTILAH`, `SOAL`, `SOAL_HITUNG`, `TERKAIT`), asisten.js (`KB`) |
 | Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
 | Setelan, Info, Cek Update | app.js `renderSetelan`, `pasangCekUpdate`, `daftarSW` |
 | Login, persetujuan, disclaimer | app.js `renderLogin`, `htmlFormAuth`, `bukaKebijakan`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah agar disetujui ulang) |
@@ -119,6 +119,7 @@ Empat menu di `URUT_TAB`: **hitung · data · panduan · setelan**, dipindah lew
   Elemen ber-`data-tetap` tidak diterjemahkan (isi Istilah & Latihan memang hanya Indonesia).
 - **Lebar layar memakai kelas** `maks-420`, `min-520`, `tinggi-840`, … pada `<html>` (lebar.js), bukan media query.
 - **Tombol Kembali**: kedalaman riwayat = jumlah pop-up + `S.view` + (menu bukan Hitung). Lapisan baru cukup memakai `sheet()` atau `S.view`; `sinkronKembali()` mengurus sisanya.
+- **Tinggi layar di CSS**: pakai `var(--tinggi-layar, 100vh)`, jangan `100vh` saja; pada "Situs desktop" satuan `vh` membesar ±2,6 kali dan menyisakan ruang kosong.
 - Berkas JS baru harus masuk `ASSETS` di `sw.js`.
 
 ### Menguji

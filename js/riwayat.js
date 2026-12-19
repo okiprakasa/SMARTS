@@ -4,6 +4,13 @@
 // Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
 
 export const RIWAYAT = [
+  { v: '3.1.0', tgl: '2026-12-19', poin: [
+    'Perbaikan: ruang kosong panjang di bawah halaman yang isinya pendek, mis. Setelan › Akun, pada HP yang memakai mode "Situs desktop".',
+    'Pop-up Istilah: ada tanda tingkat (L1, L2, …), tombol Salin, kelompok istilah, dan istilah terkait. Tombol "Tutup semua" lebih menonjol dan langsung kembali ke halaman.',
+    'Daftar Istilah kini urut abjad, dan tautan situs Peta Produk Sawit pindah ke atas kotak pencarian.',
+    'Rumus Perhitungan pindah dari Setelan › Info ke Panduan bagian 6, menjadi satu dengan contoh perhitungannya.',
+    'Nomor versi dan Cek Update di Setelan › Info kini menyatu dalam satu kapsul.',
+  ] },
   { v: '3.0.0', tgl: '2026-12-19', poin: [
     'Menu baru: Panduan, berisi cara memakai aplikasi, Istilah (arti istilah sounding, sampling, sawit, mutu, dan dokumen dalam pop-up bertingkat), serta Latihan soal dengan pembahasan.',
     'Data Master kini berada di menu Laporan, bersama Sounding dan Laporan BA.',

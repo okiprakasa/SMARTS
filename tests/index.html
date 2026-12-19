@@ -23,6 +23,7 @@
     import { CONTOH, koreksiDensity, tampakRibuan, cariPasangan } from '../js/bantuan.js';
     import { buatPin, cocokPin, cekPinBaru } from '../js/pin.js';
     import { KAMUS } from '../js/kamus.js';
+    import { KANTOR_AWAL, gabungKantor } from '../js/seed.js';
     import { tr, setBahasa, bahasa } from '../js/bahasa.js';
     import { cari } from '../js/asisten.js';
 
@@ -171,6 +172,17 @@
       eq('pasangan sounding awal terdekat', cariPasangan(akhir, semua, [])?.id, '2');
       eq('yang sudah dipakai di BA dilewati', cariPasangan(akhir, semua, [{ pairs: [{ awalId: '2', akhirId: '0' }] }])?.id, '1');
       eq('tanpa pasangan', cariPasangan(semua[0], semua, []), null);
+    }
+
+    // --- kantor tetap
+    {
+      const baru = gabungKantor([]);
+      eq('kantor: semua data bawaan ada', baru.length, KANTOR_AWAL.length);
+      const g = gabungKantor([{ id: 'k-kotabaru', kota: 'Diubah', kodeUnit: 'KBC.9999', format3d: 'X' }, { id: 'k-teluk-bayur', kodeUnit: 'KBC.0605', format3d: 'DP1' }, { id: 'buatan', kota: 'Buatan', kodeUnit: 'KBC.7' }]);
+      const cari = (id) => g.find((k) => k.id === id);
+      eq('kantor: data bawaan menang', [cari('k-kotabaru').kota, cari('k-kotabaru').kodeUnit, cari('k-kotabaru').format3d], ['Kotabaru', 'KBC.150504', 'DP100200']);
+      eq('kantor: isian lama untuk yang belum ada di bawaan', [cari('k-teluk-bayur').formatBaSounding, cari('k-teluk-bayur').format3d], ['BA-PFP-X/KBC.0605/', 'DP1']);
+      eq('kantor: buatan pengguna tetap ada', [g.length, cari('buatan').formatBaSampling], [KANTOR_AWAL.length + 1, 'BA-PCB-X/KBC.7/']);
     }
 
     // --- bahasa

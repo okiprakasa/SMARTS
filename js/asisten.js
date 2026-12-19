@@ -99,7 +99,7 @@ const KB = [
   { t: 'Cadangan data', k: ['cadangan', 'backup', 'pulihkan', 'restore', 'pindah hp', 'csv', 'excel', 'ekspor'],
     a: 'Di <b>Setelan › Cadangan Data</b>: <b>Cadangkan</b> membuat file JSON, <b>Pulihkan</b> memasukkannya kembali, dan <b>Ekspor Sounding ke CSV</b> untuk Excel. Bila login, data juga tersimpan di cloud.' },
   { t: 'Menambah pegawai, perusahaan, tangki', k: ['master', 'pegawai', 'petugas', 'perusahaan', 'pengguna jasa', 'tambah data', 'saksi', 'kantor'],
-    a: 'Buka tab <b>Master</b>, pilih jenis data (Pegawai, Perusahaan, Pengguna Jasa, Tangki, Kantor), lalu tekan tombol <b>Tambah</b> di bawah. Profil Anda (petugas utama) diatur di <b>Setelan › Profil Saya</b>.' },
+    a: 'Buka tab <b>Master</b>, pilih jenis data (Petugas BC, Tangki, Perusahaan, Pengguna Jasa), lalu tekan tombol <b>Tambah</b> di bawah. Data kantor sudah tetap dan diperbarui lewat pembaruan aplikasi. Profil Anda (petugas utama) diatur di <b>Setelan › Profil Saya</b>.' },
   { t: 'Dasar peraturan format BA', k: ['peraturan', 'dasar hukum', 'per 11', 'per-11', 'per 24', 'per-24', 'pmk', 'lampiran', 'format ba'],
     a: '• <b>BA Pemeriksaan Fisik sebelum PEB dalam bentuk curah</b>: PER-11/BC/2023 (perubahan PER-08/BC/2020) Lampiran II huruf D.<br>• <b>BA Pengambilan Contoh Barang</b> dan <b>tata cara sampling</b>: PER-24/BC/2024 (mencabut PER-22/BC/2016), format BA di Lampiran angka 3.7, sampling minyak nabati di Lampiran huruf D.<br>• Ekspor umum: PMK 155/PMK.04/2022 dan PER-9/BC/2023.' },
   { t: 'Jenis Barang di BA', k: ['jenis barang', 'nama barang', 'produk', 'identifikasi'],

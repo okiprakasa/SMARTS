@@ -1,7 +1,7 @@
 // SMARTS (Sounding Mobile Apps Report & Sampling) PWA — antarmuka utama.
 import { db, mintaPersisten, STORES, setPencatat } from './db.js';
-import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, POLA_KODE_UNIT, kodeTerkunci, lengkapiKantor } from './seed.js';
-import { svgTangki, panelTabel, catatanViz } from './viz.js';
+import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, gabungKantor } from './seed.js';
+import { svgTangki, panelTabel, tandaViz, catatanViz } from './viz.js';
 import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
 import { BAHASA, bahasa, setBahasa, tr } from './bahasa.js';
@@ -18,7 +18,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.15.0';
+export const APP_VERSION = '2.16.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -65,7 +65,7 @@ const byId = (list, id) => list.find((x) => x.id === id);
 async function loadAll() {
   for (const s of STORES) S[s] = await db.all(s);
   S.pinBa = (await db.kvGet('pinBa')) || null;
-  S.kantor = S.kantor.map(lengkapiKantor);
+  S.kantor = gabungKantor(S.kantor);
   S.sounding.sort((a, b) => (b.waktu || '').localeCompare(a.waktu || '') || b.updatedAt - a.updatedAt);
   S.laporan.sort((a, b) => b.updatedAt - a.updatedAt);
   S.pegawai.sort((a, b) => a.nama.localeCompare(b.nama));
@@ -88,8 +88,9 @@ const tzDefault = () => kantorProfil()?.tz || detectTz();
 function toast(msg, type = '', action) {
   const el = document.createElement('div');
   el.className = 'toast ' + type;
-  el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button>${esc(action.label)}</button>` : ''}`;
-  if (action) el.querySelector('button').onclick = () => { el.remove(); action.fn(); };
+  el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button data-aksi>${esc(action.label)}</button>` : ''}<button class="toast-x" aria-label="Tutup">${I.x}</button>`;
+  el.querySelector('.toast-x').onclick = () => el.remove();
+  if (action) el.querySelector('[data-aksi]').onclick = () => { el.remove(); action.fn(); };
   $('#toast-root').appendChild(el);
   setTimeout(() => el.remove(), action ? 6000 : 2800);
 }
@@ -235,9 +236,9 @@ function calcInput(c) {
 /** Tombol "?" yang membuka penjelasan kolom (isi di js/bantuan.js). */
 const tombolBantu = (k) => `<button type="button" class="bantu" data-bantu="${k}" aria-label="Penjelasan ${esc(BANTUAN[k].j)}">?</button>`;
 
-function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal' } = {}) {
+function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal', ket = false } = {}) {
   const bantu = BANTUAN[k] ? tombolBantu(k) : '';
-  return `<div class="field ${bantu ? 'ada-bantu' : ''}"><label for="f-${k}"><span id="lbl-${k}">${label}</span></label>
+  return `<div class="field ${bantu ? 'ada-bantu' : ''}"><label for="f-${k}"><span>${label}${ket ? `<small class="lbl-ket" id="ket-${k}"></small>` : ''}</span></label>
     <div class="input-unit"><input id="f-${k}" class="input num" inputmode="${mode}" autocomplete="off" enterkeyhint="next"
       data-k="${k}" value="${esc(val)}" placeholder="${esc(ph)}">${unit ? `<span class="unit">${unit}</span>` : ''}</div>
     ${hint ? `<span class="hint" id="hint-${k}">${hint}</span>` : ''}${bantu}</div>`;
@@ -306,12 +307,12 @@ function renderHitung() {
 
     <div class="card">
       <div class="card-title"><h3><span class="step">3</span>Data Tabel Kalibrasi</h3></div>
-      <div class="viz" id="viz"><div class="viz-pic" id="vizSvg"></div><div class="viz-side" id="vizSide"></div></div>
+      <div class="viz" id="viz"><div class="viz-tanda" id="vizTanda"></div><div class="viz-pic" id="vizSvg"></div><div class="viz-side" id="vizSide"></div></div>
       <p class="viz-cap">${catatanViz}</p>
       <div class="grid g2">
-        ${numField('Tabel Kalibrasi', 'v1', c.v1, 'L', { ph: CONTOH.v1 })}
-        <div id="wrapV2">${numField('Tabel Kalibrasi berikutnya', 'v2', c.v2, 'L', { ph: CONTOH.v2 })}</div>
-        <div id="wrapVf">${numField('Tabel Fraksi', 'vFraksi', c.vFraksi, 'L', { ph: CONTOH.vFraksi })}</div>
+        ${numField('Tabel Kalibrasi', 'v1', c.v1, 'L', { ph: CONTOH.v1, ket: true })}
+        <div id="wrapV2">${numField('Tabel Kalibrasi', 'v2', c.v2, 'L', { ph: CONTOH.v2, ket: true })}</div>
+        <div id="wrapVf">${numField('Tabel Fraksi', 'vFraksi', c.vFraksi, 'L', { ph: CONTOH.vFraksi, ket: true })}</div>
         ${numField('Density Cairan', 'density', c.density, 'MT/KL', { ph: CONTOH.density })}
       </div>
     </div>
@@ -361,7 +362,7 @@ function renderHitung() {
     updateCalc();
   };
   $('#selTangki')?.addEventListener('change', (e) => isiDariTangki(e.target.value));
-  $('#vizSide').onclick = (e) => {
+  $('#viz').onclick = (e) => {
     const b = e.target.closest('[data-go]');
     if (b) keKolom(b.dataset.go);
   };
@@ -557,17 +558,16 @@ function updateCalc() {
   $('#avgS').textContent = isNum(r.suhuRata) ? `${fmt(r.suhuRata, S.settings.opts.desSuhu)} °C` : '–';
 
   const tb = r.tabel;
-  const lv1 = $('#lbl-v1'), lv2 = $('#lbl-v2'), lvf = $('#lbl-vFraksi');
+  // keterangan baris tabel selalu di baris kedua label agar kedua kolom sejajar
+  $('#ket-v1').textContent = tb ? `${fraksi ? '' : 'V1 · '}${fmt(tb.cmM, 2)} m` : fraksi ? 'baris cm' : 'V1 · baris bawah';
+  $('#ket-v2').textContent = tb ? `V2 · ${fmt(tb.nextCmM, 2)} m` : 'V2 · baris berikutnya';
+  $('#ket-vFraksi').textContent = tb ? `${fmtRaw(tb.sisaMm)} mm` : 'sisa mm';
   const fVf = $('#f-vFraksi');
   if (tb) {
-    lv1.textContent = `Tabel Kalibrasi (${fmt(tb.cmM, 2)}\u00a0m)`;
-    lv2.textContent = `Tabel Kalibrasi (${fmt(tb.nextCmM, 2)}\u00a0m)`;
-    lvf.textContent = `Tabel Fraksi (${fmtRaw(tb.sisaMm)} mm)`;
     const nol = fraksi && tb.sisaMm === 0;
     fVf.disabled = nol;
     if (nol) fVf.placeholder = '0 (tidak perlu)'; else fVf.placeholder = CONTOH.vFraksi;
   } else {
-    lv1.textContent = 'Tabel Kalibrasi'; lv2.textContent = 'Tabel Kalibrasi berikutnya'; lvf.textContent = 'Tabel Fraksi';
     fVf.disabled = false;
   }
 
@@ -578,6 +578,7 @@ function updateCalc() {
   };
   $('#vizSvg').innerHTML = svgTangki(vz);
   $('#vizSide').innerHTML = panelTabel(vz);
+  $('#vizTanda').innerHTML = tandaViz(vz);
 
   const row = (l, v, f = '') => `<tr><td>${l}${f ? `<span class="formula">${f}</span>` : ''}</td><td>${v}</td></tr>`;
   const n = (v, d = 3, t = false) => (isNum(v) ? fmt(v, d, t) : '–');
@@ -1139,7 +1140,7 @@ function renderLapForm() {
       </div>
       <div class="card">
         <div class="card-title"><h3><span class="step">3</span>BA Pemeriksaan Fisik (BA-PFP)</h3></div>
-        ${terkunci || kantorProfil()?.formatBaSounding ? '' : `<div class="alert info" style="margin:0 0 12px">${I.info}<span>Kode unit kantor ${esc(kantorProfil()?.kota || '')} belum diketahui, jadi nomor diketik manual. Isi sekali di <b>Master › Kantor</b> (mis. <code>KBC.xxxx</code>) agar nomor BA terbit otomatis.</span></div>`}
+        ${terkunci || kantorProfil()?.formatBaSounding ? '' : `<div class="alert info" style="margin:0 0 12px">${I.info}<span>Kode unit kantor ${esc(kantorProfil()?.kota || '')} belum diketahui, jadi nomor diketik manual. Kodenya ditambahkan lewat pembaruan aplikasi.</span></div>`}
         <div class="grid">
           ${fNomor('noBaPfp')}
           <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPfp" value="${esc(L.tglBaPfp)}"></div>
@@ -1598,24 +1599,6 @@ const MASTER = {
     validate: (v) => cekNip(v.nip),
     clean: (v) => ({ ...v, nama: namaCase(v.nama), nip: v.nip.replace(/\D/g, '') }),
   },
-  kantor: {
-    label: 'Kantor', single: 'Kantor',
-    fields: () => [
-      { k: 'kota', l: 'Nama Singkat / Kota', req: true, ph: 'Cth: Kotabaru' },
-      { k: 'kantor', l: 'Nama Kantor (lengkap)', req: true, type: 'textarea', ph: 'KANTOR PENGAWASAN DAN PELAYANAN BEA DAN CUKAI TIPE MADYA PABEAN C …' },
-      { k: 'kanwil', l: 'Nama Kanwil (lengkap)', req: true, type: 'textarea', ph: 'KANTOR WILAYAH DIREKTORAT JENDERAL BEA DAN CUKAI …' },
-      { k: 'lokasiBa', l: 'Tempat Penandatanganan BA', req: true, ph: 'Cth: Kotabaru' },
-      { k: 'kodeUnit', l: 'Kode Unit untuk Nomor BA', ph: 'KBC.xxxx', kunci: (r) => kodeTerkunci(r?.id),
-        hint: (r) => `${kodeTerkunci(r?.id) ? 'Otomatis sesuai kode kantor, tidak dapat diubah.' : 'Kode pada nomor surat dinas kantor Anda; format nomor BA dibentuk otomatis.'} Hasil: BA-PFP-1/${r?.kodeUnit || 'KBC.xxxx'}/${new Date().getFullYear()} dan BA-PCB-1/${r?.kodeUnit || 'KBC.xxxx'}/${new Date().getFullYear()}` },
-      { k: 'format3d', l: 'Awalan Nomor Form 3D (tanpa tahun)', ph: 'DP100200' },
-      { k: 'tz', l: 'Zona Waktu', type: 'select', req: true, options: [['WIB', 'WIB'], ['WITA', 'WITA'], ['WIT', 'WIT']] },
-    ],
-    title: (r) => esc(r.kota),
-    sub: (r) => `${esc(singkatKantor(r.kantor))}<br>${r.kodeUnit ? `${esc(r.kodeUnit)}/${new Date().getFullYear()}` : '<span class="badge badge-tunggu">Kode KBC belum diisi</span>'}`,
-    validate: (v) => (v.kodeUnit && !POLA_KODE_UNIT.test(v.kodeUnit.toUpperCase()) ? 'Kode unit harus seperti KBC.1501 atau KPU.1' : ''),
-    clean: (v) => lengkapiKantor({ ...v, kodeUnit: (v.kodeUnit || '').toUpperCase(), kantor: v.kantor.toUpperCase(), kanwil: v.kanwil.toUpperCase() }),
-    canDelete: (r) => (S.pegawai.some((p) => p.kantorId === r.id) ? 'Kantor masih dipakai oleh data petugas.' : ''),
-  },
   perusahaan: {
     label: 'Perusahaan', single: 'Perusahaan',
     fields: () => [
@@ -1657,15 +1640,15 @@ const MASTER = {
     clean: (v) => ({ ...v, nomor: v.nomor.toUpperCase() }),
   },
 };
-const MASTER_ORDER = ['pegawai', 'kantor', 'perusahaan', 'penggunaJasa', 'tangki'];
+const MASTER_ORDER = ['pegawai', 'tangki', 'perusahaan', 'penggunaJasa'];
 
 function renderMaster() {
-  setTopbar('Data Master', 'Petugas, kantor, perusahaan, pengguna jasa, tangki');
+  setTopbar('Data Master', 'Petugas, tangki, perusahaan, pengguna jasa');
   const t = S.masterTab;
   const m = MASTER[t];
   const list = S[t];
   main().innerHTML = `
-    <div class="seg bungkus" id="segMaster" style="margin-bottom:12px">
+    <div class="seg dua" id="segMaster" style="margin-bottom:12px">
       ${MASTER_ORDER.map((k) => `<button data-t="${k}" class="${k === t ? 'active' : ''}">${MASTER[k].label} (${S[k].length})</button>`).join('')}
     </div>
     ${t === 'tangki' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data tetap tangki (suhu kalibrasi, tinggi meja, koefisien muai) agar tidak perlu diketik ulang.</p>' : ''}
@@ -1828,7 +1811,7 @@ function renderSetelan() {
 
     <div class="card">
       <div class="card-title"><h3>Profil Saya</h3></div>
-      ${p ? `<dl class="kv-mini"><dt>Nama</dt><dd>${esc(p.nama)}</dd><dt>NIP</dt><dd>${esc(nipSpasi(p.nip))}</dd><dt>Pangkat</dt><dd>${esc(pangkatDari(p.gol))} (${esc(p.gol)})</dd><dt>Jabatan</dt><dd>${esc(p.jabatan)}</dd><dt>Kantor</dt><dd>${esc(singkatKantor(k?.kantor))}</dd></dl>` : '<p class="muted">Belum ada profil.</p>'}
+      ${p ? `<dl class="kv-mini"><dt>Nama</dt><dd>${esc(p.nama)}</dd><dt>NIP</dt><dd>${esc(nipSpasi(p.nip))}</dd><dt>Pangkat</dt><dd>${esc(pangkatDari(p.gol))} (${esc(p.gol)})</dd><dt>Jabatan</dt><dd>${esc(p.jabatan)}</dd><dt>Kantor</dt><dd>${esc(singkatKantor(k?.kantor))}</dd>${k?.kodeUnit ? `<dt>Kode nomor</dt><dd>${esc(k.kodeUnit)}/${new Date().getFullYear()}</dd>` : ''}</dl>` : '<p class="muted">Belum ada profil.</p>'}
       <div class="field" style="margin-top:12px"><label>Petugas utama (otomatis dipilih)</label>
         <select class="input" id="selProfil">${S.pegawai.map((x) => opt(x.id, x.nama, st.profilId)).join('')}</select></div>
       ${p ? `<button class="btn sm ghost" id="btnEditProfil" style="margin-top:10px">${I.edit} Ubah data profil</button>` : ''}
@@ -1917,7 +1900,7 @@ function renderSetelan() {
           <li>PMK 112/PMK.03/2022 s.t.d.d. PMK 136/2023: NPWP 16 digit &amp; NITKU</li>
           <li>Standar teknis (karena peraturan tidak mengatur pembulatan): API MPMS 3.1A (tinggi cairan), 7 (suhu), 12.1.1 (volume tangki darat, CTSh 5 desimal). Pembulatan satu kali per tahap, setengah ke atas, adalah aturan SMARTS</li>
         </ul>
-        <p>Selalu cocokkan format BA dengan lampiran peraturan yang berlaku di kantor Anda. Nama kantor, kanwil, dan format nomor dapat diubah di menu Master &gt; Kantor.</p></details>
+        <p>Selalu cocokkan format BA dengan lampiran peraturan yang berlaku di kantor Anda. Data kantor dan format nomor diperbarui lewat pembaruan aplikasi.</p></details>
       <details class="help"><summary>Disclaimer</summary>
         <p>SMARTS adalah alat bantu hitung dan penyusun dokumen, bukan aplikasi resmi Direktorat Jenderal Bea dan Cukai, dan tidak menggantikan sistem resmi DJBC.</p>
         <p>Hasil perhitungan bergantung pada data yang dimasukkan (tinggi cairan, suhu, tabel kalibrasi, density). Petugas tetap bertanggung jawab memeriksa kebenaran data dan hasil sebelum menandatangani dokumen.</p>
@@ -2034,7 +2017,7 @@ function renderOnboarding() {
         <div class="field"><label>Jabatan *</label><input class="input" name="jabatan" list="dlJab" placeholder="Cth: Pemeriksa Bea dan Cukai Ahli Pertama">
           <datalist id="dlJab">${JABATAN_SARAN.map((x) => `<option value="${esc(x)}">`).join('')}</datalist></div>
         <div class="field"><label>Kantor *</label><select class="input" name="kantorId" required><option value="">— Pilih kantor Anda —</option>${opsiKantor('')}</select>
-          <span class="hint">Kantor lain dapat ditambahkan nanti di menu Master &gt; Kantor.</span></div>
+          <span class="hint">Data kantor diperbarui lewat pembaruan aplikasi.</span></div>
         <button class="btn block" type="submit">Mulai Menggunakan</button>
       </form>
     </div>

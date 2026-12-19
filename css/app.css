@@ -17,7 +17,7 @@
   --input: #f7f9fc;
   --shadow: 0 1px 2px rgba(16, 33, 64, .06), 0 4px 16px rgba(16, 33, 64, .06);
   --radius: 14px;
-  --nav-h: 64px;
+  --nav-h: 58px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
   color-scheme: light;
@@ -322,7 +322,7 @@ input[type="datetime-local"].input, input[type="date"].input { min-height: 50px;
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------------------------------------------------------------- toast */
-#toast-root { position: fixed; left: 0; right: 0; top: calc(var(--safe-t) + 66px); z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+#toast-root { position: fixed; left: 0; right: 0; top: calc(var(--safe-t) + 74px); z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
 .toast {
   pointer-events: auto; max-width: 92%; background: #13213a; color: #fff; padding: 11px 16px; border-radius: 12px;
   font-size: 14px; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); animation: drop .22s ease;
@@ -695,3 +695,31 @@ body:has(> .fab) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 92px
 :root[data-theme="dark"] .alert.warn, :root[data-theme="dark"] .banner-edit { color: #f0b45a; }
 :root[data-theme="dark"] .alert.err { color: #ff9aab; }
 :root[data-theme="dark"] .alert.ok { color: #6fd6a3; }
+
+/* ================================================================ v2.16 */
+/* kepala halaman sedikit lebih besar: satu-satunya penunjuk nama halaman karena navigasi bawah hanya ikon */
+.brand-icon { width: 44px; height: 44px; border-radius: 12px; }
+.brand h1 { font-size: 19px; }
+.wordmark { font-size: 13px; }
+:root.maks-400 .brand h1 { font-size: 17.5px; }
+:root.maks-350 .topbar h1 { font-size: 14.5px; }
+:root.maks-350 .brand-icon { width: 38px; height: 38px; }
+.tabbar svg { width: 27px; height: 27px; }
+.tabbar button svg { padding: 6px 22px; border-radius: 20px; }
+
+.toast { padding-right: 8px; }
+.toast > span { flex: 1; }
+.toast .toast-x { flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; margin: -4px 0; }
+
+.lbl-ket { display: block; min-height: 1.45em; font-size: 12.5px; font-weight: 600; color: var(--primary); white-space: nowrap; }
+
+.viz-tanda { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; font-size: 12.5px; color: var(--muted); }
+.viz-tanda button { border: 0; background: none; padding: 6px 0; color: var(--primary); font-weight: 600; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.vz-live { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px; border-radius: 999px; background: var(--card); color: var(--primary); font-weight: 700; }
+.vz-live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: kedip 1.4s ease-in-out infinite; }
+.vz-live.ada::before { background: var(--ok); }
+@keyframes kedip { 50% { opacity: .25; } }
+button.vz-row { width: 100%; border-width: 0 0 0 3px; font: inherit; text-align: left; color: var(--text); cursor: pointer; }
+
+/* Data Master: empat pilihan, dua baris dua kolom */
+.seg.dua { display: grid; grid-template-columns: 1fr 1fr; }

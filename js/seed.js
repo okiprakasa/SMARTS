@@ -1,6 +1,6 @@
 // Data awal kantor DJBC (3 KPU + 104 KPPBC, 20 Kanwil) menurut daftar kantor di
 // https://www.beacukai.go.id/daftar-kantor-bea-cukai (diakses Desember 2026).
-// Semua data dapat diubah/ditambah di menu Master > Kantor.
+// Data kantor tetap: pengguna tidak bisa mengubahnya. Perubahan dilakukan di berkas ini lalu dirilis sebagai versi baru.
 //
 // Format nomor BA dibentuk otomatis dari kode unit kantor: BA-PFP-X/<kode>/<tahun> dan BA-PCB-X/<kode>/<tahun>
 // (X = nomor urut), dan tidak bisa diubah pengguna agar semua petugas sekantor memakai satu urutan nomor.
@@ -54,7 +54,6 @@ const AWALAN_3D = {
   'Pangkalan Bun': 'DP090800', Pantoloan: 'DP110800', Samarinda: 'DP100500', Sampit: 'DP090700', 'Tanjung Emas': 'DP060100', 'Tanjung Perak': 'DP070100',
 };
 
-export const POLA_KODE_UNIT = /^(KBC|KPU)\.\d{1,6}$/;
 const formatBa = (jenis, kode) => (kode ? `BA-${jenis}-X/${kode}/` : '');
 
 const JENIS = {
@@ -166,8 +165,6 @@ export const KANTOR_AWAL = DATA.flatMap(([kanwil, tzKanwil, list]) => list.map((
 }));
 
 const KODE_RESMI = new Map(KANTOR_AWAL.filter((k) => k.kodeUnit).map((k) => [k.id, k.kodeUnit]));
-/** Kode unit kantor bawaan sudah pasti sehingga tidak bisa diubah pengguna. */
-export const kodeTerkunci = (id) => KODE_RESMI.has(id);
 
 /**
  * Lengkapi kode unit & format nomor BA sebuah kantor. Kantor bawaan selalu memakai kode di atas; kantor lain
@@ -177,6 +174,21 @@ export function lengkapiKantor(k) {
   const kode = KODE_RESMI.get(k.id) || k.kodeUnit || /\b(?:KBC|KPU)\.\d{1,6}\b/.exec(k.formatBaSounding || '')?.[0] || '';
   if (!kode) return { ...k, kodeUnit: '' };
   return { ...k, kodeUnit: kode, formatBaSounding: formatBa('PFP', kode), formatBaSampling: formatBa('PCB', kode) };
+}
+
+/**
+ * Daftar kantor yang dipakai aplikasi: data bawaan selalu menang atas salinan di perangkat/cloud. Isian lama pengguna hanya
+ * dipakai untuk yang belum ada di data bawaan (kode unit, awalan Form 3D) dan untuk kantor yang dulu ditambahkan sendiri.
+ */
+export function gabungKantor(tersimpan) {
+  const lama = new Map(tersimpan.map((k) => [k.id, k]));
+  const bawaan = KANTOR_AWAL.map((a) => {
+    const k = lama.get(a.id);
+    lama.delete(a.id);
+    return lengkapiKantor(k ? { ...k, ...a, kodeUnit: a.kodeUnit || k.kodeUnit, formatBaSounding: a.formatBaSounding || k.formatBaSounding || '',
+      formatBaSampling: a.formatBaSampling || k.formatBaSampling || '', format3d: a.format3d || k.format3d || '' } : a);
+  });
+  return [...bawaan, ...[...lama.values()].map(lengkapiKantor)];
 }
 
 /** Versi data kantor bawaan; naikkan jika DATA berubah agar kantor baru ditambahkan ke data pengguna. */

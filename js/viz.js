@@ -112,8 +112,8 @@ export function panelTabel(d) {
   const fraksi = d.metode === 'fraksi';
   const vol = (v) => (isNum(v) ? `${fmt(v, 3, true)} L` : '<i>isi di bawah</i>');
   const eq = `<div class="vz-eq">
-      <div class="vz-row vz-a"><span>Bacaan rata-rata</span><b>${isNum(d.tinggiRata) ? fmt(d.tinggiRata, d.desTinggi || 0) : '–'} mm</b></div>
-      <div class="vz-row vz-b"><span>+ Tinggi meja ukur</span><b>${n0(d.meja)} mm</b></div>
+      <button type="button" class="vz-row vz-a" data-go="t.0"><span>Bacaan rata-rata</span><b>${isNum(d.tinggiRata) ? fmt(d.tinggiRata, d.desTinggi || 0) : '–'} mm</b></button>
+      <button type="button" class="vz-row vz-b" data-go="tinggiMeja"><span>+ Tinggi meja ukur</span><b>${n0(d.meja)} mm</b></button>
       <div class="vz-row vz-c"><span>= Tinggi terkoreksi</span><b>${isNum(d.terkoreksi) ? fmt(d.terkoreksi / 1000, 3) : '–'} m</b></div>
     </div>`;
   if (!tb) {
@@ -128,6 +128,13 @@ export function panelTabel(d) {
        <button type="button" class="vz-trow" data-go="v2"><span>V2 · <b>${fmt(tb.nextCmM, 2)} m</b></span><span>${vol(d.v2)}</span></button>`;
   return `${eq}
     <div class="vz-tab"><div class="vz-tab-h">Baca di tabel kalibrasi</div>${rows}</div>`;
+}
+
+/** Penanda di atas gambar: gambar ini hidup, dan apakah yang tampil masih contoh atau sudah sesuai isian. */
+export function tandaViz(d) {
+  return isNum(d.terkoreksi) && d.terkoreksi > 0
+    ? '<span class="vz-live ada">Gambar interaktif</span><span>Sesuai isian Anda</span>'
+    : '<span class="vz-live">Gambar interaktif</span><button type="button" data-go="t.0">Isi tinggi cairan, gambar ikut berubah</button>';
 }
 
 export const catatanViz = 'Pita ukur dibaca dari <b>meja ukur</b> (datum plate), sedangkan tabel kalibrasi dihitung dari <b>dasar tangki</b>; karena itu tinggi meja ditambahkan. Suhu diukur di 3 titik: atas, tengah, bawah.';

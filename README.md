@@ -6,8 +6,12 @@ Menghitung barang curah dalam tangki timbun dan langsung menghasilkan:
 
 - **Laporan Hitung Barang Curah** (per sounding, dengan QR verifikasi keaslian: tautan `lihat.html?v=KODE`
   yang dicek ke server dan bisa dibuka siapa saja tanpa akun; lihat FIREBASE.md)
-- **BA Pemeriksaan Fisik sebelum Pengajuan PEB dalam Bentuk Curah** (+ lembar lanjutan untuk >1 tangki)
-- **BA Pengambilan Contoh Barang**
+- **BA Pemeriksaan Fisik sebelum Pengajuan PEB dalam Bentuk Curah** (+ lembar lanjutan untuk >1 tangki),
+  format PER-11/BC/2023 Lampiran II huruf D
+- **BA Pengambilan Contoh Barang**, format PER-24/BC/2024 Lampiran angka 3.7
+
+Panduan memuat **Asisten SMARTS**: tanya-jawab berbasis kata kunci (js/asisten.js) yang bekerja offline,
+tanpa layanan AI. Tambah/ubah jawaban di larik `KB` pada berkas itu.
 
 Berjalan 100% offline setelah dibuka sekali, bisa dipasang di Android & iPhone, tanpa server/backend.
 Semua data tersimpan di perangkat (IndexedDB); gunakan menu **Setelan → Cadangkan** secara berkala.

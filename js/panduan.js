@@ -1,5 +1,6 @@
 // Halaman Panduan: pengenalan sounding & cara memakai aplikasi.
 import { svgTangki } from './viz.js';
+import { htmlAsisten } from './asisten.js';
 
 const sec = (id, judul, isi, buka = false) =>
   `<details class="acc" id="pd-${id}" ${buka ? 'open' : ''}><summary>${judul}</summary><div class="acc-body">${isi}</div></details>`;
@@ -14,6 +15,8 @@ export function htmlPanduan() {
       <p class="small muted">Pelajari dasar sounding tangki timbun dan cara membuat Laporan Hitung serta BA langsung dari HP. Ketuk setiap judul untuk membuka.</p>
     </div>
   </div>
+
+  ${htmlAsisten()}
 
   ${sec('apa', '1. Apa itu sounding?', `
     <p><b>Sounding</b> adalah pengukuran tinggi cairan di dalam tangki timbun menggunakan <b>pita ukur</b> (sounding tape) berbandul.

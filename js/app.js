@@ -3,6 +3,7 @@ import { db, mintaPersisten, STORES } from './db.js';
 import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI } from './seed.js';
 import { svgTangki, panelTabel, catatanViz } from './viz.js';
 import { htmlPanduan } from './panduan.js';
+import { pasangAsisten } from './asisten.js';
 import * as sync from './sync.js';
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile } from './reports.js';
@@ -13,7 +14,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.6.0';
+export const APP_VERSION = '2.7.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -161,12 +162,22 @@ function go(tab, { keepView = false } = {}) {
   main().classList.remove('with-result');
   $$('.fab, .resultbar').forEach((e) => e.remove());
   ({ hitung: renderHitung, data: renderData, master: renderMaster, setelan: renderSetelan })[tab]();
+  animasiMasuk();
   window.scrollTo({ top: 0 });
 }
 $('#tabbar').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-tab]');
-  if (b) go(b.dataset.tab);
+  if (!b) return;
+  if (b.dataset.tab !== S.tab) navigator.vibrate?.(8);
+  go(b.dataset.tab);
 });
+/** Efek masuk halus saat isi halaman berganti (terasa seperti aplikasi). */
+function animasiMasuk() {
+  const m = main();
+  m.classList.remove('masuk');
+  void m.offsetWidth;
+  m.classList.add('masuk');
+}
 
 // ================================================================== HITUNG
 const CALC_KEY = 'calcDraft';
@@ -1395,7 +1406,7 @@ function renderSetelan() {
 function renderOnboarding() {
   S.diOnboarding = true;
   $('#tabbar').classList.add('hidden');
-  setTopbar('SMARTS', 'Selamat datang');
+  setTopbar('Selamat datang', '');
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Selamat Datang</h2>
       <p>Hitung muatan barang curah dari hasil sounding tangki dan terbitkan Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh — tanpa internet.</p></div>
@@ -1461,6 +1472,8 @@ function bukaPanduan() {
   setTopbar('Panduan', 'Sounding & cara memakai aplikasi',
     `<button class="icon-btn" id="btnBack" aria-label="Kembali">${I.back}</button>`);
   main().innerHTML = htmlPanduan();
+  pasangAsisten(main());
+  animasiMasuk();
   window.scrollTo({ top: 0 });
   $('#btnBack').onclick = () => go(dari);
   if (!S.settings.panduanDilihat) saveSettings({ panduanDilihat: true });
@@ -1594,7 +1607,7 @@ function sembunyikanNavigasi() {
 
 function renderMemuat(teks) {
   sembunyikanNavigasi();
-  setTopbar('SMARTS', teks);
+  setTopbar(teks, '');
   main().innerHTML = `<div class="loading"><div class="spinner"></div><p>${esc(teks)}</p></div>`;
 }
 
@@ -1604,7 +1617,7 @@ const cekPassword = (pw) => (pw.length < 8 ? 'Password minimal 8 karakter.'
 function renderLogin(mode = 'masuk', pesan = '') {
   sembunyikanNavigasi();
   const daftar = mode === 'daftar';
-  setTopbar('SMARTS', 'Sounding Mobile Apps Report & Sampling');
+  setTopbar('Sounding Mobile Apps Report & Sampling', '');
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
       <p>Data sounding dan laporan Anda tersimpan aman di cloud dan tersinkron di semua perangkat. Tetap bisa dipakai offline.</p></div>
@@ -1659,7 +1672,7 @@ function renderLogin(mode = 'masuk', pesan = '') {
 
 function renderVerifikasi(user) {
   sembunyikanNavigasi();
-  setTopbar('SMARTS', 'Verifikasi email');
+  setTopbar('Verifikasi email', '');
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Verifikasi Email</h2>
       <p>Kami mengirim tautan verifikasi ke <b>${esc(user.email)}</b>. Buka email tersebut (cek juga folder <b>Spam</b>), ketuk tautannya, lalu kembali ke sini.</p></div>
@@ -1692,7 +1705,7 @@ function renderVerifikasi(user) {
 
 function renderDitolak() {
   sembunyikanNavigasi();
-  setTopbar('SMARTS', 'Akses ditolak server');
+  setTopbar('Akses ditolak server', '');
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2 id="dtJudul">Memeriksa Akses…</h2>
       <p id="dtTeks">Akun <b>${esc(S.akun?.email || '')}</b> ditolak saat mengakses database. Sedang mencari penyebabnya…</p></div>
@@ -1894,7 +1907,16 @@ function daftarSW() {
   });
 }
 
+function tutupSplash() {
+  const sp = document.getElementById('splash');
+  if (!sp) return;
+  sp.classList.add('pergi');
+  setTimeout(() => sp.remove(), 350);
+}
+
 async function boot() {
+  const t0 = Date.now();
+  setTimeout(tutupSplash, 4000); // pengaman bila ada yang macet
   try {
     const stored = await db.kvGet('settings');
     S.settings = { ...DEFAULT_SETTINGS, ...(stored || {}), opts: { ...DEFAULT_SETTINGS.opts, ...(stored?.opts || {}) } };
@@ -1914,7 +1936,9 @@ async function boot() {
     if (S.editId && !byId(S.sounding, S.editId)) S.editId = null;
     if (sync.aktif()) await bootAkun();
     else lanjutApp();
+    setTimeout(tutupSplash, Math.max(0, 600 - (Date.now() - t0)));
   } catch (e) {
+    tutupSplash();
     console.error(e);
     main().innerHTML = `<div class="alert err">Gagal memuat penyimpanan lokal: ${esc(e.message)}. Pastikan browser tidak dalam mode privat.</div>`;
   }

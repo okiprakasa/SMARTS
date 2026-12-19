@@ -18,16 +18,37 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Bila Chrome Android memakai "Situs desktop", meta viewport diabaikan dan halaman tampil 980px lalu mengecil.
+    // Perbesar kembali agar lebar aplikasi = lebar layar HP.
+    (function () {
+      var d = document.documentElement;
+      function pas() {
+        d.style.zoom = '';
+        var lebar = screen.width;
+        if (matchMedia('(pointer: coarse)').matches && lebar < 900 && innerWidth > lebar * 1.25) d.style.zoom = (innerWidth / lebar).toFixed(3);
+      }
+      pas();
+      addEventListener('resize', pas);
+    })();
+  </script>
 </head>
 <body>
+  <div id="splash" aria-hidden="true">
+    <img src="icons/logo.svg" alt="">
+    <div class="wordmark">SMARTS</div>
+    <p>Sounding Mobile Apps Report &amp; Sampling</p>
+  </div>
+  <script>setTimeout(function () { var s = document.getElementById('splash'); if (s) s.remove(); }, 6000);</script>
   <div id="app">
     <header class="topbar">
       <div class="topbar-inner">
         <div class="brand">
-          <img src="icons/icon-192.png" alt="" class="brand-icon">
+          <img src="icons/logo.svg" alt="" class="brand-icon">
           <div>
-            <h1 id="title">SMARTS</h1>
-            <p id="subtitle" class="muted">Sounding Mobile Apps Report &amp; Sampling</p>
+            <div class="wordmark">SMARTS</div>
+            <h1 id="title">Sounding Mobile Apps Report &amp; Sampling</h1>
+            <p id="subtitle" class="muted"></p>
           </div>
         </div>
         <div id="topbar-actions"></div>

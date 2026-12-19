@@ -377,7 +377,7 @@ function halamanBaSampling(doc, r) {
   const pr = s0.perusahaan || {};
   let y = 70;
   const cx = doc.W / 2;
-  doc.text('BERITA ACARA PENGAMBILAN CONTOH BARANG', cx, y, { size: 11, font: 'bold', align: 'center' });
+  doc.text('BERITA ACARA PENGAMBILAN CONTOH BARANG', cx, y, { size: 11, font: 'bold', align: 'center', underline: true });
   doc.text(`NOMOR: ${String(r.noBaPcb || '').toUpperCase()}`, cx, y + 14, { size: F, align: 'center' });
   y += 50;
 
@@ -406,7 +406,7 @@ function halamanBaSampling(doc, r) {
   const saksi = [{ nama: pj.nama, perusahaan: pr.nama, jabatan: pj.jabatan }];
   if (r.saksi2) saksi.push(r.saksi2);
   saksi.forEach((sk, i) => {
-    doc.text('(Importir/eksportir/kuasanya*)', x1 - 140, y, { size: F });
+    doc.text('(importir/eksportir/kuasanya*)', x1 - 140, y, { size: F });
     y = kv(doc, [
       { n: `${i + 1}.`, l: 'Nama', v: sk.nama },
       { n: '', l: 'Perusahaan', v: sk.perusahaan },
@@ -417,33 +417,28 @@ function halamanBaSampling(doc, r) {
   // "Berdasarkan instruksi pemeriksaan nomor : - atas PIB/PEB/dokumen form 3d nomor ..."
   y += 4;
   const segs = [
-    { t: `Berdasarkan instruksi pemeriksaan nomor : ${String(r.noInstruksi || '').trim() || '-'}   atas ` },
+    { t: `Berdasarkan instruksi pemeriksaan nomor: ${String(r.noInstruksi || '').trim() || '-'} atas ` },
     { t: 'PIB', strike: true }, { t: '/' }, { t: 'PEB', strike: true },
-    { t: `/dokumen form 3d nomor ${r.form3d} telah melakukan pengambilan Contoh Barang yang ditimbun di ${s0.lokasi} berupa :` },
+    { t: `/dokumen form 3d nomor ${r.form3d} telah melakukan pengambilan contoh barang yang ditimbun di ${s0.lokasi} berupa:` },
   ];
   y = runsWrap(doc, segs, x0, y, x1 - x0);
   doc.text(`a. ${r.produk}`, x0 + 12, y, { size: F });
   y += LD;
   y = para(doc, `Yang selanjutnya dikemas dalam ${String(r.jumlahContoh || '').replace(/\.$/, '')}.`, x0, y, x1 - x0) + 10;
-  y = para(doc, 'Demikian berita acara pengambilan Contoh Barang ini dibuat dengan sebenar-benarnya dengan mengingat sumpah jabatan.', x0, y, x1 - x0) + 26;
+  y = para(doc, 'Demikian berita acara pengambilan contoh barang ini dibuat dengan sebenar-benarnya dengan mengingat sumpah jabatan.', x0, y, x1 - x0) + 26;
 
   // tanda tangan
   const xL = x0, xR = doc.W / 2 + 20;
-  doc.text('Yang menyaksikan', xL, y, { size: F });
-  doc.text('Yang mengambil Contoh Barang', xR, y, { size: F });
+  // format PER-24/BC/2024 Lampiran angka 3.7: hanya nomor urut & nama
+  doc.text('Yang menyaksikan,', xL, y, { size: F });
+  doc.text('Yang mengambil contoh barang,', xR, y, { size: F });
   let yl = y + 52, yr = y + 52;
   saksi.forEach((sk, i) => {
     doc.text(`${i + 1}. ${sk.nama || ''}`, xL, yl, { size: F });
-    // jabatan & perusahaan saksi di bawah nama (setara NIP pada petugas)
-    let yy = yl + LD;
-    for (const baris of [sk.jabatan, sk.perusahaan].filter(Boolean)) {
-      for (const ln of wrap(baris, xR - xL - 30, F)) { doc.text(ln, xL + 12, yy, { size: F }); yy += LD; }
-    }
-    yl = Math.max(yl + 60, yy + 22);
+    yl += 60;
   });
   petugas.forEach((p, i) => {
     doc.text(`${i + 1}. ${p.nama}`, xR, yr, { size: F });
-    doc.text(`NIP ${nipSpasi(p.nip)}`, xR + 12, yr + LD, { size: F });
     yr += 60;
   });
   doc.text('*) coret yang tidak perlu', x0, Math.max(yl, yr) + 10, { size: 8, font: 'italic' });

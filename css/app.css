@@ -438,8 +438,8 @@ path.vz-outline[fill] { fill-opacity: 1; }
 .inst-bawah .inst-chip { box-shadow: none; background: transparent; border-style: dashed; }
 .card .inst-chip-wrap { margin: 0; }
 .card .inst-chip { box-shadow: none; }
-.langkah { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-.langkah li { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.55; }
+ol.langkah { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+ol.langkah li { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.55; }
 .lk-no { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; font-size: 13px;
   display: grid; place-items: center; margin-top: 1px; }
 :root[data-theme="dark"] .lk-no { color: #0b1424; }
@@ -1273,11 +1273,6 @@ main { touch-action: pan-y pinch-zoom; }
 :root[data-theme="dark"] .ba-angka em, :root[data-theme="dark"] .ba-pilih b em { color: #f0a45a; }
 .ba-unit { color: var(--muted); font-weight: 600; }
 .ba-kira { padding: 1px 8px; border-radius: 999px; background: var(--card); color: var(--muted); font-size: 12px; font-weight: 600; }
-.ba-kosong { justify-content: space-between; color: var(--muted); }
-.ba-tanda { display: inline-flex; gap: 6px; }
-.ba-tanda > span { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px 1px 4px; border-radius: 999px; background: var(--card); font-size: 12px; font-weight: 600; white-space: nowrap; }
-.ba-tanda b { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 6px; background: var(--primary); color: var(--card); font-size: 15px; line-height: 0; padding-bottom: 5px; box-sizing: border-box; }
-.ba-tanda > span:last-child b { background: #d0661a; }
 .ba-salah { color: var(--danger); font-weight: 600; }
 .ba-saran { color: var(--muted); align-items: center; }
 .ba-saran button, .ba-pilih button { border: 0; font: inherit; cursor: pointer; }
@@ -1292,7 +1287,6 @@ main { touch-action: pan-y pinch-zoom; }
 @keyframes ba-goyang { 0%, 100% { transform: none; } 30% { transform: translateX(-3px); } 60% { transform: translateX(3px); } }
 @media (prefers-reduced-motion: reduce) { .ba-ragu { animation: none; } .baca-angka { transition: none; } }
 .lap .baca-angka { padding: 7px 8px; }
-.lap .ba-kosong .ba-tanda { flex-wrap: wrap; }
 
 /* kartu Data Master */
 .mk { padding-top: 14px; }
@@ -1447,8 +1441,8 @@ main { touch-action: pan-y pinch-zoom; }
 .subtab i { width: 44px; height: 44px; }
 
 /* v3.5.2 — Kalkulator lebih tenang: kartu langkah tidak menempel, satu warna aksen saja.
-   (.langkah di atas juga dipakai daftar langkah Panduan dengan margin:0, jadi jarak kartu dipulihkan di sini) */
-.card.langkah { margin-bottom: 12px; }
+   (daftar langkah Panduan memakai ol.langkah, jangan ditulis .langkah saja: padding:0-nya ikut mengenai kartu ini) */
+.card.langkah { display: grid; gap: 14px; margin-bottom: 12px; }
 .card:is(.k-sounding, .k-alat, .k-barang, .k-sampling, .k-mutu, .k-dokumen) { --w: var(--primary); }
 .card:is(.k-sounding, .k-alat, .k-barang, .k-sampling, .k-mutu, .k-dokumen) .card-title .ik { background: var(--bg); color: var(--muted); }
 .langkah:not(.tutup) .card-title .ik { background: var(--primary-soft); color: var(--primary); }
@@ -1540,3 +1534,20 @@ main { touch-action: pan-y pinch-zoom; }
 :root.tinggi-700 .btn.btn-google { min-height: 46px; padding-top: 8px; padding-bottom: 8px; }
 .saran-google { padding-left: 20px; margin: 8px 0 0; }
 .saran-google li + li { margin-top: 6px; }
+
+/* v3.7.2 — Kalkulator: satu kalimat titik & koma, dan tampilan ringkas (main.ringkas) tanpa teks petunjuk.
+   Peringatan (.awas, #alerts), pilihan angka yang meragukan, dan hasil tetap tampil. */
+.atur-ringkas { margin: 0 2px 12px; }
+.atur-ringkas .switch { font-size: 14.5px; font-weight: 600; }
+.atur-ringkas .switch input { display: block; position: absolute; opacity: 0; pointer-events: none; }
+.atur-ringkas .switch input:focus-visible + .track { outline: 2px solid var(--primary); outline-offset: 2px; }
+.atur-ringkas p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.atur-ringkas p b { color: var(--text); }
+.baca-angka:empty { display: none; }
+main.ringkas :is(.petunjuk, .bantu, .pd-ajak, #btnContoh, .judul-langkah small, .hint:not(.awas)) { display: none; }
+main.ringkas .baca-angka:not(:has(.ba-ragu, .ba-salah, .ba-saran)) { display: none; }
+main.ringkas .card { gap: 10px; } :root main.ringkas .card { padding-top: 12px; padding-bottom: 12px; }
+main.ringkas .ada-bantu > label { padding-right: 0; }
+main.ringkas .dens-pilih button { align-content: center; }
+.dens-pilih button::after { box-sizing: border-box; }
+main.ringkas .dens-pilih button::after { top: calc(50% - 9px); }

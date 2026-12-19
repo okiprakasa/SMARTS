@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.7.2', tgl: '2026-12-20', poin: [
+    'Baru: sakelar Tampilan ringkas di Kalkulator, untuk yang sudah terbiasa. Teks petunjuk dan tombol ? disembunyikan; peringatan dan hasil tetap tampil. Pilihannya diingat di perangkat ini.',
+    'Aturan titik dan koma kini cukup satu kalimat di atas Kalkulator yang berlaku untuk semua kotak angka, tidak lagi muncul di setiap kotak.',
+    'Rincian Perhitungan di Kalkulator kini tertutup sejak awal. Ketuk Tampilkan untuk melihatnya.',
+    'Perbaikan: di layar lebar (komputer atau tablet), isi kartu langkah di Kalkulator tidak lagi menempel ke pinggir kartu.',
+  ] },
   { v: '3.7.1', tgl: '2026-12-20', poin: [
     'Akun Umum kini bisa mendaftar dan masuk dengan Google, tanpa password dan tanpa kode verifikasi. Akun Pegawai tetap memakai email dinas dan password.',
     'Halaman Daftar: pilihan Pegawai dan Umum kini berupa dua kartu berikon yang langsung menjelaskan syarat email dan fiturnya, sehingga tidak lagi mirip tombol Masuk dan Daftar.',

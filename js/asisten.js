@@ -10,6 +10,8 @@ const KB = [
     a: 'Di tab <b>Hitung</b>, ketuk <b>Isi Data Contoh</b>. Semua kolom terisi dan hasilnya langsung tampil. Data latihan <b>tidak bisa disimpan</b>, jadi tidak tercampur dengan data resmi. Ketuk <b>Selesai</b> untuk kembali; isian Anda sebelumnya dipulihkan.' },
   { t: 'Daftar periksa lapangan', k: ['daftar periksa', 'checklist', 'ceklis', 'persiapan', 'peralatan', 'alat yang dibawa', 'sebelum sounding'], s: 'lapangan',
     a: 'Di tab <b>Hitung</b>, ketuk <b>Daftar Periksa</b>: persiapan sebelum naik, pengukuran di atas tangki, dan langkah setelah turun. Centangnya tersimpan di HP; ketuk <b>Mulai ulang</b> untuk tangki berikutnya.' },
+  { t: 'Tampilan ringkas Kalkulator', k: ['tampilan ringkas', 'versi ringkas', 'ringkas', 'sembunyikan petunjuk', 'hilangkan petunjuk', 'tanpa panduan'],
+    a: 'Di tab <b>Hitung</b>, nyalakan <b>Tampilan ringkas</b> di bagian atas. Teks petunjuk dan tombol <b>?</b> disembunyikan, sedangkan peringatan dan hasil tetap tampil. Matikan lagi bila perlu panduan.' },
   { t: 'Titik ribuan saat mengetik angka', k: ['titik ribuan', 'pemisah ribuan', 'ketik angka', 'koma atau titik', 'salah baca angka'],
     a: 'Ketik angka <b>tanpa titik ribuan</b>, misalnya <b>12345</b>. Koma dipakai untuk desimal. Satu titik seperti 12.345 terbaca sebagai 12,345, dan aplikasi memberi peringatan.' },
   { t: 'Simplo, duplo, triplo itu apa?', k: ['simplo', 'duplo', 'triplo', 'tiga kali', '3 kali', 'rata rata tinggi'], s: 'apa',

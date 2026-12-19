@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.7.2': [
+    'New: a Compact view switch in the Calculator for experienced users. Hint text and ? buttons are hidden; warnings and results stay visible. The choice is remembered on this device.',
+    'The dot and comma rule is now a single sentence at the top of the Calculator that applies to every number box, instead of appearing in each box.',
+    'Calculation Details in the Calculator now start hidden. Tap Show to see them.',
+    'Fixed: on wide screens (computer or tablet), the contents of the Calculator step cards no longer stick to the card edges.',
+  ],
   '3.7.1': [
     'Public accounts can now sign up and sign in with Google, with no password and no verification code. Employee accounts still use a work email and password.',
     'Sign up screen: Employee and Public are now two cards with icons that show the email required and the features included, so they no longer look like the Sign in and Sign up buttons.',

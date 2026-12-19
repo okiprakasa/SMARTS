@@ -97,6 +97,7 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Yang ingin diubah | Letaknya |
 |---|---|
 | Kalkulator | app.js `renderHitung`, `updateCalc`, `bukaSimpanSounding`, `simpanSounding`; rumus di calc.js |
+| Tampilan ringkas Kalkulator | `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
 | Kartu & daftar Sounding / Laporan BA | app.js `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
 | Data Master (petugas, tangki, perusahaan, pengguna jasa) | app.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
 | Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB | app.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan` |

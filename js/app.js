@@ -30,7 +30,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.7.1';
+export const APP_VERSION = '3.7.2';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -90,7 +90,7 @@ const S = {
   settings: { ...DEFAULT_SETTINGS },
   kantor: [], pegawai: [], perusahaan: [], penggunaJasa: [], tangki: [], sounding: [], laporan: [],
   tab: 'hitung', dataTab: 'sounding', masterTab: 'pegawai', panduanTab: 'panduan', q: '', qMaster: '',
-  calc: null, editId: null, view: null, lap: null, installEvt: null, showDetail: true,
+  calc: null, editId: null, view: null, lap: null, installEvt: null, showDetail: false,
 };
 // Jenis Barang disimpan di setelan tersinkron (daftarnya kecil); dibaca seperti data master lain lewat S.jenisBarang.
 Object.defineProperty(S, 'jenisBarang', { get: () => [...((!umum() && S.settings?.jenisBarang) || [])].sort((a, b) => a.nama.localeCompare(b.nama)) });
@@ -331,7 +331,7 @@ function go(tab, { keepView = false, arah } = {}) {
   $('#tabbar').classList.remove('hidden');
   $('#tabbar').classList.toggle('umum', umum());
   $('#tabbar').style.setProperty('--tab', urutTab().indexOf(tab));
-  main().classList.remove('with-result');
+  main().classList.remove('with-result', 'ringkas');
   $$('.fab, .resultbar').forEach((e) => e.remove());
   ({ hitung: renderHitung, data: renderData, panduan: renderPanduan, setelan: renderSetelan })[tab]();
   animasiMasuk(main(), geser);
@@ -456,6 +456,10 @@ function renderHitung() {
       <button type="button" class="btn sm ghost" id="btnPeriksa">${I.check} Daftar Periksa</button>
       ${c.contoh || editing ? '' : `<button type="button" class="btn sm ghost" id="btnContoh">${I.flask} Isi Data Contoh</button>`}
     </div>
+    <div class="atur-ringkas">
+      <label class="switch"><span>Tampilan ringkas</span><input type="checkbox" role="switch" id="swRingkas" ${S.settings.kalkRingkas ? 'checked' : ''}><span class="track"></span></label>
+      <p class="petunjuk">Di semua kotak angka, <b>koma</b> untuk desimal dan <b>titik</b> untuk ribuan. Contoh: <b>12.345,67</b></p>
+    </div>
 
     <div class="card k-dokumen">
       <div class="card-title"><h3><i class="ik">${I.table}</i>Metode Tabel</h3>${tombolBantu('metode')}</div>
@@ -463,7 +467,7 @@ function renderHitung() {
         <button data-m="interpolasi" class="${c.metode === 'interpolasi' ? 'active' : ''}">Interpolasi</button>
         <button data-m="fraksi" class="${c.metode === 'fraksi' ? 'active' : ''}">Fraksi</button>
       </div>
-      <p class="tiny muted" style="margin:8px 2px 0" id="metodeHint"></p>
+      <p class="tiny muted petunjuk" style="margin:8px 2px 0" id="metodeHint"></p>
     </div>
 
     <div class="card k-sounding langkah" data-l="1">
@@ -503,7 +507,7 @@ function renderHitung() {
       <div class="card-title lk-kepala" role="button" tabindex="0" aria-expanded="true"><h3><i class="ik">${I.tinggi}</i><span class="judul-langkah"><small>Langkah 3 dari 4</small><span>Data Tabel Kalibrasi</span><em class="lk-ringkas" id="lkRingkas3" data-tetap></em></span></h3><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <details class="viz-lipat" id="vizLipat" ${localStorage.getItem('vizBuka') === '1' ? 'open' : ''}><summary>${I.tinggi}<span>Baris mana yang dibaca di tabel?</span><b class="num" id="vizRingkas" data-tetap></b></summary>
       <div class="viz" id="viz"><div class="viz-tanda" id="vizTanda"></div><div class="viz-pic" id="vizSvg"></div><div class="viz-side" id="vizSide"></div></div>
-      <p class="viz-cap">${catatanViz}</p></details>
+      <p class="viz-cap petunjuk">${catatanViz}</p></details>
       <div class="grid g2 sejajar">
         ${numField('Tabel Kalibrasi', 'v1', c.v1, 'L', { ph: CONTOH.v1, ket: true, baca: true })}
         <div id="wrapV2">${numField('Tabel Kalibrasi', 'v2', c.v2, 'L', { ph: CONTOH.v2, ket: true, baca: true })}</div>
@@ -513,10 +517,10 @@ function renderHitung() {
 
     <div class="card dens k-sampling langkah" data-l="4">
       <div class="card-title lk-kepala" role="button" tabindex="0" aria-expanded="true"><h3><i class="ik">${I.flask}</i><span class="judul-langkah"><small>Langkah 4 dari 4</small><span>Density Cairan</span><em class="lk-ringkas" id="lkRingkas4" data-tetap></em></span></h3>${tombolBantu('density')}<i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
-      <p class="dens-tanya" id="densTanya">Density yang Anda punya diukur pada suhu berapa?</p>
+      <p class="dens-tanya petunjuk" id="densTanya">Density yang Anda punya diukur pada suhu berapa?</p>
       <div class="dens-pilih" id="densPilih" role="radiogroup" aria-labelledby="densTanya">
-        <button type="button" role="radio" data-d="cairan"><b>Suhu cairan</b><span id="densSuhu"></span></button>
-        <button type="button" role="radio" data-d="lab"><b>Suhu lain</b><span>Misalnya 15 °C dari laboratorium</span></button>
+        <button type="button" role="radio" data-d="cairan"><b>Suhu cairan</b><span id="densSuhu" class="petunjuk"></span></button>
+        <button type="button" role="radio" data-d="lab"><b>Suhu lain</b><span class="petunjuk">Misalnya 15 °C dari laboratorium</span></button>
       </div>
       <div id="densCairan">${numField('Density pada suhu cairan', 'density', c.density, 'MT/KL', { ph: CONTOH.density, baca: true }).replace(tombolBantu('density'), '').replace('ada-bantu', '')}</div>
       <div id="densLab">
@@ -529,7 +533,7 @@ function renderHitung() {
         <div class="dens-alur" id="densAlur" aria-live="polite"></div>
       </div>
       ${S.jenisBarang.some((j) => isNum(parseNum(j.densMin))) ? `<div class="dens-banding" id="densBanding">
-        <div class="db-kepala"><b>Bandingkan dengan</b><span class="tiny muted">hanya pembanding, tidak mengubah hitungan</span></div>
+        <div class="db-kepala"><b>Bandingkan dengan</b><span class="tiny muted petunjuk">hanya pembanding, tidak mengubah hitungan</span></div>
         <div class="db-pilih" role="radiogroup">${S.jenisBarang.filter((j) => isNum(parseNum(j.densMin))).map((j) => `<button type="button" role="radio" data-j="${j.id}" data-tetap>${esc(j.nama)}</button>`).join('')}</div>
         <div class="db-hasil" id="densBandingHasil" aria-live="polite"></div></div>` : ''}
     </div>
@@ -542,6 +546,7 @@ function renderHitung() {
     </div>`;
 
   main().classList.add('with-result');
+  main().classList.toggle('ringkas', !!S.settings.kalkRingkas);
   $$('.resultbar').forEach((e) => e.remove());
   const bar = document.createElement('div');
   bar.className = 'resultbar';
@@ -632,6 +637,8 @@ function renderHitung() {
   pasangPembacaAngka(main(), () => S.tab === 'hitung' && !S.view);
   $('#btnContohSelesai')?.addEventListener('click', selesaiContoh);
   $('#btnPeriksa').onclick = bukaPeriksa;
+  // petunjuk disembunyikan lewat CSS (main.ringkas), jadi isian dan langkah yang diciutkan tidak berubah
+  $('#swRingkas').onchange = (e) => { main().classList.toggle('ringkas', e.target.checked); saveSettings({ kalkRingkas: e.target.checked }); };
   $('#btnReset').onclick = async () => {
     if (S.calc.contoh) { selesaiContoh(); return; }
     if (await confirmBox('Kosongkan semua isian kalkulator?', { ok: 'Kosongkan' })) {
@@ -3111,7 +3118,7 @@ function renderInstallBanner() {
 function sembunyikanNavigasi() {
   $('#tabbar').classList.add('hidden');
   $$('.fab, .resultbar').forEach((e) => e.remove());
-  main().classList.remove('with-result');
+  main().classList.remove('with-result', 'ringkas');
 }
 
 function renderMemuat(teks) {
@@ -4025,7 +4032,7 @@ async function hapusDataLokal() {
   await db.kvDel('tunda');
   await db.kvDel('tundaNotif');
   hapusSemuaDraf();
-  S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat };
+  S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat, kalkRingkas: S.settings.kalkRingkas };
   await db.kvSet('settings', S.settings);
   for (const k of KANTOR_AWAL) await db.put('kantor', k, { sentuh: false });
   await loadAll();

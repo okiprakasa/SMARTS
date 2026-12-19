@@ -1509,3 +1509,34 @@ main { touch-action: pan-y pinch-zoom; }
 .badge.green { background: var(--ok-soft, #e7f6ec); color: var(--ok, #1a7f43); }
 :root[data-theme="dark"] .badge.green { color: #6fd6a3; }
 .link-btn:disabled { color: var(--muted); text-decoration: none; cursor: default; }
+
+/* v3.7.1 — jenis akun saat mendaftar: dua kartu pilihan (bukan bilah segmen, agar tidak serupa Masuk | Daftar) */
+.jenis-akun { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.jenis-akun legend { margin-bottom: 6px; padding: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+.jenis-akun label { position: relative; min-width: 0; margin: 0; cursor: pointer; }
+.jenis-akun input { position: absolute; opacity: 0; pointer-events: none; }
+.jk { position: relative; display: grid; align-content: start; height: 100%; padding: 12px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--card); color: var(--text);
+  transition: border-color .2s, background-color .2s, box-shadow .2s, transform .12s; }
+.jk .ic { box-sizing: content-box; width: 20px; height: 20px; margin-bottom: 8px; padding: 8px; border-radius: 11px; background: var(--input); fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: background-color .2s, stroke .2s; }
+.jk b { font-size: 16px; line-height: 1.25; }
+.jk small { margin-top: 2px; font-size: 12.5px; font-weight: 400; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.jk .jk-fitur { font-weight: 600; }
+.jk::after { content: ""; position: absolute; top: 12px; right: 12px; box-sizing: border-box; width: 20px; height: 20px; border: 2px solid var(--line); border-radius: 50%; transition: border-color .15s, border-width .15s; }
+.jenis-akun input:checked + .jk { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 1px var(--primary); }
+.jenis-akun input:checked + .jk .ic { background: var(--primary); stroke: var(--card); }
+.jenis-akun input:checked + .jk .jk-fitur { color: var(--primary); }
+.jenis-akun input:checked + .jk::after { border: 6px solid var(--primary); }
+.jenis-akun input:focus-visible + .jk { outline: 2px solid var(--primary); outline-offset: 3px; }
+.jenis-akun label:active .jk { transform: scale(.98); }
+:root.tinggi-840 .jk { padding: 9px 10px; border-radius: 14px; }
+:root.tinggi-840 .jk .ic { width: 18px; height: 18px; margin-bottom: 5px; padding: 6px; }
+:root.tinggi-700 .jk .ic { display: none; }
+/* tombol Google & pemisah di atasnya */
+.btn.btn-google { gap: 10px; background: var(--card); color: var(--text); border: 1.5px solid var(--line); font-weight: 600; }
+.btn-google .logo-g { width: 20px; height: 20px; flex: none; }
+.atau { display: flex; align-items: center; gap: 10px; margin: 12px 0 10px; font-size: 12.5px; color: var(--muted); }
+.atau::before, .atau::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+:root.tinggi-840 .atau { margin: 8px 0; }
+:root.tinggi-700 .btn.btn-google { min-height: 46px; padding-top: 8px; padding-bottom: 8px; }
+.saran-google { padding-left: 20px; margin: 8px 0 0; }
+.saran-google li + li { margin-top: 6px; }

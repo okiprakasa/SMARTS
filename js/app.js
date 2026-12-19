@@ -30,7 +30,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.7.0';
+export const APP_VERSION = '3.7.1';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -2484,7 +2484,7 @@ function renderSetelan() {
       ${S.akun?.email ? `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>
         <p id="syncStatus" class="sync-st"></p>
         ${umum() ? '' : htmlNotif()}
-        <button class="btn ghost block" id="btnGantiPw" style="margin-top:10px">Ganti password</button>
+        ${umum() && !sync.punyaPassword() ? '' : '<button class="btn ghost block" id="btnGantiPw" style="margin-top:10px">Ganti password</button>'}
         <button class="btn ghost block" id="btnPerangkat" style="margin-top:10px">Perangkat &amp; sesi</button>
         <button class="btn ghost block" id="btnKeluar" style="margin-top:10px">Keluar dari akun</button>
         <button class="btn danger-ghost block" id="btnHapusAkun" style="margin-top:10px">${I.trash} Hapus akun</button>`
@@ -2796,9 +2796,10 @@ function bukaMasukan() {
 }
 
 // ------------------------------------------------------------------ hapus akun
-/** Hapus akun: ketik ulang email, konfirmasi password, lalu PIN atau biometrik perangkat. */
+/** Hapus akun: ketik ulang email, konfirmasi password (akun Google: pilih ulang akunnya), lalu PIN atau biometrik perangkat. */
 function formHapusAkun() {
   const email = S.akun.email;
+  const pakaiPw = sync.punyaPassword() || !umum(); // akun Umum yang masuk dengan Google dikonfirmasi lewat Google
   sheet({
     title: 'Hapus Akun',
     body: `<div class="alert err" style="margin:0 0 12px">${I.warn}<span>Tindakan ini permanen dan tidak dapat dibatalkan.</span></div>
@@ -2819,7 +2820,7 @@ function formHapusAkun() {
         <div class="field"><label for="haEmail">Ketik <b>${esc(email)}</b> untuk konfirmasi</label>
           <input class="input" id="haEmail" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
         <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
-        ${isianPassword('haPw', 'Password Akun', 'current-password')}
+        ${pakaiPw ? isianPassword('haPw', 'Password Akun', 'current-password') : '<p class="small muted" style="margin:0">Untuk konfirmasi, Anda akan diminta memilih akun Google yang sama.</p>'}
       </form>`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn danger" type="submit" form="fHapusAkun" id="haKirim" disabled>Hapus akun saya</button>',
     onMount: (el, close) => {
@@ -2833,11 +2834,11 @@ function formHapusAkun() {
         e.preventDefault();
         if (btn.disabled || !cocok()) return;
         if (!navigator.onLine) { pesan('Menghapus akun butuh internet.'); return; }
-        if (!q('haPw').value) { pesan('Password akun wajib diisi.'); q('haPw').focus(); return; }
+        if (pakaiPw && !q('haPw').value) { pesan('Password akun wajib diisi.'); q('haPw').focus(); return; }
         pesan('');
         btn.disabled = true; btn.textContent = 'Memeriksa…';
         try {
-          await sync.konfirmasiAkun(q('haPw').value, { salah: 'Password akun salah.', coba: 3 });
+          await sync.konfirmasiAkun(q('haPw')?.value, { salah: 'Password akun salah.', coba: 3 });
           if (!umum() && !(await mintaPin('menghapus akun'))) { btn.disabled = false; btn.textContent = 'Hapus akun saya'; return; }
           btn.textContent = 'Menghapus…';
           S.sedangKeluar = true;
@@ -2852,6 +2853,7 @@ function formHapusAkun() {
           location.reload();
         } catch (err) {
           S.sedangKeluar = false;
+          if (sync.dibatalkan(err)) { btn.disabled = false; btn.textContent = 'Hapus akun saya'; return; }
           const teks = `Akun belum terhapus: ${sync.pesanGalat(err)}`;
           if (el.isConnected) { pesan(esc(teks)); btn.disabled = false; btn.textContent = 'Hapus akun saya'; } else { toast(teks, 'err'); go('setelan'); }
         }
@@ -3439,6 +3441,7 @@ function renderWajibGanti(user) {
 /** Lembar daftar perangkat yang masuk + keluar dari semua perangkat. */
 function formPerangkat() {
   const email = S.akun.email;
+  const pakaiPw = sync.punyaPassword() || !umum(); // akun Umum yang masuk dengan Google dikonfirmasi lewat Google
   sheet({
     title: 'Perangkat & Sesi',
     body: `<div id="psDaftar"><p class="small muted">Memuat daftar perangkat…</p></div>
@@ -3446,7 +3449,7 @@ function formPerangkat() {
       <div id="psMsg" role="alert"></div>
       <form id="fPerangkat" class="grid" novalidate>
         <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
-        ${isianPassword('psPw', 'Password Akun', 'current-password')}
+        ${pakaiPw ? isianPassword('psPw', 'Password Akun', 'current-password') : '<p class="small muted" style="margin:0">Untuk konfirmasi, Anda akan diminta memilih akun Google yang sama.</p>'}
         <label class="switch"><span>Keluar juga dari perangkat ini</span><input type="checkbox" id="psIni" checked><span class="track"></span></label>
       </form>
       <p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Perangkat lain keluar saat tersambung internet dan datanya dihapus dari perangkat itu; perubahan yang belum terkirim disimpan terkunci sampai akun ini masuk lagi di sana. Bila password mungkin diketahui orang lain, <b>ganti password</b> juga.</p>`,
@@ -3466,19 +3469,19 @@ function formPerangkat() {
       q('fPerangkat').onsubmit = async (e) => {
         e.preventDefault();
         if (btn.disabled) return;
-        if (!q('psPw').value) { pesan('Password akun wajib diisi.'); q('psPw').focus(); return; }
+        if (pakaiPw && !q('psPw').value) { pesan('Password akun wajib diisi.'); q('psPw').focus(); return; }
         const ini = q('psIni').checked;
         pesan('');
         btn.disabled = true; btn.textContent = 'Memproses…';
         try {
-          await sync.konfirmasiAkun(q('psPw').value, { salah: 'Password akun salah.', coba: 3 });
+          await sync.konfirmasiAkun(q('psPw')?.value, { salah: 'Password akun salah.', coba: 3 });
           await sync.keluarkanPerangkatLain();
           if (ini) { close(); await keluarAkun({ tanpaTanya: true }); return; }
-          q('psPw').value = '';
+          if (q('psPw')) q('psPw').value = '';
           pesan('Semua perangkat lain sudah dikeluarkan.', 'ok');
           muat();
         } catch (err) {
-          if (el.isConnected) pesan(esc(sync.pesanGalat(err))); else toast(sync.pesanGalat(err), 'err');
+          if (sync.dibatalkan(err)) { /* jendela Google ditutup */ } else if (el.isConnected) pesan(esc(sync.pesanGalat(err))); else toast(sync.pesanGalat(err), 'err');
         }
         btn.disabled = false; tombol();
       };
@@ -3595,10 +3598,13 @@ function renderSetujuUlang() {
 
 /** Pilihan di tab Daftar. Hanya memandu pengisian: jenis akun sebenarnya ditentukan server dari email yang terverifikasi. */
 let jenisDaftar = 'pegawai';
-const KET_JENIS = {
-  pegawai: 'Wajib memakai email dinas @kemenkeu.go.id. Semua fitur terbuka, termasuk Data &amp; Laporan.',
-  umum: 'Email apa saja, tanpa mengisi NIP. Hanya Kalkulator, Panduan, dan Latihan.',
-};
+const KARTU_JENIS = [
+  ['pegawai', 'lencana', 'Pegawai', '@kemenkeu.go.id', 'Semua fitur'],
+  ['umum', 'orang', 'Umum', 'Email apa saja', 'Kalkulator &amp; Panduan'],
+];
+const htmlJenis = () => `<fieldset class="jenis-akun"><legend>Daftar sebagai</legend>${KARTU_JENIS.map(([v, ik, nama, email, fitur]) => `<label>
+          <input type="radio" name="jenis" value="${v}"${jenisDaftar === v ? ' checked' : ''}>
+          <span class="jk">${I[ik]}<b>${nama}</b><small>${email}</small><small class="jk-fitur">${fitur}</small></span></label>`).join('')}</fieldset>`;
 const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Pesan bila email tidak cocok dengan pilihan jenis akun, atau ''. */
 function cekJenis(email) {
@@ -3607,19 +3613,57 @@ function cekJenis(email) {
   if (jenisDaftar === 'umum' && dinas) return 'Email dinas @kemenkeu.go.id didaftarkan sebagai <b>Pegawai</b>. Ganti pilihannya di atas.';
   return '';
 }
+// logo resmi Google "G" (warna asli), untuk tombol Masuk dengan Google
+const LOGO_GOOGLE = '<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.5 5.8c4.4-4 6.8-10 6.8-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
+
+const KUNCI_GOOGLE_IOS = 'googleIosTahu';
+/**
+ * Tempat login Google sering gagal: aplikasi yang dipasang di layar utama iPhone (jendela Google kadang tidak kembali
+ * ke aplikasi) dan browser di dalam aplikasi lain seperti WhatsApp (selalu ditolak Google).
+ */
+const risikoGoogle = () => (isInApp ? 'inapp' : isIOS && isStandalone() ? 'ios' : '');
+
+/** Lembar saran: pakai email & password, buka di Safari/Chrome, atau (iPhone) tetap coba login Google. */
+function saranGoogle(jenis, lanjut, gagal = false) {
+  const ios = jenis === 'ios';
+  const alamat = location.origin + location.pathname;
+  sheet({
+    title: ios ? 'Login Google di iPhone' : 'Buka di Chrome atau Safari',
+    body: ios ? `<p>${gagal ? 'Login Google tidak berhasil di aplikasi yang dipasang di layar utama iPhone.' : 'Di aplikasi yang dipasang di layar utama iPhone, login Google kadang tidak kembali ke aplikasi.'}</p>
+      <p>${gagal ? 'Pilih salah satu:' : 'Bila itu terjadi, pilih salah satu:'}</p>
+      <ol class="saran-google"><li><b>Masuk dengan email dan password</b> di halaman ini.</li>
+        <li>Buka SMARTS di <b>Safari</b>, lalu login Google di sana. Data Anda tetap sama karena tersinkron.</li></ol>`
+      : `<p>Google tidak mengizinkan login dari browser di dalam aplikasi lain (mis. WhatsApp atau Instagram).</p>
+      <p>Salin alamat lalu buka di <b>Chrome</b> atau <b>Safari</b>, atau masuk dengan email dan password.</p>`,
+    foot: `<button type="button" class="btn ghost" data-saran="email">Pakai email &amp; password</button>
+      ${ios && !gagal ? '<button type="button" class="btn" data-saran="google">Lanjut login Google</button>' : '<button type="button" class="btn" data-saran="salin">Salin alamat</button>'}`,
+    onMount: (el, close) => {
+      if (ios && !gagal) $('.sheet-body', el).insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost sm block" data-saran="salin" style="margin-top:12px">Salin alamat untuk Safari</button>');
+      el.addEventListener('click', async (e) => {
+        const a = e.target.closest('[data-saran]')?.dataset.saran;
+        if (a === 'email') { close(); $('#aEmail')?.focus(); }
+        if (a === 'google') { localStorage.setItem(KUNCI_GOOGLE_IOS, '1'); close(); lanjut(); } // masih dalam ketukan: jendela Google tidak diblokir
+        if (a === 'salin') {
+          try { await navigator.clipboard.writeText(alamat); toast(ios ? 'Alamat disalin, tempel di Safari' : 'Alamat disalin, tempel di Chrome/Safari', 'ok'); } catch { toast(alamat); }
+        }
+      });
+    },
+  });
+}
+
 /** Bagian yang berbeda antara Masuk dan Daftar; kepala, label, dan tautan di sekitarnya tidak ikut berubah. */
 const htmlFormAuth = (daftar) => `<form id="fAuth" class="grid" novalidate>
-        ${daftar ? `<div class="field"><span class="label" id="lblJenis">Daftar sebagai</span>
-          <div class="seg" id="segJenis" role="radiogroup" aria-labelledby="lblJenis">${[['pegawai', 'Pegawai'], ['umum', 'Umum']].map(([v, l]) => `<button type="button" role="radio" data-j="${v}" aria-checked="${jenisDaftar === v}" class="${jenisDaftar === v ? 'active' : ''}">${l}</button>`).join('')}</div>
-          <p class="tiny muted isian-catatan" id="ketJenis"></p></div>` : ''}
+        ${daftar ? htmlJenis() : ''}
         <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@email.com"></div>
         <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password" autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Buat password' : 'Password'}">
           <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div>${daftar ? htmlSyarat('aPw') : ''}</div>
-        ${daftar ? `<div class="field"><label for="aPw2">Ulangi Password</label><div class="pw-wrap"><input class="input" id="aPw2" name="pw2" type="password" autocomplete="new-password">
+        ${daftar ? `<div class="field"><label for="aPw2">Ulangi Password</label><div class="pw-wrap"><input class="input" id="aPw2" name="pw2" type="password" autocomplete="new-password" placeholder="Ketik ulang password">
           <button type="button" class="pw-eye" data-eye="aPw2" aria-label="Tampilkan password">${I.eye}</button></div></div>` : ''}
         <button class="btn block" type="submit" id="btnAuth">${daftar ? 'Daftar' : 'Masuk'}</button>
       </form>
-      ${daftar ? '' : '<button class="btn ghost sm block" id="btnLupa" style="margin-top:8px">Lupa password?</button>'}`;
+      ${daftar ? '' : '<button class="btn ghost sm block" id="btnLupa" style="margin-top:8px">Lupa password?</button>'}
+      <div id="opsiGoogle"${daftar && jenisDaftar === 'pegawai' ? ' hidden' : ''}><div class="atau"><span>${daftar ? 'atau' : 'atau, khusus akun Umum'}</span></div>
+        <button type="button" class="btn ghost block btn-google" id="btnGoogle">${LOGO_GOOGLE}<span>${daftar ? 'Daftar dengan Google' : 'Masuk dengan Google'}</span></button></div>`;
 
 /** Isian kode 6 angka dari email (angka terlihat, diisi otomatis dari SMS/email bila didukung). */
 const isianKode = (id) => `<div class="field"><label for="${id}">Kode verifikasi</label>
@@ -3707,6 +3751,24 @@ function formResetPassword(email, selesai = () => {}) {
   });
 }
 
+const LAMA_PESAN_SESI = 4000;
+/** Pemberitahuan "sesi berakhir" menutup sendiri setelah 4 detik terlihat, dan tidak muncul lagi sampai sesi berikutnya berakhir. */
+function hilangkanPesanSesi(el) {
+  if (document.hidden) { document.addEventListener('visibilitychange', () => hilangkanPesanSesi(el), { once: true }); return; }
+  setTimeout(async () => {
+    if (!el.isConnected) return;
+    db.kvSet(KV_PESAN_SESI, true);
+    if (!kurangiGerak.matches && el.animate) {
+      const g = getComputedStyle(el);
+      const akhir = { height: 0, opacity: 0, marginTop: 0, marginBottom: 0, paddingTop: 0, paddingBottom: 0 };
+      el.style.overflow = 'hidden';
+      await el.animate([{ height: `${el.offsetHeight}px`, opacity: 1, marginTop: g.marginTop, marginBottom: g.marginBottom, paddingTop: g.paddingTop, paddingBottom: g.paddingBottom }, akhir],
+        { duration: 260, easing: 'ease-out' }).finished.catch(() => {});
+    }
+    el.remove();
+  }, LAMA_PESAN_SESI);
+}
+
 function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
   sembunyikanNavigasi();
   let daftar = mode === 'daftar';
@@ -3766,34 +3828,46 @@ function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     if (kurangiGerak.matches || !kotak.animate) return;
     // kotak memanjang/memendek, tombol utama ikut turun/naik, kolom yang baru muncul menyusul
     const opsi = { duration: 260, easing: 'cubic-bezier(.3, .7, .2, 1)' };
-    const baru = daftar ? [$('#segJenis').closest('.field'), $('.syarat', kotak), $('#aPw2').closest('.field')] : [$('#btnLupa')];
+    const baru = daftar ? [$('.jenis-akun'), $('.syarat', kotak), $('#aPw2').closest('.field')] : [$('#btnLupa')];
     gerakAuth.push(
       kotak.animate([{ height: `${tinggiLama}px`, overflow: 'hidden' }, { height: `${kotak.offsetHeight}px`, overflow: 'hidden' }], opsi),
       $('#btnAuth').animate([{ transform: `translateY(${tombolLama - letak($('#btnAuth'))}px)` }, { transform: 'none' }], opsi),
       ...baru.filter(Boolean).map((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 110, easing: 'ease-out', fill: 'backwards' })));
   };
+  // akun Google: email sudah terverifikasi Google, tanpa password; lanjutannya ditangani pantauAkun()
+  const mulaiGoogle = async () => {
+    const b = $('#btnGoogle');
+    if (b.disabled || !setuju()) return;
+    pesanForm('');
+    localStorage.removeItem(KUNCI_WAJIB);
+    try {
+      const proses = sync.masukGoogle(); // dipanggil langsung dari ketukan agar jendela Google tidak diblokir
+      b.disabled = true;
+      await proses;
+    } catch (err) {
+      b.disabled = false;
+      if (sync.dibatalkan(err)) return;
+      pesanForm(esc(sync.pesanGalat(err)));
+      if (risikoGoogle()) saranGoogle(risikoGoogle(), mulaiGoogle, true);
+    }
+  };
   const pasangFormAuth = () => {
     const f = $('#fAuth');
     pasangMata(main());
     pasangSyarat(main());
-    const seg = $('#segJenis');
-    if (seg) {
-      const isiJenis = () => {
-        $('#ketJenis').innerHTML = KET_JENIS[jenisDaftar];
-        f.email.placeholder = jenisDaftar === 'pegawai' ? 'nama@kemenkeu.go.id' : 'nama@email.com';
-        $$('button', seg).forEach((b) => b.setAttribute('aria-checked', b.dataset.j === jenisDaftar));
-      };
-      seg.onclick = (e) => {
-        const b = e.target.closest('button[data-j]');
-        if (!b || b.dataset.j === jenisDaftar) return;
-        jenisDaftar = b.dataset.j;
-        pilihSeg(seg, b);
-        pesanForm('');
-        isiJenis();
-      };
-      isiJenis();
-      aturPil();
-    }
+    const aturJenis = () => {
+      f.email.placeholder = !daftar ? 'nama@email.com' : jenisDaftar === 'pegawai' ? 'nama@kemenkeu.go.id' : 'nama@gmail.com';
+      $('#opsiGoogle').hidden = daftar && jenisDaftar === 'pegawai'; // Google hanya untuk akun Umum
+    };
+    $('.jenis-akun')?.addEventListener('change', (e) => { jenisDaftar = e.target.value; pesanForm(''); aturJenis(); });
+    aturJenis();
+    $('#btnGoogle').onclick = () => {
+      if (!setuju()) return;
+      const r = risikoGoogle();
+      // iPhone terpasang: dijelaskan sekali sebelum mencoba; browser dalam aplikasi lain: Google selalu menolak
+      if (r === 'inapp' || (r === 'ios' && !localStorage.getItem(KUNCI_GOOGLE_IOS))) saranGoogle(r, mulaiGoogle);
+      else mulaiGoogle();
+    };
     f.onsubmit = async (e) => {
       e.preventDefault();
       const email = f.email.value.trim();
@@ -3830,6 +3904,7 @@ function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
   };
   pasangFormAuth();
   aturPil();
+  if (pesan && sesi) hilangkanPesanSesi($('[data-tutup-alert="sesi"]').closest('.alert'));
 }
 
 /** Akun baru: masukkan kode 6 angka yang dikirim ke emailnya (tanpa tautan). */

@@ -33,10 +33,10 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
 5. Tab **Settings** → **User actions** → pastikan **Email enumeration protection** aktif (agar orang lain tidak bisa
    mengecek email mana yang terdaftar).
 
-### 2a. Matikan login Google (sejak v3.7.0)
+### 2a. Login Google untuk akun Umum (sejak v3.7.1)
 
-Akun SMARTS kini memakai email dan password. Tombol "Masuk dengan Google" sudah dihapus dari aplikasi; matikan juga di server:
-**Security › Authentication** → tab **Sign-in method** → **Google** → matikan sakelar **Enable** → **Save**.
+Akun Umum boleh daftar dan masuk dengan Google; akun Pegawai tetap email dinas dan password (email dinas lewat Google ditolak aplikasi).
+**Security › Authentication** → tab **Sign-in method** → **Google** → pastikan sakelar **Enable** menyala → **Save**.
 
 ## 3. Buat database Firestore
 

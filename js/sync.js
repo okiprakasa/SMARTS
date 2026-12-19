@@ -34,6 +34,7 @@ export async function muat() {
   const [appM, A, F] = await Promise.all([
     import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js'),
   ]);
+  // tanpa popupRedirectResolver di sini: skrip apis.google.com untuk login Google baru dimuat saat tombolnya diketuk
   const app = appM.initializeApp(FIREBASE_CONFIG);
   const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] });
   auth.languageCode = 'id';
@@ -76,13 +77,53 @@ async function bersihkanCache() {
 }
 
 // ------------------------------------------------------------------ akun
-export const pantauAkun = (cb) => fb.A.onAuthStateChanged(fb.auth, cb);
+export const pantauAkun = (cb) => fb.A.onAuthStateChanged(fb.auth, (u) => {
+  // email dinas lewat Google sedang ditolak (masukGoogle): jangan sempat masuk, dan layar login tidak digambar ulang
+  if (tolakDinas || (googleJalan && u && emailDinas(u.email) && u.providerData.some((p) => p.providerId === 'google.com'))) return;
+  cb(u);
+});
 export const pengguna = () => fb?.auth.currentUser || null;
 
-/** Akun ini bisa masuk memakai password? (Sejak v3.7.0 semua akun memakai email + password.) */
+// Login Google (khusus akun Umum): jendela pilih akun Google (popup; di aplikasi terpasang Android terbuka sebagai tab Chrome).
+// Harus dipanggil langsung dari ketukan tombol, tanpa await sebelumnya, agar popup tidak diblokir browser.
+const penyediaGoogle = () => {
+  const p = new fb.A.GoogleAuthProvider();
+  p.setCustomParameters({ prompt: 'select_account' });
+  return p;
+};
+let googleJalan = false;
+let tolakDinas = false;
+/** Email dinas ditolak: Pegawai wajib email + password. Akun yang baru terbentuk karenanya dihapus lagi. */
+export async function masukGoogle() {
+  if (!fb) throw Object.assign(new Error('Offline'), { code: 'auth/network-request-failed' });
+  googleJalan = true;
+  try {
+    const cred = await fb.A.signInWithPopup(fb.auth, penyediaGoogle(), fb.A.browserPopupRedirectResolver);
+    if (!emailDinas(cred.user.email)) return;
+    tolakDinas = true;
+    if (fb.A.getAdditionalUserInfo(cred)?.isNewUser) await fb.A.deleteUser(cred.user).catch((e) => console.warn('hapus akun Google dinas', e));
+    if (fb.auth.currentUser) await fb.A.signOut(fb.auth);
+    await jeda(0); // kabar keluar dari SDK datang sesaat kemudian
+    throw new Error('Email dinas @kemenkeu.go.id tidak bisa lewat Google. Gunakan email dan password sebagai Pegawai.');
+  } finally { googleJalan = false; tolakDinas = false; }
+}
+/** Akun ini bisa masuk memakai password (bukan hanya Google)? */
 export const punyaPassword = () => !!fb?.auth.currentUser?.providerData.some((p) => p.providerId === 'password');
-/** Konfirmasi identitas untuk tindakan penting dengan password akun. */
-export const konfirmasiAkun = (pw, opsi) => cekPasswordAkun(pw, opsi);
+/** Ketukan yang dibatalkan pengguna (jendela Google ditutup): tidak perlu pesan galat. */
+export const dibatalkan = (e) => ['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'].includes(e?.code);
+/**
+ * Konfirmasi identitas untuk tindakan penting: dengan password, atau memilih ulang akun Google bila akun Umum tidak punya password.
+ */
+export async function konfirmasiAkun(pw, opsi) {
+  if (punyaPassword() || emailDinas(pengguna()?.email)) return cekPasswordAkun(pw, opsi);
+  try {
+    await fb.A.reauthenticateWithPopup(fb.auth.currentUser, penyediaGoogle(), fb.A.browserPopupRedirectResolver);
+    return true;
+  } catch (e) {
+    if (e?.code === 'auth/user-mismatch') throw new Error('Akun Google yang dipilih berbeda dengan akun yang sedang masuk.');
+    throw e;
+  }
+}
 
 /** Email dinas Kemenkeu = akun Pegawai; email lain = akun Umum (tanpa data & laporan). Server memeriksa hal yang sama (firestore.rules). */
 export const POLA_DINAS = /^[a-z0-9._%+-]+@kemenkeu\.go\.id$/i;
@@ -201,6 +242,9 @@ export function pesanGalat(e) {
     'auth/user-disabled': 'Akun ini dinonaktifkan admin.',
     'auth/operation-not-allowed': 'Cara masuk ini belum diaktifkan di Firebase Console (Security › Authentication › Sign-in method).',
     'auth/account-exists-with-different-credential': 'Email ini sudah terdaftar dengan cara masuk lain. Masuk dengan email dan password.',
+    'auth/popup-blocked': 'Jendela login Google diblokir browser. Ketuk tombolnya sekali lagi.',
+    'auth/web-storage-unsupported': 'Browser ini memblokir penyimpanan yang dibutuhkan login Google. Buka aplikasi di Chrome atau Safari.',
+    'auth/operation-not-supported-in-this-environment': 'Login Google tidak didukung di browser ini. Buka aplikasi di Chrome atau Safari.',
     'auth/unauthorized-domain': 'Domain aplikasi belum didaftarkan di Firebase (Security › Authentication › Settings › Authorized domains).',
     'auth/invalid-api-key': 'Konfigurasi Firebase tidak valid (apiKey).',
     'auth/api-key-not-valid.-please-pass-a-valid-api-key.': 'Konfigurasi Firebase tidak valid (apiKey).',

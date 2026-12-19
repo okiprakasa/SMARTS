@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.7.1': [
+    'Public accounts can now sign up and sign in with Google, with no password and no verification code. Employee accounts still use a work email and password.',
+    'Sign up screen: Employee and Public are now two cards with icons that show the email required and the features included, so they no longer look like the Sign in and Sign up buttons.',
+    'The "Your session has ended" message disappears by itself after 4 seconds.',
+    'The Repeat Password field on the Sign up screen now has hint text.',
+  ],
   '3.7.0': [
     'New: two account types, Employee and Public. Employees sign up with a @kemenkeu.go.id work email and use all features. Public users sign up with any email and go straight in without creating a PIN or entering a name and NIP.',
     'Public accounts have the Calculator, Guide, Quiz and Settings. Sounding data, BA Reports and Master Data are for Employee accounts only.',

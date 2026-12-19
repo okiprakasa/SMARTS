@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.7.1', tgl: '2026-12-20', poin: [
+    'Akun Umum kini bisa mendaftar dan masuk dengan Google, tanpa password dan tanpa kode verifikasi. Akun Pegawai tetap memakai email dinas dan password.',
+    'Halaman Daftar: pilihan Pegawai dan Umum kini berupa dua kartu berikon yang langsung menjelaskan syarat email dan fiturnya, sehingga tidak lagi mirip tombol Masuk dan Daftar.',
+    'Pesan "Sesi Anda sudah berakhir" hilang sendiri setelah 4 detik.',
+    'Kolom Ulangi Password di halaman Daftar kini punya teks petunjuk.',
+  ] },
   { v: '3.7.0', tgl: '2026-12-20', poin: [
     'Baru: dua jenis akun, Pegawai dan Umum. Pegawai mendaftar dengan email dinas @kemenkeu.go.id dan memakai semua fitur. Umum mendaftar dengan email apa saja dan langsung masuk tanpa membuat PIN atau mengisi nama dan NIP.',
     'Akun Umum berisi Kalkulator, Panduan, Latihan, dan Setelan. Data sounding, Laporan BA, dan Data Master hanya untuk akun Pegawai.',

@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Aturan keamanan Cloud Firestore untuk Sounding Calculator.
+// Aturan keamanan Cloud Firestore untuk SMARTS.
 // Salin seluruh isi file ini ke Firebase Console › Databases & Storage › Firestore › Rules, lalu Publish.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -24,6 +24,22 @@ service cloud.firestore {
         && request.resource.data.u is number
         && (request.resource.data.get('j', null) == null || (request.resource.data.j is string && request.resource.data.j.size() < 900000));
       allow delete: if diizinkan() && request.auth.uid == uid;
+    }
+
+    // Verifikasi dokumen (QR Laporan Hitung): siapa pun boleh MEMBACA satu kode (tanpa login),
+    // tetapi tidak boleh mendaftar semua kode. Hanya pengguna terverifikasi yang boleh menerbitkan,
+    // atas nama dirinya sendiri, dan dokumen yang sudah terbit tidak bisa diubah/dihapus.
+    match /verifikasi/{kode} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if diizinkan()
+        && kode.matches('^[A-HJ-NP-Z2-9]{10}$')
+        && request.resource.data.keys().hasOnly(['d', 'uid', 'email', 'dibuat'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.dibuat == request.time
+        && request.resource.data.d is string && request.resource.data.d.size() < 8000;
+      allow update, delete: if false;
     }
   }
 }

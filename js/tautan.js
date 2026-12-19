@@ -1,10 +1,12 @@
 // Tautan laporan web untuk QR Code Laporan Hitung.
 //
-// Seluruh data laporan dimampatkan ke dalam tautan itu sendiri (bagian setelah "#"), sehingga:
-//  - halaman lihat.html tidak memerlukan database/server, dan
-//  - data tidak pernah dikirim ke server mana pun (bagian "#" tidak ikut dikirim browser).
+// 1. Tautan VERIFIKASI (utama): lihat.html?v=KODE. Saat dicetak, salinan data laporan disimpan di
+//    Firestore verifikasi/{KODE} (tidak bisa diubah/dihapus). Halaman lihat.html mengambilnya dari
+//    server, sehingga QR/dokumen palsu langsung ketahuan karena kodenya tidak terdaftar.
+// 2. Tautan DATA (cadangan bila offline): lihat.html#DATA — seluruh data dimampatkan ke dalam tautan,
+//    tanpa server, tetapi tidak membuktikan keaslian.
 //
-// Format kode: "z" + base64url(deflate-raw(JSON))  — atau "j" + base64url(JSON) bila browser
+// Format DATA: "z" + base64url(deflate-raw(JSON))  — atau "j" + base64url(JSON) bila browser
 // tidak mendukung CompressionStream. JSON berupa array ringkas (lihat kemas/bongkar), versi 1.
 
 const VERSI = 1;
@@ -32,6 +34,28 @@ function kemas(s) {
     s.emailPetugas || '',
   ];
 }
+
+/** Data laporan dalam bentuk JSON ringkas (disimpan di server untuk verifikasi). */
+export const jsonLaporan = (s) => JSON.stringify(kemas(s));
+/** Kebalikan jsonLaporan. */
+export const dariJsonLaporan = (json) => bongkar(JSON.parse(json));
+
+// ------------------------------------------------------------ kode verifikasi
+const HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // tanpa I, O, 0, 1 agar tidak tertukar saat diketik
+export const POLA_KODE = /^[A-HJ-NP-Z2-9]{10}$/;
+export function kodeAcak() {
+  const b = crypto.getRandomValues(new Uint8Array(10));
+  return [...b].map((x) => HURUF[x & 31]).join('');
+}
+/** "K7Q2M9XAB3" → "K7Q2M-9XAB3" */
+export const kodeTampil = (k) => `${k.slice(0, 5)}-${k.slice(5)}`;
+/** Bersihkan kode ketikan pengguna ("k7q2m 9xab3" → "K7Q2M9XAB3"). */
+export const kodeBersih = (k) => String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+export async function sidik(teks) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(teks)));
+  return [...h.slice(0, 12)].map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+export const tautanVerifikasi = (kode, dasar = document.baseURI) => `${new URL('lihat.html', dasar).href}?v=${kode}`;
 
 function bongkar(a) {
   if (!Array.isArray(a) || a[0] !== VERSI) throw new Error('Versi data tidak dikenal');

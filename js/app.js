@@ -6,13 +6,14 @@ import { htmlPanduan } from './panduan.js';
 import * as sync from './sync.js';
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile } from './reports.js';
+import { jsonLaporan, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import {
   parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase,
   namaCase, waktuPendek, tglPanjang, nowLocalIso, todayIso, detectTz, parseLocal,
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp, singkatKantor,
 } from './util.js';
 
-export const APP_VERSION = '2.4.0';
+export const APP_VERSION = '2.5.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -906,12 +907,40 @@ async function simpanLaporan() {
 }
 
 // ------------------------------------------------------------------ PDF
+/**
+ * Terbitkan kode verifikasi untuk QR Laporan Hitung (butuh login & internet).
+ * Kode disimpan di rekaman sounding sehingga cetak ulang memakai kode yang sama selama datanya tidak berubah.
+ * Mengembalikan null bila tidak bisa (QR lalu memakai tautan berisi data, tanpa verifikasi server).
+ */
+async function siapkanVerifikasi(s) {
+  if (!sync.aktif() || !S.akun) return null;
+  try {
+    const d = jsonLaporan(s);
+    const h = await sidik(d);
+    let kode = s.verifikasi?.h === h ? s.verifikasi.kode : null;
+    if (!kode) {
+      toast('Mendaftarkan kode verifikasi dokumen…');
+      kode = kodeAcak();
+      if (!(await sync.terbitkanVerifikasi(kode, d))) {
+        toast('Kode verifikasi belum bisa didaftarkan (periksa internet). QR berisi data tanpa verifikasi; cetak ulang saat online.', 'err');
+        return null;
+      }
+      const rec = byId(S.sounding, s.id);
+      if (rec) { await db.put('sounding', { ...rec, verifikasi: { kode, h } }); await loadAll(); }
+    }
+    const url = tautanVerifikasi(kode);
+    return { kode, url, kodeTampil: kodeTampil(kode), situs: new URL('lihat.html', document.baseURI).href.replace(/^https?:\/\//, '') };
+  } catch (e) { console.warn('verifikasi', e); return null; }
+}
+
 async function cetakSounding(id) {
   const s = byId(S.sounding, id);
   if (!s) return;
   try {
     // email akun yang login dipakai untuk sounding lama yang belum menyimpan email petugas
-    const doc = await pdfLaporanHitung({ ...s, emailPetugas: s.emailPetugas || S.akun?.email || '' });
+    const data = { ...s, emailPetugas: s.emailPetugas || S.akun?.email || '' };
+    const verifikasi = await siapkanVerifikasi(data);
+    const doc = await pdfLaporanHitung(data, { verifikasi });
     tampilkanPdf(doc.output(), namaFile('Laporan Hitung', `Tangki ${s.noTangki}`), `Laporan Hitung Tangki ${s.noTangki}`);
   } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); }
 }

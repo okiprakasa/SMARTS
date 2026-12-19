@@ -125,6 +125,22 @@ export async function diagnosaIzin() {
   return hasil;
 }
 
+// ------------------------------------------------------------------ verifikasi dokumen
+/**
+ * Simpan salinan data laporan di verifikasi/{kode} agar QR dapat dicek siapa saja (tanpa login).
+ * Resolve true bila server sudah mengonfirmasi dalam batas waktu; false bila tidak (offline, dsb.).
+ */
+export async function terbitkanVerifikasi(kode, d, batasMs = 12000) {
+  const u = pengguna();
+  if (!fb || !u || !u.emailVerified || !navigator.onLine) return false;
+  const tulis = fb.F.setDoc(fb.F.doc(fb.fs, 'verifikasi', kode), {
+    d, uid: u.uid, email: u.email, dibuat: fb.F.serverTimestamp(),
+  });
+  try {
+    return await Promise.race([tulis.then(() => true), new Promise((r) => setTimeout(() => r(false), batasMs))]);
+  } catch (e) { console.warn('verifikasi gagal', e); return false; }
+}
+
 // ------------------------------------------------------------------ sinkronisasi
 const refStore = (store, id) => fb.F.doc(fb.fs, 'users', uidAktif, store, id);
 const refSetelan = () => fb.F.doc(fb.fs, 'users', uidAktif, 'meta', 'setelan');

@@ -86,7 +86,7 @@ function isiQr(s) {
 
 // ------------------------------------------------------------ 1. Laporan Hitung
 
-export async function pdfLaporanHitung(s) {
+export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
   const doc = new PdfDoc({ title: `Laporan Hitung Tangki ${s.noTangki}`, author: s.pegawai?.nama });
   const W = doc.W;
   const h = s.hasil;
@@ -172,18 +172,27 @@ export async function pdfLaporanHitung(s) {
   doc.text(s.penggunaJasa?.jabatan || '', xL, y, { size: 11 });
   doc.text(`NIP ${nipSpasi(s.pegawai?.nip)}`, xR, y, { size: 11 });
 
-  // QR: tautan ke laporan versi web (data ada di dalam tautan). Bila gagal, kembali ke ringkasan teks.
-  const qrSize = 116;
-  const qy = Math.max(y + 20, doc.H - qrSize - 40);
+  // QR: tautan verifikasi (dicek ke server) bila ada; bila tidak, tautan berisi data; terakhir ringkasan teks.
+  const qrSize = verifikasi ? 96 : 116;
+  const qy = Math.max(y + 20, doc.H - qrSize - (verifikasi ? 50 : 40));
   let qr = null;
   let caption = 'Pindai QR untuk membuka laporan ini versi web';
-  try { qr = qrEncode(await tautanLaporan(s), 'L'); } catch (e) { console.warn('QR tautan', e); }
+  if (verifikasi) {
+    try { qr = qrEncode(verifikasi.url, 'M'); caption = 'Pindai QR untuk memeriksa keaslian dokumen ini'; } catch (e) { console.warn('QR verifikasi', e); }
+  }
+  if (!qr) {
+    try { qr = qrEncode(await tautanLaporan(s), 'L'); } catch (e) { console.warn('QR tautan', e); }
+  }
   if (!qr) {
     try { qr = qrEncode(isiQr(s), 'L'); caption = 'Pindai QR untuk melihat ringkasan data perhitungan'; } catch { /* terlalu panjang */ }
   }
   if (qr) {
     doc.qr(qr, W / 2 - qrSize / 2, qy, qrSize);
     doc.text(caption, W / 2, qy + qrSize + 8, { size: 7.5, align: 'center' });
+    if (verifikasi && caption.includes('keaslian')) {
+      doc.text(`Kode verifikasi: ${verifikasi.kodeTampil}`, W / 2, qy + qrSize + 19, { size: 8.5, font: 'bold', align: 'center' });
+      doc.text(`atau buka ${verifikasi.situs}`, W / 2, qy + qrSize + 29, { size: 7, align: 'center' });
+    }
   }
 
   return doc;

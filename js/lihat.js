@@ -1,5 +1,6 @@
 // Halaman laporan web yang dibuka dari QR Code Laporan Hitung (lihat.html#kode).
-import { bacaKode } from './tautan.js';
+import { bacaKode, dariJsonLaporan, POLA_KODE, kodeBersih, kodeTampil } from './tautan.js';
+import { FIREBASE_CONFIG } from './firebase-config.js';
 import { fmt, fmtRaw, kgm, waktuPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
 const isi = document.getElementById('isi');
@@ -13,7 +14,7 @@ function baris(rows) {
 }
 const kartu = (judul, html) => `<section class="card"><div class="card-title"><h3>${esc(judul)}</h3></div>${html}</section>`;
 
-function tampilkan(s) {
+function tampilkan(s, status = '') {
   const i = s.input;
   const h = s.hasil;
   const fraksi = i.metode === 'fraksi';
@@ -22,7 +23,7 @@ function tampilkan(s) {
   const g = s.pegawai;
   document.title = `Laporan Hitung Tangki ${s.noTangki} — SMARTS`;
 
-  isi.innerHTML = `
+  isi.innerHTML = `${status}
     <section class="lihat-hero">
       <div class="lihat-label">Hasil Akhir Muatan</div>
       <div class="lihat-nilai num">${esc(kgm(h.massaMT))} KGM</div>
@@ -87,13 +88,87 @@ function tampilkan(s) {
       ['Jabatan', s.penggunaJasa.jabatan],
     ])) : ''}
 
-    <p class="tiny muted lihat-catatan">Halaman ini disusun dari data yang tersimpan di kode QR dokumen Laporan Hitung,
-      tanpa mengambil data dari server. Cocokkan isinya dengan dokumen fisik yang ditandatangani.</p>`;
+    <p class="tiny muted lihat-catatan">Cocokkan isi halaman ini dengan dokumen fisik yang ditandatangani.
+      Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>`;
 }
 
+// ------------------------------------------------------------ verifikasi ke server (tanpa login)
+const ikon = { ok: '✓', no: '✕', info: 'i' };
+const kotak = (jenis, judul, teks) => `<section class="verif verif-${jenis}" role="status">
+  <div class="verif-ikon" aria-hidden="true">${ikon[jenis] || '!'}</div>
+  <div><div class="verif-judul">${judul}</div><div class="verif-teks">${teks}</div></div></section>`;
+
+function tglTerbit(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(+d)) return '';
+  return d.toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' }) + ' WIB';
+}
+
+async function ambilVerifikasi(kode) {
+  if (!FIREBASE_CONFIG) throw Object.assign(new Error('Server verifikasi belum diatur'), { jenis: 'server' });
+  const { projectId, apiKey } = FIREBASE_CONFIG;
+  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/verifikasi/${kode}?key=${apiKey}`;
+  let res;
+  try { res = await fetch(url, { cache: 'no-store' }); } catch { throw Object.assign(new Error('offline'), { jenis: 'jaringan' }); }
+  if (res.status === 404) return null;
+  if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { jenis: 'server' });
+  const f = (await res.json()).fields || {};
+  return { d: f.d?.stringValue, email: f.email?.stringValue || '', dibuat: f.dibuat?.timestampValue || '' };
+}
+
+async function verifikasi(kode) {
+  const k = kodeTampil(kode);
+  if (!POLA_KODE.test(kode)) {
+    isi.innerHTML = kotak('no', 'Kode verifikasi tidak valid', `Kode <b>${esc(k)}</b> tidak sesuai format kode SMARTS.`) + formKode();
+    return;
+  }
+  let v;
+  try { v = await ambilVerifikasi(kode); } catch (e) {
+    isi.innerHTML = kotak('info', 'Belum dapat memeriksa keaslian',
+      e.jenis === 'jaringan' ? 'Tidak dapat terhubung ke server. Periksa koneksi internet, lalu muat ulang halaman ini.'
+        : 'Server verifikasi sedang bermasalah. Coba lagi beberapa saat lagi.')
+      + `<p style="text-align:center"><button class="btn primary" onclick="location.reload()">Coba lagi</button></p>`;
+    return;
+  }
+  if (!v || !v.d) {
+    isi.innerHTML = kotak('no', 'Dokumen TIDAK terdaftar',
+      `Kode <b>${esc(k)}</b> tidak ditemukan di sistem SMARTS. Dokumen dengan kode ini kemungkinan bukan diterbitkan
+       dari aplikasi SMARTS atau telah dipalsukan. Pastikan kode diketik dengan benar.`) + formKode();
+    return;
+  }
+  const s = dariJsonLaporan(v.d);
+  tampilkan(s, kotak('ok', 'Dokumen asli — terdaftar di SMARTS',
+    `Kode <b>${esc(k)}</b> diterbitkan oleh akun <b>${esc(v.email)}</b>${v.dibuat ? ` pada ${esc(tglTerbit(v.dibuat))}` : ''}.
+     Data di bawah diambil dari server dan tidak dapat diubah.`));
+}
+
+function formKode(nilai = '') {
+  return `<section class="card" style="margin-top:12px"><div class="card-title"><h3>Periksa kode verifikasi</h3></div>
+    <form id="fKode" style="display:flex;gap:8px;align-items:stretch">
+      <input id="inKode" class="input" style="flex:1;text-transform:uppercase;letter-spacing:.06em" placeholder="XXXXX-XXXXX"
+        autocomplete="off" autocapitalize="characters" maxlength="14" value="${esc(nilai)}" aria-label="Kode verifikasi">
+      <button class="btn primary" type="submit">Periksa</button>
+    </form>
+    <p class="tiny muted" style="margin:8px 0 0">Kode tercetak di bawah QR Code pada Laporan Hitung Barang Curah.</p></section>`;
+}
+document.addEventListener('submit', (e) => {
+  if (e.target.id !== 'fKode') return;
+  e.preventDefault();
+  const k = kodeBersih(document.getElementById('inKode').value);
+  if (k) location.search = `?v=${k}`;
+});
+
 async function mulai() {
+  document.title = 'Laporan Hitung Barang Curah — SMARTS';
+  const kode = kodeBersih(new URLSearchParams(location.search).get('v'));
+  if (kode) return verifikasi(kode);
+  if (!location.hash.slice(1)) {
+    isi.innerHTML = formKode();
+    return;
+  }
   try {
-    tampilkan(await bacaKode(location.hash));
+    tampilkan(await bacaKode(location.hash), kotak('info', 'Belum diverifikasi server',
+      'Data ini dibaca langsung dari QR Code (dicetak saat perangkat offline), sehingga keasliannya belum dapat dipastikan.'));
   } catch (e) {
     console.warn(e);
     isi.innerHTML = `<section class="card" style="margin-top:16px"><div class="card-title"><h3>Laporan tidak dapat dibuka</h3></div>

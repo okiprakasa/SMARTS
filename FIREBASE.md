@@ -69,6 +69,21 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
   terkirim karena offline, aplikasi memperingatkan terlebih dahulu.
 - Di Firebase Console, isi setiap rekaman tersimpan sebagai teks JSON pada field `j`.
 
+## Verifikasi keaslian dokumen (QR Laporan Hitung)
+
+- Saat Laporan Hitung dicetak (perlu login & internet), aplikasi menyimpan salinan datanya di koleksi
+  `verifikasi/{KODE}` bersama email akun penerbit dan waktu terbit. QR berisi tautan pendek
+  `…/SMARTS/lihat.html?v=KODE`, dan kodenya juga tercetak di bawah QR.
+- Siapa pun (tanpa akun) yang memindai QR melihat **"Dokumen asli — terdaftar di SMARTS"** beserta isi laporan
+  dari server. Kode yang tidak terdaftar menampilkan **"Dokumen TIDAK terdaftar"**.
+- Aturan mengizinkan membaca satu kode tanpa login, tetapi tidak mengizinkan mendaftar semua kode;
+  dokumen yang sudah terbit tidak bisa diubah atau dihapus dari aplikasi.
+- Bila sounding diubah lalu dicetak ulang, kode baru diterbitkan; kode lama tetap menunjukkan data lama.
+- Bila dicetak saat offline, QR berisi data laporan langsung (tanpa server) dan halaman menandainya
+  **"Belum diverifikasi server"**. Cetak ulang saat online untuk mendapatkan QR verifikasi.
+- Mencabut satu dokumen: hapus dokumennya di Firebase Console › Firestore › `verifikasi`.
+- **Setiap kali `firestore.rules` berubah, salin ulang seluruh isinya ke Console › Rules lalu Publish.**
+
 ## Opsional (keamanan tambahan)
 
 - **Batasi API key**: Google Cloud Console › APIs & Services › Credentials › kunci "Browser key" →

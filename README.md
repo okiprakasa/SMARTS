@@ -4,8 +4,8 @@ Versi web progresif dari aplikasi Android **SMARTS – Sounding Mobile Apps Repo
 Alamat: <https://okiprakasa.github.io/SMARTS/>
 Menghitung barang curah dalam tangki timbun dan langsung menghasilkan:
 
-- **Laporan Hitung Barang Curah** (per sounding, dengan QR berisi tautan ke laporan versi web `lihat.html`;
-  seluruh data ada di dalam tautan sehingga tidak perlu server)
+- **Laporan Hitung Barang Curah** (per sounding, dengan QR verifikasi keaslian: tautan `lihat.html?v=KODE`
+  yang dicek ke server dan bisa dibuka siapa saja tanpa akun; lihat FIREBASE.md)
 - **BA Pemeriksaan Fisik sebelum Pengajuan PEB dalam Bentuk Curah** (+ lembar lanjutan untuk >1 tangki)
 - **BA Pengambilan Contoh Barang**
 
@@ -89,8 +89,8 @@ js/seed.js            data awal 106 kantor DJBC (3 KPU + 103 KPPBC)
 js/viz.js             ilustrasi tangki di kalkulator
 js/panduan.js         halaman panduan/tutorial
 js/sync.js            login Firebase & sinkronisasi Firestore
-js/tautan.js          isi tautan QR (data laporan dimampatkan ke dalam tautan)
-lihat.html, js/lihat.js  halaman laporan versi web yang dibuka dari QR
+js/tautan.js          kode verifikasi & tautan QR (cadangan offline: data dimampatkan ke dalam tautan)
+lihat.html, js/lihat.js  halaman verifikasi & laporan versi web yang dibuka dari QR
 js/firebase-config.js konfigurasi Firebase (null = tanpa login)
 firestore.rules       aturan keamanan Firestore
 FIREBASE.md           langkah menyiapkan Firebase

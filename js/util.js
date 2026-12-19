@@ -2,7 +2,7 @@
 // tanggal/waktu, terbilang, NIP, NPWP, golongan/pangkat.
 
 /**
- * Pembulatan setengah ke atas (half away from zero) pada d digit desimal.
+ * Pembulatan biasa: angka 5 ke atas naik, di bawah 5 turun (half away from zero) pada d digit desimal.
  * Menghindari galat floating point (mis. 1.0005 -> 1.001, bukan 1.000) dan
  * TIDAK melakukan pembulatan bertingkat (bug versi Android: 0,4999 -> 1).
  */

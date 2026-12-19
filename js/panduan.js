@@ -156,7 +156,7 @@ export function htmlPanduan({ tinggi = null } = {}) {
       <tr><td>Volume ÷ 1.000</td><td><b>3.598,133 KL</b></td></tr>
       <tr><td>× density 0,9046</td><td><b>3.254,871 MT = 3.254.871 KGM</b></td></tr>
     </table>
-    <p class="tiny muted">Setiap tahap dibulatkan satu kali (setengah ke atas) dan hasilnya dipakai di tahap berikutnya: tinggi 1 mm, suhu 0,1 °C,
+    <p class="tiny muted">Setiap tahap dibulatkan satu kali saja (angka 5 ke atas dibulatkan naik, di bawah 5 dibulatkan turun) dan hasilnya dipakai di tahap berikutnya: tinggi 1 mm, suhu 0,1 °C,
       faktor koreksi 5 desimal (API MPMS 12.1.1), volume liter 3 desimal, KL dan MT 3 desimal, KGM bilangan bulat. Pengaturan ada di Setelan › Pembulatan.</p>
     <div class="pd-terms" style="margin-top:8px">
       <div><b>Density yang dipakai</b><span>Density harus pada <b>suhu cairan saat sounding</b> (PER-11: density cairan pelaksanaan sounding, MT/KL). Bila laboratorium memberi density pada suhu acuan (mis. 15 °C), koreksi dulu ke suhu sounding; untuk minyak nabati koreksinya sekitar 0,00068 kg/L per °C. Bila kontrak memakai berat di udara (<i>in air</i>), pakai density in air (sekitar 0,0011 kg/L lebih kecil dari density in vacuo).</span></div>

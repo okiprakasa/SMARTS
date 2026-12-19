@@ -10,6 +10,46 @@ export const panahKeluar = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="tru
 const ikonKat = (k) => `<span class="ik"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${KATEGORI.find(([x]) => x === k)[2]}</svg></span>`;
 const panah = '<svg class="ic panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
+// ------------------------------------------------------------------ istilah di dalam teks Panduan
+/** Kata di teks Panduan -> id istilah. Hanya kata yang artinya jelas; kata umum (mis. label, lot, atas) sengaja tidak ditandai. */
+export const KATA_PANDUAN = {
+  'sounding tape': 'pita', bandul: 'bandul', 'lubang ukur': 'lubangukur', 'gauge hatch': 'lubangukur', 'meja ukur': 'meja', 'tinggi meja': 'meja',
+  'tabel kalibrasi': 'tabel', 'tabel fraksi': 'fraksi', interpolasi: 'interpolasi', simplo: 'triplo', 'tinggi terkoreksi': 'terkoreksi', 'suhu kalibrasi': 'suhukal',
+  'koefisien muai': 'muai', 'faktor koreksi': 'faktor', density: 'density', 'in vacuo': 'udara', 'in air': 'udara', 'V app': 'vapp', 'V obs': 'vobs', KGM: 'satuan',
+  'tangki timbun': 'tangkitimbun', termometer: 'termometer', APD: 'apd', K3: 'apd', 'sounding awal': 'awalakhir', isotank: 'isotank', flexitank: 'flexitank',
+  representatif: 'representatif', homogen: 'homogen', 'semi padat': 'semipadat', pemanasan: 'pemanasan', 'sampling point': 'samplingpoint', 'zone sampler': 'alatcontoh',
+  arsip: 'arsip', segel: 'segel', MSDS: 'msds', CPO: 'cpo', 'instruksi pemeriksaan': 'instruksi', 'Form 3D': 'form3d', PEB: 'peb', PIB: 'pib',
+  'BA Pemeriksaan Fisik': 'bapfp', 'BA Pengambilan Contoh': 'bapcb', 'BA-PFP': 'bapfp', 'BA-PCB': 'bapcb', 'Lembar Lanjutan': 'lanjutan', BLBC: 'blbc', NITKU: 'nitku', surveyor: 'surveyor',
+  'tabel tera': 'tera', stratifikasi: 'stratifikasi',
+};
+const petaKata = new Map(Object.entries(KATA_PANDUAN).map(([k, id]) => [k.toLowerCase(), id]));
+const polaKata = new RegExp(`(?<![\\p{L}\\p{N}-])(?:${Object.keys(KATA_PANDUAN).sort((a, b) => b.length - a.length).map((k) => k.replace(/[-\s]/g, (c) => (c === ' ' ? '\\s+' : c))).join('|')})(?![\\p{L}\\p{N}-])`, 'giu');
+/** Jadikan kemunculan pertama tiap istilah di setiap bagian (.acc-body) bisa diketuk; pop-upnya dibuka lewat [data-ist]. */
+export function tandaiIstilah(root) {
+  for (const bagian of root.querySelectorAll('.acc-body')) {
+    const sudah = new Set();
+    const jalan = document.createTreeWalker(bagian, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement.closest('a, button, label, svg, code, h4, [data-tetap], #sampOut') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    const teks = [];
+    while (jalan.nextNode()) teks.push(jalan.currentNode);
+    for (const n of teks) {
+      let html = ''; let akhir = 0;
+      for (const m of n.data.matchAll(polaKata)) {
+        const id = petaKata.get(m[0].toLowerCase().replace(/\s+/g, ' '));
+        if (sudah.has(id)) continue;
+        sudah.add(id);
+        html += `${esc(n.data.slice(akhir, m.index))}<button type="button" class="ist" data-ist="${id}">${esc(m[0])}</button>`;
+        akhir = m.index + m[0].length;
+      }
+      if (!akhir) continue;
+      const t = document.createElement('template');
+      t.innerHTML = html + esc(n.data.slice(akhir));
+      n.replaceWith(t.content);
+    }
+  }
+}
+
 // ------------------------------------------------------------------ pop-up bertingkat
 let tumpukan = []; // [{ id, el, close }] dari yang paling bawah
 /** Istilah yang menyebut istilah ini tetapi belum disebut di penjelasannya sendiri, sekelompok lebih dulu. */
@@ -75,11 +115,11 @@ const st = { q: '', kat: '' };
 const semua = Object.entries(ISTILAH).sort((a, b) => a[1][1].localeCompare(b[1][1], 'id', { sensitivity: 'base' }));
 const baris = ([id, x]) => `<button type="button" class="ist-baris k-${x[0]}" data-ist="${id}">${ikonKat(x[0])}<span class="isi"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span>${panah}</button>`;
 export function htmlIstilah() {
-  return `<div class="ist-cari"><input class="input search" id="qIst" type="search" placeholder="Cari istilah…" value="${esc(st.q)}">
+  return `<a class="ist-situs atas" href="${SITUS_CPO}" target="_blank" rel="noopener">${panahKeluar}<span>Lebih lengkap di situs Peta Produk Sawit</span></a>
+    <div class="ist-cari"><input class="input search" id="qIst" type="search" placeholder="Cari istilah…" value="${esc(st.q)}">
       <button type="button" class="ist-acak" id="acakIst" aria-label="Buka istilah acak" title="Buka istilah acak"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7H7c5 0 4.500 10 9.500 10H20M3.500 17H7c1.600 0 2.600-1 3.400-2.500M13.200 9.500C14 8 15 7 16.500 7H20M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/></svg></button></div>
     <div class="ist-kat" id="katIst" role="group" aria-label="Kelompok istilah" data-tetap>${KATEGORI.map(([k, l]) => `<button type="button" class="k-${k}" data-k="${k}">${ikonKat(k)}<b>${esc(l)}</b></button>`).join('')}</div>
-    <div id="daftarIst"></div>
-    <a class="ist-situs" href="${SITUS_CPO}" target="_blank" rel="noopener">${panahKeluar}<span>Lebih lengkap di situs Peta Produk Sawit</span></a>`;
+    <div id="daftarIst"></div>`;
 }
 export function pasangIstilah(root) {
   const el = root.querySelector('#daftarIst');

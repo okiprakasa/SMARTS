@@ -73,7 +73,7 @@ notifikasi *"Versi baru aplikasi tersedia → Muat ulang"*. Data di perangkat ti
 | KGM | MT × 1000 | bilangan bulat |
 | Hasil per tangki | awal − akhir | – |
 
-Setiap tahap dibulatkan **satu kali**, setengah menjauhi nol, dengan koreksi galat biner
+Setiap tahap dibulatkan **satu kali** (angka 5 ke atas naik, di bawah 5 turun; berlaku sama untuk angka negatif), dengan koreksi galat biner
 (tidak ada pembulatan bertingkat seperti versi lama).
 
 ## Pengujian
@@ -103,14 +103,15 @@ Empat menu di `URUT_TAB`: **hitung · data · panduan · setelan**, dipindah lew
 | Nomor BA | app.js `nomorBerikut`, `catatNomor`, `penomoranBaru`; kode kantor di seed.js |
 | PDF & nama file PDF | reports.js `pdfLaporanHitung`, `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi` |
-| Panduan / Istilah / Latihan | app.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (rumus di bagian 6), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), asisten.js (`KB`) |
-| Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`): cek tautan & status sebelum mengubahnya |
+| Panduan / Istilah / Latihan | app.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (rumus di bagian 6), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), asisten.js (`KB`) |
+| Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`): cek tautan & status sebelum mengubahnya; salinan PDF di `peraturan/` |
 | Pilih kantor, bilah A–Z | app.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
 | Density & keterangan kolom rawan | app.js `calcInput`, `tulisBacaan`; bantuan.js `koreksiDensity` |
 | Keluar akun | app.js `keluarAkun`, `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
 | Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
 | Setelan, Info, Cek Update | app.js `renderSetelan`, `pasangCekUpdate`, `daftarSW` |
-| Login, persetujuan, disclaimer | app.js `renderLogin`, `htmlFormAuth`, `bukaKebijakan`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah agar disetujui ulang) |
+| Login, persetujuan, disclaimer | app.js `renderLogin`, `htmlFormAuth`, `bukaKebijakan`, `renderSetujuUlang`, `catatSetuju`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah agar disetujui ulang) |
+| Identitas akun (nama & NIP terkunci) | identitas.js; app.js `terapkanIdentitas`, `kunciIdentitas`, `terimaIdentitas`, `tanyaIdentitas`, `milikAkun`; server `meta/identitas` |
 | Sinkronisasi & data tertunda | sync.js; app.js `prosesServer`, `dataTertunda`, `renderSinkronBar` |
 | Nama & kode kantor | seed.js `KANTOR_AWAL`, `namaUnit` (pola: daerah · jenis kantor) |
 | Pop-up, pesan singkat | app.js `sheet`, `confirmBox`, `toast` |
@@ -165,6 +166,8 @@ js/soal.js            bank soal pengetahuan
 js/peraturan.js       peraturan rujukan beserta tautan naskahnya
 js/asisten.js         Asisten SMARTS: tanya-jawab kata kunci
 js/gerak.js           kapsul segmen, geser layar antar menu, tombol Kembali HP
+peraturan/            salinan PDF peraturan rujukan (unduhan cadangan; tidak ikut disimpan offline)
+js/identitas.js       nama & NIP pemilik akun yang terikat ke email
 js/kebijakan.js       Ketentuan Penggunaan, Kebijakan Privasi, Disclaimer
 js/biometrik.js       sidik jari / Face ID (WebAuthn)
 js/riwayat.js         riwayat pembaruan per versi (wajib ditambah setiap rilis)

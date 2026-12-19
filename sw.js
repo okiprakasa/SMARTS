@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v3.2.0';
+const VERSION = 'v3.3.0';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -30,6 +30,7 @@ const ASSETS = [
   './js/peraturan.js',
   './js/gerak.js',
   './js/kebijakan.js',
+  './js/identitas.js',
   './js/riwayat.js',
   './js/biometrik.js',
   './js/asisten.js',
@@ -82,6 +83,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (req.method !== 'GET' || url.origin !== location.origin) return;
+  if (url.pathname.includes('/peraturan/')) return; // PDF besar: langsung dari server, tidak memenuhi penyimpanan HP
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true });

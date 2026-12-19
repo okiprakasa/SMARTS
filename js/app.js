@@ -4,12 +4,13 @@ import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, gabungKantor, namaUnit } fro
 import { svgTangki, panelTabel, tandaViz, catatanViz, vizAwalAkhir } from './viz.js';
 import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
-import { bukaIstilah, htmlTerkait, htmlIstilah, pasangIstilah } from './istilah.js';
+import { bukaIstilah, htmlTerkait, htmlIstilah, pasangIstilah, tandaiIstilah } from './istilah.js';
 import { pasangLatihan } from './latihan.js';
 import { htmlAbjad, pasangAbjad } from './abjad.js';
 import { htmlPeraturan } from './peraturan.js';
 import { aturPil, pasangKembali, sinkronKembali, pasangGeser } from './gerak.js';
-import { htmlKetentuan, htmlPrivasi, htmlDisclaimer, VERSI_KEBIJAKAN } from './kebijakan.js';
+import { htmlKetentuan, htmlPrivasi, htmlDisclaimer, VERSI_KEBIJAKAN, EMAIL_PENGEMBANG } from './kebijakan.js';
+import { buatIdentitas, perbaikanProfil } from './identitas.js';
 import { RIWAYAT } from './riwayat.js';
 import * as biometrik from './biometrik.js';
 import { BAHASA, bahasa, setBahasa, tr } from './bahasa.js';
@@ -26,7 +27,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.2.0';
+export const APP_VERSION = '3.3.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -94,6 +95,7 @@ async function loadAll() {
   S.pinBa = (await db.kvGet('pinBa')) || null;
   S.bio = (await db.kvGet('biometrik')) || null; // sidik jari / Face ID di perangkat ini
   S.kantor = gabungKantor(S.kantor);
+  await terapkanIdentitas();
   S.sounding.sort((a, b) => (b.waktu || '').localeCompare(a.waktu || '') || b.updatedAt - a.updatedAt);
   S.laporan.sort((a, b) => b.updatedAt - a.updatedAt);
   S.pegawai.sort((a, b) => a.nama.localeCompare(b.nama));
@@ -101,6 +103,29 @@ async function loadAll() {
   S.penggunaJasa.sort((a, b) => a.nama.localeCompare(b.nama));
   S.kantor.sort((a, b) => a.kota.localeCompare(b.kota));
   S.tangki.sort((a, b) => a.nomor.localeCompare(b.nomor));
+}
+/** Nama & NIP pemilik akun selalu mengikuti identitas yang terikat ke emailnya, dari mana pun perubahannya datang. */
+async function terapkanIdentitas() {
+  S.identitas = (await db.kvGet(KV_IDENTITAS)) || null;
+  const rec = perbaikanProfil(S.identitas, S.pegawai);
+  if (rec) {
+    // sebelum data awal dari server lengkap: tulis lokal saja dengan waktu ubah lama, agar data server yang lebih baru tetap menang
+    if (S.akunSiap) await db.put('pegawai', rec); else await db.putLokal('pegawai', { ...rec, _ubah: (rec._ubah || 0) + 1 });
+    S.pegawai = await db.all('pegawai');
+  }
+  if (S.identitas && S.settings.profilId !== S.identitas.id) await saveSettings({ profilId: S.identitas.id });
+}
+const KV_IDENTITAS = 'identitas';
+/** Ikat nama & NIP petugas ini ke akun. Bila akun sudah punya identitas di server, yang di server yang berlaku. */
+async function kunciIdentitas(p) {
+  const ident = buatIdentitas(p);
+  let hasil = ident;
+  try {
+    const server = await sync.daftarkanIdentitas(ident);
+    if (server) hasil = { ...server, terkirim: true };
+  } catch (e) { console.warn('identitas', e); } // dikirim lagi saat server menjawab (terimaIdentitas)
+  await db.kvSet(KV_IDENTITAS, hasil);
+  await loadAll();
 }
 async function saveSettings(patch) {
   const bersama = Object.keys(patch).some((k) => sync.KUNCI_SETELAN_SINKRON.includes(k));
@@ -413,8 +438,8 @@ function renderHitung() {
       ${c.contoh || editing ? '' : `<button type="button" class="btn sm ghost" id="btnContoh">${I.flask} Isi Data Contoh</button>`}
     </div>
 
-    <div class="card">
-      <div class="card-title"><h3>Metode Tabel</h3>${tombolBantu('metode')}</div>
+    <div class="card k-dokumen">
+      <div class="card-title"><h3><i class="ik">${I.table}</i>Metode Tabel</h3>${tombolBantu('metode')}</div>
       <div class="seg" id="segMetode">
         <button data-m="interpolasi" class="${c.metode === 'interpolasi' ? 'active' : ''}">Interpolasi</button>
         <button data-m="fraksi" class="${c.metode === 'fraksi' ? 'active' : ''}">Fraksi</button>
@@ -422,18 +447,18 @@ function renderHitung() {
       <p class="tiny muted" style="margin:8px 2px 0" id="metodeHint"></p>
     </div>
 
-    <div class="card">
-      <div class="card-title"><h3><span class="step">1</span>Data Lapangan</h3></div>
+    <div class="card k-sounding">
+      <div class="card-title"><h3><i class="ik ber-no">${I.check}<span class="step">1</span></i>Data Lapangan</h3></div>
       <div class="lap">
         <div class="lap-kol">
-          <div class="lap-judul">Tinggi Cairan${tombolBantu('tinggi')}</div>
+          <div class="lap-judul">${I.tinggi}Tinggi Cairan${tombolBantu('tinggi')}</div>
           ${numField('Simplo', 't.0', c.t[0], 'mm', { ph: CONTOH.t[0] })}
           ${numField('Duplo', 't.1', c.t[1], 'mm', { ph: CONTOH.t[1] })}
           ${numField('Triplo', 't.2', c.t[2], 'mm', { ph: CONTOH.t[2] })}
           <div class="avg-chip v"><span>Rata-rata</span><b id="avgT">–</b></div>
         </div>
-        <div class="lap-kol">
-          <div class="lap-judul">Suhu Cairan${tombolBantu('suhu')}</div>
+        <div class="lap-kol k-mutu">
+          <div class="lap-judul">${I.suhu}Suhu Cairan${tombolBantu('suhu')}</div>
           ${numField('Atas', 's.0', c.s[0], '°C', { ph: CONTOH.s[0] })}
           ${numField('Tengah', 's.1', c.s[1], '°C', { ph: CONTOH.s[1] })}
           ${numField('Bawah', 's.2', c.s[2], '°C', { ph: CONTOH.s[2] })}
@@ -442,8 +467,8 @@ function renderHitung() {
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><h3><span class="step">2</span>Data Tangki</h3></div>
+    <div class="card k-alat">
+      <div class="card-title"><h3><i class="ik ber-no">${I.tank}<span class="step">2</span></i>Data Tangki</h3></div>
       ${S.tangki.length && !c.contoh ? `<div class="field" style="margin-bottom:12px"><label for="selTangki">Isi dari tangki tersimpan</label>
         <select id="selTangki" class="input"><option value="">— Pilih tangki (opsional) —</option>${tangkiOpts}</select></div>` : ''}
       <div class="grid g2 sejajar">
@@ -455,8 +480,8 @@ function renderHitung() {
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><h3><span class="step">3</span>Data Tabel Kalibrasi</h3></div>
+    <div class="card k-barang">
+      <div class="card-title"><h3><i class="ik ber-no">${I.tinggi}<span class="step">3</span></i>Data Tabel Kalibrasi</h3></div>
       <div class="viz" id="viz"><div class="viz-tanda" id="vizTanda"></div><div class="viz-pic" id="vizSvg"></div><div class="viz-side" id="vizSide"></div></div>
       <p class="viz-cap">${catatanViz}</p>
       <div class="grid g2">
@@ -466,8 +491,8 @@ function renderHitung() {
       </div>
     </div>
 
-    <div class="card dens">
-      <div class="card-title"><h3><span class="step">4</span>Density Cairan</h3>${tombolBantu('density')}</div>
+    <div class="card dens k-sampling">
+      <div class="card-title"><h3><i class="ik ber-no">${I.flask}<span class="step">4</span></i>Density Cairan</h3>${tombolBantu('density')}</div>
       <p class="dens-tanya" id="densTanya">Density yang Anda punya diukur pada suhu berapa?</p>
       <div class="dens-pilih" id="densPilih" role="radiogroup" aria-labelledby="densTanya">
         <button type="button" role="radio" data-d="cairan"><b>Suhu cairan</b><span id="densSuhu"></span></button>
@@ -485,8 +510,8 @@ function renderHitung() {
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title"><h3>Rincian Perhitungan</h3>
+    <div class="card k-mutu">
+      <div class="card-title"><h3><i class="ik">${I.doc}</i>Rincian Perhitungan</h3>
         <button class="btn sm ghost" id="btnDetail">${S.showDetail ? 'Sembunyikan' : 'Tampilkan'}</button></div>
       <div id="detailWrap" class="${S.showDetail ? '' : 'hidden'}"><table class="detail" id="detail"></table></div>
       <div id="alerts"></div>
@@ -525,7 +550,7 @@ function renderHitung() {
     const b = e.target.closest('button[data-m]');
     if (!b) return;
     S.calc.metode = b.dataset.m;
-    $$('#segMetode button').forEach((x) => x.classList.toggle('active', x === b));
+    pilihSeg($('#segMetode'), b);
     saveDraft();
     updateCalc();
   };
@@ -1874,7 +1899,7 @@ function tampilkanPdf(bytes, filename, title) {
     title: 'PDF siap',
     body: `<div class="list-row"><div><b>${esc(title)}</b><div class="tiny muted">${esc(filename)} · ${fmt(bytes.length / 1024, 0)} KB</div></div>${I.pdf}</div>
       <div class="grid" style="margin-top:12px">
-        <a class="btn" href="${url}" target="_blank" rel="noopener">${I.eye} Buka / Cetak</a>
+        <a class="btn" href="${url}" target="_blank" rel="noopener">${I.eye} Buka</a>
         ${canShare ? `<button class="btn secondary" id="btnShare">${I.share} Bagikan</button>` : ''}
         <a class="btn ghost" href="${url}" download="${esc(filename)}">${I.download} Unduh</a>
       </div>`,
@@ -1892,12 +1917,16 @@ function tampilkanPdf(bytes, filename, title) {
 const JABATAN_SARAN = ['Pemeriksa Bea dan Cukai Ahli Pertama', 'Pemeriksa Bea dan Cukai Ahli Muda', 'Pemeriksa Bea dan Cukai Ahli Madya',
   'Pemeriksa Bea dan Cukai Terampil', 'Pemeriksa Bea dan Cukai Mahir', 'Pemeriksa Bea dan Cukai Penyelia', 'Pelaksana Pemeriksa'];
 
+/** Rekaman petugas ini milik pemilik akun dan sudah terkunci? */
+const milikAkun = (r) => !!r && r.id === S.identitas?.id;
+
 const MASTER = {
   pegawai: {
     label: 'Petugas BC', single: 'Petugas',
     fields: () => [
-      { k: 'nama', l: 'Nama Lengkap', req: true, ph: 'Cth: Adam Malik' },
-      { k: 'nip', l: 'NIP (18 digit)', req: true, mode: 'numeric', ph: '199001012010011001' },
+      { k: 'nama', l: 'Nama Lengkap', req: true, ph: 'Cth: Adam Malik', kunci: milikAkun },
+      { k: 'nip', l: 'NIP (18 digit)', req: true, mode: 'numeric', ph: '199001012010011001', kunci: milikAkun,
+        hint: (r) => (milikAkun(r) ? 'Nama dan NIP terikat ke akun dan tidak bisa diubah. Salah ketik? Hubungi pengembang lewat Setelan › Info › Masukan & Lapor Bug.' : '') },
       { k: 'gol', l: 'Golongan', type: 'select', options: GOLONGAN.map((g) => [g, `${g} — ${pangkatDari(g)}`]), req: true },
       { k: 'jabatan', l: 'Jabatan', req: true, list: JABATAN_SARAN, ph: 'Cth: Pemeriksa Bea dan Cukai Ahli Pertama' },
       { k: 'kantorId', l: 'Kantor', type: 'select', options: S.kantor.map((k) => [k.id, labelKantor(k)]), req: true },
@@ -1905,7 +1934,8 @@ const MASTER = {
     title: (r) => r.nama + (r.id === S.settings.profilId ? ' <span class="badge">Profil saya</span>' : ''),
     sub: (r) => `NIP ${esc(nipSpasi(r.nip))} · ${esc(r.gol)} (${esc(pangkatDari(r.gol))})<br>${esc(r.jabatan)} · ${esc(labelKantor(byId(S.kantor, r.kantorId)))}`,
     validate: (v) => cekNip(v.nip),
-    clean: (v) => ({ ...v, nama: namaCase(v.nama), nip: v.nip.replace(/\D/g, '') }),
+    clean: (v, row) => ({ ...v, ...(milikAkun(row) ? { nama: row.nama, nip: row.nip } : { nama: namaCase(v.nama), nip: v.nip.replace(/\D/g, '') }) }),
+    canDelete: (r) => (r.id === profil()?.id ? 'Profil Anda tidak bisa dihapus.' : ''),
   },
   perusahaan: {
     label: 'Perusahaan', single: 'Perusahaan',
@@ -1965,8 +1995,7 @@ function renderMaster() {
       <div class="item"><div class="item-head"><div><div class="item-title">${m.title(r)}</div><div class="item-sub">${m.sub(r)}</div></div></div>
         <div class="item-actions">
           <button class="btn sm secondary" data-a="edit" data-id="${r.id}">${I.edit} Ubah</button>
-          ${t === 'pegawai' && r.id !== S.settings.profilId ? `<button class="btn sm ghost" data-a="profil" data-id="${r.id}">Jadikan profil saya</button>` : ''}
-          <button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="Hapus">${I.trash}</button>
+          ${t === 'pegawai' && r.id === profil()?.id ? '' : `<button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="Hapus">${I.trash}</button>`}
         </div></div>`).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p></div>`}</div>`;
   $('#segMaster').onclick = (e) => {
     const b = e.target.closest('button[data-t]');
@@ -1992,13 +2021,11 @@ function renderMaster() {
     if (!b) return;
     const r = byId(list, b.dataset.id);
     if (b.dataset.a === 'edit') formMaster(t, r);
-    if (b.dataset.a === 'profil') { await saveSettings({ profilId: r.id }); renderMaster(); toast(`Profil diubah ke ${r.nama}`, 'ok'); }
     if (b.dataset.a === 'del') {
       const why = m.canDelete?.(r);
       if (why) { toast(why, 'err'); return; }
       if (await confirmBox(`Hapus ${m.single.toLowerCase()} ini?`, { ok: 'Hapus', danger: true })) {
         await db.del(t, r.id);
-        if (t === 'pegawai' && S.settings.profilId === r.id) await saveSettings({ profilId: null });
         await loadAll(); renderMaster(); toast('Data dihapus');
       }
     }
@@ -2044,7 +2071,7 @@ function formMaster(type, row, onSaved) {
       if (fd.list) input += `<datalist id="dl-${fd.k}">${fd.list.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`;
     }
     return `<div class="field"><label>${esc(fd.l)}${fd.req ? ' *' : ''}</label>${input}${fd.hint ? `<span class="hint">${esc(typeof fd.hint === 'function' ? fd.hint(row) : fd.hint)}</span>` : ''}</div>`;
-  }).join('')}${type === 'pegawai' && !row ? `<label class="switch"><span>Jadikan profil saya (petugas utama)</span><input type="checkbox" name="_profil" ${S.pegawai.length ? '' : 'checked'}><span class="track"></span></label>` : ''}</form>`;
+  }).join('')}</form>`;
 
   sheet({
     title: `${row ? 'Ubah' : 'Tambah'} ${m.single}`,
@@ -2077,12 +2104,10 @@ function formMaster(type, row, onSaved) {
         if (bad.length) { toast(`${bad.join(', ')} harus berupa angka`, 'err'); return; }
         const msg = m.validate?.(v);
         if (msg) { toast(msg, 'err'); return; }
-        const jadiProfil = v._profil === 'on';
-        delete v._profil;
-        const rec = { ...(row || {}), ...(m.clean ? m.clean(v) : v), id: row?.id || uid() };
+        const rec = { ...(row || {}), ...(m.clean ? m.clean(v, row) : v), id: row?.id || uid() };
         await db.put(type, rec);
         localStorage.removeItem(drafKey);
-        if (jadiProfil || (type === 'pegawai' && !S.settings.profilId)) await saveSettings({ profilId: rec.id });
+        if (type === 'pegawai' && !S.settings.profilId) await saveSettings({ profilId: rec.id });
         await loadAll();
         close();
         toast(`${m.single} tersimpan`, 'ok');
@@ -2094,7 +2119,7 @@ function formMaster(type, row, onSaved) {
 }
 
 /** Tautan ke halaman verifikasi (lihat.html), yang bisa dipakai tanpa akun. */
-const htmlCekKeaslian = (ket) => `<a class="card pd-link" href="lihat.html">${I.perisai}<span><b>Cek Keaslian Dokumen</b><br><span class="small muted">${ket}</span></span>${I.chevron}</a>`;
+const htmlCekKeaslian = (ket) => `<a class="card pd-link pd-utama" href="lihat.html"><i class="ik">${I.perisai}</i><span><b>Cek Keaslian Dokumen</b><br><span class="small muted">${ket}</span></span>${I.chevron}</a>`;
 const htmlPilihBahasa = () => `<div class="seg" id="segBahasa" role="group" aria-label="Bahasa">${BAHASA.map(([v, l]) => `<button type="button" data-v="${v}" lang="${v}" class="${bahasa() === v ? 'active' : ''}">${l}</button>`).join('')}</div>`;
 const gantiBahasa = async (v) => { setBahasa(v); await db.kvSet('bahasa', v); };
 
@@ -2106,7 +2131,6 @@ function htmlProfil(p, k) {
   if (!p) return `<div class="card profil"><p class="muted" style="margin:0 0 10px">Belum ada profil petugas.</p><button class="btn block" id="btnTambahProfil">${I.plus} Isi profil</button></div>`;
   const info = [['NIP', nipSpasi(p.nip)], ['Pangkat', `${pangkatDari(p.gol)} (${p.gol})`], ['Kantor', labelKantor(k)],
     ...(k?.kodeUnit ? [['Kode nomor BA', `${k.kodeUnit}/${new Date().getFullYear()}`]] : [])];
-  const lain = S.pegawai.length - 1;
   return `<div class="card profil">
     <div class="profil-kepala">
       <div class="profil-avatar" aria-hidden="true">${esc(inisial(p.nama))}</div>
@@ -2114,32 +2138,8 @@ function htmlProfil(p, k) {
       <button class="icon-btn" id="btnEditProfil" aria-label="Ubah data profil" title="Ubah data profil">${I.edit}</button>
     </div>
     <dl class="profil-info">${info.map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-    ${lain > 0 ? `<button type="button" class="profil-ganti" id="btnGantiPetugas">${I.orang}<span><b>Ganti petugas utama</b><span class="tiny muted">${lain} petugas lain tersimpan</span></span>${I.chevron}</button>` : ''}
+    ${milikAkun(p) ? '<p class="tiny muted" style="margin:10px 2px 0">Nama dan NIP terikat ke akun ini. Golongan, jabatan, dan kantor bisa diubah.</p>' : ''}
   </div>`;
-}
-
-/** Pilih petugas utama dari daftar (pengganti kotak pilihan yang besar). */
-function pilihPetugasUtama() {
-  sheet({
-    title: 'Petugas Utama',
-    body: `<p class="small muted" style="margin:0 0 10px">Dipilih otomatis saat menyimpan sounding dan membuat laporan BA di perangkat ini.</p>
-      <div class="pilih-petugas" role="radiogroup">${S.pegawai.map((x) => `<label class="${x.id === S.settings.profilId ? 'aktif' : ''}">
-        <input type="radio" name="pp" value="${x.id}"${x.id === S.settings.profilId ? ' checked' : ''}>
-        <span class="profil-avatar kecil" aria-hidden="true">${esc(inisial(x.nama))}</span>
-        <span class="pp-teks"><b>${esc(x.nama)}</b><span class="tiny muted">NIP ${esc(nipSpasi(x.nip))}</span></span></label>`).join('')}</div>`,
-    foot: '<button class="btn ghost" data-close>Tutup</button>',
-    onMount: (el, close) => {
-      el.addEventListener('change', async (e) => {
-        if (e.target.name !== 'pp') return;
-        await saveSettings({ profilId: e.target.value });
-        S.calc.pegawaiId = e.target.value;
-        saveDraft();
-        close();
-        renderSetelan();
-        toast(`Petugas utama: ${byId(S.pegawai, e.target.value)?.nama}`, 'ok');
-      });
-    },
-  });
 }
 
 function renderSetelan() {
@@ -2217,7 +2217,7 @@ function renderSetelan() {
           <li><b>5 desimal</b>: faktor koreksi dinding tangki (CTSh) pada API MPMS 12.1.1.</li>
           <li><b>Non-API</b> (0,1 mm, 1 °C, tidak dibulatkan): belum ditemukan dasarnya di API MPMS. Pilih hanya bila kantor atau kontrak memintanya.</li>
         </ul></details>
-      <p class="tiny muted" style="margin:10px 2px 0">Tinggi dibaca 1 mm dan suhu 0,1 °C. Faktor koreksi tangki 5 desimal (CTSh, API MPMS 12.1.1). Volume liter 3 desimal, volume KL dan massa MT 3 desimal (= 1 liter dan 1 kg), KGM bilangan bulat. Setiap tahap dibulatkan satu kali, setengah ke atas, lalu nilai yang sudah dibulatkan dipakai di tahap berikutnya. Perubahan hanya berlaku untuk perhitungan baru; sounding yang sudah tersimpan tidak berubah.</p>
+      <p class="tiny muted" style="margin:10px 2px 0">Tinggi dibaca 1 mm dan suhu 0,1 °C. Faktor koreksi tangki 5 desimal (CTSh, API MPMS 12.1.1). Volume liter 3 desimal, volume KL dan massa MT 3 desimal (= 1 liter dan 1 kg), KGM bilangan bulat. Setiap tahap dibulatkan satu kali saja (angka 5 ke atas dibulatkan naik, di bawah 5 dibulatkan turun), lalu nilai yang sudah dibulatkan dipakai di tahap berikutnya. Perubahan hanya berlaku untuk perhitungan baru; sounding yang sudah tersimpan tidak berubah.</p>
     </div>
 
     <div class="card">
@@ -2259,10 +2259,10 @@ function renderSetelan() {
     </div>
 
     ${htmlCekKeaslian('Ketik kode di bawah QR Code pada laporan atau berita acara')}
-    <button class="card pd-link" id="btnMasukan">${I.pesan}<span><b>Masukan &amp; Lapor Bug</b><br><span class="small muted">Kirim saran, pertanyaan, atau laporan masalah ke pengembang</span></span>${I.chevron}</button>
-    <button class="card pd-link" id="btnRiwayat">${I.riwayat}<span><b>Riwayat Pembaruan</b><br><span class="small muted">Apa saja yang baru dan diperbaiki di setiap versi</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnMasukan"><i class="ik k-barang">${I.pesan}</i><span><b>Masukan &amp; Lapor Bug</b><br><span class="small muted">Kirim saran, pertanyaan, atau laporan masalah ke pengembang</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnRiwayat"><i class="ik k-alat">${I.riwayat}</i><span><b>Riwayat Pembaruan</b><br><span class="small muted">Apa saja yang baru dan diperbaiki di setiap versi</span></span>${I.chevron}</button>
 
-    <button class="card pd-link" id="btnPeraturan">${I.book}<span><b>Peraturan Rujukan</b><br><span class="small muted">Naskah peraturan yang bisa dibuka atau diunduh, beserta statusnya</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnPeraturan"><i class="ik k-dokumen">${I.book}</i><span><b>Peraturan Rujukan</b><br><span class="small muted">Naskah peraturan yang bisa dibuka atau diunduh, beserta statusnya</span></span>${I.chevron}</button>
 
     <div class="card">
       <div class="card-title"><h3>Ketentuan &amp; Kebijakan</h3></div>
@@ -2285,7 +2285,6 @@ function renderSetelan() {
   $('#btnMasukan').onclick = () => bukaMasukan();
   $('#btnRiwayat').onclick = () => bukaRiwayat();
   $('#btnHapusAkun')?.addEventListener('click', () => formHapusAkun());
-  $('#btnGantiPetugas')?.addEventListener('click', () => pilihPetugasUtama());
   $('#btnTambahProfil')?.addEventListener('click', () => formMaster('pegawai', null, () => renderSetelan()));
   $('#btnEditProfil')?.addEventListener('click', () => formMaster('pegawai', p, () => renderSetelan()));
   const segVal = (id, fn) => {
@@ -2337,6 +2336,7 @@ function renderSetelan() {
       await loadAll();
       applyTheme();
       renderSetelan();
+      tanyaIdentitas();
       toast(`${n} data dipulihkan`, 'ok');
     } catch (err) { toast(err.message || 'File tidak valid', 'err'); }
     e.target.value = '';
@@ -2375,6 +2375,7 @@ function renderSetelan() {
     for (const s of STORES) await db.clear(s);
     await db.kvSet('settings', { ...DEFAULT_SETTINGS });
     await db.kvDel('pinBa');
+    await db.kvDel(KV_IDENTITAS);
     lupakanSalah();
     localStorage.removeItem(CALC_KEY);
     hapusSemuaDraf();
@@ -2396,7 +2397,6 @@ function bukaRiwayat() {
 }
 
 // ------------------------------------------------------------------ masukan & lapor bug
-const EMAIL_PENGEMBANG = 'okimatra@kemenkeu.go.id';
 const REPO_GITHUB = 'https://github.com/okiprakasa/SMARTS';
 const JENIS_MASUKAN = [['saran', 'Saran'], ['bug', 'Lapor Bug'], ['tanya', 'Pertanyaan']];
 function infoTeknis() {
@@ -2422,11 +2422,12 @@ function bukaMasukan() {
     onMount: (el) => {
       const q = (id) => $('#' + id, el);
       const pesan = pesanLembar(q('mkMsg'));
+      aturPil();
       q('segMasukan').onclick = (e) => {
         const b = e.target.closest('button[data-v]');
         if (!b) return;
         jenis = b.dataset.v;
-        $$('#segMasukan button', el).forEach((x) => x.classList.toggle('active', x === b));
+        pilihSeg(q('segMasukan'), b);
         q('mkIsi').placeholder = jenis === 'bug' ? 'Langkah sampai masalah muncul, apa yang terjadi, dan apa yang seharusnya terjadi.'
           : jenis === 'tanya' ? 'Tulis pertanyaan Anda.' : 'Ceritakan saran Anda, atau langkah sampai masalah muncul.';
       };
@@ -2480,7 +2481,7 @@ function formHapusAkun() {
       <p class="small" style="margin:10px 0 6px"><b>Yang tetap ada:</b></p>
       <ul class="small muted hapus-daftar">
         <li>Catatan verifikasi QR dokumen yang sudah dicetak, agar keasliannya tetap bisa dicek</li>
-        <li>Nomor BA yang sudah terbit di register nomor kantor</li>
+        <li>Nomor BA yang sudah terbit di register nomor kantor, beserta email penerbitnya</li>
       </ul>
       <p class="tiny muted" style="margin:8px 2px 12px">Butuh salinan? Batalkan dulu, lalu buat cadangan di Setelan › Aplikasi › Cadangan Data.</p>
       <div id="haMsg" role="alert"></div>
@@ -2569,15 +2570,18 @@ function renderOnboarding() {
     if (nipErr) { $('#nipErr').textContent = nipErr; return toast(nipErr, 'err'); }
     if (!v.jabatan) return toast('Jabatan wajib diisi', 'err');
     if (!v.kantorId) return toast('Kantor wajib dipilih', 'err');
-    const rec = { id: uid(), nama: namaCase(v.nama), nip: v.nip, gol: v.gol, jabatan: titleCase(v.jabatan), kantorId: v.kantorId };
+    const nama = namaCase(v.nama);
+    if (!(await confirmBox(`${nama}, NIP ${nipSpasi(v.nip)}. Setelah disimpan, nama dan NIP terikat ke akun ini dan tidak bisa diubah. Sudah benar?`, { ok: 'Sudah benar', batal: 'Periksa lagi', title: 'Periksa Nama dan NIP' }))) return undefined;
+    const rec = { id: uid(), nama, nip: v.nip, gol: v.gol, jabatan: titleCase(v.jabatan), kantorId: v.kantorId };
     await db.put('pegawai', rec);
     await saveSettings({ profilId: rec.id, onboarded: true });
-    await loadAll();
-    S.calc.pegawaiId = rec.id;
+    await kunciIdentitas(rec);
+    S.calc.pegawaiId = profil().id;
     if (sync.aktif() && !S.pinBa) await db.kvSet(KV_WAJIB_PIN, true);
     S.diOnboarding = false;
     go('hitung');
-    toast(`Selamat datang, ${rec.nama}!`, 'ok');
+    toast(`Selamat datang, ${profil().nama}!`, 'ok');
+    return undefined;
   };
   $('#fileOn').onchange = async (e) => {
     try {
@@ -2587,7 +2591,9 @@ function renderOnboarding() {
       await db.kvSet('settings', S.settings);
       await loadAll();
       applyTheme();
+      S.diOnboarding = false;
       go('hitung');
+      tanyaIdentitas();
       toast('Data dipulihkan', 'ok');
     } catch (err) { toast(err.message || 'File tidak valid', 'err'); }
   };
@@ -2622,6 +2628,7 @@ function renderIsiPanduan() {
   try { if (!S.calc.contoh) tinggi = hitung(calcInput(S.calc), S.settings.opts).tinggiTerkoreksiMm ?? null; } catch { /* kalkulator kosong */ }
   el.innerHTML = htmlPanduan({ tinggi });
   pasangPanduan(el);
+  if (bahasa() === 'id') tandaiIstilah(el); // isi istilah hanya berbahasa Indonesia, dan tombolnya memecah kalimat yang diterjemahkan
   pasangAsisten(el);
 }
 /**
@@ -3265,6 +3272,31 @@ function bukaKebijakan(jenis) {
 /** Persetujuan dicentang sekali di tiap perangkat; diminta lagi bila isi kebijakan berubah (VERSI_KEBIJAKAN). */
 const KUNCI_SETUJU = 'setujuKebijakan';
 const sudahSetuju = () => localStorage.getItem(KUNCI_SETUJU) === VERSI_KEBIJAKAN;
+const tandaiSetuju = () => { localStorage.setItem(KUNCI_SETUJU, VERSI_KEBIJAKAN); localStorage.setItem(`${KUNCI_SETUJU}Pada`, Date.now()); };
+/** Bukti persetujuan di akun (UU 27/2022 Pasal 24): versi kebijakan & waktunya, sekali per akun dan versi. */
+function catatSetuju() {
+  const kunci = `${S.akun?.uid}:${VERSI_KEBIJAKAN}`;
+  if (!S.akun?.email || localStorage.getItem(`${KUNCI_SETUJU}Tercatat`) === kunci) return;
+  sync.catatPersetujuan(VERSI_KEBIJAKAN, Number(localStorage.getItem(`${KUNCI_SETUJU}Pada`)) || Date.now())
+    .then((ok) => { if (ok) localStorage.setItem(`${KUNCI_SETUJU}Tercatat`, kunci); }).catch((e) => console.warn('persetujuan', e));
+}
+const htmlSetuju = (centang) => `<label class="setuju"><input type="checkbox" id="cbSetuju" ${centang ? 'checked' : ''}><span>Saya menyetujui <button type="button" data-kebijakan="ketentuan">Ketentuan</button>, <button type="button" data-kebijakan="privasi">Privasi</button> &amp; <button type="button" data-kebijakan="disclaimer">Disclaimer</button></span></label>`;
+const pasangKebijakan = () => $$('[data-kebijakan]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); bukaKebijakan(b.dataset.kebijakan); }; });
+/** Yang masih masuk sejak sebelum kebijakan berubah tidak melewati halaman login, jadi persetujuannya diminta di sini. */
+function renderSetujuUlang() {
+  sembunyikanNavigasi();
+  setTopbar('Ketentuan & Kebijakan', '');
+  main().innerHTML = `
+    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Ketentuan Diperbarui</h2>
+      <p>Ketentuan Penggunaan, Kebijakan Privasi, dan Disclaimer diperbarui. Baca dan setujui untuk melanjutkan. Data Anda tidak berubah.</p></div>
+    <div class="card auth grid" style="margin-top:16px">${htmlSetuju(false)}
+      <button class="btn block" id="btnSetuju" disabled>Lanjutkan</button>
+      ${S.akun?.email ? '<button type="button" class="btn ghost sm block" id="btnTolak">Keluar / ganti akun</button>' : ''}</div>`;
+  pasangKebijakan();
+  $('#cbSetuju').onchange = (e) => { $('#btnSetuju').disabled = !e.target.checked; };
+  $('#btnSetuju').onclick = () => { tandaiSetuju(); lanjutApp(); };
+  $('#btnTolak')?.addEventListener('click', () => keluarAkun());
+}
 
 /** Bagian yang berbeda antara Masuk dan Daftar; kepala, label, dan tautan di sekitarnya tidak ikut berubah. */
 const htmlFormAuth = (daftar) => `<button type="button" class="btn ghost block btn-google" id="btnGoogle">${LOGO_GOOGLE}<span>${daftar ? 'Daftar dengan Google' : 'Masuk dengan Google'}</span></button>
@@ -3293,7 +3325,7 @@ function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
       ${pesan ? `<div class="alert ${sesi ? 'info' : 'err'}">${sesi ? I.info : I.warn}<span>${esc(pesan)}</span><button type="button" class="alert-x" data-tutup-alert="${sesi ? 'sesi' : ''}" aria-label="Tutup">${I.x}</button></div>` : ''}
       <div id="authMsg"></div>
       <div id="isiAuth">${htmlFormAuth(daftar)}</div>
-      <label class="setuju"><input type="checkbox" id="cbSetuju" ${sudahSetuju() ? 'checked' : ''}><span>Saya menyetujui <button type="button" data-kebijakan="ketentuan">Ketentuan</button>, <button type="button" data-kebijakan="privasi">Privasi</button> &amp; <button type="button" data-kebijakan="disclaimer">Disclaimer</button></span></label>
+      ${htmlSetuju(sudahSetuju())}
     </div>
     <nav class="card login-cek" aria-label="Lainnya">
       <a class="pd-link" href="lihat.html">${I.perisai}<span><b>Cek Keaslian Dokumen</b><span class="small muted">Tanpa akun, cukup kode dokumen</span></span>${I.chevron}</a>${bisaPasang()
@@ -3306,10 +3338,10 @@ function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     $('#kodeBahasa').textContent = KODE_BAHASA[e.target.value];
     await gantiBahasa(e.target.value); // isian email & password tidak hilang
   };
-  $$('[data-kebijakan]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); bukaKebijakan(b.dataset.kebijakan); }; });
+  pasangKebijakan();
   const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span><button type="button" class="alert-x" data-tutup-alert aria-label="Tutup">${I.x}</button></div>` : ''; };
   $('#cbSetuju').onchange = (e) => {
-    if (e.target.checked) { localStorage.setItem(KUNCI_SETUJU, VERSI_KEBIJAKAN); pesanForm(''); $('.setuju').classList.remove('kurang'); } else localStorage.removeItem(KUNCI_SETUJU);
+    if (e.target.checked) { tandaiSetuju(); pesanForm(''); $('.setuju').classList.remove('kurang'); } else localStorage.removeItem(KUNCI_SETUJU);
   };
   const setuju = () => {
     if ($('#cbSetuju').checked) return true;
@@ -3317,21 +3349,31 @@ function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     $('.setuju').classList.remove('kurang'); void $('.setuju').offsetWidth; $('.setuju').classList.add('kurang');
     return false;
   };
+  const gerakAuth = [];
   $('#segAuth').onclick = (e) => {
     const b = e.target.closest('button[data-m]');
     if (!b || (b.dataset.m === 'daftar') === daftar) return;
     daftar = b.dataset.m === 'daftar';
-    const arah = pilihSeg($('#segAuth'), b);
+    pilihSeg($('#segAuth'), b);
     const isian = { email: $('#aEmail').value, pw: $('#aPw').value };
     pesanForm('');
     $('.welcome h2').textContent = daftar ? 'Buat Akun' : 'Masuk';
     const kotak = $('#isiAuth');
+    const letak = (el) => el.getBoundingClientRect().top - kotak.getBoundingClientRect().top;
     const tinggiLama = kotak.offsetHeight;
+    const tombolLama = letak($('#btnAuth'));
+    gerakAuth.splice(0).forEach((a) => a.cancel()); // diketuk lagi sebelum selesai: lanjut dari keadaan sekarang
     kotak.innerHTML = htmlFormAuth(daftar);
     $('#aEmail').value = isian.email; $('#aPw').value = isian.pw; // yang sudah diketik tidak hilang
     pasangFormAuth();
-    animasiMasuk(kotak, arah);
-    if (!kurangiGerak.matches) kotak.animate?.([{ height: `${tinggiLama}px` }, { height: `${kotak.offsetHeight}px` }], { duration: 240, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    if (kurangiGerak.matches || !kotak.animate) return;
+    // kotak memanjang/memendek, tombol utama ikut turun/naik, kolom yang baru muncul menyusul
+    const opsi = { duration: 260, easing: 'cubic-bezier(.3, .7, .2, 1)' };
+    const baru = daftar ? [$('.syarat', kotak), $('#aPw2').closest('.field')] : [$('#btnLupa')];
+    gerakAuth.push(
+      kotak.animate([{ height: `${tinggiLama}px`, overflow: 'hidden' }, { height: `${kotak.offsetHeight}px`, overflow: 'hidden' }], opsi),
+      $('#btnAuth').animate([{ transform: `translateY(${tombolLama - letak($('#btnAuth'))}px)` }, { transform: 'none' }], opsi),
+      ...baru.filter(Boolean).map((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 110, easing: 'ease-out', fill: 'backwards' })));
   };
   // akun Google: email sudah terverifikasi Google, tanpa password; lanjutannya ditangani pantauAkun()
   const mulaiGoogle = async () => {
@@ -3491,6 +3533,8 @@ async function hapusDataLokal() {
   sync.kosongkanCatatan();
   localStorage.removeItem(KUNCI_INGAT);
   await db.kvDel('pinBa');
+  await db.kvDel(KV_IDENTITAS);
+  S.identitasDicek = false;
   await db.kvDel('biometrik');
   S.bio = null;
   await db.kvDel(KV_WAJIB_PIN);
@@ -3528,6 +3572,63 @@ async function terimaPin(remote, dariServer) {
     lupakanSalah();
     terapkanRemote();
   } else if (dariServer && lokal && lokal.u > (remote?.u || 0)) sync.kirimPin(lokal);
+}
+
+/** Identitas (nama & NIP) dari akun. Yang di server selalu menang; yang belum sampai ke server dikirim. */
+async function terimaIdentitas(remote, dariServer) {
+  if (dariServer) S.identitasDicek = true;
+  const lokal = await db.kvGet(KV_IDENTITAS);
+  if (remote) {
+    if (lokal?.terkirim && ['id', 'nama', 'nip'].every((k) => lokal[k] === remote[k])) return;
+    await db.kvSet(KV_IDENTITAS, { ...remote, terkirim: true });
+    terapkanRemote();
+  } else if (dariServer && lokal?.terkirim) { // dihapus admin untuk perbaikan: tanyakan ulang
+    await db.kvDel(KV_IDENTITAS);
+    S.identitas = null;
+    tanyaIdentitas();
+  } else if (dariServer && lokal) {
+    const { terkirim, ...ident } = lokal;
+    sync.daftarkanIdentitas(ident).catch((e) => console.warn('identitas', e)); // hasilnya kembali lewat fungsi ini
+  }
+}
+
+/**
+ * Akun lama yang belum punya identitas: pastikan sekali mana petugas pemilik akun ini, lalu kunci.
+ * Ditutup tanpa memilih: ditanyakan lagi saat aplikasi dibuka berikutnya. Ditunda selama ada layar lain di atasnya atau server belum menjawab (mungkin sudah dikunci dari perangkat lain).
+ */
+function tanyaIdentitas() {
+  clearTimeout(tanyaIdentitas.jeda);
+  if (S.identitas || !S.pegawai.length || S.sedangKeluar || S.akunDitolak) return;
+  if ((S.akun && !S.identitasDicek) || S.diOnboarding || S.diWajibPin || S.view || terkunci() || $('#sheet-root').children.length) {
+    tanyaIdentitas.jeda = setTimeout(tanyaIdentitas, 3000);
+    return;
+  }
+  const awal = profil().id;
+  sheet({
+    title: 'Pastikan Identitas Anda',
+    body: `<p class="small" style="margin:0 0 10px">Pilih data diri Anda sendiri. Setelah dikunci, nama dan NIP terikat ke akun${S.akun?.email ? ` <b>${esc(S.akun.email)}</b>` : ' ini'} dan tidak bisa diubah. Petugas lain tetap bisa dipilih saat membuat laporan.</p>
+      <div class="pilih-petugas" role="radiogroup">${S.pegawai.map((x) => `<label>
+        <input type="radio" name="pp" value="${x.id}"${x.id === awal ? ' checked' : ''}>
+        <span class="profil-avatar kecil" aria-hidden="true">${esc(inisial(x.nama))}</span>
+        <span class="pp-teks"><b>${esc(x.nama)}</b><span class="tiny muted">NIP ${esc(nipSpasi(x.nip))}</span></span></label>`).join('')}</div>`,
+    foot: '<button class="btn ghost" id="idUbah">Perbaiki data</button><button class="btn" id="idKunci">Ya, ini saya</button>',
+    onMount: (el, close) => {
+      const pilihan = () => byId(S.pegawai, $('input[name="pp"]:checked', el).value);
+      $('#idUbah', el).onclick = () => { const p = pilihan(); close(); formMaster('pegawai', p); tanyaIdentitas(); };
+      $('#idKunci', el).onclick = async (e) => {
+        const p = pilihan();
+        const err = cekNip(p.nip);
+        if (err) { toast(err, 'err'); return; }
+        e.currentTarget.disabled = true;
+        await kunciIdentitas(p);
+        S.calc.pegawaiId = S.identitas.id;
+        saveDraft();
+        close();
+        if (S.tab === 'setelan') renderSetelan(); else if (S.tab === 'data') renderData();
+        toast('Nama dan NIP sudah terikat ke akun ini', 'ok');
+      };
+    },
+  });
 }
 
 function galatSinkron(e) {
@@ -3602,7 +3703,7 @@ async function masukAkun(user) {
   await db.kvDel(KV_PESAN_SESI);
   S.akun = { uid: user.uid, email: user.email };
   S.akunDitolak = false;
-  await sync.mulai(user.uid, { terapkan: terapkanRemote, setelan: terimaSetelan, pin: terimaPin, dicabut: dikeluarkan, galat: galatSinkron, status: updateStatusSinkron });
+  await sync.mulai(user.uid, { terapkan: terapkanRemote, setelan: terimaSetelan, pin: terimaPin, identitas: terimaIdentitas, dicabut: dikeluarkan, galat: galatSinkron, status: updateStatusSinkron });
   if (S.akunDitolak) return;
   await loadAll();
   S.akunSiap = true;
@@ -3680,12 +3781,14 @@ async function bootAkun() {
 }
 
 async function lanjutApp() {
+  if (!sudahSetuju()) { renderSetujuUlang(); return; }
+  catatSetuju();
   S.bioBisa = await biometrik.tersedia();
   if (await perluPin()) { renderWajibPin(); return; }
   S.diWajibPin = false;
   if (S.pinBa) await db.kvDel(KV_WAJIB_PIN);
   kunciBilaPerlu();
-  if (!S.pegawai.length) renderOnboarding(); else go('hitung');
+  if (!S.pegawai.length) renderOnboarding(); else { go('hitung'); tanyaIdentitas(); }
   mintaPersisten();
   const pesanToast = sessionStorage.getItem('pesanToast');
   if (pesanToast) { sessionStorage.removeItem('pesanToast'); toast(pesanToast, 'err'); }
@@ -3832,5 +3935,5 @@ async function boot() {
 boot();
 
 // untuk pengujian manual dari konsol (hanya di komputer pengembang)
-if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__app = { S, db, hitung, round, go, loadAll, lanjutApp, renderLogin, renderOnboarding, renderWajibPin, tawarkanBiometrik };
+if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__app = { S, db, terimaIdentitas, tanyaIdentitas, hitung, round, go, loadAll, lanjutApp, renderLogin, renderOnboarding, renderWajibPin, tawarkanBiometrik };
 void parseLocal; void formatNpwp;

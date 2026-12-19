@@ -26,12 +26,24 @@ service cloud.firestore {
     match /users/{uid}/{koleksi}/{id} {
       allow read: if diizinkan() && request.auth.uid == uid;
       allow create, update: if diizinkan() && request.auth.uid == uid
-        && !(koleksi == 'meta' && id == 'sesi')
+        && !(koleksi == 'meta' && id in ['sesi', 'identitas'])
         && koleksi in ['kantor', 'pegawai', 'perusahaan', 'penggunaJasa', 'tangki', 'sounding', 'laporan', 'meta']
         && request.resource.data.keys().hasOnly(['j', 'u', 'h'])
         && request.resource.data.u is number
         && (request.resource.data.get('j', null) == null || (request.resource.data.j is string && request.resource.data.j.size() < 900000));
-      allow delete: if diizinkan() && request.auth.uid == uid && !(koleksi == 'meta' && id == 'sesi');
+      allow delete: if diizinkan() && request.auth.uid == uid && !(koleksi == 'meta' && id in ['sesi', 'identitas']);
+    }
+
+    // Identitas pemilik akun (nama & NIP): ditulis sekali, tidak bisa diubah. Hanya terhapus bersama akunnya
+    // (sesi yang baru saja memasukkan password) atau oleh admin lewat Console. Boleh dibaca lewat aturan di atas.
+    match /users/{uid}/meta/identitas {
+      allow create: if diizinkan() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['j', 'u'])
+        && request.resource.data.u is number
+        && request.resource.data.j is string && request.resource.data.j.size() < 2000;
+      allow update: if false;
+      allow delete: if diizinkan() && request.auth.uid == uid
+        && request.time.toMillis() - request.auth.token.auth_time * 1000 < 300000;
     }
 
     // Batas sesi: tetap boleh dibaca sesi yang sudah dicabut (agar aplikasinya tahu harus keluar).

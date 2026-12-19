@@ -4,6 +4,21 @@
 // Teks riwayat tidak diterjemahkan (tetap Bahasa Indonesia) agar tidak perlu menambah kamus setiap rilis.
 
 export const RIWAYAT = [
+  { v: '3.3.0', tgl: '2026-12-19', poin: [
+    'Nama dan NIP yang pertama didaftarkan kini terikat ke email akun dan tidak bisa diubah. Golongan, jabatan, dan kantor tetap bisa diubah.',
+    'Profil Anda tidak bisa dihapus dari Data Master atau diganti ke petugas lain. Data petugas lain tetap bisa ditambah, diubah, dan dihapus.',
+    'Pengguna lama diminta memastikan nama dan NIP-nya satu kali sebelum dikunci.',
+    'Ketentuan Penggunaan, Kebijakan Privasi, dan Disclaimer diperkuat: hak Anda atas data pribadi, siapa yang dapat mengakses data, lama penyimpanan, dan batas tanggung jawab. Persetujuan diminta lagi satu kali.',
+    'Perbaikan: kotak pilihan Interpolasi/Fraksi kini bergeser ke pilihan yang diketuk. Hal yang sama diperbaiki di Masukan & Lapor Bug.',
+    'Peraturan Rujukan: setiap naskah punya dua pilihan unduhan, situs resmi dan salinan GitHub. PER-27/BC/2024 dan PER-8/BC/2025 ditambahkan, juga tautan penjual resmi standar API.',
+    'Peraturan Rujukan: daftar standar selain API yang lebih dekat dengan CPO, antara lain ISO 5555, ISO 6883, dan FOSFA.',
+    'Info: Cek Keaslian Dokumen kini menonjol sendiri, dan ikon menu lain dibedakan warnanya. Tautan situs Peta Produk Sawit pindah ke atas kotak pencarian istilah.',
+    'Kalkulator lebih berwarna: setiap bagian punya ikon dan warna sendiri, kolom tinggi dan suhu cairan juga dibedakan.',
+    'Halaman login: kotaknya memanjang dan memendek dengan halus saat berpindah antara Masuk dan Daftar.',
+    'Panduan: istilah di dalam teks bisa diketuk dan membuka pop-up bertingkat, sama seperti di menu Istilah.',
+    'Kalimat aturan pembulatan diperjelas: dibulatkan satu kali per tahap, angka 5 ke atas naik, di bawah 5 turun.',
+    'Tombol "Buka / Cetak" pada PDF menjadi "Buka". PDF tetap bisa dicetak setelah dibuka.',
+  ] },
   { v: '3.2.0', tgl: '2026-12-19', poin: [
     'Isian density dirancang ulang: pilih dulu density-nya diukur pada suhu berapa. Bila dari laboratorium pada suhu lain, aplikasi langsung mengoreksinya ke suhu cairan.',
     'Kolom yang rawan salah arti (suhu kalibrasi, tinggi meja, koefisien muai, tabel kalibrasi) kini punya keterangan singkat yang membacakan ulang angka Anda.',

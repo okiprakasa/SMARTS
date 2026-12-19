@@ -26,11 +26,12 @@
     import { KANTOR_AWAL, gabungKantor, namaUnit } from '../js/seed.js';
     import { namaBa, namaFile } from '../js/reports.js';
     import { jsonBa, dariJsonBa } from '../js/tautan.js';
-    import { TERKAIT } from '../js/istilah.js';
+    import { TERKAIT, KATA_PANDUAN, tandaiIstilah } from '../js/istilah.js';
     import { ISTILAH, KATEGORI } from '../js/isi-istilah.js';
     import { SOAL } from '../js/soal.js';
     import { SOAL_HITUNG, HITUNGAN, MODE, cocok, buatSesi } from '../js/latihan.js';
     import { PERATURAN } from '../js/peraturan.js';
+    import { buatIdentitas, perbaikanProfil } from '../js/identitas.js';
     import { KETENTUAN, PRIVASI, DISCLAIMER } from '../js/kebijakan.js';
     import { isiAwalAkhir } from '../js/viz.js';
     import { tr, setBahasa, bahasa } from '../js/bahasa.js';
@@ -263,10 +264,30 @@
       eq('hitungan: langkah terakhir memuat jawabannya', hit.filter((s) => !s.langkah.join(' ').includes('<b>')).map((s) => s.jenis), []);
       eq('hitungan: rujukan istilah ada', hit.flatMap((s) => [...s.langkah.join(' ').matchAll(/\{([^|}]*)\|/g)].map((m) => m[1])).filter((id) => !ISTILAH[id]), []);
       eq('latihan: setiap jenis 10 soal', MODE.map(([k]) => buatSesi(k).soal.length), [10, 10, 10]);
+      eq('panduan: kata yang ditandai merujuk istilah yang ada', Object.entries(KATA_PANDUAN).filter(([, id]) => !ISTILAH[id]).map(([k]) => k), []);
+      {
+        const d = document.createElement('div');
+        d.innerHTML = '<div class="acc-body"><p>Density &amp; <b>tabel  kalibrasi</b>, lalu density lagi. <a>PEB</a></p></div>';
+        tandaiIstilah(d);
+        eq('panduan: hanya kemunculan pertama ditandai, teks tetap', [[...d.querySelectorAll('[data-ist]')].map((x) => x.dataset.ist), d.textContent], [['density', 'tabel'], 'Density & tabel  kalibrasi, lalu density lagi. PEB']);
+      }
+      const hilang = [];
+      for (const p of PERATURAN) if (!(await fetch(`../peraturan/${p.salinan}`, { method: 'HEAD' })).ok) hilang.push(p.no);
+      eq('peraturan: salinan PDF ada', hilang, []);
       eq('peraturan: tautan https & isi lengkap', PERATURAN.filter((p) => [p.pdf, p.laman].some((u) => u && !u.startsWith('https://')) || !p.laman || !p.guna || !p.status || !p.sumber).map((p) => p.no), []);
       const ada = new Set(KAMUS.map((r) => r[0]));
       eq('peraturan: ada di kamus', PERATURAN.flatMap((p) => [p.guna, p.status, p.sumber]).filter((x) => !ada.has(x)), []);
       eq('kebijakan & daftar periksa ada di kamus', [...KETENTUAN, ...PRIVASI, ...DISCLAIMER, ...PERIKSA.flatMap(([, l]) => l.map((x) => x[1]))].filter((x) => !ada.has(x) && !ada.has(x.replace(/&/g, '&amp;'))), []);
+    }
+
+    // --- identitas akun: nama & NIP kembali ke yang didaftarkan, yang lain boleh berubah
+    {
+      const asli = { id: 'a', nama: 'Budi', nip: '1', gol: 'III/a', jabatan: 'J', kantorId: 'k' };
+      const ident = buatIdentitas(asli);
+      eq('identitas: belum dikunci', perbaikanProfil(null, [asli]), null);
+      eq('identitas: golongan boleh berubah', perbaikanProfil(ident, [{ ...asli, gol: 'III/b' }]), null);
+      eq('identitas: nama & NIP dikembalikan', perbaikanProfil(ident, [{ ...asli, gol: 'III/b', nama: 'X', nip: '2' }]), { ...asli, gol: 'III/b' });
+      eq('identitas: rekaman hilang dibuat lagi', perbaikanProfil(ident, [{ id: 'b' }]), asli);
     }
 
     // --- pasangan

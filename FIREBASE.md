@@ -133,6 +133,17 @@ perangkat" dilakukan dengan memilih ulang akun Google yang sama, dan tombol "Gan
   Bila menambah layanan lain (mis. reCAPTCHA), alamatnya harus ditambahkan di sana.
 - Setiap akses Firestore sekarang membaca `meta/sesi` (dihitung 1 baca per permintaan dari kuota 50.000/hari).
 
+## Identitas akun (sejak v3.3.0)
+
+- `users/{uid}/meta/identitas`: nama & NIP pemilik akun, ditulis sekali saat profil pertama dibuat (pengguna lama: setelah
+  memastikan datanya). Aplikasi mengembalikan nama & NIP profil ke isi dokumen ini bila diubah dari mana pun.
+  **Server baru menolak perubahan setelah `firestore.rules` versi ini di-Publish**; sebelum itu hanya aplikasinya yang mengunci.
+- **Memperbaiki salah ketik / ganti nama**: pastikan dulu identitas pemohon, cari uid-nya di **Authentication › Users**, lalu hapus
+  dokumen `users/{uid}/meta/identitas` di Firestore. Saat online, aplikasi pengguna meminta memastikan ulang; ia ketuk
+  **Perbaiki data**, memperbaiki, lalu mengunci lagi.
+- Nama & NIP diisi sendiri oleh pengguna dan tidak dicocokkan dengan data kepegawaian. NIP yang sama di dua akun tidak ditolak.
+- `users/{uid}/meta/persetujuan`: versi kebijakan yang disetujui dan waktunya (bukti persetujuan, UU 27/2022 Pasal 24).
+
 ## Opsional (keamanan tambahan)
 
 - **Batasi API key**: Google Cloud Console › APIs & Services › Credentials › kunci "Browser key" →

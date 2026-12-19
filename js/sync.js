@@ -7,6 +7,8 @@
 // Struktur Firestore:  users/{uid}/{store}/{id}  = { j: JSON rekaman | null, u: _ubah, h: true bila dihapus }
 //                      users/{uid}/meta/setelan  = { j: JSON setelan bersama, u: waktu ubah }
 //                      users/{uid}/meta/pin      = { j: JSON sidik PIN Laporan BA (lihat pin.js), u: waktu ubah }
+//                      users/{uid}/meta/identitas = { j: JSON { id, nama, nip, … } pemilik akun, u } (sekali tulis, lihat identitas.js)
+//                      users/{uid}/meta/persetujuan = { j: JSON { v: versi kebijakan, t: waktu disetujui }, u }
 //                      users/{uid}/meta/sesi     = { u: batas waktu login (detik); sesi yang login sebelumnya harus keluar }
 //                      users/{uid}/meta/perangkat_{id} = { j: JSON { n: nama, a: waktu login (detik) }, u: terakhir dibuka }
 import { FIREBASE_CONFIG } from './firebase-config.js';
@@ -463,12 +465,31 @@ export function kirimPin(rec) {
   lacak(fb.F.setDoc(refPin(), { j: JSON.stringify(rec), u: rec.u }));
 }
 
+/** Daftarkan identitas pemilik akun bila belum ada. Resolve identitas yang berlaku di server, atau null bila tanpa akun/offline. */
+export async function daftarkanIdentitas(ident) {
+  if (!uidAktif || !fb || !navigator.onLine) return null;
+  const { F, fs } = fb;
+  const ref = refMeta(uidAktif, 'identitas');
+  return batasWaktu(F.runTransaction(fs, async (tx) => {
+    const sn = await tx.get(ref);
+    if (sn.exists()) return JSON.parse(sn.data().j);
+    tx.set(ref, { j: JSON.stringify(ident), u: Date.now() });
+    return ident;
+  }));
+}
+/** Catat persetujuan kebijakan di akun. Resolve true bila server sudah menyimpannya. */
+export async function catatPersetujuan(v, t) {
+  if (!uidAktif || !fb || !navigator.onLine) return false;
+  await batasWaktu(fb.F.setDoc(refMeta(uidAktif, 'persetujuan'), { j: JSON.stringify({ v, t }), u: Date.now() }));
+  return true;
+}
+
 export const statusSinkron = () => ({ aktif: !!uidAktif, tertunda, online: navigator.onLine });
 
 /**
  * Mulai sinkronisasi untuk pengguna. Resolve setelah data awal setiap koleksi diterima
  * (atau setelah batas waktu bila offline).
- * @param {object} h { terapkan(): setelah ada perubahan dari cloud, setelan(remote|null, u, dariServer), pin(remote|null, dariServer), dicabut(): sesi dikeluarkan dari perangkat lain, galat(e), status() }
+ * @param {object} h { terapkan(): setelah ada perubahan dari cloud, setelan(remote|null, u, dariServer), pin(remote|null, dariServer), identitas(remote|null, dariServer), dicabut(): sesi dikeluarkan dari perangkat lain, galat(e), status() }
  */
 export function mulai(uid, h) {
   berhenti();
@@ -476,7 +497,7 @@ export function mulai(uid, h) {
   onStatus = h.status || (() => {});
   setKaitSinkron({ put: kirim, del: kirimHapus });
 
-  let menunggu = STORES.length + 2;
+  let menunggu = STORES.length + 3;
   let selesaiAwal;
   const awal = new Promise((res) => { selesaiAwal = res; });
   const satuSelesai = () => { if (--menunggu === 0) selesaiAwal(); };
@@ -530,6 +551,13 @@ export function mulai(uid, h) {
     const r = snap.data();
     await h.pin(r?.j ? JSON.parse(r.j) : null, !snap.metadata.fromCache);
     if (pertamaPin) { pertamaPin = false; satuSelesai(); }
+  }, (e) => { h.galat?.(e); satuSelesai(); }));
+
+  let pertamaIdent = true;
+  lepas.push(fb.F.onSnapshot(refMeta(uid, 'identitas'), { includeMetadataChanges: true }, async (snap) => {
+    const r = snap.data();
+    await h.identitas(r?.j ? JSON.parse(r.j) : null, !snap.metadata.fromCache);
+    if (pertamaIdent) { pertamaIdent = false; satuSelesai(); }
   }, (e) => { h.galat?.(e); satuSelesai(); }));
 
   lepas.push(fb.F.onSnapshot(refMeta(uid, 'sesi'), { includeMetadataChanges: true }, async (snap) => {

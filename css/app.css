@@ -892,10 +892,6 @@ button.vz-row { width: 100%; border-width: 0 0 0 3px; font: inherit; text-align:
 .profil-info > div + div { border-top: 1px solid var(--line); }
 .profil-info dt { flex: none; font-size: 13px; color: var(--muted); }
 .profil-info dd { margin: 0; min-width: 0; text-align: right; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.profil-ganti { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 12px 2px 0; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; cursor: pointer; color: var(--text); }
-.profil-ganti > .ic:first-child { width: 22px; height: 22px; color: var(--primary); flex: none; }
-.profil-ganti > span { flex: 1; display: flex; flex-direction: column; gap: 1px; font-size: 14.5px; }
-.profil-ganti > .ic:last-child { color: var(--muted); flex: none; }
 .pilih-petugas { display: flex; flex-direction: column; gap: 8px; }
 .pilih-petugas label { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer; }
 .pilih-petugas label.aktif, .pilih-petugas label:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
@@ -1008,7 +1004,7 @@ button.item-kode { padding-left: 7px; padding-right: 24px; }
 .ist-guna p { margin: 2px 0 0; font-size: 15px; }
 .ist-situs { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 0; font-size: 14px; font-weight: 600; color: var(--primary); text-decoration: none; }
 .ist-situs .ic, .pd-link > .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.ist-situs.atas { margin: 0 4px 8px; }
+.ist-situs.atas { margin: 0 4px 6px; }
 .sheet-istilah .sheet-head h2 { flex: 1; min-width: 0; }
 .sheet-istilah .sheet-head { gap: 8px; }
 .ist-tingkat { flex: none; padding: 3px 9px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -1083,6 +1079,12 @@ button.item-kode { padding-left: 7px; padding-right: 24px; }
 :root[data-theme="dark"] .k-dokumen { --w: #93cf72; }
 .ik { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--w) 14%, transparent); color: var(--w); }
 .ik .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Setelan › Info: Cek Keaslian menonjol, menu lain dibedakan warna ikonnya */
+.pd-utama { background: #023e7d; color: #fff; }
+:root[data-theme="dark"] .pd-utama { background: #17406f; }
+.pd-utama .ik { background: rgba(255, 255, 255, .16); color: #fff; }
+.pd-utama .small, .pd-utama > .ic:last-child { color: rgba(255, 255, 255, .86); }
 
 /* Istilah: pencarian, kelompok, daftar */
 .ist-cari { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -1205,3 +1207,13 @@ main { touch-action: pan-y pinch-zoom; }
   .masuk, .dari-kanan, .dari-kiri, .fab.btn, .setuju.kurang, .sheet, .sheet-backdrop { animation: none; }
   .seg.berpil::before, .tabbar::before, #sheet-root > .sheet-backdrop .sheet { transition: none; }
 }
+
+/* Kalkulator: tiap bagian punya warna sendiri lewat ikon, nomor & rata-rata; kolom isian tetap netral */
+.card-title .ik { position: relative; width: 36px; height: 36px; border-radius: 11px; }
+.card-title .ik .ic { width: 20px; height: 20px; }
+.ber-no .step { position: absolute; right: -8px; bottom: -7px; width: 17px; height: 17px; border-radius: 50%; border: 2px solid var(--card); box-sizing: content-box; background: var(--w); color: var(--card); font-size: 11.5px; font-style: normal; line-height: 1; }
+.card-title h3:has(.ber-no) { gap: 12px; }
+.lap-judul { justify-content: flex-start; gap: 6px; }
+.lap-judul > button { margin-left: auto; }
+.lap-judul > .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--w); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lap .avg-chip { background: color-mix(in srgb, var(--w) 12%, transparent); color: var(--w); }

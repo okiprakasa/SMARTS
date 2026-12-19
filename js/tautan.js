@@ -21,7 +21,7 @@ export function teksPembulatan(o) {
   if (!o) return '';
   const f = Number.isFinite(o.desFaktor) ? `${o.desFaktor} desimal` : 'tidak dibulatkan';
   return `Tinggi ${o.desTinggi === 1 ? '0,1 mm' : '1 mm'} · suhu ${o.desSuhu === 0 ? '1 °C' : '0,1 °C'} · faktor koreksi ${f}`
-    + ' · volume L, KL & MT 3 desimal · KGM bilangan bulat · setengah ke atas, satu kali per tahap';
+    + ' · volume L, KL & MT 3 desimal · KGM bilangan bulat · dibulatkan satu kali per tahap, angka 5 ke atas naik';
 }
 const kemasBulat = (o) => (o ? [o.desTinggi ?? 0, o.desSuhu ?? 1, Number.isFinite(o.desFaktor) ? o.desFaktor : null] : null);
 

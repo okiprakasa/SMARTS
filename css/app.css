@@ -1603,14 +1603,23 @@ details.help .banding-bulat td { font-size: 13.5px; }
 .catatan-keliru > .ic { flex: none; width: 16px; height: 16px; margin-top: 2px; }
 .catatan-keliru .link-btn { display: inline; min-height: 0; margin: 0; padding: 0; font-size: inherit; }
 
-/* v3.8.0 — transisi halus: ganti bahasa & tampilan ringkas memudar, ganti tema menyebar dari tombolnya (View Transitions API) */
-::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
-:root[data-vt="pudar"]::view-transition-old(root) { animation: vt-keluar .16s cubic-bezier(.4, 0, 1, 1) both; }
-:root[data-vt="pudar"]::view-transition-new(root) { animation: vt-masuk .34s cubic-bezier(.2, .8, .2, 1) .04s both; }
-@keyframes vt-keluar { to { opacity: 0; filter: blur(3px); } }
-@keyframes vt-masuk { from { opacity: 0; filter: blur(3px); transform: translateY(3px); } }
+/* v3.8.0 — transisi halus: ganti bahasa & tampilan ringkas memudar, ganti tema menyebar dari tombolnya (View Transitions API)
+   v3.8.2 — "pudar" kini crossfade sejati: tampilan lama tetap utuh di bawah sementara yang baru muncul di atasnya
+   (tidak ada saat keduanya sama-sama transparan, jadi tidak berkedip), tanpa blur seluruh layar yang berat di HP. */
+:root[data-vt="pudar"]::view-transition-group(root) { animation-duration: .3s; }
+:root[data-vt="pudar"]::view-transition-old(root) { animation: vt-diam .3s linear both; }
+:root[data-vt="pudar"]::view-transition-new(root) { animation: vt-masuk .3s cubic-bezier(.25, .1, .25, 1) both; mix-blend-mode: normal; }
+@keyframes vt-diam { from, to { opacity: 1; } }
+@keyframes vt-masuk { from { opacity: 0; } }
+:root[data-vt="tema"]::view-transition-old(root), :root[data-vt="tema"]::view-transition-new(root) { mix-blend-mode: normal; }
 :root[data-vt="tema"]::view-transition-old(root) { animation: none; }
 :root[data-vt="tema"]::view-transition-new(root) { animation: vt-lingkar .55s cubic-bezier(.4, 0, .2, 1) both; }
+/* bilah pilihan bahasa/tema tidak ikut dipotret: kapsulnya terus bergeser mulus (tidak membeku atau tampak dobel) */
+#segBahasa { view-transition-name: seg-bahasa; }
+#segTheme { view-transition-name: seg-tema; }
+::view-transition-old(seg-bahasa), ::view-transition-old(seg-tema) { display: none; }
+::view-transition-new(seg-bahasa), ::view-transition-new(seg-tema) { animation: none; }
+::view-transition-group(seg-bahasa), ::view-transition-group(seg-tema) { animation: none; }
 @keyframes vt-lingkar {
   from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
   to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0)); }
@@ -1632,7 +1641,29 @@ details.help .banding-bulat td { font-size: 13.5px; }
 }
 details > summary { transition: color .15s ease; }
 
+/* v3.8.2 — tombol Sinkronkan di kartu Sounding & Laporan BA; titik oranye bila ada data terbaru */
+.icon-btn.sinkron { position: relative; }
+.icon-btn.sinkron.ada { color: var(--warn); background: var(--warn-soft); }
+.icon-btn.sinkron.ada::after { content: ""; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--warn-soft); animation: sinkron-denyut 2.4s ease-in-out infinite; }
+@keyframes sinkron-denyut { 50% { transform: scale(1.25); opacity: .7; } }
+.sinkron-daftar { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.sinkron-daftar > li { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--input); }
+.sd-judul { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 4px; font-size: 14px; }
+.sd-jenis { padding: 1px 7px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 11.5px; font-weight: 600; }
+.sd-baris { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; padding: 4px 0; border-top: 1px dashed var(--line); font-size: 13px; }
+.sd-baris:first-of-type { border-top: 0; }
+.sd-label { padding: 1px 7px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 11.5px; font-weight: 600; }
+.sd-kolom { color: var(--muted); }
+.sd-nilai { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.sd-nilai s { color: var(--muted); text-decoration-color: color-mix(in srgb, var(--danger) 60%, transparent); }
+.sd-nilai i { font-style: normal; color: var(--muted); }
+.sd-nilai b { color: var(--ok); }
+.card.sinkron-ba { margin: 12px 0 0; padding: 12px; }
+.alert .blok { display: block; }
+.alert .blok + .blok { margin-top: 4px; }
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  .icon-btn.sinkron.ada::after { animation: none; }
   details::details-content { transition: none; }
 }

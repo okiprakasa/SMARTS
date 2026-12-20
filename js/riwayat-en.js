@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.8.2': [
+    "New: a Sync button (two circular arrows) on every Sounding and BA report card. It takes the latest data from Master Data: officer, service user, company, office, and tank data and table (the result is recalculated with that sounding's rounding). For a BA report, the latest data of the soundings it uses is taken too. Before saving, a list of everything that will change (old → new value) appears for confirmation. An orange dot on the button means newer data is available.",
+    "Syncing a sounding used in a BA report can update that BA at the same time. After editing a sounding already in a BA, the notice now has a Sync button.",
+    "Changing language now uses a true crossfade: the new view appears over the old one without the screen going blank or flickering, and without a full-screen blur that is heavy on phones. The language and theme selector pills keep sliding smoothly during the transition, and the dictionary starts loading as soon as a finger touches the language option.",
+    "Sending Feedback & Bug Reports with photos now works directly from the app. All app email addresses are unified to smarts.noreply@gmail.com, including the developer contact in the Terms and Privacy.",
+  ],
   '3.8.1': [
     "Lighter: the translation dictionary (about 300 KB) and the English/Chinese Glossary content are now loaded only when that language is used, so the app opens faster in Indonesian. Changing language stays smooth: the dictionary loads first, then the screen fades.",
     "Fixed: if a sounding is changed after being used in a BA report, a notice with an Open BA button now appears, and the BA form shows which soundings changed. Previously the BA silently kept the old numbers until the report was saved again.",
@@ -94,7 +100,7 @@ export const RIWAYAT_EN = {
   '3.3.1': [
     'Fix: a PIN could not be created and "Not connected to the server yet" appeared while the phone was online.',
     'The Create PIN page now fits on one screen without scrolling.',
-    'The developer email for Feedback & Bug Report changed to okiprakasa@gmail.com.',
+    'The developer email for Feedback & Bug Report was changed.',
   ],
   '3.3.0': [
     'The name and NIP first registered are now bound to the account email and cannot be changed. Rank, position, and office can still be changed.',

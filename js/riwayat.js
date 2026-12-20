@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.8.2', tgl: '2026-12-20', poin: [
+    "Baru: tombol Sinkronkan (ikon dua panah melingkar) di setiap kartu Sounding dan Laporan BA. Tombol ini mengambil data terbaru dari Data Master: petugas, pengguna jasa, perusahaan, kantor, serta data dan tabel tangki (hasilnya dihitung ulang dengan pembulatan sounding itu). Untuk Laporan BA, data sounding terbaru yang dipakainya juga ikut diambil. Sebelum disimpan, muncul daftar semua yang akan berubah (nilai lama → baru) untuk dikonfirmasi. Titik oranye di tombol menandakan ada data yang lebih baru.",
+    "Sinkronkan sounding yang dipakai di Laporan BA bisa sekalian memperbarui BA-nya. Setelah mengubah sounding yang sudah masuk BA, pemberitahuannya kini berisi tombol Sinkronkan.",
+    "Ganti bahasa kini memakai crossfade sejati: tampilan baru muncul di atas tampilan lama tanpa layar sempat kosong atau berkedip, dan tanpa blur seluruh layar yang berat di HP. Kapsul pilihan bahasa dan tema tetap bergeser mulus selama transisi, dan kamus mulai dimuat saat jari menyentuh pilihan bahasa.",
+    "Kirim Masukan & Lapor Bug beserta foto kini aktif langsung dari aplikasi. Semua alamat email aplikasi diseragamkan menjadi smarts.noreply@gmail.com, termasuk kontak pengembang di Ketentuan dan Privasi.",
+  ] },
   { v: '3.8.1', tgl: '2026-12-20', poin: [
     "Lebih ringan: kamus terjemahan (sekitar 300 KB) dan isi Istilah Inggris/Cina kini hanya dimuat bila bahasa itu dipakai, jadi aplikasi berbahasa Indonesia terbuka lebih cepat. Ganti bahasa tetap mulus: kamus dimuat dulu, baru layar memudar.",
     "Perbaikan: bila sounding diubah setelah dipakai di Laporan BA, kini muncul pemberitahuan dengan tombol Buka BA, dan form BA menunjukkan sounding mana yang berubah. Sebelumnya BA diam-diam tetap memakai angka lama sampai laporannya disimpan ulang.",
@@ -98,7 +104,7 @@ export const RIWAYAT = [
   { v: '3.3.1', tgl: '2026-12-19', poin: [
     'Perbaikan: PIN tidak bisa dibuat dan muncul "Belum tersambung ke server" padahal HP sedang online.',
     'Halaman Buat PIN kini muat satu layar, tidak perlu digulir.',
-    'Email pengembang untuk Masukan & Lapor Bug diganti ke okiprakasa@gmail.com.',
+    'Email pengembang untuk Masukan & Lapor Bug diganti.',
   ] },
   { v: '3.3.0', tgl: '2026-12-19', poin: [
     'Nama dan NIP yang pertama didaftarkan kini terikat ke email akun dan tidak bisa diubah. Golongan, jabatan, dan kantor tetap bisa diubah.',

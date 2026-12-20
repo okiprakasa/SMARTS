@@ -6,7 +6,7 @@
 
 export const VERSI_KEBIJAKAN = '2026-12-20';
 const BERLAKU = '20 Desember 2026';
-export const EMAIL_PENGEMBANG = 'okiprakasa@gmail.com';
+export const EMAIL_PENGEMBANG = 'smarts.noreply@gmail.com';
 /** Tujuan Masukan & Lapor Bug (kotak masuk aplikasi; dibaca pengembang). */
 export const EMAIL_MASUKAN = 'smarts.noreply@gmail.com';
 

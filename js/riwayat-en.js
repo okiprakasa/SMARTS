@@ -1,6 +1,16 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.10.0': [
+    "Settings › Devices & Sessions: each other device now has a Sign out button, so you can sign out one device without signing out all of them. That device signs out and its data is erased once it is online. For a lost or stolen phone, still use Sign out the others and change your password.",
+    "Document Authenticity Check is renamed Check Document Code, and the result now reads \"Registered in SMARTS — data matches\". A note always appears below the result: the QR and check code only confirm the document was made with SMARTS and its content is unchanged; the document only becomes official when signed by a Customs and Excise official or another authorised official, and the QR does not replace a signature, seal or stamp. The caption beside the QR in PDFs and the Calculation Report footer were updated too.",
+    "Calculation Report code check page: the Rounding Used card can now be expanded to show the step-by-step rounding details, recalculated from the server data.",
+    "BA Report code check page: each opening/closing sounding shows a link to its Calculation Report (when that report was printed before the BA).",
+    "Calculation Report PDF: the space before Acknowledged by and the signature space now adapt to the rest of the page, so the bottom no longer looks mostly empty.",
+    "Terms of Use clarified on the QR and check code (not a substitute for a seal or stamp); consent is requested once more.",
+    "Reliability: damaged cloud data is skipped without stopping the sync of other data; server services check input more strictly and no longer reveal internal error details.",
+    "Info: the © 2026 mark now sits with the developer's name instead of on a separate line.",
+  ],
   '3.9.0': [
     "Calculator: the Guide and Clear buttons moved to the Compact view row, so the top bar only holds the online status and theme button (like the other menus) and the Sounding Calculator title is no longer cut off.",
     "Dropdowns (officers, witnesses, opening/closing soundings, tanks, language and more) now open as a picker sheet like Choose Office: large rows, a clear selected mark, notes such as \"already officer 1\" in small text, and a search box when there are many choices. Still light on phones.",

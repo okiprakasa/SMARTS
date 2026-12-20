@@ -2,7 +2,7 @@
 (function () {
   var d = document.documentElement;
   // GitHub Pages tidak bisa mengirim header frame-ancestors: cegah halaman ditampilkan di dalam bingkai situs lain (clickjacking).
-  // Pengecualian: bingkai dari aplikasi SMARTS sendiri (Cek Keaslian Dokumen dibuka di dalam aplikasi).
+  // Pengecualian: bingkai dari aplikasi SMARTS sendiri (Cek Kode Dokumen dibuka di dalam aplikasi).
   var sendiri = false;
   try { sendiri = window.top.location.origin === window.location.origin; } catch (e) { sendiri = false; }
   if (window.top !== window.self && !sendiri) {

@@ -29,6 +29,23 @@ const db = admin.firestore();
 const auth = admin.auth();
 const { FieldValue, Timestamp } = admin.firestore;
 
+/**
+ * Pembungkus fungsi panggilan: galat yang tidak terduga dicatat di log lalu dijawab dengan pesan umum,
+ * agar rincian internal (pesan Admin SDK, jejak tumpukan) tidak sampai ke aplikasi. Data harus berupa objek.
+ */
+const aman = (opsi, fn) => onCall(opsi, async (req) => {
+  if (req.data !== null && req.data !== undefined && (typeof req.data !== 'object' || Array.isArray(req.data))) {
+    throw new HttpsError('invalid-argument', 'Permintaan tidak valid.');
+  }
+  try {
+    return await fn(req);
+  } catch (e) {
+    if (e instanceof HttpsError) throw e;
+    console.error('galat tak terduga', e);
+    throw new HttpsError('internal', 'Terjadi gangguan di server. Coba lagi beberapa saat lagi.');
+  }
+});
+
 const WILAYAH = 'asia-southeast2'; // Jakarta, sama dengan Firestore
 setGlobalOptions({ region: WILAYAH, maxInstances: 3 });
 
@@ -49,7 +66,9 @@ const MAKS_SALAH = 5;                // salah ketik per kode
 const hariIni = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const sidik = (kunci, email, kode) => sha(`${kunci}|${email}|${kode}`);
-const normalEmail = (e) => String(e || '').trim().toLowerCase();
+const normalEmail = (e) => (typeof e === 'string' ? e.slice(0, 320).trim().toLowerCase() : '');
+/** Kode 6 angka dari input pengguna: hanya angka, panjang dibatasi sebelum diproses. */
+const bersihKode = (k) => (typeof k === 'string' || typeof k === 'number' ? String(k).slice(0, 32).replace(/\D/g, '') : '');
 
 // Syarat password: sama dengan js/sandi.js (Admin SDK tidak menjalankan Password policy Firebase Console).
 const SIMBOL = /[\^$*.[\]{}()?"!@#%&/\\,><':;|_~]/;
@@ -169,7 +188,7 @@ function akunBaru(req) {
 
 // ------------------------------------------------------------------ verifikasi akun baru
 // (Nama fungsi dipertahankan dari v3.6.0 agar tidak perlu menghapus fungsi lama di server.)
-exports.kirimKodeDinas = onCall({ secrets: [SANDI] }, async (req) => {
+exports.kirimKodeDinas = aman({ secrets: [SANDI] }, async (req) => {
   const { uid, email } = akunBaru(req);
   return buatDanKirimKode({
     refK: db.doc(`kodeDinas/${uid}`), kunci: uid, email,
@@ -178,10 +197,10 @@ exports.kirimKodeDinas = onCall({ secrets: [SANDI] }, async (req) => {
   });
 });
 
-exports.cekKodeDinas = onCall(async (req) => {
+exports.cekKodeDinas = aman({}, async (req) => {
   const { uid, email } = akunBaru(req);
   const refK = db.doc(`kodeDinas/${uid}`);
-  const h = await periksaKode(refK, uid, String(req.data?.kode || '').replace(/\D/g, ''));
+  const h = await periksaKode(refK, uid, bersihKode(req.data?.kode));
   if (!h.ok) return h;
   if (h.email !== email) { await refK.delete(); throw new HttpsError('failed-precondition', 'Belum ada kode yang berlaku. Minta kode baru.'); }
   await tandaiTerverifikasi(uid, h.email);
@@ -197,7 +216,7 @@ const cariAkun = (email) => auth.getUserByEmail(email).catch((e) => {
   throw e;
 });
 
-exports.kirimKodeReset = onCall({ secrets: [SANDI] }, async (req) => {
+exports.kirimKodeReset = aman({ secrets: [SANDI] }, async (req) => {
   const email = normalEmail(req.data?.email);
   if (!emailSah(email)) throw new HttpsError('invalid-argument', 'Format email tidak valid.');
   const akun = await cariAkun(email);
@@ -209,14 +228,14 @@ exports.kirimKodeReset = onCall({ secrets: [SANDI] }, async (req) => {
   });
 });
 
-exports.cekKodeReset = onCall(async (req) => {
+exports.cekKodeReset = aman({}, async (req) => {
   const email = normalEmail(req.data?.email);
   const password = req.data?.password;
   if (!emailSah(email)) throw new HttpsError('invalid-argument', 'Format email tidak valid.');
   const ep = cekPassword(password, email);
   if (ep) throw new HttpsError('invalid-argument', ep);
   const refK = refReset(email);
-  const h = await periksaKode(refK, 'reset', String(req.data?.kode || '').replace(/\D/g, ''));
+  const h = await periksaKode(refK, 'reset', bersihKode(req.data?.kode));
   if (!h.ok) return h;
   const akun = await cariAkun(email);
   if (!akun || akun.disabled) { await refK.delete(); throw new HttpsError('failed-precondition', 'Akun tidak ditemukan. Minta kode baru.'); }
@@ -261,19 +280,22 @@ const MAKS_MASUKAN_AKUN = 10;      // per akun per hari
 const MAKS_MASUKAN_APLIKASI = 100; // seluruh aplikasi per hari (bersama kode verifikasi tetap di bawah batas Gmail)
 const jenisGambar = (b) => (b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b.slice(0, 4).toString('hex') === '89504e47' ? 'png' : '');
 
-exports.kirimMasukan = onCall({ secrets: [SANDI], memory: '512MiB' }, async (req) => {
+exports.kirimMasukan = aman({ secrets: [SANDI], memory: '512MiB' }, async (req) => {
   const a = req.auth;
   if (!a) throw new HttpsError('unauthenticated', 'Masuk akun dulu.');
   if (a.token.email_verified !== true) throw new HttpsError('failed-precondition', 'Verifikasi email akun dulu.');
   const email = normalEmail(a.token.email);
   const d = req.data || {};
-  const jenis = JENIS_MASUKAN[d.jenis] ? d.jenis : 'saran';
-  const isi = String(d.isi || '').trim().slice(0, 4000);
+  const jenis = Object.hasOwn(JENIS_MASUKAN, d.jenis) ? d.jenis : 'saran';
+  const teks = (x, n) => (typeof x === 'string' ? x.slice(0, n) : '');
+  const isi = teks(d.isi, 4000).trim();
   if (!isi) throw new HttpsError('invalid-argument', 'Isi masukan wajib diisi.');
-  const judul = String(d.judul || '').replace(/\s+/g, ' ').trim().slice(0, 120) || isi.split('\n')[0].slice(0, 60);
-  const info = String(d.info || '').slice(0, 1000);
+  const judul = teks(d.judul, 120).replace(/\s+/g, ' ').trim() || isi.split('\n')[0].replace(/\s+/g, ' ').slice(0, 60);
+  const info = teks(d.info, 1000);
   const foto = (Array.isArray(d.foto) ? d.foto : []).slice(0, MAKS_FOTO).map((f, i) => {
-    const b = Buffer.from(String(f?.data || ''), 'base64');
+    const data = typeof f?.data === 'string' ? f.data : '';
+    if (data.length > MAKS_FOTO_BYTE * 1.4) throw new HttpsError('invalid-argument', `Foto ${i + 1} terlalu besar.`);
+    const b = Buffer.from(data, 'base64');
     const ext = jenisGambar(b);
     if (!ext || b.length > MAKS_FOTO_BYTE) throw new HttpsError('invalid-argument', `Foto ${i + 1} bukan gambar JPEG/PNG atau terlalu besar.`);
     return { filename: `foto-${i + 1}.${ext}`, content: b, contentType: ext === 'png' ? 'image/png' : 'image/jpeg' };

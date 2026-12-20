@@ -319,14 +319,33 @@ export async function daftarPerangkat() {
   const u = wajibOnline();
   const snap = await batasWaktu(fb.F.getDocsFromServer(fb.F.collection(fb.fs, 'users', u.uid, 'meta')));
   const batas = snap.docs.find((d) => d.id === 'sesi')?.data().u || 0;
+  const cabut = new Map(snap.docs.filter((d) => d.id.startsWith('cabut_')).map((d) => [d.id.slice(6), d]));
   const hasil = [];
   for (const d of snap.docs) {
     if (!d.id.startsWith('perangkat_')) continue;
-    const { n, a } = JSON.parse(d.data().j);
-    if (a < batas) fb.F.deleteDoc(d.ref).catch(() => {});
-    else hasil.push({ nama: n, u: d.data().u, ini: d.id === `perangkat_${idPerangkat()}` });
+    const id = d.id.slice(10);
+    let n = '', a = 0;
+    try { ({ n, a } = JSON.parse(d.data().j)); } catch { /* catatan rusak: dianggap sudah berakhir */ }
+    const c = cabut.get(id);
+    const dicabutSendiri = c && Number(c.data().u) > a * 1000;
+    if (!n || a < batas || dicabutSendiri) fb.F.deleteDoc(d.ref).catch(() => {});
+    else hasil.push({ id, nama: n, u: d.data().u, ini: id === idPerangkat() });
+    if (c && !dicabutSendiri) fb.F.deleteDoc(c.ref).catch(() => {}); // perangkat itu sudah masuk lagi setelah dikeluarkan
+    cabut.delete(id);
   }
+  for (const c of cabut.values()) fb.F.deleteDoc(c.ref).catch(() => {}); // perangkatnya sudah tidak tercatat
   return hasil.sort((x, y) => y.ini - x.ini || y.u - x.u);
+}
+/**
+ * Keluarkan SATU perangkat lain. Perangkat itu keluar dan datanya terhapus saat tersambung internet (ditandai di
+ * meta/cabut_{id}). Ini permintaan, bukan pemblokiran di server: untuk perangkat hilang/dicuri pakai
+ * keluarkanPerangkatLain() + ganti password, yang juga ditolak aturan Firestore.
+ */
+export async function keluarkanSatuPerangkat(id) {
+  const u = wajibOnline();
+  if (!/^[0-9a-f]{16}$/.test(String(id)) || id === idPerangkat()) throw Object.assign(new Error('Perangkat tidak valid'), { code: 'invalid-argument' });
+  await batasWaktu(fb.F.setDoc(refMeta(u.uid, `cabut_${id}`), { u: Date.now() }));
+  await batasWaktu(fb.F.deleteDoc(refMeta(u.uid, `perangkat_${id}`)));
 }
 /**
  * Keluarkan semua sesi lain. Harus dipanggil tepat setelah password diperiksa ulang: waktu login sesi ini menjadi
@@ -564,6 +583,20 @@ export const statusSinkron = () => ({ aktif: !!uidAktif, tertunda, online: navig
  * (atau setelah batas waktu bila offline). Akun Umum hanya menyinkronkan setelan: koleksi data, PIN, dan identitas khusus pegawai.
  * @param {object} h { terapkan(): setelah ada perubahan dari cloud, setelan(remote|null, u, dariServer), pin(remote|null, dariServer), identitas(remote|null, dariServer), dicabut(): sesi dikeluarkan dari perangkat lain, galat(e), status() }
  */
+/** Isi `j` dokumen cloud sebagai objek; null bila kosong, rusak, atau bukan objek. */
+function bacaJ(j) {
+  if (typeof j !== 'string' || !j) return null;
+  try {
+    const o = JSON.parse(j);
+    return o && typeof o === 'object' && !Array.isArray(o) ? o : null;
+  } catch { return null; }
+}
+
+/** Batas galat untuk pendengar cloud: satu pembaruan yang gagal dicatat dan dilaporkan, pendengarnya tetap hidup. */
+const jaga = (h, fn) => async (snap) => {
+  try { await fn(snap); } catch (e) { console.error('sinkron', e); h.galat?.(e); }
+};
+
 export function mulai(uid, h) {
   berhenti();
   uidAktif = uid;
@@ -581,7 +614,7 @@ export function mulai(uid, h) {
   for (const store of koleksi) {
     let pertama = true;
     let sudahRekonsiliasi = false;
-    const un = fb.F.onSnapshot(fb.F.collection(fb.fs, 'users', uid, store), { includeMetadataChanges: true }, async (snap) => {
+    const un = fb.F.onSnapshot(fb.F.collection(fb.fs, 'users', uid, store), { includeMetadataChanges: true }, jaga(h, async (snap) => {
       let berubah = false;
       const remoteU = new Map();
       for (const d of snap.docs) remoteU.set(d.id, d.data().u || 0);
@@ -591,7 +624,10 @@ export function mulai(uid, h) {
         const lokal = await db.get(store, ch.doc.id);
         if (lokal && (lokal._ubah || 0) >= (r.u || 0)) continue;
         if (r.h) { if (lokal) { await db.delLokal(store, ch.doc.id); berubah = true; } } else if (r.j) {
-          await db.putLokal(store, JSON.parse(r.j));
+          const rec = bacaJ(r.j);
+          // data rusak atau tidak cocok dengan id dokumennya dilewati, agar perubahan lain tetap diterapkan
+          if (!rec || rec.id !== ch.doc.id) { console.warn('data cloud dilewati', store, ch.doc.id); continue; }
+          await db.putLokal(store, rec);
           berubah = true;
         }
       }
@@ -609,35 +645,47 @@ export function mulai(uid, h) {
         }
       }
       if (berubah) h.terapkan();
-    }, (e) => { h.galat?.(e); satuSelesai(); });
+    }), (e) => { h.galat?.(e); satuSelesai(); });
     lepas.push(un);
   }
 
   let pertamaSet = true;
-  lepas.push(fb.F.onSnapshot(refSetelan(), { includeMetadataChanges: true }, async (snap) => {
+  lepas.push(fb.F.onSnapshot(refSetelan(), { includeMetadataChanges: true }, jaga(h, async (snap) => {
     const r = snap.data();
     // dariServer=false: data dari cache offline (jangan dipakai untuk menimpa cloud)
-    await h.setelan(r?.j ? JSON.parse(r.j) : null, r?.u || 0, !snap.metadata.fromCache);
+    await h.setelan(bacaJ(r?.j), r?.u || 0, !snap.metadata.fromCache);
     if (pertamaSet) { pertamaSet = false; satuSelesai(); }
-  }, (e) => { h.galat?.(e); satuSelesai(); }));
+  }), (e) => { h.galat?.(e); satuSelesai(); }));
 
   let pertamaPin = true;
-  if (pegawai) lepas.push(fb.F.onSnapshot(refPin(), { includeMetadataChanges: true }, async (snap) => {
+  if (pegawai) lepas.push(fb.F.onSnapshot(refPin(), { includeMetadataChanges: true }, jaga(h, async (snap) => {
     const r = snap.data();
-    await h.pin(r?.j ? JSON.parse(r.j) : null, !snap.metadata.fromCache);
+    await h.pin(bacaJ(r?.j), !snap.metadata.fromCache);
     if (pertamaPin) { pertamaPin = false; satuSelesai(); }
-  }, (e) => { h.galat?.(e); satuSelesai(); }));
+  }), (e) => { h.galat?.(e); satuSelesai(); }));
 
   let pertamaIdent = true;
-  if (pegawai) lepas.push(fb.F.onSnapshot(refMeta(uid, 'identitas'), { includeMetadataChanges: true }, async (snap) => {
+  if (pegawai) lepas.push(fb.F.onSnapshot(refMeta(uid, 'identitas'), { includeMetadataChanges: true }, jaga(h, async (snap) => {
     const r = snap.data();
-    await h.identitas(r?.j ? JSON.parse(r.j) : null, !snap.metadata.fromCache);
+    await h.identitas(bacaJ(r?.j), !snap.metadata.fromCache);
     if (pertamaIdent) { pertamaIdent = false; satuSelesai(); }
-  }, (e) => { h.galat?.(e); satuSelesai(); }));
+  }), (e) => { h.galat?.(e); satuSelesai(); }));
 
   lepas.push(fb.F.onSnapshot(refMeta(uid, 'sesi'), { includeMetadataChanges: true }, async (snap) => {
     try { if (await sesiDicabut(snap.data()?.u || 0)) h.dicabut?.(); } catch (e) { console.warn('cek sesi', e); }
   }, (e) => console.warn('cek sesi', e)));
+  // dikeluarkan satu per satu dari perangkat lain (hanya berlaku untuk login sebelum tanda itu dibuat)
+  lepas.push(fb.F.onSnapshot(refMeta(uid, `cabut_${idPerangkat()}`), { includeMetadataChanges: true }, async (snap) => {
+    const t = Number(snap.data()?.u);
+    if (!snap.exists() || snap.metadata.fromCache || !Number.isFinite(t)) return;
+    try {
+      const u = fb.auth.currentUser;
+      if (u && t > (await waktuLogin(u)) * 1000) {
+        await fb.F.deleteDoc(snap.ref).catch(() => {});
+        h.dicabut?.();
+      }
+    } catch (e) { console.warn('cek cabut', e); }
+  }, (e) => console.warn('cek cabut', e)));
   catatPerangkat(fb.auth.currentUser);
 
   window.addEventListener('online', onStatus);

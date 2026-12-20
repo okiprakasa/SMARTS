@@ -5,6 +5,16 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.10.0', tgl: '2026-12-20', poin: [
+    "Setelan › Perangkat & Sesi: setiap perangkat lain kini punya tombol Keluarkan, jadi bisa mengeluarkan satu perangkat saja tanpa harus keluar dari semuanya. Perangkat itu keluar dan datanya terhapus saat tersambung internet. Untuk HP yang hilang atau dicuri, tetap pakai Keluarkan yang lain lalu ganti password.",
+    "Cek Keaslian Dokumen berganti nama menjadi Cek Kode Dokumen, dan hasilnya kini berbunyi \"Terdaftar di SMARTS — data cocok\". Di bawah hasil selalu ada catatan: QR dan kode cek hanya memastikan dokumen dibuat dengan SMARTS dan isinya belum diubah; dokumen baru resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang, dan QR bukan pengganti tanda tangan, cap, maupun stempel. Keterangan di samping QR pada PDF dan kaki Laporan Hitung ikut disesuaikan.",
+    "Halaman Cek Kode Laporan Hitung: kartu Pembulatan yang Dipakai kini bisa dibuka untuk melihat rincian pembulatan tahap demi tahap, dihitung ulang dari data server.",
+    "Halaman Cek Kode Laporan BA: setiap sounding awal/akhir menampilkan tautan ke Laporan Hitung-nya (bila Laporan Hitung sudah dicetak sebelum BA dicetak).",
+    "Laporan Hitung PDF: jarak sebelum Mengetahui dan ruang tanda tangan kini menyesuaikan sisa halaman, jadi bagian bawah tidak lagi terlihat banyak kosong.",
+    "Ketentuan Penggunaan diperjelas soal QR dan kode cek (bukan pengganti cap atau stempel); persetujuan diminta sekali lagi.",
+    "Keandalan: data cloud yang rusak dilewati tanpa menghentikan sinkronisasi data lain; layanan server memeriksa isian lebih ketat dan tidak menampilkan rincian galat internal.",
+    "Info: tanda © 2026 kini menyatu dengan nama pengembang, tidak lagi menjadi baris terpisah.",
+  ] },
   { v: '3.9.0', tgl: '2026-12-20', poin: [
     "Kalkulator: tombol Panduan dan Kosongkan pindah ke baris Tampilan ringkas, jadi bilah atas cukup berisi status online dan tombol tema (sama dengan menu lain) dan judul Kalkulator Sounding tidak lagi terpotong.",
     "Daftar pilihan (petugas, saksi, sounding awal/akhir, tangki, bahasa, dan lainnya) kini terbuka sebagai lembar pilihan seperti Pilih Kantor: baris besar, tanda terpilih yang jelas, keterangan seperti \"sudah petugas 1\" di baris kecil, dan kolom cari bila pilihannya banyak. Tetap ringan di HP.",

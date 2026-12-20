@@ -2,6 +2,8 @@
 import { bacaKode, dariJsonLaporan, dariJsonBa, tautanVerifikasi, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile, namaBa } from './reports.js';
+import { hitung, DEFAULT_OPTS } from './calc.js';
+import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { tr } from './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
 import { fmt, fmtRaw, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
@@ -120,7 +122,7 @@ function tampilkan(s, status = '') {
       ['Hasil Akhir Muatan', mtKgm(h.massaMT), true],
     ]), 'hasil', 'k-barang')}
 
-    ${s.opts ? kartu('Pembulatan yang Dipakai', `<p class="small" style="margin:0">${esc(teksPembulatan(s.opts))}</p>`, 'bulat', 'k-alat') : ''}
+    ${s.opts ? kartu('Pembulatan yang Dipakai', `<p class="small" style="margin:0">${esc(teksPembulatan(s.opts))}</p>${rincianBulat(s)}`, 'bulat', 'k-alat') : ''}
 
     ${kartu('Pemeriksa Bea dan Cukai', baris([
       ['Nama', g.nama],
@@ -138,6 +140,21 @@ function tampilkan(s, status = '') {
     <p class="tiny muted lihat-catatan">Cocokkan isi halaman ini dengan dokumen fisik yang ditandatangani.
       Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>`;
 }
+
+/**
+ * Rincian pembulatan tahap demi tahap, dihitung ulang dari data server dengan setelan yang tersimpan.
+ * Hanya tampil bila hasil hitung ulang sama persis dengan hasil yang tercatat (laporan lama tanpa setelan lengkap dilewati).
+ */
+function rincianBulat(s) {
+  if (!Number.isFinite(s.opts?.desFaktor)) return '';
+  try {
+    const r = hitung(s.input, s.opts);
+    if (!r.ok || r.massaMT !== s.hasil.massaMT) return '';
+    return `<details class="rb-lipat"><summary>Lihat rincian pembulatan tahap demi tahap</summary>${PENGANTAR_BULAT}${htmlRincianBulat(s.input, r, { ...DEFAULT_OPTS, ...s.opts })}</details>`;
+  } catch (e) { console.warn('rincian pembulatan', e); return ''; }
+}
+/** Tautan ke Laporan Hitung sounding yang dipakai BA (kode cek tersimpan saat BA dicetak). */
+const tautanHitung = (k) => (POLA_KODE.test(k || '') ? `<a class="bc-kode" href="?v=${esc(k)}">Laporan Hitung <b data-tetap>${esc(kodeTampil(k))}</b> ›</a>` : '');
 
 /** Ringkasan Laporan BA (BA-PFP & BA-PCB) dari data verifikasi. */
 function tampilkanBa(b, status = '') {
@@ -159,8 +176,8 @@ function tampilkanBa(b, status = '') {
       ['Nama Eksportir', b.eksportir.nama], ['NPWP', b.eksportir.npwp ? formatNpwp(b.eksportir.npwp) : ''],
       ['Lokasi', b.lokasi], ['Sarana Pengangkut', b.sarkut], ['Jenis Barang', b.produk], ['Jumlah Contoh', b.jumlahContoh],
     ]), 'kotak', 'k-dokumen')}
-    ${b.tangki.map((t, i) => kartu(`Tangki ${i + 1}${t.no ? ' · ' + t.no : ''}`, `<div class="bc-baris" style="--n:2">${[['Sounding Awal', t.awal], ['Sounding Akhir', t.akhir]].map(([l, x]) => `<div class="bc-kotak">
-        <span>${esc(l)}</span><b class="num">${x ? `${esc(fmt(x.mt, 3))} MT` : 'Kosong'}</b><small>${x ? esc(x.w ? waktuPendek(x.w, x.tz) : `${kgm(x.mt)} KGM`) : '0 MT'}</small></div>`).join('')}</div>
+    ${b.tangki.map((t, i) => kartu(`Tangki ${i + 1}${t.no ? ' · ' + t.no : ''}`, `<div class="bc-baris" style="--n:2">${[['Sounding Awal', t.awal], ['Sounding Akhir', t.akhir]].map(([l, x], j) => `<div class="bc-kotak">
+        <span>${esc(l)}</span><b class="num">${x ? `${esc(fmt(x.mt, 3))} MT` : 'Kosong'}</b><small>${x ? esc(x.w ? waktuPendek(x.w, x.tz) : `${kgm(x.mt)} KGM`) : '0 MT'}</small>${tautanHitung(b.kh?.[i]?.[j])}</div>`).join('')}</div>
       ${baris([['Hasil Sounding', mtKgm(t.mt), true]])}`, 'tangki', 'k-alat')).join('')}
     ${kartu('Pemeriksa Bea dan Cukai', baris(b.petugas.flatMap((p, i) => [[`Petugas ${i + 1}`, p.nama], ['NIP', p.nip ? nipSpasi(p.nip) : '']])), 'lencana', 'k-mutu')}
     ${kartu('Yang Menyaksikan', baris(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])), 'orang', 'k-dokumen')}
@@ -171,6 +188,8 @@ function tampilkanBa(b, status = '') {
 
 // ------------------------------------------------------------ verifikasi ke server (tanpa login)
 const ikon = { ok: '✓', no: '✕', info: 'i', warn: '!' };
+/** Selalu tampil di bawah hasil: cek kode bukan pengesahan dokumen. */
+const CATATAN_CEK = '<p class="tiny muted lihat-catatan">QR dan kode cek hanya memastikan dokumen dibuat dengan SMARTS dan isinya sama dengan yang dicatat penerbitnya. SMARTS bukan aplikasi resmi DJBC. Dokumen baru resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang; QR bukan pengganti tanda tangan, cap, maupun stempel.</p>';
 const kotak = (jenis, judul, teks) => `<section class="verif verif-${jenis}" role="status">
   <div class="verif-ikon" aria-hidden="true">${ikon[jenis] || '!'}</div>
   <div><div class="verif-judul">${judul}</div><div class="verif-teks">${teks}</div></div></section>`;
@@ -228,7 +247,7 @@ async function verifikasi(kode) {
   }
   let v;
   try { v = await ambilVerifikasi(kode); } catch (e) {
-    isi.innerHTML = kotak('info', 'Belum dapat memeriksa keaslian',
+    isi.innerHTML = kotak('info', 'Belum dapat memeriksa kode',
       e.jenis === 'jaringan' ? 'Tidak dapat terhubung ke server. Periksa koneksi internet, lalu muat ulang halaman ini.'
         : 'Server verifikasi sedang bermasalah. Coba lagi beberapa saat lagi.')
       + '<p style="text-align:center"><button class="btn primary" id="btnCoba">Coba lagi</button></p>';
@@ -261,11 +280,11 @@ async function verifikasi(kode) {
        ${v.pengganti ? `Versi terbaru diterbitkan${v.penggantiPada ? ` pada ${esc(tglTerbit(v.penggantiPada))}` : ''}.` : 'Versi terbaru belum dicetak ulang.'}
        Data di bawah adalah versi lama.</span>${linkBaru}`);
   } else {
-    st = kotak('ok', 'Dokumen asli — terdaftar di SMARTS', `${terbit} Data di bawah diambil dari server dan tidak dapat diubah.`);
+    st = kotak('ok', 'Terdaftar di SMARTS — data cocok', `${terbit} Data di bawah diambil dari server dan tidak dapat diubah.`);
   }
   const tanpaPdf = v.status ? 'PDF tidak tersedia karena dokumen ini tidak berlaku.'
     : ba && !cetakBa ? 'PDF tidak tersedia: BA ini terbit sebelum SMARTS 2.10.' : '';
-  tampil(st + tombolAksi(tanpaPdf));
+  tampil(st + CATATAN_CEK + tombolAksi(tanpaPdf));
   if (v.status) isi.classList.add('lihat-usang');
   if (tanpaPdf) return;
   if (ba) {
@@ -286,7 +305,7 @@ function formKode(nilai = '') {
     </form>
     ${navigator.clipboard?.readText ? `<button type="button" class="btn sm ghost" id="btnTempel" style="margin-top:8px">
       <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/></svg> Tempel kode</button>` : ''}
-    <p class="tiny muted" style="margin:8px 0 0" id="pesanKode">Kode tercetak di bawah QR Code pada Laporan Hitung Barang Curah dan Berita Acara. Bisa juga menempel tautan dari QR.</p></section>`;
+    <p class="tiny muted" style="margin:8px 0 0" id="pesanKode">Kode tercetak di samping QR Code pada Laporan Hitung Barang Curah dan Berita Acara. Bisa juga menempel tautan dari QR.</p></section>`;
 }
 /** Kode dari teks yang ditempel: tautan lihat.html?v=…, "K7Q2M-9XAB3", atau kode di tengah kalimat. */
 function kodeDariTeks(t) {
@@ -339,7 +358,7 @@ async function mulai() {
   }
   try {
     tampilkan(await bacaKode(location.hash), kotak('info', 'Belum diverifikasi server',
-      'Data ini dibaca langsung dari QR Code (dicetak saat perangkat offline), sehingga keasliannya belum dapat dipastikan.'));
+      'Data ini dibaca langsung dari QR Code (dicetak saat perangkat offline), sehingga belum dapat dicocokkan dengan catatan SMARTS.') + CATATAN_CEK);
   } catch (e) {
     console.warn(e);
     isi.innerHTML = `<section class="card" style="margin-top:16px"><div class="card-title"><h3>Laporan tidak dapat dibuka</h3></div>

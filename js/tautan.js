@@ -80,7 +80,7 @@ function rincianCetak(r, s0, jenisDiBa) {
  * Ringkasan Laporan BA (BA-PFP & BA-PCB) untuk verifikasi: objek {t:'ba', ...} dalam JSON.
  * lengkap=true menambah rincian cetak ulang (x); dilewati bila datanya terlalu besar untuk aturan server (8.000 huruf).
  */
-export function jsonBa(r, { lengkap = false, jenisDiBa } = {}) {
+export function jsonBa(r, { lengkap = false, jenisDiBa, kodeHitung } = {}) {
   const s0 = r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
   const pr = s0.perusahaan || {};
   const pj = s0.penggunaJasa || {};
@@ -99,6 +99,11 @@ export function jsonBa(r, { lengkap = false, jenisDiBa } = {}) {
     // setelan pembulatan sounding yang dipakai (tidak ikut sidik)
     ...(lengkap ? { bulat: [...new Set(r.pairs.flatMap((p) => [p.awal, p.akhir]).filter((x) => x?.opts).map((x) => teksPembulatan(x.opts)))] } : {}),
   };
+  // kode cek Laporan Hitung tiap sounding (awal, akhir) bila sudah dicetak; hanya di data terbit, tidak ikut sidik
+  if (kodeHitung) {
+    const kh = r.pairs.map((p) => [kodeHitung(p.awal), kodeHitung(p.akhir)]);
+    if (kh.some((x) => x[0] || x[1])) dasar.kh = kh;
+  }
   if (!lengkap) return JSON.stringify(dasar);
   const penuh = JSON.stringify({ ...dasar, x: rincianCetak(r, s0, jenisDiBa) });
   return penuh.length < 7900 ? penuh : JSON.stringify(dasar);

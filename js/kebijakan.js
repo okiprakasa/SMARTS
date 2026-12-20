@@ -4,7 +4,7 @@
 // Setiap butir diterjemahkan lewat kamus.js (salin teks butir apa adanya ke kamus bila diubah).
 // Isinya harus sesuai kenyataan: bila data yang disimpan atau dibagikan berubah, perbarui PRIVASI.
 
-export const VERSI_KEBIJAKAN = '2026-12-20b';
+export const VERSI_KEBIJAKAN = '2026-12-20c';
 const BERLAKU = '20 Desember 2026';
 export const EMAIL_PENGEMBANG = 'smarts.noreply@gmail.com';
 /** Tujuan Masukan & Lapor Bug (kotak masuk aplikasi; dibaca pengembang). */
@@ -50,7 +50,7 @@ export const DISCLAIMER = [
   '<b>Panduan, istilah, dan latihan</b> disusun untuk belajar. Penetapan jenis dan klasifikasi barang mengikuti hasil uji laboratorium dan keputusan pejabat yang berwenang.',
   '<b>Bisa saja keliru.</b> Rumus, pembulatan, penjelasan di Panduan, istilah, dan latihan soal disusun dengan teliti, tetapi tetap mungkin mengandung kesalahan. Bila menemukannya, laporkan lewat Setelan › Info › Masukan &amp; Lapor Bug. Hasil dan penjelasan SMARTS, sebelum maupun sesudah diperbaiki, tidak pernah menjadi dasar yang mengikat: yang berlaku selalu tabel kalibrasi yang sah, peraturan, dan keputusan pejabat yang berwenang.',
   '<b>Peraturan dapat berubah.</b> Format dokumen disusun mengikuti peraturan saat versi ini dibuat dan bisa tertinggal dari perubahan. Selalu ikuti peraturan yang berlaku dan petunjuk kantor Anda.',
-  '<b>QR dan kode cek</b> hanya menunjukkan bahwa data dokumen tercatat di server SMARTS dan belum diubah sejak diterbitkan. Keduanya bukan tanda tangan elektronik, bukan pengesahan oleh DJBC, dan bukan bukti bahwa isi dokumen benar.',
+  '<b>QR dan kode cek</b> hanya menunjukkan bahwa dokumen dibuat dengan SMARTS dan datanya belum diubah sejak diterbitkan. Keduanya bukan tanda tangan elektronik, bukan pengesahan oleh DJBC, bukan pengganti cap atau stempel, dan bukan bukti bahwa isi dokumen benar. Dokumen baru resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang.',
   '<b>Ketersediaan dan kehilangan data.</b> Layanan dapat terganggu dan data di perangkat dapat hilang. Sinkronkan dan cadangkan data secara berkala, dan siapkan cara hitung manual.',
   '<b>Bukan nasihat hukum.</b> Rujukan peraturan dan penjelasan di SMARTS bukan nasihat hukum, pendapat resmi DJBC, atau penetapan pejabat bea dan cukai.',
   '<b>Batas tanggung jawab.</b> Sejauh diizinkan hukum yang berlaku, pengembang tidak bertanggung jawab atas kerugian, sanksi, atau sengketa yang timbul dari kesalahan data, salah pakai, gangguan layanan, atau perubahan peraturan. Batas ini tidak berlaku untuk kesengajaan, kelalaian berat, atau tanggung jawab yang menurut hukum tidak boleh dikecualikan.',

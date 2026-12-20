@@ -31,7 +31,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.9.0';
+export const APP_VERSION = '3.10.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -476,7 +476,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ' || e.key === 'F4' || (e.altKey && e.key === 'ArrowDown')) { e.preventDefault(); bukaPilihan(s); }
 }, true);
 
-// Cek Keaslian Dokumen dibuka dalam bingkai di atas aplikasi: Kembali menutupnya tanpa memuat ulang aplikasi.
+// Cek Kode Dokumen dibuka dalam bingkai di atas aplikasi: Kembali menutupnya tanpa memuat ulang aplikasi.
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="lihat.html"]');
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.target === '_blank') return;
@@ -2540,6 +2540,11 @@ function htmlNotif() {
  * dSidikLengkap (BA sejak v2.10): isi PDF selengkapnya, karena PDF-nya bisa dicetak ulang dari halaman verifikasi.
  * Mengembalikan null bila tidak bisa (QR lalu memakai tautan berisi data, tanpa verifikasi server).
  */
+/** Kode cek Laporan Hitung yang masih berlaku untuk sounding (dari data terbaru di perangkat), '' bila belum dicetak. */
+const kodeHitung = (s) => {
+  const v = (s && byId(S.sounding, s.id))?.verifikasi;
+  return v?.kode && !v.usang ? v.kode : '';
+};
 async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = null) {
   if (!sync.aktif() || !S.akun) return null;
   try {
@@ -2591,7 +2596,7 @@ async function cetakLaporan(id) {
     if (nomorTertunda(r)) { await prosesServer(); r = byId(S.laporan, id) || r; }
     const tunda = nomorTertunda(r);
     // nomor belum terbit: PDF tanpa nomor & tanpa QR (cetak ulang setelah online)
-    const verifikasi = tunda ? null : await siapkanVerifikasi(r, 'laporan', jsonBa(r, { lengkap: true, jenisDiBa: S.settings.jenisBarangDiBa }), jsonBa(r), jsonBa(r, { lengkap: true }));
+    const verifikasi = tunda ? null : await siapkanVerifikasi(r, 'laporan', jsonBa(r, { lengkap: true, jenisDiBa: S.settings.jenisBarangDiBa, kodeHitung }), jsonBa(r), jsonBa(r, { lengkap: true }));
     const TITIK = '....................................';
     const cetak = tunda ? { ...r, noBaPfp: r.noBaPfp || TITIK, noBaPcb: r.noBaPcb || TITIK } : r;
     if (tunda) toast(S.aturanLama ? 'Nomor BA belum terbit: aturan database di Firebase perlu diperbarui. PDF dibuat tanpa nomor dan QR.'
@@ -2932,7 +2937,7 @@ function formMaster(type, row, onSaved) {
 }
 
 /** Tautan ke halaman verifikasi (lihat.html), yang bisa dipakai tanpa akun. */
-const htmlCekKeaslian = (ket) => `<a class="card pd-link pd-utama" href="lihat.html"><i class="ik">${I.perisai}</i><span><b>Cek Keaslian Dokumen</b><br><span class="small muted">${ket}</span></span>${I.chevron}</a>`;
+const htmlCekKeaslian = (ket) => `<a class="card pd-link pd-utama" href="lihat.html"><i class="ik">${I.perisai}</i><span><b>Cek Kode Dokumen</b><br><span class="small muted">${ket}</span></span>${I.chevron}</a>`;
 const htmlPilihBahasa = () => `<div class="seg" id="segBahasa" role="group" aria-label="Bahasa">${BAHASA.map(([v, l]) => `<button type="button" data-v="${v}" lang="${v}" class="${bahasa() === v ? 'active' : ''}">${l}</button>`).join('')}</div>`;
 // kamus dimuat dulu, baru layar dipudarkan: transisinya tidak tertahan menunggu berkas
 const gantiBahasa = async (v, sekalian) => { await siapkanBahasa(v); await transisi(async () => { await setBahasa(v); sekalian?.(); aturPil(); }); await db.kvSet('bahasa', v); };
@@ -3116,7 +3121,7 @@ function renderSetelan() {
       <div class="tentang-baris"><span class="tentang-versi">Versi ${APP_VERSION}</span><button type="button" id="btnCekUpdate">${I.reset} <span>Cek Update</span></button></div>
       <p class="tiny muted" id="updStatus" role="status"></p>
       <p class="tentang-ket">Alat bantu hitung sounding barang curah dan penyusun Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh Barang.</p>
-      <div class="tentang-oleh"><span>Dikembangkan oleh</span><b>Oki Matra Prakasa</b><small class="hak-cipta" data-tetap>© 2026 Oki Matra Prakasa</small></div>
+      <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>© 2026 Oki Matra Prakasa</b></div>
     </div>
 
     ${htmlCekKeaslian('Ketik kode di bawah QR Code pada laporan atau berita acara')}
@@ -4091,11 +4096,23 @@ function formPerangkat() {
       const btn = q('psKirim');
       const tombol = () => { btn.textContent = q('psIni').checked ? 'Keluar dari semua' : 'Keluarkan yang lain'; };
       const muat = () => sync.daftarPerangkat().then((d) => {
-        q('psDaftar').innerHTML = d.length ? `<ul class="perangkat">${d.map((x) => `<li><b>${esc(x.nama)}</b>${x.ini ? ' <span class="ini">perangkat ini</span>' : ''}
-          <span class="tiny muted">Terakhir dibuka ${esc(new Date(x.u).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}</span></li>`).join('')}</ul>` : '<p class="small muted">Belum ada perangkat tercatat.</p>';
+        q('psDaftar').innerHTML = d.length ? `<ul class="perangkat">${d.map((x) => `<li><div class="pr-isi"><b>${esc(x.nama)}</b>${x.ini ? ' <span class="ini">perangkat ini</span>' : ''}
+          <span class="tiny muted">Terakhir dibuka ${esc(new Date(x.u).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}</span></div>
+          ${x.ini ? '' : `<button type="button" class="btn ghost sm pr-keluar" data-id="${esc(x.id)}" data-nama="${esc(x.nama)}">Keluarkan</button>`}</li>`).join('')}</ul>` : '<p class="small muted">Belum ada perangkat tercatat.</p>';
       }).catch((err) => { q('psDaftar').innerHTML = `<p class="small muted">Daftar perangkat tidak dapat dimuat: ${esc(sync.pesanGalat(err))}</p>`; });
       pasangMata(el);
       muat();
+      q('psDaftar').onclick = async (e) => {
+        const b = e.target.closest('.pr-keluar');
+        if (!b || b.disabled) return;
+        if (!(await confirmBox(`Keluarkan ${b.dataset.nama} dari akun ini? Perangkat itu keluar dan datanya terhapus saat tersambung internet. Bila perangkatnya hilang atau dicuri, pakai "Keluarkan yang lain" lalu ganti password.`, { ok: 'Keluarkan', danger: true, title: 'Keluarkan perangkat' }))) return;
+        b.disabled = true; b.textContent = 'Memproses…';
+        try {
+          await sync.keluarkanSatuPerangkat(b.dataset.id);
+          pesan(`${esc(b.dataset.nama)} sudah dikeluarkan.`, 'ok');
+          muat();
+        } catch (err) { pesan(esc(sync.pesanGalat(err))); b.disabled = false; b.textContent = 'Keluarkan'; }
+      };
       q('psIni').onchange = tombol;
       q('fPerangkat').onsubmit = async (e) => {
         e.preventDefault();
@@ -4418,7 +4435,7 @@ function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
       ${htmlSetuju(sudahSetuju())}
     </div>
     <nav class="card login-cek" aria-label="Lainnya">
-      <a class="pd-link" href="lihat.html">${I.perisai}<span><b>Cek Keaslian Dokumen</b><span class="small muted">Tanpa akun, cukup kode dokumen</span></span>${I.chevron}</a>${bisaPasang()
+      <a class="pd-link" href="lihat.html">${I.perisai}<span><b>Cek Kode Dokumen</b><span class="small muted">Tanpa akun, cukup kode dokumen</span></span>${I.chevron}</a>${bisaPasang()
       ? `<button type="button" class="pd-link" data-inst="buka">${I.download}<span><b>Pasang Aplikasi</b><span class="small muted">Di layar utama, bisa offline</span></span>${I.chevron}</button>` : ''}</nav>`;
   // satu kartu, baris atas-bawah: label utuh tanpa terpotong; baris Pasang hilang bila tak bisa dipasang
   pasangHandlerInstall($('.login-cek'), () => { if (!bisaPasang()) $('.login-cek [data-inst]')?.remove(); });

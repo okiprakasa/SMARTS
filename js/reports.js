@@ -104,12 +104,12 @@ function qrPojok(doc, v, kanan, atas, size = QR_POJOK) {
   const xt = x - 7;
   const yt = atas + size / 2 - 12;
   doc.text('Pindai untuk cek', xt, yt, { size: 7, align: 'right' });
-  doc.text('keaslian dokumen', xt, yt + 9, { size: 7, align: 'right' });
+  doc.text('catatan SMARTS', xt, yt + 9, { size: 7, align: 'right' });
   doc.text(v.kodeTampil, xt, yt + 21, { size: 8.5, font: 'bold', align: 'right' });
-  return xt - Math.max(textWidth('keaslian dokumen', 7), textWidth(v.kodeTampil, 8.5, 'bold')) - 10;
+  return xt - Math.max(textWidth('Pindai untuk cek', 7), textWidth('catatan SMARTS', 7), textWidth(v.kodeTampil, 8.5, 'bold')) - 10;
 }
 /** Batas kiri keterangan QR pojok tanpa menggambarnya (untuk membungkus teks kop lebih dulu). */
-const batasQrPojok = (v, kanan) => kanan - QR_POJOK - 7 - Math.max(textWidth('keaslian dokumen', 7), textWidth(v.kodeTampil, 8.5, 'bold')) - 10;
+const batasQrPojok = (v, kanan) => kanan - QR_POJOK - 7 - Math.max(textWidth('Pindai untuk cek', 7), textWidth('catatan SMARTS', 7), textWidth(v.kodeTampil, 8.5, 'bold')) - 10;
 
 // ------------------------------------------------------------ 1. Laporan Hitung
 
@@ -195,14 +195,21 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
     { l: 'Hasil Akhir Muatan', v: `${fmt(h.massaMT, 3)} MT (${kgm(h.massaMT)} KGM)`, font: 'bold' },
   ], y, o) + 16;
 
-  // tanda tangan
+  // tanda tangan: sisa ruang di bawah dibagi agar tidak menumpuk kosong di kaki halaman.
+  // Paling banyak +24 pt (±2 baris) sebelum "Mengetahui," dan +36 pt ruang tanda tangan/cap.
+  const QR_BAWAH = 116;
+  const dasar = 15 + 50 + 15 + 12;
+  const lega = Math.max(0, (qrAtas ? doc.H - 62 : doc.H - QR_BAWAH - 54) - y - dasar);
+  const tambahAtas = Math.min(24, Math.round(lega * 0.4));
+  const tambahTtd = Math.min(36, Math.round(lega - tambahAtas));
+  y += tambahAtas;
   const xL = 40, xR = W / 2 + 30;
   doc.text('Mengetahui,', xL, y, { size: 11 });
   doc.text('Disusun oleh,', xR, y, { size: 11 });
   y += 15;
   doc.text('Eksportir/Pengguna Jasa', xL, y, { size: 11 });
   doc.text('Pemeriksa Bea dan Cukai', xR, y, { size: 11 });
-  y += 50;
+  y += 50 + tambahTtd;
   doc.text(s.penggunaJasa?.nama || '', xL, y, { size: 11, underline: true });
   doc.text(s.pegawai?.nama || '', xR, y, { size: 11, underline: true });
   y += 15;
@@ -212,12 +219,12 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
   if (qrAtas) {
     // alamat cek manual di kaki halaman, untuk yang tidak bisa memindai
     doc.line(40, doc.H - 46, W - 40, doc.H - 46, 0.5);
-    doc.text('Keaslian dokumen dapat diperiksa dengan memindai QR di kanan atas,', W / 2, doc.H - 34, { size: 7.5, align: 'center' });
-    doc.text(`atau membuka ${verifikasi.situs} lalu memasukkan kode ${verifikasi.kodeTampil}.`, W / 2, doc.H - 24, { size: 7.5, align: 'center' });
+    doc.text('Isi dokumen dapat dicocokkan dengan catatan SMARTS lewat QR di kanan atas,', W / 2, doc.H - 34, { size: 7.5, align: 'center' });
+    doc.text(`atau membuka ${verifikasi.situs} lalu memasukkan kode ${verifikasi.kodeTampil}. Bukan pengesahan DJBC.`, W / 2, doc.H - 24, { size: 7.5, align: 'center' });
     return doc;
   }
   // tanpa verifikasi (dicetak offline): QR besar berisi data di bawah, agar tetap mudah dipindai
-  const qrSize = 116;
+  const qrSize = QR_BAWAH;
   const qy = Math.max(y + 12, doc.H - qrSize - 40);
   let qr = null;
   let caption = 'Pindai QR untuk membuka laporan ini versi web';

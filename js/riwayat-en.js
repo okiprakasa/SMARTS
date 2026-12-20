@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.11.1': [
+    "BA Report: the Physical Form / Colour / Odour field now has a hint to record the condition when the sample is taken. For goods that solidify at room temperature (e.g. RBD Palm Stearin), state the temperature, for example \"Liquid at ±55 °C, yellowish white, characteristic odour\".",
+  ],
   '3.11.0': [
     "Calculator: the Table Method choice (Interpolation/Fraction) moved to step 3 Calibration Table Data, right above the fields it affects. When the method changes, the field that switches (next Calibration Table or Fraction Table) is briefly highlighted so the change is visible.",
     "The app opens lighter: rarely used menus (Master Data, BA Reports, Guide, Settings, account, sign-in) now load separately the first time they are opened. Code loaded at start dropped from about 800 KB to 420 KB. All menus still work offline.",

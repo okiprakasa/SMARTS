@@ -81,6 +81,7 @@ export const KAMUS = [
   ["tanpa perusahaan", "no company", "无公司"],
   ["Daftar Periksa", "Checklist", "检查清单"],
   ["Metode Tabel", "Table Method", "查表方法"],
+  ["Catat keadaan saat contoh diambil. Bila barang membeku di suhu ruang, sebutkan suhunya. Cth: Cair pada suhu ±55 °C, putih kekuningan, bau khas.", "Record the condition when the sample is taken. If the goods solidify at room temperature, state the temperature. E.g.: Liquid at ±55 °C, yellowish white, characteristic odour.", "记录取样时的状态。若货物在室温下会凝固，请注明温度。例：约 55 °C 时为液态，黄白色，有特殊气味。"],
   ["Interpolasi", "Interpolation", "插值法"],
   ["Fraksi", "Fraction", "小数表法"],
   ["Data Lapangan", "Field Data", "现场数据"],

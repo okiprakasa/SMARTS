@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.11.1', tgl: '2026-12-20', poin: [
+    "Laporan BA: kolom Bentuk Fisik / Warna / Bau kini punya petunjuk untuk mencatat keadaan saat contoh diambil. Untuk barang yang membeku di suhu ruang (mis. RBD Palm Stearin), sebutkan suhunya, misalnya \"Cair pada suhu ±55 °C, putih kekuningan, bau khas\".",
+  ] },
   { v: '3.11.0', tgl: '2026-12-20', poin: [
     "Kalkulator: pilihan Metode Tabel (Interpolasi/Fraksi) pindah ke langkah 3 Data Tabel Kalibrasi, tepat di atas kolom yang dipengaruhinya. Saat metode diganti, kolom yang berganti (Tabel Kalibrasi berikutnya atau Tabel Fraksi) disorot sebentar agar perubahannya terlihat.",
     "Aplikasi lebih ringan saat dibuka: menu yang jarang dipakai (Data Master, Laporan BA, Panduan, Setelan, akun, login) kini dimuat terpisah saat dibuka pertama kali. Kode yang dimuat di awal turun dari sekitar 800 KB menjadi 420 KB. Semua menu tetap bisa dipakai offline.",

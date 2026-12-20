@@ -204,9 +204,9 @@
       eq('kamus: tiga bahasa terisi & bagian berubah sama', KAMUS.filter((r) => r.length !== 3 || r.some((x) => !x) || ph(r[0]) !== ph(r[1]) || ph(r[0]) !== ph(r[2])).map((r) => r[0]), []);
       eq('kamus: tidak ada kunci ganda', new Set(KAMUS.map((r) => r[0])).size, KAMUS.length);
       const semula = bahasa();
-      setBahasa('id');
+      await setBahasa('id');
       eq('Indonesia apa adanya', tr('Simpan'), 'Simpan');
-      setBahasa('en');
+      await setBahasa('en');
       eq('Inggris', tr('Simpan'), 'Save');
       eq('dengan angka', tr('Tersimpan: Tangki R17-A · 3.254.871 KGM'), 'Saved: Tank R17-A · 3.254.871 KGM');
       eq('kolom wajib', tr('Perusahaan *'), 'Company *');
@@ -216,10 +216,10 @@
       eq('dua kalimat', tr('Data dihapus. Laporan dihapus.'), 'Data deleted. Report deleted.');
       eq('data pengguna tidak berubah', tr('PT Maju Jaya'), 'PT Maju Jaya');
       eq('asisten Inggris', [cari('how do I change my password')[0]?.e.t, cari('rounding')[0]?.e.t], ['Login, lupa/ganti password, email verifikasi', 'Aturan pembulatan']);
-      setBahasa('zh');
+      await setBahasa('zh');
       eq('Cina', [tr('Simpan'), tr('18 Desember 2026')], ['保存', '2026年12月18日']);
       eq('asisten Cina', cari('怎么取样')[0]?.e.t, 'Cara sampling yang representatif');
-      setBahasa(semula);
+      await setBahasa(semula);
     }
 
     // --- bantuan kolom & gambar awal/akhir di form BA

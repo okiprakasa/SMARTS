@@ -1697,4 +1697,10 @@ export const KAMUS = [
   ["Batas masukan aplikasi hari ini tercapai. Coba lagi besok, atau kirim lewat email.", "The app's feedback limit for today has been reached. Try again tomorrow, or send by email.", "今天应用的反馈上限已达到。请明天再试，或通过邮件发送。"],
   ["Verifikasi email akun dulu.", "Verify your account email first.", "请先验证账户邮箱。"],
   ["Foto {0} bukan gambar JPEG/PNG atau terlalu besar.", "Photo {0} is not a JPEG/PNG image or is too large.", "照片 {0} 不是 JPEG/PNG 图片或文件过大。"],
+  ["Data sounding diperbarui. Laporan BA {0} masih memakai data lama: buka lalu Simpan agar ikut berubah.", "Sounding data updated. BA report {0} still uses the old data: open it and Save so it changes too.", "检尺数据已更新。BA 报告 {0} 仍使用旧数据：请打开并保存以同步更新。"],
+  ["Data sounding diperbarui. Laporan BA masih memakai data lama: buka lalu Simpan agar ikut berubah.", "Sounding data updated. The BA report still uses the old data: open it and Save so it changes too.", "检尺数据已更新。BA 报告仍使用旧数据：请打开并保存以同步更新。"],
+  ["Buka BA", "Open BA", "打开 BA"],
+  ["Sounding berikut diubah setelah laporan ini disimpan. Menyimpan laporan akan memakai data terbarunya:", "These soundings were changed after this report was saved. Saving the report will use their latest data:", "以下检尺在本报告保存后被修改。保存报告将使用其最新数据："],
+  ["Petugas sebelumnya sudah dihapus dari Data Master:", "The previous officer has been deleted from Master Data:", "之前的关员已从主数据中删除："],
+  ["Pengguna jasa sebelumnya sudah dihapus dari Data Master:", "The previous service user has been deleted from Master Data:", "之前的服务使用者已从主数据中删除："],
 ];

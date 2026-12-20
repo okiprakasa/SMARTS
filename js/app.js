@@ -16,7 +16,7 @@ import { htmlKetentuan, htmlPrivasi, htmlDisclaimer, VERSI_KEBIJAKAN, EMAIL_MASU
 import { buatIdentitas, perbaikanProfil } from './identitas.js';
 import { RIWAYAT } from './riwayat.js';
 import * as biometrik from './biometrik.js';
-import { BAHASA, bahasa, setBahasa, tr } from './bahasa.js';
+import { BAHASA, bahasa, setBahasa, siapkanBahasa, tr } from './bahasa.js';
 import * as sync from './sync.js';
 import { CONTOH, BANTUAN, PERIKSA, koreksiDensity, tampakRibuan, cariPasangan } from './bantuan.js';
 import { PANJANG_PIN, buatPin, cekPinBaru, periksaPin, lupakanSalah } from './pin.js';
@@ -31,7 +31,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.8.0';
+export const APP_VERSION = '3.8.1';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1222,7 +1222,10 @@ async function simpanSounding(simpanTangki) {
   saveDraft();
   if (wasEdit) {
     go('data');
-    toast('Data sounding diperbarui', 'ok');
+    // laporan BA menyimpan salinan sounding: beri tahu agar BA ikut diperbarui (bukan diam-diam tetap memakai angka lama)
+    const ba = S.laporan.filter((x) => x.pairs.some((p) => p.awalId === rec.id || p.akhirId === rec.id));
+    if (ba.length) toast(`Data sounding diperbarui. Laporan BA ${ba[0].noBaPfp || ''} masih memakai data lama: buka lalu Simpan agar ikut berubah.`.replace('BA  ', 'BA '), 'ok', { label: 'Buka BA', fn: () => bukaLapForm(ba[0]) });
+    else toast('Data sounding diperbarui', 'ok');
   } else {
     renderHitung();
     if (S.settings.pemandu) langkahSetelahSimpan(rec);
@@ -1778,6 +1781,17 @@ const soundingSegar = (s) => s && { ...s, pegawai: segarPegawai(s.pegawai), peng
 /** Kolom yang berbeda antara salinan lama dan data master: ["golongan", ...]. */
 const bedaKolom = (lama, baru, kolom) => (lama && baru ? kolom.filter(([k]) => String(lama[k] ?? '').trim() !== String(baru[k] ?? '').trim()).map(([, l]) => l) : []);
 /** Daftar perbedaan untuk laporan yang sedang diubah: [{ nama, kolom: [...] }]. */
+/** Sounding yang diubah setelah laporan disimpan: salinan di laporan (_arsip) berbeda dengan data sounding sekarang. */
+function soundingBerubah(L) {
+  const out = [];
+  for (const p of L.pairs || []) {
+    for (const id of [p.awalId, p.akhirId]) {
+      const lama = L._arsip?.[id]; const kini = id && byId(S.sounding, id);
+      if (lama && kini && (kini.updatedAt || 0) > (lama.updatedAt || 0) && !out.includes(kini)) out.push(kini);
+    }
+  }
+  return out;
+}
 function bedaDataMaster(L) {
   const out = []; const sudah = new Set();
   const catat = (nama, kolom, kunci) => { if (kolom.length && !sudah.has(kunci)) { sudah.add(kunci); out.push({ nama, kolom }); } };
@@ -1800,8 +1814,11 @@ function tulisSegar() {
   if (!slot) return;
   const L = S.lap;
   const beda = bedaDataMaster(L);
-  if (!beda.length) { slot.innerHTML = ''; return; }
-  slot.innerHTML = `<div class="card segar${L._segarkan ? ' aktif' : ''}">
+  const ubah = L.id ? soundingBerubah(L) : [];
+  const htmlUbah = ubah.length ? `<div class="alert info" style="margin:0 0 12px">${I.info}<span><span>Sounding berikut diubah setelah laporan ini disimpan. Menyimpan laporan akan memakai data terbarunya:</span>
+    ${ubah.map((x) => `<b data-tetap>${esc(x.noTangki)} · ${esc(waktuPendek(x.waktu, x.tz))} · ${fmt(x.hasil.massaMT, 3)} MT</b>`).join('<br>')}</span></div>` : '';
+  if (!beda.length) { slot.innerHTML = htmlUbah; return; }
+  slot.innerHTML = `${htmlUbah}<div class="card segar${L._segarkan ? ' aktif' : ''}">
     <div class="card-title"><h3><i class="ik">${I.reset}</i>Data Master Sudah Berubah</h3></div>
     <p class="small muted" style="margin:0 0 8px">Laporan ini masih memakai data saat sounding disimpan. Yang berbeda dengan Data Master:</p>
     <ul class="small segar-daftar">${beda.map((b) => `<li><b data-tetap>${esc(b.nama || '-')}</b>: ${b.kolom.map((k) => `<span>${k}</span>`).join(', ')}</li>`).join('')}</ul>
@@ -2597,7 +2614,8 @@ function formMaster(type, row, onSaved) {
 /** Tautan ke halaman verifikasi (lihat.html), yang bisa dipakai tanpa akun. */
 const htmlCekKeaslian = (ket) => `<a class="card pd-link pd-utama" href="lihat.html"><i class="ik">${I.perisai}</i><span><b>Cek Keaslian Dokumen</b><br><span class="small muted">${ket}</span></span>${I.chevron}</a>`;
 const htmlPilihBahasa = () => `<div class="seg" id="segBahasa" role="group" aria-label="Bahasa">${BAHASA.map(([v, l]) => `<button type="button" data-v="${v}" lang="${v}" class="${bahasa() === v ? 'active' : ''}">${l}</button>`).join('')}</div>`;
-const gantiBahasa = async (v) => { await transisi(() => { setBahasa(v); aturPil(); }); await db.kvSet('bahasa', v); };
+// kamus dimuat dulu, baru layar dipudarkan: transisinya tidak tertahan menunggu berkas
+const gantiBahasa = async (v) => { await siapkanBahasa(v); await transisi(async () => { await setBahasa(v); aturPil(); }); await db.kvSet('bahasa', v); };
 
 // ------------------------------------------------------------------ cadangan
 // Selain data utama (db.exportAll): isian yang belum disimpan & kebiasaan di perangkat ini.

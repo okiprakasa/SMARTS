@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.8.1': [
+    "Lighter: the translation dictionary (about 300 KB) and the English/Chinese Glossary content are now loaded only when that language is used, so the app opens faster in Indonesian. Changing language stays smooth: the dictionary loads first, then the screen fades.",
+    "Fixed: if a sounding is changed after being used in a BA report, a notice with an Open BA button now appears, and the BA form shows which soundings changed. Previously the BA silently kept the old numbers until the report was saved again.",
+  ],
   '3.8.0': [
     "New: a Rounding Details box in the Calculator (tap Show). Each step is listed in order: formula, value before rounding, deciding digit, up or down, and the result, so surveyors and goods owners can follow where every number comes from.",
     "Settings › App › Rounding now has a step-by-step rounding example: API and Non-API options compared on sample data, with the KGM difference.",

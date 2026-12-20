@@ -1,13 +1,19 @@
 // Tampilan Panduan › Istilah: kelompok berwarna, daftar per abjad, dan pop-up bertingkat. Isinya di isi-istilah.js.
 import { esc } from './util.js';
 import { SITUS_CPO, KATEGORI, ISTILAH } from './isi-istilah.js';
-import { KATEGORI_EN, ISTILAH_EN } from './isi-istilah-en.js';
-import { KATEGORI_ZH, ISTILAH_ZH } from './isi-istilah-zh.js';
 import { htmlAbjad, pasangAbjad } from './abjad.js';
-import { bahasa } from './bahasa.js';
+import { bahasa, saatBahasa } from './bahasa.js';
 
 // ------------------------------------------------------------------ isi menurut bahasa aktif
-const ASING = { en: [KATEGORI_EN, ISTILAH_EN], zh: [KATEGORI_ZH, ISTILAH_ZH] };
+// isi istilah Inggris/Cina dimuat hanya saat bahasa itu dipakai
+const ASING = {};
+async function muatAsing(b) {
+  if (ASING[b]) return;
+  if (b === 'en') { const m = await import('./isi-istilah-en.js'); ASING.en = [m.KATEGORI_EN, m.ISTILAH_EN]; }
+  if (b === 'zh') { const m = await import('./isi-istilah-zh.js'); ASING.zh = [m.KATEGORI_ZH, m.ISTILAH_ZH]; }
+}
+saatBahasa(muatAsing);
+if (bahasa() !== 'id') await muatAsing(bahasa());
 /** [kelompok, nama, singkat, arti, guna, halaman situs] dalam bahasa aktif; id & {id|tulisan} sama di semua bahasa. */
 export const ist = (id) => { const x = ISTILAH[id]; const a = x && ASING[bahasa()]?.[1][id]; return a ? [x[0], ...a, x[5]] : x; };
 const namaKat = (k) => ASING[bahasa()]?.[0][k] ?? KATEGORI.find(([x]) => x === k)[1];

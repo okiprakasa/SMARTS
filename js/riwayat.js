@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.8.1', tgl: '2026-12-20', poin: [
+    "Lebih ringan: kamus terjemahan (sekitar 300 KB) dan isi Istilah Inggris/Cina kini hanya dimuat bila bahasa itu dipakai, jadi aplikasi berbahasa Indonesia terbuka lebih cepat. Ganti bahasa tetap mulus: kamus dimuat dulu, baru layar memudar.",
+    "Perbaikan: bila sounding diubah setelah dipakai di Laporan BA, kini muncul pemberitahuan dengan tombol Buka BA, dan form BA menunjukkan sounding mana yang berubah. Sebelumnya BA diam-diam tetap memakai angka lama sampai laporannya disimpan ulang.",
+  ] },
   { v: '3.8.0', tgl: '2026-12-20', poin: [
     "Baru: kotak Rincian Pembulatan di Kalkulator (ketuk Tampilkan). Setiap tahap ditampilkan berurutan: rumus, angka sebelum dibulatkan, angka penentu, naik atau turun, dan hasilnya, sehingga surveyor dan pemilik barang bisa mengikuti asal setiap angka.",
     "Setelan › Aplikasi › Pembulatan kini punya Contoh pembulatan tahap demi tahap: perbandingan pilihan API dan Non-API pada data contoh beserta selisih KGM-nya.",

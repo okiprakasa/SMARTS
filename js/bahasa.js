@@ -1,6 +1,16 @@
 // Bahasa tampilan: Indonesia (asli), Inggris, Cina. Kode & data tetap berbahasa Indonesia; teks yang sudah tampil
 // di layar diterjemahkan lewat kamus.js. Dokumen PDF tidak lewat sini, jadi tetap sesuai format peraturan.
-import { KAMUS } from './kamus.js';
+// kamus.js (~300 KB) hanya dimuat bila bahasa selain Indonesia dipakai: pengguna berbahasa Indonesia tidak menunggunya.
+let KAMUS = [];
+const pemuat = []; // modul lain yang punya isi per bahasa (mis. istilah) mendaftarkan pemuatnya di sini
+/** Daftarkan fn(bahasa) yang dijalankan sebelum bahasa itu dipasang. */
+export const saatBahasa = (fn) => { pemuat.push(fn); };
+/** Muat kamus & isi bahasa b (bila belum) tanpa memasangnya. */
+export async function siapkanBahasa(b) {
+  if (b === 'id') return;
+  if (!KAMUS.length) KAMUS = (await import('./kamus.js')).KAMUS;
+  await Promise.all(pemuat.map((fn) => fn(b)));
+}
 
 export const BAHASA = [['id', 'Indonesia'], ['en', 'English'], ['zh', '中文']];
 const KUNCI = 'bahasa';
@@ -8,6 +18,7 @@ const LANG = { id: 'id', en: 'en', zh: 'zh-Hans' };
 
 let aktif = 'id';
 try { const b = localStorage.getItem(KUNCI); if (LANG[b]) aktif = b; } catch { /* penyimpanan diblokir: bahasa asli */ }
+if (aktif !== 'id') await siapkanBahasa(aktif);
 export const bahasa = () => aktif;
 
 const rapi = (s) => s.replace(/\s+/g, ' ').trim();
@@ -204,8 +215,10 @@ function terapkan() {
   telusuri(document.documentElement);
   if (aktif !== 'id') pengamat.observe(document.documentElement, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ATRIBUT });
 }
-export function setBahasa(b) {
+/** Pasang bahasa b. Selesai (Promise) setelah kamusnya termuat; bila sudah termuat, layar langsung berganti. */
+export async function setBahasa(b) {
   if (!LANG[b] || b === aktif) return;
+  await siapkanBahasa(b);
   aktif = b;
   try { localStorage.setItem(KUNCI, b); } catch { /* berlaku sampai aplikasi ditutup */ }
   siapkan();

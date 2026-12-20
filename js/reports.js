@@ -92,6 +92,25 @@ function isiQr(s) {
   return baris.join('\n');
 }
 
+/**
+ * QR verifikasi di pojok kanan atas (sejajar kop), keterangannya rata kanan di sebelah kiri QR.
+ * Letaknya sama di setiap dokumen dan tidak pernah menimpa isi atau ruang tanda tangan/cap.
+ * Mengembalikan batas kiri keterangan, agar teks kop dibungkus sebelum menyentuhnya.
+ */
+const QR_POJOK = 58;
+function qrPojok(doc, v, kanan, atas, size = QR_POJOK) {
+  const x = kanan - size;
+  doc.qr(qrEncode(v.url, 'M'), x, atas, size);
+  const xt = x - 7;
+  const yt = atas + size / 2 - 12;
+  doc.text('Pindai untuk cek', xt, yt, { size: 7, align: 'right' });
+  doc.text('keaslian dokumen', xt, yt + 9, { size: 7, align: 'right' });
+  doc.text(v.kodeTampil, xt, yt + 21, { size: 8.5, font: 'bold', align: 'right' });
+  return xt - Math.max(textWidth('keaslian dokumen', 7), textWidth(v.kodeTampil, 8.5, 'bold')) - 10;
+}
+/** Batas kiri keterangan QR pojok tanpa menggambarnya (untuk membungkus teks kop lebih dulu). */
+const batasQrPojok = (v, kanan) => kanan - QR_POJOK - 7 - Math.max(textWidth('keaslian dokumen', 7), textWidth(v.kodeTampil, 8.5, 'bold')) - 10;
+
 // ------------------------------------------------------------ 1. Laporan Hitung
 
 export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
@@ -99,9 +118,13 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
   const W = doc.W;
   const h = s.hasil;
   const i = s.input;
-  // cuaca & catatan lapangan (opsional) dalam satu baris; jarak dirapatkan agar tetap satu halaman bersama QR
-  const kondisi = [s.cuaca ? `Cuaca ${s.cuaca.toLowerCase()}` : '', s.catatan || ''].filter(Boolean).join('. ');
-  const jarak = kondisi ? 4 : 8;
+  // cuaca & catatan lapangan (opsional) dalam satu baris, selalu tampil ("-" bila tidak diisi)
+  const kondisi = [s.cuaca ? `Cuaca ${s.cuaca.toLowerCase()}` : '', s.catatan || ''].filter(Boolean).join('. ') || '-';
+  const jarak = 4;
+  let qrAtas = false;
+  if (verifikasi) {
+    try { qrPojok(doc, verifikasi, W - 40, 26, 62); qrAtas = true; } catch (e) { console.warn('QR verifikasi', e); }
+  }
 
   // kop
   const lg = await logo();
@@ -128,7 +151,7 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
     { l: 'Nomor Tangki', v: s.noTangki },
     { l: 'Waktu Sounding', v: waktuPanjang(s.waktu, s.tz, true) },
     { l: 'Lokasi Sounding', v: s.lokasi },
-    ...(kondisi ? [{ l: 'Kondisi Lapangan', v: kondisi }] : []),
+    { l: 'Kondisi Lapangan', v: kondisi },
   ], y, o) + jarak;
 
   judul('Data Lapangan');
@@ -170,7 +193,7 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
     { l: 'Volume Obs', v: liter(h.vObs) },
     { l: 'Volume', v: `${fmt(h.volumeKL, 3)} KL` },
     { l: 'Hasil Akhir Muatan', v: `${fmt(h.massaMT, 3)} MT (${kgm(h.massaMT)} KGM)`, font: 'bold' },
-  ], y, o) + (kondisi ? 16 : 22);
+  ], y, o) + 16;
 
   // tanda tangan
   const xL = 40, xR = W / 2 + 30;
@@ -179,22 +202,26 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
   y += 15;
   doc.text('Eksportir/Pengguna Jasa', xL, y, { size: 11 });
   doc.text('Pemeriksa Bea dan Cukai', xR, y, { size: 11 });
-  y += kondisi ? 50 : 62;
+  y += 50;
   doc.text(s.penggunaJasa?.nama || '', xL, y, { size: 11, underline: true });
   doc.text(s.pegawai?.nama || '', xR, y, { size: 11, underline: true });
   y += 15;
   doc.text(s.penggunaJasa?.jabatan || '', xL, y, { size: 11 });
   doc.text(`NIP ${nipSpasi(s.pegawai?.nip)}`, xR, y, { size: 11 });
 
-  // QR: tautan verifikasi (dicek ke server) bila ada; bila tidak, tautan berisi data; terakhir ringkasan teks.
-  const qrSize = verifikasi ? 96 : 116;
-  const qy = Math.max(y + (s.cuaca || s.catatan ? 12 : 20), doc.H - qrSize - (verifikasi ? 50 : 40));
+  if (qrAtas) {
+    // alamat cek manual di kaki halaman, untuk yang tidak bisa memindai
+    doc.line(40, doc.H - 46, W - 40, doc.H - 46, 0.5);
+    doc.text('Keaslian dokumen dapat diperiksa dengan memindai QR di kanan atas,', W / 2, doc.H - 34, { size: 7.5, align: 'center' });
+    doc.text(`atau membuka ${verifikasi.situs} lalu memasukkan kode ${verifikasi.kodeTampil}.`, W / 2, doc.H - 24, { size: 7.5, align: 'center' });
+    return doc;
+  }
+  // tanpa verifikasi (dicetak offline): QR besar berisi data di bawah, agar tetap mudah dipindai
+  const qrSize = 116;
+  const qy = Math.max(y + 12, doc.H - qrSize - 40);
   let qr = null;
   let caption = 'Pindai QR untuk membuka laporan ini versi web';
-  if (verifikasi) {
-    try { qr = qrEncode(verifikasi.url, 'M'); caption = 'Pindai QR untuk memeriksa keaslian dokumen ini'; } catch (e) { console.warn('QR verifikasi', e); }
-  }
-  if (!qr) {
+  {
     try { qr = qrEncode(await tautanLaporan(s), 'L'); } catch (e) { console.warn('QR tautan', e); }
   }
   if (!qr) {
@@ -203,10 +230,6 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
   if (qr) {
     doc.qr(qr, W / 2 - qrSize / 2, qy, qrSize);
     doc.text(caption, W / 2, qy + qrSize + 8, { size: 7.5, align: 'center' });
-    if (verifikasi && caption.includes('keaslian')) {
-      doc.text(`Kode verifikasi: ${verifikasi.kodeTampil}`, W / 2, qy + qrSize + 19, { size: 8.5, font: 'bold', align: 'center' });
-      doc.text(`atau buka ${verifikasi.situs}`, W / 2, qy + qrSize + 29, { size: 7, align: 'center' });
-    }
   }
 
   return doc;
@@ -271,11 +294,11 @@ function blokPasangan(doc, y, p, nomor, X, bintang = '') {
   return y + LD + 6;
 }
 
-function kopBa(doc, r, y, X, lanjutan) {
+function kopBa(doc, r, y, X, lanjutan, batasKanan = X.x1 - 12) {
   if (!lanjutan) {
     const kop = ['KEMENTERIAN KEUANGAN REPUBLIK INDONESIA', 'DIREKTORAT JENDERAL BEA DAN CUKAI',
       panjangKantor(r.kantor?.kanwil), panjangKantor(r.kantor?.kantor)].filter(Boolean);
-    for (const k of kop) y = para(doc, k, X.num, y, X.x1 - X.num - 12, { size: F });
+    for (const k of kop) y = para(doc, k, X.num, y, batasKanan - X.num, { size: F });
     y += LD;
   }
   const cx = (X.x0 + X.x1) / 2;
@@ -308,7 +331,9 @@ function halamanBa1(doc, r, opt) {
   const X = kolom(doc);
   const top = 30;
   let y = top + 20;
-  y = kopBa(doc, r, y, X, false);
+  const v = opt.verifikasi;
+  y = kopBa(doc, r, y, X, false, v ? batasQrPojok(v, X.x1 - 10) : undefined);
+  if (v) { try { qrPojok(doc, v, X.x1 - 10, top + 8); } catch { /* lewati */ } }
   const p0 = r.pairs[0];
   const s0 = refSounding(p0);
 
@@ -326,7 +351,6 @@ function halamanBa1(doc, r, opt) {
     { n: 'c.', l: 'Alamat', v: pr.alamat },
   ], y + LD, X.list) + 4;
 
-  const ruangQr = { yMulai: y - F, yAkhir: null };
   y = blokPasangan(doc, y, p0, 3, X, '*)');
 
   doc.text('5. Keterangan :', X.num, y, { size: F });
@@ -351,10 +375,9 @@ function halamanBa1(doc, r, opt) {
 
   doc.text('Mengetahui :', X.num, y, { size: F });
   y += 8;
-  ruangQr.yAkhir = y - 4;
   const bottom = ttdBawah(doc, y, r, s0.pegawai, X);
   doc.rect(X.x0, top, X.x1 - X.x0, bottom - top);
-  return { bottom, ruangQr };
+  return bottom;
 }
 
 function halamanLanjutan(doc, r, pairs, X) {
@@ -458,31 +481,6 @@ function halamanBaSampling(doc, r) {
   return Math.max(yl, yr) + 10;
 }
 
-/**
- * QR verifikasi kecil di kanan halaman BA. Dicoba di pojok kanan bawah; bila tidak muat,
- * dicari ruang kosong di sisi kanan isi (antara yMulai dan yAkhir) tanpa menimpa teks.
- */
-function qrBa(doc, v, yBawahIsi, { yMulai = null, yAkhir = null } = {}) {
-  if (!v) return;
-  const size = 62;
-  const x = doc.W - 20 - size - 14;
-  let y = doc.H - 20 - size - 22;
-  if (y < yBawahIsi + 6) {
-    y = null;
-    if (yMulai !== null && yAkhir !== null) {
-      for (let yy = yMulai; yy + size + 22 <= yAkhir; yy += 4) {
-        if (doc.kosong(x - 10, x + size + 4, yy - 4, yy + size + 22)) { y = yy; break; }
-      }
-    }
-    if (y === null) return; // tidak ada ruang: lewati, jangan menimpa isi
-  }
-  try {
-    doc.qr(qrEncode(v.url, 'M'), x, y, size);
-    doc.text('Pindai untuk cek keaslian', x + size / 2, y + size + 8, { size: 6.5, align: 'center' });
-    doc.text(v.kodeTampil, x + size / 2, y + size + 16, { size: 7, font: 'bold', align: 'center' });
-  } catch { /* lewati */ }
-}
-
 /** Teks kaya yang dibungkus per kata (untuk paragraf dengan coretan). */
 function runsWrap(doc, segs, x, y, maxW) {
   const words = [];
@@ -512,8 +510,7 @@ function runsWrap(doc, segs, x, y, maxW) {
 
 export async function pdfLaporanBa(r, opt = {}) {
   const doc = new PdfDoc({ title: `BA ${r.noBaPfp}`, author: refSounding(r.pairs[0])?.pegawai?.nama });
-  const b1 = halamanBa1(doc, r, opt);
-  qrBa(doc, opt.verifikasi, b1.bottom, b1.ruangQr);
+  halamanBa1(doc, r, opt);
   const sisa = r.pairs.slice(1);
   const X = kolom(doc);
   for (let i = 0; i < sisa.length; i += 2) {
@@ -521,8 +518,8 @@ export async function pdfLaporanBa(r, opt = {}) {
     halamanLanjutan(doc, r, sisa.slice(i, i + 2), X);
   }
   doc.addPage();
-  const b2 = halamanBaSampling(doc, r);
-  qrBa(doc, opt.verifikasi, b2);
+  halamanBaSampling(doc, r);
+  if (opt.verifikasi) { try { qrPojok(doc, opt.verifikasi, doc.W - 45, 14); } catch { /* lewati */ } }
   return doc;
 }
 

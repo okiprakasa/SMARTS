@@ -5,6 +5,18 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.9.0', tgl: '2026-12-20', poin: [
+    "Kalkulator: tombol Panduan dan Kosongkan pindah ke baris Tampilan ringkas, jadi bilah atas cukup berisi status online dan tombol tema (sama dengan menu lain) dan judul Kalkulator Sounding tidak lagi terpotong.",
+    "Daftar pilihan (petugas, saksi, sounding awal/akhir, tangki, bahasa, dan lainnya) kini terbuka sebagai lembar pilihan seperti Pilih Kantor: baris besar, tanda terpilih yang jelas, keterangan seperti \"sudah petugas 1\" di baris kecil, dan kolom cari bila pilihannya banyak. Tetap ringan di HP.",
+    "Rincian Pembulatan lebih rapi: aturan pembulatan tampil di bawah judul tanpa ruang kosong, dan kalimatnya kini \"Angka penentu 6 ≥ 5, dibulatkan naik menjadi 49,7 °C\".",
+    "Cek Keaslian Dokumen kini terbuka di dalam aplikasi. Tombol kembali (atau tombol Kembali HP) langsung menutupnya tanpa memuat ulang aplikasi. Tampilan hasil verifikasi diperbarui: kartu berikon warna, dan bacaan simplo/duplo/triplo serta atas/tengah/bawah tampil dalam kotak sejajar.",
+    "PDF: QR verifikasi kini di pojok kanan atas Laporan Hitung, BA Pemeriksaan Fisik, dan BA Pengambilan Contoh, sejajar kop dan tidak lagi di tengah isi atau dekat tanda tangan. Laporan Hitung juga mencantumkan cara cek manual di kaki halaman. Baris Kondisi Lapangan selalu tampil, berisi \"-\" bila tidak diisi.",
+    "Ekspor ke Excel: satu file .xlsx berisi lembar Sounding, Laporan BA, dan Rincian Tangki BA (menggantikan CSV khusus sounding). Angka tersimpan sebagai angka sehingga bisa langsung dijumlah.",
+    "Login: di bawah kolom email kini ada keterangan akun Dinas (email @kemenkeu.go.id) dan Umum (email apa saja). Jenis akun \"Pegawai\" berganti nama menjadi \"Dinas\". Di Setelan, email akun pindah ke kartu Profil.",
+    "Latihan: 17 soal baru tentang sounding, pengambilan contoh, dan CPO.",
+    "Ketentuan, Kebijakan Privasi, dan Disclaimer diperjelas: hasil dan penjelasan SMARTS tidak pernah menjadi dasar yang mengikat, QR bukan pengesahan DJBC, penyebutan nama dan format instansi bukan tanda afiliasi, dan isi Masukan & Lapor Bug kini tercantum di Privasi. Persetujuan diminta sekali lagi.",
+    "Pesan saat kuota harian pendaftaran dan pengiriman kode habis kini lebih jelas, dan Info aplikasi mencantumkan hak cipta.",
+  ] },
   { v: '3.8.2', tgl: '2026-12-20', poin: [
     "Baru: tombol Sinkronkan (ikon dua panah melingkar) di setiap kartu Sounding dan Laporan BA. Tombol ini mengambil data terbaru dari Data Master: petugas, pengguna jasa, perusahaan, kantor, serta data dan tabel tangki (hasilnya dihitung ulang dengan pembulatan sounding itu). Untuk Laporan BA, data sounding terbaru yang dipakainya juga ikut diambil. Sebelum disimpan, muncul daftar semua yang akan berubah (nilai lama → baru) untuk dikonfirmasi. Titik oranye di tombol menandakan ada data yang lebih baru.",
     "Sinkronkan sounding yang dipakai di Laporan BA bisa sekalian memperbarui BA-nya. Setelah mengubah sounding yang sudah masuk BA, pemberitahuannya kini berisi tombol Sinkronkan.",

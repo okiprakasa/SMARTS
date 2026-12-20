@@ -6,6 +6,26 @@ import { tr } from './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat y
 import { fmt, fmtRaw, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
 const isi = document.getElementById('isi');
+// Dibuka dari dalam aplikasi (bingkai di atas aplikasi): tombol atas jadi Kembali, dan pindah halaman tidak menambah
+// riwayat, agar Kembali langsung menutup bingkai tanpa memuat ulang aplikasi.
+const dalam = (() => { try { return window.parent !== window && window.parent.location.origin === location.origin; } catch { return false; } })();
+const pergi = (url) => (dalam ? location.replace(url) : location.assign(url));
+if (dalam) {
+  document.documentElement.classList.add('lihat-dalam');
+  const atas = document.getElementById('topbar-actions');
+  atas.innerHTML = `<button type="button" class="icon-btn" id="btnTutupLihat" aria-label="Kembali ke aplikasi" title="Kembali ke aplikasi">
+    <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
+  atas.parentElement.prepend(atas); // tombol kembali di kiri, seperti layar lain di aplikasi
+  document.getElementById('btnTutupLihat').onclick = () => window.parent.postMessage('smarts:tutupLihat', location.origin);
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href]');
+    if (!a || a.target === '_blank' || a.hasAttribute('download') || e.defaultPrevented) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin) return;
+    e.preventDefault();
+    pergi(u.href);
+  });
+}
 const m3 = (v) => `${fmt(v, 3)} m`;
 const liter = (v) => `${fmt(v, 3, true)} L`;
 const ada = (v) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length) && !(typeof v === 'number' && Number.isNaN(v));
@@ -15,13 +35,33 @@ const rapat = (t) => String(t).replace(/ (?=(?:mm|m|°C|L|KL|MT|KGM|MT\/KL|WIB|W
 /** Isi sel: teks, atau larik teks (satu baris per butir). */
 const sel = (v) => (Array.isArray(v) ? v.map((t) => `<span class="baris2">${esc(rapat(t))}</span>`).join('') : esc(rapat(v)));
 const mtKgm = (v) => (Number.isFinite(v) ? [`${fmt(v, 3)} MT`, `${kgm(v)} KGM`] : '');
-const bacaan = (nilai, nama, satuan) => nilai.map((v, i) => (Number.isFinite(v) ? `${nama[i]}: ${fmtRaw(v)} ${satuan}` : '')).filter(Boolean);
 
 function baris(rows) {
   return `<table class="detail">${rows.filter((r) => ada(r[1])).map(([l, v, kuat]) =>
     `<tr${kuat ? ' class="total"' : ''}><td>${esc(l)}</td><td class="num">${sel(v)}</td></tr>`).join('')}</table>`;
 }
-const kartu = (judul, html) => `<section class="card"><div class="card-title"><h3>${esc(judul)}</h3></div>${html}</section>`;
+const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const IK = {
+  gedung: svg('<path d="M4 20.5h16M5.5 20.5V10M18.5 20.5V10M9.8 20.5V10M14.2 20.5V10M3.5 10L12 4l8.5 6z"/>'),
+  tinggi: svg('<path d="M12 4v16M8.5 7.5L12 4l3.5 3.5M8.5 16.5L12 20l3.5-3.5"/>'),
+  suhu: svg('<path d="M14 13.5V6a2.5 2.5 0 0 0-5 0v7.5a4.5 4.5 0 1 0 5 0z"/><path d="M11.5 10v6"/>'),
+  tangki: svg('<ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>'),
+  tabel: svg('<rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M3.5 14.75h17M10 9.5V20"/>'),
+  hasil: svg('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7h7M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5v3M8.5 18h.01M12 18h.01"/>'),
+  bulat: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),
+  lencana: svg('<rect x="4" y="6" width="16" height="14.5" rx="3"/><path d="M10 6V3.5h4V6M14.5 11.5H17M14.5 15H17"/><circle cx="9.2" cy="11.8" r="1.8"/><path d="M6.5 17a2.8 2.8 0 0 1 5.4 0"/>'),
+  orang: svg('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>'),
+  dok: svg('<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v3.5A1.5 1.5 0 0 0 15.5 8H19M9 13h6M9 16.5h4"/>'),
+  kotak: svg('<path d="M12 3l8 4.3v9.4L12 21l-8-4.3V7.3z"/><path d="M4 7.3l8 4.4 8-4.4M12 11.7V21"/>'),
+};
+/** Kartu berikon; warna = kelas k-* (biru, ungu, hijau toska, kuning, merah muda, hijau). */
+const kartu = (judul, html, ik = 'dok', warna = 'k-sounding') => `<section class="card lihat-kartu"><div class="card-title"><h3><i class="ik ${warna}">${IK[ik] || IK.dok}</i><span>${esc(judul)}</span></h3></div>${html}</section>`;
+/** Nilai utama + bacaan per titik dalam kotak kecil sejajar (simplo/duplo/triplo, atas/tengah/bawah). */
+function blokBacaan(judul, ik, nilaiUtama, nilai, nama, satuan) {
+  const kotak = nilai.map((v, i) => (Number.isFinite(v) ? `<div class="bc-kotak"><span>${esc(nama[i])}</span><b class="num">${esc(fmtRaw(v))}</b><small>${esc(satuan)}</small></div>` : '')).filter(Boolean);
+  return `<div class="bc-blok"><div class="bc-kepala"><span class="bc-ik">${IK[ik]}</span><span class="bc-judul">${esc(judul)}</span><b class="num bc-nilai">${esc(rapat(nilaiUtama))}</b></div>
+    ${kotak.length ? `<div class="bc-baris" style="--n:${kotak.length}">${kotak.join('')}</div>` : ''}</div>`;
+}
 
 function tampilkan(s, status = '') {
   const i = s.input;
@@ -48,20 +88,16 @@ function tampilkan(s, status = '') {
       ['Cuaca', s.cuaca],
       ['Catatan Lapangan', s.catatan],
       ['Kantor', s.kantor.kantor ? singkatKantor(s.kantor.kantor) : ''],
-    ]))}
+    ]), 'gedung', 'k-dokumen')}
 
-    ${kartu('Data Lapangan', baris([
-      ['Tinggi Cairan', `${m3(h.tinggiRata / 1000)}`],
-      ['Bacaan Tinggi', bacaan(i.tinggi, ['Simplo', 'Duplo', 'Triplo'], 'mm')],
-      ['Suhu Cairan', `${fmtRaw(h.suhuRata)} °C`],
-      ['Bacaan Suhu', bacaan(i.suhu, ['Atas', 'Tengah', 'Bawah'], '°C')],
-    ]))}
+    ${kartu('Data Lapangan', blokBacaan('Tinggi Cairan', 'tinggi', m3(h.tinggiRata / 1000), i.tinggi, ['Simplo', 'Duplo', 'Triplo'], 'mm')
+      + blokBacaan('Suhu Cairan', 'suhu', `${fmtRaw(h.suhuRata)} °C`, i.suhu, ['Atas', 'Tengah', 'Bawah'], '°C'), 'tinggi', 'k-sounding')}
 
     ${kartu('Data Tangki', baris([
       ['Suhu Kalibrasi Tangki', `${fmtRaw(i.suhuKalibrasi)} °C`],
       ['Tinggi Meja', `${fmtRaw(i.tinggiMeja)} mm`],
       ['Koefisien Muai Tangki', fmtRaw(i.muai)],
-    ]))}
+    ]), 'tangki', 'k-alat')}
 
     ${kartu('Data Tabel', baris(fraksi
       ? [
@@ -73,7 +109,7 @@ function tampilkan(s, status = '') {
         [`Tabel Kalibrasi (${fmt(h.tabel.cmM, 2)} m)`, liter(i.v1)],
         [`Tabel Kalibrasi (${fmt(h.tabel.nextCmM, 2)} m)`, liter(i.v2)],
         ['Massa Jenis Cairan', `${fmtRaw(i.density)} MT/KL`],
-      ]))}
+      ]), 'tabel', 'k-sampling')}
 
     ${kartu(`Hasil Perhitungan ${fraksi ? 'Metode Fraksi' : 'Metode Interpolasi'}`, baris([
       ['Tinggi Terkoreksi', m3(h.tinggiTerkoreksiM)],
@@ -82,9 +118,9 @@ function tampilkan(s, status = '') {
       ['Volume Obs', liter(h.vObs)],
       ['Volume', `${fmt(h.volumeKL, 3)} KL`],
       ['Hasil Akhir Muatan', mtKgm(h.massaMT), true],
-    ]))}
+    ]), 'hasil', 'k-barang')}
 
-    ${s.opts ? kartu('Pembulatan yang Dipakai', `<p class="small" style="margin:0">${esc(teksPembulatan(s.opts))}</p>`) : ''}
+    ${s.opts ? kartu('Pembulatan yang Dipakai', `<p class="small" style="margin:0">${esc(teksPembulatan(s.opts))}</p>`, 'bulat', 'k-alat') : ''}
 
     ${kartu('Pemeriksa Bea dan Cukai', baris([
       ['Nama', g.nama],
@@ -92,12 +128,12 @@ function tampilkan(s, status = '') {
       ['Pangkat/Golongan', [g.pangkat, g.gol].filter(Boolean).join(' / ')],
       ['Jabatan', g.jabatan],
       ['Email', s.emailPetugas],
-    ]))}
+    ]), 'lencana', 'k-mutu')}
 
     ${s.penggunaJasa.nama ? kartu('Eksportir/Pengguna Jasa', baris([
       ['Nama', s.penggunaJasa.nama],
       ['Jabatan', s.penggunaJasa.jabatan],
-    ])) : ''}
+    ]), 'orang', 'k-dokumen') : ''}
 
     <p class="tiny muted lihat-catatan">Cocokkan isi halaman ini dengan dokumen fisik yang ditandatangani.
       Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>`;
@@ -106,7 +142,6 @@ function tampilkan(s, status = '') {
 /** Ringkasan Laporan BA (BA-PFP & BA-PCB) dari data verifikasi. */
 function tampilkanBa(b, status = '') {
   document.title = `${b.noPfp} — SMARTS`;
-  const sn = (x) => (x ? [x.w ? waktuPendek(x.w, x.tz) : '', ...mtKgm(x.mt)].filter(Boolean) : 'Kosong (0 MT)');
   isi.innerHTML = `${status}
     <section class="lihat-hero">
       <div class="lihat-label">Jumlah Barang</div>
@@ -119,17 +154,17 @@ function tampilkanBa(b, status = '') {
       ['BA Pengambilan Contoh', b.noPcb], ['Tanggal BA-PCB', b.tglPcb ? tglPanjang(b.tglPcb) : ''],
       [{ peb: 'Nomor PEB', pib: 'Nomor PIB' }[b.dok] || 'Nomor Form 3D', b.form3d], ['Instruksi Pemeriksaan', b.instruksi || '-'],
       ['Kantor', b.kantor ? singkatKantor(b.kantor) : ''],
-    ]))}
+    ]), 'dok', 'k-sounding')}
     ${kartu('Eksportir & Barang', baris([
       ['Nama Eksportir', b.eksportir.nama], ['NPWP', b.eksportir.npwp ? formatNpwp(b.eksportir.npwp) : ''],
       ['Lokasi', b.lokasi], ['Sarana Pengangkut', b.sarkut], ['Jenis Barang', b.produk], ['Jumlah Contoh', b.jumlahContoh],
-    ]))}
-    ${b.tangki.map((t, i) => kartu(`Tangki ${i + 1}${t.no ? ' · ' + t.no : ''}`, baris([
-      ['Sounding Awal', sn(t.awal)], ['Sounding Akhir', sn(t.akhir)], ['Hasil Sounding', mtKgm(t.mt), true],
-    ]))).join('')}
-    ${kartu('Pemeriksa Bea dan Cukai', baris(b.petugas.flatMap((p, i) => [[`Petugas ${i + 1}`, p.nama], ['NIP', p.nip ? nipSpasi(p.nip) : '']])))}
-    ${kartu('Yang Menyaksikan', baris(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])))}
-    ${b.bulat?.length ? kartu('Pembulatan yang Dipakai', b.bulat.map((t) => `<p class="small" style="margin:0 0 6px">${esc(t)}</p>`).join('')) : ''}
+    ]), 'kotak', 'k-dokumen')}
+    ${b.tangki.map((t, i) => kartu(`Tangki ${i + 1}${t.no ? ' · ' + t.no : ''}`, `<div class="bc-baris" style="--n:2">${[['Sounding Awal', t.awal], ['Sounding Akhir', t.akhir]].map(([l, x]) => `<div class="bc-kotak">
+        <span>${esc(l)}</span><b class="num">${x ? `${esc(fmt(x.mt, 3))} MT` : 'Kosong'}</b><small>${x ? esc(x.w ? waktuPendek(x.w, x.tz) : `${kgm(x.mt)} KGM`) : '0 MT'}</small></div>`).join('')}</div>
+      ${baris([['Hasil Sounding', mtKgm(t.mt), true]])}`, 'tangki', 'k-alat')).join('')}
+    ${kartu('Pemeriksa Bea dan Cukai', baris(b.petugas.flatMap((p, i) => [[`Petugas ${i + 1}`, p.nama], ['NIP', p.nip ? nipSpasi(p.nip) : '']])), 'lencana', 'k-mutu')}
+    ${kartu('Yang Menyaksikan', baris(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])), 'orang', 'k-dokumen')}
+    ${b.bulat?.length ? kartu('Pembulatan yang Dipakai', b.bulat.map((t) => `<p class="small" style="margin:0 0 6px">${esc(t)}</p>`).join(''), 'bulat', 'k-alat') : ''}
     <p class="tiny muted lihat-catatan">Cocokkan isi halaman ini dengan dokumen fisik yang ditandatangani.
       Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>`;
 }
@@ -284,13 +319,13 @@ document.addEventListener('click', async (e) => {
   const k = kodeDariTeks(teks);
   if (!k) { pesan.textContent = tr('Teks yang disalin tidak berisi kode verifikasi SMARTS.'); inp.focus(); return; }
   inp.value = kodeTampil(k);
-  location.search = `?v=${k}`;
+  pergi(`?v=${k}`);
 });
 document.addEventListener('submit', (e) => {
   if (e.target.id !== 'fKode') return;
   e.preventDefault();
   const k = kodeBersih(document.getElementById('inKode').value);
-  if (k) location.search = `?v=${k}`;
+  if (k) pergi(`?v=${k}`);
 });
 
 async function mulai() {

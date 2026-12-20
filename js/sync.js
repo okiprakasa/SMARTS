@@ -104,7 +104,7 @@ export async function masukGoogle() {
     if (fb.A.getAdditionalUserInfo(cred)?.isNewUser) await fb.A.deleteUser(cred.user).catch((e) => console.warn('hapus akun Google dinas', e));
     if (fb.auth.currentUser) await fb.A.signOut(fb.auth);
     await jeda(0); // kabar keluar dari SDK datang sesaat kemudian
-    throw new Error('Email dinas @kemenkeu.go.id tidak bisa lewat Google. Gunakan email dan password sebagai Pegawai.');
+    throw new Error('Email dinas @kemenkeu.go.id tidak bisa lewat Google. Gunakan email dan password sebagai akun Dinas.');
   } finally { googleJalan = false; tolakDinas = false; }
 }
 /** Akun ini bisa masuk memakai password (bukan hanya Google)? */

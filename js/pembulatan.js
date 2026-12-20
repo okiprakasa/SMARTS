@@ -51,13 +51,13 @@ function tahap({ no, judul, rumus, hitung, mentah, d = null, aturan, dasar = '',
     bulat = a.arah === 'tepat'
       ? `<div class="rb-arah tepat"><span>Sudah tepat, tidak berubah</span> → <b class="num" data-tetap>${hasil}</b></div>`
       : `<div class="rb-arah ${a.arah}"><span>Angka penentu</span> <b class="rb-penentu num" data-tetap>${a.penentu}</b>
-          <span>${a.arah === 'naik' ? '5 atau lebih, dibulatkan naik' : 'kurang dari 5, dibulatkan turun'}</span> → <b class="num" data-tetap>${hasil}</b></div>`;
+          <b class="rb-banding num" data-tetap>${a.arah === 'naik' ? '≥ 5' : '< 5'}</b><span>${a.arah === 'naik' ? ', dibulatkan naik menjadi' : ', dibulatkan turun menjadi'}</span> <b class="num" data-tetap>${hasil}</b></div>`;
   } else if (isNum(mentah)) {
     bulat = `<div class="rb-arah tepat"><span>Tidak dibulatkan</span> → <b class="num" data-tetap>${angkaMentah(mentah, 8)}${u ? ` ${u}` : ''}</b></div>`;
   }
   return `<li class="rb">
-    <div class="rb-kepala"><span class="rb-no num" data-tetap>${no}</span><b>${judul}</b>
-      <span class="rb-aturan"><span>${aturan}</span>${dasar ? ` <small class="dasar${/API/.test(dasar) ? ' api' : ''}" data-tetap>${dasar}</small>` : ''}</span></div>
+    <div class="rb-kepala"><span class="rb-no num" data-tetap>${no}</span><b>${judul}</b></div>
+    <div class="rb-aturan"><span>${aturan}</span>${dasar ? ` <small class="dasar${/API/.test(dasar) ? ' api' : ''}" data-tetap>${dasar}</small>` : ''}</div>
     ${rumus ? `<div class="rb-rumus"><span>${rumus}</span></div>` : ''}
     ${hitung ? `<div class="rb-hitung num" data-tetap>${hitung}</div>` : ''}
     ${bulat}

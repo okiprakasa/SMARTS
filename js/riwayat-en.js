@@ -1,6 +1,18 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.9.0': [
+    "Calculator: the Guide and Clear buttons moved to the Compact view row, so the top bar only holds the online status and theme button (like the other menus) and the Sounding Calculator title is no longer cut off.",
+    "Dropdowns (officers, witnesses, opening/closing soundings, tanks, language and more) now open as a picker sheet like Choose Office: large rows, a clear selected mark, notes such as \"already officer 1\" in small text, and a search box when there are many choices. Still light on phones.",
+    "Rounding Details is tidier: the rounding rule appears under the title without empty space, and the sentence now reads \"Deciding digit 6 ≥ 5, rounded up to 49,7 °C\".",
+    "Document Authenticity Check now opens inside the app. The back button (or the phone's Back button) closes it at once without reloading the app. The verification result has a new look: cards with coloured icons, and simplo/duplo/triplo and top/middle/bottom readings shown in aligned boxes.",
+    "PDF: the verification QR is now in the top-right corner of the Calculation Report, the Physical Inspection BA and the Sampling BA, aligned with the letterhead and no longer in the middle of the content or near the signatures. The Calculation Report also shows how to check manually in the footer. The Field Conditions row always appears, showing \"-\" when empty.",
+    "Export to Excel: one .xlsx file with Sounding, BA Reports and BA Tank Details sheets (replacing the sounding-only CSV). Numbers are stored as numbers so they can be summed right away.",
+    "Sign-in: below the email field there is now a note on Work accounts (@kemenkeu.go.id email) and Public accounts (any email). The \"Employee\" account type is renamed \"Work\". In Settings, the account email moved to the Profile card.",
+    "Quiz: 17 new questions on sounding, sampling and CPO.",
+    "Terms, Privacy Policy and Disclaimer clarified: SMARTS results and explanations are never a binding basis, the QR is not an endorsement by DJBC, mentioning agency names and formats is not a sign of affiliation, and Feedback & Bug Report content is now listed in Privacy. Consent is asked once more.",
+    "The message shown when the daily quota for sign-ups and code emails runs out is clearer, and the app Info shows the copyright.",
+  ],
   '3.8.2': [
     "New: a Sync button (two circular arrows) on every Sounding and BA report card. It takes the latest data from Master Data: officer, service user, company, office, and tank data and table (the result is recalculated with that sounding's rounding). For a BA report, the latest data of the soundings it uses is taken too. Before saving, a list of everything that will change (old → new value) appears for confirmation. An orange dot on the button means newer data is available.",
     "Syncing a sounding used in a BA report can update that BA at the same time. After editing a sounding already in a BA, the notice now has a Sync button.",

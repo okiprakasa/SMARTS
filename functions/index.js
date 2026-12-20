@@ -83,7 +83,7 @@ async function buatDanKirimKode({ refK, kunci, email, subjek, isi, refBatas = nu
     if (nHari >= MAKS_PER_HARI) throw new HttpsError('resource-exhausted', `Batas ${MAKS_PER_HARI} kali kirim kode per hari tercapai. Coba lagi besok.`);
     if (refBatas && (sB.exists ? sB.data().n : 0) >= refBatas.maks) throw new HttpsError('resource-exhausted', refBatas.pesan);
     if ((sH.exists ? sH.data().n : 0) >= (POLA_DINAS.test(email) ? MAKS_APLIKASI_HARIAN : MAKS_UMUM_HARIAN)) {
-      throw new HttpsError('resource-exhausted', 'Batas pengiriman email aplikasi hari ini tercapai. Coba lagi besok.');
+      throw new HttpsError('resource-exhausted', 'Mohon maaf, kuota pendaftaran dan pengiriman kode hari ini sudah habis. Silakan coba lagi besok mulai pukul 00.00 WIB.');
     }
     tx.set(refK, {
       email, hash: sidik(kunci, email, kode), kadaluarsa: Timestamp.fromMillis(Date.now() + BERLAKU_MS),

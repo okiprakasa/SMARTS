@@ -4,7 +4,7 @@
 // Setiap butir diterjemahkan lewat kamus.js (salin teks butir apa adanya ke kamus bila diubah).
 // Isinya harus sesuai kenyataan: bila data yang disimpan atau dibagikan berubah, perbarui PRIVASI.
 
-export const VERSI_KEBIJAKAN = '2026-12-20';
+export const VERSI_KEBIJAKAN = '2026-12-20b';
 const BERLAKU = '20 Desember 2026';
 export const EMAIL_PENGEMBANG = 'smarts.noreply@gmail.com';
 /** Tujuan Masukan & Lapor Bug (kotak masuk aplikasi; dibaca pengembang). */
@@ -13,21 +13,21 @@ export const EMAIL_MASUKAN = 'smarts.noreply@gmail.com';
 export const KETENTUAN = [
   '<b>Bukan aplikasi resmi.</b> SMARTS adalah alat bantu yang dikembangkan secara pribadi oleh Oki Matra Prakasa. SMARTS bukan aplikasi resmi Direktorat Jenderal Bea dan Cukai (DJBC), tidak mewakili DJBC, dan tidak menggantikan sistem resminya.',
   '<b>Persetujuan.</b> Dengan mencentang kotak persetujuan, Anda menyatakan sudah membaca dan menyetujui Ketentuan, Kebijakan Privasi, dan Disclaimer. Bila tidak setuju, jangan gunakan SMARTS. Pengguna harus berusia minimal 18 tahun.',
-  '<b>Identitas akun.</b> Akun Umum tidak mengisi nama dan NIP. Pegawai: isi nama dan NIP Anda sendiri dengan benar. Keduanya terikat ke email akun sejak pertama didaftarkan dan tidak bisa diubah sendiri. Memakai identitas orang lain dilarang. Salah ketik dapat diperbaiki dengan menghubungi pengembang.',
+  '<b>Identitas akun.</b> Akun Umum tidak mengisi nama dan NIP. Akun Dinas: isi nama dan NIP Anda sendiri dengan benar. Keduanya terikat ke email akun sejak pertama didaftarkan dan tidak bisa diubah sendiri. Memakai identitas orang lain dilarang. Salah ketik dapat diperbaiki dengan menghubungi pengembang.',
   '<b>Keamanan akun.</b> Akun hanya untuk Anda sendiri. Jaga kerahasiaan password dan PIN. Anda bertanggung jawab atas pemakaian akun Anda, kecuali yang terjadi karena kesalahan pengembang. Segera ganti password bila akun diduga dipakai orang lain.',
   '<b>Kewenangan atas data.</b> Masukkan hanya data yang berhak Anda olah, termasuk data petugas lain, saksi, dan perusahaan. Ikuti aturan kerahasiaan dan keamanan informasi kantor Anda. Jangan memasukkan informasi yang dikecualikan atau berklasifikasi rahasia.',
   '<b>Larangan.</b> Dilarang memasukkan data palsu, menerbitkan dokumen yang tidak sesuai keadaan sebenarnya, memalsukan dokumen atau QR, membuka data orang lain tanpa hak, serta membobol, membebani, atau mengganggu layanan. Pelanggaran dapat dikenai sanksi menurut hukum yang berlaku.',
   '<b>Tanggung jawab atas dokumen.</b> Periksa data, hasil hitung, dan isi dokumen sebelum menandatangani atau menyerahkannya. Penandatangan bertanggung jawab atas dokumen yang ditandatanganinya.',
   '<b>Layanan.</b> SMARTS disediakan gratis dan apa adanya, tanpa jaminan selalu tersedia atau bebas error. Fitur dapat berubah atau dihentikan. Bila layanan akan ditutup, pengembang berupaya memberi tahu lebih dulu agar Anda sempat mencadangkan data.',
   '<b>Penghentian akses.</b> Akses dapat dibatasi atau dihentikan bila ada pelanggaran atau risiko keamanan. Anda dapat berhenti kapan saja dan menghapus akun di Setelan › Akun › Hapus akun.',
-  '<b>Hak cipta.</b> Hak cipta SMARTS ada pada pengembang, sedangkan data yang Anda masukkan tetap milik Anda atau pihak yang berhak. Nama, logo, dan format dokumen instansi adalah milik instansi masing-masing.',
+  '<b>Hak cipta.</b> Hak cipta SMARTS ada pada pengembang, sedangkan data yang Anda masukkan tetap milik Anda atau pihak yang berhak. Nama, logo, dan format dokumen instansi adalah milik instansi masing-masing; penyebutannya di SMARTS hanya untuk menyusun dokumen sesuai format peraturan, bukan tanda afiliasi atau dukungan dari instansi tersebut.',
   '<b>Perubahan ketentuan.</b> Bila ada perubahan yang berarti, aplikasi menampilkannya dan meminta persetujuan Anda lagi. Perubahan tidak berlaku surut.',
   '<b>Hukum yang berlaku.</b> Ketentuan ini tunduk pada hukum Republik Indonesia. Perselisihan diselesaikan lebih dulu lewat musyawarah, lalu melalui pengadilan yang berwenang bila tidak tercapai. Bila satu butir tidak sah, butir lain tetap berlaku. Bila terjemahan berbeda, yang berlaku adalah teks bahasa Indonesia.',
 ];
 
 export const PRIVASI = [
   '<b>Pengelola data.</b> Pengendali data pribadi SMARTS adalah Oki Matra Prakasa selaku pengembang, bukan DJBC. Pemrosesan data mengacu pada UU 27/2022 tentang Pelindungan Data Pribadi.',
-  '<b>Data yang disimpan.</b> Email akun; nama, NIP, golongan, jabatan, dan kantor; data petugas lain, saksi, perusahaan, tangki, sounding, dan laporan yang Anda isi; daftar perangkat (nama browser dan sistem operasi, waktu masuk, terakhir dibuka); serta versi dan waktu persetujuan kebijakan.',
+  '<b>Data yang disimpan.</b> Email akun; nama, NIP, golongan, jabatan, dan kantor; data petugas lain, saksi, perusahaan, tangki, sounding, dan laporan yang Anda isi; daftar perangkat (nama browser dan sistem operasi, waktu masuk, terakhir dibuka); versi dan waktu persetujuan kebijakan; serta isi Masukan &amp; Lapor Bug yang Anda kirim, beserta foto dan info teknis perangkat bila Anda melampirkannya.',
   '<b>Tujuan dan dasar.</b> Data dipakai untuk menjalankan akun, menghitung, menyusun dan memverifikasi dokumen, memberi nomor BA, menyinkronkan perangkat, dan menjaga keamanan. Dasarnya persetujuan Anda dan pelaksanaan layanan yang Anda minta (UU 27/2022 Pasal 20 ayat (2)).',
   '<b>Password, PIN, dan biometrik.</b> Password dikelola Firebase Authentication milik Google dan tidak dapat dilihat pengembang. Bila masuk dengan Google, yang diterima hanya data dasar akun Google Anda, termasuk nama dan email. PIN disimpan sebagai sidik kriptografis, bukan angka aslinya. Sidik jari dan wajah diperiksa HP Anda dan tidak pernah dikirim ke SMARTS.',
   '<b>Tempat penyimpanan.</b> Data disimpan di perangkat Anda dan di Google Firebase sebagai penyedia layanan. Sebagian pemrosesan oleh Google dapat berlangsung di luar Indonesia dengan perlindungan menurut ketentuan Google dan UU 27/2022 Pasal 56.',
@@ -48,9 +48,9 @@ export const DISCLAIMER = [
   '<b>Tabel dan alat ukur.</b> SMARTS tidak memeriksa keabsahan tabel kalibrasi, masa berlaku tera, maupun ketelitian pita ukur dan termometer. Pastikan semuanya sah dan layak dipakai.',
   '<b>Batas peringatan.</b> Peringatan selisih suhu 5 °C adalah pengingat dari SMARTS, bukan batas dari peraturan. Tidak munculnya peringatan tidak berarti data sudah benar.',
   '<b>Panduan, istilah, dan latihan</b> disusun untuk belajar. Penetapan jenis dan klasifikasi barang mengikuti hasil uji laboratorium dan keputusan pejabat yang berwenang.',
-  '<b>Bisa saja keliru.</b> Rumus, pembulatan, penjelasan di Panduan, istilah, dan latihan soal disusun dengan teliti, tetapi tetap mungkin mengandung kesalahan. Bila menemukannya, laporkan lewat Setelan › Info › Masukan &amp; Lapor Bug. Selama belum diperbaiki, yang berlaku adalah tabel kalibrasi yang sah, peraturan, dan keputusan pejabat yang berwenang.',
-  '<b>Peraturan dapat berubah.</b> Format dokumen mengikuti peraturan saat versi ini dibuat. Bila ada perbedaan, yang berlaku adalah peraturan terbaru dan petunjuk kantor Anda.',
-  '<b>QR dan kode cek</b> hanya menunjukkan bahwa data dokumen terdaftar di SMARTS dan belum diubah. Keduanya bukan tanda tangan elektronik dan bukan bukti bahwa isi dokumen benar.',
+  '<b>Bisa saja keliru.</b> Rumus, pembulatan, penjelasan di Panduan, istilah, dan latihan soal disusun dengan teliti, tetapi tetap mungkin mengandung kesalahan. Bila menemukannya, laporkan lewat Setelan › Info › Masukan &amp; Lapor Bug. Hasil dan penjelasan SMARTS, sebelum maupun sesudah diperbaiki, tidak pernah menjadi dasar yang mengikat: yang berlaku selalu tabel kalibrasi yang sah, peraturan, dan keputusan pejabat yang berwenang.',
+  '<b>Peraturan dapat berubah.</b> Format dokumen disusun mengikuti peraturan saat versi ini dibuat dan bisa tertinggal dari perubahan. Selalu ikuti peraturan yang berlaku dan petunjuk kantor Anda.',
+  '<b>QR dan kode cek</b> hanya menunjukkan bahwa data dokumen tercatat di server SMARTS dan belum diubah sejak diterbitkan. Keduanya bukan tanda tangan elektronik, bukan pengesahan oleh DJBC, dan bukan bukti bahwa isi dokumen benar.',
   '<b>Ketersediaan dan kehilangan data.</b> Layanan dapat terganggu dan data di perangkat dapat hilang. Sinkronkan dan cadangkan data secara berkala, dan siapkan cara hitung manual.',
   '<b>Bukan nasihat hukum.</b> Rujukan peraturan dan penjelasan di SMARTS bukan nasihat hukum, pendapat resmi DJBC, atau penetapan pejabat bea dan cukai.',
   '<b>Batas tanggung jawab.</b> Sejauh diizinkan hukum yang berlaku, pengembang tidak bertanggung jawab atas kerugian, sanksi, atau sengketa yang timbul dari kesalahan data, salah pakai, gangguan layanan, atau perubahan peraturan. Batas ini tidak berlaku untuk kesengajaan, kelalaian berat, atau tanggung jawab yang menurut hukum tidak boleh dikecualikan.',

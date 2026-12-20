@@ -2,12 +2,16 @@
 (function () {
   var d = document.documentElement;
   // GitHub Pages tidak bisa mengirim header frame-ancestors: cegah halaman ditampilkan di dalam bingkai situs lain (clickjacking).
-  if (window.top !== window.self) {
+  // Pengecualian: bingkai dari aplikasi SMARTS sendiri (Cek Keaslian Dokumen dibuka di dalam aplikasi).
+  var sendiri = false;
+  try { sendiri = window.top.location.origin === window.location.origin; } catch (e) { sendiri = false; }
+  if (window.top !== window.self && !sendiri) {
     d.style.display = 'none';
     try { window.top.location = window.self.location.href; } catch (e) { /* diblokir bingkai luar: tetap disembunyikan */ }
   }
   // lihat.html tidak memuat setelan tema aplikasi: ikuti tema perangkat
-  if (document.currentScript.hasAttribute('data-tema')) d.dataset.theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  // (di dalam aplikasi: ikut tema aplikasi)
+  if (document.currentScript.hasAttribute('data-tema')) d.dataset.theme = (sendiri && window.top !== window.self && window.top.document.documentElement.dataset.theme) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   // pengaman bila aplikasi gagal dimuat
   setTimeout(function () { var s = document.getElementById('splash'); if (s) s.remove(); }, 6000);
 })();

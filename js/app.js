@@ -31,7 +31,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.8.2';
+export const APP_VERSION = '3.9.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -85,6 +85,7 @@ const I = {
   kotak: svg('<path d="M12 3l8 4.3v9.4L12 21l-8-4.3V7.3z"/><path d="M4 7.3l8 4.4 8-4.4M12 11.7V21"/>'),
   lencana: svg('<rect x="4" y="6" width="16" height="14.500" rx="3"/><path d="M10 6V3.500h4V6M14.500 11.500H17M14.500 15H17"/><circle cx="9.200" cy="11.800" r="1.800"/><path d="M6.500 17a2.800 2.800 0 0 1 5.400 0"/>'),
   gedung: svg('<path d="M4 20.5h16M5.5 20.500V10M18.500 20.500V10M9.800 20.500V10M14.200 20.500V10M3.500 10L12 4l8.500 6z"/>'),
+  centang: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   flask: svg('<path d="M9 3h6M10 3v6.5L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.5V3M7.6 14.5h8.8"/>'),
 };
 
@@ -394,6 +395,111 @@ document.addEventListener('click', (e) => {
   if (x.dataset.tutupAlert === 'sesi') db.kvSet(KV_PESAN_SESI, true); // tidak muncul lagi sampai masuk dan berakhir lagi
 });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-kantor]'); if (b) bukaPilihKantor(b); });
+// ------------------------------------------------------------------ pilihan (select)
+// Daftar pilihan bawaan HP diganti lembar pilihan seperti Pilih Kantor: baris besar, tanda terpilih, dan kolom cari
+// bila pilihannya banyak. <select> aslinya tetap ada (nilai, form, dan event change tidak berubah).
+const pilihAsli = (sel) => sel.multiple || sel.size > 1 || sel.disabled || !!sel.closest('[data-pilih-asli]');
+function judulPilihan(sel) {
+  const f = sel.closest('.field');
+  const l = (sel.id && $(`label[for="${CSS.escape(sel.id)}"]`)) || f?.querySelector(':scope > label, :scope > .label');
+  return (l?.textContent || sel.getAttribute('aria-label') || 'Pilih').replace(/\s*\*\s*$/, '').trim();
+}
+function bukaPilihan(sel) {
+  if ($('#sheet-root .sheet-pilih')) return;
+  const opsi = [...sel.options];
+  const kosong = (o) => o.value === '' || /^—.*—$/.test(o.text.trim());
+  const baris = (o) => {
+    const i = opsi.indexOf(o);
+    const dipilih = i === sel.selectedIndex;
+    const m = /^(.*?)\s*(\([^()]*\))$/.exec(o.text.trim()); // keterangan dalam kurung jadi baris kecil
+    const utama = m && o.disabled ? m[1] : o.text.trim();
+    return `<button type="button" class="kt-baris pl-baris${dipilih ? ' dipilih' : ''}${kosong(o) ? ' pl-kosong' : ''}" data-i="${i}"${o.disabled ? ' disabled' : ''}
+      role="option" aria-selected="${dipilih}"><span><b>${esc(utama)}</b>${m && o.disabled ? `<small>${esc(m[2].slice(1, -1))}</small>` : ''}</span><i class="pl-tanda" aria-hidden="true">${dipilih ? I.centang : ''}</i></button>`;
+  };
+  const grup = (daftar) => daftar.map((x) => (x.tagName === 'OPTGROUP'
+    ? `<div class="pl-grup">${esc(x.label)}</div>${[...x.children].map(baris).join('')}` : baris(x))).join('');
+  const anak = [...sel.children];
+  const banyak = opsi.length > 9;
+  sheet({
+    title: judulPilihan(sel),
+    body: `${banyak ? '<div class="cari-tetap"><input class="input search" id="qPilih" type="search" autocomplete="off" placeholder="Cari…"></div>' : ''}<div class="pl-daftar" role="listbox">${grup(anak)}</div>`,
+    onMount: (el, close) => {
+      el.classList.add('sheet-pilih');
+      const isi = $('.pl-daftar', el);
+      if (banyak) {
+        $('#qPilih', el).oninput = (e) => {
+          const kata = e.target.value.trim().toLowerCase();
+          $$('.pl-baris', isi).forEach((b) => { b.hidden = !!kata && !b.textContent.toLowerCase().includes(kata); });
+          $$('.pl-grup', isi).forEach((g) => { let n = g.nextElementSibling; let ada = false; while (n && !n.classList.contains('pl-grup')) { if (!n.hidden) ada = true; n = n.nextElementSibling; } g.hidden = !ada; });
+        };
+      }
+      requestAnimationFrame(() => $('.dipilih', isi)?.scrollIntoView({ block: 'center' }));
+      isi.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-i]');
+        if (!b || b.disabled) return;
+        const i = +b.dataset.i;
+        close();
+        if (i === sel.selectedIndex) return;
+        sel.selectedIndex = i;
+        for (const t of ['input', 'change']) sel.dispatchEvent(new Event(t, { bubbles: true }));
+      });
+    },
+  });
+}
+let sentuhPilih = null;
+document.addEventListener('touchstart', (e) => {
+  const s = e.target.closest?.('select');
+  const t = e.touches[0];
+  sentuhPilih = s && !pilihAsli(s) && e.touches.length === 1 ? { s, x: t.clientX, y: t.clientY } : null;
+}, { capture: true, passive: true });
+document.addEventListener('touchend', (e) => {
+  const g = sentuhPilih;
+  sentuhPilih = null;
+  if (!g) return;
+  const t = e.changedTouches[0];
+  if (Math.hypot(t.clientX - g.x, t.clientY - g.y) > 10 || e.target.closest?.('select') !== g.s) return; // menggulir, bukan mengetuk
+  e.preventDefault(); // daftar bawaan HP tidak terbuka
+  g.s.focus({ preventScroll: true });
+  g.s.dispatchEvent(new Event('pointerdown', { bubbles: true })); // mis. pramuat bahasa
+  bukaPilihan(g.s);
+}, { capture: true, passive: false });
+document.addEventListener('mousedown', (e) => {
+  const s = e.target.closest?.('select');
+  if (!s || pilihAsli(s) || e.button !== 0) return;
+  e.preventDefault();
+  s.focus({ preventScroll: true });
+  bukaPilihan(s);
+}, true);
+document.addEventListener('keydown', (e) => {
+  const s = e.target;
+  if (s.tagName !== 'SELECT' || pilihAsli(s)) return;
+  if (e.key === 'Enter' || e.key === ' ' || e.key === 'F4' || (e.altKey && e.key === 'ArrowDown')) { e.preventDefault(); bukaPilihan(s); }
+}, true);
+
+// Cek Keaslian Dokumen dibuka dalam bingkai di atas aplikasi: Kembali menutupnya tanpa memuat ulang aplikasi.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="lihat.html"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.target === '_blank') return;
+  e.preventDefault();
+  bukaLihat(a.getAttribute('href'));
+});
+function bukaLihat(href) {
+  const el = document.createElement('div');
+  el.className = 'sheet-backdrop lihat-lapis';
+  el.innerHTML = `<button type="button" data-close hidden></button><iframe title="Verifikasi Dokumen" src="${esc(href)}"></iframe>`;
+  const tutup = () => {
+    if (!el.isConnected) return;
+    el.remove();
+    removeEventListener('message', pesan);
+    if (!$('#sheet-root').children.length) document.body.style.overflow = '';
+  };
+  const pesan = (e) => { if (e.origin === location.origin && e.data === 'smarts:tutupLihat') tutup(); };
+  $('[data-close]', el).onclick = tutup;
+  addEventListener('message', pesan);
+  $('#sheet-root').appendChild(el);
+  document.body.style.overflow = 'hidden';
+  $('iframe', el).focus();
+}
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-ist]'); if (b) bukaIstilah(b.dataset.ist, { sheet, toast, salin: salinTeks, ikon: I.copy }); });
 
 // ================================================================== HITUNG
@@ -444,8 +550,8 @@ function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal', k
 
 function renderHitung() {
   const c = S.calc;
-  setTopbar(S.editId ? 'Edit Sounding' : 'Kalkulator Sounding', 'Hitung barang curah dalam tangki',
-    `<button class="icon-btn" id="btnHelp" aria-label="Panduan" title="Panduan">${I.help}</button><button class="icon-btn" id="btnReset" aria-label="Kosongkan form" title="Kosongkan form">${I.reset}</button>`);
+  // bilah atas cukup status & tema (sama dengan menu lain) agar judul tidak terpotong; Panduan & Kosongkan ada di baris Tampilan ringkas
+  setTopbar(S.editId ? 'Edit Sounding' : 'Kalkulator Sounding', 'Hitung barang curah dalam tangki');
   const tangkiOpts = S.tangki.map((t) => opt(t.id, `${t.nomor} — ${byId(S.perusahaan, t.perusahaanId)?.nama || 'tanpa perusahaan'}`, c.tangkiId)).join('');
   const editing = S.editId ? byId(S.sounding, S.editId) : null;
   main().innerHTML = `
@@ -461,7 +567,10 @@ function renderHitung() {
       ${c.contoh || editing ? '' : `<button type="button" class="btn sm ghost" id="btnContoh">${I.flask} Isi Data Contoh</button>`}
     </div>
     <div class="atur-ringkas">
-      <label class="switch"><span>Tampilan ringkas</span><input type="checkbox" role="switch" id="swRingkas" ${S.settings.kalkRingkas ? 'checked' : ''}><span class="track"></span></label>
+      <div class="ringkas-baris"><label class="switch"><span>Tampilan ringkas</span><input type="checkbox" role="switch" id="swRingkas" ${S.settings.kalkRingkas ? 'checked' : ''}><span class="track"></span></label>
+        <span class="ringkas-pisah" aria-hidden="true"></span>
+        <button type="button" class="icon-btn alat-ik" id="btnHelp" aria-label="Panduan" title="Panduan">${I.help}</button>
+        <button type="button" class="icon-btn alat-ik" id="btnReset" aria-label="Kosongkan form" title="Kosongkan form">${I.reset}</button></div>
       <p class="petunjuk">Di semua kotak angka, <b>koma</b> untuk desimal dan <b>titik</b> untuk ribuan. Contoh: <b>12.345,67</b></p>
     </div>
 
@@ -2871,18 +2980,20 @@ function htmlProfil(p, k) {
       <div class="profil-avatar" aria-hidden="true">${esc(inisial(S.akun.email || 'Umum'))}</div>
       <div class="profil-nama"><span class="profil-label">Jenis Akun</span><b>Umum</b><span>Kalkulator, Panduan, dan Latihan</span></div>
     </div>
+    ${S.akun?.email ? `<dl class="profil-info"><div><dt>Email</dt><dd class="profil-email">${esc(S.akun.email)}</dd></div></dl>` : ''}
     <p class="tiny muted" style="margin:10px 2px 0">Data sounding, Laporan BA, dan Data Master khusus pegawai yang mendaftar dengan email dinas @kemenkeu.go.id.</p>
   </div>`;
   if (!p) return `<div class="card profil"><p class="muted" style="margin:0 0 10px">Belum ada profil petugas.</p><button class="btn block" id="btnTambahProfil">${I.plus} Isi profil</button></div>`;
   const info = [['NIP', nipSpasi(p.nip)], ['Pangkat', `${pangkatDari(p.gol)} (${p.gol})`], ['Kantor', labelKantor(k)],
-    ...(k?.kodeUnit ? [['Kode nomor BA', `${k.kodeUnit}/${new Date().getFullYear()}`]] : [])];
+    ...(k?.kodeUnit ? [['Kode nomor BA', `${k.kodeUnit}/${new Date().getFullYear()}`]] : []),
+    ...(S.akun?.email && milikAkun(p) ? [['Email', S.akun.email]] : [])];
   return `<div class="card profil">
     <div class="profil-kepala">
       <div class="profil-avatar" aria-hidden="true">${esc(inisial(p.nama))}</div>
       <div class="profil-nama"><span class="profil-label">Profil Saya</span><b>${esc(p.nama)}</b><span>${esc(p.jabatan)}</span></div>
       <button class="icon-btn" id="btnEditProfil" aria-label="Ubah data profil" title="Ubah data profil">${I.edit}</button>
     </div>
-    <dl class="profil-info">${info.map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+    <dl class="profil-info">${info.map(([l, v]) => `<div><dt>${l}</dt><dd${l === 'Email' ? ' class="profil-email"' : ''}>${esc(v)}</dd></div>`).join('')}</dl>
     ${milikAkun(p) ? '<p class="tiny muted" style="margin:10px 2px 0">Nama dan NIP terikat ke akun ini. Golongan, jabatan, dan kantor bisa diubah.</p>' : ''}
   </div>`;
 }
@@ -2906,7 +3017,7 @@ function renderSetelan() {
 
     ${sync.aktif() ? `<div class="card">
       <div class="card-title"><h3>Akun &amp; Sinkronisasi</h3></div>
-      ${S.akun?.email ? `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>
+      ${S.akun?.email ? `${profil() && milikAkun(profil()) || umum() ? '' : `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>`}
         <p id="syncStatus" class="sync-st"></p>
         ${umum() ? '' : htmlNotif()}
         ${umum() && !sync.punyaPassword() ? '' : '<button class="btn ghost block" id="btnGantiPw" style="margin-top:10px">Ganti password</button>'}
@@ -2989,7 +3100,8 @@ function renderSetelan() {
         <label class="btn ghost" for="fileRestore">${I.upload} Pulihkan</label>
       </div>
       <input type="file" id="fileRestore" accept="application/json,.json" class="hidden">
-      <button class="btn ghost block" id="btnCsv" style="margin-top:10px">${I.table} Ekspor Sounding ke CSV (Excel)</button>
+      <button class="btn ghost block" id="btnCsv" style="margin-top:10px">${I.table} Ekspor ke Excel</button>
+      <p class="tiny muted" style="margin:6px 2px 0">Satu file .xlsx berisi lembar Sounding, Laporan BA, dan Rincian Tangki BA.</p>
       ${S.akun?.email ? '<p class="tiny muted" style="margin:10px 2px 0">Saat login, data tersimpan di cloud. Untuk menghapus data dari perangkat ini, gunakan <b>Keluar dari akun</b>.</p>'
         : `<button class="btn danger-ghost block" id="btnWipe" style="margin-top:10px">${I.trash} Hapus Semua Data</button>`}
     </div>
@@ -3004,7 +3116,7 @@ function renderSetelan() {
       <div class="tentang-baris"><span class="tentang-versi">Versi ${APP_VERSION}</span><button type="button" id="btnCekUpdate">${I.reset} <span>Cek Update</span></button></div>
       <p class="tiny muted" id="updStatus" role="status"></p>
       <p class="tentang-ket">Alat bantu hitung sounding barang curah dan penyusun Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh Barang.</p>
-      <div class="tentang-oleh"><span>Dikembangkan oleh</span><b>Oki Matra Prakasa</b></div>
+      <div class="tentang-oleh"><span>Dikembangkan oleh</span><b>Oki Matra Prakasa</b><small class="hak-cipta" data-tetap>© 2026 Oki Matra Prakasa</small></div>
     </div>
 
     ${htmlCekKeaslian('Ketik kode di bawah QR Code pada laporan atau berita acara')}
@@ -3092,16 +3204,39 @@ function renderSetelan() {
     } catch (err) { toast(err.message || 'File tidak valid', 'err'); }
     e.target.value = '';
   };
-  $('#btnCsv').onclick = () => {
-    const cols = ['Nomor Tangki', 'Perusahaan', 'Waktu', 'Zona', 'Lokasi', 'Metode', 'Tinggi Rata (mm)', 'Suhu Rata (C)', 'Suhu Kalibrasi (C)', 'Tinggi Meja (mm)', 'Koef Muai', 'V Tabel 1 (L)', 'V Tabel 2 (L)', 'V Fraksi (L)', 'Density (MT/KL)', 'Tinggi Terkoreksi (m)', 'V App (L)', 'V Obs (L)', 'Volume (KL)', 'Massa (MT)', 'KGM', 'Petugas', 'NIP', 'Pengguna Jasa', 'Cuaca', 'Catatan Lapangan'];
-    const n = (v) => (isNum(v) ? String(v).replace('.', ',') : '');
-    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const rows = S.sounding.map((s) => [s.noTangki, s.perusahaan?.nama, s.waktu.replace('T', ' '), s.tz, s.lokasi, s.input.metode,
-      n(s.hasil.tinggiRata), n(s.hasil.suhuRata), n(s.input.suhuKalibrasi), n(s.input.tinggiMeja), n(s.input.muai), n(s.input.v1), n(s.input.v2), n(s.hasil.vFraksi), n(s.input.density),
-      n(s.hasil.tinggiTerkoreksiM), n(s.hasil.vApp), n(s.hasil.vObs), n(s.hasil.volumeKL), n(s.hasil.massaMT), n(s.hasil.kgm), s.pegawai?.nama, s.pegawai?.nip, s.penggunaJasa?.nama, s.cuaca, s.catatan].map(q).join(';'));
-    const blob = new Blob(['\ufeff' + [cols.map(q).join(';'), ...rows].join('\r\n')], { type: 'text/csv' });
+  $('#btnCsv').onclick = async () => {
+    const { buatXlsx } = await import('./xlsx.js');
+    const n = (v) => (isNum(v) ? v : '');
+    const w = (iso) => String(iso || '').replace('T', ' ');
+    const sounding = {
+      nama: 'Sounding',
+      kolom: ['Nomor Tangki', 'Perusahaan', 'Waktu', 'Zona', 'Lokasi', 'Metode', 'Tinggi Rata (mm)', 'Suhu Rata (C)', 'Suhu Kalibrasi (C)', 'Tinggi Meja (mm)', 'Koef Muai', 'V Tabel 1 (L)', 'V Tabel 2 (L)', 'V Fraksi (L)', 'Density (MT/KL)', 'Tinggi Terkoreksi (m)', 'V App (L)', 'V Obs (L)', 'Volume (KL)', 'Massa (MT)', 'KGM', 'Petugas', 'NIP', 'Pengguna Jasa', 'Cuaca', 'Catatan Lapangan', 'Kode Cek'],
+      baris: S.sounding.map((s) => [s.noTangki, s.perusahaan?.nama, w(s.waktu), s.tz, s.lokasi, s.input.metode,
+        n(s.hasil.tinggiRata), n(s.hasil.suhuRata), n(s.input.suhuKalibrasi), n(s.input.tinggiMeja), n(s.input.muai), n(s.input.v1), n(s.input.v2), n(s.hasil.vFraksi), n(s.input.density),
+        n(s.hasil.tinggiTerkoreksiM), n(s.hasil.vApp), n(s.hasil.vObs), n(s.hasil.volumeKL), n(s.hasil.massaMT), isNum(s.hasil.massaMT) ? round(s.hasil.massaMT * 1000, 0) : '',
+        s.pegawai?.nama, s.pegawai?.nip, s.penggunaJasa?.nama, s.cuaca, s.catatan, s.verifikasi?.kode ? kodeTampil(s.verifikasi.kode) : '']),
+    };
+    const ref = (r) => r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
+    const laporan = {
+      nama: 'Laporan BA',
+      kolom: ['Nomor BA-PFP', 'Tanggal BA-PFP', 'Nomor BA-PCB', 'Tanggal BA-PCB', 'Dasar Dokumen', 'Nomor Dokumen', 'Instruksi Pemeriksaan', 'Eksportir', 'NPWP', 'Lokasi', 'Sarana Pengangkut', 'Jenis Barang', 'Bentuk Fisik/Warna/Bau', 'Jumlah Contoh', 'Waktu Pengajuan Contoh', 'Jumlah Tangki', 'Nomor Tangki', 'Jumlah Barang (MT)', 'KGM', 'Petugas 1', 'NIP Petugas 1', 'Petugas 2', 'NIP Petugas 2', 'Saksi 1', 'Saksi 2', 'Tempat BA', 'Kode Cek'],
+      baris: S.laporan.map((r) => [r.noBaPfp || 'Menunggu nomor', r.tglBaPfp, r.noBaPcb || 'Menunggu nomor', r.tglBaPcb, JENIS_DOK[jenisDok(r)], r.form3d, r.noInstruksi,
+        ref(r).perusahaan?.nama, ref(r).perusahaan?.npwp, ref(r).lokasi, r.sarkut, r.produk, r.bentuk, r.jumlahContoh, `${w(r.waktuAju)}${r.tzAju ? ` ${r.tzAju}` : ''}`,
+        r.pairs.length, r.pairs.map((p) => (p.awal || p.akhir)?.noTangki).filter(Boolean).join(', '), n(r.totalMT), isNum(r.totalMT) ? round(r.totalMT * 1000, 0) : '',
+        ref(r).pegawai?.nama, ref(r).pegawai?.nip, r.petugas2?.nama, r.petugas2?.nip, ref(r).penggunaJasa?.nama, r.saksi2?.nama, r.lokasiBa, r.verifikasi?.kode ? kodeTampil(r.verifikasi.kode) : '']),
+    };
+    const rincian = {
+      nama: 'Rincian Tangki BA',
+      kolom: ['Nomor BA-PFP', 'Tangki ke', 'Nomor Tangki', 'Waktu Sounding Awal', 'Sounding Awal (MT)', 'Waktu Sounding Akhir', 'Sounding Akhir (MT)', 'Hasil Sounding (MT)', 'KGM'],
+      baris: S.laporan.flatMap((r) => r.pairs.map((p, i) => [r.noBaPfp || 'Menunggu nomor', i + 1, (p.awal || p.akhir)?.noTangki,
+        p.awal ? `${w(p.awal.waktu)} ${p.awal.tz || ''}`.trim() : 'Kosong', p.awal ? n(p.awal.hasil?.massaMT) : 0,
+        p.akhir ? `${w(p.akhir.waktu)} ${p.akhir.tz || ''}`.trim() : 'Kosong', p.akhir ? n(p.akhir.hasil?.massaMT) : 0,
+        n(p.hasilMT), isNum(p.hasilMT) ? round(p.hasilMT * 1000, 0) : ''])),
+    };
+    const blob = new Blob([buatXlsx([sounding, laporan, rincian])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `sounding-${todayIso()}.csv`; a.click();
+    a.href = URL.createObjectURL(blob); a.download = `SMARTS ${todayIso()}.xlsx`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   };
   const aturPin = async (mode) => { if (await formPin(mode)) renderSetelan(); };
   $('#btnPin').onclick = () => aturPin(S.pinBa ? 'ganti' : 'buat');
@@ -4095,7 +4230,7 @@ function renderSetujuUlang() {
 /** Pilihan di tab Daftar. Hanya memandu pengisian: jenis akun sebenarnya ditentukan server dari email yang terverifikasi. */
 let jenisDaftar = 'pegawai';
 const KARTU_JENIS = [
-  ['pegawai', 'lencana', 'Pegawai', '@kemenkeu.go.id', 'Semua fitur'],
+  ['pegawai', 'lencana', 'Dinas', 'Email @kemenkeu.go.id', 'Semua fitur'],
   ['umum', 'orang', 'Umum', 'Email apa saja', 'Kalkulator &amp; Panduan'],
 ];
 const htmlJenis = () => `<fieldset class="jenis-akun"><legend>Daftar sebagai</legend>${KARTU_JENIS.map(([v, ik, nama, email, fitur]) => `<label>
@@ -4105,8 +4240,8 @@ const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Pesan bila email tidak cocok dengan pilihan jenis akun, atau ''. */
 function cekJenis(email) {
   const dinas = sync.emailDinas(email);
-  if (jenisDaftar === 'pegawai' && !dinas) return 'Pegawai harus memakai email dinas @kemenkeu.go.id. Bukan pegawai? Pilih <b>Umum</b>.';
-  if (jenisDaftar === 'umum' && dinas) return 'Email dinas @kemenkeu.go.id didaftarkan sebagai <b>Pegawai</b>. Ganti pilihannya di atas.';
+  if (jenisDaftar === 'pegawai' && !dinas) return 'Akun Dinas harus memakai email @kemenkeu.go.id. Tidak punya? Pilih <b>Umum</b>.';
+  if (jenisDaftar === 'umum' && dinas) return 'Email @kemenkeu.go.id didaftarkan sebagai akun <b>Dinas</b>. Ganti pilihannya di atas.';
   return '';
 }
 // logo resmi Google "G" (warna asli), untuk tombol Masuk dengan Google
@@ -4150,7 +4285,7 @@ function saranGoogle(jenis, lanjut, gagal = false) {
 /** Bagian yang berbeda antara Masuk dan Daftar; kepala, label, dan tautan di sekitarnya tidak ikut berubah. */
 const htmlFormAuth = (daftar) => `<form id="fAuth" class="grid" novalidate>
         ${daftar ? htmlJenis() : ''}
-        <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@email.com"></div>
+        <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@email.com">${daftar ? '' : '<span class="hint jenis-ingat">Akun Dinas memakai email @kemenkeu.go.id. Akun Umum boleh email apa saja.</span>'}</div>
         <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password" autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Buat password' : 'Password'}">
           <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div>${daftar ? htmlSyarat('aPw') : ''}</div>
         ${daftar ? `<div class="field"><label for="aPw2">Ulangi Password</label><div class="pw-wrap"><input class="input" id="aPw2" name="pw2" type="password" autocomplete="new-password" placeholder="Ketik ulang password">

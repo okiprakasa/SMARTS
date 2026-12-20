@@ -1,0 +1,172 @@
+// Rincian Pembulatan: setiap tahap hitungan dengan nilai sebelum dibulatkan, aturannya, angka penentunya, dan hasilnya.
+// Dipakai di Kalkulator (kotak "Rincian Pembulatan") dan contoh di Setelan › Pembulatan.
+// Angkanya diambil dari hasil calc.js (hitung), bukan dihitung ulang dengan cara lain, sehingga selalu sama dengan hasil akhir.
+import { round, isNum, fmt, fmtRaw } from './util.js';
+
+const ribuan = (i) => i.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+
+/** Pecah angka jadi bagian bulat & desimal tanpa galat biner (paling banyak 15 digit bermakna). */
+function digit(x) {
+  const bersih = Number(Math.abs(x).toPrecision(15));
+  let s = String(bersih);
+  if (/e/i.test(s)) s = bersih.toFixed(12);
+  const [i, f = ''] = s.split('.');
+  return { neg: x < 0, i, f: f.replace(/0+$/, '') };
+}
+
+/** Angka sebelum dibulatkan: paling banyak d+4 desimal, "…" bila masih ada lanjutannya. */
+export function angkaMentah(x, d) {
+  if (!isNum(x)) return '–';
+  const { neg, i, f } = digit(x);
+  const maks = Math.max(d + 4, 4);
+  return `${neg ? '-' : ''}${ribuan(i)}${f ? `,${f.slice(0, maks)}` : ''}${f.length > maks ? '…' : ''}`;
+}
+
+/**
+ * Bagaimana x dibulatkan ke d desimal: { penentu: digit pertama yang dibuang, arah: 'naik' | 'turun' | 'tepat' }.
+ * Sama dengan util.round: 5 ke atas naik, di bawah 5 turun.
+ */
+export function arahBulat(x, d) {
+  const { f } = digit(x);
+  const sisa = f.slice(d);
+  if (!sisa || /^0*$/.test(sisa)) return { penentu: '', arah: 'tepat' };
+  const p = sisa[0];
+  return { penentu: p, arah: +p >= 5 ? 'naik' : 'turun' };
+}
+
+const n = (v, d) => (isNum(v) ? fmt(v, d) : '–');
+const r0 = (v) => (isNum(v) ? fmtRaw(v) : '–');
+const satuan = (d, u) => (d === 0 ? `1 ${u}` : `${fmt(10 ** -d, d)} ${u}`);
+
+/**
+ * Satu tahap.
+ * judul, rumus (teks), hitung (rumus dengan angka), mentah (nilai sebelum dibulatkan), d (desimal; null = tidak dibulatkan),
+ * aturan (teks aturan), dasar (rujukan), hasil (teks hasil dengan satuan), u (satuan), catatan.
+ */
+function tahap({ no, judul, rumus, hitung, mentah, d = null, aturan, dasar = '', u = '', catatan = '' }) {
+  let bulat = '';
+  if (isNum(mentah) && d !== null) {
+    const a = arahBulat(mentah, d);
+    const hasil = `${n(round(mentah, d), d)}${u ? ` ${u}` : ''}`;
+    bulat = a.arah === 'tepat'
+      ? `<div class="rb-arah tepat"><span>Sudah tepat, tidak berubah</span> → <b class="num" data-tetap>${hasil}</b></div>`
+      : `<div class="rb-arah ${a.arah}"><span>Angka penentu</span> <b class="rb-penentu num" data-tetap>${a.penentu}</b>
+          <span>${a.arah === 'naik' ? '5 atau lebih, dibulatkan naik' : 'kurang dari 5, dibulatkan turun'}</span> → <b class="num" data-tetap>${hasil}</b></div>`;
+  } else if (isNum(mentah)) {
+    bulat = `<div class="rb-arah tepat"><span>Tidak dibulatkan</span> → <b class="num" data-tetap>${angkaMentah(mentah, 8)}${u ? ` ${u}` : ''}</b></div>`;
+  }
+  return `<li class="rb">
+    <div class="rb-kepala"><span class="rb-no num" data-tetap>${no}</span><b>${judul}</b>
+      <span class="rb-aturan"><span>${aturan}</span>${dasar ? ` <small class="dasar${/API/.test(dasar) ? ' api' : ''}" data-tetap>${dasar}</small>` : ''}</span></div>
+    ${rumus ? `<div class="rb-rumus"><span>${rumus}</span></div>` : ''}
+    ${hitung ? `<div class="rb-hitung num" data-tetap>${hitung}</div>` : ''}
+    ${bulat}
+    ${catatan ? `<p class="rb-catatan">${catatan}</p>` : ''}
+  </li>`;
+}
+
+/**
+ * HTML rincian pembulatan.
+ * @param {object} inp  input hitung (calcInput): tinggi[], suhu[], tinggiMeja, suhuKalibrasi, muai, v1, v2, vFraksi, density, metode
+ * @param {object} r    hasil hitung(inp, o)
+ * @param {object} o    setelan pembulatan (desTinggi, desSuhu, desFaktor, desVolume, desMassa)
+ * @param {object} lab  density dari suhu lain: { rho, suhu, koef } atau null
+ */
+export function htmlRincianBulat(inp, r, o, lab = null) {
+  const L = [];
+  let no = 0;
+  const tambah = (t) => L.push(tahap({ no: ++no, ...t }));
+  const tinggi = (inp.tinggi || []).filter(isNum);
+  const suhu = (inp.suhu || []).filter(isNum);
+  const desV = o.desVolume ?? 3;
+  const desM = o.desMassa ?? 3;
+
+  if (tinggi.length) {
+    tambah({
+      judul: 'Tinggi cairan rata-rata', rumus: '(simplo + duplo + triplo) ÷ jumlah bacaan',
+      hitung: `(${tinggi.map(r0).join(' + ')}) ÷ ${tinggi.length} = ${angkaMentah(r.tinggiRataRaw, o.desTinggi)} mm`,
+      mentah: r.tinggiRataRaw, d: o.desTinggi, u: 'mm', aturan: `Dibulatkan ke ${satuan(o.desTinggi, 'mm')}`, dasar: o.desTinggi === 0 ? 'API MPMS 3.1A' : 'Non-API',
+    });
+  }
+  if (suhu.length) {
+    tambah({
+      judul: 'Suhu cairan rata-rata', rumus: '(atas + tengah + bawah) ÷ jumlah bacaan',
+      hitung: `(${suhu.map(r0).join(' + ')}) ÷ ${suhu.length} = ${angkaMentah(r.suhuRataRaw, o.desSuhu)} °C`,
+      mentah: r.suhuRataRaw, d: o.desSuhu, u: '°C', aturan: `Dibulatkan ke ${satuan(o.desSuhu, '°C')}`, dasar: o.desSuhu === 1 ? 'API MPMS 7' : 'Non-API',
+    });
+  }
+  if (lab && [lab.rho, lab.suhu, lab.koef, r.suhuRata].every(isNum)) {
+    const mentah = lab.rho - lab.koef * (r.suhuRata - lab.suhu);
+    tambah({
+      judul: 'Density pada suhu cairan', rumus: 'density lab − koefisien × (suhu cairan − suhu lab)',
+      hitung: `${r0(lab.rho)} − ${r0(lab.koef)} × (${n(r.suhuRata, o.desSuhu)} − ${r0(lab.suhu)}) = ${angkaMentah(mentah, 4)} MT/KL`,
+      mentah, d: 4, u: 'MT/KL', aturan: 'Dibulatkan ke 4 desimal', catatan: 'Memakai suhu cairan yang sudah dibulatkan di tahap sebelumnya.',
+    });
+  }
+  if (isNum(r.tinggiTerkoreksiMm)) {
+    tambah({
+      judul: 'Tinggi terkoreksi', rumus: 'tinggi rata-rata + tinggi meja ukur',
+      hitung: `${n(r.tinggiRata, o.desTinggi)} + ${r0(inp.tinggiMeja)} = ${angkaMentah(r.tinggiTerkoreksiMm, 1)} mm`,
+      mentah: r.tinggiTerkoreksiMm, d: null, u: 'mm', aturan: 'Tidak dibulatkan', catatan: 'Penjumlahan dua angka yang sudah tepat; hasilnya tidak perlu dibulatkan.',
+    });
+  }
+  if (r.tabel) {
+    const tb = r.tabel;
+    tambah({
+      judul: 'Baris tabel yang dibaca', rumus: 'tinggi terkoreksi dipotong ke bawah per 10 mm (1 cm)',
+      hitung: `${angkaMentah(tb.h, 1)} mm → ${n(tb.cmM, 2)} m + ${r0(tb.sisaMm)} mm`,
+      aturan: 'Dipotong ke bawah, bukan dibulatkan',
+      catatan: 'Sisa milimeternya dipakai untuk interpolasi atau tabel fraksi, jadi tidak ada yang hilang.',
+    });
+  }
+  if (isNum(r.vApp)) {
+    const fr = inp.metode === 'fraksi';
+    const mentah = fr ? inp.v1 + (r.vFraksi ?? 0) : r.vMid;
+    tambah({
+      judul: 'Volume app (dari tabel)',
+      rumus: fr ? 'V tabel kalibrasi + V tabel fraksi' : 'V1 + (sisa mm ÷ 10) × (V2 − V1)',
+      hitung: fr ? `${r0(inp.v1)} + ${r0(r.vFraksi ?? 0)} = ${angkaMentah(mentah, desV)} L`
+        : `${r0(inp.v1)} + ${r0(r.fraksiInterpolasi)} × (${r0(inp.v2)} − ${r0(inp.v1)}) = ${angkaMentah(mentah, desV)} L`,
+      mentah, d: desV, u: 'L', aturan: `Dibulatkan ke ${desV} desimal`,
+    });
+  }
+  if (isNum(r.faktorKoreksiRaw)) {
+    const d = isNum(o.desFaktor) ? o.desFaktor : null;
+    tambah({
+      judul: 'Faktor koreksi tangki', rumus: '1 + (suhu cairan − suhu kalibrasi) × koefisien muai',
+      hitung: `1 + (${n(r.suhuRata, o.desSuhu)} − ${r0(inp.suhuKalibrasi)}) × ${r0(inp.muai)} = ${angkaMentah(r.faktorKoreksiRaw, (d ?? 8))}`,
+      mentah: r.faktorKoreksiRaw, d, aturan: d === null ? 'Tidak dibulatkan' : `Dibulatkan ke ${d} desimal`, dasar: d === 5 ? 'API MPMS 12.1.1' : 'Non-API',
+    });
+  }
+  if (isNum(r.vObs)) {
+    const mentah = r.vApp * r.faktorKoreksi;
+    tambah({
+      judul: 'Volume observasi', rumus: 'volume app × faktor koreksi',
+      hitung: `${n(r.vApp, desV)} × ${angkaMentah(r.faktorKoreksi, 8)} = ${angkaMentah(mentah, desV)} L`,
+      mentah, d: desV, u: 'L', aturan: `Dibulatkan ke ${desV} desimal`,
+    });
+    tambah({
+      judul: 'Volume dalam KL', rumus: 'volume observasi ÷ 1.000',
+      hitung: `${n(r.vObs, desV)} ÷ 1.000 = ${angkaMentah(r.vObs / 1000, 3)} KL`,
+      mentah: r.vObs / 1000, d: 3, u: 'KL', aturan: 'Dibulatkan ke 3 desimal', catatan: '3 desimal KL = 1 liter.',
+    });
+  }
+  if (isNum(r.massaMT)) {
+    const mentah = r.volumeKL * inp.density;
+    tambah({
+      judul: 'Massa', rumus: 'volume KL × density',
+      hitung: `${n(r.volumeKL, 3)} × ${r0(inp.density)} = ${angkaMentah(mentah, desM)} MT`,
+      mentah, d: desM, u: 'MT', aturan: `Dibulatkan ke ${desM} desimal`, catatan: '3 desimal MT = 1 kg.',
+    });
+    tambah({
+      judul: 'Berat dalam KGM', rumus: 'massa MT × 1.000',
+      hitung: `${n(r.massaMT, desM)} × 1.000 = ${angkaMentah(r.massaMT * 1000, 0)} KGM`,
+      mentah: r.massaMT * 1000, d: 0, u: 'KGM', aturan: 'Bilangan bulat',
+    });
+  }
+  if (!L.length) return '<p class="small muted" style="margin:0">Isi data lapangan untuk melihat pembulatan tiap tahap.</p>';
+  return `<ol class="rb-daftar">${L.join('')}</ol>`;
+}
+
+/** Pengantar aturan pembulatan (tampil di atas daftar tahap). */
+export const PENGANTAR_BULAT = '<p class="rb-pengantar">Setiap tahap dibulatkan <b>satu kali</b> pada digit tujuan: lihat angka pertama yang dibuang. <b>5 ke atas</b> dibulatkan naik, <b>di bawah 5</b> dibulatkan turun. Hasil yang sudah dibulatkan dipakai di tahap berikutnya.</p>';

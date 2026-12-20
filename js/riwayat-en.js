@@ -1,6 +1,20 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.8.0': [
+    "New: a Rounding Details box in the Calculator (tap Show). Each step is listed in order: formula, value before rounding, deciding digit, up or down, and the result, so surveyors and goods owners can follow where every number comes from.",
+    "Settings › App › Rounding now has a step-by-step rounding example: API and Non-API options compared on sample data, with the KGM difference.",
+    "Calculation Details and the Density change per °C explanation now start open. With Compact view on they close too, but can still be opened on their own without turning the switch off.",
+    "BA Report: if an officer or witness changes in Master Data (for example grade or position), the BA form shows the differences and a Use the latest Master Data switch. On saving, the report and its tank sounding data are updated.",
+    "BA Report: Add officer and Add witness buttons to create a new Sampling Officer 2 and Witness 2 right from the form.",
+    "BA Report: the PEB/PIB number field now shows a sample entry and explains the 6-digit registration number with its date.",
+    "Feedback & Bug Report: attach up to 3 photos or screenshots and send them straight to the developer with the Send button. The destination email is now smarts.noreply@gmail.com.",
+    "Check Document Authenticity: a Paste code button. A link from the QR or text containing the code can also be pasted straight into the code field.",
+    "Master Data forms that resume unsaved input now have a Clear button (or Restore when editing).",
+    "The Disclaimer gains an \"Errors are possible\" item covering formulas, rounding, the guide, glossary and quiz, with how to report them. The Calculator and Guide show a short note with a Report button. Consent is asked once more.",
+    "Smoother transitions: changing language and Compact view fade softly, switching light/dark theme spreads out from its button, short messages fade away, and folds open smoothly.",
+    "Fixed: editing a BA report whose Officer 2 or Witness 2 was deleted from Master Data no longer removes that person from the report. Editing a sounding whose officer or service user was deleted no longer silently switches to someone else.",
+  ],
   '3.7.3': [
     'Settings › Account: the Sign out button now has a color and an icon. Delete account has moved to the very bottom as small text with an explanation, so it is not mistaken for signing out.',
   ],

@@ -1,4 +1,4 @@
-// Cloud Functions SMARTS: verifikasi email akun dan lupa password dengan kode 6 angka.
+// Cloud Functions SMARTS: verifikasi email akun dan lupa password dengan kode 6 angka, serta Masukan & Lapor Bug (dengan foto).
 //
 // Sejak v3.7.0 ada dua jenis akun, ditentukan dari email yang sudah terverifikasi: Pegawai (@kemenkeu.go.id, boleh memakai
 // data & laporan) dan Umum (email lain, hanya kalkulator & panduan). Kenapa kode, bukan tautan: email bawaan Firebase
@@ -12,6 +12,8 @@
 //   emailDinasTerpakai/{email} = { uid, pada }                                                satu email untuk satu akun
 //   kirimDinasHarian/{tgl}     = { n }                                                        batas kirim seluruh aplikasi
 //   kirimIpHarian/{tgl_sidik}  = { n }                                                        batas kirim per IP (lupa password & akun Umum)
+//   masukanHarian/{tgl_uid}    = { n }                                                        batas Masukan & Lapor Bug per akun
+//   masukanHarian/{tgl}        = { n }                                                        batas Masukan & Lapor Bug seluruh aplikasi
 //
 // Rahasia: GMAIL_SANDI_APLIKASI = Sandi Aplikasi akun Gmail pengirim (lihat FIREBASE.md).
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
@@ -247,4 +249,60 @@ exports.bersihkanEmailDinas = functionsV1.region(WILAYAH).auth.user().onDelete(a
     for (const d of await kol.listDocuments()) if (!(kol.id === 'meta' && d.id === 'sesi')) tulis.delete(d);
     await tulis.close();
   }
+});
+
+// ------------------------------------------------------------------ masukan & lapor bug
+// Dikirim ke kotak masuk aplikasi (PENGIRIM) dengan Reply-To email pengguna, agar pengembang bisa membalas langsung.
+// Foto sudah diperkecil di aplikasi (JPEG, sisi terpanjang 1600 px); di sini hanya diperiksa jenis dan ukurannya.
+const JENIS_MASUKAN = { saran: 'Saran', bug: 'Lapor Bug', tanya: 'Pertanyaan' };
+const MAKS_FOTO = 3;
+const MAKS_FOTO_BYTE = 2 * 1024 * 1024;
+const MAKS_MASUKAN_AKUN = 10;      // per akun per hari
+const MAKS_MASUKAN_APLIKASI = 100; // seluruh aplikasi per hari (bersama kode verifikasi tetap di bawah batas Gmail)
+const jenisGambar = (b) => (b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b.slice(0, 4).toString('hex') === '89504e47' ? 'png' : '');
+
+exports.kirimMasukan = onCall({ secrets: [SANDI], memory: '512MiB' }, async (req) => {
+  const a = req.auth;
+  if (!a) throw new HttpsError('unauthenticated', 'Masuk akun dulu.');
+  if (a.token.email_verified !== true) throw new HttpsError('failed-precondition', 'Verifikasi email akun dulu.');
+  const email = normalEmail(a.token.email);
+  const d = req.data || {};
+  const jenis = JENIS_MASUKAN[d.jenis] ? d.jenis : 'saran';
+  const isi = String(d.isi || '').trim().slice(0, 4000);
+  if (!isi) throw new HttpsError('invalid-argument', 'Isi masukan wajib diisi.');
+  const judul = String(d.judul || '').replace(/\s+/g, ' ').trim().slice(0, 120) || isi.split('\n')[0].slice(0, 60);
+  const info = String(d.info || '').slice(0, 1000);
+  const foto = (Array.isArray(d.foto) ? d.foto : []).slice(0, MAKS_FOTO).map((f, i) => {
+    const b = Buffer.from(String(f?.data || ''), 'base64');
+    const ext = jenisGambar(b);
+    if (!ext || b.length > MAKS_FOTO_BYTE) throw new HttpsError('invalid-argument', `Foto ${i + 1} bukan gambar JPEG/PNG atau terlalu besar.`);
+    return { filename: `foto-${i + 1}.${ext}`, content: b, contentType: ext === 'png' ? 'image/png' : 'image/jpeg' };
+  });
+
+  const tgl = hariIni();
+  const refA = db.doc(`masukanHarian/${tgl}_${a.uid}`);
+  const refH = db.doc(`masukanHarian/${tgl}`);
+  await db.runTransaction(async (tx) => {
+    const [sA, sH] = await Promise.all([tx.get(refA), tx.get(refH)]);
+    if ((sA.exists ? sA.data().n : 0) >= MAKS_MASUKAN_AKUN) throw new HttpsError('resource-exhausted', `Batas ${MAKS_MASUKAN_AKUN} masukan per hari tercapai. Coba lagi besok.`);
+    if ((sH.exists ? sH.data().n : 0) >= MAKS_MASUKAN_APLIKASI) throw new HttpsError('resource-exhausted', 'Batas masukan aplikasi hari ini tercapai. Coba lagi besok, atau kirim lewat email.');
+    tx.set(refA, { n: FieldValue.increment(1) }, { merge: true });
+    tx.set(refH, { n: FieldValue.increment(1) }, { merge: true });
+  });
+
+  const kirim = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: PENGIRIM, pass: SANDI.value() } });
+  try {
+    await kirim.sendMail({
+      from: `"SMARTS Masukan" <${PENGIRIM}>`,
+      to: PENGIRIM,
+      replyTo: email,
+      subject: `SMARTS [${JENIS_MASUKAN[jenis]}] ${judul}`,
+      text: [isi, '', '---', info, `Akun: ${email} (${a.uid})`, `Foto: ${foto.length}`].filter((x, i) => i < 3 || x).join('\n'),
+      attachments: foto,
+    });
+  } catch (e) {
+    console.error('kirim masukan gagal', e);
+    throw new HttpsError('unavailable', 'Masukan gagal dikirim. Coba lagi beberapa saat lagi, atau kirim lewat email.');
+  }
+  return { ok: true, foto: foto.length };
 });

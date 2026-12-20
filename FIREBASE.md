@@ -188,6 +188,9 @@ Artifact Registry bila lebih dari kuota gratis (lihat langkah 6). Wajib pasang *
    firebase functions:artifacts:setpolicy --location asia-southeast2
    ```
    Bila perintah ini tidak dikenal (Firebase CLI lama), perbarui dulu dengan `npm install -g firebase-tools`.
+   Sejak v3.8.0 ada fungsi **kirimMasukan** (Masukan & Lapor Bug dengan foto): email dikirim ke `smarts.noreply@gmail.com`
+   dengan Reply-To email pengguna, paling banyak 3 foto, 10 masukan per akun dan 100 per hari untuk seluruh aplikasi
+   (batas di `masukanHarian/`). Sebelum fungsi ini dipasang, tombol **Kirim** menyarankan **Kirim lewat Email**.
 7. **Tes**: aplikasi › **Daftar** sebagai Pegawai (alamat @kemenkeu.go.id) atau Umum (email lain) › masukkan kode dari email. Lalu keluar, isi email di layar
    Masuk › **Lupa password?** › masukkan kode dan password baru.
 

@@ -38,6 +38,7 @@
     import { cari } from '../js/asisten.js';
     import { periksaTandaTangan, namaCara } from '../js/biometrik.js';
     import { RIWAYAT } from '../js/riwayat.js';
+    import { arahBulat, angkaMentah, htmlRincianBulat } from '../js/pembulatan.js';
 
     const out = document.getElementById('out');
     let pass = 0, fail = 0;
@@ -342,6 +343,19 @@
       const sw = await (await fetch('../sw.js')).text();
       const app = await (await fetch('../js/app.js')).text();
       const vSw = sw.match(/VERSION = 'v([\d.]+)'/)[1];
+      // Rincian Pembulatan: angka penentu sama dengan util.round, dan hasil tahap terakhir sama dengan hasil hitung
+      eq('pembulatan: 49,666… ke 1 desimal naik', arahBulat(149 / 3, 1), { penentu: '6', arah: 'naik' });
+      eq('pembulatan: 3598,13335 ke 3 desimal turun', arahBulat(3598.13335, 3), { penentu: '3', arah: 'turun' });
+      eq('pembulatan: 12346 ke 0 desimal tepat', arahBulat(12346, 0).arah, 'tepat');
+      eq('pembulatan: galat biner 1,0005 → penentu 5', arahBulat(1.0005, 3), { penentu: '5', arah: 'naik' });
+      eq('pembulatan: angka mentah dipotong', angkaMentah(149 / 3, 1), '49,66666…');
+      {
+        const inp = { metode: 'interpolasi', tinggi: [12345, 12346, 12347], suhu: [50, 50, 49], suhuKalibrasi: 40, tinggiMeja: 200, muai: 0.0000348, v1: 3595150, v2: 3598084, density: 0.9046 };
+        const o = { desTinggi: 0, desSuhu: 1, desFaktor: 5 };
+        const h = htmlRincianBulat(inp, hitung(inp, o), o);
+        eq('pembulatan: rincian berakhir di hasil KGM', h.includes('3.254.871 KGM'), true);
+        eq('pembulatan: rincian 10 tahap', (h.match(/class="rb"/g) || []).length, 10);
+      }
       eq('riwayat: entri teratas = versi aplikasi (sw.js)', RIWAYAT[0].v, vSw);
       eq('riwayat: entri teratas = APP_VERSION', RIWAYAT[0].v, app.match(/APP_VERSION = '([\d.]+)'/)[1]);
       eq('riwayat: versi unik, tanggal & isi terisi', new Set(RIWAYAT.map((r) => r.v)).size === RIWAYAT.length && RIWAYAT.every((r) => /^\d{4}-\d\d-\d\d$/.test(r.tgl) && r.poin.length && r.poin.every(Boolean)), true);

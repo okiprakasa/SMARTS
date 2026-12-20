@@ -4,9 +4,11 @@
 // Setiap butir diterjemahkan lewat kamus.js (salin teks butir apa adanya ke kamus bila diubah).
 // Isinya harus sesuai kenyataan: bila data yang disimpan atau dibagikan berubah, perbarui PRIVASI.
 
-export const VERSI_KEBIJAKAN = '2026-12-19';
-const BERLAKU = '19 Desember 2026';
+export const VERSI_KEBIJAKAN = '2026-12-20';
+const BERLAKU = '20 Desember 2026';
 export const EMAIL_PENGEMBANG = 'okiprakasa@gmail.com';
+/** Tujuan Masukan & Lapor Bug (kotak masuk aplikasi; dibaca pengembang). */
+export const EMAIL_MASUKAN = 'smarts.noreply@gmail.com';
 
 export const KETENTUAN = [
   '<b>Bukan aplikasi resmi.</b> SMARTS adalah alat bantu yang dikembangkan secara pribadi oleh Oki Matra Prakasa. SMARTS bukan aplikasi resmi Direktorat Jenderal Bea dan Cukai (DJBC), tidak mewakili DJBC, dan tidak menggantikan sistem resminya.',
@@ -46,6 +48,7 @@ export const DISCLAIMER = [
   '<b>Tabel dan alat ukur.</b> SMARTS tidak memeriksa keabsahan tabel kalibrasi, masa berlaku tera, maupun ketelitian pita ukur dan termometer. Pastikan semuanya sah dan layak dipakai.',
   '<b>Batas peringatan.</b> Peringatan selisih suhu 5 °C adalah pengingat dari SMARTS, bukan batas dari peraturan. Tidak munculnya peringatan tidak berarti data sudah benar.',
   '<b>Panduan, istilah, dan latihan</b> disusun untuk belajar. Penetapan jenis dan klasifikasi barang mengikuti hasil uji laboratorium dan keputusan pejabat yang berwenang.',
+  '<b>Bisa saja keliru.</b> Rumus, pembulatan, penjelasan di Panduan, istilah, dan latihan soal disusun dengan teliti, tetapi tetap mungkin mengandung kesalahan. Bila menemukannya, laporkan lewat Setelan › Info › Masukan &amp; Lapor Bug. Selama belum diperbaiki, yang berlaku adalah tabel kalibrasi yang sah, peraturan, dan keputusan pejabat yang berwenang.',
   '<b>Peraturan dapat berubah.</b> Format dokumen mengikuti peraturan saat versi ini dibuat. Bila ada perbedaan, yang berlaku adalah peraturan terbaru dan petunjuk kantor Anda.',
   '<b>QR dan kode cek</b> hanya menunjukkan bahwa data dokumen terdaftar di SMARTS dan belum diubah. Keduanya bukan tanda tangan elektronik dan bukan bukti bahwa isi dokumen benar.',
   '<b>Ketersediaan dan kehilangan data.</b> Layanan dapat terganggu dan data di perangkat dapat hilang. Sinkronkan dan cadangkan data secara berkala, dan siapkan cara hitung manual.',

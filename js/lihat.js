@@ -2,7 +2,7 @@
 import { bacaKode, dariJsonLaporan, dariJsonBa, tautanVerifikasi, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile, namaBa } from './reports.js';
-import './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
+import { tr } from './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
 import { fmt, fmtRaw, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
 const isi = document.getElementById('isi');
@@ -249,8 +249,43 @@ function formKode(nilai = '') {
         autocomplete="off" autocapitalize="characters" maxlength="14" value="${esc(nilai)}" aria-label="Kode verifikasi">
       <button class="btn primary" type="submit">Periksa</button>
     </form>
-    <p class="tiny muted" style="margin:8px 0 0">Kode tercetak di bawah QR Code pada Laporan Hitung Barang Curah dan Berita Acara.</p></section>`;
+    ${navigator.clipboard?.readText ? `<button type="button" class="btn sm ghost" id="btnTempel" style="margin-top:8px">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/></svg> Tempel kode</button>` : ''}
+    <p class="tiny muted" style="margin:8px 0 0" id="pesanKode">Kode tercetak di bawah QR Code pada Laporan Hitung Barang Curah dan Berita Acara. Bisa juga menempel tautan dari QR.</p></section>`;
 }
+/** Kode dari teks yang ditempel: tautan lihat.html?v=…, "K7Q2M-9XAB3", atau kode di tengah kalimat. */
+function kodeDariTeks(t) {
+  const s = String(t || '');
+  const v = /[?&]v=([A-Za-z0-9-]+)/.exec(s);
+  if (v) return kodeBersih(v[1]);
+  const b = kodeBersih(s);
+  if (POLA_KODE.test(b)) return b;
+  const m = /(?:^|[^A-Za-z0-9])([A-HJ-NP-Za-hj-np-z2-9]{5})[-\s]?([A-HJ-NP-Za-hj-np-z2-9]{5})(?![A-Za-z0-9])/.exec(s);
+  return m ? kodeBersih(m[1] + m[2]) : '';
+}
+// tempel langsung di kolom (Ctrl+V / tekan lama › Tempel): tautan atau teks panjang dipotong jadi kodenya saja
+document.addEventListener('paste', (e) => {
+  if (e.target.id !== 'inKode') return;
+  const k = kodeDariTeks(e.clipboardData?.getData('text'));
+  if (!k) return;
+  e.preventDefault();
+  e.target.value = kodeTampil(k);
+});
+document.addEventListener('click', async (e) => {
+  if (!e.target.closest('#btnTempel')) return;
+  const inp = document.getElementById('inKode');
+  const pesan = document.getElementById('pesanKode');
+  let teks = '';
+  try { teks = await navigator.clipboard.readText(); } catch {
+    pesan.textContent = tr('Browser tidak mengizinkan membaca papan klip. Tekan lama kolom kode lalu pilih Tempel.');
+    inp.focus();
+    return;
+  }
+  const k = kodeDariTeks(teks);
+  if (!k) { pesan.textContent = tr('Teks yang disalin tidak berisi kode verifikasi SMARTS.'); inp.focus(); return; }
+  inp.value = kodeTampil(k);
+  location.search = `?v=${k}`;
+});
 document.addEventListener('submit', (e) => {
   if (e.target.id !== 'fKode') return;
   e.preventDefault();

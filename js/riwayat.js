@@ -5,6 +5,20 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.8.0', tgl: '2026-12-20', poin: [
+    "Baru: kotak Rincian Pembulatan di Kalkulator (ketuk Tampilkan). Setiap tahap ditampilkan berurutan: rumus, angka sebelum dibulatkan, angka penentu, naik atau turun, dan hasilnya, sehingga surveyor dan pemilik barang bisa mengikuti asal setiap angka.",
+    "Setelan › Aplikasi › Pembulatan kini punya Contoh pembulatan tahap demi tahap: perbandingan pilihan API dan Non-API pada data contoh beserta selisih KGM-nya.",
+    "Rincian Perhitungan dan penjelasan Perubahan density per °C kini terbuka sejak awal. Saat Tampilan ringkas aktif keduanya ikut tertutup, tetapi tetap bisa dibuka sendiri tanpa mematikan sakelar.",
+    "Laporan BA: bila data petugas atau saksi di Data Master berubah (misalnya golongan atau jabatan), form BA menampilkan perbedaannya dan sakelar Pakai data terbaru dari Data Master. Saat disimpan, laporan dan data sounding tangkinya ikut diperbarui.",
+    "Laporan BA: tombol Tambah petugas dan Tambah saksi untuk membuat Petugas Pengambil Contoh 2 dan Saksi 2 baru langsung dari form.",
+    "Laporan BA: kolom nomor PEB/PIB kini berisi contoh isian dan keterangan nomor pendaftaran 6 angka beserta tanggalnya.",
+    "Masukan & Lapor Bug: bisa melampirkan sampai 3 foto atau tangkapan layar, dan dikirim langsung ke pengembang lewat tombol Kirim. Alamat email tujuan kini smarts.noreply@gmail.com.",
+    "Cek Keaslian Dokumen: tombol Tempel kode. Tautan dari QR atau teks yang berisi kode juga bisa ditempel langsung ke kolom kode.",
+    "Form Data Master yang melanjutkan isian belum disimpan kini punya tombol Kosongkan (atau Kembalikan saat mengubah data).",
+    "Disclaimer ditambah butir \"Bisa saja keliru\" untuk rumus, pembulatan, panduan, istilah, dan latihan soal, beserta cara melaporkannya. Kalkulator dan Panduan menampilkan catatan singkat dengan tombol Laporkan. Persetujuan diminta sekali lagi.",
+    "Transisi lebih halus: ganti bahasa dan Tampilan ringkas memudar lembut, ganti tema terang/gelap menyebar dari tombolnya, pesan singkat menghilang pelan, dan lipatan membuka dengan mulus.",
+    "Perbaikan: mengubah laporan BA yang Petugas 2 atau Saksi 2-nya sudah dihapus dari Data Master tidak lagi menghapus orang tersebut dari laporan. Mengubah sounding yang petugas atau pengguna jasanya sudah dihapus tidak lagi diam-diam mengganti ke orang lain.",
+  ] },
   { v: '3.7.3', tgl: '2026-12-20', poin: [
     'Setelan › Akun: tombol Keluar dari akun kini berwarna dan berikon. Hapus akun dipindah ke paling bawah halaman sebagai teks kecil dengan penjelasan, agar tidak dikira tombol keluar.',
   ] },

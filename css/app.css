@@ -1559,3 +1559,80 @@ main.ringkas .dens-pilih button::after { top: calc(50% - 9px); }
 #btnKeluar { border: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent); }
 :root[data-theme="dark"] #btnKeluar { background: color-mix(in srgb, var(--primary) 22%, transparent); }
 :root[data-theme="dark"] .hapus-akun .link-btn { color: #ff8a80; }
+
+/* v3.8.0 — draf data master, data master berubah di BA, rincian pembulatan, foto masukan, catatan kekeliruan */
+.alert.draf-lanjut { align-items: center; flex-wrap: wrap; }
+.alert.draf-lanjut .btn { flex: none; margin-left: auto; }
+.card.segar { border: 1.5px solid color-mix(in srgb, var(--warn) 45%, transparent); }
+.card.segar.aktif { border-color: color-mix(in srgb, var(--ok) 55%, transparent); }
+.card.segar .ik { color: var(--warn); }
+.segar-daftar { margin: 0; padding-left: 18px; line-height: 1.5; }
+.segar-daftar span { color: var(--warn); font-weight: 600; }
+.dens-jelas { margin: 8px 0 4px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.dens-rumus { margin: 0 0 4px; padding: 8px 10px; border-radius: 10px; background: var(--primary-soft); font-size: 13px; line-height: 1.45; color: var(--primary); }
+.rb-pengantar { margin: 0 0 10px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+.rb-pengantar b { color: var(--text); }
+.rb-daftar { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rb { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+.rb-kepala { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
+.rb-kepala > b { font-size: 14.5px; }
+.rb-no { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 800; }
+.rb-aturan { margin-left: auto; font-size: 12.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rb-aturan .dasar { padding: 0 7px; border-radius: 20px; font-size: 10.5px; font-weight: 700; border: 1px solid var(--line); color: var(--muted); }
+.rb-aturan .dasar.api { border-color: transparent; background: var(--ok-soft); color: var(--ok); }
+.rb-rumus { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.rb-hitung { margin-top: 4px; font-size: 13.5px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.rb-arah { margin-top: 6px; padding: 6px 9px; border-radius: 9px; font-size: 13px; line-height: 1.5; background: var(--primary-soft); color: var(--text); }
+.rb-arah.naik { background: var(--ok-soft); }
+.rb-arah.turun { background: var(--warn-soft); }
+.rb-arah > b:last-child { color: var(--primary); font-size: 14px; }
+.rb-penentu { display: inline-grid; place-items: center; min-width: 20px; padding: 0 4px; border-radius: 6px; background: var(--card); border: 1px solid var(--line); }
+.rb-catatan { margin: 6px 0 0; font-size: 12.5px; color: var(--muted); }
+.tabel-geser { overflow-x: auto; }
+.banding-bulat th { text-align: right; font-size: 12.5px; color: var(--muted); padding: 4px 2px; }
+.banding-bulat th:first-child { text-align: left; }
+.banding-bulat td:nth-child(2) { text-align: right; font-weight: 600; }
+details.help .banding-bulat td { font-size: 13.5px; }
+.mk-foto { display: flex; flex-wrap: wrap; gap: 8px; }
+.mk-foto:empty { display: none; }
+.mk-foto figure { position: relative; margin: 0; width: 84px; height: 84px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.mk-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mk-hapus { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .6); color: #fff; cursor: pointer; }
+.mk-hapus .ic { width: 16px; height: 16px; }
+.catatan-keliru { display: flex; gap: 8px; margin: 14px 4px 4px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.catatan-keliru > .ic { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+.catatan-keliru .link-btn { display: inline; min-height: 0; margin: 0; padding: 0; font-size: inherit; }
+
+/* v3.8.0 — transisi halus: ganti bahasa & tampilan ringkas memudar, ganti tema menyebar dari tombolnya (View Transitions API) */
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+:root[data-vt="pudar"]::view-transition-old(root) { animation: vt-keluar .16s cubic-bezier(.4, 0, 1, 1) both; }
+:root[data-vt="pudar"]::view-transition-new(root) { animation: vt-masuk .34s cubic-bezier(.2, .8, .2, 1) .04s both; }
+@keyframes vt-keluar { to { opacity: 0; filter: blur(3px); } }
+@keyframes vt-masuk { from { opacity: 0; filter: blur(3px); transform: translateY(3px); } }
+:root[data-vt="tema"]::view-transition-old(root) { animation: none; }
+:root[data-vt="tema"]::view-transition-new(root) { animation: vt-lingkar .55s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes vt-lingkar {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 0)); }
+  to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 0)); }
+}
+
+/* toast menghilang pelan, tidak lenyap mendadak */
+.toast.pergi { animation: toast-pergi .2s cubic-bezier(.4, 0, 1, 1) both; pointer-events: none; }
+@keyframes toast-pergi { to { opacity: 0; transform: translateY(-8px) scale(.97); } }
+
+/* kotak yang dibuka lewat tombol Tampilkan muncul pelan */
+#detailWrap:not(.hidden), #bulatWrap:not(.hidden) { animation: masuk .26s cubic-bezier(.2, .8, .2, 1); }
+
+/* lipatan (details) membuka dan menutup dengan tinggi yang mengalir (browser yang mendukung saja) */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  details::details-content { block-size: 0; overflow-y: clip; opacity: 0;
+    transition: block-size .3s cubic-bezier(.2, .8, .2, 1), opacity .24s ease, content-visibility .3s allow-discrete; }
+  details[open]::details-content { block-size: auto; opacity: 1; }
+}
+details > summary { transition: color .15s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+  details::details-content { transition: none; }
+}

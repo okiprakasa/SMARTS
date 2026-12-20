@@ -11,8 +11,8 @@ import { bukaIstilah, htmlTerkait, htmlIstilah, pasangIstilah, tandaiIstilah } f
 import { pasangLatihan } from './latihan.js';
 import { htmlAbjad, pasangAbjad } from './abjad.js';
 import { htmlPeraturan } from './peraturan.js';
-import { aturPil, pasangKembali, sinkronKembali, pasangGeser } from './gerak.js';
-import { htmlKetentuan, htmlPrivasi, htmlDisclaimer, VERSI_KEBIJAKAN, EMAIL_PENGEMBANG } from './kebijakan.js';
+import { aturPil, pasangKembali, sinkronKembali, pasangGeser, transisi } from './gerak.js';
+import { htmlKetentuan, htmlPrivasi, htmlDisclaimer, VERSI_KEBIJAKAN, EMAIL_MASUKAN } from './kebijakan.js';
 import { buatIdentitas, perbaikanProfil } from './identitas.js';
 import { RIWAYAT } from './riwayat.js';
 import * as biometrik from './biometrik.js';
@@ -23,6 +23,7 @@ import { PANJANG_PIN, buatPin, cekPinBaru, periksaPin, lupakanSalah } from './pi
 import { cekPassword, syaratSandi } from './sandi.js';
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile, namaBa } from './reports.js';
+import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import {
   parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase,
@@ -30,7 +31,7 @@ import {
   GOLONGAN, pangkatDari, cekNip, nipSpasi, cekNpwp, formatNpwp,
 } from './util.js';
 
-export const APP_VERSION = '3.7.3';
+export const APP_VERSION = '3.8.0';
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -91,7 +92,7 @@ const S = {
   settings: { ...DEFAULT_SETTINGS },
   kantor: [], pegawai: [], perusahaan: [], penggunaJasa: [], tangki: [], sounding: [], laporan: [],
   tab: 'hitung', dataTab: 'sounding', masterTab: 'pegawai', panduanTab: 'panduan', q: '', qMaster: '',
-  calc: null, editId: null, view: null, lap: null, installEvt: null, showDetail: false,
+  calc: null, editId: null, view: null, lap: null, installEvt: null, bukaManual: {}, bulatBuka: false,
 };
 // Jenis Barang disimpan di setelan tersinkron (daftarnya kecil); dibaca seperti data master lain lewat S.jenisBarang.
 Object.defineProperty(S, 'jenisBarang', { get: () => [...((!umum() && S.settings?.jenisBarang) || [])].sort((a, b) => a.nama.localeCompare(b.nama)) });
@@ -156,10 +157,11 @@ function toast(msg, type = '', action) {
   const el = document.createElement('div');
   el.className = 'toast ' + type;
   el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button data-aksi>${esc(action.label)}</button>` : ''}<button class="toast-x" aria-label="Tutup">${I.x}</button>`;
-  el.querySelector('.toast-x').onclick = () => el.remove();
-  if (action) el.querySelector('[data-aksi]').onclick = () => { el.remove(); action.fn(); };
+  const tutup = () => { if (el.classList.contains('pergi')) return; el.classList.add('pergi'); setTimeout(() => el.remove(), 220); };
+  el.querySelector('.toast-x').onclick = tutup;
+  if (action) el.querySelector('[data-aksi]').onclick = () => { tutup(); action.fn(); };
   $('#toast-root').appendChild(el);
-  setTimeout(() => el.remove(), action ? 6000 : 2800);
+  setTimeout(tutup, action ? 6000 : 2800);
 }
 
 function sheet({ title, body, foot = '', onMount }) {
@@ -302,10 +304,10 @@ function tombolTema() {
   b.title = gelap ? 'Tampilan terang' : 'Tampilan gelap';
   b.setAttribute('aria-label', b.title);
 }
-async function gantiTema() {
+async function gantiTema(e) {
   const gelap = document.documentElement.dataset.theme === 'dark';
   await saveSettings({ theme: gelap ? 'light' : 'dark' });
-  applyTheme();
+  await transisi(applyTheme, { gaya: 'tema', asal: e?.currentTarget || $('#btnTema') });
   if (S.tab === 'setelan' && !S.view) $$('#segTheme button').forEach((x) => x.classList.toggle('active', x.dataset.v === S.settings.theme));
 }
 
@@ -529,7 +531,9 @@ function renderHitung() {
           ${numField('Density laboratorium', 'rhoLab', c.rhoLab, 'MT/KL', { ph: '0,9200' })}
           ${numField('Diukur pada suhu', 'suhuLab', c.suhuLab, '°C', { ph: '15' })}
         </div>
-        <details class="help dens-koef"><summary>Perubahan density per °C</summary>
+        <details class="help dens-koef" id="koefLipat" ${bukaIkut('koef') ? 'open' : ''}><summary>Perubahan density per °C</summary>
+          <p class="dens-jelas">Cairan memuai saat panas, jadi density-nya turun bila suhu naik. Density dari suhu lain dikoreksi ke suhu cairan:</p>
+          <p class="dens-rumus"><b>density suhu cairan = density lab − koefisien × (suhu cairan − suhu lab)</b></p>
           ${numField('Koefisien', 'koefDens', c.koefDens, 'per °C', { ph: '0,00068', hint: 'Nilai umum minyak nabati. Ganti bila barangnya lain.' })}</details>
         <div class="dens-alur" id="densAlur" aria-live="polite"></div>
       </div>
@@ -541,10 +545,18 @@ function renderHitung() {
 
     <div class="card k-mutu">
       <div class="card-title"><h3><i class="ik">${I.doc}</i>Rincian Perhitungan</h3>
-        <button class="btn sm ghost" id="btnDetail">${S.showDetail ? 'Sembunyikan' : 'Tampilkan'}</button></div>
-      <div id="detailWrap" class="${S.showDetail ? '' : 'hidden'}"><table class="detail" id="detail"></table></div>
+        <button class="btn sm ghost" id="btnDetail" aria-expanded="${bukaIkut('detail')}">${bukaIkut('detail') ? 'Sembunyikan' : 'Tampilkan'}</button></div>
+      <div id="detailWrap" class="${bukaIkut('detail') ? '' : 'hidden'}"><table class="detail" id="detail"></table></div>
       <div id="alerts"></div>
-    </div>`;
+    </div>
+
+    <div class="card k-dokumen rincian-bulat">
+      <div class="card-title"><h3><i class="ik">${I.table}</i>Rincian Pembulatan</h3>
+        <button class="btn sm ghost" id="btnBulat" aria-expanded="${!!S.bulatBuka}">${S.bulatBuka ? 'Sembunyikan' : 'Tampilkan'}</button></div>
+      <div id="bulatWrap" class="${S.bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="rincianBulat"></div>
+        <p class="tiny muted" style="margin:10px 2px 0">Pilihan pembulatan diubah di Setelan › Aplikasi › Pembulatan. Contoh tiap pilihan juga ada di sana.</p></div>
+    </div>
+    ${htmlCatatanKeliru('Hasil kalkulator adalah alat bantu. Periksa kembali sebelum dipakai di dokumen resmi.')}`;
 
   main().classList.add('with-result');
   main().classList.toggle('ringkas', !!S.settings.kalkRingkas);
@@ -625,10 +637,17 @@ function renderHitung() {
     const b = e.target.closest('[data-go]');
     if (b) keKolom(b.dataset.go);
   };
-  $('#btnDetail').onclick = () => {
-    S.showDetail = !S.showDetail;
-    $('#detailWrap').classList.toggle('hidden', !S.showDetail);
-    $('#btnDetail').textContent = S.showDetail ? 'Sembunyikan' : 'Tampilkan';
+  // Rincian Perhitungan & koefisien density: terbuka, kecuali Tampilan ringkas aktif. Bisa dibuka/tutup sendiri tanpa mengubah sakelar.
+  $('#btnDetail').onclick = () => { S.bukaManual.detail = !bukaIkut('detail'); aturBukaIkut(); };
+  $('#koefLipat').addEventListener('toggle', (e) => { if (e.target.open !== bukaIkut('koef')) S.bukaManual.koef = e.target.open; });
+  // Rincian Pembulatan: tertutup sampai dibuka sendiri
+  $('#btnLaporKeliru').onclick = () => bukaMasukan('bug');
+  $('#btnBulat').onclick = () => {
+    S.bulatBuka = !S.bulatBuka;
+    $('#bulatWrap').classList.toggle('hidden', !S.bulatBuka);
+    $('#btnBulat').textContent = S.bulatBuka ? 'Sembunyikan' : 'Tampilkan';
+    $('#btnBulat').setAttribute('aria-expanded', S.bulatBuka);
+    if (S.bulatBuka) tulisRincianBulat();
   };
   $('#btnSimpan').onclick = bukaSimpanSounding;
   $('#rMain').onclick = () => { const l = kolomBerikut(); if (l) keKolom(l.k); };
@@ -639,7 +658,13 @@ function renderHitung() {
   $('#btnContohSelesai')?.addEventListener('click', selesaiContoh);
   $('#btnPeriksa').onclick = bukaPeriksa;
   // petunjuk disembunyikan lewat CSS (main.ringkas), jadi isian dan langkah yang diciutkan tidak berubah
-  $('#swRingkas').onchange = (e) => { main().classList.toggle('ringkas', e.target.checked); saveSettings({ kalkRingkas: e.target.checked }); };
+  $('#swRingkas').onchange = (e) => {
+    const ya = e.target.checked;
+    S.settings.kalkRingkas = ya;
+    S.bukaManual = {}; // sakelar diubah: kotak yang ikut ringkas kembali mengikuti sakelar
+    transisi(() => { main().classList.toggle('ringkas', ya); aturBukaIkut(); });
+    saveSettings({ kalkRingkas: ya });
+  };
   $('#btnReset').onclick = async () => {
     if (S.calc.contoh) { selesaiContoh(); return; }
     if (await confirmBox('Kosongkan semua isian kalkulator?', { ok: 'Kosongkan' })) {
@@ -653,6 +678,50 @@ function renderHitung() {
   renderPengingat();
   $('#btnBatalEdit')?.addEventListener('click', () => { S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung(); });
   updateCalc();
+}
+
+/**
+ * Contoh di Setelan › Pembulatan: pengaruh tiap pilihan pada data contoh, lalu semua tahap dengan setelan yang sedang dipakai.
+ * Bacaan tinggi dibuat tidak bulat (12.345, 12.346, 12.348) agar pembulatannya terlihat.
+ */
+function htmlContohBulat(o) {
+  const inp = {
+    metode: 'interpolasi', tinggi: [12345, 12346, 12348], suhu: [50, 50, 49],
+    suhuKalibrasi: parseNum(CONTOH.suhuKalibrasi), tinggiMeja: parseNum(CONTOH.tinggiMeja), muai: parseNum(CONTOH.muai),
+    v1: parseNum(CONTOH.v1), v2: parseNum(CONTOH.v2), vFraksi: NaN, density: parseNum(CONTOH.density),
+  };
+  const api = hitung(inp, { ...o, desTinggi: 0, desSuhu: 1, desFaktor: 5 });
+  const non = hitung(inp, { ...o, desTinggi: 1, desSuhu: 0, desFaktor: null });
+  const kini = hitung(inp, o);
+  const baris = (judul, a, b) => `<tr><td>${judul}</td><td class="num" data-tetap>${a}</td><td class="num" data-tetap>${b}</td></tr>`;
+  return `<p>Data contoh: tinggi <b>12.345 · 12.346 · 12.348 mm</b>, suhu <b>50 · 50 · 49 °C</b>, data tangki, tabel, dan density seperti tombol <b>Isi Data Contoh</b> di Kalkulator.</p>
+    <div class="tabel-geser"><table class="detail banding-bulat"><thead><tr><th>Tahap</th><th>API</th><th>Non-API</th></tr></thead><tbody>
+      ${baris('Tinggi cairan rata-rata', `${fmt(api.tinggiRata, 0)} mm`, `${fmt(non.tinggiRata, 1)} mm`)}
+      ${baris('Suhu cairan rata-rata', `${fmt(api.suhuRata, 1)} °C`, `${fmt(non.suhuRata, 0)} °C`)}
+      ${baris('Faktor koreksi tangki', fmtRaw(api.faktorKoreksi), fmtRaw(Number(non.faktorKoreksi.toPrecision(12))))}
+      ${baris('Hasil akhir', `${fmt(api.kgm, 0)} KGM`, `${fmt(non.kgm, 0)} KGM`)}
+    </tbody></table></div>
+    <p>Selisih karena pilihan pembulatan pada contoh ini: <b>${fmt(Math.abs(api.kgm - non.kgm), 0)} KGM</b>. Volume L, KL, dan massa MT selalu 3 desimal, KGM bilangan bulat.</p>
+    <p><b>Semua tahap dengan setelan yang sedang dipakai:</b></p>
+    ${PENGANTAR_BULAT}${htmlRincianBulat(inp, kini, o)}`;
+}
+
+/** Kotak yang ikut Tampilan ringkas: terbuka bila ringkas mati, kecuali dibuka/ditutup sendiri (S.bukaManual). */
+const bukaIkut = (k) => S.bukaManual?.[k] ?? !S.settings.kalkRingkas;
+function aturBukaIkut() {
+  const d = bukaIkut('detail');
+  $('#detailWrap')?.classList.toggle('hidden', !d);
+  const b = $('#btnDetail');
+  if (b) { b.textContent = d ? 'Sembunyikan' : 'Tampilkan'; b.setAttribute('aria-expanded', d); }
+  const k = $('#koefLipat');
+  if (k && k.open !== bukaIkut('koef')) k.open = bukaIkut('koef');
+}
+function tulisRincianBulat(r = lastCalc) {
+  const box = $('#rincianBulat');
+  if (!box || !S.bulatBuka || !r) return;
+  const c = S.calc;
+  const lab = c.densAsal === 'lab' ? { rho: parseNum(c.rhoLab), suhu: parseNum(c.suhuLab), koef: parseNum(c.koefDens) } : null;
+  box.innerHTML = htmlRincianBulat(calcInput(c), r, S.settings.opts, lab);
 }
 
 // ------------------------------------------------------------------ bantuan petugas baru
@@ -957,6 +1026,7 @@ function updateCalc() {
   if (anyInput && keliru.length) al += `<div class="alert err">${I.warn}<ul>${keliru.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
   if (anyInput && kurang.length) al += `<div class="alert info">${I.info}<ul>${kurang.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
   $('#alerts').innerHTML = al;
+  tulisRincianBulat(r);
 
   const salah = isNum(r.kgm) && r.err.length > 0; // ada data yang tidak masuk akal: jangan tampilkan angka
   $('#rVal').textContent = salah ? '– KGM' : isNum(r.kgm) ? `${fmt(r.kgm, 0)} KGM` : '0 KGM';
@@ -1000,8 +1070,15 @@ function bukaSimpanSounding() {
     });
     return;
   }
-  if (!c.pegawaiId) c.pegawaiId = profil()?.id || '';
-  const pegOpts = S.pegawai.map((p) => opt(p.id, p.nama, c.pegawaiId)).join('');
+  const editRec = S.editId ? byId(S.sounding, S.editId) : null;
+  // petugas di sounding yang diubah sudah dihapus dari Data Master: jangan diam-diam diganti petugas pertama di daftar
+  const pegTiada = !!c.pegawaiId && !byId(S.pegawai, c.pegawaiId);
+  const pegHilang = pegTiada ? (editRec?.pegawai?.nama || '') : '';
+  if (pegTiada) c.pegawaiId = '';
+  const pjHilang = c.penggunaJasaId && !byId(S.penggunaJasa, c.penggunaJasaId) ? (editRec?.penggunaJasa?.nama || '') : '';
+  if (c.penggunaJasaId && !byId(S.penggunaJasa, c.penggunaJasaId)) c.penggunaJasaId = '';
+  if (!c.pegawaiId && !pegHilang) c.pegawaiId = profil()?.id || '';
+  const pegOpts = `${pegHilang ? '<option value="">— Pilih —</option>' : ''}${S.pegawai.map((p) => opt(p.id, p.nama, c.pegawaiId)).join('')}`;
   const tanpaPJ = !S.penggunaJasa.length;
   const fromTank = !!byId(S.tangki, c.tangkiId);
   sheet({
@@ -1017,9 +1094,11 @@ function bukaSimpanSounding() {
         <div class="field"><span class="label">Zona Waktu</span>${segZona('tz', c.tz)}</div>
         <div class="field"><label>Pengguna Jasa / Saksi *</label>
           ${tanpaPJ ? `<div class="alert warn" style="margin:0">Belum ada data pengguna jasa.</div>` : `<select class="input" name="penggunaJasaId" required><option value="">— Pilih —</option>${opsiPenggunaJasa(c.penggunaJasaId)}</select><span class="hint" id="infoPj">${esc(infoPJ(c.penggunaJasaId))}</span>`}
+          ${pjHilang ? `<span class="hint awas"><span>Pengguna jasa sebelumnya sudah dihapus dari Data Master:</span> <b data-tetap>${esc(pjHilang)}</b></span>` : ''}
           <button type="button" class="btn sm ghost" id="btnTambahPJ" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah pengguna jasa</button></div>
         <div class="field"><label>Lokasi Sounding *</label><input class="input" name="lokasi" value="${esc(c.lokasi)}" placeholder="Cth: Tangki Timbun PT Maju Jaya"></div>
-        <div class="field"><label>Petugas Sounding *</label><select class="input" name="pegawaiId" required>${pegOpts}</select></div>
+        <div class="field"><label>Petugas Sounding *</label><select class="input" name="pegawaiId" required>${pegOpts}</select>
+          ${pegHilang ? `<span class="hint awas"><span>Petugas sebelumnya sudah dihapus dari Data Master:</span> <b data-tetap>${esc(pegHilang)}</b></span>` : ''}</div>
         <div class="field"><span class="label">Cuaca <small class="opsional">opsional</small></span>${segCuaca(c.cuaca)}</div>
         <div class="field"><label for="fCatatan">Catatan Lapangan <small class="opsional">opsional</small></label>
           <textarea class="input" id="fCatatan" name="catatan" rows="2" maxlength="${MAKS_CATATAN}" placeholder="Cth: angin kencang, permukaan cairan diam, pompa mati saat diukur">${esc(c.catatan || '')}</textarea>
@@ -1552,7 +1631,8 @@ function renderLapForm() {
   const pegOpts = S.pegawai.map((p) => {
     const sama = p.id === satu.peg?.id || samaNama(p.nama, satu.peg?.nama);
     return `<option value="${esc(p.id)}" ${p.id === L.petugas2Id ? 'selected' : ''} ${sama ? 'disabled' : ''}>${esc(p.nama)}${sama ? ' (sudah petugas 1)' : ''}</option>`;
-  }).join('');
+  }).join('') + (arsipOrang(L, 'petugas2') ? `<option value="${esc(L.petugas2Id)}" selected>[arsip] ${esc(L.petugas2.nama)}</option>` : '');
+  const saksiArsip = arsipOrang(L, 'saksi2') ? `<option value="${esc(L.saksi2Id)}" selected>[arsip] ${esc(L.saksi2.nama)}</option>` : '';
   // k = kunci BANTUAN (tombol ?), bawah = keterangan di bawah kolom
   const f = (label, name, val, extra = '', k = '', bawah = '') => `<div class="field ${k ? 'ada-bantu' : ''}"><label>${label}</label><input class="input" name="${name}" value="${esc(val ?? '')}" ${extra}>${bawah}${k ? tombolBantu(k) : ''}</div>`;
   // kolom dengan saran dari laporan sebelumnya: ketuk untuk mengisi
@@ -1611,10 +1691,13 @@ function renderLapForm() {
       <div class="card">
         <div class="card-title"><h3>Petugas & Saksi Tambahan <span class="badge gray">opsional</span></h3>${tombolBantu('baOrang')}</div>
         <div class="grid">
-          <div class="field"><label>Petugas Pengambil Contoh 2</label><select class="input" name="petugas2Id"><option value="">— Tidak ada —</option>${pegOpts}</select></div>
-          <div class="field"><label>Saksi 2</label><select class="input" name="saksi2Id"><option value="">— Tidak ada —</option>${opsiPenggunaJasa(L.saksi2Id, satu.pj)}</select><span class="hint" id="infoSaksi2"></span></div>
+          <div class="field"><label>Petugas Pengambil Contoh 2</label><select class="input" name="petugas2Id"><option value="">— Tidak ada —</option>${pegOpts}</select>
+            <button type="button" class="btn sm ghost" id="btnTambahPeg2" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah petugas</button></div>
+          <div class="field"><label>Saksi 2</label><select class="input" name="saksi2Id"><option value="">— Tidak ada —</option>${opsiPenggunaJasa(L.saksi2Id, satu.pj)}${saksiArsip}</select><span class="hint" id="infoSaksi2"></span>
+            <button type="button" class="btn sm ghost" id="btnTambahSaksi2" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah saksi</button></div>
         </div>
       </div>
+      <div id="slotSegar"></div>
     </form>
     <div class="btn-row" style="margin-bottom:12px">
       <button class="btn ghost" id="btnLapBatal">Batal</button>
@@ -1639,16 +1722,19 @@ function renderLapForm() {
     const i = +sel.closest('.pair').dataset.i;
     L.pairs[i][sel.dataset.p] = sel.value;
     renderPairs();
+    tulisSegar();
     simpanDrafLap();
   };
   $('#pairs').onclick = (e) => {
     const b = e.target.closest('[data-del]');
-    if (b) { L.pairs.splice(+b.dataset.del, 1); renderPairs(); simpanDrafLap(); }
+    if (b) { L.pairs.splice(+b.dataset.del, 1); renderPairs(); tulisSegar(); simpanDrafLap(); }
   };
   $('#fLap').oninput = () => { Object.assign(L, ambilForm($('#fLap'))); hitungForm3d(); simpanDrafLap(); };
   $('#fLap').onchange = (e) => {
     if (e.target.name === 'jenisDok') gantiDasarDokumen(L, e.target.value);
-    Object.assign(L, ambilForm($('#fLap'))); $('#infoSaksi2').textContent = infoPJ(L.saksi2Id); hitungForm3d(); simpanDrafLap();
+    Object.assign(L, ambilForm($('#fLap'))); $('#infoSaksi2').textContent = infoPJ(L.saksi2Id); hitungForm3d();
+    if (e.target.name === 'petugas2Id' || e.target.name === 'saksi2Id') tulisSegar();
+    simpanDrafLap();
   };
   $('#fLap').onclick = (e) => {
     const b = e.target.closest('[data-isi]');
@@ -1661,14 +1747,81 @@ function renderLapForm() {
     Object.assign(L, ambilForm($('#fLap')));
     simpanDrafLap();
   };
+  // petugas/saksi baru langsung dari form: tersimpan di Data Master lalu terpilih di kolomnya
+  const tambahOrang = (type, kolom) => formMaster(type, null, (row) => {
+    Object.assign(L, ambilForm($('#fLap')), { [kolom]: row.id });
+    tulisDrafLap(true);
+    const y = scrollY;
+    renderLapForm();
+    scrollTo(0, y);
+  });
+  $('#btnTambahPeg2').onclick = () => tambahOrang('pegawai', 'petugas2Id');
+  $('#btnTambahSaksi2').onclick = () => tambahOrang('penggunaJasa', 'saksi2Id');
+  tulisSegar();
   $('#btnLapSimpan').onclick = simpanLaporan;
 }
+
+// ------------------------------------------------------------------ data petugas & saksi terbaru dari Data Master
+// Petugas 1 & saksi 1 laporan diambil dari sounding, yang menyimpan salinan data saat sounding disimpan.
+// Bila golongan, jabatan, dsb. diubah di Data Master sesudahnya, laporan tetap memakai salinan lama sampai diperbarui di sini.
+const BEDA_PEG = [['nama', 'nama'], ['nip', 'NIP'], ['gol', 'golongan'], ['jabatan', 'jabatan']];
+const BEDA_PJ = [['nama', 'nama'], ['jabatan', 'jabatan']];
+const BEDA_PR = [['nama', 'nama'], ['npwp', 'NPWP'], ['nitku', 'NITKU'], ['alamat', 'alamat']];
+const segarPegawai = (lama) => { const p = lama?.id && byId(S.pegawai, lama.id); return p ? snapPegawai(p) : lama; };
+const segarPJ = (lama) => { const u = lama?.id && byId(S.penggunaJasa, lama.id); return u ? { id: u.id, nama: u.nama, jabatan: u.jabatan } : lama; };
+const segarPerusahaan = (lama) => {
+  const p = lama?.id && byId(S.perusahaan, lama.id);
+  return p ? { id: p.id, nama: p.nama, npwp: p.npwp, nitku: p.nitku || '', alamat: p.alamat } : lama;
+};
+/** Salinan sounding dengan petugas, pengguna jasa, dan perusahaan dari Data Master (bila datanya masih ada). */
+const soundingSegar = (s) => s && { ...s, pegawai: segarPegawai(s.pegawai), penggunaJasa: segarPJ(s.penggunaJasa), perusahaan: segarPerusahaan(s.perusahaan) };
+/** Kolom yang berbeda antara salinan lama dan data master: ["golongan", ...]. */
+const bedaKolom = (lama, baru, kolom) => (lama && baru ? kolom.filter(([k]) => String(lama[k] ?? '').trim() !== String(baru[k] ?? '').trim()).map(([, l]) => l) : []);
+/** Daftar perbedaan untuk laporan yang sedang diubah: [{ nama, kolom: [...] }]. */
+function bedaDataMaster(L) {
+  const out = []; const sudah = new Set();
+  const catat = (nama, kolom, kunci) => { if (kolom.length && !sudah.has(kunci)) { sudah.add(kunci); out.push({ nama, kolom }); } };
+  for (const p of L.pairs || []) {
+    for (const id of [p.awalId, p.akhirId]) {
+      const s = id && id !== '0' ? cariSounding(id) : null;
+      if (!s) continue;
+      catat(s.pegawai?.nama, bedaKolom(s.pegawai, segarPegawai(s.pegawai), BEDA_PEG), `g${s.pegawai?.id}`);
+      catat(s.penggunaJasa?.nama, bedaKolom(s.penggunaJasa, segarPJ(s.penggunaJasa), BEDA_PJ), `j${s.penggunaJasa?.id}`);
+      catat(s.perusahaan?.nama, bedaKolom(s.perusahaan, segarPerusahaan(s.perusahaan), BEDA_PR), `p${s.perusahaan?.id}`);
+    }
+  }
+  // petugas 2 & saksi 2 selalu diambil ulang dari Data Master saat disimpan; tetap diberitahukan agar tidak mengejutkan
+  if (L.id && L.petugas2?.id === L.petugas2Id) catat(L.petugas2.nama, bedaKolom(L.petugas2, segarPegawai(L.petugas2), BEDA_PEG), `g${L.petugas2.id}`);
+  if (L.id && L.saksi2?.id === L.saksi2Id) catat(L.saksi2.nama, bedaKolom(L.saksi2, segarPJ(L.saksi2), BEDA_PJ), `j${L.saksi2.id}`);
+  return out;
+}
+function tulisSegar() {
+  const slot = $('#slotSegar');
+  if (!slot) return;
+  const L = S.lap;
+  const beda = bedaDataMaster(L);
+  if (!beda.length) { slot.innerHTML = ''; return; }
+  slot.innerHTML = `<div class="card segar${L._segarkan ? ' aktif' : ''}">
+    <div class="card-title"><h3><i class="ik">${I.reset}</i>Data Master Sudah Berubah</h3></div>
+    <p class="small muted" style="margin:0 0 8px">Laporan ini masih memakai data saat sounding disimpan. Yang berbeda dengan Data Master:</p>
+    <ul class="small segar-daftar">${beda.map((b) => `<li><b data-tetap>${esc(b.nama || '-')}</b>: ${b.kolom.map((k) => `<span>${k}</span>`).join(', ')}</li>`).join('')}</ul>
+    <label class="switch" style="margin-top:10px"><span>Pakai data terbaru dari Data Master<br><span class="tiny muted">Diterapkan saat laporan disimpan, termasuk ke data sounding tangki yang dipakai.</span></span>
+      <input type="checkbox" id="swSegar" ${L._segarkan ? 'checked' : ''}><span class="track"></span></label></div>`;
+  $('#swSegar').onchange = (e) => { L._segarkan = e.target.checked; slot.firstElementChild.classList.toggle('aktif', L._segarkan); simpanDrafLap(); };
+}
+
+/** Petugas 2 / saksi 2 laporan yang masih dipilih tetapi sudah dihapus dari Data Master (tetap memakai salinan di laporan). */
+const arsipOrang = (L, k) => {
+  const id = L[`${k}Id`];
+  return !!id && L[k]?.id === id && !byId(k === 'petugas2' ? S.pegawai : S.penggunaJasa, id);
+};
 
 /** Nomor Form 3D yang lengkap paling sedikit sekian karakter (tanpa spasi). */
 const MIN_FORM3D = 23;
 const panjangForm3d = (v) => String(v || '').replace(/\s/g, '').length;
 /** Dasar dokumen BA-PCB: Form 3D (pemeriksaan sebelum PEB), PEB, atau PIB. Nomornya tetap di kolom form3d. */
 const JENIS_DOK = { '3d': 'Form 3D', peb: 'PEB', pib: 'PIB' };
+const CONTOH_NO_DOK = 'Cth: 123456 tanggal 18-12-2026';
 const jenisDok = (r) => (JENIS_DOK[r?.jenisDok] ? r.jenisDok : '3d');
 /** Tiap jenis dokumen punya isian sendiri selama form terbuka: pindah lalu kembali tidak menghapus yang sudah diketik. */
 function gantiDasarDokumen(L, baru) {
@@ -1678,12 +1831,20 @@ function gantiDasarDokumen(L, baru) {
   kolom.value = L._noDok[baru] ?? (baru === '3d' && k?.format3d ? k.format3d + new Date().getFullYear() : '');
   L.jenisDok = baru;
   $('#lblDok').textContent = `Nomor ${JENIS_DOK[baru]} *`;
+  hitungForm3d();
 }
 function hitungForm3d() {
   const el = $('#hintForm3d');
   if (!el) return;
-  if (jenisDok(S.lap) !== '3d') { el.textContent = 'Salin lengkap dari dokumennya.'; return; }
   const n = panjangForm3d(S.lap.form3d);
+  const kolom = $('#fLap')?.elements.form3d;
+  if (jenisDok(S.lap) !== '3d') {
+    // PEB/PIB: nomor pendaftaran 6 angka beserta tanggal daftarnya (salin dari dokumen; bukan nomor aju)
+    if (kolom) kolom.placeholder = CONTOH_NO_DOK;
+    el.textContent = n ? `${n} karakter · nomor pendaftaran 6 angka beserta tanggalnya` : 'Nomor pendaftaran 6 angka beserta tanggalnya, salin dari dokumen';
+    return;
+  }
+  if (kolom) kolom.placeholder = '';
   el.textContent = n >= MIN_FORM3D ? `${n} karakter` : `${n} dari minimal ${MIN_FORM3D} karakter`;
 }
 
@@ -1726,11 +1887,30 @@ async function simpanLaporan() {
   if (dup) warn.push(`Nomor BA-PFP ${L.noBaPfp} sudah dipakai laporan lain.`);
   if (warn.length && !(await confirmBox(`${warn.join(' ')} Tetap simpan?`, { ok: 'Tetap Simpan' }))) return;
   if (!(await mintaPin(L.id ? 'menyimpan perubahan laporan BA' : 'membuat laporan BA'))) return;
+  // petugas/saksi/perusahaan terbaru dari Data Master: sounding tangki ikut diperbarui agar Laporan Hitung sama dengan BA
+  if (L._segarkan) {
+    for (const p of pairs) {
+      for (const k of ['a', 'b']) {
+        if (!p[k]) continue;
+        const baru = soundingSegar(p[k]);
+        if (JSON.stringify(baru) === JSON.stringify(p[k])) continue;
+        if (byId(S.sounding, baru.id)) {
+          baru.updatedAt = Date.now();
+          await tandaiBilaBerubah(baru, jsonLaporan(dataSounding(baru)), 'Data petugas atau saksi diperbarui dari Data Master');
+          await db.put('sounding', baru);
+        }
+        p[k] = baru;
+      }
+    }
+  }
 
   const prev = L.id ? byId(S.laporan, L.id) : null;
   const ref = pairs[0].a || pairs[0].b;
   const p2 = byId(S.pegawai, L.petugas2Id);
   const sk2 = byId(S.penggunaJasa, L.saksi2Id);
+  // sudah dihapus dari Data Master tetapi masih dipilih: pakai salinan lama, jangan hilang diam-diam
+  const p2Snap = p2 ? snapPegawai(p2) : arsipOrang(L, 'petugas2') ? L.petugas2 : null;
+  const sk2Snap = sk2 ? { id: sk2.id, nama: sk2.nama, jabatan: sk2.jabatan, perusahaan: byId(S.perusahaan, sk2.perusahaanId)?.nama || '' } : arsipOrang(L, 'saksi2') ? L.saksi2 : null;
   const rec = {
     id: L.id || uid(),
     createdAt: prev?.createdAt || Date.now(),
@@ -1748,8 +1928,8 @@ async function simpanLaporan() {
     noBaPcb: terkunci ? (prev?.noBaPcb || '') : L.noBaPcb.toUpperCase(), tglBaPcb: L.tglBaPcb, form3d: L.form3d.trim().toUpperCase(),
     ...(jenisDok(L) === '3d' ? {} : { jenisDok: jenisDok(L) }),
     noInstruksi: String(L.noInstruksi || '').trim().toUpperCase(),
-    petugas2: p2 ? snapPegawai(p2) : null,
-    saksi2: sk2 ? { id: sk2.id, nama: sk2.nama, jabatan: sk2.jabatan, perusahaan: byId(S.perusahaan, sk2.perusahaanId)?.nama || '' } : null,
+    petugas2: p2Snap,
+    saksi2: sk2Snap,
     kantor: ref?.kantor || snapKantor(kantorProfil()),
   };
   if (terkunci) rec.penomoran = penomoranBaru(prev?.penomoran, rec);
@@ -2372,7 +2552,10 @@ function formMaster(type, row, onSaved) {
     foot: `<button class="btn ghost" data-close id="btnMBatal">Batal</button><button class="btn" id="btnMSave">${I.save} Simpan</button>`,
     onMount: (el, close) => {
       if (draf) {
-        $('.sheet-body', el).insertAdjacentHTML('afterbegin', `<div class="alert info" style="margin:0 0 10px">${I.info}<span>Melanjutkan isian yang belum disimpan.</span></div>`);
+        $('.sheet-body', el).insertAdjacentHTML('afterbegin', `<div class="alert info draf-lanjut" style="margin:0 0 10px">${I.info}<span>Melanjutkan isian yang belum disimpan.</span>
+          <button type="button" class="btn sm ghost" id="btnMKosong">${I.reset} ${row ? 'Kembalikan' : 'Kosongkan'}</button></div>`);
+        // draf dibuang: form dibuka ulang dengan isian awal (kosong, atau data tersimpan bila sedang mengubah)
+        $('#btnMKosong', el).onclick = () => { localStorage.removeItem(drafKey); close(); formMaster(type, row, onSaved); };
       }
       const simpanDraf = debounce(() => {
         try { localStorage.setItem(drafKey, JSON.stringify(ambilForm($('#fMaster', el)))); } catch { /* penuh */ }
@@ -2414,7 +2597,7 @@ function formMaster(type, row, onSaved) {
 /** Tautan ke halaman verifikasi (lihat.html), yang bisa dipakai tanpa akun. */
 const htmlCekKeaslian = (ket) => `<a class="card pd-link pd-utama" href="lihat.html"><i class="ik">${I.perisai}</i><span><b>Cek Keaslian Dokumen</b><br><span class="small muted">${ket}</span></span>${I.chevron}</a>`;
 const htmlPilihBahasa = () => `<div class="seg" id="segBahasa" role="group" aria-label="Bahasa">${BAHASA.map(([v, l]) => `<button type="button" data-v="${v}" lang="${v}" class="${bahasa() === v ? 'active' : ''}">${l}</button>`).join('')}</div>`;
-const gantiBahasa = async (v) => { setBahasa(v); await db.kvSet('bahasa', v); };
+const gantiBahasa = async (v) => { await transisi(() => { setBahasa(v); aturPil(); }); await db.kvSet('bahasa', v); };
 
 // ------------------------------------------------------------------ cadangan
 // Selain data utama (db.exportAll): isian yang belum disimpan & kebiasaan di perangkat ini.
@@ -2547,6 +2730,7 @@ function renderSetelan() {
           <li><b>5 desimal</b>: faktor koreksi dinding tangki (CTSh) pada API MPMS 12.1.1.</li>
           <li><b>Non-API</b> (0,1 mm, 1 °C, tidak dibulatkan): belum ditemukan dasarnya di API MPMS. Pilih hanya bila kantor atau kontrak memintanya.</li>
         </ul></details>
+      <details class="help" style="margin-top:4px"><summary>Contoh pembulatan tahap demi tahap</summary><div id="isiContohBulat">${htmlContohBulat(st.opts)}</div></details>
       <p class="tiny muted" style="margin:10px 2px 0">Tinggi dibaca 1 mm dan suhu 0,1 °C. Faktor koreksi tangki 5 desimal (CTSh, API MPMS 12.1.1). Volume liter 3 desimal, volume KL dan massa MT 3 desimal (= 1 liter dan 1 kg), KGM bilangan bulat. Setiap tahap dibulatkan satu kali saja (angka 5 ke atas dibulatkan naik, di bawah 5 dibulatkan turun), lalu nilai yang sudah dibulatkan dipakai di tahap berikutnya. Perubahan hanya berlaku untuk perhitungan baru; sounding yang sudah tersimpan tidak berubah.</p>
     </div>
 
@@ -2627,10 +2811,10 @@ function renderSetelan() {
       aturPil();
     };
   };
-  segVal('#segDT', (v) => saveSettings({ opts: { ...S.settings.opts, desTinggi: +v } }));
-  segVal('#segDS', (v) => saveSettings({ opts: { ...S.settings.opts, desSuhu: +v } }));
-  segVal('#segDF', (v) => saveSettings({ opts: { ...S.settings.opts, desFaktor: +v < 0 ? null : +v } }));
-  segVal('#segTheme', async (v) => { await saveSettings({ theme: v }); applyTheme(); });
+  segVal('#segDT', async (v) => { await saveSettings({ opts: { ...S.settings.opts, desTinggi: +v } }); $('#isiContohBulat').innerHTML = htmlContohBulat(S.settings.opts); });
+  segVal('#segDS', async (v) => { await saveSettings({ opts: { ...S.settings.opts, desSuhu: +v } }); $('#isiContohBulat').innerHTML = htmlContohBulat(S.settings.opts); });
+  segVal('#segDF', async (v) => { await saveSettings({ opts: { ...S.settings.opts, desFaktor: +v < 0 ? null : +v } }); $('#isiContohBulat').innerHTML = htmlContohBulat(S.settings.opts); });
+  segVal('#segTheme', async (v) => { await saveSettings({ theme: v }); await transisi(applyTheme, { gaya: 'tema', asal: $(`#segTheme [data-v="${v}"]`) }); });
   segVal('#segBahasa', gantiBahasa);
   pasangCekUpdate();
   $('#swJenis').onchange = (e) => saveSettings({ jenisBarangDiBa: e.target.checked });
@@ -2743,26 +2927,74 @@ function infoTeknis() {
   return [`Versi SMARTS: ${APP_VERSION}`, `Perangkat: ${sync.namaPerangkat()}`, `Terpasang: ${isStandalone() ? 'ya' : 'tidak (browser)'}`,
     `Layar: ${innerWidth}×${innerHeight}`, `Bahasa: ${bahasa()}`, `Online: ${navigator.onLine ? 'ya' : 'tidak'}`].join('\n');
 }
-function bukaMasukan() {
-  let jenis = 'saran';
+/**
+ * Perkecil foto untuk lampiran: JPEG, sisi terpanjang paling banyak 1600 px (diturunkan lagi bila masih besar).
+ * Mengembalikan { nama, data: base64 tanpa awalan, url: pratinjau }.
+ */
+async function kecilkanFoto(file) {
+  let gbr;
+  try { gbr = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch {
+    gbr = await new Promise((ok, gagal) => { const im = new Image(); im.onload = () => ok(im); im.onerror = gagal; im.src = URL.createObjectURL(file); });
+  }
+  const w0 = gbr.width; const h0 = gbr.height;
+  for (const [maks, mutu] of [[1600, 0.8], [1280, 0.7], [1024, 0.6]]) {
+    const k = Math.min(1, maks / Math.max(w0, h0));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(w0 * k); cv.height = Math.round(h0 * k);
+    cv.getContext('2d').drawImage(gbr, 0, 0, cv.width, cv.height);
+    const url = cv.toDataURL('image/jpeg', mutu);
+    const data = url.slice(url.indexOf(',') + 1);
+    if (data.length < 1.3e6 || maks === 1024) return { nama: file.name || 'foto.jpg', data, url };
+  }
+  return null;
+}
+const MAKS_FOTO_MASUKAN = 3;
+/** Catatan kecil di Kalkulator & Panduan: kemungkinan keliru dan jalan melaporkannya. */
+const htmlCatatanKeliru = (awal) => `<p class="catatan-keliru">${I.info}<span><span>${awal}</span> <span>Menemukan rumus, pembulatan, atau penjelasan yang salah?</span>
+  <button type="button" class="link-btn" id="btnLaporKeliru">Laporkan</button></span></p>`;
+
+function bukaMasukan(awal = 'saran') {
+  let jenis = JENIS_MASUKAN.some(([v]) => v === awal) ? awal : 'saran';
+  const foto = [];
+  const bisaServer = sync.aktif() && !!S.akun?.uid;
   sheet({
     title: 'Masukan & Lapor Bug',
     body: `<div id="mkMsg" role="alert"></div>
       <div class="seg" id="segMasukan" role="group" aria-label="Jenis masukan">${JENIS_MASUKAN.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === jenis ? 'active' : ''}">${l}</button>`).join('')}</div>
       <div class="field" style="margin-top:12px"><label for="mkJudul">Judul singkat</label><input class="input" id="mkJudul" maxlength="120" placeholder="Cth: Tombol simpan tidak bisa diketuk"></div>
       <div class="field" style="margin-top:10px"><label for="mkIsi">Isi</label><textarea class="input" id="mkIsi" rows="6" maxlength="4000" placeholder="Ceritakan saran Anda, atau langkah sampai masalah muncul."></textarea></div>
+      <div class="field" style="margin-top:10px"><span class="label">Foto atau tangkapan layar <small class="opsional">opsional, maks. 3</small></span>
+        <div class="mk-foto" id="mkFoto"></div>
+        <label class="btn sm ghost" for="mkFile" id="mkTambahFoto" style="align-self:flex-start">${I.plus} Lampirkan foto</label>
+        <input type="file" id="mkFile" accept="image/*" multiple class="hidden"></div>
       <label class="switch" style="margin-top:12px"><span>Sertakan info perangkat<br><span class="tiny muted">Versi aplikasi, jenis HP dan browser, ukuran layar. Membantu menelusuri bug.</span></span>
         <input type="checkbox" id="mkInfo" checked><span class="track"></span></label>
       <div class="grid" style="margin-top:14px">
-        <button type="button" class="btn" id="mkEmail">${I.pesan} Kirim lewat Email</button>
+        ${bisaServer ? `<button type="button" class="btn" id="mkKirim">${I.pesan} Kirim</button>` : ''}
+        <button type="button" class="btn${bisaServer ? ' ghost' : ''}" id="mkEmail">${I.pesan} Kirim lewat Email</button>
         <button type="button" class="btn ghost" id="mkGithub">${I.share} Kirim ke GitHub</button>
         <button type="button" class="btn ghost sm" id="mkSalin">${I.copy} Salin teks</button>
       </div>
-      <p class="tiny muted" style="margin:10px 2px 0"><b>Email</b> membuka aplikasi email Anda dengan pesan siap kirim ke ${EMAIL_PENGEMBANG}. <b>GitHub</b> membutuhkan akun GitHub dan laporannya terlihat publik, jadi jangan tulis data pribadi atau data perusahaan. Bila keduanya tidak bisa, salin teksnya lalu kirim lewat aplikasi lain.</p>`,
-    onMount: (el) => {
+      <p class="tiny muted" style="margin:10px 2px 0">${bisaServer ? '<b>Kirim</b> mengirim pesan beserta fotonya langsung ke pengembang (butuh internet); balasan dikirim ke email akun Anda. ' : ''}<b>Email</b> membuka aplikasi email Anda dengan pesan siap kirim ke ${EMAIL_MASUKAN}; foto dilampirkan sendiri di aplikasi email. <b>GitHub</b> membutuhkan akun GitHub dan laporannya terlihat publik, jadi jangan tulis data pribadi atau data perusahaan. Bila semuanya tidak bisa, salin teksnya lalu kirim lewat aplikasi lain.</p>`,
+    onMount: (el, close) => {
       const q = (id) => $('#' + id, el);
       const pesan = pesanLembar(q('mkMsg'));
       aturPil();
+      if (jenis === 'bug') q('mkIsi').placeholder = 'Langkah sampai masalah muncul, apa yang terjadi, dan apa yang seharusnya terjadi.';
+      const tulisFoto = () => {
+        q('mkFoto').innerHTML = foto.map((f, i) => `<figure><img src="${f.url}" alt="Foto ${i + 1}"><button type="button" class="mk-hapus" data-hapus="${i}" aria-label="Hapus foto ${i + 1}">${I.x}</button></figure>`).join('');
+        q('mkTambahFoto').classList.toggle('hidden', foto.length >= MAKS_FOTO_MASUKAN);
+      };
+      q('mkFoto').onclick = (e) => { const b = e.target.closest('[data-hapus]'); if (b) { foto.splice(+b.dataset.hapus, 1); tulisFoto(); } };
+      q('mkFile').onchange = async (e) => {
+        const daftar = [...e.target.files].filter((f) => f.type.startsWith('image/'));
+        e.target.value = '';
+        if (foto.length + daftar.length > MAKS_FOTO_MASUKAN) pesan(`Paling banyak ${MAKS_FOTO_MASUKAN} foto.`);
+        for (const f of daftar.slice(0, MAKS_FOTO_MASUKAN - foto.length)) {
+          try { const k = await kecilkanFoto(f); if (k) foto.push(k); } catch { pesan('Foto tidak dapat dibaca. Pilih foto lain.'); }
+        }
+        tulisFoto();
+      };
       q('segMasukan').onclick = (e) => {
         const b = e.target.closest('button[data-v]');
         if (!b) return;
@@ -2777,13 +3009,32 @@ function bukaMasukan() {
         const isi = q('mkIsi').value.trim();
         if (!isi) { pesan('Isi masukan wajib diisi.'); q('mkIsi').focus(); return null; }
         pesan('');
-        return { judul: `[${label()}] ${judul || isi.split('\n')[0].slice(0, 60)}`, isi, info: q('mkInfo').checked ? infoTeknis() : '' };
+        return { judul: `[${label()}] ${judul || isi.split('\n')[0].slice(0, 60)}`, judulAsli: judul, isi, info: q('mkInfo').checked ? infoTeknis() : '' };
       };
+      q('mkKirim')?.addEventListener('click', async () => {
+        const m = siapkan();
+        if (!m) return;
+        if (!navigator.onLine) { pesan('Butuh koneksi internet.'); return; }
+        const b = q('mkKirim');
+        b.disabled = true; b.textContent = tr('Mengirim…');
+        try {
+          await sync.kirimMasukan({ jenis, judul: m.judulAsli, isi: m.isi, info: m.info, foto: foto.map(({ nama, data }) => ({ nama, data })) });
+          close();
+          toast('Terima kasih, masukan terkirim', 'ok');
+        } catch (e) {
+          console.warn(e);
+          const kode = String(e?.code || '').replace('functions/', '');
+          pesan(['resource-exhausted', 'invalid-argument', 'failed-precondition'].includes(kode) && e.message ? e.message
+            : 'Belum bisa mengirim langsung. Pakai Kirim lewat Email, lalu lampirkan fotonya di aplikasi email.');
+          b.disabled = false; b.innerHTML = `${I.pesan} ${tr('Kirim')}`;
+        }
+      });
       q('mkEmail').onclick = () => {
         const m = siapkan();
         if (!m) return;
-        const badan = `${m.isi}\n\n${m.info ? `---\n${m.info}\n` : ''}${S.akun?.email ? `Akun: ${S.akun.email}\n` : ''}`;
-        location.href = `mailto:${EMAIL_PENGEMBANG}?subject=${encodeURIComponent(`SMARTS ${m.judul}`)}&body=${encodeURIComponent(badan)}`;
+        const badan = `${m.isi}\n\n${foto.length ? `(${foto.length} foto saya lampirkan)\n\n` : ''}${m.info ? `---\n${m.info}\n` : ''}${S.akun?.email ? `Akun: ${S.akun.email}\n` : ''}`;
+        if (foto.length) toast('Lampirkan fotonya di aplikasi email sebelum mengirim');
+        location.href = `mailto:${EMAIL_MASUKAN}?subject=${encodeURIComponent(`SMARTS ${m.judul}`)}&body=${encodeURIComponent(badan)}`;
       };
       q('mkGithub').onclick = () => {
         const m = siapkan();
@@ -2796,7 +3047,7 @@ function bukaMasukan() {
         const m = siapkan();
         if (!m) return;
         try {
-          await navigator.clipboard.writeText(`Kepada: ${EMAIL_PENGEMBANG}\n${m.judul}\n\n${m.isi}${m.info ? `\n\n---\n${m.info}` : ''}`);
+          await navigator.clipboard.writeText(`Kepada: ${EMAIL_MASUKAN}\n${m.judul}\n\n${m.isi}${m.info ? `\n\n---\n${m.info}` : ''}`);
           toast('Teks disalin', 'ok');
         } catch { pesan('Teks tidak dapat disalin di browser ini.'); }
       };
@@ -2947,7 +3198,8 @@ function renderPanduan() {
   setTopbar('Panduan', 'Sounding & cara memakai aplikasi', S.view === 'panduan' ? `<button class="icon-btn" id="btnBack" aria-label="Kembali">${I.back}</button>` : '');
   main().innerHTML = `<div class="seg" id="segPanduan" role="tablist" aria-label="Bagian panduan" style="margin-bottom:12px">
       ${SUB_PANDUAN.map(([k, l]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === S.panduanTab}" class="${k === S.panduanTab ? 'active' : ''}">${l}</button>`).join('')}
-    </div><div id="isiPanduan"></div>`;
+    </div><div id="isiPanduan"></div>${htmlCatatanKeliru('Panduan, istilah, dan latihan disusun untuk belajar dan bisa saja keliru atau tertinggal dari peraturan terbaru.')}`;
+  $('#btnLaporKeliru').onclick = () => bukaMasukan('bug');
   $('#segPanduan').onclick = (e) => {
     const b = e.target.closest('button[data-t]');
     if (!b || b.dataset.t === S.panduanTab) return;

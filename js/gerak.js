@@ -2,6 +2,27 @@
 // Semua efek mati bila perangkat memilih "kurangi gerakan".
 const tenang = matchMedia('(prefers-reduced-motion: reduce)');
 
+// ------------------------------------------------------------------ transisi seluruh layar
+/**
+ * Ubah tampilan dengan View Transitions API: layar lama memudar ke layar baru, bukan berganti mendadak.
+ * gaya 'pudar' (ganti bahasa, tampilan ringkas) atau 'tema' (lingkaran menyebar dari elemen asal).
+ * Browser tanpa dukungan atau "kurangi gerakan": langsung berubah.
+ */
+export function transisi(ubah, { gaya = 'pudar', asal = null } = {}) {
+  if (tenang.matches || !document.startViewTransition || document.visibilityState !== 'visible') { ubah(); return Promise.resolve(); }
+  const root = document.documentElement;
+  root.dataset.vt = gaya;
+  if (asal) {
+    const r = asal.getBoundingClientRect();
+    root.style.setProperty('--vt-x', `${r.left + r.width / 2}px`);
+    root.style.setProperty('--vt-y', `${r.top + r.height / 2}px`);
+  }
+  let t;
+  try { t = document.startViewTransition(ubah); } catch { delete root.dataset.vt; ubah(); return Promise.resolve(); }
+  t.finished.finally(() => { if (root.dataset.vt === gaya) delete root.dataset.vt; });
+  return t.updateCallbackDone.catch(() => {});
+}
+
 // ------------------------------------------------------------------ kapsul bilah segmen
 const letak = new Map(); // id bilah -> letak kapsul terakhir, agar tetap bergeser walau bilahnya digambar ulang
 /** Letakkan kapsul di belakang pilihan aktif pada semua .seg ber-id (lihat .seg.berpil di app.css). */

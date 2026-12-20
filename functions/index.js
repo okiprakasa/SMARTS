@@ -20,14 +20,15 @@ const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2');
 const { defineSecret } = require('firebase-functions/params');
 const functionsV1 = require('firebase-functions/v1');
-const admin = require('firebase-admin');
+const { initializeApp } = require('firebase-admin/app');
+const { getFirestore, FieldValue, Timestamp } = require('firebase-admin/firestore');
+const { getAuth } = require('firebase-admin/auth');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 
-admin.initializeApp();
-const db = admin.firestore();
-const auth = admin.auth();
-const { FieldValue, Timestamp } = admin.firestore;
+initializeApp();
+const db = getFirestore();
+const auth = getAuth();
 
 /**
  * Pembungkus fungsi panggilan: galat yang tidak terduga dicatat di log lalu dijawab dengan pesan umum,

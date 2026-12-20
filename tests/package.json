@@ -1,0 +1,15 @@
+{
+  "name": "smarts-uji",
+  "private": true,
+  "description": "Alat uji SMARTS (tidak ikut terpasang di aplikasi). Jalankan dari folder repo: npm --prefix tests install, lalu npm --prefix tests test",
+  "type": "module",
+  "scripts": {
+    "test": "node cek-modul.mjs && node e2e.mjs",
+    "modul": "node cek-modul.mjs",
+    "e2e": "node e2e.mjs"
+  },
+  "devDependencies": {
+    "acorn": "8.19.2",
+    "playwright-core": "1.66.1"
+  }
+}

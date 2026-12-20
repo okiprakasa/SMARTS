@@ -78,12 +78,26 @@ Setiap tahap dibulatkan **satu kali** (angka 5 ke atas naik, di bawah 5 turun; b
 
 ## Pengujian
 
-Buka `tests/index.html` di browser (melalui server lokal di atas) — semua uji harus *lulus*.
+Semua uji berjalan otomatis di GitHub Actions (`.github/workflows/uji.yml`) setiap push ke `main`. Untuk menjalankannya sendiri (butuh Node 22 dan Google Chrome):
+
+```bash
+npm --prefix tests install
+npm --prefix tests test
+```
+
+- `tests/cek-modul.mjs`: setiap impor antarmodul cocok dengan ekspornya, dan setiap berkas JS terdaftar di `ASSETS` sw.js.
+- `tests/cek-riwayat.mjs`: versi app.js, sw.js, dan riwayat sama; jumlah poin riwayat ID/EN/ZH sama.
+- `tests/e2e.mjs`: di Chrome tanpa tampilan, menjalankan `tests/index.html` (uji perhitungan), login, simpan sounding, cetak Laporan Hitung, buat dan cetak Laporan BA, Cek Kode, ganti bahasa, dan offline. Bila gagal, isi `SIMPAN_LAYAR=folder` untuk menyimpan tangkapan layar.
+- `functions/uji.js` (`npm --prefix functions test`): Cloud Functions menolak permintaan yang salah sebelum menyentuh database atau email.
+
+`tests/index.html` juga bisa dibuka langsung di browser melalui server lokal.
 
 ## Peta kode
 
 > **Baca bagian ini dulu sebelum membuka kode.** Cari fungsinya dengan `grep -n "^function nama\|^async function nama" js/app.js`, lalu
-> baca bagian itu saja (`sed -n 'a,bp'`). Jangan membaca utuh `js/app.js` (±3.800 baris) dan `js/kamus.js` (±1.400 baris panjang).
+> baca bagian itu saja (`sed -n 'a,bp'`). Jangan membaca utuh `js/app.js` (±3.100 baris) dan `js/kamus.js` (±1.700 baris panjang).
+> Fitur yang jarang dipakai ada di `js/fitur-*.js` dan dimuat saat dibuka pertama kali lewat `fitur(nama)` di app.js; app.js hanya
+> menyimpan pembungkus tipis bernama sama (`export function renderSetelan(...a) { return fitur('setelan').then(...) }`).
 > Daftar semua bagian: `grep -nE "^// [-=]{5,}" js/app.js`.
 
 Tanpa proses build dan tanpa pustaka luar (kecuali Firebase dari gstatic): modul ES biasa. CSP melarang skrip di dalam HTML.
@@ -99,22 +113,24 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Kalkulator | app.js `renderHitung`, `updateCalc`, `bukaSimpanSounding`, `simpanSounding`; rumus di calc.js |
 | Tampilan ringkas Kalkulator | `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
 | Kartu & daftar Sounding / Laporan BA | app.js `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
-| Data Master (petugas, tangki, perusahaan, pengguna jasa) | app.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
-| Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB | app.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan` |
-| Nomor BA | app.js `nomorBerikut`, `catatNomor`, `penomoranBaru`; kode kantor di seed.js |
+| Data Master (petugas, tangki, perusahaan, pengguna jasa) | fitur-master.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
+| Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB, Sinkronkan | fitur-ba.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan`, `sinkronBa`, `sinkronSounding` |
+| Nomor BA | fitur-ba.js `penomoranBaru`; app.js `nomorBerikut`, `catatNomor`; kode kantor di seed.js |
 | PDF & nama file PDF | reports.js `pdfLaporanHitung`, `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi` |
-| Panduan / Istilah / Latihan | app.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (rumus di bagian 6), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), asisten.js (`KB`) |
+| Panduan / Istilah / Latihan | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (rumus di bagian 6), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), asisten.js (`KB`) |
 | Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`): cek tautan & status sebelum mengubahnya; salinan PDF di `peraturan/` |
 | Pilih kantor, bilah A–Z | app.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
 | Density & keterangan kolom rawan | app.js `calcInput`, `tulisBacaan`; bantuan.js `koreksiDensity` |
 | Keluar akun | app.js `keluarAkun`, `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
 | Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
-| Setelan, Info, Cek Update | app.js `renderSetelan`, `pasangCekUpdate`, `daftarSW` |
+| Setelan, Info, Cek Update | fitur-setelan.js `renderSetelan`, `htmlProfil`; app.js `pasangCekUpdate`, `daftarSW` |
+| Riwayat Pembaruan, Masukan & Lapor Bug | fitur-info.js `bukaRiwayat`, `bukaMasukan` |
+| PIN, sidik jari, ganti/reset password, Perangkat & Sesi | fitur-akun.js `formPin`, `aturBiometrik`, `formGantiPassword`, `formResetPassword`, `formPerangkat` |
 | Jenis akun Pegawai / Umum | app.js `umum()` (bagian yang disembunyikan), `urutTab`, `KARTU_JENIS`, `cekJenis`; penegaknya `pegawai()` di firestore.rules; sync.js `emailDinas`, `mulai` |
 | Login Google (khusus Umum) | sync.js `masukGoogle` (menolak email dinas), `konfirmasiAkun`; app.js `mulaiGoogle`, `saranGoogle`; butuh `apis.google.com` & `frame-src` di CSP index.html |
-| Verifikasi email & lupa password (kode) | app.js `renderVerifikasi`, `formResetPassword`; server functions/index.js |
-| Login, persetujuan, disclaimer | app.js `renderLogin`, `htmlFormAuth`, `bukaKebijakan`, `renderSetujuUlang`, `catatSetuju`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah agar disetujui ulang) |
+| Verifikasi email & lupa password (kode) | fitur-masuk.js `renderVerifikasi`; fitur-akun.js `formResetPassword`; server functions/index.js |
+| Login, persetujuan, onboarding, disclaimer | fitur-masuk.js `renderLogin`, `htmlFormAuth`, `renderSetujuUlang`, `renderOnboarding`; app.js `bukaKebijakan`, `catatSetuju`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah agar disetujui ulang) |
 | Identitas akun (nama & NIP terkunci) | identitas.js; app.js `terapkanIdentitas`, `kunciIdentitas`, `terimaIdentitas`, `tanyaIdentitas`, `milikAkun`; server `meta/identitas` |
 | Sinkronisasi & data tertunda | sync.js; app.js `prosesServer`, `dataTertunda`, `renderSinkronBar` |
 | Nama & kode kantor | seed.js `KANTOR_AWAL`, `namaUnit` (pola: daerah · jenis kantor) |
@@ -129,18 +145,20 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 - **Lebar layar memakai kelas** `maks-420`, `min-520`, `tinggi-840`, … pada `<html>` (lebar.js), bukan media query.
 - **Tombol Kembali**: kedalaman riwayat = jumlah pop-up + `S.view` + (menu bukan Hitung). Lapisan baru cukup memakai `sheet()` atau `S.view`; `sinkronKembali()` mengurus sisanya.
 - **Tinggi layar di CSS**: pakai `var(--tinggi-layar, 100vh)`, jangan `100vh` saja; pada "Situs desktop" satuan `vh` membesar ±2,6 kali dan menyisakan ruang kosong.
-- Berkas JS baru harus masuk `ASSETS` di `sw.js`.
+- Berkas JS baru harus masuk `ASSETS` di `sw.js` (diperiksa `tests/cek-modul.mjs`).
+- **Label isian**: `<div class="field"><label>Judul</label><input>` disambungkan otomatis (`sambungLabel` di app.js). Untuk grup radio atau isian dalam pembungkus lain, beri `for`/`aria-label` sendiri.
+- Model keamanan dan batasannya ada di `KEAMANAN.md`.
 
 ### Menguji
 
-1. `python3 -m http.server 8080`, lalu buka `/tests/index.html`: semua harus lulus.
+1. `npm --prefix tests test` (lihat Pengujian), atau `python3 -m http.server 8080` lalu buka `/tests/index.html`.
 2. Uji tampilan di ukuran HP (375 × 812), terang dan gelap. Di localhost tersedia `window.__app` untuk melompati login: `__app.lanjutApp()`, `__app.go('data')`, `__app.renderLogin()`, `__app.db.put(…)`.
 3. Perubahan tidak tampak? Service worker masih memakai salinan lama: hapus registrasi dan cache-nya, lalu muat ulang.
 
 ### Merilis
 
 1. Naikkan `APP_VERSION` (js/app.js) dan `VERSION` (sw.js) ke angka yang sama.
-2. Tambah entri paling atas di js/riwayat.js. Perbarui bagian ini bila strukturnya berubah.
+2. Tambah entri paling atas di js/riwayat.js, beserta terjemahan dengan jumlah poin yang sama di riwayat-en.js dan riwayat-zh.js. Perbarui bagian ini bila strukturnya berubah.
 3. Commit `vX.Y.Z: ringkasan perubahan`, lalu push ke `main` (GitHub Pages menayangkannya otomatis).
 
 ## Struktur
@@ -150,7 +168,8 @@ index.html            kerangka aplikasi
 manifest.webmanifest  manifest PWA
 sw.js                 service worker (cache offline)
 css/app.css           tampilan (terang/gelap)
-js/app.js             antarmuka & alur kerja
+js/app.js             antarmuka inti: kalkulator, daftar data, PDF, navigasi, pemuat fitur
+js/fitur-*.js         fitur yang dimuat saat dibuka: masuk (login/onboarding), akun, setelan, info, panduan, master, ba
 js/calc.js            perhitungan sounding
 js/util.js            pembulatan, format angka/tanggal, NIP/NPWP, terbilang
 js/reports.js         tata letak 3 dokumen PDF
@@ -187,4 +206,7 @@ js/firebase-config.js konfigurasi Firebase (null = tanpa login)
 firestore.rules       aturan keamanan Firestore
 FIREBASE.md           langkah menyiapkan Firebase
 tests/index.html      uji otomatis perhitungan
+tests/*.mjs           uji modul, riwayat, dan alur utama di Chrome (lihat Pengujian)
+functions/            Cloud Functions (kode verifikasi email, reset password, Masukan); uji di functions/uji.js
+KEAMANAN.md           model keamanan dan batasannya
 ```

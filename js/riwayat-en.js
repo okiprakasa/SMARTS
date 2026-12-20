@@ -1,6 +1,14 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.11.0': [
+    "Calculator: the Table Method choice (Interpolation/Fraction) moved to step 3 Calibration Table Data, right above the fields it affects. When the method changes, the field that switches (next Calibration Table or Fraction Table) is briefly highlighted so the change is visible.",
+    "The app opens lighter: rarely used menus (Master Data, BA Reports, Guide, Settings, account, sign-in) now load separately the first time they are opened. Code loaded at start dropped from about 800 KB to 420 KB. All menus still work offline.",
+    "Accessibility: every field title is now linked to its field, so screen readers announce the field name and tapping the title focuses the field. The search box in the Data menu has a label, and the method choice is announced as a choice.",
+    "Colour contrast raised for easier reading in bright sunlight: green notices, grey hint text and the dark-theme green now meet the WCAG AA readability standard.",
+    "Server security: the Cloud Functions libraries are updated to the latest version, and the email library is updated to close several published vulnerabilities.",
+    "Automated tests: every update is now tested automatically in Chrome, from 160 calculation tests, sign-in, saving a sounding, printing the Calculation Report, creating and printing a BA Report, Code Check and switching language to offline use, plus tests that the server rejects invalid input.",
+  ],
   '3.10.0': [
     "Settings › Devices & Sessions: each other device now has a Sign out button, so you can sign out one device without signing out all of them. That device signs out and its data is erased once it is online. For a lost or stolen phone, still use Sign out the others and change your password.",
     "Document Authenticity Check is renamed Check Document Code, and the result now reads \"Registered in SMARTS — data matches\". A note always appears below the result: the QR and check code only confirm the document was made with SMARTS and its content is unchanged; the document only becomes official when signed by a Customs and Excise official or another authorised official, and the QR does not replace a signature, seal or stamp. The caption beside the QR in PDFs and the Calculation Report footer were updated too.",

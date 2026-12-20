@@ -1,0 +1,58 @@
+// Pemeriksaan statis semua modul js/: setiap nama yang diimpor dari berkas lokal benar-benar diekspor berkas itu,
+// tidak ada nama yang diimpor dua kali, dan setiap berkas yang dimuat terdaftar di ASSETS sw.js (agar tetap jalan offline).
+// Jalankan: node tests/cek-modul.mjs   (butuh paket acorn: npm i --no-save acorn)
+import * as acorn from 'acorn';
+import { readFileSync, readdirSync } from 'fs';
+import { dirname, join, relative, resolve } from 'path';
+import { fileURLToPath } from 'url';
+
+const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const JS = join(AKAR, 'js');
+const galat = [];
+const pohon = new Map();
+const baca = (f) => {
+  if (!pohon.has(f)) pohon.set(f, acorn.parse(readFileSync(f, 'utf8'), { ecmaVersion: 'latest', sourceType: 'module' }));
+  return pohon.get(f);
+};
+function ekspor(f) {
+  const nama = new Set();
+  for (const n of baca(f).body) {
+    if (n.type === 'ExportNamedDeclaration') {
+      const d = n.declaration;
+      if (d?.id) nama.add(d.id.name);
+      if (d?.declarations) d.declarations.forEach((v) => v.id.type === 'Identifier' && nama.add(v.id.name));
+      n.specifiers.forEach((s) => nama.add(s.exported.name));
+    }
+    if (n.type === 'ExportDefaultDeclaration') nama.add('default');
+  }
+  return nama;
+}
+const berkas = readdirSync(JS).filter((f) => f.endsWith('.js')).map((f) => join(JS, f));
+const dimuat = new Set();
+for (const f of berkas) {
+  const lokal = new Set();
+  const ast = baca(f);
+  for (const n of ast.body) {
+    if (n.type !== 'ImportDeclaration' || !n.source.value.startsWith('.')) continue;
+    const tuju = resolve(dirname(f), n.source.value);
+    dimuat.add(tuju);
+    let ada;
+    try { ada = ekspor(tuju); } catch (e) { galat.push(`${relative(AKAR, f)}: tidak dapat membaca ${n.source.value} (${e.message})`); continue; }
+    for (const s of n.specifiers) {
+      if (lokal.has(s.local.name)) galat.push(`${relative(AKAR, f)}: ${s.local.name} diimpor dua kali`);
+      lokal.add(s.local.name);
+      if (s.type === 'ImportSpecifier' && !ada.has(s.imported.name)) galat.push(`${relative(AKAR, f)}: ${s.imported.name} tidak diekspor oleh ${n.source.value}`);
+    }
+  }
+  // import('./x.js') dengan teks tetap
+  for (const m of readFileSync(f, 'utf8').matchAll(/import\(\s*['"`](\.\/[^'"`$]+)['"`]\s*\)/g)) dimuat.add(resolve(dirname(f), m[1]));
+  // import(`./fitur-${nama}.js`): semua fitur-*.js
+  if (/import\(`\.\/fitur-\$\{/.test(readFileSync(f, 'utf8'))) berkas.filter((x) => /fitur-[^/]+\.js$/.test(x)).forEach((x) => dimuat.add(x));
+}
+const sw = readFileSync(join(AKAR, 'sw.js'), 'utf8');
+for (const f of dimuat) {
+  const rel = './' + relative(AKAR, f);
+  if (rel.startsWith('./js/') && !sw.includes(`'${rel}'`)) galat.push(`sw.js: ${rel} belum ada di ASSETS (tidak tersedia offline)`);
+}
+if (galat.length) { console.error(galat.join('\n')); process.exit(1); }
+console.log(`OK: ${berkas.length} modul diperiksa, semua impor cocok dan terdaftar di sw.js`);

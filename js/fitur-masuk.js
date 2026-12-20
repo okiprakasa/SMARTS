@@ -1,0 +1,444 @@
+// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
+import * as sync from './sync.js';
+import { GOLONGAN, cekNip, esc, namaCase, nipSpasi, pangkatDari, titleCase, uid } from './util.js';
+import { db } from './db.js';
+import { DEFAULT_SETTINGS } from './seed.js';
+import { BAHASA, bahasa } from './bahasa.js';
+import { cekPassword } from './sandi.js';
+import { aturPil } from './gerak.js';
+import {
+  $, $$, APP_VERSION, I, JABATAN_SARAN, KODE_BAHASA, KUNCI_SETUJU, KUNCI_WAJIB, KV_PESAN_SESI, KV_WAJIB_PIN, S, ambilForm, applyTheme, bisaPasang, bukaKebijakan, confirmBox, fitur, formResetPassword, gantiBahasa, go, htmlPilihKantor, htmlSyarat, isIOS, isInApp, isStandalone, keluarAkun, kunciIdentitas, kurangiGerak, lanjutAkun, lanjutApp, loadAll, main, opt, pasangHandlerInstall, pasangMata, pasangSyarat, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, saveSettings, sembunyikanNavigasi, setTopbar, sheet, slotInstall, sudahSetuju, tandaiSetuju, tanyaIdentitas, toast,
+} from './app.js';
+
+// ------------------------------------------------------------------ hapus akun
+/** Hapus akun: ketik ulang email, konfirmasi password (akun Google: pilih ulang akunnya), lalu PIN atau biometrik perangkat. */
+// ================================================================== ONBOARDING
+export function renderOnboarding() {
+  S.diOnboarding = true;
+  $('#tabbar').classList.add('hidden');
+  setTopbar('Selamat datang', '');
+  main().innerHTML = `
+    <div class="welcome"><img src="icons/icon-192.png" alt="">${sync.aktif() && S.pinBa ? '<span class="langkah-ke">Langkah 2 dari 2</span>' : ''}<h2>Selamat Datang</h2>
+      <p>Hitung muatan barang curah dari hasil sounding tangki dan terbitkan Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh — tanpa internet.</p></div>
+    <div class="card" style="margin-top:16px">
+      <div class="card-title"><h3>Data Petugas (Profil Anda)</h3></div>
+      <form id="fOn" class="grid" autocomplete="off">
+        <div class="field"><label>Nama Lengkap *</label><input class="input" name="nama" placeholder="Cth: Adam Malik" autocomplete="name"></div>
+        <div class="field"><label>NIP (18 digit) *</label><input class="input num" name="nip" inputmode="numeric" maxlength="21" placeholder="199001012010011001"><span class="err-text" id="nipErr"></span></div>
+        <div class="grid g2">
+          <div class="field"><label>Golongan *</label><select class="input" name="gol">${GOLONGAN.map((g) => opt(g, g, 'III/a')).join('')}</select></div>
+          <div class="field"><label>Pangkat</label><input class="input" id="pangkatOn" readonly value="${esc(pangkatDari('III/a'))}"></div>
+        </div>
+        <div class="field"><label>Jabatan *</label><input class="input" name="jabatan" list="dlJab" placeholder="Cth: Pemeriksa Bea dan Cukai Ahli Pertama">
+          <datalist id="dlJab">${JABATAN_SARAN.map((x) => `<option value="${esc(x)}">`).join('')}</datalist></div>
+        <div class="field"><label>Kantor *</label>${htmlPilihKantor('')}
+          <span class="hint">Data kantor diperbarui lewat pembaruan aplikasi.</span></div>
+        <button class="btn block" type="submit">Mulai Menggunakan</button>
+      </form>
+    </div>
+    <p class="tiny muted" style="text-align:center">Punya file cadangan? <label for="fileOn" style="color:var(--primary);font-weight:700;cursor:pointer">Pulihkan dari cadangan</label></p>
+    <input type="file" id="fileOn" accept="application/json,.json" class="hidden">`;
+  slotInstall();
+  const f = $('#fOn');
+  f.gol.onchange = () => { $('#pangkatOn').value = pangkatDari(f.gol.value); };
+  f.nip.oninput = () => { $('#nipErr').textContent = f.nip.value.replace(/\D/g, '').length >= 18 ? cekNip(f.nip.value.replace(/\D/g, '')) : ''; };
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    const v = ambilForm(f);
+    if (!v.nama) return toast('Nama wajib diisi', 'err');
+    v.nip = v.nip.replace(/\D/g, '');
+    const nipErr = cekNip(v.nip);
+    if (nipErr) { $('#nipErr').textContent = nipErr; return toast(nipErr, 'err'); }
+    if (!v.jabatan) return toast('Jabatan wajib diisi', 'err');
+    if (!v.kantorId) return toast('Kantor wajib dipilih', 'err');
+    const nama = namaCase(v.nama);
+    if (!(await confirmBox(`${nama}, NIP ${nipSpasi(v.nip)}. Setelah disimpan, nama dan NIP terikat ke akun ini dan tidak bisa diubah. Sudah benar?`, { ok: 'Sudah benar', batal: 'Periksa lagi', title: 'Periksa Nama dan NIP' }))) return undefined;
+    const rec = { id: uid(), nama, nip: v.nip, gol: v.gol, jabatan: titleCase(v.jabatan), kantorId: v.kantorId };
+    await db.put('pegawai', rec);
+    await saveSettings({ profilId: rec.id, onboarded: true });
+    await kunciIdentitas(rec);
+    S.calc.pegawaiId = profil().id;
+    if (sync.aktif() && !S.pinBa) await db.kvSet(KV_WAJIB_PIN, true);
+    S.diOnboarding = false;
+    go('hitung');
+    toast(`Selamat datang, ${profil().nama}!`, 'ok');
+    return undefined;
+  };
+  $('#fileOn').onchange = async (e) => {
+    try {
+      const json = JSON.parse(await e.target.files[0].text());
+      await db.importAll(json, { replace: true });
+      await pulihkanTambahan(json, true);
+      S.settings = { ...DEFAULT_SETTINGS, ...(await db.kvGet('settings')), onboarded: true };
+      await db.kvSet('settings', S.settings);
+      await loadAll();
+      applyTheme();
+      S.diOnboarding = false;
+      go('hitung');
+      tanyaIdentitas();
+      toast('Data dipulihkan', 'ok');
+    } catch (err) { toast(err.message || 'File tidak valid', 'err'); }
+  };
+}
+
+export const htmlSetuju = (centang) => `<label class="setuju"><input type="checkbox" id="cbSetuju" ${centang ? 'checked' : ''}><span>Saya menyetujui <button type="button" data-kebijakan="ketentuan">Ketentuan</button>, <button type="button" data-kebijakan="privasi">Privasi</button> &amp; <button type="button" data-kebijakan="disclaimer">Disclaimer</button></span></label>`;
+
+export const pasangKebijakan = () => $$('[data-kebijakan]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); bukaKebijakan(b.dataset.kebijakan); }; });
+
+/** Yang masih masuk sejak sebelum kebijakan berubah tidak melewati halaman login, jadi persetujuannya diminta di sini. */
+export function renderSetujuUlang() {
+  sembunyikanNavigasi();
+  setTopbar('Ketentuan & Kebijakan', '');
+  main().innerHTML = `
+    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Ketentuan Diperbarui</h2>
+      <p>Ketentuan Penggunaan, Kebijakan Privasi, dan Disclaimer diperbarui. Baca dan setujui untuk melanjutkan. Data Anda tidak berubah.</p></div>
+    <div class="card auth grid" style="margin-top:16px">${htmlSetuju(false)}
+      <button class="btn block" id="btnSetuju" disabled>Lanjutkan</button>
+      ${S.akun?.email ? '<button type="button" class="btn ghost sm block" id="btnTolak">Keluar / ganti akun</button>' : ''}</div>`;
+  pasangKebijakan();
+  $('#cbSetuju').onchange = (e) => { $('#btnSetuju').disabled = !e.target.checked; };
+  $('#btnSetuju').onclick = () => { tandaiSetuju(); lanjutApp(); };
+  $('#btnTolak')?.addEventListener('click', () => keluarAkun());
+}
+
+/** Pilihan di tab Daftar. Hanya memandu pengisian: jenis akun sebenarnya ditentukan server dari email yang terverifikasi. */
+export let jenisDaftar = 'pegawai';
+
+export const KARTU_JENIS = [
+  ['pegawai', 'lencana', 'Dinas', 'Email @kemenkeu.go.id', 'Semua fitur'],
+  ['umum', 'orang', 'Umum', 'Email apa saja', 'Kalkulator &amp; Panduan'],
+];
+
+export const htmlJenis = () => `<fieldset class="jenis-akun"><legend>Daftar sebagai</legend>${KARTU_JENIS.map(([v, ik, nama, email, fitur]) => `<label>
+          <input type="radio" name="jenis" value="${v}"${jenisDaftar === v ? ' checked' : ''}>
+          <span class="jk">${I[ik]}<b>${nama}</b><small>${email}</small><small class="jk-fitur">${fitur}</small></span></label>`).join('')}</fieldset>`;
+
+export const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Pesan bila email tidak cocok dengan pilihan jenis akun, atau ''. */
+export function cekJenis(email) {
+  const dinas = sync.emailDinas(email);
+  if (jenisDaftar === 'pegawai' && !dinas) return 'Akun Dinas harus memakai email @kemenkeu.go.id. Tidak punya? Pilih <b>Umum</b>.';
+  if (jenisDaftar === 'umum' && dinas) return 'Email @kemenkeu.go.id didaftarkan sebagai akun <b>Dinas</b>. Ganti pilihannya di atas.';
+  return '';
+}
+
+// logo resmi Google "G" (warna asli), untuk tombol Masuk dengan Google
+export const LOGO_GOOGLE = '<svg class="logo-g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.5 5.8c4.4-4 6.8-10 6.8-17.1z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.2C1 16.5 0 20.1 0 24s1 7.5 2.7 10.8l7.8-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.2 0-11.5-4.2-13.4-9.9l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>';
+
+export const KUNCI_GOOGLE_IOS = 'googleIosTahu';
+
+/**
+ * Tempat login Google sering gagal: aplikasi yang dipasang di layar utama iPhone (jendela Google kadang tidak kembali
+ * ke aplikasi) dan browser di dalam aplikasi lain seperti WhatsApp (selalu ditolak Google).
+ */
+export const risikoGoogle = () => (isInApp ? 'inapp' : isIOS && isStandalone() ? 'ios' : '');
+
+/** Lembar saran: pakai email & password, buka di Safari/Chrome, atau (iPhone) tetap coba login Google. */
+export function saranGoogle(jenis, lanjut, gagal = false) {
+  const ios = jenis === 'ios';
+  const alamat = location.origin + location.pathname;
+  sheet({
+    title: ios ? 'Login Google di iPhone' : 'Buka di Chrome atau Safari',
+    body: ios ? `<p>${gagal ? 'Login Google tidak berhasil di aplikasi yang dipasang di layar utama iPhone.' : 'Di aplikasi yang dipasang di layar utama iPhone, login Google kadang tidak kembali ke aplikasi.'}</p>
+      <p>${gagal ? 'Pilih salah satu:' : 'Bila itu terjadi, pilih salah satu:'}</p>
+      <ol class="saran-google"><li><b>Masuk dengan email dan password</b> di halaman ini.</li>
+        <li>Buka SMARTS di <b>Safari</b>, lalu login Google di sana. Data Anda tetap sama karena tersinkron.</li></ol>`
+      : `<p>Google tidak mengizinkan login dari browser di dalam aplikasi lain (mis. WhatsApp atau Instagram).</p>
+      <p>Salin alamat lalu buka di <b>Chrome</b> atau <b>Safari</b>, atau masuk dengan email dan password.</p>`,
+    foot: `<button type="button" class="btn ghost" data-saran="email">Pakai email &amp; password</button>
+      ${ios && !gagal ? '<button type="button" class="btn" data-saran="google">Lanjut login Google</button>' : '<button type="button" class="btn" data-saran="salin">Salin alamat</button>'}`,
+    onMount: (el, close) => {
+      if (ios && !gagal) $('.sheet-body', el).insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost sm block" data-saran="salin" style="margin-top:12px">Salin alamat untuk Safari</button>');
+      el.addEventListener('click', async (e) => {
+        const a = e.target.closest('[data-saran]')?.dataset.saran;
+        if (a === 'email') { close(); $('#aEmail')?.focus(); }
+        if (a === 'google') { localStorage.setItem(KUNCI_GOOGLE_IOS, '1'); close(); lanjut(); } // masih dalam ketukan: jendela Google tidak diblokir
+        if (a === 'salin') {
+          try { await navigator.clipboard.writeText(alamat); toast(ios ? 'Alamat disalin, tempel di Safari' : 'Alamat disalin, tempel di Chrome/Safari', 'ok'); } catch { toast(alamat); }
+        }
+      });
+    },
+  });
+}
+
+/** Bagian yang berbeda antara Masuk dan Daftar; kepala, label, dan tautan di sekitarnya tidak ikut berubah. */
+export const htmlFormAuth = (daftar) => `<form id="fAuth" class="grid" novalidate>
+        ${daftar ? htmlJenis() : ''}
+        <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@email.com">${daftar ? '' : '<span class="hint jenis-ingat">Akun Dinas memakai email @kemenkeu.go.id. Akun Umum boleh email apa saja.</span>'}</div>
+        <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password" autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Buat password' : 'Password'}">
+          <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div>${daftar ? htmlSyarat('aPw') : ''}</div>
+        ${daftar ? `<div class="field"><label for="aPw2">Ulangi Password</label><div class="pw-wrap"><input class="input" id="aPw2" name="pw2" type="password" autocomplete="new-password" placeholder="Ketik ulang password">
+          <button type="button" class="pw-eye" data-eye="aPw2" aria-label="Tampilkan password">${I.eye}</button></div></div>` : ''}
+        <button class="btn block" type="submit" id="btnAuth">${daftar ? 'Daftar' : 'Masuk'}</button>
+      </form>
+      ${daftar ? '' : '<button class="btn ghost sm block" id="btnLupa" style="margin-top:8px">Lupa password?</button>'}
+      <div id="opsiGoogle"${daftar && jenisDaftar === 'pegawai' ? ' hidden' : ''}><div class="atau"><span>${daftar ? 'atau' : 'atau, khusus akun Umum'}</span></div>
+        <button type="button" class="btn ghost block btn-google" id="btnGoogle">${LOGO_GOOGLE}<span>${daftar ? 'Daftar dengan Google' : 'Masuk dengan Google'}</span></button></div>`;
+
+/** Isian kode 6 angka dari email (angka terlihat, diisi otomatis dari SMS/email bila didukung). */
+export const isianKode = (id) => `<div class="field"><label for="${id}">Kode verifikasi</label>
+    <input class="input kode-in" id="${id}" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••"></div>`;
+
+export const PETUNJUK_KODE = '<p class="tiny muted isian-catatan">Pengirim <b>smarts.noreply@gmail.com</b>. Cek kotak masuk termasuk tab Lainnya (Other) dan folder Junk. Kode berlaku 15 menit.</p>';
+
+/** Tombol kirim ulang kode dengan hitung mundur 60 detik (batas server). */
+export function hitungMundurUlang(b) {
+  let s = 60;
+  clearInterval(b._jeda);
+  const tulis = () => { b.textContent = s > 0 ? `Kirim ulang kode (${s} dtk)` : 'Kirim ulang kode'; b.disabled = s > 0; };
+  tulis();
+  b._jeda = setInterval(() => { s -= 1; tulis(); if (s <= 0 || !b.isConnected) clearInterval(b._jeda); }, 1000);
+}
+
+/** Isian kode: hanya angka, dan otomatis dikirim saat 6 angka lengkap. */
+export function pasangIsianKode(i, kirim) {
+  i.addEventListener('input', () => { i.value = i.value.replace(/\D/g, '').slice(0, 6); if (i.value.length === 6) kirim(); });
+}
+
+/**
+ * Lupa password: kode 6 angka dikirim ke email akun (tanpa tautan), lalu password baru dibuat di sini dan langsung masuk.
+ * Semua perangkat lain otomatis keluar. selesai() dipanggil setelah masuk dengan password baru.
+ */
+export const LAMA_PESAN_SESI = 4000;
+
+/** Pemberitahuan "sesi berakhir" menutup sendiri setelah 4 detik terlihat, dan tidak muncul lagi sampai sesi berikutnya berakhir. */
+export function hilangkanPesanSesi(el) {
+  if (document.hidden) { document.addEventListener('visibilitychange', () => hilangkanPesanSesi(el), { once: true }); return; }
+  setTimeout(async () => {
+    if (!el.isConnected) return;
+    db.kvSet(KV_PESAN_SESI, true);
+    if (!kurangiGerak.matches && el.animate) {
+      const g = getComputedStyle(el);
+      const akhir = { height: 0, opacity: 0, marginTop: 0, marginBottom: 0, paddingTop: 0, paddingBottom: 0 };
+      el.style.overflow = 'hidden';
+      await el.animate([{ height: `${el.offsetHeight}px`, opacity: 1, marginTop: g.marginTop, marginBottom: g.marginBottom, paddingTop: g.paddingTop, paddingBottom: g.paddingBottom }, akhir],
+        { duration: 260, easing: 'ease-out' }).finished.catch(() => {});
+    }
+    el.remove();
+  }, LAMA_PESAN_SESI);
+}
+
+export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
+  sembunyikanNavigasi();
+  let daftar = mode === 'daftar';
+  // bahasa di bilah atas: tombol berbingkai (ikon bola dunia, kode bahasa, panah) agar jelas bisa diketuk
+  setTopbar('Sounding Mobile Apps Report & Sampling', '', `<label class="pilih-bahasa" title="Bahasa / Language">${I.globe}<span id="kodeBahasa">${KODE_BAHASA[bahasa()]}</span><span class="panah" aria-hidden="true">▾</span>
+    <select id="pilihBahasa" aria-label="Bahasa / Language">${BAHASA.map(([v, l]) => `<option value="${v}" lang="${v}"${bahasa() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`, { tema: false });
+  $('#title').innerHTML = 'Sounding Mobile Apps<br>Report &amp; Sampling'; // dua baris tetap, tidak patah sembarang
+  main().innerHTML = `
+    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
+      <div class="login-fitur"><span>${I.awanCek}Tersinkron di cloud</span><span>${I.luring}Tetap jalan offline</span></div></div>
+    <div class="card auth">
+      <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
+      ${pesan ? `<div class="alert ${sesi ? 'info' : 'err'}">${sesi ? I.info : I.warn}<span>${esc(pesan)}</span><button type="button" class="alert-x" data-tutup-alert="${sesi ? 'sesi' : ''}" aria-label="Tutup">${I.x}</button></div>` : ''}
+      <div id="authMsg"></div>
+      <div id="isiAuth">${htmlFormAuth(daftar)}</div>
+      ${htmlSetuju(sudahSetuju())}
+    </div>
+    <nav class="card login-cek" aria-label="Lainnya">
+      <a class="pd-link" href="lihat.html">${I.perisai}<span><b>Cek Kode Dokumen</b><span class="small muted">Tanpa akun, cukup kode dokumen</span></span>${I.chevron}</a>${bisaPasang()
+      ? `<button type="button" class="pd-link" data-inst="buka">${I.download}<span><b>Pasang Aplikasi</b><span class="small muted">Di layar utama, bisa offline</span></span>${I.chevron}</button>` : ''}</nav>`;
+  // satu kartu, baris atas-bawah: label utuh tanpa terpotong; baris Pasang hilang bila tak bisa dipasang
+  pasangHandlerInstall($('.login-cek'), () => { if (!bisaPasang()) $('.login-cek [data-inst]')?.remove(); });
+  main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">
+      <span>Versi ${APP_VERSION}</span></footer>`);
+  pramuatBahasa($('#pilihBahasa'));
+  $('#pilihBahasa').onchange = async (e) => {
+    const v = e.target.value;
+    await gantiBahasa(v, () => { $('#kodeBahasa').textContent = KODE_BAHASA[v]; }); // isian email & password tidak hilang
+  };
+  pasangKebijakan();
+  const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span><button type="button" class="alert-x" data-tutup-alert aria-label="Tutup">${I.x}</button></div>` : ''; };
+  $('#cbSetuju').onchange = (e) => {
+    if (e.target.checked) { tandaiSetuju(); pesanForm(''); $('.setuju').classList.remove('kurang'); } else localStorage.removeItem(KUNCI_SETUJU);
+  };
+  const setuju = () => {
+    if ($('#cbSetuju').checked) return true;
+    pesanForm('Centang dulu kotak persetujuan di bawah formulir.');
+    $('.setuju').classList.remove('kurang'); void $('.setuju').offsetWidth; $('.setuju').classList.add('kurang');
+    return false;
+  };
+  const gerakAuth = [];
+  $('#segAuth').onclick = (e) => {
+    const b = e.target.closest('button[data-m]');
+    if (!b || (b.dataset.m === 'daftar') === daftar) return;
+    daftar = b.dataset.m === 'daftar';
+    pilihSeg($('#segAuth'), b);
+    const isian = { email: $('#aEmail').value, pw: $('#aPw').value };
+    pesanForm('');
+    $('.welcome h2').textContent = daftar ? 'Buat Akun' : 'Masuk';
+    const kotak = $('#isiAuth');
+    const letak = (el) => el.getBoundingClientRect().top - kotak.getBoundingClientRect().top;
+    const tinggiLama = kotak.offsetHeight;
+    const tombolLama = letak($('#btnAuth'));
+    gerakAuth.splice(0).forEach((a) => a.cancel()); // diketuk lagi sebelum selesai: lanjut dari keadaan sekarang
+    kotak.innerHTML = htmlFormAuth(daftar);
+    $('#aEmail').value = isian.email; $('#aPw').value = isian.pw; // yang sudah diketik tidak hilang
+    pasangFormAuth();
+    if (kurangiGerak.matches || !kotak.animate) return;
+    // kotak memanjang/memendek, tombol utama ikut turun/naik, kolom yang baru muncul menyusul
+    const opsi = { duration: 260, easing: 'cubic-bezier(.3, .7, .2, 1)' };
+    const baru = daftar ? [$('.jenis-akun'), $('.syarat', kotak), $('#aPw2').closest('.field')] : [$('#btnLupa')];
+    gerakAuth.push(
+      kotak.animate([{ height: `${tinggiLama}px`, overflow: 'hidden' }, { height: `${kotak.offsetHeight}px`, overflow: 'hidden' }], opsi),
+      $('#btnAuth').animate([{ transform: `translateY(${tombolLama - letak($('#btnAuth'))}px)` }, { transform: 'none' }], opsi),
+      ...baru.filter(Boolean).map((el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 110, easing: 'ease-out', fill: 'backwards' })));
+  };
+  // akun Google: email sudah terverifikasi Google, tanpa password; lanjutannya ditangani pantauAkun()
+  const mulaiGoogle = async () => {
+    const b = $('#btnGoogle');
+    if (b.disabled || !setuju()) return;
+    pesanForm('');
+    localStorage.removeItem(KUNCI_WAJIB);
+    try {
+      const proses = sync.masukGoogle(); // dipanggil langsung dari ketukan agar jendela Google tidak diblokir
+      b.disabled = true;
+      await proses;
+    } catch (err) {
+      b.disabled = false;
+      if (sync.dibatalkan(err)) return;
+      pesanForm(esc(sync.pesanGalat(err)));
+      if (risikoGoogle()) saranGoogle(risikoGoogle(), mulaiGoogle, true);
+    }
+  };
+  const pasangFormAuth = () => {
+    const f = $('#fAuth');
+    pasangMata(main());
+    pasangSyarat(main());
+    const aturJenis = () => {
+      f.email.placeholder = !daftar ? 'nama@email.com' : jenisDaftar === 'pegawai' ? 'nama@kemenkeu.go.id' : 'nama@gmail.com';
+      $('#opsiGoogle').hidden = daftar && jenisDaftar === 'pegawai'; // Google hanya untuk akun Umum
+    };
+    $('.jenis-akun')?.addEventListener('change', (e) => { jenisDaftar = e.target.value; pesanForm(''); aturJenis(); });
+    aturJenis();
+    $('#btnGoogle').onclick = () => {
+      if (!setuju()) return;
+      const r = risikoGoogle();
+      // iPhone terpasang: dijelaskan sekali sebelum mencoba; browser dalam aplikasi lain: Google selalu menolak
+      if (r === 'inapp' || (r === 'ios' && !localStorage.getItem(KUNCI_GOOGLE_IOS))) saranGoogle(r, mulaiGoogle);
+      else mulaiGoogle();
+    };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const email = f.email.value.trim();
+      const pw = f.pw.value;
+      if (!POLA_EMAIL.test(email)) return pesanForm('Format email tidak valid.');
+      if (daftar) {
+        const ej = cekJenis(email);
+        if (ej) return pesanForm(ej);
+        const ep = cekPassword(pw, email);
+        if (ep) return pesanForm(esc(ep));
+        if (pw !== f.pw2.value) return pesanForm('Ulangi password tidak sama.');
+      } else if (!pw) return pesanForm('Password wajib diisi.');
+      if (!setuju()) return undefined;
+      const btn = $('#btnAuth');
+      btn.disabled = true; btn.textContent = 'Memproses…';
+      // ditandai sebelum masuk: pantauAkun() bisa berjalan lebih dulu daripada baris setelah masuk()
+      if (cekPassword(pw, email)) localStorage.setItem(KUNCI_WAJIB, '1'); else localStorage.removeItem(KUNCI_WAJIB);
+      try {
+        if (daftar) { S.kodeDikirim = Date.now(); await sync.daftar(email, pw); } else await sync.masuk(email, pw);
+        // lanjutan ditangani pantauAkun()
+      } catch (err) {
+        localStorage.removeItem(KUNCI_WAJIB);
+        pesanForm(esc(sync.pesanGalat(err)));
+        btn.disabled = false; btn.textContent = daftar ? 'Daftar' : 'Masuk';
+      }
+    };
+    $('#btnLupa')?.addEventListener('click', () => {
+      const email = f.email.value.trim().toLowerCase();
+      if (!email) { pesanForm('Isi email Anda terlebih dahulu, lalu ketuk "Lupa password?" lagi.'); f.email.focus(); return; }
+      if (!POLA_EMAIL.test(email)) { pesanForm('Format email tidak valid.'); f.email.focus(); return; }
+      pesanForm('');
+      formResetPassword(email); // setelah masuk, lanjutannya ditangani pantauAkun()
+    });
+  };
+  pasangFormAuth();
+  aturPil();
+  if (pesan && sesi) hilangkanPesanSesi($('[data-tutup-alert="sesi"]').closest('.alert'));
+}
+
+/** Akun baru: masukkan kode 6 angka yang dikirim ke emailnya (tanpa tautan). */
+export function renderVerifikasi(user) {
+  sembunyikanNavigasi();
+  setTopbar('Verifikasi email', '');
+  main().innerHTML = `
+    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Verifikasi Email</h2>
+      <p>Masukkan kode 6 angka yang kami kirim ke <b>${esc(user.email)}</b>.</p></div>
+    <div class="card auth">
+      <div id="authMsg"></div>
+      <form id="fVerif" class="grid" novalidate>${isianKode('vKode')}${PETUNJUK_KODE}
+        <button class="btn block" type="submit" id="btnVerif">Verifikasi</button></form>
+      <button type="button" class="link-btn" id="btnUlang">Kirim ulang kode</button>
+      <button class="btn ghost sm block" id="btnKeluarV" style="margin-top:12px">Keluar / ganti akun</button>
+    </div>`;
+  slotInstall();
+  const msg = (t, j = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${j}">${/err|warn/.test(j) ? I.warn : I.info}<span>${t}</span></div>` : ''; };
+  if (sync.galatVerifikasi) msg(`Kode verifikasi gagal dikirim: ${esc(sync.pesanGalat(sync.galatVerifikasi))} Ketuk "Kirim ulang kode".`);
+  else msg('Belum menerima kode atau sudah lewat 15 menit? Ketuk "Kirim ulang kode".', 'info');
+  const btn = $('#btnVerif');
+  const cek = async () => {
+    const kode = $('#vKode').value;
+    if (btn.disabled) return;
+    if (kode.length !== 6) { msg('Masukkan 6 angka kode dari email.'); $('#vKode').focus(); return; }
+    btn.disabled = true; btn.textContent = 'Memeriksa…';
+    try {
+      const h = await sync.cekKodeVerifikasi(kode);
+      if (h.ok) { lanjutAkun(sync.pengguna()); return; }
+      $('#vKode').value = '';
+      msg(h.sisa > 0 ? `Kode salah. Sisa ${h.sisa} kali percobaan.` : 'Kode salah terlalu sering. Minta kode baru.');
+      $('#vKode').focus();
+    } catch (err) { msg(esc(sync.pesanGalat(err))); }
+    btn.disabled = false; btn.textContent = 'Verifikasi';
+  };
+  $('#fVerif').onsubmit = (e) => { e.preventDefault(); cek(); };
+  pasangIsianKode($('#vKode'), cek);
+  if (!sync.galatVerifikasi && Date.now() - (S.kodeDikirim || 0) < 60000) hitungMundurUlang($('#btnUlang'));
+  $('#btnUlang').onclick = async () => {
+    hitungMundurUlang($('#btnUlang'));
+    msg('Mengirim kode…', 'info');
+    try {
+      await sync.kirimUlangVerifikasi();
+      S.kodeDikirim = Date.now();
+      msg(`Kode baru dikirim ke <b>${esc(user.email)}</b>. Kode sebelumnya tidak berlaku lagi.`, 'ok');
+    } catch (err) { msg(esc(sync.pesanGalat(err))); }
+  };
+  $('#btnKeluarV').onclick = () => keluarAkun();
+  setTimeout(() => $('#vKode')?.focus(), 50);
+}
+
+export function renderDitolak() {
+  sembunyikanNavigasi();
+  setTopbar('Akses ditolak server', '');
+  main().innerHTML = `
+    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2 id="dtJudul">Memeriksa Akses…</h2>
+      <p id="dtTeks">Akun <b>${esc(S.akun?.email || '')}</b> ditolak saat mengakses database. Sedang mencari penyebabnya…</p></div>
+    <div class="card auth grid">
+      <div id="dtDetail"></div>
+      <button class="btn block" id="btnCobaLagi">Coba lagi</button>
+      <button class="btn ghost block" id="btnKeluarD">Keluar / ganti akun</button>
+    </div>`;
+  slotInstall();
+  $('#btnCobaLagi').onclick = () => location.reload();
+  $('#btnKeluarD').onclick = () => keluarAkun({ tanpaTanya: true });
+  const isi = (judul, teks, detail = '') => {
+    $('#dtJudul').textContent = judul;
+    $('#dtTeks').innerHTML = teks;
+    $('#dtDetail').innerHTML = detail ? `<div class="alert warn" style="margin:0">${I.warn}<span>${detail}</span></div>` : '';
+  };
+  const email = `<b>${esc(S.akun?.email || '')}</b>`;
+  const ATURAN = 'Untuk admin: buka Firebase Console › <b>Databases &amp; Storage › Firestore</b> › tab <b>Rules</b>, hapus isinya, tempel seluruh isi file <b>firestore.rules</b>, lalu klik <b>Publish</b>. Tunggu ±1 menit, lalu ketuk Coba lagi.';
+  sync.diagnosaIzin().then((d) => {
+    if (!d) return;
+    if (!d.verifikasi) {
+      isi('Email Belum Terverifikasi', `Server belum menerima verifikasi email ${email}.`,
+        'Ketuk Keluar lalu masuk kembali, kemudian masukkan kode 6 angka dari email Anda.');
+    } else if (d.izin === 'aturan') {
+      isi('Aturan Database Belum Sesuai', `Akun ${email} sudah terverifikasi, tetapi aturan keamanan database yang terpasang belum versi terbaru, sehingga akses ditolak.`, ATURAN);
+    } else if (d.izin === 'ok') {
+      isi('Akses Sudah Terbuka', `Akun ${email} sekarang sudah bisa mengakses database.`, 'Ketuk <b>Coba lagi</b> untuk melanjutkan.');
+    } else {
+      isi('Tidak Dapat Memeriksa Akses', `Pemeriksaan akses untuk ${email} gagal.`, esc(sync.pesanGalat({ code: d.galat })));
+    }
+  }).catch((e) => isi('Tidak Dapat Memeriksa Akses', `Pemeriksaan akses gagal.`, esc(sync.pesanGalat(e))));
+}

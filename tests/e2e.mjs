@@ -1,0 +1,265 @@
+// Uji alur utama SMARTS di browser sungguhan (Chrome headless lewat playwright-core).
+// Jalankan dari folder repo:  npm --prefix tests install && node tests/e2e.mjs
+// Butuh Google Chrome terpasang (sudah ada di runner GitHub Actions ubuntu-latest).
+//
+// Yang diuji:
+//  1. Uji perhitungan di tests/index.html: semua lulus.
+//  2. Halaman login: daftar akun Dinas dengan email non-kemenkeu ditolak di aplikasi sebelum menghubungi server.
+//  3. Mode tanpa akun (FIREBASE_CONFIG = null): setujui ketentuan → isi profil → hitung → simpan sounding awal & akhir
+//     → cetak Laporan Hitung (PDF) → buat Laporan BA → cetak BA (PDF).
+//  4. Menu lain yang dimuat terpisah (js/fitur-*.js): Panduan, Setelan, Riwayat, Masukan, Data Master; ganti bahasa ke English.
+//  5. Halaman Cek Kode dari tautan QR offline: data tampil beserta rincian pembulatan dan catatan bukan pengesahan.
+//  6. Offline: setelah service worker terpasang, aplikasi tetap terbuka tanpa jaringan.
+import { chromium } from 'playwright-core';
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { join, extname, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.pdf': 'application/pdf' };
+const server = http.createServer(async (q, r) => {
+  let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+  if (p.endsWith('/')) p += 'index.html';
+  if (p.includes('..')) { r.writeHead(400); r.end(); return; }
+  try {
+    const b = await readFile(join(AKAR, p));
+    r.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    r.end(b);
+  } catch { r.writeHead(404); r.end(); }
+}).listen(0, '127.0.0.1');
+await new Promise((ok) => server.once('listening', ok));
+const DASAR = `http://localhost:${server.address().port}`;
+
+let gagal = 0;
+const hasil = [];
+async function uji(nama, fn) {
+  const t0 = Date.now();
+  try { await fn(); hasil.push(`  ✓ ${nama} (${Date.now() - t0} ms)`); } catch (e) {
+    gagal++;
+    if (process.env.SIMPAN_LAYAR) for (const p of browser.contexts().flatMap((c) => c.pages())) await p.screenshot({ path: `${process.env.SIMPAN_LAYAR}/${gagal}-${p.url().split('/').pop() || 'app'}.png` }).catch(() => {});
+    hasil.push(`  ✗ ${nama}\n      ${String(e?.message || e).split('\n').slice(0, 6).join('\n      ')}`);
+  }
+  console.log(hasil.at(-1));
+}
+const pastikan = (kondisi, pesan) => { if (!kondisi) throw new Error(pesan); };
+
+const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true });
+/** Halaman HP baru; galat JavaScript di halaman langsung menggagalkan uji. */
+async function halaman({ tanpaAkun = false } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'id-ID', timezoneId: 'Asia/Jakarta', acceptDownloads: true });
+  const pg = await ctx.newPage();
+  pg.galat = [];
+  pg.on('pageerror', (e) => pg.galat.push(e.message));
+  // lewat konteks (bukan halaman) agar permintaan dari service worker ikut diganti
+  if (tanpaAkun) await ctx.route('**/js/firebase-config.js', (rt) => rt.fulfill({ contentType: 'text/javascript', body: 'export const FIREBASE_CONFIG = null;' }));
+  pg.setDefaultTimeout(15000);
+  return { ctx, pg };
+}
+const lembar = (pg) => pg.locator('#sheet-root .sheet-backdrop:not(.tertutup)').last();
+async function unduhPdf(pg) {
+  const [dl] = await Promise.all([pg.waitForEvent('download'), lembar(pg).locator('a[download]').click()]);
+  const b = await readFile(await dl.path());
+  pastikan(b.subarray(0, 5).toString() === '%PDF-', 'berkas unduhan bukan PDF');
+  pastikan(b.length > 3000, `PDF terlalu kecil (${b.length} byte)`);
+  await lembar(pg).locator('[data-close]').first().click();
+  return b;
+}
+
+// ------------------------------------------------------------------ 1. uji perhitungan
+await uji('Uji perhitungan (tests/index.html) semua lulus', async () => {
+  const { ctx, pg } = await halaman();
+  await pg.goto(`${DASAR}/tests/index.html`);
+  await pg.waitForFunction(() => /\d+ lulus, \d+ gagal/.test(document.body.innerText), null, { timeout: 30000 });
+  await pg.waitForTimeout(1500);
+  const [, lulus, salah] = /(\d+) lulus, (\d+) gagal/.exec(await pg.locator('body').innerText());
+  pastikan(+salah === 0, `${salah} uji perhitungan gagal`);
+  pastikan(+lulus >= 150, `hanya ${lulus} uji yang berjalan`);
+  await ctx.close();
+});
+
+// ------------------------------------------------------------------ 2. login
+await uji('Login: akun Dinas wajib email @kemenkeu.go.id', async () => {
+  const { ctx, pg } = await halaman();
+  await pg.goto(DASAR + '/');
+  await pg.locator('main').getByRole('button', { name: 'Daftar', exact: true }).first().click();
+  await pg.getByText('Dinas', { exact: true }).first().click();
+  await pg.locator('main input[type=email]').fill('uji.coba@gmail.com');
+  await pg.locator('main input[type=password]').nth(0).fill('Sandi#Uji2026');
+  await pg.locator('main input[type=password]').nth(1).fill('Sandi#Uji2026');
+  await pg.locator('main input[type=checkbox]').last().check();
+  await pg.locator('main form button[type=submit]').click();
+  await pg.getByText('Akun Dinas harus memakai email @kemenkeu.go.id').waitFor();
+  pastikan(!pg.galat.length, 'galat halaman: ' + pg.galat.join('; '));
+  await ctx.close();
+});
+
+// ------------------------------------------------------------------ 3–4. alur utama tanpa akun
+const { ctx: ctxUtama, pg } = await halaman({ tanpaAkun: true });
+
+await uji('Setujui ketentuan dan isi profil petugas', async () => {
+  await pg.goto(DASAR + '/');
+  await pg.locator('main input[type=checkbox]').check();
+  await pg.click('#btnSetuju');
+  await pg.fill('[name=nama]', 'andi uji coba');
+  await pg.fill('[name=nip]', '199001012010011001');
+  await pg.selectOption('[name=gol]', 'III/c');
+  await pg.fill('[name=jabatan]', 'Pemeriksa Bea dan Cukai');
+  await pg.getByRole('button', { name: 'Pilih kantor Anda' }).click();
+  await lembar(pg).locator('.kt-baris').first().click();
+  await pg.getByRole('button', { name: 'Mulai Menggunakan' }).click();
+  await lembar(pg).locator('[data-ok]').click();
+  await pg.locator('#btnPanduanTutup').click();
+  await pg.locator('#btnSimpan').waitFor();
+});
+
+/** Isi kalkulator lalu simpan sounding lewat lembar Simpan Data Sounding. */
+async function simpanSounding({ tinggi, suhu, v1, v2, waktu, pjBaru }) {
+  for (let i = 0; i < 3; i++) await pg.fill(`[id="f-t.${i}"]`, String(tinggi[i]));
+  for (let i = 0; i < 3; i++) await pg.fill(`[id="f-s.${i}"]`, String(suhu[i]));
+  await pg.fill('#f-suhuKalibrasi', '40');
+  await pg.fill('#f-tinggiMeja', '200');
+  await pg.fill('#f-muai', '0,0000348');
+  await pg.fill('#f-v1', String(v1));
+  await pg.fill('#f-v2', String(v2));
+  await pg.fill('#f-density', '0,9046');
+  await pg.locator('#btnSimpan:not([disabled])').click();
+  const s = lembar(pg);
+  await s.locator('[name=noTangki]').fill('R17-A');
+  await s.locator('[name=waktu]').fill(waktu);
+  if (pjBaru) {
+    await s.locator('#btnTambahPJ').click();
+    await lembar(pg).locator('[name=nama]').fill('Bagus Suhardja');
+    await lembar(pg).locator('[name=jabatan]').fill('Kepala Gudang');
+    await lembar(pg).locator('#btnAddPr').click();
+    await lembar(pg).locator('[name=nama]').fill('PT Maju Jaya Uji');
+    await lembar(pg).locator('[name=npwp]').fill('0012345678901000');
+    await lembar(pg).locator('[name=alamat]').fill('Jl. Pelabuhan No. 1, Dumai');
+    await lembar(pg).locator('#btnMSave').click();
+    await lembar(pg).locator('#btnMSave').click();
+  } else {
+    await s.locator('select[name*=enggunaJasa]').selectOption({ index: 1 });
+  }
+  await lembar(pg).locator('[name=lokasi]').fill('Tangki Timbun PT Maju Jaya Uji');
+  await lembar(pg).locator('#btnDoSave').click();
+  // setelah tersimpan muncul lembar langkah berikutnya atau kembali ke kalkulator
+  await pg.waitForFunction(() => !document.querySelector('#sheet-root [name=noTangki]'));
+}
+
+await uji('Simpan sounding awal dan akhir', async () => {
+  await simpanSounding({ tinggi: [12345, 12346, 12345], suhu: [50, 50, 49], v1: 3595150, v2: 3598084, waktu: '2026-12-20T08:00', pjBaru: true });
+  if (await lembar(pg).count()) await lembar(pg).locator('[data-close]').first().click();
+  await pg.locator('#btnReset').click();
+  if (await lembar(pg).locator('[data-ok]').count()) await lembar(pg).locator('[data-ok]').click();
+  await simpanSounding({ tinggi: [6451, 6452, 6452], suhu: [40, 40.2, 40.2], v1: 1745243, v2: 1747867, waktu: '2026-12-20T14:00' });
+  if (await lembar(pg).count()) await lembar(pg).locator('[data-close]').first().click();
+  await pg.locator('#tabbar button[data-tab=data]').click();
+  await pg.getByText('R17-A').first().waitFor();
+  pastikan(await pg.locator('main [data-a=pdfS]').count() === 2, 'dua sounding belum tampil di daftar');
+});
+
+await uji('Cetak Laporan Hitung (PDF)', async () => {
+  await pg.locator('main [data-a=pdfS]').first().click();
+  await unduhPdf(pg);
+});
+
+await uji('Buat Laporan BA dan cetak PDF', async () => {
+  await pg.locator('#segData button', { hasText: 'Laporan BA' }).click();
+  await pg.locator('.fab').click();
+  await pg.locator('#fLap').waitFor();
+  if (!(await pg.locator('select[data-p=awalId]').count())) await pg.click('#btnAddPair');
+  // sounding awal = pukul 08.00 (isi lebih banyak), akhir = pukul 14.00
+  for (const [p, jam] of [['awalId', '08.00'], ['akhirId', '14.00']]) {
+    const sel = pg.locator(`select[data-p=${p}]`).first();
+    const nilai = await sel.locator('option').evaluateAll((o, j) => o.find((x) => x.textContent.includes(j))?.value, jam);
+    pastikan(nilai, `pilihan sounding ${jam} tidak ada`);
+    await sel.selectOption(nilai);
+  }
+  await pg.locator('.pair-result b').first().waitFor();
+  for (const [k, v] of [['produk', 'RBD Palm Olein'], ['bentuk', 'Cair, kuning jernih'], ['sarkut', 'MT Uji V/1'], ['jumlahContoh', '1 botol @ 1.000 ml'],
+    ['noBaPfp', 'BA-1/UJI/2026'], ['noBaPcb', 'BA-2/UJI/2026'], ['form3d', '000123/KPU.01/2026/UJI-COBA']]) {
+    const el = pg.locator(`#fLap [name=${k}]`);
+    if (await el.count() && await el.isEditable()) await el.fill(v);
+  }
+  if (process.env.DEBUG_BA) console.log(await pg.evaluate(() => [...document.querySelectorAll('#fLap input, #fLap select, #fLap textarea, button')].map((x) => `${x.id}/${x.name}/${x.type}/${x.required ? 'W' : ''}:${(x.value || x.innerText || '').slice(0, 18)}`).join('\n')));
+  await pg.click('#btnLapSimpan');
+  // pertama kali: buat PIN Laporan BA (6 angka, dua kali)
+  const pin = lembar(pg).locator('input');
+  await pin.first().waitFor();
+  await pin.nth(0).fill('739154');
+  await pin.nth(1).fill('739154');
+  await lembar(pg).getByRole('button', { name: 'Simpan PIN' }).click();
+  await pg.waitForTimeout(800);
+  if (await lembar(pg).locator('[data-ok]').count()) await lembar(pg).locator('[data-ok]').click();
+  await pg.locator('main [data-a=pdfL]').first().waitFor();
+  await pg.locator('main [data-a=pdfL]').first().click();
+  await unduhPdf(pg);
+});
+
+await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Masukan', async () => {
+  await pg.locator('#segData button', { hasText: 'Data Master' }).click();
+  await pg.getByText('Bagus Suhardja').or(pg.getByText('Andi Uji Coba')).first().waitFor();
+  await pg.locator('#tabbar button[data-tab=panduan]').click();
+  await pg.getByText('Panduan SMARTS').first().waitFor();
+  await pg.locator('#tabbar button[data-tab=setelan]').click();
+  await pg.getByText('Andi Uji Coba').first().waitFor();
+  await pg.evaluate(() => import('/js/app.js').then((m) => m.bukaRiwayat()));
+  await lembar(pg).getByRole('heading', { name: 'Riwayat Pembaruan' }).waitFor();
+  await lembar(pg).locator('[data-close]').first().click();
+  await pg.evaluate(() => import('/js/app.js').then((m) => m.bukaMasukan()));
+  await lembar(pg).getByRole('heading', { name: 'Masukan & Lapor Bug' }).waitFor();
+  await lembar(pg).locator('[data-close]').first().click();
+});
+
+await uji('Ganti bahasa ke English', async () => {
+  await pg.evaluate(() => import('/js/bahasa.js').then((m) => m.setBahasa('en')));
+  await pg.waitForFunction(() => document.documentElement.lang === 'en');
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+  await pg.getByText('Compact view').first().waitFor();
+  await pg.evaluate(() => import('/js/bahasa.js').then((m) => m.setBahasa('id')));
+});
+
+await uji('Tidak ada galat JavaScript selama alur utama', async () => {
+  pastikan(!pg.galat.length, pg.galat.join('; '));
+});
+
+// ------------------------------------------------------------------ 5. Cek Kode dari QR offline
+await uji('Cek Kode: rincian pembulatan dan catatan bukan pengesahan', async () => {
+  const url = await pg.evaluate(async () => {
+    const { hitung } = await import('/js/calc.js');
+    const { tautanLaporan } = await import('/js/tautan.js');
+    const opts = { desTinggi: 0, desSuhu: 1, desFaktor: 5 };
+    const input = { tinggi: [6451, 6452, 6452], suhu: [40, 40.2, 40.2], tinggiMeja: 200, suhuKalibrasi: 41, muai: 0.0000348, v1: 1745243, v2: 1746000, vFraksi: 485, density: 0.9114, metode: 'fraksi' };
+    const s = { noTangki: 'R17-A', waktu: '2026-12-20T08:31', tz: 'WIB', lokasi: 'Tangki', perusahaan: { nama: 'PT Uji', alamat: 'Jl', npwp: '' },
+      kantor: { kantor: 'Direktorat Teknis Kepabeanan' }, pegawai: { nama: 'Uji', nip: '199001012010011001' }, penggunaJasa: { nama: 'B', jabatan: 'K' }, input, hasil: hitung(input, opts), opts };
+    return tautanLaporan(s, location.origin + '/');
+  });
+  const { ctx, pg: p2 } = await halaman();
+  await p2.goto(url);
+  await p2.locator('.rb-lipat summary').click();
+  await p2.locator('.rb-lipat li').first().waitFor();
+  await p2.getByText('QR bukan pengganti tanda tangan, cap, maupun stempel', { exact: false }).waitFor();
+  pastikan(!p2.galat.length, p2.galat.join('; '));
+  await ctx.close();
+});
+
+// ------------------------------------------------------------------ 6. offline
+await uji('Tetap terbuka saat offline (service worker)', async () => {
+  await pg.goto(DASAR + '/');
+  await pg.evaluate(() => navigator.serviceWorker.ready);
+  await pg.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith('sounding-')), null, { timeout: 30000 });
+  await pg.reload();
+  await pg.locator('#tabbar').waitFor();
+  await ctxUtama.setOffline(true);
+  await pg.reload();
+  await pg.locator('#tabbar button[data-tab=setelan]').click();
+  await pg.getByText('Andi Uji Coba').first().waitFor();
+  await ctxUtama.setOffline(false);
+});
+
+await ctxUtama.close();
+await browser.close();
+server.close();
+console.log(gagal ? `\n${gagal} uji GAGAL` : `\nSemua ${hasil.length} uji lulus`);
+process.exit(gagal ? 1 : 0);

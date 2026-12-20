@@ -1,0 +1,60 @@
+# Uji otomatis setiap push dan pull request ke main.
+name: Uji
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uji-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Periksa sintaks semua JavaScript
+        run: |
+          for f in js/*.js sw.js functions/index.js tests/*.mjs; do node --check "$f"; done
+
+      - name: Pasang alat uji
+        run: npm --prefix tests install --no-audit --no-fund
+
+      - name: Impor/ekspor modul cocok dan semua modul terdaftar di sw.js
+        run: node tests/cek-modul.mjs
+
+      - name: Jumlah poin riwayat versi terbaru sama di ID/EN/ZH
+        run: node tests/cek-riwayat.mjs
+
+      - name: Cloud Functions dimuat dan menolak permintaan yang salah
+        working-directory: functions
+        run: |
+          npm ci --no-audit --no-fund
+          node uji.js
+          npm audit --omit=dev --audit-level=high
+
+      - name: Uji perhitungan dan alur utama di Chrome
+        run: node tests/e2e.mjs
+        env:
+          SIMPAN_LAYAR: ${{ runner.temp }}/layar
+
+      - name: Simpan tangkapan layar bila gagal
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layar-gagal
+          path: ${{ runner.temp }}/layar
+          if-no-files-found: ignore

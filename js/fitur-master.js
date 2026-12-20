@@ -1,0 +1,297 @@
+// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
+import { GOLONGAN, cekNip, cekNpwp, debounce, esc, fmt, fmtRaw, formatNpwp, isNum, namaCase, nipSpasi, pangkatDari, parseNum, titleCase, uid } from './util.js';
+import { db } from './db.js';
+import { barisDariSounding, ringkasTabel } from './tabel.js';
+import { bukaTabelTangki } from './tabel-ui.js';
+import { aturPil } from './gerak.js';
+import {
+  $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast,
+} from './app.js';
+
+export const MASTER = {
+  pegawai: {
+    label: 'Petugas BC', single: 'Petugas',
+    fields: () => [
+      { k: 'nama', l: 'Nama Lengkap', req: true, ph: 'Cth: Adam Malik', kunci: milikAkun },
+      { k: 'nip', l: 'NIP (18 digit)', req: true, mode: 'numeric', ph: '199001012010011001', kunci: milikAkun,
+        hint: (r) => (milikAkun(r) ? 'Nama dan NIP terikat ke akun dan tidak bisa diubah. Salah ketik? Hubungi pengembang lewat Setelan › Info › Masukan & Lapor Bug.' : '') },
+      { k: 'gol', l: 'Golongan', type: 'select', options: GOLONGAN.map((g) => [g, `${g} — ${pangkatDari(g)}`]), req: true },
+      { k: 'jabatan', l: 'Jabatan', req: true, list: JABATAN_SARAN, ph: 'Cth: Pemeriksa Bea dan Cukai Ahli Pertama' },
+      { k: 'kantorId', l: 'Kantor', type: 'select', options: S.kantor.map((k) => [k.id, labelKantor(k)]), req: true },
+    ],
+    title: (r) => r.nama + (r.id === S.settings.profilId ? ' <span class="badge">Profil saya</span>' : ''),
+    sub: (r) => `NIP ${esc(nipSpasi(r.nip))} · ${esc(r.gol)} (${esc(pangkatDari(r.gol))})<br>${esc(r.jabatan)} · ${esc(labelKantor(byId(S.kantor, r.kantorId)))}`,
+    validate: (v) => cekNip(v.nip),
+    clean: (v, row) => ({ ...v, ...(milikAkun(row) ? { nama: row.nama, nip: row.nip } : { nama: namaCase(v.nama), nip: v.nip.replace(/\D/g, '') }) }),
+    canDelete: (r) => (r.id === profil()?.id ? 'Profil Anda tidak bisa dihapus.' : ''),
+  },
+  perusahaan: {
+    label: 'Perusahaan', single: 'Perusahaan',
+    fields: () => [
+      { k: 'nama', l: 'Nama Perusahaan', req: true, ph: 'Cth: PT Maju Jaya' },
+      { k: 'npwp', l: 'NPWP (15 atau 16 digit)', req: true, mode: 'numeric', ph: '0012345678901000', hint: 'Sejak 2024 NPWP badan memakai format 16 digit.' },
+      { k: 'nitku', l: 'NITKU (opsional, 22 digit)', mode: 'numeric', ph: '0012345678901000000000' },
+      { k: 'alamat', l: 'Alamat', req: true, type: 'textarea', ph: 'Cth: Jl. A No. 1, Kotabaru' },
+    ],
+    title: (r) => esc(r.nama),
+    sub: (r) => `NPWP ${esc(formatNpwp(r.npwp))}<br>${esc(r.alamat)}`,
+    validate: (v) => cekNpwp(v.npwp) || (v.nitku && v.nitku.replace(/\D/g, '').length !== 22 ? 'NITKU harus 22 digit' : ''),
+    clean: (v) => ({ ...v, npwp: v.npwp.replace(/\D/g, ''), nitku: (v.nitku || '').replace(/\D/g, '') }),
+    canDelete: (r) => (S.penggunaJasa.some((p) => p.perusahaanId === r.id) ? 'Perusahaan masih dipakai oleh data pengguna jasa.' : ''),
+  },
+  penggunaJasa: {
+    label: 'Pengguna Jasa', single: 'Pengguna Jasa',
+    fields: () => [
+      { k: 'nama', l: 'Nama', req: true, ph: 'Cth: Bagus Suhardja' },
+      { k: 'jabatan', l: 'Jabatan', req: true, ph: 'Cth: Kepala Gudang' },
+      { k: 'perusahaanId', l: 'Perusahaan', type: 'select', options: S.perusahaan.map((p) => [p.id, p.nama]), req: true, addPerusahaan: true },
+    ],
+    title: (r) => esc(r.nama),
+    sub: (r) => `${esc(r.jabatan)} · ${esc(byId(S.perusahaan, r.perusahaanId)?.nama || '-')}`,
+    clean: (v) => ({ ...v, nama: namaCase(v.nama), jabatan: titleCase(v.jabatan) }),
+  },
+  tangki: {
+    label: 'Tangki', single: 'Tangki',
+    fields: () => [
+      { k: 'nomor', l: 'Nomor Tangki', req: true, ph: 'Cth: R17-A' },
+      { k: 'perusahaanId', l: 'Perusahaan', type: 'select', options: S.perusahaan.map((p) => [p.id, p.nama]), req: true },
+      { k: 'lokasi', l: 'Lokasi', ph: 'Cth: Tangki Timbun PT Maju Jaya' },
+      { k: 'suhuKalibrasi', l: 'Suhu Kalibrasi (°C)', mode: 'decimal', req: true, num: true },
+      { k: 'tinggiMeja', l: 'Tinggi Meja (mm)', mode: 'decimal', req: true, num: true },
+      { k: 'muai', l: 'Koefisien Muai (/°C)', mode: 'decimal', req: true, num: true, ph: '0,0000348' },
+      { k: 'metode', l: 'Metode Tabel', type: 'select', options: [['interpolasi', 'Interpolasi'], ['fraksi', 'Fraksi']] },
+    ],
+    title: (r) => `Tangki ${esc(r.nomor)}`,
+    sub: (r) => `${esc(byId(S.perusahaan, r.perusahaanId)?.nama || '-')}<br>Suhu kal. ${esc(r.suhuKalibrasi)} °C · Meja ${esc(r.tinggiMeja)} mm · Muai ${esc(r.muai)}`,
+    clean: (v) => ({ ...v, nomor: v.nomor.toUpperCase() }),
+  },
+};
+
+// jenis barang disimpan di setelan tersinkron (lihat putMaster), jadi didaftarkan terpisah dari MASTER di atas
+export const MASTER_JENIS_BARANG = MASTER.jenisBarang = {
+  label: 'Jenis Barang', single: 'Jenis Barang',
+  fields: () => [
+    { k: 'nama', l: 'Nama Barang', req: true, ph: 'Cth: RBD Palm Olein' },
+    { k: 'bentuk', l: 'Bentuk Fisik / Warna / Bau', ph: 'Cth: Cair, kuning jernih', hint: 'Muncul sebagai saran saat mengisi Laporan BA.' },
+    { k: 'densMin', l: 'Density terendah (MT/KL)', mode: 'decimal', ph: '0,8960' },
+    { k: 'densMax', l: 'Density tertinggi (MT/KL)', mode: 'decimal', ph: '0,8975' },
+    { k: 'suhuRef', l: 'Pada suhu (°C)', mode: 'decimal', ph: '40',
+      hint: 'Opsional. Hanya pembanding di Kalkulator: density yang dipakai menghitung tetap yang Anda isi, karena density setiap barang bisa berbeda.' },
+  ],
+  validate: (v) => {
+    const isi = ['densMin', 'densMax', 'suhuRef'].filter((k) => String(v[k] || '').trim());
+    if (!isi.length) return '';
+    if (isi.length < 3) return 'Isi density terendah, tertinggi, dan suhunya sekaligus, atau kosongkan ketiganya.';
+    const [a, b, t] = ['densMin', 'densMax', 'suhuRef'].map((k) => parseNum(v[k]));
+    if (![a, b, t].every(isNum)) return 'Density dan suhu harus berupa angka.';
+    if (a > b) return 'Density terendah tidak boleh lebih besar dari yang tertinggi.';
+    if (a < 0.5 || b > 1.5) return 'Density dalam MT/KL, umumnya sekitar 0,8–1,0.';
+    return '';
+  },
+  clean: (v) => ({ ...v, nama: v.nama.trim().replace(/\s+/g, ' '), bentuk: (v.bentuk || '').trim() }),
+};
+
+export const CONTOH_JENIS = [
+  { nama: 'CPO', bentuk: 'Cair/semi padat, jingga kemerahan, bau khas', densMin: '0,8889', densMax: '0,8896', suhuRef: '50' },
+  { nama: 'RBD Palm Olein', bentuk: 'Cair, kuning jernih, hampir tidak berbau', densMin: '0,8960', densMax: '0,8975', suhuRef: '40' },
+  { nama: 'RBD Palm Stearin', bentuk: 'Padat/semi padat, putih kekuningan', densMin: '0,8813', densMax: '0,8844', suhuRef: '60' },
+];
+
+export async function putMaster(type, rec) {
+  if (type !== 'jenisBarang') return db.put(type, rec);
+  await saveSettings({ jenisBarang: [...(S.settings.jenisBarang || []).filter((x) => x.id !== rec.id), rec] });
+}
+
+export async function delMaster(type, id) {
+  if (type !== 'jenisBarang') return db.del(type, id);
+  await saveSettings({ jenisBarang: (S.settings.jenisBarang || []).filter((x) => x.id !== id) });
+}
+
+export const MASTER_ORDER = ['pegawai', 'tangki', 'perusahaan', 'penggunaJasa', 'jenisBarang'];
+
+export const urutMaster = (t, list) => (t === 'pegawai' ? [...list].sort((a, b) => (b.id === profil()?.id) - (a.id === profil()?.id)) : list);
+
+export const warnaNama = (s = '') => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 6;
+
+export const infoMk = (ikon, isi, kelas = '') => (isi ? `<span class="mk-i ${kelas}">${ikon}<span>${isi}</span></span>` : '');
+
+export function tombolTabel(r) {
+  const n = ringkasTabel(r);
+  return `<button class="btn sm ghost mk-tabel" data-a="tabel" data-id="${r.id}">${I.table} Tabel kalibrasi${n.baris || n.fraksi ? ` <span class="badge">${n.baris + n.fraksi}</span>` : ''}</button>`;
+}
+
+export function barisSoundingTangki(t) {
+  const cm = {}; const fraksi = {};
+  for (const s of S.sounding) {
+    if (s.noTangki !== t.nomor || (t.perusahaanId && s.perusahaan?.id && s.perusahaan.id !== t.perusahaanId)) continue;
+    const b = barisDariSounding(s.hasil?.tabel, s.input?.metode, s.input?.v1, s.input?.v2, s.input?.vFraksi);
+    for (const [k, v] of Object.entries(b.cm)) cm[k] ??= v;
+    for (const [k, v] of Object.entries(b.fraksi)) fraksi[k] ??= v;
+  }
+  return { cm, fraksi };
+}
+
+export function kartuMaster(t, r) {
+  const saya = t === 'pegawai' && r.id === profil()?.id;
+  const per = (id) => esc(byId(S.perusahaan, id)?.nama || '-');
+  const koma = (v) => esc(isNum(v) ? fmtRaw(v) : String(v ?? '').replace('.', ','));
+  const av = (nama) => `<span class="mk-av w${warnaNama(nama)}" aria-hidden="true">${esc(inisial(nama))}</span>`;
+  const ik = (ikon) => `<span class="mk-av mk-ik" aria-hidden="true">${ikon}</span>`;
+  const k = {
+    pegawai: () => [av(r.nama), esc(r.nama), esc(r.jabatan), [infoMk(I.kartuId, `NIP ${esc(nipSpasi(r.nip))}`, 'num'), infoMk(I.bintang, `${esc(pangkatDari(r.gol))} (${esc(r.gol)})`), infoMk(I.gedung, esc(labelKantor(byId(S.kantor, r.kantorId))))]],
+    perusahaan: () => [ik(I.gedung), esc(r.nama), `NPWP <span class="num">${esc(formatNpwp(r.npwp))}</span>`, [infoMk(I.peta, esc(r.alamat)), r.nitku ? infoMk(I.kartuId, `NITKU ${esc(r.nitku)}`, 'num') : '', infoMk(I.orang, `${S.penggunaJasa.filter((p) => p.perusahaanId === r.id).length} pengguna jasa`)]],
+    penggunaJasa: () => [av(r.nama), esc(r.nama), esc(r.jabatan), [infoMk(I.gedung, per(r.perusahaanId))]],
+    jenisBarang: () => [ik(I.kotak), esc(r.nama), esc(r.bentuk || ''), [isNum(parseNum(r.densMin))
+      ? infoMk(I.flask, `Density pembanding <b class="num">${fmt(parseNum(r.densMin), 4)} – ${fmt(parseNum(r.densMax), 4)}</b> MT/KL pada ${koma(parseNum(r.suhuRef))} °C`)
+      : infoMk(I.flask, 'Tanpa density pembanding', 'redup')]],
+    tangki: () => [ik(I.tank), `Tangki ${esc(r.nomor)}`, per(r.perusahaanId), [infoMk(I.peta, esc(r.lokasi || '')),
+      `<span class="mk-angka"><span>${I.suhu}<b class="num">${koma(r.suhuKalibrasi)} °C</b><small>Suhu kalibrasi</small></span><span>${I.tinggi}<b class="num">${koma(r.tinggiMeja)} mm</b><small>Tinggi meja</small></span><span>${I.table}<b class="num">${koma(r.muai)}</b><small>Muai /°C</small></span></span>`,
+      infoMk(I.table, r.metode === 'fraksi' ? 'Metode Fraksi' : 'Metode Interpolasi')]],
+  }[t]();
+  const [ava, nama, ket, info] = k;
+  return `<div class="item mk mk-${t}${saya ? ' mk-saya' : ''}" data-id="${r.id}">
+    <div class="mk-kepala">${ava}<div class="mk-nama"><b>${nama}</b><span>${ket}</span></div>${saya ? `<span class="mk-lencana">${I.check}Profil saya</span>` : ''}</div>
+    <div class="mk-info">${info.join('')}</div>
+    <div class="item-actions">
+      <button class="btn sm secondary" data-a="edit" data-id="${r.id}">${I.edit} Ubah</button>
+      ${t === 'tangki' ? tombolTabel(r) : ''}
+      ${saya ? '<span class="tiny muted mk-kunci">Profil tidak bisa dihapus</span>' : `<button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="Hapus">${I.trash}</button>`}
+    </div></div>`;
+}
+
+export const MASTER_IKON = { pegawai: I.lencana, tangki: I.tank, perusahaan: I.gedung, penggunaJasa: I.orang, jenisBarang: I.kotak };
+
+export function renderMaster() {
+  const t = S.masterTab;
+  const m = MASTER[t];
+  const list = S[t];
+  $('#isiData').innerHTML = `
+    <div class="subtab" id="segMaster" role="tablist" aria-label="Jenis data master">
+      ${MASTER_ORDER.map((k) => `<button type="button" role="tab" aria-selected="${k === t}" data-t="${k}" class="${k === t ? 'active' : ''}"><i>${MASTER_IKON[k]}</i><span>${MASTER[k].label}</span>${S.settings.tampilJumlah ? `<small data-tetap>${S[k].length}</small>` : ''}</button>`).join('')}
+    </div>
+    ${t === 'tangki' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data tetap tangki (suhu kalibrasi, tinggi meja, koefisien muai) agar tidak perlu diketik ulang.</p>' : ''}
+    ${list.length > 8 ? `<input class="input search" id="qM" type="search" placeholder="Cari ${m.label.toLowerCase()}…" value="${esc(S.qMaster)}">` : ''}
+    <div id="mList">${list.length ? urutMaster(t, list).map((r) => kartuMaster(t, r)).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p>${t === 'jenisBarang' ? '<button type="button" class="btn secondary" data-a="contoh">Isi contoh: CPO, Olein, Stearin</button>' : ''}</div>`}</div>`;
+  $('#segMaster').onclick = (e) => {
+    const b = e.target.closest('button[data-t]');
+    if (!b || b.dataset.t === S.masterTab) return;
+    S.masterTab = b.dataset.t; S.qMaster = '';
+    const arah = Math.sign(MASTER_ORDER.indexOf(b.dataset.t) - MASTER_ORDER.indexOf(t));
+    renderMaster();
+    animasiMasuk($('#mList'), arah);
+  };
+  if ($('#qM')) {
+    const saring = () => {
+      const q = S.qMaster.trim().toLowerCase();
+      let n = 0;
+      $$('#mList .item').forEach((e) => { const ok = !q || cocokCari(q, [$('.mk-kepala', e).textContent, $('.mk-info', e).textContent]); e.classList.toggle('hidden', !ok); n += ok; });
+      $('#mKosong')?.remove();
+      if (!n) $('#mList').insertAdjacentHTML('beforeend', '<p class="muted" id="mKosong" style="text-align:center;padding:24px">Tidak ada hasil pencarian.</p>');
+    };
+    $('#qM').oninput = (e) => { S.qMaster = e.target.value; saring(); };
+    if (S.qMaster) saring();
+  } else S.qMaster = '';
+  $('#mList').onclick = async (e) => {
+    const b = e.target.closest('[data-a]');
+    if (!b) return;
+    if (b.dataset.a === 'contoh') {
+      await saveSettings({ jenisBarang: CONTOH_JENIS.map((j) => ({ ...j, id: uid() })) });
+      renderMaster(); toast('Contoh ditambahkan. Sesuaikan angkanya dengan data Anda.', 'ok');
+      return;
+    }
+    const r = byId(list, b.dataset.id);
+    if (b.dataset.a === 'edit') formMaster(t, r);
+    if (b.dataset.a === 'tabel') {
+      bukaTabelTangki(r, {
+        sheet, toast, konfirmasi: confirmBox, dariSounding: barisSoundingTangki(r),
+        simpan: async (rek) => { await db.put('tangki', rek); await loadAll(); renderMaster(); },
+      });
+    }
+    if (b.dataset.a === 'del') {
+      const why = m.canDelete?.(r);
+      if (why) { toast(why, 'err'); return; }
+      if (await confirmBox(`Hapus ${m.single.toLowerCase()} ini?`, { ok: 'Hapus', danger: true })) {
+        await delMaster(t, r.id);
+        await loadAll(); renderMaster(); toast('Data dihapus');
+      }
+    }
+  };
+  pasangFab(`${I.plus} Tambah ${m.single}`, () => formMaster(t, null));
+  aturPil();
+}
+
+export function formMaster(type, row, onSaved) {
+  const m = MASTER[type];
+  if ((type === 'penggunaJasa' || type === 'tangki') && !S.perusahaan.length && type === 'tangki') {
+    toast('Tambahkan data perusahaan terlebih dahulu', 'err');
+    return;
+  }
+  const fields = m.fields();
+  // isian yang belum disimpan dipulihkan bila form yang sama dibuka lagi
+  const drafKey = `drafMaster:${type}:${row?.id || 'baru'}`;
+  let draf = null;
+  try { draf = JSON.parse(localStorage.getItem(drafKey)); } catch { /* abaikan */ }
+  const val = (k) => draf?.[k] ?? row?.[k] ?? '';
+  const body = `<form id="fMaster" class="grid" autocomplete="off">${fields.map((fd) => {
+    let input;
+    if (fd.k === 'kantorId') input = htmlPilihKantor(val(fd.k) || kantorProfil()?.id);
+    else if (fd.type === 'select') {
+      input = `<select class="input" name="${fd.k}">${fd.req ? '' : '<option value="">—</option>'}${fd.options.map(([v, l]) => opt(v, l, val(fd.k))).join('')}</select>`;
+      if (fd.addPerusahaan) input += `<button type="button" class="btn sm ghost" id="btnAddPr" style="align-self:flex-start;margin-top:4px">${I.plus} Perusahaan baru</button>`;
+    } else if (fd.type === 'textarea') {
+      input = `<textarea class="input" name="${fd.k}" placeholder="${esc(fd.ph || '')}" rows="3">${esc(val(fd.k))}</textarea>`;
+    } else {
+      const kunci = fd.kunci?.(row);
+      input = `<input class="input" name="${fd.k}" value="${esc(kunci ? row[fd.k] : val(fd.k))}" ${kunci ? 'readonly tabindex="-1" style="opacity:.8"' : ''} placeholder="${esc(fd.ph || '')}" ${fd.mode ? `inputmode="${fd.mode}"` : ''} ${fd.list ? `list="dl-${fd.k}"` : ''}>`;
+      if (fd.list) input += `<datalist id="dl-${fd.k}">${fd.list.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`;
+    }
+    return `<div class="field"><label>${esc(fd.l)}${fd.req ? ' *' : ''}</label>${input}${fd.hint ? `<span class="hint">${esc(typeof fd.hint === 'function' ? fd.hint(row) : fd.hint)}</span>` : ''}</div>`;
+  }).join('')}</form>`;
+
+  sheet({
+    title: `${row ? 'Ubah' : 'Tambah'} ${m.single}`,
+    body,
+    foot: `<button class="btn ghost" data-close id="btnMBatal">Batal</button><button class="btn" id="btnMSave">${I.save} Simpan</button>`,
+    onMount: (el, close) => {
+      if (draf) {
+        $('.sheet-body', el).insertAdjacentHTML('afterbegin', `<div class="alert info draf-lanjut" style="margin:0 0 10px">${I.info}<span>Melanjutkan isian yang belum disimpan.</span>
+          <button type="button" class="btn sm ghost" id="btnMKosong">${I.reset} ${row ? 'Kembalikan' : 'Kosongkan'}</button></div>`);
+        // draf dibuang: form dibuka ulang dengan isian awal (kosong, atau data tersimpan bila sedang mengubah)
+        $('#btnMKosong', el).onclick = () => { localStorage.removeItem(drafKey); close(); formMaster(type, row, onSaved); };
+      }
+      const simpanDraf = debounce(() => {
+        try { localStorage.setItem(drafKey, JSON.stringify(ambilForm($('#fMaster', el)))); } catch { /* penuh */ }
+      }, 300);
+      $('#fMaster', el).addEventListener('input', simpanDraf);
+      $('#fMaster', el).addEventListener('change', simpanDraf);
+      $('#btnMBatal', el).addEventListener('click', () => localStorage.removeItem(drafKey));
+      if (type === 'penggunaJasa' && !S.perusahaan.length) {
+        $('.sheet-body', el).insertAdjacentHTML('afterbegin', '<div class="alert warn" style="margin:0 0 10px">Belum ada perusahaan. Tambahkan perusahaan terlebih dahulu.</div>');
+      }
+      $('#btnAddPr', el)?.addEventListener('click', () => formMaster('perusahaan', null, (pr) => {
+        const sel = $('select[name="perusahaanId"]', el);
+        sel.insertAdjacentHTML('beforeend', opt(pr.id, pr.nama, pr.id));
+        sel.value = pr.id;
+        $('.alert.warn', el)?.remove();
+      }));
+      $('#btnMSave', el).onclick = async () => {
+        const v = ambilForm($('#fMaster', el));
+        const kurang = fields.filter((fd) => fd.req && !String(v[fd.k] || '').trim()).map((fd) => fd.l);
+        if (kurang.length) { toast(`${kurang.join(', ')} wajib diisi`, 'err'); return; }
+        const bad = fields.filter((fd) => fd.num && !isNum(parseNum(v[fd.k]))).map((fd) => fd.l);
+        if (bad.length) { toast(`${bad.join(', ')} harus berupa angka`, 'err'); return; }
+        const msg = m.validate?.(v);
+        if (msg) { toast(msg, 'err'); return; }
+        const rec = { ...(row || {}), ...(m.clean ? m.clean(v, row) : v), id: row?.id || uid() };
+        await putMaster(type, rec);
+        localStorage.removeItem(drafKey);
+        if (type === 'pegawai' && !S.settings.profilId) await saveSettings({ profilId: rec.id });
+        await loadAll();
+        close();
+        toast(`${m.single} tersimpan`, 'ok');
+        if (onSaved) onSaved(rec);
+        else if (S.tab === 'data' && S.dataTab === 'master' && !S.view) renderMaster();
+      };
+    },
+  });
+}

@@ -5,6 +5,14 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.11.0', tgl: '2026-12-20', poin: [
+    "Kalkulator: pilihan Metode Tabel (Interpolasi/Fraksi) pindah ke langkah 3 Data Tabel Kalibrasi, tepat di atas kolom yang dipengaruhinya. Saat metode diganti, kolom yang berganti (Tabel Kalibrasi berikutnya atau Tabel Fraksi) disorot sebentar agar perubahannya terlihat.",
+    "Aplikasi lebih ringan saat dibuka: menu yang jarang dipakai (Data Master, Laporan BA, Panduan, Setelan, akun, login) kini dimuat terpisah saat dibuka pertama kali. Kode yang dimuat di awal turun dari sekitar 800 KB menjadi 420 KB. Semua menu tetap bisa dipakai offline.",
+    "Aksesibilitas: setiap judul kolom isian kini tersambung ke kolomnya, sehingga pembaca layar menyebut nama kolom dan mengetuk judul langsung memfokuskan kolomnya. Kotak cari di menu Data punya label, dan pilihan metode diumumkan sebagai pilihan.",
+    "Kontras warna dinaikkan agar mudah dibaca di bawah terik matahari: pemberitahuan hijau, teks keterangan abu-abu, dan warna hijau tema gelap kini memenuhi standar keterbacaan WCAG AA.",
+    "Keamanan server: pustaka Cloud Functions diperbarui ke versi terbaru, dan pustaka pengirim email diperbarui untuk menutup beberapa celah yang sudah diumumkan.",
+    "Uji otomatis: setiap pembaruan kini diuji otomatis di Chrome, mulai dari 160 uji perhitungan, login, simpan sounding, cetak Laporan Hitung, buat dan cetak Laporan BA, Cek Kode, ganti bahasa, sampai offline, ditambah uji penolakan isian salah di server.",
+  ] },
   { v: '3.10.0', tgl: '2026-12-20', poin: [
     "Setelan › Perangkat & Sesi: setiap perangkat lain kini punya tombol Keluarkan, jadi bisa mengeluarkan satu perangkat saja tanpa harus keluar dari semuanya. Perangkat itu keluar dan datanya terhapus saat tersambung internet. Untuk HP yang hilang atau dicuri, tetap pakai Keluarkan yang lain lalu ganti password.",
     "Cek Keaslian Dokumen berganti nama menjadi Cek Kode Dokumen, dan hasilnya kini berbunyi \"Terdaftar di SMARTS — data cocok\". Di bawah hasil selalu ada catatan: QR dan kode cek hanya memastikan dokumen dibuat dengan SMARTS dan isinya belum diubah; dokumen baru resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang, dan QR bukan pengganti tanda tangan, cap, maupun stempel. Keterangan di samping QR pada PDF dan kaki Laporan Hitung ikut disesuaikan.",

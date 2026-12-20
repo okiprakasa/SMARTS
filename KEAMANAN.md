@@ -1,0 +1,57 @@
+# Model Keamanan SMARTS
+
+Ringkasan apa yang dilindungi, di mana pemeriksaannya dilakukan, dan batasannya. Untuk pemasangan Firebase lihat `FIREBASE.md`.
+
+## Prinsip
+
+- **Server yang memutuskan.** Semua izin baca/tulis data diperiksa `firestore.rules` di server. Pemeriksaan di aplikasi hanya untuk kenyamanan dan tidak dianggap sebagai pengaman.
+- **Tidak ada rahasia di aplikasi.** `js/firebase-config.js` memang publik (pengenal proyek, bukan kunci akses). Sandi Gmail pengirim email ada di Secret Manager dan hanya dipakai Cloud Functions.
+- **Setiap pengguna hanya melihat datanya sendiri.** Satu-satunya data yang bisa dibaca tanpa login adalah satu dokumen `verifikasi/{kode}` per kode QR, dan daftar semua kode tidak bisa diambil (`list: false`).
+
+## Lapisan
+
+| Lapisan | Yang dijaga | Tempat |
+|---|---|---|
+| Akun | Email terverifikasi lewat kode 6 angka; akun Dinas wajib `@kemenkeu.go.id`; batas kirim kode per menit, per hari, per IP, dan kuota harian seluruh aplikasi | `functions/index.js` |
+| Sesi | "Keluar dari semua perangkat" dan ganti/reset password memajukan `meta/sesi`; token lama ditolak aturan walau belum kedaluwarsa | `firestore.rules` (`sesiBerlaku`) |
+| Data | Hanya pemilik `uid`; koleksi tertentu; kunci dokumen `j/u/h` saja; ukuran dibatasi; `meta/sesi` dan `meta/identitas` tidak bisa diubah aplikasi | `firestore.rules` |
+| Identitas | Nama & NIP ditulis sekali, tidak bisa diubah | `firestore.rules` |
+| QR verifikasi | Kode acak 10 huruf; isi dokumen tidak bisa diubah/dihapus; penerbit hanya bisa menandai `diubah`/`dibatalkan` | `firestore.rules` |
+| Nomor BA | Nomor hanya naik satu per satu, tercatat penerbitnya, tidak bisa dihapus atau dipakai ulang | `firestore.rules` |
+| Halaman | CSP ketat (skrip hanya dari situs sendiri & SDK Firebase), tidak bisa dibingkai situs lain, `referrer` dibatasi | `index.html`, `lihat.html`, `js/awal.js` |
+
+## PIN Laporan BA dan sidik jari
+
+Keduanya adalah **kunci tambahan di perangkat**, bukan cara masuk akun:
+
+- PIN disimpan sebagai sidik PBKDF2-SHA256 (200.000 putaran, garam acak 16 bita), tidak pernah PIN aslinya. Salah 5 kali berarti terkunci 5 menit.
+- Sidik jari/Face ID memakai WebAuthn dengan autentikator bawaan HP (`userVerification: required`). Aplikasi memeriksa tantangan, origin, bit pengguna terverifikasi, dan tanda tangan dengan kunci publiknya. Data biometrik tidak pernah sampai ke aplikasi.
+
+**Batasan yang disadari:**
+- Batas percobaan PIN disimpan di perangkat, jadi bisa diatur ulang oleh orang yang menguasai perangkat dan menghapus data browser.
+- Sidik PIN ikut tersinkron supaya berlaku di semua perangkat. Karena PIN hanya 6 angka, sidik itu bisa ditebak oleh orang yang sudah memegang akun.
+
+Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja atau oleh orang yang meminjam HP yang sedang terbuka. Perlindungan utama tetap password akun dan aturan server.
+
+## Keluar per perangkat
+
+- **Keluarkan** (satu perangkat) menulis tanda `meta/cabut_{id}`. Perangkat itu keluar dan menghapus datanya begitu tersambung internet. Ini permintaan, bukan pemblokiran server, karena token Firebase tidak terikat ke perangkat.
+- **Keluarkan yang lain** + ganti password adalah cara yang **ditegakkan server**. Pakai cara ini untuk HP yang hilang atau dicuri.
+
+## Data dari cloud dan input server
+
+- Data cloud yang rusak atau tidak cocok dengan id dokumennya dilewati tanpa menghentikan sinkronisasi (`bacaJ`, `jaga` di `js/sync.js`).
+- Semua fungsi server dibungkus `aman()`:
+  - data permintaan harus berupa objek;
+  - teks dan foto dibatasi jenis dan panjangnya;
+  - galat tak terduga hanya dicatat di log dan dijawab dengan pesan umum.
+
+## Saran pengaturan di Console (sekali saja)
+
+1. **Google Cloud Console › APIs & Services › Credentials:** batasi API key web hanya untuk referrer `okiprakasa.github.io/*` dan `sounding-calculator-pwa.firebaseapp.com/*`.
+2. **Firebase App Check (reCAPTCHA Enterprise):** aktifkan untuk Firestore dan Cloud Functions agar hanya aplikasi SMARTS yang bisa memanggilnya.
+3. **Budget Alert** di Google Cloud Billing, sebagai pengaman biaya di samping kuota harian di `functions/index.js`.
+
+## Uji otomatis
+
+`tests/cek-modul.mjs`, `tests/cek-riwayat.mjs`, dan `tests/e2e.mjs` dijalankan GitHub Actions (`.github/workflows/uji.yml`) di setiap push ke `main`.

@@ -5,6 +5,15 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.17.0', tgl: '2026-12-21', poin: [
+    "Latihan: empat permainan singkat baru (Baca Pita, Titik Sampling, Urutkan Langkah, Tebak Istilah), 20 soal pengetahuan baru, dan tiga jenis hitungan baru. Istilah bertambah 14, dan kelompoknya kini urut abjad.",
+    "Panduan: simulasi tangki yang bisa digeser untuk melihat pengaruh tinggi dan suhu pada berat, serta alur perbaikan data bila angka sounding atau isi Laporan BA keliru.",
+    "Peraturan Rujukan: ditambah tujuh peraturan tentang pemeriksaan fisik impor, bea keluar, pungutan ekspor, dan BLBC. Kata \"dasar\" untuk peraturan di Panduan diganti \"rujukan\".",
+    "Kalkulator: Ringkas, Lipat semua, Bantuan, dan Kosongkan kini menjadi satu baris tombol ikon.",
+    "Setelan › Akun disusun ulang: PIN di atas, sinkronisasi di bawahnya, lalu Keluar dan Hapus akun di paling bawah. Nama dan NIP yang terikat ke akun tampil sebagai teks bergembok, bukan kolom isian.",
+    "Perbaikan: pilihan waktu Kunci otomatis tidak lagi bergeser bila PIN dibatalkan. Halaman login muat satu layar tanpa digulir. Setelah ajakan pasang ditutup, aplikasi menunjukkan tempat memasangnya nanti: Setelan › Aplikasi.",
+    "Kalimat yang kaku di tampilan Indonesia dan Inggris dirapikan.",
+  ] },
   { v: '3.16.0', tgl: '2026-12-21', poin: [
     "Contoh laporan jadi untuk akun Dinas: selama daftar Sounding atau Laporan BA masih kosong, tampil contoh dari tangki darat dan tangki kapal, metode interpolasi dan fraksi. PDF-nya bisa dibuka dan bertanda CONTOH di setiap halaman. Datanya fiktif, tidak tersimpan, dan selalu bisa dilihat lagi dari menu Panduan.",
     "Kalkulator untuk pengguna baru kini dimulai dengan Tampilan ringkas, dengan ajakan menampilkan petunjuk bila perlu. Tombol Isi Data Contoh selalu tampil. Pengguna lama tidak berubah.",

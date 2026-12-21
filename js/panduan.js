@@ -1,4 +1,5 @@
 // Halaman Panduan: pengenalan sounding & cara memakai aplikasi.
+import { fmt } from './util.js';
 import { svgTangki } from './viz.js';
 import { htmlAsisten } from './asisten.js';
 import { htmlPeraturan } from './peraturan.js';
@@ -21,7 +22,9 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
 
   ${contoh}
 
-  ${sec('alur', 'Alur SMARTS sekali lihat', htmlAlur(), true)}
+  ${sec('alur', 'Alur kerja SMARTS', htmlAlur(), true)}
+
+  ${sec('perbaikan', 'Alur perbaikan data', htmlPerbaikan())}
 
   ${sec('apa', '1. Apa itu sounding?', `
     <p><b>Sounding</b> adalah pengukuran tinggi cairan di dalam tangki timbun menggunakan <b>sounding tape</b>, yaitu pita ukur dengan pemberat (bandul) di ujungnya. Pita diturunkan dari <b>lubang ukur</b> (gauge hatch) di atap tangki sampai bandul menyentuh <b>meja ukur</b> (datum plate),
@@ -34,7 +37,8 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div><b>Tinggi terkoreksi</b><span>Bacaan + tinggi meja ukur = tinggi cairan dari dasar tangki, sesuai acuan tabel.</span></div>
       <div><b>Suhu kalibrasi</b><span>Suhu dinding tangki saat tabel dibuat. Selisih dengan suhu cairan dikoreksi memakai koefisien muai.</span></div>
       <div><b>Density</b><span>Massa jenis cairan (MT/KL) dari hasil uji, sesuai suhu cairan saat sounding.</span></div>
-    </div>`, true)}
+    </div>
+    ${htmlSimulasi()}`, true)}
 
   ${sec('lapangan', '2. Langkah sounding di lapangan', `
     <ol class="pd-steps">
@@ -47,12 +51,12 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     </ol>`)}
 
   ${sec('sampling', '3. Pengambilan contoh barang (sampling) yang representatif', `
-    <p class="small">Dasar: <b>PER-24/BC/2024</b> tentang Petunjuk Teknis Pengambilan Contoh Barang, Lampiran huruf D
+    <p class="small">Rujukan: <b>PER-24/BC/2024</b> tentang Petunjuk Teknis Pengambilan Contoh Barang, Lampiran huruf D
       (minyak dan lemak dari tumbuhan dan hewan, termasuk CPO dan turunannya; acuan ISO 5555:2001 dengan modifikasi).
       Contoh barang harus <b>mewakili keseluruhan barang</b> (lot) yang akan diuji.</p>
 
     <div class="pd-terms">
-      <div><b>Empat hal yang wajib diperhatikan</b><span>K3 (alat keselamatan), keterwakilan barang secara menyeluruh, kecukupan jumlah contoh untuk uji laboratorium, serta cuaca dan kondisi lingkungan yang memungkinkan (Pasal 3).</span></div>
+      <div><b>Empat hal yang perlu diperhatikan</b><span>K3 (alat keselamatan), keterwakilan barang secara menyeluruh, kecukupan jumlah contoh untuk uji laboratorium, serta cuaca dan kondisi lingkungan yang memungkinkan (PER-24/BC/2024 Pasal 3).</span></div>
       <div><b>Jumlah minimal</b><span>250 mL untuk cairan; 250 gram untuk semi padat dan padatan.</span></div>
       <div><b>Homogen dulu</b><span>Bila barang terdiri dari dua fase (padat &amp; cair) atau berlapis, homogenkan dengan pengadukan dan/atau pemanasan sebelum diambil.</span></div>
     </div>
@@ -108,11 +112,11 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li>Tuang ke wadah yang bersih, kering, dan <b>tertutup rapat</b>.</li>
       <li>Beri <b>label</b> dan <b>tanda pengaman (segel)</b>. Label memuat: no. &amp; tgl. permohonan, nama barang, bentuk/warna/bau, nama perusahaan, nama/no./tgl. dokumen, nama pemohon, catatan.</li>
       <li>Simpan di tempat yang terlindung dari cahaya, perubahan suhu, dan lembap.</li>
-      <li>Catat hasilnya di lembar instruksi pemeriksaan, lalu buat <b>BA Pengambilan Contoh Barang</b> (SMARTS membuatnya otomatis sesuai format PER-24 angka 3.7).</li>
+      <li>Catat hasilnya di lembar instruksi pemeriksaan, lalu buat <b>BA Pengambilan Contoh Barang</b> (SMARTS membuatnya otomatis dengan susunan yang merujuk PER-24/BC/2024 angka 3.7).</li>
     </ol>`)}
 
   ${sec('pakai', '4. Cara memakai aplikasi', `
-    <p><b>Baru pertama kali?</b> Kalkulator tampil ringkas; matikan <b>Tampilan ringkas</b> bila ingin petunjuk di setiap kolom. Ketuk <b>Isi Data Contoh</b> untuk berlatih. Semua kolom terisi dan hasilnya langsung tampil; data latihan tidak disimpan.
+    <p><b>Baru pertama kali?</b> Kalkulator tampil ringkas; ketuk <b>Ringkas</b> untuk memunculkan petunjuk di setiap kolom. Ketuk <b>Isi Data Contoh</b> untuk berlatih. Semua kolom terisi dan hasilnya langsung tampil; data latihan tidak disimpan.
       Ketuk <b>?</b> di samping nama kolom untuk penjelasannya, dan <b>Daftar Periksa</b> sebelum naik ke tangki.</p>
     <ol class="pd-steps">
       <li><b>Isi profil</b> (nama, NIP, golongan, kantor) saat pertama kali membuka aplikasi.</li>
@@ -172,7 +176,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
   ${sec('faq', '7. Pertanyaan umum', `
     <div class="pd-faq">
       <p><b>Apakah perlu internet?</b><br>Tidak. Setelah dipasang, semua fitur berjalan offline. Data tersimpan di HP Anda.</p>
-      <p><b>Bagaimana memasang aplikasi?</b><br>Android (Chrome): ketuk tombol <b>Pasang</b> di aplikasi atau menu ⋮ › <i>Instal aplikasi</i>.
+      <p><b>Bagaimana memasang aplikasi?</b><br>Android (Chrome): buka Setelan › <b>Aplikasi</b>, lalu ketuk <b>Pasang</b>, atau pakai menu ⋮ › <i>Instal aplikasi</i>.
         iPhone (Safari): tombol <b>Bagikan</b> › <i>Tambah ke Layar Utama</i>. Jika dibuka dari WhatsApp/Instagram, buka dulu di Chrome/Safari.</p>
       <p><b>Ganti HP atau takut data hilang?</b><br>Setelan › <b>Cadangkan</b> untuk menyimpan file cadangan, lalu <b>Pulihkan</b> di HP baru.</p>
       <p><b>Kapan PIN diminta?</b><br>Saat membuat, mengubah, dan menghapus laporan BA; mencetak tidak perlu PIN. Ganti PIN atau buat ulang bila lupa di Setelan › <b>PIN Laporan BA</b>.</p>
@@ -261,6 +265,60 @@ function svgSampling() {
   </svg>`;
 }
 
+/** Memperbaiki data yang sudah tersimpan; tombol dan urutannya sama dengan kartu di menu Laporan. */
+const htmlPerbaikan = () => `<div class="pd-two">
+      <div class="pd-box"><b>Angka sounding keliru</b>
+        <ol class="pd-steps ringkas-langkah">
+          <li>Buka <b>Laporan › Sounding</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Perbaiki angkanya, lalu ketuk <b>Simpan</b>.</li>
+          <li>Sudah dipakai di Laporan BA? Ketuk <b>Sinkronkan</b>, lalu masukkan PIN.</li>
+          <li>Cetak ulang Laporan Hitung dan BA-nya.</li>
+        </ol></div>
+      <div class="pd-box"><b>Isi Laporan BA keliru</b>
+        <ol class="pd-steps ringkas-langkah">
+          <li>Buka <b>Laporan › Laporan BA</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Perbaiki isinya, ketuk <b>Simpan</b>, lalu masukkan PIN.</li>
+          <li>Cetak ulang dan tanda tangani kembali. Nomor BA tidak berubah.</li>
+        </ol></div>
+    </div>
+    <p class="tiny muted" style="margin:10px 2px 0">QR di cetakan lama menampilkan "Dokumen sudah DIUBAH", jadi pakai cetakan yang baru.</p>
+    <p class="tiny muted" style="margin:4px 2px 0">Nama perusahaan atau data tangki berubah? Perbaiki di Data Master, lalu ketuk ikon <b>Sinkronkan</b> di kartu yang memakainya.</p>`;
+
+/** Simulasi: geser tinggi dan suhu, lihat volume, density, dan beratnya berubah. Tangki silinder contoh bergaris tengah 20 m. */
+const SIM = { d: 20, tinggiMaks: 12, suhuKal: 30, muai: 0.0000348, rho15: 0.9226, koef: 0.00068 };
+const htmlSimulasi = () => `<div class="simulasi" id="simTangki">
+      <h4 class="pd-sub">Coba sendiri</h4>
+      <p class="small">Geser tinggi dan suhu cairan, lalu lihat pengaruhnya pada berat.</p>
+      <div class="sim-isi">
+        <svg viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="simCair"><stop offset="0" stop-color="#d98f12"/><stop offset=".35" stop-color="#ffcf6b"/><stop offset="1" stop-color="#b87710"/></linearGradient><clipPath id="simKlip"><path d="M12 8V132A48 11 0 0 0 108 132V8Z"/></clipPath></defs>
+          <path d="M12 20V132A48 11 0 0 0 108 132V20" fill="var(--card)" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/>
+          <g clip-path="url(#simKlip)"><g id="simBadan"><path d="M14 0V132A46 10 0 0 0 106 132V0Z" fill="url(#simCair)"/><ellipse cx="60" cy="0" rx="46" ry="9" fill="#ffe1a0"/></g></g>
+          <ellipse cx="60" cy="20" rx="48" ry="10" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/>
+          <path d="M60 4V128" stroke="#d8432f" stroke-width="2"/><path d="M56 126h8l-4 8z" fill="#7c2417"/></svg>
+        <div class="sim-atur">
+          <label for="simH">Tinggi cairan<b id="simHv" data-tetap></b></label><input type="range" id="simH" min="1" max="${SIM.tinggiMaks}" step="0.1" value="8">
+          <label for="simT">Suhu cairan<b id="simTv" data-tetap></b></label><input type="range" id="simT" min="25" max="70" step="1" value="50">
+        </div>
+      </div>
+      <dl class="sim-hasil" aria-live="polite"><div><dt>Volume</dt><dd id="simV" data-tetap></dd></div><div><dt>Density</dt><dd id="simD" data-tetap></dd></div><div class="utama"><dt>Berat</dt><dd id="simB" data-tetap></dd></div></dl>
+      <p class="tiny muted" style="margin:8px 2px 0">Pada tinggi yang sama, cairan yang lebih panas lebih ringan karena density-nya turun. Angkanya contoh: tangki bergaris tengah 20 m berisi CPO.</p>
+    </div>`;
+function pasangSimulasi(root) {
+  const kotak = root.querySelector('#simTangki');
+  if (!kotak) return;
+  const q = (id) => kotak.querySelector(`#${id}`);
+  const tulis = () => {
+    const h = +q('simH').value; const t = +q('simT').value;
+    const kl = (Math.PI / 4) * SIM.d ** 2 * h * (1 + (t - SIM.suhuKal) * SIM.muai);
+    const rho = SIM.rho15 - SIM.koef * (t - 15);
+    q('simHv').textContent = `${fmt(h, 1)} m`; q('simTv').textContent = `${t} °C`;
+    q('simV').textContent = `${fmt(kl, 0)} KL`; q('simD').textContent = fmt(rho, 4); q('simB').textContent = `${fmt(kl * rho, 0)} MT`;
+    q('simBadan').style.transform = `translateY(${132 - (h / SIM.tinggiMaks) * 108}px)`;
+  };
+  kotak.addEventListener('input', tulis);
+  tulis();
+}
+
 const fmtMm = (v) => Math.round(v).toLocaleString('id-ID');
 
 /** Hitung titik sampling dari tinggi cairan (mm, diukur dari dasar). */
@@ -276,6 +334,7 @@ export function titikSampling(h) {
 }
 
 export function pasangPanduan(root = document) {
+  pasangSimulasi(root);
   const inp = root.querySelector('#sampH');
   const out = root.querySelector('#sampOut');
   if (!inp || !out) return;

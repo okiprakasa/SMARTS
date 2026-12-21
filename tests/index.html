@@ -30,6 +30,7 @@
     import { ISTILAH, KATEGORI } from '../js/isi-istilah.js';
     import { SOAL } from '../js/soal.js';
     import { SOAL_HITUNG, HITUNGAN, MODE, cocok, buatSesi } from '../js/latihan.js';
+    import { soalPita, soalTebak } from '../js/permainan.js';
     import { PERATURAN } from '../js/peraturan.js';
     import { buatIdentitas, perbaikanProfil } from '../js/identitas.js';
     import { KETENTUAN, PRIVASI, DISCLAIMER } from '../js/kebijakan.js';
@@ -229,6 +230,12 @@
       eq('hitungan: jawaban meleset 1% ditolak', hit.filter((s) => s.jenis !== 'Faktor koreksi' && cocok(String(s.jawab * 1.01 + s.tol).replace('.', ','), s)).map((s) => s.jenis), []);
       eq('hitungan: langkah terakhir memuat jawabannya', hit.filter((s) => !s.langkah.join(' ').includes('<b>')).map((s) => s.jenis), []);
       eq('hitungan: rujukan istilah ada', hit.flatMap((s) => [...s.langkah.join(' ').matchAll(/\{([^|}]*)\|/g)].map((m) => m[1])).filter((id) => !ISTILAH[id]), []);
+      const pita = Array.from({ length: 300 }, soalPita);
+      eq('permainan pita: 4 pilihan berbeda dan jawabannya ada', pita.filter((s) => new Set(s.pil).size !== 4 || !s.pil.includes(s.mm)), []);
+      const pakai = new Set();
+      const tebak = Array.from({ length: 60 }, () => soalTebak(pakai));
+      eq('permainan tebak: 4 pilihan berbeda dan jawabannya ada', tebak.filter((s) => new Set(s.pil).size !== 4 || !s.pil.includes(s.id)), []);
+      eq('permainan tebak: soal tidak berulang', new Set(tebak.map((s) => s.id)).size, 60);
       eq('latihan: setiap jenis 10 soal', MODE.map(([k]) => buatSesi(k).soal.length), [10, 10, 10]);
       eq('peraturan: tautan https & isi lengkap', PERATURAN.filter((p) => [p.pdf, p.laman].some((u) => u && !u.startsWith('https://')) || !p.laman || !p.guna || !p.status || !p.sumber).map((p) => p.no), []);
       const ada = new Set(KAMUS.map((r) => r[0]));
@@ -273,7 +280,7 @@
         eq('panduan: hanya kemunculan pertama ditandai, teks tetap', [[...d.querySelectorAll('[data-ist]')].map((x) => x.dataset.ist), d.textContent], [['density', 'tabel'], 'Density & tabel  kalibrasi, lalu density lagi. PEB']);
       }
       const hilang = [];
-      for (const p of PERATURAN) if (!(await fetch(`../peraturan/${p.salinan}`, { method: 'HEAD' })).ok) hilang.push(p.no);
+      for (const p of PERATURAN) if (p.salinan && !(await fetch(`../peraturan/${p.salinan}`, { method: 'HEAD' })).ok) hilang.push(p.no);
       eq('peraturan: salinan PDF ada', hilang, []);
       eq('peraturan: tautan https & isi lengkap', PERATURAN.filter((p) => [p.pdf, p.laman].some((u) => u && !u.startsWith('https://')) || !p.laman || !p.guna || !p.status || !p.sumber).map((p) => p.no), []);
       const ada = new Set(KAMUS.map((r) => r[0]));

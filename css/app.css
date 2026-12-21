@@ -503,8 +503,9 @@ path.vz-outline[fill] { fill-opacity: 1; }
 #app:has(#fAuth) { display: flex; flex-direction: column; min-height: 100vh; min-height: var(--tinggi-layar, 100dvh); }
 main:has(#fAuth) { flex: 1; min-height: 0 !important; width: 100%; display: flex; flex-direction: column; padding-bottom: calc(var(--safe-b) + 8px); }
 main:has(#fAuth) > * { width: 100%; flex: none; }
-.login-cek { max-width: 440px; margin: 0 auto; }
+.card.login-cek { max-width: 440px; margin: 0 auto; }
 #app:has(#fAuth) .brand h1 { white-space: normal; font-size: 15.5px; line-height: 1.2; }
+:root.maks-420 #app:has(#fAuth) .brand h1 { font-size: clamp(13px, 3.75vw, 15.5px); }
 /* pilihan bahasa di bilah atas: tombol berbingkai (bola dunia, kode, panah), select asli transparan di atasnya */
 .pilih-bahasa { position: relative; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 9px 0 8px; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 999px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 13.5px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .pilih-bahasa .ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
@@ -521,40 +522,40 @@ main:has(#fAuth) > * { width: 100%; flex: none; }
 .setuju.kurang { color: var(--danger); animation: goyang .36s ease; }
 @keyframes goyang { 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
 .setuju button { border: 0; background: none; padding: 0; font: inherit; color: var(--primary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
-main:has(#fAuth) .welcome { padding: 8px 10px 0; }
+main:has(#fAuth) { padding-top: 10px; }
+main:has(#fAuth) .welcome { padding: 0 10px; }
 main:has(#fAuth) .welcome img { width: 56px; height: 56px; border-radius: 16px; }
-main:has(#fAuth) .welcome h2 { margin-top: 6px; }
-main:has(#fAuth) .welcome p { margin-top: 2px; font-size: 14px; line-height: 1.4; }
+main:has(#fAuth) .welcome h2 { margin: 6px 0 8px; }
 main:has(#fAuth) .auth { margin-top: 10px; }
-.login-cek { margin-top: 10px; padding: 4px 14px; }
-.login-cek .pd-link { background: none; min-height: 52px; padding: 8px 0; gap: 12px; }
-.login-cek .pd-link + .pd-link { border-top: 1px solid var(--line); }
-.login-cek .pd-link > .ic:first-child { box-sizing: content-box; width: 20px; height: 20px; padding: 7px; border-radius: 10px; background: var(--primary-soft); }
-.login-cek .pd-link b { display: block; font-size: 15px; }
-.login-cek .pd-link .small { display: block; line-height: 1.3; }
+/* Cek Kode dan Pasang: dua kolom dalam satu kartu; bila hanya satu, mengisi seluruh lebar */
+:root main > .card.login-cek { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; margin-top: 10px; padding: 0; overflow: hidden; }
+.login-cek .pd-link { justify-content: center; min-height: 52px; padding: 8px 6px; gap: 8px; background: none; }
+.login-cek .pd-link + .pd-link { border-left: 1px solid var(--line); }
+.login-cek .pd-link:active { background: var(--primary-soft); }
+.login-cek .pd-link > .ic:first-child { width: 20px; height: 20px; }
+.login-cek .pd-link b { font-size: 14px; line-height: 1.25; }
+/* "Lupa password?" sebaris dengan label Password (di urutan Tab tetap setelah kolomnya) */
+.field:has(> .lupa-pw) { position: relative; }
+.lupa-pw { position: absolute; top: -9px; right: 0; min-height: 36px; padding: 6px 2px; border: 0; background: none; color: var(--primary); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+:root[data-theme="dark"] .lupa-pw { color: #9cc0ee; }
 /* keunggulan singkat di atas formulir: dua label berikon, bukan paragraf */
-.login-fitur { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; margin-top: 8px; }
+.login-fitur { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; }
 .login-fitur span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 .login-fitur .ic { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-theme="dark"] .login-fitur span { color: #9cc0ee; }
 main:has(#fAuth) .inst-bawah { margin: 8px auto 0; }
 /* layar pendek (kelas dari lebar.js, tetap benar saat "Situs desktop" aktif): hiasan & keterangan dikurangi, isian tetap */
 #fAuth:has(#aPw:placeholder-shown) .syarat { display: none; } /* syarat password muncul begitu mulai mengetik */
-:root.tinggi-960 main:has(#fAuth) .welcome img { display: none; }
-:root.tinggi-960 main:has(#fAuth) .welcome h2 { display: none; }
+:root.tinggi-960 main:has(#fAuth) .welcome :is(img, h2) { display: none; }
 :root.tinggi-960 main:has(#fAuth) .auth { padding: 10px 14px; }
 :root.tinggi-840 #segAuth button { padding-top: 7px; padding-bottom: 7px; min-height: 0; }
 :root.tinggi-840 #fAuth { gap: 8px; margin-top: 8px !important; }
-:root.tinggi-840 #btnLupa { border: 0; background: none; min-height: 36px; padding: 4px; margin-top: 4px !important; }
-:root.tinggi-700 .login-cek .small { display: none; }
-:root.tinggi-840 .login-cek { margin-top: 8px; }
-:root.tinggi-840 .login-cek .pd-link { min-height: 46px; padding: 4px 0; }
-:root.tinggi-840 .login-cek .pd-link > .ic:first-child { padding: 5px; }
+:root.tinggi-840 .login-cek .pd-link { min-height: 46px; }
 :root.tinggi-840 main:has(#fAuth) .inst-bawah { display: none; }
-:root.tinggi-700 main:has(#fAuth) { padding-top: 6px; padding-bottom: calc(var(--safe-b) + 2px); }
-:root.tinggi-700 main:has(#fAuth) .welcome { padding-top: 0; }
+:root.tinggi-700 main:has(#fAuth) { padding-top: 8px; padding-bottom: calc(var(--safe-b) + 2px); }
 :root.tinggi-700 .login-fitur { display: none; } /* layar sangat pendek: formulir & tautan didahulukan */
-:root.tinggi-700 .login-cek .pd-link { min-height: 42px; }
+:root.tinggi-700 main:has(#fAuth) .auth { margin-top: 0; }
+:root.tinggi-700 .login-cek .pd-link { min-height: 42px; padding: 4px 6px; }
 /* halaman Buat PIN: satu layar tanpa gulir (menu bawah tidak tampil, jadi ruangnya tidak perlu disisakan) */
 main:has(#fWajibPin) { padding-bottom: calc(var(--safe-b) + 8px); min-height: 0 !important; }
 main:has(#fWajibPin) .welcome { padding: 4px 10px 0; }
@@ -1571,9 +1572,13 @@ main { touch-action: pan-y pinch-zoom; }
 .jenis-akun input:checked + .jk::after { border: 6px solid var(--primary); }
 .jenis-akun input:focus-visible + .jk { outline: 2px solid var(--primary); outline-offset: 3px; }
 .jenis-akun label:active .jk { transform: scale(.98); }
-:root.tinggi-840 .jk { padding: 9px 10px; border-radius: 14px; }
-:root.tinggi-840 .jk .ic { width: 18px; height: 18px; margin-bottom: 5px; padding: 6px; }
+:root.tinggi-960 .jk { grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; padding: 9px 10px; border-radius: 14px; }
+:root.tinggi-960 .jk .ic { width: 16px; height: 16px; margin-bottom: 4px; padding: 5px; border-radius: 9px; }
+:root.tinggi-960 .jk small { grid-column: 1 / -1; }
 :root.tinggi-700 .jk .ic { display: none; }
+:root.tinggi-700 .jenis-akun legend { position: absolute; clip-path: inset(50%); }
+:root.tinggi-700 .jenis-akun { position: relative; }
+:root.tinggi-700 .jk small { font-size: 12px; margin-top: 1px; }
 /* tombol Google & pemisah di atasnya */
 .btn.btn-google { gap: 10px; background: var(--card); color: var(--text); border: 1.5px solid var(--line); font-weight: 600; }
 .btn-google .logo-g { width: 20px; height: 20px; flex: none; }
@@ -1586,16 +1591,7 @@ main { touch-action: pan-y pinch-zoom; }
 
 /* v3.7.2 — Kalkulator: satu kalimat titik & koma, dan tampilan ringkas (main.ringkas) tanpa teks petunjuk.
    Peringatan (.awas, #alerts), pilihan angka yang meragukan, dan hasil tetap tampil. */
-.atur-ringkas { margin: 0 2px 12px; }
-.atur-ringkas .switch { font-size: 14.5px; font-weight: 600; }
-.ringkas-baris { display: flex; align-items: center; gap: 8px; }
-.ringkas-baris .switch { flex: 1; min-width: 0; }
-.ringkas-pisah { width: 1px; height: 24px; background: var(--line); margin: 0 2px; }
-.icon-btn.alat-ik { width: 38px; height: 38px; border-radius: 11px; background: var(--card); border: 1px solid var(--line); color: var(--primary); box-shadow: none; }
-.icon-btn.alat-ik:active { background: var(--primary-soft); }
-.icon-btn.alat-ik .ic { width: 20px; height: 20px; }
-.atur-ringkas .switch input { display: block; position: absolute; opacity: 0; pointer-events: none; }
-.atur-ringkas .switch input:focus-visible + .track { outline: 2px solid var(--primary); outline-offset: 2px; }
+.atur-ringkas { margin: 0 0 12px; }
 .atur-ringkas p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
 .atur-ringkas p b { color: var(--text); }
 .baca-angka:empty { display: none; }
@@ -1608,13 +1604,8 @@ main.ringkas .dens-pilih button { align-content: center; }
 .dens-pilih button::after { box-sizing: border-box; }
 main.ringkas .dens-pilih button::after { top: calc(50% - 9px); }
 
-/* v3.7.3 — Hapus akun dijauhkan dari Keluar (paling bawah, teks kecil) agar tidak dikira tombol keluar */
-.hapus-akun { margin: 18px 0 8px; text-align: center; }
-.hapus-akun .link-btn { min-height: 44px; padding: 6px 14px; color: var(--danger); }
-.hapus-akun p { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 #btnKeluar { border: 1.5px solid color-mix(in srgb, var(--primary) 45%, transparent); }
 :root[data-theme="dark"] #btnKeluar { background: color-mix(in srgb, var(--primary) 22%, transparent); }
-:root[data-theme="dark"] .hapus-akun .link-btn { color: #ff8a80; }
 
 /* v3.8.0 — draf data master, data master berubah di BA, rincian pembulatan, foto masukan, catatan kekeliruan */
 .alert.draf-lanjut { align-items: center; flex-wrap: wrap; }
@@ -1838,3 +1829,96 @@ main:has(.pd-ajak) .ajak-lengkap { display: none; }
 .badge-contoh { background: var(--warn-soft); color: var(--warn); font-size: 12px; }
 .contoh-judul { margin: 16px 2px 8px; font-size: 15px; }
 .contoh-kaki { margin: 4px 4px 0; }
+
+/* v3.17.0 — Setelan: baris yang bisa diketuk, dan Hapus akun terpisah jauh di bawah tombol Keluar */
+.baris-set { margin: 6px -14px 0; }
+.baris-tombol, .baris-hapus { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 14px; border: 0; background: none; color: var(--text); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+.baris-tombol { border-top: 1px solid var(--line); }
+.baris-tombol:active, .baris-hapus:active { background: var(--primary-soft); }
+:is(.baris-tombol, .baris-hapus) > span { flex: 1; min-width: 0; }
+:is(.baris-tombol, .baris-hapus) .ic { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+:is(.baris-tombol, .baris-hapus) > .ic { flex: none; color: var(--muted); }
+:is(.baris-tombol, .baris-hapus) > i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); }
+.set-grup > #btnKeluar { margin: 4px 0 0; }
+:root .card.zona-hapus { margin: 28px 0 8px; padding: 0; overflow: hidden; }
+.baris-hapus { min-height: 62px; }
+.baris-hapus > i { background: var(--danger-soft); color: var(--danger); }
+.baris-hapus b { display: block; color: var(--danger); }
+.baris-hapus small { display: block; margin-top: 1px; color: var(--muted); font-size: 13px; font-weight: 400; line-height: 1.35; }
+
+/* Kalkulator: empat alat kecil dalam satu bilah, ikon di atas label */
+.alat-kecil { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+.alat-kecil button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; padding: 7px 2px 6px; border: 0; background: none; color: var(--primary); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.alat-kecil button + button { border-left: 1px solid var(--line); }
+.alat-kecil button:active { background: var(--primary-soft); }
+.alat-kecil button[aria-pressed="true"] { background: var(--primary); color: var(--card); }
+.alat-kecil button:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
+.alat-kecil .ic { width: 20px; height: 20px; }
+.alat-kecil span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Data yang terikat ke akun: teks bergembok, bukan kotak isian */
+.nilai-tetap p { display: flex; align-items: center; gap: 10px; margin: 0; padding: 4px 0 8px; border-bottom: 1px dashed var(--line); font-size: 16px; cursor: default; }
+.nilai-tetap p b { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.nilai-tetap .ic { flex: none; width: 18px; height: 18px; color: var(--muted); }
+
+/* Buka dengan sidik jari / Face ID: tombol bundar, bukan tombol panjang */
+#kcBio, #pnBio { flex-direction: column; gap: 6px; min-height: 0; padding: 4px; background: none; box-shadow: none; color: var(--primary); font-size: 14px; }
+:is(#kcBio, #pnBio) .ic { box-sizing: content-box; width: 36px; height: 36px; padding: 16px; border-radius: 50%; background: var(--primary-soft); }
+:is(#kcBio, #pnBio):active .ic { background: color-mix(in srgb, var(--primary) 24%, transparent); }
+.login-kaki { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; }
+.login-kaki .info-recaptcha { margin: 0; }
+
+/* Simulasi tangki di Panduan bagian 1 */
+.simulasi { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--input); }
+.simulasi .pd-sub { margin: 0 0 4px; }
+.simulasi > p { margin: 0 0 10px; }
+.sim-isi { display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: center; }
+.sim-isi svg { width: 100%; height: auto; overflow: hidden; }
+#simBadan { transition: transform .12s linear; }
+.sim-atur { display: grid; gap: 4px; min-width: 0; }
+.sim-atur label { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 14px; font-weight: 600; }
+.sim-atur label b { color: var(--primary); font-variant-numeric: tabular-nums; }
+.sim-atur input { width: 100%; min-width: 0; height: 34px; margin: 0; accent-color: var(--primary); }
+.sim-hasil { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 0; }
+.sim-hasil > div { min-width: 0; padding: 8px; border-radius: 10px; background: var(--card); text-align: center; }
+.sim-hasil dt { font-size: 12px; color: var(--muted); }
+.sim-hasil dd { margin: 0; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sim-hasil .utama { background: var(--primary-soft); }
+.sim-hasil .utama dd { color: var(--primary); }
+.pd-steps.ringkas-langkah { margin-top: 8px; font-size: 14px; }
+
+/* Permainan singkat di Latihan */
+.m-main { --w: #c2590c; }
+:root[data-theme="dark"] .m-main { --w: #f0995a; }
+.mn-judul { margin: 18px 4px 10px; font-size: 16px; }
+.mn-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+:root.min-600 .mn-menu { grid-template-columns: repeat(4, 1fr); }
+.mn-menu > button { position: relative; display: grid; align-content: start; justify-items: start; gap: 3px; margin: 0; padding: 12px; border: 0; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.mn-menu > button:active { transform: scale(.98); }
+.mn-menu .ik { display: grid; place-items: center; width: 38px; height: 38px; margin-bottom: 4px; border-radius: 12px; background: color-mix(in srgb, var(--w) 13%, transparent); color: var(--w); }
+.mn-menu .ik .ic { width: 22px; height: 22px; }
+.mn-menu b { font-size: 15.5px; }
+.mn-menu .small { line-height: 1.35; }
+.mn-menu em { position: absolute; top: 12px; right: 12px; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--w) 13%, transparent); color: var(--w); font-style: normal; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lat.m-main .lat-atas { margin-bottom: 12px; }
+.mn-ket { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mn-pita { display: block; width: 100%; max-width: 250px; margin: 0 auto; }
+.mn-catatan { margin: 6px 0 12px; text-align: center; }
+.mn-cara { margin: -4px 0 12px; }
+.mn-petunjuk { margin: 4px 0 14px; padding: 20px 14px; border-radius: 14px; background: color-mix(in srgb, var(--w) 10%, transparent); font-size: 18px; font-weight: 700; line-height: 1.4; text-align: center; }
+.mn-pil { grid-template-columns: 1fr 1fr; }
+.lat-pil.mn-pil button { justify-content: center; text-align: center; font-weight: 600; }
+.mn-urut button > span:empty { background: transparent; border: 1.5px dashed var(--line); }
+.mn-tangki { max-width: 300px; margin: 0 auto; padding: 34px 10px 10px; border: 2px solid color-mix(in srgb, var(--muted) 55%, transparent); border-radius: 22px; background: var(--input); }
+.mn-cair { position: relative; height: 290px; border-radius: 12px; background: linear-gradient(90deg, #d98f12, #ffcf6b 35%, #b87710); }
+.mn-cair button { position: absolute; width: 40px; height: 40px; padding: 0; transform: translate(-50%, -50%); border: 2.5px solid #26364a; border-radius: 50%; background: rgba(255, 255, 255, .82); color: #26364a; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.mn-cair button.ok { border-color: #fff; background: #1a7f4e; color: #fff; }
+.mn-cair button.mn-salah { background: #ffd7d3; }
+.mn-kabar { min-height: 22px; margin: 10px 0; font-size: 14.5px; line-height: 1.45; text-align: center; color: var(--danger); }
+.mn-kabar.ok { color: var(--ok); font-weight: 600; }
+.mn-salah { animation: mnGoyang .3s ease; }
+.mn-urut button.mn-salah { border-color: var(--danger); }
+.mn-cair .mn-salah { animation-name: mnGoyangTitik; }
+@keyframes mnGoyang { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+@keyframes mnGoyangTitik { 25% { transform: translate(calc(-50% - 5px), -50%); } 75% { transform: translate(calc(-50% + 5px), -50%); } }
+@media (prefers-reduced-motion: reduce) { .mn-salah { animation: none; } }

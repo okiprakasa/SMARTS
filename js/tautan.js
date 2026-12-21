@@ -217,7 +217,7 @@ export async function bacaKode(kode) {
   if (!k) throw new Error('Tautan tidak berisi data laporan');
   let bytes = dariB64(k.slice(1));
   if (k[0] === 'z') {
-    if (typeof DecompressionStream !== 'function') throw new Error('Browser ini terlalu lama untuk membuka laporan. Perbarui browser Anda.');
+    if (typeof DecompressionStream !== 'function') throw new Error('Versi browser ini sudah lama dan tidak bisa membuka laporan. Perbarui browser Anda.');
     bytes = await alirkan(bytes, new DecompressionStream('deflate-raw'));
   } else if (k[0] !== 'j') throw new Error('Format tautan tidak dikenal');
   return bongkar(JSON.parse(new TextDecoder().decode(bytes)));

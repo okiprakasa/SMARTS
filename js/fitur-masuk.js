@@ -167,14 +167,13 @@ export function saranGoogle(jenis, lanjut, gagal = false) {
 /** Bagian yang berbeda antara Masuk dan Daftar; kepala, label, dan tautan di sekitarnya tidak ikut berubah. */
 export const htmlFormAuth = (daftar) => `<form id="fAuth" class="grid" novalidate>
         ${daftar ? htmlJenis() : ''}
-        <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@email.com">${daftar ? '' : '<span class="hint jenis-ingat">Akun Dinas memakai email @kemenkeu.go.id. Akun Umum boleh email apa saja.</span>'}</div>
+        <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@email.com">${daftar ? '' : '<span class="hint jenis-ingat">Akun Dinas memakai email @kemenkeu.go.id.</span>'}</div>
         <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password" autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Buat password' : 'Password'}">
-          <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div>${daftar ? htmlSyarat('aPw') : ''}</div>
+          <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div>${daftar ? htmlSyarat('aPw') : '<button type="button" class="lupa-pw" id="btnLupa">Lupa password?</button>'}</div>
         ${daftar ? `<div class="field"><label for="aPw2">Ulangi Password</label><div class="pw-wrap"><input class="input" id="aPw2" name="pw2" type="password" autocomplete="new-password" placeholder="Ketik ulang password">
           <button type="button" class="pw-eye" data-eye="aPw2" aria-label="Tampilkan password">${I.eye}</button></div></div>` : ''}
         <button class="btn block" type="submit" id="btnAuth">${daftar ? 'Daftar' : 'Masuk'}</button>
       </form>
-      ${daftar ? '' : '<button class="btn ghost sm block" id="btnLupa" style="margin-top:8px">Lupa password?</button>'}
       <div id="opsiGoogle"${daftar && jenisDaftar === 'pegawai' ? ' hidden' : ''}><div class="atau"><span>${daftar ? 'atau' : 'atau, khusus akun Umum'}</span></div>
         <button type="button" class="btn ghost block btn-google" id="btnGoogle">${LOGO_GOOGLE}<span>${daftar ? 'Daftar dengan Google' : 'Masuk dengan Google'}</span></button></div>`;
 
@@ -230,7 +229,7 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
   $('#title').innerHTML = 'Sounding Mobile Apps<br>Report &amp; Sampling'; // dua baris tetap, tidak patah sembarang
   main().innerHTML = `
     <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
-      <div class="login-fitur"><span>${I.awanCek}Tersinkron di cloud</span><span>${I.luring}Tetap jalan offline</span></div></div>
+      <div class="login-fitur"><span>${I.awanCek}Tersimpan di cloud</span><span>${I.luring}Bisa dipakai offline</span></div></div>
     <div class="card auth">
       <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
       ${pesan ? `<div class="alert ${sesi ? 'info' : 'err'}">${sesi ? I.info : I.warn}<span>${esc(pesan)}</span><button type="button" class="alert-x" data-tutup-alert="${sesi ? 'sesi' : ''}" aria-label="Tutup">${I.x}</button></div>` : ''}
@@ -239,9 +238,9 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
       ${htmlSetuju(sudahSetuju())}
     </div>
     <nav class="card login-cek" aria-label="Lainnya">
-      <a class="pd-link" href="lihat.html">${I.perisai}<span><b>Cek Kode Dokumen</b><span class="small muted">Tanpa akun, cukup kode dokumen</span></span>${I.chevron}</a>${bisaPasang()
-      ? `<button type="button" class="pd-link" data-inst="buka">${I.download}<span><b>Pasang Aplikasi</b><span class="small muted">Di layar utama, bisa offline</span></span>${I.chevron}</button>` : ''}</nav>`;
-  // satu kartu, baris atas-bawah: label utuh tanpa terpotong; baris Pasang hilang bila tak bisa dipasang
+      <a class="pd-link" href="lihat.html">${I.perisai}<b>Cek Kode Dokumen</b></a>${bisaPasang()
+      ? `<button type="button" class="pd-link" data-inst="buka">${I.download}<b>Pasang Aplikasi</b></button>` : ''}</nav>`;
+  // satu kartu dua kolom agar halaman muat satu layar; Pasang hilang bila tak bisa dipasang
   pasangHandlerInstall($('.login-cek'), () => { if (!bisaPasang()) $('.login-cek [data-inst]')?.remove(); });
   main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">
       <span>Versi ${APP_VERSION}</span>${htmlRecaptcha()}</footer>`);
@@ -444,7 +443,7 @@ export function renderDitolak(sebab) {
     } else if (d.izin === 'aturan') {
       isi('Aturan Database Belum Sesuai', `Akun ${email} sudah terverifikasi, tetapi aturan keamanan database yang terpasang belum versi terbaru, sehingga akses ditolak.`, ATURAN);
     } else if (d.izin === 'ok') {
-      isi('Akses Sudah Terbuka', `Akun ${email} sekarang sudah bisa mengakses database.`, 'Ketuk <b>Coba lagi</b> untuk melanjutkan.');
+      isi('Akses Sudah Bisa', `Akun ${email} sekarang sudah bisa mengakses database.`, 'Ketuk <b>Coba lagi</b> untuk melanjutkan.');
     } else {
       isi('Tidak Dapat Memeriksa Akses', `Pemeriksaan akses untuk ${email} gagal.`, esc(sync.pesanGalat({ code: d.galat })));
     }

@@ -17,6 +17,8 @@ if (bahasa() !== 'id') await muatAsing(bahasa());
 /** [kelompok, nama, singkat, arti, guna, halaman situs] dalam bahasa aktif; id & {id|tulisan} sama di semua bahasa. */
 export const ist = (id) => { const x = ISTILAH[id]; const a = x && ASING[bahasa()]?.[1][id]; return a ? [x[0], ...a, x[5]] : x; };
 const namaKat = (k) => ASING[bahasa()]?.[0][k] ?? KATEGORI.find(([x]) => x === k)[1];
+/** Kelompok menurut abjad nama yang tampil, jadi urutannya mengikuti bahasa. */
+const katUrut = () => [...KATEGORI].sort((a, c) => namaKat(a[0]).localeCompare(namaKat(c[0]), { en: 'en', zh: 'zh' }[bahasa()] || 'id'));
 /** Teks pop-up istilah: pop-upnya data-tetap (tidak lewat kamus.js), jadi diterjemahkan di sini. */
 const L = {
   lapangan: ['Di lapangan', 'In the field', '现场要点'], terkait: ['Terkait', 'Related', '相关'],
@@ -194,7 +196,7 @@ export function htmlIstilah() {
   return `<a class="ist-situs atas" href="${SITUS_CPO}" target="_blank" rel="noopener" data-tetap>${panahKeluar}<span>${t('situsAtas')}</span></a>
     <div class="ist-cari" data-tetap><input class="input search" id="qIst" type="search" placeholder="${t('cari')}" value="${esc(st.q)}">
       <button type="button" class="ist-acak" id="acakIst" aria-label="${t('acak')}" title="${t('acak')}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7H7c5 0 4.500 10 9.500 10H20M3.500 17H7c1.600 0 2.600-1 3.400-2.500M13.200 9.500C14 8 15 7 16.500 7H20M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/></svg></button></div>
-    <div class="ist-kat" id="katIst" role="group" aria-label="${t('kelompok')}" data-tetap>${KATEGORI.map(([k]) => `<button type="button" class="k-${k}" data-k="${k}">${ikonKat(k)}<b>${esc(namaKat(k))}</b></button>`).join('')}</div>
+    <div class="ist-kat" id="katIst" role="group" aria-label="${t('kelompok')}" data-tetap>${katUrut().map(([k]) => `<button type="button" class="k-${k}" data-k="${k}">${ikonKat(k)}<b>${esc(namaKat(k))}</b></button>`).join('')}</div>
     <div id="daftarIst" data-tetap></div>`;
 }
 export function pasangIstilah(root) {

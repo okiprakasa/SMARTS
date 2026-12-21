@@ -23,8 +23,8 @@ export const htmlPilihBahasa = () => `<div class="seg" id="segBahasa" role="grou
 // Selain data utama (db.exportAll): isian yang belum disimpan & kebiasaan di perangkat ini.
 // Sengaja TIDAK ikut: PIN (file cadangan bisa dibagikan; PIN 6 angka mudah ditebak dari sidiknya), sidik jari/Face ID
 // (terikat perangkat), identitas akun & antrean server (dipulihkan dari akun saat login).
-export const kunciLokalCadangan = () => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'latihanTerbaik', 'latihanTerbaik-teori', 'latihanTerbaik-hitungan', 'installTutup',
-  ...Object.keys(localStorage).filter((k) => k.startsWith('drafMaster:'))];
+export const kunciLokalCadangan = () => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'installTutup',
+  ...Object.keys(localStorage).filter((k) => k.startsWith('drafMaster:') || k.startsWith('latihanTerbaik'))];
 
 export async function buatCadangan() {
   const data = await db.exportAll();
@@ -88,6 +88,9 @@ export function htmlProfil(p, k) {
   </div>`;
 }
 
+/** Satu baris yang bisa diketuk di kartu Setelan: ikon, label, panah. */
+const barisSet = (id, ikon, label) => `<button type="button" class="baris-tombol" id="${id}"><i>${I[ikon]}</i><span>${label}</span>${I.chevron}</button>`;
+
 export function renderSetelan() {
   setTopbar('Setelan', `Versi ${APP_VERSION} `);
   const st = S.settings;
@@ -97,6 +100,12 @@ export function renderSetelan() {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const grup = S.setelanTab || 'akun';
   const kp = umum() ? ' hidden' : ''; // bagian khusus pegawai
+  // belum terpasang: kartunya paling atas agar mudah ditemukan setelah ajakan di Kalkulator ditutup
+  const kartuPasang = `<div class="card" id="kartuPasang">
+      <div class="card-title"><h2>${standalone ? 'Aplikasi Offline' : 'Pasang Aplikasi'}</h2></div>
+      ${standalone ? '<div class="alert ok" style="margin:0">Aplikasi sudah terpasang dan dapat dipakai tanpa internet.</div>' : htmlInstall(true)}
+      <p class="tiny muted" id="swStatus" style="margin:10px 2px 0"></p>
+    </div>`;
   main().innerHTML = `
     <div class="seg set-tab" id="segSetelan" role="tablist" aria-label="Bagian setelan">
       ${[['akun', 'Akun'], ['aplikasi', 'Aplikasi'], ['info', 'Info']].map(([v, l]) => `<button type="button" role="tab" data-g="${v}" aria-selected="${grup === v}" class="${grup === v ? 'active' : ''}">${l}</button>`).join('')}
@@ -105,34 +114,38 @@ export function renderSetelan() {
     <div class="set-grup${grup === 'akun' ? '' : ' hidden'}" data-grup="akun">
     ${htmlProfil(p, k)}
 
+    <div class="card${kp}">
+      <div class="card-title"><h2>PIN Laporan BA</h2></div>
+      <p class="small muted" style="margin:0 0 10px">${S.pinBa ? 'Diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.' : 'Belum dibuat. PIN akan diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'}</p>
+      <div class="baris-set">
+        ${barisSet('btnPin', 'gembok', S.pinBa ? 'Ganti PIN' : 'Buat PIN')}
+        ${S.pinBa && S.akun?.email ? barisSet('btnLupaPin', 'help', 'Lupa PIN?') : ''}
+      </div>
+      ${S.pinBa && S.bioBisa ? `<label class="switch" style="margin-top:14px"><span>Buka dengan ${biometrik.namaCara()}</span><input type="checkbox" id="swBio"${S.bio ? ' checked' : ''}><span class="track"></span></label>
+      <p class="tiny muted" style="margin:4px 2px 0">Pengganti PIN di perangkat ini, untuk laporan BA dan membuka kunci aplikasi. PIN tetap bisa dipakai.</p>` : ''}
+      ${sync.aktif() ? `<div class="field" style="margin-top:14px"><label>Kunci otomatis</label>
+        <div class="seg" id="segKunci">${[[0, 'Mati'], [1, '1 mnt'], [5, '5 mnt'], [15, '15 mnt']].map(([v, l]) => `<button data-v="${v}" class="${(st.kunciApp || 0) === v ? 'active' : ''}">${l}</button>`).join('')}</div></div>
+      <p class="tiny muted" style="margin:8px 2px 0">PIN diminta lagi bila aplikasi ditinggalkan selama waktu ini. Berlaku di perangkat ini saja.</p>` : ''}
+    </div>
+
     ${sync.aktif() ? `<div class="card">
       <div class="card-title"><h2>Akun &amp; Sinkronisasi</h2>${S.akun?.email ? '<span id="syncStatus" class="sync-st" role="status"></span>' : ''}</div>
       ${S.akun?.email ? `${profil() && milikAkun(profil()) || umum() ? '' : `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>`}
         <p id="syncRinci" class="small muted sync-rinci hidden"></p>
         ${umum() ? '' : htmlNotif()}
-        ${umum() && !sync.punyaPassword() ? '' : '<button class="btn ghost block" id="btnGantiPw" style="margin-top:10px">Ganti password</button>'}
-        <button class="btn ghost block" id="btnPerangkat" style="margin-top:10px">Perangkat &amp; sesi</button>
-        <button class="btn secondary block" id="btnKeluar" style="margin-top:10px">${I.keluar} Keluar dari akun</button>`
+        <div class="baris-set">
+          ${umum() && !sync.punyaPassword() ? '' : barisSet('btnGantiPw', 'kunci', 'Ganti password')}
+          ${barisSet('btnPerangkat', 'phone', 'Perangkat &amp; sesi')}
+        </div>`
         : '<p class="small muted" style="margin:0">Offline — belum tersambung ke server. Sinkronisasi berjalan setelah aplikasi dibuka saat online.</p>'}
     </div>` : ''}
 
-    <div class="card${kp}">
-      <div class="card-title"><h2>PIN Laporan BA</h2></div>
-      <p class="small muted" style="margin:0 0 10px">${S.pinBa ? 'Diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.' : 'Belum dibuat. PIN akan diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'}</p>
-      <button class="btn ghost block" id="btnPin">${S.pinBa ? 'Ganti PIN' : 'Buat PIN'}</button>
-      ${S.pinBa && S.akun?.email ? '<button type="button" class="link-btn" id="btnLupaPin">Lupa PIN?</button>' : ''}
-      ${S.pinBa && S.bioBisa ? `<label class="switch" style="margin-top:14px"><span>Buka dengan ${biometrik.namaCara()}</span><input type="checkbox" id="swBio"${S.bio ? ' checked' : ''}><span class="track"></span></label>
-      <p class="tiny muted" style="margin:4px 2px 0">Pengganti PIN di perangkat ini, untuk laporan BA dan membuka kunci aplikasi. PIN tetap bisa dipakai.</p>` : ''}
-      ${sync.aktif() ? `<div class="field" style="margin-top:14px"><label>Kunci aplikasi bila ditinggalkan</label>
-        <div class="seg" id="segKunci">${[[0, 'Mati'], [1, '1 mnt'], [5, '5 mnt'], [15, '15 mnt']].map(([v, l]) => `<button data-v="${v}" class="${(st.kunciApp || 0) === v ? 'active' : ''}">${l}</button>`).join('')}</div></div>
-      <p class="tiny muted" style="margin:8px 2px 0">Bila aktif, PIN yang sama diminta untuk membuka aplikasi. Berlaku di perangkat ini saja.</p>` : ''}
-    </div>
-
-    ${sync.aktif() && S.akun?.email ? `<div class="hapus-akun"><button type="button" class="link-btn danger-teks" id="btnHapusAkun">Hapus akun</button>
-      <p>Menghapus akun dan datanya secara permanen. Bukan untuk keluar.</p></div>` : ''}
+    ${sync.aktif() && S.akun?.email ? `<button class="btn secondary block" id="btnKeluar">${I.keluar} Keluar dari akun</button>
+    <div class="card zona-hapus"><button type="button" class="baris-hapus" id="btnHapusAkun"><i>${I.trash}</i><span><b>Hapus akun</b><small>Akun dan semua datanya hilang permanen</small></span>${I.chevron}</button></div>` : ''}
     </div>
 
     <div class="set-grup${grup === 'aplikasi' ? '' : ' hidden'}" data-grup="aplikasi">
+    ${standalone ? '' : kartuPasang}
     <div class="card">
       <div class="card-title"><h2>Tampilan</h2></div>
       <div class="field"><span class="label">Tema</span>
@@ -144,7 +157,7 @@ export function renderSetelan() {
       <p class="tiny muted" style="margin:8px 2px 0">Bahasa hanya mengubah tampilan aplikasi di perangkat ini. Dokumen PDF tetap berbahasa Indonesia sesuai format peraturan, dan angka tetap ditulis gaya Indonesia (1.234,56).</p>
       <label class="switch${kp}" style="margin-top:12px"><span>Petunjuk langkah berikutnya<br><span class="tiny muted">Tampil setelah sounding disimpan. Cocok untuk petugas baru.</span></span>
         <input type="checkbox" id="swPemandu" ${st.pemandu ? 'checked' : ''}><span class="track"></span></label>
-      <label class="switch${kp}" style="margin-top:12px"><span>Salin kode cek sekali ketuk<br><span class="tiny muted">Ketuk kode cek di kartu sounding atau laporan BA, kodenya langsung tersalin.</span></span>
+      <label class="switch${kp}" style="margin-top:12px"><span>Salin kode cek dengan mengetuknya<br><span class="tiny muted">Ketuk kode cek di kartu sounding atau laporan BA, kodenya langsung tersalin.</span></span>
         <input type="checkbox" id="swSalinKode" ${st.salinKode ? 'checked' : ''}><span class="track"></span></label>
       <label class="switch${kp}" style="margin-top:12px"><span>Tampilkan jumlah data<br><span class="tiny muted">Menampilkan jumlah data di tab Sounding, Laporan BA, dan Data Master.</span></span>
         <input type="checkbox" id="swJumlah" ${st.tampilJumlah ? 'checked' : ''}><span class="track"></span></label>
@@ -158,12 +171,12 @@ export function renderSetelan() {
         <div class="seg" id="segDS"><button data-v="1" class="${st.opts.desSuhu === 1 ? 'active' : ''}">0,1 °C <small class="dasar api">API MPMS 7</small></button><button data-v="0" class="${st.opts.desSuhu === 0 ? 'active' : ''}">1 °C <small class="dasar">Non-API</small></button></div></div>
       <div class="field" style="margin-top:12px"><label>Faktor koreksi tangki</label>
         <div class="seg" id="segDF"><button data-v="5" class="${st.opts.desFaktor === 5 ? 'active' : ''}">5 desimal <small class="dasar api">API MPMS 12.1.1</small></button><button data-v="-1" class="${st.opts.desFaktor == null ? 'active' : ''}">Tidak dibulatkan <small class="dasar">Non-API</small></button></div></div>
-      <details class="help" style="margin-top:12px"><summary>Dasar tiap pilihan</summary>
+      <details class="help" style="margin-top:12px"><summary>Rujukan tiap pilihan</summary>
         <ul>
           <li><b>1 mm</b>: API MPMS 3.1A, tiga bacaan dalam rentang 3 mm dirata-rata ke 1 mm terdekat.</li>
           <li><b>0,1 °C</b>: mengikuti resolusi termometer elektronik pada API MPMS 7 (0,1 °C atau lebih halus).</li>
           <li><b>5 desimal</b>: faktor koreksi dinding tangki (CTSh) pada API MPMS 12.1.1.</li>
-          <li><b>Non-API</b> (0,1 mm, 1 °C, tidak dibulatkan): belum ditemukan dasarnya di API MPMS. Pilih hanya bila kantor atau kontrak memintanya.</li>
+          <li><b>Non-API</b> (0,1 mm, 1 °C, tidak dibulatkan): belum ditemukan rujukannya di API MPMS. Pilih hanya bila kantor atau kontrak memintanya.</li>
         </ul></details>
       <details class="help" style="margin-top:4px"><summary>Contoh pembulatan tahap demi tahap</summary><div id="isiContohBulat">${htmlContohBulat(st.opts)}</div></details>
       <p class="tiny muted" style="margin:10px 2px 0">Tinggi dibaca 1 mm dan suhu 0,1 °C. Faktor koreksi tangki 5 desimal (CTSh, API MPMS 12.1.1). Volume liter 3 desimal, volume KL dan massa MT 3 desimal (= 1 liter dan 1 kg), KGM bilangan bulat. Setiap tahap dibulatkan satu kali saja (angka 5 ke atas dibulatkan naik, di bawah 5 dibulatkan turun), lalu nilai yang sudah dibulatkan dipakai di tahap berikutnya. Perubahan hanya berlaku untuk perhitungan baru; sounding yang sudah tersimpan tidak berubah.</p>
@@ -175,11 +188,7 @@ export function renderSetelan() {
         <input type="checkbox" id="swJenis" ${st.jenisBarangDiBa ? 'checked' : ''}><span class="track"></span></label>
     </div>
 
-    <div class="card">
-      <div class="card-title"><h2>Aplikasi Offline</h2></div>
-      ${standalone ? '<div class="alert ok" style="margin:0">Aplikasi sudah terpasang dan dapat dipakai tanpa internet.</div>' : htmlInstall(true)}
-      <p class="tiny muted" id="swStatus" style="margin:10px 2px 0"></p>
-    </div>
+    ${standalone ? kartuPasang : ''}
 
     <div class="card${kp}">
       <div class="card-title"><h2>Cadangan Data</h2></div>
@@ -203,7 +212,7 @@ export function renderSetelan() {
       <img src="icons/logo.svg" alt="" class="tentang-logo">
       <div class="tentang-nama">SMARTS</div>
       <p class="tentang-sub">Sounding Mobile Apps Report &amp; Sampling</p>
-      <div class="tentang-baris"><span class="tentang-versi">Versi ${APP_VERSION}</span><button type="button" id="btnCekUpdate">${I.reset} <span>Cek Update</span></button></div>
+      <div class="tentang-baris"><span class="tentang-versi">Versi ${APP_VERSION}</span><button type="button" id="btnCekUpdate">${I.reset} <span>Periksa Pembaruan</span></button></div>
       <p class="tiny muted" id="updStatus" role="status"></p>
       <p class="tentang-ket">Alat bantu hitung sounding barang curah dan penyusun Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh Barang.</p>
       <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>© 2026 Oki Matra Prakasa</b></div>
@@ -236,11 +245,13 @@ export function renderSetelan() {
   $('#btnHapusAkun')?.addEventListener('click', () => formHapusAkun());
   $('#btnTambahProfil')?.addEventListener('click', () => formMaster('pegawai', null, () => renderSetelan()));
   $('#btnEditProfil')?.addEventListener('click', () => formMaster('pegawai', p, () => renderSetelan()));
-  const segVal = (id, fn) => {
-    $(id).onclick = async (e) => {
+  // izin: ditanya dulu (mis. PIN); bila ditolak atau ditutup, pilihannya tidak bergeser
+  const segVal = (id, fn, izin) => {
+    const seg = $(id);
+    seg.onclick = async (e) => {
       const b = e.target.closest('button[data-v]');
-      if (!b) return;
-      pilihSeg(e.currentTarget, b);
+      if (!b || (izin && !(await izin(b.dataset.v))) || !seg.isConnected) return;
+      pilihSeg(seg, b);
       await fn(b.dataset.v);
       aturPil();
     };
@@ -333,10 +344,10 @@ export function renderSetelan() {
   const aturPin = async (mode) => { if (await formPin(mode)) renderSetelan(); };
   $('#btnPin').onclick = () => aturPin(S.pinBa ? 'ganti' : 'buat');
   $('#btnLupaPin')?.addEventListener('click', () => aturPin('lupa'));
-  if ($('#segKunci')) segVal('#segKunci', async (v) => {
-    if (+v === (st.kunciApp || 0) || !(await mintaPin('mengubah kunci aplikasi'))) return;
-    await saveSettings({ kunciApp: +v });
-  });
+  if ($('#segKunci')) {
+    segVal('#segKunci', (v) => saveSettings({ kunciApp: +v }),
+      async (v) => +v !== (S.settings.kunciApp || 0) && !!(await mintaPin('mengubah kunci aplikasi')));
+  }
   $('#swBio')?.addEventListener('change', (e) => aturBiometrik(e.target));
   $('#btnGantiPw')?.addEventListener('click', () => formGantiPassword());
   $('#btnPerangkat')?.addEventListener('click', () => formPerangkat());

@@ -6,6 +6,8 @@ import { isiIstilah, panahKeluar } from './istilah.js';
 import { SITUS_CPO } from './isi-istilah.js';
 import { SOAL } from './soal.js';
 import { bhs } from './latihan-bahasa.js';
+import { bahasa } from './bahasa.js';
+import { PERMAINAN, mainkan, skorMain } from './permainan.js';
 
 const acak = (n) => Math.floor(Math.random() * n);
 const antara = (a, b) => a + acak(b - a + 1);
@@ -92,6 +94,12 @@ export const HITUNGAN = {
         satuan: 'mL', jawab: per, des: 0, tol: 0, petunjuk: 'Volume setiap titik harus sama.',
         langkah: [`${n0(per * n)} ÷ 5 = <b>${n0(per)} mL</b> per titik`, 'Kelimanya dicampur menjadi {gabungan|composite sample}'] };
     },
+    () => {
+      const mt = round(antara(250000, 3900000) / 1000, 3);
+      return { jenis: 'MT ke KGM', tanya: 'Berapa beratnya dalam KGM?', data: [['Berat', `${fmt(mt, 3)} MT`]],
+        satuan: 'KGM', jawab: round(mt * 1000, 0), des: 0, tol: 0, petunjuk: '1 MT = 1.000 KGM.',
+        langkah: [`${fmt(mt, 3)} × 1.000 = <b>${n0(mt * 1000)} KGM</b> ({satuan|KL, MT, dan KGM})`] };
+    },
   ],
   menengah: [
     () => {
@@ -136,6 +144,12 @@ export const HITUNGAN = {
         satuan: 'L', jawab: round(j, 0), des: 0, tol: j * 0.002, petunjuk: 'Isi per cm ≈ 7,854 × D² liter (D dalam meter).',
         langkah: [`D² = ${d} × ${d} = ${n0(d * d)}`, `7,854 × ${n0(d * d)} ≈ <b>${n0(j)} L</b> per cm`, 'Pakai angka ini untuk memeriksa kewajaran selisih dua baris {kapasitas|tabel}'] };
     },
+    () => {
+      const kl = antara(20, 90) * 50; const r = round(antara(880, 915) / 1000, 3); const mt = round(kl * r, 3);
+      return { jenis: 'Berat ke volume', tanya: 'Berapa KL ruang yang dibutuhkan? Bulatkan ke 1 KL.', data: [['Berat', `${fmt(mt, 3)} MT`], ['Density', `${fmt(r, 3)} MT/KL`]],
+        satuan: 'KL', jawab: kl, des: 0, tol: 0.5, petunjuk: 'Volume = berat ÷ density',
+        langkah: [`${fmt(mt, 3)} ÷ ${fmt(r, 3)} = <b>${n0(kl)} KL</b>`, 'Kebalikan dari menghitung berat: dibagi {density|density}'] };
+    },
   ],
   lanjutan: [
     () => {
@@ -163,6 +177,12 @@ export const HITUNGAN = {
       return { jenis: 'Salah suhu density', tanya: 'Petugas memakai density laboratorium tanpa koreksi. Berapa MT kelebihan hitungnya? Bulatkan 2 desimal.', data: [['Volume', `${n0(kl)} KL`], ['Cairan lebih panas dari suhu laboratorium', `${dt} °C`], ['Perubahan density', '0,00068 per °C']],
         satuan: 'MT', jawab: j, des: 2, tol: 0.02, petunjuk: 'Kelebihan density = selisih suhu × 0,00068. Kalikan dengan volumenya.',
         langkah: [`Kelebihan density: ${dt} × 0,00068 = ${fmt(dt * 0.00068, 5)} MT/KL`, `${n0(kl)} × ${fmt(dt * 0.00068, 5)} = <b>${fmt(j, 2)} MT</b>`, 'Karena itu {density|density} harus pada suhu cairan'] };
+    },
+    () => {
+      const laju = antara(4, 12) * 50; const jam = antara(3, 15); const akhir = antara(1, 9) * 100; const awal = akhir + laju * jam;
+      return { jenis: 'Lama pemompaan', tanya: 'Berapa jam kira-kira pemompaannya?', data: [['Volume awal', `${n0(awal)} KL`], ['Volume akhir', `${n0(akhir)} KL`], ['Laju pompa', `${n0(laju)} KL/jam`]],
+        satuan: 'jam', jawab: jam, des: 0, tol: 0, petunjuk: 'Hitung volume yang dipompa, lalu bagi dengan laju pompa.',
+        langkah: [`${n0(awal)} − ${n0(akhir)} = ${n0(awal - akhir)} KL`, `${n0(awal - akhir)} ÷ ${n0(laju)} = <b>${jam}</b>`, 'Berguna untuk memperkirakan kapan {awalakhir|sounding akhir} dilakukan'] };
     },
   ],
   kasus: [
@@ -211,11 +231,13 @@ export function buatSesi(mode = 'campuran') {
   return { mode, soal, i: 0, jawab: [], petunjuk: false };
 }
 const benarkah = (s, j) => (s.pil ? s.pil[j].benar : cocok(j, s));
-const kunci = (s) => (s.pil ? bhs(s.pil.find((p) => p.benar).teks) : `${fmt(s.jawab, s.des, true)} ${s.satuan}`.trim());
+const kunci = (s) => (s.pil ? bhs(s.pil.find((p) => p.benar).teks) : `${fmt(s.jawab, s.des, true)} ${bhs(s.satuan)}`.trim());
 // teks soal disimpan berbahasa Indonesia dan diterjemahkan saat tampil (bhs), jadi ganti bahasa di tengah latihan tetap aman
 const langkah = (s) => `<ol class="lat-langkah">${s.langkah.map((l) => `<li>${isiIstilah(bhs(l))}</li>`).join('')}</ol>`;
 const IK_KIRI = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
 const IK_MENU = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>';
+
+const bhsKe = () => ({ en: 1, zh: 2 }[bahasa()] || 0);
 
 export function pasangLatihan(el) {
   const mulai = (mode) => { sesi = buatSesi(mode); gambar(); window.scrollTo({ top: 0 }); };
@@ -223,13 +245,19 @@ export function pasangLatihan(el) {
     el.innerHTML = `<p class="small muted pd-antar">${JUMLAH_SOAL} soal acak setiap kali mulai. Pembahasan muncul setelah setiap jawaban.</p>
       <div class="lat-mode">${MODE.map(([k, n, ket, ik]) => `<button type="button" class="card m-${k}" data-mode="${k}"><span class="ik"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ik}</svg></span>
         <span class="lat-mode-isi"><b>${n}</b><span class="small muted">${ket}</span></span>${bacaSkor(k) ? `<span class="lat-terbaik"><small>Terbaik</small><b>${bacaSkor(k)}</b></span>` : ''}</button>`).join('')}</div>
+      <h3 class="mn-judul">Permainan singkat</h3>
+      <div class="mn-menu" data-tetap>${PERMAINAN.map(([k, n, ket, ik]) => `<button type="button" class="card m-main" data-main="${k}"><span class="ik"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ik}</svg></span><b>${n[bhsKe()]}</b><span class="small muted">${ket[bhsKe()]}</span>${skorMain(k) ? `<em>${skorMain(k)}</em>` : ''}</button>`).join('')}</div>
       <a class="card pd-link" href="${SITUS_CPO}#latihan" target="_blank" rel="noopener">${panahKeluar}<span><b>Latihan lanjutan</b><br><span class="small muted">Soal klasifikasi dan proses di situs Peta Produk Sawit (perlu internet)</span></span></a>`;
     el.querySelector('.lat-mode').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b) mulai(b.dataset.mode); };
+    el.querySelector('.mn-menu').onclick = (e) => {
+      const b = e.target.closest('[data-main]');
+      if (b) { mainkan(el, b.dataset.main, () => { awal(); window.scrollTo({ top: 0 }); }); window.scrollTo({ top: 0 }); }
+    };
   };
   const isiGanda = (s, j, sudah) => `<div class="lat-pil" data-tetap>${s.pil.map((p, k) => `<button type="button" data-p="${k}" ${sudah ? 'disabled' : ''} class="${!sudah ? '' : p.benar ? 'benar' : k === j ? 'salah' : 'redup'}"><span>${'ABCD'[k]}</span>${esc(bhs(p.teks))}</button>`).join('')}</div>`;
   const isiHitung = (s, j, sudah) => `<dl class="lat-data" data-tetap>${s.data.map(([k, v]) => `<div><dt>${esc(bhs(k))}</dt><dd>${esc(bhs(v))}</dd></div>`).join('')}</dl>
     <form id="latHit" autocomplete="off"><label class="label" for="latJwb">Jawaban Anda</label>
-      <div class="input-unit"><input class="input num ${sudah ? (benarkah(s, j) ? 'lat-ok' : 'lat-no') : ''}" id="latJwb" inputmode="decimal" enterkeyhint="done" value="${sudah ? esc(j) : ''}" ${sudah ? 'readonly' : ''}><span class="unit" data-tetap>${esc(s.satuan)}</span></div>
+      <div class="input-unit"><input class="input num ${sudah ? (benarkah(s, j) ? 'lat-ok' : 'lat-no') : ''}" id="latJwb" inputmode="decimal" enterkeyhint="done" value="${sudah ? esc(j) : ''}" ${sudah ? 'readonly' : ''}><span class="unit" data-tetap>${esc(bhs(s.satuan))}</span></div>
       ${sudah ? '' : `${sesi.petunjuk ? `<p class="lat-petunjuk" data-tetap>${esc(bhs(s.petunjuk))}</p>` : ''}
         <div class="lat-tombol">${sesi.petunjuk ? '' : '<button type="button" class="btn ghost" id="latPetunjuk">Petunjuk</button>'}<button class="btn" type="submit">Periksa Jawaban</button></div>`}</form>`;
   const gambar = () => {

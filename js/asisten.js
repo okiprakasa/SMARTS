@@ -33,8 +33,8 @@ const KB = [
     a: 'Buka <b>Panduan</b>, lalu ketuk <b>Contoh Laporan Jadi</b>. Ada Laporan Hitung tangki darat dan tangki kapal, metode interpolasi dan fraksi, serta Laporan BA. Semuanya data fiktif dan PDF-nya bertanda CONTOH. Khusus akun Dinas.' },
   { t: 'Daftar periksa lapangan', k: ['daftar periksa', 'checklist', 'ceklis', 'persiapan', 'peralatan', 'alat yang dibawa', 'sebelum sounding'], s: 'lapangan',
     a: 'Di tab <b>Hitung</b>, ketuk <b>Daftar Periksa</b>: persiapan sebelum naik, pengukuran di atas tangki, dan langkah setelah turun. Centangnya tersimpan di HP; ketuk <b>Mulai ulang</b> untuk tangki berikutnya.' },
-  { t: 'Tampilan ringkas Kalkulator', k: ['tampilan ringkas', 'versi ringkas', 'ringkas', 'sembunyikan petunjuk', 'hilangkan petunjuk', 'tanpa panduan'],
-    a: 'Sakelar <b>Tampilan ringkas</b> ada di bagian atas tab <b>Hitung</b> dan menyala sejak awal untuk pengguna baru. Teks petunjuk dan tombol <b>?</b> tiap kolom disembunyikan, sedangkan peringatan dan hasil tetap tampil. Matikan bila ingin petunjuk di setiap kolom.' },
+  { t: 'Tampilan ringkas Kalkulator', k: ['tampilan ringkas', 'lipat semua', 'tutup semua', 'buka semua', 'lipat', 'versi ringkas', 'ringkas', 'sembunyikan petunjuk', 'hilangkan petunjuk', 'tanpa panduan'],
+    a: 'Tombol <b>Ringkas</b> ada di bagian atas tab <b>Hitung</b> dan aktif sejak awal untuk pengguna baru. Teks petunjuk dan tombol <b>?</b> tiap kolom disembunyikan, sedangkan peringatan dan hasil tetap tampil. Ketuk lagi untuk menampilkan petunjuk. Tombol <b>Lipat semua</b> di sebelahnya melipat keempat langkah sekaligus.' },
   { t: 'Titik ribuan saat mengetik angka', k: ['titik ribuan', 'pemisah ribuan', 'ketik angka', 'koma atau titik', 'salah baca angka'],
     a: 'Ketik angka <b>tanpa titik ribuan</b>, misalnya <b>12345</b>. Koma dipakai untuk desimal. Satu titik seperti 12.345 terbaca sebagai 12,345, dan aplikasi memberi peringatan.' },
   { t: 'Simplo, duplo, triplo itu apa?', k: ['simplo', 'duplo', 'triplo', 'tiga kali', '3 kali', 'rata rata tinggi'], s: 'apa',
@@ -54,7 +54,7 @@ const KB = [
   { t: 'Bagaimana rumus perhitungannya?', k: ['rumus', 'cara hitung', 'perhitungan', 'kgm', 'mt', 'volume obs', 'volume app', 'hasil akhir'], s: 'contoh',
     a: '1) Tinggi terkoreksi = rata-rata bacaan + tinggi meja.<br>2) V app dari tabel (interpolasi/fraksi), liter.<br>3) V obs = V app × faktor koreksi.<br>4) Volume KL = V obs ÷ 1.000.<br>5) Massa MT = KL × density; KGM = MT × 1.000.<br>Hasil BA per tangki = sounding awal − sounding akhir.' },
   { t: 'Aturan pembulatan', k: ['pembulatan', 'dibulatkan', 'desimal', 'angka di belakang koma', 'bulat', 'standar', 'api mpms', 'ilmiah'], s: 'contoh',
-    a: 'PER-11/BC/2023 hanya mengatur satuan (mm, °C, MT/KL, L, MT), tidak mengatur pembulatan. SMARTS mengacu pada standar internasional: tinggi dibaca 1 mm dari 3 pembacaan yang selisihnya ≤ 3 mm (API MPMS 3.1A), suhu 0,1 °C (resolusi termometer elektronik, API MPMS 7), faktor koreksi tangki 5 desimal (CTSh, API MPMS 12.1.1), volume liter 3 desimal, KL dan MT 3 desimal (= 1 liter dan 1 kg), KGM bulat. Di Setelan › Pembulatan, pilihan tanpa dasar API bertanda Non-API. Aturan SMARTS sendiri: setiap tahap dibulatkan satu kali saja (angka 5 ke atas dibulatkan naik, di bawah 5 dibulatkan turun), dan nilai yang sudah dibulatkan dipakai di tahap berikutnya.' },
+    a: 'PER-11/BC/2023 hanya mengatur satuan (mm, °C, MT/KL, L, MT), tidak mengatur pembulatan. SMARTS mengacu pada standar internasional: tinggi dibaca 1 mm dari 3 pembacaan yang selisihnya ≤ 3 mm (API MPMS 3.1A), suhu 0,1 °C (resolusi termometer elektronik, API MPMS 7), faktor koreksi tangki 5 desimal (CTSh, API MPMS 12.1.1), volume liter 3 desimal, KL dan MT 3 desimal (= 1 liter dan 1 kg), KGM bulat. Di Setelan › Pembulatan, pilihan tanpa rujukan API bertanda Non-API. Aturan SMARTS sendiri: setiap tahap dibulatkan satu kali saja (angka 5 ke atas dibulatkan naik, di bawah 5 dibulatkan turun), dan nilai yang sudah dibulatkan dipakai di tahap berikutnya.' },
   { t: 'Density harus pada suhu berapa?', k: ['density suhu', 'density 15', 'koreksi density', 'in air', 'in vacuo', 'vakum', 'udara', 'berat di udara', 'density laboratorium'],
     a: 'Density harus pada <b>suhu cairan saat sounding</b> (PER-11: density cairan pelaksanaan sounding, MT/KL). Bila laboratorium memberi density pada suhu acuan (mis. 15 °C), koreksi dulu ke suhu sounding (minyak nabati sekitar 0,00068 kg/L per °C). Bila kontrak memakai berat di udara, pakai density <i>in air</i> (sekitar 0,0011 kg/L lebih kecil dari density <i>in vacuo</i>).' },
   { t: 'Koefisien muai 0,0000348 atau 2α?', k: ['0 0000348', '0000348', '2 alfa', 'alfa', 'koefisien linier', 'ctsh', 'koefisien muai baja'],
@@ -105,8 +105,8 @@ const KB = [
     a: 'Di tab <b>Laporan</b>, ketuk ikon PDF pada sounding (Laporan Hitung) atau laporan BA. Muncul pilihan <b>Buka</b> (dari situ bisa dicetak), <b>Bagikan</b> (WhatsApp, Email, Drive…), dan <b>Unduh</b>.' },
   { t: 'PIN Laporan BA', k: ['pin', 'pin ba', 'ganti pin', 'ubah pin', 'lupa pin', 'buat pin', 'reset pin'],
     a: 'PIN 6 angka diminta saat <b>membuat, mengubah, dan menghapus laporan BA</b>; mencetak tidak perlu PIN. Akun baru membuat PIN setelah login pertama. PIN berlaku di semua perangkat dengan akun yang sama. Ganti di <b>Setelan › PIN Laporan BA</b>. Lupa PIN: ketuk <b>Lupa PIN?</b> lalu masukkan password akun (butuh internet). Salah 5 kali: terkunci 5 menit.' },
-  { t: 'Mengubah atau menghapus data', k: ['edit', 'ubah', 'hapus', 'koreksi data', 'salah input', 'duplikat'],
-    a: 'Di tab <b>Laporan</b>, setiap sounding/laporan punya tombol ubah, duplikat, dan hapus. Bila dokumennya sudah punya QR, QR lama otomatis berstatus <b>diubah</b> (atau <b>dibatalkan</b> bila dihapus) dan cetak ulang menerbitkan kode baru. Nomor BA tidak berubah saat laporan diedit.' },
+  { t: 'Mengubah atau menghapus data', k: ['edit', 'ubah', 'hapus', 'perbaiki', 'perbaikan', 'koreksi data', 'salah input', 'duplikat'],
+    a: 'Di tab <b>Laporan</b>, setiap sounding/laporan punya tombol ubah, duplikat, dan hapus. Bila dokumennya sudah punya QR, QR lama otomatis berstatus <b>diubah</b> (atau <b>dibatalkan</b> bila dihapus) dan cetak ulang menerbitkan kode baru. Nomor BA tidak berubah saat laporan diedit.', s: 'perbaikan' },
   { t: 'Isian hilang saat pindah halaman?', k: ['hilang', 'draf', 'draft', 'pindah halaman', 'lanjutkan', 'belum selesai', 'tersimpan sebagian'],
     a: 'Tidak lagi. Isian Kalkulator, Laporan BA, dan form Data Master tersimpan otomatis sebagai <b>draf</b>. Kembali ke halaman yang sama untuk melanjutkan; di daftar Laporan muncul pilihan <b>Lanjutkan</b> atau <b>Buang</b>. Tombol <b>Batal</b> membuang draf.' },
   { t: 'Bisa dipakai offline? Sinkron antar HP?', k: ['offline', 'tanpa internet', 'sinkron', 'sync', 'cloud', 'hp lain', 'beberapa perangkat'],
@@ -118,17 +118,17 @@ const KB = [
   { t: 'Kunci aplikasi', k: ['kunci aplikasi', 'terkunci', 'kunci layar', 'aplikasi terkunci'],
     a: 'Di <b>Setelan › PIN Laporan BA</b>, pilih <b>1, 5, atau 15 menit</b> pada Kunci aplikasi. Bila aplikasi ditinggalkan lebih lama dari itu, PIN diminta untuk membukanya. Berlaku per perangkat.' },
   { t: 'Memasang aplikasi di HP', k: ['install', 'pasang', 'instal', 'layar utama', 'home screen', 'iphone', 'android', 'unduh aplikasi'],
-    a: '<b>Android (Chrome)</b>: menu ⋮ › <b>Instal aplikasi</b> / Tambahkan ke layar utama.<br><b>iPhone (Safari)</b>: tombol Bagikan › <b>Tambahkan ke Layar Utama</b>.<br>Alamat: <b>okiprakasa.github.io/SMARTS</b> (huruf besar).' },
+    a: 'Buka <b>Setelan › Aplikasi › Pasang Aplikasi</b>, juga bila ajakan di Kalkulator sudah telanjur ditutup. Cara lewat browser:<br><b>Android (Chrome)</b>: menu ⋮ › <b>Instal aplikasi</b> / Tambahkan ke layar utama.<br><b>iPhone (Safari)</b>: tombol Bagikan › <b>Tambahkan ke Layar Utama</b>.<br>Alamat: <b>okiprakasa.github.io/SMARTS</b> (huruf besar).' },
   { t: 'Tampilan kecil / harus di-zoom', k: ['kecil', 'zoom', 'tidak penuh', 'mengecil', 'situs desktop', 'desktop site', 'tampilan', 'geser'],
     a: 'Biasanya karena Chrome memakai <b>Situs desktop</b>. Buka Chrome › menu ⋮ › hilangkan centang <b>Situs desktop</b>, lalu buka ulang aplikasi. SMARTS juga mencoba menyesuaikan otomatis.' },
   { t: 'Cadangan data', k: ['cadangan', 'backup', 'pulihkan', 'restore', 'pindah hp', 'csv', 'excel', 'ekspor'],
     a: 'Di <b>Setelan › Cadangan Data</b>: <b>Cadangkan</b> membuat file JSON, <b>Pulihkan</b> memasukkannya kembali, dan <b>Ekspor Sounding ke CSV</b> untuk Excel. Bila login, data juga tersimpan di cloud.' },
   { t: 'Menambah pegawai, perusahaan, tangki', k: ['master', 'pegawai', 'petugas', 'perusahaan', 'pengguna jasa', 'tambah data', 'saksi', 'kantor'],
     a: 'Buka tab <b>Laporan</b> › <b>Data Master</b>, pilih jenis data (Petugas BC, Tangki, Perusahaan, Pengguna Jasa), lalu tekan tombol <b>Tambah</b> di bawah. Data kantor sudah tetap dan diperbarui lewat pembaruan aplikasi. Profil Anda ada di <b>Setelan › Akun</b>; nama dan NIP-nya terikat ke akun dan tidak bisa diubah.' },
-  { t: 'Dasar peraturan format BA', k: ['peraturan', 'dasar hukum', 'per 11', 'per-11', 'per 24', 'per-24', 'pmk', 'lampiran', 'format ba'],
-    a: '• <b>BA Pemeriksaan Fisik sebelum PEB dalam bentuk curah</b>: PER-11/BC/2023 (perubahan PER-08/BC/2020) Lampiran II huruf D.<br>• <b>BA Pengambilan Contoh Barang</b> dan <b>tata cara sampling</b>: PER-24/BC/2024, format BA di Lampiran angka 3.7, sampling minyak nabati di Lampiran huruf D.<br>• Ekspor umum: PMK 155/PMK.04/2022 dan PER-9/BC/2023.' },
+  { t: 'Peraturan rujukan format BA', k: ['peraturan', 'dasar hukum', 'per 11', 'per-11', 'per 24', 'per-24', 'pmk', 'lampiran', 'format ba'],
+    a: '• <b>BA Pemeriksaan Fisik sebelum PEB dalam bentuk curah</b>: PER-11/BC/2023 (perubahan PER-08/BC/2020) Lampiran II huruf D.<br>• <b>BA Pengambilan Contoh Barang</b> dan <b>tata cara sampling</b>: PER-24/BC/2024, format BA di Lampiran angka 3.7, sampling minyak nabati di Lampiran huruf D.<br>• Ekspor kelapa sawit: PMK 22/PMK.04/2019. Ekspor umum: PMK 155/PMK.04/2022 dan PER-9/BC/2023.<br>Naskahnya ada di <b>Setelan › Info › Peraturan Rujukan</b>.' },
   { t: 'Jenis Barang di BA', k: ['jenis barang', 'nama barang', 'produk', 'identifikasi'],
-    a: 'Format BAP curah di lampiran tidak memuat baris Jenis Barang, tetapi Pasal 13 PER-11/BC/2023 menyebut hasil pemeriksaan meliputi jumlah dan identifikasi barang. Baris ini bisa dinyalakan/dimatikan di <b>Setelan › Cantumkan Jenis Barang pada BA</b>.' },
+    a: 'Format BAP curah di lampiran tidak memuat baris Jenis Barang, tetapi PER-08/BC/2020 Pasal 13 (diubah dengan PER-11/BC/2023) menyebut hasil pemeriksaan meliputi jumlah dan identifikasi barang. Baris ini bisa dinyalakan/dimatikan di <b>Setelan › Cantumkan Jenis Barang pada BA</b>.' },
   { t: 'Mode gelap', k: ['gelap', 'dark', 'terang', 'tema', 'warna'],
     a: 'Atur di <b>Setelan › Tampilan</b>: Otomatis (ikut HP), Terang, atau Gelap.' },
 ];
@@ -193,7 +193,7 @@ const KATA = [
   ['Tampilan kecil / harus di-zoom', 'small,zoom,desktop site,display', '太小,过小,缩放,桌面版'],
   ['Cadangan data', 'backup,back up,restore,csv,excel,export,new phone', '备份,恢复,导出,换手机'],
   ['Menambah pegawai, perusahaan, tangki', 'master,officer,company,service user,add data,office,witness', '主数据,添加,关员,公司,海关'],
-  ['Dasar peraturan format BA', 'regulation,legal basis,per 11,per 24,pmk,annex', '法规,法律依据,附件'],
+  ['Peraturan rujukan format BA', 'regulation,legal basis,per 11,per 24,pmk,annex', '法规,法律依据,附件'],
   ['Jenis Barang di BA', 'type of goods,goods name,product', '货物种类,货物名称'],
   ['Mode gelap', 'dark,dark mode,light,theme', '深色,浅色,主题'],
 ];
@@ -253,7 +253,7 @@ export function htmlAsisten() {
   return `<section class="card ast" id="asisten">
     <div class="ast-head">
       <img src="icons/logo.svg" alt="" class="ast-ava">
-      <div><b>Asisten SMARTS</b><div class="tiny muted">Tanya apa saja tentang sounding & aplikasi · bekerja offline</div></div>
+      <div><b>Asisten SMARTS</b><div class="tiny muted">Tanya soal sounding dan aplikasi ini · bisa offline</div></div>
       <button type="button" class="icon-btn ast-hapus" id="astHapus" aria-label="Bersihkan percakapan" title="Bersihkan percakapan" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M9 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M6 6.5l.8 12.1A2.5 2.5 0 0 0 9.3 21h5.4a2.5 2.5 0 0 0 2.5-2.4L18 6.5"/></svg></button>
     </div>
     <div class="ast-log" id="astLog" aria-live="polite">

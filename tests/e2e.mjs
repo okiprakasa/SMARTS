@@ -215,7 +215,7 @@ await uji('Setujui ketentuan dan isi profil petugas', async () => {
   await pg.locator('#btnHelp').click();
   await foto(pg, 'bantuan');
   await lembar(pg).locator('[data-b=petunjuk]').click();
-  await pg.waitForFunction(() => !document.querySelector('main.ringkas') && !document.querySelector('#swRingkas').checked);
+  await pg.waitForFunction(() => !document.querySelector('main.ringkas') && document.querySelector('#btnRingkas').getAttribute('aria-pressed') === 'false');
   await pg.locator('#btnPanduanTutup').click();
   await pg.locator('#btnSimpan').waitFor();
 });
@@ -446,7 +446,7 @@ await uji('Ganti bahasa ke English', async () => {
   await pg.evaluate(() => import('/js/bahasa.js').then((m) => m.setBahasa('en')));
   await pg.waitForFunction(() => document.documentElement.lang === 'en');
   await pg.locator('#tabbar button[data-tab=hitung]').click();
-  await pg.getByText('Compact view').first().waitFor();
+  await pg.locator('#btnRingkas').getByText('Compact').waitFor();
   await pg.evaluate(() => import('/js/bahasa.js').then((m) => m.setBahasa('id')));
 });
 

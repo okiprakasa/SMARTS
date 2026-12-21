@@ -162,6 +162,29 @@ await uji('perubahan di perangkat B sampai ke A tanpa memuat ulang', async () =>
   await a.getByText('R17-B').first().waitFor();
 });
 
+await uji('Kunci otomatis: PIN dibatalkan = pilihan tidak bergeser, PIN benar = berubah', async () => {
+  await a.locator('#tabbar button[data-tab=setelan]').click();
+  const aktif = () => a.locator('#segKunci .active').getAttribute('data-v');
+  const semula = await aktif();
+  const baru = semula === '5' ? '15' : '5';
+  await a.locator(`#segKunci [data-v="${baru}"]`).click();
+  await lembar(a).locator('#pnCek').waitFor();
+  pastikan(await aktif() === semula, 'pilihan bergeser sebelum PIN diisi');
+  await lembar(a).locator('[data-close]').first().click();
+  await a.locator('#pnCek').waitFor({ state: 'detached' });
+  pastikan(await aktif() === semula, 'pilihan bergeser padahal PIN dibatalkan');
+  await a.locator(`#segKunci [data-v="${baru}"]`).click();
+  await lembar(a).locator('#pnCek').fill(PIN);
+  await a.locator(`#segKunci .active[data-v="${baru}"]`).waitFor();
+  await a.locator('#pnCek').waitFor({ state: 'detached' });
+  if (process.env.SIMPAN_LAYAR) await a.screenshot({ path: `${process.env.SIMPAN_LAYAR}/setelan-akun.png`, fullPage: true });
+  await a.locator('#btnEditProfil').click();
+  await lembar(a).locator('.nilai-tetap').first().waitFor();
+  pastikan(!(await lembar(a).locator('input[name=nama], input[name=nip]').evaluateAll((x) => x.some((i) => i.type !== 'hidden'))), 'nama/NIP terkunci masih berupa kolom isian');
+  if (process.env.SIMPAN_LAYAR) { await a.waitForTimeout(500); await a.screenshot({ path: `${process.env.SIMPAN_LAYAR}/profil-terkunci.png` }); }
+  await lembar(a).locator('[data-close]').first().click();
+});
+
 await uji('akun Umum: bisa menghitung, tidak punya menu Data', async () => {
   await masuk(u, UMUM);
   await u.locator('#f-density').waitFor();

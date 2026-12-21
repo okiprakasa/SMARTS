@@ -1,6 +1,15 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.17.0': [
+    "Quiz: four new mini games (Read the Tape, Sampling Points, Order the Steps, Guess the Term), 20 new knowledge questions, and three new kinds of calculation. The glossary has 14 more terms, and its groups are now in alphabetical order.",
+    "Guide: a tank simulation with sliders showing how level and temperature affect the weight, and a correction flow for wrong sounding figures or BA Report contents.",
+    "Reference Regulations: seven regulations added on import physical inspection, export duty, export levy and the customs laboratories (BLBC). The Guide now calls regulations a reference, not a basis.",
+    "Calculator: Compact, Collapse all, Help and Clear are now one row of icon buttons.",
+    "Settings › Account was rearranged: PIN first, then sync, with Sign out and Delete account at the very bottom. A name and NIP bound to the account appear as locked text, not as input fields.",
+    "Fixes: the Auto-lock time no longer moves when the PIN is cancelled. The sign-in page fits one screen without scrolling. After the install prompt is closed, the app shows where to install later: Settings › App.",
+    "Stiff wording in the Indonesian and English interface was improved.",
+  ],
   '3.16.0': [
     "Finished sample reports for Work accounts: while the Sounding or BA Report list is still empty, samples from shore and ship tanks are shown, with the interpolation and fraction methods. Their PDFs can be opened and are marked CONTOH (sample) on every page. The data is fictional, is not saved, and can always be seen again from the Guide menu.",
     "For new users the Calculator now starts in Compact view, with an invitation to show hints when needed. The Fill Sample Data button is always visible. Nothing changes for existing users.",

@@ -234,6 +234,10 @@ export function formMaster(type, row, onSaved, awal = null) {
   let draf = null;
   try { draf = JSON.parse(localStorage.getItem(drafKey)); } catch { /* abaikan */ }
   const val = (k) => draf?.[k] ?? row?.[k] ?? awal?.[k] ?? '';
+  const htmlHint = (fd) => {
+    const h = typeof fd.hint === 'function' ? fd.hint(row) : fd.hint;
+    return h ? `<span class="hint">${esc(h)}</span>` : '';
+  };
   const body = `<form id="fMaster" class="grid" autocomplete="off">${fields.map((fd) => {
     let input;
     if (fd.k === 'kantorId') input = htmlPilihKantor(val(fd.k) || kantorProfil()?.id);
@@ -244,10 +248,15 @@ export function formMaster(type, row, onSaved, awal = null) {
       input = `<textarea class="input" name="${fd.k}" placeholder="${esc(fd.ph || '')}" rows="3">${esc(val(fd.k))}</textarea>`;
     } else {
       const kunci = fd.kunci?.(row);
-      input = `<input class="input" name="${fd.k}" value="${esc(kunci ? row[fd.k] : val(fd.k))}" ${kunci ? 'readonly tabindex="-1" style="opacity:.8"' : ''} placeholder="${esc(fd.ph || '')}" ${fd.mode ? `inputmode="${fd.mode}"` : ''} ${fd.list ? `list="dl-${fd.k}"` : ''}>`;
+      // terikat ke akun: teks bergembok, bukan kotak isian, supaya jelas tidak bisa diubah dan tidak bisa dipilih
+      if (kunci) {
+        return `<div class="field nilai-tetap"><span class="label">${esc(fd.l.replace(/ \(.*\)$/, ''))}</span>
+          <p data-tetap><b>${esc(fd.k === 'nip' ? nipSpasi(row.nip) : row[fd.k])}</b>${I.gembok}</p><input type="hidden" name="${fd.k}" value="${esc(row[fd.k])}">${htmlHint(fd)}</div>`;
+      }
+      input = `<input class="input" name="${fd.k}" value="${esc(val(fd.k))}" placeholder="${esc(fd.ph || '')}" ${fd.mode ? `inputmode="${fd.mode}"` : ''} ${fd.list ? `list="dl-${fd.k}"` : ''}>`;
       if (fd.list) input += `<datalist id="dl-${fd.k}">${fd.list.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`;
     }
-    return `<div class="field"><label>${esc(fd.l)}${fd.req ? ' *' : ''}</label>${input}${fd.hint ? `<span class="hint">${esc(typeof fd.hint === 'function' ? fd.hint(row) : fd.hint)}</span>` : ''}</div>`;
+    return `<div class="field"><label>${esc(fd.l)}${fd.req ? ' *' : ''}</label>${input}${htmlHint(fd)}</div>`;
   }).join('')}</form>`;
 
   sheet({

@@ -78,7 +78,7 @@ export function hitung(i, opts = {}) {
   if (!tinggi.length) err.push('Tinggi cairan belum diisi');
   if (tinggi.some((t) => t < 0)) err.push('Tinggi cairan tidak boleh negatif');
   if (tinggi.length > 1 && Math.max(...tinggi) - Math.min(...tinggi) > 3) {
-    warn.push(`Selisih bacaan tinggi cairan ${String(round(Math.max(...tinggi) - Math.min(...tinggi), 1)).replace('.', ',')} mm (> 3 mm). Pertimbangkan pengukuran ulang.`);
+    warn.push(`Selisih bacaan tinggi cairan ${String(round(Math.max(...tinggi) - Math.min(...tinggi), 1)).replace('.', ',')} mm (> 3 mm). Sebaiknya ukur ulang.`);
   }
   if (tinggi.length && tinggi.length < 3) warn.push('Tinggi cairan diukur kurang dari 3 kali (simplo/duplo/triplo).');
   if (!suhu.length) err.push('Suhu cairan belum diisi');
@@ -86,7 +86,7 @@ export function hitung(i, opts = {}) {
   else {
     if (suhu.some((t) => t > 100)) warn.push('Suhu cairan di atas 100 °C tidak lazim. Pastikan satuannya °C.');
     const sel = Math.max(...suhu) - Math.min(...suhu);
-    if (suhu.length > 1 && sel > 5) warn.push(`Selisih suhu atas/tengah/bawah ${String(round(sel, 1)).replace('.', ',')} °C (> 5 °C). Pertimbangkan pengukuran ulang.`);
+    if (suhu.length > 1 && sel > 5) warn.push(`Selisih suhu atas/tengah/bawah ${String(round(sel, 1)).replace('.', ',')} °C (> 5 °C). Sebaiknya ukur ulang.`);
   }
   if (!isNum(i.tinggiMeja)) err.push('Tinggi meja ukur belum diisi');
   else if (i.tinggiMeja < 0) err.push('Tinggi meja ukur tidak boleh negatif');
@@ -156,7 +156,7 @@ export function hitung(i, opts = {}) {
 
   // pengaman terakhir: hasil perhitungan tidak boleh negatif
   if (!err.length && [r.vApp, r.vObs, r.massaMT].some((v) => isNum(v) && v < 0)) {
-    err.push('Hasil perhitungan bernilai negatif. Periksa kembali data.');
+    err.push('Hasil perhitungan negatif. Periksa lagi datanya.');
   }
 
   r.ok = err.length === 0 && isNum(r.massaMT);

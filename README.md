@@ -18,7 +18,7 @@ Semua data tersimpan di perangkat (IndexedDB); gunakan menu **Setelan → Cadang
 
 Bahasa tampilan (Indonesia, English, 中文) dipilih di halaman login atau **Setelan → Tampilan**; dokumen PDF tetap berbahasa Indonesia.
 Ada dua jenis akun: **Dinas** (email @kemenkeu.go.id, semua fitur) dan **Umum** (email lain, tanpa NIP; hanya Kalkulator, Panduan, dan Latihan; bisa juga masuk dengan Google). Verifikasi dan lupa password memakai kode 6 angka dari email (lihat FIREBASE.md). PIN Laporan BA bisa digantikan **sidik jari / Face ID** per perangkat (Setelan → PIN Laporan BA).
-**Setelan → Info → Cek Update** memeriksa dan memasang versi terbaru aplikasi.
+**Setelan → Info → Periksa Pembaruan** memeriksa dan memasang versi terbaru aplikasi.
 
 ## Hosting (wajib HTTPS)
 
@@ -123,13 +123,13 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Nomor BA | fitur-ba.js `penomoranBaru`; app.js `nomorBerikut`, `catatNomor`; kode kantor di seed.js |
 | PDF & nama file PDF | reports.js `pdfLaporanHitung` (mencoba 4 tingkat kerapatan sampai muat **satu halaman**), `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi` |
-| Panduan / Istilah / Latihan | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (rumus di bagian 6), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), asisten.js (`KB`, `SINONIM`, `dekat`); gambar alur di panduan.js `ALUR`, `balok` |
+| Panduan / Istilah / Latihan | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (rumus di bagian 6), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), latihan-bahasa.js (terjemahan soal, **urutannya sama** dengan `SOAL`), permainan.js (`PERMAINAN`, `mainkan`; tiga bahasa di berkas itu), asisten.js (`KB`, `SINONIM`, `dekat`); gambar alur di panduan.js `ALUR`, `balok`; alur perbaikan `htmlPerbaikan`; simulasi tangki `htmlSimulasi` |
 | Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`): cek tautan & status sebelum mengubahnya; salinan PDF di `peraturan/` |
 | Pilih kantor, bilah A–Z | app.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
 | Density & keterangan kolom rawan | app.js `calcInput`, `tulisBacaan`; bantuan.js `koreksiDensity` |
 | Keluar akun | app.js `keluarAkun`, `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
 | Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
-| Setelan, Info, Cek Update | fitur-setelan.js `renderSetelan`, `htmlProfil`; app.js `pasangCekUpdate`, `daftarSW` |
+| Setelan, Info, Periksa Pembaruan | fitur-setelan.js `renderSetelan`, `htmlProfil`; app.js `pasangCekUpdate`, `daftarSW` |
 | Riwayat Pembaruan, Masukan & Lapor Bug | fitur-info.js `bukaRiwayat`, `bukaMasukan` |
 | PIN, sidik jari, ganti/reset password, Perangkat & Sesi | fitur-akun.js `formPin`, `aturBiometrik`, `formGantiPassword`, `formResetPassword`, `formPerangkat` |
 | Jenis akun Pegawai / Umum | app.js `umum()` (bagian yang disembunyikan), `urutTab`, `KARTU_JENIS`, `cekJenis`; penegaknya `pegawai()` di firestore.rules; sync.js `emailDinas`, `mulai` |
@@ -193,6 +193,7 @@ js/isi-istilah.js     isi istilah
 js/abjad.js           daftar per huruf dengan bilah A–Z (istilah, pemilih kantor)
 js/latihan.js         latihan: campuran, pengetahuan, hitungan
 js/soal.js            bank soal pengetahuan
+js/permainan.js       permainan singkat di Latihan
 js/peraturan.js       peraturan rujukan beserta tautan naskahnya
 js/asisten.js         Asisten SMARTS: tanya-jawab kata kunci
 js/gerak.js           kapsul segmen, geser layar antar menu, tombol Kembali HP

@@ -5,10 +5,11 @@
 // Sebelum rilis yang mengubah daftar ini: buka tautannya, cocokkan statusnya, lalu perbarui DIPERIKSA.
 import { esc } from './util.js';
 
-export const DIPERIKSA = '19 Desember 2026';
+export const DIPERIKSA = '21 Desember 2026';
 const JDIH = 'https://jdih.kemenkeu.go.id';
+const BPK = 'https://peraturan.bpk.go.id';
 
-/** no, berkas salinan di peraturan/, judul resmi, dipakai untuk apa di SMARTS, status menurut sumber, pdf, laman (halaman status), sumber */
+/** no, berkas salinan di peraturan/ (boleh tidak ada: tombol Salinan GitHub tidak tampil), judul resmi, dipakai untuk apa di SMARTS, status menurut sumber, pdf, laman (halaman status), sumber */
 export const PERATURAN = [
   { no: 'PER-8/BC/2020', salinan: 'PER-8-BC-2020.pdf', judul: 'Tata Laksana Ekspor Kelapa Sawit, Crude Palm Oil (CPO), dan Produk Turunannya',
     guna: 'Alur pemeriksaan fisik sebelum PEB diajukan.', status: 'Berlaku, diubah dengan PER-11/BC/2023',
@@ -16,11 +17,14 @@ export const PERATURAN = [
   { no: 'PER-11/BC/2023', salinan: 'PER-11-BC-2023.pdf', judul: 'Perubahan atas PER-08/BC/2020',
     guna: 'Susunan BA Pemeriksaan Fisik dalam bentuk curah (Lampiran II huruf D).', status: 'Berlaku',
     pdf: `${JDIH}/api/download/3ec9400d-2a63-4629-8a38-9616ba54b720/PER_11_BC2023.pdf`, laman: `${JDIH}/dok/per-11-bc-2023`, sumber: 'JDIH Kemenkeu' },
+  { no: 'PMK 22/PMK.04/2019', judul: 'Ketentuan Ekspor Kelapa Sawit, Crude Palm Oil (CPO), dan Produk Turunannya',
+    guna: 'Aturan induk PER-8/BC/2020: pemeriksaan fisik sebelum PEB.', status: 'Berlaku',
+    pdf: `${BPK}/Download/119006/22~PMK.04~2019Per.pdf`, laman: `${BPK}/Details/128009/pmk-no-22pmk042019`, sumber: 'JDIH BPK' },
   { no: 'PER-24/BC/2024', salinan: 'PER-24-BC-2024.pdf', judul: 'Petunjuk Teknis Pengambilan Contoh Barang',
     guna: 'Panduan pengambilan contoh (Lampiran huruf D) dan susunan BA Pengambilan Contoh Barang (angka 3.7).', status: 'Belum ditemukan di JDIH Kemenkeu; cocokkan dengan salinan resmi di kantor',
     laman: 'https://paralegal.id/peraturan/peraturan-direktur-jenderal-bea-dan-cukai-nomor-per-24-bc-2024/', sumber: 'Paralegal.id (bukan situs pemerintah)' },
   { no: 'PER-9/BC/2023', salinan: 'PER-9-BC-2023.pdf', judul: 'Tata Laksana Kepabeanan di Bidang Ekspor',
-    guna: 'Latar prosedur ekspor secara umum.', status: 'Dicabut sebagian dengan PER-27/BC/2024 dan PER-8/BC/2025',
+    guna: 'Prosedur ekspor secara umum.', status: 'Dicabut sebagian dengan PER-27/BC/2024 dan PER-8/BC/2025',
     pdf: `${JDIH}/api/download/190002a9-b48e-4666-8190-8731bbef4b29/PER_9_BC_2023.pdf`, laman: `${JDIH}/dok/per-9-bc-2023`, sumber: 'JDIH Kemenkeu' },
   { no: 'PER-27/BC/2024', salinan: 'PER-27-BC-2024.pdf', judul: 'Petunjuk Pelaksanaan Angkut Terus atau Angkut Lanjut Barang Ekspor',
     guna: 'Pengganti sebagian isi PER-9/BC/2023.', status: 'Berlaku',
@@ -29,8 +33,26 @@ export const PERATURAN = [
     guna: 'Pengganti sebagian isi PER-9/BC/2023.', status: 'Berlaku',
     pdf: `${JDIH}/api/download/eb7ea1a8-4366-4fa9-85af-419c4d6ec380/PER-8%20TAHUN%202025%20TATA%20LAKSANA%20EKSPOR%20BARANG%20KIRIMAN.pdf`, laman: `${JDIH}/dok/per-8-bc-2025`, sumber: 'JDIH Kemenkeu' },
   { no: 'PMK 155/PMK.04/2022', salinan: 'PMK-155-PMK.04-2022.pdf', judul: 'Ketentuan Kepabeanan di Bidang Ekspor',
-    guna: 'Latar ketentuan PEB dan pemeriksaan ekspor.', status: 'Berlaku',
+    guna: 'Ketentuan PEB dan pemeriksaan ekspor.', status: 'Berlaku',
     pdf: 'https://peraturan.bpk.go.id/Download/247836/155_PMK.04_2022.pdf', laman: 'https://peraturan.bpk.go.id/Details/230762/pmk-no-155pmk042022', sumber: 'JDIH BPK' },
+  { no: 'PMK 185/PMK.04/2022', judul: 'Pemeriksaan Pabean di Bidang Impor',
+    guna: 'Pemeriksaan fisik barang impor (PIB).', status: 'Berlaku',
+    pdf: `${BPK}/Download/285789/185_PMK.04_2022.pdf`, laman: `${BPK}/Details/233932/pmk-no-185pmk042022`, sumber: 'JDIH BPK' },
+  { no: 'PMK 38 Tahun 2024', judul: 'Penetapan Barang Ekspor yang Dikenakan Bea Keluar dan Tarif Bea Keluar',
+    guna: 'Bea keluar dan harga referensi. SMARTS tidak menghitung bea keluar.', status: 'Berlaku, diubah dengan PMK 68 Tahun 2025',
+    pdf: `${BPK}/Download/351878/2024pmkeuangan038.pdf`, laman: `${BPK}/Details/292576/pmk-no-38-tahun-2024`, sumber: 'JDIH BPK' },
+  { no: 'PMK 68 Tahun 2025', judul: 'Perubahan atas PMK 38 Tahun 2024',
+    guna: 'Perubahan aturan bea keluar.', status: 'Berlaku',
+    pdf: `${BPK}/Download/394148/68%20th%202025.pdf`, laman: `${BPK}/Details/332098/pmk-no-68-tahun-2025`, sumber: 'JDIH BPK' },
+  { no: 'PMK 69 Tahun 2025', judul: 'Tarif Layanan Badan Layanan Umum Badan Pengelola Dana Perkebunan pada Kementerian Keuangan',
+    guna: 'Pungutan ekspor. SMARTS tidak menghitung pungutan ekspor.', status: 'Berlaku, diubah dengan PMK 9 Tahun 2026',
+    pdf: `${BPK}/Download/394150/69%20th%202025.pdf`, laman: `${BPK}/Details/332100/pmk-no-69-tahun-2025`, sumber: 'JDIH BPK' },
+  { no: 'PMK 9 Tahun 2026', judul: 'Perubahan atas PMK 69 Tahun 2025',
+    guna: 'Perubahan tarif pungutan ekspor.', status: 'Berlaku',
+    pdf: `${BPK}/Download/409314/2026pmkeuangan008.pdf`, laman: `${BPK}/Details/345960/pmk-no-9-tahun-2026`, sumber: 'JDIH BPK' },
+  { no: 'PMK 121 Tahun 2024', judul: 'Organisasi dan Tata Kerja Balai Laboratorium Bea dan Cukai',
+    guna: 'Nama dan tugas BLBC, tempat contoh barang diuji.', status: 'Berlaku',
+    pdf: `${JDIH}/api/download/ae2f34d3-8be4-4b98-9663-6206b3889a6c/2024pmkeuangan121.pdf`, laman: `${JDIH}/dok/pmk-121-tahun-2024`, sumber: 'JDIH Kemenkeu' },
   { no: 'PMK 58 Tahun 2026', salinan: 'PMK-58-2026.pdf', judul: 'Organisasi dan Tata Kerja Instansi Vertikal Direktorat Jenderal Bea dan Cukai',
     guna: 'Nama dan susunan kantor yang bisa dipilih.', status: 'Berlaku',
     pdf: 'https://peraturan.bpk.go.id/Download/417629/2026pmkeuangan058.pdf', laman: 'https://peraturan.bpk.go.id/Details/353726/pmk-no-58-tahun-2026', sumber: 'JDIH BPK' },
@@ -61,9 +83,9 @@ export const htmlPeraturan = () => `
   <div class="per-daftar">${PERATURAN.map((p) => `<article class="per">
       <div data-tetap><h4>${esc(p.no)}</h4><p>${esc(p.judul)}</p></div>
       <dl><dt>Dipakai untuk</dt><dd>${esc(p.guna)}</dd><dt>Status</dt><dd>${esc(p.status)}</dd><dt>Sumber</dt><dd>${esc(p.sumber)}</dd></dl>
-      <div class="per-aksi">${p.pdf ? tombol(p.pdf, 'PDF situs resmi', ikPdf, true, p.no) : ''}${tombol(`peraturan/${p.salinan}`, 'PDF salinan GitHub', ikPdf, !p.pdf, p.no)}${tombol(p.laman, 'Buka laman', ikLuar, false, p.no)}</div>
+      <div class="per-aksi">${p.pdf ? tombol(p.pdf, 'Situs Resmi', ikPdf, true, p.no) : ''}${p.salinan ? tombol(`peraturan/${p.salinan}`, 'Salinan GitHub', ikPdf, !p.pdf, p.no) : ''}${tombol(p.laman, 'Buka laman', ikLuar, false, p.no)}</div>
     </article>`).join('')}</div>
-  <p class="tiny muted">Bila situs resmi tidak bisa dibuka, pakai salinan GitHub. Salinan disimpan pengembang dan bisa tertinggal dari naskah terbaru; periksa statusnya di laman resmi.</p>
+  <p class="tiny muted">Kedua tombol membuka naskah PDF. Bila situs resmi tidak bisa dibuka, pakai salinan GitHub bila tersedia. Salinan disimpan pengembang dan bisa tertinggal dari naskah terbaru; periksa statusnya di laman resmi.</p>
   <p class="tiny muted">Status diperiksa pada ${DIPERIKSA} dan dapat berubah sesudahnya. Membuka tautan memerlukan internet.</p>
   <h4 class="pd-sub">Standar teknis</h4>
   <p class="small">Peraturan di atas mengatur satuan, tetapi tidak mengatur rumus pembulatan. Untuk itu SMARTS mengacu pada standar API berikut:</p>

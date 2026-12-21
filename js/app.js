@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.16.0';
+export const APP_VERSION = '3.17.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -58,6 +58,11 @@ export const I = {
   peta: svg('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
   koin: svg('<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.2h3.7a1.8 1.8 0 0 1 0 3.6H10.6a1.8 1.8 0 0 0 0 3.6h3.9M12 7.5v1.7M12 16.4v1.6"/>'),
   x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  gembok: svg('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2"/>'),
+  kunci: svg('<circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.3L20 3.6M16 7.5l2.5 2.5M13.2 10.4l1.8 1.8"/>'),
+  ringkas: svg('<path d="M4 7h16M4 12h10M4 17h6"/>'),
+  lipat: svg('<path d="M7.5 4l4.5 4.5L16.5 4M7.5 20l4.5-4.5 4.5 4.5M4 12h16"/>'),
+  bentang: svg('<path d="M7.5 8.5L12 4l4.5 4.5M7.5 15.5L12 20l4.5-4.5M4 12h16"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
   pdf: svg('<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v3.5A1.5 1.5 0 0 0 15.5 8H19"/><path d="M9 12.5h6M9 16.5h3.5"/>'),
   edit: svg('<path d="M4 20l1-4.5L15.8 4.7a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/><path d="M13.5 7l3.5 3.5"/>'),
@@ -666,10 +671,11 @@ function renderHitung() {
       ${c.contoh || editing ? '' : `<button type="button" class="btn sm ghost" id="btnContoh">${I.flask} Isi Data Contoh</button>`}
     </div>
     <div class="atur-ringkas">
-      <div class="ringkas-baris"><label class="switch"><span>Tampilan ringkas</span><input type="checkbox" role="switch" id="swRingkas" ${S.settings.kalkRingkas ? 'checked' : ''}><span class="track"></span></label>
-        <span class="ringkas-pisah" aria-hidden="true"></span>
-        <button type="button" class="icon-btn alat-ik" id="btnHelp" aria-label="Bantuan" title="Bantuan">${I.help}</button>
-        <button type="button" class="icon-btn alat-ik" id="btnReset" aria-label="Kosongkan form" title="Kosongkan form">${I.reset}</button></div>
+      <div class="alat-kecil" role="toolbar" aria-label="Alat kalkulator">
+        <button type="button" id="btnRingkas" aria-pressed="${!!S.settings.kalkRingkas}" title="Tampilan ringkas">${I.ringkas}<span>Ringkas</span></button>
+        <button type="button" id="btnLipat"></button>
+        <button type="button" id="btnHelp">${I.help}<span>Bantuan</span></button>
+        <button type="button" id="btnReset" title="Kosongkan form">${I.reset}<span>Kosongkan</span></button></div>
       <p class="petunjuk">Di semua kotak angka, <b>koma</b> untuk desimal dan <b>titik</b> untuk ribuan. Contoh: <b>12.345,67</b></p>
       <p class="saat-ringkas ajak-lengkap"><span>Bingung mengisinya?</span> <button type="button" data-petunjuk>Tampilkan petunjuk</button></p>
     </div>
@@ -721,7 +727,7 @@ function renderHitung() {
 
     <div class="card dens k-sampling langkah" data-l="4">
       <div class="card-title lk-kepala"><h2><i class="ik">${I.flask}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="true"><small>Langkah 4 dari 4</small><span>Density Cairan</span><em class="lk-ringkas" id="lkRingkas4" data-tetap></em></span></h2>${tombolBantu('density')}<i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
-      <p class="dens-tanya petunjuk" id="densTanya">Density yang Anda punya diukur pada suhu berapa?</p>
+      <p class="dens-tanya petunjuk" id="densTanya">Density Anda diukur pada suhu berapa?</p>
       <div class="dens-pilih" id="densPilih" role="radiogroup" aria-labelledby="densTanya">
         <button type="button" role="radio" data-d="cairan"><b>Suhu cairan</b><span id="densSuhu" class="petunjuk"></span></button>
         <button type="button" role="radio" data-d="lab"><b>Suhu lain</b><span class="petunjuk">Misalnya 15 °C dari laboratorium</span></button>
@@ -885,7 +891,11 @@ function renderHitung() {
   $('#btnContohSelesai')?.addEventListener('click', selesaiContoh);
   $('#btnPeriksa').onclick = bukaPeriksa;
   // petunjuk disembunyikan lewat CSS (main.ringkas), jadi isian dan langkah yang diciutkan tidak berubah
-  $('#swRingkas').onchange = (e) => aturRingkas(e.target.checked);
+  $('#btnRingkas').onclick = () => aturRingkas(!S.settings.kalkRingkas);
+  $('#btnLipat').onclick = () => {
+    const buka = !adaLangkahTerbuka();
+    transisi(() => { for (let n = 1; n <= 4; n++) aturLangkah(n, buka, false); });
+  };
   $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturRingkas(false); });
   $('#btnReset').onclick = async () => {
     if (S.calc.contoh) { selesaiContoh(); return; }
@@ -931,15 +941,14 @@ export function htmlContohBulat(o) {
 function aturRingkas(ya) {
   S.settings.kalkRingkas = ya;
   S.bukaManual = {}; // sakelar diubah: kotak yang ikut ringkas kembali mengikuti sakelar
-  const sw = $('#swRingkas');
-  if (sw) sw.checked = ya;
+  $('#btnRingkas')?.setAttribute('aria-pressed', ya);
   transisi(() => { main().classList.toggle('ringkas', ya); aturBukaIkut(); });
   saveSettings({ kalkRingkas: ya });
 }
 /** Tombol "?" di atas Kalkulator: yang bingung bisa langsung memilih petunjuk kolom, data contoh, atau Panduan. */
 function bukaButuhBantuan() {
   const pilihan = [
-    S.settings.kalkRingkas && ['petunjuk', I.help, 'Tampilkan petunjuk di setiap kolom', 'Mematikan Tampilan ringkas: penjelasan dan tombol ? muncul di tiap kolom'],
+    S.settings.kalkRingkas && ['petunjuk', I.help, 'Tampilkan petunjuk di setiap kolom', 'Mematikan mode Ringkas: penjelasan dan tombol ? muncul di tiap kolom'],
     !S.calc.contoh && !S.editId && ['contoh', I.flask, 'Coba dengan data contoh', 'Semua kolom terisi dan hasilnya langsung tampil, tanpa disimpan'],
     ['panduan', I.book, 'Baca Panduan', 'Dasar sounding, rumus, dan cara memakai aplikasi'],
   ].filter(Boolean);
@@ -982,6 +991,13 @@ function tulisRincianBulat(r = lastCalc) {
 const langkahKolom = (k) => (/^[ts]\./.test(k) ? 1 : ['suhuKalibrasi', 'tinggiMeja', 'muai', 'koreksiTrim'].includes(k) ? 2 : ['v1', 'v2', 'vFraksi'].includes(k) ? 3 : 4);
 /** Semua langkah terbuka sejak awal; petugas boleh menciutkan langkah mana saja jadi satu baris ringkasan. */
 const langkahTerbuka = (n) => !S.langkahTutup?.has(n);
+const adaLangkahTerbuka = () => [1, 2, 3, 4].some(langkahTerbuka);
+/** Satu tombol dua arah: selama masih ada langkah terbuka = tutup semua, selain itu = buka semua. */
+function tulisTombolLipat() {
+  const b = $('#btnLipat');
+  const ket = adaLangkahTerbuka() ? 'Lipat semua' : 'Buka semua';
+  if (b && b.dataset.ket !== ket) { b.dataset.ket = ket; b.innerHTML = `${ket === 'Lipat semua' ? I.lipat : I.bentang}<span>${ket}</span>`; }
+}
 function aturLangkah(n, buka, animasi = true) {
   const el = $(`.langkah[data-l="${n}"]`, main());
   if (!el) return;
@@ -990,6 +1006,7 @@ function aturLangkah(n, buka, animasi = true) {
   const tadi = !el.classList.contains('tutup');
   el.classList.toggle('tutup', !buka);
   $('.judul-langkah', el).setAttribute('aria-expanded', buka);
+  tulisTombolLipat();
   if (buka && !tadi && animasi) animasiMasuk(el, 1);
 }
 function keKolom(k) {
@@ -1581,7 +1598,7 @@ function htmlKode(v, aksi, id) {
     return `<button type="button" class="item-kode usang cetak-ulang" data-a="${aksi}" data-id="${id}">${I.warn}<span class="ik-lbl">Data diubah. Ketuk untuk cetak ulang</span><span class="salin-ic">${I.chevron}</span></button>`;
   }
   const isi = `<span class="ik-lbl">Kode cek</span><b class="ik-kode">${kode}</b>`;
-  // Setelan "Salin kode cek sekali ketuk": baris jadi tombol; bila mati, teksnya bisa dipilih manual seperti biasa
+  // Setelan "Salin kode cek dengan mengetuknya": baris jadi tombol; bila mati, teksnya bisa dipilih manual seperti biasa
   return S.settings.salinKode
     ? `<button type="button" class="item-kode bisa-salin" data-a="salinKode" data-kode="${kode}" title="Ketuk untuk menyalin">${isi}<span class="salin-ic">${I.copy}</span></button>`
     : `<div class="item-kode">${isi}</div>`;
@@ -1659,7 +1676,7 @@ function renderList() {
           <button class="btn sm secondary" data-a="pdfS" data-id="${s.id}">${I.pdf} ${s.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Hitung'}</button>
           ${tombolSinkron('syncS', s.id, !!rencanaSounding(s).baru)}
           <button class="icon-btn" data-a="editS" data-id="${s.id}" title="Edit" aria-label="Edit">${I.edit}</button>
-          <button class="icon-btn" data-a="dupS" data-id="${s.id}" title="Duplikat ke kalkulator" aria-label="Duplikat">${I.copy}</button>
+          <button class="icon-btn" data-a="dupS" data-id="${s.id}" title="Salin ke kalkulator" aria-label="Duplikat">${I.copy}</button>
           <button class="icon-btn danger" data-a="delS" data-id="${s.id}" title="Hapus" aria-label="Hapus">${I.trash}</button>
         </div>
       </div>`).join('');
@@ -2123,7 +2140,7 @@ function renderPengingat() {
   const tk = tingkatTunda(list[0].t);
   const hari = Math.floor((Date.now() - list[0].t) / HARI_MS);
   el.innerHTML = `<div class="ingat t${tk}" role="status"><b>Belum sinkron selama ${hari} hari</b>
-    <p>${teksTunda(list)}. ${S.aturanLama ? 'Aturan database di Firebase perlu diperbarui oleh admin.' : navigator.onLine ? 'Biarkan aplikasi terbuka sampai selesai terkirim.' : 'Sambungkan internet agar data terkirim dan nomor BA terbit.'}</p>
+    <p>${teksTunda(list)}. ${S.aturanLama ? 'Aturan database di Firebase perlu diperbarui oleh admin.' : navigator.onLine ? 'Biarkan aplikasi terbuka sampai semua terkirim.' : 'Sambungkan internet agar data terkirim dan nomor BA terbit.'}</p>
     <div class="ingat-btn"><button class="btn sm" data-sinkron>Sinkronkan</button><button class="btn sm ghost" data-rinci>Lihat rincian</button></div></div>`;
   $('[data-sinkron]', el).onclick = sinkronkanSekarang;
   $('[data-rinci]', el).onclick = () => bukaRincianTunda();
@@ -2161,7 +2178,7 @@ function bukaRincianTunda(judul = 'Data Belum Sinkron') {
   const bisaNotif = 'Notification' in window && Notification.permission === 'default';
   sheet({
     title: judul,
-    body: `<p class="small muted" style="margin:0 0 4px">Data aman di perangkat ini, tetapi belum ada di server. Jangan hapus data browser atau meng-uninstall aplikasi sebelum sinkron.</p>
+    body: `<p class="small muted" style="margin:0 0 4px">Data aman di perangkat ini, tetapi belum ada di server. Jangan menghapus data browser atau aplikasinya sebelum tersinkron.</p>
       ${list.map((x) => `<div class="list-row"><div><b>${esc(x.label)}</b><div class="tiny muted">${x.nomor ? 'Belum mendapat nomor BA' : 'Belum terkirim'} · sejak ${esc(new Date(x.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}</div></div></div>`).join('')}
       ${bisaNotif ? '<button class="btn secondary block" id="btnNotifR" style="margin-top:12px">Aktifkan notifikasi pengingat</button>' : ''}`,
     foot: '<button class="btn ghost" data-close>Nanti</button><button class="btn" id="btnSinkronR">Sinkronkan</button>',
@@ -2365,7 +2382,7 @@ export const pramuatBahasa = (el) => el?.addEventListener('pointerdown', (e) => 
 /** Ganti semua: isian lokal ikut diganti. Gabung: hanya mengisi yang belum ada di perangkat ini. */
 export async function pulihkanTambahan(json, ganti) {
   const lokal = json?.lokal && typeof json.lokal === 'object' ? json.lokal : {};
-  const boleh = (k) => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'installTutup'].includes(k) || /^latihanTerbaik(-teori|-hitungan)?$/.test(k) || /^drafMaster:\w+:[\w-]+$/.test(k);
+  const boleh = (k) => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'installTutup'].includes(k) || /^latihanTerbaik(-[a-z]+)?$/.test(k) || /^drafMaster:\w+:[\w-]+$/.test(k);
   for (const [k, v] of Object.entries(lokal)) {
     if (!boleh(k) || typeof v !== 'string') continue;
     if (/^latihanTerbaik/.test(k)) { if (+v > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, v); continue; } // nilai terbaik: ambil yang tertinggi
@@ -2471,7 +2488,7 @@ function bukaPetunjukPasang(terpasang = false) {
   }
   sheet({
     title: 'Pasang Aplikasi',
-    body: `${kepala(adaDialogPasang() ? 'Browser belum bisa memasang otomatis. Pasang lewat menunya:' : 'Ikuti langkah singkat ini:')}${htmlLangkahPasang()}`,
+    body: `${kepala(adaDialogPasang() ? 'Browser belum bisa memasang otomatis. Pasang lewat menunya:' : 'Ikuti langkah berikut:')}${htmlLangkahPasang()}`,
     foot: isInApp ? '<button class="btn block" data-inst="salin">Salin alamat aplikasi</button>' : '<button class="btn block" data-mengerti>Mengerti</button>',
     onMount: (el, close) => {
       pasangHandlerInstall(el, () => {});
@@ -2552,6 +2569,7 @@ export function pasangHandlerInstall(root, sesudah) {
         if (!terbuka) { if (b.isConnected) bukaPetunjukPasang(terpasang); return; }
       } else if (a === 'tutup') {
         localStorage.setItem('installTutup', String(Date.now()));
+        toast('Aplikasi bisa dipasang kapan saja lewat Setelan › Aplikasi.', '', { label: 'Buka', fn: () => { S.setelanTab = 'aplikasi'; go('setelan'); } });
       } else if (a === 'salin') {
         const url = location.href.split('?')[0];
         try { await navigator.clipboard.writeText(url); toast('Alamat disalin, tempel di Chrome/Safari', 'ok'); } catch { toast(url); }
@@ -2842,7 +2860,7 @@ function renderWajibGanti(user) {
 async function dikeluarkan() {
   if (S.sedangKeluar) return;
   S.sedangKeluar = true;
-  renderMemuat('Sesi dihentikan dari perangkat lain…');
+  renderMemuat('Akun dikeluarkan dari perangkat lain…');
   $('#sheet-root').replaceChildren();
   await db.kvSet(KV_TERKUNCI, true);
   const simpan = sync.statusSinkron().tertunda > 0 || sync.belumTerkirim().length > 0;

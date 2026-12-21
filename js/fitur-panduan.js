@@ -6,7 +6,7 @@ import { hitung } from './calc.js';
 import { htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
 import {
-  $, $$, I, S, ambilForm, animasiMasuk, bukaMasukan, calcInput, go, htmlCatatanKeliru, main, pilihSeg, saveSettings, setTopbar, tulisDrafLap,
+  $, $$, I, S, ambilForm, animasiMasuk, bukaContohLaporan, bukaMasukan, calcInput, go, htmlCatatanKeliru, main, pilihSeg, saveSettings, setTopbar, tulisDrafLap, umum,
 } from './app.js';
 
 // ================================================================== PANDUAN
@@ -38,8 +38,9 @@ export function renderIsiPanduan() {
   if (S.panduanTab === 'latihan') { pasangLatihan(el); return; }
   let tinggi = null;
   try { if (!S.calc.contoh) tinggi = hitung(calcInput(S.calc), S.settings.opts).tinggiTerkoreksiMm ?? null; } catch { /* kalkulator kosong */ }
-  el.innerHTML = htmlPanduan({ tinggi });
+  el.innerHTML = htmlPanduan({ tinggi, contoh: umum() ? '' : `<button type="button" class="card pd-link" id="btnContohLaporan"><i class="ik k-dokumen">${I.doc}</i><span><b>Contoh Laporan Jadi</b><br><span class="small muted">Lihat PDF Laporan Hitung dan BA dari data fiktif</span></span>${I.chevron}</button>` });
   pasangPanduan(el);
+  $('#btnContohLaporan', el)?.addEventListener('click', () => bukaContohLaporan());
   tandaiIstilah(el); // bahasa lain: ditandai sesudah teksnya diterjemahkan
   pasangAsisten(el);
 }

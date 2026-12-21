@@ -114,7 +114,8 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 |---|---|
 | Kalkulator | app.js `renderHitung`, `updateCalc`, `bukaSimpanSounding`, `simpanSounding`; rumus di calc.js |
 | Tangki kapal (ballast, bahan bakar, muatan) | `input.objek === 'kapal'` + `koreksiTrim`; app.js `htmlDataTangki`, `tulisBacaan`; calc.js; reports.js; tautan.js (unsur ke-15 QR). Tidak ikut Laporan BA (`opsiSounding`, `barisSoundingTangki`, `cariPasangan` melewatinya) |
-| Tampilan ringkas Kalkulator | `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
+| Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh`, `pasangContoh` (daftar kosong), `bukaContohLaporan` (Panduan); PDF bertanda lewat opsi `contoh` di reports.js |
+| Tampilan ringkas Kalkulator (bawaan pengguna baru) | `aturRingkas`, `bukaButuhBantuan`; `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
 | Kartu & daftar Sounding / Laporan BA | app.js `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
 | Data Master (petugas, tangki, perusahaan, pengguna jasa) | fitur-master.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
 | Contoh jenis barang & bentuk fisik otomatis | contoh-barang.js `CONTOH_BARANG`, `bukaContohBarang`, `bentukBarang`, `bentukOtomatis` |

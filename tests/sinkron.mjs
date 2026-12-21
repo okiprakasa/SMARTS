@@ -138,6 +138,8 @@ await uji('QR: Laporan Hitung terbit dan Cek Kode tanpa akun menemukannya', asyn
   await sampai(async () => { kode = (await isiKoleksi('verifikasi'))[0]?.name.split('/').pop() || ''; return kode; }, 'catatan verifikasi tidak terbit');
   const tamu = await perangkat();
   await tamu.goto(`${DASAR}/lihat.html?v=${kode}`);
+  await tamu.getByText('Yang dipastikan').waitFor();
+  if (process.env.SIMPAN_LAYAR) await tamu.screenshot({ path: `${process.env.SIMPAN_LAYAR}/cek-cocok.png` });
   await tamu.getByText('Terdaftar di SMARTS').waitFor();
   await tamu.getByText('R17-A').first().waitFor();
   await tamu.context().close();

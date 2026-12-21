@@ -215,12 +215,10 @@ export function renderSetelan() {
 
     <button class="card pd-link" id="btnPeraturan"><i class="ik k-dokumen">${I.book}</i><span><b>Peraturan Rujukan</b><br><span class="small muted">Naskah peraturan yang bisa dibuka atau diunduh, beserta statusnya</span></span>${I.chevron}</button>
 
-    <div class="card">
-      <div class="card-title"><h2>Ketentuan &amp; Kebijakan</h2></div>
-      <details class="help"><summary>Ketentuan Penggunaan</summary>${htmlKetentuan()}</details>
-      <details class="help"><summary>Kebijakan Privasi</summary>${htmlPrivasi()}</details>
-      <details class="help"><summary>Disclaimer</summary>${htmlDisclaimer()}</details>
-    </div>
+    <section class="legal" aria-label="Ketentuan dan disclaimer">
+      ${[['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()]]
+    .map(([j, h]) => `<details class="acc"><summary>${j}</summary><div class="acc-body">${h}</div></details>`).join('')}
+    </section>
     </div>`;
 
   $('#segSetelan').onclick = (e) => {

@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.15.1';
+export const APP_VERSION = '3.16.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -47,6 +47,7 @@ export function renderPanduan(...a) { return fitur('panduan').then((m) => { if (
 export function bukaPanduan(...a) { return fitur('panduan').then((m) => m.bukaPanduan(...a)); }
 export function renderSetelan(...a) { return fitur('setelan').then((m) => { if (S.tab === 'setelan') m.renderSetelan(...a); }); }
 export function bukaMasukan(...a) { return fitur('info').then((m) => m.bukaMasukan(...a)); }
+export function bukaContohLaporan(...a) { return fitur('contoh').then((m) => m.bukaContohLaporan(...a)); }
 export function bukaRiwayat(...a) { return fitur('info').then((m) => m.bukaRiwayat(...a)); }
 
 // ------------------------------------------------------------------ ikon
@@ -625,8 +626,8 @@ function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal', k
 function htmlDataTangki(c, tangkiOpts) {
   const kapal = c.objek === 'kapal';
   const seg = `<div class="seg seg-objek" id="segObjek" role="radiogroup" aria-label="Jenis tangki">
-        <button type="button" role="radio" aria-checked="${!kapal}" data-o="darat" class="${kapal ? '' : 'active'}">Tangki darat</button>
-        <button type="button" role="radio" aria-checked="${kapal}" data-o="kapal" class="${kapal ? 'active' : ''}">Tangki kapal</button></div>`;
+        <button type="button" role="radio" aria-checked="${!kapal}" data-o="darat" class="${kapal ? '' : 'active'}">Tangki Darat</button>
+        <button type="button" role="radio" aria-checked="${kapal}" data-o="kapal" class="${kapal ? 'active' : ''}">Tangki Kapal</button></div>`;
   if (kapal) {
     return `${seg}<p class="tiny muted petunjuk" style="margin:0 2px 12px">Untuk air ballast, bahan bakar, atau muatan kapal. Yang diukur <b>tinggi cairan</b> (sounding), bukan ruang kosong (ullage).</p>
       <div class="grid">${numField('Koreksi Trim / List', 'koreksiTrim', c.koreksiTrim, 'mm', { ph: 'Cth: -12', baca: true })}
@@ -654,11 +655,11 @@ function renderHitung() {
   const editing = S.editId ? byId(S.sounding, S.editId) : null;
   main().innerHTML = `
     <div id="installSlot"></div><div id="ingatSlot"></div>
-    ${!S.settings.panduanDilihat && !editing ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span>
-      <div class="pd-ajak-btn"><button class="btn sm" id="btnPanduanAjak">Buka Panduan</button><button class="btn sm ghost" id="btnPanduanTutup">Nanti saja</button></div></div></div>` : ''}
+    ${!S.settings.panduanDilihat && !editing ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted petunjuk">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span><span class="small muted saat-ringkas">Halaman ini dibuat ringkas. Tampilkan petunjuk bila ingin penjelasan di setiap kolom, atau coba dulu dengan data contoh.</span>
+      <div class="pd-ajak-btn"><button class="btn sm saat-ringkas" data-petunjuk>Tampilkan Petunjuk</button><button class="btn sm ghost" id="btnPanduanAjak">Buka Panduan</button><button class="btn sm ghost" id="btnPanduanTutup">Nanti saja</button></div></div></div>` : ''}
     ${editing ? `<div class="banner-edit"><span>Mengedit sounding Tangki ${esc(editing.noTangki)} · ${esc(waktuPendek(editing.waktu, editing.tz))}</span>
       <button class="btn sm ghost" id="btnBatalEdit">Batal</button></div>` : ''}
-    ${c.contoh ? `<div class="latihan" role="status"><div><b>Mode latihan</b><p>Angka di bawah adalah contoh dan tidak bisa disimpan. Coba ubah angkanya, atau ketuk <b>?</b> untuk penjelasan kolom.</p></div>
+    ${c.contoh ? `<div class="latihan" role="status"><div><b>Mode latihan</b><p>Angka di bawah adalah contoh dan tidak bisa disimpan. Coba ubah angkanya.</p><p class="petunjuk">Ketuk <b>?</b> untuk penjelasan kolom.</p></div>
       <button class="btn sm" id="btnContohSelesai">Selesai</button></div>` : ''}
     <div class="alat">
       <button type="button" class="btn sm ghost" id="btnPeriksa">${I.check} Daftar Periksa</button>
@@ -667,9 +668,10 @@ function renderHitung() {
     <div class="atur-ringkas">
       <div class="ringkas-baris"><label class="switch"><span>Tampilan ringkas</span><input type="checkbox" role="switch" id="swRingkas" ${S.settings.kalkRingkas ? 'checked' : ''}><span class="track"></span></label>
         <span class="ringkas-pisah" aria-hidden="true"></span>
-        <button type="button" class="icon-btn alat-ik" id="btnHelp" aria-label="Panduan" title="Panduan">${I.help}</button>
+        <button type="button" class="icon-btn alat-ik" id="btnHelp" aria-label="Bantuan" title="Bantuan">${I.help}</button>
         <button type="button" class="icon-btn alat-ik" id="btnReset" aria-label="Kosongkan form" title="Kosongkan form">${I.reset}</button></div>
       <p class="petunjuk">Di semua kotak angka, <b>koma</b> untuk desimal dan <b>titik</b> untuk ribuan. Contoh: <b>12.345,67</b></p>
+      <p class="saat-ringkas ajak-lengkap"><span>Bingung mengisinya?</span> <button type="button" data-petunjuk>Tampilkan petunjuk</button></p>
     </div>
 
     <div class="card k-sounding langkah" data-l="1">
@@ -883,20 +885,15 @@ function renderHitung() {
   $('#btnContohSelesai')?.addEventListener('click', selesaiContoh);
   $('#btnPeriksa').onclick = bukaPeriksa;
   // petunjuk disembunyikan lewat CSS (main.ringkas), jadi isian dan langkah yang diciutkan tidak berubah
-  $('#swRingkas').onchange = (e) => {
-    const ya = e.target.checked;
-    S.settings.kalkRingkas = ya;
-    S.bukaManual = {}; // sakelar diubah: kotak yang ikut ringkas kembali mengikuti sakelar
-    transisi(() => { main().classList.toggle('ringkas', ya); aturBukaIkut(); });
-    saveSettings({ kalkRingkas: ya });
-  };
+  $('#swRingkas').onchange = (e) => aturRingkas(e.target.checked);
+  $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturRingkas(false); });
   $('#btnReset').onclick = async () => {
     if (S.calc.contoh) { selesaiContoh(); return; }
     if (await confirmBox('Kosongkan semua isian kalkulator?', { ok: 'Kosongkan' })) {
       S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung();
     }
   };
-  $('#btnHelp').onclick = () => bukaPanduan();
+  $('#btnHelp').onclick = bukaButuhBantuan;
   $('#btnPanduanAjak')?.addEventListener('click', () => bukaPanduan());
   $('#btnPanduanTutup')?.addEventListener('click', async () => { await saveSettings({ panduanDilihat: true }); renderHitung(); });
   renderInstallBanner();
@@ -929,6 +926,37 @@ export function htmlContohBulat(o) {
     <p>Selisih karena pilihan pembulatan pada contoh ini: <b>${fmt(Math.abs(api.kgm - non.kgm), 0)} KGM</b>. Volume L, KL, dan massa MT selalu 3 desimal, KGM bilangan bulat.</p>
     <p><b>Semua tahap dengan setelan yang sedang dipakai:</b></p>
     ${PENGANTAR_BULAT}${htmlRincianBulat(inp, kini, o)}`;
+}
+
+function aturRingkas(ya) {
+  S.settings.kalkRingkas = ya;
+  S.bukaManual = {}; // sakelar diubah: kotak yang ikut ringkas kembali mengikuti sakelar
+  const sw = $('#swRingkas');
+  if (sw) sw.checked = ya;
+  transisi(() => { main().classList.toggle('ringkas', ya); aturBukaIkut(); });
+  saveSettings({ kalkRingkas: ya });
+}
+/** Tombol "?" di atas Kalkulator: yang bingung bisa langsung memilih petunjuk kolom, data contoh, atau Panduan. */
+function bukaButuhBantuan() {
+  const pilihan = [
+    S.settings.kalkRingkas && ['petunjuk', I.help, 'Tampilkan petunjuk di setiap kolom', 'Mematikan Tampilan ringkas: penjelasan dan tombol ? muncul di tiap kolom'],
+    !S.calc.contoh && !S.editId && ['contoh', I.flask, 'Coba dengan data contoh', 'Semua kolom terisi dan hasilnya langsung tampil, tanpa disimpan'],
+    ['panduan', I.book, 'Baca Panduan', 'Dasar sounding, rumus, dan cara memakai aplikasi'],
+  ].filter(Boolean);
+  sheet({
+    title: 'Butuh bantuan?',
+    body: `<div class="pilih-bantuan">${pilihan.map(([k, ik, j, ket]) => `<button type="button" class="cb-baris" data-b="${k}"><i>${ik}</i><span class="isi"><b>${j}</b><small>${ket}</small></span></button>`).join('')}</div>`,
+    onMount: (el, close) => {
+      $('.pilih-bantuan', el).onclick = (e) => {
+        const k = e.target.closest('[data-b]')?.dataset.b;
+        if (!k) return;
+        close();
+        if (k === 'petunjuk') aturRingkas(false);
+        else if (k === 'contoh') isiContoh();
+        else bukaPanduan();
+      };
+    },
+  });
 }
 
 /** Kotak yang ikut Tampilan ringkas: terbuka bila ringkas mati, kecuali dibuka/ditutup sendiri (S.bukaManual). */
@@ -1070,7 +1098,7 @@ function tulisRingkasLangkah(c, r, inp) {
   const ada = (v) => isNum(v);
   const teks = {
     1: [ada(r.tinggiRata) ? `${fmt(r.tinggiRata, 0)} mm` : '', ada(r.suhuRata) ? `${fmtRaw(round(r.suhuRata, 2))} °C` : ''],
-    2: c.objek === 'kapal' ? [tr('Tangki kapal'), isNum(inp.koreksiTrim) ? tr(`trim/list ${fmtRaw(inp.koreksiTrim)} mm`) : ''] : [tk ? tr(`Tangki ${tk.nomor}`) : '', ada(inp.suhuKalibrasi) ? `${fmtRaw(inp.suhuKalibrasi)} °C` : '', ada(inp.tinggiMeja) ? tr(`meja ${fmtRaw(inp.tinggiMeja)} mm`) : ''],
+    2: c.objek === 'kapal' ? [tr('Tangki Kapal'), isNum(inp.koreksiTrim) ? tr(`trim/list ${fmtRaw(inp.koreksiTrim)} mm`) : ''] : [tk ? tr(`Tangki ${tk.nomor}`) : '', ada(inp.suhuKalibrasi) ? `${fmtRaw(inp.suhuKalibrasi)} °C` : '', ada(inp.tinggiMeja) ? tr(`meja ${fmtRaw(inp.tinggiMeja)} mm`) : ''],
     3: [ada(inp.v1) ? `${fmt(inp.v1, 0, true)} L` : '', c.metode === 'fraksi' ? (ada(r.vFraksi) ? `+ ${fmt(r.vFraksi, 1, true)} L` : '') : (ada(inp.v2) ? `${fmt(inp.v2, 0, true)} L` : '')],
     4: [inp.density > 0 ? `${fmt(inp.density, 4)} MT/KL` : ''],
   };
@@ -1582,7 +1610,7 @@ const cariMassa = (mt) => [`${kgm(mt)} KGM`, `${fmt(mt, 3)} MT`];
 /** Baris rincian kartu: ikon kecil + teks. */
 const barisMeta = (ikon, isi, kelas = '') => (isi ? `<div class="it-meta ${kelas}">${ikon}<span>${isi}</span></div>` : '');
 /** Lencana tanggal di kiri kartu: nama hari, tanggal, bulan (bahasa aktif). Hari lebih mudah diingat daripada tanggal. */
-function lencanaTgl(iso) {
+export function lencanaTgl(iso) {
   const d = iso && new Date(`${String(iso).slice(0, 10)}T12:00:00`);
   if (!d || Number.isNaN(+d)) return '';
   const loc = { en: 'en-GB', zh: 'zh-CN' }[bahasa()] || 'id-ID';
@@ -1593,7 +1621,7 @@ function lencanaTgl(iso) {
 }
 /** Jam, tinggi & suhu cairan di kartu sounding: membedakan sounding awal/akhir tangki yang sama sekilas.
  *  Tanggal tidak diulang (sudah di lencana kiri); metode hitung tidak ditampilkan (ada di Laporan Hitung, tetap bisa dicari). */
-function ukurSounding(s) {
+export function ukurSounding(s) {
   const h = s.hasil || {};
   const p = parseLocal(s.waktu);
   const isi = [p ? `<span class="jam" title="${esc(waktuPendek(s.waktu, s.tz))}">${I.jam}${p.hh}.${p.mi}</span>` : '', isNum(h.tinggiRata) ? `<span>${I.tinggi}${fmt(h.tinggiRata, S.settings.opts.desTinggi)} mm</span>` : '', isNum(h.suhuRata) ? `<span>${I.suhu}${fmt(h.suhuRata, S.settings.opts.desSuhu)} °C</span>` : ''].filter(Boolean);
@@ -1601,6 +1629,13 @@ function ukurSounding(s) {
 }
 const cariKode = (v) => (v?.kode ? [kodeTampil(v.kode), v.kode] : []);
 
+/** Belum ada data: contoh laporan jadi tampil di bawah keterangannya (js/fitur-contoh.js), sampai disembunyikan atau ada data asli. */
+function sisipContoh(el) {
+  if (umum() || S.settings.contohTutup || S.q.trim()) return;
+  const slot = document.createElement('div');
+  el.append(slot);
+  fitur('contoh').then((m) => { if (slot.isConnected) m.pasangContoh(slot, S.dataTab); }).catch((e) => console.warn('contoh', e));
+}
 function renderList() {
   const q = S.q.trim().toLowerCase();
   const el = $('#list');
@@ -1608,6 +1643,7 @@ function renderList() {
     const list = S.sounding.filter((s) => !q || cocokCari(q, ['Tangki', tr('Tangki'), s.noTangki, s.namaKapal, s.isiTangki, s.input.metode, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, s.penggunaJasa?.nama, waktuPendek(s.waktu, s.tz), tglPanjang(s.waktu), cariMassa(s.hasil.massaMT), cariKode(s.verifikasi)]));
     if (!list.length) {
       el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>${S.sounding.length ? 'Tidak ada hasil pencarian.' : 'Belum ada data sounding.<br>Hitung dan simpan dari tab <b>Hitung</b>.'}</p></div>`;
+      if (!S.sounding.length) sisipContoh(el);
       return;
     }
     el.innerHTML = list.map((s) => `
@@ -1631,6 +1667,7 @@ function renderList() {
     const list = S.laporan.filter((r) => !q || cocokCari(q, [r.noBaPfp || `Menunggu nomor BA ${tr('Menunggu nomor BA')}`, tr('Tangki'), tr(tglPanjang(r.tglBaPfp)), r.noBaPcb, r.form3d, jenisDok(r) === '3d' ? '' : JENIS_DOK[jenisDok(r)], r.produk, r.sarkut, 'Tangki', r.pairs.map((p) => (p.awal || p.akhir)?.noTangki), (r.pairs[0].awal || r.pairs[0].akhir)?.perusahaan?.nama, tglPanjang(r.tglBaPfp), waktuPendek(r.tglBaPfp).slice(0, 10), cariMassa(r.totalMT), cariKode(r.verifikasi)]));
     if (!list.length) {
       el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>${S.laporan.length ? 'Tidak ada hasil pencarian.' : 'Belum ada laporan BA.<br>Buat dari minimal satu pasangan sounding awal & akhir.'}</p></div>`;
+      if (!S.laporan.length) sisipContoh(el);
       return;
     }
     el.innerHTML = list.map((r) => {
@@ -2251,7 +2288,7 @@ export async function cetakLaporan(id) {
   } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); }
 }
 
-function tampilkanPdf(bytes, filename, title) {
+export function tampilkanPdf(bytes, filename, title) {
   const blob = new Blob([bytes], { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);
   const file = new File([blob], filename, { type: 'application/pdf' });
@@ -2368,7 +2405,7 @@ const ikonTitik = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circl
 const lk = (ic) => `<span class="lk-ic">${ic}</span>`;
 
 /** Bisa ditawarkan pemasangan di perangkat ini? */
-export const bisaPasang = () => !isStandalone() && !!(S.installEvt || isIOS || isAndroid || isInApp);
+export const bisaPasang = () => !isStandalone() && !S.memasang && !!(S.installEvt || isIOS || isAndroid || isInApp);
 
 /** Langkah pemasangan sesuai perangkat (dipakai di lembar petunjuk & Setelan). */
 function htmlLangkahPasang() {
@@ -2414,6 +2451,7 @@ function htmlChipPasang(denganTutup) {
 export function htmlInstall(lengkap = false) {
   if (isStandalone()) return '';
   if (lengkap) {
+    if (S.memasang) return '<div class="alert ok" style="margin:0">Buka SMARTS dari ikonnya di layar utama setelah pemasangan selesai.</div>';
     if (adaDialogPasang()) return htmlChipPasang(false);
     return `${htmlLangkahPasang()}${isInApp ? '<button class="btn sm ghost" data-inst="salin" style="margin-top:12px">Salin alamat</button>' : ''}`;
   }
@@ -2467,6 +2505,23 @@ function tungguDialogPasang(ms = 3000) {
 async function sudahTerpasang() {
   try { return (await navigator.getInstalledRelatedApps?.() || []).length > 0; } catch { return false; }
 }
+/**
+ * Kabar pemasangan, masing-masing sekali. Di Android, 'appinstalled' datang begitu pengguna setuju, padahal ikonnya baru
+ * muncul belasan detik kemudian; jadi "terpasang" baru dikatakan setelah aplikasinya benar-benar ditemukan di perangkat.
+ */
+async function pantauPemasangan(selesai = false) {
+  const mulai = !S.memasang;
+  S.memasang = true;
+  S.installEvt = null;
+  if (mulai) renderInstallBanner();
+  if (!isAndroid) { if (selesai) toast('Aplikasi terpasang di layar utama', 'ok'); return; }
+  if (!mulai) return;
+  toast('Aplikasi sedang dipasang. Tunggu sampai ikon SMARTS muncul di layar utama.');
+  for (let n = 0; n < 45; n++) {
+    await new Promise((r) => setTimeout(r, 2000));
+    if (await sudahTerpasang()) { toast('Aplikasi terpasang di layar utama', 'ok'); return; }
+  }
+}
 /** Buka dialog pemasangan bawaan browser. false = dialognya tidak bisa dibuka. */
 async function mintaPasang() {
   const evt = S.installEvt;
@@ -2476,7 +2531,7 @@ async function mintaPasang() {
   try {
     await evt.prompt();
     const { outcome } = await evt.userChoice;
-    if (outcome === 'accepted') toast('Aplikasi sedang dipasang', 'ok');
+    if (outcome === 'accepted') pantauPemasangan();
     return true;
   } catch { return false; }
 }
@@ -2904,7 +2959,7 @@ export async function hapusDataLokal() {
   await db.kvDel('tunda');
   await db.kvDel('tundaNotif');
   hapusSemuaDraf();
-  S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat, kalkRingkas: S.settings.kalkRingkas };
+  S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat, kalkRingkas: S.settings.kalkRingkas, contohTutup: S.settings.contohTutup };
   await db.kvSet('settings', S.settings);
   await db.isiLokal('kantor', KANTOR_AWAL);
   await loadAll();
@@ -3257,11 +3312,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
   if (S.tab === 'setelan') renderSetelan();
   else renderInstallBanner();
 });
-window.addEventListener('appinstalled', () => {
-  S.installEvt = null;
-  toast('Aplikasi terpasang di layar utama', 'ok');
-  renderInstallBanner();
-});
+window.addEventListener('appinstalled', () => { pantauPemasangan(true); });
 
 
 /** Tunggu service worker baru selesai mengunduh; mengembalikan false bila gagal. */
@@ -3376,7 +3427,8 @@ async function boot() {
   setTimeout(tutupSplash, 4000); // pengaman bila ada yang macet
   try {
     const stored = await db.kvGet('settings');
-    S.settings = { ...DEFAULT_SETTINGS, ...(stored || {}), opts: { ...DEFAULT_SETTINGS.opts, ...(stored?.opts || {}) } };
+    // yang sudah memakai aplikasi sebelum Tampilan ringkas jadi bawaan (v3.16) tetap melihat petunjuk seperti biasa
+    S.settings = { ...DEFAULT_SETTINGS, ...(stored ? { kalkRingkas: false, ...stored } : {}), opts: { ...DEFAULT_SETTINGS.opts, ...(stored?.opts || {}) } };
     applyTheme();
     await loadAll();
     if ((S.settings.seedVersi || 0) < SEED_VERSI) {

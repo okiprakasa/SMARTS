@@ -1599,7 +1599,8 @@ main { touch-action: pan-y pinch-zoom; }
 .atur-ringkas p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
 .atur-ringkas p b { color: var(--text); }
 .baca-angka:empty { display: none; }
-main.ringkas :is(.petunjuk, .bantu, .pd-ajak, #btnContoh, .judul-langkah small, .hint:not(.awas)) { display: none; }
+main.ringkas :is(.petunjuk, .bantu, .judul-langkah small, .hint:not(.awas)) { display: none; }
+main:not(.ringkas) .saat-ringkas { display: none; }
 main.ringkas .baca-angka:not(:has(.ba-ragu, .ba-salah, .ba-saran)) { display: none; }
 main.ringkas .card { gap: 10px; } :root main.ringkas .card { padding-top: 12px; padding-bottom: 12px; }
 main.ringkas .ada-bantu > label { padding-right: 0; }
@@ -1801,3 +1802,39 @@ main.lihat { min-height: 0; padding-bottom: 14px; }
 /* v3.13: pop-up menerima fokus keyboard tanpa bingkai (isinya yang menampilkan fokus), judul langkah bisa difokus */
 .sheet:focus { outline: none; }
 .judul-langkah:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 6px; }
+
+/* v3.16 — lipatan memakai panah kecil di kanan (bukan segitiga bawaan browser), sama di semua layar */
+details:is(.help, .rb-lipat, .tb-tempel) > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; list-style: none; }
+details:is(.help, .rb-lipat, .tb-tempel) > summary::-webkit-details-marker { display: none; }
+details:is(.help, .rb-lipat, .tb-tempel) > summary::after { content: ''; flex: none; width: 7px; height: 7px; margin: -3px 5px 0 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+details:is(.help, .rb-lipat, .tb-tempel)[open] > summary::after { margin-top: 5px; transform: rotate(-135deg); }
+.legal { margin-top: 14px; }
+
+/* Cek Kode: arti hasil cek, dua baris berikon */
+.cek-arti { display: grid; gap: 12px; margin-bottom: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.cek-arti > div { display: flex; gap: 12px; align-items: flex-start; }
+.cek-arti i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--warn-soft); color: var(--warn); font-style: normal; font-size: 14px; font-weight: 800; }
+.cek-arti i.ya { background: var(--ok-soft); color: var(--ok); }
+.cek-arti p { margin: 0; font-size: 14px; line-height: 1.45; }
+.cek-arti p b { display: block; }
+.cek-arti p span, .cek-arti .cek-kaki { color: var(--muted); }
+.cek-arti .cek-kaki { padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; }
+
+/* Kalkulator ringkas: jalan menuju petunjuk lengkap */
+.ajak-lengkap button { padding: 6px 2px; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+main:has(.pd-ajak) .ajak-lengkap { display: none; }
+.latihan .petunjuk { margin-top: 0; }
+.pilih-bantuan { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+
+/* Contoh laporan (data fiktif) */
+.contoh-kepala { display: flex; align-items: flex-start; gap: 12px; margin: 0 2px 12px; }
+.contoh-kepala > div { flex: 1; min-width: 0; }
+.contoh-kepala p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+.contoh-kepala .btn { flex: none; }
+.item-contoh { border-style: dashed; border-color: color-mix(in srgb, var(--muted) 45%, var(--line)); box-shadow: none; }
+.contoh-label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.contoh-label > span + span + span::before { content: '·'; margin-right: 8px; }
+.empty:has(+ .contoh-blok) { padding: 16px 20px 24px; }
+.badge-contoh { background: var(--warn-soft); color: var(--warn); font-size: 12px; }
+.contoh-judul { margin: 16px 2px 8px; font-size: 15px; }
+.contoh-kaki { margin: 4px 4px 0; }

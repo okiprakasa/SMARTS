@@ -6,7 +6,7 @@ import { htmlPeraturan } from './peraturan.js';
 const sec = (id, judul, isi, buka = false) =>
   `<details class="acc" id="pd-${id}" ${buka ? 'open' : ''}><summary>${judul}</summary><div class="acc-body">${isi}</div></details>`;
 
-export function htmlPanduan({ tinggi = null } = {}) {
+export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
   const demo = svgTangki({ tinggiRata: 12346, meja: 200, terkoreksi: 12546, suhu: [50, 50, 49] });
   return `
   <div class="card pd-hero">
@@ -18,6 +18,8 @@ export function htmlPanduan({ tinggi = null } = {}) {
   </div>
 
   ${htmlAsisten()}
+
+  ${contoh}
 
   ${sec('alur', 'Alur SMARTS sekali lihat', htmlAlur(), true)}
 
@@ -110,7 +112,7 @@ export function htmlPanduan({ tinggi = null } = {}) {
     </ol>`)}
 
   ${sec('pakai', '4. Cara memakai aplikasi', `
-    <p><b>Baru pertama kali?</b> Di tab Hitung, ketuk <b>Isi Data Contoh</b> untuk berlatih. Semua kolom terisi dan hasilnya langsung tampil; data latihan tidak disimpan.
+    <p><b>Baru pertama kali?</b> Kalkulator tampil ringkas; matikan <b>Tampilan ringkas</b> bila ingin petunjuk di setiap kolom. Ketuk <b>Isi Data Contoh</b> untuk berlatih. Semua kolom terisi dan hasilnya langsung tampil; data latihan tidak disimpan.
       Ketuk <b>?</b> di samping nama kolom untuk penjelasannya, dan <b>Daftar Periksa</b> sebelum naik ke tangki.</p>
     <ol class="pd-steps">
       <li><b>Isi profil</b> (nama, NIP, golongan, kantor) saat pertama kali membuka aplikasi.</li>
@@ -126,7 +128,7 @@ export function htmlPanduan({ tinggi = null } = {}) {
         Bagikan lewat WhatsApp/email atau cetak.</li>
     </ol>
     <p><b>Tangki yang belum tersimpan</b> bisa ditambahkan langsung di langkah 2 Kalkulator lewat <b>Tangki baru</b>, lalu tinggal dipilih untuk sounding berikutnya.</p>
-    <p><b>Tangki kapal</b> (air ballast, bahan bakar, muatan): di langkah 2 pilih <b>Tangki kapal</b>, lalu isi koreksi trim/list dari tabel kapal. Hasilnya bisa dicetak sebagai Laporan Hitung, tetapi tidak dipakai di Laporan BA.</p>`)}
+    <p><b>Tangki kapal</b> (air ballast, bahan bakar, muatan): di langkah 2 pilih <b>Tangki Kapal</b>, lalu isi koreksi trim/list dari tabel kapal. Hasilnya bisa dicetak sebagai Laporan Hitung, tetapi tidak dipakai di Laporan BA.</p>`)}
 
   ${sec('metode', '5. Interpolasi atau fraksi?', `
     <p>Pakai metode yang sesuai dengan tabel kalibrasi tangki:</p>

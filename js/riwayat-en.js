@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.16.0': [
+    "Finished sample reports for Work accounts: while the Sounding or BA Report list is still empty, samples from shore and ship tanks are shown, with the interpolation and fraction methods. Their PDFs can be opened and are marked CONTOH (sample) on every page. The data is fictional, is not saved, and can always be seen again from the Guide menu.",
+    "For new users the Calculator now starts in Compact view, with an invitation to show hints when needed. The Fill Sample Data button is always visible. Nothing changes for existing users.",
+    "The ? button at the top of the Calculator now offers three choices: hints for every field, sample data, or the Guide.",
+    "Install App: on Android the \"installed\" message now appears only once, after the app is really on the device. Previously it appeared together with the \"installing\" message.",
+    "Appearance: the Terms, Privacy Policy and Disclaimer in Settings are now folding cards with a small arrow instead of a triangle. The note on Check Code results was rearranged to be easier to read. The tank type choices are now written Tangki Darat and Tangki Kapal.",
+  ],
   '3.15.1': [
     "Verification code and forgot password: if the server refuses because the reCAPTCHA check failed, the app now explains why and what to do. Bug reports can still be sent in that case.",
   ],

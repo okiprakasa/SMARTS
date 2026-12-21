@@ -152,6 +152,19 @@ export class PdfDoc {
     this.ops.push(`q ${gray} g ${n2(lw)} w ${n2(x)} ${n2(this.H - y - h)} ${n2(w)} ${n2(h)} re ${op} Q`);
   }
 
+  /** Tulisan besar miring abu-abu di belakang isi semua halaman, ditambah satu baris merah di tepi atas. */
+  capAir(besar, atas) {
+    const size = 120;
+    const c = Math.SQRT1_2;
+    const w = textWidth(besar, size, 'bold');
+    const x = this.W / 2 - (w / 2) * c + size * 0.35 * c;
+    const y = this.H / 2 - (w / 2) * c - size * 0.35 * c;
+    const latar = `q 0.9 g BT /${FONTS.bold} ${size} Tf ${n2(c)} ${n2(c)} ${n2(-c)} ${n2(c)} ${n2(x)} ${n2(y)} Tm (${escPdf(besar)}) Tj ET Q`;
+    const wa = textWidth(atas, 9, 'bold');
+    const tepi = `q ${rgb([190, 30, 45], 'rg')} BT /${FONTS.bold} 9 Tf ${n2((this.W - wa) / 2)} ${n2(this.H - 14)} Td (${escPdf(atas)}) Tj ET Q`;
+    for (const ops of this.pages) { ops.unshift(latar); ops.push(tepi); }
+  }
+
   /** Gambar QR (matriks boolean) sebagai vektor. */
   qr(qr, x, y, size) {
     const s = size / (qr.size + 8);

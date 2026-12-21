@@ -124,8 +124,13 @@ const REDUP = [84, 96, 112];
 const PUTIH = [255, 255, 255];
 const KIRI = 40;
 
+/** PDF contoh: tulisan CONTOH besar di belakang isi dan keterangan di tepi atas, di setiap halaman. */
+function tandaiContoh(doc) {
+  doc.capAir('CONTOH', 'CONTOH - DATA FIKTIF, BUKAN DOKUMEN RESMI');
+}
+
 /** Laporan Hitung selalu satu halaman: disusun longgar dulu, lalu makin rapat bila isinya (alamat, catatan) panjang. */
-export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
+export async function pdfLaporanHitung(s, { verifikasi = null, contoh = false } = {}) {
   const lg = await logo();
   let qr = null;
   let keteranganQr = 'versi web laporan ini';
@@ -138,6 +143,7 @@ export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
     hasil = susunLaporanHitung(s, { verifikasi, lg, qr, keteranganQr, rapat });
     if (hasil.muat) break;
   }
+  if (contoh) tandaiContoh(hasil.doc);
   return hasil.doc;
 }
 
@@ -613,6 +619,7 @@ export async function pdfLaporanBa(r, opt = {}) {
   doc.addPage();
   halamanBaSampling(doc, r);
   if (opt.verifikasi) { try { qrPojok(doc, opt.verifikasi, doc.W - 45, 14); } catch { /* lewati */ } }
+  if (opt.contoh) tandaiContoh(doc);
   return doc;
 }
 

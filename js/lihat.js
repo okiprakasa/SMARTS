@@ -196,8 +196,11 @@ function tampilkanBa(b, status = '') {
 
 // ------------------------------------------------------------ verifikasi ke server (tanpa login)
 const ikon = { ok: '✓', no: '✕', info: 'i', warn: '!' };
-/** Selalu tampil di bawah hasil: cek kode bukan pengesahan dokumen. */
-const CATATAN_CEK = '<p class="tiny muted lihat-catatan">QR dan kode cek hanya memastikan dokumen dibuat dengan SMARTS dan isinya sama dengan yang dicatat penerbitnya. SMARTS bukan aplikasi resmi DJBC. Dokumen baru resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang; QR bukan pengganti tanda tangan, cap, maupun stempel.</p>';
+/** Selalu tampil bersama hasil: cek kode bukan pengesahan dokumen. cocok = datanya ada di server dan masih berlaku. */
+const catatanCek = (cocok = false) => `<section class="cek-arti" aria-label="Arti hasil cek">
+  ${cocok ? '<div><i class="ya" aria-hidden="true">✓</i><p><b>Yang dipastikan</b><span>Dokumen dibuat dengan SMARTS dan isinya sama dengan yang dicatat penerbitnya.</span></p></div>' : ''}
+  <div><i aria-hidden="true">!</i><p><b>Bukan pengesahan</b><span>Dokumen baru resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang. QR bukan pengganti tanda tangan, cap, maupun stempel.</span></p></div>
+  <p class="cek-kaki">SMARTS bukan aplikasi resmi DJBC.</p></section>`;
 const kotak = (jenis, judul, teks) => `<section class="verif verif-${jenis}" role="status">
   <div class="verif-ikon" aria-hidden="true">${ikon[jenis] || '!'}</div>
   <div><div class="verif-judul">${judul}</div><div class="verif-teks">${teks}</div></div></section>`;
@@ -250,6 +253,10 @@ async function siapkanPdf(kode, buat, nama) {
 }
 
 async function verifikasi(kode) {
+  if (kode === 'CONTOH') { // QR di PDF contoh (js/fitur-contoh.js)
+    isi.innerHTML = kotak('info', 'Ini dokumen contoh', 'QR ini berasal dari laporan contoh SMARTS. Datanya fiktif dan tidak tercatat di server. Pada dokumen asli, hasil pemeriksaannya tampil di sini.') + formKode();
+    return;
+  }
   const k = kodeTampil(kode);
   if (!POLA_KODE.test(kode)) {
     isi.innerHTML = kotak('no', 'Kode verifikasi tidak valid', `Kode <b>${esc(k)}</b> tidak sesuai format kode SMARTS.`) + formKode();
@@ -295,7 +302,7 @@ async function verifikasi(kode) {
   }
   const tanpaPdf = v.status ? 'PDF tidak tersedia karena dokumen ini tidak berlaku.'
     : ba && !cetakBa ? 'PDF tidak tersedia: BA ini terbit sebelum SMARTS 2.10.' : '';
-  tampil(st + CATATAN_CEK + tombolAksi(tanpaPdf));
+  tampil(st + tombolAksi(tanpaPdf) + catatanCek(!v.status));
   if (v.status) isi.classList.add('lihat-usang');
   if (tanpaPdf) return;
   if (ba) {
@@ -369,7 +376,7 @@ async function mulai() {
   }
   try {
     tampilkan(await bacaKode(location.hash), kotak('info', 'Belum diverifikasi server',
-      'Data ini dibaca langsung dari QR Code (dicetak saat perangkat offline), sehingga belum dapat dicocokkan dengan catatan SMARTS.') + CATATAN_CEK);
+      'Data ini dibaca langsung dari QR Code (dicetak saat perangkat offline), sehingga belum dapat dicocokkan dengan catatan SMARTS.') + catatanCek());
   } catch (e) {
     console.warn(e);
     isi.innerHTML = `<section class="card" style="margin-top:16px"><div class="card-title"><h2>Laporan tidak dapat dibuka</h2></div>

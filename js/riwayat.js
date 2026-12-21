@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.16.0', tgl: '2026-12-21', poin: [
+    "Contoh laporan jadi untuk akun Dinas: selama daftar Sounding atau Laporan BA masih kosong, tampil contoh dari tangki darat dan tangki kapal, metode interpolasi dan fraksi. PDF-nya bisa dibuka dan bertanda CONTOH di setiap halaman. Datanya fiktif, tidak tersimpan, dan selalu bisa dilihat lagi dari menu Panduan.",
+    "Kalkulator untuk pengguna baru kini dimulai dengan Tampilan ringkas, dengan ajakan menampilkan petunjuk bila perlu. Tombol Isi Data Contoh selalu tampil. Pengguna lama tidak berubah.",
+    "Tombol ? di atas Kalkulator kini menawarkan tiga pilihan: petunjuk di setiap kolom, data contoh, atau Panduan.",
+    "Pasang Aplikasi: pesan \"terpasang\" di Android baru muncul setelah aplikasinya benar-benar ada di perangkat, dan hanya sekali. Sebelumnya muncul bersamaan dengan pesan \"sedang dipasang\".",
+    "Tampilan: Ketentuan, Kebijakan Privasi, dan Disclaimer di Setelan kini berupa kartu lipat dengan panah kecil, bukan segitiga. Catatan pada hasil Cek Kode disusun ulang agar mudah dibaca. Pilihan jenis tangki ditulis Tangki Darat dan Tangki Kapal.",
+  ] },
   { v: '3.15.1', tgl: '2026-12-21', poin: [
     "Kode verifikasi dan lupa password: bila server menolak karena pemeriksaan reCAPTCHA gagal, aplikasi kini menjelaskan sebabnya dan cara mengatasinya. Lapor Bug tetap bisa dikirim dalam keadaan itu.",
   ] },

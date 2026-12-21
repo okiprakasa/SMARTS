@@ -253,7 +253,8 @@ export const DEFAULT_SETTINGS = {
   theme: 'auto',
   seedVersi: 0,
   panduanDilihat: false,
-  kalkRingkas: false, // Kalkulator tanpa teks petunjuk (per perangkat)
+  kalkRingkas: true, // Kalkulator tanpa teks petunjuk (per perangkat); pengguna sebelum v3.16 tetap false, lihat boot()
+  contohTutup: false, // contoh laporan di daftar kosong disembunyikan (per perangkat)
   pemandu: true,
   tampilJumlah: false, // angka total di tab Laporan
   salinKode: true, // ketuk kode cek di kartu Laporan langsung tersalin

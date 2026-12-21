@@ -12,7 +12,7 @@
 //  6. Offline: setelah service worker terpasang, aplikasi tetap terbuka tanpa jaringan.
 import { chromium } from 'playwright-core';
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,7 +34,10 @@ const DASAR = `http://localhost:${server.address().port}`;
 
 let gagal = 0;
 const hasil = [];
+// BAGIAN=awal (uji 1-2) atau BAGIAN=utama (uji 3-6): keduanya tidak saling bergantung, jadi bisa dijalankan bersamaan
+let bagian = 'awal';
 async function uji(nama, fn) {
+  if (process.env.BAGIAN && process.env.BAGIAN !== bagian) return;
   const t0 = Date.now();
   try { await fn(); hasil.push(`  ✓ ${nama} (${Date.now() - t0} ms)`); } catch (e) {
     gagal++;
@@ -57,6 +60,8 @@ async function halaman({ tanpaAkun = false } = {}) {
   pg.setDefaultTimeout(15000);
   return { ctx, pg };
 }
+/** Tangkapan layar untuk dilihat sendiri (SIMPAN_LAYAR=folder). */
+const foto = async (p, nama, penuh = false) => { if (process.env.SIMPAN_LAYAR) { await p.waitForTimeout(600); await p.screenshot({ path: `${process.env.SIMPAN_LAYAR}/${nama}.png`, fullPage: penuh }); } };
 const lembar = (pg) => pg.locator('#sheet-root .sheet-backdrop:not(.tertutup)').last();
 async function unduhPdf(pg) {
   const [dl] = await Promise.all([pg.waitForEvent('download'), lembar(pg).locator('a[download]').click()]);
@@ -171,10 +176,22 @@ await uji('Pasang Aplikasi: menunggu izin browser, membuka dialog lagi setelah b
   await t2.click();
   await lembar(p2).getByText('Sudah Terpasang').waitFor();
   if (process.env.SIMPAN_LAYAR) { await p2.waitForTimeout(600); await p2.screenshot({ path: `${process.env.SIMPAN_LAYAR}/terpasang.png` }); }
+  await lembar(p2).locator('[data-close]').first().click();
+  // Android: 'appinstalled' datang sebelum aplikasinya ada di perangkat, kadang dua kali
+  await p2.evaluate(() => { window.terpasang = []; window.dispatchEvent(new Event('appinstalled')); window.dispatchEvent(new Event('appinstalled')); });
+  const pesan = (t) => p2.locator('#toast-root .toast', { hasText: t });
+  await pesan('Aplikasi sedang dipasang').waitFor();
+  await p2.waitForTimeout(2500);
+  pastikan(await pesan('Aplikasi terpasang').count() === 0, 'dikatakan terpasang padahal belum');
+  await p2.evaluate(() => { window.terpasang = [{ platform: 'webapp' }]; });
+  await pesan('Aplikasi terpasang').waitFor();
+  await p2.waitForTimeout(2500);
+  pastikan(await pesan('Aplikasi terpasang').count() <= 1, 'pesan terpasang muncul lebih dari sekali');
   await hp.close();
 });
 
 // ------------------------------------------------------------------ 3–4. alur utama tanpa akun
+bagian = 'utama';
 const { ctx: ctxUtama, pg } = await halaman({ tanpaAkun: true });
 
 await uji('Setujui ketentuan dan isi profil petugas', async () => {
@@ -189,8 +206,51 @@ await uji('Setujui ketentuan dan isi profil petugas', async () => {
   await lembar(pg).locator('.kt-baris').first().click();
   await pg.getByRole('button', { name: 'Mulai Menggunakan' }).click();
   await lembar(pg).locator('[data-ok]').click();
+  // pengguna baru: tampilan ringkas, dengan jalan menuju petunjuk dan data contoh
+  await pg.locator('#btnSimpan').waitFor();
+  pastikan(await pg.locator('main.ringkas').count() === 1, 'pengguna baru tidak memakai tampilan ringkas');
+  pastikan(await pg.locator('#btnContoh').isVisible(), 'Isi Data Contoh tersembunyi di tampilan ringkas');
+  pastikan(!(await pg.locator('#detailWrap').isVisible()) && !(await pg.locator('#bulatWrap').isVisible()), 'rincian terbuka di tampilan ringkas');
+  await foto(pg, 'ringkas');
+  await pg.locator('#btnHelp').click();
+  await foto(pg, 'bantuan');
+  await lembar(pg).locator('[data-b=petunjuk]').click();
+  await pg.waitForFunction(() => !document.querySelector('main.ringkas') && !document.querySelector('#swRingkas').checked);
   await pg.locator('#btnPanduanTutup').click();
   await pg.locator('#btnSimpan').waitFor();
+});
+
+await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak masuk data', async () => {
+  await pg.locator('#tabbar button[data-tab=data]').click();
+  await pg.locator('.item-contoh').nth(3).waitFor();
+  await foto(pg, 'contoh-sounding', true);
+  const simpan = async (nama) => {
+    const b = await unduhPdf(pg);
+    pastikan(b.toString('latin1').includes('CONTOH - DATA FIKTIF'), `${nama}: tanda CONTOH tidak ada`);
+    if (process.env.SIMPAN_LAYAR) await writeFile(`${process.env.SIMPAN_LAYAR}/${nama}.pdf`, b);
+  };
+  for (let i = 0; i < 4; i++) { await pg.locator('.item-contoh [data-contoh]').nth(i).click(); await simpan(`hitung-${i + 1}`); }
+  await pg.locator('#segData button', { hasText: 'Laporan BA' }).click();
+  await pg.locator('.item-contoh [data-contoh=laporan]').nth(1).waitFor();
+  await foto(pg, 'contoh-ba', true);
+  for (let i = 0; i < 2; i++) { await pg.locator('.item-contoh [data-contoh]').nth(i).click(); await simpan(`ba-${i + 1}`); }
+  const n = await pg.evaluate(async () => { const { db } = await import('/js/db.js'); return (await db.all('sounding')).length + (await db.all('laporan')).length; });
+  pastikan(n === 0, 'contoh ikut tersimpan ke database');
+  const salah = await pg.evaluate(async () => {
+    const [{ dataContoh }, { hitung }] = await Promise.all([import('/js/fitur-contoh.js'), import('/js/calc.js')]);
+    const d = dataContoh();
+    const semua = [...d.sounding, ...d.laporan.flatMap((r) => r.pairs.flatMap((p) => [p.awal, p.akhir]))].filter(Boolean);
+    return [...semua.flatMap((s) => { const h = hitung(s.input, s.opts); return [...h.err, ...h.warn].map((x) => `${s.noTangki}: ${x}`); }), ...d.laporan.filter((r) => !(r.totalMT > 0)).map((r) => r.noBaPfp)];
+  });
+  pastikan(!salah.length, salah.join('; '));
+  await pg.locator('#segData button', { hasText: 'Sounding' }).click();
+  await pg.locator('[data-tutup-contoh]').click();
+  pastikan(await pg.locator('.item-contoh').count() === 0, 'contoh tidak bisa disembunyikan');
+  await pg.locator('#tabbar button[data-tab=panduan]').click();
+  await pg.locator('#btnContohLaporan').click();
+  await lembar(pg).locator('.item-contoh').nth(5).waitFor();
+  await lembar(pg).locator('[data-close]').first().click();
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
 });
 
 /** Isi kalkulator lalu simpan sounding lewat lembar Simpan Data Sounding. */
@@ -316,6 +376,10 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   await pg.getByText('Panduan SMARTS').first().waitFor();
   await pg.locator('#tabbar button[data-tab=setelan]').click();
   await pg.getByText('Andi Uji Coba').first().waitFor();
+  await pg.locator('#segSetelan button[data-g=info]').click();
+  await pg.locator('.legal .acc summary').first().click();
+  if (process.env.SIMPAN_LAYAR) await pg.locator('.legal').scrollIntoViewIfNeeded();
+  await foto(pg, 'legal', true);
   await pg.evaluate(() => import('/js/app.js').then((m) => m.bukaRiwayat()));
   await lembar(pg).getByRole('heading', { name: 'Riwayat Pembaruan' }).waitFor();
   await lembar(pg).locator('[data-close]').first().click();
@@ -403,9 +467,15 @@ await uji('Cek Kode: rincian pembulatan dan catatan bukan pengesahan', async () 
   });
   const { ctx, pg: p2 } = await halaman();
   await p2.goto(url);
+  await p2.locator('.cek-arti').waitFor();
+  pastikan(await p2.getByText('Yang dipastikan').count() === 0, 'data yang belum diverifikasi server dinyatakan pasti');
+  await foto(p2, 'cek-atas');
   await p2.locator('.rb-lipat summary').click();
   await p2.locator('.rb-lipat li').first().waitFor();
   await p2.getByText('QR bukan pengganti tanda tangan, cap, maupun stempel', { exact: false }).waitFor();
+  await foto(p2, 'cek');
+  await p2.goto(`${DASAR}/lihat.html?v=CONTOH`);
+  await p2.getByText('Ini dokumen contoh').waitFor();
   pastikan(!p2.galat.length, p2.galat.join('; '));
   await ctx.close();
 });

@@ -216,6 +216,7 @@ async function ambilVerifikasi(kode) {
   let res;
   try { res = await fetch(url, { headers, cache: 'no-store' }); } catch { throw Object.assign(new Error('offline'), { jenis: 'jaringan' }); }
   if (res.status === 404) return null;
+  if (res.status === 403 && location.hostname !== 'localhost' && !headers['X-Firebase-AppCheck']) throw Object.assign(new Error('tanda'), { jenis: 'tanda' });
   if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { jenis: 'server' });
   const f = (await res.json()).fields || {};
   return {
@@ -258,6 +259,7 @@ async function verifikasi(kode) {
   try { v = await ambilVerifikasi(kode); } catch (e) {
     isi.innerHTML = kotak('info', 'Belum dapat memeriksa kode',
       e.jenis === 'jaringan' ? 'Tidak dapat terhubung ke server. Periksa koneksi internet, lalu muat ulang halaman ini.'
+        : e.jenis === 'tanda' ? 'Pemeriksaan reCAPTCHA gagal. Coba jaringan lain atau matikan pemblokir iklan, lalu coba lagi.'
         : 'Server verifikasi sedang bermasalah. Coba lagi beberapa saat lagi.')
       + '<p style="text-align:center"><button class="btn primary" id="btnCoba">Coba lagi</button></p>';
     document.getElementById('btnCoba').onclick = () => location.reload();

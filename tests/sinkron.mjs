@@ -17,6 +17,7 @@ const ganti = (s, a, b) => { if (!s.includes(a)) throw new Error(`uji perlu dise
 const UBAH = {
   '/js/firebase-config.js': () => `export const FIREBASE_CONFIG = { apiKey: 'palsu', authDomain: 'localhost', projectId: '${PROYEK}', appId: '1:1:web:1' };`,
   '/js/sync.js': (s) => ganti(ganti(s, '  fb = { auth, fs, A, F };', `  A.connectAuthEmulator(auth, 'http://${AU}', { disableWarnings: true }); { const [h, p] = '${FS}'.split(':'); F.connectFirestoreEmulator(fs, h, +p); }\n  fb = { auth, fs, A, F };`), 'https://firestore.googleapis.com', `http://${FS}`),
+  '/js/appcheck.js': (s) => ganti(s, "'okiprakasa.github.io'", "'localhost'"), // App Check aktif, modulnya diganti tiruan di bawah
   '/js/lihat.js': (s) => ganti(s, 'https://firestore.googleapis.com', `http://${FS}`),
   '/index.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS} http://${AU}`),
   '/lihat.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS}`),
@@ -47,6 +48,7 @@ const galat = []; const bocor = [];
 async function perangkat() {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'id-ID', timezoneId: 'Asia/Jakarta', serviceWorkers: 'block', acceptDownloads: true });
   await ctx.route((u) => !['localhost', '127.0.0.1'].includes(u.hostname) && !u.href.startsWith('https://www.gstatic.com/firebasejs/'), (rt) => { bocor.push(rt.request().url()); return rt.abort(); });
+  await ctx.route('**/firebase-app-check.js', (rt) => rt.fulfill({ contentType: 'text/javascript', body: TIRUAN }));
   // hasil uji tidak boleh bergantung pada ada tidaknya sensor sidik jari di komputer
   await ctx.addInitScript(() => { if (window.PublicKeyCredential) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable = async () => false; });
   const pg = await ctx.newPage();
@@ -54,6 +56,16 @@ async function perangkat() {
   pg.on('pageerror', (e) => galat.push(e.message));
   return pg;
 }
+/** Seperti Enforce: server menolak semuanya; tanda App Check di perangkat gagal atau ada sesuai localStorage ujiTanda. */
+const aturan = await readFile(join(AKAR, 'firestore.rules'), 'utf8');
+const TOLAK = "rules_version = '2';\nservice cloud.firestore { match /databases/{d}/documents { match /{x=**} { allow read, write: if false; } } }";
+async function pasangAturan(isi) {
+  const r = await fetch(`http://${FS}/emulator/v1/projects/${PROYEK}:securityRules`, { method: 'PUT', body: JSON.stringify({ rules: { files: [{ name: 'firestore.rules', content: isi }] } }) });
+  if (!r.ok) throw new Error('aturan emulator tidak terpasang: ' + await r.text());
+}
+const TIRUAN = `export class ReCaptchaEnterpriseProvider { async getToken() { return {}; } }
+export const initializeAppCheck = () => ({});
+export const getToken = async () => { if (localStorage.getItem('ujiTanda') === 'gagal') throw new Error('diblokir'); return { token: 'tanda-uji' }; };`;
 const lembar = (pg) => pg.locator('#sheet-root .sheet-backdrop:not(.tertutup)').last();
 async function masuk(pg, email, sandi = SANDI) {
   await pg.goto(DASAR + '/');
@@ -152,6 +164,53 @@ await uji('akun Umum: bisa menghitung, tidak punya menu Data', async () => {
   await masuk(u, UMUM);
   await u.locator('#f-density').waitFor();
   pastikan(!(await u.locator('#tabbar button[data-tab=data]').isVisible().catch(() => false)), 'menu Data tampil di akun Umum');
+});
+
+await uji('server menolak & reCAPTCHA diblokir: data di perangkat tetap bisa dibuka dan diubah', async () => {
+  await a.evaluate(() => localStorage.setItem('ujiTanda', 'gagal'));
+  await pasangAturan(TOLAK);
+  await a.reload();
+  await a.locator('#tabbar button[data-tab=data]').click();
+  await a.getByText('R17-B').first().waitFor();
+  await a.locator('#netStatus.busy').waitFor();
+  await a.evaluate(async () => {
+    const { db } = await import('/js/db.js');
+    const [s] = await db.all('sounding');
+    await db.put('sounding', { ...s, noTangki: 'R17-C' });
+    await db.put('perusahaan', { id: 'uji-hapus', nama: 'PT Sementara' });
+    const [pj] = await db.all('penggunaJasa');
+    await db.del('penggunaJasa', pj.id);
+  });
+  pastikan(!(await a.getByText('Akses ditolak server').count()), 'layar Akses ditolak masih muncul');
+});
+
+await uji('login pertama di perangkat tanpa data: penyebab reCAPTCHA dijelaskan', async () => {
+  const baru = await perangkat();
+  await baru.goto(DASAR + '/');
+  await baru.evaluate(() => localStorage.setItem('ujiTanda', 'gagal'));
+  await masuk(baru, DINAS);
+  await baru.getByText('Pemeriksaan reCAPTCHA Gagal').waitFor();
+  await baru.context().close();
+});
+
+await uji('tersambung lagi: perubahan dan penghapusan terkirim tanpa memuat ulang', async () => {
+  await pasangAturan(aturan);
+  await a.evaluate(() => localStorage.removeItem('ujiTanda'));
+  await a.locator('#netStatus').click();
+  await a.locator('#netStatus.ok').waitFor();
+  await sampai(async () => JSON.stringify(await isiKoleksi(`users/${uid}/sounding`)).includes('R17-C'), 'perubahan sounding tidak terkirim');
+  await sampai(async () => JSON.stringify(await isiKoleksi(`users/${uid}/perusahaan`)).includes('PT Sementara'), 'data baru tidak terkirim');
+  await sampai(async () => (await isiKoleksi(`users/${uid}/penggunaJasa`)).every((d) => d.fields.h.booleanValue), 'penghapusan tidak terkirim');
+  pastikan(await a.evaluate(async () => (await (await import('/js/db.js')).db.all('penggunaJasa')).length) === 0, 'data yang dihapus muncul lagi');
+});
+
+await uji('ditolak bukan karena App Check: layar Akses ditolak tetap tampil', async () => {
+  await pasangAturan(TOLAK);
+  await a.reload();
+  await a.getByText('Aturan Database Belum Sesuai').waitFor();
+  await pasangAturan(aturan);
+  await b.reload(); // sambungan B ikut terputus selama aturan ditolak
+  await b.locator('#f-density').waitFor(); // aplikasi benar-benar sudah terbuka
 });
 
 await uji('keluar: data hilang dari perangkat, tetap ada di server', async () => {

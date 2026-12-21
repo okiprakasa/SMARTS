@@ -14,6 +14,7 @@
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { db, STORES, setKaitSinkron } from './db.js';
 import { CDN, pasangAppCheck, kepalaAppCheck } from './appcheck.js';
+export { tandaAppCheck } from './appcheck.js';
 
 /** Kunci setelan yang ikut disinkronkan (sisanya khusus perangkat, mis. tema). */
 export const KUNCI_SETELAN_SINKRON = ['profilId', 'opts', 'jenisBarangDiBa', 'counters', 'jenisBarang']; // jenisBarang: data master kecil, ikut setelan agar tidak perlu koleksi baru di Firebase
@@ -260,6 +261,7 @@ export function pesanGalat(e) {
     'functions/deadline-exceeded': 'Server terlalu lama menjawab. Coba lagi.',
     unavailable: 'Server tidak dapat dihubungi. Data tetap tersimpan di perangkat.',
   };
+  if (c === 'permission-denied' && modeLokal) return 'Server menolak karena pemeriksaan reCAPTCHA gagal. Coba jaringan lain, lalu ulangi.';
   // galat Cloud Functions membawa pesan Indonesia dari server; pesan umum hanya bila server tidak memberi pesan
   // (galat jaringan/CORS, mis. fungsi belum terpasang, hanya membawa kodenya: "internal [0]")
   if (c.startsWith('functions/') && e?.message && !e.message.startsWith(c.slice(10))) return e.message;
@@ -508,12 +510,29 @@ function hapusCatatan(daftar) {
   if (berubah) tulisCatatan(c);
   return berubah;
 }
-export const kosongkanCatatan = () => localStorage.removeItem(KUNCI_CATATAN);
+export const kosongkanCatatan = () => { localStorage.removeItem(KUNCI_CATATAN); localStorage.removeItem(KUNCI_HAPUS); };
 /** Rekaman yang belum sampai ke server: [{ store, id, t: waktu pertama tertunda }]. */
 export const belumTerkirim = () => Object.entries(bacaCatatan()).map(([k, [t]]) => {
   const i = k.indexOf('/');
   return { store: k.slice(0, i), id: k.slice(i + 1), t };
 });
+
+// Penghapusan selama server menolak (tanpaServer): dikirim saat tersambung lagi. { 'store/id': waktu dihapus }
+const KUNCI_HAPUS = 'hapusTertunda';
+const bacaHapus = () => { try { return JSON.parse(localStorage.getItem(KUNCI_HAPUS)) || {}; } catch { return {}; } };
+function ubahHapus(k, t) {
+  const c = bacaHapus();
+  if (t) c[k] = t; else if (k in c) delete c[k]; else return;
+  try { localStorage.setItem(KUNCI_HAPUS, JSON.stringify(c)); } catch { /* penuh */ }
+}
+let modeLokal = false;
+/** Berhenti menyinkronkan tetapi tetap mencatat perubahan, sampai mulai() dipanggil lagi. Rekaman yang diubah dikenali dari _ubah. */
+export function tanpaServer() {
+  berhenti();
+  modeLokal = true;
+  setKaitSinkron({ put: (store, rec) => ubahHapus(`${store}/${rec.id}`, 0), del: (store, id) => ubahHapus(`${store}/${id}`, Date.now()) });
+  onStatus();
+}
 
 // ------------------------------------------------------------------ sinkronisasi
 const refStore = (store, id) => fb.F.doc(fb.fs, 'users', uidAktif, store, id);
@@ -602,6 +621,7 @@ const jaga = (h, fn) => async (snap) => {
 
 export function mulai(uid, h) {
   berhenti();
+  modeLokal = false;
   uidAktif = uid;
   onStatus = h.status || (() => {});
   const pegawai = emailDinas(pengguna()?.email);
@@ -624,6 +644,7 @@ export function mulai(uid, h) {
       for (const ch of snap.docChanges()) {
         if (ch.type === 'removed') continue;
         const r = ch.doc.data();
+        if (bacaHapus()[`${store}/${ch.doc.id}`] >= (r.u || 0)) continue; // sudah dihapus di sini, tandanya dikirim di bawah
         const lokal = await db.get(store, ch.doc.id);
         if (lokal && (lokal._ubah || 0) >= (r.u || 0)) continue;
         if (r.h) { if (lokal) { await db.delLokal(store, ch.doc.id); berubah = true; } } else if (r.j) {
@@ -643,6 +664,14 @@ export function mulai(uid, h) {
         // Hanya setelah data dari server diterima: kirim data lokal yang lebih baru / belum ada di cloud
         // (mis. data sebelum login). Jangan dilakukan dari cache offline agar tidak menimpa data cloud yang lebih baru.
         sudahRekonsiliasi = true;
+        for (const [k, t] of Object.entries(bacaHapus())) {
+          if (!k.startsWith(`${store}/`)) continue;
+          const id = k.slice(store.length + 1);
+          if (await db.get(store, id)) { ubahHapus(k, 0); continue; } // dibuat lagi (mis. dari cadangan)
+          const p = fb.F.setDoc(refStore(store, id), { j: null, u: t, h: true });
+          p.then(() => ubahHapus(k, 0), () => {});
+          lacak(p);
+        }
         for (const rec of await db.all(store)) {
           if ((rec._ubah || 0) > 0 && (rec._ubah || 0) > (remoteU.get(rec.id) ?? -1)) kirim(store, rec);
         }

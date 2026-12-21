@@ -12,15 +12,17 @@ const BATAS_MS = 8000;   // bawaan SDK 60 detik: terlalu lama bila jaringan kant
 const JEDA_MS = 60000;   // setelah gagal, jangan menahan setiap permintaan berikutnya
 
 let ac = null;           // { modul, layanan }
+let aplikasi = null;     // FirebaseApp, untuk mencoba memasang lagi bila modulnya gagal dimuat
+let gagalPada = -Infinity;
 
 /** Panggil segera setelah initializeApp, sebelum layanan Firebase lain dipakai. Di luar situs resmi (mis. localhost) dilewati. */
 export async function pasangAppCheck(app) {
+  aplikasi = app;
   if (ac || location.hostname !== SITUS) return;
   try {
     const modul = await import(CDN + 'firebase-app-check.js');
     const provider = new modul.ReCaptchaEnterpriseProvider(SITE_KEY);
     const asli = provider.getToken.bind(provider);
-    let gagalPada = -Infinity;
     provider.getToken = async (...a) => {
       if (performance.now() - gagalPada < JEDA_MS) throw new Error('App Check: menunggu sebelum mencoba lagi');
       let t;
@@ -36,6 +38,17 @@ export async function pasangAppCheck(app) {
 export async function kepalaAppCheck() {
   if (!ac) return {};
   try { return { 'X-Firebase-AppCheck': (await ac.modul.getToken(ac.layanan)).token }; } catch { return {}; }
+}
+
+/**
+ * Apakah tanda App Check bisa didapat? 'tidak' = tidak dipakai di situs ini, 'ada', atau 'gagal' (reCAPTCHA diblokir/tidak terjangkau).
+ * segera: jangan menunggu jeda setelah kegagalan terakhir.
+ */
+export async function tandaAppCheck({ segera = false } = {}) {
+  if (location.hostname !== SITUS) return 'tidak';
+  if (segera) gagalPada = -Infinity;
+  if (!ac && aplikasi) await pasangAppCheck(aplikasi);
+  return (await kepalaAppCheck())['X-Firebase-AppCheck'] ? 'ada' : 'gagal';
 }
 
 /** Halaman tanpa SDK Firebase lain (lihat.html): nyalakan App Check saja, lalu beri kepalanya. */

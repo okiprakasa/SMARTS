@@ -55,7 +55,9 @@ Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja ata
 2. **App Check (reCAPTCHA Enterprise):** dipasang di aplikasi sejak v3.14.0 (`js/appcheck.js`), tetapi **belum diwajibkan**. Sebelum menekan *Enforce*:
    - pantau Firebase Console › App Check › APIs selama 1–2 minggu sampai hampir semua permintaan *verified* (versi lama aplikasi dan jaringan yang memblokir reCAPTCHA tercatat *unverified*);
    - Firestore diwajibkan di Console; Cloud Functions lewat opsi `enforceAppCheck: true` di `functions/index.js` lalu deploy.
-   Bila pengguna gagal sinkron setelahnya, batalkan *Enforce* (berlaku dalam beberapa menit).
+   Pengguna yang reCAPTCHA-nya diblokir tetap bisa memakai data di perangkat (status **Tertahan**, sejak v3.15.0); versi lama menampilkan "Akses ditolak server".
+   reCAPTCHA memberi nilai: pengguna asli pun kadang ditolak ("App attestation failed"), dan SDK baru mencoba lagi setelah aplikasi dibuka ulang. Browser otomatis (headless) wajar ditolak.
+   Bila banyak pengguna gagal sinkron setelahnya, batalkan *Enforce* (berlaku dalam beberapa menit).
 3. **Budget Alert** di Google Cloud Billing, sebagai pengaman biaya di samping kuota harian di `functions/index.js`.
 
 ## Uji otomatis

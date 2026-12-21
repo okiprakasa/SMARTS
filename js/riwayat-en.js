@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.15.0': [
+    "If the server refuses because the reCAPTCHA check failed (for example, blocked by the network), the app can still be used with the data on the device. The sync status shows On hold, and all changes are sent automatically once the check succeeds.",
+  ],
   '3.14.2': [
     "Install App: the button now waits briefly for the browser and then opens its install dialog directly. Previously the manual instructions could appear too soon, or after an installation was cancelled.",
     "If the app is already installed, the button says so. The manual instructions, shown only when the browser cannot install automatically, are easier to read.",

@@ -410,7 +410,7 @@ export function renderVerifikasi(user) {
   setTimeout(() => $('#vKode')?.focus(), 50);
 }
 
-export function renderDitolak() {
+export function renderDitolak(sebab) {
   sembunyikanNavigasi();
   setTopbar('Akses ditolak server', '');
   main().innerHTML = `
@@ -431,6 +431,11 @@ export function renderDitolak() {
   };
   const email = `<b>${esc(S.akun?.email || '')}</b>`;
   const ATURAN = 'Untuk admin: buka Firebase Console › <b>Databases &amp; Storage › Firestore</b> › tab <b>Rules</b>, hapus isinya, tempel seluruh isi file <b>firestore.rules</b>, lalu klik <b>Publish</b>. Tunggu ±1 menit, lalu ketuk Coba lagi.';
+  if (sebab === 'tanda') {
+    isi('Pemeriksaan reCAPTCHA Gagal', 'Server belum bisa memastikan aplikasi ini asli karena reCAPTCHA Google tidak dapat dijangkau.',
+      'Coba jaringan lain, misalnya data seluler, atau matikan VPN dan pemblokir iklan. Lalu ketuk Coba lagi.');
+    return;
+  }
   sync.diagnosaIzin().then((d) => {
     if (!d) return;
     if (!d.verifikasi) {

@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.15.0', tgl: '2026-12-21', poin: [
+    "Bila server menolak karena pemeriksaan reCAPTCHA gagal (misalnya diblokir jaringan), aplikasi tetap bisa dipakai dengan data di perangkat. Status sinkronisasi menjadi Tertahan, dan semua perubahan dikirim otomatis setelah pemeriksaan berhasil.",
+  ] },
   { v: '3.14.2', tgl: '2026-12-21', poin: [
     "Pasang Aplikasi: tombolnya kini menunggu browser siap sebentar, lalu langsung membuka dialog pemasangan. Sebelumnya petunjuk manual bisa muncul terlalu cepat, atau muncul setelah pemasangan dibatalkan.",
     "Bila aplikasi sudah terpasang, tombolnya memberi tahu. Petunjuk manual, yang hanya tampil bila browser tidak bisa memasang otomatis, lebih mudah dibaca.",

@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.14.2';
+export const APP_VERSION = '3.15.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -1977,7 +1977,7 @@ function antre(op) {
 let prosesBerjalan = null;
 /** Kirim antrean status & ambil nomor BA yang tertunda. Aman dipanggil berkali-kali. */
 export function prosesServer() {
-  if (!sync.aktif() || !sync.siap() || !S.akun?.uid || !navigator.onLine) return Promise.resolve();
+  if (!sync.aktif() || !sync.siap() || !S.akun?.uid || !navigator.onLine || S.tanpaServer) return Promise.resolve();
   prosesBerjalan ||= jalankanServer().finally(() => { prosesBerjalan = null; });
   return prosesBerjalan;
 }
@@ -2112,6 +2112,7 @@ async function sinkronkanInti() {
   if (!navigator.onLine) { toast('Perangkat masih offline. Sambungkan internet dulu.', 'err'); return; }
   if (!sync.siap()) { location.reload(); return; } // aplikasi dibuka saat offline: muat ulang agar tersambung ke server
   toast('Menyinkronkan…');
+  if (!(await cobaSambungLagi())) { toast(TEKS_TANPA_SERVER, 'err'); return; }
   await prosesServer();
   await new Promise((res) => setTimeout(res, 2500));
   renderPengingat();
@@ -2997,13 +2998,62 @@ function galatSinkron(e) {
   if (e?.code === 'permission-denied' && !S.akunDitolak) {
     S.akunDitolak = true;
     sync.berhenti();
-    // server juga menolak sesi yang sudah dikeluarkan dari perangkat lain
-    sync.sesiDicabut().catch(() => false).then((dicabut) => {
-      if (S.sedangKeluar) return;
-      if (dicabut) dikeluarkan(); else renderDitolak();
-    });
+    tanganiDitolak().catch((err) => { console.warn('ditolak', err); renderDitolak(); });
   }
 }
+/**
+ * Server menolak. Bila penyebabnya tanda App Check tidak didapat (reCAPTCHA diblokir), aplikasi tetap dipakai dengan data di
+ * perangkat dan sinkronisasi dicoba lagi berkala. Sebab lain: sesi dikeluarkan, atau layar "Akses ditolak server".
+ */
+async function tanganiDitolak() {
+  const tanda = await sync.tandaAppCheck();
+  if (S.sedangKeluar) return;
+  if (tanda === 'gagal') {
+    if (!umum() && !(await db.all('pegawai')).length) { renderDitolak('tanda'); return; } // login pertama: belum ada data untuk dipakai
+    S.akunDitolak = false;
+    S.tanpaServer = true;
+    sync.tanpaServer();
+    clearInterval(tanganiDitolak.ulang);
+    tanganiDitolak.ulang = setInterval(() => { if (!document.hidden) cobaSambungLagi(); }, 90000);
+    await bukaAkun();
+    updateStatusSinkron();
+    toast('Data di perangkat tetap bisa dipakai. Sinkronisasi menunggu karena pemeriksaan reCAPTCHA gagal; coba jaringan lain.', 'err');
+    return;
+  }
+  // tandanya baru didapat setelah permintaan pertama ditolak: ulangi sekali
+  if (tanda === 'ada' && Date.now() - (S.ulangTanda || 0) > 60000) {
+    S.ulangTanda = Date.now();
+    S.giliranMasuk++;
+    S.akunDitolak = false;
+    await mulaiSinkron();
+    if (!S.akunDitolak && !S.tanpaServer) await bukaAkun();
+    return;
+  }
+  const dicabut = await sync.sesiDicabut().catch(() => false);
+  if (S.sedangKeluar) return;
+  if (dicabut) dikeluarkan(); else renderDitolak();
+}
+let sedangSambung = null;
+/** Selama S.tanpaServer: coba dapatkan tanda App Check lagi, lalu lanjutkan sinkronisasi. Resolve true bila tersambung. */
+export function cobaSambungLagi() {
+  if (!S.tanpaServer) return Promise.resolve(true);
+  sedangSambung ||= (async () => {
+    if (!navigator.onLine || S.sedangKeluar || await sync.tandaAppCheck({ segera: true }) !== 'ada') return false;
+    clearInterval(tanganiDitolak.ulang);
+    S.tanpaServer = false;
+    S.ulangTanda = Date.now();
+    await mulaiSinkron();
+    if (S.tanpaServer || S.akunDitolak) return false;
+    updateStatusSinkron();
+    terapkanRemote();
+    toast('Tersambung lagi ke server. Data disinkronkan.', 'ok');
+    setTimeout(prosesServer, 1500);
+    return true;
+  })().catch((e) => { console.warn('sambung lagi', e); return false; }).finally(() => { sedangSambung = null; });
+  return sedangSambung;
+}
+window.addEventListener('online', () => setTimeout(cobaSambungLagi, 1500));
+const TEKS_TANPA_SERVER = 'Belum tersinkron: pemeriksaan reCAPTCHA gagal. Data tersimpan di perangkat dan dikirim otomatis setelah berhasil. Coba jaringan lain atau matikan pemblokir iklan, lalu buka ulang aplikasi.';
 
 /** Lencana Online/Offline di bilah atas (semua halaman). Saat online dan ada perubahan menunggu: "Mengirim". */
 function updateLencanaNet() {
@@ -3011,20 +3061,20 @@ function updateLencanaNet() {
   if (!b) return;
   const online = navigator.onLine;
   const tunda = S.akun?.uid && sync.aktif() ? sync.statusSinkron().tertunda : 0;
-  const kls = !online ? 'off' : tunda ? 'busy' : 'ok';
-  const teks = !online ? 'Offline' : tunda ? 'Mengirim' : 'Online';
+  const kls = !online ? 'off' : tunda || S.tanpaServer ? 'busy' : 'ok';
+  const teks = !online ? 'Offline' : S.tanpaServer ? 'Tertahan' : tunda ? 'Mengirim' : 'Online';
   b.hidden = false;
   b.className = 'net-st ' + kls;
   b.innerHTML = `<span class="titik" aria-hidden="true"></span><span class="net-teks">${tr(teks)}</span>`;
   b.title = !online ? tr('Offline — data tersimpan di perangkat dan dikirim otomatis saat online.')
-    : tunda ? tr('Online — sedang mengirim perubahan ke server.') : tr('Online — tersambung ke internet.');
+    : S.tanpaServer ? tr(TEKS_TANPA_SERVER) : tunda ? tr('Online — sedang mengirim perubahan ke server.') : tr('Online — tersambung ke internet.');
   b.setAttribute('aria-label', b.title);
 }
 window.addEventListener('online', updateLencanaNet);
 window.addEventListener('offline', updateLencanaNet);
 document.addEventListener('DOMContentLoaded', updateLencanaNet);
 updateLencanaNet();
-$('#netStatus')?.addEventListener('click', (e) => toast(e.currentTarget.title, navigator.onLine ? '' : 'err'));
+$('#netStatus')?.addEventListener('click', (e) => { toast(e.currentTarget.title, navigator.onLine ? '' : 'err'); cobaSambungLagi(); });
 
 export function updateStatusSinkron() {
   updateLencanaNet();
@@ -3034,10 +3084,12 @@ export function updateStatusSinkron() {
   const st = sync.statusSinkron();
   el.className = 'sync-st ' + (!st.online ? 'off' : st.tertunda ? 'busy' : 'ok');
   el.textContent = !st.online ? 'Offline' : st.tertunda ? 'Mengirim…' : 'Tersinkron';
+  if (S.tanpaServer && st.online) { el.className = 'sync-st busy'; el.textContent = 'Tertahan'; }
   // rincian hanya bila ada yang perlu diketahui; keadaan normal cukup lencana di sebelah judul
   const rinci = $('#syncRinci');
   if (!rinci) return;
-  rinci.classList.toggle('hidden', st.online && !st.tertunda);
+  rinci.classList.toggle('hidden', st.online && !st.tertunda && !S.tanpaServer);
+  if (S.tanpaServer && st.online) { rinci.textContent = TEKS_TANPA_SERVER; return; }
   rinci.textContent = st.tertunda ? (st.online ? `${st.tertunda} perubahan sedang dikirim ke cloud.` : `${st.tertunda} perubahan menunggu koneksi.`)
     : st.online ? '' : 'Perubahan akan dikirim saat online.';
 }
@@ -3077,9 +3129,18 @@ async function masukAkun(user) {
   S.akun = { uid: user.uid, email: user.email, umum: !sync.emailDinas(user.email) };
   await db.kvSet(KV_UMUM, S.akun.umum);
   S.akunDitolak = false;
-  await sync.mulai(user.uid, { terapkan: terapkanRemote, setelan: terimaSetelan, pin: terimaPin, identitas: terimaIdentitas, dicabut: dikeluarkan, galat: galatSinkron, status: updateStatusSinkron });
-  if (S.akunDitolak) return;
+  S.tanpaServer = false;
+  const giliran = S.giliranMasuk = (S.giliranMasuk || 0) + 1;
+  await mulaiSinkron();
+  if (giliran === S.giliranMasuk && !S.akunDitolak) await bukaAkun();
+}
+const mulaiSinkron = () => sync.mulai(S.akun.uid, { terapkan: terapkanRemote, setelan: terimaSetelan, pin: terimaPin, identitas: terimaIdentitas, dicabut: dikeluarkan, galat: galatSinkron, status: updateStatusSinkron });
+/** Buka aplikasi setelah data awal siap. Tidak berbuat apa-apa bila sudah terbuka. */
+async function bukaAkun() {
+  if (S.akunSiap) return;
+  S.giliranMasuk++; // masukAkun yang masih menunggu server tidak perlu membukanya lagi
   await loadAll();
+  if (S.akunSiap) return;
   S.akunSiap = true;
   S.calc = loadDraft() || newCalc();
   if (S.editId && !byId(S.sounding, S.editId)) S.editId = null;
@@ -3088,6 +3149,8 @@ async function masukAkun(user) {
 }
 
 export async function keluarAkun({ tanpaTanya = false } = {}) {
+  if (S.tanpaServer && !(await cobaSambungLagi())
+    && !(await confirmBox('Server sedang menolak sinkronisasi. Perubahan yang belum terkirim akan HILANG bila Anda keluar sekarang. Sebaiknya coba jaringan lain dulu.', { ok: 'Tetap keluar', danger: true }))) return;
   if (!tanpaTanya && !(await confirmBox('Keluar dari akun? Demi keamanan, data di perangkat ini akan dihapus. Data Anda tetap aman di cloud dan muncul kembali saat masuk lagi.', { ok: 'Keluar' }))) return;
   S.sedangKeluar = true; // jangan memuat ulang (pantauAkun) sebelum data perangkat selesai dihapus
   renderMemuat('Mengeluarkan akun…'); // langsung terlihat: mengirim perubahan terakhir bisa butuh beberapa detik

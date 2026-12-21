@@ -113,6 +113,67 @@ await uji('Login: formulir tampil sebelum SDK Firebase selesai, isian tidak hila
   await ctx.close();
 });
 
+await uji('Pasang Aplikasi: menunggu izin browser, membuka dialog lagi setelah batal, petunjuk hanya sebagai cadangan', async () => {
+  const { ctx, pg } = await halaman();
+  await pg.addInitScript(() => {
+    window.jumlahDialog = 0;
+    window.terpasang = [];
+    navigator.getInstalledRelatedApps = async () => window.terpasang;
+    // hanya izin tiruan yang dipakai, bukan yang mungkin dikirim Chrome sendiri
+    window.addEventListener('beforeinstallprompt', (e) => { if (e.isTrusted) e.stopImmediatePropagation(); });
+    window.kirimIzin = (outcome) => {
+      const e = new Event('beforeinstallprompt', { cancelable: true });
+      // seperti Chrome: izin baru dikirim begitu dialog dibatalkan
+      e.prompt = async () => { window.jumlahDialog++; if (outcome === 'dismissed') window.kirimIzin('accepted'); };
+      e.userChoice = Promise.resolve({ outcome });
+      window.dispatchEvent(e);
+    };
+  });
+  await pg.goto(DASAR + '/');
+  // Chrome versi komputer: tombol hanya tampil bila ada izin
+  await pg.evaluate(() => window.kirimIzin('dismissed'));
+  await pg.locator('#segAuth [data-m=daftar]').click();
+  const tombol = pg.locator('.login-cek [data-inst=buka]');
+  await tombol.click();
+  await pg.waitForFunction(() => window.jumlahDialog === 1);
+  await tombol.click();
+  await pg.waitForFunction(() => window.jumlahDialog === 2);
+  pastikan(await pg.locator('#sheet-root .sheet').count() === 0, 'petunjuk manual muncul padahal dialog bisa dibuka');
+  await ctx.close();
+
+  const hp = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'id-ID', userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' });
+  const p2 = await hp.newPage();
+  await p2.addInitScript(() => {
+    window.jumlahDialog = 0;
+    window.terpasang = [];
+    navigator.getInstalledRelatedApps = async () => window.terpasang;
+    window.addEventListener('beforeinstallprompt', (e) => { if (e.isTrusted) e.stopImmediatePropagation(); });
+    window.kirimIzin = () => {
+      const e = new Event('beforeinstallprompt', { cancelable: true });
+      e.prompt = async () => { window.jumlahDialog++; };
+      e.userChoice = Promise.resolve({ outcome: 'dismissed' });
+      window.dispatchEvent(e);
+    };
+  });
+  await p2.goto(DASAR + '/');
+  const t2 = p2.locator('.login-cek [data-inst=buka]');
+  await t2.click(); // izin datang setelah tombol diketuk
+  await p2.waitForTimeout(700);
+  await p2.evaluate(() => window.kirimIzin());
+  await p2.waitForFunction(() => window.jumlahDialog === 1);
+  await t2.click(); // izin tidak datang: petunjuk, lalu tombolnya memasang bila izin menyusul
+  await lembar(p2).getByText('Browser belum bisa memasang otomatis').waitFor();
+  if (process.env.SIMPAN_LAYAR) { await p2.waitForTimeout(600); await p2.screenshot({ path: `${process.env.SIMPAN_LAYAR}/pasang.png` }); }
+  await p2.evaluate(() => window.kirimIzin());
+  await lembar(p2).getByText('Pasang Sekarang').click();
+  await p2.waitForFunction(() => window.jumlahDialog === 2);
+  await p2.evaluate(() => { window.terpasang = [{ platform: 'webapp' }]; });
+  await t2.click();
+  await lembar(p2).getByText('Sudah Terpasang').waitFor();
+  if (process.env.SIMPAN_LAYAR) { await p2.waitForTimeout(600); await p2.screenshot({ path: `${process.env.SIMPAN_LAYAR}/terpasang.png` }); }
+  await hp.close();
+});
+
 // ------------------------------------------------------------------ 3–4. alur utama tanpa akun
 const { ctx: ctxUtama, pg } = await halaman({ tanpaAkun: true });
 

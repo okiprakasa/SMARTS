@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.14.1';
+export const APP_VERSION = '3.14.2';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -110,7 +110,7 @@ export const S = {
   settings: { ...DEFAULT_SETTINGS },
   kantor: [], pegawai: [], perusahaan: [], penggunaJasa: [], tangki: [], sounding: [], laporan: [],
   giliranGo: 0, tab: 'hitung', dataTab: 'sounding', masterTab: 'pegawai', panduanTab: 'panduan', q: '', qMaster: '',
-  calc: null, editId: null, view: null, lap: null, installEvt: null, bukaManual: {}, bulatBuka: false,
+  calc: null, editId: null, view: null, lap: null, installEvt: window.__instal || null, bukaManual: {}, bulatBuka: false,
 };
 // Jenis Barang disimpan di setelan tersinkron (daftarnya kecil); dibaca seperti data master lain lewat S.jenisBarang.
 Object.defineProperty(S, 'jenisBarang', { get: () => [...((!umum() && S.settings?.jenisBarang) || [])].sort((a, b) => a.nama.localeCompare(b.nama)) });
@@ -2397,7 +2397,7 @@ function htmlLangkahPasang() {
       `Atau buka alamat ini di HP dan pasang dari sana.`,
     ];
   }
-  return `<ol class="langkah">${langkah.map((t, i) => `<li><span class="lk-no">${i + 1}</span><div>${t}</div></li>`).join('')}</ol>`;
+  return `<ol class="lk-pasang">${langkah.map((t, i) => `<li><span class="lk-no">${i + 1}</span><div>${t}</div></li>`).join('')}</ol>`;
 }
 
 /** Baris ringkas ajakan memasang. denganTutup = tampilkan tombol × (tab Hitung). */
@@ -2405,7 +2405,7 @@ function htmlChipPasang(denganTutup) {
   return `<div class="inst-chip-wrap"><button class="inst-chip" data-inst="buka">
       <img class="inst-chip-logo" src="icons/icon-192.png" alt="">
       <span class="inst-chip-tx"><b>Pasang di layar utama</b><small>Bisa dipakai tanpa internet</small></span>
-      <span class="inst-chip-cta">${S.installEvt ? 'Pasang' : 'Caranya'}</span>
+      <span class="inst-chip-cta">${adaDialogPasang() ? 'Pasang' : 'Caranya'}</span>
     </button>${denganTutup ? `<button class="inst-chip-x" data-inst="tutup" aria-label="Sembunyikan">${I.x}</button>` : ''}</div>`;
 }
 
@@ -2413,35 +2413,87 @@ function htmlChipPasang(denganTutup) {
 export function htmlInstall(lengkap = false) {
   if (isStandalone()) return '';
   if (lengkap) {
-    if (S.installEvt) return htmlChipPasang(false);
+    if (adaDialogPasang()) return htmlChipPasang(false);
     return `${htmlLangkahPasang()}${isInApp ? '<button class="btn sm ghost" data-inst="salin" style="margin-top:12px">Salin alamat</button>' : ''}`;
   }
   return bisaPasang() ? htmlChipPasang(true) : '';
 }
 
-function bukaPetunjukPasang() {
+/** Hanya bila dialog bawaan browser tidak bisa dibuka. terpasang = aplikasinya sudah ada di perangkat ini. */
+function bukaPetunjukPasang(terpasang = false) {
+  const kepala = (ket) => `<div class="lk-hero"><img src="icons/icon-192.png" alt=""><div><b>SMARTS</b><span>${ket}</span></div></div>`;
+  if (terpasang) {
+    sheet({
+      title: 'Sudah Terpasang',
+      body: kepala('Aplikasi sudah ada di perangkat ini. Buka dari ikon SMARTS di layar utama atau daftar aplikasi.'),
+      foot: '<button class="btn block" data-close>Mengerti</button>',
+    });
+    return;
+  }
   sheet({
     title: 'Pasang Aplikasi',
-    body: `<div class="lk-hero"><img src="icons/icon-192.png" alt=""><div><b>SMARTS</b><span>Sounding Mobile Apps Report &amp; Sampling</span></div></div>
-      ${htmlLangkahPasang()}
-      <p class="tiny muted" style="margin:16px 2px 0">Setelah terpasang, buka aplikasi dari ikon <b>SMARTS</b> di layar utama.</p>`,
-    foot: isInApp ? '<button class="btn block" data-inst="salin">Salin alamat aplikasi</button>' : '<button class="btn block" data-close>Mengerti</button>',
-    onMount: (el) => pasangHandlerInstall(el, () => {}),
+    body: `${kepala(adaDialogPasang() ? 'Browser belum bisa memasang otomatis. Pasang lewat menunya:' : 'Ikuti langkah singkat ini:')}${htmlLangkahPasang()}`,
+    foot: isInApp ? '<button class="btn block" data-inst="salin">Salin alamat aplikasi</button>' : '<button class="btn block" data-mengerti>Mengerti</button>',
+    onMount: (el, close) => {
+      pasangHandlerInstall(el, () => {});
+      const btn = $('[data-mengerti]', el);
+      if (!btn) return;
+      btn.onclick = close;
+      // izin dari browser datang selagi petunjuk terbuka: tombolnya langsung memasang
+      const siap = () => {
+        if (!S.installEvt || !el.isConnected) return;
+        btn.textContent = 'Pasang Sekarang';
+        btn.onclick = () => { close(); mintaPasang(); };
+      };
+      window.addEventListener('instalsiap', siap, { once: true });
+      siap();
+    },
   });
+}
+
+/** Browser ini punya dialog pemasangan sendiri (Chrome, Edge, Samsung Internet); iPhone dan browser di dalam aplikasi lain tidak. */
+const adaDialogPasang = () => !!S.installEvt || (!isInApp && 'onbeforeinstallprompt' in window);
+/** Dialog pemasangan bisa baru siap beberapa detik setelah halaman dibuka: tunggu sebentar. Di bawah 5 detik agar ketukan pengguna masih berlaku. */
+function tungguDialogPasang(ms = 3000) {
+  if (S.installEvt || !adaDialogPasang()) return Promise.resolve();
+  return new Promise((res) => {
+    const selesai = () => { clearTimeout(t); window.removeEventListener('instalsiap', selesai); res(); };
+    const t = setTimeout(selesai, ms);
+    window.addEventListener('instalsiap', selesai);
+  });
+}
+/** Chrome tidak menawarkan dialog bila aplikasinya sudah terpasang (perlu related_applications di manifest). */
+async function sudahTerpasang() {
+  try { return (await navigator.getInstalledRelatedApps?.() || []).length > 0; } catch { return false; }
+}
+/** Buka dialog pemasangan bawaan browser. false = dialognya tidak bisa dibuka. */
+async function mintaPasang() {
+  const evt = S.installEvt;
+  if (!evt) return false;
+  // satu izin hanya untuk satu dialog; dikosongkan dulu karena setelah dibatalkan Chrome bisa langsung mengirim izin baru
+  S.installEvt = null;
+  try {
+    await evt.prompt();
+    const { outcome } = await evt.userChoice;
+    if (outcome === 'accepted') toast('Aplikasi sedang dipasang', 'ok');
+    return true;
+  } catch { return false; }
 }
 
 export function pasangHandlerInstall(root, sesudah) {
   root.querySelectorAll('[data-inst]').forEach((b) => {
     b.onclick = async () => {
       const a = b.dataset.inst;
-      if ((a === 'pasang' || a === 'buka') && S.installEvt) {
-        S.installEvt.prompt();
-        const { outcome } = await S.installEvt.userChoice;
-        S.installEvt = null;
-        if (outcome === 'accepted') toast('Aplikasi sedang dipasang', 'ok');
-      } else if (a === 'buka') {
-        bukaPetunjukPasang();
-        return;
+      if (a === 'buka') {
+        if (b.getAttribute('aria-busy') === 'true') return;
+        b.setAttribute('aria-busy', 'true');
+        const info = setTimeout(() => toast('Menyiapkan pemasangan…'), 400);
+        const terpasang = !S.installEvt && await Promise.race([sudahTerpasang(), new Promise((r) => setTimeout(r, 1000, false))]);
+        if (!terpasang) await tungguDialogPasang();
+        clearTimeout(info);
+        const terbuka = !terpasang && await mintaPasang();
+        b.removeAttribute('aria-busy');
+        if (!terbuka) { if (b.isConnected) bukaPetunjukPasang(terpasang); return; }
       } else if (a === 'tutup') {
         localStorage.setItem('installTutup', String(Date.now()));
       } else if (a === 'salin') {
@@ -3137,6 +3189,7 @@ export async function lanjutApp() {
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   S.installEvt = e;
+  window.dispatchEvent(new Event('instalsiap'));
   if (S.view) return;
   if (S.tab === 'setelan') renderSetelan();
   else renderInstallBanner();

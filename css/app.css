@@ -439,18 +439,21 @@ path.vz-outline[fill] { fill-opacity: 1; }
 .inst-bawah .inst-chip { box-shadow: none; background: transparent; border-style: dashed; }
 .card .inst-chip-wrap { margin: 0; }
 .card .inst-chip { box-shadow: none; }
-ol.langkah { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
-ol.langkah li { display: flex; gap: 12px; align-items: flex-start; font-size: 14.5px; line-height: 1.55; }
-.lk-no { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; font-size: 13px;
-  display: grid; place-items: center; margin-top: 1px; }
-:root[data-theme="dark"] .lk-no { color: #0b1424; }
+[data-inst][aria-busy="true"] { opacity: .6; }
+/* kelas sendiri, bukan .langkah: bingkai kartu langkah Kalkulator ikut mengenainya */
+.lk-pasang { list-style: none; margin: 0; padding: 0; }
+.lk-pasang li { display: flex; gap: 14px; align-items: center; padding: 14px 2px; font-size: 16px; line-height: 1.5; }
+.lk-pasang li + li { border-top: 1px solid var(--line); }
+.lk-pasang li > div { flex: 1; min-width: 0; }
+.lk-no { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-weight: 700; font-size: 15px;
+  display: grid; place-items: center; }
 .lk-ic { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--primary-soft); color: var(--primary);
   vertical-align: middle; margin: -3px 2px 0; }
 .lk-ic .ic { width: 16px; height: 16px; }
-.lk-hero { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; background: var(--primary-soft); margin-bottom: 18px; }
-.lk-hero img { width: 48px; height: 48px; border-radius: 12px; flex: none; }
+.lk-hero { display: flex; align-items: center; gap: 14px; padding: 4px 0 14px; }
+.lk-hero img { width: 52px; height: 52px; border-radius: 12px; flex: none; }
 .lk-hero div { display: grid; gap: 2px; }
-.lk-hero span { font-size: 12.5px; color: var(--muted); }
+.lk-hero span { font-size: 14px; line-height: 1.4; color: var(--muted); }
 
 .pd-ajak { display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(135deg, var(--primary-soft), var(--card)); }
 .pd-ajak-ic { width: 40px; height: 40px; border-radius: 11px; background: var(--accent); color: #3d2600; display: grid; place-items: center; flex: none; }
@@ -1483,7 +1486,7 @@ main { touch-action: pan-y pinch-zoom; }
 .subtab i { width: 44px; height: 44px; }
 
 /* v3.5.2 — Kalkulator lebih tenang: kartu langkah tidak menempel, satu warna aksen saja.
-   (daftar langkah Panduan memakai ol.langkah, jangan ditulis .langkah saja: padding:0-nya ikut mengenai kartu ini) */
+   (kelas .langkah hanya untuk kartu ini; daftar petunjuk memasang memakai .lk-pasang) */
 .card.langkah { display: grid; gap: 14px; margin-bottom: 12px; }
 .card:is(.k-sounding, .k-alat, .k-barang, .k-sampling, .k-mutu, .k-dokumen) { --w: var(--primary); }
 .card:is(.k-sounding, .k-alat, .k-barang, .k-sampling, .k-mutu, .k-dokumen) .card-title .ik { background: var(--bg); color: var(--muted); }

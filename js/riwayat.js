@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.14.2', tgl: '2026-12-21', poin: [
+    "Pasang Aplikasi: tombolnya kini menunggu browser siap sebentar, lalu langsung membuka dialog pemasangan. Sebelumnya petunjuk manual bisa muncul terlalu cepat, atau muncul setelah pemasangan dibatalkan.",
+    "Bila aplikasi sudah terpasang, tombolnya memberi tahu. Petunjuk manual, yang hanya tampil bila browser tidak bisa memasang otomatis, lebih mudah dibaca.",
+  ] },
   { v: '3.14.1', tgl: '2026-12-21', poin: [
     "Perbaikan bug: mengetuk Simpan dua kali dengan cepat bisa menyimpan Data Master atau sounding yang sama dua kali. Sekarang ketukan kedua diabaikan sampai penyimpanan selesai.",
   ] },

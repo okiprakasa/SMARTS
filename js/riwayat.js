@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.17.2', tgl: '2026-12-21', poin: [
+    "Peraturan Rujukan: ditambah PER-14/BC/2024 tentang pengujian contoh barang di BLBC, dengan Salinan GitHub.",
+  ] },
   { v: '3.17.1', tgl: '2026-12-21', poin: [
     "Peraturan Rujukan: tujuh PMK yang baru ditambahkan kini punya Salinan GitHub. Tautan Situs Resmi PMK 9 Tahun 2026 diperbaiki karena berkas di situs sebelumnya berisi peraturan lain.",
   ] },

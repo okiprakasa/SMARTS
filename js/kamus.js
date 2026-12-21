@@ -1562,6 +1562,8 @@ export const KAMUS = [
   ["Dicabut sebagian dengan PER-27/BC/2024 dan PER-8/BC/2025", "Partly revoked by PER-27/BC/2024 and PER-8/BC/2025", "部分被 PER-27/BC/2024 和 PER-8/BC/2025 废止"],
   ["JDIH Kemenkeu", "JDIH Kemenkeu", "财政部 JDIH"],
   ["JDIH BPK", "JDIH BPK", "BPK JDIH"],
+  ["Pengujian contoh barang di BLBC dan susunan sertifikat hasilnya (SHPIB).", "Testing of goods samples at the BLBC and the layout of its result certificate (SHPIB).", "BLBC 对货物样品的检测及其结果证书（SHPIB）的格式。"],
+  ["Perpajakan DDTC (bukan situs pemerintah)", "Perpajakan DDTC (not a government website)", "Perpajakan DDTC（非政府网站）"],
   ["Paralegal.id (bukan situs pemerintah)", "Paralegal.id (not a government site)", "Paralegal.id（非政府网站）"],
   ["Status diperiksa pada {0} dan dapat berubah sesudahnya. Membuka tautan memerlukan internet.", "Status checked on {0} and may have changed since. Opening the links needs internet.", "状态核对日期：{0}，之后可能有变化。打开链接需要联网。"],
   ["Standar lain untuk CPO dan turunannya", "Other standards for CPO and its derivatives", "适用于 CPO 及其衍生品的其他标准"],

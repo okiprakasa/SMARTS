@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.17.2': [
+    "Reference Regulations: PER-14/BC/2024 on testing goods samples at the BLBC was added, with a GitHub Copy.",
+  ],
   '3.17.1': [
     "Reference Regulations: the seven newly added regulations now have a GitHub Copy. The Official Site link for PMK 9 of 2026 was corrected because the file on the previous site contained a different regulation.",
   ],

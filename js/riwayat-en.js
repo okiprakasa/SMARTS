@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.17.1': [
+    "Reference Regulations: the seven newly added regulations now have a GitHub Copy. The Official Site link for PMK 9 of 2026 was corrected because the file on the previous site contained a different regulation.",
+  ],
   '3.17.0': [
     "Quiz: four new mini games (Read the Tape, Sampling Points, Order the Steps, Guess the Term), 20 new knowledge questions, and three new kinds of calculation. The glossary has 14 more terms, and its groups are now in alphabetical order.",
     "Guide: a tank simulation with sliders showing how level and temperature affect the weight, and a correction flow for wrong sounding figures or BA Report contents.",

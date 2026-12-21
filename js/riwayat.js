@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.17.1', tgl: '2026-12-21', poin: [
+    "Peraturan Rujukan: tujuh PMK yang baru ditambahkan kini punya Salinan GitHub. Tautan Situs Resmi PMK 9 Tahun 2026 diperbaiki karena berkas di situs sebelumnya berisi peraturan lain.",
+  ] },
   { v: '3.17.0', tgl: '2026-12-21', poin: [
     "Latihan: empat permainan singkat baru (Baca Pita, Titik Sampling, Urutkan Langkah, Tebak Istilah), 20 soal pengetahuan baru, dan tiga jenis hitungan baru. Istilah bertambah 14, dan kelompoknya kini urut abjad.",
     "Panduan: simulasi tangki yang bisa digeser untuk melihat pengaruh tinggi dan suhu pada berat, serta alur perbaikan data bila angka sounding atau isi Laporan BA keliru.",

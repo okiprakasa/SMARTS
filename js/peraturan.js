@@ -2,7 +2,7 @@
 // Kalimatnya sengaja "rujukan", bukan "dasar hukum": SMARTS alat bantu pribadi, jadi tidak boleh terkesan disahkan atau dijamin sesuai.
 // Dua pilihan unduhan: `pdf` = situs resmi (utama), `salinan` = berkas di folder peraturan/ repo ini (cadangan bila situsnya tidak bisa dibuka).
 // Status selalu menurut `laman`. Bila peraturan berubah, ganti juga salinannya.
-// Sebelum rilis yang mengubah daftar ini: buka tautannya, cocokkan statusnya, lalu perbarui DIPERIKSA.
+// Sebelum rilis yang mengubah daftar ini: buka tautannya, pastikan isi PDF-nya nomor yang benar (berkas PMK 9/2026 di BPK ternyata berisi PMK 8/2026), cocokkan statusnya, lalu perbarui DIPERIKSA.
 import { esc } from './util.js';
 
 export const DIPERIKSA = '21 Desember 2026';
@@ -17,7 +17,7 @@ export const PERATURAN = [
   { no: 'PER-11/BC/2023', salinan: 'PER-11-BC-2023.pdf', judul: 'Perubahan atas PER-08/BC/2020',
     guna: 'Susunan BA Pemeriksaan Fisik dalam bentuk curah (Lampiran II huruf D).', status: 'Berlaku',
     pdf: `${JDIH}/api/download/3ec9400d-2a63-4629-8a38-9616ba54b720/PER_11_BC2023.pdf`, laman: `${JDIH}/dok/per-11-bc-2023`, sumber: 'JDIH Kemenkeu' },
-  { no: 'PMK 22/PMK.04/2019', judul: 'Ketentuan Ekspor Kelapa Sawit, Crude Palm Oil (CPO), dan Produk Turunannya',
+  { no: 'PMK 22/PMK.04/2019', salinan: 'PMK-22-PMK.04-2019.pdf', judul: 'Ketentuan Ekspor Kelapa Sawit, Crude Palm Oil (CPO), dan Produk Turunannya',
     guna: 'Aturan induk PER-8/BC/2020: pemeriksaan fisik sebelum PEB.', status: 'Berlaku',
     pdf: `${BPK}/Download/119006/22~PMK.04~2019Per.pdf`, laman: `${BPK}/Details/128009/pmk-no-22pmk042019`, sumber: 'JDIH BPK' },
   { no: 'PER-24/BC/2024', salinan: 'PER-24-BC-2024.pdf', judul: 'Petunjuk Teknis Pengambilan Contoh Barang',
@@ -35,22 +35,22 @@ export const PERATURAN = [
   { no: 'PMK 155/PMK.04/2022', salinan: 'PMK-155-PMK.04-2022.pdf', judul: 'Ketentuan Kepabeanan di Bidang Ekspor',
     guna: 'Ketentuan PEB dan pemeriksaan ekspor.', status: 'Berlaku',
     pdf: 'https://peraturan.bpk.go.id/Download/247836/155_PMK.04_2022.pdf', laman: 'https://peraturan.bpk.go.id/Details/230762/pmk-no-155pmk042022', sumber: 'JDIH BPK' },
-  { no: 'PMK 185/PMK.04/2022', judul: 'Pemeriksaan Pabean di Bidang Impor',
+  { no: 'PMK 185/PMK.04/2022', salinan: 'PMK-185-PMK.04-2022.pdf', judul: 'Pemeriksaan Pabean di Bidang Impor',
     guna: 'Pemeriksaan fisik barang impor (PIB).', status: 'Berlaku',
     pdf: `${BPK}/Download/285789/185_PMK.04_2022.pdf`, laman: `${BPK}/Details/233932/pmk-no-185pmk042022`, sumber: 'JDIH BPK' },
-  { no: 'PMK 38 Tahun 2024', judul: 'Penetapan Barang Ekspor yang Dikenakan Bea Keluar dan Tarif Bea Keluar',
+  { no: 'PMK 38 Tahun 2024', salinan: 'PMK-38-2024.pdf', judul: 'Penetapan Barang Ekspor yang Dikenakan Bea Keluar dan Tarif Bea Keluar',
     guna: 'Bea keluar dan harga referensi. SMARTS tidak menghitung bea keluar.', status: 'Berlaku, diubah dengan PMK 68 Tahun 2025',
     pdf: `${BPK}/Download/351878/2024pmkeuangan038.pdf`, laman: `${BPK}/Details/292576/pmk-no-38-tahun-2024`, sumber: 'JDIH BPK' },
-  { no: 'PMK 68 Tahun 2025', judul: 'Perubahan atas PMK 38 Tahun 2024',
+  { no: 'PMK 68 Tahun 2025', salinan: 'PMK-68-2025.pdf', judul: 'Perubahan atas PMK 38 Tahun 2024',
     guna: 'Perubahan aturan bea keluar.', status: 'Berlaku',
     pdf: `${BPK}/Download/394148/68%20th%202025.pdf`, laman: `${BPK}/Details/332098/pmk-no-68-tahun-2025`, sumber: 'JDIH BPK' },
-  { no: 'PMK 69 Tahun 2025', judul: 'Tarif Layanan Badan Layanan Umum Badan Pengelola Dana Perkebunan pada Kementerian Keuangan',
+  { no: 'PMK 69 Tahun 2025', salinan: 'PMK-69-2025.pdf', judul: 'Tarif Layanan Badan Layanan Umum Badan Pengelola Dana Perkebunan pada Kementerian Keuangan',
     guna: 'Pungutan ekspor. SMARTS tidak menghitung pungutan ekspor.', status: 'Berlaku, diubah dengan PMK 9 Tahun 2026',
     pdf: `${BPK}/Download/394150/69%20th%202025.pdf`, laman: `${BPK}/Details/332100/pmk-no-69-tahun-2025`, sumber: 'JDIH BPK' },
-  { no: 'PMK 9 Tahun 2026', judul: 'Perubahan atas PMK 69 Tahun 2025',
+  { no: 'PMK 9 Tahun 2026', salinan: 'PMK-9-2026.pdf', judul: 'Perubahan atas PMK 69 Tahun 2025',
     guna: 'Perubahan tarif pungutan ekspor.', status: 'Berlaku',
-    pdf: `${BPK}/Download/409314/2026pmkeuangan008.pdf`, laman: `${BPK}/Details/345960/pmk-no-9-tahun-2026`, sumber: 'JDIH BPK' },
-  { no: 'PMK 121 Tahun 2024', judul: 'Organisasi dan Tata Kerja Balai Laboratorium Bea dan Cukai',
+    pdf: `${JDIH}/api/download/4c581679-4fec-4854-8b55-3f62f725449d/2026pmkeuangan009.pdf`, laman: `${JDIH}/dok/pmk-9-tahun-2026`, sumber: 'JDIH Kemenkeu' },
+  { no: 'PMK 121 Tahun 2024', salinan: 'PMK-121-2024.pdf', judul: 'Organisasi dan Tata Kerja Balai Laboratorium Bea dan Cukai',
     guna: 'Nama dan tugas BLBC, tempat contoh barang diuji.', status: 'Berlaku',
     pdf: `${JDIH}/api/download/ae2f34d3-8be4-4b98-9663-6206b3889a6c/2024pmkeuangan121.pdf`, laman: `${JDIH}/dok/pmk-121-tahun-2024`, sumber: 'JDIH Kemenkeu' },
   { no: 'PMK 58 Tahun 2026', salinan: 'PMK-58-2026.pdf', judul: 'Organisasi dan Tata Kerja Instansi Vertikal Direktorat Jenderal Bea dan Cukai',

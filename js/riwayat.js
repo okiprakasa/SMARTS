@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.15.1', tgl: '2026-12-21', poin: [
+    "Kode verifikasi dan lupa password: bila server menolak karena pemeriksaan reCAPTCHA gagal, aplikasi kini menjelaskan sebabnya dan cara mengatasinya. Lapor Bug tetap bisa dikirim dalam keadaan itu.",
+  ] },
   { v: '3.15.0', tgl: '2026-12-21', poin: [
     "Bila server menolak karena pemeriksaan reCAPTCHA gagal (misalnya diblokir jaringan), aplikasi tetap bisa dipakai dengan data di perangkat. Status sinkronisasi menjadi Tertahan, dan semua perubahan dikirim otomatis setelah pemeriksaan berhasil.",
   ] },

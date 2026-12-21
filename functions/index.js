@@ -18,6 +18,7 @@
 // Rahasia: GMAIL_SANDI_APLIKASI = Sandi Aplikasi akun Gmail pengirim (lihat FIREBASE.md).
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
 const { setGlobalOptions } = require('firebase-functions/v2');
+const logger = require('firebase-functions/logger');
 const { defineSecret } = require('firebase-functions/params');
 const functionsV1 = require('firebase-functions/v1');
 const { initializeApp } = require('firebase-admin/app');
@@ -31,10 +32,18 @@ const db = getFirestore();
 const auth = getAuth();
 
 /**
+ * SAKELAR App Check. false = hanya mencatat di log (tanda: 'ada' / 'tidak'); true = permintaan tanpa tanda App Check yang sah
+ * ditolak sebelum fungsi berjalan. Baru berlaku setelah deploy. Kapan boleh dinyalakan: lihat KEAMANAN.md.
+ */
+const WAJIB_APP_CHECK = false;
+const enforceAppCheck = WAJIB_APP_CHECK || process.env.UJI_APP_CHECK === '1'; // env hanya untuk uji, dan hanya bisa memperketat
+
+/**
  * Pembungkus fungsi panggilan: galat yang tidak terduga dicatat di log lalu dijawab dengan pesan umum,
  * agar rincian internal (pesan Admin SDK, jejak tumpukan) tidak sampai ke aplikasi. Data harus berupa objek.
  */
-const aman = (opsi, fn) => onCall(opsi, async (req) => {
+const aman = (opsi, fn) => onCall({ enforceAppCheck, ...opsi }, async (req) => {
+  logger.info('App Check', { tanda: req.app ? 'ada' : 'tidak', fungsi: process.env.K_SERVICE || '' }); // tanpa data pengguna
   if (req.data !== null && req.data !== undefined && (typeof req.data !== 'object' || Array.isArray(req.data))) {
     throw new HttpsError('invalid-argument', 'Permintaan tidak valid.');
   }
@@ -291,7 +300,9 @@ const MAKS_MASUKAN_AKUN = 10;      // per akun per hari
 const MAKS_MASUKAN_APLIKASI = 100; // seluruh aplikasi per hari (bersama kode verifikasi tetap di bawah batas Gmail)
 const jenisGambar = (b) => (b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b.slice(0, 4).toString('hex') === '89504e47' ? 'png' : '');
 
-exports.kirimMasukan = aman({ secrets: [SANDI], memory: '512MiB' }, async (req) => {
+// App Check tidak pernah diwajibkan di sini: pengguna yang reCAPTCHA-nya gagal harus tetap bisa melapor.
+// Fungsi ini sudah dibatasi untuk akun terverifikasi dengan kuota harian.
+exports.kirimMasukan = aman({ secrets: [SANDI], memory: '512MiB', enforceAppCheck: false }, async (req) => {
   const a = req.auth;
   if (!a) throw new HttpsError('unauthenticated', 'Masuk akun dulu.');
   if (a.token.email_verified !== true) throw new HttpsError('failed-precondition', 'Verifikasi email akun dulu.');

@@ -43,7 +43,7 @@ jobs:
         working-directory: functions
         run: |
           npm ci --no-audit --no-fund
-          node uji.js
+          npm test
           npm audit --omit=dev --audit-level=high
 
       - name: Simpan emulator Firebase

@@ -19,7 +19,7 @@ const UBAH = {
   '/js/sync.js': (s) => ganti(ganti(s, '  fb = { auth, fs, A, F };', `  A.connectAuthEmulator(auth, 'http://${AU}', { disableWarnings: true }); { const [h, p] = '${FS}'.split(':'); F.connectFirestoreEmulator(fs, h, +p); }\n  fb = { auth, fs, A, F };`), 'https://firestore.googleapis.com', `http://${FS}`),
   '/js/appcheck.js': (s) => ganti(s, "'okiprakasa.github.io'", "'localhost'"), // App Check aktif, modulnya diganti tiruan di bawah
   '/js/lihat.js': (s) => ganti(s, 'https://firestore.googleapis.com', `http://${FS}`),
-  '/index.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS} http://${AU}`),
+  '/index.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS} http://${AU} https://asia-southeast2-${PROYEK}.cloudfunctions.net`),
   '/lihat.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS}`),
 };
 const server = http.createServer(async (q, r) => {
@@ -190,6 +190,18 @@ await uji('login pertama di perangkat tanpa data: penyebab reCAPTCHA dijelaskan'
   await baru.evaluate(() => localStorage.setItem('ujiTanda', 'gagal'));
   await masuk(baru, DINAS);
   await baru.getByText('Pemeriksaan reCAPTCHA Gagal').waitFor();
+  await baru.context().close();
+});
+
+await uji('lupa password ditolak App Check: sebab reCAPTCHA dijelaskan', async () => {
+  const baru = await perangkat();
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+  await baru.context().route('**/kirimKodeReset', (rt) => (rt.request().method() === 'OPTIONS' ? rt.fulfill({ status: 204, headers: cors })
+    : rt.fulfill({ status: 401, headers: cors, contentType: 'application/json', body: '{"error":{"message":"Unauthenticated","status":"UNAUTHENTICATED"}}' })));
+  await baru.goto(DASAR + '/');
+  await baru.evaluate(() => localStorage.setItem('ujiTanda', 'gagal'));
+  const pesan = await baru.evaluate(async () => { const m = await import('/js/sync.js'); await m.muat(); return m.lupaPassword('a@b.co').then(() => 'diterima', (e) => m.pesanGalat(e)); });
+  pastikan(/reCAPTCHA gagal/.test(pesan), pesan);
   await baru.context().close();
 });
 

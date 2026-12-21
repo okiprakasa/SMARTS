@@ -54,7 +54,9 @@ Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja ata
 1. **API key web** (Google Cloud Console › APIs & Services › Credentials): hanya untuk referrer `https://okiprakasa.github.io/*` dan `https://sounding-calculator-pwa.firebaseapp.com/*`. Sudah berlaku untuk Authentication sejak 21 Desember 2026. SMARTS tidak memakai Google Maps; jangan tambahkan API Maps ke key ini.
 2. **App Check (reCAPTCHA Enterprise):** dipasang di aplikasi sejak v3.14.0 (`js/appcheck.js`), tetapi **belum diwajibkan**. Sebelum menekan *Enforce*:
    - pantau Firebase Console › App Check › APIs selama 1–2 minggu sampai hampir semua permintaan *verified* (versi lama aplikasi dan jaringan yang memblokir reCAPTCHA tercatat *unverified*);
-   - Firestore diwajibkan di Console; Cloud Functions lewat opsi `enforceAppCheck: true` di `functions/index.js` lalu deploy.
+   - Firestore diwajibkan di Console, lebih dulu.
+   - Cloud Functions menyusul setelah Firestore lancar: ubah `WAJIB_APP_CHECK` menjadi `true` di `functions/index.js`, lalu `firebase deploy --only functions`. Selama `false`, fungsi hanya mencatat. Pantau di Logs Explorer dengan `jsonPayload.message="App Check"`; tambahkan `jsonPayload.tanda="tidak"` untuk melihat yang tanpa tanda sah. Membatalkan: kembalikan ke `false` dan deploy lagi.
+   - `kirimMasukan` (Lapor Bug) sengaja tidak pernah diwajibkan, agar pengguna yang reCAPTCHA-nya gagal tetap bisa melapor.
    Pengguna yang reCAPTCHA-nya diblokir tetap bisa memakai data di perangkat (status **Tertahan**, sejak v3.15.0); versi lama menampilkan "Akses ditolak server".
    reCAPTCHA memberi nilai: pengguna asli pun kadang ditolak ("App attestation failed"), dan SDK baru mencoba lagi setelah aplikasi dibuka ulang. Browser otomatis (headless) wajar ditolak.
    Bila banyak pengguna gagal sinkron setelahnya, batalkan *Enforce* (berlaku dalam beberapa menit).

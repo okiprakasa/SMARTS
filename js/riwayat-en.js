@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.15.1': [
+    "Verification code and forgot password: if the server refuses because the reCAPTCHA check failed, the app now explains why and what to do. Bug reports can still be sent in that case.",
+  ],
   '3.15.0': [
     "If the server refuses because the reCAPTCHA check failed (for example, blocked by the network), the app can still be used with the data on the device. The sync status shows On hold, and all changes are sent automatically once the check succeeds.",
   ],

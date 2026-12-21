@@ -251,6 +251,8 @@ export const KAMUS = [
   ["Server belum bisa memastikan aplikasi ini asli karena reCAPTCHA Google tidak dapat dijangkau.", "The server cannot confirm this app is genuine because Google reCAPTCHA cannot be reached.", "由于无法连接 Google reCAPTCHA，服务器无法确认本应用是否真实。"],
   ["Coba jaringan lain, misalnya data seluler, atau matikan VPN dan pemblokir iklan. Lalu ketuk Coba lagi.", "Try another network, such as mobile data, or turn off your VPN and ad blocker. Then tap Try again.", "请尝试其他网络（如移动数据），或关闭 VPN 和广告拦截器，然后点按“重试”。"],
   ["Pemeriksaan reCAPTCHA gagal. Coba jaringan lain atau matikan pemblokir iklan, lalu coba lagi.", "The reCAPTCHA check failed. Try another network or turn off your ad blocker, then try again.", "reCAPTCHA 检查失败。请尝试其他网络或关闭广告拦截器，然后重试。"],
+  ["Pemeriksaan reCAPTCHA gagal. Coba jaringan lain atau matikan pemblokir iklan, lalu buka ulang aplikasi.", "The reCAPTCHA check failed. Try another network or turn off your ad blocker, then reopen the app.", "reCAPTCHA 检查失败。请尝试其他网络或关闭广告拦截器，然后重新打开应用。"],
+  ["Server menolak permintaan ini. Buka ulang aplikasi, lalu coba lagi.", "The server refused this request. Reopen the app, then try again.", "服务器拒绝了此请求。请重新打开应用后重试。"],
   ["Online — tersambung ke internet.", "Online — connected to the internet.", "在线 — 已连接互联网。"],
   ["Ketuk untuk menyalin", "Tap to copy", "点按复制"],
   ["Kode cek {0} disalin", "Check code {0} copied", "核验码 {0} 已复制"],

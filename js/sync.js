@@ -13,7 +13,7 @@
 //                      users/{uid}/meta/perangkat_{id} = { j: JSON { n: nama, a: waktu login (detik) }, u: terakhir dibuka }
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { db, STORES, setKaitSinkron } from './db.js';
-import { CDN, pasangAppCheck, kepalaAppCheck } from './appcheck.js';
+import { CDN, pasangAppCheck, kepalaAppCheck, tandaAppCheck } from './appcheck.js';
 export { tandaAppCheck } from './appcheck.js';
 
 /** Kunci setelan yang ikut disinkronkan (sisanya khusus perangkat, mis. tema). */
@@ -257,6 +257,7 @@ export function pesanGalat(e) {
     'permission-denied': 'Akun belum diizinkan mengakses data.',
     'functions/not-found': 'Layanan kode verifikasi belum dipasang di server.',
     'functions/internal': 'Layanan kode verifikasi belum aktif atau sedang gangguan. Coba lagi nanti.',
+    'functions/unauthenticated': 'Server menolak permintaan ini. Buka ulang aplikasi, lalu coba lagi.',
     'functions/unavailable': 'Server tidak dapat dihubungi. Periksa koneksi lalu coba lagi.',
     'functions/deadline-exceeded': 'Server terlalu lama menjawab. Coba lagi.',
     unavailable: 'Server tidak dapat dihubungi. Data tetap tersimpan di perangkat.',
@@ -264,7 +265,7 @@ export function pesanGalat(e) {
   if (c === 'permission-denied' && modeLokal) return 'Server menolak karena pemeriksaan reCAPTCHA gagal. Coba jaringan lain, lalu ulangi.';
   // galat Cloud Functions membawa pesan Indonesia dari server; pesan umum hanya bila server tidak memberi pesan
   // (galat jaringan/CORS, mis. fungsi belum terpasang, hanya membawa kodenya: "internal [0]")
-  if (c.startsWith('functions/') && e?.message && !e.message.startsWith(c.slice(10))) return e.message;
+  if (c.startsWith('functions/') && e?.message && !e.message.toLowerCase().startsWith(c.slice(10))) return e.message;
   return M[c] || e?.message || 'Terjadi kesalahan.';
 }
 
@@ -413,7 +414,13 @@ async function panggil(nama, data, { akun = 'aktif' } = {}) {
   }
   modFungsi ||= await import(CDN + 'firebase-functions.js');
   const f = modFungsi.httpsCallable(modFungsi.getFunctions(fb.auth.app, 'asia-southeast2'), nama, { timeout: 30000 });
-  return (await f(data)).data;
+  try { return (await f(data)).data; } catch (e) {
+    // penolakan App Check datang sebelum fungsi berjalan, jadi tanpa pesan Indonesia dari server
+    if (e?.code === 'functions/unauthenticated' && /^unauthenticated\b/i.test(e.message) && await tandaAppCheck() === 'gagal') {
+      throw Object.assign(new Error('Pemeriksaan reCAPTCHA gagal. Coba jaringan lain atau matikan pemblokir iklan, lalu buka ulang aplikasi.'), { code: e.code });
+    }
+    throw e;
+  }
 }
 
 /**

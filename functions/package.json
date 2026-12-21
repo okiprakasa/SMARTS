@@ -4,7 +4,7 @@
   "description": "Cloud Functions SMARTS: verifikasi email dinas dengan kode 6 angka",
   "main": "index.js",
   "scripts": {
-    "test": "node uji.js"
+    "test": "node uji.js && node uji-appcheck.js"
   },
   "engines": {
     "node": "22"

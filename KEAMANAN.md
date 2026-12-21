@@ -18,7 +18,7 @@ Ringkasan apa yang dilindungi, di mana pemeriksaannya dilakukan, dan batasannya.
 | Identitas | Nama & NIP ditulis sekali, tidak bisa diubah | `firestore.rules` |
 | QR verifikasi | Kode acak 10 huruf; isi dokumen tidak bisa diubah/dihapus; penerbit hanya bisa menandai `diubah`/`dibatalkan` | `firestore.rules` |
 | Nomor BA | Nomor hanya naik satu per satu, tercatat penerbitnya, tidak bisa dihapus atau dipakai ulang | `firestore.rules` |
-| Halaman | CSP ketat (skrip hanya dari situs sendiri & SDK Firebase), tidak bisa dibingkai situs lain, `referrer` dibatasi | `index.html`, `lihat.html`, `js/awal.js` |
+| Halaman | CSP ketat (skrip hanya dari situs sendiri, SDK Firebase, login Google, & reCAPTCHA), tidak bisa dibingkai situs lain, `referrer` dibatasi | `index.html`, `lihat.html`, `js/awal.js` |
 
 ## PIN Laporan BA dan sidik jari
 
@@ -51,8 +51,11 @@ Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja ata
 
 ## Saran pengaturan di Console (sekali saja)
 
-1. **Google Cloud Console › APIs & Services › Credentials:** batasi API key web hanya untuk referrer `okiprakasa.github.io/*` dan `sounding-calculator-pwa.firebaseapp.com/*`.
-2. **Firebase App Check (reCAPTCHA Enterprise):** aktifkan untuk Firestore dan Cloud Functions agar hanya aplikasi SMARTS yang bisa memanggilnya.
+1. **API key web** (Google Cloud Console › APIs & Services › Credentials): hanya untuk referrer `https://okiprakasa.github.io/*` dan `https://sounding-calculator-pwa.firebaseapp.com/*`. Sudah berlaku untuk Authentication sejak 21 Desember 2026. SMARTS tidak memakai Google Maps; jangan tambahkan API Maps ke key ini.
+2. **App Check (reCAPTCHA Enterprise):** dipasang di aplikasi sejak v3.14.0 (`js/appcheck.js`), tetapi **belum diwajibkan**. Sebelum menekan *Enforce*:
+   - pantau Firebase Console › App Check › APIs selama 1–2 minggu sampai hampir semua permintaan *verified* (versi lama aplikasi dan jaringan yang memblokir reCAPTCHA tercatat *unverified*);
+   - Firestore diwajibkan di Console; Cloud Functions lewat opsi `enforceAppCheck: true` di `functions/index.js` lalu deploy.
+   Bila pengguna gagal sinkron setelahnya, batalkan *Enforce* (berlaku dalam beberapa menit).
 3. **Budget Alert** di Google Cloud Billing, sebagai pengaman biaya di samping kuota harian di `functions/index.js`.
 
 ## Uji otomatis

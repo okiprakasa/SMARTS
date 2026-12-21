@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.14.0', tgl: '2026-12-21', poin: [
+    "Pemeriksaan keaslian aplikasi: permintaan ke server kini diberi tanda bahwa asalnya dari SMARTS yang asli, lewat Firebase App Check dan reCAPTCHA milik Google. Tujuannya mencegah bot dan penyalahgunaan server. Tidak ada yang perlu Anda lakukan, dan aplikasi tetap berjalan bila jaringan memblokir reCAPTCHA.",
+    "Kebijakan Privasi: ditambah penjelasan reCAPTCHA dan data yang dapat diproses Google. Persetujuan diminta satu kali lagi karena isinya berubah.",
+  ] },
   { v: '3.13.0', tgl: '2026-12-21', poin: [
     "Pulihkan cadangan lebih aman: isi file diperiksa dan diringkas dulu, lalu Anda memilih Gabungkan, Ganti semua, atau menutupnya tanpa perubahan. Sebelumnya tombol Batal justru menggabungkan data. Menggabungkan tidak lagi menimpa data yang lebih baru, dan bila pemulihan gagal di tengah jalan, data lama tetap utuh.",
     "Halaman login lebih cepat tampil: formulir langsung bisa diisi selagi layanan akun dimuat di belakangnya.",

@@ -1,6 +1,7 @@
 // Halaman laporan web yang dibuka dari QR Code Laporan Hitung (lihat.html#kode).
 import { bacaKode, dariJsonLaporan, dariJsonBa, tautanVerifikasi, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
+import { kepalaMandiri, htmlRecaptcha } from './appcheck.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile, namaBa } from './reports.js';
 import { hitung, DEFAULT_OPTS } from './calc.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
@@ -11,7 +12,7 @@ import { fmt, fmtRaw, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, form
 const isi = document.getElementById('isi');
 // pembaca dokumen (tanpa akun) juga bisa membaca batasan SMARTS; tertutup agar hasil cek tetap yang utama
 isi.insertAdjacentHTML('afterend', `<section class="lihat-legal" aria-label="Ketentuan dan disclaimer">${[['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()]]
-  .map(([j, h]) => `<details class="acc"><summary>${j}</summary><div class="acc-body">${h}</div></details>`).join('')}</section>`);
+  .map(([j, h]) => `<details class="acc"><summary>${j}</summary><div class="acc-body">${h}</div></details>`).join('')}${htmlRecaptcha()}</section>`);
 // Dibuka dari dalam aplikasi (bingkai di atas aplikasi): tombol atas jadi Kembali, dan pindah halaman tidak menambah
 // riwayat, agar Kembali langsung menutup bingkai tanpa memuat ulang aplikasi.
 const dalam = (() => { try { return window.parent !== window && window.parent.location.origin === location.origin; } catch { return false; } })();
@@ -211,8 +212,9 @@ async function ambilVerifikasi(kode) {
   if (!FIREBASE_CONFIG) throw Object.assign(new Error('Server verifikasi belum diatur'), { jenis: 'server' });
   const { projectId, apiKey } = FIREBASE_CONFIG;
   const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/verifikasi/${kode}?key=${apiKey}`;
+  const headers = await kepalaMandiri();
   let res;
-  try { res = await fetch(url, { cache: 'no-store' }); } catch { throw Object.assign(new Error('offline'), { jenis: 'jaringan' }); }
+  try { res = await fetch(url, { headers, cache: 'no-store' }); } catch { throw Object.assign(new Error('offline'), { jenis: 'jaringan' }); }
   if (res.status === 404) return null;
   if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { jenis: 'server' });
   const f = (await res.json()).fields || {};

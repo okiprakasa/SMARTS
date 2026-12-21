@@ -13,9 +13,8 @@
 //                      users/{uid}/meta/perangkat_{id} = { j: JSON { n: nama, a: waktu login (detik) }, u: terakhir dibuka }
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { db, STORES, setKaitSinkron } from './db.js';
+import { CDN, pasangAppCheck, kepalaAppCheck } from './appcheck.js';
 
-const VERSI_SDK = '13.5.1';
-const CDN = `https://www.gstatic.com/firebasejs/${VERSI_SDK}/`;
 /** Kunci setelan yang ikut disinkronkan (sisanya khusus perangkat, mis. tema). */
 export const KUNCI_SETELAN_SINKRON = ['profilId', 'opts', 'jenisBarangDiBa', 'counters', 'jenisBarang']; // jenisBarang: data master kecil, ikut setelan agar tidak perlu koleksi baru di Firebase
 
@@ -37,6 +36,7 @@ async function muatSdk() {
   ]).catch((e) => { throw Object.assign(new Error('SDK Firebase gagal dimuat', { cause: e }), { code: 'auth/network-request-failed' }); });
   // tanpa popupRedirectResolver di sini: skrip apis.google.com untuk login Google baru dimuat saat tombolnya diketuk
   const app = appM.initializeApp(FIREBASE_CONFIG);
+  await pasangAppCheck(app); // sebelum Auth & Firestore, agar permintaan pertamanya sudah bertanda
   const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] });
   auth.languageCode = 'id';
   // sisa keluar akun yang belum selesai dibersihkan: bila masih tertahan, sesi ini memakai memori saja
@@ -551,7 +551,7 @@ export async function ambilPin() {
   const u = wajibOnline();
   const minta = async () => {
     const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/users/${u.uid}/meta/pin`,
-      { headers: { Authorization: `Bearer ${await u.getIdToken()}` }, cache: 'no-store' });
+      { headers: { Authorization: `Bearer ${await u.getIdToken()}`, ...await kepalaAppCheck() }, cache: 'no-store' });
     if (r.status === 404) return null;
     if (!r.ok) throw Object.assign(new Error(`Server menolak (${r.status})`), { code: r.status === 403 ? 'permission-denied' : 'unavailable' });
     const j = (await r.json()).fields?.j?.stringValue;

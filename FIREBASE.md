@@ -131,7 +131,7 @@ Akun Umum boleh daftar dan masuk dengan Google; akun Pegawai tetap email dinas d
   (kunci di chip keamanan HP, `js/biometrik.js`). Tidak ada yang dikirim ke server; dicabut otomatis saat keluar dari akun.
 - **Content-Security-Policy** di `index.html` & `lihat.html` hanya mengizinkan kode aplikasi sendiri dan SDK Firebase; `index.html`
   juga mengizinkan alamat Cloud Functions (`asia-southeast2-sounding-calculator-pwa.cloudfunctions.net`) untuk kode verifikasi.
-  Bila menambah layanan lain (mis. reCAPTCHA), alamatnya harus ditambahkan di sana.
+  Alamat reCAPTCHA dan App Check juga diizinkan di keduanya. Bila menambah layanan lain, alamatnya harus ditambahkan di sana.
 - Setiap akses Firestore sekarang membaca `meta/sesi` (dihitung 1 baca per permintaan dari kuota 50.000/hari).
 
 ## Identitas akun (sejak v3.3.0)

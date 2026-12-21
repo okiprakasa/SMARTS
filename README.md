@@ -207,6 +207,7 @@ js/bahasa.js          terjemahan tampilan (teks di kode tetap Indonesia)
 js/kamus.js           kamus Indonesia – Inggris – Mandarin; teks baru di layar ditambahkan di sini
 js/tautan.js          kode verifikasi & tautan QR (cadangan offline: data dimampatkan ke dalam tautan)
 lihat.html, js/lihat.js  halaman verifikasi & laporan versi web yang dibuka dari QR
+js/appcheck.js        App Check/reCAPTCHA: tanda aplikasi asli (hanya di situs resmi; gagal = tetap jalan tanpa tanda) & versi SDK Firebase
 js/firebase-config.js konfigurasi Firebase (null = tanpa login)
 firestore.rules       aturan keamanan Firestore
 FIREBASE.md           langkah menyiapkan Firebase

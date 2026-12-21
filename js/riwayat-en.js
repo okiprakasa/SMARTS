@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.14.0': [
+    "App authenticity check: requests to the server are now marked as coming from the genuine SMARTS app, using Firebase App Check and reCAPTCHA by Google. This helps prevent bots and server abuse. You do not need to do anything, and the app keeps working if a network blocks reCAPTCHA.",
+    "Privacy Policy: added an explanation of reCAPTCHA and the data Google may process. Consent is requested once more because the content changed.",
+  ],
   '3.13.0': [
     "Restoring a backup is safer: the file is checked and summarised first, then you choose Merge, Replace all, or close it without any change. Previously the Cancel button merged the data instead. Merging no longer overwrites newer data, and if a restore fails midway, the old data stays intact.",
     "The sign-in page appears faster: the form can be filled in right away while the account service loads in the background.",

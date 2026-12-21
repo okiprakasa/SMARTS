@@ -2,6 +2,7 @@
 import * as sync from './sync.js';
 import { GOLONGAN, cekNip, esc, namaCase, nipSpasi, pangkatDari, titleCase, uid } from './util.js';
 import { db } from './db.js';
+import { htmlRecaptcha } from './appcheck.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import { BAHASA, bahasa } from './bahasa.js';
 import { cekPassword } from './sandi.js';
@@ -243,7 +244,7 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
   // satu kartu, baris atas-bawah: label utuh tanpa terpotong; baris Pasang hilang bila tak bisa dipasang
   pasangHandlerInstall($('.login-cek'), () => { if (!bisaPasang()) $('.login-cek [data-inst]')?.remove(); });
   main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">
-      <span>Versi ${APP_VERSION}</span></footer>`);
+      <span>Versi ${APP_VERSION}</span>${htmlRecaptcha()}</footer>`);
   pramuatBahasa($('#pilihBahasa'));
   $('#pilihBahasa').onchange = async (e) => {
     const v = e.target.value;

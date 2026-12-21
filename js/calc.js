@@ -17,6 +17,10 @@
 //   9. KGM        = Massa × 1000                    (bilangan bulat)
 //
 // Setiap pembulatan dilakukan SEKALI pada digit tujuan (tanpa pembulatan bertingkat).
+//
+// Tangki kapal (objek: 'kapal'; air ballast, bahan bakar, muatan): tinggi terkoreksi = tinggi rata-rata + koreksi trim/list
+// dari tabel kapal (boleh negatif, kosong = 0). Tanpa meja ukur dan tanpa koreksi muai dinding (faktor 1), karena tabel
+// sounding kapal tidak memuatnya. Tahap lain sama.
 
 import { round, isNum } from './util.js';
 
@@ -52,7 +56,7 @@ export function infoTabel(tinggiTerkoreksiMm) {
 /**
  * Hitung satu sounding.
  * @param {object} i input: metode, tinggi[3], suhu[3], suhuKalibrasi, tinggiMeja, muai,
- *                  v1, v2 (interpolasi), vFraksi (fraksi), density
+ *                  v1, v2 (interpolasi), vFraksi (fraksi), density; objek 'kapal' + koreksiTrim (mm) untuk tangki kapal
  */
 export function hitung(i, opts = {}) {
   const o = { ...DEFAULT_OPTS, ...opts };
@@ -60,6 +64,9 @@ export function hitung(i, opts = {}) {
   const warn = [];
   const r = { ok: false, err, warn };
 
+  const kapal = i.objek === 'kapal';
+  if (kapal) i = { ...i, tinggiMeja: 0, muai: 0, suhuKalibrasi: 0 }; // tidak dipakai untuk kapal: tanpa pengaruh pada hasil
+  const koreksiTrim = kapal && isNum(i.koreksiTrim) ? i.koreksiTrim : 0;
   const tinggi = (i.tinggi || []).filter(isNum);
   const suhu = (i.suhu || []).filter(isNum);
 
@@ -95,8 +102,10 @@ export function hitung(i, opts = {}) {
   else if (i.density < 0.5 || i.density > 2) warn.push('Density tidak lazim (umumnya 0,5–2,0 MT/KL). Pastikan satuannya MT/KL (= kg/L).');
 
   if (isNum(r.tinggiRata) && isNum(i.tinggiMeja)) {
-    r.tinggiTerkoreksiMm = round(r.tinggiRata + i.tinggiMeja, 3);
+    r.tinggiTerkoreksiMm = round(r.tinggiRata + i.tinggiMeja + koreksiTrim, 3);
     r.tinggiTerkoreksiM = round(r.tinggiTerkoreksiMm / 1000, 3);
+    if (r.tinggiTerkoreksiMm < 0) err.push('Tinggi terkoreksi negatif. Periksa koreksi trim/list.');
+    if (kapal && Math.abs(koreksiTrim) > 1000) warn.push('Koreksi trim/list lebih dari 1.000 mm tidak lazim. Pastikan satuannya milimeter.');
     r.tabel = infoTabel(r.tinggiTerkoreksiMm);
   }
 
@@ -127,7 +136,7 @@ export function hitung(i, opts = {}) {
         r.vApp = round(r.vMid, o.desVolume);
       }
     }
-    periksaTabel(i, r, warn);
+    if (!kapal) periksaTabel(i, r, warn); // bentuk tangki kapal tidak tegak lurus: volumenya tidak sebanding dengan tinggi
   }
 
   if (isNum(r.suhuRata) && isNum(i.suhuKalibrasi) && isNum(i.muai)) {

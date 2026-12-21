@@ -1,7 +1,7 @@
 // SMARTS (Sounding Mobile Apps Report & Sampling) PWA — antarmuka utama.
 import { db, mintaPersisten, STORES, setPencatat } from './db.js';
 import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, gabungKantor, namaUnit } from './seed.js';
-import { svgTangki, panelTabel, tandaViz, catatanViz } from './viz.js';
+import { svgTangki, panelTabel, tandaViz, catatanViz, catatanVizKapal } from './viz.js';
 import { pasangPembacaAngka } from './angka.js';
 import { bacaTabel, barisDariSounding, pelajari } from './tabel.js';
 import { bukaIstilah, htmlTerkait, tandaiIstilah } from './istilah.js';
@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.11.1';
+export const APP_VERSION = '3.12.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -547,6 +547,7 @@ function newCalc(keep = {}) {
     metode: 'interpolasi', t: ['', '', ''], s: ['', '', ''],
     suhuKalibrasi: '', tinggiMeja: '', muai: '', v1: '', v2: '', vFraksi: '', density: '',
     densAsal: 'cairan', rhoLab: '', suhuLab: '', koefDens: '0,00068', // 'lab': density dihitung dari suhu lain
+    objek: 'darat', koreksiTrim: '', namaKapal: '', isiTangki: '', // objek 'kapal': tangki ballast/bahan bakar/muatan kapal
     tangkiId: '', noTangki: '', lokasi: '', waktu: nowLocalIso(), tz: tzDefault(),
     pegawaiId: S.settings.profilId || '', penggunaJasaId: '', cuaca: '', catatan: '',
     ...keep,
@@ -570,6 +571,8 @@ export function calcInput(c, opts = S.settings.opts) {
     suhuKalibrasi: parseNum(c.suhuKalibrasi), tinggiMeja: parseNum(c.tinggiMeja), muai: parseNum(c.muai),
     v1: parseNum(c.v1), v2: parseNum(c.v2), vFraksi: parseNum(c.vFraksi), density: parseNum(c.density),
   };
+  // hanya ditulis untuk kapal, agar data & sidik QR tangki darat yang lama tidak berubah
+  if (c.objek === 'kapal') Object.assign(i, { objek: 'kapal', suhuKalibrasi: NaN, tinggiMeja: NaN, muai: NaN, koreksiTrim: parseNum(c.koreksiTrim) });
   // density dari suhu lain dikoreksi ke suhu cairan rata-rata yang dipakai perhitungan
   if (c.densAsal === 'lab') i.density = koreksiDensity(parseNum(c.rhoLab), parseNum(c.suhuLab), hitung(i, opts).suhuRata, parseNum(c.koefDens));
   return i;
@@ -586,8 +589,33 @@ function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal', k
     ${hint || baca ? `<span class="hint${baca ? ' baca' : ''}" id="hint-${k}">${hint}</span>` : ''}${bantu}</div>`;
 }
 
+/** Isi langkah 2: tangki darat (data tetap dari dokumen tabel) atau tangki kapal (koreksi trim/list dari tabel kapal). */
+function htmlDataTangki(c, tangkiOpts) {
+  const kapal = c.objek === 'kapal';
+  const seg = `<div class="seg seg-objek" id="segObjek" role="radiogroup" aria-label="Jenis tangki">
+        <button type="button" role="radio" aria-checked="${!kapal}" data-o="darat" class="${kapal ? '' : 'active'}">Tangki darat</button>
+        <button type="button" role="radio" aria-checked="${kapal}" data-o="kapal" class="${kapal ? 'active' : ''}">Tangki kapal</button></div>`;
+  if (kapal) {
+    return `${seg}<p class="tiny muted petunjuk" style="margin:0 2px 12px">Untuk air ballast, bahan bakar, atau muatan kapal. Yang diukur <b>tinggi cairan</b> (sounding), bukan ruang kosong (ullage).</p>
+      <div class="grid">${numField('Koreksi Trim / List', 'koreksiTrim', c.koreksiTrim, 'mm', { ph: 'Cth: -12', baca: true })}
+        <button type="button" class="btn sm ghost" id="btnTanda" style="justify-self:start">± Ubah tanda plus/minus</button></div>`;
+  }
+  const pilih = umum() || c.contoh ? '' : `<div class="field" style="margin-bottom:12px"><label for="selTangki">Isi dari tangki tersimpan</label>
+        <div class="pilih-tambah">${S.tangki.length ? `<select id="selTangki" class="input"><option value="">— Pilih tangki (opsional) —</option>${tangkiOpts}</select>` : '<span class="hint">Belum ada tangki tersimpan.</span>'}
+          <button type="button" class="btn sm ghost" id="btnTangkiBaru">${I.plus} Tangki baru</button></div></div>`;
+  return `${seg}${pilih}
+      <div class="grid g2 sejajar">
+        ${numField('Suhu Kalibrasi', 'suhuKalibrasi', c.suhuKalibrasi, '°C', { ph: CONTOH.suhuKalibrasi, baca: true })}
+        ${numField('Tinggi Meja Ukur', 'tinggiMeja', c.tinggiMeja, 'mm', { ph: CONTOH.tinggiMeja, baca: true })}
+      </div>
+      <div class="grid" style="margin-top:12px">
+        ${numField('Koefisien Muai Tangki', 'muai', c.muai, 'per °C', { ph: CONTOH.muai, baca: true })}
+      </div>`;
+}
+
 function renderHitung() {
   const c = S.calc;
+  const kapal = c.objek === 'kapal';
   // bilah atas cukup status & tema (sama dengan menu lain) agar judul tidak terpotong; Panduan & Kosongkan ada di baris Tampilan ringkas
   setTopbar(S.editId ? 'Edit Sounding' : 'Kalkulator Sounding', 'Hitung barang curah dalam tangki');
   const tangkiOpts = S.tangki.map((t) => opt(t.id, `${t.nomor} — ${byId(S.perusahaan, t.perusahaanId)?.nama || 'tanpa perusahaan'}`, c.tangkiId)).join('');
@@ -634,22 +662,14 @@ function renderHitung() {
 
     <div class="card k-alat langkah" data-l="2">
       <div class="card-title lk-kepala" role="button" tabindex="0" aria-expanded="true"><h3><i class="ik">${I.tank}</i><span class="judul-langkah"><small>Langkah 2 dari 4</small><span>Data Tangki</span><em class="lk-ringkas" id="lkRingkas2" data-tetap></em></span></h3><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
-      ${S.tangki.length && !c.contoh ? `<div class="field" style="margin-bottom:12px"><label for="selTangki">Isi dari tangki tersimpan</label>
-        <select id="selTangki" class="input"><option value="">— Pilih tangki (opsional) —</option>${tangkiOpts}</select></div>` : ''}
-      <div class="grid g2 sejajar">
-        ${numField('Suhu Kalibrasi', 'suhuKalibrasi', c.suhuKalibrasi, '°C', { ph: CONTOH.suhuKalibrasi, baca: true })}
-        ${numField('Tinggi Meja Ukur', 'tinggiMeja', c.tinggiMeja, 'mm', { ph: CONTOH.tinggiMeja, baca: true })}
-      </div>
-      <div class="grid" style="margin-top:12px">
-        ${numField('Koefisien Muai Tangki', 'muai', c.muai, 'per °C', { ph: CONTOH.muai, baca: true })}
-      </div>
+      ${htmlDataTangki(c, tangkiOpts)}
     </div>
 
     <div class="card k-barang langkah" data-l="3">
       <div class="card-title lk-kepala" role="button" tabindex="0" aria-expanded="true"><h3><i class="ik">${I.tinggi}</i><span class="judul-langkah"><small>Langkah 3 dari 4</small><span>Data Tabel Kalibrasi</span><em class="lk-ringkas" id="lkRingkas3" data-tetap></em></span></h3><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <details class="viz-lipat" id="vizLipat" ${localStorage.getItem('vizBuka') === '1' ? 'open' : ''}><summary>${I.tinggi}<span>Baris mana yang dibaca di tabel?</span><b class="num" id="vizRingkas" data-tetap></b></summary>
-      <div class="viz" id="viz"><div class="viz-tanda" id="vizTanda"></div><div class="viz-pic" id="vizSvg"></div><div class="viz-side" id="vizSide"></div></div>
-      <p class="viz-cap petunjuk">${catatanViz}</p></details>
+      <div class="viz${kapal ? ' viz-kapal' : ''}" id="viz"><div class="viz-tanda" id="vizTanda"></div><div class="viz-pic" id="vizSvg"></div><div class="viz-side" id="vizSide"></div></div>
+      <p class="viz-cap petunjuk">${kapal ? catatanVizKapal : catatanViz}</p></details>
       <div class="metode-blok">
         <div class="lap-judul" id="judulMetode">${I.table}Metode Tabel${tombolBantu('metode')}</div>
         <div class="seg" id="segMetode" role="radiogroup" aria-labelledby="judulMetode">
@@ -684,7 +704,7 @@ function renderHitung() {
           ${numField('Koefisien', 'koefDens', c.koefDens, 'per °C', { ph: '0,00068', hint: 'Nilai umum minyak nabati. Ganti bila barangnya lain.' })}</details>
         <div class="dens-alur" id="densAlur" aria-live="polite"></div>
       </div>
-      ${S.jenisBarang.some((j) => isNum(parseNum(j.densMin))) ? `<div class="dens-banding" id="densBanding">
+      ${!kapal && S.jenisBarang.some((j) => isNum(parseNum(j.densMin))) ? `<div class="dens-banding" id="densBanding">
         <div class="db-kepala"><b>Bandingkan dengan</b><span class="tiny muted petunjuk">hanya pembanding, tidak mengubah hitungan</span></div>
         <div class="db-pilih" role="radiogroup">${S.jenisBarang.filter((j) => isNum(parseNum(j.densMin))).map((j) => `<button type="button" role="radio" data-j="${j.id}" data-tetap>${esc(j.nama)}</button>`).join('')}</div>
         <div class="db-hasil" id="densBandingHasil" aria-live="polite"></div></div>` : ''}
@@ -779,6 +799,25 @@ function renderHitung() {
     animasiMasuk($(b.dataset.d === 'lab' ? '#densLab' : '#densCairan'), b.dataset.d === 'lab' ? 1 : -1);
   };
   $('#selTangki')?.addEventListener('change', (e) => isiDariTangki(e.target.value));
+  $('#btnTangkiBaru')?.addEventListener('click', () => {
+    const { suhuKalibrasi, tinggiMeja, muai, metode } = S.calc;
+    formMaster('tangki', null, (t) => isiDariTangki(t.id), { suhuKalibrasi, tinggiMeja, muai, metode });
+  });
+  $('#segObjek').onclick = (e) => {
+    const o = e.target.closest('button[data-o]')?.dataset.o;
+    if (!o || o === S.calc.objek) return;
+    // tabel, nomor, dan lokasi tangki darat tidak berlaku untuk kapal (dan sebaliknya); bacaan tinggi & suhu tetap
+    Object.assign(S.calc, { objek: o, tangkiId: '', noTangki: '', lokasi: '', v1: '', v2: '', vFraksi: '', otomatis: {} });
+    saveDraft(); renderHitung();
+  };
+  // papan angka HP sering tanpa tombol minus
+  $('#btnTanda')?.addEventListener('click', () => {
+    const inp = $('#f-koreksiTrim');
+    const v = inp.value.trim();
+    inp.value = v.startsWith('-') ? v.slice(1) : `-${v}`;
+    S.calc.koreksiTrim = inp.value;
+    saveDraft(); updateCalc(); inp.focus();
+  });
   $('#densBanding')?.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-j]');
     if (!b) return;
@@ -878,7 +917,7 @@ function tulisRincianBulat(r = lastCalc) {
 
 // ------------------------------------------------------------------ bantuan petugas baru
 /** Langkah (1–4) tempat sebuah kolom Kalkulator berada. */
-const langkahKolom = (k) => (/^[ts]\./.test(k) ? 1 : ['suhuKalibrasi', 'tinggiMeja', 'muai'].includes(k) ? 2 : ['v1', 'v2', 'vFraksi'].includes(k) ? 3 : 4);
+const langkahKolom = (k) => (/^[ts]\./.test(k) ? 1 : ['suhuKalibrasi', 'tinggiMeja', 'muai', 'koreksiTrim'].includes(k) ? 2 : ['v1', 'v2', 'vFraksi'].includes(k) ? 3 : 4);
 /** Semua langkah terbuka sejak awal; petugas boleh menciutkan langkah mana saja jadi satu baris ringkasan. */
 const langkahTerbuka = (n) => !S.langkahTutup?.has(n);
 function aturLangkah(n, buka, animasi = true) {
@@ -898,13 +937,16 @@ function keKolom(k) {
   inp?.focus({ preventScroll: true });
   inp?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
+/** Koreksi trim/list boleh kosong (dianggap 0), tetapi bila diisi harus angka. */
+const trimKeliru = (c) => c.objek === 'kapal' && String(c.koreksiTrim).trim() !== '' && !isNum(parseNum(c.koreksiTrim));
 /** Kolom pertama yang masih kosong atau bukan angka, sesuai urutan kerja di lapangan. */
 function kolomBerikut(semua = false) {
   const c = S.calc;
   const tb = lastCalc?.tabel;
   const fraksi = c.metode === 'fraksi';
   const urut = [['t.0', 'tinggi simplo'], ['t.1', 'tinggi duplo'], ['t.2', 'tinggi triplo'], ['s.0', 'suhu atas'], ['s.1', 'suhu tengah'], ['s.2', 'suhu bawah'],
-    ['suhuKalibrasi', 'suhu kalibrasi'], ['tinggiMeja', 'tinggi meja ukur'], ['muai', 'koefisien muai'],
+    ...(c.objek === 'kapal' ? (trimKeliru(c) ? [['koreksiTrim', 'koreksi trim/list']] : [])
+      : [['suhuKalibrasi', 'suhu kalibrasi'], ['tinggiMeja', 'tinggi meja ukur'], ['muai', 'koefisien muai']]),
     ['v1', tb ? `tabel baris ${fmt(tb.cmM, 2)} m` : 'tabel kalibrasi'],
     ...(fraksi ? (tb?.sisaMm === 0 ? [] : [['vFraksi', tb ? `tabel fraksi ${fmtRaw(tb.sisaMm)} mm` : 'tabel fraksi']]) : [['v2', tb ? `tabel baris ${fmt(tb.nextCmM, 2)} m` : 'tabel berikutnya']]),
     ...(c.densAsal === 'lab' ? [['rhoLab', 'density laboratorium'], ['suhuLab', 'suhu pengujian'], ['koefDens', 'perubahan density per °C']] : [['density', 'density']])];
@@ -975,6 +1017,7 @@ function langkahSetelahSimpan(rec) {
     body: `<div class="alert ok" style="margin:0 0 12px"><span>Tangki <b>${esc(rec.noTangki)}</b>: <b>${kgm(rec.hasil.massaMT)} KGM</b></span></div>
       ${awal ? `<p style="margin:0 0 6px">Sounding sebelumnya pada tangki ini (${esc(waktuPendek(awal.waktu, awal.tz))}) berisi ${kgm(awal.hasil.massaMT)} KGM.</p>
         <p style="margin:0">Bila itu <b>sounding awal</b> dan yang baru ini <b>sounding akhir</b>, barang yang keluar <b>${kgm(hasilPasangan(awal.hasil.massaMT, rec.hasil.massaMT))} KGM</b>. Anda bisa langsung membuat Laporan BA.</p>`
+        : rec.input.objek === 'kapal' ? '<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li><li>Lanjutkan ke tangki kapal berikutnya. Nama kapal, isi tangki, dan lokasinya sudah terisi.</li></ol><p class="small muted" style="margin:8px 0 0">Sounding tangki kapal tidak dipakai di Laporan BA.</p>'
         : `<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li>
           <li>Setelah pemuatan selesai, ukur lagi tangki ini sebagai <b>sounding akhir</b>. Data tangkinya sudah terisi di tab Hitung.</li><li>Buat Laporan BA dari pasangan sounding awal dan akhir.</li></ol>`}
       <p class="tiny muted" style="margin:12px 0 0">Petunjuk ini bisa dimatikan di Setelan › Tampilan.</p>`,
@@ -993,7 +1036,7 @@ function tulisRingkasLangkah(c, r, inp) {
   const ada = (v) => isNum(v);
   const teks = {
     1: [ada(r.tinggiRata) ? `${fmt(r.tinggiRata, 0)} mm` : '', ada(r.suhuRata) ? `${fmtRaw(round(r.suhuRata, 2))} °C` : ''],
-    2: [tk ? tr(`Tangki ${tk.nomor}`) : '', ada(inp.suhuKalibrasi) ? `${fmtRaw(inp.suhuKalibrasi)} °C` : '', ada(inp.tinggiMeja) ? tr(`meja ${fmtRaw(inp.tinggiMeja)} mm`) : ''],
+    2: c.objek === 'kapal' ? [tr('Tangki kapal'), isNum(inp.koreksiTrim) ? tr(`trim/list ${fmtRaw(inp.koreksiTrim)} mm`) : ''] : [tk ? tr(`Tangki ${tk.nomor}`) : '', ada(inp.suhuKalibrasi) ? `${fmtRaw(inp.suhuKalibrasi)} °C` : '', ada(inp.tinggiMeja) ? tr(`meja ${fmtRaw(inp.tinggiMeja)} mm`) : ''],
     3: [ada(inp.v1) ? `${fmt(inp.v1, 0, true)} L` : '', c.metode === 'fraksi' ? (ada(r.vFraksi) ? `+ ${fmt(r.vFraksi, 1, true)} L` : '') : (ada(inp.v2) ? `${fmt(inp.v2, 0, true)} L` : '')],
     4: [inp.density > 0 ? `${fmt(inp.density, 4)} MT/KL` : ''],
   };
@@ -1070,10 +1113,7 @@ function isiDariTangki(id) {
 }
 
 let lastCalc = null;
-/** Keterangan di bawah kolom yang rawan salah arti: sebelum diisi menjelaskan maksudnya, sesudahnya membacakan ulang angkanya. */
-function tulisBacaan(c, inp, r) {
-  const tulis = (k, teks, awas = false) => { const el = document.getElementById(`hint-${k}`); el.textContent = teks; el.classList.toggle('awas', awas); };
-  const suhu = isNum(r.suhuRata) ? `${fmt(r.suhuRata, S.settings.opts.desSuhu)} °C` : '';
+function tulisBacaanDarat(inp, r, tulis) {
   const sk = inp.suhuKalibrasi;
   if (isNum(sk) && sk === r.suhuRata) tulis('suhuKalibrasi', 'Sama dengan suhu cairan. Pastikan diambil dari dokumen tabel.', true);
   else tulis('suhuKalibrasi', 'Dari dokumen tabel, bukan suhu cairan');
@@ -1082,6 +1122,17 @@ function tulisBacaan(c, inp, r) {
   else tulis('tinggiMeja', `= ${fmtRaw(round(mj / 10, 2))} cm${mj > 0 && mj < 5 ? '. Pastikan satuannya mm.' : ''}`, mj > 0 && mj < 5);
   if (!isNum(inp.muai)) tulis('muai', 'Salin dari dokumen tabel, hitung jumlah nolnya');
   else if (isNum(r.faktorKoreksiRaw)) { const p = round((r.faktorKoreksiRaw - 1) * 100, 3); tulis('muai', `Volume dikoreksi ${p > 0 ? '+' : ''}${fmt(p, 3)}%`, Math.abs(p) > 0.5); } else tulis('muai', '');
+}
+/** Keterangan di bawah kolom yang rawan salah arti: sebelum diisi menjelaskan maksudnya, sesudahnya membacakan ulang angkanya. */
+function tulisBacaan(c, inp, r) {
+  const tulis = (k, teks, awas = false) => { const el = document.getElementById(`hint-${k}`); el.textContent = teks; el.classList.toggle('awas', awas); };
+  const suhu = isNum(r.suhuRata) ? `${fmt(r.suhuRata, S.settings.opts.desSuhu)} °C` : '';
+  const kapal = c.objek === 'kapal';
+  if (kapal) {
+    const kt = inp.koreksiTrim;
+    if (trimKeliru(c)) tulis('koreksiTrim', 'Isi dengan angka, atau kosongkan', true);
+    else tulis('koreksiTrim', !isNum(kt) || kt === 0 ? 'Kosongkan bila kapal rata (even keel) atau tabelnya sudah dibaca pada trim ini' : kt > 0 ? `Tinggi cairan ditambah ${fmtRaw(kt)} mm` : `Tinggi cairan dikurangi ${fmtRaw(-kt)} mm`);
+  } else tulisBacaanDarat(inp, r, tulis);
   const tk = !c.contoh && byId(S.tangki, c.tangkiId);
   const tb = r.tabel;
   const simpan = tk && tb ? { v1: bacaTabel(tk.tabel).get(Math.round(tb.cmMm / 10)), v2: bacaTabel(tk.tabel).get(Math.round(tb.cmMm / 10) + 1), vFraksi: bacaTabel(tk.fraksi).get(tb.sisaMm) } : {};
@@ -1099,7 +1150,8 @@ function tulisBacaan(c, inp, r) {
   $('#densSuhu').textContent = suhu ? `${suhu}, langsung dipakai` : 'Sama dengan suhu di langkah 1';
   // salah memakai density 15 °C adalah kekeliruan paling umum: tunjukkan besarnya (koefisien minyak nabati)
   const lebih = isNum(r.suhuRata) && inp.density > 0 ? round((0.00068 * (r.suhuRata - 15)) / inp.density * 100, 1) : NaN;
-  if (!lab) tulis('density', lebih >= 0.5 ? `Pastikan angkanya pada ${suhu}. Bila ternyata pada 15 °C, beratnya kelebihan sekitar ${fmt(lebih, 1)}%.` : suhu ? `Harus density pada ${suhu}, bukan pada 15 °C` : 'Harus density pada suhu cairan, bukan pada 15 °C');
+  if (!lab && kapal) tulis('density', isNum(inp.density) ? (suhu ? `Harus density pada ${suhu}, bukan pada 15 °C` : 'Harus density pada suhu cairan, bukan pada 15 °C') : 'Air laut umumnya sekitar 1,025. Bahan bakar: lihat nota bunker (BDN) atau hasil lab.');
+  else if (!lab) tulis('density', lebih >= 0.5 ? `Pastikan angkanya pada ${suhu}. Bila ternyata pada 15 °C, beratnya kelebihan sekitar ${fmt(lebih, 1)}%.` : suhu ? `Harus density pada ${suhu}, bukan pada 15 °C` : 'Harus density pada suhu cairan, bukan pada 15 °C');
   tulisBanding(c, r, inp);
   tulisRingkasLangkah(c, r, inp);
   const titik = (nilai, ket, kelas = '') => `<div class="${kelas}"><b class="num" data-tetap>${nilai}</b><span>${ket}</span></div>`;
@@ -1111,8 +1163,10 @@ function updateCalc() {
   const inp = calcInput(c);
   let r = hitung(inp, S.settings.opts);
   if (isiDariTabel(c, r.tabel)) { saveDraft(); return updateCalc(); } // V1/V2/fraksi baru terisi dari tabel tangki: hitung ulang
+  if (trimKeliru(c)) { r.ok = false; r.err.push('Koreksi trim/list bukan angka'); }
   lastCalc = r;
-  for (const [k, v, u] of [...c.t.map((x, i) => [['Simplo', 'Duplo', 'Triplo'][i], x, 'mm']), ['Tinggi meja ukur', c.tinggiMeja, 'mm'], ['Tabel kalibrasi', c.v1, 'L'],
+  const kapal = c.objek === 'kapal';
+  for (const [k, v, u] of [...c.t.map((x, i) => [['Simplo', 'Duplo', 'Triplo'][i], x, 'mm']), kapal ? ['Koreksi trim/list', c.koreksiTrim, 'mm'] : ['Tinggi meja ukur', c.tinggiMeja, 'mm'], ['Tabel kalibrasi', c.v1, 'L'],
     ...(c.metode === 'fraksi' ? [['Tabel fraksi', c.vFraksi, 'L']] : [['Tabel kalibrasi berikutnya', c.v2, 'L']])]) {
     if (tampakRibuan(v)) r.warn.unshift(`${k} "${String(v).trim()}" terbaca ${fmtRaw(parseNum(v))} ${u}. Bila titiknya pemisah ribuan, ketik ${String(v).trim().replace('.', '')} tanpa titik.`);
   }
@@ -1149,22 +1203,22 @@ function updateCalc() {
   const vz = {
     tinggiRata: r.tinggiRata, meja: parseNum(c.tinggiMeja), terkoreksi: isNum(r.tinggiTerkoreksiM) ? r.tinggiTerkoreksiM * 1000 : NaN,
     suhu: c.s.map(parseNum), tabel: tb, metode: c.metode, v1: parseNum(c.v1), v2: parseNum(c.v2), vf: parseNum(c.vFraksi),
-    desTinggi: S.settings.opts.desTinggi,
+    desTinggi: S.settings.opts.desTinggi, kapal, koreksi: isNum(inp.koreksiTrim) ? inp.koreksiTrim : 0,
   };
-  $('#vizSvg').innerHTML = svgTangki(vz);
+  $('#vizSvg').innerHTML = kapal ? '' : svgTangki(vz); // gambar tangki timbun tidak mewakili bentuk tangki kapal
   $('#vizSide').innerHTML = panelTabel(vz);
-  $('#vizTanda').innerHTML = tandaViz(vz);
+  $('#vizTanda').innerHTML = kapal ? '' : tandaViz(vz);
 
   const row = (l, v, f = '') => `<tr><td>${l}${f ? `<span class="formula">${f}</span>` : ''}</td><td>${v}</td></tr>`;
   const n = (v, d = 3, t = false) => (isNum(v) ? fmt(v, d, t) : '–');
   $('#detail').innerHTML = [
-    row('Tinggi terkoreksi', isNum(r.tinggiTerkoreksiM) ? `${n(r.tinggiTerkoreksiM)} m` : '–', 'tinggi rata-rata + tinggi meja'),
+    row('Tinggi terkoreksi', isNum(r.tinggiTerkoreksiM) ? `${n(r.tinggiTerkoreksiM)} m` : '–', kapal ? 'tinggi rata-rata + koreksi trim/list' : 'tinggi rata-rata + tinggi meja'),
     fraksi
       ? row('Volume app', isNum(r.vApp) ? `${n(r.vApp, 3, true)} L` : '–', 'V tabel + V fraksi')
       : row('Volume app', isNum(r.vApp) ? `${n(r.vApp, 3, true)} L` : '–', isNum(r.fraksiInterpolasi) ? `V1 + ${fmtRaw(r.fraksiInterpolasi)} × (V2 − V1)` : 'interpolasi'),
-    row('Faktor koreksi tangki', isNum(r.faktorKoreksi) ? fmtRaw(Number(r.faktorKoreksi.toPrecision(12))) : '–', `1 + (suhu − suhu kalibrasi) × koef. muai${isNum(S.settings.opts.desFaktor) ? `, ${S.settings.opts.desFaktor} desimal` : ''}`),
-    row('Volume obs', isNum(r.vObs) ? `${n(r.vObs, 3, true)} L` : '–', 'V app × faktor koreksi'),
-    row('Volume', isNum(r.volumeKL) ? `${n(r.volumeKL)} KL` : '–', 'V obs ÷ 1.000'),
+    ...(kapal ? [] : [row('Faktor koreksi tangki', isNum(r.faktorKoreksi) ? fmtRaw(Number(r.faktorKoreksi.toPrecision(12))) : '–', `1 + (suhu − suhu kalibrasi) × koef. muai${isNum(S.settings.opts.desFaktor) ? `, ${S.settings.opts.desFaktor} desimal` : ''}`),
+    row('Volume obs', isNum(r.vObs) ? `${n(r.vObs, 3, true)} L` : '–', 'V app × faktor koreksi')]),
+    row('Volume', isNum(r.volumeKL) ? `${n(r.volumeKL)} KL` : '–', kapal ? 'V app ÷ 1.000' : 'V obs ÷ 1.000'),
     row('Massa', isNum(r.massaMT) ? `${n(r.massaMT)} MT` : '–', 'Volume × density'),
     `<tr class="total"><td>Hasil akhir</td><td>${isNum(r.kgm) ? `${fmt(r.kgm, 0)} KGM` : '–'}</td></tr>`,
   ].join('');
@@ -1206,6 +1260,7 @@ export function opsiPenggunaJasa(sel, kecuali = null) {
   return groups;
 }
 
+const ISI_KAPAL = ['Air ballast', 'Bahan bakar', 'Muatan'];
 function bukaSimpanSounding() {
   if (umum()) return;
   const r = lastCalc;
@@ -1232,15 +1287,25 @@ function bukaSimpanSounding() {
   if (!c.pegawaiId && !pegHilang) c.pegawaiId = profil()?.id || '';
   const pegOpts = `${pegHilang ? '<option value="">— Pilih —</option>' : ''}${S.pegawai.map((p) => opt(p.id, p.nama, c.pegawaiId)).join('')}`;
   const tanpaPJ = !S.penggunaJasa.length;
-  const fromTank = !!byId(S.tangki, c.tangkiId);
+  const kapal = c.objek === 'kapal';
+  const tkPilih = byId(S.tangki, c.tangkiId);
+  const fromTank = !!tkPilih;
+  const kunciNomor = fromTank && !!c.noTangki && tkPilih.nomor === c.noTangki; // sudah dipilih di langkah 2: tidak perlu diketik ulang
+  const saranKapal = [...new Set(S.sounding.map((s) => s.namaKapal).filter(Boolean))];
   sheet({
     title: S.editId ? 'Perbarui Data Sounding' : 'Simpan Data Sounding',
     body: `
       <div class="alert ok" style="margin:0 0 14px"><span>Hasil: <b>${fmt(r.kgm, 0)} KGM</b> (${fmt(r.massaMT, 3)} MT)</span></div>
       ${r.warn.length ? `<div class="alert warn" style="margin:0 0 14px">${I.warn}<div><b>Periksa dulu sebelum menyimpan</b><ul>${r.warn.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div></div>` : ''}
       <form id="fSimpan" class="grid" autocomplete="off">
-          <div class="field"><label>Nomor Tangki *</label><input class="input" name="noTangki" list="dlTangki" value="${esc(c.noTangki)}" placeholder="Cth: R17-A" autocapitalize="characters" required>
-            <datalist id="dlTangki">${[...new Set([...S.tangki.map((t) => t.nomor), ...S.sounding.map((s) => s.noTangki)])].map((n) => `<option value="${esc(n)}">`).join('')}</datalist></div>
+        ${kapal ? `<div class="field"><label>Nama Kapal *</label><input class="input" name="namaKapal" list="dlKapal" value="${esc(c.namaKapal || '')}" placeholder="Cth: MT Bahari Jaya" required>
+            <datalist id="dlKapal">${saranKapal.map((n) => `<option value="${esc(n)}">`).join('')}</datalist></div>` : ''}
+        <div class="field"><label>Nomor Tangki *</label>${kunciNomor
+    ? `<input class="input terkunci" name="noTangki" value="${esc(c.noTangki)}" readonly tabindex="-1"><span class="hint">Dari Data Master. Ganti tangkinya di langkah 2 Kalkulator.</span>`
+    : `<input class="input" name="noTangki" list="dlTangki" value="${esc(c.noTangki)}" placeholder="${kapal ? 'Cth: WBT 1P, FOT 2S' : 'Cth: R17-A'}" autocapitalize="characters" required>
+            <datalist id="dlTangki">${[...new Set([...(kapal ? [] : S.tangki.map((t) => t.nomor)), ...S.sounding.filter((s) => (s.input?.objek === 'kapal') === kapal).map((s) => s.noTangki)])].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`}</div>
+        ${kapal ? `<div class="field"><label>Isi Tangki *</label><input class="input" name="isiTangki" value="${esc(c.isiTangki || '')}" placeholder="Cth: Air ballast" required>
+          <div class="chips" id="chipIsi">${ISI_KAPAL.map((x) => `<button type="button" class="chip">${x}</button>`).join('')}</div></div>` : ''}
         <div class="field"><label>Waktu Sounding *</label><input class="input" type="datetime-local" name="waktu" value="${esc(c.waktu)}" required>
           <button type="button" class="btn sm ghost" id="btnSekarang" style="align-self:flex-start;margin-top:4px">Pakai waktu sekarang</button></div>
         <div class="field"><span class="label">Zona Waktu</span>${segZona('tz', c.tz)}</div>
@@ -1248,19 +1313,20 @@ function bukaSimpanSounding() {
           ${tanpaPJ ? `<div class="alert warn" style="margin:0">Belum ada data pengguna jasa.</div>` : `<select class="input" name="penggunaJasaId" required><option value="">— Pilih —</option>${opsiPenggunaJasa(c.penggunaJasaId)}</select><span class="hint" id="infoPj">${esc(infoPJ(c.penggunaJasaId))}</span>`}
           ${pjHilang ? `<span class="hint awas"><span>Pengguna jasa sebelumnya sudah dihapus dari Data Master:</span> <b data-tetap>${esc(pjHilang)}</b></span>` : ''}
           <button type="button" class="btn sm ghost" id="btnTambahPJ" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah pengguna jasa</button></div>
-        <div class="field"><label>Lokasi Sounding *</label><input class="input" name="lokasi" value="${esc(c.lokasi)}" placeholder="Cth: Tangki Timbun PT Maju Jaya"></div>
+        <div class="field"><label>Lokasi Sounding *</label><input class="input" name="lokasi" value="${esc(c.lokasi)}" placeholder="${kapal ? 'Cth: Dermaga Pelabuhan Dumai' : 'Cth: Tangki Timbun PT Maju Jaya'}"></div>
         <div class="field"><label>Petugas Sounding *</label><select class="input" name="pegawaiId" required>${pegOpts}</select>
           ${pegHilang ? `<span class="hint awas"><span>Petugas sebelumnya sudah dihapus dari Data Master:</span> <b data-tetap>${esc(pegHilang)}</b></span>` : ''}</div>
         <div class="field"><span class="label">Cuaca <small class="opsional">opsional</small></span>${segCuaca(c.cuaca)}</div>
         <div class="field"><label for="fCatatan">Catatan Lapangan <small class="opsional">opsional</small></label>
           <textarea class="input" id="fCatatan" name="catatan" rows="2" maxlength="${MAKS_CATATAN}" placeholder="Cth: angin kencang, permukaan cairan diam, pompa mati saat diukur">${esc(c.catatan || '')}</textarea>
           <span class="hint">Ikut tercetak di Laporan Hitung. Tulis yang memengaruhi pengukuran atau pengambilan contoh.</span></div>
-        ${fromTank ? '' : `<label class="switch"><span>Simpan data tangki ini untuk dipakai lagi<br><span class="tiny muted">Nomor, suhu kalibrasi, tinggi meja, koefisien muai</span></span><input type="checkbox" name="simpanTangki" ${S.editId ? '' : 'checked'}><span class="track"></span></label>`}
+        ${fromTank || kapal ? '' : `<label class="switch"><span>Simpan data tangki ini untuk dipakai lagi<br><span class="tiny muted">Nomor, suhu kalibrasi, tinggi meja, koefisien muai</span></span><input type="checkbox" name="simpanTangki" ${S.editId ? '' : 'checked'}><span class="track"></span></label>`}
       </form>`,
     foot: `<button class="btn ghost" data-close>Batal</button><button class="btn" id="btnDoSave">${I.save} Simpan</button>`,
     onMount: (el, close) => {
       const f = $('#fSimpan', el);
       const pjSel = f.penggunaJasaId;
+      $('#chipIsi', el)?.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) f.isiTangki.value = b.textContent; });
       $('#btnSekarang', el).onclick = () => { f.waktu.value = nowLocalIso(); };
       // cuaca boleh dikosongkan lagi: ketuk pilihan yang sedang aktif
       let cuacaTadi = c.cuaca || '';
@@ -1270,7 +1336,7 @@ function bukaSimpanSounding() {
       const isiLokasi = () => {
         const pj = byId(S.penggunaJasa, pjSel?.value);
         const pr = byId(S.perusahaan, pj?.perusahaanId);
-        if (pr && !f.lokasi.value.trim()) f.lokasi.value = `Tangki Timbun ${pr.nama}`;
+        if (pr && !kapal && !f.lokasi.value.trim()) f.lokasi.value = `Tangki Timbun ${pr.nama}`;
       };
       pjSel?.addEventListener('change', () => { isiLokasi(); $('#infoPj', el).textContent = infoPJ(pjSel.value); });
       isiLokasi();
@@ -1282,7 +1348,7 @@ function bukaSimpanSounding() {
       });
       $('#btnDoSave', el).onclick = async () => {
         const v = ambilForm(f);
-        Object.assign(S.calc, { noTangki: v.noTangki, waktu: v.waktu, tz: v.tz, lokasi: v.lokasi, pegawaiId: v.pegawaiId, penggunaJasaId: v.penggunaJasaId || '', cuaca: v.cuaca || '', catatan: (v.catatan || '').slice(0, MAKS_CATATAN) });
+        Object.assign(S.calc, { ...(kapal ? { namaKapal: v.namaKapal, isiTangki: v.isiTangki } : {}), noTangki: v.noTangki, waktu: v.waktu, tz: v.tz, lokasi: v.lokasi, pegawaiId: v.pegawaiId, penggunaJasaId: v.penggunaJasaId || '', cuaca: v.cuaca || '', catatan: (v.catatan || '').slice(0, MAKS_CATATAN) });
         saveDraft();
         const ok = await simpanSounding(v.simpanTangki === 'on');
         if (ok) close();
@@ -1314,15 +1380,19 @@ async function simpanSounding(simpanTangki) {
   const peg = byId(S.pegawai, c.pegawaiId);
   const pj = byId(S.penggunaJasa, c.penggunaJasaId);
   const pr = byId(S.perusahaan, pj?.perusahaanId);
+  const kapal = c.objek === 'kapal';
+  const namaKapal = kapal ? String(c.namaKapal || '').replace(/\s+/g, ' ').trim() : '';
   const miss = [];
+  if (kapal && !namaKapal) miss.push('Nama kapal');
   if (!noTangki) miss.push('Nomor tangki');
+  if (kapal && !String(c.isiTangki || '').trim()) miss.push('Isi tangki');
   if (!c.waktu) miss.push('Waktu sounding');
   if (!pj) miss.push('Pengguna jasa');
   if (!c.lokasi.trim()) miss.push('Lokasi sounding');
   if (!peg) miss.push('Petugas');
   if (miss.length) { toast(`${miss.join(', ')} belum diisi`, 'err'); return false; }
   if (!r.ok) { toast(r.err[0] || 'Data perhitungan belum lengkap', 'err'); return false; }
-  const dup = S.sounding.find((s) => s.id !== S.editId && s.noTangki === noTangki && s.waktu === c.waktu);
+  const dup = S.sounding.find((s) => s.id !== S.editId && s.noTangki === noTangki && s.waktu === c.waktu && (s.namaKapal || '') === namaKapal);
   if (dup) { toast(`Sounding tangki ${noTangki} pada waktu yang sama sudah ada`, 'err'); return false; }
 
   const prev = S.editId ? byId(S.sounding, S.editId) : null;
@@ -1336,6 +1406,7 @@ async function simpanSounding(simpanTangki) {
     hasil,
     opts: { ...S.settings.opts },
     noTangki,
+    ...(kapal ? { namaKapal, isiTangki: titleCase(c.isiTangki) } : {}),
     lokasi: titleCase(c.lokasi),
     waktu: c.waktu,
     tz: c.tz,
@@ -1355,7 +1426,7 @@ async function simpanSounding(simpanTangki) {
   const baris = barisDariSounding(r.tabel, c.metode, parseNum(c.v1), parseNum(c.v2), parseNum(c.vFraksi));
   const tk = byId(S.tangki, c.tangkiId);
   if (tk) { const baru = pelajari(tk, baris); if (baru) await db.put('tangki', baru); }
-  if (simpanTangki && !S.tangki.some((t) => t.nomor === noTangki && t.perusahaanId === pr?.id)) {
+  if (simpanTangki && !kapal && !S.tangki.some((t) => t.nomor === noTangki && t.perusahaanId === pr?.id)) {
     const t0 = {
       id: uid(), nomor: noTangki, perusahaanId: pr?.id || '', lokasi: rec.lokasi,
       suhuKalibrasi: c.suhuKalibrasi, tinggiMeja: c.tinggiMeja, muai: c.muai, metode: c.metode,
@@ -1368,7 +1439,8 @@ async function simpanSounding(simpanTangki) {
   // pertahankan data tangki & pengguna jasa untuk sounding berikutnya (mis. sounding akhir)
   S.calc = newCalc({
     metode: c.metode, suhuKalibrasi: c.suhuKalibrasi, tinggiMeja: c.tinggiMeja, muai: c.muai, density: c.density, densAsal: c.densAsal, rhoLab: c.rhoLab, suhuLab: c.suhuLab, koefDens: c.koefDens,
-    tangkiId: c.tangkiId, noTangki: c.noTangki, lokasi: c.lokasi, tz: c.tz, pegawaiId: c.pegawaiId, penggunaJasaId: c.penggunaJasaId,
+    ...(kapal ? { objek: 'kapal', namaKapal: c.namaKapal, isiTangki: c.isiTangki } : { tangkiId: c.tangkiId, noTangki: c.noTangki }),
+    lokasi: c.lokasi, tz: c.tz, pegawaiId: c.pegawaiId, penggunaJasaId: c.penggunaJasaId,
   });
   S.editId = null;
   saveDraft();
@@ -1499,7 +1571,7 @@ function renderList() {
   const q = S.q.trim().toLowerCase();
   const el = $('#list');
   if (S.dataTab === 'sounding') {
-    const list = S.sounding.filter((s) => !q || cocokCari(q, ['Tangki', tr('Tangki'), s.noTangki, s.input.metode, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, s.penggunaJasa?.nama, waktuPendek(s.waktu, s.tz), tglPanjang(s.waktu), cariMassa(s.hasil.massaMT), cariKode(s.verifikasi)]));
+    const list = S.sounding.filter((s) => !q || cocokCari(q, ['Tangki', tr('Tangki'), s.noTangki, s.namaKapal, s.isiTangki, s.input.metode, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, s.penggunaJasa?.nama, waktuPendek(s.waktu, s.tz), tglPanjang(s.waktu), cariMassa(s.hasil.massaMT), cariKode(s.verifikasi)]));
     if (!list.length) {
       el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>${S.sounding.length ? 'Tidak ada hasil pencarian.' : 'Belum ada data sounding.<br>Hitung dan simpan dari tab <b>Hitung</b>.'}</p></div>`;
       return;
@@ -1508,7 +1580,7 @@ function renderList() {
       <div class="item" data-id="${s.id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
         <div class="item-head ada-tgl">${lencanaTgl(s.waktu)}
           <div><div class="item-title">Tangki ${esc(s.noTangki)}</div>
-            <div class="it-pt">${esc(s.perusahaan?.nama || '-')}</div></div>
+            <div class="it-pt">${s.namaKapal ? `<span data-tetap>${esc(s.namaKapal)}</span> · <span>${esc(s.isiTangki || '')}</span>` : esc(s.perusahaan?.nama || '-')}</div></div>
           <div class="item-value">${kgm(s.hasil.massaMT)} KGM<small>${fmt(s.hasil.massaMT, 3)} MT</small></div>
         </div>
         ${ukurSounding(s)}
@@ -1564,7 +1636,7 @@ function renderList() {
       const s = byId(S.sounding, id);
       S.calc = { ...newCalc(), ...(s.raw || {}) };
       S.editId = act === 'editS' ? id : null;
-      if (act === 'dupS') { S.calc.waktu = nowLocalIso(); S.calc.catatan = ''; S.calc.t = ['', '', '']; S.calc.s = ['', '', '']; S.calc.v1 = ''; S.calc.v2 = ''; S.calc.vFraksi = ''; }
+      if (act === 'dupS') { S.calc.waktu = nowLocalIso(); S.calc.catatan = ''; S.calc.t = ['', '', '']; S.calc.s = ['', '', '']; S.calc.v1 = ''; S.calc.v2 = ''; S.calc.vFraksi = ''; S.calc.koreksiTrim = ''; }
       saveDraft();
       go('hitung');
       toast(act === 'editS' ? 'Silakan ubah data lalu tekan Perbarui' : 'Data tangki disalin. Isi pengukuran baru.');
@@ -2193,10 +2265,20 @@ export function pasangFab(html, fn) {
   $$('.fab').forEach((e) => e.remove());
   const fab = document.createElement('button');
   fab.className = 'btn fab';
-  fab.innerHTML = html;
+  fab.innerHTML = html.replace(/(<\/svg>)\s*([^<]+)$/, '$1<span class="fab-teks">$2</span>');
   fab.dataset.untuk = S.tab;
   fab.onclick = fn;
   document.body.appendChild(fab);
+  // menggulir ke bawah: tinggal ikon "+" agar tidak menutupi kartu; menggulir ke atas: labelnya kembali
+  let y0 = scrollY;
+  const ikuti = () => {
+    if (!fab.isConnected) { removeEventListener('scroll', ikuti); return; }
+    const d = scrollY - y0;
+    if (Math.abs(d) < 8) return;
+    fab.classList.toggle('ciut', d > 0 && scrollY > 40);
+    y0 = scrollY;
+  };
+  addEventListener('scroll', ikuti, { passive: true });
 }
 
 /** Tautan ke halaman verifikasi (lihat.html), yang bisa dipakai tanpa akun. */
@@ -2863,8 +2945,13 @@ export function updateStatusSinkron() {
   if (!el) return;
   const st = sync.statusSinkron();
   el.className = 'sync-st ' + (!st.online ? 'off' : st.tertunda ? 'busy' : 'ok');
-  el.textContent = !st.online ? `Offline${st.tertunda ? ` — ${st.tertunda} perubahan menunggu koneksi` : ' — perubahan akan dikirim saat online'}`
-    : st.tertunda ? `Mengirim ${st.tertunda} perubahan…` : 'Tersinkron dengan cloud';
+  el.textContent = !st.online ? 'Offline' : st.tertunda ? 'Mengirim…' : 'Tersinkron';
+  // rincian hanya bila ada yang perlu diketahui; keadaan normal cukup lencana di sebelah judul
+  const rinci = $('#syncRinci');
+  if (!rinci) return;
+  rinci.classList.toggle('hidden', st.online && !st.tertunda);
+  rinci.textContent = st.tertunda ? (st.online ? `${st.tertunda} perubahan sedang dikirim ke cloud.` : `${st.tertunda} perubahan menunggu koneksi.`)
+    : st.online ? '' : 'Perubahan akan dikirim saat online.';
 }
 
 /** Kartu di tab Laporan digambar ulang di tempat (juga saat ada lembar terbuka di atasnya); posisi gulir tetap. */

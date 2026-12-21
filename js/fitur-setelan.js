@@ -78,9 +78,9 @@ export function renderSetelan() {
     ${htmlProfil(p, k)}
 
     ${sync.aktif() ? `<div class="card">
-      <div class="card-title"><h3>Akun &amp; Sinkronisasi</h3></div>
+      <div class="card-title"><h3>Akun &amp; Sinkronisasi</h3>${S.akun?.email ? '<span id="syncStatus" class="sync-st" role="status"></span>' : ''}</div>
       ${S.akun?.email ? `${profil() && milikAkun(profil()) || umum() ? '' : `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>`}
-        <p id="syncStatus" class="sync-st"></p>
+        <p id="syncRinci" class="small muted sync-rinci hidden"></p>
         ${umum() ? '' : htmlNotif()}
         ${umum() && !sync.punyaPassword() ? '' : '<button class="btn ghost block" id="btnGantiPw" style="margin-top:10px">Ganti password</button>'}
         <button class="btn ghost block" id="btnPerangkat" style="margin-top:10px">Perangkat &amp; sesi</button>
@@ -272,11 +272,12 @@ export function renderSetelan() {
     const w = (iso) => String(iso || '').replace('T', ' ');
     const sounding = {
       nama: 'Sounding',
-      kolom: ['Nomor Tangki', 'Perusahaan', 'Waktu', 'Zona', 'Lokasi', 'Metode', 'Tinggi Rata (mm)', 'Suhu Rata (C)', 'Suhu Kalibrasi (C)', 'Tinggi Meja (mm)', 'Koef Muai', 'V Tabel 1 (L)', 'V Tabel 2 (L)', 'V Fraksi (L)', 'Density (MT/KL)', 'Tinggi Terkoreksi (m)', 'V App (L)', 'V Obs (L)', 'Volume (KL)', 'Massa (MT)', 'KGM', 'Petugas', 'NIP', 'Pengguna Jasa', 'Cuaca', 'Catatan Lapangan', 'Kode Cek'],
+      kolom: ['Nomor Tangki', 'Perusahaan', 'Waktu', 'Zona', 'Lokasi', 'Metode', 'Tinggi Rata (mm)', 'Suhu Rata (C)', 'Suhu Kalibrasi (C)', 'Tinggi Meja (mm)', 'Koef Muai', 'V Tabel 1 (L)', 'V Tabel 2 (L)', 'V Fraksi (L)', 'Density (MT/KL)', 'Tinggi Terkoreksi (m)', 'V App (L)', 'V Obs (L)', 'Volume (KL)', 'Massa (MT)', 'KGM', 'Petugas', 'NIP', 'Pengguna Jasa', 'Cuaca', 'Catatan Lapangan', 'Kode Cek', 'Jenis Tangki', 'Nama Kapal', 'Isi Tangki', 'Koreksi Trim/List (mm)'],
       baris: S.sounding.map((s) => [s.noTangki, s.perusahaan?.nama, w(s.waktu), s.tz, s.lokasi, s.input.metode,
         n(s.hasil.tinggiRata), n(s.hasil.suhuRata), n(s.input.suhuKalibrasi), n(s.input.tinggiMeja), n(s.input.muai), n(s.input.v1), n(s.input.v2), n(s.hasil.vFraksi), n(s.input.density),
         n(s.hasil.tinggiTerkoreksiM), n(s.hasil.vApp), n(s.hasil.vObs), n(s.hasil.volumeKL), n(s.hasil.massaMT), isNum(s.hasil.massaMT) ? round(s.hasil.massaMT * 1000, 0) : '',
-        s.pegawai?.nama, s.pegawai?.nip, s.penggunaJasa?.nama, s.cuaca, s.catatan, s.verifikasi?.kode ? kodeTampil(s.verifikasi.kode) : '']),
+        s.pegawai?.nama, s.pegawai?.nip, s.penggunaJasa?.nama, s.cuaca, s.catatan, s.verifikasi?.kode ? kodeTampil(s.verifikasi.kode) : '',
+        s.input.objek === 'kapal' ? 'Kapal' : 'Darat', s.namaKapal, s.isiTangki, s.input.objek === 'kapal' ? n(s.input.koreksiTrim) : '']),
     };
     const ref = (r) => r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
     const laporan = {

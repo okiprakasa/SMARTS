@@ -6,6 +6,7 @@ import { jsonBa, jsonLaporan } from './tautan.js';
 import { db } from './db.js';
 import { tr } from './bahasa.js';
 import * as sync from './sync.js';
+import { bentukBarang, bentukOtomatis, bukaContohBarang } from './contoh-barang.js';
 import {
   $, $$, I, JENIS_DOK, S, ambilForm, bacaDrafLap, bedaDataMaster, buangDrafLap, bukaBantuan, bukaPanduan, byId, cariSounding, catatNomor, cetakLaporan, confirmBox, dataSounding, duaBaris, formMaster, go, infoPJ, jenisDok, kantorProfil, lanjutkanDrafLap, loadAll, main, mintaPin, modePusat, namaPJ, nomorBerikut, nomorTertunda, opsiPenggunaJasa, opt, prosesServer, rencanaBa, rencanaSounding, renderData, samaNama, segZona, setTopbar, sheet, snapKantor, snapPegawai, soundingBerubah, soundingSegar, tahunDari, tandaiBilaBerubah, terkunci, toast, tombolBantu, tulisDrafLap, tzDefault, umum,
 } from './app.js';
@@ -54,7 +55,7 @@ export const labelSounding = (s) => `${s.noTangki} · ${waktuPendek(s.waktu).rep
 export const infoSounding = (s) => (s ? `<span class="hint num">${esc(s.tz)} · ${fmt(s.hasil.massaMT, 3)} MT · ${kgm(s.hasil.massaMT)} KGM</span>` : '');
 
 export function opsiSounding(selId, filterFn) {
-  const list = S.sounding.filter(filterFn);
+  const list = S.sounding.filter((s) => s.input?.objek !== 'kapal' && filterFn(s));
   const arsip = selId && selId !== '0' && !byId(S.sounding, selId) && S.lap._arsip?.[selId];
   return (arsip ? opt(selId, `[arsip] ${labelSounding(arsip)}`, selId) : '') + list.map((s) => opt(s.id, labelSounding(s), selId)).join('');
 }
@@ -148,11 +149,11 @@ export function renderLapForm() {
   // k = kunci BANTUAN (tombol ?), bawah = keterangan di bawah kolom
   const f = (label, name, val, extra = '', k = '', bawah = '') => `<div class="field ${k ? 'ada-bantu' : ''}"><label>${label}</label><input class="input" name="${name}" value="${esc(val ?? '')}" ${extra}>${bawah}${k ? tombolBantu(k) : ''}</div>`;
   // kolom dengan saran dari laporan sebelumnya: ketuk untuk mengisi
-  const fSaran = (label, name, val, ph, hint = '') => {
+  const fSaran = (label, name, val, ph, hint = '', tombol = '') => {
     const daftar = pernahDipakai(name);
     return `<div class="field"><label>${label}</label><input class="input" name="${name}" value="${esc(val ?? '')}" placeholder="${ph}" list="dl-${name}">
       <datalist id="dl-${name}">${daftar.map((v) => `<option value="${esc(v)}">`).join('')}</datalist>${hint ? `<span class="hint">${hint}</span>` : ''}
-      <div class="saran">${daftar.filter((v) => v !== val).slice(0, 3).map((v) => `<button type="button" data-isi="${name}" data-nilai="${esc(v)}">${esc(v)}</button>`).join('')}</div></div>`;
+      <div class="saran">${daftar.filter((v) => v !== val).slice(0, 3).map((v) => `<button type="button" data-isi="${name}" data-nilai="${esc(v)}">${esc(v)}</button>`).join('')}${tombol}</div></div>`;
   };
   const terkunci = nomorTerkunci(L);
   const fNomor = (name) => (!terkunci ? f('Nomor BA *', name, L[name], 'autocapitalize="characters" style="font-size:16px"', 'baNomorManual')
@@ -171,7 +172,7 @@ export function renderLapForm() {
       <div class="card">
         <div class="card-title"><h3><span class="step">2</span>Data Barang & Sarana Pengangkut</h3></div>
         <div class="grid">
-          ${fSaran('Jenis Barang / Produk *', 'produk', L.produk, 'Cth: RBD Palm Olein')}
+          ${fSaran('Jenis Barang / Produk *', 'produk', L.produk, 'Cth: RBD Palm Olein', 'Ketik sendiri atau pilih. Bentuk fisiknya ikut terisi dan bisa diubah.', `<button type="button" class="saran-semua" id="btnContohBarang">${I.kotak} Contoh umum</button>`)}
           ${fSaran('Bentuk Fisik / Warna / Bau *', 'bentuk', L.bentuk, 'Cth: Cair, kuning jernih', 'Catat keadaan saat contoh diambil. Bila barang membeku di suhu ruang, sebutkan suhunya. Cth: Cair pada suhu ±55 °C, putih kekuningan, bau khas.')}
           ${fSaran('Nama Sarana Pengangkut *', 'sarkut', L.sarkut, 'Cth: MT. MESON V.01/11')}
           ${f('Jumlah Contoh Barang (ml) *', 'jumlahContoh', L.jumlahContoh, 'placeholder="Cth: 1 botol @ 1.000 ml"', 'baContoh')}
@@ -241,7 +242,22 @@ export function renderLapForm() {
     const b = e.target.closest('[data-del]');
     if (b) { L.pairs.splice(+b.dataset.del, 1); renderPairs(); tulisSegar(); simpanDrafLap(); }
   };
-  $('#fLap').oninput = () => { Object.assign(L, ambilForm($('#fLap'))); hitungForm3d(); simpanDrafLap(); };
+  // jenis barang dan bentuk fisiknya satu paket; bentuk yang diketik sendiri tidak pernah ditimpa
+  const isiBentuk = () => {
+    const f = $('#fLap').elements;
+    const b = bentukBarang(f.produk.value);
+    if (b && bentukOtomatis(f.bentuk.value)) f.bentuk.value = b;
+  };
+  $('#btnContohBarang').onclick = () => bukaContohBarang({
+    onPilih: ({ nama, bentuk }) => {
+      const f = $('#fLap').elements;
+      if (bentukOtomatis(f.bentuk.value)) f.bentuk.value = bentuk;
+      f.produk.value = nama;
+      Object.assign(L, ambilForm($('#fLap')));
+      simpanDrafLap();
+    },
+  });
+  $('#fLap').oninput = (e) => { if (e.target.name === 'produk') isiBentuk(); Object.assign(L, ambilForm($('#fLap'))); hitungForm3d(); simpanDrafLap(); };
   $('#fLap').onchange = (e) => {
     if (e.target.name === 'jenisDok') gantiDasarDokumen(L, e.target.value);
     Object.assign(L, ambilForm($('#fLap'))); $('#infoSaksi2').textContent = infoPJ(L.saksi2Id); hitungForm3d();
@@ -253,9 +269,7 @@ export function renderLapForm() {
     if (!b) return;
     const f = $('#fLap').elements;
     f[b.dataset.isi].value = b.dataset.nilai;
-    // memilih jenis barang dari data master: bentuk fisiknya ikut terisi bila masih kosong
-    const j = b.dataset.isi === 'produk' && S.jenisBarang.find((x) => x.nama.toLowerCase() === b.dataset.nilai.toLowerCase());
-    if (j?.bentuk && f.bentuk && !f.bentuk.value.trim()) f.bentuk.value = j.bentuk;
+    if (b.dataset.isi === 'produk') isiBentuk();
     Object.assign(L, ambilForm($('#fLap')));
     simpanDrafLap();
   };

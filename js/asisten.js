@@ -2,8 +2,29 @@
 // Setiap entri: t = judul pertanyaan, k = kata kunci (frasa diberi bobot lebih), a = jawaban (HTML), s = id bagian panduan terkait.
 
 import { bahasa, tr } from './bahasa.js';
+import { cariIstilah } from './istilah.js';
 
 const KB = [
+  { t: 'Cara memakai aplikasi ini, langkah demi langkah', k: ['step by step', 'langkah demi langkah', 'langkah langkah', 'cara pakai', 'cara memakai', 'cara menggunakan', 'cara penggunaan', 'pakai aplikasi', 'memakai aplikasi', 'menggunakan aplikasi', 'jelaskan aplikasi', 'aplikasi ini', 'tutorial', 'alur', 'mulai dari mana', 'fungsi aplikasi'], s: 'alur',
+    a: '<ol class="ast-langkah"><li><b>Siapkan data.</b> Di <b>Data &amp; Laporan › Data Master</b>, isi perusahaan, pengguna jasa, dan tangki. Cukup sekali, lalu tinggal dipilih.</li><li><b>Hitung.</b> Di tab <b>Hitung</b>, isi tinggi dan suhu cairan, pilih tangkinya, isi volume dari tabel kalibrasi, lalu density. Hasilnya langsung tampil di bawah.</li><li><b>Simpan</b> sebagai sounding awal.</li><li><b>Ukur lagi</b> setelah pemuatan selesai, lalu simpan sebagai sounding akhir.</li><li><b>Buat Laporan BA</b> dari pasangan sounding awal dan akhir.</li><li><b>Cetak</b> Laporan Hitung dan BA, periksa, lalu tanda tangani.</li></ol><span>Akun Umum cukup langkah 2: menghitung tanpa menyimpan. Belum yakin? Ketuk <b>Isi Data Contoh</b> di tab Hitung untuk berlatih.</span>' },
+  { t: 'Beda akun Dinas dan akun Umum', k: ['akun umum', 'akun dinas', 'jenis akun', 'beda akun', 'tidak ada menu data', 'umum'],
+    a: 'Akun <b>Dinas</b> (email @kemenkeu.go.id) bisa menyimpan sounding, membuat Laporan Hitung dan BA, serta memakai Data Master. Akun <b>Umum</b> memakai Kalkulator, Panduan, Istilah, dan Latihan. Isian terakhir di Kalkulator tetap tersimpan di perangkat, tetapi tidak menjadi data sounding.' },
+  { t: 'Sounding tangki kapal (ballast, bahan bakar)', k: ['kapal', 'ballast', 'air ballast', 'bahan bakar', 'bunker', 'tangki kapal', 'trim', 'list', 'ullage', 'even keel'], s: 'pakai',
+    a: 'Di tab <b>Hitung</b> langkah 2, pilih <b>Tangki kapal</b>. Isi tinggi cairan (sounding), koreksi trim/list dari tabel kapal bila ada, volume dari tabel sounding kapal (1 m³ = 1.000 L), lalu density pada suhu cairan. Hasilnya bisa disimpan dan dicetak sebagai Laporan Hitung, tetapi tidak dipakai di Laporan BA. Pengukuran ruang kosong (ullage) belum didukung.' },
+  { t: 'Memilih tangki tersimpan atau menambah tangki', k: ['pilih tangki', 'tangki tersimpan', 'tangki baru', 'tambah tangki', 'ketik ulang tangki', 'nomor tangki'], s: 'pakai',
+    a: 'Di tab <b>Hitung</b> langkah 2, pilih tangkinya di <b>Isi dari tangki tersimpan</b>. Suhu kalibrasi, tinggi meja, koefisien muai, nomor, dan lokasinya langsung terisi. Belum ada? Ketuk <b>Tangki baru</b>, tanpa perlu membuka Data Master.' },
+  { t: 'Tombol Sinkronkan di kartu', k: ['tombol sinkronkan', 'sinkronkan', 'data terbaru', 'perbarui dari data master'],
+    a: 'Sounding dan Laporan BA menyimpan salinan data saat disimpan. Bila data di Data Master berubah, ketuk <b>Sinkronkan</b> di kartunya. Daftar perubahannya ditampilkan dulu sebelum Anda setujui.' },
+  { t: 'Mencari pembaruan atau versi aplikasi', k: ['versi', 'pembaruan', 'update', 'riwayat pembaruan', 'fitur baru', 'apa yang baru'],
+    a: 'Buka <b>Setelan › Info › Riwayat Pembaruan</b>. Yang tampil versi terbaru dulu; versi lama bisa dibuka atau dicari dengan nomor versi maupun kata, misalnya <i>pembulatan</i>.' },
+  { t: 'Mengganti bahasa', k: ['bahasa', 'ganti bahasa', 'english', 'inggris', 'mandarin', 'cina'],
+    a: 'Buka <b>Setelan › Aplikasi › Tampilan</b>, lalu pilih bahasa: Indonesia, English, atau 中文. Dokumen yang dicetak tetap berbahasa Indonesia.' },
+  { t: 'Melapor masalah atau memberi saran', k: ['lapor', 'lapor bug', 'saran', 'masukan', 'kritik', 'hubungi pengembang', 'kontak', 'error aplikasi'],
+    a: 'Buka <b>Setelan › Info › Masukan &amp; Lapor Bug</b>. Ceritakan langkah sampai masalahnya muncul, dan lampirkan tangkapan layar bila ada.' },
+  { t: 'Menghapus akun', k: ['hapus akun', 'tutup akun', 'berhenti memakai', 'menghapus akun'],
+    a: 'Buka <b>Setelan › Akun</b>, lalu ketuk <b>Hapus akun</b> di bagian paling bawah. Akun dan datanya terhapus permanen, jadi buat cadangan dulu bila datanya masih diperlukan.' },
+  { t: 'Apakah SMARTS aplikasi resmi?', k: ['resmi', 'aplikasi resmi', 'djbc', 'siapa pembuat', 'pembuat', 'pengembang aplikasi'],
+    a: 'Bukan. SMARTS dibuat secara pribadi sebagai alat bantu dan bukan aplikasi resmi DJBC. Periksa hasil dan isi dokumennya sebelum ditandatangani. Lihat <b>Setelan › Info › Disclaimer</b>.' },
   { t: 'Apa itu sounding?', k: ['sounding', 'pengertian sounding', 'pita ukur', 'gauge hatch'], s: 'apa',
     a: '<b>Sounding</b> adalah pengukuran tinggi cairan di tangki timbun dengan sounding tape (pita ukur) yang diturunkan dari gauge hatch (lubang ukur) di atap sampai ke meja ukur. Tinggi itu diubah menjadi volume memakai <b>tabel kalibrasi</b>, dikoreksi suhu, lalu dikali <b>density</b> untuk mendapat berat (MT/KGM).' },
   { t: 'Latihan dengan data contoh', k: ['contoh data', 'data contoh', 'isi contoh', 'latihan', 'belajar', 'coba coba', 'pemula', 'pertama kali', 'petugas baru', 'mode latihan'], s: 'pakai',
@@ -112,6 +133,16 @@ const KB = [
 
 // Kata kunci tambahan saat tampilan berbahasa Inggris/Cina: [judul entri KB, Inggris, Cina]. Judulnya sendiri juga ikut dicari.
 const KATA = [
+  ['Cara memakai aplikasi ini, langkah demi langkah', 'step by step,how to use,use this app,this app,tutorial,getting started,workflow,where to start', '怎么用,如何使用,使用方法,步骤,教程,这个应用,流程'],
+  ['Beda akun Dinas dan akun Umum', 'general account,official account,account type,public account', '普通账户,公务账户,账户类型'],
+  ['Sounding tangki kapal (ballast, bahan bakar)', 'ship,vessel,ballast,ballast water,fuel,bunker,trim,list,ullage', '船,船舶,压载水,压载,燃油,纵倾,横倾'],
+  ['Memilih tangki tersimpan atau menambah tangki', 'saved tank,new tank,choose tank,select tank,tank number', '已保存储罐,新储罐,选择储罐,罐号'],
+  ['Tombol Sinkronkan di kartu', 'sync button,update from master data,latest data', '同步按钮,最新数据'],
+  ['Mencari pembaruan atau versi aplikasi', 'version,update,updates,update history,what s new,new features', '版本,更新,新功能'],
+  ['Mengganti bahasa', 'language,change language,indonesian,english,chinese', '语言,更改语言,中文,英文,印尼语'],
+  ['Melapor masalah atau memberi saran', 'report,report bug,bug,feedback,suggestion,contact,developer', '报告,反馈,建议,联系,开发者'],
+  ['Menghapus akun', 'delete account,close account,remove account', '删除账户,注销'],
+  ['Apakah SMARTS aplikasi resmi?', 'official,official app,djbc,who made,developer', '官方,官方应用,谁开发'],
   ['Apa itu sounding?', 'sounding,gauging,gauge tape,dip', '检尺,量油尺,液位测量'],
   ['Latihan dengan data contoh', 'practice,sample data,example,beginner,first time,training', '练习,示例,新手,第一次'],
   ['Daftar periksa lapangan', 'checklist,preparation,equipment,tools,before sounding', '清单,准备,工具'],
@@ -165,11 +196,12 @@ const KATA = [
   ['Mode gelap', 'dark,dark mode,light,theme', '深色,浅色,主题'],
 ];
 
-const SARAN_AWAL = ['Apa itu sounding?', 'Beda metode Interpolasi dan Fraksi', 'Membuat Laporan BA', 'Cara sampling yang representatif', 'Bagaimana QR verifikasi bekerja?']
+const SARAN_AWAL = ['Cara memakai aplikasi ini, langkah demi langkah', 'Apa itu sounding?', 'Beda metode Interpolasi dan Fraksi', 'Membuat Laporan BA', 'Cara sampling yang representatif', 'Bagaimana QR verifikasi bekerja?']
   .map((t) => KB.findIndex((e) => e.t === t)).filter((i) => i >= 0);
 
 // kata sehari-hari → bentuk baku, agar "gimana bikin BA" sama dengan "bagaimana buat BA"
-const SINONIM = { bikin: 'buat', membuat: 'buat', bikinin: 'buat', gimana: 'bagaimana', gmn: 'bagaimana', gk: 'tidak', gak: 'tidak', nggak: 'tidak', ga: 'tidak', tdk: 'tidak', kode: 'kode', qrcode: 'qr', instal: 'install', hp: 'hp', sandi: 'password', densitas: 'density', sampel: 'sampling', sample: 'sampling', sampelnya: 'sampling' };
+const SINONIM = { bikin: 'buat', membuat: 'buat', bikinin: 'buat', gimana: 'bagaimana', gmn: 'bagaimana', gk: 'tidak', gak: 'tidak', nggak: 'tidak', ga: 'tidak', tdk: 'tidak', kode: 'kode', qrcode: 'qr', instal: 'install', hp: 'hp', sandi: 'password', densitas: 'density', sampel: 'sampling', sample: 'sampling', sampelnya: 'sampling',
+  pake: 'pakai', make: 'pakai', gunain: 'menggunakan', gunakan: 'menggunakan', caranya: 'cara', aplikasinya: 'aplikasi', app: 'aplikasi', apps: 'aplikasi', apk: 'aplikasi', utk: 'untuk', yg: 'yang', dgn: 'dengan', nyimpen: 'menyimpan', simpen: 'simpan', ngitung: 'hitung', menghitung: 'hitung', ngapus: 'hapus', nyetak: 'cetak', print: 'cetak', mencetak: 'cetak', ngeprint: 'cetak', solar: 'bahan bakar', minyaknya: 'minyak' };
 const norm = (s) => ` ${String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim()
   .split(' ').map((w) => SINONIM[w] || w).join(' ')} `;
 const KBN = KB.map((e) => {
@@ -200,6 +232,18 @@ export function cari(tanya) {
   }).filter((x) => x.skor >= 2).sort((a, b) => b.skor - a.skor);
 }
 
+/** Tidak ada jawaban pasti: topik yang judul atau isinya memuat kata-kata pertanyaan, untuk ditawarkan. */
+const ABAI = new Set('yang untuk dengan dari pada atau dan ini itu apa apakah bagaimana kenapa mengapa saya anda bisa tidak cara jelaskan tolong mohon ada the how what can this that with for and please does'.split(' '));
+function dekat(tanya) {
+  const kata = norm(tanya).trim().split(' ').filter((w) => w.length > 2 && !ABAI.has(w));
+  if (!kata.length) return [];
+  return KB.map((e, i) => {
+    const judul = norm(`${e.t} ${tr(e.t)} ${e.k.join(' ')}`);
+    const isi = norm(`${e.a} ${tr(e.a)}`.replace(/<[^>]+>/g, ' '));
+    return { i, n: kata.reduce((n, w) => n + (judul.includes(w) ? 2 : isi.includes(` ${w}`) ? 1 : 0), 0) };
+  }).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 4).map((x) => x.i);
+}
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const chip = (i) => `<button type="button" class="ast-chip" data-q="${i}">${esc(KB[i].t)}</button>`;
 
@@ -208,9 +252,10 @@ export function htmlAsisten() {
     <div class="ast-head">
       <img src="icons/logo.svg" alt="" class="ast-ava">
       <div><b>Asisten SMARTS</b><div class="tiny muted">Tanya apa saja tentang sounding & aplikasi · bekerja offline</div></div>
+      <button type="button" class="icon-btn ast-hapus" id="astHapus" aria-label="Bersihkan percakapan" title="Bersihkan percakapan" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M9 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M6 6.5l.8 12.1A2.5 2.5 0 0 0 9.3 21h5.4a2.5 2.5 0 0 0 2.5-2.4L18 6.5"/></svg></button>
     </div>
     <div class="ast-log" id="astLog" aria-live="polite">
-      <div class="ast-msg bot">Halo! Ketik pertanyaan Anda, misalnya <i>"cara buat BA"</i> atau <i>"QR verifikasi"</i>, atau pilih topik di bawah.</div>
+      <div class="ast-msg bot">Halo! Ketik pertanyaan Anda, misalnya <i>"cara pakai aplikasi"</i> atau <i>"QR verifikasi"</i>, atau pilih topik di bawah.</div>
     </div>
     <div class="ast-saran" id="astSaran">${SARAN_AWAL.map(chip).join('')}</div>
     <form class="ast-form" id="astForm" autocomplete="off">
@@ -226,6 +271,17 @@ export function pasangAsisten(root = document) {
   const form = root.querySelector('#astForm');
   const inp = root.querySelector('#astIn');
   if (!log) return;
+  const hapus = root.querySelector('#astHapus');
+  const awal = log.innerHTML;
+  let putaran = 0; // jawaban yang masih "mengetik" saat percakapan dibersihkan tidak boleh muncul lagi
+  hapus.addEventListener('click', () => {
+    putaran++;
+    log.innerHTML = awal;
+    saran.innerHTML = SARAN_AWAL.map(chip).join('');
+    saran.scrollLeft = 0;
+    inp.value = '';
+    hapus.hidden = true;
+  });
   const tambah = (cls, html) => {
     const d = document.createElement('div');
     d.className = `ast-msg ${cls}`;
@@ -235,18 +291,33 @@ export function pasangAsisten(root = document) {
     return d;
   };
   const jawab = (teks, idx = null) => {
-    tambah('user', esc(teks));
+    hapus.hidden = false;
+    const ini = putaran;
+    const tanya = tambah('user', esc(teks));
+    // jawaban panjang dibaca dari awal: pertanyaannya diletakkan di atas, bukan digulir ke ujung bawah
+    const kePertanyaan = () => { log.scrollTop += tanya.getBoundingClientRect().top - log.getBoundingClientRect().top - 12; };
     const mengetik = tambah('bot ketik', '<span></span><span></span><span></span>');
     const hasil = idx !== null ? [{ e: KBN[idx] }] : cari(teks);
     setTimeout(() => {
+      if (ini !== putaran) return;
       mengetik.remove();
       if (!hasil.length) {
-        tambah('bot', 'Maaf, saya belum menemukan jawabannya. Coba kata lain (mis. <i>density</i>, <i>nomor BA</i>, <i>offline</i>), pilih topik di bawah, atau baca bagian Panduan.');
-        saran.innerHTML = SARAN_AWAL.map(chip).join('');
+        const istilah = cariIstilah(teks, 4);
+        const topik = dekat(teks);
+        if (istilah.length) {
+          tambah('bot', `<span>Saya belum punya jawaban untuk itu, tetapi istilah ini mungkin yang Anda cari:</span><br><span class="ast-ist" data-tetap>${istilah.map((x) => `<button type="button" class="ist" data-ist="${x.id}">${esc(x.nama)}</button>`).join('')}</span>`);
+        } else {
+          tambah('bot', topik.length ? 'Saya belum menemukan jawaban yang pas. Mungkin salah satu topik di bawah ini yang Anda maksud?'
+            : 'Maaf, saya belum menemukan jawabannya. Coba kata lain (mis. <i>density</i>, <i>nomor BA</i>, <i>offline</i>), pilih topik di bawah, atau baca bagian Panduan.');
+        }
+        saran.innerHTML = (topik.length ? topik : SARAN_AWAL).map(chip).join('');
+        saran.scrollLeft = 0;
+        kePertanyaan();
         return;
       }
       const e = hasil[0].e;
       tambah('bot', `<b>${esc(e.t)}</b><br><span>${e.a}</span>${e.s ? `<br><a href="#pd-${e.s}" class="ast-link" data-buka="${e.s}">Baca selengkapnya di Panduan ›</a>` : ''}`);
+      kePertanyaan();
       const lain = hasil.slice(1, 4).map((x) => KBN.indexOf(x.e));
       saran.innerHTML = (lain.length ? lain : SARAN_AWAL.filter((i) => KBN[i] !== e).slice(0, 3)).map(chip).join('');
     }, 380);

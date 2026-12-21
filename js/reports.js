@@ -12,7 +12,6 @@ import {
   nipSpasi, formatNpwp, singkatKantor, panjangKantor,
 } from './util.js';
 
-const L = 'Hasil Perhitungan';
 const m3 = (v) => `${fmt(v, 3)} m`;
 const liter = (v) => `${fmt(v, 3, true)} L`;
 const mtKgm = (mt) => `${fmt(mt, 3)} MT (${kgm(mt)} KGM)`;
@@ -62,6 +61,9 @@ function waktuBap(iso, tz) {
 }
 const CATATAN_SOUNDING = '*) diisi dalam hal pemeriksaan dilakukan menggunakan metode sounding pada tangki';
 
+/** Koreksi trim/list tangki kapal (mm); kosong = 0. */
+const trim = (i) => (Number.isFinite(i.koreksiTrim) ? i.koreksiTrim : 0);
+
 function isiQr(s) {
   const h = s.hasil;
   const i = s.input;
@@ -72,9 +74,8 @@ function isiQr(s) {
     waktuTanpaHari(s.waktu, s.tz),
     `Tinggi Cairan ${fmt(h.tinggiRata / 1000, 3)} m`,
     `Suhu Cairan ${fmtRaw(h.suhuRata)} C`,
-    `Suhu Kalibrasi ${fmtRaw(i.suhuKalibrasi)} C`,
-    `Tinggi Meja ${fmtRaw(i.tinggiMeja)} mm`,
-    `Koef. Muai ${fmtRaw(i.muai)}`,
+    ...(i.objek === 'kapal' ? [`Kapal ${s.namaKapal || ''}`, `Isi ${s.isiTangki || ''}`, `Koreksi Trim/List ${fmtRaw(trim(i))} mm`]
+      : [`Suhu Kalibrasi ${fmtRaw(i.suhuKalibrasi)} C`, `Tinggi Meja ${fmtRaw(i.tinggiMeja)} mm`, `Koef. Muai ${fmtRaw(i.muai)}`]),
     `${metodeNama(s)}`,
     `Tabel ${fmt(h.tabel.cmM, 2)} m ${fmtRaw(i.v1)} L`,
     i.metode === 'fraksi'
@@ -113,133 +114,218 @@ const batasQrPojok = (v, kanan) => kanan - QR_POJOK - 7 - Math.max(textWidth('Pi
 
 // ------------------------------------------------------------ 1. Laporan Hitung
 
+// Tidak ada format baku untuk Laporan Hitung (hanya BA yang mengikuti lampiran peraturan), jadi tata letaknya bebas.
+// Warna dipilih agar tetap terbaca bila dicetak hitam putih: teks tidak pernah bergantung pada warna saja.
+const BIRU = [22, 50, 92];
+const EMAS = [201, 154, 46];
+const LEMBUT = [241, 245, 250];
+const GARIS = [208, 216, 227];
+const REDUP = [84, 96, 112];
+const PUTIH = [255, 255, 255];
+const KIRI = 40;
+
+/** Laporan Hitung selalu satu halaman: disusun longgar dulu, lalu makin rapat bila isinya (alamat, catatan) panjang. */
 export async function pdfLaporanHitung(s, { verifikasi = null } = {}) {
+  const lg = await logo();
+  let qr = null;
+  let keteranganQr = 'versi web laporan ini';
+  if (!verifikasi) { // dicetak offline: QR berisi datanya sendiri, dicetak besar agar mudah dipindai
+    try { qr = qrEncode(await tautanLaporan(s), 'L'); } catch (e) { console.warn('QR tautan', e); }
+    if (!qr) { try { qr = qrEncode(isiQr(s), 'L'); keteranganQr = 'ringkasan data perhitungan'; } catch { /* terlalu panjang */ } }
+  }
+  let hasil;
+  for (const rapat of [0, 1, 2, 3]) {
+    hasil = susunLaporanHitung(s, { verifikasi, lg, qr, keteranganQr, rapat });
+    if (hasil.muat) break;
+  }
+  return hasil.doc;
+}
+
+function susunLaporanHitung(s, { verifikasi, lg, qr, keteranganQr, rapat }) {
   const doc = new PdfDoc({ title: `Laporan Hitung Tangki ${s.noTangki}`, author: s.pegawai?.nama });
-  const W = doc.W;
+  const KANAN = doc.W - KIRI;
+  const LEBAR = KANAN - KIRI;
   const h = s.hasil;
   const i = s.input;
-  // cuaca & catatan lapangan (opsional) dalam satu baris, selalu tampil ("-" bila tidak diisi)
-  const kondisi = [s.cuaca ? `Cuaca ${s.cuaca.toLowerCase()}` : '', s.catatan || ''].filter(Boolean).join('. ') || '-';
-  const jarak = 4;
-  let qrAtas = false;
+  const kapal = i.objek === 'kapal';
+  const fraksi = i.metode === 'fraksi';
+  const uk = [9.5, 9.5, 9, 8.5][rapat]; // ukuran huruf isi
+  const br = [15, 14, 12.5, 11][rapat]; // tinggi baris
+  const sela = [15, 11, 8, 6][rapat]; // jarak antarbagian
+
+  // ---- kop
+  let batas = KANAN;
   if (verifikasi) {
-    try { qrPojok(doc, verifikasi, W - 40, 26, 62); qrAtas = true; } catch (e) { console.warn('QR verifikasi', e); }
+    try { qrPojok(doc, verifikasi, KANAN, 24, 62); batas = batasQrPojok(verifikasi, KANAN) - 4; } catch (e) { console.warn('QR verifikasi', e); }
   }
-
-  // kop
-  const lg = await logo();
+  let xj = KIRI;
   if (lg) {
-    const hh = 58, ww = (lg.w / lg.h) * hh;
-    doc.jpeg(lg.bytes, lg.w, lg.h, 45, 22, ww, hh);
+    const hh = 56; const ww = (lg.w / lg.h) * hh;
+    doc.jpeg(lg.bytes, lg.w, lg.h, KIRI, 26, ww, hh);
+    xj = KIRI + ww + 14;
   }
-  doc.text('LAPORAN HITUNG BARANG CURAH', 125, 48, { size: 16, font: 'bold' });
-  doc.text('Hasil Pengukuran (Sounding) Tangki Timbun', 125, 66, { size: 11 });
-  if (s.kantor?.kantor) doc.text(singkatKantor(s.kantor.kantor), 125, 80, { size: 9 });
-  doc.line(40, 96, W - 40, 96, 1.5);
+  const lebarJudul = batas - xj;
+  let ukJudul = 16;
+  while (ukJudul > 11 && textWidth('LAPORAN HITUNG BARANG CURAH', ukJudul, 'bold') > lebarJudul) ukJudul -= 0.5;
+  doc.text('LAPORAN HITUNG BARANG CURAH', xj, 47, { size: ukJudul, font: 'bold', warna: BIRU });
+  doc.text(`Hasil Pengukuran (Sounding) ${kapal ? 'Tangki Kapal' : 'Tangki Timbun'}`, xj, 62, { size: 10 });
+  if (s.kantor?.kantor) wrap(singkatKantor(s.kantor.kantor), lebarJudul, 8.5).slice(0, 2).forEach((ln, n) => doc.text(ln, xj, 75 + n * 10, { size: 8.5, warna: REDUP }));
+  doc.line(KIRI, 95, KANAN, 95, 2, BIRU);
+  doc.line(KIRI, 97.6, KIRI + 90, 97.6, 1.2, EMAS);
 
-  const o = { xLabel: 40, xColon: 205, xVal: 213, right: W - 40, size: 11, lead: 15 };
-  let y = 124;
-  const judul = (t) => {
-    doc.text(t, 38, y, { size: 12.5, font: 'bold', underline: true });
-    y += 18;
+  // ---- hasil akhir (paling dicari pembaca, jadi paling atas)
+  let y = 97 + sela;
+  const tHasil = 52;
+  doc.kotak(KIRI, y, LEBAR, tHasil, { isi: LEMBUT, garis: GARIS, r: 5 });
+  doc.kotak(KIRI, y + 8, 3.5, tHasil - 16, { isi: BIRU });
+  doc.text(kapal ? `ISI TANGKI${s.isiTangki ? `: ${s.isiTangki.toUpperCase()}` : ''}` : 'HASIL AKHIR MUATAN', KIRI + 16, y + 15, { size: 7.5, font: 'bold', warna: REDUP });
+  const wMt = doc.text(`${fmt(h.massaMT, 3)} MT`, KIRI + 16, y + 37, { size: 20, font: 'bold', warna: BIRU });
+  doc.text(`${kgm(h.massaMT)} KGM`, KIRI + 16 + wMt + 12, y + 37, { size: 11, font: 'bold' });
+  const kecil = [['Volume', `${fmt(h.volumeKL, 3)} KL`], ['Density', `${fmtRaw(i.density)} MT/KL`]];
+  kecil.reverse().forEach(([l, v], n) => {
+    const xk = KANAN - 14 - n * 92;
+    doc.text(l, xk, y + 21, { size: 7.5, align: 'right', warna: REDUP });
+    doc.text(v, xk, y + 35, { size: 9.5, font: 'bold', align: 'right' });
+  });
+  y += tHasil + sela;
+
+  // ---- alat susun
+  const judul = (t, x, lebar) => {
+    doc.text(t, x, y + 9, { size: 10, font: 'bold', warna: BIRU });
+    doc.line(x, y + 14, x + lebar, y + 14, 0.8, BIRU);
+  };
+  /** Baris "label  nilai" dengan garis tipis; mengembalikan y baru. */
+  const daftar = (rows, x, lebar, y0, wLabel, kananRata = false) => {
+    let yy = y0;
+    rows.forEach(([l, v], n) => {
+      const lines = wrap(v || '-', lebar - wLabel, uk);
+      doc.text(l, x, yy + br * 0.7, { size: uk - 0.5, warna: REDUP });
+      lines.forEach((ln, k) => doc.text(ln, kananRata ? x + lebar : x + wLabel, yy + br * 0.7 + k * (uk + 2), { size: uk, align: kananRata ? 'right' : 'left' }));
+      yy += br + (lines.length - 1) * (uk + 2);
+      if (n < rows.length - 1) doc.line(x, yy, x + lebar, yy, 0.4, GARIS);
+    });
+    return yy;
   };
 
-  judul('Data Umum');
-  y = kv(doc, [
-    { l: 'Nama Perusahaan', v: s.perusahaan?.nama },
-    { l: 'Alamat Perusahaan', v: s.perusahaan?.alamat },
-    { l: 'Nomor Tangki', v: s.noTangki },
-    { l: 'Waktu Sounding', v: waktuPanjang(s.waktu, s.tz, true) },
-    { l: 'Lokasi Sounding', v: s.lokasi },
-    { l: 'Kondisi Lapangan', v: kondisi },
-  ], y, o) + jarak;
+  // ---- data umum
+  const kondisi = [s.cuaca ? `Cuaca ${s.cuaca.toLowerCase()}` : '', s.catatan || ''].filter(Boolean).join('. ') || '-';
+  judul('Data Umum', KIRI, LEBAR);
+  y = daftar([
+    ...(kapal ? [['Nama Kapal', s.namaKapal]] : []),
+    ['Nomor Tangki', s.noTangki],
+    ['Nama Perusahaan', s.perusahaan?.nama],
+    ['Alamat Perusahaan', s.perusahaan?.alamat],
+    ['Waktu Sounding', waktuPanjang(s.waktu, s.tz, true)],
+    ['Lokasi Sounding', s.lokasi],
+    ['Kondisi Lapangan', kondisi],
+  ], KIRI, LEBAR, y + 17, 110) + sela;
 
-  judul('Data Lapangan');
-  const tinggiList = i.tinggi.filter(Number.isFinite).map((t) => fmtRaw(t)).join(' / ');
-  const suhuList = i.suhu.filter(Number.isFinite).map((t) => fmtRaw(t)).join(' / ');
-  y = kv(doc, [
-    { l: 'Tinggi Cairan', v: `${m3(h.tinggiRata / 1000)}  (bacaan: ${tinggiList} mm)` },
-    { l: 'Suhu Cairan', v: `${fmtRaw(h.suhuRata)} °C  (atas/tengah/bawah: ${suhuList} °C)` },
-  ], y, o) + jarak;
+  // ---- data lapangan (kiri) dan data tangki & tabel (kanan)
+  const JARAK = 22;
+  const wK = (LEBAR - JARAK) / 2;
+  const xK = KIRI + wK + JARAK;
+  judul('Data Lapangan', KIRI, wK);
+  judul(kapal ? 'Data Tabel Tangki Kapal' : 'Data Tangki dan Tabel Kalibrasi', xK, wK);
+  const yKolom = y + 17;
+  // tabel bacaan: titik ukur per kolom, rata-rata di kolom terakhir
+  const bacaan = (kepala, nama, nilai, rata, y0) => {
+    const w0 = 0; const wKol = (wK - w0) / 4;
+    const tKepala = br; const tNilai = br + 2;
+    doc.text(kepala, KIRI, y0 + br * 0.7, { size: uk - 0.5, warna: REDUP });
+    const ya = y0 + br;
+    doc.kotak(KIRI, ya, wK, tKepala + tNilai, { garis: GARIS, r: 3 });
+    doc.kotak(KIRI + 3 * wKol, ya + 0.3, wKol - 0.3, tKepala + tNilai - 0.6, { isi: LEMBUT, r: 3 });
+    [...nama, 'Rata-rata'].forEach((t, n) => {
+      const xc = KIRI + wKol * (n + 0.5);
+      doc.text(t, xc, ya + tKepala * 0.72, { size: 7.5, align: 'center', warna: REDUP });
+      doc.text(n === 3 ? rata : Number.isFinite(nilai[n]) ? fmtRaw(nilai[n]) : '-', xc, ya + tKepala + tNilai * 0.6, { size: uk, align: 'center', font: n === 3 ? 'bold' : 'normal' });
+    });
+    return ya + tKepala + tNilai;
+  };
+  let yKiri = bacaan('Tinggi Cairan (mm)', ['Simplo', 'Duplo', 'Triplo'], i.tinggi, fmtRaw(h.tinggiRata), yKolom);
+  yKiri = bacaan('Suhu Cairan (°C)', ['Atas', 'Tengah', 'Bawah'], i.suhu, fmtRaw(h.suhuRata), yKiri + 4);
+  const yKanan = daftar([
+    ...(kapal ? [['Koreksi Trim/List', `${fmtRaw(trim(i))} mm`]] : [
+      ['Suhu Kalibrasi Tangki', `${fmtRaw(i.suhuKalibrasi)} °C`],
+      ['Tinggi Meja Ukur', `${fmtRaw(i.tinggiMeja)} mm`],
+      ['Koefisien Muai Tangki', `${fmtRaw(i.muai)} per °C`]]),
+    ['Metode Tabel', fraksi ? 'Fraksi' : 'Interpolasi'],
+    [`Tabel ${fmt(h.tabel.cmM, 2)} m`, liter(i.v1)],
+    fraksi ? [`Tabel Fraksi ${fmtRaw(h.tabel.sisaMm)} mm`, liter(h.vFraksi)] : [`Tabel ${fmt(h.tabel.nextCmM, 2)} m`, liter(i.v2)],
+    ['Density Cairan', `${fmtRaw(i.density)} MT/KL`],
+  ], xK, wK, yKolom, 110, true);
+  y = Math.max(yKiri, yKanan) + sela;
 
-  judul('Data Tangki');
-  y = kv(doc, [
-    { l: 'Suhu Kalibrasi Tangki', v: `${fmtRaw(i.suhuKalibrasi)} °C` },
-    { l: 'Tinggi Meja', v: `${fmtRaw(i.tinggiMeja)} mm` },
-    { l: 'Koefisien Muai Tangki', v: fmtRaw(i.muai) },
-  ], y, o) + jarak;
+  // ---- perhitungan: tahap, cara hitung, hasil
+  const fk = Number(h.faktorKoreksi.toPrecision(12));
+  const fkMentah = Number.isFinite(h.faktorKoreksiRaw) && Math.abs(h.faktorKoreksiRaw - h.faktorKoreksi) > 1e-12 ? ` = ${fmtRaw(Number(h.faktorKoreksiRaw.toPrecision(12)))}` : '';
+  const kt = trim(i);
+  const tahap = [
+    ['Tinggi terkoreksi', kapal ? `${fmtRaw(h.tinggiRata)} mm ${kt < 0 ? '−' : '+'} ${fmtRaw(Math.abs(kt))} mm` : `${fmtRaw(h.tinggiRata)} mm + ${fmtRaw(i.tinggiMeja)} mm`, m3(h.tinggiTerkoreksiM)],
+    ['Volume app', fraksi ? `${fmt(i.v1, 3, true)} + ${fmt(h.vFraksi, 3, true)}` : `${fmt(i.v1, 3, true)} + ${fmtRaw(Number((h.tabel.sisaMm / 10).toPrecision(6)))} × (${fmt(i.v2, 3, true)} − ${fmt(i.v1, 3, true)})`, liter(h.vApp)],
+    ...(kapal ? [] : [
+      ['Faktor koreksi tangki', `1 + (${fmtRaw(h.suhuRata)} − ${fmtRaw(i.suhuKalibrasi)}) × ${fmtRaw(i.muai)}${fkMentah}`, fmtRaw(fk)],
+      ['Volume obs', `${fmt(h.vApp, 3, true)} × ${fmtRaw(fk)}`, liter(h.vObs)]]),
+    ['Volume', `${fmt(kapal ? h.vApp : h.vObs, 3, true)} ÷ 1.000`, `${fmt(h.volumeKL, 3)} KL`],
+    ['Massa', `${fmt(h.volumeKL, 3)} × ${fmtRaw(i.density)}`, `${fmt(h.massaMT, 3)} MT`],
+  ];
+  judul(`Perhitungan ${metodeNama(s)}`, KIRI, LEBAR);
+  y += 17;
+  const xRumus = KIRI + 128;
+  const wHasil = 100;
+  tahap.forEach(([nama, rumus, nilai], n) => {
+    const yb = y + br * 0.7;
+    doc.text(`${n + 1}.`, KIRI, yb, { size: uk - 0.5, warna: REDUP });
+    doc.text(nama, KIRI + 14, yb, { size: uk });
+    let ur = uk - 0.5;
+    while (ur > 6 && textWidth(rumus, ur) > KANAN - wHasil - xRumus) ur -= 0.25;
+    doc.text(rumus, xRumus, yb, { size: ur, warna: REDUP });
+    doc.text(nilai, KANAN - 8, yb, { size: uk, align: 'right' });
+    y += br;
+    if (n < tahap.length - 1) doc.line(KIRI, y, KANAN, y, 0.4, GARIS);
+  });
+  y += 3;
+  doc.kotak(KIRI, y, LEBAR, 21, { isi: BIRU, r: 3 });
+  doc.text(kapal ? 'Isi Tangki' : 'Hasil Akhir Muatan', KIRI + 14, y + 14, { size: 10, font: 'bold', warna: PUTIH });
+  doc.text(`${fmt(h.massaMT, 3)} MT  (${kgm(h.massaMT)} KGM)`, KANAN - 8, y + 14, { size: 10.5, font: 'bold', align: 'right', warna: PUTIH });
+  y += 21;
 
-  judul('Data Tabel');
-  const rowsTabel = i.metode === 'fraksi'
-    ? [
-      { l: `Tabel Kalibrasi (${fmt(h.tabel.cmM, 2)} m)`, v: liter(i.v1) },
-      { l: `Tabel Fraksi (${fmtRaw(h.tabel.sisaMm)} mm)`, v: liter(h.vFraksi) },
-    ]
-    : [
-      { l: `Tabel Kalibrasi (${fmt(h.tabel.cmM, 2)} m)`, v: liter(i.v1) },
-      { l: `Tabel Kalibrasi (${fmt(h.tinggiTerkoreksiM, 3)} m)`, v: `${liter(h.vApp)} (interpolasi)` },
-      { l: `Tabel Kalibrasi (${fmt(h.tabel.nextCmM, 2)} m)`, v: liter(i.v2) },
-    ];
-  rowsTabel.push({ l: 'Massa Jenis Cairan', v: `${fmtRaw(i.density)} MT/KL` });
-  y = kv(doc, rowsTabel, y, o) + jarak;
-
-  judul(`${L} ${metodeNama(s)}`);
-  y = kv(doc, [
-    { l: 'Tinggi Terkoreksi', v: m3(h.tinggiTerkoreksiM) },
-    { l: 'Volume App', v: liter(h.vApp) },
-    { l: 'Faktor Koreksi Tangki', v: `1 + (${fmtRaw(h.suhuRata)} − ${fmtRaw(i.suhuKalibrasi)}) × ${fmtRaw(i.muai)} = ${
-      Number.isFinite(h.faktorKoreksiRaw) && Math.abs(h.faktorKoreksiRaw - h.faktorKoreksi) > 1e-12
-        ? `${fmtRaw(Number(h.faktorKoreksiRaw.toPrecision(12)))}, dibulatkan ` : ''}${fmtRaw(Number(h.faktorKoreksi.toPrecision(12)))}` },
-    { l: 'Volume Obs', v: liter(h.vObs) },
-    { l: 'Volume', v: `${fmt(h.volumeKL, 3)} KL` },
-    { l: 'Hasil Akhir Muatan', v: `${fmt(h.massaMT, 3)} MT (${kgm(h.massaMT)} KGM)`, font: 'bold' },
-  ], y, o) + 16;
-
-  // tanda tangan: sisa ruang di bawah dibagi agar tidak menumpuk kosong di kaki halaman.
-  // Paling banyak +24 pt (±2 baris) sebelum "Mengetahui," dan +36 pt ruang tanda tangan/cap.
+  // ---- tanda tangan: ruang yang tersisa dibagi, agar tidak menumpuk kosong di kaki halaman
   const QR_BAWAH = 116;
-  const dasar = 15 + 50 + 15 + 12;
-  const lega = Math.max(0, (qrAtas ? doc.H - 62 : doc.H - QR_BAWAH - 54) - y - dasar);
-  const tambahAtas = Math.min(24, Math.round(lega * 0.4));
-  const tambahTtd = Math.min(36, Math.round(lega - tambahAtas));
-  y += tambahAtas;
-  const xL = 40, xR = W / 2 + 30;
-  doc.text('Mengetahui,', xL, y, { size: 11 });
-  doc.text('Disusun oleh,', xR, y, { size: 11 });
-  y += 15;
-  doc.text('Eksportir/Pengguna Jasa', xL, y, { size: 11 });
-  doc.text('Pemeriksa Bea dan Cukai', xR, y, { size: 11 });
-  y += 50 + tambahTtd;
-  doc.text(s.penggunaJasa?.nama || '', xL, y, { size: 11, underline: true });
-  doc.text(s.pegawai?.nama || '', xR, y, { size: 11, underline: true });
-  y += 15;
-  doc.text(s.penggunaJasa?.jabatan || '', xL, y, { size: 11 });
-  doc.text(`NIP ${nipSpasi(s.pegawai?.nip)}`, xR, y, { size: 11 });
+  const kaki = doc.H - 48 - (qr ? QR_BAWAH + 8 : 0); // batas bawah isi
+  const pokok = 14 + 13 + 40 + 13; // tinggi blok tanda tangan paling rapat
+  const lega = kaki - (y + 16) - pokok;
+  const tambahAtas = Math.max(0, Math.min(18, lega * 0.35));
+  const tambahTtd = Math.max(0, Math.min(34, lega - tambahAtas));
+  y += 16 + tambahAtas;
+  const xR = xK;
+  const kolomTtd = (x, atas, peran, nama, bawah) => {
+    let yy = y + 9;
+    doc.text(atas, x, yy, { size: 9, warna: REDUP });
+    yy += 13;
+    doc.text(peran, x, yy, { size: 10 });
+    yy += 43 + tambahTtd;
+    doc.text(nama || '', x, yy, { size: 10, font: 'bold' });
+    doc.line(x, yy + 3.5, x + 190, yy + 3.5, 0.6);
+    wrap(bawah || '', 200, 9).slice(0, 2).forEach((ln, n) => doc.text(ln, x, yy + 14.5 + n * 10.5, { size: 9 }));
+    return yy + 17;
+  };
+  kolomTtd(KIRI, 'Mengetahui,', kapal ? 'Nakhoda/Wakil Pihak Kapal' : 'Eksportir/Pengguna Jasa', s.penggunaJasa?.nama, s.penggunaJasa?.jabatan);
+  y = kolomTtd(xR, 'Disusun oleh,', 'Pemeriksa Bea dan Cukai', s.pegawai?.nama, `NIP ${nipSpasi(s.pegawai?.nip)}`);
 
-  if (qrAtas) {
-    // alamat cek manual di kaki halaman, untuk yang tidak bisa memindai
-    doc.line(40, doc.H - 46, W - 40, doc.H - 46, 0.5);
-    doc.text('Isi dokumen dapat dicocokkan dengan catatan SMARTS lewat QR di kanan atas,', W / 2, doc.H - 34, { size: 7.5, align: 'center' });
-    doc.text(`atau membuka ${verifikasi.situs} lalu memasukkan kode ${verifikasi.kodeTampil}. Bukan pengesahan DJBC.`, W / 2, doc.H - 24, { size: 7.5, align: 'center' });
-    return doc;
-  }
-  // tanpa verifikasi (dicetak offline): QR besar berisi data di bawah, agar tetap mudah dipindai
-  const qrSize = QR_BAWAH;
-  const qy = Math.max(y + 12, doc.H - qrSize - 40);
-  let qr = null;
-  let caption = 'Pindai QR untuk membuka laporan ini versi web';
-  {
-    try { qr = qrEncode(await tautanLaporan(s), 'L'); } catch (e) { console.warn('QR tautan', e); }
-  }
-  if (!qr) {
-    try { qr = qrEncode(isiQr(s), 'L'); caption = 'Pindai QR untuk melihat ringkasan data perhitungan'; } catch { /* terlalu panjang */ }
-  }
+  // ---- kaki: QR data (hanya bila offline) dan catatan
   if (qr) {
-    doc.qr(qr, W / 2 - qrSize / 2, qy, qrSize);
-    doc.text(caption, W / 2, qy + qrSize + 8, { size: 7.5, align: 'center' });
+    const yq = doc.H - 48 - QR_BAWAH;
+    doc.qr(qr, KIRI - 6, yq, QR_BAWAH);
+    doc.text(`Pindai untuk membuka ${keteranganQr}.`, KIRI + QR_BAWAH + 2, yq + QR_BAWAH / 2 - 4, { size: 8 });
+    doc.text('Dicetak saat offline, jadi belum tercatat di server SMARTS.', KIRI + QR_BAWAH + 2, yq + QR_BAWAH / 2 + 7, { size: 8, warna: REDUP });
   }
-
-  return doc;
+  doc.line(KIRI, doc.H - 42, KANAN, doc.H - 42, 0.5, GARIS);
+  const catatan = ['Dihitung dengan SMARTS dari data yang diisi petugas. SMARTS bukan aplikasi resmi DJBC; QR dan kode cek bukan pengesahan DJBC.',
+    verifikasi ? `Cocokkan isinya lewat QR di kanan atas, atau buka ${verifikasi.situs} lalu masukkan kode ${verifikasi.kodeTampil}.`
+      : 'Dokumen berlaku setelah diperiksa dan ditandatangani pihak yang tercantum di atas.'];
+  catatan.forEach((t, n) => doc.text(t, doc.W / 2, doc.H - 31 + n * 10, { size: 7, align: 'center', warna: REDUP }));
+  return { doc, muat: y <= kaki + 2 };
 }
 
 // ------------------------------------------------------------ 2. BA Pemeriksaan Fisik

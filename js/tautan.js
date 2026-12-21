@@ -32,6 +32,7 @@ function kemas(s, bulat = true) {
   const p = s.perusahaan || {};
   const g = s.pegawai || {};
   const pj = s.penggunaJasa || {};
+  const kapal = i.objek === 'kapal';
   return [
     VERSI,
     s.noTangki || '', s.lokasi || '', s.waktu || '', s.tz || '',
@@ -46,8 +47,10 @@ function kemas(s, bulat = true) {
     s.emailPetugas || '',
     // elemen ke-13 (opsional): setelan pembulatan. Tidak ikut dihitung dalam sidik (lihat jsonLaporan).
     // elemen ke-14 (opsional, sejak v2.21): cuaca & catatan lapangan; hanya ada bila diisi, jadi sidik laporan lama tidak berubah.
-    ...(bulat && s.opts ? [kemasBulat(s.opts)] : s.cuaca || s.catatan ? [null] : []),
-    ...(s.cuaca || s.catatan ? [[s.cuaca || '', s.catatan || '']] : []),
+    // elemen ke-15 (opsional, sejak v3.12): tangki kapal [nama kapal, isi tangki, koreksi trim/list mm]; hanya ada untuk kapal.
+    ...(bulat && s.opts ? [kemasBulat(s.opts)] : s.cuaca || s.catatan || kapal ? [null] : []),
+    ...(s.cuaca || s.catatan ? [[s.cuaca || '', s.catatan || '']] : kapal ? [null] : []),
+    ...(kapal ? [[s.namaKapal || '', s.isiTangki || '', n(i.koreksiTrim)]] : []),
   ];
 }
 
@@ -152,7 +155,7 @@ export const tautanVerifikasi = (kode, dasar = document.baseURI) => `${new URL('
 
 function bongkar(a) {
   if (!Array.isArray(a) || a[0] !== VERSI) throw new Error('Versi data tidak dikenal');
-  const [, noTangki, lokasi, waktu, tz, [pNama, pAlamat, pNpwp], kantor, inp, hs, peg, pj, email, bulat, ket] = a;
+  const [, noTangki, lokasi, waktu, tz, [pNama, pAlamat, pNpwp], kantor, inp, hs, peg, pj, email, bulat, ket, kapal] = a;
   const [metode, t0, t1, t2, s0, s1, s2, suhuKalibrasi, tinggiMeja, muai, v1, v2, vFraksi, density] = inp;
   const [tinggiRata, suhuRata, cmM, nextCmM, sisaMm, hvFraksi, tinggiTerkoreksiM, vApp, faktorKoreksi, vObs, volumeKL, massaMT] = hs;
   return {
@@ -164,7 +167,9 @@ function bongkar(a) {
       tinggi: [t0, t1, t2].map(num), suhu: [s0, s1, s2].map(num),
       suhuKalibrasi: num(suhuKalibrasi), tinggiMeja: num(tinggiMeja), muai: num(muai),
       v1: num(v1), v2: num(v2), vFraksi: num(vFraksi), density: num(density),
+      ...(Array.isArray(kapal) ? { objek: 'kapal', koreksiTrim: num(kapal[2]) } : {}),
     },
+    ...(Array.isArray(kapal) ? { namaKapal: kapal[0] || '', isiTangki: kapal[1] || '' } : {}),
     hasil: {
       tinggiRata: num(tinggiRata), suhuRata: num(suhuRata),
       tabel: { cmM: num(cmM), nextCmM: num(nextCmM), sisaMm: num(sisaMm) },

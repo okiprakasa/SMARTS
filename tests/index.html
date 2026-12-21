@@ -356,6 +356,17 @@
         eq('pembulatan: rincian berakhir di hasil KGM', h.includes('3.254.871 KGM'), true);
         eq('pembulatan: rincian 10 tahap', (h.match(/class="rb"/g) || []).length, 10);
       }
+      // tangki kapal: tinggi rata-rata + koreksi trim/list, tanpa meja ukur dan tanpa faktor muai
+      {
+        const o = { desTinggi: 0, desSuhu: 1, desFaktor: 5 };
+        const inp = { objek: 'kapal', metode: 'interpolasi', tinggi: [2345, 2346, 2345], suhu: [29, 29, 28], koreksiTrim: -12, v1: 215150, v2: 216084, density: 1.025 };
+        const h = hitung(inp, o); // 2.333 mm → 215150 + 0,3 × 934 = 215430,2 L → 220,816 MT
+        eq('kapal: tinggi terkoreksi memakai trim', h.tinggiTerkoreksiMm, 2333);
+        eq('kapal: massa', [h.ok, h.massaMT], [true, 220.816]);
+        eq('kapal: data meja & muai yang tersisa tidak berpengaruh', hitung({ ...inp, tinggiMeja: 200, muai: 0.0000348, suhuKalibrasi: 40 }, o).massaMT, h.massaMT);
+        eq('kapal: trim kosong dianggap 0', hitung({ ...inp, koreksiTrim: NaN }, o).tinggiTerkoreksiMm, 2345);
+        eq('kapal: tinggi negatif ditolak', hitung({ ...inp, koreksiTrim: -3000 }, o).ok, false);
+      }
       eq('riwayat: entri teratas = versi aplikasi (sw.js)', RIWAYAT[0].v, vSw);
       eq('riwayat: entri teratas = APP_VERSION', RIWAYAT[0].v, app.match(/APP_VERSION = '([\d.]+)'/)[1]);
       eq('riwayat: versi unik, tanggal & isi terisi', new Set(RIWAYAT.map((r) => r.v)).size === RIWAYAT.length && RIWAYAT.every((r) => /^\d{4}-\d\d-\d\d$/.test(r.tgl) && r.poin.length && r.poin.every(Boolean)), true);

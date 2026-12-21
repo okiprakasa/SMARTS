@@ -1,6 +1,17 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.12.0': [
+    "Calculator: step 2 now has a Ship tank option for ballast water, fuel, and ship cargo, including trim/list correction. The result can be saved and printed as a Calculation Report, but is not used in the BA Report.",
+    "The Calculation Report has been redesigned to be clearer and tidier: final result, measurement data, calculation steps, and a note on its limits on a single page. It is used for both shore tanks and ship tanks.",
+    "Tanks: just choose one in step 2; its number no longer has to be typed again when saving. New tanks and companies can be added directly from the Calculator.",
+    "BA Report: choosing a goods type also fills in its physical form. There are 20 common examples of palm oil, palm kernel oil, and their derivatives that can be searched, changed, or saved to Master Data. Other names can still be typed freely.",
+    "SMARTS Assistant: can explain how to use the app step by step, understands more everyday words, offers the closest topics when it has no answer, and the conversation can be cleared.",
+    "Guide: a new SMARTS workflow at a glance section with raised illustrations, and the sampling point picture is now three-dimensional.",
+    "Appearance: letter headings in Terms and Choose Office no longer cover the cards, the sync status is now a badge beside the title, the Check Document Code card no longer looks like a page header, and the add button shrinks to + when scrolling down.",
+    "Update History shows the five newest versions first and can be searched by version number or word. The search box in Master Data appears from five entries.",
+    "The Terms of Use, Privacy Policy, and Disclaimer are clearer, including document formats, the data controller, withdrawing consent, data breaches, and what the QR means. All three can now also be read on the Check Code page. Consent is requested once more because the text has changed.",
+  ],
   '3.11.1': [
     "BA Report: the Physical Form / Colour / Odour field now has a hint to record the condition when the sample is taken. For goods that solidify at room temperature (e.g. RBD Palm Stearin), state the temperature, for example \"Liquid at ±55 °C, yellowish white, characteristic odour\".",
   ],

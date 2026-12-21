@@ -4,6 +4,7 @@ import { db } from './db.js';
 import { barisDariSounding, ringkasTabel } from './tabel.js';
 import { bukaTabelTangki } from './tabel-ui.js';
 import { aturPil } from './gerak.js';
+import { bukaContohBarang } from './contoh-barang.js';
 import {
   $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast,
 } from './app.js';
@@ -54,7 +55,7 @@ export const MASTER = {
     label: 'Tangki', single: 'Tangki',
     fields: () => [
       { k: 'nomor', l: 'Nomor Tangki', req: true, ph: 'Cth: R17-A' },
-      { k: 'perusahaanId', l: 'Perusahaan', type: 'select', options: S.perusahaan.map((p) => [p.id, p.nama]), req: true },
+      { k: 'perusahaanId', l: 'Perusahaan', type: 'select', options: S.perusahaan.map((p) => [p.id, p.nama]), req: true, addPerusahaan: true },
       { k: 'lokasi', l: 'Lokasi', ph: 'Cth: Tangki Timbun PT Maju Jaya' },
       { k: 'suhuKalibrasi', l: 'Suhu Kalibrasi (°C)', mode: 'decimal', req: true, num: true },
       { k: 'tinggiMeja', l: 'Tinggi Meja (mm)', mode: 'decimal', req: true, num: true },
@@ -72,7 +73,7 @@ export const MASTER_JENIS_BARANG = MASTER.jenisBarang = {
   label: 'Jenis Barang', single: 'Jenis Barang',
   fields: () => [
     { k: 'nama', l: 'Nama Barang', req: true, ph: 'Cth: RBD Palm Olein' },
-    { k: 'bentuk', l: 'Bentuk Fisik / Warna / Bau', ph: 'Cth: Cair, kuning jernih', hint: 'Muncul sebagai saran saat mengisi Laporan BA.' },
+    { k: 'bentuk', l: 'Bentuk Fisik / Warna / Bau', ph: 'Cth: Cair, kuning jernih', hint: 'Ikut terisi saat jenis barang ini dipilih di Laporan BA.' },
     { k: 'densMin', l: 'Density terendah (MT/KL)', mode: 'decimal', ph: '0,8960' },
     { k: 'densMax', l: 'Density tertinggi (MT/KL)', mode: 'decimal', ph: '0,8975' },
     { k: 'suhuRef', l: 'Pada suhu (°C)', mode: 'decimal', ph: '40',
@@ -123,7 +124,7 @@ export function tombolTabel(r) {
 export function barisSoundingTangki(t) {
   const cm = {}; const fraksi = {};
   for (const s of S.sounding) {
-    if (s.noTangki !== t.nomor || (t.perusahaanId && s.perusahaan?.id && s.perusahaan.id !== t.perusahaanId)) continue;
+    if (s.input?.objek === 'kapal' || s.noTangki !== t.nomor || (t.perusahaanId && s.perusahaan?.id && s.perusahaan.id !== t.perusahaanId)) continue;
     const b = barisDariSounding(s.hasil?.tabel, s.input?.metode, s.input?.v1, s.input?.v2, s.input?.vFraksi);
     for (const [k, v] of Object.entries(b.cm)) cm[k] ??= v;
     for (const [k, v] of Object.entries(b.fraksi)) fraksi[k] ??= v;
@@ -170,8 +171,9 @@ export function renderMaster() {
       ${MASTER_ORDER.map((k) => `<button type="button" role="tab" aria-selected="${k === t}" data-t="${k}" class="${k === t ? 'active' : ''}"><i>${MASTER_IKON[k]}</i><span>${MASTER[k].label}</span>${S.settings.tampilJumlah ? `<small data-tetap>${S[k].length}</small>` : ''}</button>`).join('')}
     </div>
     ${t === 'tangki' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data tetap tangki (suhu kalibrasi, tinggi meja, koefisien muai) agar tidak perlu diketik ulang.</p>' : ''}
-    ${list.length > 8 ? `<input class="input search" id="qM" type="search" placeholder="Cari ${m.label.toLowerCase()}…" value="${esc(S.qMaster)}">` : ''}
-    <div id="mList">${list.length ? urutMaster(t, list).map((r) => kartuMaster(t, r)).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p>${t === 'jenisBarang' ? '<button type="button" class="btn secondary" data-a="contoh">Isi contoh: CPO, Olein, Stearin</button>' : ''}</div>`}</div>`;
+    ${t === 'jenisBarang' ? `<div class="mk-contoh"><p class="small muted">Barang yang disimpan di sini muncul sebagai pilihan di Laporan BA, lengkap dengan bentuk fisiknya.</p><button type="button" class="btn sm ghost" id="btnContohJenis">${I.kotak} Tambah dari contoh</button></div>` : ''}
+    ${list.length >= 5 ? `<input class="input search" id="qM" type="search" placeholder="Cari ${m.label.toLowerCase()}…" value="${esc(S.qMaster)}">` : ''}
+    <div id="mList">${list.length ? urutMaster(t, list).map((r) => kartuMaster(t, r)).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p></div>`}</div>`;
   $('#segMaster').onclick = (e) => {
     const b = e.target.closest('button[data-t]');
     if (!b || b.dataset.t === S.masterTab) return;
@@ -194,11 +196,6 @@ export function renderMaster() {
   $('#mList').onclick = async (e) => {
     const b = e.target.closest('[data-a]');
     if (!b) return;
-    if (b.dataset.a === 'contoh') {
-      await saveSettings({ jenisBarang: CONTOH_JENIS.map((j) => ({ ...j, id: uid() })) });
-      renderMaster(); toast('Contoh ditambahkan. Sesuaikan angkanya dengan data Anda.', 'ok');
-      return;
-    }
     const r = byId(list, b.dataset.id);
     if (b.dataset.a === 'edit') formMaster(t, r);
     if (b.dataset.a === 'tabel') {
@@ -216,22 +213,27 @@ export function renderMaster() {
       }
     }
   };
+  $('#btnContohJenis')?.addEventListener('click', () => bukaContohBarang({
+    tambah: true,
+    onPilih: async (x) => {
+      const dens = CONTOH_JENIS.find((j) => j.nama === x.nama) || {}; // tiga contoh punya density pembanding
+      await putMaster('jenisBarang', { ...dens, ...x, id: uid() });
+      renderMaster();
+    },
+  }));
   pasangFab(`${I.plus} Tambah ${m.single}`, () => formMaster(t, null));
   aturPil();
 }
 
-export function formMaster(type, row, onSaved) {
+/** awal = isian awal untuk data baru (mis. data tangki yang sudah diketik di Kalkulator). */
+export function formMaster(type, row, onSaved, awal = null) {
   const m = MASTER[type];
-  if ((type === 'penggunaJasa' || type === 'tangki') && !S.perusahaan.length && type === 'tangki') {
-    toast('Tambahkan data perusahaan terlebih dahulu', 'err');
-    return;
-  }
   const fields = m.fields();
   // isian yang belum disimpan dipulihkan bila form yang sama dibuka lagi
   const drafKey = `drafMaster:${type}:${row?.id || 'baru'}`;
   let draf = null;
   try { draf = JSON.parse(localStorage.getItem(drafKey)); } catch { /* abaikan */ }
-  const val = (k) => draf?.[k] ?? row?.[k] ?? '';
+  const val = (k) => draf?.[k] ?? row?.[k] ?? awal?.[k] ?? '';
   const body = `<form id="fMaster" class="grid" autocomplete="off">${fields.map((fd) => {
     let input;
     if (fd.k === 'kantorId') input = htmlPilihKantor(val(fd.k) || kantorProfil()?.id);
@@ -257,7 +259,7 @@ export function formMaster(type, row, onSaved) {
         $('.sheet-body', el).insertAdjacentHTML('afterbegin', `<div class="alert info draf-lanjut" style="margin:0 0 10px">${I.info}<span>Melanjutkan isian yang belum disimpan.</span>
           <button type="button" class="btn sm ghost" id="btnMKosong">${I.reset} ${row ? 'Kembalikan' : 'Kosongkan'}</button></div>`);
         // draf dibuang: form dibuka ulang dengan isian awal (kosong, atau data tersimpan bila sedang mengubah)
-        $('#btnMKosong', el).onclick = () => { localStorage.removeItem(drafKey); close(); formMaster(type, row, onSaved); };
+        $('#btnMKosong', el).onclick = () => { localStorage.removeItem(drafKey); close(); formMaster(type, row, onSaved, awal); };
       }
       const simpanDraf = debounce(() => {
         try { localStorage.setItem(drafKey, JSON.stringify(ambilForm($('#fMaster', el)))); } catch { /* penuh */ }
@@ -265,7 +267,7 @@ export function formMaster(type, row, onSaved) {
       $('#fMaster', el).addEventListener('input', simpanDraf);
       $('#fMaster', el).addEventListener('change', simpanDraf);
       $('#btnMBatal', el).addEventListener('click', () => localStorage.removeItem(drafKey));
-      if (type === 'penggunaJasa' && !S.perusahaan.length) {
+      if ((type === 'penggunaJasa' || type === 'tangki') && !S.perusahaan.length) {
         $('.sheet-body', el).insertAdjacentHTML('afterbegin', '<div class="alert warn" style="margin:0 0 10px">Belum ada perusahaan. Tambahkan perusahaan terlebih dahulu.</div>');
       }
       $('#btnAddPr', el)?.addEventListener('click', () => formMaster('perusahaan', null, (pr) => {

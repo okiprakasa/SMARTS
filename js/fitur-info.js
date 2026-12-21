@@ -6,7 +6,7 @@ import * as sync from './sync.js';
 import { EMAIL_MASUKAN } from './kebijakan.js';
 import { aturPil } from './gerak.js';
 import {
-  $, APP_VERSION, I, S, isStandalone, pesanLembar, pilihSeg, sheet, toast,
+  $, APP_VERSION, I, S, cocokCari, isStandalone, pesanLembar, pilihSeg, sheet, toast,
 } from './app.js';
 
 // ------------------------------------------------------------------ riwayat pembaruan
@@ -20,13 +20,33 @@ export async function bukaRiwayat() {
     else if (b === 'zh') terj = (await import('./riwayat-zh.js')).RIWAYAT_ZH;
   } catch { /* offline & belum tersimpan: tampil Bahasa Indonesia */ }
   const poin = (r) => (terj[r.v]?.length === r.poin.length ? terj[r.v] : r.poin);
+  const TERBARU = 5; // versi lama jarang dibaca: baru tampil bila diminta atau dicari
+  let semua = false;
+  const satu = (r) => `<section class="rw${r === RIWAYAT[0] ? ' baru' : ''}">
+        <div class="rw-head"><b>${esc(tr('Versi {0}').replace('{0}', r.v))}</b>${r.v === APP_VERSION ? `<span class="badge">${esc(tr('Terpasang'))}</span>` : ''}<span class="tiny muted">${esc(tgl(r.tgl))}</span></div>
+        <ul>${poin(r).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
   sheet({
     title: 'Riwayat Pembaruan',
-    body: `<p class="small muted" style="margin:0 0 6px">Perubahan, fitur baru, dan perbaikan di setiap versi SMARTS, terbaru di atas.</p>
-      <div class="riwayat" data-tetap>${RIWAYAT.map((r, i) => `<section class="rw${i === 0 ? ' baru' : ''}">
-        <div class="rw-head"><b>${esc(tr('Versi {0}').replace('{0}', r.v))}</b>${r.v === APP_VERSION ? `<span class="badge">${esc(tr('Terpasang'))}</span>` : ''}<span class="tiny muted">${esc(tgl(r.tgl))}</span></div>
-        <ul>${poin(r).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`).join('')}</div>`,
+    body: `<p class="small muted" style="margin:0 0 10px">Perubahan, fitur baru, dan perbaikan di setiap versi SMARTS, terbaru di atas.</p>
+      <input class="input search" id="rwCari" type="search" aria-label="Cari nomor versi atau isi pembaruan" placeholder="Cari nomor versi atau isi pembaruan…">
+      <div class="riwayat" id="rwIsi" data-tetap></div>
+      <button type="button" class="btn ghost block" id="rwLama" style="margin-top:12px">Tampilkan versi lama</button>`,
     foot: '<button class="btn" data-close>Tutup</button>',
+    onMount: (el) => {
+      const cari = $('#rwCari', el);
+      const tulis = () => {
+        // "v3.9" atau "3.9" mencari nomor versi; kata lain mencari isi (bahasa aktif dan Indonesia)
+        const q = cari.value.trim().toLowerCase().replace(/^v(?=\d)/, '');
+        const versi = /^\d+(\.\d*)*$/.test(q);
+        const list = !q ? RIWAYAT.slice(0, semua ? undefined : TERBARU)
+          : RIWAYAT.filter((r) => (versi && r.v.startsWith(q)) || (!versi && cocokCari(q, [poin(r), r.poin, tgl(r.tgl), tglPanjang(r.tgl)])));
+        $('#rwIsi', el).innerHTML = list.length ? list.map(satu).join('') : `<p class="muted" style="text-align:center;padding:20px">${esc(tr('Tidak ada hasil pencarian.'))}</p>`;
+        $('#rwLama', el).classList.toggle('hidden', !!q || semua || RIWAYAT.length <= TERBARU);
+      };
+      cari.oninput = tulis;
+      $('#rwLama', el).onclick = () => { semua = true; tulis(); };
+      tulis();
+    },
   });
 }
 

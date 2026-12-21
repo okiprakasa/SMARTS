@@ -113,11 +113,12 @@ export function panelTabel(d) {
   const vol = (v) => (isNum(v) ? `${fmt(v, 3, true)} L` : '<i>isi di bawah</i>');
   const eq = `<div class="vz-eq">
       <button type="button" class="vz-row vz-a" data-go="t.0"><span>Bacaan rata-rata</span><b>${isNum(d.tinggiRata) ? fmt(d.tinggiRata, d.desTinggi || 0) : '–'} mm</b></button>
-      <button type="button" class="vz-row vz-b" data-go="tinggiMeja"><span>+ Tinggi meja ukur</span><b>${n0(d.meja)} mm</b></button>
+      ${d.kapal ? `<button type="button" class="vz-row vz-b" data-go="koreksiTrim"><span>+ Koreksi trim/list</span><b>${fmtRaw(d.koreksi)} mm</b></button>`
+    : `<button type="button" class="vz-row vz-b" data-go="tinggiMeja"><span>+ Tinggi meja ukur</span><b>${n0(d.meja)} mm</b></button>`}
       <div class="vz-row vz-c"><span>= Tinggi terkoreksi</span><b>${isNum(d.terkoreksi) ? fmt(d.terkoreksi / 1000, 3) : '–'} m</b></div>
     </div>`;
   if (!tb) {
-    return `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> dan <b>tinggi meja</b> untuk melihat baris tabel kalibrasi yang harus dibaca.</p>`;
+    return d.kapal ? `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> untuk melihat baris tabel sounding kapal yang harus dibaca.</p>` : `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> dan <b>tinggi meja</b> untuk melihat baris tabel kalibrasi yang harus dibaca.</p>`;
   }
   const rows = fraksi
     ? `<button type="button" class="vz-trow" data-go="v1"><span>Tabel cm · <b>${fmt(tb.cmM, 2)} m</b></span><span>${vol(d.v1)}</span></button>
@@ -138,6 +139,8 @@ export function tandaViz(d) {
 }
 
 export const catatanViz = 'Pita ukur dibaca dari <b>meja ukur</b> (datum plate), sedangkan tabel kalibrasi dihitung dari <b>dasar tangki</b>; karena itu tinggi meja ditambahkan. Suhu diukur di 3 titik: atas, tengah, bawah.';
+
+export const catatanVizKapal = 'Tabel kapal biasanya memuat volume dalam <b>m³</b>. Ubah dulu ke liter: 1 m³ = 1.000 L. Bila jarak antarbaris tabelnya bukan 1 cm, hitung dulu volume untuk baris cm yang diminta.';
 
 // ------------------------------------------------------------------ sounding awal & akhir (form Laporan BA)
 /** Tangki kecil: isi & semula = bagian tangki yang terisi (0–1); di antaranya digambar putus-putus sebagai barang yang keluar. */

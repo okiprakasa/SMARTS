@@ -80,6 +80,8 @@ function escPdf(s) {
   return out;
 }
 
+/** Warna [r, g, b] 0–255 → operator PDF (rg = isi, RG = garis). */
+const rgb = (c, op) => `${c.map((v) => (Math.round((v / 255) * 1000) / 1000).toString()).join(' ')} ${op}`;
 const n2 = (v) => (Math.round(v * 100) / 100).toString();
 
 export class PdfDoc {
@@ -107,7 +109,7 @@ export class PdfDoc {
 
   /**
    * Tulis teks satu baris. y = baseline dari atas halaman.
-   * opts: size, font (normal|bold|italic|bolditalic), align (left|center|right), underline, strike
+   * opts: size, font (normal|bold|italic|bolditalic), align (left|center|right), underline, strike, warna [r, g, b]
    */
   text(str, x, y, opts = {}) {
     const size = opts.size || 10;
@@ -116,7 +118,8 @@ export class PdfDoc {
     let xx = x;
     if (opts.align === 'center') xx = x - w / 2;
     else if (opts.align === 'right') xx = x - w;
-    this.ops.push(`BT /${FONTS[font]} ${n2(size)} Tf ${n2(xx)} ${n2(this.H - y)} Td (${escPdf(str)}) Tj ET`);
+    const tulis = `BT /${FONTS[font]} ${n2(size)} Tf ${n2(xx)} ${n2(this.H - y)} Td (${escPdf(str)}) Tj ET`;
+    this.ops.push(opts.warna ? `q ${rgb(opts.warna, 'rg')} ${tulis} Q` : tulis);
     if (w > 0) this.jejak.push([xx, xx + w, y - size, y + size * 0.25]);
     if (opts.underline) this.line(xx, y + size * 0.15, xx + w, y + size * 0.15, size * 0.05);
     if (opts.strike) this.line(xx, y - size * 0.3, xx + w, y - size * 0.3, size * 0.05);
@@ -130,8 +133,18 @@ export class PdfDoc {
     return xx - x;
   }
 
-  line(x1, y1, x2, y2, w = 0.5) {
-    this.ops.push(`${n2(w)} w ${n2(x1)} ${n2(this.H - y1)} m ${n2(x2)} ${n2(this.H - y2)} l S`);
+  line(x1, y1, x2, y2, w = 0.5, warna = null) {
+    const garis = `${n2(w)} w ${n2(x1)} ${n2(this.H - y1)} m ${n2(x2)} ${n2(this.H - y2)} l S`;
+    this.ops.push(warna ? `q ${rgb(warna, 'RG')} ${garis} Q` : garis);
+  }
+
+  /** Kotak bersudut bulat: isi dan/atau garis berwarna [r, g, b]. */
+  kotak(x, y, w, h, { isi = null, garis = null, lw = 0.5, r = 0 } = {}) {
+    const op = isi && garis ? 'B' : isi ? 'f' : 'S';
+    const k = r * 0.4477; // jarak titik kendali Bezier dari sudut
+    const X = [x, x + r, x + w - r, x + w]; const Y = [this.H - y, this.H - y - r, this.H - y - h + r, this.H - y - h];
+    const p = (...v) => v.map(n2).join(' ');
+    this.ops.push(`q ${isi ? rgb(isi, 'rg') : ''} ${garis ? rgb(garis, 'RG') : ''} ${n2(lw)} w ${p(X[1], Y[0])} m ${p(X[2], Y[0])} l ${p(X[3] - k, Y[0], X[3], Y[0] - k, X[3], Y[1])} c ${p(X[3], Y[2])} l ${p(X[3], Y[3] + k, X[3] - k, Y[3], X[2], Y[3])} c ${p(X[1], Y[3])} l ${p(X[0] + k, Y[3], X[0], Y[3] + k, X[0], Y[2])} c ${p(X[0], Y[1])} l ${p(X[0], Y[0] - k, X[0] + k, Y[0], X[1], Y[0])} c h ${op} Q`);
   }
 
   rect(x, y, w, h, { stroke = true, fill = false, lw = 0.5, gray = 0 } = {}) {

@@ -5,6 +5,17 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.12.0', tgl: '2026-12-21', poin: [
+    "Kalkulator: langkah 2 kini punya pilihan Tangki kapal untuk air ballast, bahan bakar, dan muatan kapal, lengkap dengan koreksi trim/list. Hasilnya bisa disimpan dan dicetak sebagai Laporan Hitung, tetapi tidak dipakai di Laporan BA.",
+    "Laporan Hitung dirancang ulang agar lebih jelas dan rapi: hasil akhir, data pengukuran, tahap hitung, dan catatan batasan dalam satu halaman. Dipakai untuk tangki darat maupun tangki kapal.",
+    "Tangki: cukup dipilih di langkah 2, nomornya tidak perlu diketik lagi saat menyimpan. Tangki dan perusahaan baru bisa ditambahkan langsung dari Kalkulator.",
+    "Laporan BA: memilih jenis barang ikut mengisi bentuk fisiknya. Ada 20 contoh umum minyak sawit, inti sawit, dan turunannya yang bisa dicari, diubah, atau disimpan ke Data Master. Nama lain tetap bisa diketik sendiri.",
+    "Asisten SMARTS: bisa menjelaskan cara memakai aplikasi langkah demi langkah, mengenali lebih banyak kata sehari-hari, menawarkan topik terdekat bila belum punya jawaban, dan percakapannya bisa dibersihkan.",
+    "Panduan: bagian baru Alur SMARTS sekali lihat dengan gambar timbul, dan gambar titik pengambilan contoh kini tiga dimensi.",
+    "Tampilan: judul huruf di Istilah dan Pilih Kantor tidak lagi menutupi kartu, status sinkronisasi menjadi lencana di samping judul, kartu Cek Kode Dokumen tidak lagi menyerupai kepala halaman, dan tombol tambah mengecil menjadi + saat digulir ke bawah.",
+    "Riwayat Pembaruan menampilkan lima versi terbaru dulu dan bisa dicari dengan nomor versi atau kata. Kotak cari di Data Master muncul mulai dari lima data.",
+    "Ketentuan Penggunaan, Kebijakan Privasi, dan Disclaimer diperjelas, antara lain format dokumen, pengelola data, penarikan persetujuan, kebocoran data, dan arti QR. Ketiganya kini juga bisa dibaca di halaman Cek Kode. Persetujuan diminta satu kali lagi karena isinya berubah.",
+  ] },
   { v: '3.11.1', tgl: '2026-12-20', poin: [
     "Laporan BA: kolom Bentuk Fisik / Warna / Bau kini punya petunjuk untuk mencatat keadaan saat contoh diambil. Untuk barang yang membeku di suhu ruang (mis. RBD Palm Stearin), sebutkan suhunya, misalnya \"Cair pada suhu ±55 °C, putih kekuningan, bau khas\".",
   ] },

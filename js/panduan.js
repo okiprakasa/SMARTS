@@ -19,6 +19,8 @@ export function htmlPanduan({ tinggi = null } = {}) {
 
   ${htmlAsisten()}
 
+  ${sec('alur', 'Alur SMARTS sekali lihat', htmlAlur(), true)}
+
   ${sec('apa', '1. Apa itu sounding?', `
     <p><b>Sounding</b> adalah pengukuran tinggi cairan di dalam tangki timbun menggunakan <b>sounding tape</b>, yaitu pita ukur dengan pemberat (bandul) di ujungnya. Pita diturunkan dari <b>lubang ukur</b> (gauge hatch) di atap tangki sampai bandul menyentuh <b>meja ukur</b> (datum plate),
     lalu dibaca batas basahnya.</p>
@@ -122,7 +124,9 @@ export function htmlPanduan({ tinggi = null } = {}) {
       <li>Isi jenis barang, bentuk fisik, sarana pengangkut, data contoh, nomor &amp; tanggal BA, dan dasar dokumennya (Form 3D, PEB, atau PIB), lalu <b>Simpan</b>.</li>
       <li>Ketuk <b>Cetak PDF BA</b> untuk membuat PDF: BA Pemeriksaan Fisik (dengan lembar lanjutan bila lebih dari satu tangki) dan BA Pengambilan Contoh Barang.
         Bagikan lewat WhatsApp/email atau cetak.</li>
-    </ol>`)}
+    </ol>
+    <p><b>Tangki yang belum tersimpan</b> bisa ditambahkan langsung di langkah 2 Kalkulator lewat <b>Tangki baru</b>, lalu tinggal dipilih untuk sounding berikutnya.</p>
+    <p><b>Tangki kapal</b> (air ballast, bahan bakar, muatan): di langkah 2 pilih <b>Tangki kapal</b>, lalu isi koreksi trim/list dari tabel kapal. Hasilnya bisa dicetak sebagai Laporan Hitung, tetapi tidak dipakai di Laporan BA.</p>`)}
 
   ${sec('metode', '5. Interpolasi atau fraksi?', `
     <p>Pakai metode yang sesuai dengan tabel kalibrasi tangki:</p>
@@ -186,20 +190,72 @@ export function htmlPanduan({ tinggi = null } = {}) {
   `;
 }
 
-/** Gambar tangki dengan 5 titik sampling (barang homogen). */
+// ------------------------------------------------------------------ peta alur (gambar isometris)
+/** Balok isometris: (x, y) = sudut depan bawah, w/d = lebar sisi kiri/kanan, t = tinggi. Tiga nada warna memberi kesan timbul. */
+const balok = (x, y, w, d, t, [atas, kiri, kanan]) => {
+  const k = 0.5;
+  const p = (...v) => v.map((n) => Math.round(n * 10) / 10).join(' ');
+  return `<path d="M${p(x, y)} L${p(x - w, y - w * k)} L${p(x - w, y - w * k - t)} L${p(x, y - t)}Z" fill="${kiri}"/>
+    <path d="M${p(x, y)} L${p(x + d, y - d * k)} L${p(x + d, y - d * k - t)} L${p(x, y - t)}Z" fill="${kanan}"/>
+    <path d="M${p(x, y - t)} L${p(x - w, y - w * k - t)} L${p(x - w + d, y - (w + d) * k - t)} L${p(x + d, y - d * k - t)}Z" fill="${atas}"/>`;
+};
+const silinder = (cx, atas, bawah, rx, ry, id) => `<path d="M${cx - rx} ${atas}V${bawah}A${rx} ${ry} 0 0 0 ${cx + rx} ${bawah}V${atas}Z" fill="url(#${id})"/>`;
+const BIRU = ['#7fb2ea', '#2f6fb5', '#1d4f8a'];
+const PUTIH = ['#ffffff', '#c9d6e6', '#aebfd4'];
+const HIJAU = ['#7fd3a8', '#2f9d68', '#1f7a4e'];
+const EMAS = ['#ffd98a', '#e0a02c', '#b87b14'];
+/** Lembar dokumen miring di atas alasnya. */
+const lembar = (x, y, warna) => balok(x, y, 26, 20, 3, warna);
+const bayang = '<ellipse cx="48" cy="82" rx="34" ry="8" fill="currentColor" opacity=".08"/>';
+const GAMBAR = {
+  ukur: `<defs><linearGradient id="paTangki"><stop offset="0" stop-color="#8fa6c0"/><stop offset=".35" stop-color="#e8eff7"/><stop offset="1" stop-color="#7389a3"/></linearGradient>
+      <linearGradient id="paCair"><stop offset="0" stop-color="#d98f12"/><stop offset=".35" stop-color="#ffcf6b"/><stop offset="1" stop-color="#b87710"/></linearGradient></defs>
+    ${silinder(48, 26, 76, 28, 8, 'paTangki')}${silinder(48, 48, 75, 25, 7, 'paCair')}<ellipse cx="48" cy="48" rx="25" ry="7" fill="#ffe1a0"/>
+    <ellipse cx="48" cy="26" rx="28" ry="8" fill="#f4f8fc" stroke="#9fb3c9"/><ellipse cx="48" cy="26" rx="6" ry="2" fill="#5c7086"/>
+    <path d="M48 8V72" stroke="#d8432f" stroke-width="2.4"/><path d="M44 70h8l-4 7z" fill="#7c2417"/><circle cx="48" cy="8" r="4" fill="#d8432f"/>`,
+  hitung: `${balok(44, 82, 24, 26, 6, PUTIH)}${balok(44, 74, 21, 23, 2, BIRU)}
+    <g fill="#fff" opacity=".95"><path d="M46 57l8-4 4 2-8 4zM36 62l8-4 4 2-8 4zM46 66l8-4 4 2-8 4zM36 53l8-4 4 2-8 4z"/></g>
+    ${balok(70, 34, 8, 8, 14, EMAS)}${balok(52, 32, 8, 8, 8, HIJAU)}`,
+  simpan: `${balok(48, 82, 28, 28, 9, BIRU)}${balok(48, 68, 28, 28, 9, HIJAU)}${balok(48, 54, 28, 28, 9, EMAS)}
+    <path d="M38 31l7 4 13-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  lagi: `${silinder(48, 26, 76, 28, 8, 'paTangki')}${silinder(48, 66, 75, 25, 7, 'paCair')}<ellipse cx="48" cy="66" rx="25" ry="7" fill="#ffe1a0"/>
+    <ellipse cx="48" cy="26" rx="28" ry="8" fill="#f4f8fc" stroke="#9fb3c9"/><path d="M48 36v18M41 48l7 8 7-8" fill="none" stroke="#1d4f8a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+  ba: `${lembar(52, 84, BIRU)}${lembar(48, 74, PUTIH)}${lembar(44, 64, PUTIH)}
+    <g stroke="#2f6fb5" stroke-width="2" stroke-linecap="round"><path d="M27 48l14 7M31 45.500l14 7M36 43l14 7"/></g>${balok(68, 40, 7, 7, 14, EMAS)}<ellipse cx="68" cy="20" rx="7" ry="6" fill="#b87b14"/>`,
+  cetak: `${balok(48, 84, 28, 26, 18, PUTIH)}${balok(46, 62, 18, 17, 2, BIRU)}<path d="M30 52l18-9V22l-18 9z" fill="#fff" stroke="#aebfd4"/>
+    <g stroke="#2f6fb5" stroke-width="1.8" stroke-linecap="round"><path d="M34 36l10-5M34 41l10-5M34 46l7-3.500"/></g>
+    <path d="M62 44l16-22 6 4-16 22-7 3z" fill="#e0a02c"/><path d="M62 44l6 4-7 3z" fill="#3a2a08"/>`,
+};
+const ALUR = [
+  ['ukur', 'Ukur', 'Tinggi cairan 3 kali, suhu di 3 titik'],
+  ['hitung', 'Hitung', 'Pilih tangki, isi volume tabel dan density'],
+  ['simpan', 'Simpan', 'Jadi sounding awal, Laporan Hitung bisa dicetak'],
+  ['lagi', 'Ukur lagi', 'Setelah pemuatan selesai: sounding akhir'],
+  ['ba', 'Buat Laporan BA', 'Pilih pasangan awal dan akhir, isi data barang'],
+  ['cetak', 'Cetak dan tanda tangan', 'Periksa isinya, lalu tanda tangani'],
+];
+const htmlAlur = () => `<ol class="alur">${ALUR.map(([g, j, k]) => `<li><svg viewBox="0 0 96 92" aria-hidden="true">${bayang}${GAMBAR[g]}</svg><b>${j}</b><span>${k}</span></li>`).join('')}</ol>
+    <div class="alur-rumus"><span>Sounding awal</span><i>−</i><span>Sounding akhir</span><i>=</i><b>Jumlah barang</b></div>
+    <p class="tiny muted" style="margin:10px 2px 0">Akun Umum memakai langkah Ukur dan Hitung saja.</p>`;
+
+/** Gambar tangki dengan 5 titik sampling (barang homogen): silinder tembus pandang agar kedalaman titiknya terlihat. */
 function svgSampling() {
-  const titik = (y, n, warna, teks) => `${Array.from({ length: n }, (_, i) => `<circle cx="${70 + (i - (n - 1) / 2) * 16}" cy="${y}" r="5" fill="${warna}"/>`).join('')}
-    <line x1="112" y1="${y}" x2="128" y2="${y}" stroke="${warna}" stroke-width="1.5"/><text x="132" y="${y + 4}" font-size="11" fill="currentColor">${teks}</text>`;
-  return `<svg viewBox="0 0 200 190" role="img" aria-label="Titik pengambilan contoh pada tangki">
-    <rect x="20" y="40" width="100" height="130" rx="6" fill="none" stroke="currentColor" stroke-width="2" opacity=".5"/>
-    <rect x="21" y="60" width="98" height="109" rx="5" fill="#f4ab29" opacity=".35"/>
-    <line x1="21" y1="60" x2="119" y2="60" stroke="#f4ab29" stroke-width="2"/>
-    <text x="22" y="54" font-size="10" fill="currentColor" opacity=".7">permukaan</text>
-    <text x="22" y="183" font-size="10" fill="currentColor" opacity=".7">dasar</text>
-    <line x1="70" y1="20" x2="70" y2="60" stroke="#ff5a4e" stroke-width="2" stroke-dasharray="3 3"/>
-    ${titik(71, 1, '#0353a4', 'atas · 1×')}
-    ${titik(114, 3, '#1a8f5a', 'tengah · 3×')}
-    ${titik(158, 1, '#c62845', 'bawah · 1×')}
+  const titik = (y, n, warna, teks) => `<ellipse cx="68" cy="${y}" rx="48" ry="9" fill="${warna}" opacity=".13"/><ellipse cx="68" cy="${y}" rx="48" ry="9" fill="none" stroke="${warna}" stroke-width="1" stroke-dasharray="3 3" opacity=".8"/>
+    ${Array.from({ length: n }, (_, i) => { const x = 68 + (i - (n - 1) / 2) * 24; return `<circle cx="${x}" cy="${y}" r="6" fill="${warna}"/><circle cx="${x - 1.8}" cy="${y - 2}" r="1.8" fill="#fff" opacity=".75"/>`; }).join('')}
+    <line x1="116" y1="${y}" x2="128" y2="${y}" stroke="${warna}" stroke-width="1.5"/><text x="131" y="${y + 4}" font-size="11" fill="currentColor">${teks}</text>`;
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Titik pengambilan contoh pada tangki">
+    <defs><linearGradient id="spCair"><stop offset="0" stop-color="#e09a1f" stop-opacity=".62"/><stop offset=".35" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#c47f10" stop-opacity=".66"/></linearGradient>
+      <linearGradient id="spKaca"><stop offset="0" stop-color="#7f97b2" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#7f97b2" stop-opacity=".5"/></linearGradient></defs>
+    <path d="M18 34V174A50 11 0 0 0 118 174V34Z" fill="url(#spKaca)"/>
+    <path d="M20 62V173A48 10 0 0 0 116 173V62Z" fill="url(#spCair)"/><ellipse cx="68" cy="62" rx="48" ry="10" fill="#ffe3a8" opacity=".85"/>
+    <path d="M18 34V174A50 11 0 0 0 118 174V34" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
+    <ellipse cx="68" cy="34" rx="50" ry="11" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/><ellipse cx="68" cy="34" rx="7" ry="2.4" fill="currentColor" opacity=".45"/>
+    <text x="122" y="58" font-size="10" fill="currentColor" opacity=".7">permukaan</text>
+    <text x="122" y="188" font-size="10" fill="currentColor" opacity=".7">dasar</text>
+    <line x1="68" y1="10" x2="68" y2="160" stroke="#d8432f" stroke-width="1.8" stroke-dasharray="4 3"/>
+    ${titik(80, 1, '#0353a4', 'atas · 1×')}
+    ${titik(120, 3, '#1a8f5a', 'tengah · 3×')}
+    ${titik(162, 1, '#c62845', 'bawah · 1×')}
   </svg>`;
 }
 

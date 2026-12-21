@@ -111,14 +111,16 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Yang ingin diubah | Letaknya |
 |---|---|
 | Kalkulator | app.js `renderHitung`, `updateCalc`, `bukaSimpanSounding`, `simpanSounding`; rumus di calc.js |
+| Tangki kapal (ballast, bahan bakar, muatan) | `input.objek === 'kapal'` + `koreksiTrim`; app.js `htmlDataTangki`, `tulisBacaan`; calc.js; reports.js; tautan.js (unsur ke-15 QR). Tidak ikut Laporan BA (`opsiSounding`, `barisSoundingTangki`, `cariPasangan` melewatinya) |
 | Tampilan ringkas Kalkulator | `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
 | Kartu & daftar Sounding / Laporan BA | app.js `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
 | Data Master (petugas, tangki, perusahaan, pengguna jasa) | fitur-master.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
+| Contoh jenis barang & bentuk fisik otomatis | contoh-barang.js `CONTOH_BARANG`, `bukaContohBarang`, `bentukBarang`, `bentukOtomatis` |
 | Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB, Sinkronkan | fitur-ba.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan`, `sinkronBa`, `sinkronSounding` |
 | Nomor BA | fitur-ba.js `penomoranBaru`; app.js `nomorBerikut`, `catatNomor`; kode kantor di seed.js |
-| PDF & nama file PDF | reports.js `pdfLaporanHitung`, `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
+| PDF & nama file PDF | reports.js `pdfLaporanHitung` (mencoba 4 tingkat kerapatan sampai muat **satu halaman**), `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi` |
-| Panduan / Istilah / Latihan | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (rumus di bagian 6), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), asisten.js (`KB`) |
+| Panduan / Istilah / Latihan | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (rumus di bagian 6), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), asisten.js (`KB`, `SINONIM`, `dekat`); gambar alur di panduan.js `ALUR`, `balok` |
 | Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`): cek tautan & status sebelum mengubahnya; salinan PDF di `peraturan/` |
 | Pilih kantor, bilah A–Z | app.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
 | Density & keterangan kolom rawan | app.js `calcInput`, `tulisBacaan`; bantuan.js `koreksiDensity` |

@@ -29,6 +29,10 @@ export const BANTUAN = {
     apa: 'Jarak meja ukur (tempat bandul berhenti) dari dasar tangki. Ditambahkan ke bacaan pita karena tabel dihitung dari dasar tangki.',
     cari: 'Tercantum di dokumen tabel kalibrasi atau di pelat dekat gauge hatch (lubang ukur). Tanyakan ke petugas tangki bila tidak ada.',
     awas: 'Satuannya <b>milimeter</b>: 20 cm ditulis 200. Isi 0 hanya bila tabel memang sudah dihitung dari meja ukur.' },
+  koreksiTrim: { j: 'Koreksi Trim / List',
+    apa: 'Kapal jarang benar-benar rata. Trim adalah selisih draf depan dan belakang, list adalah kemiringan ke kiri atau kanan. Keduanya menggeser permukaan cairan sehingga tinggi yang terbaca perlu dikoreksi.',
+    cari: 'Lihat tabel koreksi trim dan list pada buku tabel sounding tangki kapal (biasanya disimpan mualim I atau kamar mesin). Jumlahkan keduanya dalam milimeter.',
+    awas: 'Perhatikan tandanya: <b>minus</b> mengurangi tinggi cairan. Bila tabel kapalnya langsung memberi volume untuk trim saat itu, kosongkan kolom ini.' },
   muai: { j: 'Koefisien Muai Tangki',
     apa: 'Besar pemuaian tangki untuk setiap kenaikan 1 °C.',
     cari: 'Salin dari dokumen tabel kalibrasi, misalnya 0,0000348.',
@@ -112,8 +116,9 @@ export const tampakRibuan = (s) => /^[1-9]\d{0,2}\.\d{3}$/.test(String(s ?? '').
 
 /** Sounding awal untuk sounding yang baru disimpan: tangki & perusahaan sama, paling akhir sebelumnya, isi lebih banyak, belum dipakai di BA. */
 export function cariPasangan(rec, sounding, laporan) {
+  if (rec.input?.objek === 'kapal') return null; // sounding kapal tidak dipakai di Laporan BA
   const dipakai = new Set(laporan.flatMap((r) => r.pairs.flatMap((p) => [p.awalId, p.akhirId])));
-  return sounding.filter((s) => s.id !== rec.id && !dipakai.has(s.id) && s.noTangki === rec.noTangki
+  return sounding.filter((s) => s.id !== rec.id && s.input?.objek !== 'kapal' && !dipakai.has(s.id) && s.noTangki === rec.noTangki
     && s.perusahaan?.id === rec.perusahaan?.id && s.waktu < rec.waktu && s.hasil.massaMT > rec.hasil.massaMT)
     .sort((a, b) => b.waktu.localeCompare(a.waktu))[0] || null;
 }

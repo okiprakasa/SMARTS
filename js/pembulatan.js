@@ -105,8 +105,8 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
   }
   if (isNum(r.tinggiTerkoreksiMm)) {
     tambah({
-      judul: 'Tinggi terkoreksi', rumus: 'tinggi rata-rata + tinggi meja ukur',
-      hitung: `${n(r.tinggiRata, o.desTinggi)} + ${r0(inp.tinggiMeja)} = ${angkaMentah(r.tinggiTerkoreksiMm, 1)} mm`,
+      judul: 'Tinggi terkoreksi', rumus: inp.objek === 'kapal' ? 'tinggi rata-rata + koreksi trim/list' : 'tinggi rata-rata + tinggi meja ukur',
+      hitung: `${n(r.tinggiRata, o.desTinggi)} + ${inp.objek === 'kapal' ? `(${r0(isNum(inp.koreksiTrim) ? inp.koreksiTrim : 0)})` : r0(inp.tinggiMeja)} = ${angkaMentah(r.tinggiTerkoreksiMm, 1)} mm`,
       mentah: r.tinggiTerkoreksiMm, d: null, u: 'mm', aturan: 'Tidak dibulatkan', catatan: 'Penjumlahan dua angka yang sudah tepat; hasilnya tidak perlu dibulatkan.',
     });
   }
@@ -130,7 +130,7 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
       mentah, d: desV, u: 'L', aturan: `Dibulatkan ke ${desV} desimal`,
     });
   }
-  if (isNum(r.faktorKoreksiRaw)) {
+  if (isNum(r.faktorKoreksiRaw) && inp.objek !== 'kapal') {
     const d = isNum(o.desFaktor) ? o.desFaktor : null;
     tambah({
       judul: 'Faktor koreksi tangki', rumus: '1 + (suhu cairan − suhu kalibrasi) × koefisien muai',

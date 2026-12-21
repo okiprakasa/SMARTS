@@ -4,10 +4,14 @@ import { FIREBASE_CONFIG } from './firebase-config.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile, namaBa } from './reports.js';
 import { hitung, DEFAULT_OPTS } from './calc.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
+import { htmlDisclaimer, htmlKetentuan, htmlPrivasi } from './kebijakan.js';
 import { tr } from './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
 import { fmt, fmtRaw, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
 const isi = document.getElementById('isi');
+// pembaca dokumen (tanpa akun) juga bisa membaca batasan SMARTS; tertutup agar hasil cek tetap yang utama
+isi.insertAdjacentHTML('afterend', `<section class="lihat-legal" aria-label="Ketentuan dan disclaimer">${[['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()]]
+  .map(([j, h]) => `<details class="acc"><summary>${j}</summary><div class="acc-body">${h}</div></details>`).join('')}</section>`);
 // Dibuka dari dalam aplikasi (bingkai di atas aplikasi): tombol atas jadi Kembali, dan pindah halaman tidak menambah
 // riwayat, agar Kembali langsung menutup bingkai tanpa memuat ulang aplikasi.
 const dalam = (() => { try { return window.parent !== window && window.parent.location.origin === location.origin; } catch { return false; } })();
@@ -70,17 +74,20 @@ function tampilkan(s, status = '') {
   const h = s.hasil;
   const fraksi = i.metode === 'fraksi';
   const g = s.pegawai;
+  const kapal = i.objek === 'kapal';
   document.title = `Laporan Hitung Tangki ${s.noTangki} — SMARTS`;
 
   isi.innerHTML = `${status}
     <section class="lihat-hero">
-      <div class="lihat-label">Hasil Akhir Muatan</div>
+      <div class="lihat-label">${kapal ? 'Isi Tangki' : 'Hasil Akhir Muatan'}</div>
       <div class="lihat-nilai num">${esc(fmt(h.massaMT, 3))} MT</div>
       <div class="lihat-sub num">${esc(kgm(h.massaMT))} KGM · ${esc(fmt(h.volumeKL, 3))} KL</div>
-      <div class="lihat-meta">Tangki <b>${esc(s.noTangki)}</b> · ${esc(s.perusahaan.nama || '-')}</div>
+      <div class="lihat-meta">Tangki <b>${esc(s.noTangki)}</b> · ${esc((kapal && s.namaKapal) || s.perusahaan.nama || '-')}</div>
     </section>
 
     ${kartu('Data Umum', baris([
+      ['Nama Kapal', s.namaKapal],
+      ['Isi Tangki', s.isiTangki],
       ['Nama Perusahaan', s.perusahaan.nama],
       ['NPWP', s.perusahaan.npwp ? formatNpwp(s.perusahaan.npwp) : ''],
       ['Alamat Perusahaan', s.perusahaan.alamat],
@@ -95,7 +102,7 @@ function tampilkan(s, status = '') {
     ${kartu('Data Lapangan', blokBacaan('Tinggi Cairan', 'tinggi', m3(h.tinggiRata / 1000), i.tinggi, ['Simplo', 'Duplo', 'Triplo'], 'mm')
       + blokBacaan('Suhu Cairan', 'suhu', `${fmtRaw(h.suhuRata)} °C`, i.suhu, ['Atas', 'Tengah', 'Bawah'], '°C'), 'tinggi', 'k-sounding')}
 
-    ${kartu('Data Tangki', baris([
+    ${kapal ? kartu('Data Tangki', baris([['Koreksi Trim/List', `${fmtRaw(Number.isFinite(i.koreksiTrim) ? i.koreksiTrim : 0)} mm`]]), 'tangki', 'k-alat') : kartu('Data Tangki', baris([
       ['Suhu Kalibrasi Tangki', `${fmtRaw(i.suhuKalibrasi)} °C`],
       ['Tinggi Meja', `${fmtRaw(i.tinggiMeja)} mm`],
       ['Koefisien Muai Tangki', fmtRaw(i.muai)],
@@ -116,10 +123,10 @@ function tampilkan(s, status = '') {
     ${kartu(`Hasil Perhitungan ${fraksi ? 'Metode Fraksi' : 'Metode Interpolasi'}`, baris([
       ['Tinggi Terkoreksi', m3(h.tinggiTerkoreksiM)],
       ['Volume App', liter(h.vApp)],
-      ['Faktor Koreksi Tangki', Number.isFinite(h.faktorKoreksi) ? fmtRaw(Number(h.faktorKoreksi.toPrecision(12))) : ''],
-      ['Volume Obs', liter(h.vObs)],
+      ['Faktor Koreksi Tangki', !kapal && Number.isFinite(h.faktorKoreksi) ? fmtRaw(Number(h.faktorKoreksi.toPrecision(12))) : ''],
+      ['Volume Obs', kapal ? '' : liter(h.vObs)],
       ['Volume', `${fmt(h.volumeKL, 3)} KL`],
-      ['Hasil Akhir Muatan', mtKgm(h.massaMT), true],
+      [kapal ? 'Isi Tangki' : 'Hasil Akhir Muatan', mtKgm(h.massaMT), true],
     ]), 'hasil', 'k-barang')}
 
     ${s.opts ? kartu('Pembulatan yang Dipakai', `<p class="small" style="margin:0">${esc(teksPembulatan(s.opts))}</p>${rincianBulat(s)}`, 'bulat', 'k-alat') : ''}
@@ -291,7 +298,7 @@ async function verifikasi(kode) {
     siapkanPdf(kode, (vf) => pdfLaporanBa(cetakBa, { jenisBarangDiBa: cetakBa.jenisBarangDiBa, verifikasi: vf }), namaBa(data.noPfp, kodeTampil(kode)));
   } else {
     const s = dariJsonLaporan(v.d);
-    s.hasil.faktorKoreksiRaw = 1 + (s.hasil.suhuRata - s.input.suhuKalibrasi) * s.input.muai; // tidak disimpan di server; sama dengan calc.js
+    s.hasil.faktorKoreksiRaw = s.input.objek === 'kapal' ? 1 : 1 + (s.hasil.suhuRata - s.input.suhuKalibrasi) * s.input.muai; // tidak disimpan di server; sama dengan calc.js
     siapkanPdf(kode, (vf) => pdfLaporanHitung(s, { verifikasi: vf }), namaFile('Laporan Hitung', `Tangki ${s.noTangki}`, kodeTampil(kode)));
   }
 }

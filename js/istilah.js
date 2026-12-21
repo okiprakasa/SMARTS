@@ -139,10 +139,10 @@ export function bukaIstilah(id, alat) {
   const [kat, nama, singkat, arti, guna, hal] = x;
   const berlapis = lembarIstilah().length > 0;
   const lain = terkait(id);
-  const jejak = tumpukan.map((x, i) => `<button type="button" data-tingkat="${i}">${esc(ist(x.id)[1])}</button><span aria-hidden="true">›</span>`).join('');
+  const jejak = tumpukan.map((x, i) => `<button type="button" data-tingkat="${i}"><i>L${i + 1}</i>${esc(ist(x.id)[1])}</button><span aria-hidden="true">›</span>`).join('');
   const h = sheet({
     title: nama,
-    body: `${jejak ? `<nav class="ist-jejak" data-tetap aria-label="${t('jejak')}">${jejak}<b>${esc(nama)}</b></nav>` : ''}
+    body: `${jejak ? `<nav class="ist-jejak" data-tetap aria-label="${t('jejak')}">${jejak}<b><i>L${tumpukan.length + 1}</i>${esc(nama)}</b></nav>` : ''}
       <div class="ist-isi k-${kat}" data-tetap><div class="ist-kepala">${ikonKat(kat)}<div><span class="ist-label">${esc(namaKat(kat))}</span><p class="ist-singkat">${esc(singkat)}</p></div></div><p>${isiIstilah(arti)}</p>
         <div class="ist-guna"><b>${t('lapangan')}</b><p>${isiIstilah(guna)}</p></div>
         ${lain.length ? `<span class="ist-label">${t('terkait')}</span><div class="ist-chip">${lain.map((k) => `<button type="button" data-ist="${k}">${esc(ist(k)[1])}</button>`).join('')}</div>` : ''}</div>
@@ -173,6 +173,17 @@ const TERKAIT = { tinggi: ['sounding', 'triplo', 'ullage', 'meja'], suhu: ['stra
   vFraksi: ['fraksi', 'tabel'], density: ['density', 'stratifikasi'], baContoh: ['representatif', 'titik', 'arsip'], baForm3d: ['form3d', 'peb', 'pib'], baSounding: ['bapfp'] };
 export const htmlTerkait = (k) => (TERKAIT[k] ? `<p class="ist-terkait" data-tetap>${TERKAIT[k].map((id) => `<button type="button" class="ist" data-ist="${id}">${esc(ist(id)[1])}</button>`).join('')}</p>` : '');
 export { TERKAIT };
+/** Istilah yang namanya disebut dalam kalimat (dipakai Asisten): [{ id, nama }]. */
+export function cariIstilah(kalimat, maks = 4) {
+  const polosKata = (s) => ` ${String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim()} `;
+  const q = polosKata(kalimat);
+  return Object.keys(ISTILAH).map((id) => {
+    const nama = ist(id)[1];
+    const n = polosKata(nama.replace(/\(.*?\)/g, ''));
+    const cocok = n.trim().length > 1 && (/[\u4e00-\u9fff]/.test(n) ? q.includes(n.trim()) : q.includes(n) || q.includes(polosKata(ISTILAH[id][1])));
+    return cocok ? { id, nama, p: n.length } : null;
+  }).filter(Boolean).sort((a, b) => b.p - a.p).slice(0, maks).map(({ id, nama }) => ({ id, nama }));
+}
 
 // ------------------------------------------------------------------ daftar istilah
 const st = { q: '', kat: '' };

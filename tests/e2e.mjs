@@ -159,6 +159,35 @@ await uji('Simpan sounding awal dan akhir', async () => {
   pastikan(await pg.locator('main [data-a=pdfS]').count() === 2, 'dua sounding belum tampil di daftar');
 });
 
+await uji('Tangki kapal: hitung dengan trim, simpan, tidak ditawarkan di Laporan BA', async () => {
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+  await pg.locator('#segObjek [data-o=kapal]').click();
+  for (const [k, v] of Object.entries({ 't.0': '2345', 't.1': '2346', 't.2': '2345', 's.0': '29', 's.1': '29', 's.2': '28', koreksiTrim: '12', v1: '215150', v2: '216084', density: '1,025' })) await pg.fill(`[id="f-${k}"]`, v);
+  await pg.locator('#btnTanda').click();
+  await pg.locator('#btnSimpan:not([disabled])').click();
+  const s = lembar(pg);
+  await s.locator('[name=namaKapal]').fill('MT Uji Coba');
+  await s.locator('[name=noTangki]').fill('WBT 1P');
+  await s.locator('#chipIsi button').first().click();
+  await s.locator('[name=waktu]').fill('2026-12-20T09:00');
+  await s.locator('select[name=penggunaJasaId]').selectOption({ index: 1 });
+  await s.locator('[name=lokasi]').fill('Dermaga Uji');
+  await s.locator('#btnDoSave').click();
+  await pg.waitForFunction(() => !document.querySelector('#sheet-root [name=noTangki]'));
+  if (await lembar(pg).count()) await lembar(pg).locator('[data-close]').first().click();
+  await pg.locator('#tabbar button[data-tab=data]').click();
+  await pg.getByText('220.816 KGM').first().waitFor();
+  await pg.locator('#segData button', { hasText: 'Laporan BA' }).click();
+  await pg.locator('.fab').click();
+  await pg.locator('select[data-p=awalId]').first().waitFor();
+  const opsi = await pg.locator('select[data-p=awalId]').first().innerText();
+  pastikan(opsi.includes('R17-A') && !opsi.includes('WBT'), 'sounding kapal ditawarkan di Laporan BA');
+  await pg.locator('#btnLapBatal').click();
+  if (await lembar(pg).locator('[data-ok]').count()) await lembar(pg).locator('[data-ok]').click();
+  await pg.locator('#segData button', { hasText: 'Sounding' }).click();
+  await pg.locator('main [data-a=pdfS]').first().waitFor();
+});
+
 await uji('Cetak Laporan Hitung (PDF)', async () => {
   await pg.locator('main [data-a=pdfS]').first().click();
   await unduhPdf(pg);

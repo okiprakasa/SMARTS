@@ -28,12 +28,13 @@ let onStatus = () => {};
 export const aktif = () => !!FIREBASE_CONFIG;
 export const siap = () => !!fb;
 
-/** Muat SDK Firebase dari CDN (di-cache service worker setelah pertama kali). */
-export async function muat() {
-  if (fb) return fb;
+/** Muat SDK Firebase dari CDN (di-cache service worker setelah pertama kali). Boleh dipanggil berkali-kali; gagal = bisa dicoba lagi. */
+let sedangMuat = null;
+export const muat = () => (sedangMuat ||= muatSdk().catch((e) => { sedangMuat = null; throw e; }));
+async function muatSdk() {
   const [appM, A, F] = await Promise.all([
     import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js'), import(CDN + 'firebase-firestore.js'),
-  ]);
+  ]).catch((e) => { throw Object.assign(new Error('SDK Firebase gagal dimuat', { cause: e }), { code: 'auth/network-request-failed' }); });
   // tanpa popupRedirectResolver di sini: skrip apis.google.com untuk login Google baru dimuat saat tombolnya diketuk
   const app = appM.initializeApp(FIREBASE_CONFIG);
   const auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence] });
@@ -95,7 +96,8 @@ let googleJalan = false;
 let tolakDinas = false;
 /** Email dinas ditolak: Pegawai wajib email + password. Akun yang baru terbentuk karenanya dihapus lagi. */
 export async function masukGoogle() {
-  if (!fb) throw Object.assign(new Error('Offline'), { code: 'auth/network-request-failed' });
+  // jendela Google harus dibuka langsung dari ketukan, jadi tidak bisa menunggu SDK di sini
+  if (!fb) throw sedangMuat ? new Error('Login Google sedang disiapkan. Ketuk sekali lagi.') : Object.assign(new Error('Offline'), { code: 'auth/network-request-failed' });
   googleJalan = true;
   try {
     const cred = await fb.A.signInWithPopup(fb.auth, penyediaGoogle(), fb.A.browserPopupRedirectResolver);
@@ -403,6 +405,7 @@ let modFungsi = null;
 async function panggil(nama, data, { akun = 'aktif' } = {}) {
   if (akun === 'aktif') wajibOnline();
   else {
+    if (navigator.onLine) await muat();
     if (!fb || (akun === 'baru' && !pengguna())) throw Object.assign(new Error('Belum masuk akun'), { code: 'unauthenticated' });
     if (!navigator.onLine) throw Object.assign(new Error('Offline'), { code: 'unavailable' });
   }

@@ -88,6 +88,7 @@ npm --prefix tests test
 - `tests/cek-modul.mjs`: setiap impor antarmodul cocok dengan ekspornya, dan setiap berkas JS terdaftar di `ASSETS` sw.js.
 - `tests/cek-riwayat.mjs`: versi app.js, sw.js, dan riwayat sama; jumlah poin riwayat ID/EN/ZH sama.
 - `tests/e2e.mjs`: di Chrome tanpa tampilan, menjalankan `tests/index.html` (uji perhitungan), login, simpan sounding, cetak Laporan Hitung, buat dan cetak Laporan BA, Cek Kode, ganti bahasa, dan offline. Bila gagal, isi `SIMPAN_LAYAR=folder` untuk menyimpan tangkapan layar.
+- `npm --prefix tests run aturan` (butuh Java 21): `tests/aturan.mjs` menguji `firestore.rules` di emulator, dan `functions/uji-reset.js` menguji lupa password dengan pengirim email tiruan.
 - `functions/uji.js` (`npm --prefix functions test`): Cloud Functions menolak permintaan yang salah sebelum menyentuh database atau email.
 
 `tests/index.html` juga bisa dibuka langsung di browser melalui server lokal.
@@ -136,7 +137,9 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Identitas akun (nama & NIP terkunci) | identitas.js; app.js `terapkanIdentitas`, `kunciIdentitas`, `terimaIdentitas`, `tanyaIdentitas`, `milikAkun`; server `meta/identitas` |
 | Sinkronisasi & data tertunda | sync.js; app.js `prosesServer`, `dataTertunda`, `renderSinkronBar` |
 | Nama & kode kantor | seed.js `KANTOR_AWAL`, `namaUnit` (pola: daerah · jenis kantor) |
-| Pop-up, pesan singkat | app.js `sheet`, `confirmBox`, `toast` |
+| Pop-up, pesan singkat | app.js `sheet`, `confirmBox`, `toast`; fokus & `inert` di `aturInert` |
+| Cadangan & pemulihan | db.js `exportAll`, `periksaCadangan`, `importAll` (satu transaksi); fitur-setelan.js `buatCadangan`, `tanyaPulihkan` |
+| Galat tak terduga | app.js `tangkapGalat`, `galatTerakhir`; ikut di `infoTeknis` (fitur-info.js) |
 | Transisi, geser menu, tombol Kembali | gerak.js; app.js `animasiMasuk`, `pilihSeg`, `lembarPergi` |
 | Tampilan | css/app.css; aturan terbaru di bagian `v3.0` paling bawah |
 
@@ -147,7 +150,7 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 - **Lebar layar memakai kelas** `maks-420`, `min-520`, `tinggi-840`, … pada `<html>` (lebar.js), bukan media query.
 - **Tombol Kembali**: kedalaman riwayat = jumlah pop-up + `S.view` + (menu bukan Hitung). Lapisan baru cukup memakai `sheet()` atau `S.view`; `sinkronKembali()` mengurus sisanya.
 - **Tinggi layar di CSS**: pakai `var(--tinggi-layar, 100vh)`, jangan `100vh` saja; pada "Situs desktop" satuan `vh` membesar ±2,6 kali dan menyisakan ruang kosong.
-- Berkas JS baru harus masuk `ASSETS` di `sw.js` (diperiksa `tests/cek-modul.mjs`).
+- Berkas JS baru harus masuk `ASSETS` di `sw.js`; yang diimpor app.js juga masuk `modulepreload` di index.html (keduanya diperiksa `tests/cek-modul.mjs`).
 - **Label isian**: `<div class="field"><label>Judul</label><input>` disambungkan otomatis (`sambungLabel` di app.js). Untuk grup radio atau isian dalam pembungkus lain, beri `for`/`aria-label` sendiri.
 - Model keamanan dan batasannya ada di `KEAMANAN.md`.
 

@@ -27,7 +27,7 @@ export function htmlAbjad(daftar, nama, baris) {
   for (const x of daftar) { const h = huruf(nama(x)); if (!kel.has(h)) kel.set(h, []); kel.get(h).push(x); }
   // urutan kelompok mengikuti A–Z (pinyin bisa membuat urutan daftar sedikit berbeda dari huruf Latin)
   const ada = [...AZ, '#'].filter((h) => kel.has(h));
-  const isi = ada.map((h) => `<section class="abj-kel" data-kel="${h}"><h4><span class="abj-hrf">${h}</span><small>${kel.get(h).length}</small></h4><div class="abj-baris">${kel.get(h).map(baris).join('')}</div></section>`).join('');
+  const isi = ada.map((h) => `<section class="abj-kel" data-kel="${h}"><h2><span class="abj-hrf">${h}</span><small>${kel.get(h).length}</small></h2><div class="abj-baris">${kel.get(h).map(baris).join('')}</div></section>`).join('');
   if (ada.length <= 3) return `<div class="abj" data-tetap><div class="abj-isi">${isi}</div></div>`;
   // hanya huruf yang ada isinya: tiap huruf jadi lebih lega dan mudah diketuk
   const bilah = ada.map((h) => `<button type="button" data-h="${esc(h)}" aria-label="${esc(h)}, ${kel.get(h).length}"><span>${esc(h)}</span></button>`).join('');

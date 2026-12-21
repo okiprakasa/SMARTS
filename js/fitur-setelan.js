@@ -1,7 +1,7 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
 import { BAHASA, bahasa } from './bahasa.js';
-import { STORES, db } from './db.js';
-import { esc, isNum, nipSpasi, pangkatDari, round, todayIso } from './util.js';
+import { STORES, db, periksaCadangan } from './db.js';
+import { esc, isNum, nipSpasi, pangkatDari, round, tglPanjang, todayIso } from './util.js';
 import * as sync from './sync.js';
 import * as biometrik from './biometrik.js';
 import { htmlDisclaimer, htmlKetentuan, htmlPrivasi } from './kebijakan.js';
@@ -34,6 +34,34 @@ export async function buatCadangan() {
   data.bahasa = bahasa();
   data.jumlah = Object.fromEntries(Object.entries(data.data).map(([k, v]) => [k, v.length])); // untuk dibaca manusia
   return data;
+}
+
+/** Baca file cadangan pilihan pengguna; isinya diperiksa sebelum ada data yang disentuh. */
+export async function bacaCadangan(file) {
+  let json;
+  try { json = JSON.parse(await file.text()); } catch { throw new Error('File tidak bisa dibaca. Pilih file cadangan SMARTS (.json).'); }
+  return { json, ...periksaCadangan(json) };
+}
+/** Tanya cara memulihkan. Resolve 'gabung', 'ganti', atau null bila dibatalkan. */
+export function tanyaPulihkan({ json, jumlah }) {
+  const tgl = /^\d{4}-\d\d-\d\d/.test(json.dibuat) ? tglPanjang(String(json.dibuat).slice(0, 10)) : '';
+  return new Promise((res) => {
+    let pilih = null;
+    sheet({
+      title: 'Pulihkan Cadangan',
+      body: `<dl class="profil-info" style="margin:0 0 14px">${[['Dibuat', tgl || '-'], ['Sounding', jumlah.sounding], ['Laporan BA', jumlah.laporan], ['Tangki', jumlah.tangki], ['Perusahaan', jumlah.perusahaan]]
+    .map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+        <p class="small" style="margin:0 0 8px"><b>Gabungkan</b> menambah data yang belum ada. Data yang lebih baru di perangkat ini tidak tertimpa.</p>
+        <p class="small" style="margin:0 0 8px"><b>Ganti semua</b> menghapus data di perangkat ini, lalu mengisinya dengan isi cadangan.</p>
+        ${S.akun?.email ? '<p class="small muted" style="margin:0">Data di cloud tidak ikut dihapus dan bisa muncul lagi setelah sinkronisasi.</p>' : ''}`,
+      foot: '<button class="btn danger-ghost" data-cara="ganti">Ganti semua</button><button class="btn" data-cara="gabung">Gabungkan</button>',
+      onMount: (el, close) => {
+        el.addEventListener('click', (e) => { const b = e.target.closest('[data-cara]'); if (b) { pilih = b.dataset.cara; close(); } });
+        const obs = new MutationObserver(() => { if (!el.isConnected) { obs.disconnect(); res(pilih); } });
+        obs.observe($('#sheet-root'), { childList: true });
+      },
+    });
+  });
 }
 
 export function htmlProfil(p, k) {
@@ -78,7 +106,7 @@ export function renderSetelan() {
     ${htmlProfil(p, k)}
 
     ${sync.aktif() ? `<div class="card">
-      <div class="card-title"><h3>Akun &amp; Sinkronisasi</h3>${S.akun?.email ? '<span id="syncStatus" class="sync-st" role="status"></span>' : ''}</div>
+      <div class="card-title"><h2>Akun &amp; Sinkronisasi</h2>${S.akun?.email ? '<span id="syncStatus" class="sync-st" role="status"></span>' : ''}</div>
       ${S.akun?.email ? `${profil() && milikAkun(profil()) || umum() ? '' : `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>`}
         <p id="syncRinci" class="small muted sync-rinci hidden"></p>
         ${umum() ? '' : htmlNotif()}
@@ -89,7 +117,7 @@ export function renderSetelan() {
     </div>` : ''}
 
     <div class="card${kp}">
-      <div class="card-title"><h3>PIN Laporan BA</h3></div>
+      <div class="card-title"><h2>PIN Laporan BA</h2></div>
       <p class="small muted" style="margin:0 0 10px">${S.pinBa ? 'Diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.' : 'Belum dibuat. PIN akan diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'}</p>
       <button class="btn ghost block" id="btnPin">${S.pinBa ? 'Ganti PIN' : 'Buat PIN'}</button>
       ${S.pinBa && S.akun?.email ? '<button type="button" class="link-btn" id="btnLupaPin">Lupa PIN?</button>' : ''}
@@ -106,7 +134,7 @@ export function renderSetelan() {
 
     <div class="set-grup${grup === 'aplikasi' ? '' : ' hidden'}" data-grup="aplikasi">
     <div class="card">
-      <div class="card-title"><h3>Tampilan</h3></div>
+      <div class="card-title"><h2>Tampilan</h2></div>
       <div class="field"><span class="label">Tema</span>
       <div class="seg" id="segTheme">
         ${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([v, l]) => `<button data-v="${v}" class="${st.theme === v ? 'active' : ''}">${l}</button>`).join('')}
@@ -123,7 +151,7 @@ export function renderSetelan() {
     </div>
 
     <div class="card">
-      <div class="card-title"><h3>Pembulatan</h3></div>
+      <div class="card-title"><h2>Pembulatan</h2></div>
       <div class="field"><label>Tinggi cairan rata-rata</label>
         <div class="seg" id="segDT"><button data-v="0" class="${st.opts.desTinggi === 0 ? 'active' : ''}">1 mm <small class="dasar api">API MPMS 3.1A</small></button><button data-v="1" class="${st.opts.desTinggi === 1 ? 'active' : ''}">0,1 mm <small class="dasar">Non-API</small></button></div></div>
       <div class="field" style="margin-top:12px"><label>Suhu cairan rata-rata</label>
@@ -142,19 +170,19 @@ export function renderSetelan() {
     </div>
 
     <div class="card${kp}">
-      <div class="card-title"><h3>Format Laporan</h3></div>
+      <div class="card-title"><h2>Format Laporan</h2></div>
       <label class="switch"><span>Cantumkan <b>Jenis Barang</b> pada BA Pemeriksaan Fisik<br><span class="tiny muted">PER-11/BC/2023: hasil pemeriksaan fisik meliputi jumlah dan identifikasi barang.</span></span>
         <input type="checkbox" id="swJenis" ${st.jenisBarangDiBa ? 'checked' : ''}><span class="track"></span></label>
     </div>
 
     <div class="card">
-      <div class="card-title"><h3>Aplikasi Offline</h3></div>
+      <div class="card-title"><h2>Aplikasi Offline</h2></div>
       ${standalone ? '<div class="alert ok" style="margin:0">Aplikasi sudah terpasang dan dapat dipakai tanpa internet.</div>' : htmlInstall(true)}
       <p class="tiny muted" id="swStatus" style="margin:10px 2px 0"></p>
     </div>
 
     <div class="card${kp}">
-      <div class="card-title"><h3>Cadangan Data</h3></div>
+      <div class="card-title"><h2>Cadangan Data</h2></div>
       <p class="small muted" style="margin:0 0 10px">${S.akun?.email ? 'Data sudah tersimpan di cloud akun Anda. Cadangan berguna sebagai salinan tambahan.' : 'Data hanya tersimpan di perangkat ini. Buat cadangan secara berkala, atau untuk memindahkan data ke HP lain.'}</p>
       <p class="tiny muted" style="margin:0 0 10px">Berisi sounding, laporan BA, data master, setelan, bahasa, isian yang belum disimpan (kalkulator, draf BA & data master), centang Daftar Periksa, dan nilai Latihan. PIN dan sidik jari tidak ikut demi keamanan.</p>
       <div class="grid g2">
@@ -188,7 +216,7 @@ export function renderSetelan() {
     <button class="card pd-link" id="btnPeraturan"><i class="ik k-dokumen">${I.book}</i><span><b>Peraturan Rujukan</b><br><span class="small muted">Naskah peraturan yang bisa dibuka atau diunduh, beserta statusnya</span></span>${I.chevron}</button>
 
     <div class="card">
-      <div class="card-title"><h3>Ketentuan &amp; Kebijakan</h3></div>
+      <div class="card-title"><h2>Ketentuan &amp; Kebijakan</h2></div>
       <details class="help"><summary>Ketentuan Penggunaan</summary>${htmlKetentuan()}</details>
       <details class="help"><summary>Kebijakan Privasi</summary>${htmlPrivasi()}</details>
       <details class="help"><summary>Disclaimer</summary>${htmlDisclaimer()}</details>
@@ -253,8 +281,11 @@ export function renderSetelan() {
     const file = e.target.files[0];
     if (!file) return;
     try {
-      const json = JSON.parse(await file.text());
-      const replace = await confirmBox('Ganti semua data di perangkat ini dengan isi cadangan? Pilih "Batal" untuk menggabungkan.', { ok: 'Ganti Semua' });
+      const cad = await bacaCadangan(file);
+      const { json } = cad;
+      const cara = await tanyaPulihkan(cad);
+      if (!cara) { e.target.value = ''; return; }
+      const replace = cara === 'ganti';
       const n = await db.importAll(json, { replace });
       await pulihkanTambahan(json, replace);
       if (replace) S.settings = { ...DEFAULT_SETTINGS, ...(await db.kvGet('settings')) };
@@ -262,7 +293,7 @@ export function renderSetelan() {
       applyTheme();
       renderSetelan();
       tanyaIdentitas();
-      toast(`${n} data dipulihkan`, 'ok');
+      toast(n ? `${n} data dipulihkan` : 'Semua data di cadangan sudah ada di perangkat ini', 'ok');
     } catch (err) { toast(err.message || 'File tidak valid', 'err'); }
     e.target.value = '';
   };

@@ -1,6 +1,15 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.13.0': [
+    "Restoring a backup is safer: the file is checked and summarised first, then you choose Merge, Replace all, or close it without any change. Previously the Cancel button merged the data instead. Merging no longer overwrites newer data, and if a restore fails midway, the old data stays intact.",
+    "The sign-in page appears faster: the form can be filled in right away while the account service loads in the background.",
+    "More resilient: a lost connection to device storage is reopened automatically. If an unexpected error occurs or storage is full, the app tells you and offers a Report button.",
+    "Forgot password: the reply and processing time are now the same for registered and unregistered emails, so it cannot be used to guess who has an account.",
+    "Server rules: account records are limited to the kinds and sizes the app uses. Data access rules are now tested automatically with every update.",
+    "Accessibility: pop-ups can be fully used with a keyboard and screen reader, the ? button in the Density step can be opened with the keyboard, heading order is tidier, and the contrast of some text is higher. Long messages stay longer so they can be read.",
+    "Privacy Policy: added the 3 × 24 hour limit for fulfilling personal data requests (Law 27/2022) and an explanation of error records in bug reports. Consent is requested once more because the content changed.",
+  ],
   '3.12.0': [
     "Calculator: step 2 now has a Ship tank option for ballast water, fuel, and ship cargo, including trim/list correction. The result can be saved and printed as a Calculation Report, but is not used in the BA Report.",
     "The Calculation Report has been redesigned to be clearer and tidier: final result, measurement data, calculation steps, and a note on its limits on a single page. It is used for both shore tanks and ship tanks.",

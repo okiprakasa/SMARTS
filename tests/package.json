@@ -4,12 +4,15 @@
   "description": "Alat uji SMARTS (tidak ikut terpasang di aplikasi). Jalankan dari folder repo: npm --prefix tests install, lalu npm --prefix tests test",
   "type": "module",
   "scripts": {
-    "test": "node cek-modul.mjs && node e2e.mjs",
+    "test": "node cek-modul.mjs && node cek-riwayat.mjs && node e2e.mjs",
+    "aturan": "cd .. && npx --yes firebase-tools@14.27.0 emulators:exec --only firestore,auth --project demo-smarts \"node tests/aturan.mjs && node functions/uji-reset.js\"",
     "modul": "node cek-modul.mjs",
     "e2e": "node e2e.mjs"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
     "acorn": "8.19.2",
+    "firebase": "13.5.1",
     "playwright-core": "1.66.1"
   }
 }

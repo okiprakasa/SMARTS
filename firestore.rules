@@ -33,15 +33,24 @@ service cloud.firestore {
       return !exists(sesi) || request.auth.token.auth_time >= get(sesi).data.u;
     }
 
+    // Dokumen meta terbatas pada nama yang dipakai aplikasi, agar akun (terutama Umum) tidak bisa dijadikan tempat menimbun data.
+    // meta/sesi dan meta/identitas punya aturan sendiri di bawah.
+    function idSah(koleksi, id) {
+      return koleksi == 'meta'
+        ? id.matches('^(setelan|pin|persetujuan|(perangkat|cabut)_[0-9a-f]{16})$')
+        : id.size() <= 128;
+    }
+
     // Data setiap pengguna hanya dapat dibaca & diubah oleh pemiliknya sendiri.
     match /users/{uid}/{koleksi}/{id} {
       allow read: if diizinkan() && request.auth.uid == uid && (koleksi == 'meta' || pegawai());
       allow create, update: if diizinkan() && request.auth.uid == uid && (koleksi == 'meta' || pegawai())
-        && !(koleksi == 'meta' && id in ['sesi', 'identitas'])
+        && idSah(koleksi, id)
         && koleksi in ['kantor', 'pegawai', 'perusahaan', 'penggunaJasa', 'tangki', 'sounding', 'laporan', 'meta']
         && request.resource.data.keys().hasOnly(['j', 'u', 'h'])
         && request.resource.data.u is number
-        && (request.resource.data.get('j', null) == null || (request.resource.data.j is string && request.resource.data.j.size() < 900000));
+        && (request.resource.data.get('j', null) == null || (request.resource.data.j is string
+          && request.resource.data.j.size() < (koleksi == 'meta' && id != 'setelan' ? 4000 : 900000)));
       allow delete: if diizinkan() && request.auth.uid == uid && (koleksi == 'meta' || pegawai()) && !(koleksi == 'meta' && id in ['sesi', 'identitas']);
     }
 

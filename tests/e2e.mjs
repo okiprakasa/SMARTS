@@ -95,6 +95,24 @@ await uji('Login: akun Dinas wajib email @kemenkeu.go.id', async () => {
   await ctx.close();
 });
 
+await uji('Login: formulir tampil sebelum SDK Firebase selesai, isian tidak hilang, dan mengirim menunggu SDK', async () => {
+  const { ctx, pg } = await halaman();
+  let lepas;
+  const tahan = new Promise((ok) => { lepas = ok; });
+  await ctx.route('https://www.gstatic.com/firebasejs/**', async (rt) => { await tahan; await rt.continue(); });
+  await ctx.route('https://identitytoolkit.googleapis.com/**', (rt) => rt.fulfill({ status: 400, contentType: 'application/json', body: '{"error":{"code":400,"message":"INVALID_LOGIN_CREDENTIALS"}}' }));
+  await pg.goto(DASAR + '/');
+  await pg.locator('#aEmail').fill('uji.coba@gmail.com');
+  await pg.locator('#aPw').fill('Sandi#Uji2026');
+  await pg.locator('#cbSetuju').check();
+  await pg.locator('#btnAuth').click();
+  lepas();
+  await pg.getByText('Email atau password salah').waitFor();
+  pastikan(await pg.locator('#aEmail').inputValue() === 'uji.coba@gmail.com', 'isian email hilang');
+  pastikan(!pg.galat.length, 'galat halaman: ' + pg.galat.join('; '));
+  await ctx.close();
+});
+
 // ------------------------------------------------------------------ 3–4. alur utama tanpa akun
 const { ctx: ctxUtama, pg } = await halaman({ tanpaAkun: true });
 
@@ -239,6 +257,60 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   await pg.evaluate(() => import('/js/app.js').then((m) => m.bukaMasukan()));
   await lembar(pg).getByRole('heading', { name: 'Masukan & Lapor Bug' }).waitFor();
   await lembar(pg).locator('[data-close]').first().click();
+});
+
+await uji('Pop-up: fokus masuk, layar di belakang tidak terjangkau, fokus kembali ke pembuka', async () => {
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+  const pembuka = pg.locator('main [data-bantu=density]').first();
+  await pembuka.focus();
+  await pg.keyboard.press('Enter');
+  await lembar(pg).locator('.sheet').waitFor();
+  pastikan(await pg.evaluate(() => !!document.activeElement.closest('#sheet-root .sheet')), 'fokus tidak pindah ke pop-up');
+  pastikan(await pg.evaluate(() => document.querySelector('#app').inert), 'layar di belakang masih bisa difokus');
+  await pg.keyboard.press('Escape');
+  await pg.waitForFunction(() => !document.querySelector('#sheet-root .sheet-backdrop'));
+  pastikan(await pg.evaluate(() => !document.querySelector('#app').inert && document.activeElement.dataset.bantu === 'density'), 'fokus tidak kembali ke tombol pembuka');
+  const kepala = pg.locator('.langkah[data-l="4"] .judul-langkah');
+  await kepala.focus();
+  await pg.keyboard.press('Enter');
+  pastikan(await kepala.getAttribute('aria-expanded') === 'false', 'langkah tidak menciut lewat keyboard');
+  await pg.keyboard.press('Enter');
+});
+
+await uji('Pulihkan cadangan: Batal tidak mengubah data, Gabungkan tidak menimpa, Ganti semua mengganti', async () => {
+  const baca = () => pg.evaluate(async () => { const d = (await import('/js/db.js')).db; return { s: (await d.all('sounding')).length, t: (await d.all('tangki')).map((x) => x.nomor).sort().join() }; });
+  await pg.evaluate(async () => { const d = (await import('/js/db.js')).db; await d.clear('tangki'); await d.put('tangki', { id: 'tuji', nomor: 'ASLI' }); });
+  const awal = await baca();
+  const isi = await pg.evaluate(async () => { const c = await (await import('/js/db.js')).db.exportAll(); c.data.tangki = [{ id: 'tuji', nomor: 'LAMA', _ubah: 1 }, { id: 'tbaru', nomor: 'TAMBAH', _ubah: 1 }]; return JSON.stringify(c); });
+  await pg.locator('#tabbar button[data-tab=setelan]').click();
+  await pg.locator('#fileRestore').waitFor({ state: 'attached' });
+  const pilih = async (cara, teks = isi) => {
+    await pg.setInputFiles('#fileRestore', { name: 'c.json', mimeType: 'application/json', buffer: Buffer.from(teks) });
+    if (!cara) return;
+    await lembar(pg).getByRole('heading', { name: 'Pulihkan Cadangan' }).waitFor();
+    await lembar(pg).locator(cara).first().click();
+    await pg.waitForFunction(() => !document.querySelector('#sheet-root .sheet-backdrop'));
+  };
+  await pilih('[data-close]');
+  await pg.waitForTimeout(300);
+  pastikan(JSON.stringify(await baca()) === JSON.stringify(awal), 'data berubah padahal dibatalkan');
+  await pilih('[data-cara=gabung]');
+  await pg.getByText('data dipulihkan').first().waitFor();
+  pastikan((await baca()).t === 'ASLI,TAMBAH', `gabung: ${(await baca()).t}`);
+  await pilih(null, '{rusak');
+  await pg.getByText('File tidak bisa dibaca').first().waitFor();
+  pastikan((await baca()).t === 'ASLI,TAMBAH', 'file rusak mengubah data');
+  await pilih('[data-cara=ganti]');
+  await pg.waitForFunction(async () => (await (await import('/js/db.js')).db.all('tangki')).some((x) => x.nomor === 'LAMA'));
+  pastikan((await baca()).s === awal.s, 'sounding hilang setelah ganti semua');
+});
+
+await uji('Galat tak terduga: pengguna diberi tahu dan tercatat tanpa isi pesannya', async () => {
+  await pg.evaluate(() => { setTimeout(() => { throw new Error('rahasia-123'); }, 0); });
+  await pg.getByText('Terjadi gangguan').first().waitFor();
+  const g = await pg.evaluate(() => localStorage.getItem('galatTerakhir'));
+  pastikan(g && !g.includes('rahasia'), 'catatan galat memuat isi pesan');
+  pg.galat = pg.galat.filter((x) => !x.includes('rahasia-123'));
 });
 
 await uji('Ganti bahasa ke English', async () => {

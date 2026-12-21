@@ -338,6 +338,29 @@
       eq('biometrik: data yang diubah ditolak', await periksaTandaTangan(rec, ubah.buffer, klien.buffer, der.buffer), false);
     }
 
+    // --- cadangan: gabung tidak menimpa data yang lebih baru, file rusak ditolak sebelum data disentuh, ganti bersifat semua-atau-tidak
+    {
+      const { db, periksaCadangan } = await import('../js/db.js');
+      const simpanan = await db.exportAll(); // data tamu di browser ini dikembalikan di akhir
+      const file = (data, lain = {}) => ({ app: 'sounding-calculator-pwa', data, ...lain });
+      const tolak = async (fn) => { try { await fn(); return 'diterima'; } catch (e) { return e.message; } };
+      for (const s of ['tangki', 'sounding']) await db.clear(s);
+      await db.put('tangki', { id: 'uji1', nomor: 'BARU' });
+      const n = await db.importAll(file({ tangki: [{ id: 'uji1', nomor: 'LAMA', _ubah: 5 }, { id: 'uji2', nomor: 'T2', _ubah: 5 }, { id: '<b>', nomor: 'x' }] }));
+      eq('cadangan: gabung hanya menulis yang belum ada', [n, (await db.get('tangki', 'uji1')).nomor, (await db.get('tangki', 'uji2')).nomor], [1, 'BARU', 'T2']);
+      eq('cadangan: id berisi markup dilewati', periksaCadangan(file({ tangki: [{ id: '<b>' }, { id: 'a' }] })).dilewati, 1);
+      eq('cadangan: file lain ditolak', await tolak(() => db.importAll({ data: {} }, { replace: true })), 'File cadangan tidak dikenali');
+      eq('cadangan: file kosong ditolak', await tolak(() => db.importAll(file({}), { replace: true })), 'File cadangan kosong');
+      await tolak(() => db.importAll(file({ tangki: [{ id: 'uji9', f: () => 1 }] }), { replace: true })); // fungsi tidak bisa disimpan: gagal di tengah
+      eq('cadangan: ganti yang gagal di tengah tidak menghapus data lama', (await db.all('tangki')).map((x) => x.id), ['uji1', 'uji2']);
+      await db.importAll(file({ tangki: [{ id: 'uji3', nomor: 'T3' }] }), { replace: true });
+      eq('cadangan: ganti semua', (await db.all('tangki')).map((x) => x.id), ['uji3']);
+      // koneksi diputus (mis. tab lain memperbarui basis data) lalu dibuka lagi sendiri
+      await new Promise((ok) => { const q = indexedDB.open('sounding-calculator', 2); q.onsuccess = () => { q.result.close(); ok(); }; q.onupgradeneeded = () => q.transaction.abort(); q.onerror = () => ok(); });
+      eq('penyimpanan: pulih setelah koneksi diputus', (await db.all('tangki')).length, 1);
+      for (const s of Object.keys(simpanan.data)) { await db.clear(s); for (const r of simpanan.data[s]) await db.putLokal(s, r); }
+    }
+
     // --- riwayat pembaruan & nama biometrik
     {
       const sw = await (await fetch('../sw.js')).text();

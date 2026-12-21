@@ -88,8 +88,10 @@ function cekPassword(pw, email) {
 /**
  * Buat kode baru di refK (dengan batas jeda, harian per kunci, dan harian aplikasi), lalu kirim emailnya.
  * refBatas: dokumen batas tambahan { ref, maks, pesan } (mis. per IP), boleh null.
+ * terkirim=false (email tidak terdaftar): semua batas diperiksa dan dicatat sama persis, tetapi email tidak dikirim dan
+ * emailnya tidak disimpan. Tanpa ini, penolakan "tunggu satu menit" hanya muncul untuk email yang punya akun.
  */
-async function buatDanKirimKode({ refK, kunci, email, subjek, isi, refBatas = null }) {
+async function buatDanKirimKode({ refK, kunci, email, subjek, isi, refBatas = null, terkirim = true }) {
   const kode = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   const tgl = hariIni();
   const refH = db.doc(`kirimDinasHarian/${tgl}`);
@@ -106,12 +108,13 @@ async function buatDanKirimKode({ refK, kunci, email, subjek, isi, refBatas = nu
       throw new HttpsError('resource-exhausted', 'Mohon maaf, kuota pendaftaran dan pengiriman kode hari ini sudah habis. Silakan coba lagi besok mulai pukul 00.00 WIB.');
     }
     tx.set(refK, {
-      email, hash: sidik(kunci, email, kode), kadaluarsa: Timestamp.fromMillis(Date.now() + BERLAKU_MS),
+      email: terkirim ? email : '', hash: terkirim ? sidik(kunci, email, kode) : sha(crypto.randomBytes(32)), kadaluarsa: Timestamp.fromMillis(Date.now() + BERLAKU_MS),
       salah: 0, kirimPada: FieldValue.serverTimestamp(), tgl, nHari: nHari + 1,
     });
-    tx.set(refH, { n: FieldValue.increment(1) }, { merge: true });
+    if (terkirim) tx.set(refH, { n: FieldValue.increment(1) }, { merge: true });
     if (refBatas) tx.set(refBatas.ref, { n: FieldValue.increment(1) }, { merge: true });
   });
+  if (!terkirim) return { email, berlakuMenit: BERLAKU_MS / 60000 };
 
   const kirim = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: PENGIRIM, pass: SANDI.value() } });
   try {
@@ -210,7 +213,13 @@ exports.cekKodeDinas = aman({}, async (req) => {
 });
 
 // ------------------------------------------------------------------ lupa password (tanpa login)
-// Jawaban tidak membedakan email terdaftar atau tidak, agar tidak bisa dipakai menebak siapa yang punya akun.
+// Jawaban, batas, dan lama menjawab tidak membedakan email terdaftar atau tidak, agar tidak bisa dipakai menebak siapa yang punya akun.
+const WAKTU_JAWAB_MS = 4000; // mengirim email butuh ±1–3 detik; semua jawaban ditahan sampai selama ini
+/** Jalankan fn dengan lama menjawab minimal ms, baik berhasil maupun ditolak. */
+async function samakanWaktu(ms, fn) {
+  const tunggu = new Promise((r) => { setTimeout(r, ms); });
+  try { return await fn(); } finally { await tunggu; }
+}
 const refReset = (email) => db.doc(`kodeReset/${sha(email)}`);
 const cariAkun = (email) => auth.getUserByEmail(email).catch((e) => {
   if (e?.code === 'auth/user-not-found') return null;
@@ -220,12 +229,13 @@ const cariAkun = (email) => auth.getUserByEmail(email).catch((e) => {
 exports.kirimKodeReset = aman({ secrets: [SANDI] }, async (req) => {
   const email = normalEmail(req.data?.email);
   if (!emailSah(email)) throw new HttpsError('invalid-argument', 'Format email tidak valid.');
-  const akun = await cariAkun(email);
-  if (!akun || akun.disabled) return { email, berlakuMenit: BERLAKU_MS / 60000 };
-  return buatDanKirimKode({
-    refK: refReset(email), kunci: 'reset', email,
-    subjek: 'Kode buat password baru SMARTS', isi: 'Kode untuk membuat password baru akun SMARTS Anda',
-    refBatas: batasIp(req),
+  return samakanWaktu(WAKTU_JAWAB_MS, async () => {
+    const akun = await cariAkun(email);
+    return buatDanKirimKode({
+      refK: refReset(email), kunci: 'reset', email,
+      subjek: 'Kode buat password baru SMARTS', isi: 'Kode untuk membuat password baru akun SMARTS Anda',
+      refBatas: batasIp(req), terkirim: !!akun && !akun.disabled,
+    });
   });
 });
 

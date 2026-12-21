@@ -61,7 +61,7 @@ const IK = {
   kotak: svg('<path d="M12 3l8 4.3v9.4L12 21l-8-4.3V7.3z"/><path d="M4 7.3l8 4.4 8-4.4M12 11.7V21"/>'),
 };
 /** Kartu berikon; warna = kelas k-* (biru, ungu, hijau toska, kuning, merah muda, hijau). */
-const kartu = (judul, html, ik = 'dok', warna = 'k-sounding') => `<section class="card lihat-kartu"><div class="card-title"><h3><i class="ik ${warna}">${IK[ik] || IK.dok}</i><span>${esc(judul)}</span></h3></div>${html}</section>`;
+const kartu = (judul, html, ik = 'dok', warna = 'k-sounding') => `<section class="card lihat-kartu"><div class="card-title"><h2><i class="ik ${warna}">${IK[ik] || IK.dok}</i><span>${esc(judul)}</span></h2></div>${html}</section>`;
 /** Nilai utama + bacaan per titik dalam kotak kecil sejajar (simplo/duplo/triplo, atas/tengah/bawah). */
 function blokBacaan(judul, ik, nilaiUtama, nilai, nama, satuan) {
   const kotak = nilai.map((v, i) => (Number.isFinite(v) ? `<div class="bc-kotak"><span>${esc(nama[i])}</span><b class="num">${esc(fmtRaw(v))}</b><small>${esc(satuan)}</small></div>` : '')).filter(Boolean);
@@ -304,7 +304,7 @@ async function verifikasi(kode) {
 }
 
 function formKode(nilai = '') {
-  return `<section class="card" style="margin-top:12px"><div class="card-title"><h3>Periksa kode verifikasi</h3></div>
+  return `<section class="card" style="margin-top:12px"><div class="card-title"><h2>Periksa kode verifikasi</h2></div>
     <form id="fKode" style="display:flex;gap:8px;align-items:stretch">
       <input id="inKode" class="input" style="flex:1;text-transform:uppercase;letter-spacing:.06em" placeholder="XXXXX-XXXXX"
         autocomplete="off" autocapitalize="characters" maxlength="14" value="${esc(nilai)}" aria-label="Kode verifikasi">
@@ -368,7 +368,7 @@ async function mulai() {
       'Data ini dibaca langsung dari QR Code (dicetak saat perangkat offline), sehingga belum dapat dicocokkan dengan catatan SMARTS.') + CATATAN_CEK);
   } catch (e) {
     console.warn(e);
-    isi.innerHTML = `<section class="card" style="margin-top:16px"><div class="card-title"><h3>Laporan tidak dapat dibuka</h3></div>
+    isi.innerHTML = `<section class="card" style="margin-top:16px"><div class="card-title"><h2>Laporan tidak dapat dibuka</h2></div>
       <p class="small muted" style="margin:0">${esc(e.message || 'Tautan rusak atau tidak lengkap.')} Pindai ulang kode QR pada dokumen Laporan Hitung.</p></section>`;
   }
 }

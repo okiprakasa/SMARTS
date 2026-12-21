@@ -14,7 +14,7 @@ Ringkasan apa yang dilindungi, di mana pemeriksaannya dilakukan, dan batasannya.
 |---|---|---|
 | Akun | Email terverifikasi lewat kode 6 angka; akun Dinas wajib `@kemenkeu.go.id`; batas kirim kode per menit, per hari, per IP, dan kuota harian seluruh aplikasi | `functions/index.js` |
 | Sesi | "Keluar dari semua perangkat" dan ganti/reset password memajukan `meta/sesi`; token lama ditolak aturan walau belum kedaluwarsa | `firestore.rules` (`sesiBerlaku`) |
-| Data | Hanya pemilik `uid`; koleksi tertentu; kunci dokumen `j/u/h` saja; ukuran dibatasi; `meta/sesi` dan `meta/identitas` tidak bisa diubah aplikasi | `firestore.rules` |
+| Data | Hanya pemilik `uid`; koleksi tertentu; kunci dokumen `j/u/h` saja; ukuran dibatasi; nama dokumen `meta` terbatas pada yang dipakai aplikasi; `meta/sesi` dan `meta/identitas` tidak bisa diubah aplikasi | `firestore.rules` |
 | Identitas | Nama & NIP ditulis sekali, tidak bisa diubah | `firestore.rules` |
 | QR verifikasi | Kode acak 10 huruf; isi dokumen tidak bisa diubah/dihapus; penerbit hanya bisa menandai `diubah`/`dibatalkan` | `firestore.rules` |
 | Nomor BA | Nomor hanya naik satu per satu, tercatat penerbitnya, tidak bisa dihapus atau dipakai ulang | `firestore.rules` |
@@ -46,6 +46,9 @@ Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja ata
   - teks dan foto dibatasi jenis dan panjangnya;
   - galat tak terduga hanya dicatat di log dan dijawab dengan pesan umum.
 
+- Lupa password menjawab sama (isi, penolakan, dan lama menjawab) untuk email terdaftar maupun tidak (`samakanWaktu`, `terkirim` di `functions/index.js`).
+- Galat tak terduga dicatat di perangkat hanya berupa jenis, letak di kode, waktu, dan versi (`tangkapGalat` di `js/app.js`), tanpa isi pesannya.
+
 ## Saran pengaturan di Console (sekali saja)
 
 1. **Google Cloud Console › APIs & Services › Credentials:** batasi API key web hanya untuk referrer `okiprakasa.github.io/*` dan `sounding-calculator-pwa.firebaseapp.com/*`.
@@ -54,4 +57,4 @@ Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja ata
 
 ## Uji otomatis
 
-`tests/cek-modul.mjs`, `tests/cek-riwayat.mjs`, dan `tests/e2e.mjs` dijalankan GitHub Actions (`.github/workflows/uji.yml`) di setiap push ke `main`.
+`tests/aturan.mjs` menguji `firestore.rules` di emulator (siapa boleh membaca dan menulis apa) dan `functions/uji-reset.js` menguji lupa password. Keduanya, bersama `tests/cek-modul.mjs`, `tests/cek-riwayat.mjs`, dan `tests/e2e.mjs`, dijalankan GitHub Actions (`.github/workflows/uji.yml`) di setiap push ke `main`.

@@ -285,7 +285,7 @@ export function pasangLatihan(el) {
         <p>${sesi.soal.length - salah.length} dari ${sesi.soal.length} jawaban benar</p>
         ${nilai > lama && lama ? '<p class="small muted">Nilai terbaik baru.</p>' : ''}
         <div class="lat-tombol"><button class="btn ghost" id="latGanti">Pilih jenis lain</button><button class="btn" id="latMulai">Latihan Lagi</button></div></div>
-      ${salah.length ? `<div class="card"><div class="card-title"><h3>Perlu dipelajari lagi</h3></div><div data-tetap>${salah.map((s) => `<div class="lat-ulas"><p>${esc(bhs(s.tanya))}</p>${s.data ? `<p class="small muted">${s.data.map(([k, v]) => `${esc(bhs(k))}: ${esc(bhs(v))}`).join(' · ')}</p>` : ''}<b>${esc(kunci(s))}</b>${s.pil ? `<p class="small muted">${isiIstilah(bhs(s.bahas))}</p>` : `<div class="small muted">${langkah(s)}</div>`}</div>`).join('')}</div></div>` : ''}`;
+      ${salah.length ? `<div class="card"><div class="card-title"><h2>Perlu dipelajari lagi</h2></div><div data-tetap>${salah.map((s) => `<div class="lat-ulas"><p>${esc(bhs(s.tanya))}</p>${s.data ? `<p class="small muted">${s.data.map(([k, v]) => `${esc(bhs(k))}: ${esc(bhs(v))}`).join(' · ')}</p>` : ''}<b>${esc(kunci(s))}</b>${s.pil ? `<p class="small muted">${isiIstilah(bhs(s.bahas))}</p>` : `<div class="small muted">${langkah(s)}</div>`}</div>`).join('')}</div></div>` : ''}`;
     el.querySelector('#latMulai').onclick = () => mulai(mode);
     el.querySelector('#latGanti').onclick = () => { sesi = null; gambar(); window.scrollTo({ top: 0 }); };
   };

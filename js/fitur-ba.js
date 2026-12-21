@@ -163,14 +163,14 @@ export function renderLapForm() {
   main().innerHTML = `
     ${!S.sounding.length && !L.id ? `<div class="alert warn" style="margin:0 0 12px">Belum ada data sounding. Simpan sounding awal &amp; akhir dari tab Hitung terlebih dahulu.</div>` : ''}
     <div class="card">
-      <div class="card-title"><h3><span class="step">1</span>Hasil Sounding per Tangki</h3>${tombolBantu('baSounding')}</div>
+      <div class="card-title"><h2><span class="step">1</span>Hasil Sounding per Tangki</h2>${tombolBantu('baSounding')}</div>
       <div id="pairs"></div>
       <button class="btn ghost block" id="btnAddPair">${I.plus} Tambah Tangki</button>
       <div class="total-box" id="lapTotal" style="margin-top:12px"></div>
     </div>
     <form id="fLap" autocomplete="off">
       <div class="card">
-        <div class="card-title"><h3><span class="step">2</span>Data Barang & Sarana Pengangkut</h3></div>
+        <div class="card-title"><h2><span class="step">2</span>Data Barang & Sarana Pengangkut</h2></div>
         <div class="grid">
           ${fSaran('Jenis Barang / Produk *', 'produk', L.produk, 'Cth: RBD Palm Olein', 'Ketik sendiri atau pilih. Bentuk fisiknya ikut terisi dan bisa diubah.', `<button type="button" class="saran-semua" id="btnContohBarang">${I.kotak} Contoh umum</button>`)}
           ${fSaran('Bentuk Fisik / Warna / Bau *', 'bentuk', L.bentuk, 'Cth: Cair, kuning jernih', 'Catat keadaan saat contoh diambil. Bila barang membeku di suhu ruang, sebutkan suhunya. Cth: Cair pada suhu ±55 °C, putih kekuningan, bau khas.')}
@@ -181,7 +181,7 @@ export function renderLapForm() {
         </div>
       </div>
       <div class="card">
-        <div class="card-title"><h3><span class="step">3</span>BA Pemeriksaan Fisik (BA-PFP)</h3></div>
+        <div class="card-title"><h2><span class="step">3</span>BA Pemeriksaan Fisik (BA-PFP)</h2></div>
         ${terkunci || kantorProfil()?.formatBaSounding ? '' : `<div class="alert info" style="margin:0 0 12px">${I.info}<span>Kode unit kantor ${esc(kantorProfil()?.kota || '')} belum diketahui, jadi nomor diketik manual. Kodenya ditambahkan lewat pembaruan aplikasi.</span></div>`}
         <div class="grid">
           ${fNomor('noBaPfp')}
@@ -190,7 +190,7 @@ export function renderLapForm() {
         </div>
       </div>
       <div class="card">
-        <div class="card-title"><h3><span class="step">4</span>BA Pengambilan Contoh (BA‑PCB)</h3></div>
+        <div class="card-title"><h2><span class="step">4</span>BA Pengambilan Contoh (BA‑PCB)</h2></div>
         <div class="grid">
           ${fNomor('noBaPcb')}
           <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPcb" value="${esc(L.tglBaPcb)}"></div>
@@ -202,7 +202,7 @@ export function renderLapForm() {
         </div>
       </div>
       <div class="card">
-        <div class="card-title"><h3>Petugas & Saksi Tambahan <span class="badge gray">opsional</span></h3>${tombolBantu('baOrang')}</div>
+        <div class="card-title"><h2>Petugas & Saksi Tambahan <span class="badge gray">opsional</span></h2>${tombolBantu('baOrang')}</div>
         <div class="grid">
           <div class="field"><label>Petugas Pengambil Contoh 2</label><select class="input" name="petugas2Id"><option value="">— Tidak ada —</option>${pegOpts}</select>
             <button type="button" class="btn sm ghost" id="btnTambahPeg2" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah petugas</button></div>
@@ -297,7 +297,7 @@ export function tulisSegar() {
     ${ubah.map((x) => `<b data-tetap>${esc(x.noTangki)} · ${esc(waktuPendek(x.waktu, x.tz))} · ${fmt(x.hasil.massaMT, 3)} MT</b>`).join('<br>')}</span></div>` : '';
   if (!beda.length) { slot.innerHTML = htmlUbah; return; }
   slot.innerHTML = `${htmlUbah}<div class="card segar${L._segarkan ? ' aktif' : ''}">
-    <div class="card-title"><h3><i class="ik">${I.reset}</i>Data Master Sudah Berubah</h3></div>
+    <div class="card-title"><h2><i class="ik">${I.reset}</i>Data Master Sudah Berubah</h2></div>
     <p class="small muted" style="margin:0 0 8px">Laporan ini masih memakai data saat sounding disimpan. Yang berbeda dengan Data Master:</p>
     <ul class="small segar-daftar">${beda.map((b) => `<li><b data-tetap>${esc(b.nama || '-')}</b>: ${b.kolom.map((k) => `<span>${k}</span>`).join(', ')}</li>`).join('')}</ul>
     <label class="switch" style="margin-top:10px"><span>Pakai data terbaru dari Data Master<br><span class="tiny muted">Diterapkan saat laporan disimpan, termasuk ke data sounding tangki yang dipakai.</span></span>

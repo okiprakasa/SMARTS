@@ -21,7 +21,7 @@ export function renderOnboarding() {
     <div class="welcome"><img src="icons/icon-192.png" alt="">${sync.aktif() && S.pinBa ? '<span class="langkah-ke">Langkah 2 dari 2</span>' : ''}<h2>Selamat Datang</h2>
       <p>Hitung muatan barang curah dari hasil sounding tangki dan terbitkan Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh — tanpa internet.</p></div>
     <div class="card" style="margin-top:16px">
-      <div class="card-title"><h3>Data Petugas (Profil Anda)</h3></div>
+      <div class="card-title"><h2>Data Petugas (Profil Anda)</h2></div>
       <form id="fOn" class="grid" autocomplete="off">
         <div class="field"><label>Nama Lengkap *</label><input class="input" name="nama" placeholder="Cth: Adam Malik" autocomplete="name"></div>
         <div class="field"><label>NIP (18 digit) *</label><input class="input num" name="nip" inputmode="numeric" maxlength="21" placeholder="199001012010011001"><span class="err-text" id="nipErr"></span></div>
@@ -66,7 +66,8 @@ export function renderOnboarding() {
   };
   $('#fileOn').onchange = async (e) => {
     try {
-      const json = JSON.parse(await e.target.files[0].text());
+      if (!e.target.files[0]) return;
+      const { json } = await fitur('setelan').then((m) => m.bacaCadangan(e.target.files[0]));
       await db.importAll(json, { replace: true });
       await pulihkanTambahan(json, true);
       S.settings = { ...DEFAULT_SETTINGS, ...(await db.kvGet('settings')), onboarded: true };
@@ -337,6 +338,7 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
       // ditandai sebelum masuk: pantauAkun() bisa berjalan lebih dulu daripada baris setelah masuk()
       if (cekPassword(pw, email)) localStorage.setItem(KUNCI_WAJIB, '1'); else localStorage.removeItem(KUNCI_WAJIB);
       try {
+        await sync.muat(); // formulir bisa tampil sebelum SDK selesai dimuat
         if (daftar) { S.kodeDikirim = Date.now(); await sync.daftar(email, pw); } else await sync.masuk(email, pw);
         // lanjutan ditangani pantauAkun()
       } catch (err) {

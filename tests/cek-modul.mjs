@@ -54,5 +54,15 @@ for (const f of dimuat) {
   const rel = './' + relative(AKAR, f);
   if (rel.startsWith('./js/') && !sw.includes(`'${rel}'`)) galat.push(`sw.js: ${rel} belum ada di ASSETS (tidak tersedia offline)`);
 }
+// modulepreload di index.html = semua modul yang diimpor app.js (langsung maupun lewat modul lain) + layar login
+const awal = new Set();
+(function jalan(f) {
+  if (awal.has(f)) return;
+  awal.add(f);
+  for (const n of baca(f).body) if (/^(Import|Export)/.test(n.type) && n.source?.value.startsWith('.')) jalan(resolve(dirname(f), n.source.value));
+}(join(JS, 'app.js')));
+const pramuat = [...readFileSync(join(AKAR, 'index.html'), 'utf8').matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => join(AKAR, m[1]));
+for (const f of awal) if (!pramuat.includes(f)) galat.push(`index.html: ${relative(AKAR, f)} belum ada di modulepreload`);
+for (const f of pramuat) if (!awal.has(f) && !f.endsWith('fitur-masuk.js')) galat.push(`index.html: modulepreload ${relative(AKAR, f)} tidak dipakai app.js`);
 if (galat.length) { console.error(galat.join('\n')); process.exit(1); }
 console.log(`OK: ${berkas.length} modul diperiksa, semua impor cocok dan terdaftar di sw.js`);

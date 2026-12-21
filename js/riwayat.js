@@ -5,6 +5,15 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.13.0', tgl: '2026-12-21', poin: [
+    "Pulihkan cadangan lebih aman: isi file diperiksa dan diringkas dulu, lalu Anda memilih Gabungkan, Ganti semua, atau menutupnya tanpa perubahan. Sebelumnya tombol Batal justru menggabungkan data. Menggabungkan tidak lagi menimpa data yang lebih baru, dan bila pemulihan gagal di tengah jalan, data lama tetap utuh.",
+    "Halaman login lebih cepat tampil: formulir langsung bisa diisi selagi layanan akun dimuat di belakangnya.",
+    "Lebih tahan gangguan: sambungan ke penyimpanan perangkat yang terputus dibuka lagi otomatis. Bila terjadi galat tak terduga atau penyimpanan penuh, aplikasi memberi tahu dan menyediakan tombol Laporkan.",
+    "Lupa password: jawaban dan lama prosesnya kini sama untuk email yang terdaftar maupun tidak, sehingga tidak bisa dipakai menebak siapa yang punya akun.",
+    "Aturan server: catatan akun dibatasi pada jenis dan ukuran yang dipakai aplikasi. Aturan akses data kini diuji otomatis di setiap pembaruan.",
+    "Aksesibilitas: pop-up bisa dipakai penuh dengan keyboard dan pembaca layar, tombol ? di langkah Density bisa dibuka lewat keyboard, urutan judul dirapikan, dan kontras beberapa teks dinaikkan. Pesan panjang tampil lebih lama agar sempat dibaca.",
+    "Kebijakan Privasi: ditambah batas waktu 3 × 24 jam untuk memenuhi permintaan atas data pribadi (UU 27/2022) dan penjelasan catatan galat di laporan bug. Persetujuan diminta satu kali lagi karena isinya berubah.",
+  ] },
   { v: '3.12.0', tgl: '2026-12-21', poin: [
     "Kalkulator: langkah 2 kini punya pilihan Tangki kapal untuk air ballast, bahan bakar, dan muatan kapal, lengkap dengan koreksi trim/list. Hasilnya bisa disimpan dan dicetak sebagai Laporan Hitung, tetapi tidak dipakai di Laporan BA.",
     "Laporan Hitung dirancang ulang agar lebih jelas dan rapi: hasil akhir, data pengukuran, tahap hitung, dan catatan batasan dalam satu halaman. Dipakai untuk tangki darat maupun tangki kapal.",

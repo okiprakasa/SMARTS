@@ -6,7 +6,7 @@ import * as sync from './sync.js';
 import { EMAIL_MASUKAN } from './kebijakan.js';
 import { aturPil } from './gerak.js';
 import {
-  $, APP_VERSION, I, S, cocokCari, isStandalone, pesanLembar, pilihSeg, sheet, toast,
+  $, APP_VERSION, I, S, cocokCari, galatTerakhir, isStandalone, pesanLembar, pilihSeg, sheet, toast,
 } from './app.js';
 
 // ------------------------------------------------------------------ riwayat pembaruan
@@ -57,7 +57,8 @@ export const JENIS_MASUKAN = [['saran', 'Saran'], ['bug', 'Lapor Bug'], ['tanya'
 
 export function infoTeknis() {
   return [`Versi SMARTS: ${APP_VERSION}`, `Perangkat: ${sync.namaPerangkat()}`, `Terpasang: ${isStandalone() ? 'ya' : 'tidak (browser)'}`,
-    `Layar: ${innerWidth}×${innerHeight}`, `Bahasa: ${bahasa()}`, `Online: ${navigator.onLine ? 'ya' : 'tidak'}`].join('\n');
+    `Layar: ${innerWidth}×${innerHeight}`, `Bahasa: ${bahasa()}`, `Online: ${navigator.onLine ? 'ya' : 'tidak'}`,
+    ...galatTerakhir().map((g) => `Galat: ${new Date(g.t).toISOString().slice(0, 16)}Z v${g.v} ${g.j} ${g.l}`)].join('\n');
 }
 
 export async function kecilkanFoto(file) {
@@ -94,7 +95,7 @@ export function bukaMasukan(awal = 'saran') {
         <div class="mk-foto" id="mkFoto"></div>
         <label class="btn sm ghost" for="mkFile" id="mkTambahFoto" style="align-self:flex-start">${I.plus} Lampirkan foto</label>
         <input type="file" id="mkFile" accept="image/*" multiple class="hidden"></div>
-      <label class="switch" style="margin-top:12px"><span>Sertakan info perangkat<br><span class="tiny muted">Versi aplikasi, jenis HP dan browser, ukuran layar. Membantu menelusuri bug.</span></span>
+      <label class="switch" style="margin-top:12px"><span>Sertakan info perangkat<br><span class="tiny muted">Versi aplikasi, jenis HP dan browser, ukuran layar, dan catatan galat terakhir (tanpa isi data). Membantu menelusuri bug.</span></span>
         <input type="checkbox" id="mkInfo" checked><span class="track"></span></label>
       <div class="grid" style="margin-top:14px">
         ${bisaServer ? `<button type="button" class="btn" id="mkKirim">${I.pesan} Kirim</button>` : ''}

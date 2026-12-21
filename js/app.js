@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.12.0';
+export const APP_VERSION = '3.13.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -174,12 +174,14 @@ export const tzDefault = () => (!umum() && kantorProfil()?.tz) || detectTz();
 export function toast(msg, type = '', action) {
   const el = document.createElement('div');
   el.className = 'toast ' + type;
+  if (type === 'err') el.setAttribute('role', 'alert'); // dibacakan segera, bukan menunggu giliran
   el.innerHTML = `<span>${esc(msg)}</span>${action ? `<button data-aksi>${esc(action.label)}</button>` : ''}<button class="toast-x" aria-label="Tutup">${I.x}</button>`;
   const tutup = () => { if (el.classList.contains('pergi')) return; el.classList.add('pergi'); setTimeout(() => el.remove(), 220); };
   el.querySelector('.toast-x').onclick = tutup;
   if (action) el.querySelector('[data-aksi]').onclick = () => { tutup(); action.fn(); };
   $('#toast-root').appendChild(el);
-  setTimeout(tutup, action ? 6000 : 2800);
+  // lama tampil mengikuti panjang teks (±15 huruf per detik); pesan galat & yang punya tombol lebih lama
+  setTimeout(tutup, Math.min(12000, Math.max(action ? 8000 : type === 'err' ? 5000 : 2800, 1200 + String(msg).length * 65)));
 }
 
 export function sheet({ title, body, foot = '', onMount }) {
@@ -190,12 +192,16 @@ export function sheet({ title, body, foot = '', onMount }) {
     <div class="sheet-grip"></div>
     <div class="sheet-head"><h2>${esc(title)}</h2><button class="icon-btn" data-close aria-label="Tutup">${I.x}</button></div>
     <div class="sheet-body">${body}</div>${foot ? `<div class="sheet-foot">${foot}</div>` : ''}</div>`;
+  const asal = document.activeElement;
   root.appendChild(el);
   document.body.style.overflow = 'hidden';
+  aturInert();
   const close = () => {
     if (!el.isConnected) return;
     lembarPergi(el);
     el.remove();
+    aturInert();
+    kembaliFokus(asal);
     if (!root.children.length) {
       document.body.style.overflow = '';
       // pembaruan dari server yang tertahan selama lembar terbuka
@@ -207,7 +213,24 @@ export function sheet({ title, body, foot = '', onMount }) {
     if ((e.target === el && el._down === el) || e.target.closest('[data-close]')) close();
   });
   onMount?.(el, close);
+  // fokus pindah ke lembar (bukan ke isian, agar keyboard HP tidak muncul sendiri), kecuali onMount sudah memilih isiannya
+  if (el.isConnected && !el.contains(document.activeElement)) { const s = $('.sheet', el); s.tabIndex = -1; s.focus({ preventScroll: true }); }
   return { el, close };
+}
+/** Selama lembar terbuka, layar dan lembar di bawahnya tidak bisa difokus keyboard maupun dibaca pembaca layar. */
+export function aturInert() {
+  const ls = $$('#sheet-root > .sheet-backdrop:not(.tertutup)');
+  const kunci = document.body.classList.contains('terkunci');
+  $('#app').inert = kunci || ls.length > 0;
+  $$('.fab, .resultbar').forEach((x) => { x.inert = kunci || ls.length > 0; });
+  if ($('#kunci')) $('#kunci').inert = ls.length > 0;
+  ls.forEach((x, i) => { x.inert = i < ls.length - 1; });
+}
+/** Kembalikan fokus ke tombol pembuka lembar. Isian teks dilewati di layar sentuh: keyboard HP akan muncul lagi. */
+function kembaliFokus(asal) {
+  if (!asal?.isConnected || asal === document.body) return;
+  if (asal.matches('input, textarea') && matchMedia('(pointer: coarse)').matches) return;
+  asal.focus({ preventScroll: true });
 }
 
 /** Lembar yang ditutup langsung dilepas dari halaman; yang terlihat turun perlahan hanyalah salinannya. */
@@ -404,7 +427,7 @@ pasangKembali({
     return false;
   },
 });
-new MutationObserver(sinkronKembali).observe($('#sheet-root'), { childList: true });
+new MutationObserver(() => { aturInert(); sinkronKembali(); }).observe($('#sheet-root'), { childList: true });
 
 // Pembaca layar: label "<div class=field><label>Nama</label><input>" disambungkan ke isiannya (for/id), sekaligus
 // mengetuk label memfokuskan isian. Hanya bila field berisi tepat satu isian teks/pilihan (bukan grup radio).
@@ -641,7 +664,7 @@ function renderHitung() {
     </div>
 
     <div class="card k-sounding langkah" data-l="1">
-      <div class="card-title lk-kepala" role="button" tabindex="0" aria-expanded="true"><h3><i class="ik">${I.check}</i><span class="judul-langkah"><small>Langkah 1 dari 4</small><span>Data Lapangan</span><em class="lk-ringkas" id="lkRingkas1" data-tetap></em></span></h3><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
+      <div class="card-title lk-kepala"><h2><i class="ik">${I.check}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="true"><small>Langkah 1 dari 4</small><span>Data Lapangan</span><em class="lk-ringkas" id="lkRingkas1" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div class="lap">
         <div class="lap-kol">
           <div class="lap-judul">${I.tinggi}Tinggi Cairan${tombolBantu('tinggi')}</div>
@@ -661,12 +684,12 @@ function renderHitung() {
     </div>
 
     <div class="card k-alat langkah" data-l="2">
-      <div class="card-title lk-kepala" role="button" tabindex="0" aria-expanded="true"><h3><i class="ik">${I.tank}</i><span class="judul-langkah"><small>Langkah 2 dari 4</small><span>Data Tangki</span><em class="lk-ringkas" id="lkRingkas2" data-tetap></em></span></h3><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
+      <div class="card-title lk-kepala"><h2><i class="ik">${I.tank}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="true"><small>Langkah 2 dari 4</small><span>Data Tangki</span><em class="lk-ringkas" id="lkRingkas2" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       ${htmlDataTangki(c, tangkiOpts)}
     </div>
 
     <div class="card k-barang langkah" data-l="3">
-      <div class="card-title lk-kepala" role="button" tabindex="0" aria-expanded="true"><h3><i class="ik">${I.tinggi}</i><span class="judul-langkah"><small>Langkah 3 dari 4</small><span>Data Tabel Kalibrasi</span><em class="lk-ringkas" id="lkRingkas3" data-tetap></em></span></h3><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
+      <div class="card-title lk-kepala"><h2><i class="ik">${I.tinggi}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="true"><small>Langkah 3 dari 4</small><span>Data Tabel Kalibrasi</span><em class="lk-ringkas" id="lkRingkas3" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <details class="viz-lipat" id="vizLipat" ${localStorage.getItem('vizBuka') === '1' ? 'open' : ''}><summary>${I.tinggi}<span>Baris mana yang dibaca di tabel?</span><b class="num" id="vizRingkas" data-tetap></b></summary>
       <div class="viz${kapal ? ' viz-kapal' : ''}" id="viz"><div class="viz-tanda" id="vizTanda"></div><div class="viz-pic" id="vizSvg"></div><div class="viz-side" id="vizSide"></div></div>
       <p class="viz-cap petunjuk">${kapal ? catatanVizKapal : catatanViz}</p></details>
@@ -686,7 +709,7 @@ function renderHitung() {
     </div>
 
     <div class="card dens k-sampling langkah" data-l="4">
-      <div class="card-title lk-kepala" role="button" tabindex="0" aria-expanded="true"><h3><i class="ik">${I.flask}</i><span class="judul-langkah"><small>Langkah 4 dari 4</small><span>Density Cairan</span><em class="lk-ringkas" id="lkRingkas4" data-tetap></em></span></h3>${tombolBantu('density')}<i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
+      <div class="card-title lk-kepala"><h2><i class="ik">${I.flask}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="true"><small>Langkah 4 dari 4</small><span>Density Cairan</span><em class="lk-ringkas" id="lkRingkas4" data-tetap></em></span></h2>${tombolBantu('density')}<i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <p class="dens-tanya petunjuk" id="densTanya">Density yang Anda punya diukur pada suhu berapa?</p>
       <div class="dens-pilih" id="densPilih" role="radiogroup" aria-labelledby="densTanya">
         <button type="button" role="radio" data-d="cairan"><b>Suhu cairan</b><span id="densSuhu" class="petunjuk"></span></button>
@@ -711,14 +734,14 @@ function renderHitung() {
     </div>
 
     <div class="card k-mutu">
-      <div class="card-title"><h3><i class="ik">${I.doc}</i>Rincian Perhitungan</h3>
+      <div class="card-title"><h2><i class="ik">${I.doc}</i>Rincian Perhitungan</h2>
         <button class="btn sm ghost" id="btnDetail" aria-expanded="${bukaIkut('detail')}">${bukaIkut('detail') ? 'Sembunyikan' : 'Tampilkan'}</button></div>
       <div id="detailWrap" class="${bukaIkut('detail') ? '' : 'hidden'}"><table class="detail" id="detail"></table></div>
       <div id="alerts"></div>
     </div>
 
     <div class="card k-dokumen rincian-bulat">
-      <div class="card-title"><h3><i class="ik">${I.table}</i>Rincian Pembulatan</h3>
+      <div class="card-title"><h2><i class="ik">${I.table}</i>Rincian Pembulatan</h2>
         <button class="btn sm ghost" id="btnBulat" aria-expanded="${!!S.bulatBuka}">${S.bulatBuka ? 'Sembunyikan' : 'Tampilkan'}</button></div>
       <div id="bulatWrap" class="${S.bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="rincianBulat"></div>
         <p class="tiny muted" style="margin:10px 2px 0">Pilihan pembulatan diubah di Setelan › Aplikasi › Pembulatan. Contoh tiap pilihan juga ada di sana.</p></div>
@@ -730,8 +753,10 @@ function renderHitung() {
   $$('.resultbar').forEach((e) => e.remove());
   const bar = document.createElement('div');
   bar.className = 'resultbar';
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Hasil akhir');
   bar.innerHTML = `<div class="resultbar-inner">
-      <div class="r-main" id="rMain" role="group" aria-label="Hasil akhir"><div class="r-value num" id="rVal">0 KGM</div><div class="r-sub num" id="rSub">0,000 MT</div></div>
+      <div class="r-main" id="rMain"><div class="r-value num" id="rVal">0 KGM</div><div class="r-sub num" id="rSub">0,000 MT</div></div>
       <button class="btn${umum() ? ' hidden' : ''}" id="btnSimpan">${I.save}<span>${S.editId ? 'Perbarui' : 'Simpan'}</span></button></div>`;
   document.body.appendChild(bar);
 
@@ -769,7 +794,7 @@ function renderHitung() {
   };
   $$('.lk-kepala', main()).forEach((h) => {
     h.addEventListener('click', ketukKepala);
-    h.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ketukKepala(e); } });
+    h.addEventListener('keydown', (e) => { if (e.target.matches('.judul-langkah') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ketukKepala(e); } });
   });
   $('#vizLipat').addEventListener('toggle', (e) => localStorage.setItem('vizBuka', e.target.open ? '1' : '0'));
   // semua langkah terbuka (petugas biasa menggulir ke atas untuk mengecek isian tadi);
@@ -927,7 +952,7 @@ function aturLangkah(n, buka, animasi = true) {
   if (buka) S.langkahTutup.delete(n); else S.langkahTutup.add(n);
   const tadi = !el.classList.contains('tutup');
   el.classList.toggle('tutup', !buka);
-  $('.lk-kepala', el).setAttribute('aria-expanded', buka);
+  $('.judul-langkah', el).setAttribute('aria-expanded', buka);
   if (buka && !tadi && animasi) animasiMasuk(el, 1);
 }
 function keKolom(k) {
@@ -2735,6 +2760,7 @@ function kunciBilaPerlu() {
   [...$('#sheet-root').children].forEach((x) => x.classList.add('tertutup'));
   document.body.classList.add('terkunci');
   document.body.insertBefore(el, $('#sheet-root'));
+  aturInert();
   const i = $('#kcPin', el);
   const pesan = pesanLembar($('#kcMsg', el));
   const buka = () => {
@@ -2742,6 +2768,7 @@ function kunciBilaPerlu() {
     el.remove();
     document.body.classList.remove('terkunci');
     $$('#sheet-root > .tertutup').forEach((x) => x.classList.remove('tertutup'));
+    aturInert();
   };
   let sibuk = false;
   hanyaAngka(el);
@@ -2817,7 +2844,7 @@ export async function hapusDataLokal() {
   hapusSemuaDraf();
   S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat, kalkRingkas: S.settings.kalkRingkas };
   await db.kvSet('settings', S.settings);
-  for (const k of KANTOR_AWAL) await db.put('kantor', k, { sentuh: false });
+  await db.isiLokal('kantor', KANTOR_AWAL);
   await loadAll();
 }
 
@@ -3031,8 +3058,16 @@ async function bersihkanPerangkat() {
   localStorage.removeItem(KUNCI_KELUAR);
 }
 
+const KUNCI_ADA_SESI = 'adaSesi'; // perangkat ini punya akun yang sedang masuk (termasuk yang emailnya belum diverifikasi)
 async function bootAkun() {
-  renderMemuat('Menyiapkan akun…');
+  // Pengunjung baru langsung melihat formulir login; SDK Firebase dimuat di belakangnya (tombolnya menunggu sync.muat()).
+  S.loginAwal = navigator.onLine && !(await db.kvGet('akunUid')) && ![KUNCI_ADA_SESI, KUNCI_KELUAR].some((k) => localStorage.getItem(k)) && !sessionStorage.getItem('pesanLogin');
+  if (S.loginAwal) {
+    await renderLogin('masuk');
+    tutupSplash();
+    // SDK (±250 KB) baru diunduh setelah formulir tergambar, agar tidak berebut jaringan dengannya
+    await new Promise((ok) => { requestAnimationFrame(() => setTimeout(ok, 50)); setTimeout(ok, 500); });
+  } else renderMemuat('Menyiapkan akun…');
   try {
     await sync.muat();
   } catch (e) {
@@ -3050,6 +3085,9 @@ async function bootAkun() {
   }
   sync.pantauAkun(async (user) => {
     if (S.sedangKeluar) return;
+    if (user) localStorage.setItem(KUNCI_ADA_SESI, '1'); else localStorage.removeItem(KUNCI_ADA_SESI);
+    const loginAwal = S.loginAwal;
+    S.loginAwal = false;
     if (localStorage.getItem(KUNCI_KELUAR)) { // halaman dimuat ulang saat proses Keluar berjalan
       if (user) localStorage.removeItem(KUNCI_KELUAR); else await bersihkanPerangkat();
     }
@@ -3057,6 +3095,7 @@ async function bootAkun() {
       const berakhir = !!(await db.kvGet('akunUid')); // pernah masuk & tidak lewat tombol Keluar (mis. password diganti)
       if (berakhir) await db.kvSet(KV_TERKUNCI, true);
       if (S.akunSiap) { location.reload(); return; }
+      if (loginAwal && $('#fAuth')) return; // formulirnya sudah tampil, mungkin sedang diisi
       const pesan = sessionStorage.getItem('pesanLogin');
       sessionStorage.removeItem('pesanLogin');
       const sesi = !pesan && berakhir && !(await db.kvGet(KV_PESAN_SESI));
@@ -3185,6 +3224,26 @@ function tutupSplash() {
   setTimeout(() => sp.remove(), 350);
 }
 
+// ------------------------------------------------------------------ galat tak terduga
+// Dicatat di perangkat tanpa isi pesannya (pesan galat bisa memuat potongan data): jenis, letak di kode, waktu, versi.
+// Ikut terkirim hanya bila pengguna melapor bug dan membiarkan "Sertakan info perangkat" tercentang.
+const KUNCI_GALAT = 'galatTerakhir';
+export const galatTerakhir = () => { try { const g = JSON.parse(localStorage.getItem(KUNCI_GALAT)); return Array.isArray(g) ? g : []; } catch { return []; } };
+let galatTampil = 0;
+function tangkapGalat(e) {
+  if (!e || e.name === 'AbortError' || /ResizeObserver loop/.test(e.message || '')) return;
+  const letak = /([\w-]+\.js):(\d+):\d+/.exec(e.stack || '');
+  const jenis = String(e.name || 'Error').replace(/[^\w]/g, '').slice(0, 40);
+  try { localStorage.setItem(KUNCI_GALAT, JSON.stringify([{ t: Date.now(), v: APP_VERSION, j: jenis, l: letak ? `${letak[1]}:${letak[2]}` : '' }, ...galatTerakhir()].slice(0, 5))); } catch { /* penyimpanan penuh */ }
+  if (typeof e.code === 'string') return; // galat Firebase di belakang layar sudah punya penanganannya sendiri
+  if (Date.now() - galatTampil < 30000) return;
+  galatTampil = Date.now();
+  if (e.name === 'QuotaExceededError') { toast('Penyimpanan perangkat penuh, data terakhir belum tersimpan. Kosongkan ruang lalu simpan lagi.', 'err'); return; }
+  toast('Terjadi gangguan. Bila berulang, muat ulang aplikasi atau laporkan.', 'err', { label: 'Laporkan', fn: () => bukaMasukan('bug') });
+}
+window.addEventListener('error', (e) => tangkapGalat(e.error));
+window.addEventListener('unhandledrejection', (e) => tangkapGalat(e.reason));
+
 if (sync.aktif()) setPencatat((...a) => { sync.catatPerubahan(...a); renderPengingat(); });
 
 async function boot() {
@@ -3197,12 +3256,14 @@ async function boot() {
     await loadAll();
     if ((S.settings.seedVersi || 0) < SEED_VERSI) {
       // Tambahkan kantor bawaan yang belum ada & lengkapi zona waktu, tanpa menimpa data yang sudah diubah pengguna
+      const tulis = [];
+      const tersimpan = new Map((await db.all('kantor')).map((k) => [k.id, k]));
       for (const awal of KANTOR_AWAL) {
-        const k = byId(S.kantor, awal.id);
-        if (!k) await db.put('kantor', awal, { sentuh: false });
-        else if (k._ubah === 0) await db.put('kantor', awal, { sentuh: false }); // belum pernah diubah pengguna
-        else if (!k.tz) await db.put('kantor', { ...k, tz: awal.tz }, { sentuh: false });
+        const k = tersimpan.get(awal.id);
+        if (!k || k._ubah === 0) tulis.push(awal); // belum ada, atau belum pernah diubah pengguna
+        else if (!k.tz) tulis.push({ ...k, tz: awal.tz });
       }
+      await db.isiLokal('kantor', tulis); // satu transaksi: pembukaan pertama tidak menunggu ratusan kali tulis
       await saveSettings({ seedVersi: SEED_VERSI });
       await loadAll();
     }

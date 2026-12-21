@@ -60,4 +60,4 @@ Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja ata
 
 ## Uji otomatis
 
-`tests/aturan.mjs` menguji `firestore.rules` di emulator (siapa boleh membaca dan menulis apa) dan `functions/uji-reset.js` menguji lupa password. Keduanya, bersama `tests/cek-modul.mjs`, `tests/cek-riwayat.mjs`, dan `tests/e2e.mjs`, dijalankan GitHub Actions (`.github/workflows/uji.yml`) di setiap push ke `main`.
+`tests/aturan.mjs` menguji `firestore.rules` di emulator (siapa boleh membaca dan menulis apa) dan `functions/uji-reset.js` menguji lupa password. `tests/sinkron.mjs` memasukkan akun palsu di dua perangkat lewat emulator: PIN, sinkronisasi, QR, akun Umum, dan keluar. Semuanya, bersama `tests/cek-modul.mjs`, `tests/cek-riwayat.mjs`, dan `tests/e2e.mjs`, dijalankan GitHub Actions (`.github/workflows/uji.yml`) di setiap push ke `main`.

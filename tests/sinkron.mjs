@@ -1,0 +1,172 @@
+// Uji masuk akun & sinkronisasi di browser dengan akun palsu di emulator Firebase (Auth + Firestore, aturan asli firestore.rules).
+// Server asli tidak pernah dihubungi: semua alamat Google selain berkas SDK diblokir.
+// Jalankan dari folder repo: npm --prefix tests run sinkron   (butuh Chrome dan Java 21)
+import { chromium } from 'playwright-core';
+import http from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { dirname, extname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const { FIRESTORE_EMULATOR_HOST: FS, FIREBASE_AUTH_EMULATOR_HOST: AU } = process.env;
+if (!FS || !AU) { console.error('Jalankan lewat emulator (npm --prefix tests run sinkron)'); process.exit(1); }
+const PROYEK = 'demo-smarts';
+const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const ganti = (s, a, b) => { if (!s.includes(a)) throw new Error(`uji perlu disesuaikan, tidak ditemukan: ${a}`); return s.replaceAll(a, b); };
+/** Berkas aplikasi apa adanya; hanya alamat servernya yang dialihkan ke emulator. */
+const UBAH = {
+  '/js/firebase-config.js': () => `export const FIREBASE_CONFIG = { apiKey: 'palsu', authDomain: 'localhost', projectId: '${PROYEK}', appId: '1:1:web:1' };`,
+  '/js/sync.js': (s) => ganti(ganti(s, '  fb = { auth, fs, A, F };', `  A.connectAuthEmulator(auth, 'http://${AU}', { disableWarnings: true }); { const [h, p] = '${FS}'.split(':'); F.connectFirestoreEmulator(fs, h, +p); }\n  fb = { auth, fs, A, F };`), 'https://firestore.googleapis.com', `http://${FS}`),
+  '/js/lihat.js': (s) => ganti(s, 'https://firestore.googleapis.com', `http://${FS}`),
+  '/index.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS} http://${AU}`),
+  '/lihat.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS}`),
+};
+const server = http.createServer(async (q, r) => {
+  let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
+  if (p.endsWith('/')) p += 'index.html';
+  try {
+    if (p.includes('..')) throw new Error('jalur');
+    let b = await readFile(join(AKAR, p));
+    if (UBAH[p]) b = UBAH[p](b.toString());
+    r.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' }); r.end(b);
+  } catch (e) { if (UBAH[p]) console.error(e.message); r.writeHead(404); r.end(); }
+}).listen(0, '127.0.0.1');
+await new Promise((ok) => server.once('listening', ok));
+const DASAR = `http://localhost:${server.address().port}`;
+
+const pastikan = (ya, pesan) => { if (!ya) throw new Error(pesan); };
+const admin = async (url, opsi = {}) => { const r = await fetch(url, { ...opsi, headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' } }); return r.status === 404 ? {} : r.json(); };
+const isiKoleksi = async (jalur) => (await admin(`http://${FS}/v1/projects/${PROYEK}/databases/(default)/documents/${jalur}`)).documents || [];
+const buatAkun = async (email) => (await admin(`http://${AU}/identitytoolkit.googleapis.com/v1/projects/${PROYEK}/accounts`, { method: 'POST', body: JSON.stringify({ email, password: SANDI, emailVerified: true }) })).localId;
+const sampai = async (fn, pesan) => { for (let i = 0; i < 60; i++) { if (await fn()) return; await new Promise((r) => setTimeout(r, 250)); } throw new Error(pesan); };
+const SANDI = 'Sandi#Uji2026';
+const PIN = '482915';
+
+const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true });
+const galat = []; const bocor = [];
+async function perangkat() {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'id-ID', timezoneId: 'Asia/Jakarta', serviceWorkers: 'block', acceptDownloads: true });
+  await ctx.route((u) => !['localhost', '127.0.0.1'].includes(u.hostname) && !u.href.startsWith('https://www.gstatic.com/firebasejs/'), (rt) => { bocor.push(rt.request().url()); return rt.abort(); });
+  // hasil uji tidak boleh bergantung pada ada tidaknya sensor sidik jari di komputer
+  await ctx.addInitScript(() => { if (window.PublicKeyCredential) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable = async () => false; });
+  const pg = await ctx.newPage();
+  pg.setDefaultTimeout(15000);
+  pg.on('pageerror', (e) => galat.push(e.message));
+  return pg;
+}
+const lembar = (pg) => pg.locator('#sheet-root .sheet-backdrop:not(.tertutup)').last();
+async function masuk(pg, email, sandi = SANDI) {
+  await pg.goto(DASAR + '/');
+  await pg.locator('#aEmail').fill(email);
+  await pg.locator('#aPw').fill(sandi);
+  await pg.locator('#cbSetuju').check();
+  await pg.locator('#btnAuth').click();
+}
+let gagal = 0; let n = 0;
+async function uji(nama, fn) {
+  n++;
+  try { await fn(); console.log(`  ✓ ${nama}`); } catch (e) {
+    gagal++;
+    console.log(`  ✗ ${nama}\n      ${String(e?.message || e).split('\n').slice(0, 6).join('\n      ')}`);
+    if (process.env.SIMPAN_LAYAR) for (const p of browser.contexts().flatMap((c) => c.pages())) await p.screenshot({ path: `${process.env.SIMPAN_LAYAR}/sinkron-${n}-${browser.contexts().indexOf(p.context())}.png` }).catch(() => {});
+  }
+}
+
+const DINAS = 'uji.palsu@kemenkeu.go.id'; const UMUM = 'uji.palsu@example.com';
+const [uid] = await Promise.all([buatAkun(DINAS), buatAkun(UMUM)]);
+const [a, b, u] = await Promise.all([perangkat(), perangkat(), perangkat()]);
+let kode = '';
+
+await uji('password salah ditolak', async () => { await masuk(a, DINAS, 'Salah#12345'); await a.getByText('Email atau password salah').waitFor(); });
+
+await uji('perangkat A: masuk, buat PIN, isi profil', async () => {
+  await masuk(a, DINAS);
+  await a.locator('#wpBaru').fill(PIN);
+  await a.locator('#wpUlang').fill(PIN);
+  await a.locator('#wpSimpan').click();
+  await a.fill('[name=nama]', 'andi uji palsu');
+  await a.fill('[name=nip]', '199001012010011001');
+  await a.selectOption('[name=gol]', 'III/c');
+  await a.fill('[name=jabatan]', 'Pemeriksa Bea dan Cukai');
+  await a.getByRole('button', { name: 'Pilih kantor Anda' }).click();
+  await lembar(a).locator('.kt-baris').first().click();
+  await a.getByRole('button', { name: 'Mulai Menggunakan' }).click();
+  await lembar(a).locator('[data-ok]').click();
+  await a.locator('#f-density').waitFor();
+});
+
+await uji('perangkat A: sounding tersimpan sampai ke server', async () => {
+  const isian = { 't.0': '12345', 't.1': '12346', 't.2': '12345', 's.0': '50', 's.1': '50', 's.2': '49', suhuKalibrasi: '40', tinggiMeja: '200', muai: '0,0000348', v1: '3595150', v2: '3598084', density: '0,9046' };
+  for (const [k, v] of Object.entries(isian)) await a.fill(`[id="f-${k}"]`, v);
+  await a.locator('#btnSimpan:not([disabled])').click();
+  await lembar(a).locator('[name=noTangki]').fill('R17-A');
+  await lembar(a).locator('[name=waktu]').fill('2026-12-20T08:00');
+  await lembar(a).locator('#btnTambahPJ').click();
+  await lembar(a).locator('[name=nama]').fill('Bagus Suhardja');
+  await lembar(a).locator('[name=jabatan]').fill('Kepala Gudang');
+  await lembar(a).locator('#btnAddPr').click();
+  await lembar(a).locator('[name=nama]').fill('PT Maju Jaya Uji');
+  await lembar(a).locator('[name=npwp]').fill('0012345678901000');
+  await lembar(a).locator('[name=alamat]').fill('Jl. Pelabuhan No. 1, Dumai');
+  await lembar(a).locator('#btnMSave').click();
+  await a.locator('#sheet-root [name=npwp]').waitFor({ state: 'detached' });
+  await lembar(a).locator('#btnMSave').click();
+  await a.locator('#sheet-root #fMaster').waitFor({ state: 'detached' });
+  await lembar(a).locator('#btnDoSave').click();
+  await a.waitForFunction(() => !document.querySelector('#sheet-root [name=noTangki]'));
+  await sampai(async () => (await isiKoleksi(`users/${uid}/sounding`)).length === 1, 'sounding tidak sampai ke server');
+  const pin = JSON.stringify((await isiKoleksi(`users/${uid}/meta`)).find((d) => d.name.endsWith('/pin')) || {});
+  pastikan(pin.length > 20 && !pin.includes(PIN), 'PIN belum tersimpan sebagai sidik di server');
+});
+
+await uji('QR: Laporan Hitung terbit dan Cek Kode tanpa akun menemukannya', async () => {
+  if (await lembar(a).count()) await lembar(a).locator('[data-close]').first().click();
+  await a.locator('#tabbar button[data-tab=data]').click();
+  await a.locator('main [data-a=pdfS]').first().click();
+  await sampai(async () => { kode = (await isiKoleksi('verifikasi'))[0]?.name.split('/').pop() || ''; return kode; }, 'catatan verifikasi tidak terbit');
+  const tamu = await perangkat();
+  await tamu.goto(`${DASAR}/lihat.html?v=${kode}`);
+  await tamu.getByText('Terdaftar di SMARTS').waitFor();
+  await tamu.getByText('R17-A').first().waitFor();
+  await tamu.context().close();
+});
+
+await uji('perangkat B: masuk dengan akun yang sama, data langsung ada tanpa mengisi profil lagi', async () => {
+  await masuk(b, DINAS);
+  await b.locator('#tabbar button[data-tab=data]').click();
+  await b.getByText('R17-A').first().waitFor();
+  pastikan(await b.locator('main [data-a=pdfS]').count() === 1, 'jumlah sounding di perangkat B tidak sama');
+});
+
+await uji('perubahan di perangkat B sampai ke A tanpa memuat ulang', async () => {
+  await b.evaluate(async () => {
+    const { db } = await import('/js/db.js');
+    const [s] = await db.all('sounding');
+    await db.put('sounding', { ...s, noTangki: 'R17-B', updatedAt: Date.now() });
+  });
+  if (await lembar(a).count()) await lembar(a).locator('[data-close]').first().click();
+  await a.getByText('R17-B').first().waitFor();
+});
+
+await uji('akun Umum: bisa menghitung, tidak punya menu Data', async () => {
+  await masuk(u, UMUM);
+  await u.locator('#f-density').waitFor();
+  pastikan(!(await u.locator('#tabbar button[data-tab=data]').isVisible().catch(() => false)), 'menu Data tampil di akun Umum');
+});
+
+await uji('keluar: data hilang dari perangkat, tetap ada di server', async () => {
+  await b.evaluate(async () => { const m = await import('/js/app.js'); m.keluarAkun({ tanpaTanya: true }); }).catch(() => {});
+  await b.locator('#aEmail').waitFor();
+  pastikan(await b.evaluate(async () => (await (await import('/js/db.js')).db.all('sounding')).length) === 0, 'sounding masih tersisa di perangkat');
+  pastikan((await isiKoleksi(`users/${uid}/sounding`)).length === 1, 'sounding di server ikut hilang');
+});
+
+await uji('tidak ada galat JavaScript dan server asli tidak dihubungi', async () => {
+  pastikan(!galat.length, galat.join('; '));
+  pastikan(!bocor.length, 'mencoba menghubungi: ' + bocor.join(', ')); // sudah diblokir, tetapi tidak boleh dicoba
+});
+
+await browser.close();
+server.close();
+console.log(gagal ? `${gagal} uji masuk & sinkronisasi GAGAL` : `Semua ${n} uji masuk & sinkronisasi lulus`);
+process.exit(gagal ? 1 : 0);

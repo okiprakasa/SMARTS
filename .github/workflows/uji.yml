@@ -65,6 +65,11 @@ jobs:
         env:
           SIMPAN_LAYAR: ${{ runner.temp }}/layar
 
+      - name: Masuk akun palsu dan sinkronisasi dua perangkat di emulator
+        run: npm --prefix tests run sinkron
+        env:
+          SIMPAN_LAYAR: ${{ runner.temp }}/layar
+
       - name: Simpan tangkapan layar bila gagal
         if: failure()
         uses: actions/upload-artifact@v4

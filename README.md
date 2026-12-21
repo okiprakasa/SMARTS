@@ -89,6 +89,7 @@ npm --prefix tests test
 - `tests/cek-riwayat.mjs`: versi app.js, sw.js, dan riwayat sama; jumlah poin riwayat ID/EN/ZH sama.
 - `tests/e2e.mjs`: di Chrome tanpa tampilan, menjalankan `tests/index.html` (uji perhitungan), login, simpan sounding, cetak Laporan Hitung, buat dan cetak Laporan BA, Cek Kode, ganti bahasa, dan offline. Bila gagal, isi `SIMPAN_LAYAR=folder` untuk menyimpan tangkapan layar.
 - `npm --prefix tests run aturan` (butuh Java 21): `tests/aturan.mjs` menguji `firestore.rules` di emulator, dan `functions/uji-reset.js` menguji lupa password dengan pengirim email tiruan.
+- `npm --prefix tests run sinkron` (butuh Chrome dan Java 21): `tests/sinkron.mjs` memasukkan akun palsu di dua perangkat lewat emulator (PIN, sinkronisasi, QR, akun Umum, keluar). Server asli tidak dihubungi.
 - `functions/uji.js` (`npm --prefix functions test`): Cloud Functions menolak permintaan yang salah sebelum menyentuh database atau email.
 
 `tests/index.html` juga bisa dibuka langsung di browser melalui server lokal.

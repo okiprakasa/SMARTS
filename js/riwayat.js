@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.14.1', tgl: '2026-12-21', poin: [
+    "Perbaikan bug: mengetuk Simpan dua kali dengan cepat bisa menyimpan Data Master atau sounding yang sama dua kali. Sekarang ketukan kedua diabaikan sampai penyimpanan selesai.",
+  ] },
   { v: '3.14.0', tgl: '2026-12-21', poin: [
     "Pemeriksaan keaslian aplikasi: permintaan ke server kini diberi tanda bahwa asalnya dari SMARTS yang asli, lewat Firebase App Check dan reCAPTCHA milik Google. Tujuannya mencegah bot dan penyalahgunaan server. Tidak ada yang perlu Anda lakukan, dan aplikasi tetap berjalan bila jaringan memblokir reCAPTCHA.",
     "Kebijakan Privasi: ditambah penjelasan reCAPTCHA dan data yang dapat diproses Google. Persetujuan diminta satu kali lagi karena isinya berubah.",

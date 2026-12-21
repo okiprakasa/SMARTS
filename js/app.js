@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.14.0';
+export const APP_VERSION = '3.14.1';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -116,6 +116,15 @@ export const S = {
 Object.defineProperty(S, 'jenisBarang', { get: () => [...((!umum() && S.settings?.jenisBarang) || [])].sort((a, b) => a.nama.localeCompare(b.nama)) });
 export const $ = (sel, el = document) => el.querySelector(sel);
 export const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
+/** Untuk tombol Simpan: ketukan berikutnya diabaikan sampai proses pertama selesai, agar data tidak tersimpan dua kali. */
+export const sekali = (fn) => {
+  let sibuk = false;
+  return async (...a) => {
+    if (sibuk) return;
+    sibuk = true;
+    try { await fn(...a); } finally { sibuk = false; }
+  };
+};
 export const main = () => $('#main');
 export const byId = (list, id) => list.find((x) => x.id === id);
 
@@ -1371,13 +1380,13 @@ function bukaSimpanSounding() {
         close();
         bukaSimpanSounding();
       });
-      $('#btnDoSave', el).onclick = async () => {
+      $('#btnDoSave', el).onclick = sekali(async () => {
         const v = ambilForm(f);
         Object.assign(S.calc, { ...(kapal ? { namaKapal: v.namaKapal, isiTangki: v.isiTangki } : {}), noTangki: v.noTangki, waktu: v.waktu, tz: v.tz, lokasi: v.lokasi, pegawaiId: v.pegawaiId, penggunaJasaId: v.penggunaJasaId || '', cuaca: v.cuaca || '', catatan: (v.catatan || '').slice(0, MAKS_CATATAN) });
         saveDraft();
         const ok = await simpanSounding(v.simpanTangki === 'on');
         if (ok) close();
-      };
+      });
     },
   });
 }

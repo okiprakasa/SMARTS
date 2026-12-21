@@ -154,13 +154,17 @@ async function simpanSounding({ tinggi, suhu, v1, v2, waktu, pjBaru }) {
     await lembar(pg).locator('[name=nama]').fill('PT Maju Jaya Uji');
     await lembar(pg).locator('[name=npwp]').fill('0012345678901000');
     await lembar(pg).locator('[name=alamat]').fill('Jl. Pelabuhan No. 1, Dumai');
+    // ketukan ganda tidak boleh menyimpan dua kali; tunggu tiap lembar benar-benar tertutup sebelum mengetuk Simpan berikutnya
+    await lembar(pg).locator('#btnMSave').evaluate((b) => { b.click(); b.click(); });
+    await pg.locator('#sheet-root [name=npwp]').waitFor({ state: 'detached' });
+    pastikan(await lembar(pg).locator('select[name=perusahaanId] option', { hasText: 'PT Maju Jaya Uji' }).count() === 1, 'perusahaan tersimpan ganda');
     await lembar(pg).locator('#btnMSave').click();
-    await lembar(pg).locator('#btnMSave').click();
+    await pg.locator('#sheet-root #fMaster').waitFor({ state: 'detached' });
   } else {
     await s.locator('select[name*=enggunaJasa]').selectOption({ index: 1 });
   }
   await lembar(pg).locator('[name=lokasi]').fill('Tangki Timbun PT Maju Jaya Uji');
-  await lembar(pg).locator('#btnDoSave').click();
+  await lembar(pg).locator('#btnDoSave').evaluate((b) => { b.click(); b.click(); });
   // setelah tersimpan muncul lembar langkah berikutnya atau kembali ke kalkulator
   await pg.waitForFunction(() => !document.querySelector('#sheet-root [name=noTangki]'));
 }

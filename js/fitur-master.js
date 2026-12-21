@@ -6,7 +6,7 @@ import { bukaTabelTangki } from './tabel-ui.js';
 import { aturPil } from './gerak.js';
 import { bukaContohBarang } from './contoh-barang.js';
 import {
-  $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast,
+  $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, sekali, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast,
 } from './app.js';
 
 export const MASTER = {
@@ -276,7 +276,7 @@ export function formMaster(type, row, onSaved, awal = null) {
         sel.value = pr.id;
         $('.alert.warn', el)?.remove();
       }));
-      $('#btnMSave', el).onclick = async () => {
+      $('#btnMSave', el).onclick = sekali(async () => {
         const v = ambilForm($('#fMaster', el));
         const kurang = fields.filter((fd) => fd.req && !String(v[fd.k] || '').trim()).map((fd) => fd.l);
         if (kurang.length) { toast(`${kurang.join(', ')} wajib diisi`, 'err'); return; }
@@ -293,7 +293,7 @@ export function formMaster(type, row, onSaved, awal = null) {
         toast(`${m.single} tersimpan`, 'ok');
         if (onSaved) onSaved(rec);
         else if (S.tab === 'data' && S.dataTab === 'master' && !S.view) renderMaster();
-      };
+      });
     },
   });
 }

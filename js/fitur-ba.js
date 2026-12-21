@@ -8,6 +8,7 @@ import { tr } from './bahasa.js';
 import * as sync from './sync.js';
 import { bentukBarang, bentukOtomatis, bukaContohBarang } from './contoh-barang.js';
 import {
+  sekali,
   $, $$, I, JENIS_DOK, S, ambilForm, bacaDrafLap, bedaDataMaster, buangDrafLap, bukaBantuan, bukaPanduan, byId, cariSounding, catatNomor, cetakLaporan, confirmBox, dataSounding, duaBaris, formMaster, go, infoPJ, jenisDok, kantorProfil, lanjutkanDrafLap, loadAll, main, mintaPin, modePusat, namaPJ, nomorBerikut, nomorTertunda, opsiPenggunaJasa, opt, prosesServer, rencanaBa, rencanaSounding, renderData, samaNama, segZona, setTopbar, sheet, snapKantor, snapPegawai, soundingBerubah, soundingSegar, tahunDari, tandaiBilaBerubah, terkunci, toast, tombolBantu, tulisDrafLap, tzDefault, umum,
 } from './app.js';
 
@@ -284,7 +285,7 @@ export function renderLapForm() {
   $('#btnTambahPeg2').onclick = () => tambahOrang('pegawai', 'petugas2Id');
   $('#btnTambahSaksi2').onclick = () => tambahOrang('penggunaJasa', 'saksi2Id');
   tulisSegar();
-  $('#btnLapSimpan').onclick = simpanLaporan;
+  $('#btnLapSimpan').onclick = sekali(simpanLaporan);
 }
 
 export function tulisSegar() {

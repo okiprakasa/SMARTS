@@ -14,7 +14,7 @@ Fokus: `tampilan`, `performa`, `keamanan`, `bahasa` (kemudahan dipahami). Tanpa 
 
 ## 2. Amati
 
-- `SIMPAN_LAYAR=<folder> node tests/ukur.mjs`; simpan angka dan gambarnya sebagai "sebelum". Lihat gambarnya, jangan hanya angkanya.
+- `SIMPAN_LAYAR=<folder> node tests/ukur.mjs`; ulangi dengan `LEBAR=1366 TINGGI=768` untuk laptop. Simpan angka dan gambarnya sebagai "sebelum". Lihat gambarnya, jangan hanya angkanya.
 - Telusuri satu alur nyata sesuai fokus di ukuran HP, misalnya dari isi tinggi cairan sampai PDF jadi.
 - Fokus `keamanan`: baca `KEAMANAN.md`, `npm --prefix functions audit --omit=dev`, lalu cari data yang masuk ke HTML tanpa `esc()`. Hanya di kode dan emulator; server asli tidak diuji.
 
@@ -30,7 +30,9 @@ Celah keamanan dicatat di `.claude/temuan-keamanan.md` pada folder kerja utama (
 
 ## 4. Kerjakan
 
-- Pilih 1–3 temuan bernilai tertinggi yang berstatus `siap` dan sesuai fokus. Tidak ada yang bernilai di atas 0: berhenti dan laporkan. Putaran tanpa perubahan adalah hasil yang sah.
+- Yang dipilih pemilik didahulukan. Selain itu, pilih 1–3 temuan `siap` bernilai tertinggi sesuai fokus, **atau** satu rancangan ulang.
+- Rancangan ulang (`contoh dulu`): buat contoh gambar untuk HP dan laptop, tunjukkan ke pemilik, dan tunggu persetujuannya sebelum mengubah kode. Pecah menjadi beberapa PR yang masing-masing bisa tayang sendiri. Tugas terjadwal berhenti di contoh gambar.
+- Tidak ada pilihan pemilik dan tidak ada yang bernilai di atas 0: berhenti dan laporkan. Putaran tanpa perubahan adalah hasil yang sah.
 - Ikuti `CLAUDE.md`: kamus tiga bahasa, `ASSETS`, nomor versi, riwayat, dan tabel di README.
 - Perubahan perilaku disertai uji di `tests/e2e.mjs`.
 

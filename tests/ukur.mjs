@@ -1,6 +1,7 @@
 // Mengukur mutu SMARTS untuk panduan di agen/MUTU.md. Hanya melaporkan angka; tidak menggagalkan apa pun.
 // Jalankan dari folder repo:  node tests/ukur.mjs            (butuh Google Chrome, sama seperti e2e.mjs)
 // Tangkapan layar tiap menu (360 × 740, terang dan gelap):  SIMPAN_LAYAR=folder node tests/ukur.mjs
+// Tampilan laptop:  LEBAR=1366 TINGGI=768 node tests/ukur.mjs
 import { chromium } from 'playwright-core';
 import http from 'node:http';
 import { gzipSync } from 'node:zlib';
@@ -12,6 +13,7 @@ const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const PADAT = ['.html', '.js', '.css', '.webmanifest', '.svg']; // dikirim gzip, seperti GitHub Pages
 const LAYAR = process.env.SIMPAN_LAYAR;
+const LEBAR = +process.env.LEBAR || 360, TINGGI = +process.env.TINGGI || 740;
 let muatan = [];
 const server = http.createServer(async (q, r) => {
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
@@ -31,7 +33,7 @@ await new Promise((ok) => server.once('listening', ok));
 const DASAR = `http://localhost:${server.address().port}/`;
 const kb = (n) => `${Math.round(n / 1024)} KB`;
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true });
-const konteks = (lain) => browser.newContext({ viewport: { width: 360, height: 740 }, locale: 'id-ID', timezoneId: 'Asia/Jakarta', serviceWorkers: 'block', ...lain });
+const konteks = (lain) => browser.newContext({ viewport: { width: LEBAR, height: TINGGI }, locale: 'id-ID', timezoneId: 'Asia/Jakarta', serviceWorkers: 'block', ...lain });
 
 try {
   // 1. Buka pertama kali: CPU 4 kali lebih lambat, jaringan 1,6 Mbps dengan jeda 150 ms; nilai tengah dari 3 kali
@@ -60,7 +62,7 @@ try {
   console.log(`  Terbesar                : ${[...muatan].sort((a, b) => b.n - a.n).slice(0, 5).map((m) => `${m.p.split('/').pop()} ${kb(m.n)}`).join(', ')}`);
 
   // 2. Tiap menu di layar sempit, terang dan gelap
-  console.log('TAMPILAN (360 px)');
+  console.log(`TAMPILAN (${LEBAR} px)`);
   for (const tema of ['light', 'dark']) {
     const ctx = await konteks({ colorScheme: tema });
     const pg = await ctx.newPage();
@@ -85,9 +87,9 @@ try {
         const nama = (el) => (el.getAttribute('aria-label') || el.innerText || el.id || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 28);
         const ketuk = [...document.querySelectorAll('main button, main a[href], main select, #tabbar button')].map((el) => [el, el.getBoundingClientRect()]).filter(([el, r]) => r.width && r.height && el.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
         const kecil = ketuk.filter(([, r]) => r.height < 40 || r.width < 40).map(([el, r]) => `${nama(el)} ${Math.round(r.width)}×${Math.round(r.height)}`);
-        return { tema: document.documentElement.dataset.theme || 'light', lewat: document.documentElement.scrollWidth - innerWidth, ketuk: ketuk.length, kecil };
+        return { isi: Math.round(document.querySelector('main').getBoundingClientRect().width / innerWidth * 100), tema: document.documentElement.dataset.theme || 'light', lewat: document.documentElement.scrollWidth - innerWidth, ketuk: ketuk.length, kecil };
       });
-      console.log(`  ${menu.padEnd(8)} ${h.tema.padEnd(5)}: meluber ${Math.max(0, h.lewat)} px; sasaran ketuk < 40 px: ${h.kecil.length} dari ${h.ketuk}${tema === 'light' && h.kecil.length ? ` (${h.kecil.slice(0, 6).join('; ')}${h.kecil.length > 6 ? '; …' : ''})` : ''}`);
+      console.log(`  ${menu.padEnd(8)} ${h.tema.padEnd(5)}: lebar isi ${h.isi}%; meluber ${Math.max(0, h.lewat)} px; sasaran ketuk < 40 px: ${h.kecil.length} dari ${h.ketuk}${tema === 'light' && h.kecil.length ? ` (${h.kecil.slice(0, 6).join('; ')}${h.kecil.length > 6 ? '; …' : ''})` : ''}`);
       if (LAYAR) await pg.screenshot({ path: `${LAYAR}/${menu}-${tema}.png` });
     }
     if (galat.length) console.log(`  GALAT ${tema}: ${galat.join('; ')}`);

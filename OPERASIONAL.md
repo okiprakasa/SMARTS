@@ -13,7 +13,7 @@ Perbarui tabel ini setiap kali ada yang dikerjakan.
 | Cloud Functions v3.19.0 | Terpasang 22 Desember 2026, termasuk `laporGalat` |
 | Latihan pemulihan | **Belum pernah** |
 | Admin cadangan GitHub, Firebase, dan Gmail | Dikelola sendiri oleh pengembang (keputusan 22 Desember 2026) |
-| Pengaman akun pengembang (bagian 4) | **Belum diperiksa** |
+| Pengaman akun pengembang (bagian 4) | Diperiksa pengembang 22 Desember 2026; berikutnya Juni 2027 |
 | App Check wajib | Belum; masa pantau sejak 21 Desember 2026 (lihat KEAMANAN.md) |
 
 ## 1. Pencadangan server

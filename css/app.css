@@ -731,8 +731,8 @@ body:has(> .fab) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 92px
 .alat { display: flex; gap: 8px; margin-bottom: 12px; }
 .alat .btn { flex: 1; padding: 6px 8px; white-space: nowrap; }
 .alat .btn.ghost { background: var(--card); }
-/* HP: tiga tombol sama lebar dengan ikon di atas tulisan, seperti bilah alat di bawahnya; tidak ada yang terpotong */
-:root:not(.min-1024) .alat .btn { flex: 1 1 0; flex-direction: column; gap: 3px; min-width: 0; min-height: 52px; padding: 7px 4px 6px; font-size: 12px; }
+/* HP: tiga tombol dengan ikon di atas tulisan, seperti bilah alat di bawahnya; tidak ada yang terpotong */
+:root:not(.min-1024) .alat .btn { flex: 1 1 auto; flex-direction: column; gap: 3px; min-width: 0; min-height: 52px; padding: 7px 5px 6px; font-size: 12px; line-height: 1.25; white-space: normal; }
 .bantu { display: inline-grid; place-items: center; flex: none; position: relative; line-height: 1; width: 34px; height: 34px; margin: -8px -7px; padding: 0; border: 0; background: none; color: var(--primary); font-size: 13px; font-weight: 800; cursor: pointer; }
 .bantu::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .6; }
 .bantu:focus-visible { outline: 2px solid var(--primary); border-radius: 8px; }

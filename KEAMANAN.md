@@ -48,7 +48,7 @@ Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja ata
 
 - Lupa password menjawab sama (isi, penolakan, dan lama menjawab) untuk email terdaftar maupun tidak (`samakanWaktu`, `terkirim` di `functions/index.js`).
 - Galat tak terduga dicatat di perangkat hanya berupa jenis, letak di kode, waktu, dan versi (`tangkapGalat` di `js/app.js`), tanpa isi pesannya. Jenis, letak, dan versi dikirim ke `laporGalat`, yang hanya menerima bentuk itu dan menyimpannya tanpa akun.
-- Batas per IP memakai alamat pertama di `X-Forwarded-For` (bawaan Functions Framework), yang bisa diisi sendiri oleh pengirim, jadi hanya menahan penyalahgunaan sederhana. Penahan utamanya kuota harian: pendaftaran berhenti di 250 email agar lupa password pegawai tetap jalan. Log `App Check` mencatat `hop` (jumlah alamat); bila permintaan biasa selalu bernilai 1, `batasIp` aman diganti memakai alamat terakhir.
+- Batas per IP memakai alamat terakhir di `X-Forwarded-For`, yaitu yang ditambahkan server Google, jadi alamat sisipan pengirim diabaikan (sejak 22 Desember 2026). Penyalahguna masih bisa berganti jaringan sungguhan, termasuk alamat IPv6 yang mudah diganti. Penahan utamanya tetap kuota harian: pendaftaran berhenti di 250 email agar lupa password pegawai tetap jalan. Log `App Check` mencatat `hop` (jumlah alamat): 1 untuk permintaan biasa, lebih dari 1 bila pengirim menyisipkan alamat. Bila Cloud Functions kelak dipasang di belakang load balancer atau proxy lain, periksa ulang `alamatPengirim`.
 
 ## Saran pengaturan di Console (sekali saja)
 

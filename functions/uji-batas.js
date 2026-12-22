@@ -10,10 +10,12 @@ const { getAuth } = require('firebase-admin/auth');
 const { getFirestore } = require('firebase-admin/firestore');
 
 const db = getFirestore();
-const panggil = (fn, { data = {}, uid, email, sah = false, ip = '10.9.0.1' }) => fn.run({
-  data, auth: uid ? { uid, token: { email, email_verified: sah } } : null, rawRequest: { ip, headers: {} },
+const panggil = (fn, { data = {}, uid, email, sah = false, ip = '10.9.0.1', palsu }) => fn.run({
+  data, auth: uid ? { uid, token: { email, email_verified: sah } } : null,
+  // seperti di server: alamat asli ditambahkan Google di akhir, sedangkan req.ip berisi alamat pertama
+  rawRequest: { ip: palsu || ip, headers: { 'x-forwarded-for': palsu ? `${palsu}, ${ip}` : ip } },
 }).then((v) => ({ v }), (e) => ({ kode: e.code, pesan: e.message }));
-const daftar = (n, ip) => panggil(f.kirimKodeDinas, { uid: `batas${n}`, email: `batas${n}@kemenkeu.go.id`, ip });
+const daftar = (n, ip, palsu) => panggil(f.kirimKodeDinas, { uid: `batas${n}`, email: `batas${n}@kemenkeu.go.id`, ip, palsu });
 
 (async () => {
   const tgl = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
@@ -23,8 +25,9 @@ const daftar = (n, ip) => panggil(f.kirimKodeDinas, { uid: `batas${n}`, email: `
   await ipDinas[0].ref.set({ n: 100 });
   const penuh = await daftar(2);
   assert.equal(penuh.kode, 'resource-exhausted'); assert.match(penuh.pesan, /jaringan ini/);
+  assert.equal((await daftar(5, '10.9.0.1', '203.0.113.7')).kode, 'resource-exhausted', 'alamat sisipan tidak boleh melewati batas');
   assert.equal((await daftar(3, '10.9.0.2')).v?.berlakuMenit, 15, 'IP lain tidak ikut terbatas');
-  console.log('  ✓ akun Dinas: dibatasi per IP, jaringan lain tetap bisa mendaftar');
+  console.log('  ✓ akun Dinas: dibatasi per IP, jaringan lain tetap bisa mendaftar, alamat palsu tidak melewati batas');
 
   await db.doc(`kirimDinasHarian/${tgl}`).set({ n: 250 });
   assert.match((await daftar(4, '10.9.0.3')).pesan || '', /kuota/);

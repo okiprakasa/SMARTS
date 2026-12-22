@@ -42,13 +42,21 @@ const auth = getAuth();
 const WAJIB_APP_CHECK = false;
 const enforceAppCheck = WAJIB_APP_CHECK || process.env.UJI_APP_CHECK === '1'; // env hanya untuk uji, dan hanya bisa memperketat
 
+/** Daftar alamat di X-Forwarded-For, urut dari yang paling awal. */
+const alamatTerusan = (req) => String(req.rawRequest?.headers?.['x-forwarded-for'] || '').split(',').map((x) => x.trim()).filter(Boolean);
+/**
+ * Alamat jaringan pengirim: alamat TERAKHIR, karena itu yang ditambahkan server Google. Alamat sebelumnya (termasuk req.ip bawaan
+ * Functions Framework, yaitu alamat pertama) bisa diisi sendiri oleh pengirim.
+ */
+const alamatPengirim = (req) => alamatTerusan(req).pop() || req.rawRequest?.ip || 'tanpa-ip';
+
 /**
  * Pembungkus fungsi panggilan: galat yang tidak terduga dicatat di log lalu dijawab dengan pesan umum,
  * agar rincian internal (pesan Admin SDK, jejak tumpukan) tidak sampai ke aplikasi. Data harus berupa objek.
  */
 const aman = (opsi, fn) => onCall({ enforceAppCheck, ...opsi }, async (req) => {
   // tanpa data pengguna; hop = jumlah alamat di X-Forwarded-For, lebih dari 1 berarti pengirim menyisipkan alamat sendiri
-  const hop = String(req.rawRequest?.headers?.['x-forwarded-for'] || '').split(',').filter((x) => x.trim()).length;
+  const hop = alamatTerusan(req).length;
   logger.info('App Check', { tanda: req.app ? 'ada' : 'tidak', fungsi: process.env.K_SERVICE || '', hop });
   if (req.data !== null && req.data !== undefined && (typeof req.data !== 'object' || Array.isArray(req.data))) {
     throw new HttpsError('invalid-argument', 'Permintaan tidak valid.');
@@ -181,7 +189,7 @@ async function periksaKode(refK, kunci, kode) {
 
 /** Batas kirim per alamat IP per hari. Akun Dinas dihitung terpisah, agar pendaftaran sekantor tidak menghabiskan jatah lupa password. */
 const batasIp = (req, { dinas = false } = {}) => ({
-  ref: db.doc(`kirimIpHarian/${hariIni()}_${sha(String(req.rawRequest?.ip || 'tanpa-ip')).slice(0, 32)}${dinas ? '_dinas' : ''}`),
+  ref: db.doc(`kirimIpHarian/${hariIni()}_${sha(alamatPengirim(req)).slice(0, 32)}${dinas ? '_dinas' : ''}`),
   maks: dinas ? MAKS_IP_DINAS : MAKS_IP_HARIAN, pesan: 'Terlalu banyak permintaan kode dari jaringan ini hari ini. Coba lagi besok.',
 });
 

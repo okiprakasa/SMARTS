@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.17.2';
+export const APP_VERSION = '3.18.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -48,6 +48,7 @@ export function bukaPanduan(...a) { return fitur('panduan').then((m) => m.bukaPa
 export function renderSetelan(...a) { return fitur('setelan').then((m) => { if (S.tab === 'setelan') m.renderSetelan(...a); }); }
 export function bukaMasukan(...a) { return fitur('info').then((m) => m.bukaMasukan(...a)); }
 export function bukaContohLaporan(...a) { return fitur('contoh').then((m) => m.bukaContohLaporan(...a)); }
+export function bukaRekap(...a) { return fitur('rekap').then((m) => m.bukaRekap(...a)); }
 export function bukaRiwayat(...a) { return fitur('info').then((m) => m.bukaRiwayat(...a)); }
 
 // ------------------------------------------------------------------ ikon
@@ -1575,13 +1576,15 @@ function renderIsiData() {
   $('#isiData').innerHTML = `
     ${draf?.lap ? `<div class="alert info draf-bar" style="margin:0 0 12px">${I.info}<span style="flex:1">Ada Laporan BA yang belum selesai diisi${draf.lap.noBaPfp ? ` (<b>${esc(draf.lap.noBaPfp)}</b>)` : ''}, terakhir diubah ${esc(new Date(draf.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}.</span>
       <button class="btn sm" id="btnDrafLanjut">Lanjutkan</button><button class="btn sm ghost" id="btnDrafBuang">Buang</button></div>` : ''}
-    <input class="input search" id="q" type="search" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="Cari tangki, nomor BA, kode cek…" value="${esc(S.q)}">
+    <div class="cari-rekap"><input class="input search" id="q" type="search" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="Cari tangki, nomor BA, kode cek…" value="${esc(S.q)}">
+      ${!isS && S.laporan.length ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button>` : ''}</div>
     <div id="list"></div>`;
   $('#btnDrafLanjut')?.addEventListener('click', () => { lanjutkanDrafLap(); go('data', { keepView: true, arah: 1 }); });
   $('#btnDrafBuang')?.addEventListener('click', async () => {
     if (!(await confirmBox('Buang isian Laporan BA yang belum disimpan?', { ok: 'Buang', danger: true }))) return;
     buangDrafLap(); renderData();
   });
+  $('#btnRekap')?.addEventListener('click', () => bukaRekap());
   $('#q').oninput = (e) => { S.q = e.target.value; renderList(); };
   renderList();
   tandaiTunda();

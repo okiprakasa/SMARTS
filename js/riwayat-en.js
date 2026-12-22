@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.18.0': [
+    "Reports › BA Reports: the new Recap button shows the quantity of goods per month, by tank or by company, and can be exported to Excel. The recap is calculated from BA Reports by BA-PFP date.",
+  ],
   '3.17.2': [
     "Reference Regulations: PER-14/BC/2024 on testing goods samples at the BLBC was added, with a GitHub Copy.",
   ],

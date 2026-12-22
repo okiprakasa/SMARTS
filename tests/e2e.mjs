@@ -369,6 +369,42 @@ await uji('Buat Laporan BA dan cetak PDF', async () => {
   await unduhPdf(pg);
 });
 
+await uji('Rekap bulanan: hitungan, tampilan, dan ekspor Excel', async () => {
+  const salah = await pg.evaluate(async () => {
+    const { rekapBulanan, bulanTersedia } = await import('/js/fitur-rekap.js');
+    const s = (noTangki, nama) => ({ noTangki, perusahaan: { nama } });
+    const L = [
+      { id: '1', noBaPfp: 'BA-1', tglBaPfp: '2026-11-30', pairs: [{ awal: s('T1', 'PT A'), hasilMT: 10.001 }, { awal: s('T2', 'PT A'), hasilMT: 5 }] },
+      { id: '2', noBaPfp: '', tglBaPfp: '2026-11-01', pairs: [{ awal: null, akhir: s('t1 ', 'pt  a'), hasilMT: 0.002 }, { awal: s('T1', 'PT B'), hasilMT: 7 }] },
+      { id: '3', noBaPfp: 'BA-3', tglBaPfp: '2026-12-01', pairs: [{ awal: s('T1', 'PT A'), hasilMT: 99 }] },
+    ];
+    const ringkas = (m) => { const d = rekapBulanan(L, '2026-11', m); return [d.ba, d.tanpaNomor, d.mt, d.baris.map((b) => [b.perusahaan, b.tangki, b.ba, b.jumlahTangki, b.mt])]; };
+    const cek = (nama, ada, harap) => (JSON.stringify(ada) === JSON.stringify(harap) ? [] : [`${nama}: ${JSON.stringify(ada)}`]);
+    return [
+      ...cek('bulan', bulanTersedia(L), ['2026-12', '2026-11']),
+      ...cek('tangki', ringkas('tangki'), [2, 1, 22.003, [['PT A', 'T1', 2, 1, 10.003], ['PT A', 'T2', 1, 1, 5], ['PT B', 'T1', 1, 1, 7]]]),
+      ...cek('perusahaan', ringkas('perusahaan'), [2, 1, 22.003, [['PT A', 'T1', 2, 2, 15.003], ['PT B', 'T1', 1, 1, 7]]]),
+    ];
+  });
+  pastikan(!salah.length, salah.join('; '));
+  while (await lembar(pg).count()) await lembar(pg).locator('[data-close]').first().click();
+  const kartu = (await pg.locator('main .item-value').first().innerText()).split('\n')[0].trim();
+  await pg.locator('#btnRekap').click();
+  const isi = lembar(pg).locator('#isiRekap');
+  await isi.getByText('Tangki R17-A').waitFor();
+  pastikan((await isi.locator('.rekap-total').innerText()).includes(kartu), `total rekap tidak sama dengan Laporan BA (${kartu})`);
+  await foto(pg, 'rekap-tangki');
+  await lembar(pg).locator('[data-m=perusahaan]').click();
+  await isi.getByText('1 BA · 1 tangki').waitFor();
+  pastikan((await isi.innerText()).includes('PT Maju Jaya Uji'), 'nama perusahaan tidak tampil');
+  await foto(pg, 'rekap-perusahaan');
+  const [unduhan] = await Promise.all([pg.waitForEvent('download'), lembar(pg).locator('#btnRekapXlsx').click()]);
+  pastikan(/^SMARTS Rekap \d{4}-\d{2}\.xlsx$/.test(unduhan.suggestedFilename()), `nama file: ${unduhan.suggestedFilename()}`);
+  if (process.env.SIMPAN_LAYAR) await unduhan.saveAs(`${process.env.SIMPAN_LAYAR}/rekap.xlsx`);
+  await lembar(pg).locator('[data-close]').first().click();
+  await foto(pg, 'daftar-ba');
+});
+
 await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Masukan', async () => {
   await pg.locator('#segData button', { hasText: 'Data Master' }).click();
   await pg.getByText('Bagus Suhardja').or(pg.getByText('Andi Uji Coba')).first().waitFor();

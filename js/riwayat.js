@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.18.0', tgl: '2026-12-22', poin: [
+    "Laporan › Laporan BA: tombol Rekap baru menampilkan jumlah barang per bulan, per tangki atau per perusahaan, dan bisa diekspor ke Excel. Rekap dihitung dari Laporan BA menurut tanggal BA-PFP.",
+  ] },
   { v: '3.17.2', tgl: '2026-12-21', poin: [
     "Peraturan Rujukan: ditambah PER-14/BC/2024 tentang pengujian contoh barang di BLBC, dengan Salinan GitHub.",
   ] },

@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.25.1': [
+    "The bottom menu on phones is icons only again, because the page name is already shown at the top.",
+  ],
   '3.25.0': [
     "Number fix: after saving a Petroleum sounding, the next entry stays Petroleum. Before, it went back to General goods with the 15 °C density, so the result could be wrong. Recheck soundings made since version 3.24.0.",
     "Old entries no longer carry over: VCF and BSW are cleared when you copy a sounding, reference height and free water when you change tanks. Numbers like 12.345 in Draft Survey are now held until they are written clearly.",

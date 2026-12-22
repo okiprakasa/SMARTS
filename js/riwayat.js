@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.25.1', tgl: '2026-12-22', poin: [
+    "Menu bawah di HP kembali hanya ikon, karena nama halamannya sudah ada di bagian atas.",
+  ] },
   { v: '3.25.0', tgl: '2026-12-22', poin: [
     "Perbaikan angka: setelah menyimpan sounding Minyak bumi, isian berikutnya tetap Minyak bumi. Sebelumnya kembali ke Barang umum dengan density 15 °C, sehingga hasilnya bisa keliru. Periksa lagi sounding setelah versi 3.24.0.",
     "Isian lama tidak lagi terbawa: VCF dan BSW dikosongkan saat menyalin sounding, tinggi acuan dan air bebas saat berganti tangki. Angka seperti 12.345 di Draft Survey kini ditahan sampai penulisannya jelas.",

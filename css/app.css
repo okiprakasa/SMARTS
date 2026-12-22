@@ -1702,12 +1702,8 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 
 .per[hidden] { display: none; }
 
-/* menu bawah HP: tulisan hanya pada menu yang sedang dibuka */
+/* menu bawah HP: hanya ikon, nama halamannya sudah ada di bagian atas */
 :root:not(.min-1024) .nav-teks { display: none; }
-:root:not(.min-1024) .tabbar button.active { justify-content: flex-start; gap: 1px; padding-top: 5px; }
-:root:not(.min-1024) .tabbar button.active svg { padding: 3px 22px; }
-:root:not(.min-1024) .tabbar button.active .nav-teks { display: block; font-size: 12px; line-height: 15px; font-weight: 700; }
-:root:not(.min-1024) .tabbar::before { top: 5px; height: 33px; }
 
 /* sakelar mengikuti kebiasaan tiap sistem */
 :root.ios .switch :is(input, .track) { width: 51px; height: 31px; }

@@ -9,7 +9,8 @@ Perbarui tabel ini setiap kali ada yang dikerjakan.
 
 | Hal | Status |
 |---|---|
-| Pencadangan Firestore terjadwal | **Belum aktif** |
+| Pencadangan Firestore terjadwal | Aktif sejak 22 Desember 2026: mingguan (Minggu), disimpan 14 hari. Cadangan pertama dijadwalkan Minggu, 27 Desember 2026 |
+| Cloud Functions v3.19.0 | Terpasang 22 Desember 2026, termasuk `laporGalat` |
 | Latihan pemulihan | **Belum pernah** |
 | Admin cadangan GitHub, Firebase, dan Gmail | **Belum ditunjuk** |
 | App Check wajib | Belum; masa pantau sejak 21 Desember 2026 (lihat KEAMANAN.md) |
@@ -18,13 +19,23 @@ Perbarui tabel ini setiap kali ada yang dikerjakan.
 
 Register nomor BA (`nomorBa`) dan verifikasi QR (`verifikasi`) hanya ada di Firestore. **Setelan › Cadangkan** di HP tidak mencakupnya.
 
-**Mengaktifkan** (sekali saja, butuh paket Blaze; penyimpanan cadangan berbayar menurut ukuran data):
+Jadwalnya mingguan, jadi bila database rusak, data server sejak hari Minggu terakhir (paling lama sekitar 7 hari) bisa hilang.
+
+**Mengaktifkan** (sudah dilakukan; ulangi hanya bila jadwalnya dihapus. Butuh paket Blaze; penyimpanan cadangan berbayar menurut ukuran data):
 
 ```bash
-firebase firestore:backups:schedules:create --recurrence DAILY --retention 14d
+firebase firestore:backups:schedules:create --recurrence WEEKLY --day-of-week SUNDAY --retention 14d
 ```
 
-**Memeriksa** jadwal dan hasilnya (cadangan pertama muncul dalam sekitar 24 jam):
+Untuk cadangan harian, ganti `--recurrence WEEKLY --day-of-week SUNDAY` dengan `--recurrence DAILY`.
+
+**Mematikan**: ambil nama lengkap jadwal dari `schedules:list` di bawah, lalu hapus. Cadangan yang sudah ada hilang sendiri setelah 14 hari:
+
+```bash
+firebase firestore:backups:schedules:delete NAMA_JADWAL
+```
+
+**Memeriksa** jadwal dan hasilnya (cadangan baru muncul setiap hari Minggu):
 
 ```bash
 firebase firestore:backups:schedules:list

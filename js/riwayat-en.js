@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.19.1': [
+    "Server data is now backed up every week, so it can be restored if the server fails.",
+    "Privacy Policy: added that deleted data may remain in server backups for up to 14 days. You are therefore asked to agree once more.",
+  ],
   '3.19.0': [
     "Check Code page and QR: some NIP and NPWP digits are now masked, because anyone holding the QR can open that page. PDFs you print from the app still show the full numbers.",
     "When the app hits a problem, its type and location in the code are sent to the developer automatically so it can be fixed sooner. Your data, name and account are not included.",

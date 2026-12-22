@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.19.1', tgl: '2026-12-22', poin: [
+    "Data di server kini dicadangkan setiap minggu, agar bisa dipulihkan bila server rusak.",
+    "Kebijakan Privasi: ditambah keterangan bahwa data yang sudah dihapus masih dapat tersimpan di cadangan server paling lama 14 hari. Karena itu, persetujuan diminta sekali lagi.",
+  ] },
   { v: '3.19.0', tgl: '2026-12-22', poin: [
     "Halaman Cek Kode dan QR: sebagian angka NIP dan NPWP kini disamarkan, karena halaman itu bisa dibuka siapa saja yang memegang QR. PDF yang Anda cetak dari aplikasi tetap menampilkan nomor lengkap.",
     "Bila aplikasi mengalami gangguan, jenis dan letak gangguannya dikirim otomatis ke pengembang agar cepat diperbaiki. Isi data, nama, dan akun tidak disertakan.",

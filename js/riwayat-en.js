@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.24.1': [
+    "Lighter first screen: rarely used parts load afterwards. The look and the way it works have not changed.",
+  ],
   '3.24.0': [
     "Calculate: if you measured the empty space, choose Ullage in Step 1. The liquid level is worked out from the reference height.",
     "Calculate: water at the tank bottom can be deducted with Free Water Volume in Step 3.",

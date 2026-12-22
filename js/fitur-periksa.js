@@ -1,0 +1,97 @@
+// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Lembar kecil: Daftar Periksa, bantuan Kalkulator, rincian data yang belum sinkron, dan petunjuk pasang aplikasi.
+import { PERIKSA } from './bantuan.js';
+import { esc } from './util.js';
+import { $, $$, I, KUNCI_PERIKSA, S, adaDialogPasang, aktifkanNotif, aturRingkas, bukaPanduan, dataTertunda, htmlLangkahPasang, isInApp, laptop, mintaPasang, pasangHandlerInstall, sheet, sinkronkanSekarang } from './app.js';
+
+export function bukaPeriksa() {
+  let cek = {};
+  try { cek = JSON.parse(localStorage.getItem(KUNCI_PERIKSA)) || {}; } catch { /* abaikan */ }
+  const total = PERIKSA.reduce((n, [, l]) => n + l.length, 0);
+  sheet({
+    title: 'Daftar Periksa Lapangan',
+    body: `<div class="pk-maju" aria-hidden="true"><i id="pkMaju"></i></div><p class="small muted" id="pkJml" style="margin:0 0 4px"></p>${PERIKSA.map(([judul, list]) => `<h4 class="pk-judul">${judul}</h4>
+      ${list.map(([id, teks]) => `<label class="pk"><input type="checkbox" data-pk="${id}" ${cek[id] ? 'checked' : ''}><span>${teks}</span></label>`).join('')}`).join('')}`,
+    foot: '<button class="btn ghost" id="pkUlang">Mulai ulang</button><button class="btn" data-close>Tutup</button>',
+    onMount: (el) => {
+      const tulis = () => {
+        cek = Object.fromEntries($$('[data-pk]', el).filter((x) => x.checked).map((x) => [x.dataset.pk, 1]));
+        try { localStorage.setItem(KUNCI_PERIKSA, JSON.stringify(cek)); } catch { /* penuh */ }
+        $('#pkMaju', el).style.width = `${(Object.keys(cek).length / total) * 100}%`;
+        $('#pkJml', el).textContent = `${Object.keys(cek).length} dari ${total} selesai. Centang tersimpan di HP ini dan tidak ikut tercetak.`;
+      };
+      tulis();
+      el.addEventListener('change', tulis);
+      $('#pkUlang', el).onclick = () => { $$('[data-pk]', el).forEach((x) => { x.checked = false; }); tulis(); };
+    },
+  });
+}
+
+/** Tombol "?" di atas Kalkulator: petunjuk kolom, kesalahan yang sering terjadi, atau Panduan. Data contoh punya tombolnya sendiri di atas. */
+export function bukaButuhBantuan() {
+  const pilihan = [
+    S.settings.kalkRingkas && !laptop() && ['petunjuk', I.help, 'Tampilkan petunjuk di setiap kolom', 'Mematikan mode Ringkas: penjelasan dan tombol ? muncul di tiap kolom'],
+    ['keliru', I.warn, 'Kesalahan yang sering terjadi', 'Hal kecil yang membuat hasil salah atau membahayakan petugas'],
+    ['panduan', I.book, 'Baca Panduan', 'Dasar sounding, rumus, dan cara memakai aplikasi'],
+  ].filter(Boolean);
+  sheet({
+    title: 'Butuh bantuan?',
+    body: `<div class="pilih-bantuan">${pilihan.map(([k, ik, j, ket]) => `<button type="button" class="cb-baris" data-b="${k}"><i>${ik}</i><span class="isi"><b>${j}</b><small>${ket}</small></span></button>`).join('')}</div>`,
+    onMount: (el, close) => {
+      $('.pilih-bantuan', el).onclick = (e) => {
+        const k = e.target.closest('[data-b]')?.dataset.b;
+        if (!k) return;
+        close();
+        if (k === 'petunjuk') aturRingkas(false);
+        else bukaPanduan(k === 'keliru' ? 'keliru' : undefined);
+      };
+    },
+  });
+}
+
+export function bukaRincianTunda(judul = 'Data Belum Sinkron') {
+  const list = dataTertunda();
+  const bisaNotif = 'Notification' in window && Notification.permission === 'default';
+  sheet({
+    title: judul,
+    body: `<p class="small muted" style="margin:0 0 4px">Data aman di perangkat ini, tetapi belum ada di server. Jangan menghapus data browser atau aplikasinya sebelum tersinkron.</p>
+      ${list.map((x) => `<div class="list-row"><div><b>${esc(x.label)}</b><div class="tiny muted">${x.nomor ? 'Belum mendapat nomor BA' : 'Belum terkirim'} · sejak ${esc(new Date(x.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}</div></div></div>`).join('')}
+      ${bisaNotif ? '<button class="btn secondary block" id="btnNotifR" style="margin-top:12px">Aktifkan notifikasi pengingat</button>' : ''}`,
+    foot: '<button class="btn ghost" data-close>Nanti</button><button class="btn" id="btnSinkronR">Sinkronkan</button>',
+    onMount: (el, close) => {
+      $('#btnSinkronR', el).onclick = () => { close(); sinkronkanSekarang(); };
+      $('#btnNotifR', el)?.addEventListener('click', async (e) => { const b = e.currentTarget; await aktifkanNotif(); b.remove(); });
+    },
+  });
+}
+
+/** Hanya bila dialog bawaan browser tidak bisa dibuka. terpasang = aplikasinya sudah ada di perangkat ini. */
+export function bukaPetunjukPasang(terpasang = false) {
+  const kepala = (ket) => `<div class="lk-hero"><img src="icons/icon-192.png" alt=""><div><b>SMARTS</b><span>${ket}</span></div></div>`;
+  if (terpasang) {
+    sheet({
+      title: 'Sudah Terpasang',
+      body: kepala('Aplikasi sudah ada di perangkat ini. Buka dari ikon SMARTS di layar utama atau daftar aplikasi.'),
+      foot: '<button class="btn block" data-close>Mengerti</button>',
+    });
+    return;
+  }
+  sheet({
+    title: 'Pasang Aplikasi',
+    body: `${kepala(adaDialogPasang() ? 'Browser belum bisa memasang otomatis. Pasang lewat menunya:' : 'Ikuti langkah berikut:')}${htmlLangkahPasang()}`,
+    foot: isInApp ? '<button class="btn block" data-inst="salin">Salin alamat aplikasi</button>' : '<button class="btn block" data-mengerti>Mengerti</button>',
+    onMount: (el, close) => {
+      pasangHandlerInstall(el, () => {});
+      const btn = $('[data-mengerti]', el);
+      if (!btn) return;
+      btn.onclick = close;
+      // izin dari browser datang selagi petunjuk terbuka: tombolnya langsung memasang
+      const siap = () => {
+        if (!S.installEvt || !el.isConnected) return;
+        btn.textContent = 'Pasang Sekarang';
+        btn.onclick = () => { close(); mintaPasang(); };
+      };
+      window.addEventListener('instalsiap', siap, { once: true });
+      siap();
+    },
+  });
+}

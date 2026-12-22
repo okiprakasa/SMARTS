@@ -141,7 +141,7 @@ export function formPerangkat() {
       q('psDaftar').onclick = async (e) => {
         const b = e.target.closest('.pr-keluar');
         if (!b || b.disabled) return;
-        if (!(await confirmBox('Keluarkan perangkat berikut dari akun Anda?', { ok: 'Keluarkan', danger: true, title: 'Keluarkan Perangkat', ikon: I.keluar, objek: [b.dataset.nama], akibat: [['bahaya', 'Perangkat itu keluar dan datanya <b>TERHAPUS</b> begitu tersambung internet'], ['info', 'HP hilang atau dicuri? Pakai <b>Keluarkan yang lain</b>, lalu ganti password']] }))) return;
+        if (!(await confirmBox('Keluarkan perangkat berikut dari akun Anda?', { ok: 'Keluarkan', danger: true, title: 'Keluarkan Perangkat', ikon: I.keluar, objek: [b.dataset.nama], akibat: [['bahaya', 'Perangkat itu keluar dan datanya <b>TERHAPUS</b> begitu tersambung internet'], ['bahaya', 'Draft survey di perangkat itu ikut <b>HILANG</b> karena tidak tersimpan di server'], ['info', 'HP hilang atau dicuri? Pakai <b>Keluarkan yang lain</b>, lalu ganti password']] }))) return;
         b.disabled = true; b.textContent = 'Memproses…';
         try {
           await sync.keluarkanSatuPerangkat(b.dataset.id);

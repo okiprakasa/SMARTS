@@ -693,8 +693,41 @@ await uji('Hitung: ullage, air bebas, minyak bumi, dan koreksi trim dari tabel',
   for (const [k, v] of Object.entries({ depan: '5', belakang: '6,5', t1: '1', k1: '-10', t2: '2', k2: '-20' })) await lembar(pg).locator(`[data-tr=${k}]`).fill(v);
   await lembar(pg).locator('#trPakai').click();
   pastikan(await pg.locator('#f-koreksiTrim').inputValue() === '-15', 'koreksi trim tidak terisi');
+  await pg.locator('#btnTrimTabel').click();
+  pastikan(await lembar(pg).locator('#trLuar').isHidden(), 'trim di antara kolom diperingatkan');
+  await lembar(pg).locator('[data-tr=t2]').fill('1,2');
+  await lembar(pg).locator('#trLuar').waitFor();
+  await lembar(pg).locator('[data-close]').first().click();
   // kembali seperti semula untuk uji berikutnya
   for (const s of ['#segUkur [data-v=tinggi]', '#segCairan [data-v=umum]', '#segObjek [data-o=darat]']) await pg.locator(s).click();
+});
+
+await uji('Isian tidak terbawa keliru: sesudah menyimpan minyak bumi, menyalin, dan berganti tangki', async () => {
+  const jam = await pg.evaluate(() => Date.now());
+  const isi = async (o) => { for (const [k, v] of Object.entries(o)) await pg.fill(`[id="f-${k}"]`, v); };
+  const calc = () => pg.evaluate(() => structuredClone(window.__app.S.calc));
+  await pg.evaluate(async () => { const { db, loadAll, S, go } = window.__app; for (const n of ['A', 'B']) await db.put('tangki', { id: `uji${n}`, nomor: `UJI-${n}`, perusahaanId: S.perusahaan[0].id, lokasi: 'Uji', suhuKalibrasi: '28', tinggiMeja: '0', muai: '0,0000348', metode: 'interpolasi' }); await loadAll(); await go('data'); await go('hitung'); });
+  await pg.selectOption('#selTangki', 'ujiA');
+  await pg.locator('#segUkur [data-v=ullage]').click();
+  await pg.locator('#segCairan [data-v=minyak]').click();
+  await isi({ ullageAcuan: '15000', 't.0': '13000', 't.1': '13000', 't.2': '13000', 's.0': '35', 's.1': '35', 's.2': '35', v1: '100000', v2: '100500', density: '0,85', vcf: '0,9835', bsw: '0,5' });
+  await pg.locator('#btnSimpan:not([disabled])').click();
+  await lembar(pg).locator('.btn[data-ok], .btn[type=submit], .foot .btn:last-child, .sheet-foot .btn:last-child').last().click();
+  await pg.waitForFunction((t) => window.__app.S.sounding.some((s) => s.input.vcf && s.noTangki === 'UJI-A') && !window.__app.S.calc.t[0], jam);
+  let c = await calc();
+  pastikan(c.cairan === 'minyak' && c.density === '0,85' && c.ukur === 'ullage' && c.ullageAcuan === '15000', `dasar hitung tidak terbawa: ${JSON.stringify(c)}`);
+  pastikan(!c.vcf && !c.bsw && !c.airBebas, 'VCF, BSW, atau air bebas lama terbawa');
+  await pg.evaluate(() => { document.querySelectorAll('#sheet-root [data-close]').forEach((x) => x.click()); });
+  await pg.selectOption('#selTangki', 'ujiB');
+  c = await calc();
+  pastikan(c.tangkiId === 'ujiB' && !c.ullageAcuan, 'tinggi acuan tangki lama terbawa');
+  const id = await pg.evaluate(() => window.__app.S.sounding.find((s) => s.input.vcf && s.noTangki === 'UJI-A').id);
+  await pg.evaluate(() => { const { S, go } = window.__app; S.dataTab = 'sounding'; S.q = ''; return go('data'); });
+  await pg.locator(`#list [data-a=dupS][data-id="${id}"]`).click();
+  c = await calc();
+  pastikan(c.cairan === 'minyak' && !c.vcf && !c.bsw, 'VCF atau BSW lama tersalin');
+  await pg.evaluate(async (x) => { const { db, loadAll, S, go } = window.__app; await db.del('sounding', x); for (const n of ['A', 'B']) await db.del('tangki', `uji${n}`); await loadAll(); Object.assign(S.calc, { tangkiId: '', noTangki: '' }); await go('data'); await go('hitung'); }, id);
+  for (const s of ['#segUkur [data-v=tinggi]', '#segCairan [data-v=umum]']) await pg.locator(s).click();
 });
 
 await uji('Draft survey: isi, hitung, simpan, cetak PDF, dan ikut cadangan', async () => {
@@ -710,6 +743,12 @@ await uji('Draft survey: isi, hitung, simpan, cetak PDF, dan ikut cadangan', asy
     for (const [x, v] of Object.entries({ ...k, disp })) await f.locator(`#ds-${g}-${x}`).fill(v);
   }
   pastikan((await f.locator('.ds-besar').innerText()).includes('29.853,658'), await f.locator('.ds-besar').innerText());
+  // titik ribuan: hasil ditahan dan tidak bisa disimpan
+  await f.locator('#ds-akhir-ballast').fill('1.250');
+  pastikan((await f.locator('.ds-besar').innerText()).trim() === '–', 'angka bertitik ribuan tetap dihitung');
+  await f.locator('#dsSimpan').click();
+  pastikan(await f.locator('#dsSimpan').isVisible(), 'angka bertitik ribuan tersimpan');
+  await f.locator('#ds-akhir-ballast').fill('1000');
   await f.locator('#dsSimpan').click();
   await lembar(pg).locator('.ds-item', { hasText: 'MV Uji Draft' }).waitFor();
   const cad = await pg.evaluate(() => import('/js/fitur-setelan.js').then((m) => m.buatCadangan()).then((c) => JSON.stringify(c)));

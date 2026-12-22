@@ -31,7 +31,7 @@ export function fitur(nama) {
   return (modulFitur[nama] ||= Promise.all([import(`./fitur-${nama}.js`), ...(GAYA[nama] || ['data']).map(gaya)]).then(([m]) => m).catch((e) => { delete modulFitur[nama]; throw e; }));
 }
 /** Berkas CSS yang ditunggu sebelum fiturnya tampil; selain yang tertulis di sini cukup css/data.css. */
-const GAYA = { masuk: [], panduan: ['panduan', 'data'], setelan: ['data'] };
+const GAYA = { masuk: [], panduan: ['panduan', 'data'], setelan: ['panduan', 'data'] };
 const gayaDimuat = {};
 /** Sisipkan css/<nama>.css sebelum laptop.css (urutannya menentukan aturan mana yang menang). */
 function gaya(nama) {
@@ -982,13 +982,13 @@ export function renderHitung() {
   $('#selTangki')?.addEventListener('change', (e) => isiDariTangki(e.target.value));
   $('#btnTangkiBaru')?.addEventListener('click', () => {
     const { suhuKalibrasi, tinggiMeja, muai, metode } = S.calc;
-    formMaster('tangki', null, (t) => isiDariTangki(t.id), { suhuKalibrasi, tinggiMeja, muai, metode });
+    formMaster('tangki', null, (t) => isiDariTangki(t.id, { baru: true }), { suhuKalibrasi, tinggiMeja, muai, metode });
   });
   $('#segObjek').onclick = (e) => {
     const o = e.target.closest('button[data-o]')?.dataset.o;
     if (!o || o === S.calc.objek) return;
     // tabel, nomor, dan lokasi tangki darat tidak berlaku untuk kapal (dan sebaliknya); bacaan tinggi & suhu tetap
-    Object.assign(S.calc, { objek: o, tangkiId: '', noTangki: '', lokasi: '', v1: '', v2: '', vFraksi: '', otomatis: {} });
+    Object.assign(S.calc, { objek: o, tangkiId: '', noTangki: '', lokasi: '', v1: '', v2: '', vFraksi: '', ullageAcuan: '', airBebas: '', otomatis: {} });
     saveDraft(); renderHitung();
   };
   for (const [id, k] of [['#segUkur', 'ukur'], ['#segCairan', 'cairan'], ['#segUdara', 'udara']]) {
@@ -1183,7 +1183,7 @@ function kolomBerikut(semua = false) {
 /** Mode latihan: isi semua kolom dengan contoh. Isian yang sedang dikerjakan dititipkan dan kembali saat latihan selesai. */
 function isiContoh() {
   const c = S.calc;
-  const adaIsi = [...c.t, ...c.s, c.suhuKalibrasi, c.tinggiMeja, c.muai, c.v1, c.v2, c.vFraksi, c.density, c.rhoLab, c.suhuLab].some((v) => String(v).trim());
+  const adaIsi = [...c.t, ...c.s, c.suhuKalibrasi, c.tinggiMeja, c.muai, c.v1, c.v2, c.vFraksi, c.density, c.rhoLab, c.suhuLab, c.ullageAcuan, c.airBebas, c.vcf, c.bsw].some((v) => String(v).trim());
   S.calc = { ...newCalc({ metode: c.metode }), ...CONTOH, t: [...CONTOH.t], s: [...CONTOH.s], contoh: true, asli: adaIsi ? c : null };
   saveDraft();
   renderHitung();
@@ -1279,8 +1279,10 @@ function isiDariTabel(c, tb) {
   }
   return ubah;
 }
-function isiDariTangki(id) {
+function isiDariTangki(id, { baru = false } = {}) {
   const t = byId(S.tangki, id);
+  // tinggi acuan dan air di dasar milik tangki sebelumnya; tangki yang baru dibuat dari isian ini tetap memakainya
+  if (id !== S.calc.tangkiId && !(baru && !S.calc.tangkiId)) Object.assign(S.calc, { ullageAcuan: '', airBebas: '' });
   S.calc.tangkiId = id;
   S.calc.otomatis = {};
   if (t) {
@@ -1353,7 +1355,7 @@ function updateCalc() {
   lastCalc = r;
   const kapal = c.objek === 'kapal';
   for (const [k, v, u] of [...c.t.map((x, i) => [['Simplo', 'Duplo', 'Triplo'][i], x, 'mm']), kapal ? ['Koreksi trim/list', c.koreksiTrim, 'mm'] : ['Tinggi meja ukur', c.tinggiMeja, 'mm'], ['Tabel kalibrasi', c.v1, 'L'],
-    ...(c.metode === 'fraksi' ? [['Tabel fraksi', c.vFraksi, 'L']] : [['Tabel kalibrasi berikutnya', c.v2, 'L']])]) {
+    ...(c.metode === 'fraksi' ? [['Tabel fraksi', c.vFraksi, 'L']] : [['Tabel kalibrasi berikutnya', c.v2, 'L']]), ['Volume air bebas', c.airBebas, 'L'], ...(c.ukur === 'ullage' ? [['Tinggi acuan', c.ullageAcuan, 'mm']] : [])]) {
     if (tampakRibuan(v)) r.warn.unshift(`${k} "${String(v).trim()}" terbaca ${fmtRaw(parseNum(v))} ${u}. Bila titiknya pemisah ribuan, ketik ${String(v).trim().replace('.', '')} tanpa titik.`);
   }
   const fraksi = c.metode === 'fraksi';
@@ -1753,7 +1755,7 @@ function renderList() {
       const s = byId(S.sounding, id);
       S.calc = { ...newCalc(), ...(s.raw || {}) };
       S.editId = act === 'editS' ? id : null;
-      if (act === 'dupS') { S.calc.waktu = nowLocalIso(); S.calc.catatan = ''; S.calc.t = ['', '', '']; S.calc.s = ['', '', '']; S.calc.v1 = ''; S.calc.v2 = ''; S.calc.vFraksi = ''; S.calc.koreksiTrim = ''; S.calc.airBebas = ''; }
+      if (act === 'dupS') { S.calc.waktu = nowLocalIso(); S.calc.catatan = ''; S.calc.t = ['', '', '']; S.calc.s = ['', '', '']; S.calc.v1 = ''; S.calc.v2 = ''; S.calc.vFraksi = ''; S.calc.koreksiTrim = ''; S.calc.airBebas = ''; S.calc.vcf = ''; S.calc.bsw = ''; }
       saveDraft();
       go('hitung');
       if (act === 'dupS') toast('Data tangki disalin. Isi pengukuran baru.'); // mode edit sudah ditandai bilahnya
@@ -2398,8 +2400,9 @@ export const pramuatBahasa = (el) => el?.addEventListener('pointerdown', (e) => 
 export async function pulihkanTambahan(json, ganti) {
   // draft survey hanya ada di perangkat: digabung menurut id, dan yang bentuknya tidak dikenal dilewati
   const survei = (Array.isArray(json?.draftSurvey) ? json.draftSurvey : []).filter((d) => d && /^[\w-]+$/.test(d.id) && d.kapal && d.awal && d.akhir);
-  const ada = ganti ? [] : (await db.kvGet(KV_DRAFT_SURVEY)) || [];
-  if (survei.length || ganti) await db.kvSet(KV_DRAFT_SURVEY, [...ada, ...survei.filter((d) => !ada.some((x) => x.id === d.id))]);
+  const gantiSurvei = ganti && Array.isArray(json?.draftSurvey); // cadangan lama belum memuat draft survey: yang di perangkat dibiarkan
+  const ada = gantiSurvei ? [] : (await db.kvGet(KV_DRAFT_SURVEY)) || [];
+  if (survei.length || gantiSurvei) await db.kvSet(KV_DRAFT_SURVEY, [...ada, ...survei.filter((d) => !ada.some((x) => x.id === d.id))]);
   const lokal = json?.lokal && typeof json.lokal === 'object' ? json.lokal : {};
   const boleh = (k) => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'installTutup'].includes(k) || /^latihanTerbaik(-[a-z]+)?$/.test(k) || /^drafMaster:\w+:[\w-]+$/.test(k);
   for (const [k, v] of Object.entries(lokal)) {
@@ -3237,8 +3240,11 @@ export async function keluarAkun({ tanpaTanya = false } = {}) {
   if (S.tanpaServer && !(await cobaSambungLagi())
     && !(await confirmBox('Server sedang menolak sinkronisasi. Perubahan yang belum terkirim akan HILANG bila Anda keluar sekarang. Sebaiknya coba jaringan lain dulu.', { ok: 'Tetap keluar', danger: true }))) return;
   // draft survey tidak ada di cloud: ditanyakan tersendiri, juga bila keluar tanpa pertanyaan biasa
-  const nDraft = ((await db.kvGet(KV_DRAFT_SURVEY)) || []).length;
-  if (nDraft && !(await confirmBox(`${nDraft} draft survey hanya tersimpan di perangkat ini dan akan HILANG bila Anda keluar. Cetak PDF atau buat Cadangan Data dulu.`, { ok: 'Tetap keluar', danger: true, title: 'Draft Survey Belum Dicadangkan' }))) return;
+  const tersimpan = (await db.kvGet(KV_DRAFT_SURVEY)) || [];
+  let sisa = null;
+  try { sisa = JSON.parse(localStorage.getItem(KUNCI_DRAF_SURVEI)); } catch { /* rusak */ }
+  const nDraft = tersimpan.length + (sisa && !tersimpan.some((d) => d.id === sisa.id) ? 1 : 0); // termasuk isian yang belum disimpan
+  if (nDraft && !(await confirmBox(`${nDraft} draft survey hanya tersimpan di perangkat ini dan akan HILANG bila Anda keluar. Simpan lalu cetak PDF-nya dulu.`, { ok: 'Tetap keluar', danger: true, title: 'Draft Survey Belum Dicadangkan' }))) return;
   if (!tanpaTanya && !(await confirmBox('Keluar dari akun? Demi keamanan, data di perangkat ini akan dihapus. Data Anda tetap aman di cloud dan muncul kembali saat masuk lagi.', { ok: 'Keluar', title: 'Keluar', ikon: I.keluar }))) return;
   S.sedangKeluar = true; // jangan memuat ulang (pantauAkun) sebelum data perangkat selesai dihapus
   renderMemuat('Mengeluarkan akun…'); // langsung terlihat: mengirim perubahan terakhir bisa butuh beberapa detik

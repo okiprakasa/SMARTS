@@ -2,11 +2,12 @@
 // Tersimpan di perangkat ini (kv 'draftSurvey') dan ikut Cadangan Data; belum disinkronkan ke server.
 import { db } from './db.js';
 import { esc, fmt, fmtRaw, isNum, nowLocalIso, parseNum, uid, waktuPanjang, waktuPendek, nipSpasi } from './util.js';
+import { tampakRibuan } from './bantuan.js';
 import { hitungDraft, hitungSarat } from './draft.js';
 import { $, $$, I, KUNCI_DRAF_SURVEI, KV_DRAFT_SURVEY, S, confirmBox, pilihSeg, profil, sheet, tampilkanPdf, toast } from './app.js';
 
 // [kunci, label, satuan, contoh]
-const KAPAL = [['lbp', 'LBP', 'm', '182,00'], ['lightship', 'Lightship', 'MT', '9.850'], ['rhoTabel', 'Density tabel', 't/m³', '1,025'],
+const KAPAL = [['lbp', 'LBP', 'm', '182,00'], ['lightship', 'Lightship', 'MT', '9850'], ['rhoTabel', 'Density tabel', 't/m³', '1,025'],
   ['jarakH', 'Jarak angka haluan', 'm', '0'], ['jarakT', 'Jarak angka tengah', 'm', '0'], ['jarakB', 'Jarak angka buritan', 'm', '0']];
 const BACAAN = [['haluanKi', 'Haluan kiri'], ['haluanKa', 'Haluan kanan'], ['tengahKi', 'Tengah kiri'], ['tengahKa', 'Tengah kanan'], ['buritanKi', 'Buritan kiri'], ['buritanKa', 'Buritan kanan']];
 const HIDRO = [['disp', 'Displacement', 'MT'], ['tpc', 'TPC', 't/cm'], ['lcf', 'LCF', 'm'], ['dmtc', 'Selisih MTC', 't·m/cm'], ['rho', 'Density air', 't/m³']];
@@ -19,6 +20,12 @@ const angka = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, k 
 const hasil = (d) => hitungDraft({ arah: d.arah, kapal: angka(d.kapal), awal: angka(d.awal), akhir: angka(d.akhir) });
 /** Isian boleh kosong, tetapi yang terisi harus angka: salah ketik tidak boleh dianggap 0. */
 const keliru = (d) => [...Object.entries(d.kapal), ...Object.entries(d.awal), ...Object.entries(d.akhir)].some(([k, v]) => k !== 'waktu' && String(v).trim() && !isNum(parseNum(v)));
+/** "12.345" terbaca 12,345 MT. Berat kapal dan pengurangnya tidak wajar sekecil itu, jadi hasilnya ditahan sampai penulisannya jelas. */
+const BERAT = new Set(['lightship', 'disp', ...KURANG.map(([k]) => k)]);
+const LABEL_BERAT = Object.fromEntries([...KAPAL, ...HIDRO, ...KURANG].map(([k, l]) => [k, l]));
+const ribuan = (d) => [['', d.kapal], ['Awal', d.awal], ['Akhir', d.akhir]].flatMap(([g, o]) => Object.entries(o).filter(([k, v]) => BERAT.has(k) && tampakRibuan(v))
+  .map(([k, v]) => { const x = `${LABEL_BERAT[k]} "${String(v).trim()}" terbaca ${fmtRaw(parseNum(v))} MT. Bila titiknya pemisah ribuan, ketik ${String(v).trim().replace('.', '')} tanpa titik.`; return g ? [g, x] : x; }));
+const sah = (d, r) => r.ok && !keliru(d) && !ribuan(d).length;
 const mt = (v) => (isNum(v) ? `${fmt(v, 3)} MT` : '–');
 const m = (v) => (isNum(v) ? `${fmt(v, 4)} m` : '–');
 
@@ -35,16 +42,19 @@ export async function bukaDraft() {
     title: 'Draft Survey',
     body: `<p class="small muted" style="margin:0 0 12px">Menghitung berat curah padat, seperti batu bara atau pupuk, dari sarat kapal sebelum dan sesudah muat atau bongkar.</p>
       ${sisa ? `<button type="button" class="btn secondary block" data-lanjut style="margin-bottom:10px">${I.edit} Lanjutkan isian yang belum disimpan</button>` : ''}
-      ${list.map((d) => { const r = hasil(d); return `<div class="card ds-item"><button type="button" class="pd-link" data-buka="${esc(d.id)}"><span><b data-tetap>${esc(d.namaKapal || '-')}</b><small data-tetap>${esc(d.barang || '-')} · ${esc(waktuPendek(d.akhir.waktu || d.awal.waktu))}</small></span><b class="num" data-tetap>${r.ok ? mt(r.muatan) : '–'}</b></button>
-        <div class="grid g2"><button type="button" class="btn sm ghost" data-pdf="${esc(d.id)}" ${r.ok ? '' : 'disabled'}>${I.pdf} Cetak PDF</button><button type="button" class="btn sm danger-ghost" data-hapus="${esc(d.id)}">${I.trash} Hapus</button></div></div>`; }).join('')
+      ${list.map((d) => { const r = hasil(d); return `<div class="card ds-item"><button type="button" class="pd-link" data-buka="${esc(d.id)}"><span><b data-tetap>${esc(d.namaKapal || '-')}</b><small data-tetap>${esc(d.barang || '-')} · ${esc(waktuPendek(d.akhir.waktu || d.awal.waktu))}</small></span><b class="num" data-tetap>${sah(d, r) ? mt(r.muatan) : '–'}</b></button>
+        <div class="grid g2"><button type="button" class="btn sm ghost" data-pdf="${esc(d.id)}" ${sah(d, r) ? '' : 'disabled'}>${I.pdf} Cetak PDF</button><button type="button" class="btn sm danger-ghost" data-hapus="${esc(d.id)}">${I.trash} Hapus</button></div></div>`; }).join('')
       || '<p class="muted" style="text-align:center;padding:18px 0">Belum ada draft survey.</p>'}
-      <p class="tiny muted" style="margin:12px 2px 0">Tersimpan di perangkat ini saja dan hilang bila Anda keluar dari akun. Cetak PDF atau buat Cadangan Data dulu.</p>`,
+      <p class="tiny muted" style="margin:12px 2px 0">Tersimpan di perangkat ini saja dan hilang bila Anda keluar dari akun. Cetak PDF-nya dulu.</p>`,
     foot: `<button type="button" class="btn" data-baru>${I.plus} Draft survey baru</button>`,
     onMount: (el, close) => {
       el.addEventListener('click', async (e) => {
         const b = e.target.closest('button');
         if (!b) return;
         const d = list.find((x) => x.id === (b.dataset.buka || b.dataset.pdf || b.dataset.hapus));
+        // hanya ada satu tempat untuk isian yang belum disimpan: jangan tertimpa diam-diam
+        if (sisa && ('baru' in b.dataset || (b.dataset.buka && b.dataset.buka !== sisa.id))
+          && !(await confirmBox('Isian draft survey yang belum disimpan akan diganti.', { ok: 'Ganti', danger: true, title: 'Ganti Isian?' }))) return;
         if ('baru' in b.dataset) { close(); formDraft(baru()); }
         if ('lanjut' in b.dataset) { close(); formDraft(sisa); }
         if (b.dataset.buka) { close(); formDraft(structuredClone(d)); }
@@ -93,22 +103,24 @@ function formDraft(d) {
         }
         const baris = (l, v) => `<tr><td>${l}</td><td class="num" data-tetap>${v}</td></tr>`;
         const pesan = keliru(d) ? ['Ada isian yang bukan angka'] : WAKTU.flatMap(([g, l]) => [...r[g].err, ...r[g].warn].map((x) => [l, x]));
-        $('#dsHasil', el).innerHTML = `<small class="muted">Berat muatan</small><b class="ds-besar num" data-tetap>${r.ok && !keliru(d) ? mt(r.muatan) : '–'}</b>
+        pesan.unshift(...ribuan(d));
+        $('#dsHasil', el).innerHTML = `<small class="muted">Berat muatan</small><b class="ds-besar num" data-tetap>${sah(d, r) ? mt(r.muatan) : '–'}</b>
           <table class="detail">${WAKTU.map(([g, l]) => `<tr><td colspan="2"><b>${l}</b></td></tr>${baris('Koreksi trim 1', mt(r[g].koreksi1))}${baris('Koreksi trim 2', mt(r[g].koreksi2))}${baris('Displacement terkoreksi', mt(r[g].dispAir))}${baris('Pengurang', mt(r[g].pengurang))}${baris('Displacement bersih', mt(r[g].bersih))}`).join('')}
           ${isNum(r.konstanta) ? baris('Konstanta kapal', mt(r.konstanta)) : ''}</table>
           ${[...r.err, ...r.warn, ...pesan].length ? `<ul class="small muted">${[...r.err, ...r.warn, ...pesan].map((x) => `<li>${Array.isArray(x) ? `<span>${x[0]}</span>: <span>${esc(x[1])}</span>` : esc(x)}</li>`).join('')}</ul>` : ''}`;
       };
+      const titip = () => { try { localStorage.setItem(KUNCI_DRAF_SURVEI, JSON.stringify(d)); } catch { /* penuh */ } };
       el.addEventListener('input', (e) => {
         const { g, k, t } = e.target.dataset;
         if (t) d[t] = e.target.value; else if (g) { d[g][k] = e.target.value; e.target.classList.toggle('invalid', k !== 'waktu' && !!e.target.value.trim() && !isNum(parseNum(e.target.value))); } else return;
-        try { localStorage.setItem(KUNCI_DRAF_SURVEI, JSON.stringify(d)); } catch { /* penuh */ }
-        tulis();
+        titip(); tulis();
       });
-      $('#dsArah', el).onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { d.arah = b.dataset.v; pilihSeg($('#dsArah', el), b); tulis(); } };
+      $('#dsArah', el).onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { d.arah = b.dataset.v; titip(); pilihSeg($('#dsArah', el), b); tulis(); } };
       $('#dsBagian', el).onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) { bagian = b.dataset.v; pilihSeg($('#dsBagian', el), b); tampilBagian(); } };
       $('#dsSimpan', el).onclick = async () => {
         if (!d.namaKapal.trim()) { toast('Nama kapal wajib diisi', 'err'); $('#ds-namaKapal', el).focus(); return; }
         if (keliru(d)) { toast('Ada isian yang bukan angka', 'err'); return; }
+        if (ribuan(d).length) { toast('Ada angka dengan titik ribuan. Lihat catatan di bawah hasil.', 'err'); return; }
         const p = profil();
         d.petugas = p ? { nama: p.nama, nip: p.nip } : null;
         await db.kvSet(KV_DRAFT_SURVEY, [...(await semua()).filter((x) => x.id !== d.id), d]);

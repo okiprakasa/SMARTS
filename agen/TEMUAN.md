@@ -30,6 +30,8 @@ Status: `periksa` (belum pasti masalah), `contoh dulu` (gambar rancangannya perl
 | T20 | performa | Ikon PNG 33 KB terunduh dua kali di awal, padahal versi SVG 1,5 KB sudah ada. | 3 − 1 − 1 = 1 | PR |
 | T21 | bahasa | Asisten menjawab ullage "belum didukung" padahal sudah ada, dan istilah di Draft Survey belum dijelaskan di tempatnya. | 4 − 1 − 1 = 2 | PR |
 | T22 | lainnya | Keluar akun menghapus draft survey tanpa peringatan, dan Hapus Semua Data tidak menghapusnya. | 5 − 1 − 1 = 3 | PR |
+| T23 | lainnya | Isian minyak bumi, VCF, tinggi acuan, dan air bebas terbawa keliru ke pengukuran berikutnya, dan "12.345" di Draft Survey terbaca 12,345 (tinjauan v3.24.0). Salah angka tanpa peringatan. | 5 − 1 − 1 = 3 | PR |
+| T24 | tampilan | Peraturan Rujukan dari Setelan tampil tanpa gaya bila Panduan belum dibuka (sejak v3.24.1). | 4 − 1 − 1 = 2 | PR |
 
 ## Ditolak
 

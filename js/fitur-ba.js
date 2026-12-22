@@ -1,5 +1,5 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
-import { debounce, esc, fmt, kgm, nowLocalIso, titleCase, todayIso, uid, waktuPendek } from './util.js';
+import { debounce, esc, fmt, kgm, nowLocalIso, titleCase, todayIso, uid, waktuPendek, isNum } from './util.js';
 import { hasilPasangan, totalHasil } from './calc.js';
 import { vizAwalAkhir } from './viz.js';
 import { jsonBa, jsonLaporan } from './tautan.js';
@@ -68,6 +68,8 @@ export function orangPertama(L) {
   return { peg: s?.pegawai || null, pj: s?.penggunaJasa || null };
 }
 
+/** Dasar massa sounding. Massa minyak bumi (hampa atau udara) tidak sebanding dengan massa dari density suhu cairan. */
+const dasarMassa = (s) => (isNum(s.input.vcf) ? (s.input.udara ? 'udara' : 'hampa') : 'umum');
 export function hitungPair(p) {
   const a = p.awalId === '0' ? null : cariSounding(p.awalId);
   const b = p.akhirId === '0' ? null : cariSounding(p.akhirId);
@@ -88,6 +90,7 @@ export function renderPairs() {
     if (a && b && (a.waktu || '') > (b.waktu || '')) peringatan = '<div class="alert err">Waktu sounding akhir lebih awal dari sounding awal. Tukar pilihan awal/akhir.</div>';
     if (valid && hasilMT < 0) peringatan += '<div class="alert err">Hasil negatif: sounding akhir lebih besar dari sounding awal. Mungkin awal dan akhirnya tertukar.</div>';
     else if (valid && hasilMT === 0) peringatan += '<div class="alert warn">Hasil 0 MT: tidak ada barang yang keluar dari tangki ini.</div>';
+    if (a && b && dasarMassa(a) !== dasarMassa(b)) peringatan += '<div class="alert err">Cara hitung sounding awal dan akhir berbeda: Barang umum atau Minyak bumi, di ruang hampa atau di udara. Samakan dulu, karena selisihnya bisa keliru.</div>';
     // gambar: selalu ada di tangki pertama (sebagai contoh), di tangki lain setelah ada yang dipilih
     const mt = (id, s) => (id === '0' ? 0 : s ? s.hasil.massaMT : null);
     const gambar = i === 0 || p.awalId || p.akhirId

@@ -30,6 +30,7 @@ export function bukaTrim(pakai) {
       <details class="help" style="margin-top:12px" ${isian.heel ? 'open' : ''}><summary>Kapal miring ke kiri atau kanan (heel/list)</summary>
         <div class="grid g2">${kolom('heel', 'Heel saat ini', '°')}<span></span>${kolom('h1', 'Heel kolom 1', '°')}${kolom('g1', 'Koreksi kolom 1', 'mm')}${kolom('h2', 'Heel kolom 2', '°')}${kolom('g2', 'Koreksi kolom 2', 'mm')}</div>
         <p class="tiny muted">Tanda plus atau minus mengikuti tabel kapal.</p></details>
+      <div class="alert warn hidden" id="trLuar" style="margin:12px 0 0"><span>Trim atau heel berada di luar kedua kolom. Pilih dua kolom yang mengapitnya agar koreksinya tepat.</span></div>
       <div class="alert info" style="margin:12px 0 0"><span><span>Koreksi yang dipakai</span>: <b id="trHasil" data-tetap>–</b></span></div>`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button type="button" class="btn" id="trPakai" disabled>Pakai</button>',
     onMount: (el, close) => {
@@ -41,6 +42,8 @@ export function bukaTrim(pakai) {
         if (String(isian.heel || '').trim() && !isNum(v('heel'))) h.total = NaN;
         $('#trTrim', el).textContent = isNum(h.t) ? `${fmtRaw(h.t)} m` : '–';
         $('#trHasil', el).textContent = isNum(h.total) ? `${fmtRaw(h.total)} mm` : '–';
+        const luar = (x, a, b) => [x, a, b].every(isNum) && x !== a && x !== b && (x - a) * (x - b) > 0;
+        $('#trLuar', el).classList.toggle('hidden', !((h.t !== 0 && luar(h.t, v('t1'), v('t2'))) || (v('heel') && luar(v('heel'), v('h1'), v('h2')))));
         $('#trPakai', el).disabled = !isNum(h.total);
       };
       $$('[data-tr]', el).forEach((i) => { i.oninput = () => { isian[i.dataset.tr] = i.value; hitung(); }; });

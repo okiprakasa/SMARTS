@@ -18,7 +18,7 @@ const KB = [
   { t: 'Menghitung minyak bumi (VCF dan BSW)', k: ['minyak bumi', 'vcf', 'bsw', 'astm', 'solar', 'bensin', 'density 15', 'minyak mentah'], s: 'pakai',
     a: 'Di tab <b>Hitung</b> langkah 4, pilih <b>Minyak bumi</b>. Isi density 15 °C, VCF dari tabel ASTM 54 pada suhu cairan, dan BSW dari hasil lab. Pilih massa di ruang hampa atau di udara sesuai dokumennya.' },
   { t: 'Menghitung draft survey (curah padat)', k: ['draft survey', 'curah padat', 'batu bara', 'pupuk', 'sarat kapal', 'quarter mean', 'displacement'], s: 'pakai',
-    a: 'Di tab <b>Hitung</b>, ketuk <b>Draft Survey</b>. Isi data kapal, lalu enam bacaan sarat dan angka tabel hidrostatik untuk kondisi awal dan akhir. Beratnya langsung tampil dan laporannya bisa dicetak. Datanya hanya tersimpan di perangkat ini, jadi cetak PDF atau buat Cadangan Data.' },
+    a: 'Di tab <b>Hitung</b>, ketuk <b>Draft Survey</b>. Isi data kapal, lalu enam bacaan sarat dan angka tabel hidrostatik untuk kondisi awal dan akhir. Beratnya langsung tampil dan laporannya bisa dicetak. Datanya hanya tersimpan di perangkat ini, jadi cetak PDF-nya.' },
   { t: 'Memilih tangki tersimpan atau menambah tangki', k: ['pilih tangki', 'tangki tersimpan', 'tangki baru', 'tambah tangki', 'ketik ulang tangki', 'nomor tangki'], s: 'pakai',
     a: 'Di tab <b>Hitung</b> langkah 2, pilih tangkinya di <b>Isi dari tangki tersimpan</b>. Suhu kalibrasi, tinggi meja, koefisien muai, nomor, dan lokasinya langsung terisi. Belum ada? Ketuk <b>Tangki baru</b>, tanpa perlu membuka Data Master.' },
   { t: 'Tombol Sinkronkan di kartu', k: ['tombol sinkronkan', 'sinkronkan', 'data terbaru', 'perbarui dari data master'],

@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.22.1';
+export const APP_VERSION = '3.23.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -410,6 +410,52 @@ export function applyTheme() {
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
+// ------------------------------------------------------------------ tampilan laptop
+/** Layar selebar 1024px ke atas: menu samping, Kalkulator dua kolom, dan daftar berupa tabel (css/laptop.css, fitur-tabel.js). */
+export const laptop = () => document.documentElement.classList.contains('min-1024');
+const MAC = /mac/i.test(navigator.platform);
+/** Hasil akhir: di atas rincian (kolom kanan) pada laptop, menempel di atas menu bawah pada HP. */
+function tempatHasil() {
+  const bar = $('.resultbar');
+  const kolom = laptop() && $('.kalk-hasil');
+  if (bar && kolom && bar.parentElement !== kolom) kolom.prepend(bar);
+  else if (bar && !kolom && bar.parentElement !== document.body) document.body.append(bar);
+}
+let laptopTadi = laptop();
+addEventListener('resize', () => { // jendela dilebarkan/disempitkan: isian yang sedang diketik tidak digambar ulang
+  if (laptop() === laptopTadi) return;
+  laptopTadi = laptop();
+  if (S.tab === 'hitung' && $('.kalk')) {
+    tempatHasil();
+    main().classList.toggle('ringkas', !!S.settings.kalkRingkas && !laptop());
+    aturBukaIkut();
+  }
+  if (S.tab === 'data' && !S.view && $('#list')) renderList();
+  aturPil();
+});
+/** Nama pemilik akun di bawah menu samping, dan pintasan tiap menu. */
+function tulisNav() {
+  const p = profil();
+  const inisial = (p?.nama || '').split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+  $('#navProfil').innerHTML = p?.nama ? `<i data-tetap>${esc(inisial)}</i><span data-tetap><b>${esc(p.nama)}</b><small>${esc(p.jabatan || '')}</small></span>` : '';
+  $('#navProfil').hidden = !p?.nama;
+  urutTab().forEach((t, i) => { $(`#tabbar [data-tab=${t}] .nav-teks`).dataset.pintas = `${MAC ? '⌥' : 'Alt '}${i + 1}`; });
+}
+$('#navProfil').onclick = () => go('setelan');
+// Pintasan keyboard: Alt+1–4 pindah menu, Ctrl/Cmd+S menyimpan sounding, "/" ke kotak cari
+document.addEventListener('keydown', (e) => {
+  if (!laptop() || terkunci() || $('#tabbar').classList.contains('hidden') || lembarTerbuka().length) return;
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && /^Digit[1-4]$/.test(e.code)) {
+    const t = urutTab()[+e.code.slice(5) - 1];
+    if (t) { e.preventDefault(); if (t !== S.tab || S.view) go(t); }
+  } else if ((MAC ? e.metaKey : e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's' && $('#btnSimpan')) {
+    e.preventDefault(); // tanpa ini browser menyimpan halamannya
+    if (!e.repeat && $('#btnSimpan').offsetParent && !$('#btnSimpan').disabled) $('#btnSimpan').click();
+  } else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && $('#q') && !e.target.closest('input, textarea, select, [contenteditable]')) {
+    e.preventDefault(); $('#q').focus();
+  }
+});
+
 // ------------------------------------------------------------------ navigasi
 const urutTab = () => ['hitung', 'data', 'panduan', 'setelan'].filter((t) => t !== 'data' || !umum());
 /** arah: 1 = isi baru datang dari kanan, -1 = dari kiri; bila tidak diisi, dihitung dari urutan menu. */
@@ -424,6 +470,7 @@ export function go(tab, { keepView = false, arah } = {}) {
   $('#tabbar').classList.remove('hidden');
   $('#tabbar').classList.toggle('umum', umum());
   $('#tabbar').style.setProperty('--tab', urutTab().indexOf(tab));
+  tulisNav();
   main().classList.remove('with-result', 'ringkas');
   $$('.fab, .resultbar').forEach((e) => e.remove());
   const giliran = ++S.giliranGo;
@@ -688,19 +735,24 @@ function htmlDataTangki(c, tangkiOpts) {
 
 /** Bilah yang tetap menempel di bawah judul selama mengedit atau berlatih, agar tidak dikira mengisi data baru. */
 export const bilahMode = (jenis, judul, ket, tombol = '') => `<div class="mode-bar ${jenis}" role="status">${jenis === 'edit' ? I.edit : I.flask}<p><b>${judul}</b> <span>${esc(ket)}</span></p>${tombol}</div>`;
+/** Hiasan di kotak hasil laptop; permukaan cairannya bukan skala, hanya tingginya yang dituliskan. */
+const TANGKI_HASIL = '<svg viewBox="0 0 120 125"><ellipse cx="60" cy="113" rx="52" ry="9" fill="#0002"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22z" fill="#dfe6ef"/><path class="cairan" d="M14 45v59c0 6 20 11 46 11s46-5 46-11V45z" fill="#f0b445"/><ellipse class="cairan" cx="60" cy="45" rx="46" ry="9" fill="#d99524"/><ellipse cx="60" cy="22" rx="46" ry="10" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M84 6v98" stroke="#c62845" stroke-width="2.5"/><circle cx="84" cy="7" r="5" fill="#c62845"/></svg>';
 function renderHitung() {
   const c = S.calc;
   const kapal = c.objek === 'kapal';
   // bilah atas cukup status & tema (sama dengan menu lain) agar judul tidak terpotong; Panduan & Kosongkan ada di baris Tampilan ringkas
-  setTopbar(S.editId ? 'Edit Sounding' : 'Kalkulator Sounding', 'Hitung barang curah dalam tangki');
+  setTopbar(S.editId ? 'Edit Sounding' : 'Kalkulator Sounding', laptop() ? 'Koma untuk desimal, titik untuk ribuan. Contoh: 12.345,67' : 'Hitung barang curah dalam tangki');
   const tangkiOpts = S.tangki.map((t) => opt(t.id, `${t.nomor} — ${byId(S.perusahaan, t.perusahaanId)?.nama || 'tanpa perusahaan'}`, c.tangkiId)).join('');
   const editing = S.editId ? byId(S.sounding, S.editId) : null;
+  // density terakhir tangki ini ditawarkan, tidak diisikan sendiri: barangnya bisa sudah berganti
+  const densLalu = !kapal && !c.contoh && !editing && c.tangkiId && !String(c.density).trim() && S.sounding.filter((s) => s.raw?.tangkiId === c.tangkiId && s.input?.objek !== 'kapal' && isNum(s.input?.density))
+    .sort((a, b) => String(b.waktu).localeCompare(String(a.waktu)))[0];
   main().innerHTML = `${editing ? bilahMode('edit', 'Mengedit sounding', `${editing.noTangki} · ${waktuPendek(editing.waktu, editing.tz)}`, '<button type="button" id="btnBatalEdit">Batal</button>')
     : c.contoh ? bilahMode('contoh', 'Data contoh', 'Bebas diubah, tidak bisa disimpan', '<button type="button" id="btnContohSelesai">Selesai</button>') : ''}
     <div id="installSlot"></div><div id="ingatSlot"></div>
     ${!S.settings.panduanDilihat && !editing && !c.contoh ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted petunjuk">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span><span class="small muted saat-ringkas">Halaman ini dibuat ringkas. Tampilkan petunjuk bila ingin penjelasan di setiap kolom, atau coba dulu dengan data contoh.</span>
       <div class="pd-ajak-btn"><button class="btn sm saat-ringkas" data-petunjuk>Tampilkan Petunjuk</button><button class="btn sm ghost" id="btnPanduanAjak">Buka Panduan</button><button class="btn sm ghost" id="btnPanduanTutup">Nanti saja</button></div></div></div>` : ''}
-    <div class="alat">
+    <div class="kalk-alat"><div class="alat">
       <button type="button" class="btn sm ghost" id="btnPeriksa">${I.check} Daftar Periksa</button>
       ${c.contoh || editing ? '' : `<button type="button" class="btn sm ghost" id="btnContoh">${I.flask} Coba Data Contoh</button>`}
     </div>
@@ -712,7 +764,8 @@ function renderHitung() {
         <button type="button" id="btnReset" title="Kosongkan form">${I.reset}<span>Kosongkan</span></button></div>
       <p class="petunjuk">Di semua kotak angka, <b>koma</b> untuk desimal dan <b>titik</b> untuk ribuan. Contoh: <b>12.345,67</b></p>
       <p class="saat-ringkas ajak-lengkap"><span>Bingung mengisinya?</span> <button type="button" data-petunjuk>Tampilkan petunjuk</button></p>
-    </div>
+    </div></div>
+    <div class="kalk"><div class="kalk-isi">
 
     <div class="card k-sounding langkah" data-l="1">
       <div class="card-title lk-kepala"><h2><i class="ik">${I.check}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="true"><small>Langkah 1 dari 4</small><span>Data Lapangan</span><em class="lk-ringkas" id="lkRingkas1" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
@@ -766,7 +819,7 @@ function renderHitung() {
         <button type="button" role="radio" data-d="cairan"><b>Suhu cairan</b><span id="densSuhu" class="petunjuk"></span></button>
         <button type="button" role="radio" data-d="lab"><b>Suhu lain</b><span class="petunjuk">Misalnya 15 °C dari laboratorium</span></button>
       </div>
-      <div id="densCairan">${numField('Density pada suhu cairan', 'density', c.density, 'MT/KL', { ph: CONTOH.density, baca: true }).replace(tombolBantu('density'), '').replace('ada-bantu', '')}</div>
+      <div id="densCairan">${numField('Density pada suhu cairan', 'density', c.density, 'MT/KL', { ph: CONTOH.density, baca: true }).replace(tombolBantu('density'), '').replace('ada-bantu', '')}${densLalu ? `<button type="button" class="chip dens-terakhir" id="btnDensLalu"><span>Pakai density terakhir</span> <b data-tetap>${fmtRaw(densLalu.input.density)}</b> <span class="tiny muted" data-tetap>${fmtRaw(densLalu.hasil?.suhuRata)} °C · ${esc(waktuPendek(densLalu.waktu).slice(0, 10))}</span></button>` : ''}</div>
       <div id="densLab">
         <div class="grid g2">
           ${numField('Density laboratorium', 'rhoLab', c.rhoLab, 'MT/KL', { ph: '0,9200' })}
@@ -784,6 +837,7 @@ function renderHitung() {
         <div class="db-hasil" id="densBandingHasil" aria-live="polite"></div></div>` : ''}
     </div>
 
+    </div><div class="kalk-hasil">
     <div class="batas-otomatis"><i aria-hidden="true">${I.otomatis}</i><div><b>Dihitung otomatis</b><span>Hasil dari Langkah 1–4. Bagian ini tidak perlu diisi.</span></div></div>
 
     <div class="card k-mutu">
@@ -797,19 +851,21 @@ function renderHitung() {
       <div id="bulatWrap" class="${S.bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="rincianBulat"></div>
         <p class="tiny muted" style="margin:10px 2px 0">Pilihan pembulatan diubah di Setelan › Aplikasi › Pembulatan. Contoh tiap pilihan juga ada di sana.</p></div>
     </div>
-    ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}`;
+    ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}
+    </div></div>`;
 
   main().classList.add('with-result');
-  main().classList.toggle('ringkas', !!S.settings.kalkRingkas);
+  main().classList.toggle('ringkas', !!S.settings.kalkRingkas && !laptop());
   $$('.resultbar').forEach((e) => e.remove());
   const bar = document.createElement('div');
   bar.className = 'resultbar';
   bar.setAttribute('role', 'region');
   bar.setAttribute('aria-label', 'Hasil akhir');
-  bar.innerHTML = `<div class="resultbar-inner">
+  bar.innerHTML = `<div class="resultbar-inner"><small class="r-judul khusus-laptop">Hasil akhir</small>${kapal ? '' : `<div class="r-tangki khusus-laptop" aria-hidden="true">${TANGKI_HASIL}<b id="rTinggi" data-tetap></b></div>`}
       <div class="r-main" id="rMain"><div class="r-value num" id="rVal">0 KGM</div><div class="r-sub num" id="rSub">0,000 MT</div></div>
-      <button class="btn${umum() || c.contoh ? ' hidden' : ''}${S.editId ? ' ubah' : ''}" id="btnSimpan">${I.save}<span>${S.editId ? 'Simpan Perubahan' : 'Simpan'}</span></button></div>`;
+      <button class="btn${umum() || c.contoh ? ' hidden' : ''}${S.editId ? ' ubah' : ''}" id="btnSimpan">${I.save}<span>${S.editId ? 'Simpan Perubahan' : 'Simpan'}</span><kbd class="khusus-laptop" data-tetap>${MAC ? '⌘' : 'Ctrl '}S</kbd></button></div>`;
   document.body.appendChild(bar);
+  tempatHasil();
 
   // event
   main().oninput = (e) => {
@@ -874,6 +930,10 @@ function renderHitung() {
     updateCalc();
     animasiMasuk($(b.dataset.d === 'lab' ? '#densLab' : '#densCairan'), b.dataset.d === 'lab' ? 1 : -1);
   };
+  $('#btnDensLalu')?.addEventListener('click', () => {
+    S.calc.density = $('#f-density').value = fmtRaw(densLalu.input.density);
+    $('#btnDensLalu').remove(); saveDraft(); updateCalc();
+  });
   $('#selTangki')?.addEventListener('change', (e) => isiDariTangki(e.target.value));
   $('#btnTangkiBaru')?.addEventListener('click', () => {
     const { suhuKalibrasi, tinggiMeja, muai, metode } = S.calc;
@@ -987,7 +1047,7 @@ function aturRingkas(ya) {
 /** Tombol "?" di atas Kalkulator: petunjuk kolom, kesalahan yang sering terjadi, atau Panduan. Data contoh punya tombolnya sendiri di atas. */
 function bukaButuhBantuan() {
   const pilihan = [
-    S.settings.kalkRingkas && ['petunjuk', I.help, 'Tampilkan petunjuk di setiap kolom', 'Mematikan mode Ringkas: penjelasan dan tombol ? muncul di tiap kolom'],
+    S.settings.kalkRingkas && !laptop() && ['petunjuk', I.help, 'Tampilkan petunjuk di setiap kolom', 'Mematikan mode Ringkas: penjelasan dan tombol ? muncul di tiap kolom'],
     ['keliru', I.warn, 'Kesalahan yang sering terjadi', 'Hal kecil yang membuat hasil salah atau membahayakan petugas'],
     ['panduan', I.book, 'Baca Panduan', 'Dasar sounding, rumus, dan cara memakai aplikasi'],
   ].filter(Boolean);
@@ -1007,7 +1067,7 @@ function bukaButuhBantuan() {
 }
 
 /** Kotak yang ikut Tampilan ringkas: terbuka bila ringkas mati, kecuali dibuka/ditutup sendiri (S.bukaManual). */
-const bukaIkut = (k) => S.bukaManual?.[k] ?? !S.settings.kalkRingkas;
+const bukaIkut = (k) => S.bukaManual?.[k] ?? (laptop() || !S.settings.kalkRingkas);
 function aturBukaIkut() {
   const d = bukaIkut('detail');
   $('#detailWrap')?.classList.toggle('hidden', !d);
@@ -1310,6 +1370,7 @@ function updateCalc() {
   $('#wrapVf').classList.toggle('hidden', !fraksi);
 
   $('#avgT').textContent = isNum(r.tinggiRata) ? `${fmt(r.tinggiRata, S.settings.opts.desTinggi)} mm` : '–';
+  if ($('#rTinggi')) $('#rTinggi').textContent = isNum(r.tinggiRata) ? $('#avgT').textContent : '';
   $('#avgS').textContent = isNum(r.suhuRata) ? `${fmt(r.suhuRata, S.settings.opts.desSuhu)} °C` : '–';
 
   const tb = r.tabel;
@@ -1620,8 +1681,21 @@ export function renderData() {
   renderPengingat();
   aturPil();
 }
+/** Per akun di perangkat ini; tidak ikut terhapus saat Keluar, dan tidak berlaku untuk akun berikutnya. */
+export const kunciSurvei = () => `survei:${S.akun?.uid || ''}`;
+/**
+ * Survei satu pertanyaan: setelah lima sounding, paling sering sekali dalam 90 hari. Tiap akun mendapat giliran satu minggu yang
+ * berbeda-beda, agar jawabannya tidak datang bersamaan dan menghabiskan kuota harian Masukan & Lapor Bug di server.
+ */
+function perluSurvei() {
+  if (!sync.aktif() || !S.akun?.uid || !navigator.onLine || S.sounding.length < 5) return false;
+  if (Date.now() - (+localStorage.getItem(kunciSurvei()) || 0) < 90 * 864e5) return false;
+  const geser = [...S.akun.uid].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 9973, 7);
+  return (Math.floor(Date.now() / 864e5) + geser) % 90 < 7;
+}
 /** Isi di bawah pilihan Sounding / Laporan BA / Data Master. */
 function renderIsiData() {
+  $('#subtitle').textContent = ''; // diisi lagi oleh tabel Sounding di laptop
   if (S.dataTab === 'master') return renderMaster();
   const isS = S.dataTab === 'sounding';
   const draf = isS ? null : bacaDrafLap();
@@ -1629,9 +1703,10 @@ function renderIsiData() {
     ${draf?.lap ? `<div class="alert info draf-bar" style="margin:0 0 12px">${I.info}<span style="flex:1">Ada Laporan BA yang belum selesai diisi${draf.lap.noBaPfp ? ` (<b>${esc(draf.lap.noBaPfp)}</b>)` : ''}, terakhir diubah ${esc(new Date(draf.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}.</span>
       <button class="btn sm" id="btnDrafLanjut">Lanjutkan</button><button class="btn sm ghost" id="btnDrafBuang">Buang</button></div>` : ''}
     <div class="cari-rekap"><input class="input search" id="q" type="search" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="${isS ? 'Cari tangki atau kode…' : 'Cari BA atau tangki…'}" value="${esc(S.q)}">
-      ${(isS ? S.sounding : S.laporan).length ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button>` : ''}</div>
+      ${(isS ? S.sounding : S.laporan).length ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button><button type="button" class="btn secondary khusus-laptop" id="btnEkspor">${I.table} Ekspor Excel</button>` : ''}</div>
     ${(isS ? S.sounding : S.laporan).length ? htmlSaringTgl() : ''}
     <div id="list"></div>`;
+  if (perluSurvei()) fitur('info').then((m) => m.tawarkanSurvei($('#isiData')));
   pasangSaringTgl();
   $('#btnDrafLanjut')?.addEventListener('click', () => { lanjutkanDrafLap(); go('data', { keepView: true, arah: 1 }); });
   $('#btnDrafBuang')?.addEventListener('click', async () => {
@@ -1639,6 +1714,7 @@ function renderIsiData() {
     buangDrafLap(); renderData();
   });
   $('#btnRekap')?.addEventListener('click', () => bukaRekap(S.dataTab));
+  $('#btnEkspor')?.addEventListener('click', () => bukaEkspor());
   $('#q').oninput = (e) => { S.q = e.target.value; renderList(); };
   renderList();
   tandaiTunda();
@@ -1648,7 +1724,7 @@ function renderIsiData() {
 /** Kode cek dokumen (QR) di kartu daftar: satu baris sendiri di bawah kartu agar tidak berebut tempat dengan isi lain.
  *  Bila datanya sudah berubah sejak dicetak, baris itu sendiri jadi tombol "cetak ulang" (oranye) yang langsung membuat PDF baru,
  *  jadi petugas tidak perlu menebak harus menekan tombol yang mana. aksi: 'pdfS' (sounding) atau 'pdfL' (laporan BA). */
-function htmlKode(v, aksi, id) {
+export function htmlKode(v, aksi, id) {
   if (!v?.kode) return '';
   const kode = esc(kodeTampil(v.kode));
   if (v.usang) {
@@ -1738,11 +1814,20 @@ function tulisTakKetemu(el, tersaring) {
 }
 const infoSaring = (n, total, aktif) => (aktif ? `<p class="saring-jml" role="status">${n} dari ${total} data</p>` : '');
 
+/** Laptop: daftar digambar sebagai tabel (fitur-tabel.js). Tombolnya memakai data-a yang sama, jadi ditangani el.onclick di renderList. */
+function tabel(el, list, total) {
+  const giliran = el._giliran = (el._giliran || 0) + 1;
+  fitur('tabel').then((m) => {
+    if (!el.isConnected || giliran !== el._giliran || !laptop()) return; // sudah digambar ulang atau pindah bagian
+    m.tulisTabel(el, S.dataTab, list, total);
+  }).catch((e) => { console.error('tabel', e); toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'); });
+}
 function renderList() {
   const batas = batasTgl(S.saring);
   const tersaring = batas.some(Boolean);
   const q = S.q.trim().toLowerCase();
   const el = $('#list');
+  el._giliran = (el._giliran || 0) + 1;
   if (S.dataTab === 'sounding') {
     const list = S.sounding.filter((s) => dalamTgl(s.waktu, batas) && (!q || cocokCari(q, ['Tangki', tr('Tangki'), s.noTangki, s.namaKapal, s.isiTangki, s.input.metode, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, s.penggunaJasa?.nama, waktuPendek(s.waktu, s.tz), tglPanjang(s.waktu), cariMassa(s.hasil.massaMT), cariKode(s.verifikasi)])));
     if (!list.length) {
@@ -1751,7 +1836,8 @@ function renderList() {
       sisipContoh(el);
       return;
     }
-    el.innerHTML = infoSaring(list.length, S.sounding.length, tersaring) + list.map((s) => `
+    if (laptop()) tabel(el, list, S.sounding.length);
+    else el.innerHTML = infoSaring(list.length, S.sounding.length, tersaring) + list.map((s) => `
       <div class="item" data-id="${s.id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
         <div class="item-head ada-tgl">${lencanaTgl(s.waktu)}
           <div><div class="item-title">Tangki ${esc(s.noTangki)}</div>
@@ -1776,7 +1862,8 @@ function renderList() {
       sisipContoh(el);
       return;
     }
-    el.innerHTML = infoSaring(list.length, S.laporan.length, tersaring) + list.map((r) => {
+    if (laptop()) tabel(el, list, S.laporan.length);
+    else el.innerHTML = infoSaring(list.length, S.laporan.length, tersaring) + list.map((r) => {
       const s0 = r.pairs[0].awal || r.pairs[0].akhir;
       const semua = [...new Set(r.pairs.map((p) => (p.awal || p.akhir)?.noTangki).filter(Boolean))];
       const tangki = semua.slice(0, 3).join(', ') + (semua.length > 3 ? ` +${semua.length - 3}` : '');
@@ -2080,7 +2167,7 @@ export function rencanaBa(r) {
   return { rec: { ...r, pairs, totalMT, petugas2, saksi2, kantor: ref?.kantor || r.kantor }, beda, catatan, sounding: [...sounding.values()] };
 }
 
-const tombolSinkron = (a, id, ada) => `<button class="icon-btn sinkron${ada ? ' ada' : ''}" data-a="${a}" data-id="${id}" title="${ada ? 'Ada data terbaru. Sinkronkan' : 'Sinkronkan'}" aria-label="${ada ? 'Ada data terbaru. Sinkronkan' : 'Sinkronkan'}">${I.segar}</button>`;
+export const tombolSinkron = (a, id, ada) => `<button class="icon-btn sinkron${ada ? ' ada' : ''}" data-a="${a}" data-id="${id}" title="${ada ? 'Ada data terbaru. Sinkronkan' : 'Sinkronkan'}" aria-label="${ada ? 'Ada data terbaru. Sinkronkan' : 'Sinkronkan'}">${I.segar}</button>`;
 /** Lembar konfirmasi; selesai dengan { idSakelar: true/false } bila disetujui, atau null bila dibatalkan. */
 /** Simpan hasil sinkron: sounding yang berubah dulu, lalu laporan BA (salinannya ikut bertanda waktu sama). */
 /** Nomor Form 3D yang lengkap paling sedikit sekian karakter (tanpa spasi). */
@@ -2206,10 +2293,10 @@ const titipkanTunda = debounce(async (list) => {
 
 /** Kotak pengingat di tab Hitung & Laporan; tampil selama ada data yang tertunda 1 hari atau lebih. */
 /** Kartu di tab Laporan yang datanya belum sampai ke server: diwarnai dan diberi tanda. */
-function tandaiTunda(semua = dataTertunda()) {
+export function tandaiTunda(semua = dataTertunda()) {
   const ids = new Set(semua.filter((x) => !x.nomor || sync.belumTerkirim().some((b) => b.id === x.id)).map((x) => x.id));
   const nomor = new Set(semua.filter((x) => x.nomor).map((x) => x.id));
-  for (const el of $$('#list .item[data-id]')) {
+  for (const el of $$('#list :is(.item, .dt-baris)[data-id]')) {
     const id = el.dataset.id;
     const tunda = ids.has(id) || nomor.has(id);
     el.classList.toggle('tunda', tunda);
@@ -2503,6 +2590,8 @@ export const htmlCatatanKeliru = (awal) => `<p class="catatan-keliru">${I.info}<
 const UA = navigator.userAgent;
 const isAndroid = /android/i.test(UA);
 export const isIOS = !isAndroid && (/iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+document.documentElement.classList.toggle('ios', isIOS);
+document.documentElement.classList.toggle('android', isAndroid);
 // Browser di dalam aplikasi lain (WhatsApp, Instagram, Facebook, dll.) tidak bisa memasang PWA
 export const isInApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|MicroMessenger|TikTok|musical_ly|; wv\)|GSA\//i.test(UA);
 export const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;

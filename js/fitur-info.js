@@ -6,7 +6,7 @@ import * as sync from './sync.js';
 import { EMAIL_MASUKAN } from './kebijakan.js';
 import { aturPil } from './gerak.js';
 import {
-  $, APP_VERSION, I, S, cocokCari, galatTerakhir, isStandalone, pesanLembar, pilihSeg, saklar, sheet, toast,
+  $, $$, APP_VERSION, I, S, cocokCari, galatTerakhir, isStandalone, pesanLembar, pilihSeg, saklar, kunciSurvei, sheet, toast,
 } from './app.js';
 
 // ------------------------------------------------------------------ riwayat pembaruan
@@ -175,4 +175,31 @@ export function bukaMasukan(awal = 'saran') {
       };
     },
   });
+}
+
+/** Survei kepuasan di bawah daftar Laporan. Jawabannya dikirim lewat jalur Masukan, jadi sampai ke email pengembang. */
+export function tawarkanSurvei(wadah) {
+  if (!wadah || $('.survei', wadah)) return;
+  const el = document.createElement('section');
+  el.className = 'card survei';
+  el.innerHTML = `<b>Seberapa mudah memakai SMARTS?</b><p class="small muted">Jawaban dan email akun Anda dikirim ke pengembang.</p>
+    <div class="survei-pilih">${['Sangat sulit', 'Sulit', 'Biasa', 'Mudah', 'Sangat mudah'].map((l, i) => `<button type="button" data-n="${i + 1}"><b data-tetap>${i + 1}</b><span>${l}</span></button>`).join('')}</div>
+    <button type="button" class="btn ghost sm" data-nanti style="margin-top:10px">Tidak sekarang</button>`;
+  wadah.append(el);
+  const selesai = () => { el.remove(); localStorage.setItem(kunciSurvei(), String(Date.now())); };
+  el.onclick = async (e) => {
+    if (e.target.closest('[data-nanti]')) { selesai(); return; }
+    const b = e.target.closest('[data-n]');
+    if (!b) return;
+    $$('button', el).forEach((x) => { x.disabled = true; });
+    try {
+      await sync.kirimMasukan({ jenis: 'saran', judul: `Survei kemudahan: ${b.dataset.n} dari 5`, isi: `Nilai kemudahan ${b.dataset.n} dari 5 (${b.querySelector('span').textContent}). Versi ${APP_VERSION}.`, info: '', foto: [] });
+      selesai();
+      toast('Terima kasih atas jawaban Anda', 'ok');
+    } catch (err) {
+      console.warn(err);
+      $$('button', el).forEach((x) => { x.disabled = false; });
+      toast('Jawaban belum terkirim. Coba lagi nanti.', 'err');
+    }
+  };
 }

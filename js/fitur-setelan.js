@@ -1,5 +1,5 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
-import { BAHASA, bahasa } from './bahasa.js';
+import { BAHASA, bahasa, tr } from './bahasa.js';
 import { STORES, db, periksaCadangan } from './db.js';
 import { esc, nipSpasi, pangkatDari, tglPanjang, todayIso } from './util.js';
 import * as sync from './sync.js';
@@ -102,10 +102,65 @@ export function htmlProfil(p, k) {
   </div>`;
 }
 
+// [nama, letak, kata lain, bagian Setelan + id-nya, atau fungsi pembukanya, hanya pegawai]
+const TUJUAN = [
+  ['Kalkulator Sounding', 'Hitung', 'hitung kalkulator volume massa', () => go('hitung')],
+  ['Daftar Sounding', 'Laporan', 'riwayat data laporan hitung pdf', () => bukaData('sounding'), true],
+  ['Laporan BA', 'Laporan', 'berita acara pemeriksaan fisik contoh barang nomor pdf', () => bukaData('laporan'), true],
+  ['Data Tangki', 'Laporan › Data Master', 'tabel kalibrasi master meja ukur muai', () => bukaData('master', 'tangki'), true],
+  ['Perusahaan', 'Laporan › Data Master', 'eksportir npwp master', () => bukaData('master', 'perusahaan'), true],
+  ['Pengguna Jasa', 'Laporan › Data Master', 'saksi master', () => bukaData('master', 'penggunaJasa'), true],
+  ['Rekap Bulanan', 'Laporan', 'jumlah bulan rekapitulasi', () => { bukaData('laporan'); $('#btnRekap')?.click(); }, true],
+  ['Ekspor ke Excel', 'Setelan › Aplikasi', 'unduh xlsx tabel', ['aplikasi', 'btnCsv'], true],
+  ['Istilah', 'Panduan', 'kamus arti interpolasi fraksi density muai', () => { S.panduanTab = 'istilah'; go('panduan'); }],
+  ['Latihan', 'Panduan', 'kuis soal belajar', () => { S.panduanTab = 'latihan'; go('panduan'); }],
+  ['PIN Laporan BA', 'Setelan › Akun', 'ganti lupa kunci sidik jari', ['akun', 'btnPin'], true],
+  ['Ganti password', 'Setelan › Akun', 'sandi kata kunci', ['akun', 'btnGantiPw']],
+  ['Perangkat & sesi', 'Setelan › Akun', 'keluar hp lain login', ['akun', 'btnPerangkat']],
+  ['Hapus akun', 'Setelan › Akun', 'tutup akun permanen', ['akun', 'btnHapusAkun']],
+  ['Tema', 'Setelan › Aplikasi', 'gelap terang tampilan warna', ['aplikasi', 'segTheme']],
+  ['Bahasa', 'Setelan › Aplikasi', 'language english mandarin', ['aplikasi', 'segBahasa']],
+  ['Pembulatan', 'Setelan › Aplikasi', 'desimal bulat tinggi suhu faktor', ['aplikasi', 'segDT']],
+  ['Cadangan Data', 'Setelan › Aplikasi', 'backup pulihkan restore', ['aplikasi', 'btnBackup'], true],
+  ['Pasang Aplikasi', 'Setelan › Aplikasi', 'install unduh layar utama offline', ['aplikasi', 'kartuPasang']],
+  ['Masukan & Lapor Bug', 'Setelan › Info', 'saran kritik masalah kontak', ['info', 'btnMasukan']],
+  ['Riwayat Pembaruan', 'Setelan › Info', 'versi baru update', ['info', 'btnRiwayat']],
+  ['Peraturan Rujukan', 'Setelan › Info', 'per pmk hukum dasar', ['info', 'btnPeraturan']],
+];
+const bukaData = (tab, bagian) => { S.dataTab = tab; if (bagian) S.masterTab = bagian; go('data'); };
+/** Kotak cari di atas Setelan: nama menu di seluruh aplikasi, juga dalam bahasa yang sedang dipakai. */
+function pasangCari() {
+  const inp = $('#cariSetelan');
+  const hasil = $('#hasilSetelan');
+  inp.oninput = () => {
+    S.qSetelan = inp.value;
+    const kata = inp.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const cocok = kata.length ? TUJUAN.filter(([n, l, k, tuju, peg]) => !(peg && umum()) && (!Array.isArray(tuju) || $(`#${tuju[1]}`))
+      && kata.every((x) => `${n} ${l} ${k} ${tr(n)}`.toLowerCase().includes(x))).slice(0, 6) : [];
+    hasil.innerHTML = !kata.length ? '' : cocok.length ? `<div class="card cari-hasil">${cocok.map((t) => `<button type="button" class="pd-link" data-i="${TUJUAN.indexOf(t)}"><span><b>${esc(t[0])}</b><small>${t[1]}</small></span>${I.chevron}</button>`).join('')}</div>`
+      : '<p class="small muted" style="margin:0 4px 12px">Tidak ditemukan. Coba kata lain.</p>';
+  };
+  if (S.qSetelan) { inp.value = S.qSetelan; inp.oninput(); } // digambar ulang oleh sinkronisasi saat sedang mencari
+  hasil.onclick = (e) => {
+    const b = e.target.closest('[data-i]');
+    if (!b) return;
+    const tuju = TUJUAN[+b.dataset.i][3];
+    if (typeof tuju === 'function') { S.qSetelan = ''; tuju(); return; }
+    inp.value = ''; S.qSetelan = ''; hasil.innerHTML = '';
+    if (S.setelanTab !== tuju[0]) $(`#segSetelan [data-g=${tuju[0]}]`).click();
+    const el = $(`#${tuju[1]}`);
+    el.scrollIntoView({ block: 'center' });
+    (el.matches('button') ? el : $('button', el))?.focus({ preventScroll: true });
+    el.classList.add('sorot-cari');
+    setTimeout(() => el.classList.remove('sorot-cari'), 1800);
+  };
+}
+
 /** Satu baris yang bisa diketuk di kartu Setelan: ikon, label, panah. */
 const barisSet = (id, ikon, label) => `<button type="button" class="baris-tombol" id="${id}"><i>${I[ikon]}</i><span>${label}</span>${I.chevron}</button>`;
 
 export function renderSetelan() {
+  const sedangCari = document.activeElement?.id === 'cariSetelan';
   setTopbar('Setelan', `Versi ${APP_VERSION} `);
   const st = S.settings;
   S.setelanTab ||= 'akun';
@@ -121,6 +176,8 @@ export function renderSetelan() {
       <p class="tiny muted" id="swStatus" style="margin:10px 2px 0"></p>
     </div>`;
   main().innerHTML = `
+    <input class="input search cari-setelan" id="cariSetelan" type="search" placeholder="Cari menu atau setelan…" aria-label="Cari menu atau setelan…">
+    <div id="hasilSetelan" role="status"></div>
     <div class="seg set-tab" id="segSetelan" role="tablist" aria-label="Bagian setelan">
       ${[['akun', 'Akun'], ['aplikasi', 'Aplikasi'], ['info', 'Info']].map(([v, l]) => `<button type="button" role="tab" data-g="${v}" aria-selected="${grup === v}" class="${grup === v ? 'active' : ''}">${l}</button>`).join('')}
     </div>
@@ -261,6 +318,8 @@ export function renderSetelan() {
     window.scrollTo({ top: 0, behavior: 'instant' });
     animasiMasuk($('.set-grup:not(.hidden)'), arah);
   };
+  pasangCari();
+  if (sedangCari) $('#cariSetelan').focus({ preventScroll: true });
   $('#btnMasukan').onclick = () => bukaMasukan();
   $('#btnRiwayat').onclick = () => bukaRiwayat();
   $('#btnHapusAkun')?.addEventListener('click', () => formHapusAkun());

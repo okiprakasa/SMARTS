@@ -1,0 +1,129 @@
+// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Daftar Sounding & Laporan BA berupa tabel dengan panel rincian, untuk laptop.
+// Tombol di panel memakai data-a yang sama dengan kartu di HP, jadi ditangani renderList di app.js.
+import { esc, fmt, fmtRaw, isNum, kgm, parseLocal, waktuPendek } from './util.js';
+import { cariPasangan } from './bantuan.js';
+import { $, $$, I, S, bukaLapForm, htmlKode, rencanaBa, rencanaSounding, renderData, tandaiTunda, tombolSinkron } from './app.js';
+
+const urut = { sounding: { k: 'tgl', arah: -1 }, laporan: { k: 'tgl', arah: -1 } };
+const pilih = { sounding: null, laporan: null };
+const nol = (v) => (isNum(v) ? v : -Infinity);
+const ref = (r) => r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
+const tangkiBa = (r) => [...new Set(r.pairs.map((p) => (p.awal || p.akhir)?.noTangki).filter(Boolean))];
+const baDari = (id) => S.laporan.find((r) => r.pairs.some((p) => p.awalId === id || p.akhirId === id));
+const kapal = (s) => s.input?.objek === 'kapal';
+const tgl = (iso, jam) => {
+  const p = parseLocal(iso);
+  return `<span class="dt-tgl">${esc(waktuPendek(iso).slice(0, 10))}</span>${jam && p ? `<small data-tetap>${p.hh}.${p.mi}</small>` : ''}`;
+};
+const bawah = (s) => (s.namaKapal ? `<small><span data-tetap>${esc(s.namaKapal)}</span> · <span>${esc(s.isiTangki || '')}</span></small>` : `<small data-tetap>${esc(s.perusahaan?.nama || '-')}</small>`);
+const tunda = `<span class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></span>`;
+const statusBa = (s) => (kapal(s) ? 'Tidak perlu' : baDari(s.id) ? 'Sudah ada' : 'Belum dibuat');
+
+// kunci: [judul, isi sel, nilai untuk mengurutkan, kelas]
+const KOLOM = {
+  sounding: {
+    tgl: ['Tanggal', (s) => tgl(s.waktu, true), (s) => s.waktu || ''],
+    tangki: ['Tangki', (s) => `<b data-tetap>${esc(s.noTangki)}</b>${bawah(s)}${tunda}`, (s) => s.noTangki || ''],
+    metode: ['Metode', (s) => (s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi'), (s) => s.input.metode || ''],
+    tinggi: ['Tinggi (mm)', (s) => (isNum(s.hasil.tinggiRata) ? fmt(s.hasil.tinggiRata, S.settings.opts.desTinggi) : '–'), (s) => nol(s.hasil.tinggiRata), 'n'],
+    suhu: ['Suhu (°C)', (s) => (isNum(s.hasil.suhuRata) ? fmt(s.hasil.suhuRata, S.settings.opts.desSuhu) : '–'), (s) => nol(s.hasil.suhuRata), 'n'],
+    massa: ['Massa (KGM)', (s) => `<b>${kgm(s.hasil.massaMT)}</b>`, (s) => nol(s.hasil.massaMT), 'n'],
+    ba: ['Laporan BA', (s) => `<span class="dt-st${kapal(s) ? '' : baDari(s.id) ? ' ada' : ' belum'}">${statusBa(s)}</span>`, statusBa],
+  },
+  laporan: {
+    tgl: ['Tanggal', (r) => tgl(r.tglBaPfp), (r) => r.tglBaPfp || ''],
+    nomor: ['Nomor BA', (r) => `${r.noBaPfp ? `<b data-tetap>${esc(r.noBaPfp)}</b>` : '<span class="badge badge-tunggu">Menunggu nomor BA</span>'}<small data-tetap>${esc(ref(r).perusahaan?.nama || '-')}</small>${tunda}`, (r) => r.noBaPfp || ''],
+    tangki: ['Tangki', (r) => { const t = tangkiBa(r); return `<span data-tetap>${esc(t.slice(0, 2).join(', '))}${t.length > 2 ? ` +${t.length - 2}` : ''}</span>`; }, (r) => tangkiBa(r)[0] || ''],
+    barang: ['Barang', (r) => `<span data-tetap>${esc(r.produk || '-')}</span>`, (r) => r.produk || ''],
+    massa: ['Massa (KGM)', (r) => `<b>${kgm(r.totalMT)}</b>`, (r) => nol(r.totalMT), 'n'],
+  },
+};
+
+const banding = (a, b) => (typeof a === 'number' ? a - b : String(a).localeCompare(String(b), 'id', { numeric: true }));
+/** Data dengan nilai yang sama tetap pada urutan aslinya. */
+function urutkan(jenis, list) {
+  const { k, arah } = urut[jenis];
+  const nilai = KOLOM[jenis][k][2];
+  return [...list].sort((a, b) => arah * banding(nilai(a), nilai(b)));
+}
+
+const fakta = (l) => `<dl class="dt-fakta">${l.filter(([, v]) => v).map(([j, v]) => `<div><dt>${j}</dt><dd${j === 'Metode' ? '' : ' data-tetap'}>${v}</dd></div>`).join('')}</dl>`;
+const lainnya = (x, j) => `<details class="dt-lain"><summary>Lainnya</summary><div>
+    <button type="button" class="btn sm ghost" data-a="dup${j}" data-id="${x.id}">${I.copy} Duplikat</button>
+    <button type="button" class="btn sm danger-ghost" data-a="del${j}" data-id="${x.id}">${I.trash} Hapus</button></div></details>`;
+function panelSounding(s) {
+  const h = s.hasil;
+  const ba = baDari(s.id);
+  return `<h2>Tangki ${esc(s.noTangki)}</h2><p class="dt-sub">${bawah(s)}<small>${esc(waktuPendek(s.waktu, s.tz))}</small></p>
+    <p class="dt-massa"><small>Massa cairan</small><b data-tetap>${kgm(h.massaMT)} <em>KGM</em></b><span data-tetap>${fmt(h.massaMT, 3)} MT</span></p>
+    ${fakta([['Tinggi rata-rata', isNum(h.tinggiRata) && `${fmt(h.tinggiRata, S.settings.opts.desTinggi)} mm`], ['Suhu rata-rata', isNum(h.suhuRata) && `${fmt(h.suhuRata, S.settings.opts.desSuhu)} °C`],
+      ['Volume', isNum(h.volumeKL) && `${fmt(h.volumeKL, 3)} KL`], ['Density', isNum(s.input.density) && fmtRaw(s.input.density)], ['Metode', s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi']])}
+    ${htmlKode(s.verifikasi, 'pdfS', s.id)}
+    ${kapal(s) ? '' : ba ? `<button type="button" class="btn" data-ba="${ba.id}">${I.doc} Lihat Laporan BA</button>` : `<button type="button" class="btn" data-buat="${s.id}">${I.docPlus} Buat Laporan BA</button>`}
+    <button type="button" class="btn ${kapal(s) ? '' : 'secondary'}" data-a="pdfS" data-id="${s.id}">${I.pdf} ${s.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Hitung'}</button>
+    <div class="dt-dua"><button type="button" class="btn ghost" data-a="editS" data-id="${s.id}">${I.edit} Ubah data</button>${tombolSinkron('syncS', s.id, !!rencanaSounding(s).baru)}</div>
+    ${lainnya(s, 'S')}`;
+}
+function panelLaporan(r) {
+  return `<h2 class="dt-nomor">${r.noBaPfp ? `<span data-tetap>${esc(r.noBaPfp)}</span>` : 'Menunggu nomor BA'}</h2><p class="dt-sub"><small data-tetap>${esc(ref(r).perusahaan?.nama || '-')}</small><small>${esc(waktuPendek(r.tglBaPfp).slice(0, 10))}</small></p>
+    <p class="dt-massa"><small>Massa cairan</small><b data-tetap>${kgm(r.totalMT)} <em>KGM</em></b><span data-tetap>${fmt(r.totalMT, 3)} MT</span></p>
+    ${fakta([['Tangki', esc(tangkiBa(r).join(', '))], ['Barang', esc(r.produk || '')], ['Sarana Pengangkut', esc(r.sarkut || '')]])}
+    ${htmlKode(r.verifikasi, 'pdfL', r.id)}
+    <button type="button" class="btn" data-a="pdfL" data-id="${r.id}">${I.pdf} ${r.verifikasi?.usang ? 'Cetak Ulang' : 'Cetak PDF BA'}</button>
+    <div class="dt-dua"><button type="button" class="btn ghost" data-a="editL" data-id="${r.id}">${I.edit} Ubah data</button>${tombolSinkron('syncL', r.id, !!rencanaBa(r).rec)}</div>
+    ${lainnya(r, 'L')}`;
+}
+
+/** Tulis tabel ke el. total = jumlah semua data sebelum disaring atau dicari. */
+export function tulisTabel(el, jenis, list, total) {
+  const kolom = Object.entries(KOLOM[jenis]);
+  const data = urutkan(jenis, list);
+  if (!data.some((x) => x.id === pilih[jenis])) pilih[jenis] = data[0].id;
+  const { k: kunci, arah } = urut[jenis];
+  const belum = jenis === 'sounding' ? S.sounding.filter((s) => !kapal(s) && !baDari(s.id)).length : 0;
+  $('#subtitle').textContent = belum ? `${belum} sounding belum dibuatkan Laporan BA` : '';
+  el.innerHTML = `<div class="dt"><div class="dt-kotak"><div class="dt-gulir"><table role="grid" aria-label="${jenis === 'sounding' ? 'Sounding' : 'Laporan BA'}"><thead><tr>${kolom.map(([k, [judul, , , kelas = '']]) => `<th scope="col" class="kol-${k} ${kelas}" aria-sort="${k !== kunci ? 'none' : arah > 0 ? 'ascending' : 'descending'}"><button type="button" data-urut="${k}">${judul}</button></th>`).join('')}</tr></thead>
+      <tbody>${data.map((x) => `<tr class="dt-baris" data-id="${x.id}">${kolom.map(([k, [, isi, , kelas = '']]) => `<td class="kol-${k} ${kelas}">${isi(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="dt-kaki" role="status">${list.length === total ? `${total} data` : `${list.length} dari ${total} data`}</p></div>
+    <aside class="dt-panel card"></aside></div>`;
+  const baris = $$('.dt-baris', el);
+  const tandai = (id, fokus) => {
+    pilih[jenis] = id;
+    for (const b of baris) {
+      const ya = b.dataset.id === id;
+      b.setAttribute('aria-selected', ya);
+      b.tabIndex = ya ? 0 : -1;
+      if (ya && fokus) b.focus();
+    }
+    const x = data.find((d) => d.id === id);
+    $('.dt-panel', el).innerHTML = jenis === 'sounding' ? panelSounding(x) : panelLaporan(x);
+  };
+  tandai(pilih[jenis]);
+  tandaiTunda();
+  $('.dt', el).addEventListener('click', (e) => {
+    const u = e.target.closest('[data-urut]')?.dataset.urut;
+    if (u) {
+      urut[jenis] = { k: u, arah: u === kunci ? -arah : ['tgl', 'tinggi', 'suhu', 'massa'].includes(u) ? -1 : 1 };
+      tulisTabel(el, jenis, list, total);
+      $(`[data-urut=${u}]`, el).focus();
+      return;
+    }
+    const b = e.target.closest('.dt-baris');
+    if (b) { tandai(b.dataset.id); return; }
+    const ba = e.target.closest('[data-ba]')?.dataset.ba;
+    if (ba) { pilih.laporan = ba; S.dataTab = 'laporan'; S.q = ''; S.saring.mode = 'semua'; renderData(); return; }
+    const s = S.sounding.find((x) => x.id === e.target.closest('[data-buat]')?.dataset.buat);
+    if (s) {
+      const awal = cariPasangan(s, S.sounding, S.laporan);
+      S.dataTab = 'laporan';
+      bukaLapForm(null, false, [awal ? { awalId: awal.id, akhirId: s.id } : { awalId: s.id, akhirId: '' }]);
+    }
+  });
+  $('tbody', el).addEventListener('keydown', (e) => {
+    const i = baris.indexOf(e.target.closest('.dt-baris'));
+    const ke = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: baris.length - 1 }[e.key];
+    if (ke === undefined) return;
+    e.preventDefault();
+    if (baris[ke]) tandai(baris[ke].dataset.id, true);
+  });
+}

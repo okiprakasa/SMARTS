@@ -1,12 +1,11 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
 import { aturPil } from './gerak.js';
 import { htmlIstilah, pasangIstilah, tandaiIstilah } from './istilah.js';
-import { pasangLatihan } from './latihan.js';
 import { hitung } from './calc.js';
 import { bukaBagian, htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
 import {
-  $, $$, I, S, ambilForm, animasiMasuk, bukaContohLaporan, bukaMasukan, calcInput, go, htmlCatatanKeliru, main, pilihSeg, saveSettings, setTopbar, tulisDrafLap, umum,
+  toast,  $, $$, I, S, ambilForm, animasiMasuk, bukaContohLaporan, bukaMasukan, calcInput, go, htmlCatatanKeliru, main, pilihSeg, saveSettings, setTopbar, tulisDrafLap, umum,
 } from './app.js';
 
 // ================================================================== PANDUAN
@@ -35,7 +34,11 @@ export function renderPanduan() {
 export function renderIsiPanduan() {
   const el = $('#isiPanduan');
   if (S.panduanTab === 'istilah') { el.innerHTML = htmlIstilah(); pasangIstilah(el); return; }
-  if (S.panduanTab === 'latihan') { pasangLatihan(el); return; }
+  if (S.panduanTab === 'latihan') { // soal dan terjemahannya baru dimuat saat tab ini dibuka
+    import('./latihan.js').then((m) => { if (el.isConnected && S.panduanTab === 'latihan') m.pasangLatihan(el); })
+      .catch(() => toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'));
+    return;
+  }
   let tinggi = null;
   try { if (!S.calc.contoh) tinggi = hitung(calcInput(S.calc), S.settings.opts).tinggiTerkoreksiMm ?? null; } catch { /* kalkulator kosong */ }
   el.innerHTML = htmlPanduan({ tinggi, contoh: umum() ? '' : `<button type="button" class="card pd-link" id="btnContohLaporan"><i class="ik k-dokumen">${I.doc}</i><span><b>Contoh Laporan Jadi</b><br><span class="small muted">Lihat PDF Laporan Hitung dan BA dari data fiktif</span></span>${I.chevron}</button>` });

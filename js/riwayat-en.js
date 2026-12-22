@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.26.1': [
+    "The logo has changed again: four quarter circles forming the letter S.",
+  ],
   '3.26.0': [
     "Draft Survey is now on par with Sounding: choose it at the top of the Calculate menu, fill it in four steps with a ship drawing, and find its own list, summary, and Excel export in the Reports menu.",
     "The Draft Survey Report has the same tidy layout as the Calculation Report, with a QR and check code that can be verified on the Check Code page.",

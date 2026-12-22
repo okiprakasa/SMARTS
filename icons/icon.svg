@@ -1,7 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0353a4"/><stop offset="1" stop-color="#012a5c"/></linearGradient></defs>
   <rect width="512" height="512" fill="url(#bg)"/>
-  <!-- Dua bagian di satu garis air: atap tangki (atas) dan lambung kapal (bawah), bersama membentuk huruf S -->
-  <path d="M176 242a128 128 0 0 1 256 0z" fill="#fff"/>
-  <path d="M80 270a128 128 0 0 0 256 0z" fill="#ffb92e"/>
+  <!-- Empat seperempat lingkaran, bersama membentuk huruf S: putih di atas, emas (muatan) di bawah -->
+  <g transform="translate(256 256) scale(1.06) translate(-256 -256)">
+    <path d="M248 120v128H120A128 128 0 0 1 248 120z" fill="#fff"/>
+    <path d="M264 120h128a128 128 0 0 1-128 128z" fill="#fff" opacity=".55"/>
+    <path d="M248 264v128H120a128 128 0 0 1 128-128z" fill="#ffb92e" opacity=".6"/>
+    <path d="M264 264h128a128 128 0 0 1-128 128z" fill="#ffb92e"/>
+  </g>
 </svg>

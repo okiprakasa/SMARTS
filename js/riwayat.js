@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.25.0', tgl: '2026-12-22', poin: [
+    "Hitung di HP: Daftar Periksa, Draft Survey, dan Coba Data Contoh kini terlihat utuh. Teks peringatan lebih gelap agar terbaca di bawah matahari.",
+    "Laporan terbuka lebih cepat bila datanya ratusan: kartu berikutnya muncul saat Anda menggulir.",
+    "Asisten bisa menjawab tentang ullage, air di dasar tangki, minyak bumi, dan draft survey. Formulir Draft Survey dilengkapi arti istilahnya.",
+    "Sebelum keluar akun, SMARTS mengingatkan bila ada draft survey yang akan hilang. Hapus Semua Data kini juga menghapus draft survey.",
+  ] },
   { v: '3.24.1', tgl: '2026-12-22', poin: [
     "Layar pertama lebih ringan: bagian yang jarang dipakai baru dimuat sesudahnya. Tampilan dan cara pakainya tidak berubah.",
   ] },

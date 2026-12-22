@@ -222,6 +222,8 @@
       eq('asisten Inggris', [cari('how do I change my password')[0]?.e.t, cari('rounding')[0]?.e.t], ['Login, lupa/ganti password, email verifikasi', 'Aturan pembulatan']);
       await setBahasa('zh');
       eq('Cina', [tr('Simpan'), tr('18 Desember 2026')], ['保存', '2026年12月18日']);
+      eq('asisten: fitur hitungan baru', ['ukur ullage', 'air bebas', 'vcf minyak bumi', 'draft survey batu bara'].map((x) => cari(x)[0]?.e.t),
+        ['Mengukur ullage (ruang kosong)', 'Mengurangi air di dasar tangki', 'Menghitung minyak bumi (VCF dan BSW)', 'Menghitung draft survey (curah padat)']);
       eq('asisten Cina', cari('怎么取样')[0]?.e.t, 'Cara sampling yang representatif');
       await setBahasa(semula);
     }

@@ -66,7 +66,7 @@ export function bukaRincianTunda(judul = 'Data Belum Sinkron') {
 
 /** Hanya bila dialog bawaan browser tidak bisa dibuka. terpasang = aplikasinya sudah ada di perangkat ini. */
 export function bukaPetunjukPasang(terpasang = false) {
-  const kepala = (ket) => `<div class="lk-hero"><img src="icons/icon-192.png" alt=""><div><b>SMARTS</b><span>${ket}</span></div></div>`;
+  const kepala = (ket) => `<div class="lk-hero"><img src="icons/logo.svg" alt=""><div><b>SMARTS</b><span>${ket}</span></div></div>`;
   if (terpasang) {
     sheet({
       title: 'Sudah Terpasang',

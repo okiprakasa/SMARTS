@@ -24,6 +24,12 @@ Status: `periksa` (belum pasti masalah), `contoh dulu` (gambar rancangannya perl
 | T5 | performa | `latihan-bahasa.js` (27 KB gzip) ikut terunduh di awal walau Latihan belum dibuka. Cari apa yang memuatnya, dan pastikan Latihan tetap jalan saat offline. | 3 − 1 − 1 = 1 | selesai |
 | T6 | performa | `app.js` 69 KB dan `app.css` 34 KB gzip adalah berkas terbesar. Cari bagian yang bisa dimuat saat dibuka, seperti `fitur-*.js` lain. | 3 − 2 − 3 = −2 | selesai |
 | T7 | tampilan | Ada 27 ukuran huruf berbeda, termasuk 12,5; 13; 13,5; 14; dan 14,5 px yang hampir sama. Satukan bertahap. | 3 − 2 − 2 = −1 | selesai |
+| T17 | tampilan | Tiga tombol di atas Hitung terpotong di HP 360 px, tombol ketiga tidak terbaca. | 3 − 1 − 1 = 1 | PR |
+| T18 | tampilan | Kontras teks peringatan 3,88 : 1 (sasaran 4,5 : 1), dan tombol ubah profil 38 px. | 3 − 1 − 1 = 1 | PR |
+| T19 | performa | Laporan dengan 600 sounding (CPU ÷4): 847 ms dan 31.445 elemen, karena semua kartu digambar sekaligus. | 4 − 1 − 1 = 2 | PR |
+| T20 | performa | Ikon PNG 33 KB terunduh dua kali di awal, padahal versi SVG 1,5 KB sudah ada. | 3 − 1 − 1 = 1 | PR |
+| T21 | bahasa | Asisten menjawab ullage "belum didukung" padahal sudah ada, dan istilah di Draft Survey belum dijelaskan di tempatnya. | 4 − 1 − 1 = 2 | PR |
+| T22 | lainnya | Keluar akun menghapus draft survey tanpa peringatan, dan Hapus Semua Data tidak menghapusnya. | 5 − 1 − 1 = 3 | PR |
 
 ## Ditolak
 

@@ -719,6 +719,46 @@ await uji('Draft survey: isi, hitung, simpan, cetak PDF, dan ikut cadangan', asy
   await lembar(pg).locator('[data-close]').first().click();
 });
 
+await uji('Laporan dengan banyak data: digambar bertahap, lengkap saat digulir, dan tidak kembali ke awal saat digambar ulang', async () => {
+  await pg.evaluate(async () => {
+    const { db, loadAll, S, go } = window.__app;
+    const s = S.sounding.find((x) => x.input.objek !== 'kapal');
+    for (let i = 0; i < 100; i++) await db.putLokal('sounding', { ...s, id: `banyak${i}`, noTangki: `BANYAK-${i}`, waktu: '2020-01-01T08:00' });
+    await loadAll(); S.dataTab = 'sounding'; S.q = 'BANYAK'; await go('data');
+  });
+  const kartu = pg.locator('#list > .item');
+  pastikan(await kartu.count() < 100, 'semua kartu digambar sekaligus');
+  await pg.waitForFunction(() => { window.scrollTo(0, document.body.scrollHeight); return document.querySelectorAll('#list > .item').length === 100; });
+  pastikan(await pg.locator('.ujung-daftar').count() === 0, 'penanda ujung tertinggal');
+  await pg.locator('#q').evaluate((e) => e.dispatchEvent(new Event('input', { bubbles: true })));
+  pastikan(await kartu.count() === 100, 'daftar menciut saat digambar ulang');
+  await pg.evaluate(async () => { const { db, loadAll, S, go } = window.__app; for (let i = 0; i < 100; i++) await db.delLokal('sounding', `banyak${i}`); await loadAll(); S.q = ''; await go('data'); });
+});
+
+await uji('Data berisi tanda HTML tampil sebagai teks di daftar, tabel laptop, dan draft survey', async () => {
+  const X = '<b class=sisip>x</b>';
+  await pg.evaluate(async (t) => {
+    const { db, loadAll, S, go } = window.__app;
+    const s = S.sounding.find((x) => x.input.objek !== 'kapal');
+    await db.put('sounding', { ...s, id: 'sisip', noTangki: t, lokasi: t, catatan: t, perusahaan: { ...s.perusahaan, nama: t, alamat: t }, pegawai: { ...s.pegawai, nama: t }, penggunaJasa: { nama: t, jabatan: t } });
+    await db.kvSet('draftSurvey', [{ id: 'd', namaKapal: t, barang: t, lokasi: t, arah: 'muat', kapal: { lbp: t }, awal: { waktu: t, disp: t }, akhir: { waktu: t }, dibuat: 1 }]);
+    await loadAll(); await go('data');
+  }, X);
+  const bersih = async (di) => { await pg.getByText(X).first().waitFor(); pastikan(!(await pg.locator('.sisip').count()), `markup dari data dijalankan di ${di}`); };
+  await bersih('daftar');
+  await pg.setViewportSize({ width: 1366, height: 768 });
+  await pg.locator('.dt-baris[data-id=sisip]').click();
+  await bersih('tabel laptop');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+  await pg.locator('#btnDraft').click();
+  await bersih('daftar draft survey');
+  await lembar(pg).locator('[data-buka]').click();
+  pastikan(!(await pg.locator('.sisip').count()), 'markup dari data dijalankan di formulir draft survey');
+  await lembar(pg).locator('[data-close]').first().click();
+  await pg.evaluate(async () => { const { db, loadAll } = window.__app; await db.del('sounding', 'sisip'); await db.kvDel('draftSurvey'); localStorage.removeItem('drafSurvei'); await loadAll(); });
+});
+
 await uji('Laptop: menu samping, tabel, panel rincian, dan pintasan keyboard', async () => {
   await pg.setViewportSize({ width: 1366, height: 768 });
   await pg.reload();

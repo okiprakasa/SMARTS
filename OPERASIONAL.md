@@ -12,7 +12,8 @@ Perbarui tabel ini setiap kali ada yang dikerjakan.
 | Pencadangan Firestore terjadwal | Aktif sejak 22 Desember 2026: mingguan (Minggu), disimpan 14 hari. Cadangan pertama dijadwalkan Minggu, 27 Desember 2026 |
 | Cloud Functions v3.19.0 | Terpasang 22 Desember 2026, termasuk `laporGalat` |
 | Latihan pemulihan | **Belum pernah** |
-| Admin cadangan GitHub, Firebase, dan Gmail | **Belum ditunjuk** |
+| Admin cadangan GitHub, Firebase, dan Gmail | Dikelola sendiri oleh pengembang (keputusan 22 Desember 2026) |
+| Pengaman akun pengembang (bagian 4) | **Belum diperiksa** |
 | App Check wajib | Belum; masa pantau sejak 21 Desember 2026 (lihat KEAMANAN.md) |
 
 ## 1. Pencadangan server
@@ -101,9 +102,20 @@ Galat tak terduga di aplikasi dikirim ke fungsi `laporGalat`: jenis galat, letak
 - Yang **tidak** tertangkap: galat sebelum masuk akun, galat yang sudah ditangani dengan pesan di layar, galat jaringan Firebase, dan aplikasi yang gagal dimuat sama sekali.
 - Galat di server: Google Cloud Console › Logs Explorer, tingkat *Error*.
 
-## 4. Admin cadangan
+## 4. Pengaman akun dan admin cadangan
 
-Tujuannya: layanan tetap bisa dirawat bila pengembang berhalangan. Pilih satu orang tepercaya, lalu:
+SMARTS dikelola sendiri oleh pengembang. Selama pengembang berhalangan, aplikasi tetap berjalan, tetapi tidak ada yang bisa memperbaiki bug,
+mengurus tagihan, atau memulihkan data. Karena itu, jaga agar akun pengelola tidak terkunci. Periksa setiap 6 bulan, lalu catat tanggalnya di tabel Status:
+
+- [ ] Gmail pemilik Firebase dan `smarts.noreply@gmail.com`: nomor HP dan email pemulihan masih aktif.
+- [ ] GitHub: kode pemulihan sudah diunduh (Settings › Password and authentication).
+- [ ] Kode cadangan 2 langkah ketiga akun disimpan di luar HP (dicetak atau di pengelola password), jangan di repo ini.
+- [ ] Google Cloud Billing: kartu masih berlaku dan budget alert terpasang.
+
+### Bila nanti menunjuk admin cadangan
+
+Pertimbangkan lagi bila SMARTS dipakai banyak kantor. Admin cadangan bisa membuka data pengguna, jadi **perbarui dulu Kebijakan Privasi**
+(bagian "Siapa yang dapat mengakses" di `js/kebijakan.js`). Pilih satu orang tepercaya, lalu:
 
 1. **GitHub**: repo › Settings › Collaborators › tambahkan akunnya. Repo milik akun pribadi tidak punya peran admin kedua, jadi atur juga
    github.com › Settings › Account › **Successor settings**.

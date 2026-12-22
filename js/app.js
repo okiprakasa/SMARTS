@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.26.1';
+export const APP_VERSION = '3.27.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -167,8 +167,8 @@ export const umum = () => !!S.akun?.umum;
 export const KV_UMUM = 'akunUmum'; // jenis akun terakhir, untuk membuka aplikasi saat offline
 
 export async function loadAll() {
-  for (const s of STORES) S[s] = umum() && s !== 'kantor' ? [] : await db.all(s);
-  S.draft = (await db.kvGet(KV_DRAFT_SURVEY)) || [];
+  await pindahkanDraftLama();
+  for (const s of STORES) S[s] = umum() && !['kantor', 'draft'].includes(s) ? [] : await db.all(s); // draft survey akun Umum hanya di perangkat
   S.pinBa = (!umum() && await db.kvGet('pinBa')) || null;
   S.bio = (!umum() && await db.kvGet('biometrik')) || null; // sidik jari / Face ID di perangkat ini
   S.kantor = gabungKantor(S.kantor);
@@ -684,8 +684,17 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-is
 // ================================================================== HITUNG
 export const CALC_KEY = 'calcDraft';
 /** Draft survey (fitur-draft.js): daftar tersimpan di kv, isian yang belum disimpan di localStorage. */
-export const KV_DRAFT_SURVEY = 'draftSurvey';
-export const simpanDaftarDraft = async (daftar) => { await db.kvSet(KV_DRAFT_SURVEY, daftar); S.draft = daftar; };
+const KV_DRAFT_LAMA = 'draftSurvey';
+/** Sebelum v3.27.0 semua draft survey ada di satu kunci kv: dipindahkan sekali ke koleksi 'draft' agar ikut tersinkron. */
+async function pindahkanDraftLama() {
+  const lama = await db.kvGet(KV_DRAFT_LAMA);
+  if (!lama) return;
+  for (const d of lama) if (d?.id && !(await db.get('draft', d.id))) await db.put('draft', d);
+  await db.kvDel(KV_DRAFT_LAMA);
+}
+/** Draft survey hanya ada di perangkat ini: tanpa akun, akun Umum, atau aturan server belum mengizinkannya. */
+export const draftLokal = () => !sync.aktif() || umum() || sync.draftDitolak();
+export const catatanDraft = () => (draftLokal() ? '<p class="tiny muted ds-simpan">Draft survey tersimpan di perangkat ini saja dan hilang bila Anda keluar dari akun. Cetak PDF-nya atau buat Cadangan Data dulu.</p>' : '');
 
 /** Dua jenis hitungan di menu Hitung, setara: cairan di tangki (renderHitung) dan curah padat di kapal (fitur-draft.js renderDraft). */
 const JENIS_HITUNG = { sounding: ['tank', 'Sounding', 'Cairan dalam tangki'], draft: ['kapal', 'Draft Survey', 'Curah padat di kapal'] };
@@ -2141,15 +2150,15 @@ const HARI_MS = 864e5;
 const KUNCI_INGAT = 'ingatTunda'; // { id: tingkat terakhir yang sudah diingatkan }
 const tingkatTunda = (t) => { const h = (Date.now() - t) / HARI_MS; return h >= 7 ? 7 : h >= 3 ? 3 : h >= 1 ? 1 : 0; };
 
-/** Sounding/laporan yang belum sampai ke server, dan laporan yang belum mendapat nomor BA: [{ id, t, label, nomor }]. */
+/** Sounding/draft survey/laporan yang belum sampai ke server, dan laporan yang belum mendapat nomor BA: [{ id, t, label, nomor }]. */
 export function dataTertunda() {
   if (!sync.aktif()) return [];
   const m = new Map();
-  for (const { store, id, t } of sync.belumTerkirim()) if (byId(S[store], id)) m.set(id, { id, t, store });
+  for (const { store, id, t } of sync.belumTerkirim()) if (byId(S[store], id) && !(store === 'draft' && draftLokal())) m.set(id, { id, t, store });
   for (const r of S.laporan.filter(nomorTertunda)) m.set(r.id, { id: r.id, store: 'laporan', nomor: true, t: Math.min(m.get(r.id)?.t || Infinity, r.createdAt || r.updatedAt || Date.now()) });
   return [...m.values()].sort((a, b) => a.t - b.t).map((x) => {
     const r = byId(S[x.store], x.id);
-    return { ...x, label: x.store === 'laporan' ? `${r.noBaPfp || `Laporan BA ${r.produk}`} · ${tglPanjang(r.tglBaPfp)}` : `Sounding tangki ${r.noTangki} · ${waktuPendek(r.waktu, r.tz)}` };
+    return { ...x, label: x.store === 'laporan' ? `${r.noBaPfp || `Laporan BA ${r.produk}`} · ${tglPanjang(r.tglBaPfp)}` : x.store === 'draft' ? `Draft survey ${r.namaKapal || '-'} · ${waktuPendek(r.akhir?.waktu || r.awal?.waktu, r.tz)}` : `Sounding tangki ${r.noTangki} · ${waktuPendek(r.waktu, r.tz)}` };
   });
 }
 function teksTunda(list) {
@@ -2177,7 +2186,6 @@ export function tandaiTunda(semua = dataTertunda()) {
     const tunda = ids.has(id) || nomor.has(id);
     el.classList.toggle('tunda', tunda);
     const t = $('.tunda-tanda', el);
-    if (!t) continue; // baris draft survey: tidak disinkronkan
     t.hidden = !tunda;
     if (tunda) $('span', t).textContent = ids.has(id) ? 'Belum sinkron ke server' : 'Belum sinkron: menunggu nomor BA dari server';
   }
@@ -2303,7 +2311,7 @@ export async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = nul
       if (rec) {
         const verifikasiLama = lama && lama !== kode ? [...(rec.verifikasiLama || []), lama] : rec.verifikasiLama;
         const baru = { ...rec, verifikasi: { kode, h, ...(hx ? { hx } : {}) }, ...(verifikasiLama ? { verifikasiLama } : {}) };
-        if (store === 'draft') await simpanDaftarDraft(S.draft.map((x) => (x.id === baru.id ? baru : x))); else await db.put(store, baru);
+        await db.put(store, baru);
         await loadAll();
         gambarUlangDaftar(); // kode lama yang dicoret langsung berganti kode baru di kartu, tanpa memuat ulang aplikasi
       }
@@ -2422,11 +2430,6 @@ export const pramuatBahasa = (el) => el?.addEventListener('pointerdown', (e) => 
 
 /** Ganti semua: isian lokal ikut diganti. Gabung: hanya mengisi yang belum ada di perangkat ini. */
 export async function pulihkanTambahan(json, ganti) {
-  // draft survey hanya ada di perangkat: digabung menurut id, dan yang bentuknya tidak dikenal dilewati
-  const survei = (Array.isArray(json?.draftSurvey) ? json.draftSurvey : []).filter((d) => d && /^[\w-]+$/.test(d.id) && d.kapal && d.awal && d.akhir);
-  const gantiSurvei = ganti && Array.isArray(json?.draftSurvey); // cadangan lama belum memuat draft survey: yang di perangkat dibiarkan
-  const ada = gantiSurvei ? [] : (await db.kvGet(KV_DRAFT_SURVEY)) || [];
-  if (survei.length || gantiSurvei) await db.kvSet(KV_DRAFT_SURVEY, [...ada, ...survei.filter((d) => !ada.some((x) => x.id === d.id))]);
   const lokal = json?.lokal && typeof json.lokal === 'object' ? json.lokal : {};
   const boleh = (k) => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'installTutup'].includes(k) || /^latihanTerbaik(-[a-z]+)?$/.test(k) || /^drafMaster:\w+:[\w-]+$/.test(k);
   for (const [k, v] of Object.entries(lokal)) {
@@ -2993,7 +2996,7 @@ export async function hapusDataLokal() {
   localStorage.removeItem(CALC_KEY);
   localStorage.removeItem(KUNCI_PERIKSA);
   localStorage.removeItem(KUNCI_DRAF_SURVEI);
-  await db.kvDel(KV_DRAFT_SURVEY);
+  await db.kvDel(KV_DRAFT_LAMA);
   sync.kosongkanCatatan();
   localStorage.removeItem(KUNCI_INGAT);
   await db.kvDel('pinBa');
@@ -3172,7 +3175,7 @@ function updateLencanaNet() {
   b.innerHTML = `${ikon}<span class="net-teks">${tr(teks)}</span>`;
   b.title = !online ? tr('Offline. Data tersimpan di perangkat dan dikirim otomatis saat online.')
     : S.tanpaServer ? tr(TEKS_TANPA_SERVER) : tunda ? tr('Online. Sedang mengirim perubahan ke server.')
-      : S.akun?.uid && sync.aktif() && !umum() ? tr('Online. Semua data sudah tersimpan di server.') : tr('Online. Tersambung ke internet.');
+      : S.akun?.uid && sync.aktif() && !umum() && !(S.draft?.length && draftLokal()) ? tr('Online. Semua data sudah tersimpan di server.') : tr('Online. Tersambung ke internet.');
   b.setAttribute('aria-label', b.title);
 }
 // unduhan peraturan (js/peraturan.js): browser HP sering diam saja, jadi beri tahu di mana berkasnya
@@ -3263,8 +3266,10 @@ async function bukaAkun() {
 export async function keluarAkun({ tanpaTanya = false } = {}) {
   if (S.tanpaServer && !(await cobaSambungLagi())
     && !(await confirmBox('Server sedang menolak sinkronisasi. Perubahan yang belum terkirim akan HILANG bila Anda keluar sekarang. Sebaiknya coba jaringan lain dulu.', { ok: 'Tetap keluar', danger: true }))) return;
-  // draft survey tidak ada di cloud: ditanyakan tersendiri, juga bila keluar tanpa pertanyaan biasa
-  const tersimpan = (await db.kvGet(KV_DRAFT_SURVEY)) || [];
+  // draft survey yang tidak ada di cloud ditanyakan tersendiri, juga bila keluar tanpa pertanyaan biasa
+  if (!draftLokal()) await sync.tungguTerkirim();
+  const belum = new Set(sync.belumTerkirim().filter((x) => x.store === 'draft').map((x) => x.id));
+  const tersimpan = (await db.all('draft')).filter((d) => draftLokal() || belum.has(d.id));
   let sisa = null;
   try { sisa = JSON.parse(localStorage.getItem(KUNCI_DRAF_SURVEI)); } catch { /* rusak */ }
   const nDraft = tersimpan.length + (sisa && !tersimpan.some((d) => d.id === sisa.id) ? 1 : 0); // termasuk isian yang belum disimpan
@@ -3503,7 +3508,7 @@ function tangkapGalat(e) {
 window.addEventListener('error', (e) => tangkapGalat(e.error));
 window.addEventListener('unhandledrejection', (e) => tangkapGalat(e.reason));
 
-if (sync.aktif()) setPencatat((...a) => { sync.catatPerubahan(...a); renderPengingat(); });
+if (sync.aktif()) setPencatat((...a) => { if (a[0] === 'draft' && umum()) return; sync.catatPerubahan(...a); renderPengingat(); });
 
 async function boot() {
   const t0 = Date.now();

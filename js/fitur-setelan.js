@@ -10,7 +10,7 @@ import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import { lupakanSalah } from './pin.js';
 import {
-  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KV_DRAFT_SURVEY, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihJenisHitung, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
+  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihJenisHitung, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
 } from './app.js';
 import { aturBiometrik, formGantiPassword, formPerangkat } from './fitur-akun.js';
 
@@ -28,7 +28,6 @@ export const kunciLokalCadangan = () => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'inst
 export async function buatCadangan() {
   const data = await db.exportAll();
   data.versi = 2;
-  data.draftSurvey = (await db.kvGet(KV_DRAFT_SURVEY)) || [];
   data.lokal = {};
   for (const k of kunciLokalCadangan()) { const v = localStorage.getItem(k); if (v !== null) data.lokal[k] = v; }
   data.bahasa = bahasa();
@@ -64,7 +63,7 @@ export function tanyaPulihkan({ json, jumlah }) {
     let pilih = null;
     sheet({
       title: 'Pulihkan Cadangan',
-      body: `<dl class="profil-info" style="margin:0 0 14px">${[['Dibuat', tgl || '-'], ['Sounding', jumlah.sounding], ['Laporan BA', jumlah.laporan], ['Tangki', jumlah.tangki], ['Perusahaan', jumlah.perusahaan]]
+      body: `<dl class="profil-info" style="margin:0 0 14px">${[['Dibuat', tgl || '-'], ['Sounding', jumlah.sounding], ['Draft Survey', jumlah.draft], ['Laporan BA', jumlah.laporan], ['Tangki', jumlah.tangki], ['Perusahaan', jumlah.perusahaan]]
     .map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
         <p class="small" style="margin:0 0 8px"><b>Gabungkan</b> menambah data yang belum ada. Data yang lebih baru di perangkat ini tidak tertimpa.</p>
         <p class="small" style="margin:0 0 8px"><b>Ganti semua</b> menghapus data di perangkat ini, lalu mengisinya dengan isi cadangan.</p>
@@ -274,7 +273,7 @@ export function renderSetelan() {
     <div class="card${kp}">
       <div class="card-title"><h2>Cadangan Data</h2></div>
       <p class="small muted" style="margin:0 0 10px">${S.akun?.email ? 'Data sudah tersimpan di cloud akun Anda. Cadangan berguna sebagai salinan tambahan.' : 'Data hanya tersimpan di perangkat ini. Buat cadangan secara berkala, atau untuk memindahkan data ke HP lain.'}</p>
-      <details class="catatan" style="margin:0 0 10px"><summary>Isi cadangan</summary><p>Sounding, laporan BA, data master, setelan, isian yang belum disimpan, centang Daftar Periksa, dan nilai Latihan. PIN tidak ikut demi keamanan.</p></details>
+      <details class="catatan" style="margin:0 0 10px"><summary>Isi cadangan</summary><p>Sounding, draft survey, laporan BA, data master, setelan, isian yang belum disimpan, centang Daftar Periksa, dan nilai Latihan. PIN tidak ikut demi keamanan.</p></details>
       <div class="grid g2">
         <button class="btn secondary" id="btnBackup">${I.download} Cadangkan</button>
         <label class="btn ghost" for="fileRestore">${I.upload} Pulihkan</label>
@@ -398,13 +397,12 @@ export function renderSetelan() {
   updateStatusSinkron();
   if (!$('#btnWipe')) return;
   $('#btnWipe').onclick = async () => {
-    if (!(await confirmBox('Hapus semua data dari perangkat ini?', { ok: 'Hapus Semua', danger: true, title: 'Hapus Semua Data', ikon: I.trash, akibat: [['bahaya', 'Sounding, laporan, Data Master, dan setelan <b>HILANG</b> dan tidak bisa dikembalikan'], ['info', 'Buat cadangan dulu bila datanya masih diperlukan']] }))) return;
+    if (!(await confirmBox('Hapus semua data dari perangkat ini?', { ok: 'Hapus Semua', danger: true, title: 'Hapus Semua Data', ikon: I.trash, akibat: [['bahaya', 'Sounding, draft survey, laporan, Data Master, dan setelan <b>HILANG</b> dan tidak bisa dikembalikan'], ['info', 'Buat cadangan dulu bila datanya masih diperlukan']] }))) return;
     for (const s of STORES) await db.clear(s);
     await db.kvSet('settings', { ...DEFAULT_SETTINGS });
     await db.kvDel('pinBa');
     await db.kvDel(KV_IDENTITAS);
     lupakanSalah();
-    await db.kvDel(KV_DRAFT_SURVEY);
     localStorage.removeItem(KUNCI_DRAF_SURVEI);
     localStorage.removeItem(CALC_KEY);
     hapusSemuaDraf();

@@ -497,13 +497,13 @@ export async function batalkanNomor({ seri, n, alasan = '' }) {
 
 // ------------------------------------------------------------------ catatan data yang belum sampai ke server
 // Disimpan di perangkat (bukan hanya hitungan di memori) agar umur data yang tertunda tetap diketahui setelah
-// aplikasi ditutup. { 'store/id': [waktu pertama tertunda, _ubah terakhir] }; hanya sounding & laporan.
+// aplikasi ditutup. { 'store/id': [waktu pertama tertunda, _ubah terakhir] }; sounding, draft survey & laporan.
 const KUNCI_CATATAN = 'belumTerkirim';
 const bacaCatatan = () => { try { return JSON.parse(localStorage.getItem(KUNCI_CATATAN)) || {}; } catch { return {}; } };
 const tulisCatatan = (c) => { try { localStorage.setItem(KUNCI_CATATAN, JSON.stringify(c)); } catch { /* penuh */ } };
 /** Dipanggil setiap rekaman disimpan; ubah = 0 berarti rekaman dihapus (tidak perlu diingatkan lagi). */
 export function catatPerubahan(store, id, ubah) {
-  if (store !== 'sounding' && store !== 'laporan') return;
+  if (!['sounding', 'draft', 'laporan'].includes(store)) return;
   const c = bacaCatatan();
   const k = `${store}/${id}`;
   if (ubah) c[k] = [c[k]?.[0] || Date.now(), ubah]; else delete c[k];
@@ -520,12 +520,29 @@ function hapusCatatan(daftar) {
   if (berubah) tulisCatatan(c);
   return berubah;
 }
-export const kosongkanCatatan = () => { localStorage.removeItem(KUNCI_CATATAN); localStorage.removeItem(KUNCI_HAPUS); };
+export const kosongkanCatatan = () => { localStorage.removeItem(KUNCI_DRAFT_DITOLAK); localStorage.removeItem(KUNCI_CATATAN); localStorage.removeItem(KUNCI_HAPUS); };
 /** Rekaman yang belum sampai ke server: [{ store, id, t: waktu pertama tertunda }]. */
 export const belumTerkirim = () => Object.entries(bacaCatatan()).map(([k, [t]]) => {
   const i = k.indexOf('/');
   return { store: k.slice(0, i), id: k.slice(i + 1), t };
 });
+
+// Aturan Firestore yang terpasang belum mengenal koleksi draft (firestore.rules belum di-deploy): membaca boleh, menulis ditolak.
+// Draft survey tetap di perangkat, koleksi lain berjalan biasa. Dikirim lagi setiap kali sinkronisasi dimulai (rekonsiliasi di mulai()).
+let terapkanLagi = () => {};
+const KUNCI_DRAFT_DITOLAK = 'draftDitolak';
+export const draftDitolak = () => !!localStorage.getItem(KUNCI_DRAFT_DITOLAK);
+function catatDraftDitolak(ya) {
+  if (ya === draftDitolak()) return;
+  if (ya) localStorage.setItem(KUNCI_DRAFT_DITOLAK, '1'); else localStorage.removeItem(KUNCI_DRAFT_DITOLAK);
+  terapkanLagi();
+}
+/** Beri kesempatan perubahan terakhir sampai ke server. */
+export async function tungguTerkirim(ms = 5000) {
+  if (!fb || !tertunda || !navigator.onLine) return;
+  await Promise.race([fb.F.waitForPendingWrites(fb.fs).catch(() => {}), jeda(ms)]);
+  await jeda(100); // catatan "belum terkirim" dihapus sesaat setelah server menjawab
+}
 
 // Penghapusan selama server menolak (tanpaServer): dikirim saat tersambung lagi. { 'store/id': waktu dihapus }
 const KUNCI_HAPUS = 'hapusTertunda';
@@ -555,7 +572,8 @@ function lacak(p) {
 }
 const kirim = (store, rec) => {
   const p = fb.F.setDoc(refStore(store, rec.id), { j: JSON.stringify(rec), u: rec._ubah, h: false });
-  p.then(() => { if (hapusCatatan([[store, rec.id, rec._ubah]])) onStatus(); }, () => {});
+  p.then(() => { if (hapusCatatan([[store, rec.id, rec._ubah]])) onStatus(); if (store === 'draft') catatDraftDitolak(false); },
+    (e) => { if (store === 'draft' && e?.code === 'permission-denied') catatDraftDitolak(true); });
   lacak(p);
 };
 const kirimHapus = (store, id, u) => lacak(fb.F.setDoc(refStore(store, id), { j: null, u, h: true }));
@@ -634,6 +652,7 @@ export function mulai(uid, h) {
   modeLokal = false;
   uidAktif = uid;
   onStatus = h.status || (() => {});
+  terapkanLagi = h.terapkan;
   const pegawai = emailDinas(pengguna()?.email);
   const koleksi = pegawai ? STORES : [];
   if (pegawai) setKaitSinkron({ put: kirim, del: kirimHapus });

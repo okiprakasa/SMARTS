@@ -299,6 +299,44 @@ await uji('ditolak bukan karena App Check: layar Akses ditolak tetap tampil', as
   await b.locator('#f-density').waitFor(); // aplikasi benar-benar sudah terbuka
 });
 
+const ATURAN_LAMA = aturan.replace("'draft', ", '');
+await uji('aturan server lama: draft survey tetap di perangkat, sounding tetap tersinkron, lalu terkirim setelah aturan dipasang', async () => {
+  pastikan(ATURAN_LAMA !== aturan, 'uji perlu disesuaikan: koleksi draft tidak ditemukan di aturan');
+  await pasangAturan(ATURAN_LAMA);
+  await a.evaluate(async () => { // bentuk penyimpanan sebelum v3.27.0
+    const { db } = await import('/js/db.js');
+    const k = { waktu: '2026-12-20T08:00' };
+    await db.kvSet('draftSurvey', [{ id: 'ds1', namaKapal: 'MV Uji Sinkron', barang: 'Bungkil', arah: 'muat', kapal: { lbp: '100' }, awal: k, akhir: k, dibuat: 1 }]);
+  });
+  await a.reload();
+  await a.locator('#tabbar button[data-tab=data]').click();
+  await a.locator('main [data-t=draft]').first().click();
+  await a.getByText('MV Uji Sinkron').first().waitFor();
+  await a.getByText('Draft survey tersimpan di perangkat ini saja').first().waitFor();
+  pastikan(!(await a.getByText('Akses ditolak').count()) && !(await a.getByText('Aturan Database Belum Sesuai').count()), 'aplikasi terkunci karena koleksi draft ditolak');
+  await a.evaluate(async () => { const { db } = await import('/js/db.js'); const [s] = await db.all('sounding'); await db.put('sounding', { ...s, noTangki: 'R17-D' }); });
+  await sampai(async () => JSON.stringify(await isiKoleksi(`users/${uid}/sounding`)).includes('R17-D'), 'sounding ikut tertahan');
+  pastikan(!(await isiKoleksi(`users/${uid}/draft`)).length, 'draft terkirim padahal ditolak');
+  await a.evaluate(() => { import('/js/app.js').then((m) => m.keluarAkun({ tanpaTanya: true })); });
+  await lembar(a).getByText('draft survey hanya tersimpan di perangkat ini').waitFor();
+  await lembar(a).locator('[data-close], [data-batal]').first().click();
+  await pasangAturan(aturan);
+  await a.reload();
+  await sampai(async () => JSON.stringify(await isiKoleksi(`users/${uid}/draft`)).includes('MV Uji Sinkron'), 'draft tidak terkirim setelah aturan dipasang');
+});
+
+await uji('draft survey: sampai ke perangkat B, tanpa catatan perangkat ini saja, penghapusan ikut', async () => {
+  await b.reload();
+  await b.locator('#tabbar button[data-tab=data]').click();
+  await b.locator('main [data-t=draft]').first().click();
+  await b.getByText('MV Uji Sinkron').first().waitFor();
+  pastikan(!(await b.getByText('Draft survey tersimpan di perangkat ini saja').count()), 'catatan lama masih tampil');
+  if (process.env.SIMPAN_LAYAR) await b.screenshot({ path: `${process.env.SIMPAN_LAYAR}/draft-sinkron.png` });
+  await a.locator('#f-density').waitFor();
+  await a.evaluate(async () => { const { db } = await import('/js/db.js'); await db.del('draft', 'ds1'); });
+  await b.getByText('MV Uji Sinkron').first().waitFor({ state: 'detached' });
+});
+
 await uji('keluar: data hilang dari perangkat, tetap ada di server', async () => {
   await b.evaluate(async () => { const m = await import('/js/app.js'); m.keluarAkun({ tanpaTanya: true }); }).catch(() => {});
   await b.locator('#aEmail').waitFor();

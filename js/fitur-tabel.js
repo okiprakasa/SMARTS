@@ -3,7 +3,7 @@
 import { esc, fmt, fmtRaw, isNum, kgm, parseLocal, waktuPendek } from './util.js';
 import { cariPasangan } from './bantuan.js';
 import { hasil, sah, waktuDraft } from './draft.js';
-import { $, $$, I, S, bukaLapForm, htmlKode, renderData, tandaiTunda } from './app.js';
+import { $, $$, I, S, bukaLapForm, catatanDraft, htmlKode, renderData, tandaiTunda } from './app.js';
 
 const urut = { sounding: { k: 'tgl', arah: -1 }, draft: { k: 'tgl', arah: -1 }, laporan: { k: 'tgl', arah: -1 } };
 const pilih = { sounding: null, draft: null, laporan: null };
@@ -37,7 +37,7 @@ const KOLOM = {
   },
   draft: {
     tgl: ['Tanggal', (d) => tgl(waktuDraft(d), true), waktuDraft],
-    kapal: ['Kapal', (d) => `<b data-tetap>${esc(d.namaKapal || '-')}</b><small data-tetap>${esc(d.perusahaan || d.lokasi || '-')}</small>`, (d) => d.namaKapal || ''],
+    kapal: ['Kapal', (d) => `<b data-tetap>${esc(d.namaKapal || '-')}</b><small data-tetap>${esc(d.perusahaan || d.lokasi || '-')}</small>${tunda}`, (d) => d.namaKapal || ''],
     barang: ['Barang', (d) => `<span data-tetap>${esc(d.barang || '-')}</span>`, (d) => d.barang || ''],
     arah: ['Kegiatan', kegiatan, kegiatan],
     massa: ['Massa (KGM)', (d) => { const v = muatan(d); return isNum(v) ? `<b>${kgm(v)}</b>` : '<span class="dt-st belum">Belum lengkap</span>'; }, (d) => nol(muatan(d)), 'n'],
@@ -89,7 +89,7 @@ function panelDraft(d) {
     <p class="dt-massa"><small>Berat muatan</small>${isNum(v) ? `<b data-tetap>${kgm(v)} <em>KGM</em></b>${htmlKode(d.verifikasi)}` : '<span>Belum lengkap</span>'}</p>
     ${fakta([['Kegiatan', kegiatan(d)], ['Lokasi', esc(d.lokasi || '')], ['Displacement awal', mt(r.awal.bersih)], ['Displacement akhir', mt(r.akhir.bersih)], ['Konstanta kapal', mt(r.konstanta)]])}
     ${isNum(v) ? `<button type="button" class="btn" data-a="pdfD" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Draft Survey'}</button>` : ubah('', 'Lanjutkan Mengisi')}
-    ${kaki({ id }, 'D', isNum(v))}<p class="tiny muted">Draft survey tersimpan di perangkat ini saja dan hilang bila Anda keluar dari akun. Cetak PDF-nya atau buat Cadangan Data dulu.</p>`;
+    ${kaki({ id }, 'D', isNum(v))}${catatanDraft()}`;
 }
 const PANEL = { sounding: panelSounding, draft: panelDraft, laporan: panelLaporan };
 const NAMA = { sounding: 'Sounding', draft: 'Draft Survey', laporan: 'Laporan BA' };

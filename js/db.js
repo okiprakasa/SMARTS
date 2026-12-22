@@ -2,8 +2,8 @@
 // Bila login Firebase aktif, setiap perubahan juga dikirim ke cloud lewat kait sinkronisasi.
 
 const DB_NAME = 'sounding-calculator';
-const DB_VER = 1;
-export const STORES = ['kantor', 'pegawai', 'perusahaan', 'penggunaJasa', 'tangki', 'sounding', 'laporan'];
+const DB_VER = 2; // 2: draft survey menjadi koleksi sendiri (sebelumnya satu daftar di kv 'draftSurvey')
+export const STORES = ['kantor', 'pegawai', 'perusahaan', 'penggunaJasa', 'tangki', 'sounding', 'draft', 'laporan'];
 
 let dbp = null;
 function open() {
@@ -52,6 +52,9 @@ async function tx(store, mode, fn) {
 /** Baris data yang layak disimpan. id dipakai di atribut HTML: jangan terima id berisi markup dari file yang diutak-atik. */
 const barisSah = (row) => !!row && typeof row === 'object' && !Array.isArray(row) && typeof row.id === 'string' && !!row.id && !/[<>"'&\s]/.test(row.id);
 
+/** Draft survey di file cadangan; sebelum v3.27.0 ditulis terpisah di json.draftSurvey. null = cadangan lama yang belum memuatnya. */
+const draftCadangan = (json) => [json.data.draft, json.draftSurvey].find(Array.isArray) || null;
+
 /**
  * Periksa file cadangan SEBELUM ada data yang disentuh. Melempar galat bila bukan cadangan SMARTS atau tidak berisi data.
  * Resolve { data: { store: [baris] }, jumlah: { store: n }, total, dilewati }.
@@ -61,8 +64,8 @@ export function periksaCadangan(json) {
   const data = {}; const jumlah = {};
   let total = 0; let dilewati = 0;
   for (const s of STORES) {
-    const semua = Array.isArray(json.data[s]) ? json.data[s] : [];
-    data[s] = semua.filter(barisSah);
+    const semua = (s === 'draft' ? draftCadangan(json) : Array.isArray(json.data[s]) && json.data[s]) || [];
+    data[s] = semua.filter((r) => barisSah(r) && (s !== 'draft' || (r.kapal && r.awal && r.akhir)));
     dilewati += semua.length - data[s].length;
     jumlah[s] = data[s].length;
     total += data[s].length;
@@ -142,7 +145,7 @@ export const db = {
       t.onerror = () => rej(t.error);
       t.onabort = () => rej(t.error || new Error('Penyimpanan dibatalkan'));
       try {
-        if (replace) for (const s of STORES) t.objectStore(s).clear();
+        if (replace) for (const s of STORES) if (s !== 'draft' || draftCadangan(json)) t.objectStore(s).clear(); // cadangan tanpa draft survey: yang di perangkat dibiarkan
         for (const [s, rec] of tulis) t.objectStore(s).put(rec);
         if (setelan) t.objectStore('kv').put(setelan, 'settings');
       } catch (e) { rej(e); try { t.abort(); } catch { /* sudah berakhir */ } }

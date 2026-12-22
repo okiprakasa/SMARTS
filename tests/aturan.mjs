@@ -31,6 +31,7 @@ function nomor(d, n, uid = 'ani', email = 'ani@kemenkeu.go.id', { tanpaTerbit = 
 const ya = assertSucceeds; const tidak = assertFails;
 const kasus = [
   ['pemilik menulis & membaca soundingnya', async () => { await ya(setDoc(doc(ani, 'users/ani/sounding/s1'), isi())); await ya(getDoc(doc(ani, 'users/ani/sounding/s1'))); }],
+  ['draft survey: pemilik boleh, pegawai lain dan akun Umum ditolak', async () => { await ya(setDoc(doc(ani, 'users/ani/draft/d1'), isi())); await ya(getDocs(collection(ani, 'users/ani/draft'))); await tidak(getDoc(doc(budi, 'users/ani/draft/d1'))); await tidak(setDoc(doc(umum, 'users/umum/draft/d1'), isi())); }],
   ['pegawai lain tidak bisa membaca/menulis data orang', async () => { await tidak(getDoc(doc(budi, 'users/ani/sounding/s1'))); await tidak(setDoc(doc(budi, 'users/ani/sounding/s1'), isi())); await tidak(getDocs(collection(budi, 'users/ani/sounding'))); }],
   ['tamu dan email belum terverifikasi ditolak', async () => { await tidak(getDoc(doc(tamu, 'users/ani/sounding/s1'))); await tidak(getDoc(doc(belum, 'users/ani/sounding/s1'))); }],
   ['akun Umum: setelan boleh, sounding ditolak', async () => { await ya(setDoc(doc(umum, 'users/umum/meta/setelan'), isi())); await tidak(setDoc(doc(umum, 'users/umum/sounding/s1'), isi())); }],

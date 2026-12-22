@@ -46,7 +46,7 @@ service cloud.firestore {
       allow read: if diizinkan() && request.auth.uid == uid && (koleksi == 'meta' || pegawai());
       allow create, update: if diizinkan() && request.auth.uid == uid && (koleksi == 'meta' || pegawai())
         && idSah(koleksi, id)
-        && koleksi in ['kantor', 'pegawai', 'perusahaan', 'penggunaJasa', 'tangki', 'sounding', 'laporan', 'meta']
+        && koleksi in ['kantor', 'pegawai', 'perusahaan', 'penggunaJasa', 'tangki', 'sounding', 'draft', 'laporan', 'meta']
         && request.resource.data.keys().hasOnly(['j', 'u', 'h'])
         && request.resource.data.u is number
         && (request.resource.data.get('j', null) == null || (request.resource.data.j is string

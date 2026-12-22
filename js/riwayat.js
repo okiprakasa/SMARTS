@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.27.0', tgl: '2026-12-23', poin: [
+    "Draft survey kini tersimpan di akun Dinas dan muncul di semua perangkat Anda, seperti sounding. Yang sudah ada di perangkat ini ikut dikirim otomatis.",
+    "Draft survey yang belum sampai ke server diberi tanda di menu Laporan. Peringatan saat keluar hanya muncul bila masih ada yang belum terkirim.",
+    "Kebijakan Privasi diperbarui: draft survey termasuk data yang disimpan di server, sehingga persetujuan diminta sekali lagi.",
+  ] },
   { v: '3.26.1', tgl: '2026-12-22', poin: [
     "Logo diganti lagi: empat seperempat lingkaran yang membentuk huruf S.",
   ] },

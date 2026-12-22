@@ -1,12 +1,13 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Draft survey curah padat: halaman hitung (menu Hitung) dan daftarnya (menu Laporan).
 // Rumus dan bentuk datanya di draft.js, PDF di reports-draft.js.
-// Tersimpan di perangkat ini (kv 'draftSurvey') dan ikut Cadangan Data; belum disinkronkan ke server.
+// Tersimpan di koleksi 'draft' dan disinkronkan ke akun Pegawai seperti sounding; akun Umum hanya di perangkat (app.js draftLokal).
+import { db } from './db.js';
 import { esc, fmt, isNum, kgm, nowLocalIso, parseNum, tglPanjang, uid, waktuPendek } from './util.js';
 import { pasangPembacaAngka } from './angka.js';
 import { BACAAN, HIDRO, KAPAL, PENGURANG, SARAT, angka, hasil, hitungSarat, jsonDraft, keliru, ribuan, sah, waktuDraft } from './draft.js';
 import {
-  $, $$, I, KUNCI_DRAF_SURVEI, S, animasiMasuk, batalkanDokumen, bilahMode, byId, cocokCari, confirmBox, dalamTgl, go, htmlCatatanKeliru, htmlJenisHitung, htmlKode, infoSaring, kantorProfil, kartuBertahap,
-  laptop, lencanaTgl, main, pasangJenisHitung, pilihJenisHitung, pilihSeg, profil, renderInstallBanner, renderPengingat, salinKode, sekali, setTopbar, sheet, siapkanVerifikasi, simpanDaftarDraft, tabel, tampilkanPdf,
+  $, $$, I, KUNCI_DRAF_SURVEI, S, animasiMasuk, batalkanDokumen, bilahMode, byId, catatanDraft, cocokCari, confirmBox, dalamTgl, go, htmlCatatanKeliru, htmlJenisHitung, htmlKode, infoSaring, kantorProfil, kartuBertahap,
+  laptop, lencanaTgl, main, pasangJenisHitung, pilihJenisHitung, pilihSeg, profil, renderInstallBanner, renderPengingat, salinKode, sekali, setTopbar, sheet, siapkanVerifikasi, tabel, tampilkanPdf,
   tandaiBilaBerubah, tempatHasil, toast, tulisTakKetemu, tzDefault, umum,
 } from './app.js';
 
@@ -191,7 +192,8 @@ const simpan = sekali(async () => {
   // kode cek bisa terbit dari daftar selama isian ini terbuka: yang dipakai selalu yang tersimpan
   const rec = { ...D, petugas: p ? { nama: p.nama, nip: p.nip } : null, kantor: (p && kantorProfil()?.kantor) || '', verifikasi: lama?.verifikasi, verifikasiLama: lama?.verifikasiLama };
   await tandaiBilaBerubah(rec, jsonDraft(rec), 'Data draft survey diubah oleh petugas');
-  await simpanDaftarDraft([...S.draft.filter((x) => x.id !== rec.id), rec]);
+  await db.put('draft', rec);
+  S.draft = await db.all('draft');
   buangSisa(); D = null; tutup.clear();
   toast('Draft survey tersimpan', 'ok');
   if (umum()) { renderDraft(); bukaTersimpan(); return; }
@@ -215,11 +217,10 @@ async function bukaDiForm(d) {
 
 // ------------------------------------------------------------------ daftar (menu Laporan; akun Umum: lembar di menu Hitung)
 const urut = () => [...S.draft].sort((a, b) => String(waktuDraft(b)).localeCompare(String(waktuDraft(a))) || b.dibuat - a.dibuat);
-const CATATAN = '<p class="tiny muted ds-simpan">Draft survey tersimpan di perangkat ini saja dan hilang bila Anda keluar dari akun. Cetak PDF-nya atau buat Cadangan Data dulu.</p>';
 const BELUM = '<span class="badge badge-tunggu">Belum lengkap</span>';
 function kartu(d) {
   const r = hasil(d); const ok = sah(d, r); const id = esc(d.id);
-  return `<div class="item ds-item" data-id="${id}"><div class="tunda-tanda" hidden></div>
+  return `<div class="item ds-item" data-id="${id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
     <div class="item-head ada-tgl">${lencanaTgl(waktuDraft(d))}
       <div><div class="item-title" data-tetap>${esc(d.namaKapal || '-')}</div><div class="it-pt" data-tetap>${esc([d.barang, d.perusahaan].filter(Boolean).join(' · ') || '-')}</div></div>
       <div class="item-value">${ok ? `<span data-tetap>${kgm(r.muatan)} KGM</span>${htmlKode(d.verifikasi)}` : BELUM}</div></div>
@@ -238,12 +239,12 @@ export function daftarDraft(el, batas, tersaring) {
   if (!S.draft.length) el.innerHTML = kosong();
   else if (!list.length) tulisTakKetemu(el, tersaring);
   else if (laptop()) tabel(el, list, S.draft.length);
-  else kartuBertahap(el, CATATAN + infoSaring(list.length, S.draft.length, tersaring), list, kartu);
+  else kartuBertahap(el, catatanDraft() + infoSaring(list.length, S.draft.length, tersaring), list, kartu);
 }
 function bukaTersimpan() {
   sheet({
     title: 'Survei Tersimpan',
-    body: `${S.draft.length ? CATATAN : ''}${urut().map(kartu).join('') || kosong()}`,
+    body: `${S.draft.length ? catatanDraft() : ''}${urut().map(kartu).join('') || kosong()}`,
     onMount: (el, close) => el.addEventListener('click', (e) => aksi(e, close, () => { close(); bukaTersimpan(); })),
   });
 }
@@ -260,7 +261,8 @@ async function aksi(e, tutupLembar = () => {}, segarkan = () => go('data')) {
       const akibat = d.verifikasi?.kode ? [['bahaya', 'QR pada laporan yang sudah dicetak menjadi <b>DIBATALKAN</b>']] : [];
       if (!(await confirmBox('Hapus draft survey ini? Tidak bisa dikembalikan.', { ok: 'Hapus', danger: true, title: 'Hapus Draft Survey', ikon: I.trash, akibat, objek: [d.namaKapal || '-', waktuPendek(waktuDraft(d))] }))) return;
       batalkanDokumen(d, 'Data draft survey dihapus oleh petugas');
-      await simpanDaftarDraft(S.draft.filter((x) => x.id !== d.id));
+      await db.del('draft', d.id);
+      S.draft = await db.all('draft');
       if (bacaSisa()?.id === d.id) buangSisa();
       if (D?.id === d.id) D = null;
       toast('Data dihapus'); segarkan();

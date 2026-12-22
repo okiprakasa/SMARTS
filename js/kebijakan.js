@@ -4,8 +4,8 @@
 // Setiap butir diterjemahkan lewat kamus.js (salin teks butir apa adanya ke kamus bila diubah).
 // Isinya harus sesuai kenyataan: bila data yang disimpan atau dibagikan berubah, perbarui PRIVASI.
 
-export const VERSI_KEBIJAKAN = '2026-12-22.2';
-const BERLAKU = '22 Desember 2026';
+export const VERSI_KEBIJAKAN = '2026-12-23';
+const BERLAKU = '23 Desember 2026';
 export const EMAIL_PENGEMBANG = 'smarts.noreply@gmail.com';
 /** Tujuan Masukan & Lapor Bug (kotak masuk aplikasi; dibaca pengembang). */
 export const EMAIL_MASUKAN = 'smarts.noreply@gmail.com';
@@ -27,7 +27,7 @@ export const KETENTUAN = [
 
 export const PRIVASI = [
   '<b>Pengelola data.</b> Pengembang, Oki Matra Prakasa, bukan DJBC, adalah pengendali data pribadi yang disimpan di server SMARTS (data akun dan data yang Anda sinkronkan), karena pengembang yang menentukan tujuan dan cara pemrosesannya (UU 27/2022 tentang Pelindungan Data Pribadi, Pasal 1 angka 4). Kebenaran data dan hak untuk memasukkannya, termasuk data orang lain, menjadi tanggung jawab Anda.',
-  '<b>Data yang disimpan.</b> Email akun; nama, NIP, golongan, jabatan, dan kantor; data petugas lain, saksi, perusahaan, tangki, sounding, dan laporan yang Anda isi; daftar perangkat (nama browser dan sistem operasi, waktu masuk, terakhir dibuka); versi dan waktu persetujuan kebijakan; serta isi Masukan &amp; Lapor Bug yang Anda kirim, beserta foto, info teknis perangkat, dan catatan galat (tanpa isi data) bila Anda melampirkannya. Bila aplikasi mengalami galat, jenis galat, letaknya di kode, dan versi aplikasi dikirim otomatis dan disimpan tanpa nama maupun akun; jumlah kiriman per akun dicatat terpisah hanya untuk membatasi penyalahgunaan.',
+  '<b>Data yang disimpan.</b> Email akun; nama, NIP, golongan, jabatan, dan kantor; data petugas lain, saksi, perusahaan, tangki, sounding, draft survey, dan laporan yang Anda isi; daftar perangkat (nama browser dan sistem operasi, waktu masuk, terakhir dibuka); versi dan waktu persetujuan kebijakan; serta isi Masukan &amp; Lapor Bug yang Anda kirim, beserta foto, info teknis perangkat, dan catatan galat (tanpa isi data) bila Anda melampirkannya. Bila aplikasi mengalami galat, jenis galat, letaknya di kode, dan versi aplikasi dikirim otomatis dan disimpan tanpa nama maupun akun; jumlah kiriman per akun dicatat terpisah hanya untuk membatasi penyalahgunaan.',
   '<b>Tujuan dan dasar.</b> Data dipakai untuk menjalankan akun, menghitung, menyusun dan memverifikasi dokumen, memberi nomor BA, menyinkronkan perangkat, dan menjaga keamanan. Dasarnya persetujuan Anda dan pelaksanaan layanan yang Anda minta (UU 27/2022 Pasal 20 ayat (2)).',
   '<b>Password, PIN, dan biometrik.</b> Password dikelola Firebase Authentication milik Google dan tidak dapat dilihat pengembang. Bila masuk dengan Google, yang diterima hanya data dasar akun Google Anda, termasuk nama dan email. PIN disimpan sebagai sidik kriptografis, bukan angka aslinya. Sidik jari dan wajah diperiksa HP Anda dan tidak pernah dikirim ke SMARTS.',
   '<b>Tempat penyimpanan.</b> Data disimpan di perangkat Anda dan di Google Firebase sebagai penyedia layanan. Sebagian pemrosesan oleh Google dapat berlangsung di luar Indonesia dengan perlindungan menurut ketentuan Google dan UU 27/2022 Pasal 56.',

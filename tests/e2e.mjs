@@ -882,7 +882,7 @@ await uji('Data berisi tanda HTML tampil sebagai teks di daftar, tabel laptop, d
   pastikan(!(await pg.locator('.sisip').count()), 'markup dari data dijalankan di formulir draft survey');
   await pg.locator('#dsBatal').click();
   await pg.locator('[data-jenis=sounding]').click();
-  await pg.evaluate(async () => { const { db, loadAll } = window.__app; await db.del('sounding', 'sisip'); await db.kvDel('draftSurvey'); localStorage.removeItem('drafSurvei'); await loadAll(); });
+  await pg.evaluate(async () => { const { db, loadAll } = window.__app; await db.del('sounding', 'sisip'); await db.del('draft', 'd'); localStorage.removeItem('drafSurvei'); await loadAll(); });
 });
 
 await uji('Laptop: menu samping, tabel, panel rincian, dan pintasan keyboard', async () => {

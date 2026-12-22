@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.27.0': [
+    "Draft surveys are now saved to your work account and appear on all your devices, like soundings. Those already on this device are sent automatically.",
+    "Draft surveys that have not reached the server are marked in the Reports menu. The sign-out warning only appears if some have not been sent.",
+    "The Privacy Policy has been updated: draft surveys are among the data stored on the server, so your consent is requested once more.",
+  ],
   '3.26.1': [
     "The logo has changed again: four quarter circles forming the letter S.",
   ],

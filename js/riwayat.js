@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.18.1', tgl: '2026-12-22', poin: [
+    "Sinkronisasi: perubahan atau penghapusan data tidak lagi hilang bila jam di salah satu perangkat terlalu maju.",
+  ] },
   { v: '3.18.0', tgl: '2026-12-22', poin: [
     "Laporan › Laporan BA: tombol Rekap baru menampilkan jumlah barang per bulan, per tangki atau per perusahaan, dan bisa diekspor ke Excel. Rekap dihitung dari Laporan BA menurut tanggal BA-PFP.",
   ] },

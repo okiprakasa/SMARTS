@@ -2,7 +2,7 @@
 //
 // Prinsip: aplikasi tetap membaca/menulis IndexedDB lokal (cepat & offline). Saat pengguna masuk,
 // setiap perubahan lokal dikirim ke Firestore, dan perubahan dari perangkat lain diterapkan ke lokal.
-// Konflik diselesaikan "yang terakhir diubah menang" memakai _ubah (milidetik).
+// Konflik diselesaikan "yang terakhir diubah menang" memakai _ubah (milidetik, selalu naik per rekaman: waktuUbah di db.js).
 //
 // Struktur Firestore:  users/{uid}/{store}/{id}  = { j: JSON rekaman | null, u: _ubah, h: true bila dihapus }
 //                      users/{uid}/meta/setelan  = { j: JSON setelan bersama, u: waktu ubah }
@@ -537,7 +537,7 @@ let modeLokal = false;
 export function tanpaServer() {
   berhenti();
   modeLokal = true;
-  setKaitSinkron({ put: (store, rec) => ubahHapus(`${store}/${rec.id}`, 0), del: (store, id) => ubahHapus(`${store}/${id}`, Date.now()) });
+  setKaitSinkron({ put: (store, rec) => ubahHapus(`${store}/${rec.id}`, 0), del: (store, id, u) => ubahHapus(`${store}/${id}`, u) });
   onStatus();
 }
 
@@ -555,7 +555,7 @@ const kirim = (store, rec) => {
   p.then(() => { if (hapusCatatan([[store, rec.id, rec._ubah]])) onStatus(); }, () => {});
   lacak(p);
 };
-const kirimHapus = (store, id) => lacak(fb.F.setDoc(refStore(store, id), { j: null, u: Date.now(), h: true }));
+const kirimHapus = (store, id, u) => lacak(fb.F.setDoc(refStore(store, id), { j: null, u, h: true }));
 
 export function kirimSetelan(settings) {
   if (!uidAktif || !fb) return;

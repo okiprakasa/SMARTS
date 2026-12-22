@@ -78,6 +78,12 @@ export function setKaitSinkron(k) { kait = k; }
 let pencatat = null;
 export function setPencatat(fn) { pencatat = fn; }
 
+/**
+ * Waktu ubah untuk versi baru: selalu lebih besar dari versi sebelumnya. Tanpa ini, versi dari perangkat yang jamnya
+ * terlalu maju terus menang dan perubahan sesudahnya hilang tanpa pemberitahuan.
+ */
+export const waktuUbah = (...sebelum) => Math.max(Date.now(), ...sebelum.map((u) => (Number(u) || 0) + 1));
+
 export const db = {
   all: (store) => tx(store, 'readonly', (s) => s.getAll()),
   get: (store, id) => tx(store, 'readonly', (s) => s.get(id)),
@@ -86,16 +92,17 @@ export const db = {
    * sentuh=false untuk data bawaan (kantor awal) agar tidak menimpa data di cloud.
    */
   async put(store, obj, { sentuh = true } = {}) {
-    const rec = sentuh ? { ...obj, _ubah: Date.now() } : { _ubah: 0, ...obj };
+    const rec = sentuh ? { ...obj, _ubah: waktuUbah(obj._ubah, (await db.get(store, obj.id))?._ubah) } : { _ubah: 0, ...obj };
     await tx(store, 'readwrite', (s) => { s.put(rec); });
     if (rec._ubah > 0) pencatat?.(store, rec.id, rec._ubah);
     if (kait && rec._ubah > 0) kait.put(store, rec);
     return rec;
   },
   async del(store, id) {
+    const u = waktuUbah((await db.get(store, id))?._ubah);
     await tx(store, 'readwrite', (s) => { s.delete(id); });
     pencatat?.(store, id, 0);
-    if (kait) kait.del(store, id);
+    if (kait) kait.del(store, id, u);
   },
   /** Tulis/hapus lokal saja — dipakai saat menerima perubahan dari cloud. */
   putLokal: (store, rec) => tx(store, 'readwrite', (s) => { s.put(rec); }),
@@ -120,13 +127,12 @@ export const db = {
   async importAll(json, { replace = false } = {}) {
     const { data } = periksaCadangan(json);
     const ada = {};
-    if (!replace) for (const s of STORES) ada[s] = new Map((await db.all(s)).map((r) => [r.id, r._ubah || 0]));
-    const kini = Date.now();
+    for (const s of STORES) ada[s] = new Map((await db.all(s)).map((r) => [r.id, r._ubah || 0]));
     const tulis = [];
     for (const s of STORES) {
       for (const row of data[s]) {
         if (!replace && ada[s].has(row.id) && ada[s].get(row.id) >= (Number(row._ubah) || 0)) continue;
-        tulis.push([s, { ...row, _ubah: kini }]);
+        tulis.push([s, { ...row, _ubah: waktuUbah(ada[s].get(row.id)) }]);
       }
     }
     const setelan = replace && json.settings && typeof json.settings === 'object' && !Array.isArray(json.settings) ? json.settings : null;

@@ -353,6 +353,13 @@
       const tolak = async (fn) => { try { await fn(); return 'diterima'; } catch (e) { return e.message; } };
       for (const s of ['tangki', 'sounding']) await db.clear(s);
       await db.put('tangki', { id: 'uji1', nomor: 'BARU' });
+      await db.putLokal('tangki', { id: 'maju', _ubah: Date.now() + 864e5 }); // dari perangkat yang jamnya maju sehari
+      const maju = (await db.get('tangki', 'maju'))._ubah;
+      eq('waktu ubah selalu naik walau versi sebelumnya dari jam yang maju', (await db.put('tangki', { id: 'maju' }))._ubah, maju + 1);
+      await db.importAll(file({ tangki: [{ id: 'maju', _ubah: 5 }] }), { replace: true });
+      eq('cadangan: ganti semua tetap lebih baru dari versi sebelumnya', (await db.get('tangki', 'maju'))._ubah, maju + 2);
+      await db.clear('tangki');
+      await db.put('tangki', { id: 'uji1', nomor: 'BARU' });
       const n = await db.importAll(file({ tangki: [{ id: 'uji1', nomor: 'LAMA', _ubah: 5 }, { id: 'uji2', nomor: 'T2', _ubah: 5 }, { id: '<b>', nomor: 'x' }] }));
       eq('cadangan: gabung hanya menulis yang belum ada', [n, (await db.get('tangki', 'uji1')).nomor, (await db.get('tangki', 'uji2')).nomor], [1, 'BARU', 'T2']);
       eq('cadangan: id berisi markup dilewati', periksaCadangan(file({ tangki: [{ id: '<b>' }, { id: 'a' }] })).dilewati, 1);

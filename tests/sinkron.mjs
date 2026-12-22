@@ -162,6 +162,27 @@ await uji('perubahan di perangkat B sampai ke A tanpa memuat ulang', async () =>
   await a.getByText('R17-B').first().waitFor();
 });
 
+await uji('jam perangkat A maju sehari: koreksi dan penghapusan di B tetap sampai ke A', async () => {
+  await a.evaluate(async () => {
+    const asli = Date.now; const { db } = await import('/js/db.js');
+    Date.now = () => asli() + 864e5;
+    try {
+      const [s] = await db.all('sounding');
+      await db.put('sounding', { ...s, noTangki: 'R17-MAJU' });
+      await db.put('penggunaJasa', { id: 'uji-jam', nama: 'Uji Jam' });
+    } finally { Date.now = asli; }
+  });
+  const isi = (pg) => pg.evaluate(async () => { const { db } = await import('/js/db.js'); return [(await db.all('sounding'))[0].noTangki, !!await db.get('penggunaJasa', 'uji-jam')].join(); });
+  await sampai(async () => await isi(b) === 'R17-MAJU,true', 'perubahan A tidak sampai ke B');
+  await b.evaluate(async () => {
+    const { db } = await import('/js/db.js');
+    const [s] = await db.all('sounding');
+    await db.put('sounding', { ...s, noTangki: 'R17-B' });
+    await db.del('penggunaJasa', 'uji-jam');
+  });
+  await sampai(async () => await isi(a) === 'R17-B,false', 'koreksi atau penghapusan di B diabaikan A');
+});
+
 await uji('Kunci otomatis: PIN dibatalkan = pilihan tidak bergeser, PIN benar = berubah', async () => {
   await a.locator('#tabbar button[data-tab=setelan]').click();
   const aktif = () => a.locator('#segKunci .active').getAttribute('data-v');

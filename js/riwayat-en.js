@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.18.1': [
+    "Sync: changes and deletions are no longer lost when the clock on one of your devices is set too far ahead.",
+  ],
   '3.18.0': [
     "Reports › BA Reports: the new Recap button shows the quantity of goods per month, by tank or by company, and can be exported to Excel. The recap is calculated from BA Reports by BA-PFP date.",
   ],

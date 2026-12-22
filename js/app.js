@@ -1,5 +1,5 @@
 // SMARTS (Sounding Mobile Apps Report & Sampling) PWA — antarmuka utama.
-import { db, mintaPersisten, STORES, setPencatat } from './db.js';
+import { db, mintaPersisten, STORES, setPencatat, waktuUbah } from './db.js';
 import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, gabungKantor, namaUnit } from './seed.js';
 import { svgTangki, panelTabel, tandaViz, catatanViz, catatanVizKapal } from './viz.js';
 import { pasangPembacaAngka } from './angka.js';
@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.18.0';
+export const APP_VERSION = '3.18.1';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -178,7 +178,7 @@ export async function kunciIdentitas(p) {
 }
 export async function saveSettings(patch) {
   const bersama = Object.keys(patch).some((k) => sync.KUNCI_SETELAN_SINKRON.includes(k));
-  S.settings = { ...S.settings, ...patch, ...(bersama ? { _ubahSinkron: Date.now() } : {}) };
+  S.settings = { ...S.settings, ...patch, ...(bersama ? { _ubahSinkron: waktuUbah(S.settings._ubahSinkron) } : {}) };
   await db.kvSet('settings', S.settings);
   if (bersama) sync.kirimSetelan(S.settings);
 }
@@ -2698,6 +2698,7 @@ async function cobaBiometrik(tombol, selesai) {
 /** Sakelar Setelan › PIN: daftarkan perangkat ini (lalu buktikan dengan PIN), atau matikan. */
 export async function simpanPin(pin) {
   const rec = await buatPin(pin);
+  rec.u = waktuUbah(S.pinBa?.u);
   await db.kvSet('pinBa', rec);
   S.pinBa = rec;
   lupakanSalah();

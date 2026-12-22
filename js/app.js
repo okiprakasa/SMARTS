@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.21.0';
+export const APP_VERSION = '3.21.1';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -201,6 +201,9 @@ export function toast(msg, type = '', action) {
   const tutup = () => { if (el.classList.contains('pergi')) return; el.classList.add('pergi'); setTimeout(() => el.remove(), 220); };
   el.querySelector('.toast-x').onclick = tutup;
   if (action) el.querySelector('[data-aksi]').onclick = () => { tutup(); action.fn(); };
+  // pemberitahuan biasa saling menggantikan agar tidak menumpuk; galat dan yang punya tombol tetap tinggal
+  $$('#toast-root .toast.biasa').forEach((x) => x.remove());
+  if (type !== 'err' && !action) el.classList.add('biasa');
   $('#toast-root').appendChild(el);
   // lama tampil mengikuti panjang teks (±15 huruf per detik); pesan galat & yang punya tombol lebih lama
   setTimeout(tutup, Math.min(12000, Math.max(action ? 8000 : type === 'err' ? 5000 : 2800, 1200 + String(msg).length * 65)));
@@ -693,7 +696,7 @@ function renderHitung() {
   main().innerHTML = `${editing ? bilahMode('edit', 'Mengedit sounding', `${editing.noTangki} · ${waktuPendek(editing.waktu, editing.tz)}`, '<button type="button" id="btnBatalEdit">Batal</button>')
     : c.contoh ? bilahMode('contoh', 'Data contoh', 'Bebas diubah, tidak bisa disimpan', '<button type="button" id="btnContohSelesai">Selesai</button>') : ''}
     <div id="installSlot"></div><div id="ingatSlot"></div>
-    ${!S.settings.panduanDilihat && !editing ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted petunjuk">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span><span class="small muted saat-ringkas">Halaman ini dibuat ringkas. Tampilkan petunjuk bila ingin penjelasan di setiap kolom, atau coba dulu dengan data contoh.</span>
+    ${!S.settings.panduanDilihat && !editing && !c.contoh ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted petunjuk">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span><span class="small muted saat-ringkas">Halaman ini dibuat ringkas. Tampilkan petunjuk bila ingin penjelasan di setiap kolom, atau coba dulu dengan data contoh.</span>
       <div class="pd-ajak-btn"><button class="btn sm saat-ringkas" data-petunjuk>Tampilkan Petunjuk</button><button class="btn sm ghost" id="btnPanduanAjak">Buka Panduan</button><button class="btn sm ghost" id="btnPanduanTutup">Nanti saja</button></div></div></div>` : ''}
     <div class="alat">
       <button type="button" class="btn sm ghost" id="btnPeriksa">${I.check} Daftar Periksa</button>
@@ -782,15 +785,13 @@ function renderHitung() {
     <div class="batas-otomatis"><i aria-hidden="true">${I.otomatis}</i><div><b>Dihitung otomatis</b><span>Hasil dari Langkah 1–4. Bagian ini tidak perlu diisi.</span></div></div>
 
     <div class="card k-mutu">
-      <div class="card-title"><h2><i class="ik">${I.doc}</i>Rincian Perhitungan</h2>
-        <button class="btn sm ghost" id="btnDetail" aria-expanded="${bukaIkut('detail')}">${bukaIkut('detail') ? 'Sembunyikan' : 'Tampilkan'}</button></div>
+      <div class="card-title kepala-lipat"><h2><i class="ik">${I.doc}</i><button type="button" id="btnDetail" aria-expanded="${bukaIkut('detail')}">Rincian Perhitungan</button></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div id="detailWrap" class="${bukaIkut('detail') ? '' : 'hidden'}"><table class="detail" id="detail"></table></div>
       <div id="alerts"></div>
     </div>
 
     <div class="card k-dokumen rincian-bulat">
-      <div class="card-title"><h2><i class="ik">${I.table}</i>Rincian Pembulatan</h2>
-        <button class="btn sm ghost" id="btnBulat" aria-expanded="${!!S.bulatBuka}">${S.bulatBuka ? 'Sembunyikan' : 'Tampilkan'}</button></div>
+      <div class="card-title kepala-lipat"><h2><i class="ik">${I.table}</i><button type="button" id="btnBulat" aria-expanded="${!!S.bulatBuka}">Rincian Pembulatan</button></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div id="bulatWrap" class="${S.bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="rincianBulat"></div>
         <p class="tiny muted" style="margin:10px 2px 0">Pilihan pembulatan diubah di Setelan › Aplikasi › Pembulatan. Contoh tiap pilihan juga ada di sana.</p></div>
     </div>
@@ -805,7 +806,7 @@ function renderHitung() {
   bar.setAttribute('aria-label', 'Hasil akhir');
   bar.innerHTML = `<div class="resultbar-inner">
       <div class="r-main" id="rMain"><div class="r-value num" id="rVal">0 KGM</div><div class="r-sub num" id="rSub">0,000 MT</div></div>
-      <button class="btn${umum() ? ' hidden' : ''}${S.editId ? ' ubah' : ''}" id="btnSimpan">${I.save}<span>${S.editId ? 'Simpan Perubahan' : 'Simpan'}</span></button></div>`;
+      <button class="btn${umum() || c.contoh ? ' hidden' : ''}${S.editId ? ' ubah' : ''}" id="btnSimpan">${I.save}<span>${S.editId ? 'Simpan Perubahan' : 'Simpan'}</span></button></div>`;
   document.body.appendChild(bar);
 
   // event
@@ -1009,7 +1010,7 @@ function aturBukaIkut() {
   const d = bukaIkut('detail');
   $('#detailWrap')?.classList.toggle('hidden', !d);
   const b = $('#btnDetail');
-  if (b) { b.textContent = d ? 'Sembunyikan' : 'Tampilkan'; b.setAttribute('aria-expanded', d); }
+  b?.setAttribute('aria-expanded', d);
   const k = $('#koefLipat');
   if (k && k.open !== bukaIkut('koef')) k.open = bukaIkut('koef');
   tulisTombolLipat();
@@ -1018,7 +1019,6 @@ function aturBukaIkut() {
 function aturBulat(buka) {
   S.bulatBuka = buka;
   $('#bulatWrap').classList.toggle('hidden', !buka);
-  $('#btnBulat').textContent = buka ? 'Sembunyikan' : 'Tampilkan';
   $('#btnBulat').setAttribute('aria-expanded', buka);
   if (buka) tulisRincianBulat();
   tulisTombolLipat();
@@ -1087,7 +1087,7 @@ function isiContoh() {
   S.calc = { ...newCalc({ metode: c.metode }), ...CONTOH, t: [...CONTOH.t], s: [...CONTOH.s], contoh: true, asli: adaIsi ? c : null };
   saveDraft();
   renderHitung();
-  toast(adaIsi ? 'Data contoh terisi. Isian Anda kembali setelah latihan selesai.' : 'Data contoh terisi. Hasilnya ada di bawah.', 'ok');
+  if (adaIsi) toast('Data contoh terisi. Isian Anda kembali setelah latihan selesai.', 'ok'); // selebihnya sudah dijelaskan bilah ungu
 }
 function selesaiContoh() {
   const { asli } = S.calc;
@@ -1104,7 +1104,7 @@ export function bukaBantuan(k) {
     title: b.j,
     body: `<div class="bantu-isi"><p>${b.apa}</p><h4>${b.h || 'Dari mana angkanya?'}</h4><p>${b.cari}</p>
       ${b.awas ? `<div class="alert warn">${I.warn}<span>${b.awas}</span></div>` : ''}</div>
-      ${htmlTerkait(k)}`,
+      ${htmlTerkait(k) && `<h4 class="terkait-judul">Istilah terkait</h4>${htmlTerkait(k)}`}`,
     foot: '<button class="btn" data-close>Mengerti</button>',
     onMount: (el) => { el.classList.add('sheet-bantu'); tandaiIstilah(el, '.bantu-isi'); }, // ikut tertutup oleh "Tutup semua" di pop-up istilah
   });
@@ -1117,13 +1117,14 @@ function bukaPeriksa() {
   const total = PERIKSA.reduce((n, [, l]) => n + l.length, 0);
   sheet({
     title: 'Daftar Periksa Lapangan',
-    body: `<p class="small muted" id="pkJml" style="margin:0 0 4px"></p>${PERIKSA.map(([judul, list]) => `<h4 class="pk-judul">${judul}</h4>
+    body: `<div class="pk-maju" aria-hidden="true"><i id="pkMaju"></i></div><p class="small muted" id="pkJml" style="margin:0 0 4px"></p>${PERIKSA.map(([judul, list]) => `<h4 class="pk-judul">${judul}</h4>
       ${list.map(([id, teks]) => `<label class="pk"><input type="checkbox" data-pk="${id}" ${cek[id] ? 'checked' : ''}><span>${teks}</span></label>`).join('')}`).join('')}`,
     foot: '<button class="btn ghost" id="pkUlang">Mulai ulang</button><button class="btn" data-close>Tutup</button>',
     onMount: (el) => {
       const tulis = () => {
         cek = Object.fromEntries($$('[data-pk]', el).filter((x) => x.checked).map((x) => [x.dataset.pk, 1]));
         try { localStorage.setItem(KUNCI_PERIKSA, JSON.stringify(cek)); } catch { /* penuh */ }
+        $('#pkMaju', el).style.width = `${(Object.keys(cek).length / total) * 100}%`;
         $('#pkJml', el).textContent = `${Object.keys(cek).length} dari ${total} selesai. Centang tersimpan di HP ini dan tidak ikut tercetak.`;
       };
       tulis();
@@ -1335,15 +1336,20 @@ function updateCalc() {
 
   const row = (l, v, f = '') => `<tr><td>${l}${f ? `<span class="formula">${f}</span>` : ''}</td><td>${v}</td></tr>`;
   const n = (v, d = 3, t = false) => (isNum(v) ? fmt(v, d, t) : '–');
-  $('#detail').innerHTML = [
-    row('Tinggi terkoreksi', isNum(r.tinggiTerkoreksiM) ? `${n(r.tinggiTerkoreksiM)} m` : '–', kapal ? 'tinggi rata-rata + koreksi trim/list' : 'tinggi rata-rata + tinggi meja'),
-    fraksi
-      ? row('Volume app', isNum(r.vApp) ? `${n(r.vApp, 3, true)} L` : '–', 'V tabel + V fraksi')
-      : row('Volume app', isNum(r.vApp) ? `${n(r.vApp, 3, true)} L` : '–', isNum(r.fraksiInterpolasi) ? `V1 + ${fmtRaw(r.fraksiInterpolasi)} × (V2 − V1)` : 'interpolasi'),
-    ...(kapal ? [] : [row('Faktor koreksi tangki', isNum(r.faktorKoreksi) ? fmtRaw(Number(r.faktorKoreksi.toPrecision(12))) : '–', `1 + (suhu − suhu kalibrasi) × koef. muai${isNum(S.settings.opts.desFaktor) ? `, ${S.settings.opts.desFaktor} desimal` : ''}`),
-    row('Volume obs', isNum(r.vObs) ? `${n(r.vObs, 3, true)} L` : '–', 'V app × faktor koreksi')]),
-    row('Volume', isNum(r.volumeKL) ? `${n(r.volumeKL)} KL` : '–', kapal ? 'V app ÷ 1.000' : 'V obs ÷ 1.000'),
-    row('Massa', isNum(r.massaMT) ? `${n(r.massaMT)} MT` : '–', 'Volume × density'),
+  // asal tiap hasil ditulis dengan angkanya; selama belum lengkap, dengan kata
+  const L = (v) => `${n(v, 3, true)} L`;
+  const f = isNum(r.faktorKoreksi) ? fmtRaw(Number(r.faktorKoreksi.toPrecision(12))) : '–';
+  const asal = (siap, angka, kata) => (siap ? `<span data-tetap>${angka}</span>` : kata);
+  const adaHasil = [r.tinggiTerkoreksiM, r.vApp, r.faktorKoreksi].some(isNum);
+  $('#detail').innerHTML = !adaHasil ? '<tr class="kosong"><td>Isi Langkah 1–4, perhitungannya muncul di sini.</td></tr>' : [
+    row('Tinggi terkoreksi', isNum(r.tinggiTerkoreksiM) ? `${n(r.tinggiTerkoreksiM)} m` : '–', !isNum(r.tinggiTerkoreksiM) ? (kapal ? 'tinggi rata-rata + koreksi trim/list' : 'tinggi rata-rata + tinggi meja')
+      : kapal ? `Cairan ${fmtRaw(r.tinggiRata)} mm, koreksi trim/list ${fmtRaw(vz.koreksi)} mm` : `Cairan ${fmtRaw(r.tinggiRata)} mm + meja ${fmtRaw(inp.tinggiMeja)} mm`),
+    row('Volume app', isNum(r.vApp) ? L(r.vApp) : '–', fraksi ? asal(isNum(r.vApp), `${L(inp.v1)} + ${L(r.vFraksi ?? 0)}`, 'V tabel + V fraksi')
+      : asal(isNum(r.vApp) && isNum(r.fraksiInterpolasi), `${fmtRaw(inp.v1)} + ${fmtRaw(r.fraksiInterpolasi)} × (${fmtRaw(inp.v2)} − ${fmtRaw(inp.v1)})`, 'interpolasi')),
+    ...(kapal ? [] : [row('Faktor koreksi tangki', f, asal(isNum(r.faktorKoreksi), `1 + (${fmtRaw(r.suhuRata)} − ${fmtRaw(inp.suhuKalibrasi)}) × ${fmtRaw(inp.muai)}`, '1 + (suhu cairan − suhu kalibrasi) × koefisien muai')),
+      row('Volume obs', isNum(r.vObs) ? L(r.vObs) : '–', asal(isNum(r.vObs), `${L(r.vApp)} × ${f}`, 'V app × faktor koreksi'))]),
+    row('Volume', isNum(r.volumeKL) ? `${n(r.volumeKL)} KL` : '–', asal(isNum(r.volumeKL), `${L(kapal ? r.vApp : r.vObs)} ÷ 1.000`, kapal ? 'V app ÷ 1.000' : 'V obs ÷ 1.000')),
+    row('Massa', isNum(r.massaMT) ? `${n(r.massaMT)} MT` : '–', asal(isNum(r.massaMT), `${n(r.volumeKL)} KL × ${fmtRaw(inp.density)}`, 'Volume × density')),
     `<tr class="total"><td>Hasil akhir</td><td>${isNum(r.kgm) ? `${fmt(r.kgm, 0)} KGM` : '–'}</td></tr>`,
   ].join('');
 
@@ -1620,7 +1626,7 @@ function renderIsiData() {
   $('#isiData').innerHTML = `
     ${draf?.lap ? `<div class="alert info draf-bar" style="margin:0 0 12px">${I.info}<span style="flex:1">Ada Laporan BA yang belum selesai diisi${draf.lap.noBaPfp ? ` (<b>${esc(draf.lap.noBaPfp)}</b>)` : ''}, terakhir diubah ${esc(new Date(draf.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}.</span>
       <button class="btn sm" id="btnDrafLanjut">Lanjutkan</button><button class="btn sm ghost" id="btnDrafBuang">Buang</button></div>` : ''}
-    <div class="cari-rekap"><input class="input search" id="q" type="search" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="Cari tangki, nomor BA, kode cek…" value="${esc(S.q)}">
+    <div class="cari-rekap"><input class="input search" id="q" type="search" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="${isS ? 'Cari tangki, nomor BA, kode cek…' : 'Cari BA atau tangki…'}" value="${esc(S.q)}">
       ${!isS && S.laporan.length ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button>` : ''}</div>
     ${(isS ? S.sounding : S.laporan).length ? htmlSaringTgl() : ''}
     <div id="list"></div>`;
@@ -1703,7 +1709,7 @@ function sisipContoh(el) {
   fitur('contoh').then((m) => { if (slot.isConnected) m.pasangContoh(slot, S.dataTab); }).catch((e) => console.warn('contoh', e));
 }
 // ------------------------------------------------------------------ saringan tanggal (Sounding & Laporan BA)
-const SARING = [['semua', 'Semua'], ['hari', 'Hari ini'], ['pekan', '7 hari'], ['bulan', 'Bulan ini'], ['rentang', 'Pilih tanggal']];
+const SARING = [['semua', 'Semua'], ['hari', 'Hari ini'], ['pekan', '7 hari'], ['bulan', 'Bulan ini'], ['rentang', 'Tanggal']];
 const dalamTgl = (iso, [dari, sampai]) => { const t = String(iso || '').slice(0, 10); return (!dari || t >= dari) && (!sampai || t <= sampai); };
 const htmlSaringTgl = () => `<div class="saring" id="saringTgl"><div class="saring-pil" role="group" aria-label="Saring menurut tanggal">
     ${SARING.map(([v, l]) => `<button type="button" class="chip" data-saring="${v}" aria-pressed="${S.saring.mode === v}">${v === 'rentang' ? I.kalender : ''}${l}</button>`).join('')}</div>

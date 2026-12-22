@@ -121,6 +121,7 @@ main.with-result { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 84px); }
 .card {
   background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
   padding: 16px; margin-bottom: 12px; border: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr); /* berlaku bila kartunya grid: isi tidak melewati tepi */
 }
 .card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .card-title :is(h2, h3) { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -2127,3 +2128,21 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 /* tombol dua baris agar angka hasilnya tetap utuh */
 .resultbar .btn.ubah { max-width: 118px; padding: 4px 12px; font-size: 14.5px; line-height: 1.2; white-space: normal; }
 .resultbar .btn.ubah .ic { display: none; }
+
+/* kartu rincian: seluruh kepala kartu bisa diketuk, tandanya sama dengan Langkah 1–4 */
+.kepala-lipat { position: relative; }
+.kepala-lipat button { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.kepala-lipat button::after { content: ''; position: absolute; inset: -10px -8px; border-radius: 12px; }
+.kepala-lipat button:focus-visible { outline: none; }
+.kepala-lipat button:focus-visible::after { outline: 2px solid var(--primary); }
+.kepala-lipat:has([aria-expanded="false"]) .lk-panah { transform: rotate(90deg); }
+.detail tr.kosong td { padding: 4px 2px 8px; border: 0; text-align: left; font-size: 14px; font-weight: 400; color: var(--muted); }
+.terkait-judul { margin: 14px 0 6px; font-size: 14px; }
+.pk-maju { height: 6px; margin: 2px 0 8px; border-radius: 3px; background: var(--input); overflow: hidden; }
+.pk-maju i { display: block; height: 100%; border-radius: 3px; background: var(--ok); transition: width .2s; }
+#detail td:last-child { width: 1%; padding-left: 10px; white-space: nowrap; }
+/* layar sempit: volume tabel 7 digit tetap terlihat utuh */
+:root.maks-350 :is(#f-v1, #f-v2, #f-vFraksi) { padding-left: 9px; padding-right: 24px; font-size: 16px; }
+:root.maks-350 :is(#wrapV1, #wrapV2, #wrapVf, .field):has(> .input-unit > :is(#f-v1, #f-v2, #f-vFraksi)) .unit { right: 8px; }
+:root.maks-350 .alat { flex-wrap: wrap; }
+#detail .formula { text-wrap: balance; }

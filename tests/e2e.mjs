@@ -366,7 +366,14 @@ await uji('Mode edit dan data contoh: bilah penanda tetap terlihat saat digulir,
   await pg.locator('#btnContoh').click();
   await pg.locator('.mode-bar.contoh').waitFor();
   await menempel('contoh');
+  pastikan(!(await pg.locator('#btnSimpan').isVisible()), 'tombol Simpan tampil di data contoh');
+  pastikan(await pg.locator('#detail').innerText().then((t) => t.includes('Cairan 12.346 mm + meja 200 mm') && t.includes('× 0,9046')), 'Rincian Perhitungan tidak memuat angka asalnya');
   await foto(pg, 'mode-contoh');
+  await pg.setViewportSize({ width: 340, height: 844 });
+  await pg.waitForTimeout(300);
+  const potong = await pg.evaluate(() => [...document.querySelectorAll('main input.input')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.id));
+  await pg.setViewportSize({ width: 390, height: 844 });
+  pastikan(!potong.length, `angka terpotong di layar 340 px: ${potong}`);
   await pg.locator('#btnContohSelesai').click();
   await pg.locator('.mode-bar').waitFor({ state: 'detached' });
 });

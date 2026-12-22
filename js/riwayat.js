@@ -5,6 +5,14 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.21.1', tgl: '2026-12-22', poin: [
+    "Kalkulator: Rincian Perhitungan menampilkan angka asal tiap hasil, sama dengan halaman Cek Kode. Rincian Perhitungan dan Pembulatan dibuka dengan mengetuk judulnya, seperti Langkah 1–4.",
+    "Data contoh: tombol Simpan disembunyikan karena data contoh memang tidak bisa disimpan.",
+    "Pemberitahuan tidak lagi menumpuk dan menutupi layar.",
+    "Laporan BA: tombolnya menjadi Simpan Perubahan saat mengedit, dan Jumlah Barang baru tampil setelah soundingnya dipilih.",
+    "Layar sempit: angka tabel kalibrasi 7 digit tidak lagi terpotong.",
+    "Daftar Periksa: ada garis kemajuan. Pilihan saringan tanggal kini muat di satu layar.",
+  ] },
   { v: '3.21.0', tgl: '2026-12-22', poin: [
     "Kalkulator dan Laporan BA: saat mengedit data atau memakai data contoh, ada bilah berwarna yang tetap terlihat walau digulir. Tombolnya menjadi Simpan Perubahan, dan Batal bertanya dulu bila ada yang sudah diubah.",
     "Cek Kode Dokumen: halaman hasil dirancang ulang. Setiap isian ditulis di bawah labelnya, dan perhitungan disusun berurutan lengkap dengan angka asalnya.",

@@ -105,8 +105,8 @@ export function renderPairs() {
       <div class="pair-result"><span>Hasil sounding<br><small class="muted">awal − akhir</small></span>${valid ? duaBaris(hasilMT) : '<b>–</b>'}</div>
       ${peringatan}</div>`;
   }).join('');
-  const tot = totalHasil(L.pairs.map((p) => hitungPair(p).hasilMT));
-  $('#lapTotal').innerHTML = `<span>Jumlah Barang</span>${duaBaris(tot)}`;
+  const hasil = L.pairs.map(hitungPair);
+  $('#lapTotal').innerHTML = `<span>Jumlah Barang</span>${hasil.some((x) => x.valid) ? duaBaris(totalHasil(hasil.map((x) => x.hasilMT))) : '<b>–</b>'}`;
   kunciOrang2();
 }
 
@@ -216,7 +216,7 @@ export function renderLapForm() {
     </form>
     <div class="btn-row" style="margin-bottom:12px">
       <button class="btn ghost" id="btnLapBatal">Batal</button>
-      <button class="btn" id="btnLapSimpan">${I.save} Simpan</button>
+      <button class="btn" id="btnLapSimpan">${I.save} ${L.id ? 'Simpan Perubahan' : 'Simpan'}</button>
     </div>`;
   renderPairs();
   hitungForm3d();

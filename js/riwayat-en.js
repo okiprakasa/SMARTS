@@ -1,6 +1,14 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.21.1': [
+    "Calculator: Calculation Details now shows the numbers behind each result, as on the Check Document Code page. Calculation and Rounding Details open by tapping their titles, like Steps 1–4.",
+    "Sample data: the Save button is hidden, because sample data cannot be saved.",
+    "Notifications no longer pile up and cover the screen.",
+    "BA Report: the button reads Save Changes while editing, and Quantity of Goods appears only after the soundings are chosen.",
+    "Narrow screens: 7-digit calibration table values are no longer cut off.",
+    "Checklist: a progress bar has been added. The date filter options now fit on one screen.",
+  ],
   '3.21.0': [
     "Calculator and BA Report: while editing data or using sample data, a coloured bar stays visible as you scroll. The button now reads Save Changes, and Cancel asks first if anything was changed.",
     "Check Document Code: the result page has been redesigned. Each entry sits below its label, and the calculation runs in order with the numbers it comes from.",

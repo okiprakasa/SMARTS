@@ -2,7 +2,20 @@
 
 Dijalankan lewat `/perbaiki-smarts [fokus]`. Baca `MUTU.md` dulu; batas di sana berlaku di setiap langkah.
 
-Fokus: `tampilan`, `performa`, `keamanan`, `bahasa` (kemudahan dipahami). Tanpa fokus, pakai yang paling lama tidak dikerjakan menurut "Catatan putaran" di `TEMUAN.md`.
+Fokus: `tampilan`, `performa`, `keamanan`, `bahasa` (kemudahan dipahami), dan `lainnya` (kesalahan, data hilang, alur). Tanpa fokus, pakai yang paling lama tidak dikerjakan menurut "Catatan putaran" di `TEMUAN.md`.
+
+Beberapa fokus sekaligus atau `semua`: kerjakan berurutan di satu branch, lalu satu kali uji lengkap, satu tinjauan, dan satu PR. Tiap fokus tetap diamati dan dicatat sendiri.
+
+## Hemat token
+
+Yang dihemat hanya bacaan dan keluaran yang berulang. Pengamatan, uji, tinjauan, dan persetujuan tidak dikurangi.
+
+- Ikuti "Mulai dari sini" di `CLAUDE.md`: cari dengan `grep`, buka hanya fungsinya, potong keluaran dengan `cut`.
+- Gabungkan perintah yang tidak saling bergantung dalam satu panggilan, dan jalankan uji bersamaan.
+- Keluaran uji disimpan ke berkas; tampilkan hanya yang gagal dan ringkasannya: `grep -hv "✓" berkas | cut -c1-400`.
+- Temuan `selesai` tidak perlu dibaca di awal. Sebelum mencatat temuan baru, cari kata kuncinya di seluruh `TEMUAN.md` supaya tidak berulang.
+- Kecilkan gambar ke ukuran layarnya dan gabungkan beberapa layar menjadi satu gambar. Bila ada yang meragukan, buka layar itu sendiri.
+- Selama mengerjakan, cukup jalankan uji yang terkait; uji lengkap tetap wajib di langkah 5. `HANYA=` hanya untuk uji yang berdiri sendiri, karena banyak uji di bagian `utama` bergantung pada uji sebelumnya.
 
 ## 1. Siapkan
 
@@ -10,7 +23,7 @@ Fokus: `tampilan`, `performa`, `keamanan`, `bahasa` (kemudahan dipahami). Tanpa 
 - Masih ada PR `perbaikan/…` yang terbuka: jangan membuat yang baru. Laporkan PR itu dan berhenti, atau lanjutkan bila pemilik memintanya.
 - PR yang ditutup tanpa digabung: pindahkan usulannya ke "Ditolak". Alasannya hanya diambil dari pemilik repo; bila tidak ada, tulis "alasan tidak disebutkan".
 - Bekerja di salinan terpisah supaya folder kerja pemilik tidak terganggu:
-  `git worktree add -b perbaikan/<tanggal>-<fokus> <folder sementara> origin/main`, lalu sambungkan `tests/node_modules` dengan symlink.
+  `git worktree add -b perbaikan/<tanggal>-<fokus> <folder sementara> origin/main`, lalu sambungkan `tests/node_modules` dengan symlink. Di sesi cloud, cukup branch baru dan `npm --prefix tests install`.
 
 ## 2. Amati
 
@@ -26,7 +39,7 @@ Tambahkan temuan ke `TEMUAN.md`, hanya yang benar-benar terlihat atau terukur, b
 
 Nilai = manfaat (1–5) − risiko (1–5) − besar pekerjaan (1–3). Bila sama, dahulukan yang dirasakan petugas setiap hari.
 
-Celah keamanan dicatat di `.claude/temuan-keamanan.md` pada folder kerja utama (tidak ikut ke GitHub) dan dilaporkan langsung ke pemilik. Jangan membuat PR-nya sebelum pemilik setuju, karena PR ikut terlihat publik.
+Celah keamanan dicatat di `.claude/temuan-keamanan.md` pada folder kerja utama (tidak ikut ke GitHub) dan dilaporkan langsung ke pemilik. Jangan membuat PR-nya sebelum pemilik setuju, karena PR ikut terlihat publik. Di sesi cloud berkas itu tidak tersimpan, jadi laporkan di percakapan saja.
 
 ## 4. Kerjakan
 
@@ -35,11 +48,13 @@ Celah keamanan dicatat di `.claude/temuan-keamanan.md` pada folder kerja utama (
 - Tidak ada pilihan pemilik dan tidak ada yang bernilai di atas 0: berhenti dan laporkan. Putaran tanpa perubahan adalah hasil yang sah.
 - Ikuti `CLAUDE.md`: kamus tiga bahasa, `ASSETS`, nomor versi, riwayat, dan tabel di README.
 - Perubahan perilaku disertai uji di `tests/e2e.mjs`.
+- Kolom isian atau data baru: periksa nasibnya saat disimpan lalu mengisi lagi, disalin, diedit, berganti tangki atau pilihan, memakai data contoh, dicadangkan dan dipulihkan, serta keluar akun. Isian yang terbawa keliru pernah membuat angka salah (T23).
+- Tulisan pada tombol dan judul: periksa di 320 dan 360 px dalam tiga bahasa.
 
 ## 5. Periksa
 
 - Jalankan semua uji di `CLAUDE.md`, lalu ukur lagi sebagai "sesudah". Ada ukuran yang memburuk melewati sasaran: perbaiki atau batalkan.
-- Minta satu subagen yang tidak ikut menulis kode untuk meninjau diff terhadap `MUTU.md` dan `CLAUDE.md`: adakah kesalahan, batas yang dilanggar, uji yang dilonggarkan? Bila subagen tidak tersedia, pakai `/code-review` dan sebutkan itu di laporan.
+- Minta satu subagen yang tidak ikut menulis kode untuk meninjau diff terhadap `MUTU.md` dan `CLAUDE.md`: adakah kesalahan, batas yang dilanggar, uji yang dilonggarkan? Beri dia perintah diff, daftar berkas yang berubah, dan ringkasan maksudnya; minta membaca kode di sekitar perubahan dan yang memakainya, bukan seluruh repo; laporan paling banyak 10 temuan beserta skenarionya. Pastikan sendiri temuannya sebelum memperbaiki. Bila subagen tidak tersedia, pakai `/code-review` dan sebutkan itu di laporan.
 - Tidak lolos setelah dua kali diperbaiki: batalkan temuan itu dan catat sebabnya.
 
 ## 6. Ajukan

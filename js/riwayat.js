@@ -12,7 +12,7 @@ export const RIWAYAT = [
     "Setelan: ada kotak cari untuk menemukan menu dan setelan di seluruh aplikasi.",
     "Hitung: density terakhir tangki yang dipilih ditawarkan, sehingga cukup satu ketukan bila barangnya sama.",
     "Daftar akun: password cukup diketik satu kali, dan email dinas otomatis dipilihkan sebagai akun Dinas. Sapaan yang menutupi layar dihapus.",
-    "Survei singkat satu pertanyaan muncul di Laporan, paling sering sekali dalam 90 hari dan boleh dilewati.",
+    "Survei singkat satu pertanyaan muncul di Laporan, paling sering sekali dalam 90 hari di perangkat yang sama, dan boleh dilewati.",
   ] },
   { v: '3.22.1', tgl: '2026-12-22', poin: [
     "Masukan & Lapor Bug: pengirim mendapat email terima kasih sebagai tanda terima, paling banyak satu kali sehari.",

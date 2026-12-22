@@ -8,7 +8,7 @@ export const RIWAYAT_EN = {
     "Settings: a search box finds menus and settings across the app.",
     "Calculate: the last density of the chosen tank is offered, so one tap is enough when the goods are the same.",
     "Sign up: type the password only once, and official emails are set to a Dinas account automatically. The greeting that covered the screen is gone.",
-    "A one-question survey appears in Reports, at most once every 90 days, and can be skipped.",
+    "A one-question survey appears in Reports, at most once every 90 days on the same device, and can be skipped.",
   ],
   '3.22.1': [
     "Feedback & Bug Report: senders receive a thank-you email as confirmation, at most once a day.",

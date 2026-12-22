@@ -2185,4 +2185,5 @@ export const KAMUS = [
   ["Setelan › Akun", "Settings › Account", "设置 › 账号"],
   ["Setelan › Aplikasi", "Settings › App", "设置 › 应用"],
   ["Setelan › Info", "Settings › Info", "设置 › 信息"],
+  ["Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.", "The menu could not be opened. Check your connection and try again.", "无法打开菜单，请检查网络后重试。"],
 ];

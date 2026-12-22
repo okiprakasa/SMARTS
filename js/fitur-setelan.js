@@ -116,14 +116,14 @@ const TUJUAN = [
   ['Latihan', 'Panduan', 'kuis soal belajar', () => { S.panduanTab = 'latihan'; go('panduan'); }],
   ['PIN Laporan BA', 'Setelan › Akun', 'ganti lupa kunci sidik jari', ['akun', 'btnPin'], true],
   ['Ganti password', 'Setelan › Akun', 'sandi kata kunci', ['akun', 'btnGantiPw']],
-  ['Perangkat &amp; sesi', 'Setelan › Akun', 'keluar hp lain login', ['akun', 'btnPerangkat']],
+  ['Perangkat & sesi', 'Setelan › Akun', 'keluar hp lain login', ['akun', 'btnPerangkat']],
   ['Hapus akun', 'Setelan › Akun', 'tutup akun permanen', ['akun', 'btnHapusAkun']],
   ['Tema', 'Setelan › Aplikasi', 'gelap terang tampilan warna', ['aplikasi', 'segTheme']],
   ['Bahasa', 'Setelan › Aplikasi', 'language english mandarin', ['aplikasi', 'segBahasa']],
   ['Pembulatan', 'Setelan › Aplikasi', 'desimal bulat tinggi suhu faktor', ['aplikasi', 'segDT']],
   ['Cadangan Data', 'Setelan › Aplikasi', 'backup pulihkan restore', ['aplikasi', 'btnBackup'], true],
   ['Pasang Aplikasi', 'Setelan › Aplikasi', 'install unduh layar utama offline', ['aplikasi', 'kartuPasang']],
-  ['Masukan &amp; Lapor Bug', 'Setelan › Info', 'saran kritik masalah kontak', ['info', 'btnMasukan']],
+  ['Masukan & Lapor Bug', 'Setelan › Info', 'saran kritik masalah kontak', ['info', 'btnMasukan']],
   ['Riwayat Pembaruan', 'Setelan › Info', 'versi baru update', ['info', 'btnRiwayat']],
   ['Peraturan Rujukan', 'Setelan › Info', 'per pmk hukum dasar', ['info', 'btnPeraturan']],
 ];
@@ -133,18 +133,20 @@ function pasangCari() {
   const inp = $('#cariSetelan');
   const hasil = $('#hasilSetelan');
   inp.oninput = () => {
+    S.qSetelan = inp.value;
     const kata = inp.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const cocok = kata.length ? TUJUAN.filter(([n, l, k, tuju, peg]) => !(peg && umum()) && (!Array.isArray(tuju) || $(`#${tuju[1]}`))
       && kata.every((x) => `${n} ${l} ${k} ${tr(n)}`.toLowerCase().includes(x))).slice(0, 6) : [];
-    hasil.innerHTML = !kata.length ? '' : cocok.length ? `<div class="card cari-hasil">${cocok.map((t) => `<button type="button" class="pd-link" data-i="${TUJUAN.indexOf(t)}"><span><b>${t[0]}</b><small>${t[1]}</small></span>${I.chevron}</button>`).join('')}</div>`
+    hasil.innerHTML = !kata.length ? '' : cocok.length ? `<div class="card cari-hasil">${cocok.map((t) => `<button type="button" class="pd-link" data-i="${TUJUAN.indexOf(t)}"><span><b>${esc(t[0])}</b><small>${t[1]}</small></span>${I.chevron}</button>`).join('')}</div>`
       : '<p class="small muted" style="margin:0 4px 12px">Tidak ditemukan. Coba kata lain.</p>';
   };
+  if (S.qSetelan) { inp.value = S.qSetelan; inp.oninput(); } // digambar ulang oleh sinkronisasi saat sedang mencari
   hasil.onclick = (e) => {
     const b = e.target.closest('[data-i]');
     if (!b) return;
     const tuju = TUJUAN[+b.dataset.i][3];
-    if (typeof tuju === 'function') { tuju(); return; }
-    inp.value = ''; hasil.innerHTML = '';
+    if (typeof tuju === 'function') { S.qSetelan = ''; tuju(); return; }
+    inp.value = ''; S.qSetelan = ''; hasil.innerHTML = '';
     if (S.setelanTab !== tuju[0]) $(`#segSetelan [data-g=${tuju[0]}]`).click();
     const el = $(`#${tuju[1]}`);
     el.scrollIntoView({ block: 'center' });
@@ -158,6 +160,7 @@ function pasangCari() {
 const barisSet = (id, ikon, label) => `<button type="button" class="baris-tombol" id="${id}"><i>${I[ikon]}</i><span>${label}</span>${I.chevron}</button>`;
 
 export function renderSetelan() {
+  const sedangCari = document.activeElement?.id === 'cariSetelan';
   setTopbar('Setelan', `Versi ${APP_VERSION} `);
   const st = S.settings;
   S.setelanTab ||= 'akun';
@@ -316,6 +319,7 @@ export function renderSetelan() {
     animasiMasuk($('.set-grup:not(.hidden)'), arah);
   };
   pasangCari();
+  if (sedangCari) $('#cariSetelan').focus({ preventScroll: true });
   $('#btnMasukan').onclick = () => bukaMasukan();
   $('#btnRiwayat').onclick = () => bukaRiwayat();
   $('#btnHapusAkun')?.addEventListener('click', () => formHapusAkun());

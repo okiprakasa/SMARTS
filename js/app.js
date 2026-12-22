@@ -745,7 +745,7 @@ function renderHitung() {
   const tangkiOpts = S.tangki.map((t) => opt(t.id, `${t.nomor} — ${byId(S.perusahaan, t.perusahaanId)?.nama || 'tanpa perusahaan'}`, c.tangkiId)).join('');
   const editing = S.editId ? byId(S.sounding, S.editId) : null;
   // density terakhir tangki ini ditawarkan, tidak diisikan sendiri: barangnya bisa sudah berganti
-  const densLalu = !kapal && !c.contoh && !editing && c.tangkiId && !String(c.density).trim() && S.sounding.filter((s) => s.noTangki === c.noTangki && s.input?.objek !== 'kapal' && isNum(s.input?.density))
+  const densLalu = !kapal && !c.contoh && !editing && c.tangkiId && !String(c.density).trim() && S.sounding.filter((s) => s.raw?.tangkiId === c.tangkiId && s.input?.objek !== 'kapal' && isNum(s.input?.density))
     .sort((a, b) => String(b.waktu).localeCompare(String(a.waktu)))[0];
   main().innerHTML = `${editing ? bilahMode('edit', 'Mengedit sounding', `${editing.noTangki} · ${waktuPendek(editing.waktu, editing.tz)}`, '<button type="button" id="btnBatalEdit">Batal</button>')
     : c.contoh ? bilahMode('contoh', 'Data contoh', 'Bebas diubah, tidak bisa disimpan', '<button type="button" id="btnContohSelesai">Selesai</button>') : ''}
@@ -819,7 +819,7 @@ function renderHitung() {
         <button type="button" role="radio" data-d="cairan"><b>Suhu cairan</b><span id="densSuhu" class="petunjuk"></span></button>
         <button type="button" role="radio" data-d="lab"><b>Suhu lain</b><span class="petunjuk">Misalnya 15 °C dari laboratorium</span></button>
       </div>
-      <div id="densCairan">${numField('Density pada suhu cairan', 'density', c.density, 'MT/KL', { ph: CONTOH.density, baca: true }).replace(tombolBantu('density'), '').replace('ada-bantu', '')}${densLalu ? `<button type="button" class="chip dens-terakhir" id="btnDensLalu"><span>Pakai density terakhir</span> <b data-tetap>${fmtRaw(densLalu.input.density)}</b> <span class="tiny muted" data-tetap>${esc(waktuPendek(densLalu.waktu).slice(0, 10))}</span></button>` : ''}</div>
+      <div id="densCairan">${numField('Density pada suhu cairan', 'density', c.density, 'MT/KL', { ph: CONTOH.density, baca: true }).replace(tombolBantu('density'), '').replace('ada-bantu', '')}${densLalu ? `<button type="button" class="chip dens-terakhir" id="btnDensLalu"><span>Pakai density terakhir</span> <b data-tetap>${fmtRaw(densLalu.input.density)}</b> <span class="tiny muted" data-tetap>${fmtRaw(densLalu.hasil?.suhuRata)} °C · ${esc(waktuPendek(densLalu.waktu).slice(0, 10))}</span></button>` : ''}</div>
       <div id="densLab">
         <div class="grid g2">
           ${numField('Density laboratorium', 'rhoLab', c.rhoLab, 'MT/KL', { ph: '0,9200' })}
@@ -1681,10 +1681,21 @@ export function renderData() {
   renderPengingat();
   aturPil();
 }
-/** Survei satu pertanyaan: setelah lima sounding, paling sering sekali dalam 90 hari, dan hanya saat bisa dikirim. */
-const perluSurvei = () => sync.aktif() && !!S.akun?.email && navigator.onLine && S.sounding.length >= 5 && Date.now() - (S.settings.surveiTerakhir || 0) > 90 * 864e5;
+/** Per akun di perangkat ini; tidak ikut terhapus saat Keluar, dan tidak berlaku untuk akun berikutnya. */
+export const kunciSurvei = () => `survei:${S.akun?.uid || ''}`;
+/**
+ * Survei satu pertanyaan: setelah lima sounding, paling sering sekali dalam 90 hari. Tiap akun mendapat giliran satu minggu yang
+ * berbeda-beda, agar jawabannya tidak datang bersamaan dan menghabiskan kuota harian Masukan & Lapor Bug di server.
+ */
+function perluSurvei() {
+  if (!sync.aktif() || !S.akun?.uid || !navigator.onLine || S.sounding.length < 5) return false;
+  if (Date.now() - (+localStorage.getItem(kunciSurvei()) || 0) < 90 * 864e5) return false;
+  const geser = [...S.akun.uid].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 9973, 7);
+  return (Math.floor(Date.now() / 864e5) + geser) % 90 < 7;
+}
 /** Isi di bawah pilihan Sounding / Laporan BA / Data Master. */
 function renderIsiData() {
+  $('#subtitle').textContent = ''; // diisi lagi oleh tabel Sounding di laptop
   if (S.dataTab === 'master') return renderMaster();
   const isS = S.dataTab === 'sounding';
   const draf = isS ? null : bacaDrafLap();

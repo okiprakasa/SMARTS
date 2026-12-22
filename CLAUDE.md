@@ -22,10 +22,14 @@ Jangan membuka `.claude/launch.json` untuk mencari cara uji; pakai perintah di b
 - Cloud Functions (`functions/`) dan `firestore.rules` tidak ikut tayang lewat push; perlu deploy Firebase sendiri. Sebutkan ke pengguna bila diubah.
 - Jebakan lain: README.md bagian "Aturan yang mudah terlewat".
 
+## Putaran perbaikan
+
+Ukuran mutu dan batasnya di `agen/MUTU.md`, langkahnya di `agen/PUTARAN.md`, daftar temuan di `agen/TEMUAN.md`. Angka mutu: `node tests/ukur.mjs`.
+
 ## Uji dan rilis
 
 - Uji semua, bersamaan agar cepat: `node tests/cek-modul.mjs && node tests/cek-riwayat.mjs`, `BAGIAN=awal node tests/e2e.mjs`, dan `BAGIAN=utama node tests/e2e.mjs`. Tangkapan layar: `SIMPAN_LAYAR=folder`. Satu uji yang berdiri sendiri: `HANYA="Cek Kode" node tests/e2e.mjs`.
 - Uji server (`npm --prefix tests run aturan`) butuh Java 21: `PATH=/opt/homebrew/opt/openjdk@21/bin:$PATH`. Bila port 8085/9099 terpakai, pakai salinan sementara firebase.json dengan port lain lewat `--config`; jangan matikan proses orang lain.
 - Rilis: naikkan `APP_VERSION` (js/app.js) dan `VERSION` (sw.js), lalu tambah entri paling atas di riwayat.js, riwayat-en.js, dan riwayat-zh.js dengan jumlah poin yang sama.
-- Setelah lolos uji, commit `vX.Y.Z: ringkasan` dan push ke `main` tanpa bertanya. `.claude/` dan `tests/package-lock.json` tidak ikut.
+- Setelah lolos uji, commit `vX.Y.Z: ringkasan` dan push ke `main` tanpa bertanya. **Kecuali putaran perbaikan** (`/perbaiki-smarts` atau tugas terjadwal): hanya lewat branch `perbaikan/…` dan PR, pemilik yang menggabungkan. `.claude/` dan `tests/package-lock.json` tidak ikut.
 - Bila letak fitur berubah, perbarui tabel di README.md supaya sesi berikutnya tidak perlu mencari lagi.

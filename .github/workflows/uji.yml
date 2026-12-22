@@ -95,7 +95,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Sisihkan berkas yang tidak dipakai situs
-        run: rm -rf tests functions
+        run: rm -rf tests functions agen
 
       - uses: actions/upload-pages-artifact@v5
         with:

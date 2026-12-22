@@ -91,6 +91,7 @@ npm --prefix tests test
 - `npm --prefix tests run aturan` (butuh Java 21): `tests/aturan.mjs` menguji `firestore.rules` di emulator, dan `functions/uji-reset.js` menguji lupa password dengan pengirim email tiruan. `functions/uji-batas.js` menguji batas per IP, cadangan kuota, dan laporan galat.
 - `npm --prefix tests run sinkron` (butuh Chrome dan Java 21): `tests/sinkron.mjs` memasukkan akun palsu di dua perangkat lewat emulator (PIN, sinkronisasi, QR, akun Umum, keluar). Server asli tidak dihubungi.
 - `functions/uji.js` (`npm --prefix functions test`): Cloud Functions menolak permintaan yang salah sebelum menyentuh database atau email.
+- `node tests/ukur.mjs`: bukan uji, hanya melaporkan angka mutu (waktu buka, ukuran unduhan, sasaran ketuk, keseragaman gaya) untuk `agen/MUTU.md`.
 
 `tests/index.html` juga bisa dibuka langsung di browser melalui server lokal.
 
@@ -219,6 +220,7 @@ firestore.rules       aturan keamanan Firestore
 FIREBASE.md           langkah menyiapkan Firebase
 tests/index.html      uji otomatis perhitungan
 tests/*.mjs           uji modul, riwayat, dan alur utama di Chrome (lihat Pengujian)
+agen/                 putaran perbaikan: ukuran mutu dan batas, langkah kerja, daftar temuan (tidak ikut tayang)
 functions/            Cloud Functions (kode verifikasi email, reset password, Masukan, laporan galat); uji di functions/uji.js
 KEAMANAN.md           model keamanan dan batasannya
 OPERASIONAL.md        pencadangan server, kembali ke versi lama, pemantauan galat, admin cadangan

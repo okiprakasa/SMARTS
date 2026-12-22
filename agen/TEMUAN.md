@@ -39,6 +39,7 @@ Jangan diajukan lagi tanpa bukti baru.
 
 | Tanggal | Usulan | Alasan pemilik |
 |---|---|---|
+| 2026-12-22 | Latar krem (`#f8f5ee`, v3.23.0) | Pemilik lebih suka latar kebiruan yang lama (`#f3f5f9`). Dikembalikan di v3.25.0. |
 
 ## Catatan putaran
 
@@ -48,3 +49,4 @@ Jangan diajukan lagi tanpa bukti baru.
 | 2026-12-22 | wawancara | Arah dari pemilik ditulis di `MUTU.md`; T1 dan T3 diputuskan, T8–T16 ditambahkan. |
 | 2026-12-22 | laptop dan semua temuan | v3.23.0. Isi laptop 56% menjadi lebih dari 80% lebar, ukuran huruf 27 menjadi 19, unduhan awal 399 menjadi 355 KB. T2: kartu terakhir sudah bisa digulir bebas dari tombol. T11: tiap kolom sudah punya tombol `?`. T6 dikerjakan di v3.24.1. |
 | 2026-12-22 | T6 | v3.24.1. app.js 75 menjadi 69 KB, app.css 36 menjadi 27 KB (gzip); sisanya dimuat sesudah layar pertama. Gaya setiap elemen dibandingkan di 37 layar: tidak ada yang berubah. Ke-16 temuan selesai. |
+| 2026-12-22 | tampilan, performa, keamanan, bahasa, lainnya | v3.25.0 (T17–T24). Laporan 600 sounding (CPU ÷4) 847 menjadi 93 ms. Isian Minyak bumi yang terbawa keliru sejak v3.24.0 diperbaiki. |

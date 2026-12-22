@@ -8,6 +8,7 @@ export const RIWAYAT_EN = {
     "Reports open faster with hundreds of records: more cards appear as you scroll.",
     "The Assistant can answer about ullage, water at the tank bottom, petroleum, and draft surveys. The Draft Survey form now explains its terms.",
     "Before you sign out, SMARTS warns you if any draft surveys would be lost. Delete All Data now also deletes draft surveys.",
+    "The background is back to the bluish color used before version 3.23.0.",
   ],
   '3.24.1': [
     "Lighter first screen: rarely used parts load afterwards. The look and the way it works have not changed.",

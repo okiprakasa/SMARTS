@@ -4,7 +4,8 @@ const assert = require('node:assert/strict');
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) { console.error('Jalankan lewat emulator (npm --prefix tests run aturan)'); process.exit(1); }
 process.env.GMAIL_SANDI_APLIKASI = 'uji';
 const kotak = [];
-require('nodemailer').createTransport = () => ({ sendMail: async (m) => { kotak.push(m); } });
+let tolak = () => false; // email yang ditolak Gmail tiruan
+require('nodemailer').createTransport = () => ({ sendMail: async (m) => { if (tolak(m)) throw new Error('ditolak'); kotak.push(m); } });
 const f = require('./index.js');
 const { getAuth } = require('firebase-admin/auth');
 const { getFirestore } = require('firebase-admin/firestore');
@@ -52,5 +53,26 @@ const daftar = (n, ip, palsu) => panggil(f.kirimKodeDinas, { uid: `batas${n}`, e
   await db.doc(`galatHarian/${tgl}_g1`).set({ n: 20 });
   assert.equal((await lapor([g])).kode, 'resource-exhausted');
   console.log('  ✓ galat: dihitung tanpa akun, diberitahukan sekali, dan dibatasi');
+
+  kotak.length = 0;
+  const masukan = (uid, judul = 'Tombol macet') => panggil(f.kirimMasukan, { data: { jenis: 'bug', judul, isi: 'Langkahnya begini' }, uid, email: `${uid}@example.com`, sah: true });
+  const terima = () => kotak.filter((m) => /^Terima kasih/.test(m.subject));
+  assert.equal((await masukan('m1')).v?.terimaKasih, true);
+  assert.deepEqual(kotak.map((m) => m.to), ['smarts.noreply@gmail.com', 'm1@example.com']);
+  assert.ok(terima()[0].text.includes('Tombol macet'));
+  assert.equal((await masukan('m1')).v?.terimaKasih, false);
+  assert.equal(kotak.length, 3, 'masukan kedua tetap terkirim, tanpa email terima kasih kedua');
+  tolak = (m) => m.to === 'm2@example.com';
+  const m2 = await masukan('m2');
+  assert.ok(m2.v?.ok && m2.v.terimaKasih === false, 'email terima kasih yang gagal tidak boleh menggagalkan masukan');
+  tolak = (m) => m.to === 'smarts.noreply@gmail.com';
+  assert.equal((await masukan('m3')).kode, 'unavailable');
+  assert.equal(terima().length, 1, 'masukan yang gagal terkirim tidak boleh diberi ucapan terima kasih');
+  tolak = () => false;
+  assert.equal((await masukan('m3')).v?.terimaKasih, true, 'percobaan ulang yang berhasil tetap mendapat email');
+  await db.doc(`masukanHarian/${tgl}`).set({ terima: 50 }, { merge: true });
+  const m4 = await masukan('m4');
+  assert.ok(m4.v?.ok && m4.v.terimaKasih === false, 'jatah harian habis: masukan tetap terkirim');
+  console.log('  ✓ masukan: email terima kasih satu per akun per hari, dibatasi, dan tidak pernah menggagalkan masukan');
   process.exit(0);
 })().catch((e) => { console.error('  ✗ batas & galat:', e.message); process.exit(1); });

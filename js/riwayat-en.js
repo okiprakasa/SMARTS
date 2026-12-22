@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.22.1': [
+    "Feedback & Bug Report: senders receive a thank-you email as confirmation, at most once a day.",
+    "Check Document Code: a Calculation Report opened from a BA Report now goes back to that BA Report first, also with the phone's Back button.",
+  ],
   '3.22.0': [
     "Reference Regulations: there is now a search box for the number, title, purpose and status of each regulation.",
     "Sounding: there is now a Recap button, as in BA Reports. It shows the number of soundings and the latest result of each tank per month, and can be exported to Excel.",

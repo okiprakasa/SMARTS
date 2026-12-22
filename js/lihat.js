@@ -16,14 +16,32 @@ isi.insertAdjacentHTML('afterend', `<section class="lihat-legal" aria-label="Ket
 // Dibuka dari dalam aplikasi (bingkai di atas aplikasi): tombol atas jadi Kembali, dan pindah halaman tidak menambah
 // riwayat, agar Kembali langsung menutup bingkai tanpa memuat ulang aplikasi.
 const dalam = (() => { try { return window.parent !== window && window.parent.location.origin === location.origin; } catch { return false; } })();
-const pergi = (url) => (dalam ? location.replace(url) : location.assign(url));
+const pergi = (url) => {
+  const u = new URL(url, document.baseURI).href; // lengkap: bila dipanggil aplikasi, alamat relatif dihitung dari halaman aplikasi
+  if (dalam) location.replace(u); else location.assign(u);
+};
+// Laporan Hitung yang dibuka dari Laporan BA membawa kode BA-nya (?v=…&dari=KODE), jadi Kembali menuju BA itu dulu.
+const kodeAsal = () => { const k = kodeBersih(new URLSearchParams(location.search).get('dari')); return POLA_KODE.test(k) ? k : ''; };
+const kunciGulir = (k) => `gulirBa:${k}`;
+/** true bila masih ada Laporan BA untuk dituju. Dipanggil juga oleh aplikasi saat tombol Kembali HP ditekan (app.js bukaLihat). */
+window.smartsMundur = () => {
+  const k = kodeAsal();
+  if (!k) return false;
+  if (!dalam && new URLSearchParams(document.referrer.split('?')[1] || '').get('v') === k) history.back(); else pergi(`?v=${k}`);
+  return true;
+};
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#btnKeBa')) { e.preventDefault(); window.smartsMundur(); return; }
+  // tempat membaca di BA diingat, agar Kembali tidak mulai dari atas lagi
+  if (e.target.closest('.bc-kode')) try { sessionStorage.setItem(kunciGulir(kodeBersih(new URLSearchParams(location.search).get('v'))), String(scrollY)); } catch { /* penyimpanan diblokir */ }
+});
 if (dalam) {
   document.documentElement.classList.add('lihat-dalam');
   const atas = document.getElementById('topbar-actions');
   atas.innerHTML = `<button type="button" class="icon-btn tb-kembali" id="btnTutupLihat" aria-label="Kembali ke aplikasi" title="Kembali ke aplikasi">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
   document.querySelector('.brand-icon').replaceWith(document.getElementById('btnTutupLihat')); // tepat di tempat logo, judul tidak bergeser
-  document.getElementById('btnTutupLihat').onclick = () => window.parent.postMessage('smarts:tutupLihat', location.origin);
+  document.getElementById('btnTutupLihat').onclick = () => window.smartsMundur() || window.parent.postMessage('smarts:tutupLihat', location.origin);
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
     if (!a || a.target === '_blank' || a.hasAttribute('download') || e.defaultPrevented) return;
@@ -167,10 +185,10 @@ function rincianBulat(s) {
   } catch (e) { console.warn('rincian pembulatan', e); return aturan; }
 }
 /** Tautan ke Laporan Hitung sounding yang dipakai BA (kode cek tersimpan saat BA dicetak). */
-const tautanHitung = (k) => (POLA_KODE.test(k || '') ? `<a class="bc-kode" href="?v=${esc(k)}">Laporan Hitung <b data-tetap>${esc(kodeTampil(k))}</b> ›</a>` : '');
+const tautanHitung = (k, ba) => (POLA_KODE.test(k || '') ? `<a class="bc-kode" href="?v=${esc(k)}${ba ? `&dari=${esc(ba)}` : ''}">Laporan Hitung <b data-tetap>${esc(kodeTampil(k))}</b> ›</a>` : '');
 
 /** Ringkasan Laporan BA (BA-PFP & BA-PCB) dari data verifikasi. */
-function tampilkanBa(b, status = '') {
+function tampilkanBa(b, status = '', kodeBa = '') {
   document.title = `${b.noPfp} — SMARTS`;
   isi.innerHTML = `${status}
     <section class="lihat-hero">
@@ -190,7 +208,7 @@ function tampilkanBa(b, status = '') {
       ['Lokasi', b.lokasi], ['Sarana Pengangkut', b.sarkut], ['Jenis Barang', b.produk], ['Jumlah Contoh', b.jumlahContoh],
     ]), 'kotak', 'k-dokumen')}
     ${b.tangki.map((t, i) => kartu(`Tangki ${i + 1}${t.no ? ' · ' + t.no : ''}`, `<div class="bc-baris" style="--n:2">${[['Sounding Awal', t.awal], ['Sounding Akhir', t.akhir]].map(([l, x], j) => `<div class="bc-kotak">
-        <span>${esc(l)}</span><b class="num">${x ? `${esc(fmt(x.mt, 3))} MT` : 'Kosong'}</b><small>${x ? esc(x.w ? waktuPendek(x.w, x.tz) : `${kgm(x.mt)} KGM`) : '0 MT'}</small>${tautanHitung(b.kh?.[i]?.[j])}</div>`).join('')}</div>
+        <span>${esc(l)}</span><b class="num">${x ? `${esc(fmt(x.mt, 3))} MT` : 'Kosong'}</b><small>${x ? esc(x.w ? waktuPendek(x.w, x.tz) : `${kgm(x.mt)} KGM`) : '0 MT'}</small>${tautanHitung(b.kh?.[i]?.[j], kodeBa)}</div>`).join('')}</div>
       ${jumlah('Hasil Sounding', t.mt)}`, 'tangki', 'k-alat')).join('')}
     ${kartu('Pemeriksa Bea dan Cukai', petak(b.petugas.flatMap((p, i) => [[`Petugas ${i + 1}`, p.nama], ['NIP', p.nip ? nipSpasi(p.nip) : '']])), 'lencana', 'k-mutu')}
     ${kartu('Yang Menyaksikan', petak(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])), 'orang', 'k-dokumen')}
@@ -239,6 +257,7 @@ async function ambilVerifikasi(kode) {
 // ------------------------------------------------------------ cetak PDF dari halaman ini
 /** Tombol kembali ke kolom kode & cetak PDF. catatan = alasan PDF tidak tersedia. */
 const tombolAksi = (catatan = '') => `<div class="lihat-aksi">
+  ${kodeAsal() ? `<a class="btn secondary" id="btnKeBa" style="grid-column:1/-1" href="?v=${kodeAsal()}">← Kembali ke Laporan BA</a>` : ''}
   <a class="btn ghost" href="lihat.html">← Cek kode lain</a>
   ${catatan ? `<p class="tiny muted" style="grid-column:auto;align-self:center">${esc(catatan)}</p>`
     : '<a class="btn" id="btnPdf" aria-disabled="true" target="_blank" rel="noopener">Menyiapkan PDF…</a>'}</div>`;
@@ -289,12 +308,12 @@ async function verifikasi(kode) {
   v.d = JSON.stringify(data);
   const ba = data?.t === 'ba';
   const cetakBa = ba ? dariJsonBa(data) : null;
-  const tampil = ba ? (st) => tampilkanBa(data, st) : (st) => tampilkan(dariJsonLaporan(v.d), st);
+  const tampil = ba ? (st) => tampilkanBa(data, st, kode) : (st) => tampilkan(dariJsonLaporan(v.d), st);
   const terbit = `Kode <b>${esc(k)}</b> diterbitkan oleh akun <b>${esc(v.email)}</b>${v.dibuat ? ` pada ${esc(tglTerbit(v.dibuat))}` : ''}.`;
   const sejak = (t) => (t ? ` sejak <b>${esc(tglTerbit(t))}</b>` : '');
   const alasan = v.alasan ? ` Keterangan: ${esc(v.alasan)}.` : '';
   const linkBaru = v.pengganti
-    ? `<br><a class="btn primary" style="margin-top:10px" href="?v=${esc(v.pengganti)}">Lihat versi terbaru (${esc(kodeTampil(v.pengganti))})</a>` : '';
+    ? `<br><a class="btn primary" style="margin-top:10px" href="?v=${esc(v.pengganti)}${kodeAsal() ? `&dari=${kodeAsal()}` : ''}">Lihat versi terbaru (${esc(kodeTampil(v.pengganti))})</a>` : '';
   let st;
   if (v.status === 'dibatalkan') {
     st = kotak('no', 'Dokumen DIBATALKAN, tidak berlaku',
@@ -312,6 +331,10 @@ async function verifikasi(kode) {
     : ba && !cetakBa ? 'PDF tidak tersedia: BA ini terbit sebelum SMARTS 2.10.' : '';
   tampil(st + tombolAksi(tanpaPdf) + catatanCek({ cocok: !v.status, banding: !v.status }));
   if (v.status) isi.classList.add('lihat-usang');
+  try {
+    const y = ba && sessionStorage.getItem(kunciGulir(kode));
+    if (y) { sessionStorage.removeItem(kunciGulir(kode)); scrollTo({ top: +y, behavior: 'instant' }); }
+  } catch { /* penyimpanan diblokir */ }
   if (tanpaPdf) return;
   if (ba) {
     siapkanPdf(kode, (vf) => pdfLaporanBa(cetakBa, { jenisBarangDiBa: cetakBa.jenisBarangDiBa, verifikasi: vf }), namaBa(data.noPfp, kodeTampil(kode)));

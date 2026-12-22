@@ -13,8 +13,8 @@
 //   kirimDinasHarian/{tgl}     = { n }                                                        batas kirim seluruh aplikasi
 //   kirimIpHarian/{tgl_sidik}  = { n }                                                        batas kirim per IP (lupa password & akun Umum)
 //   kirimIpHarian/{tgl_sidik}_dinas = { n }                                                   batas kirim per IP (akun Dinas, lebih longgar)
-//   masukanHarian/{tgl_uid}    = { n }                                                        batas Masukan & Lapor Bug per akun
-//   masukanHarian/{tgl}        = { n }                                                        batas Masukan & Lapor Bug seluruh aplikasi
+//   masukanHarian/{tgl_uid}    = { n, terima }                                                batas Masukan & Lapor Bug per akun & email terima kasihnya
+//   masukanHarian/{tgl}        = { n, terima }                                                batas Masukan & Lapor Bug seluruh aplikasi & email terima kasihnya
 //   galat/{sidik}              = { v, j, l, n, pertama, terakhir }                            galat aplikasi per versi, jenis, dan letak (tanpa pengguna)
 //   galatHarian/{tgl_uid}      = { n }                                                        batas laporan galat per akun
 //   galatHarian/{tgl}          = { n, email }                                                 batas laporan galat seluruh aplikasi & email pemberitahuannya
@@ -315,7 +315,44 @@ const MAKS_FOTO = 3;
 const MAKS_FOTO_BYTE = 2 * 1024 * 1024;
 const MAKS_MASUKAN_AKUN = 10;      // per akun per hari
 const MAKS_MASUKAN_APLIKASI = 100; // seluruh aplikasi per hari (bersama kode verifikasi tetap di bawah batas Gmail)
+const MAKS_TERIMA_KASIH = 50;      // email terima kasih seluruh aplikasi per hari; per akun satu kali sehari
 const jenisGambar = (b) => (b[0] === 0xff && b[1] === 0xd8 ? 'jpg' : b.slice(0, 4).toString('hex') === '89504e47' ? 'png' : '');
+
+/**
+ * Email terima kasih ke pengirim masukan: satu per akun per hari, dan berhenti lebih dulu agar jatah Gmail tetap ada untuk kode verifikasi.
+ * Jatahnya dicatat sebelum mengirim. Tidak pernah melempar galat: masukannya sendiri sudah terkirim.
+ */
+async function kirimTerimaKasih(kirim, { email, judul, refA, refH }) {
+  try {
+    const boleh = await db.runTransaction(async (tx) => {
+      const [sA, sH] = await Promise.all([tx.get(refA), tx.get(refH)]);
+      if (sA.data()?.terima || (sH.data()?.terima || 0) >= MAKS_TERIMA_KASIH) return false;
+      tx.set(refA, { terima: 1 }, { merge: true });
+      tx.set(refH, { terima: FieldValue.increment(1) }, { merge: true });
+      return true;
+    });
+    if (!boleh) return false;
+    await kirim.sendMail({
+      from: `"SMARTS" <${PENGIRIM}>`,
+      to: email,
+      subject: 'Terima kasih, masukan Anda sudah kami terima',
+      text: [
+        'Terima kasih sudah membantu memperbaiki SMARTS. Masukan Anda sudah kami terima:',
+        '',
+        judul,
+        '',
+        'Masukan Anda akan kami baca. Bila perlu keterangan tambahan, kami akan membalas ke email ini.',
+        '',
+        'Email ini terkirim otomatis, paling banyak satu kali sehari, walaupun Anda mengirim beberapa masukan.',
+      ].join('\n'),
+      headers: { 'Auto-Submitted': 'auto-generated' },
+    });
+    return true;
+  } catch (e) {
+    console.error('kirim terima kasih gagal', e);
+    return false;
+  }
+}
 
 // App Check tidak pernah diwajibkan di sini: pengguna yang reCAPTCHA-nya gagal harus tetap bisa melapor.
 // Fungsi ini sudah dibatasi untuk akun terverifikasi dengan kuota harian.
@@ -365,7 +402,7 @@ exports.kirimMasukan = aman({ secrets: [SANDI], memory: '512MiB', enforceAppChec
     console.error('kirim masukan gagal', e);
     throw new HttpsError('unavailable', 'Masukan gagal dikirim. Coba lagi beberapa saat lagi, atau kirim lewat email.');
   }
-  return { ok: true, foto: foto.length };
+  return { ok: true, foto: foto.length, terimaKasih: await kirimTerimaKasih(kirim, { email, judul, refA, refH }) };
 });
 
 // ------------------------------------------------------------------ pemantauan galat

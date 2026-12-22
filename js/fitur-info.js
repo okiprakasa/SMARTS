@@ -147,9 +147,9 @@ export function bukaMasukan(awal = 'saran') {
         const b = q('mkKirim');
         b.disabled = true; b.textContent = tr('Mengirim…');
         try {
-          await sync.kirimMasukan({ jenis, judul: m.judulAsli, isi: m.isi, info: m.info, foto: foto.map(({ nama, data }) => ({ nama, data })) });
+          const h = await sync.kirimMasukan({ jenis, judul: m.judulAsli, isi: m.isi, info: m.info, foto: foto.map(({ nama, data }) => ({ nama, data })) });
           close();
-          toast('Terima kasih, masukan sudah terkirim ke email pengembang.', 'ok');
+          toast(h?.terimaKasih ? 'Terima kasih, masukan sudah terkirim. Tanda terimanya dikirim ke email Anda.' : 'Terima kasih, masukan sudah terkirim ke email pengembang.', 'ok');
         } catch (e) {
           console.warn(e);
           const kode = String(e?.code || '').replace('functions/', '');

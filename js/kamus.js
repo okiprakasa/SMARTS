@@ -2149,4 +2149,6 @@ export const KAMUS = [
   ["Terima kasih, masukan sudah terkirim ke email pengembang.", "Thank you, your feedback was sent to the developer's email.", "谢谢，反馈已发送至开发者邮箱。"],
   ["Cari nomor, judul, atau kegunaan peraturan", "Search regulation number, title, or purpose", "搜索法规编号、标题或用途"],
   ["Cari nomor, judul, atau kegunaan…", "Search number, title, or purpose…", "搜索编号、标题或用途…"],
+  ["Terima kasih, masukan sudah terkirim. Tanda terimanya dikirim ke email Anda.", "Thank you, your feedback was sent. A confirmation has been emailed to you.", "谢谢，反馈已发送。确认邮件已发送到您的邮箱。"],
+  ["← Kembali ke Laporan BA", "← Back to the BA Report", "← 返回 BA 报告"],
 ];

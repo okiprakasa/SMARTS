@@ -38,6 +38,7 @@ const hasil = [];
 let bagian = 'awal';
 async function uji(nama, fn) {
   if (process.env.BAGIAN && process.env.BAGIAN !== bagian) return;
+  if (process.env.HANYA && !nama.includes(process.env.HANYA)) return; // satu uji yang berdiri sendiri, mis. HANYA="Cek Kode"
   const t0 = Date.now();
   try { await fn(); hasil.push(`  ✓ ${nama} (${Date.now() - t0} ms)`); } catch (e) {
     gagal++;
@@ -704,6 +705,47 @@ await uji('Cek Kode: rincian pembulatan dan catatan bukan pengesahan', async () 
   await p2.goto(`${DASAR}/lihat.html?v=CONTOH`);
   await p2.getByText('Ini dokumen contoh').waitFor();
   pastikan(!p2.galat.length, p2.galat.join('; '));
+  await ctx.close();
+});
+
+await uji('Cek Kode: dari Laporan BA ke Laporan Hitung, Kembali menuju BA dulu', async () => {
+  const { ctx, pg: p } = await halaman({ tanpaAkun: true });
+  await ctx.unroute('**/js/firebase-config.js');
+  await ctx.route('**/js/firebase-config.js', (rt) => rt.fulfill({ contentType: 'text/javascript', body: "export const FIREBASE_CONFIG = location.pathname.includes('lihat') ? { projectId: 'uji', apiKey: 'x' } : null; export const APPCHECK_KUNCI = '';" }));
+  await p.goto(DASAR + '/');
+  const [BA, HITUNG] = ['K7Q2M9XAB3', 'H7Q2M9XAB4'];
+  const isi = await p.evaluate(async ([kh]) => {
+    const { dataContoh } = await import('/js/fitur-contoh.js'); const t = await import('/js/tautan.js');
+    const d = dataContoh(); const r = d.laporan[1]; r.pairs[0].awal.verifikasi = { kode: kh };
+    return { ba: t.jsonBa(r, { lengkap: true, kodeHitung: (x) => x?.verifikasi?.kode || '' }), hitung: t.jsonLaporan(r.pairs[0].awal, { bulat: true }) };
+  }, [HITUNG]);
+  await ctx.route('https://firestore.googleapis.com/**', (rt) => {
+    const v = rt.request().url().includes(BA) ? isi.ba : isi.hitung;
+    return rt.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ fields: { d: { stringValue: v }, email: { stringValue: 'a@b.id' }, dibuat: { timestampValue: '2026-12-20T01:00:00Z' } } }) });
+  });
+  const diBa = (w) => w.getByText('Berita Acara', { exact: true }).first().waitFor();
+  const keHitung = async (w) => { await w.locator('.bc-kode').first().click(); await w.locator('#btnKeBa').waitFor(); };
+  // di browser (QR dipindai)
+  await p.goto(`${DASAR}/lihat.html?v=${BA}`);
+  await diBa(p); await keHitung(p);
+  await foto(p, 'cek-dari-ba');
+  await p.locator('#btnKeBa').click(); await diBa(p);
+  pastikan(await p.evaluate(() => scrollY) > 100, 'tempat membaca di BA tidak kembali');
+  await keHitung(p); await p.goBack(); await diBa(p);
+  // di dalam aplikasi
+  await p.goto(DASAR + '/');
+  await p.locator('main').waitFor();
+  await p.evaluate((k) => { const a = document.createElement('a'); a.href = `lihat.html?v=${k}`; document.body.append(a); a.click(); }, BA);
+  const w = p.frameLocator('.lihat-lapis iframe');
+  await diBa(w); await p.waitForTimeout(500); // lapisannya masuk dengan animasi
+  await keHitung(w);
+  await w.locator('#btnTutupLihat').click(); await diBa(w);
+  await keHitung(w);
+  await p.evaluate(() => history.back()); await diBa(w); // Kembali HP
+  await p.waitForTimeout(400);
+  await p.evaluate(() => history.back());
+  await p.locator('.lihat-lapis').waitFor({ state: 'detached' });
+  pastikan(!p.galat.length, p.galat.join('; '));
   await ctx.close();
 });
 

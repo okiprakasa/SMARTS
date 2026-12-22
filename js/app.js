@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.22.0';
+export const APP_VERSION = '3.22.1';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -604,7 +604,8 @@ function bukaLihat(href) {
     if (!$('#sheet-root').children.length) document.body.style.overflow = '';
   };
   const pesan = (e) => { if (e.origin === location.origin && e.data === 'smarts:tutupLihat') tutup(); };
-  $('[data-close]', el).onclick = tutup;
+  // Kembali HP: Laporan Hitung yang dibuka dari Laporan BA kembali ke BA itu dulu (lihat.js)
+  $('[data-close]', el).onclick = () => { let mundur = false; try { mundur = $('iframe', el).contentWindow.smartsMundur?.(); } catch { /* halaman belum siap */ } if (!mundur) tutup(); };
   addEventListener('message', pesan);
   $('#sheet-root').appendChild(el);
   document.body.style.overflow = 'hidden';

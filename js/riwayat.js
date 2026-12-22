@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.22.1', tgl: '2026-12-22', poin: [
+    "Masukan & Lapor Bug: pengirim mendapat email terima kasih sebagai tanda terima, paling banyak satu kali sehari.",
+    "Cek Kode Dokumen: Laporan Hitung yang dibuka dari Laporan BA kini kembali ke Laporan BA itu dulu, termasuk lewat tombol Kembali HP.",
+  ] },
   { v: '3.22.0', tgl: '2026-12-22', poin: [
     "Peraturan Rujukan: ada kotak pencarian untuk nomor, judul, kegunaan, dan status peraturan.",
     "Sounding: ada tombol Rekap seperti di Laporan BA. Isinya jumlah sounding dan hasil terakhir tiap tangki per bulan, dan bisa diekspor ke Excel.",

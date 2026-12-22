@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.24.0': [
+    "Calculate: if you measured the empty space, choose Ullage in Step 1. The liquid level is worked out from the reference height.",
+    "Calculate: water at the tank bottom can be deducted with Free Water Volume in Step 3.",
+    "Calculate: for petroleum, enter the 15 °C density, the VCF from ASTM table 54, and BSW. Mass can be in vacuum or in air.",
+    "Ship tanks: trim and heel correction can be calculated from the ship's draft and two columns of the ship's table.",
+    "New: Draft Survey for dry bulk such as coal and fertilizer, with a PDF report. The data is saved on this device and included in Data Backup.",
+  ],
   '3.23.0': [
     "New laptop layout: side menu, two-column Calculate with the result always in view, and Reports as a sortable table. Compact and Collapse all remain on phones.",
     "Keyboard shortcuts on laptops: Alt + 1 to 4 to switch menus, Ctrl + S to save a sounding (Option and Command on Mac), and slash to search.",

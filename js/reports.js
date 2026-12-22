@@ -7,7 +7,9 @@
 import { PdfDoc, wrap, textWidth, loadJpeg } from './pdf.js';
 import { qrEncode } from './qr.js';
 import { tautanLaporan } from './tautan.js';
+import { isianLain, tahapLain } from './calc.js';
 import {
+  isNum,
   fmt, fmtRaw, kgm, waktuPanjang, tglPanjang, parseLocal, HARI, BULAN, terbilang,
   nipSpasi, formatNpwp, singkatKantor, panjangKantor,
 } from './util.js';
@@ -73,6 +75,7 @@ function isiQr(s) {
     `Tangki ${s.noTangki}`,
     waktuTanpaHari(s.waktu, s.tz),
     `Tinggi Cairan ${fmt(h.tinggiRata / 1000, 3)} m`,
+    ...isianLain(i, fmtRaw).map((x) => x.join(' ')),
     `Suhu Cairan ${fmtRaw(h.suhuRata)} C`,
     ...(i.objek === 'kapal' ? [`Kapal ${s.namaKapal || ''}`, `Isi ${s.isiTangki || ''}`, `Koreksi Trim/List ${fmtRaw(trim(i))} mm`]
       : [`Suhu Kalibrasi ${fmtRaw(i.suhuKalibrasi)} C`, `Tinggi Meja ${fmtRaw(i.tinggiMeja)} mm`, `Koef. Muai ${fmtRaw(i.muai)}`]),
@@ -187,7 +190,7 @@ function susunLaporanHitung(s, { verifikasi, lg, qr, keteranganQr, rapat }) {
   doc.text(kapal ? `ISI TANGKI${s.isiTangki ? `: ${s.isiTangki.toUpperCase()}` : ''}` : 'HASIL AKHIR MUATAN', KIRI + 16, y + 15, { size: 7.5, font: 'bold', warna: REDUP });
   const wMt = doc.text(`${fmt(h.massaMT, 3)} MT`, KIRI + 16, y + 37, { size: 20, font: 'bold', warna: BIRU });
   doc.text(`${kgm(h.massaMT)} KGM`, KIRI + 16 + wMt + 12, y + 37, { size: 11, font: 'bold' });
-  const kecil = [['Volume', `${fmt(h.volumeKL, 3)} KL`], ['Density', `${fmtRaw(i.density)} MT/KL`]];
+  const kecil = [['Volume', `${fmt(h.volumeKL, 3)} KL`], ['vcf' in i ? 'Density 15 °C' : 'Density', `${fmtRaw(i.density)} MT/KL`]];
   kecil.reverse().forEach(([l, v], n) => {
     const xk = KANAN - 14 - n * 92;
     doc.text(l, xk, y + 21, { size: 7.5, align: 'right', warna: REDUP });
@@ -248,7 +251,7 @@ function susunLaporanHitung(s, { verifikasi, lg, qr, keteranganQr, rapat }) {
     });
     return ya + tKepala + tNilai;
   };
-  let yKiri = bacaan('Tinggi Cairan (mm)', ['Simplo', 'Duplo', 'Triplo'], i.tinggi, fmtRaw(h.tinggiRata), yKolom);
+  let yKiri = bacaan(isNum(i.ullageAcuan) ? 'Ullage (mm)' : 'Tinggi Cairan (mm)', ['Simplo', 'Duplo', 'Triplo'], i.tinggi, fmtRaw(h.ullageRata ?? h.tinggiRata), yKolom);
   yKiri = bacaan('Suhu Cairan (°C)', ['Atas', 'Tengah', 'Bawah'], i.suhu, fmtRaw(h.suhuRata), yKiri + 4);
   const yKanan = daftar([
     ...(kapal ? [['Koreksi Trim/List', `${fmtRaw(trim(i))} mm`]] : [
@@ -258,7 +261,8 @@ function susunLaporanHitung(s, { verifikasi, lg, qr, keteranganQr, rapat }) {
     ['Metode Tabel', fraksi ? 'Fraksi' : 'Interpolasi'],
     [`Tabel ${fmt(h.tabel.cmM, 2)} m`, liter(i.v1)],
     fraksi ? [`Tabel Fraksi ${fmtRaw(h.tabel.sisaMm)} mm`, liter(h.vFraksi)] : [`Tabel ${fmt(h.tabel.nextCmM, 2)} m`, liter(i.v2)],
-    ['Density Cairan', `${fmtRaw(i.density)} MT/KL`],
+    ['vcf' in i ? 'Density 15 °C' : 'Density Cairan', `${fmtRaw(i.density)} MT/KL`],
+    ...isianLain(i, fmtRaw),
   ], xK, wK, yKolom, 110, true);
   y = Math.max(yKiri, yKanan) + sela;
 
@@ -266,14 +270,18 @@ function susunLaporanHitung(s, { verifikasi, lg, qr, keteranganQr, rapat }) {
   const fk = Number(h.faktorKoreksi.toPrecision(12));
   const fkMentah = Number.isFinite(h.faktorKoreksiRaw) && Math.abs(h.faktorKoreksiRaw - h.faktorKoreksi) > 1e-12 ? ` = ${fmtRaw(Number(h.faktorKoreksiRaw.toPrecision(12)))}` : '';
   const kt = trim(i);
+  const lain = tahapLain(i, h, { fmt, fmtRaw });
   const tahap = [
+    ...lain.ullage,
     ['Tinggi terkoreksi', kapal ? `${fmtRaw(h.tinggiRata)} mm ${kt < 0 ? '−' : '+'} ${fmtRaw(Math.abs(kt))} mm` : `${fmtRaw(h.tinggiRata)} mm + ${fmtRaw(i.tinggiMeja)} mm`, m3(h.tinggiTerkoreksiM)],
     ['Volume app', fraksi ? `${fmt(i.v1, 3, true)} + ${fmt(h.vFraksi, 3, true)}` : `${fmt(i.v1, 3, true)} + ${fmtRaw(Number((h.tabel.sisaMm / 10).toPrecision(6)))} × (${fmt(i.v2, 3, true)} − ${fmt(i.v1, 3, true)})`, liter(h.vApp)],
+    ...lain.air,
     ...(kapal ? [] : [
       ['Faktor koreksi tangki', `1 + (${fmtRaw(h.suhuRata)} − ${fmtRaw(i.suhuKalibrasi)}) × ${fmtRaw(i.muai)}${fkMentah}`, fmtRaw(fk)],
-      ['Volume obs', `${fmt(h.vApp, 3, true)} × ${fmtRaw(fk)}`, liter(h.vObs)]]),
-    ['Volume', `${fmt(kapal ? h.vApp : h.vObs, 3, true)} ÷ 1.000`, `${fmt(h.volumeKL, 3)} KL`],
-    ['Massa', `${fmt(h.volumeKL, 3)} × ${fmtRaw(i.density)}`, `${fmt(h.massaMT, 3)} MT`],
+      ['Volume obs', `${fmt(h.vBersih ?? h.vApp, 3, true)} × ${fmtRaw(fk)}`, liter(h.vObs)]]),
+    ['Volume', `${fmt(kapal ? h.vBersih ?? h.vApp : h.vObs, 3, true)} ÷ 1.000`, `${fmt(h.volumeKL, 3)} KL`],
+    ...lain.minyak,
+    ['Massa', 'vcf' in i ? lain.massa : `${fmt(h.volumeKL, 3)} × ${fmtRaw(i.density)}`, `${fmt(h.massaMT, 3)} MT`],
   ];
   judul(`Perhitungan ${metodeNama(s)}`, KIRI, LEBAR);
   y += 17;
@@ -350,7 +358,7 @@ function blokSounding(doc, y, label, s, X) {
     { n: '1)', l: 'Waktu dan Pukul', v: waktuBap(s.waktu, s.tz) },
     { n: '2)', l: 'Suhu', v: `${fmtRaw(h.suhuRata)} °C` },
     { n: '3)', l: 'Tinggi Cairan', v: `${fmtRaw(h.tinggiRata)} mm` },
-    { n: '4)', l: [{ t: 'Density', font: 'italic' }, { t: ' Cairan' }], v: `${fmtRaw(s.input.density)} MT/KL` },
+    { n: '4)', l: [{ t: 'Density', font: 'italic' }, { t: ' Cairan' }], v: `${fmtRaw(s.input.density)} MT/KL${'vcf' in s.input ? ' (15 °C)' : ''}` },
     { n: '5)', l: 'Volume Tinggi', v: liter(h.vApp) },
     { n: '6)', l: 'Volume Tangki', v: mtKgm(h.massaMT) },
   ], y, X.list2) + 3;

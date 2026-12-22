@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.24.0', tgl: '2026-12-22', poin: [
+    "Hitung: bila yang diukur ruang kosong, pilih Ullage di Langkah 1. Tinggi cairan dihitung dari tinggi acuan.",
+    "Hitung: air di dasar tangki bisa dikurangkan lewat isian Volume Air Bebas di Langkah 3.",
+    "Hitung: untuk minyak bumi, isi density 15 °C, VCF dari tabel ASTM 54, dan BSW. Massanya bisa di ruang hampa atau di udara.",
+    "Tangki kapal: koreksi trim dan heel bisa dihitung dari draft kapal dan dua kolom tabel kapal.",
+    "Baru: Draft Survey untuk curah padat seperti batu bara dan pupuk, lengkap dengan laporan PDF. Datanya tersimpan di perangkat ini dan ikut Cadangan Data.",
+  ] },
   { v: '3.23.0', tgl: '2026-12-22', poin: [
     "Tampilan laptop baru: menu di samping, Hitung dua kolom dengan hasil yang selalu terlihat, dan daftar Laporan berupa tabel yang bisa diurutkan. Fitur Ringkas dan Lipat semua tetap ada di HP.",
     "Pintasan keyboard di laptop: Alt + 1 sampai 4 untuk pindah menu, Ctrl + S untuk menyimpan sounding (Option dan Command di Mac), dan garis miring untuk mencari.",

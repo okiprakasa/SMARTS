@@ -115,6 +115,9 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 |---|---|
 | Kalkulator | app.js `renderHitung`, `updateCalc`, `bukaSimpanSounding`, `simpanSounding`; rumus di calc.js |
 | Tangki kapal (ballast, bahan bakar, muatan) | `input.objek === 'kapal'` + `koreksiTrim`; app.js `htmlDataTangki`, `tulisBacaan`; calc.js; reports.js; tautan.js (unsur ke-15 QR). Tidak ikut Laporan BA (`opsiSounding`, `barisSoundingTangki`, `cariPasangan` melewatinya) |
+| Ullage, air bebas, minyak bumi (density 15 °C, VCF, BSW) | isian `ukur`, `cairan` di app.js `newCalc`, `calcInput`, `renderHitung`; rumus calc.js `lengkapiHasil`; tampilan rumus `isianLain`, `tahapLain` (dipakai PDF, Cek Kode, Hitung); tautan.js (unsur ke-16 QR). Kunci input hanya ditulis bila dipakai |
+| Koreksi trim dan heel dari tabel kapal | fitur-trim.js `koreksiKapal`, `bukaTrim`; hasilnya mengisi `koreksiTrim` |
+| Draft survey (curah padat) | rumus draft.js; daftar, formulir, PDF di fitur-draft.js; tersimpan di kv `draftSurvey` (perangkat ini dan Cadangan Data, tidak disinkronkan) |
 | Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh`, `pasangContoh` (daftar kosong), `bukaContohLaporan` (Panduan); PDF bertanda lewat opsi `contoh` di reports.js |
 | Tampilan ringkas Kalkulator (bawaan pengguna baru) | `aturRingkas`, `bukaButuhBantuan`; `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
 | Kartu & daftar Sounding / Laporan BA | app.js `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |

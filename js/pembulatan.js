@@ -83,8 +83,8 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
 
   if (tinggi.length) {
     tambah({
-      judul: 'Tinggi cairan rata-rata', rumus: '(simplo + duplo + triplo) ÷ jumlah bacaan',
-      hitung: `(${tinggi.map(r0).join(' + ')}) ÷ ${tinggi.length} = ${angkaMentah(r.tinggiRataRaw, o.desTinggi)} mm`,
+      judul: 'Tinggi cairan rata-rata', rumus: isNum(inp.ullageAcuan) ? 'tinggi acuan − rata-rata ullage' : '(simplo + duplo + triplo) ÷ jumlah bacaan',
+      hitung: `${isNum(inp.ullageAcuan) ? `${r0(inp.ullageAcuan)} − ` : ''}(${tinggi.map(r0).join(' + ')}) ÷ ${tinggi.length} = ${angkaMentah(r.tinggiRataRaw, o.desTinggi)} mm`,
       mentah: r.tinggiRataRaw, d: o.desTinggi, u: 'mm', aturan: `Dibulatkan ke ${satuan(o.desTinggi, 'mm')}`, dasar: o.desTinggi === 0 ? 'API MPMS 3.1A' : 'Non-API',
     });
   }
@@ -130,6 +130,10 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
       mentah, d: desV, u: 'L', aturan: `Dibulatkan ke ${desV} desimal`,
     });
   }
+  if (isNum(r.vBersih)) {
+    tambah({ judul: 'Volume tanpa air bebas', rumus: 'volume app − air bebas', hitung: `${n(r.vApp, desV)} − ${r0(inp.airBebas)} = ${angkaMentah(r.vApp - inp.airBebas, desV)} L`,
+      mentah: r.vApp - inp.airBebas, d: desV, u: 'L', aturan: `Dibulatkan ke ${desV} desimal`, dasar: 'API MPMS 12.1.1' });
+  }
   if (isNum(r.faktorKoreksiRaw) && inp.objek !== 'kapal') {
     const d = isNum(o.desFaktor) ? o.desFaktor : null;
     tambah({
@@ -139,10 +143,11 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
     });
   }
   if (isNum(r.vObs)) {
-    const mentah = r.vApp * r.faktorKoreksi;
+    const dasarV = r.vBersih ?? r.vApp;
+    const mentah = dasarV * r.faktorKoreksi;
     tambah({
-      judul: 'Volume observasi', rumus: 'volume app × faktor koreksi',
-      hitung: `${n(r.vApp, desV)} × ${angkaMentah(r.faktorKoreksi, 8)} = ${angkaMentah(mentah, desV)} L`,
+      judul: 'Volume observasi', rumus: isNum(r.vBersih) ? 'volume tanpa air bebas × faktor koreksi' : 'volume app × faktor koreksi',
+      hitung: `${n(dasarV, desV)} × ${angkaMentah(r.faktorKoreksi, 8)} = ${angkaMentah(mentah, desV)} L`,
       mentah, d: desV, u: 'L', aturan: `Dibulatkan ke ${desV} desimal`,
     });
     tambah({
@@ -151,11 +156,22 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
       mentah: r.vObs / 1000, d: 3, u: 'KL', aturan: 'Dibulatkan ke 3 desimal', catatan: '3 desimal KL = 1 liter.',
     });
   }
+  const minyak = 'vcf' in inp;
+  if (minyak && isNum(r.volume15)) {
+    tambah({ judul: 'Volume 15 °C', rumus: 'volume KL × VCF', hitung: `${n(r.volumeKL, 3)} × ${r0(inp.vcf)} = ${angkaMentah(r.volumeKL * inp.vcf, 3)} KL`,
+      mentah: r.volumeKL * inp.vcf, d: 3, u: 'KL', aturan: 'Dibulatkan ke 3 desimal' });
+    if (isNum(inp.bsw)) {
+      const m = r.volume15 * (1 - inp.bsw / 100);
+      tambah({ judul: 'Volume bersih 15 °C', rumus: 'volume 15 °C × (1 − BSW ÷ 100)', hitung: `${n(r.volume15, 3)} × (1 − ${r0(inp.bsw)} ÷ 100) = ${angkaMentah(m, 3)} KL`,
+        mentah: m, d: 3, u: 'KL', aturan: 'Dibulatkan ke 3 desimal' });
+    }
+  }
   if (isNum(r.massaMT)) {
-    const mentah = r.volumeKL * inp.density;
+    const vM = minyak ? r.volumeNet : r.volumeKL; const rhoM = minyak ? r.densityPakai : inp.density;
+    const mentah = vM * rhoM;
     tambah({
       judul: 'Massa', rumus: 'volume KL × density',
-      hitung: `${n(r.volumeKL, 3)} × ${r0(inp.density)} = ${angkaMentah(mentah, desM)} MT`,
+      hitung: `${n(vM, 3)} × ${r0(rhoM)} = ${angkaMentah(mentah, desM)} MT`,
       mentah, d: desM, u: 'MT', aturan: `Dibulatkan ke ${desM} desimal`, catatan: '3 desimal MT = 1 kg.',
     });
     tambah({

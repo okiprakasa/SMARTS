@@ -10,7 +10,7 @@ import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import { lupakanSalah } from './pin.js';
 import {
-  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
+  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_PERIKSA, KUNCI_WAJIB, KV_DRAFT_SURVEY, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaDraft, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
 } from './app.js';
 import { aturBiometrik, formGantiPassword, formPerangkat } from './fitur-akun.js';
 
@@ -28,6 +28,7 @@ export const kunciLokalCadangan = () => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'inst
 export async function buatCadangan() {
   const data = await db.exportAll();
   data.versi = 2;
+  data.draftSurvey = (await db.kvGet(KV_DRAFT_SURVEY)) || [];
   data.lokal = {};
   for (const k of kunciLokalCadangan()) { const v = localStorage.getItem(k); if (v !== null) data.lokal[k] = v; }
   data.bahasa = bahasa();
@@ -105,6 +106,7 @@ export function htmlProfil(p, k) {
 // [nama, letak, kata lain, bagian Setelan + id-nya, atau fungsi pembukanya, hanya pegawai]
 const TUJUAN = [
   ['Kalkulator Sounding', 'Hitung', 'hitung kalkulator volume massa', () => go('hitung')],
+  ['Draft Survey', 'Hitung', 'curah padat batu bara pupuk kapal sarat displacement', () => { go('hitung'); bukaDraft(); }],
   ['Daftar Sounding', 'Laporan', 'riwayat data laporan hitung pdf', () => bukaData('sounding'), true],
   ['Laporan BA', 'Laporan', 'berita acara pemeriksaan fisik contoh barang nomor pdf', () => bukaData('laporan'), true],
   ['Data Tangki', 'Laporan › Data Master', 'tabel kalibrasi master meja ukur muai', () => bukaData('master', 'tangki'), true],

@@ -9,12 +9,13 @@ export function lembarEkspor(dataS, dataL) {
   const w = (iso) => String(iso || '').replace('T', ' ');
   const sounding = {
     nama: 'Sounding',
-    kolom: ['Nomor Tangki', 'Perusahaan', 'Waktu', 'Zona', 'Lokasi', 'Metode', 'Tinggi Rata (mm)', 'Suhu Rata (C)', 'Suhu Kalibrasi (C)', 'Tinggi Meja (mm)', 'Koef Muai', 'V Tabel 1 (L)', 'V Tabel 2 (L)', 'V Fraksi (L)', 'Density (MT/KL)', 'Tinggi Terkoreksi (m)', 'V App (L)', 'V Obs (L)', 'Volume (KL)', 'Massa (MT)', 'KGM', 'Petugas', 'NIP', 'Pengguna Jasa', 'Cuaca', 'Catatan Lapangan', 'Kode Cek', 'Jenis Tangki', 'Nama Kapal', 'Isi Tangki', 'Koreksi Trim/List (mm)'],
+    kolom: ['Nomor Tangki', 'Perusahaan', 'Waktu', 'Zona', 'Lokasi', 'Metode', 'Tinggi Rata (mm)', 'Suhu Rata (C)', 'Suhu Kalibrasi (C)', 'Tinggi Meja (mm)', 'Koef Muai', 'V Tabel 1 (L)', 'V Tabel 2 (L)', 'V Fraksi (L)', 'Density (MT/KL)', 'Tinggi Terkoreksi (m)', 'V App (L)', 'V Obs (L)', 'Volume (KL)', 'Massa (MT)', 'KGM', 'Petugas', 'NIP', 'Pengguna Jasa', 'Cuaca', 'Catatan Lapangan', 'Kode Cek', 'Jenis Tangki', 'Nama Kapal', 'Isi Tangki', 'Koreksi Trim/List (mm)', 'Tinggi Acuan Ullage (mm)', 'Air Bebas (L)', 'VCF', 'BSW (%)', 'Volume Bersih 15 C (KL)', 'Dasar Massa'],
     baris: dataS.map((s) => [s.noTangki, s.perusahaan?.nama, w(s.waktu), s.tz, s.lokasi, s.input.metode,
       n(s.hasil.tinggiRata), n(s.hasil.suhuRata), n(s.input.suhuKalibrasi), n(s.input.tinggiMeja), n(s.input.muai), n(s.input.v1), n(s.input.v2), n(s.hasil.vFraksi), n(s.input.density),
       n(s.hasil.tinggiTerkoreksiM), n(s.hasil.vApp), n(s.hasil.vObs), n(s.hasil.volumeKL), n(s.hasil.massaMT), isNum(s.hasil.massaMT) ? round(s.hasil.massaMT * 1000, 0) : '',
       s.pegawai?.nama, s.pegawai?.nip, s.penggunaJasa?.nama, s.cuaca, s.catatan, s.verifikasi?.kode ? kodeTampil(s.verifikasi.kode) : '',
-      s.input.objek === 'kapal' ? 'Kapal' : 'Darat', s.namaKapal, s.isiTangki, s.input.objek === 'kapal' ? n(s.input.koreksiTrim) : '']),
+      s.input.objek === 'kapal' ? 'Kapal' : 'Darat', s.namaKapal, s.isiTangki, s.input.objek === 'kapal' ? n(s.input.koreksiTrim) : '',
+      n(s.input.ullageAcuan), n(s.input.airBebas), n(s.input.vcf), n(s.input.bsw), n(s.hasil.volumeNet), 'vcf' in s.input ? (s.input.udara ? 'Di udara' : 'Di ruang hampa') : '']),
   };
   const ref = (r) => r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
   const laporan = {

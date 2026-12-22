@@ -80,7 +80,7 @@ await uji('Uji perhitungan (tests/index.html) semua lulus', async () => {
   await pg.waitForFunction(() => /\d+ lulus, \d+ gagal/.test(document.body.innerText), null, { timeout: 30000 });
   await pg.waitForTimeout(1500);
   const [, lulus, salah] = /(\d+) lulus, (\d+) gagal/.exec(await pg.locator('body').innerText());
-  pastikan(+salah === 0, `${salah} uji perhitungan gagal`);
+  pastikan(+salah === 0, `${salah} uji perhitungan gagal: ${(await pg.locator('li.bad').allInnerTexts()).join(' | ')}`);
   pastikan(+lulus >= 150, `hanya ${lulus} uji yang berjalan`);
   await ctx.close();
 });
@@ -675,6 +675,48 @@ await uji('Setelan: cari menu lalu langsung menuju letaknya', async () => {
   await pg.locator('#cariSetelan').fill('meja ukur');
   await pg.locator('#hasilSetelan [data-i]').first().click();
   await pg.locator('#segData button.active', { hasText: 'Data Master' }).waitFor();
+});
+
+await uji('Hitung: ullage, air bebas, minyak bumi, dan koreksi trim dari tabel', async () => {
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+  await pg.locator('#segUkur [data-v=ullage]').click();
+  await pg.locator('#segCairan [data-v=minyak]').click();
+  await pg.locator('#segObjek [data-o=darat]').click();
+  await pg.locator('.lain-lipat summary').click();
+  const isi = { ullageAcuan: '15000', 't.0': '13000', 't.1': '13000', 't.2': '13000', 's.0': '35', 's.1': '35', 's.2': '35', suhuKalibrasi: '28', tinggiMeja: '0', muai: '0,0000348', v1: '100000', v2: '100500', airBebas: '500', density: '0,85', vcf: '0,9835', bsw: '0,5' };
+  for (const [k, v] of Object.entries(isi)) await pg.fill(`[id="f-${k}"]`, v);
+  await pg.locator('#btnSimpan:not([disabled])').waitFor();
+  const rinci = await pg.locator('#detail').innerText();
+  pastikan(/Volume tanpa air bebas/i.test(rinci) && /Volume bersih 15/i.test(rinci), `rincian tidak lengkap: ${rinci}`);
+  await pg.locator('#segObjek [data-o=kapal]').click();
+  await pg.locator('#btnTrimTabel').click();
+  for (const [k, v] of Object.entries({ depan: '5', belakang: '6,5', t1: '1', k1: '-10', t2: '2', k2: '-20' })) await lembar(pg).locator(`[data-tr=${k}]`).fill(v);
+  await lembar(pg).locator('#trPakai').click();
+  pastikan(await pg.locator('#f-koreksiTrim').inputValue() === '-15', 'koreksi trim tidak terisi');
+  // kembali seperti semula untuk uji berikutnya
+  for (const s of ['#segUkur [data-v=tinggi]', '#segCairan [data-v=umum]', '#segObjek [data-o=darat]']) await pg.locator(s).click();
+});
+
+await uji('Draft survey: isi, hitung, simpan, cetak PDF, dan ikut cadangan', async () => {
+  await pg.locator('#btnDraft').click();
+  await lembar(pg).locator('[data-baru]').click();
+  const f = lembar(pg);
+  await f.locator('#ds-namaKapal').fill('MV Uji Draft');
+  await f.locator('#dsArah [data-v=bongkar]').click();
+  await f.locator('#ds-kapal-lbp').fill('200');
+  const k = { haluanKi: '8', haluanKa: '8', tengahKi: '9', tengahKa: '9', buritanKi: '10', buritanKa: '10', disp: '40000', tpc: '50', lcf: '2', dmtc: '10', rho: '1,02', ballast: '1000' };
+  for (const [g, disp] of [['awal', '40000'], ['akhir', '10000']]) {
+    await f.locator(`#dsBagian [data-v=${g}]`).click();
+    for (const [x, v] of Object.entries({ ...k, disp })) await f.locator(`#ds-${g}-${x}`).fill(v);
+  }
+  pastikan((await f.locator('.ds-besar').innerText()).includes('29.853,658'), await f.locator('.ds-besar').innerText());
+  await f.locator('#dsSimpan').click();
+  await lembar(pg).locator('.ds-item', { hasText: 'MV Uji Draft' }).waitFor();
+  const cad = await pg.evaluate(() => import('/js/fitur-setelan.js').then((m) => m.buatCadangan()).then((c) => JSON.stringify(c)));
+  pastikan(cad.includes('MV Uji Draft'), 'draft survey tidak ikut cadangan');
+  const pdf = await pg.evaluate(async () => { const { db } = await import('/js/db.js'); const m = await import('/js/fitur-draft.js'); const b = (await m.pdfDraft((await db.kvGet('draftSurvey'))[0])).output(); const s = new TextDecoder('latin1').decode(b instanceof Uint8Array ? b : new Uint8Array(await b.arrayBuffer())); return [s.slice(0, 5), s.length]; });
+  pastikan(pdf[0] === '%PDF-' && pdf[1] > 2000, `PDF rusak: ${pdf}`);
+  await lembar(pg).locator('[data-close]').first().click();
 });
 
 await uji('Laptop: menu samping, tabel, panel rincian, dan pintasan keyboard', async () => {

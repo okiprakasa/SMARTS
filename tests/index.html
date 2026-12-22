@@ -25,7 +25,8 @@
     import { KAMUS } from '../js/kamus.js';
     import { KANTOR_AWAL, gabungKantor, namaUnit } from '../js/seed.js';
     import { namaBa, namaFile } from '../js/reports.js';
-    import { jsonBa, dariJsonBa, jsonLaporan, samarkan, samarkanJson } from '../js/tautan.js';
+    import { hitungKondisi, hitungDraft } from '../js/draft.js';
+    import { jsonBa, dariJsonBa, dariJsonLaporan, jsonLaporan, samarkan, samarkanJson } from '../js/tautan.js';
     import { TERKAIT, KATA_PANDUAN, tandaiIstilah } from '../js/istilah.js';
     import { ISTILAH, KATEGORI } from '../js/isi-istilah.js';
     import { SOAL } from '../js/soal.js';
@@ -426,6 +427,49 @@
         eq('kapal: data meja & muai yang tersisa tidak berpengaruh', hitung({ ...inp, tinggiMeja: 200, muai: 0.0000348, suhuKalibrasi: 40 }, o).massaMT, h.massaMT);
         eq('kapal: trim kosong dianggap 0', hitung({ ...inp, koreksiTrim: NaN }, o).tinggiTerkoreksiMm, 2345);
         eq('kapal: tinggi negatif ditolak', hitung({ ...inp, koreksiTrim: -3000 }, o).ok, false);
+      }
+      // ullage, air bebas, minyak bumi: angka harapan dihitung tangan
+      {
+        const o = { desTinggi: 0, desSuhu: 1, desFaktor: 5 };
+        const d = { metode: 'interpolasi', tinggi: [2000, 2000, 2000], suhu: [35, 35, 35], suhuKalibrasi: 28, tinggiMeja: 0, muai: 0.0000348, v1: 100000, v2: 100500, density: 0.85 };
+        const dasar = hitung(d, o); // faktor 1,00024 → 100.024 L → 85,020 MT
+        eq('tambahan: tanpa isian baru, tidak ada hasil baru', ['ullageRata', 'vBersih', 'volume15', 'volumeNet'].some((k) => k in dasar), false);
+        const u = hitung({ ...d, tinggi: [13000, 13001, 12999], ullageAcuan: 15000 }, o);
+        eq('ullage: sama dengan tinggi cairan', [u.tinggiRata, u.ullageRata, u.massaMT], [2000, 13000, dasar.massaMT]);
+        eq('ullage: lebih besar dari acuan ditolak', hitung({ ...d, tinggi: [16000], ullageAcuan: 15000 }, o).ok, false);
+        eq('ullage: acuan kosong ditolak', hitung({ ...d, ullageAcuan: NaN }, o).ok, false);
+        const a = hitung({ ...d, airBebas: 500 }, o); // (100000 − 500) × 1,00024 = 99.523,88 L
+        eq('air bebas: dikurangkan sebelum faktor', [a.vBersih, a.vObs, a.massaMT], [99500, 99523.88, 84.595]);
+        eq('air bebas: lebih besar dari tabel ditolak', hitung({ ...d, airBebas: 100001 }, o).ok, false);
+        const my = { ...d, vcf: 0.9835, bsw: 0.5, udara: false };
+        const v = hitung(my, o); // 100,024 × 0,9835 = 98,374; × 0,995 = 97,882; × 0,85 = 83,200
+        eq('minyak: volume 15 °C, bersih, massa', [v.volume15, v.volumeNet, v.massaMT], [98.374, 97.882, 83.2]);
+        eq('minyak: di udara', hitung({ ...my, udara: true }, o).massaMT, 83.092);
+        eq('minyak: VCF terbalik diperingatkan', [v.warn.some((x) => x.includes('VCF')), hitung({ ...my, vcf: 1.0165 }, o).warn.some((x) => x.includes('VCF'))], [false, true]);
+        eq('minyak: VCF kosong ditolak', hitung({ ...my, vcf: NaN }, o).ok, false);
+        const rek = (input) => ({ noTangki: 'T', waktu: '2026-01-01T08:00', tz: 'WIB', perusahaan: {}, pegawai: {}, input, hasil: hitung(input, o), opts: o });
+        const semua = { ...d, tinggi: [13000, 13000, 13000], ullageAcuan: 15000, airBebas: 500, vcf: 0.9835, bsw: 0.5, udara: true };
+        const balik = dariJsonLaporan(jsonLaporan(rek(semua), { bulat: true }));
+        const asli = rek(semua).hasil;
+        eq('QR: isian tambahan kembali utuh', ['ullageAcuan', 'airBebas', 'vcf', 'bsw', 'udara'].map((k) => balik.input[k]), [15000, 500, 0.9835, 0.5, true]);
+        eq('QR: hasil tambahan sama dengan aslinya', ['ullageRata', 'vBersih', 'volume15', 'volumeNet', 'massaMT'].map((k) => balik.hasil[k]), ['ullageRata', 'vBersih', 'volume15', 'volumeNet', 'massaMT'].map((k) => asli[k]));
+        eq('QR: laporan tanpa isian baru tidak berubah panjangnya', [JSON.parse(jsonLaporan(rek(d))).length, JSON.parse(jsonLaporan(rek(d), { bulat: true })).length], [12, 13]);
+      }
+      // draft survey: angka harapan dihitung tangan
+      {
+        const kapal = { lbp: 200, rhoTabel: 1.025, lightship: 8000 };
+        const k = { haluanKi: 8, haluanKa: 8, tengahKi: 9, tengahKa: 9, buritanKi: 10, buritanKa: 10, disp: 40000, tpc: 50, lcf: 2, dmtc: 10, rho: 1.02, ballast: 1000 };
+        const h = hitungKondisi(k, kapal); // 2×2×50×100/200 = 100; 4×50×10/200 = 10; 40110 × 1,02/1,025 = 39914,341
+        eq('draft: quarter mean & trim', [h.sarat.qm, h.sarat.trim], [9, 2]);
+        eq('draft: koreksi trim 1 & 2, density, bersih', [h.koreksi1, h.koreksi2, h.dispAir, h.bersih], [100, 10, 39914.341, 38914.341]);
+        eq('draft: LCF di depan tengah kapal mengurangi', hitungKondisi({ ...k, lcf: -2 }, kapal).koreksi1, -100);
+        // angka haluan 2 m di belakang FP, buritan 8 m di depan AP: miring 2/190 per m
+        const s = hitungKondisi(k, { ...kapal, jarakH: 2, jarakB: 8 }).sarat;
+        eq('draft: koreksi letak angka sarat', [s.h, s.b, s.trim], [7.9789, 10.0842, 2.1053]);
+        const ringan = { ...k, disp: 10000 };
+        eq('draft: bongkar = awal − akhir', hitungDraft({ arah: 'bongkar', kapal, awal: k, akhir: ringan }).muatan, 29853.658);
+        eq('draft: muat = akhir − awal, konstanta dari kondisi kosong', [hitungDraft({ arah: 'muat', kapal, awal: ringan, akhir: k }).muatan, hitungDraft({ arah: 'muat', kapal, awal: ringan, akhir: k }).konstanta], [29853.658, 1060.683]);
+        eq('draft: arah terbalik ditolak', hitungDraft({ arah: 'muat', kapal, awal: k, akhir: ringan }).ok, false);
       }
       eq('riwayat: entri teratas = versi aplikasi (sw.js)', RIWAYAT[0].v, vSw);
       eq('riwayat: entri teratas = APP_VERSION', RIWAYAT[0].v, app.match(/APP_VERSION = '([\d.]+)'/)[1]);

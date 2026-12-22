@@ -144,9 +144,21 @@
   & .metode-blok .lap-judul { margin-top: 0; align-self: center; }
   & .metode-blok .seg button { padding: 6px 10px; font-size: 14px; }
 
-  & .k-sampling > .dens-pilih { grid-column: span 4; margin: 0; }
-  & .k-sampling > #densCairan { grid-column: span 2; }
-  & .k-sampling > .dens-tanya { margin: 0; }
+  & .dens-umum:not(.hidden) { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 12px; }
+  & .dens-umum > * { grid-column: 1 / -1; }
+  & .dens-umum > .dens-pilih { grid-column: span 4; margin: 0; }
+  & .dens-umum > #densCairan { grid-column: span 2; }
+  & .dens-umum > .dens-tanya { margin: 0; }
+  & #segCairan { max-width: 300px; margin: 0; }
+  & #segCairan button { padding: 6px 12px; font-size: 14px; }
+  & .minyak-isi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  & .massa-dasar { max-width: 300px; }
+  & .brand { min-width: 0; }
+  & .ukur-pilih { grid-template-columns: 300px minmax(0, 1fr); align-items: start; margin: 0; }
+  & .ukur-pilih .seg button { padding: 6px 12px; font-size: 14px; }
+  & .ukur-pilih .field { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 12px; padding-right: 40px; }
+  & .ukur-pilih .field .hint { grid-column: 2; }
+  & .lain-lipat { margin: 0; }
 }
 
 /* ---------------------------------------------------------------- Laporan */
@@ -221,3 +233,7 @@
   & .dt :is(.kol-metode, .kol-tinggi, .kol-suhu, .kol-barang) { display: none; }
   & .dt td small { max-width: 150px; }
 }
+/* laptop sempit: Bantuan dan Kosongkan cukup ikonnya agar tidak menutupi judul (tulisannya tetap terbaca pembaca layar) */
+:root.min-1024:not(.min-1200) .kalk-alat .alat-kecil span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:root.min-1024:not(.min-1200) #subtitle { display: none !important; }
+:root.min-1024:not(.min-1200) .kalk-alat .alat .btn .ic { display: none; }

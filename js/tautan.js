@@ -9,6 +9,7 @@
 // Format DATA: "z" + base64url(deflate-raw(JSON))  — atau "j" + base64url(JSON) bila browser
 // tidak mendukung CompressionStream. JSON berupa array ringkas (lihat kemas/bongkar), versi 1.
 
+import { lengkapiHasil } from './calc.js';
 import { samarNip, samarNpwp, samarNitku } from './util.js';
 
 const VERSI = 1;
@@ -35,6 +36,7 @@ function kemas(s, bulat = true) {
   const g = s.pegawai || {};
   const pj = s.penggunaJasa || {};
   const kapal = i.objek === 'kapal';
+  const lain = 'ullageAcuan' in i || Number.isFinite(i.airBebas) || 'vcf' in i;
   return [
     VERSI,
     s.noTangki || '', s.lokasi || '', s.waktu || '', s.tz || '',
@@ -50,9 +52,11 @@ function kemas(s, bulat = true) {
     // elemen ke-13 (opsional): setelan pembulatan. Tidak ikut dihitung dalam sidik (lihat jsonLaporan).
     // elemen ke-14 (opsional, sejak v2.21): cuaca & catatan lapangan; hanya ada bila diisi, jadi sidik laporan lama tidak berubah.
     // elemen ke-15 (opsional, sejak v3.12): tangki kapal [nama kapal, isi tangki, koreksi trim/list mm]; hanya ada untuk kapal.
-    ...(bulat && s.opts ? [kemasBulat(s.opts)] : s.cuaca || s.catatan || kapal ? [null] : []),
-    ...(s.cuaca || s.catatan ? [[s.cuaca || '', s.catatan || '']] : kapal ? [null] : []),
-    ...(kapal ? [[s.namaKapal || '', s.isiTangki || '', n(i.koreksiTrim)]] : []),
+    ...(bulat && s.opts ? [kemasBulat(s.opts)] : s.cuaca || s.catatan || kapal || lain ? [null] : []),
+    ...(s.cuaca || s.catatan ? [[s.cuaca || '', s.catatan || '']] : kapal || lain ? [null] : []),
+    ...(kapal ? [[s.namaKapal || '', s.isiTangki || '', n(i.koreksiTrim)]] : lain ? [null] : []),
+    // elemen ke-16 (opsional, sejak v3.24): [tinggi acuan ullage mm, air bebas L, VCF, BSW %, massa di udara 1/0]; hanya ada bila dipakai.
+    ...(lain ? [[n(i.ullageAcuan), n(i.airBebas), n(i.vcf), n(i.bsw), i.udara ? 1 : 0]] : []),
   ];
 }
 
@@ -88,7 +92,7 @@ export const dariJsonLaporan = (json) => bongkar(JSON.parse(json));
 /** Rincian yang hanya diperlukan untuk mencetak ulang PDF BA dari halaman verifikasi (lihat dariJsonBa). */
 function rincianCetak(r, s0, jenisDiBa) {
   const pr = s0.perusahaan || {};
-  const ukur = (s) => (s ? [n(s.hasil?.suhuRata), n(s.hasil?.tinggiRata), n(s.input?.density), n(s.hasil?.vApp)] : null);
+  const ukur = (s) => (s ? [n(s.hasil?.suhuRata), n(s.hasil?.tinggiRata), n(s.input?.density), n(s.hasil?.vApp), ...(s.input && 'vcf' in s.input ? [n(s.input.vcf)] : [])] : null);
   return {
     al: pr.alamat || '', ni: pr.nitku || '', kw: r.kantor?.kanwil || '', lb: r.lokasiBa || '', bf: r.bentuk || '',
     wa: r.waktuAju || '', tz: r.tzAju || '',
@@ -147,7 +151,7 @@ export function dariJsonBa(b) {
   };
   const sounding = (r, u, t, i) => (r && u ? {
     ...dasar, noTangki: t.no, waktu: r.w, tz: r.tz, pegawai: i.g ? { nama: i.g[0], nip: i.g[1] } : orang[0],
-    input: { suhuKalibrasi: num(i.d[0]), tinggiMeja: num(i.d[1]), density: num(u[2]) },
+    input: { suhuKalibrasi: num(i.d[0]), tinggiMeja: num(i.d[1]), density: num(u[2]), ...(u.length > 4 ? { vcf: num(u[4]) } : {}) },
     hasil: { suhuRata: num(u[0]), tinggiRata: num(u[1]), vApp: num(u[3]), massaMT: num(r.mt) },
   } : null);
   return {
@@ -178,10 +182,10 @@ export const tautanVerifikasi = (kode, dasar = document.baseURI) => `${new URL('
 
 function bongkar(a) {
   if (!Array.isArray(a) || a[0] !== VERSI) throw new Error('Versi data tidak dikenal');
-  const [, noTangki, lokasi, waktu, tz, [pNama, pAlamat, pNpwp], kantor, inp, hs, peg, pj, email, bulat, ket, kapal] = a;
+  const [, noTangki, lokasi, waktu, tz, [pNama, pAlamat, pNpwp], kantor, inp, hs, peg, pj, email, bulat, ket, kapal, lain] = a;
   const [metode, t0, t1, t2, s0, s1, s2, suhuKalibrasi, tinggiMeja, muai, v1, v2, vFraksi, density] = inp;
   const [tinggiRata, suhuRata, cmM, nextCmM, sisaMm, hvFraksi, tinggiTerkoreksiM, vApp, faktorKoreksi, vObs, volumeKL, massaMT] = hs;
-  return {
+  const s = {
     noTangki, lokasi, waktu, tz,
     perusahaan: { nama: pNama, alamat: pAlamat, npwp: pNpwp },
     kantor: { kantor },
@@ -191,6 +195,7 @@ function bongkar(a) {
       suhuKalibrasi: num(suhuKalibrasi), tinggiMeja: num(tinggiMeja), muai: num(muai),
       v1: num(v1), v2: num(v2), vFraksi: num(vFraksi), density: num(density),
       ...(Array.isArray(kapal) ? { objek: 'kapal', koreksiTrim: num(kapal[2]) } : {}),
+      ...(Array.isArray(lain) ? { ...(lain[0] === null ? {} : { ullageAcuan: num(lain[0]) }), ...(lain[1] === null ? {} : { airBebas: num(lain[1]) }), ...(lain[2] === null ? {} : { vcf: num(lain[2]), bsw: num(lain[3]), udara: !!lain[4] }) } : {}),
     },
     ...(Array.isArray(kapal) ? { namaKapal: kapal[0] || '', isiTangki: kapal[1] || '' } : {}),
     hasil: {
@@ -206,6 +211,8 @@ function bongkar(a) {
     cuaca: Array.isArray(ket) ? ket[0] || '' : '',
     catatan: Array.isArray(ket) ? ket[1] || '' : '',
   };
+  lengkapiHasil(s.input, s.hasil);
+  return s;
 }
 
 // ------------------------------------------------------------ base64url & kompresi

@@ -3,11 +3,11 @@ import { bacaKode, dariJsonLaporan, dariJsonBa, samarkan, tautanVerifikasi, POLA
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { kepalaMandiri, htmlRecaptcha } from './appcheck.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile, namaBa } from './reports.js';
-import { hitung, DEFAULT_OPTS } from './calc.js';
+import { hitung, isianLain, tahapLain, DEFAULT_OPTS } from './calc.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { htmlDisclaimer, htmlKetentuan, htmlPrivasi } from './kebijakan.js';
 import { tr } from './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
-import { fmt, fmtRaw, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
+import { fmt, fmtRaw, isNum, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
 const isi = document.getElementById('isi');
 // pembaca dokumen (tanpa akun) juga bisa membaca batasan SMARTS; tertutup agar hasil cek tetap yang utama
@@ -102,6 +102,8 @@ function tampilkan(s, status = '') {
   const g = s.pegawai;
   const kapal = i.objek === 'kapal';
   const faktor = Number.isFinite(h.faktorKoreksi) ? fmtRaw(Number(h.faktorKoreksi.toPrecision(12))) : '';
+  const lain = tahapLain(i, h, { fmt, fmtRaw });
+  const baris = (l) => l.map(([nama, rumus, nilai]) => [nama, nilai, rumus, true]);
   document.title = `Laporan Hitung Tangki ${s.noTangki} — SMARTS`;
 
   isi.innerHTML = `${status}
@@ -126,7 +128,7 @@ function tampilkan(s, status = '') {
       ['Catatan Lapangan', s.catatan],
     ]), 'gedung', 'k-dokumen')}
 
-    ${kartu('Data Lapangan', blokBacaan('Tinggi Cairan', 'tinggi', m3(h.tinggiRata / 1000), i.tinggi, ['Simplo', 'Duplo', 'Triplo'], 'mm')
+    ${kartu('Data Lapangan', blokBacaan(isNum(i.ullageAcuan) ? 'Ullage' : 'Tinggi Cairan', 'tinggi', m3((h.ullageRata ?? h.tinggiRata) / 1000), i.tinggi, ['Simplo', 'Duplo', 'Triplo'], 'mm')
       + blokBacaan('Suhu Cairan', 'suhu', `${fmtRaw(h.suhuRata)} °C`, i.suhu, ['Atas', 'Tengah', 'Bawah'], '°C'), 'tinggi', 'k-sounding')}
 
     ${kapal ? kartu('Data Tangki', petak([['Koreksi Trim/List', `${fmtRaw(Number.isFinite(i.koreksiTrim) ? i.koreksiTrim : 0)} mm`]]), 'tangki', 'k-alat') : kartu('Data Tangki', petak([
@@ -147,13 +149,18 @@ function tampilkan(s, status = '') {
         ['Massa Jenis Cairan', `${fmtRaw(i.density)} MT/KL`],
       ]), 'tabel', 'k-sampling')}
 
+    ${isianLain(i, fmtRaw).length ? kartu('Data Tambahan', petak(isianLain(i, fmtRaw)), 'tabel', 'k-sampling') : ''}
+
     ${kartu(`Hasil Perhitungan ${fraksi ? 'Metode Fraksi' : 'Metode Interpolasi'}`, alir([
+      ...baris(lain.ullage),
       ['Tinggi Terkoreksi', m3(h.tinggiTerkoreksiM), kapal ? `Cairan ${fmtRaw(h.tinggiRata)} mm, koreksi trim/list ${fmtRaw(Number.isFinite(i.koreksiTrim) ? i.koreksiTrim : 0)} mm` : `Cairan ${fmtRaw(h.tinggiRata)} mm + meja ${fmtRaw(i.tinggiMeja)} mm`],
       ['Volume App', liter(h.vApp), fraksi ? `Tabel kalibrasi ${liter(i.v1)} + tabel fraksi ${liter(h.vFraksi)}` : `Tabel kalibrasi pada ${fmt(h.tabel.cmM, 2)} m, ditambah sisa ${fmtRaw(h.tabel.sisaMm)} mm`],
+      ...baris(lain.air),
       ['Faktor Koreksi Tangki', !kapal && faktor ? faktor : '', `1 + (${fmtRaw(h.suhuRata)} − ${fmtRaw(i.suhuKalibrasi)}) × ${fmtRaw(i.muai)}`, true],
-      ['Volume Obs', kapal ? '' : liter(h.vObs), `${liter(h.vApp)} × ${faktor}`, true],
-      ['Volume', `${fmt(h.volumeKL, 3)} KL`, `${liter(kapal ? h.vApp : h.vObs)} ÷ 1.000`, true],
-    ]) + jumlah(kapal ? 'Isi Tangki' : 'Hasil Akhir Muatan', h.massaMT, `${fmt(h.volumeKL, 3)} KL × ${fmtRaw(i.density)}`)
+      ['Volume Obs', kapal ? '' : liter(h.vObs), `${liter(h.vBersih ?? h.vApp)} × ${faktor}`, true],
+      ['Volume', `${fmt(h.volumeKL, 3)} KL`, `${liter(kapal ? h.vBersih ?? h.vApp : h.vObs)} ÷ 1.000`, true],
+      ...baris(lain.minyak),
+    ]) + jumlah(kapal ? 'Isi Tangki' : 'Hasil Akhir Muatan', h.massaMT, lain.massa)
       + rincianBulat(s), 'hasil', 'k-barang')}
 
     ${kartu('Pemeriksa Bea dan Cukai', petak([

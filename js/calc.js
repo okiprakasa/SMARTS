@@ -22,7 +22,26 @@
 // dari tabel kapal (boleh negatif, kosong = 0). Tanpa meja ukur dan tanpa koreksi muai dinding (faktor 1), karena tabel
 // sounding kapal tidak memuatnya. Tahap lain sama.
 
+//
+// Isian tambahan, hanya ada di input bila dipakai (tanpa ini hasilnya sama persis dengan alur di atas):
+//   - ullageAcuan (mm): bacaan tinggi[] adalah ruang kosong; tinggi cairan = tinggi acuan − ullage rata-rata
+//   - airBebas (L)    : dikurangkan dari V app sebelum faktor koreksi (API MPMS 12.1.1: (TOV − FW) × CTSh)
+//   - vcf (minyak bumi; density = density 15 °C): volume 15 °C = volume × VCF, dikurangi BSW (%), lalu × density.
+//     udara = true: massa di udara, density dikurangi 0,0011 kg/L (daya apung udara)
+
 import { round, isNum } from './util.js';
+
+export const APUNG_UDARA = 0.0011;
+/** Volume dan density turunan dari isian tambahan; dipakai hitung() dan saat membaca kembali laporan dari QR (tautan.js). */
+export function lengkapiHasil(i, r) {
+  if (isNum(i.ullageAcuan) && isNum(r.tinggiRata)) r.ullageRata = round(i.ullageAcuan - r.tinggiRata, 3);
+  if (isNum(i.airBebas)) r.vBersih = round(r.vApp - i.airBebas, 3);
+  if (!('vcf' in i)) return r;
+  r.volume15 = round(r.volumeKL * i.vcf, 3);
+  r.volumeNet = isNum(i.bsw) ? round(r.volume15 * (1 - i.bsw / 100), 3) : r.volume15;
+  r.densityPakai = i.udara ? round(i.density - APUNG_UDARA, 5) : i.density;
+  return r;
+}
 
 export const DEFAULT_OPTS = {
   desTinggi: 0, // desimal tinggi rata-rata (mm)
@@ -70,13 +89,17 @@ export function hitung(i, opts = {}) {
   const tinggi = (i.tinggi || []).filter(isNum);
   const suhu = (i.suhu || []).filter(isNum);
 
-  r.tinggiRataRaw = avg(tinggi);
+  const ullage = 'ullageAcuan' in i;
+  const minyak = 'vcf' in i;
+  r.tinggiRataRaw = ullage ? i.ullageAcuan - avg(tinggi) : avg(tinggi);
   r.tinggiRata = round(r.tinggiRataRaw, o.desTinggi);
   r.suhuRataRaw = avg(suhu);
   r.suhuRata = round(r.suhuRataRaw, o.desSuhu);
 
-  if (!tinggi.length) err.push('Tinggi cairan belum diisi');
-  if (tinggi.some((t) => t < 0)) err.push('Tinggi cairan tidak boleh negatif');
+  if (!tinggi.length) err.push(ullage ? 'Ullage belum diisi' : 'Tinggi cairan belum diisi');
+  if (tinggi.some((t) => t < 0)) err.push(ullage ? 'Ullage tidak boleh negatif' : 'Tinggi cairan tidak boleh negatif');
+  if (ullage && !isNum(i.ullageAcuan)) err.push('Tinggi acuan belum diisi');
+  else if (ullage && r.tinggiRataRaw < 0) err.push('Ullage lebih besar dari tinggi acuan. Periksa lagi datanya.');
   if (tinggi.length > 1 && Math.max(...tinggi) - Math.min(...tinggi) > 3) {
     warn.push(`Selisih bacaan tinggi cairan ${String(round(Math.max(...tinggi) - Math.min(...tinggi), 1)).replace('.', ',')} mm (> 3 mm). Sebaiknya ukur ulang.`);
   }
@@ -145,11 +168,30 @@ export function hitung(i, opts = {}) {
     if (r.faktorKoreksi <= 0) err.push('Faktor koreksi tangki tidak masuk akal (≤ 0). Periksa suhu dan koefisien muai.');
   }
 
+  if (isNum(i.airBebas)) {
+    if (i.airBebas < 0) err.push('Volume air bebas tidak boleh negatif');
+    else if (isNum(r.vApp) && i.airBebas > r.vApp) err.push('Volume air bebas lebih besar dari volume di tabel. Periksa lagi datanya.');
+  }
+  if (minyak) {
+    if (!isNum(i.vcf)) err.push('VCF belum diisi');
+    else if (i.vcf <= 0) err.push('VCF harus lebih dari 0');
+    else if (isNum(r.suhuRata)) {
+      // muai minyak bumi berkisar 0,0005-0,0013 per °C; di luar itu biasanya salah baris atau salah kolom
+      const beda = r.suhuRata - 15;
+      const batas = [1 - 0.0005 * beda, 1 - 0.0013 * beda].sort((a, b) => a - b);
+      if (i.vcf < batas[0] - 0.002 || i.vcf > batas[1] + 0.002) warn.push('VCF tidak lazim untuk suhu cairan ini. Periksa baris suhu dan density 15 °C di tabel.');
+    }
+    if (isNum(i.bsw) && (i.bsw < 0 || i.bsw >= 100)) err.push('BSW harus antara 0 dan 100%');
+    if (i.udara && i.density > 0 && i.density <= APUNG_UDARA) err.push('Density harus lebih dari 0');
+  }
+
   if (isNum(r.vApp) && isNum(r.faktorKoreksi)) {
-    r.vObs = round(r.vApp * r.faktorKoreksi, o.desVolume);
+    lengkapiHasil(i, r); // vBersih dulu
+    r.vObs = round((r.vBersih ?? r.vApp) * r.faktorKoreksi, o.desVolume);
     r.volumeKL = round(r.vObs / 1000, 3);
+    lengkapiHasil(i, r);
     if (isNum(i.density) && i.density > 0) {
-      r.massaMT = round(r.volumeKL * i.density, o.desMassa);
+      r.massaMT = round(minyak ? r.volumeNet * r.densityPakai : r.volumeKL * i.density, o.desMassa);
       r.kgm = round(r.massaMT * 1000, 0);
     }
   }
@@ -190,4 +232,26 @@ export function hasilPasangan(awalMT, akhirMT) {
 
 export function totalHasil(list) {
   return round(list.reduce((s, v) => s + (isNum(v) ? v : 0), 0), 3);
+}
+
+/**
+ * Isian tambahan untuk ditampilkan (PDF, Cek Kode): [[label, nilai]]; kosong bila tidak dipakai.
+ */
+export const isianLain = (i, fmtRaw) => [
+  ...(isNum(i.ullageAcuan) ? [['Tinggi Acuan', `${fmtRaw(i.ullageAcuan)} mm`]] : []),
+  ...(isNum(i.airBebas) ? [['Volume Air Bebas', `${fmtRaw(i.airBebas)} L`]] : []),
+  ...('vcf' in i ? [['VCF', fmtRaw(i.vcf)], ...(isNum(i.bsw) ? [['BSW', `${fmtRaw(i.bsw)}%`]] : []), ['Dasar Massa', i.udara ? 'Di udara' : 'Di ruang hampa']] : []),
+];
+/** Tahap hitungan tambahan: [nama, rumus dengan angka, hasil]. air = sebelum faktor koreksi, minyak = setelah volume KL, massa = rumus massa. */
+export function tahapLain(i, h, { fmt, fmtRaw }) {
+  const kl = (v) => `${fmt(v, 3)} KL`;
+  const L = (v) => `${fmt(v, 3, true)} L`;
+  const minyak = 'vcf' in i;
+  return {
+    ullage: isNum(h.ullageRata) ? [['Tinggi cairan', `${fmtRaw(i.ullageAcuan)} mm − ullage ${fmtRaw(h.ullageRata)} mm`, `${fmtRaw(h.tinggiRata)} mm`]] : [],
+    air: isNum(h.vBersih) ? [['Volume tanpa air bebas', `${L(h.vApp)} − ${L(i.airBebas)}`, L(h.vBersih)]] : [],
+    minyak: minyak && isNum(h.volume15) ? [['Volume 15 °C', `${kl(h.volumeKL)} × ${fmtRaw(i.vcf)}`, kl(h.volume15)],
+      ...(isNum(i.bsw) ? [['Volume bersih 15 °C', `${kl(h.volume15)} × (1 − ${fmtRaw(i.bsw)} ÷ 100)`, kl(h.volumeNet)]] : [])] : [],
+    massa: minyak ? `${isNum(h.volumeNet) ? kl(h.volumeNet) : '–'} × ${i.udara ? `(${fmtRaw(i.density)} − ${fmtRaw(APUNG_UDARA)})` : fmtRaw(i.density)}` : `${isNum(h.volumeKL) ? kl(h.volumeKL) : '–'} × ${fmtRaw(i.density)}`,
+  };
 }

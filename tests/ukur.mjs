@@ -97,9 +97,9 @@ try {
   }
 
   // 3. Keseragaman gaya: makin sedikit nilai berbeda, makin seragam
-  const css = (await readFile(join(AKAR, 'css/app.css'), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = (await Promise.all(['app', 'data', 'panduan', 'lihat'].map((n) => readFile(join(AKAR, `css/${n}.css`), 'utf8')))).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
   const beda = (re) => new Set([...css.matchAll(re)].map((m) => m[1].toLowerCase())).size;
-  console.log('KESERAGAMAN (css/app.css)');
+  console.log('KESERAGAMAN (css, tanpa laptop.css)');
   console.log(`  Ukuran huruf berbeda    : ${beda(/font-size:\s*([^;}]+)/g)}`);
   console.log(`  Sudut membulat berbeda  : ${beda(/border-radius:\s*([^;}]+)/g)}`);
   console.log(`  Warna hex berbeda       : ${beda(/(#[0-9a-f]{3,8})\b(?=[^{}]*[;}])/gi)}`);

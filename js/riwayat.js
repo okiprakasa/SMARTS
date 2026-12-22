@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.24.1', tgl: '2026-12-22', poin: [
+    "Layar pertama lebih ringan: bagian yang jarang dipakai baru dimuat sesudahnya. Tampilan dan cara pakainya tidak berubah.",
+  ] },
   { v: '3.24.0', tgl: '2026-12-22', poin: [
     "Hitung: bila yang diukur ruang kosong, pilih Ullage di Langkah 1. Tinggi cairan dihitung dari tinggi acuan.",
     "Hitung: air di dasar tangki bisa dikurangkan lewat isian Volume Air Bebas di Langkah 3.",

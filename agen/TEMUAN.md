@@ -22,7 +22,7 @@ Status: `periksa` (belum pasti masalah), `contoh dulu` (gambar rancangannya perl
 | T2 | tampilan | Tombol "Sounding Baru" menutupi isi kartu Laporan di layar 360 × 740. Periksa apakah kartu terakhir tetap bisa digulir sampai bebas dari tombol. | 3 − 1 − 1 = 1 | selesai |
 | T4 | tampilan | Sasaran ketuk pendek: "Laporkan" 19 px di Hitung, dan pertanyaan cepat Asisten 35 px di Panduan. | 2 − 1 − 1 = 0 | selesai |
 | T5 | performa | `latihan-bahasa.js` (27 KB gzip) ikut terunduh di awal walau Latihan belum dibuka. Cari apa yang memuatnya, dan pastikan Latihan tetap jalan saat offline. | 3 − 1 − 1 = 1 | selesai |
-| T6 | performa | `app.js` 69 KB dan `app.css` 34 KB gzip adalah berkas terbesar. Cari bagian yang bisa dimuat saat dibuka, seperti `fitur-*.js` lain. | 3 − 2 − 3 = −2 | periksa |
+| T6 | performa | `app.js` 69 KB dan `app.css` 34 KB gzip adalah berkas terbesar. Cari bagian yang bisa dimuat saat dibuka, seperti `fitur-*.js` lain. | 3 − 2 − 3 = −2 | selesai |
 | T7 | tampilan | Ada 27 ukuran huruf berbeda, termasuk 12,5; 13; 13,5; 14; dan 14,5 px yang hampir sama. Satukan bertahap. | 3 − 2 − 2 = −1 | selesai |
 
 ## Ditolak
@@ -38,4 +38,5 @@ Jangan diajukan lagi tanpa bukti baru.
 |---|---|---|
 | 2026-12-22 | persiapan | Panduan, alat ukur, dan angka awal dibuat. Belum ada putaran. |
 | 2026-12-22 | wawancara | Arah dari pemilik ditulis di `MUTU.md`; T1 dan T3 diputuskan, T8–T16 ditambahkan. |
-| 2026-12-22 | laptop dan semua temuan | v3.23.0. Isi laptop 56% menjadi lebih dari 80% lebar, ukuran huruf 27 menjadi 19, unduhan awal 399 menjadi 355 KB. T2: kartu terakhir sudah bisa digulir bebas dari tombol. T11: tiap kolom sudah punya tombol `?`. T6 belum: app.js dan app.css belum dipecah. |
+| 2026-12-22 | laptop dan semua temuan | v3.23.0. Isi laptop 56% menjadi lebih dari 80% lebar, ukuran huruf 27 menjadi 19, unduhan awal 399 menjadi 355 KB. T2: kartu terakhir sudah bisa digulir bebas dari tombol. T11: tiap kolom sudah punya tombol `?`. T6 dikerjakan di v3.24.1. |
+| 2026-12-22 | T6 | v3.24.1. app.js 75 menjadi 69 KB, app.css 36 menjadi 27 KB (gzip); sisanya dimuat sesudah layar pertama. Gaya setiap elemen dibandingkan di 37 layar: tidak ada yang berubah. Ke-16 temuan selesai. |

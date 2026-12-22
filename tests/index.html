@@ -15,7 +15,7 @@
   <p id="sum"></p>
   <ol id="out"></ol>
   <script type="module">
-    import { round, fmt, parseNum, terbilang, pangkatDari, cekNip, formatNpwp, cekNpwp, nipSpasi, samarNip, samarNpwp, samarNitku } from '../js/util.js';
+    import { round, fmt, parseNum, terbilang, pangkatDari, cekNip, formatNpwp, cekNpwp, nipSpasi, samarNip, samarNpwp, samarNitku, batasTgl } from '../js/util.js';
     import { hitung, infoTabel, hasilPasangan, totalHasil } from '../js/calc.js';
     import { qrEncode } from '../js/qr.js';
     import { cekPassword, syaratSandi } from '../js/sandi.js';
@@ -153,7 +153,7 @@
     eq('peringatan selisih > 3 mm', rWarn.warn.length > 0, true);
     eq('selisih tinggi hanya peringatan (tetap ok)', rWarn.ok, true);
     const rTurun = hitung({ ...base, metode: 'interpolasi', v1: 3598084, v2: 3595150 });
-    eq('tabel atas < bawah = galat', [rTurun.ok, rTurun.err.some((e) => e.includes('Tidak mungkin'))], [false, true]);
+    eq('tabel atas < bawah = galat', [rTurun.ok, rTurun.err.some((e) => e.includes('Seharusnya lebih besar'))], [false, true]);
     eq('V1 negatif = galat', hitung({ ...base, metode: 'interpolasi', v1: -5, v2: 10 }).ok, false);
     eq('V fraksi negatif = galat', hitung({ ...base, tinggi: [12345, 12345, 12345], metode: 'fraksi', v1: 100, vFraksi: -1 }).ok, false);
     eq('suhu negatif = galat', hitung({ ...base, suhu: [-1, 30, 30], metode: 'interpolasi', v1: 1, v2: 2 }).ok, false);
@@ -225,6 +225,15 @@
       await setBahasa(semula);
     }
 
+    // --- saringan tanggal di Sounding & Laporan BA
+    {
+      const b = (mode, dari, sampai) => batasTgl({ mode, dari, sampai }, '2026-03-04');
+      eq('saring: semua & hari ini', [b('semua'), b('hari')], [['', ''], ['2026-03-04', '2026-03-04']]);
+      eq('saring: 7 hari termasuk hari ini, melewati akhir bulan', b('pekan'), ['2026-02-26', '2026-03-04']);
+      eq('saring: bulan ini', b('bulan'), ['2026-03-01', '2026-03-31']);
+      eq('saring: rentang terbalik ditukar, boleh terisi satu sisi', [b('rentang', '2026-03-09', '2026-03-01'), b('rentang', '2026-03-09', '')], [['2026-03-01', '2026-03-09'], ['2026-03-09', '']]);
+    }
+
     // --- bantuan kolom & gambar awal/akhir di form BA
     {
       const hit = Object.values(HITUNGAN).flat().flatMap((f) => Array.from({ length: 40 }, f));
@@ -293,6 +302,9 @@
       const hilang = [];
       for (const p of PERATURAN) if (p.salinan && !(await fetch(`../peraturan/${p.salinan}`, { method: 'HEAD' })).ok) hilang.push(p.no);
       eq('peraturan: salinan PDF ada', hilang, []);
+      const beda = [];
+      for (const p of PERATURAN) if (p.salinan) { const n = (await (await fetch(`../peraturan/${p.salinan}`)).blob()).size / 1e6; if (Math.abs(n - p.mb) > 0.06 && Math.abs(n / 1.048576 - p.mb) > 0.06) beda.push(`${p.no}: ${n.toFixed(2)}`); }
+      eq('peraturan: ukuran unduhan sesuai berkasnya', beda, []);
       eq('peraturan: tautan https & isi lengkap', PERATURAN.filter((p) => [p.pdf, p.laman].some((u) => u && !u.startsWith('https://')) || !p.laman || !p.guna || !p.status || !p.sumber).map((p) => p.no), []);
       const ada = new Set(KAMUS.map((r) => r[0]));
       eq('peraturan: ada di kamus', PERATURAN.flatMap((p) => [p.guna, p.status, p.sumber]).filter((x) => !ada.has(x)), []);

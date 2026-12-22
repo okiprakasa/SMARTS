@@ -5,6 +5,18 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.20.0', tgl: '2026-12-22', poin: [
+    "Data & Laporan: daftar Sounding dan Laporan BA bisa disaring menurut tanggal (hari ini, 7 hari, bulan ini, atau rentang pilihan sendiri).",
+    "Panduan: bagian baru Kesalahan yang sering terjadi, berisi hal kecil yang membuat hasil salah, dokumen bermasalah, atau petugas celaka, beserta cara menghindarinya.",
+    "Kalkulator: ada pembatas antara langkah yang diisi sendiri dan rincian yang dihitung otomatis. Lipat semua kini ikut melipat kedua rincian. Tombol Isi Data Contoh berganti nama menjadi Coba Data Contoh.",
+    "Cek Kode Dokumen: formulir dan halaman hasil dirancang ulang, lebih pendek, dan setiap hasil hitung disertai asal rumusnya.",
+    "Peraturan Rujukan: PDF kini benar-benar terunduh ke HP dengan keterangan ukuran dan tempat menyimpannya, sehingga bisa dibuka di aplikasi PDF yang punya pencarian. Status tiap peraturan lebih mudah dilihat.",
+    "Tampilan baru untuk konfirmasi hapus, Ganti Password, Perangkat & Sesi, Hapus Akun, PIN Laporan BA, dan Contoh Laporan Jadi. Pilihan petunjuk, salin kode, dan jumlah data pindah ke kartu Kemudahan di Setelan › Aplikasi.",
+    "Tanda koneksi di kanan atas kini berupa ikon yang bentuknya berbeda untuk online, mengirim, tertahan, dan offline, jadi tidak hanya mengandalkan warna.",
+    "Lapor Bug: info perangkat ikut disertakan sejak awal agar masalah lebih cepat ditelusuri. Untuk Saran dan Pertanyaan tetap mati, dan pilihannya selalu bisa diubah.",
+    "Halaman Panduan tidak lagi tersangkut saat digulir dari kotak Asisten SMARTS.",
+    "Banyak kalimat diperpendek dan dibuat lebih jelas. PDF contoh kini bertanda CONTOH - DATA FIKTIF, JANGAN DIPAKAI.",
+  ] },
   { v: '3.19.1', tgl: '2026-12-22', poin: [
     "Data di server kini dicadangkan setiap minggu, agar bisa dipulihkan bila server rusak.",
     "Kebijakan Privasi: ditambah keterangan bahwa data yang sudah dihapus masih dapat tersimpan di cadangan server paling lama 14 hari. Karena itu, persetujuan diminta sekali lagi.",

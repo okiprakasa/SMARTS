@@ -126,7 +126,7 @@ const KIRI = 40;
 
 /** PDF contoh: tulisan CONTOH besar di belakang isi dan keterangan di tepi atas, di setiap halaman. */
 function tandaiContoh(doc) {
-  doc.capAir('CONTOH', 'CONTOH - DATA FIKTIF, BUKAN DOKUMEN RESMI');
+  doc.capAir('CONTOH', 'CONTOH - DATA FIKTIF, JANGAN DIPAKAI');
 }
 
 /** Laporan Hitung selalu satu halaman: disusun longgar dulu, lalu makin rapat bila isinya (alamat, catatan) panjang. */

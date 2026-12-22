@@ -209,7 +209,7 @@ await uji('Setujui ketentuan dan isi profil petugas', async () => {
   // pengguna baru: tampilan ringkas, dengan jalan menuju petunjuk dan data contoh
   await pg.locator('#btnSimpan').waitFor();
   pastikan(await pg.locator('main.ringkas').count() === 1, 'pengguna baru tidak memakai tampilan ringkas');
-  pastikan(await pg.locator('#btnContoh').isVisible(), 'Isi Data Contoh tersembunyi di tampilan ringkas');
+  pastikan(await pg.locator('#btnContoh').isVisible(), 'Coba Data Contoh tersembunyi di tampilan ringkas');
   pastikan(!(await pg.locator('#detailWrap').isVisible()) && !(await pg.locator('#bulatWrap').isVisible()), 'rincian terbuka di tampilan ringkas');
   await foto(pg, 'ringkas');
   await pg.locator('#btnHelp').click();
@@ -300,6 +300,41 @@ await uji('Simpan sounding awal dan akhir', async () => {
   await pg.locator('#tabbar button[data-tab=data]').click();
   await pg.getByText('R17-A').first().waitFor();
   pastikan(await pg.locator('main [data-a=pdfS]').count() === 2, 'dua sounding belum tampil di daftar');
+});
+
+await uji('Saringan tanggal: rentang, jumlah data, dan kembali ke semua tanggal', async () => {
+  const kartu = () => pg.locator('main [data-a=pdfS]').count();
+  const atur = async (id, v) => { await pg.locator(id).fill(v); await pg.locator(id).dispatchEvent('change'); };
+  await pg.locator('[data-saring=rentang]').click();
+  await atur('#tglDari', '2026-12-20');
+  await atur('#tglSampai', '2026-12-20');
+  pastikan(await kartu() === 2, `sounding 20 Desember tidak tampil (${await kartu()})`);
+  await pg.getByText('2 dari 2 data').waitFor();
+  await foto(pg, 'saring');
+  await atur('#tglDari', '2026-12-01');
+  await atur('#tglSampai', '2026-12-19');
+  pastikan(await kartu() === 0, 'sounding di luar rentang tetap tampil');
+  await pg.locator('#btnSemuaTgl').click();
+  pastikan(await kartu() === 2 && await pg.locator('[data-saring=semua]').getAttribute('aria-pressed') === 'true', 'saringan tidak kembali ke Semua');
+  await pg.locator('main [data-a=delS]').first().click();
+  await lembar(pg).locator('.tanya-inti').waitFor();
+  await foto(pg, 'hapus');
+  await lembar(pg).locator('[data-close]').first().click();
+  pastikan(await kartu() === 2, 'sounding terhapus padahal dibatalkan');
+});
+
+await uji('Lipat semua ikut melipat rincian perhitungan dan pembulatan', async () => {
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+  const terbuka = () => pg.evaluate(() => [...document.querySelectorAll('.judul-langkah[aria-expanded=true]')].length + ['#detailWrap', '#bulatWrap'].filter((x) => document.querySelector(x).offsetParent).length);
+  const tombol = pg.locator('#btnLipat');
+  if ((await tombol.innerText()).includes('Buka')) await tombol.click();
+  await tombol.click();
+  await pg.waitForTimeout(400);
+  pastikan(await terbuka() === 0, `masih ada ${await terbuka()} bagian terbuka`);
+  await tombol.click();
+  await pg.waitForTimeout(400);
+  pastikan(await terbuka() === 6, `baru ${await terbuka()} dari 6 bagian terbuka`);
+  await foto(pg, 'terbuka', true);
 });
 
 await uji('Tangki kapal: hitung dengan trim, simpan, tidak ditawarkan di Laporan BA', async () => {
@@ -421,6 +456,10 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   await lembar(pg).locator('[data-close]').first().click();
   await pg.evaluate(() => import('/js/app.js').then((m) => m.bukaMasukan()));
   await lembar(pg).getByRole('heading', { name: 'Masukan & Lapor Bug' }).waitFor();
+  const info = lembar(pg).locator('#mkInfo');
+  pastikan(!(await info.isChecked()), 'info perangkat menyala di Saran');
+  await lembar(pg).getByRole('button', { name: 'Lapor Bug', exact: true }).click();
+  pastikan(await info.isChecked(), 'info perangkat mati di Lapor Bug');
   await lembar(pg).locator('[data-close]').first().click();
 });
 

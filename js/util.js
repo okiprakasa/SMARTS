@@ -106,6 +106,19 @@ export function waktuPendek(iso, tz) {
   return `${String(p.d).padStart(2, '0')}/${String(p.m).padStart(2, '0')}/${p.y} ${p.hh}.${p.mi}${tz ? ' ' + tz : ''}`;
 }
 
+/** Batas saringan tanggal sebagai [dari, sampai] YYYY-MM-DD ('' = tanpa batas). Tanggal yang tertukar dibalik. */
+export function batasTgl({ mode, dari = '', sampai = '' }, kini = todayIso()) {
+  if (mode === 'hari') return [kini, kini];
+  if (mode === 'bulan') return [`${kini.slice(0, 7)}-01`, `${kini.slice(0, 7)}-31`];
+  if (mode === 'pekan') {
+    const d = new Date(`${kini}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - 6);
+    return [d.toISOString().slice(0, 10), kini];
+  }
+  if (mode === 'rentang') return dari && sampai && dari > sampai ? [sampai, dari] : [dari, sampai];
+  return ['', ''];
+}
+
 export function nowLocalIso() {
   const d = new Date();
   const pad = (n) => String(n).padStart(2, '0');

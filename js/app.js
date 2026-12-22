@@ -18,9 +18,9 @@ import { cekPassword, syaratSandi } from './sandi.js';
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
-import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
+import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.19.1';
+export const APP_VERSION = '3.20.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -109,6 +109,12 @@ export const I = {
   lencana: svg('<rect x="4" y="6" width="16" height="14.500" rx="3"/><path d="M10 6V3.500h4V6M14.500 11.500H17M14.500 15H17"/><circle cx="9.200" cy="11.800" r="1.800"/><path d="M6.500 17a2.800 2.800 0 0 1 5.400 0"/>'),
   gedung: svg('<path d="M4 20.5h16M5.5 20.500V10M18.500 20.500V10M9.800 20.500V10M14.200 20.500V10M3.500 10L12 4l8.500 6z"/>'),
   centang: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  lonceng: svg('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21a2.200 2.200 0 0 0 4 0"/>'),
+  jalan: svg('<path d="M5 20V6.5A1.5 1.5 0 0 1 6.500 5h10l3.500 3.500L16.500 12H5M5 20H3M5 20h3"/>'),
+  otomatis: svg('<path d="M12 3.500l1.900 5.100 5.100 1.900-5.100 1.900L12 17.500l-1.900-5.100L5 10.500l5.100-1.900z"/><path d="M18.500 16v4M16.500 18h4"/>'),
+  laptop: svg('<rect x="4.500" y="5" width="15" height="10.500" rx="2"/><path d="M2.500 19h19"/>'),
+  awanKirim: svg('<path d="M7 18.500a4.500 4.500 0 0 1-.6-9 6 6 0 0 1 11.400 1.600 3.800 3.800 0 0 1-.3 7.400"/><path d="M12 20.500v-7M9.300 16l2.700-2.700 2.700 2.700"/>'),
+  angka: svg('<path d="M9.500 4L7.500 20M16.500 4l-2 16M4.500 9h15.500M4 15h15.500"/>'),
   flask: svg('<path d="M9 3h6M10 3v6.5L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.5V3M7.6 14.5h8.8"/>'),
 };
 
@@ -116,7 +122,7 @@ export const I = {
 export const S = {
   settings: { ...DEFAULT_SETTINGS },
   kantor: [], pegawai: [], perusahaan: [], penggunaJasa: [], tangki: [], sounding: [], laporan: [],
-  giliranGo: 0, tab: 'hitung', dataTab: 'sounding', masterTab: 'pegawai', panduanTab: 'panduan', q: '', qMaster: '',
+  giliranGo: 0, tab: 'hitung', dataTab: 'sounding', masterTab: 'pegawai', panduanTab: 'panduan', q: '', qMaster: '', saring: { mode: 'semua', dari: '', sampai: '' },
   calc: null, editId: null, view: null, lap: null, installEvt: window.__instal || null, bukaManual: {}, bulatBuka: false,
 };
 // Jenis Barang disimpan di setelan tersinkron (daftarnya kecil); dibaca seperti data master lain lewat S.jenisBarang.
@@ -263,12 +269,27 @@ function lembarPergi(el) {
   setTimeout(() => g.remove(), 200);
 }
 
-export function confirmBox(msg, { ok = 'Ya', batal = 'Batal', danger = false, title = 'Konfirmasi' } = {}) {
+/**
+ * Tanya sebelum bertindak. Kalimat tanya di awal msg tampil besar, sisanya keterangan di bawahnya.
+ * objek = [judul, keterangan] benda yang dikenai (mis. nomor BA). akibat = [[jenis, teks]]: 'bahaya' | 'info' | 'aman';
+ * teksnya HTML dari kode (bukan isian pengguna), agar statusnya bisa ditebalkan dan ikut berwarna.
+ */
+export function confirmBox(msg, { ok = 'Ya', batal = 'Batal', danger = false, title = 'Konfirmasi', objek = null, akibat = [], ikon = '' } = {}) {
+  const teks = tr(msg);
+  const kalimat = teks.split(/(?<=[.?!])\s+(?=[\p{Lu}])|(?<=[。？！])/u);
+  const t = Math.max(0, kalimat.findIndex((x) => /[?？]$/.test(x)));
+  const tanya = kalimat[t].trim();
+  const ket = kalimat.filter((x, i) => i !== t).join(' ');
+  const IK_AKIBAT = { bahaya: I.x, info: I.info, aman: I.centang };
   return new Promise((res) => {
     let done = false;
     const { close } = sheet({
       title,
-      body: `<p style="margin:4px 0 8px">${esc(msg)}</p>`,
+      body: `<div class="tanya${danger ? ' bahaya' : ''}"><i class="tanya-ik" aria-hidden="true">${ikon || (danger ? I.warn : I.help)}</i>
+        <p class="tanya-inti" data-tetap>${esc(tanya)}</p>
+        ${objek ? `<div class="tanya-objek"><b>${esc(objek[0])}</b>${objek[1] ? `<span>${esc(objek[1])}</span>` : ''}</div>` : ''}
+        ${ket ? `<p class="tanya-ket" data-tetap>${esc(ket)}</p>` : ''}
+        ${akibat.length ? `<ul class="tanya-akibat">${akibat.map(([j, t]) => `<li class="${j}"><i aria-hidden="true">${IK_AKIBAT[j]}</i><span>${t}</span></li>`).join('')}</ul>` : ''}</div>`,
       foot: `<button class="btn ghost" data-close>${esc(batal)}</button><button class="btn ${danger ? 'danger' : ''}" data-ok>${esc(ok)}</button>`,
       onMount: (el, cl) => {
         el.querySelector('[data-ok]').onclick = () => { done = true; cl(); res(true); };
@@ -286,6 +307,10 @@ document.addEventListener('keydown', (e) => {
     if (last && !last.classList.contains('tertutup')) last.querySelector('[data-close]')?.click();
   }
 });
+
+/** Satu bentuk sakelar untuk semua lembar dan Setelan: ikon, judul & penjelasan di kiri, sakelar di kanan. ikon boleh kosong. */
+export const saklar = (id, ikon, judul, ket, nyala, kelas = '') => `<label class="switch saklar${kelas}">${ikon ? `<i>${I[ikon]}</i>` : ''}<span class="sk-isi"><b>${judul}</b>${ket ? `<small>${ket}</small>` : ''}</span>
+  <input type="checkbox" role="switch" id="${id}"${nyala ? ' checked' : ''}><span class="track"></span></label>`;
 
 export const opt = (v, label, sel) => `<option value="${esc(v)}" ${String(v) === String(sel ?? '') ? 'selected' : ''}>${esc(label)}</option>`;
 /**
@@ -669,7 +694,7 @@ function renderHitung() {
       <button class="btn sm" id="btnContohSelesai">Selesai</button></div>` : ''}
     <div class="alat">
       <button type="button" class="btn sm ghost" id="btnPeriksa">${I.check} Daftar Periksa</button>
-      ${c.contoh || editing ? '' : `<button type="button" class="btn sm ghost" id="btnContoh">${I.flask} Isi Data Contoh</button>`}
+      ${c.contoh || editing ? '' : `<button type="button" class="btn sm ghost" id="btnContoh">${I.flask} Coba Data Contoh</button>`}
     </div>
     <div class="atur-ringkas">
       <div class="alat-kecil" role="toolbar" aria-label="Alat kalkulator">
@@ -751,6 +776,8 @@ function renderHitung() {
         <div class="db-hasil" id="densBandingHasil" aria-live="polite"></div></div>` : ''}
     </div>
 
+    <div class="batas-otomatis"><i aria-hidden="true">${I.otomatis}</i><div><b>Dihitung otomatis</b><span>Hasil dari Langkah 1–4. Bagian ini tidak perlu diisi.</span></div></div>
+
     <div class="card k-mutu">
       <div class="card-title"><h2><i class="ik">${I.doc}</i>Rincian Perhitungan</h2>
         <button class="btn sm ghost" id="btnDetail" aria-expanded="${bukaIkut('detail')}">${bukaIkut('detail') ? 'Sembunyikan' : 'Tampilkan'}</button></div>
@@ -764,7 +791,7 @@ function renderHitung() {
       <div id="bulatWrap" class="${S.bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="rincianBulat"></div>
         <p class="tiny muted" style="margin:10px 2px 0">Pilihan pembulatan diubah di Setelan › Aplikasi › Pembulatan. Contoh tiap pilihan juga ada di sana.</p></div>
     </div>
-    ${htmlCatatanKeliru('Hasil kalkulator adalah alat bantu. Periksa kembali sebelum dipakai di dokumen resmi.')}`;
+    ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}`;
 
   main().classList.add('with-result');
   main().classList.toggle('ringkas', !!S.settings.kalkRingkas);
@@ -876,13 +903,7 @@ function renderHitung() {
   $('#koefLipat').addEventListener('toggle', (e) => { if (e.target.open !== bukaIkut('koef')) S.bukaManual.koef = e.target.open; });
   // Rincian Pembulatan: tertutup sampai dibuka sendiri
   $('#btnLaporKeliru').onclick = () => bukaMasukan('bug');
-  $('#btnBulat').onclick = () => {
-    S.bulatBuka = !S.bulatBuka;
-    $('#bulatWrap').classList.toggle('hidden', !S.bulatBuka);
-    $('#btnBulat').textContent = S.bulatBuka ? 'Sembunyikan' : 'Tampilkan';
-    $('#btnBulat').setAttribute('aria-expanded', S.bulatBuka);
-    if (S.bulatBuka) tulisRincianBulat();
-  };
+  $('#btnBulat').onclick = () => aturBulat(!S.bulatBuka);
   $('#btnSimpan').onclick = bukaSimpanSounding;
   $('#rMain').onclick = () => { const l = kolomBerikut(); if (l) keKolom(l.k); };
   $$('[data-bantu]', main()).forEach((b) => { b.onclick = () => bukaBantuan(b.dataset.bantu); });
@@ -894,13 +915,18 @@ function renderHitung() {
   // petunjuk disembunyikan lewat CSS (main.ringkas), jadi isian dan langkah yang diciutkan tidak berubah
   $('#btnRingkas').onclick = () => aturRingkas(!S.settings.kalkRingkas);
   $('#btnLipat').onclick = () => {
-    const buka = !adaLangkahTerbuka();
-    transisi(() => { for (let n = 1; n <= 4; n++) aturLangkah(n, buka, false); });
+    const buka = !adaYangTerbuka();
+    transisi(() => {
+      for (let n = 1; n <= 4; n++) aturLangkah(n, buka, false);
+      S.bukaManual.detail = buka;
+      aturBukaIkut();
+      aturBulat(buka);
+    });
   };
   $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturRingkas(false); });
   $('#btnReset').onclick = async () => {
     if (S.calc.contoh) { selesaiContoh(); return; }
-    if (await confirmBox('Kosongkan semua isian kalkulator?', { ok: 'Kosongkan' })) {
+    if (await confirmBox('Kosongkan semua isian kalkulator?', { ok: 'Kosongkan', title: 'Kosongkan Kalkulator', ikon: I.reset })) {
       S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung();
     }
   };
@@ -927,7 +953,7 @@ export function htmlContohBulat(o) {
   const non = hitung(inp, { ...o, desTinggi: 1, desSuhu: 0, desFaktor: null });
   const kini = hitung(inp, o);
   const baris = (judul, a, b) => `<tr><td>${judul}</td><td class="num" data-tetap>${a}</td><td class="num" data-tetap>${b}</td></tr>`;
-  return `<p>Data contoh: tinggi <b>12.345 · 12.346 · 12.348 mm</b>, suhu <b>50 · 50 · 49 °C</b>, data tangki, tabel, dan density seperti tombol <b>Isi Data Contoh</b> di Kalkulator.</p>
+  return `<p>Data contoh: tinggi <b>12.345 · 12.346 · 12.348 mm</b>, suhu <b>50 · 50 · 49 °C</b>, data tangki, tabel, dan density seperti tombol <b>Coba Data Contoh</b> di Kalkulator.</p>
     <div class="tabel-geser"><table class="detail banding-bulat"><thead><tr><th>Tahap</th><th>API</th><th>Non-API</th></tr></thead><tbody>
       ${baris('Tinggi cairan rata-rata', `${fmt(api.tinggiRata, 0)} mm`, `${fmt(non.tinggiRata, 1)} mm`)}
       ${baris('Suhu cairan rata-rata', `${fmt(api.suhuRata, 1)} °C`, `${fmt(non.suhuRata, 0)} °C`)}
@@ -946,11 +972,11 @@ function aturRingkas(ya) {
   transisi(() => { main().classList.toggle('ringkas', ya); aturBukaIkut(); });
   saveSettings({ kalkRingkas: ya });
 }
-/** Tombol "?" di atas Kalkulator: yang bingung bisa langsung memilih petunjuk kolom, data contoh, atau Panduan. */
+/** Tombol "?" di atas Kalkulator: petunjuk kolom, kesalahan yang sering terjadi, atau Panduan. Data contoh punya tombolnya sendiri di atas. */
 function bukaButuhBantuan() {
   const pilihan = [
     S.settings.kalkRingkas && ['petunjuk', I.help, 'Tampilkan petunjuk di setiap kolom', 'Mematikan mode Ringkas: penjelasan dan tombol ? muncul di tiap kolom'],
-    !S.calc.contoh && !S.editId && ['contoh', I.flask, 'Coba dengan data contoh', 'Semua kolom terisi dan hasilnya langsung tampil, tanpa disimpan'],
+    ['keliru', I.warn, 'Kesalahan yang sering terjadi', 'Hal kecil yang membuat hasil salah atau membahayakan petugas'],
     ['panduan', I.book, 'Baca Panduan', 'Dasar sounding, rumus, dan cara memakai aplikasi'],
   ].filter(Boolean);
   sheet({
@@ -962,8 +988,7 @@ function bukaButuhBantuan() {
         if (!k) return;
         close();
         if (k === 'petunjuk') aturRingkas(false);
-        else if (k === 'contoh') isiContoh();
-        else bukaPanduan();
+        else bukaPanduan(k === 'keliru' ? 'keliru' : undefined);
       };
     },
   });
@@ -978,6 +1003,16 @@ function aturBukaIkut() {
   if (b) { b.textContent = d ? 'Sembunyikan' : 'Tampilkan'; b.setAttribute('aria-expanded', d); }
   const k = $('#koefLipat');
   if (k && k.open !== bukaIkut('koef')) k.open = bukaIkut('koef');
+  tulisTombolLipat();
+}
+/** Rincian Pembulatan: tertutup sampai dibuka sendiri atau lewat "Buka semua". */
+function aturBulat(buka) {
+  S.bulatBuka = buka;
+  $('#bulatWrap').classList.toggle('hidden', !buka);
+  $('#btnBulat').textContent = buka ? 'Sembunyikan' : 'Tampilkan';
+  $('#btnBulat').setAttribute('aria-expanded', buka);
+  if (buka) tulisRincianBulat();
+  tulisTombolLipat();
 }
 function tulisRincianBulat(r = lastCalc) {
   const box = $('#rincianBulat');
@@ -992,11 +1027,11 @@ function tulisRincianBulat(r = lastCalc) {
 const langkahKolom = (k) => (/^[ts]\./.test(k) ? 1 : ['suhuKalibrasi', 'tinggiMeja', 'muai', 'koreksiTrim'].includes(k) ? 2 : ['v1', 'v2', 'vFraksi'].includes(k) ? 3 : 4);
 /** Semua langkah terbuka sejak awal; petugas boleh menciutkan langkah mana saja jadi satu baris ringkasan. */
 const langkahTerbuka = (n) => !S.langkahTutup?.has(n);
-const adaLangkahTerbuka = () => [1, 2, 3, 4].some(langkahTerbuka);
-/** Satu tombol dua arah: selama masih ada langkah terbuka = tutup semua, selain itu = buka semua. */
+const adaYangTerbuka = () => [1, 2, 3, 4].some(langkahTerbuka) || bukaIkut('detail') || !!S.bulatBuka;
+/** Satu tombol dua arah untuk empat langkah dan dua kartu rincian: masih ada yang terbuka = lipat semua, selain itu = buka semua. */
 function tulisTombolLipat() {
   const b = $('#btnLipat');
-  const ket = adaLangkahTerbuka() ? 'Lipat semua' : 'Buka semua';
+  const ket = adaYangTerbuka() ? 'Lipat semua' : 'Buka semua';
   if (b && b.dataset.ket !== ket) { b.dataset.ket = ket; b.innerHTML = `${ket === 'Lipat semua' ? I.lipat : I.bentang}<span>${ket}</span>`; }
 }
 function aturLangkah(n, buka, animasi = true) {
@@ -1100,7 +1135,7 @@ function langkahSetelahSimpan(rec) {
         : rec.input.objek === 'kapal' ? '<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li><li>Lanjutkan ke tangki kapal berikutnya. Nama kapal, isi tangki, dan lokasinya sudah terisi.</li></ol><p class="small muted" style="margin:8px 0 0">Sounding tangki kapal tidak dipakai di Laporan BA.</p>'
         : `<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li>
           <li>Setelah pemuatan selesai, ukur lagi tangki ini sebagai <b>sounding akhir</b>. Data tangkinya sudah terisi di tab Hitung.</li><li>Buat Laporan BA dari pasangan sounding awal dan akhir.</li></ol>`}
-      <p class="tiny muted" style="margin:12px 0 0">Petunjuk ini bisa dimatikan di Setelan › Tampilan.</p>`,
+      <p class="tiny muted" style="margin:12px 0 0">Petunjuk ini bisa dimatikan di Setelan › Aplikasi › Kemudahan.</p>`,
     foot: `<button class="btn ghost" id="lsPdf">${I.pdf} Laporan Hitung</button>${awal ? `<button class="btn" id="lsBa">${I.docPlus} Buat BA</button>` : '<button class="btn" data-close>Lanjut</button>'}`,
     onMount: (el, close) => {
       $('#lsPdf', el).onclick = () => { close(); cetakSounding(rec.id); };
@@ -1256,7 +1291,7 @@ function updateCalc() {
     mh.dataset.m = c.metode;
     mh.textContent = fraksi
       ? 'V app = V tabel kalibrasi (level cm) + V tabel fraksi (sisa mm).'
-      : 'V app = V1 + (sisa mm ÷ 10) × (V2 − V1) — interpolasi linier antar baris cm.';
+      : 'V app = V1 + (sisa mm ÷ 10) × (V2 − V1), interpolasi linier antarbaris cm.';
     tandaiIstilah(mh, '#metodeHint');
   }
   $('#wrapV2').classList.toggle('hidden', fraksi);
@@ -1578,7 +1613,9 @@ function renderIsiData() {
       <button class="btn sm" id="btnDrafLanjut">Lanjutkan</button><button class="btn sm ghost" id="btnDrafBuang">Buang</button></div>` : ''}
     <div class="cari-rekap"><input class="input search" id="q" type="search" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="Cari tangki, nomor BA, kode cek…" value="${esc(S.q)}">
       ${!isS && S.laporan.length ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button>` : ''}</div>
+    ${(isS ? S.sounding : S.laporan).length ? htmlSaringTgl() : ''}
     <div id="list"></div>`;
+  pasangSaringTgl();
   $('#btnDrafLanjut')?.addEventListener('click', () => { lanjutkanDrafLap(); go('data', { keepView: true, arah: 1 }); });
   $('#btnDrafBuang')?.addEventListener('click', async () => {
     if (!(await confirmBox('Buang isian Laporan BA yang belum disimpan?', { ok: 'Buang', danger: true }))) return;
@@ -1656,17 +1693,47 @@ function sisipContoh(el) {
   el.append(slot);
   fitur('contoh').then((m) => { if (slot.isConnected) m.pasangContoh(slot, S.dataTab); }).catch((e) => console.warn('contoh', e));
 }
+// ------------------------------------------------------------------ saringan tanggal (Sounding & Laporan BA)
+const SARING = [['semua', 'Semua'], ['hari', 'Hari ini'], ['pekan', '7 hari'], ['bulan', 'Bulan ini'], ['rentang', 'Pilih tanggal']];
+const dalamTgl = (iso, [dari, sampai]) => { const t = String(iso || '').slice(0, 10); return (!dari || t >= dari) && (!sampai || t <= sampai); };
+const htmlSaringTgl = () => `<div class="saring" id="saringTgl"><div class="saring-pil" role="group" aria-label="Saring menurut tanggal">
+    ${SARING.map(([v, l]) => `<button type="button" class="chip" data-saring="${v}" aria-pressed="${S.saring.mode === v}">${v === 'rentang' ? I.kalender : ''}${l}</button>`).join('')}</div>
+  <div class="saring-rentang${S.saring.mode === 'rentang' ? '' : ' hidden'}"><div class="field"><label for="tglDari">Dari</label><input class="input" type="date" id="tglDari" value="${esc(S.saring.dari)}"></div>
+    <div class="field"><label for="tglSampai">Sampai</label><input class="input" type="date" id="tglSampai" value="${esc(S.saring.sampai)}"></div></div></div>`;
+function pasangSaringTgl() {
+  const el = $('#saringTgl');
+  if (!el) return;
+  el.onclick = (e) => { const b = e.target.closest('[data-saring]'); if (b) pilihSaring(b.dataset.saring); };
+  $('#tglDari').onchange = (e) => { S.saring.dari = e.target.value; renderList(); };
+  $('#tglSampai').onchange = (e) => { S.saring.sampai = e.target.value; renderList(); };
+}
+function pilihSaring(mode) {
+  S.saring.mode = mode;
+  $$('#saringTgl [data-saring]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.saring === mode));
+  $('#saringTgl .saring-rentang')?.classList.toggle('hidden', mode !== 'rentang');
+  renderList();
+}
+/** Daftar kosong padahal datanya ada: sebutkan penyebabnya dan beri jalan keluarnya. */
+function tulisTakKetemu(el, tersaring) {
+  el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>${tersaring ? 'Tidak ada data yang cocok pada tanggal ini.' : 'Tidak ada hasil pencarian.'}</p>${tersaring ? '<button type="button" class="btn sm ghost" id="btnSemuaTgl">Tampilkan semua tanggal</button>' : ''}</div>`;
+  $('#btnSemuaTgl')?.addEventListener('click', () => pilihSaring('semua'));
+}
+const infoSaring = (n, total, aktif) => (aktif ? `<p class="saring-jml" role="status">${n} dari ${total} data</p>` : '');
+
 function renderList() {
+  const batas = batasTgl(S.saring);
+  const tersaring = batas.some(Boolean);
   const q = S.q.trim().toLowerCase();
   const el = $('#list');
   if (S.dataTab === 'sounding') {
-    const list = S.sounding.filter((s) => !q || cocokCari(q, ['Tangki', tr('Tangki'), s.noTangki, s.namaKapal, s.isiTangki, s.input.metode, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, s.penggunaJasa?.nama, waktuPendek(s.waktu, s.tz), tglPanjang(s.waktu), cariMassa(s.hasil.massaMT), cariKode(s.verifikasi)]));
+    const list = S.sounding.filter((s) => dalamTgl(s.waktu, batas) && (!q || cocokCari(q, ['Tangki', tr('Tangki'), s.noTangki, s.namaKapal, s.isiTangki, s.input.metode, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, s.penggunaJasa?.nama, waktuPendek(s.waktu, s.tz), tglPanjang(s.waktu), cariMassa(s.hasil.massaMT), cariKode(s.verifikasi)])));
     if (!list.length) {
-      el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>${S.sounding.length ? 'Tidak ada hasil pencarian.' : 'Belum ada data sounding.<br>Hitung dan simpan dari tab <b>Hitung</b>.'}</p></div>`;
-      if (!S.sounding.length) sisipContoh(el);
+      if (S.sounding.length) return tulisTakKetemu(el, tersaring);
+      el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>Belum ada data sounding.<br>Hitung dan simpan dari tab <b>Hitung</b>.</p></div>`;
+      sisipContoh(el);
       return;
     }
-    el.innerHTML = list.map((s) => `
+    el.innerHTML = infoSaring(list.length, S.sounding.length, tersaring) + list.map((s) => `
       <div class="item" data-id="${s.id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
         <div class="item-head ada-tgl">${lencanaTgl(s.waktu)}
           <div><div class="item-title">Tangki ${esc(s.noTangki)}</div>
@@ -1684,13 +1751,14 @@ function renderList() {
         </div>
       </div>`).join('');
   } else {
-    const list = S.laporan.filter((r) => !q || cocokCari(q, [r.noBaPfp || `Menunggu nomor BA ${tr('Menunggu nomor BA')}`, tr('Tangki'), tr(tglPanjang(r.tglBaPfp)), r.noBaPcb, r.form3d, jenisDok(r) === '3d' ? '' : JENIS_DOK[jenisDok(r)], r.produk, r.sarkut, 'Tangki', r.pairs.map((p) => (p.awal || p.akhir)?.noTangki), (r.pairs[0].awal || r.pairs[0].akhir)?.perusahaan?.nama, tglPanjang(r.tglBaPfp), waktuPendek(r.tglBaPfp).slice(0, 10), cariMassa(r.totalMT), cariKode(r.verifikasi)]));
+    const list = S.laporan.filter((r) => dalamTgl(r.tglBaPfp, batas) && (!q || cocokCari(q, [r.noBaPfp || `Menunggu nomor BA ${tr('Menunggu nomor BA')}`, tr('Tangki'), tr(tglPanjang(r.tglBaPfp)), r.noBaPcb, r.form3d, jenisDok(r) === '3d' ? '' : JENIS_DOK[jenisDok(r)], r.produk, r.sarkut, 'Tangki', r.pairs.map((p) => (p.awal || p.akhir)?.noTangki), (r.pairs[0].awal || r.pairs[0].akhir)?.perusahaan?.nama, tglPanjang(r.tglBaPfp), waktuPendek(r.tglBaPfp).slice(0, 10), cariMassa(r.totalMT), cariKode(r.verifikasi)])));
     if (!list.length) {
-      el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>${S.laporan.length ? 'Tidak ada hasil pencarian.' : 'Belum ada laporan BA.<br>Buat dari minimal satu pasangan sounding awal & akhir.'}</p></div>`;
-      if (!S.laporan.length) sisipContoh(el);
+      if (S.laporan.length) return tulisTakKetemu(el, tersaring);
+      el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>Belum ada laporan BA.<br>Buat dari minimal satu pasangan sounding awal & akhir.</p></div>`;
+      sisipContoh(el);
       return;
     }
-    el.innerHTML = list.map((r) => {
+    el.innerHTML = infoSaring(list.length, S.laporan.length, tersaring) + list.map((r) => {
       const s0 = r.pairs[0].awal || r.pairs[0].akhir;
       const semua = [...new Set(r.pairs.map((p) => (p.awal || p.akhir)?.noTangki).filter(Boolean))];
       const tangki = semua.slice(0, 3).join(', ') + (semua.length > 3 ? ` +${semua.length - 3}` : '');
@@ -1735,8 +1803,9 @@ function renderList() {
     if (act === 'delS') {
       const s = byId(S.sounding, id);
       const dipakai = S.laporan.some((r) => r.pairs.some((p) => p.awalId === id || p.akhirId === id));
-      const qr = s.verifikasi?.kode ? ' QR Laporan Hitung yang sudah dicetak akan berstatus DIBATALKAN sejak saat ini.' : '';
-      if (await confirmBox(`Hapus sounding Tangki ${s.noTangki} (${waktuPendek(s.waktu, s.tz)})?${dipakai ? ' Data ini dipakai di laporan BA; laporan tetap menyimpan salinannya.' : ''}${qr}`, { ok: 'Hapus', danger: true })) {
+      const akibat = [s.verifikasi?.kode && ['bahaya', 'QR pada Laporan Hitung yang sudah dicetak menjadi <b>DIBATALKAN</b>'],
+        dipakai && ['aman', 'Laporan BA yang memakai data ini tidak berubah karena menyimpan salinannya']].filter(Boolean);
+      if (await confirmBox('Hapus sounding ini?', { ok: 'Hapus', danger: true, title: 'Hapus Sounding', ikon: I.trash, akibat, objek: [`Tangki ${s.noTangki}`, `${waktuPendek(s.waktu, s.tz)} · ${kgm(s.hasil.massaMT)} KGM`] })) {
         batalkanDokumen(s, 'Data sounding dihapus oleh petugas');
         await db.del('sounding', id); await loadAll(); renderData(); toast('Data dihapus');
       }
@@ -1749,9 +1818,10 @@ function renderList() {
     if (act === 'delL') {
       const r = byId(S.laporan, id);
       const pusat = r.penomoran?.mode === 'pusat' && (r.noBaPfp || r.noBaPcb);
-      const catatan = [pusat ? 'Nomor BA ini tercatat BATAL di register pusat dan tidak dipakai lagi.' : '',
-        r.verifikasi?.kode ? 'QR BA yang sudah dicetak akan berstatus DIBATALKAN sejak saat ini.' : ''].filter(Boolean).join(' ');
-      if (await confirmBox(`Hapus laporan ${r.noBaPfp || '(belum bernomor)'}? ${catatan}`, { ok: 'Hapus', danger: true }) && await mintaPin('menghapus laporan BA')) {
+      const akibat = [r.verifikasi?.kode && ['bahaya', 'QR pada BA yang sudah dicetak menjadi <b>DIBATALKAN</b>'],
+        pusat && ['bahaya', 'Nomor BA dicatat <b>BATAL</b> di register pusat dan tidak dipakai lagi'],
+        ['aman', 'Data sounding yang dipakai laporan ini tidak ikut terhapus']].filter(Boolean);
+      if (await confirmBox('Hapus Laporan BA ini?', { ok: 'Hapus', danger: true, title: 'Hapus Laporan BA', ikon: I.trash, akibat, objek: [r.noBaPfp || 'Belum bernomor', `${waktuPendek(r.tglBaPfp).slice(0, 10)} · ${kgm(r.totalMT)} KGM`] }) && await mintaPin('menghapus laporan BA')) {
         batalkanDokumen(r, 'Laporan BA dihapus oleh petugas');
         if (pusat) for (const j of ['pfp', 'pcb']) if (r.penomoran[j]?.n) antre({ jenis: 'nomor', seri: r.penomoran[j].seri, n: r.penomoran[j].n, alasan: 'Laporan BA dihapus oleh petugas' });
         await db.del('laporan', id); await loadAll(); renderData(); toast('Laporan dihapus');
@@ -2227,10 +2297,9 @@ export function htmlNotif() {
   if (!('Notification' in window)) return '';
   const st = Notification.permission;
   const ket = 'Diingatkan bila ada data yang belum sinkron selama 1, 3, dan 7 hari.';
-  if (st === 'granted') return `<label class="switch" style="margin-top:12px"><span>Notifikasi pengingat<br><span class="tiny muted">${ket}</span></span>
-    <input type="checkbox" id="swNotif"${S.notifMati ? '' : ' checked'}><span class="track"></span></label>`;
-  if (st === 'denied') return `<p class="tiny muted" style="margin:10px 2px 0">Notifikasi diblokir di browser. Pengingat tetap tampil saat aplikasi dibuka.</p>`;
-  return `<button class="btn secondary block" id="btnNotif" style="margin-top:10px">Aktifkan notifikasi pengingat</button><p class="tiny muted" style="margin:6px 2px 0">${ket}</p>`;
+  if (st === 'granted') return saklar('swNotif', 'lonceng', 'Notifikasi pengingat', ket, !S.notifMati);
+  if (st === 'denied') return '<div class="saklar"><i>' + I.lonceng + '</i><span class="sk-isi"><b>Notifikasi pengingat</b><small>Notifikasi diblokir di browser. Pengingat tetap tampil saat aplikasi dibuka.</small></span></div>';
+  return `<button type="button" class="baris-tombol" id="btnNotif"><i>${I.lonceng}</i><span>Aktifkan notifikasi pengingat<small>${ket}</small></span>${I.chevron}</button>`;
 }
 
 // ------------------------------------------------------------------ PDF
@@ -2624,10 +2693,20 @@ export const pasangMata = (el) => $$('[data-eye]', el).forEach((b) => { b.onclic
 export const htmlSyarat = (id) => `<ul class="syarat" data-syarat="${id}" aria-label="Syarat password"></ul>`;
 export const pasangSyarat = (el) => $$('[data-syarat]', el).forEach((ul) => {
   const i = $('#' + ul.dataset.syarat, el);
-  const isi = () => { ul.innerHTML = syaratSandi(i.value).map((x) => `<li class="${x.ok ? 'ok' : ''}">${x.ok ? '✓' : '○'} ${x.t}</li>`).join(''); };
-  i.addEventListener('input', isi);
+  const u = ul.dataset.ulang && $('#' + ul.dataset.ulang, el);
+  const isi = () => {
+    const s = syaratSandi(i.value);
+    if (u) s.push({ t: 'Kedua isian sama', ok: !!i.value && i.value === u.value });
+    ul.innerHTML = s.map((x) => `<li class="${x.ok ? 'ok' : ''}">${x.ok ? '✓' : '○'} <span>${x.t}</span></li>`).join('');
+  };
+  for (const x of [i, u]) x?.addEventListener('input', isi);
   isi();
 });
+/** Password baru dan ulangannya dalam satu kotak, syaratnya di bawah keduanya. */
+export const htmlPwBaru = (id, idUlang) => `<fieldset class="pw-baru"><legend>Password baru</legend>
+    ${isianPassword(id, 'Ketik password baru', 'new-password')}
+    ${isianPassword(idUlang, 'Ulangi password baru', 'new-password')}
+    <ul class="syarat" data-syarat="${id}" data-ulang="${idUlang}" aria-label="Syarat password"></ul></fieldset>`;
 export const pesanLembar = (wadah) => (t, jenis = 'err') => {
   wadah.innerHTML = t ? `<div class="alert ${jenis}" style="margin:0 0 12px">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span></div>` : '';
   if (t) wadah.scrollIntoView({ block: 'nearest' });
@@ -2795,10 +2874,9 @@ export const htmlGantiPw = (email) => `<div id="gpMsg" role="alert"></div>
   <form id="fGantiPw" class="grid" novalidate>
     <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
     ${isianPassword('gpLama', 'Password Saat Ini', 'current-password')}
-    <div>${isianPassword('gpBaru', 'Password Baru', 'new-password')}${htmlSyarat('gpBaru')}</div>
-    ${isianPassword('gpUlang', 'Ulangi Password Baru', 'new-password')}
+    ${htmlPwBaru('gpBaru', 'gpUlang')}
   </form>`;
-export const CATATAN_GANTI = '<p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Setelah diganti, semua perangkat lain dengan akun ini otomatis keluar dan harus masuk lagi memakai password baru.</p>';
+export const CATATAN_GANTI = '<p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Setelah diganti, semua perangkat lain dengan akun ini otomatis keluar.</p>';
 
 /** Pasang perilaku form ganti password di dalam el; selesai() dipanggil setelah password berhasil diganti. */
 export function pasangGantiPw(el, email, selesai) {
@@ -3140,13 +3218,23 @@ function updateLencanaNet() {
   const tunda = S.akun?.uid && sync.aktif() ? sync.statusSinkron().tertunda : 0;
   const kls = !online ? 'off' : tunda || S.tanpaServer ? 'busy' : 'ok';
   const teks = !online ? 'Offline' : S.tanpaServer ? 'Tertahan' : tunda ? 'Mengirim' : 'Online';
+  // bentuk ikonnya ikut berubah, jadi artinya tidak bergantung pada warna: awan centang, awan panah, awan seru, sinyal dicoret
+  const ikon = !online ? I.luring : S.tanpaServer ? I.awan : tunda ? I.awanKirim : I.awanCek;
   b.hidden = false;
   b.className = 'net-st ' + kls;
-  b.innerHTML = `<span class="titik" aria-hidden="true"></span><span class="net-teks">${tr(teks)}</span>`;
-  b.title = !online ? tr('Offline — data tersimpan di perangkat dan dikirim otomatis saat online.')
-    : S.tanpaServer ? tr(TEKS_TANPA_SERVER) : tunda ? tr('Online — sedang mengirim perubahan ke server.') : tr('Online — tersambung ke internet.');
+  b.innerHTML = `${ikon}<span class="net-teks">${tr(teks)}</span>`;
+  b.title = !online ? tr('Offline. Data tersimpan di perangkat dan dikirim otomatis saat online.')
+    : S.tanpaServer ? tr(TEKS_TANPA_SERVER) : tunda ? tr('Online. Sedang mengirim perubahan ke server.')
+      : S.akun?.uid && sync.aktif() && !umum() ? tr('Online. Semua data sudah tersimpan di server.') : tr('Online. Tersambung ke internet.');
   b.setAttribute('aria-label', b.title);
 }
+// unduhan peraturan (js/peraturan.js): browser HP sering diam saja, jadi beri tahu di mana berkasnya
+document.addEventListener('click', (e) => {
+  const a = e.target.closest?.('a[data-unduh]');
+  if (!a) return;
+  if (!navigator.onLine) { e.preventDefault(); toast('Mengunduh butuh internet.', 'err'); return; }
+  toast(isIOS ? 'Berkas dibuka. Ketuk Bagikan, lalu Simpan ke File.' : `Mengunduh ${a.dataset.unduh}. Berkasnya ada di folder Unduhan (Download).`, 'ok');
+});
 window.addEventListener('online', updateLencanaNet);
 window.addEventListener('offline', updateLencanaNet);
 document.addEventListener('DOMContentLoaded', updateLencanaNet);
@@ -3228,7 +3316,7 @@ async function bukaAkun() {
 export async function keluarAkun({ tanpaTanya = false } = {}) {
   if (S.tanpaServer && !(await cobaSambungLagi())
     && !(await confirmBox('Server sedang menolak sinkronisasi. Perubahan yang belum terkirim akan HILANG bila Anda keluar sekarang. Sebaiknya coba jaringan lain dulu.', { ok: 'Tetap keluar', danger: true }))) return;
-  if (!tanpaTanya && !(await confirmBox('Keluar dari akun? Demi keamanan, data di perangkat ini akan dihapus. Data Anda tetap aman di cloud dan muncul kembali saat masuk lagi.', { ok: 'Keluar' }))) return;
+  if (!tanpaTanya && !(await confirmBox('Keluar dari akun? Demi keamanan, data di perangkat ini akan dihapus. Data Anda tetap aman di cloud dan muncul kembali saat masuk lagi.', { ok: 'Keluar', title: 'Keluar', ikon: I.keluar }))) return;
   S.sedangKeluar = true; // jangan memuat ulang (pantauAkun) sebelum data perangkat selesai dihapus
   renderMemuat('Mengeluarkan akun…'); // langsung terlihat: mengirim perubahan terakhir bisa butuh beberapa detik
   try {

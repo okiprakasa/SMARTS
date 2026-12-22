@@ -1,6 +1,18 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.20.0': [
+    "Data & Reports: the Sounding and BA Report lists can be filtered by date (today, 7 days, this month, or your own range).",
+    "Guide: new section Common mistakes, covering small things that lead to wrong results, document problems or accidents, and how to avoid them.",
+    "Calculator: a divider now separates the steps you fill in from the details calculated automatically. Collapse all now folds both detail cards too. Fill Sample Data is now called Try Sample Data.",
+    "Check Document Code: the form and result page are redesigned and shorter, and each calculated value shows the formula behind it.",
+    "Reference Regulations: PDFs are now actually downloaded to your phone, with their size and where they are saved, so you can open them in a PDF app that can search. The status of each regulation is easier to see.",
+    "New look for delete confirmations, Change Password, Devices & Sessions, Delete Account, BA Report PIN and Finished Sample Reports. The hint, copy code and record count options moved to the Convenience card in Settings › App.",
+    "The connection indicator at the top right now uses a different icon shape for online, sending, held up and offline, so it no longer relies on colour alone.",
+    "Bug Report: device info is included by default so problems can be traced sooner. It stays off for Suggestions and Questions, and you can always change it.",
+    "The Guide page no longer gets stuck when you scroll from the SMARTS Assistant box.",
+    "Many sentences are shorter and clearer. Sample PDFs are now marked CONTOH - DATA FIKTIF, JANGAN DIPAKAI (sample, fictional data, do not use).",
+  ],
   '3.19.1': [
     "Server data is now backed up every week, so it can be restored if the server fails.",
     "Privacy Policy: added that deleted data may remain in server backups for up to 14 days. You are therefore asked to agree once more.",

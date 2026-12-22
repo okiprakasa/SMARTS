@@ -85,7 +85,7 @@ export function renderPairs() {
     const awalFilter = (s) => s.id !== p.akhirId && !dipakaiLain.has(s.id) && (!b || s.noTangki.toLowerCase() === b.noTangki.toLowerCase());
     let peringatan = '';
     if (a && b && (a.waktu || '') > (b.waktu || '')) peringatan = '<div class="alert err">Waktu sounding akhir lebih awal dari sounding awal. Tukar pilihan awal/akhir.</div>';
-    if (valid && hasilMT < 0) peringatan += '<div class="alert err">Hasil negatif: sounding akhir lebih besar dari sounding awal. Tidak mungkin untuk barang yang dikeluarkan dari tangki; periksa urutan awal/akhir.</div>';
+    if (valid && hasilMT < 0) peringatan += '<div class="alert err">Hasil negatif: sounding akhir lebih besar dari sounding awal. Mungkin awal dan akhirnya tertukar.</div>';
     else if (valid && hasilMT === 0) peringatan += '<div class="alert warn">Hasil 0 MT: tidak ada barang yang keluar dari tangki ini.</div>';
     // gambar: selalu ada di tangki pertama (sebagai contoh), di tangki lain setelah ada yang dipilih
     const mt = (id, s) => (id === '0' ? 0 : s ? s.hasil.massaMT : null);

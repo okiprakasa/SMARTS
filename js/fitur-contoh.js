@@ -117,14 +117,23 @@ export function pasangContoh(slot, jenis) {
   pasangTombol(slot, d);
 }
 
+/** Kepala bagian menempel di atas selama bagiannya digulir, jadi selalu terlihat ini contoh laporan yang mana. */
+const kepalaBagian = (ikon, judul, ket) => `<div class="contoh-judul"><i aria-hidden="true">${ikon}</i><div><h3>${judul}</h3><p>${ket}</p></div></div>`;
 /** Semua contoh dalam satu lembar (dari Panduan). */
 export function bukaContohLaporan() {
   const d = dataContoh();
   sheet({
     title: 'Contoh Laporan Jadi',
     body: `<p class="small muted" style="margin:0 0 12px">Semua data di sini fiktif dan tidak tersimpan. PDF-nya bertanda CONTOH di setiap halaman.</p>
-      <h3 class="contoh-judul">Laporan Hitung</h3>${daftar(d, 'sounding')}
-      <h3 class="contoh-judul">Laporan BA</h3>${daftar(d, 'laporan')}${CATATAN_KAPAL}`,
-    onMount: (el) => pasangTombol($('.sheet-body', el), d),
+      <div class="contoh-lompat"><button type="button" class="chip" data-ke="coHitung">${I.tank} Laporan Hitung (${d.sounding.length})</button><button type="button" class="chip" data-ke="coBa">${I.doc} Laporan BA (${d.laporan.length})</button></div>
+      <section class="contoh-bagian" id="coHitung">${kepalaBagian(I.tank, 'Laporan Hitung', 'Hasil sounding satu tangki')}${daftar(d, 'sounding')}${CATATAN_KAPAL}</section>
+      <section class="contoh-bagian ba" id="coBa">${kepalaBagian(I.doc, 'Laporan BA', 'Berita acara dari pasangan sounding awal dan akhir')}${daftar(d, 'laporan')}</section>`,
+    onMount: (el) => {
+      pasangTombol($('.sheet-body', el), d);
+      $('.contoh-lompat', el).onclick = (e) => {
+        const b = e.target.closest('[data-ke]');
+        if (b) $(`#${b.dataset.ke}`, el).scrollIntoView({ block: 'start', behavior: 'smooth' });
+      };
+    },
   });
 }

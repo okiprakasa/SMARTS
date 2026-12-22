@@ -11,7 +11,7 @@ import { fmt, fmtRaw, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, form
 
 const isi = document.getElementById('isi');
 // pembaca dokumen (tanpa akun) juga bisa membaca batasan SMARTS; tertutup agar hasil cek tetap yang utama
-isi.insertAdjacentHTML('afterend', `<section class="lihat-legal" aria-label="Ketentuan dan disclaimer">${[['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()]]
+isi.insertAdjacentHTML('afterend', `<section class="lihat-legal" aria-label="Ketentuan dan disclaimer"><h2>Tentang SMARTS</h2>${[['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()]]
   .map(([j, h]) => `<details class="acc"><summary>${j}</summary><div class="acc-body">${h}</div></details>`).join('')}${htmlRecaptcha()}</section>`);
 // Dibuka dari dalam aplikasi (bingkai di atas aplikasi): tombol atas jadi Kembali, dan pindah halaman tidak menambah
 // riwayat, agar Kembali langsung menutup bingkai tanpa memuat ulang aplikasi.
@@ -44,8 +44,10 @@ const sel = (v) => (Array.isArray(v) ? v.map((t) => `<span class="baris2">${esc(
 const mtKgm = (v) => (Number.isFinite(v) ? [`${fmt(v, 3)} MT`, `${kgm(v)} KGM`] : '');
 
 function baris(rows) {
-  return `<table class="detail">${rows.filter((r) => ada(r[1])).map(([l, v, kuat]) =>
-    `<tr${kuat ? ' class="total"' : ''}><td>${esc(l)}</td><td class="num">${sel(v)}</td></tr>`).join('')}</table>`;
+  // teks panjang (alamat, lokasi) mendapat baris sendiri di bawah labelnya; lainnya sejajar agar halaman tidak memanjang
+  const kelas = (v, kuat) => [kuat && 'total', typeof v === 'string' && v.length > 34 && 'panjang'].filter(Boolean).join(' ');
+  return `<table class="detail">${rows.filter((r) => ada(r[1])).map(([l, v, kuat, rumus]) =>
+    `<tr class="${kelas(v, kuat)}"><td>${esc(l)}${rumus ? `<small class="lihat-rumus">${esc(rumus)}</small>` : ''}</td><td class="num">${sel(v)}</td></tr>`).join('')}</table>`;
 }
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const IK = {
@@ -122,15 +124,13 @@ function tampilkan(s, status = '') {
       ]), 'tabel', 'k-sampling')}
 
     ${kartu(`Hasil Perhitungan ${fraksi ? 'Metode Fraksi' : 'Metode Interpolasi'}`, baris([
-      ['Tinggi Terkoreksi', m3(h.tinggiTerkoreksiM)],
-      ['Volume App', liter(h.vApp)],
-      ['Faktor Koreksi Tangki', !kapal && Number.isFinite(h.faktorKoreksi) ? fmtRaw(Number(h.faktorKoreksi.toPrecision(12))) : ''],
-      ['Volume Obs', kapal ? '' : liter(h.vObs)],
-      ['Volume', `${fmt(h.volumeKL, 3)} KL`],
-      [kapal ? 'Isi Tangki' : 'Hasil Akhir Muatan', mtKgm(h.massaMT), true],
-    ]), 'hasil', 'k-barang')}
-
-    ${s.opts ? kartu('Pembulatan yang Dipakai', `<p class="small" style="margin:0">${esc(teksPembulatan(s.opts))}</p>${rincianBulat(s)}`, 'bulat', 'k-alat') : ''}
+      ['Tinggi Terkoreksi', m3(h.tinggiTerkoreksiM), false, kapal ? 'Tinggi cairan + koreksi trim/list' : 'Tinggi cairan + tinggi meja'],
+      ['Volume App', liter(h.vApp), false, fraksi ? 'Tabel kalibrasi + tabel fraksi' : 'Di antara dua baris tabel kalibrasi, menurut sisa mm'],
+      ['Faktor Koreksi Tangki', !kapal && Number.isFinite(h.faktorKoreksi) ? fmtRaw(Number(h.faktorKoreksi.toPrecision(12))) : '', false, '1 + (suhu cairan − suhu kalibrasi) × koefisien muai'],
+      ['Volume Obs', kapal ? '' : liter(h.vObs), false, 'Volume App × faktor koreksi'],
+      ['Volume', `${fmt(h.volumeKL, 3)} KL`, false, kapal ? 'Volume App ÷ 1.000' : 'Volume Obs ÷ 1.000'],
+      [kapal ? 'Isi Tangki' : 'Hasil Akhir Muatan', mtKgm(h.massaMT), true, 'Volume × massa jenis'],
+    ]) + (s.opts ? `${rincianBulat(s)}<p class="tiny muted lihat-bulat"><b>Pembulatan</b> <span>${esc(teksPembulatan(s.opts))}</span></p>` : ''), 'hasil', 'k-barang')}
 
     ${kartu('Pemeriksa Bea dan Cukai', baris([
       ['Nama', g.nama],
@@ -143,11 +143,7 @@ function tampilkan(s, status = '') {
     ${s.penggunaJasa.nama ? kartu('Eksportir/Pengguna Jasa', baris([
       ['Nama', s.penggunaJasa.nama],
       ['Jabatan', s.penggunaJasa.jabatan],
-    ]), 'orang', 'k-dokumen') : ''}
-
-    <p class="tiny muted lihat-catatan">Cocokkan isi halaman ini dengan dokumen fisik yang ditandatangani.
-      Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>
-    <p class="tiny muted lihat-catatan">Sebagian angka NIP dan NPWP disamarkan (*) karena halaman ini bisa dibuka siapa saja. Cocokkan angka yang terlihat.</p>`;
+    ]), 'orang', 'k-dokumen') : ''}`;
 }
 
 /**
@@ -159,7 +155,7 @@ function rincianBulat(s) {
   try {
     const r = hitung(s.input, s.opts);
     if (!r.ok || r.massaMT !== s.hasil.massaMT) return '';
-    return `<details class="rb-lipat"><summary>Lihat rincian pembulatan tahap demi tahap</summary>${PENGANTAR_BULAT}${htmlRincianBulat(s.input, r, { ...DEFAULT_OPTS, ...s.opts })}</details>`;
+    return `<details class="rb-lipat"><summary>Lihat angka dan rumus tiap langkah</summary>${PENGANTAR_BULAT}${htmlRincianBulat(s.input, r, { ...DEFAULT_OPTS, ...s.opts })}</details>`;
   } catch (e) { console.warn('rincian pembulatan', e); return ''; }
 }
 /** Tautan ke Laporan Hitung sounding yang dipakai BA (kode cek tersimpan saat BA dicetak). */
@@ -190,19 +186,20 @@ function tampilkanBa(b, status = '') {
       ${baris([['Hasil Sounding', mtKgm(t.mt), true]])}`, 'tangki', 'k-alat')).join('')}
     ${kartu('Pemeriksa Bea dan Cukai', baris(b.petugas.flatMap((p, i) => [[`Petugas ${i + 1}`, p.nama], ['NIP', p.nip ? nipSpasi(p.nip) : '']])), 'lencana', 'k-mutu')}
     ${kartu('Yang Menyaksikan', baris(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])), 'orang', 'k-dokumen')}
-    ${b.bulat?.length ? kartu('Pembulatan yang Dipakai', b.bulat.map((t) => `<p class="small" style="margin:0 0 6px">${esc(t)}</p>`).join(''), 'bulat', 'k-alat') : ''}
-    <p class="tiny muted lihat-catatan">Cocokkan isi halaman ini dengan dokumen fisik yang ditandatangani.
-      Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>
-    <p class="tiny muted lihat-catatan">Sebagian angka NIP dan NPWP disamarkan (*) karena halaman ini bisa dibuka siapa saja. Cocokkan angka yang terlihat.</p>`;
+    ${b.bulat?.length ? kartu('Pembulatan yang Dipakai', b.bulat.map((t) => `<p class="small" style="margin:0 0 6px">${esc(t)}</p>`).join(''), 'bulat', 'k-alat') : ''}`;
 }
 
 // ------------------------------------------------------------ verifikasi ke server (tanpa login)
 const ikon = { ok: '✓', no: '✕', info: 'i', warn: '!' };
-/** Selalu tampil bersama hasil: cek kode bukan pengesahan dokumen. cocok = datanya ada di server dan masih berlaku. */
-const catatanCek = (cocok = false) => `<section class="cek-arti" aria-label="Arti hasil cek">
+/**
+ * Selalu tampil bersama hasil, di atas isi dokumen: apa yang perlu dilakukan pembaca dan apa arti hasil ceknya.
+ * cocok = datanya ada di server dan masih berlaku; banding = isinya masih layak dicocokkan; samar = NIP dan NPWP ditutup sebagian.
+ */
+const catatanCek = ({ cocok = false, banding = true, samar = true } = {}) => `<section class="cek-arti" aria-label="Arti hasil cek">
+  ${banding ? '<div><i class="aksi" aria-hidden="true">=</i><p><b>Cocokkan dengan dokumen fisik</b><span>Bila ada angka atau nama yang berbeda, dokumen itu patut diragukan.</span></p></div>' : ''}
   ${cocok ? '<div><i class="ya" aria-hidden="true">✓</i><p><b>Yang dipastikan</b><span>Dokumen dibuat dengan SMARTS dan isinya sama dengan yang dicatat penerbitnya.</span></p></div>' : ''}
   <div><i aria-hidden="true">!</i><p><b>Bukan pengesahan</b><span>Dokumen baru resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang. QR bukan pengganti tanda tangan, cap, maupun stempel.</span></p></div>
-  <p class="cek-kaki">SMARTS bukan aplikasi resmi DJBC.</p></section>`;
+  <p class="cek-kaki">${samar ? '<span>Sebagian angka NIP dan NPWP ditutup (*) karena halaman ini bisa dibuka siapa saja.</span> ' : ''}<span>SMARTS bukan aplikasi resmi DJBC.</span></p></section>`;
 const kotak = (jenis, judul, teks) => `<section class="verif verif-${jenis}" role="status">
   <div class="verif-ikon" aria-hidden="true">${ikon[jenis] || '!'}</div>
   <div><div class="verif-judul">${judul}</div><div class="verif-teks">${teks}</div></div></section>`;
@@ -276,8 +273,8 @@ async function verifikasi(kode) {
   }
   if (!v || !v.d) {
     isi.innerHTML = kotak('no', 'Dokumen TIDAK terdaftar',
-      `Kode <b>${esc(k)}</b> tidak ditemukan di sistem SMARTS. Dokumen dengan kode ini kemungkinan bukan diterbitkan
-       dari aplikasi SMARTS atau telah dipalsukan. Pastikan kode diketik dengan benar.`) + formKode();
+      `Kode <b>${esc(k)}</b> tidak ditemukan di SMARTS. Periksa dulu, mungkin kodenya salah ketik.
+       Bila sudah benar, dokumen ini kemungkinan palsu atau tidak dibuat dengan SMARTS.`) + formKode();
     return;
   }
   const data = samarkan(JSON.parse(v.d)); // dokumen lama tersimpan dengan NIP dan NPWP lengkap
@@ -292,20 +289,20 @@ async function verifikasi(kode) {
     ? `<br><a class="btn primary" style="margin-top:10px" href="?v=${esc(v.pengganti)}">Lihat versi terbaru (${esc(kodeTampil(v.pengganti))})</a>` : '';
   let st;
   if (v.status === 'dibatalkan') {
-    st = kotak('no', 'Dokumen DIBATALKAN — tidak berlaku',
+    st = kotak('no', 'Dokumen DIBATALKAN, tidak berlaku',
       `${terbit} Dokumen ini dibatalkan oleh penerbitnya${sejak(v.statusPada)}.${alasan}
        Data di bawah hanya untuk arsip dan tidak boleh dipakai sebagai dasar.`);
   } else if (v.status === 'diubah') {
-    st = kotak('warn', 'Dokumen sudah DIUBAH — versi ini tidak berlaku',
+    st = kotak('warn', 'Dokumen sudah DIUBAH, versi ini tidak berlaku',
       `<span>${terbit} Data dokumen ini diubah oleh penerbitnya${sejak(v.statusPada)}.${alasan}
        ${v.pengganti ? `Versi terbaru diterbitkan${v.penggantiPada ? ` pada ${esc(tglTerbit(v.penggantiPada))}` : ''}.` : 'Versi terbaru belum dicetak ulang.'}
        Data di bawah adalah versi lama.</span>${linkBaru}`);
   } else {
-    st = kotak('ok', 'Terdaftar di SMARTS — data cocok', `${terbit} Data di bawah diambil dari server dan tidak dapat diubah.`);
+    st = kotak('ok', 'Terdaftar di SMARTS, data cocok', `${terbit} Data di bawah diambil dari server dan tidak dapat diubah.`);
   }
   const tanpaPdf = v.status ? 'PDF tidak tersedia karena dokumen ini tidak berlaku.'
     : ba && !cetakBa ? 'PDF tidak tersedia: BA ini terbit sebelum SMARTS 2.10.' : '';
-  tampil(st + tombolAksi(tanpaPdf) + catatanCek(!v.status));
+  tampil(st + tombolAksi(tanpaPdf) + catatanCek({ cocok: !v.status, banding: !v.status }));
   if (v.status) isi.classList.add('lihat-usang');
   if (tanpaPdf) return;
   if (ba) {
@@ -318,15 +315,15 @@ async function verifikasi(kode) {
 }
 
 function formKode(nilai = '') {
-  return `<section class="card" style="margin-top:12px"><div class="card-title"><h2>Periksa kode verifikasi</h2></div>
-    <form id="fKode" style="display:flex;gap:8px;align-items:stretch">
-      <input id="inKode" class="input" style="flex:1;text-transform:uppercase;letter-spacing:.06em" placeholder="XXXXX-XXXXX"
-        autocomplete="off" autocapitalize="characters" maxlength="14" value="${esc(nilai)}" aria-label="Kode verifikasi">
-      <button class="btn primary" type="submit">Periksa</button>
+  return `<section class="card kode-kartu"><i class="kode-ik" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7.500 2.800v5.700c0 4.500-3.100 7.900-7.500 9.500-4.400-1.600-7.500-5-7.500-9.500V5.800z"/><path d="M8.800 12l2.300 2.300 4.200-4.400"/></svg></i>
+    <h2>Masukkan kode dokumen</h2>
+    <p class="small muted">10 huruf dan angka di samping QR pada Laporan Hitung atau Berita Acara.</p>
+    <form id="fKode">
+      <div class="kode-isian"><input id="inKode" class="input" placeholder="XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" value="${esc(nilai)}" aria-label="Kode dokumen" aria-describedby="pesanKode">
+      ${navigator.clipboard?.readText ? `<button type="button" id="btnTempel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/></svg> <span>Tempel</span></button>` : ''}</div>
+      <button class="btn primary block" type="submit">Periksa</button>
     </form>
-    ${navigator.clipboard?.readText ? `<button type="button" class="btn sm ghost" id="btnTempel" style="margin-top:8px">
-      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/></svg> Tempel kode</button>` : ''}
-    <p class="tiny muted" style="margin:8px 0 0" id="pesanKode">Kode tercetak di samping QR Code pada Laporan Hitung Barang Curah dan Berita Acara. Bisa juga menempel tautan dari QR.</p></section>`;
+    <p class="tiny muted" id="pesanKode" role="status">Tautan dari QR juga bisa ditempel di sini.</p></section>`;
 }
 /** Kode dari teks yang ditempel: tautan lihat.html?v=…, "K7Q2M-9XAB3", atau kode di tengah kalimat. */
 function kodeDariTeks(t) {
@@ -361,11 +358,20 @@ document.addEventListener('click', async (e) => {
   inp.value = kodeTampil(k);
   pergi(`?v=${k}`);
 });
+// tanda hubung muncul sendiri setelah huruf kelima, seperti yang tercetak di dokumen
+document.addEventListener('input', (e) => {
+  const i = e.target;
+  if (i.id !== 'inKode' || i.selectionStart !== i.value.length || /^delete/.test(e.inputType || '')) return;
+  const k = i.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (k.length <= 10) i.value = k.length >= 5 ? `${k.slice(0, 5)}-${k.slice(5)}` : k;
+});
 document.addEventListener('submit', (e) => {
   if (e.target.id !== 'fKode') return;
   e.preventDefault();
   const k = kodeBersih(document.getElementById('inKode').value);
-  if (k) pergi(`?v=${k}`);
+  if (k) { pergi(`?v=${k}`); return; }
+  document.getElementById('pesanKode').textContent = tr('Isi kodenya dulu.');
+  document.getElementById('inKode').focus();
 });
 
 async function mulai() {
@@ -379,7 +385,7 @@ async function mulai() {
   }
   try {
     tampilkan(await bacaKode(location.hash), kotak('info', 'Belum diverifikasi server',
-      'Data ini dibaca langsung dari QR Code (dicetak saat perangkat offline), sehingga belum dapat dicocokkan dengan catatan SMARTS.') + catatanCek());
+      'Data ini dibaca langsung dari QR Code (dicetak saat perangkat offline), sehingga belum dapat dicocokkan dengan catatan SMARTS.') + catatanCek({ samar: false }));
   } catch (e) {
     console.warn(e);
     isi.innerHTML = `<section class="card" style="margin-top:16px"><div class="card-title"><h2>Laporan tidak dapat dibuka</h2></div>

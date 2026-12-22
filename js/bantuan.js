@@ -11,7 +11,7 @@ export const CONTOH = {
 /** Penjelasan kolom: j = judul, apa = artinya, cari = dari mana angkanya, awas = kesalahan yang sering terjadi, h = judul pengganti untuk bagian cari. */
 export const BANTUAN = {
   metode: { j: 'Interpolasi atau Fraksi?',
-    apa: 'Cara membaca volume di antara dua baris tabel kalibrasi. Pilihannya mengikuti bentuk tabel tangki, bukan pilihan bebas.',
+    apa: 'Cara membaca volume di antara dua baris tabel kalibrasi. Pilih sesuai bentuk tabel tangki yang diukur.',
     cari: 'Lihat dokumen tabel kalibrasi. Ada lampiran volume per mm (1–9 mm)? Pilih <b>Fraksi</b>. Hanya ada volume per cm? Pilih <b>Interpolasi</b>.' },
   tinggi: { j: 'Tinggi Cairan (simplo, duplo, triplo)',
     apa: 'Tiga kali pembacaan batas basah pada pita ukur, dari meja ukur sampai permukaan cairan. Aplikasi menghitung rata-ratanya.',
@@ -88,11 +88,13 @@ export const PERIKSA = [
     ['alat', 'Sounding tape (pita ukur), termometer, alat tulis, dan botol contoh lengkap'],
     ['apd', 'Alat pelindung diri dipakai dan izin dari petugas tangki sudah ada'],
     ['cuaca', 'Cuaca aman (tidak hujan atau petir)'],
+    ['hp', 'Di area mudah terbakar, HP biasa ditinggal di bawah dan bacaan dicatat di kertas'],
     ['tabel', 'Tabel kalibrasi sesuai nomor tangki yang akan diukur'],
     ['tenang', 'Pompa mati, valve tertutup, dan permukaan cairan sudah diam'],
     ['saksi', 'Pengguna jasa atau wakilnya hadir menyaksikan'],
   ]],
   ['Di atas tangki', [
+    ['angin', 'Lubang ukur dibuka sambil membelakangi angin, wajah tidak tepat di atasnya'],
     ['tinggi', 'Tinggi cairan dibaca 3 kali, selisih paling banyak 3 mm'],
     ['suhu', 'Suhu cairan diukur di atas, tengah, dan bawah; bila selisihnya lebih dari 5 °C, diukur ulang'],
     ['contoh', 'Contoh barang diambil bila diperlukan (lihat Panduan bagian 3)'],

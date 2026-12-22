@@ -11,7 +11,7 @@ import { DEFAULT_SETTINGS } from './seed.js';
 import { kodeTampil } from './tautan.js';
 import { lupakanSalah } from './pin.js';
 import {
-  $, $$, APP_VERSION, CALC_KEY, I, JENIS_DOK, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, jenisDok, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
+  $, $$, APP_VERSION, CALC_KEY, I, JENIS_DOK, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, jenisDok, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
 } from './app.js';
 import { aturBiometrik, formGantiPassword, formPerangkat } from './fitur-akun.js';
 
@@ -120,24 +120,22 @@ export function renderSetelan() {
       <div class="baris-set">
         ${barisSet('btnPin', 'gembok', S.pinBa ? 'Ganti PIN' : 'Buat PIN')}
         ${S.pinBa && S.akun?.email ? barisSet('btnLupaPin', 'help', 'Lupa PIN?') : ''}
+        ${S.pinBa && S.bioBisa ? saklar('swBio', 'sidik', `Buka dengan ${biometrik.namaCara()}`, 'Pengganti PIN di perangkat ini. PIN tetap bisa dipakai.', S.bio) : ''}
+        ${sync.aktif() ? `<div class="saklar tegak"><i>${I.jam}</i><span class="sk-isi"><b>Kunci otomatis</b><small>PIN diminta lagi bila aplikasi ditinggalkan selama ini. Berlaku di perangkat ini saja.</small></span>
+        <div class="seg" id="segKunci" role="group" aria-label="Kunci otomatis">${[[0, 'Mati'], [1, '1 mnt'], [5, '5 mnt'], [15, '15 mnt']].map(([v, l]) => `<button data-v="${v}" class="${(st.kunciApp || 0) === v ? 'active' : ''}">${l}</button>`).join('')}</div></div>` : ''}
       </div>
-      ${S.pinBa && S.bioBisa ? `<label class="switch" style="margin-top:14px"><span>Buka dengan ${biometrik.namaCara()}</span><input type="checkbox" id="swBio"${S.bio ? ' checked' : ''}><span class="track"></span></label>
-      <p class="tiny muted" style="margin:4px 2px 0">Pengganti PIN di perangkat ini, untuk laporan BA dan membuka kunci aplikasi. PIN tetap bisa dipakai.</p>` : ''}
-      ${sync.aktif() ? `<div class="field" style="margin-top:14px"><label>Kunci otomatis</label>
-        <div class="seg" id="segKunci">${[[0, 'Mati'], [1, '1 mnt'], [5, '5 mnt'], [15, '15 mnt']].map(([v, l]) => `<button data-v="${v}" class="${(st.kunciApp || 0) === v ? 'active' : ''}">${l}</button>`).join('')}</div></div>
-      <p class="tiny muted" style="margin:8px 2px 0">PIN diminta lagi bila aplikasi ditinggalkan selama waktu ini. Berlaku di perangkat ini saja.</p>` : ''}
     </div>
 
     ${sync.aktif() ? `<div class="card">
       <div class="card-title"><h2>Akun &amp; Sinkronisasi</h2>${S.akun?.email ? '<span id="syncStatus" class="sync-st" role="status"></span>' : ''}</div>
       ${S.akun?.email ? `${profil() && milikAkun(profil()) || umum() ? '' : `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>`}
         <p id="syncRinci" class="small muted sync-rinci hidden"></p>
-        ${umum() ? '' : htmlNotif()}
         <div class="baris-set">
           ${umum() && !sync.punyaPassword() ? '' : barisSet('btnGantiPw', 'kunci', 'Ganti password')}
           ${barisSet('btnPerangkat', 'phone', 'Perangkat &amp; sesi')}
+          ${umum() ? '' : htmlNotif()}
         </div>`
-        : '<p class="small muted" style="margin:0">Offline — belum tersambung ke server. Sinkronisasi berjalan setelah aplikasi dibuka saat online.</p>'}
+        : '<p class="small muted" style="margin:0">Belum tersambung ke server. Sinkronisasi berjalan setelah aplikasi dibuka saat online.</p>'}
     </div>` : ''}
 
     ${sync.aktif() && S.akun?.email ? `<button class="btn secondary block" id="btnKeluar">${I.keluar} Keluar dari akun</button>
@@ -154,13 +152,16 @@ export function renderSetelan() {
       </div></div>
       <div class="field" style="margin-top:12px"><label>Bahasa</label>
         ${htmlPilihBahasa()}</div>
-      <p class="tiny muted" style="margin:8px 2px 0">Bahasa hanya mengubah tampilan aplikasi di perangkat ini. Dokumen PDF tetap berbahasa Indonesia sesuai format peraturan, dan angka tetap ditulis gaya Indonesia (1.234,56).</p>
-      <label class="switch${kp}" style="margin-top:12px"><span>Petunjuk langkah berikutnya<br><span class="tiny muted">Tampil setelah sounding disimpan. Cocok untuk petugas baru.</span></span>
-        <input type="checkbox" id="swPemandu" ${st.pemandu ? 'checked' : ''}><span class="track"></span></label>
-      <label class="switch${kp}" style="margin-top:12px"><span>Salin kode cek dengan mengetuknya<br><span class="tiny muted">Ketuk kode cek di kartu sounding atau laporan BA, kodenya langsung tersalin.</span></span>
-        <input type="checkbox" id="swSalinKode" ${st.salinKode ? 'checked' : ''}><span class="track"></span></label>
-      <label class="switch${kp}" style="margin-top:12px"><span>Tampilkan jumlah data<br><span class="tiny muted">Menampilkan jumlah data di tab Sounding, Laporan BA, dan Data Master.</span></span>
-        <input type="checkbox" id="swJumlah" ${st.tampilJumlah ? 'checked' : ''}><span class="track"></span></label>
+      <p class="tiny muted" style="margin:8px 2px 0">Hanya mengubah tampilan aplikasi. PDF tetap berbahasa Indonesia dengan susunan yang merujuk pada peraturan, dan angka tetap ditulis 1.234,56.</p>
+    </div>
+
+    <div class="card${kp}">
+      <div class="card-title"><h2>Kemudahan</h2></div>
+      <div class="baris-set rapat">
+        ${saklar('swPemandu', 'jalan', 'Petunjuk setelah menyimpan', 'Saran langkah berikutnya muncul setiap sounding disimpan.', st.pemandu)}
+        ${saklar('swSalinKode', 'copy', 'Ketuk kode cek untuk menyalin', 'Berlaku di kartu Sounding dan Laporan BA.', st.salinKode)}
+        ${saklar('swJumlah', 'angka', 'Jumlah data di tab', 'Contoh: Sounding (12). Bila mati, hanya nama tabnya.', st.tampilJumlah)}
+      </div>
     </div>
 
     <div class="card">
@@ -184,8 +185,9 @@ export function renderSetelan() {
 
     <div class="card${kp}">
       <div class="card-title"><h2>Format Laporan</h2></div>
-      <label class="switch"><span>Cantumkan <b>Jenis Barang</b> pada BA Pemeriksaan Fisik<br><span class="tiny muted">PER-11/BC/2023: hasil pemeriksaan fisik meliputi jumlah dan identifikasi barang.</span></span>
-        <input type="checkbox" id="swJenis" ${st.jenisBarangDiBa ? 'checked' : ''}><span class="track"></span></label>
+      <div class="baris-set rapat">
+        ${saklar('swJenis', 'kotak', 'Jenis Barang di BA Pemeriksaan Fisik', 'Merujuk PER-11/BC/2023: hasil pemeriksaan meliputi jumlah dan identifikasi barang.', st.jenisBarangDiBa)}
+      </div>
     </div>
 
     ${standalone ? kartuPasang : ''}
@@ -218,11 +220,11 @@ export function renderSetelan() {
       <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>© 2026 Oki Matra Prakasa</b></div>
     </div>
 
-    ${htmlCekKeaslian('Ketik kode di bawah QR Code pada laporan atau berita acara')}
+    ${htmlCekKeaslian('Ketik kode di samping QR pada laporan atau berita acara')}
     <button class="card pd-link" id="btnMasukan"><i class="ik k-barang">${I.pesan}</i><span><b>Masukan &amp; Lapor Bug</b><br><span class="small muted">Kirim saran, pertanyaan, atau laporan masalah ke pengembang</span></span>${I.chevron}</button>
     <button class="card pd-link" id="btnRiwayat"><i class="ik k-alat">${I.riwayat}</i><span><b>Riwayat Pembaruan</b><br><span class="small muted">Apa saja yang baru dan diperbaiki di setiap versi</span></span>${I.chevron}</button>
 
-    <button class="card pd-link" id="btnPeraturan"><i class="ik k-dokumen">${I.book}</i><span><b>Peraturan Rujukan</b><br><span class="small muted">Naskah peraturan yang bisa dibuka atau diunduh, beserta statusnya</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnPeraturan"><i class="ik k-dokumen">${I.book}</i><span><b>Peraturan Rujukan</b><br><span class="small muted">Naskah yang bisa diunduh, beserta statusnya</span></span>${I.chevron}</button>
 
     <section class="legal" aria-label="Ketentuan dan disclaimer">
       ${[['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()]]
@@ -360,7 +362,7 @@ export function renderSetelan() {
   updateStatusSinkron();
   if (!$('#btnWipe')) return;
   $('#btnWipe').onclick = async () => {
-    if (!(await confirmBox('Hapus SEMUA data (sounding, laporan, master, setelan) dari perangkat ini? Tindakan ini tidak dapat dibatalkan. Buat cadangan terlebih dahulu bila perlu.', { ok: 'Hapus Semua', danger: true }))) return;
+    if (!(await confirmBox('Hapus semua data dari perangkat ini?', { ok: 'Hapus Semua', danger: true, title: 'Hapus Semua Data', ikon: I.trash, akibat: [['bahaya', 'Sounding, laporan, Data Master, dan setelan <b>HILANG</b> dan tidak bisa dikembalikan'], ['info', 'Buat cadangan dulu bila datanya masih diperlukan']] }))) return;
     for (const s of STORES) await db.clear(s);
     await db.kvSet('settings', { ...DEFAULT_SETTINGS });
     await db.kvDel('pinBa');
@@ -378,22 +380,24 @@ export function formHapusAkun() {
   sheet({
     title: 'Hapus Akun',
     body: `<div class="alert err" style="margin:0 0 12px">${I.warn}<span>Tindakan ini permanen dan tidak dapat dibatalkan.</span></div>
-      <p class="small" style="margin:0 0 6px"><b>Yang dihapus:</b></p>
-      <ul class="small muted hapus-daftar">
-        <li>Akun login <b>${esc(email)}</b></li>
+      <section class="hapus-blok hilang"><h3><i aria-hidden="true">${I.trash}</i><span>Yang dihapus</span></h3>
+      <ul class="hapus-daftar">
+        <li>Akun login</li>
         ${umum() ? '<li>Setelan akun di server</li>' : '<li>Semua data di server: sounding, laporan BA, master data, setelan, dan PIN</li>'}
         <li>Semua data di perangkat ini; perangkat lain otomatis keluar</li>
-      </ul>
-      ${umum() ? '<div style="height:12px"></div>' : `<p class="small" style="margin:10px 0 6px"><b>Yang tetap ada:</b></p>
-      <ul class="small muted hapus-daftar">
+      </ul></section>
+      ${umum() ? '' : `<section class="hapus-blok tetap"><h3><i aria-hidden="true">${I.perisai}</i><span>Yang tetap ada</span></h3>
+      <ul class="hapus-daftar">
         <li>Catatan verifikasi QR dokumen yang sudah dicetak, agar keasliannya tetap bisa dicek</li>
         <li>Nomor BA yang sudah terbit di register nomor kantor, beserta email penerbitnya</li>
-      </ul>
+      </ul></section>
       <p class="tiny muted" style="margin:8px 2px 12px">Butuh salinan? Batalkan dulu, lalu buat cadangan di Setelan › Aplikasi › Cadangan Data.</p>`}
       <div id="haMsg" role="alert"></div>
       <form id="fHapusAkun" class="grid" novalidate>
-        <div class="field"><label for="haEmail">Ketik <b>${esc(email)}</b> untuk konfirmasi</label>
-          <input class="input" id="haEmail" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+        <div class="field"><label for="haEmail">Ketik email akun ini untuk konfirmasi</label>
+          <div class="hapus-email" id="haEmailTeks" data-tetap>${esc(email).replace('@', '<wbr>@')}</div>
+          <input class="input" id="haEmail" type="text" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="haEmailTeks haCocok">
+          <span class="hint" id="haCocok" role="status"></span></div>
         <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
         ${pakaiPw ? isianPassword('haPw', 'Password Akun', 'current-password') : '<p class="small muted" style="margin:0">Untuk konfirmasi, Anda akan diminta memilih akun Google yang sama.</p>'}
       </form>`,
@@ -404,7 +408,10 @@ export function formHapusAkun() {
       const btn = q('haKirim');
       const cocok = () => q('haEmail').value.trim().toLowerCase() === email.toLowerCase();
       pasangMata(el);
-      q('haEmail').addEventListener('input', () => { btn.disabled = !cocok(); });
+      q('haEmail').addEventListener('input', () => {
+        btn.disabled = !cocok();
+        q('haCocok').textContent = cocok() ? '✓ Email cocok' : '';
+      });
       q('fHapusAkun').onsubmit = async (e) => {
         e.preventDefault();
         if (btn.disabled || !cocok()) return;

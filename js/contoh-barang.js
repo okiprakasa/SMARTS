@@ -59,7 +59,7 @@ export function bukaContohBarang({ tambah = false, onPilih }) {
       <span class="isi"><b data-tetap>${esc(nama)}</b><small data-tetap>${esc(bentuk)}</small></span><i aria-hidden="true">${sudah ? I.centang : tambah ? I.plus : I.chevron}</i></button>`;
   sheet({
     title: tambah ? 'Tambah dari Contoh' : 'Pilih Jenis Barang',
-    body: `<div class="alert info" style="margin:0 0 10px">${I.info}<span>Ini hanya contoh. Silakan tambah atau ubah sesuai kebutuhan, dan sesuaikan bentuk fisiknya dengan keadaan barang yang diperiksa.</span></div>
+    body: `<div class="alert info" style="margin:0 0 10px">${I.info}<span>Ini hanya contoh. Ubah seperlunya, dan sesuaikan bentuk fisiknya dengan barang yang diperiksa.</span></div>
       <input class="input search" id="cbCari" type="search" aria-label="Cari jenis barang" placeholder="Cari jenis barang…">
       <div id="cbIsi"></div>`,
     foot: `<button class="btn${tambah ? '' : ' ghost'}" data-close>${tambah ? 'Selesai' : 'Tutup'}</button>`,

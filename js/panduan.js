@@ -14,7 +14,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <div class="pd-hero-pic">${demo}</div>
     <div>
       <h2>Panduan SMARTS</h2>
-      <p class="small muted">Pelajari dasar sounding tangki timbun dan cara membuat Laporan Hitung serta BA langsung dari HP. Ketuk setiap judul untuk membuka.</p>
+      <p class="small muted">Dasar sounding tangki timbun, serta cara membuat Laporan Hitung dan BA dari HP. Ketuk judul untuk membukanya.</p>
     </div>
   </div>
 
@@ -25,6 +25,8 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
   ${sec('alur', 'Alur kerja SMARTS', htmlAlur(), true)}
 
   ${sec('perbaikan', 'Alur perbaikan data', htmlPerbaikan())}
+
+  ${sec('keliru', 'Kesalahan yang sering terjadi', htmlKeliru())}
 
   ${sec('apa', '1. Apa itu sounding?', `
     <p><b>Sounding</b> adalah pengukuran tinggi cairan di dalam tangki timbun menggunakan <b>sounding tape</b>, yaitu pita ukur dengan pemberat (bandul) di ujungnya. Pita diturunkan dari <b>lubang ukur</b> (gauge hatch) di atap tangki sampai bandul menyentuh <b>meja ukur</b> (datum plate),
@@ -44,7 +46,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <ol class="pd-steps">
       <li><b>Siapkan</b> sounding tape (pita ukur), termometer, botol contoh, alat tulis, dan APD. Pastikan tabel kalibrasi tangki yang benar tersedia.</li>
       <li><b>Pastikan cairan sudah diam</b>: pompa mati, valve tertutup, dan permukaannya tidak bergelombang.</li>
-      <li><b>Ukur tinggi cairan 3 kali</b> (simplo, duplo, triplo) dalam milimeter. Bila selisihnya lebih dari 3 mm, ulangi pengukuran — aplikasi akan memberi peringatan.</li>
+      <li><b>Ukur tinggi cairan 3 kali</b> (simplo, duplo, triplo) dalam milimeter. Bila selisihnya lebih dari 3 mm, ulangi pengukuran. Aplikasi akan memberi peringatan.</li>
       <li><b>Ukur suhu di 3 titik</b>: atas, tengah, bawah cairan. Turunkan termometer elektronik (atau termometer dalam wadah) lewat gauge hatch (lubang ukur) ke tiap kedalaman, lalu tunggu angkanya stabil.</li>
       <li><b>Ambil contoh barang</b> bila diperlukan, dengan cara yang representatif (lihat bagian 3), lalu catat jumlah/kemasannya untuk BA Pengambilan Contoh.</li>
       <li>Lakukan sounding <b>awal</b> (sebelum muat) dan <b>akhir</b> (sesudah muat). Jumlah barang = hasil awal − hasil akhir.</li>
@@ -116,7 +118,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     </ol>`)}
 
   ${sec('pakai', '4. Cara memakai aplikasi', `
-    <p><b>Baru pertama kali?</b> Kalkulator tampil ringkas; ketuk <b>Ringkas</b> untuk memunculkan petunjuk di setiap kolom. Ketuk <b>Isi Data Contoh</b> untuk berlatih. Semua kolom terisi dan hasilnya langsung tampil; data latihan tidak disimpan.
+    <p><b>Baru pertama kali?</b> Kalkulator tampil ringkas; ketuk <b>Ringkas</b> untuk memunculkan petunjuk di setiap kolom. Ketuk <b>Coba Data Contoh</b> untuk berlatih. Semua kolom terisi dan hasilnya langsung tampil; data latihan tidak disimpan.
       Ketuk <b>?</b> di samping nama kolom untuk penjelasannya, dan <b>Daftar Periksa</b> sebelum naik ke tangki.</p>
     <ol class="pd-steps">
       <li><b>Isi profil</b> (nama, NIP, golongan, kantor) saat pertama kali membuka aplikasi.</li>
@@ -182,7 +184,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <p><b>Kapan PIN diminta?</b><br>Saat membuat, mengubah, dan menghapus laporan BA; mencetak tidak perlu PIN. Ganti PIN atau buat ulang bila lupa di Setelan › <b>PIN Laporan BA</b>.</p>
       <p><b>HP hilang atau pernah masuk di HP orang lain?</b><br>Setelan › <b>Perangkat &amp; sesi</b> › <b>Keluar dari semua</b>, lalu ganti password. Aktifkan juga <b>Kunci aplikasi</b> di Setelan agar aplikasi meminta PIN setelah ditinggalkan.</p>
       <p><b>Hasil berbeda dengan aplikasi lama?</b><br>Versi lama membulatkan suhu ke 1 °C dan membulatkan berulang kali. Suhu 1 °C masih bisa dipilih di Setelan › Pembulatan, tetapi bertanda Non-API.</p>
-      <p><b>Hasil BA negatif?</b><br>Sounding akhir lebih besar dari awal — periksa apakah awal/akhir tertukar.</p>
+      <p><b>Hasil BA negatif?</b><br>Sounding akhir lebih besar dari awal. Periksa apakah awal dan akhirnya tertukar.</p>
       <p><b>Nomor BA tidak terisi otomatis?</b><br>Format nomor dibentuk otomatis dari kode kantor. Bila kode kantor Anda belum ada di aplikasi, nomor diketik manual sampai kodenya ditambahkan lewat pembaruan aplikasi.</p>
       <p><b>Muncul pengingat "Belum sinkron"?</b><br>Ada data yang belum sampai ke server atau laporan yang belum mendapat nomor BA selama 1, 3, atau 7 hari. Sambungkan internet lalu ketuk <b>Sinkronkan</b>. Jangan menghapus data browser atau meng-uninstall aplikasi sebelum sinkron.</p>
       <p><b>Mengecek kode dokumen lain?</b><br>Di halaman hasil pindai QR, ketuk <b>← Cek kode lain</b> lalu ketik kode cek dokumen. Tombol <b>Cetak PDF</b> di halaman itu mencetak laporan seperti aslinya (untuk BA yang QR-nya terbit sejak versi 2.10).</p>
@@ -264,6 +266,38 @@ function svgSampling() {
     ${titik(162, 1, '#c62845', 'bawah · 1×')}
   </svg>`;
 }
+
+/** Kejadian kecil yang akibatnya besar: [yang terjadi, akibatnya, yang benar]. Angkanya dihitung untuk tangki bergaris tengah 20 m berisi CPO (density sekitar 0,9). */
+const KELIRU = [
+  ['Hasil hitung salah', 'ukur', [
+    ['Bacaan pita meleset 1 cm', 'Pada tangki bergaris tengah 20 m, selisihnya sekitar 3 KL atau hampir 3 ton.', 'Baca tiga kali di batas basah yang jelas. Ulangi bila selisihnya lebih dari 3 mm.'],
+    ['Bandul tidak sampai ke meja ukur', 'Bandul tertahan endapan atau pita miring, sehingga tinggi terbaca keliru.', 'Turunkan pita tegak lurus sampai terasa menyentuh pelat. Bandingkan dengan tinggi acuan (reference height) tangki.'],
+    ['Tinggi meja ukur terlewat atau dihitung dua kali', 'Meja 200 mm pada tangki yang sama setara sekitar 56 ton.', 'Cek di dokumen tabel: tinggi dihitung dari meja ukur atau dari dasar tangki. Bila sudah dari meja ukur, isi 0.'],
+    ['Tabel kalibrasi milik tangki lain', 'Tangki yang tampak kembar tetap punya tabel berbeda.', 'Cocokkan nomor tangki dan masa berlaku tabel sebelum naik.'],
+    ['Density 15 °C dipakai untuk cairan 50 °C', 'Berat CPO menjadi sekitar 2,6% terlalu besar, atau 26 ton untuk setiap 1.000 ton.', 'Pakai density pada suhu cairan, atau pilih <b>Suhu lain</b> di Langkah 4 agar dikoreksi otomatis.'],
+    ['Suhu diukur di satu titik saja', 'Cairan di dekat pemanas bisa jauh lebih panas daripada di atasnya.', 'Ukur di atas, tengah, dan bawah, lalu tunggu angkanya diam.'],
+    ['Diukur saat cairan masih bergerak atau berbusa', 'Permukaan bergelombang membuat tiga bacaan sama-sama salah.', 'Pastikan pompa mati dan valve tertutup, lalu tunggu permukaannya tenang.'],
+    ['Isi pipa dan air di dasar tangki tidak diperiksa', 'Pipa yang kosong saat sounding awal lalu penuh saat sounding akhir ikut terhitung sebagai muatan.', 'Samakan keadaan pipa pada kedua sounding, dan catat bila ada air bebas di dasar.'],
+  ]],
+  ['Dokumen bermasalah', 'dok', [
+    ['Angka dicatat dari ingatan', 'Satu digit tertukar baru ketahuan setelah kapal berangkat.', 'Tulis di tempat, lalu bacakan ulang di depan saksi.'],
+    ['Sounding awal dan akhir tertukar', 'Jumlah barang menjadi negatif atau berasal dari tangki lain.', 'Cocokkan nomor tangki dan jam pada kedua sounding sebelum membuat BA.'],
+    ['Data diubah setelah dokumen ditandatangani', 'QR pada cetakan lama menampilkan "Dokumen sudah DIUBAH".', 'Cetak ulang, tanda tangani lagi, lalu tarik cetakan lama.'],
+  ]],
+  ['Kecelakaan kerja', 'aman', [
+    ['Wajah tepat di atas lubang ukur saat dibuka', 'Uap dan gas yang terkumpul bisa membuat pusing atau pingsan di ketinggian.', 'Berdiri membelakangi angin, buka perlahan, lalu mundur sebentar.'],
+    ['Masuk ke tangki untuk mengambil alat yang jatuh', 'Tangki bisa kekurangan oksigen atau berisi gas beracun. Penolong yang menyusul tanpa alat sering ikut menjadi korban.', 'Jangan masuk tanpa izin kerja ruang terbatas. Panggil petugas K3.'],
+    ['HP atau senter biasa di area mudah terbakar', 'Peralatan yang tidak kedap ledakan bisa menjadi sumber percikan.', 'Catat di kertas, lalu isi SMARTS setelah turun.'],
+    ['Alat ukur diturunkan segera setelah pompa berhenti', 'Listrik statis pada cairan mudah terbakar belum hilang.', 'Tunggu selama waktu yang ditentukan terminal, dan pastikan alat ukur tersambung ke badan tangki.'],
+    ['Naik tangga sambil memegang alat', 'Tangga dan atap yang licin oleh minyak atau hujan mudah membuat jatuh.', 'Masukkan alat ke tas dan pegang pagar dengan kedua tangan. Jangan menginjak atap yang berkarat.'],
+    ['Cairan panas dianggap biasa', 'CPO umumnya dipanaskan sekitar 50 °C atau lebih. Percikannya bisa melukai mata dan kulit.', 'Pakai sarung tangan dan kacamata, terutama saat mengambil contoh.'],
+    ['Tetap naik saat hujan atau petir', 'Tangki adalah titik tinggi dari logam.', 'Tunda sampai aman, dan catat alasannya. Jangan naik sendirian.'],
+  ]],
+];
+const htmlKeliru = () => `<p class="small">Hal-hal berikut sering dianggap sepele. Contoh angkanya untuk tangki bergaris tengah 20 m berisi CPO.</p>
+    ${KELIRU.map(([judul, kelas, isi]) => `<h4 class="pd-sub">${judul}</h4>
+    <ul class="keliru ${kelas}">${isi.map(([apa, akibat, benar]) => `<li><b>${apa}</b><p>${akibat}</p><p class="benar">${benar}</p></li>`).join('')}</ul>`).join('')}
+    <p class="tiny muted">Bagian keselamatan ini pengingat umum. Yang berlaku adalah prosedur K3 dan arahan petugas di terminal Anda.</p>`;
 
 /** Memperbaiki data yang sudah tersimpan; tombol dan urutannya sama dengan kartu di menu Laporan. */
 const htmlPerbaikan = () => `<div class="pd-two">

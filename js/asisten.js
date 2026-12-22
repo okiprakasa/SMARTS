@@ -6,7 +6,7 @@ import { cariIstilah } from './istilah.js';
 
 const KB = [
   { t: 'Cara memakai aplikasi ini, langkah demi langkah', k: ['step by step', 'langkah demi langkah', 'langkah langkah', 'cara pakai', 'cara memakai', 'cara menggunakan', 'cara penggunaan', 'pakai aplikasi', 'memakai aplikasi', 'menggunakan aplikasi', 'jelaskan aplikasi', 'aplikasi ini', 'tutorial', 'alur', 'mulai dari mana', 'fungsi aplikasi'], s: 'alur',
-    a: '<ol class="ast-langkah"><li><b>Siapkan data.</b> Di <b>Data &amp; Laporan › Data Master</b>, isi perusahaan, pengguna jasa, dan tangki. Cukup sekali, lalu tinggal dipilih.</li><li><b>Hitung.</b> Di tab <b>Hitung</b>, isi tinggi dan suhu cairan, pilih tangkinya, isi volume dari tabel kalibrasi, lalu density. Hasilnya langsung tampil di bawah.</li><li><b>Simpan</b> sebagai sounding awal.</li><li><b>Ukur lagi</b> setelah pemuatan selesai, lalu simpan sebagai sounding akhir.</li><li><b>Buat Laporan BA</b> dari pasangan sounding awal dan akhir.</li><li><b>Cetak</b> Laporan Hitung dan BA, periksa, lalu tanda tangani.</li></ol><span>Akun Umum cukup langkah 2: menghitung tanpa menyimpan. Belum yakin? Ketuk <b>Isi Data Contoh</b> di tab Hitung untuk berlatih.</span>' },
+    a: '<ol class="ast-langkah"><li><b>Siapkan data.</b> Di <b>Data &amp; Laporan › Data Master</b>, isi perusahaan, pengguna jasa, dan tangki. Cukup sekali, lalu tinggal dipilih.</li><li><b>Hitung.</b> Di tab <b>Hitung</b>, isi tinggi dan suhu cairan, pilih tangkinya, isi volume dari tabel kalibrasi, lalu density. Hasilnya langsung tampil di bawah.</li><li><b>Simpan</b> sebagai sounding awal.</li><li><b>Ukur lagi</b> setelah pemuatan selesai, lalu simpan sebagai sounding akhir.</li><li><b>Buat Laporan BA</b> dari pasangan sounding awal dan akhir.</li><li><b>Cetak</b> Laporan Hitung dan BA, periksa, lalu tanda tangani.</li></ol><span>Akun Umum cukup langkah 2: menghitung tanpa menyimpan. Belum yakin? Ketuk <b>Coba Data Contoh</b> di tab Hitung untuk berlatih.</span>' },
   { t: 'Beda akun Dinas dan akun Umum', k: ['akun umum', 'akun dinas', 'jenis akun', 'beda akun', 'tidak ada menu data', 'umum'],
     a: 'Akun <b>Dinas</b> (email @kemenkeu.go.id) bisa menyimpan sounding, membuat Laporan Hitung dan BA, serta memakai Data Master. Akun <b>Umum</b> memakai Kalkulator, Panduan, Istilah, dan Latihan. Isian terakhir di Kalkulator tetap tersimpan di perangkat, tetapi tidak menjadi data sounding.' },
   { t: 'Sounding tangki kapal (ballast, bahan bakar)', k: ['kapal', 'ballast', 'air ballast', 'bahan bakar', 'bunker', 'tangki kapal', 'trim', 'list', 'ullage', 'even keel'], s: 'pakai',
@@ -28,17 +28,17 @@ const KB = [
   { t: 'Apa itu sounding?', k: ['sounding', 'pengertian sounding', 'pita ukur', 'gauge hatch'], s: 'apa',
     a: '<b>Sounding</b> adalah pengukuran tinggi cairan di tangki timbun dengan sounding tape (pita ukur) yang diturunkan dari gauge hatch (lubang ukur) di atap sampai ke meja ukur. Tinggi itu diubah menjadi volume memakai <b>tabel kalibrasi</b>, dikoreksi suhu, lalu dikali <b>density</b> untuk mendapat berat (MT/KGM).' },
   { t: 'Latihan dengan data contoh', k: ['contoh data', 'data contoh', 'isi contoh', 'latihan', 'belajar', 'coba coba', 'pemula', 'pertama kali', 'petugas baru', 'mode latihan'], s: 'pakai',
-    a: 'Di tab <b>Hitung</b>, ketuk <b>Isi Data Contoh</b>. Semua kolom terisi dan hasilnya langsung tampil. Data latihan <b>tidak bisa disimpan</b>, jadi tidak tercampur dengan data resmi. Ketuk <b>Selesai</b> untuk kembali; isian Anda sebelumnya dipulihkan.' },
+    a: 'Di tab <b>Hitung</b>, ketuk <b>Coba Data Contoh</b>. Semua kolom terisi dan hasilnya langsung tampil. Data latihan <b>tidak bisa disimpan</b>, jadi tidak tercampur dengan data asli. Ketuk <b>Selesai</b> untuk kembali; isian Anda sebelumnya dipulihkan.' },
   { t: 'Melihat contoh laporan', k: ['contoh laporan', 'contoh ba', 'contoh pdf', 'laporan contoh', 'dummy', 'bentuk laporan', 'hasil laporan'],
     a: 'Buka <b>Panduan</b>, lalu ketuk <b>Contoh Laporan Jadi</b>. Ada Laporan Hitung tangki darat dan tangki kapal, metode interpolasi dan fraksi, serta Laporan BA. Semuanya data fiktif dan PDF-nya bertanda CONTOH. Khusus akun Dinas.' },
   { t: 'Daftar periksa lapangan', k: ['daftar periksa', 'checklist', 'ceklis', 'persiapan', 'peralatan', 'alat yang dibawa', 'sebelum sounding'], s: 'lapangan',
     a: 'Di tab <b>Hitung</b>, ketuk <b>Daftar Periksa</b>: persiapan sebelum naik, pengukuran di atas tangki, dan langkah setelah turun. Centangnya tersimpan di HP; ketuk <b>Mulai ulang</b> untuk tangki berikutnya.' },
   { t: 'Tampilan ringkas Kalkulator', k: ['tampilan ringkas', 'lipat semua', 'tutup semua', 'buka semua', 'lipat', 'versi ringkas', 'ringkas', 'sembunyikan petunjuk', 'hilangkan petunjuk', 'tanpa panduan'],
-    a: 'Tombol <b>Ringkas</b> ada di bagian atas tab <b>Hitung</b> dan aktif sejak awal untuk pengguna baru. Teks petunjuk dan tombol <b>?</b> tiap kolom disembunyikan, sedangkan peringatan dan hasil tetap tampil. Ketuk lagi untuk menampilkan petunjuk. Tombol <b>Lipat semua</b> di sebelahnya melipat keempat langkah sekaligus.' },
+    a: 'Tombol <b>Ringkas</b> ada di bagian atas tab <b>Hitung</b> dan aktif sejak awal untuk pengguna baru. Teks petunjuk dan tombol <b>?</b> tiap kolom disembunyikan, sedangkan peringatan dan hasil tetap tampil. Ketuk lagi untuk menampilkan petunjuk. Tombol <b>Lipat semua</b> di sebelahnya melipat keempat langkah dan kedua kartu rincian sekaligus.' },
   { t: 'Titik ribuan saat mengetik angka', k: ['titik ribuan', 'pemisah ribuan', 'ketik angka', 'koma atau titik', 'salah baca angka'],
     a: 'Ketik angka <b>tanpa titik ribuan</b>, misalnya <b>12345</b>. Koma dipakai untuk desimal. Satu titik seperti 12.345 terbaca sebagai 12,345, dan aplikasi memberi peringatan.' },
   { t: 'Simplo, duplo, triplo itu apa?', k: ['simplo', 'duplo', 'triplo', 'tiga kali', '3 kali', 'rata rata tinggi'], s: 'apa',
-    a: 'Tinggi cairan diukur <b>tiga kali</b> (simplo, duplo, triplo) dalam mm; yang dipakai adalah <b>rata-ratanya</b>. Bila selisih bacaan terbesar dan terkecil lebih dari <b>3 mm</b>, aplikasi memberi peringatan kuning agar Anda mempertimbangkan pengukuran ulang — data tetap boleh disimpan.' },
+    a: 'Tinggi cairan diukur <b>tiga kali</b> (simplo, duplo, triplo) dalam mm; yang dipakai adalah <b>rata-ratanya</b>. Bila selisih bacaan terbesar dan terkecil lebih dari <b>3 mm</b>, aplikasi memberi peringatan kuning agar Anda mempertimbangkan pengukuran ulang. Data tetap boleh disimpan.' },
   { t: 'Selisih bacaan lebih dari 3 mm, bagaimana?', k: ['selisih', '3 mm', 'peringatan', 'kuning', 'ukur ulang', 'pengukuran ulang', 'warning'],
     a: 'Itu hanya <b>peringatan ketelitian</b> (kotak kuning). Sebaiknya ulangi pengukuran bila memungkinkan, tetapi data tetap bisa disimpan. Yang <b>diblokir</b> (kotak merah) hanya data yang mustahil, misalnya volume tabel atas lebih kecil dari tabel bawah atau nilai negatif.' },
   { t: 'Kenapa tombol Simpan tidak bisa ditekan?', k: ['simpan tidak bisa', 'tidak bisa simpan', 'tombol simpan', 'merah', 'galat', 'error', 'diblokir', 'tidak masuk akal', 'abu abu'],
@@ -75,12 +75,12 @@ const KB = [
     a: 'Nomor BA-PFP dan BA-PCB diambil dari <b>register pusat</b> di server, satu urutan untuk semua petugas yang memakai format nomor kantor yang sama, dan <b>tidak bisa diubah</b>. Nomor terbit saat laporan disimpan. Bila offline, laporan tetap tersimpan dan bisa dicetak tanpa nomor dan QR; nomornya terbit otomatis setelah online, lalu cetak ulang. Format nomor dibentuk <b>otomatis</b> dari kode kantor (mis. <code>BA-PFP-1/KBC.xxxx/2026</code>) dan tidak bisa diubah. Bila kode kantor Anda belum ada, nomor diketik manual sampai kodenya ditambahkan lewat pembaruan aplikasi.' },
   { t: 'Pengingat data belum sinkron', k: ['pengingat', 'notifikasi', 'belum sinkron', 'belum terkirim', 'belum dapat nomor', 'menunggu nomor', 'ingatkan'],
     a: 'Bila ada sounding/laporan yang belum sampai ke server atau laporan yang belum mendapat nomor BA, aplikasi mengingatkan pada hari ke-<b>1, 3, dan 7</b>: kotak pengingat di tab Hitung dan Laporan, serta jendela saat aplikasi dibuka. Ketuk <b>Sinkronkan</b> saat ada internet. Notifikasi HP diaktifkan di <b>Setelan</b>; saat aplikasi tertutup, notifikasi hanya bisa muncul di Android (Chrome) bila SMARTS sudah dipasang. Di iPhone, pengingat muncul saat aplikasi dibuka.' },
-  { t: 'Mencari laporan atau kode cek', k: ['cari', 'mencari', 'pencarian', 'search', 'kode cek', 'kode dokumen', 'kode verifikasi'],
-    a: 'Semua yang tampil di kartu pada tab <b>Laporan</b> bisa dicari: nomor BA, tangki, perusahaan, barang, sarana pengangkut, tanggal, jumlah, dan <b>kode cek</b> (dengan atau tanpa tanda hubung). Kode cek muncul di kanan kartu setelah PDF dicetak saat online.' },
+  { t: 'Mencari laporan atau kode cek', k: ['cari', 'mencari', 'filter', 'filter tanggal', 'saring', 'pencarian', 'search', 'kode cek', 'kode dokumen', 'kode verifikasi'],
+    a: 'Semua yang tampil di kartu pada tab <b>Laporan</b> bisa dicari: nomor BA, tangki, perusahaan, barang, sarana pengangkut, tanggal, jumlah, dan <b>kode cek</b> (dengan atau tanpa tanda hubung). Tombol di bawah kolom cari menyaring menurut tanggal: hari ini, 7 hari, bulan ini, atau rentang pilihan Anda. Kode cek muncul di kanan kartu setelah PDF dicetak saat online.' },
   { t: 'Laporan BA dihapus: nomornya bagaimana?', k: ['nomor batal', 'nomor hilang', 'nomor dihapus', 'nomor loncat', 'nomor lompat', 'pakai ulang nomor'],
-    a: 'Nomor yang sudah terbit <b>tidak dipakai ulang</b>. Saat laporan dihapus, nomornya dicatat <b>BATAL</b> di register pusat beserta waktunya, sehingga urutan nomor tetap bisa dipertanggungjawabkan (ada jejaknya, tidak "hilang").' },
+    a: 'Nomor yang sudah terbit <b>tidak dipakai ulang</b>. Saat laporan dihapus, nomornya dicatat <b>BATAL</b> di register pusat beserta waktunya, sehingga urutan nomor tetap bisa dipertanggungjawabkan.' },
   { t: 'Status QR bila data diubah atau dihapus', k: ['status qr', 'qr dibatalkan', 'qr tidak berlaku', 'dibatalkan', 'tidak berlaku', 'qr lama', 'versi terbaru', 'qr diubah'],
-    a: 'QR yang sudah terbit tidak dihapus, tetapi statusnya diperbarui: <br>• <b>Data diubah</b>: QR lama tampil oranye "Dokumen sudah DIUBAH — versi ini tidak berlaku" beserta tanggal perubahannya. Setelah dicetak ulang, halaman itu menautkan ke <b>versi terbaru</b>.<br>• <b>Data dihapus</b>: QR tampil merah "Dokumen DIBATALKAN — tidak berlaku sejak …".<br>Bila perangkat offline, perubahan status dikirim otomatis saat online.' },
+    a: 'QR yang sudah terbit tidak dihapus, tetapi statusnya diperbarui: <br>• <b>Data diubah</b>: QR lama tampil oranye "Dokumen sudah DIUBAH, versi ini tidak berlaku" beserta tanggal perubahannya. Setelah dicetak ulang, halaman itu menautkan ke <b>versi terbaru</b>.<br>• <b>Data dihapus</b>: QR tampil merah "Dokumen DIBATALKAN, tidak berlaku".<br>Bila perangkat offline, perubahan status dikirim otomatis saat online.' },
   { t: 'Nomor instruksi pemeriksaan', k: ['instruksi', 'instruksi pemeriksaan', 'nomor instruksi'],
     a: 'Kolom <b>Nomor Instruksi Pemeriksaan</b> di bagian BA-PCB bersifat <b>opsional</b>. Bila kosong, BA mencetak "-" sesuai kebiasaan; bila diisi, nomornya tercetak pada kalimat "Berdasarkan instruksi pemeriksaan nomor: …".' },
   { t: 'Jumlah contoh barang', k: ['jumlah contoh', 'berapa ml', 'botol', 'ml', 'mililiter', 'dikemas dalam'],
@@ -98,7 +98,7 @@ const KB = [
   { t: 'Setelah sampling: arsip, label, segel', k: ['label', 'label contoh', 'segel', 'tanda pengaman', 'arsip', 'dibagi dua', 'wadah', 'menyimpan contoh', 'simpan contoh', 'laboratorium', 'blbc'], s: 'sampling',
     a: 'Contoh dari setiap tangki <b>dibagi dua</b>: satu untuk <b>arsip</b> petugas, satu lagi dicampur dengan tangki lain yang karakternya sama untuk uji lab. Masukkan ke wadah bersih, kering, tertutup rapat, beri <b>label</b> (no./tgl. permohonan, nama barang, bentuk/warna/bau, perusahaan, dokumen, pemohon) dan <b>segel</b>, simpan jauh dari cahaya dan perubahan suhu, lalu buat BA Pengambilan Contoh Barang.' },
   { t: 'Bagaimana QR verifikasi bekerja?', k: ['qr', 'qr code', 'kode qr', 'verifikasi', 'keaslian', 'asli', 'palsu', 'scan', 'pindai'],
-    a: 'Saat dokumen dicetak (login & online), salinan datanya didaftarkan ke server dengan <b>kode acak</b>. Siapa pun — <b>tanpa akun</b> — yang memindai QR akan melihat <b>"Terdaftar di SMARTS — data cocok"</b> beserta isi dokumen dari server. Artinya dokumen dibuat dengan SMARTS dan isinya belum diubah; <b>bukan</b> pengesahan DJBC dan bukan pengganti cap atau stempel. Dokumen resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang. Kode yang tidak terdaftar tampil <b>"Dokumen TIDAK terdaftar"</b>. Kode juga tercetak di bawah QR untuk diketik manual.' },
+    a: 'Saat dokumen dicetak (login & online), salinan datanya didaftarkan ke server dengan <b>kode acak</b>. Siapa pun yang memindai QR, <b>tanpa akun</b>, akan melihat <b>"Terdaftar di SMARTS, data cocok"</b> beserta isi dokumen dari server. Artinya dokumen dibuat dengan SMARTS dan isinya belum diubah; <b>bukan</b> pengesahan DJBC dan bukan pengganti cap atau stempel. Dokumen resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang. Kode yang tidak terdaftar tampil <b>"Dokumen TIDAK terdaftar"</b>. Kode juga tercetak di samping QR untuk diketik manual.' },
   { t: 'QR tertulis "Belum diverifikasi server"', k: ['belum diverifikasi', 'offline qr', 'qr offline', 'cetak offline'],
     a: 'Dokumen dicetak saat offline atau belum login, jadi QR hanya berisi data tanpa pendaftaran di server. <b>Cetak ulang saat online</b> agar mendapat QR verifikasi. Bila data sounding tidak berubah, cetak ulang memakai kode yang sama.' },
   { t: 'Cetak, unduh, atau kirim PDF', k: ['cetak', 'print', 'pdf', 'unduh', 'download', 'bagikan', 'kirim', 'whatsapp', 'share'],
@@ -128,9 +128,15 @@ const KB = [
   { t: 'Peraturan rujukan format BA', k: ['peraturan', 'dasar hukum', 'per 11', 'per-11', 'per 24', 'per-24', 'pmk', 'lampiran', 'format ba'],
     a: '• <b>BA Pemeriksaan Fisik sebelum PEB dalam bentuk curah</b>: PER-11/BC/2023 (perubahan PER-08/BC/2020) Lampiran II huruf D.<br>• <b>BA Pengambilan Contoh Barang</b> dan <b>tata cara sampling</b>: PER-24/BC/2024, format BA di Lampiran angka 3.7, sampling minyak nabati di Lampiran huruf D.<br>• Ekspor kelapa sawit: PMK 22/PMK.04/2019. Ekspor umum: PMK 155/PMK.04/2022 dan PER-9/BC/2023.<br>Naskahnya ada di <b>Setelan › Info › Peraturan Rujukan</b>.' },
   { t: 'Jenis Barang di BA', k: ['jenis barang', 'nama barang', 'produk', 'identifikasi'],
-    a: 'Format BAP curah di lampiran tidak memuat baris Jenis Barang, tetapi PER-08/BC/2020 Pasal 13 (diubah dengan PER-11/BC/2023) menyebut hasil pemeriksaan meliputi jumlah dan identifikasi barang. Baris ini bisa dinyalakan/dimatikan di <b>Setelan › Cantumkan Jenis Barang pada BA</b>.' },
+    a: 'Format BAP curah di lampiran tidak memuat baris Jenis Barang, tetapi PER-08/BC/2020 Pasal 13 (diubah dengan PER-11/BC/2023) menyebut hasil pemeriksaan meliputi jumlah dan identifikasi barang. Baris ini bisa dinyalakan/dimatikan di <b>Setelan › Aplikasi › Format Laporan</b>.' },
+  { t: 'Kesalahan yang sering terjadi', k: ['kesalahan', 'kesalahan umum', 'sering salah', 'hasil salah', 'keliru', 'salah hitung', 'sepele', 'dihindari'], s: 'keliru',
+    a: 'Yang paling sering: bacaan pita meleset, tinggi meja ukur terlewat, tabel kalibrasi milik tangki lain, dan density 15 °C dipakai untuk cairan panas. Salah 1 cm pada tangki bergaris tengah 20 m saja sudah hampir 3 ton. Daftar lengkap beserta cara menghindarinya ada di Panduan.' },
+  { t: 'Keselamatan kerja di atas tangki', k: ['keselamatan', 'kecelakaan', 'kecelakaan kerja', 'k3', 'apd', 'bahaya', 'gas', 'uap', 'petir', 'listrik statis', 'jatuh'], s: 'keliru',
+    a: 'Berdiri membelakangi angin saat membuka lubang ukur, pegang pagar dengan kedua tangan, dan jangan naik saat hujan atau petir. <b>Jangan pernah masuk ke tangki</b> tanpa izin kerja ruang terbatas. Di area mudah terbakar, tinggalkan HP biasa dan catat bacaan di kertas. Ikuti prosedur K3 terminal.' },
+  { t: 'Arti ikon awan di kanan atas', k: ['ikon awan', 'awan', 'ikon kanan atas', 'status koneksi', 'tanda online', 'tertahan', 'mengirim'],
+    a: 'Awan bercentang: online dan data sudah terkirim. Awan berpanah: perubahan sedang dikirim. Awan bertanda seru: pengiriman tertahan. Sinyal dicoret: offline, data tersimpan di HP dan dikirim saat online. Ketuk ikonnya untuk membaca keterangannya.' },
   { t: 'Mode gelap', k: ['gelap', 'dark', 'terang', 'tema', 'warna'],
-    a: 'Atur di <b>Setelan › Tampilan</b>: Otomatis (ikut HP), Terang, atau Gelap.' },
+    a: 'Ketuk ikon bulan atau matahari di kanan atas. Agar mengikuti HP, pilih Otomatis di <b>Setelan › Aplikasi › Tampilan</b>.' },
 ];
 
 // Kata kunci tambahan saat tampilan berbahasa Inggris/Cina: [judul entri KB, Inggris, Cina]. Judulnya sendiri juga ikut dicari.
@@ -195,6 +201,9 @@ const KATA = [
   ['Menambah pegawai, perusahaan, tangki', 'master,officer,company,service user,add data,office,witness', '主数据,添加,关员,公司,海关'],
   ['Peraturan rujukan format BA', 'regulation,legal basis,per 11,per 24,pmk,annex', '法规,法律依据,附件'],
   ['Jenis Barang di BA', 'type of goods,goods name,product', '货物种类,货物名称'],
+  ['Kesalahan yang sering terjadi', 'mistake,mistakes,common mistakes,wrong result,error in result,avoid', '错误,常见错误,结果错误,避免'],
+  ['Keselamatan kerja di atas tangki', 'safety,accident,accidents,hazard,gas,vapour,vapor,static,lightning,fall', '安全,事故,危险,气体,静电,雷'],
+  ['Arti ikon awan di kanan atas', 'cloud,cloud icon,status icon,online icon,top right', '云,云图标,状态图标,右上角'],
   ['Mode gelap', 'dark,dark mode,light,theme', '深色,浅色,主题'],
 ];
 
@@ -289,15 +298,28 @@ export function pasangAsisten(root = document) {
     d.className = `ast-msg ${cls}`;
     d.innerHTML = html;
     log.appendChild(d);
-    log.scrollTop = log.scrollHeight;
     return d;
+  };
+  /** Hanya tanya jawab terakhir yang tampil penuh agar halaman tidak memanjang; yang lebih lama dibuka lewat tombolnya. */
+  const ringkasLama = () => {
+    log.querySelector('.ast-lama')?.remove();
+    const lama = [...log.querySelectorAll('.ast-msg')];
+    if (!lama.some((x) => x.classList.contains('user'))) return;
+    lama.forEach((x) => { x.hidden = true; });
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'link-btn ast-lama';
+    b.textContent = 'Tampilkan percakapan sebelumnya';
+    b.onclick = () => { b.remove(); lama.forEach((x) => { x.hidden = false; }); };
+    log.prepend(b);
   };
   const jawab = (teks, idx = null) => {
     hapus.hidden = false;
     const ini = putaran;
+    ringkasLama();
     const tanya = tambah('user', esc(teks));
-    // jawaban panjang dibaca dari awal: pertanyaannya diletakkan di atas, bukan digulir ke ujung bawah
-    const kePertanyaan = () => { log.scrollTop += tanya.getBoundingClientRect().top - log.getBoundingClientRect().top - 12; };
+    // percakapan ikut gulir halaman (kotaknya tidak punya gulir sendiri); jawaban panjang dibaca dari pertanyaannya
+    const kePertanyaan = () => tanya.scrollIntoView({ block: 'start', behavior: 'smooth' });
     const mengetik = tambah('bot ketik', '<span></span><span></span><span></span>');
     const hasil = idx !== null ? [{ e: KBN[idx] }] : cari(teks);
     setTimeout(() => {

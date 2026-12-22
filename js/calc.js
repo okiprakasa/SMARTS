@@ -128,7 +128,7 @@ export function hitung(i, opts = {}) {
       if (isNum(i.v2) && i.v2 < 0) err.push(`Volume tabel kalibrasi (${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m) tidak boleh negatif`);
       if (isNum(i.v1) && isNum(i.v2) && i.v2 < i.v1) {
         // tabel kalibrasi selalu naik: makin tinggi cairan, makin besar volumenya
-        err.push(`Volume tabel ${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m lebih kecil dari ${r.tabel.cmM.toFixed(2).replace('.', ',')} m. Tidak mungkin: volume tabel kalibrasi selalu bertambah seiring tinggi. Periksa kembali pembacaan tabel (mungkin tertukar).`);
+        err.push(`Volume tabel ${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m lebih kecil dari ${r.tabel.cmM.toFixed(2).replace('.', ',')} m. Seharusnya lebih besar. Mungkin dua angka itu tertukar atau salah baris.`);
       }
       if (isNum(i.v1) && isNum(i.v2)) {
         r.fraksiInterpolasi = round(r.tabel.sisaMm / 10, 6);

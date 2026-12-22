@@ -6,7 +6,7 @@ import { PANJANG_PIN, cekPinBaru, periksaPin } from './pin.js';
 import * as sync from './sync.js';
 import { cekPassword } from './sandi.js';
 import {
-  $, CATATAN_GANTI, KUNCI_WAJIB, S, confirmBox, hanyaAngka, htmlGantiPw, htmlSyarat, isianPassword, isianPin, keluarAkun, lembarTanya, mintaPin, pasangGantiPw, pasangMata, pasangSyarat, pesanLembar, sheet, simpanPin, toast, umum,
+  $, CATATAN_GANTI, I, KUNCI_WAJIB, S, confirmBox, hanyaAngka, htmlGantiPw, htmlPwBaru, isianPassword, isianPin, keluarAkun, lembarTanya, mintaPin, pasangGantiPw, pasangMata, pasangSyarat, pesanLembar, saklar, sheet, simpanPin, toast, umum,
 } from './app.js';
 import { PETUNJUK_KODE, hitungMundurUlang, isianKode, pasangIsianKode } from './fitur-masuk.js';
 
@@ -91,20 +91,33 @@ export function formGantiPassword() {
   });
 }
 
+/** Nama tercatat berbentuk "Android · Chrome" (sync.namaPerangkat). Logo untuk Android dan Apple, bentuk alatnya untuk yang lain. */
+const LOGO = {
+  android: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M3.500 17.500a8.500 8.500 0 0 1 17 0z"/><path stroke="currentColor" stroke-width="1.600" stroke-linecap="round" d="M7.600 10.600L5.800 7.400M16.400 10.600l1.800-3.200"/><circle cx="8.300" cy="14" r="1.050" fill="var(--card)"/><circle cx="15.700" cy="14" r="1.050" fill="var(--card)"/></svg>',
+  apple: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.900 12.700c0-2.300 1.900-3.400 2-3.500-1.100-1.600-2.800-1.800-3.400-1.800-1.400-.1-2.800.9-3.500.9s-1.800-.8-3-.8c-1.500 0-2.900.9-3.700 2.300-1.600 2.800-.4 6.900 1.100 9.100.8 1.100 1.700 2.300 2.900 2.300s1.600-.8 3-.8 1.800.8 3 .7c1.300 0 2-1.100 2.800-2.200.9-1.300 1.200-2.500 1.200-2.600 0 0-2.400-.9-2.400-3.600zM14.600 5.900c.6-.8 1.100-1.900 1-2.900-.9 0-2.100.6-2.700 1.400-.6.7-1.100 1.800-1 2.800 1 .1 2.100-.5 2.700-1.300z"/></svg>',
+};
+function rupaPerangkat(nama) {
+  const [os, browser = ''] = String(nama || '').split(' · ');
+  if (/android/i.test(os)) return { os, browser, ikon: LOGO.android, kelas: 'android' };
+  if (/iphone|ipad|mac/i.test(os)) return { os, browser, ikon: LOGO.apple, kelas: 'apple' };
+  if (/windows|linux/i.test(os)) return { os, browser, ikon: I.laptop, kelas: 'laptop' };
+  return { os, browser, ikon: I.globe, kelas: '' };
+}
+
 export function formPerangkat() {
   const email = S.akun.email;
   const pakaiPw = sync.punyaPassword() || !umum(); // akun Umum yang masuk dengan Google dikonfirmasi lewat Google
   sheet({
     title: 'Perangkat & Sesi',
-    body: `<div id="psDaftar"><p class="small muted">Memuat daftar perangkat…</p></div>
-      <p class="tiny muted" style="margin:8px 2px 14px">Perangkat muncul di sini setelah membuka SMARTS versi 2.13 atau lebih baru.</p>
-      <div id="psMsg" role="alert"></div>
+    body: `<div id="psMsg" role="alert"></div>
+      <div id="psDaftar"><p class="small muted">Memuat daftar perangkat…</p></div>
+      <h3 class="pr-judul">Keluarkan semua sekaligus</h3>
       <form id="fPerangkat" class="grid" novalidate>
         <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
         ${pakaiPw ? isianPassword('psPw', 'Password Akun', 'current-password') : '<p class="small muted" style="margin:0">Untuk konfirmasi, Anda akan diminta memilih akun Google yang sama.</p>'}
-        <label class="switch"><span>Keluar juga dari perangkat ini</span><input type="checkbox" id="psIni" checked><span class="track"></span></label>
+        ${saklar('psIni', '', 'Keluar juga dari perangkat ini', '', true, ' lepas')}
       </form>
-      <p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Perangkat lain keluar saat tersambung internet dan datanya dihapus dari perangkat itu; perubahan yang belum terkirim disimpan terkunci sampai akun ini masuk lagi di sana. Bila password mungkin diketahui orang lain, <b>ganti password</b> juga.</p>`,
+      <p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Perangkat lain keluar dan datanya terhapus begitu tersambung internet; perubahan yang belum terkirim disimpan terkunci sampai akun ini masuk lagi di sana. Bila password mungkin diketahui orang lain, <b>ganti password</b> juga.</p>`,
     foot: '<button type="button" class="btn ghost" data-close>Tutup</button><button class="btn danger" type="submit" form="fPerangkat" id="psKirim">Keluar dari semua</button>',
     onMount: (el, close) => {
       const q = (id) => $('#' + id, el);
@@ -112,16 +125,22 @@ export function formPerangkat() {
       const btn = q('psKirim');
       const tombol = () => { btn.textContent = q('psIni').checked ? 'Keluar dari semua' : 'Keluarkan yang lain'; };
       const muat = () => sync.daftarPerangkat().then((d) => {
-        q('psDaftar').innerHTML = d.length ? `<ul class="perangkat">${d.map((x) => `<li><div class="pr-isi"><b>${esc(x.nama)}</b>${x.ini ? ' <span class="ini">perangkat ini</span>' : ''}
-          <span class="tiny muted">Terakhir dibuka ${esc(new Date(x.u).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}</span></div>
-          ${x.ini ? '' : `<button type="button" class="btn ghost sm pr-keluar" data-id="${esc(x.id)}" data-nama="${esc(x.nama)}">Keluarkan</button>`}</li>`).join('')}</ul>` : '<p class="small muted">Belum ada perangkat tercatat.</p>';
+        const urut = [...d].sort((a, b) => !!b.ini - !!a.ini); // perangkat yang sedang dipakai paling atas
+        q('psDaftar').innerHTML = d.length ? `<ul class="perangkat">${urut.map((x) => {
+          const { os, browser, ikon, kelas } = rupaPerangkat(x.nama);
+          const kapan = esc(new Date(x.u).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }));
+          return `<li${x.ini ? ' class="pr-ini"' : ''}><i class="pr-ik ${kelas}" aria-hidden="true">${ikon}</i><div class="pr-isi"><b>${esc(os)}</b>
+          <span class="tiny muted" data-tetap>${esc(browser)}</span>
+          <span class="tiny${x.ini ? ' ini' : ' muted'}">${x.ini ? 'Perangkat ini' : `Terakhir dibuka ${kapan}`}</span></div>
+          ${x.ini ? '' : `<button type="button" class="btn ghost sm pr-keluar" data-id="${esc(x.id)}" data-nama="${esc(x.nama)}">Keluarkan</button>`}</li>`;
+        }).join('')}</ul>` : '<p class="small muted">Belum ada perangkat tercatat.</p>';
       }).catch((err) => { q('psDaftar').innerHTML = `<p class="small muted">Daftar perangkat tidak dapat dimuat: ${esc(sync.pesanGalat(err))}</p>`; });
       pasangMata(el);
       muat();
       q('psDaftar').onclick = async (e) => {
         const b = e.target.closest('.pr-keluar');
         if (!b || b.disabled) return;
-        if (!(await confirmBox(`Keluarkan ${b.dataset.nama} dari akun ini? Perangkat itu keluar dan datanya terhapus saat tersambung internet. Bila perangkatnya hilang atau dicuri, pakai "Keluarkan yang lain" lalu ganti password.`, { ok: 'Keluarkan', danger: true, title: 'Keluarkan perangkat' }))) return;
+        if (!(await confirmBox('Keluarkan perangkat berikut dari akun Anda?', { ok: 'Keluarkan', danger: true, title: 'Keluarkan Perangkat', ikon: I.keluar, objek: [b.dataset.nama], akibat: [['bahaya', 'Perangkat itu keluar dan datanya <b>TERHAPUS</b> begitu tersambung internet'], ['info', 'HP hilang atau dicuri? Pakai <b>Keluarkan yang lain</b>, lalu ganti password']] }))) return;
         b.disabled = true; b.textContent = 'Memproses…';
         try {
           await sync.keluarkanSatuPerangkat(b.dataset.id);
@@ -161,8 +180,7 @@ export function formResetPassword(email, selesai = () => {}) {
         <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
         <div>${isianKode('rpKode')}${PETUNJUK_KODE}
           <button type="button" class="link-btn" id="rpUlang">Kirim ulang kode</button></div>
-        <div>${isianPassword('rpBaru', 'Password Baru', 'new-password')}${htmlSyarat('rpBaru')}</div>
-        ${isianPassword('rpUlangi', 'Ulangi Password Baru', 'new-password')}
+        ${htmlPwBaru('rpBaru', 'rpUlangi')}
       </form>
       <p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Setelah password diganti, semua perangkat lain dengan akun ini otomatis keluar.</p>`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fReset" id="rpSimpan">Simpan</button>',

@@ -6,7 +6,7 @@ import * as sync from './sync.js';
 import { EMAIL_MASUKAN } from './kebijakan.js';
 import { aturPil } from './gerak.js';
 import {
-  $, APP_VERSION, I, S, cocokCari, galatTerakhir, isStandalone, pesanLembar, pilihSeg, sheet, toast,
+  $, APP_VERSION, I, S, cocokCari, galatTerakhir, isStandalone, pesanLembar, pilihSeg, saklar, sheet, toast,
 } from './app.js';
 
 // ------------------------------------------------------------------ riwayat pembaruan
@@ -90,13 +90,12 @@ export function bukaMasukan(awal = 'saran') {
     body: `<div id="mkMsg" role="alert"></div>
       <div class="seg" id="segMasukan" role="group" aria-label="Jenis masukan">${JENIS_MASUKAN.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === jenis ? 'active' : ''}">${l}</button>`).join('')}</div>
       <div class="field" style="margin-top:12px"><label for="mkJudul">Judul singkat</label><input class="input" id="mkJudul" maxlength="120" placeholder="Cth: Tombol simpan tidak bisa diketuk"></div>
-      <div class="field" style="margin-top:10px"><label for="mkIsi">Isi</label><textarea class="input" id="mkIsi" rows="6" maxlength="4000" placeholder="Ceritakan saran Anda, atau langkah sampai masalah muncul."></textarea></div>
+      <div class="field" style="margin-top:10px"><label for="mkIsi">Deskripsi</label><textarea class="input" id="mkIsi" rows="6" maxlength="4000" placeholder="Ceritakan saran Anda, atau langkah sampai masalah muncul."></textarea></div>
       <div class="field" style="margin-top:10px"><span class="label">Foto atau tangkapan layar <small class="opsional">opsional, maks. 3</small></span>
         <div class="mk-foto" id="mkFoto"></div>
         <label class="btn sm ghost" for="mkFile" id="mkTambahFoto" style="align-self:flex-start">${I.plus} Lampirkan foto</label>
         <input type="file" id="mkFile" accept="image/*" multiple class="hidden"></div>
-      <label class="switch" style="margin-top:12px"><span>Sertakan info perangkat<br><span class="tiny muted">Versi aplikasi, jenis HP dan browser, ukuran layar, dan catatan galat terakhir (tanpa isi data). Membantu menelusuri bug.</span></span>
-        <input type="checkbox" id="mkInfo" checked><span class="track"></span></label>
+      ${saklar('mkInfo', 'phone', 'Sertakan info perangkat', 'Versi aplikasi, jenis HP dan browser, ukuran layar, dan catatan galat terakhir. Isi data Anda tidak ikut.', jenis === 'bug', ' lepas')}
       <div class="grid" style="margin-top:14px">
         ${bisaServer ? `<button type="button" class="btn" id="mkKirim">${I.pesan} Kirim</button>` : ''}
         <button type="button" class="btn${bisaServer ? ' ghost' : ''}" id="mkEmail">${I.pesan} Kirim lewat Email</button>
@@ -123,11 +122,14 @@ export function bukaMasukan(awal = 'saran') {
         }
         tulisFoto();
       };
+      let infoDipilih = false; // sakelar yang sudah diatur sendiri tidak diubah lagi saat jenis berganti
+      q('mkInfo').onchange = () => { infoDipilih = true; };
       q('segMasukan').onclick = (e) => {
         const b = e.target.closest('button[data-v]');
         if (!b) return;
         jenis = b.dataset.v;
         pilihSeg(q('segMasukan'), b);
+        if (!infoDipilih) q('mkInfo').checked = jenis === 'bug'; // hanya laporan masalah yang butuh info perangkat
         q('mkIsi').placeholder = jenis === 'bug' ? 'Langkah sampai masalah muncul, apa yang terjadi, dan apa yang seharusnya terjadi.'
           : jenis === 'tanya' ? 'Tulis pertanyaan Anda.' : 'Ceritakan saran Anda, atau langkah sampai masalah muncul.';
       };
@@ -135,7 +137,7 @@ export function bukaMasukan(awal = 'saran') {
       const siapkan = () => {
         const judul = q('mkJudul').value.trim();
         const isi = q('mkIsi').value.trim();
-        if (!isi) { pesan('Isi masukan wajib diisi.'); q('mkIsi').focus(); return null; }
+        if (!isi) { pesan('Deskripsi wajib diisi.'); q('mkIsi').focus(); return null; }
         pesan('');
         return { judul: `[${label()}] ${judul || isi.split('\n')[0].slice(0, 60)}`, judulAsli: judul, isi, info: q('mkInfo').checked ? infoTeknis() : '' };
       };

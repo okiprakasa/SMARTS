@@ -77,7 +77,7 @@ export const MASTER_JENIS_BARANG = MASTER.jenisBarang = {
     { k: 'densMin', l: 'Density terendah (MT/KL)', mode: 'decimal', ph: '0,8960' },
     { k: 'densMax', l: 'Density tertinggi (MT/KL)', mode: 'decimal', ph: '0,8975' },
     { k: 'suhuRef', l: 'Pada suhu (°C)', mode: 'decimal', ph: '40',
-      hint: 'Opsional. Hanya pembanding di Kalkulator: density yang dipakai menghitung tetap yang Anda isi, karena density setiap barang bisa berbeda.' },
+      hint: 'Opsional, hanya sebagai pembanding. Kalkulator tetap memakai density yang Anda isi.' },
   ],
   validate: (v) => {
     const isi = ['densMin', 'densMax', 'suhuRef'].filter((k) => String(v[k] || '').trim());

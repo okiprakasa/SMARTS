@@ -337,6 +337,40 @@ await uji('Lipat semua ikut melipat rincian perhitungan dan pembulatan', async (
   await foto(pg, 'terbuka', true);
 });
 
+await uji('Mode edit dan data contoh: bilah penanda tetap terlihat saat digulir, Batal bertanya bila ada perubahan', async () => {
+  const menempel = async (nama) => {
+    await pg.waitForTimeout(500); // animasi pindah menu selesai
+    if (await pg.locator('#btnLipat').innerText().then((t) => /buka/i.test(t))) await pg.locator('#btnLipat').click();
+    await pg.waitForTimeout(500);
+    await pg.evaluate(() => window.scrollTo(0, 600));
+    await pg.waitForTimeout(200);
+    const jarak = await pg.evaluate(() => { const b = document.querySelector('.mode-bar').getBoundingClientRect(); return [scrollY > 150, Math.abs(b.top - document.querySelector('.topbar').getBoundingClientRect().bottom)]; });
+    pastikan(jarak[0] && jarak[1] <= 1, `bilah ${nama} tidak menempel: ${jarak} ${await pg.evaluate(() => [scrollY, document.body.scrollHeight])}`);
+  };
+  await pg.locator('#tabbar button[data-tab=data]').click();
+  const semula = await pg.evaluate(() => import('/js/app.js').then((m) => JSON.stringify(m.S.sounding)));
+  await pg.locator('main [data-a=editS]').first().click();
+  await pg.locator('.mode-bar.edit').waitFor();
+  await menempel('edit');
+  pastikan(await pg.locator('.resultbar .r-value').evaluate((e) => e.scrollWidth <= e.clientWidth + 1), 'angka hasil terpotong tombol Simpan Perubahan');
+  await foto(pg, 'mode-edit');
+  await pg.getByRole('button', { name: 'Simpan Perubahan' }).waitFor();
+  await pg.locator('#f-density').fill('0,8');
+  await pg.locator('#btnBatalEdit').click();
+  await lembar(pg).getByRole('button', { name: 'Lanjut mengedit' }).click();
+  await pg.locator('.mode-bar.edit').waitFor();
+  await pg.locator('#btnBatalEdit').click();
+  await lembar(pg).getByRole('button', { name: 'Buang', exact: true }).click();
+  await pg.locator('.mode-bar').waitFor({ state: 'detached' });
+  pastikan(await pg.evaluate(() => import('/js/app.js').then((m) => JSON.stringify(m.S.sounding))) === semula, 'data tersimpan berubah setelah Batal');
+  await pg.locator('#btnContoh').click();
+  await pg.locator('.mode-bar.contoh').waitFor();
+  await menempel('contoh');
+  await foto(pg, 'mode-contoh');
+  await pg.locator('#btnContohSelesai').click();
+  await pg.locator('.mode-bar').waitFor({ state: 'detached' });
+});
+
 await uji('Tangki kapal: hitung dengan trim, simpan, tidak ditawarkan di Laporan BA', async () => {
   await pg.locator('#tabbar button[data-tab=hitung]').click();
   await pg.locator('#segObjek [data-o=kapal]').click();
@@ -445,6 +479,12 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   await pg.getByText('Bagus Suhardja').or(pg.getByText('Andi Uji Coba')).first().waitFor();
   await pg.locator('#tabbar button[data-tab=panduan]').click();
   await pg.getByText('Panduan SMARTS').first().waitFor();
+  pastikan(await pg.locator('.pd-grup').count() === 3 && !(await pg.locator('.pd-grup .acc summary').first().isVisible()), 'topik Panduan tidak tertutup di awal');
+  pastikan(!(await pg.locator('.acc > summary').allInnerTexts()).some((t) => /^\d/.test(t)), 'judul bagian Panduan masih ada yang bernomor');
+  for (const id of ['alur', 'pakai', 'ba', 'perbaikan', 'faq', 'apa', 'lapangan', 'sampling', 'keliru', 'metode', 'contoh', 'hukum']) {
+    await pg.evaluate((x) => import('/js/panduan.js').then((m) => m.bukaBagian(x)), id);
+    await pg.waitForFunction((x) => { const e = document.getElementById(`pd-${x}`); return (e.querySelector('.acc-body') || e).checkVisibility(); }, id); // terbukanya beranimasi
+  }
   await pg.locator('#tabbar button[data-tab=setelan]').click();
   await pg.getByText('Andi Uji Coba').first().waitFor();
   await pg.locator('#segSetelan button[data-g=info]').click();
@@ -460,6 +500,7 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   pastikan(!(await info.isChecked()), 'info perangkat menyala di Saran');
   await lembar(pg).getByRole('button', { name: 'Lapor Bug', exact: true }).click();
   pastikan(await info.isChecked(), 'info perangkat mati di Lapor Bug');
+  pastikan(await lembar(pg).getByText('GitHub').count() === 0, 'tombol GitHub masih ada');
   await lembar(pg).locator('[data-close]').first().click();
 });
 
@@ -543,7 +584,7 @@ await uji('Cek Kode: rincian pembulatan dan catatan bukan pengesahan', async () 
   const { ctx, pg: p2 } = await halaman();
   await p2.goto(url);
   await p2.locator('.cek-arti').waitFor();
-  pastikan(await p2.getByText('Yang dipastikan').count() === 0, 'data yang belum diverifikasi server dinyatakan pasti');
+  pastikan(await p2.getByText('Seharusnya isinya seperti di bawah ini').count() === 0, 'data yang belum diverifikasi server dinyatakan pasti');
   await foto(p2, 'cek-atas');
   await p2.getByText('******** ****** 1 001').waitFor();
   pastikan(!(await p2.content()).includes('199001012010011001'), 'NIP lengkap tampil di halaman QR');
@@ -551,6 +592,15 @@ await uji('Cek Kode: rincian pembulatan dan catatan bukan pengesahan', async () 
   await p2.locator('.rb-lipat li').first().waitFor();
   await p2.getByText('QR bukan pengganti tanda tangan, cap, maupun stempel', { exact: false }).waitFor();
   await foto(p2, 'cek');
+  // satu bacaan: tanpa strip; di dalam aplikasi: tombol kembali tepat di tempat logo
+  pastikan(await p2.locator('.alir > li').count() === 5 && await p2.locator('.bc-strip:not(.satu)').count() === 2, 'susunan hasil cek berubah');
+  const letak = (w) => w.locator('.topbar h1').evaluate((e) => Math.round(e.getBoundingClientRect().left));
+  const biasa = await letak(p2);
+  await p2.goto(`${DASAR}/`);
+  await p2.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<iframe src="/lihat.html" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:999"></iframe>'); });
+  const bingkai = p2.frameLocator('iframe');
+  await bingkai.locator('#btnTutupLihat').waitFor();
+  pastikan(await letak(bingkai) === biasa, 'judul bergeser saat ada tombol kembali');
   await p2.goto(`${DASAR}/lihat.html?v=CONTOH`);
   await p2.getByText('Ini dokumen contoh').waitFor();
   pastikan(!p2.galat.length, p2.galat.join('; '));

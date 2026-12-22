@@ -1,7 +1,7 @@
 // Bantuan untuk petugas baru: data contoh (latihan), penjelasan tiap kolom, daftar periksa lapangan, koreksi density.
 import { round, isNum } from './util.js';
 
-/** Data contoh = placeholder di form Hitung = contoh di Panduan bagian 6 (hasil 3.254.871 KGM dengan setelan bawaan). */
+/** Data contoh = placeholder di form Hitung = contoh perhitungan di Panduan (hasil 3.254.871 KGM dengan setelan bawaan). */
 export const CONTOH = {
   t: ['12345', '12346', '12347'], s: ['50', '50', '49'],
   suhuKalibrasi: '40', tinggiMeja: '200', muai: '0,0000348',
@@ -82,7 +82,7 @@ export const BANTUAN = {
     cari: 'Pilih bila memang ada orang kedua. Namanya berasal dari Laporan › Data Master. Bila tidak ada, biarkan <b>Tidak ada</b>.' },
 };
 
-/** Daftar periksa; isinya mengikuti Panduan bagian 2 dan 3. */
+/** Daftar periksa; isinya mengikuti Panduan (langkah sounding dan contoh barang). */
 export const PERIKSA = [
   ['Sebelum naik ke tangki', [
     ['alat', 'Sounding tape (pita ukur), termometer, alat tulis, dan botol contoh lengkap'],
@@ -97,7 +97,7 @@ export const PERIKSA = [
     ['angin', 'Lubang ukur dibuka sambil membelakangi angin, wajah tidak tepat di atasnya'],
     ['tinggi', 'Tinggi cairan dibaca 3 kali, selisih paling banyak 3 mm'],
     ['suhu', 'Suhu cairan diukur di atas, tengah, dan bawah; bila selisihnya lebih dari 5 °C, diukur ulang'],
-    ['contoh', 'Contoh barang diambil bila diperlukan (lihat Panduan bagian 3)'],
+    ['contoh', 'Contoh barang diambil bila diperlukan (caranya ada di Panduan)'],
   ]],
   ['Setelah turun', [
     ['volume', 'Volume dibaca pada baris tabel yang ditunjukkan aplikasi'],

@@ -4,31 +4,35 @@ import { svgTangki } from './viz.js';
 import { htmlAsisten } from './asisten.js';
 import { htmlPeraturan } from './peraturan.js';
 
-const sec = (id, judul, isi, buka = false) =>
-  `<details class="acc" id="pd-${id}" ${buka ? 'open' : ''}><summary>${judul}</summary><div class="acc-body">${isi}</div></details>`;
+const sec = (id, judul, isi) =>
+  `<details class="acc" id="pd-${id}"><summary>${judul}</summary><div class="acc-body">${isi}</div></details>`;
+
+const gb = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+/** Topik Panduan: [judul, isinya, ikon, warna, bagian]. Dua tingkat agar yang tampil pertama hanya tiga pilihan. */
+const GRUP = [
+  ['Memakai SMARTS', 'Alur kerja, cara pakai, perbaikan data, pertanyaan umum', gb('<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M10.5 18h3M9.800 10.500l1.700 1.700 3-3.200"/>'), 'k-sounding', ['alur', 'pakai', 'perbaikan', 'faq']],
+  ['Sounding di lapangan', 'Dasar sounding, langkah kerja, contoh barang, kesalahan umum', gb('<ellipse cx="12" cy="6" rx="7" ry="2.500"/><path d="M5 6v12c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500V6M12 3v11M10.500 14h3L12 16.500z"/>'), 'k-barang', ['apa', 'lapangan', 'sampling', 'keliru']],
+  ['Rumus dan peraturan', 'Metode tabel, contoh perhitungan, peraturan rujukan', gb('<path d="M4.500 6.500h6M7.500 3.500v6M13.500 6.500h6M5.300 14.300l4.400 4.400M9.700 14.300l-4.400 4.400M13.500 16.500h6"/><path d="M16.500 13.500h.01M16.500 19.500h.01"/>'), 'k-alat', ['metode', 'contoh', 'hukum']],
+];
+
+/** Buka satu bagian beserta topik yang memuatnya. */
+export function bukaBagian(id, gulir = {}) {
+  const el = document.getElementById(`pd-${id}`);
+  if (!el) return;
+  for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  el.scrollIntoView({ block: 'start', ...gulir });
+}
 
 export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
   const demo = svgTangki({ tinggiRata: 12346, meja: 200, terkoreksi: 12546, suhu: [50, 50, 49] });
-  return `
-  <div class="card pd-hero">
-    <div class="pd-hero-pic">${demo}</div>
-    <div>
-      <h2>Panduan SMARTS</h2>
-      <p class="small muted">Dasar sounding tangki timbun, serta cara membuat Laporan Hitung dan BA dari HP. Ketuk judul untuk membukanya.</p>
-    </div>
-  </div>
+  const bagian = {
+  alur: sec('alur', 'Alur kerja SMARTS', htmlAlur()),
 
-  ${htmlAsisten()}
+  perbaikan: sec('perbaikan', 'Alur perbaikan data', htmlPerbaikan()),
 
-  ${contoh}
+  keliru: sec('keliru', 'Kesalahan yang sering terjadi', htmlKeliru()),
 
-  ${sec('alur', 'Alur kerja SMARTS', htmlAlur(), true)}
-
-  ${sec('perbaikan', 'Alur perbaikan data', htmlPerbaikan())}
-
-  ${sec('keliru', 'Kesalahan yang sering terjadi', htmlKeliru())}
-
-  ${sec('apa', '1. Apa itu sounding?', `
+  apa: sec('apa', 'Apa itu sounding?', `
     <p><b>Sounding</b> adalah pengukuran tinggi cairan di dalam tangki timbun menggunakan <b>sounding tape</b>, yaitu pita ukur dengan pemberat (bandul) di ujungnya. Pita diturunkan dari <b>lubang ukur</b> (gauge hatch) di atap tangki sampai bandul menyentuh <b>meja ukur</b> (datum plate),
     lalu dibaca batas basahnya.</p>
     <p>Tinggi cairan diubah menjadi volume memakai <b>tabel kalibrasi tangki</b> (tabel tera). Volume itu dikoreksi karena dinding
@@ -40,19 +44,19 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div><b>Suhu kalibrasi</b><span>Suhu dinding tangki saat tabel dibuat. Selisih dengan suhu cairan dikoreksi memakai koefisien muai.</span></div>
       <div><b>Density</b><span>Massa jenis cairan (MT/KL) dari hasil uji, sesuai suhu cairan saat sounding.</span></div>
     </div>
-    ${htmlSimulasi()}`, true)}
+    ${htmlSimulasi()}`),
 
-  ${sec('lapangan', '2. Langkah sounding di lapangan', `
+  lapangan: sec('lapangan', 'Langkah sounding di lapangan', `
     <ol class="pd-steps">
       <li><b>Siapkan</b> sounding tape (pita ukur), termometer, botol contoh, alat tulis, dan APD. Pastikan tabel kalibrasi tangki yang benar tersedia.</li>
       <li><b>Pastikan cairan sudah diam</b>: pompa mati, valve tertutup, dan permukaannya tidak bergelombang.</li>
       <li><b>Ukur tinggi cairan 3 kali</b> (simplo, duplo, triplo) dalam milimeter. Bila selisihnya lebih dari 3 mm, ulangi pengukuran. Aplikasi akan memberi peringatan.</li>
       <li><b>Ukur suhu di 3 titik</b>: atas, tengah, bawah cairan. Turunkan termometer elektronik (atau termometer dalam wadah) lewat gauge hatch (lubang ukur) ke tiap kedalaman, lalu tunggu angkanya stabil.</li>
-      <li><b>Ambil contoh barang</b> bila diperlukan, dengan cara yang representatif (lihat bagian 3), lalu catat jumlah/kemasannya untuk BA Pengambilan Contoh.</li>
+      <li><b>Ambil contoh barang</b> bila diperlukan, dengan cara yang representatif (lihat bagian Pengambilan contoh barang), lalu catat jumlah/kemasannya untuk BA Pengambilan Contoh.</li>
       <li>Lakukan sounding <b>awal</b> (sebelum muat) dan <b>akhir</b> (sesudah muat). Jumlah barang = hasil awal − hasil akhir.</li>
-    </ol>`)}
+    </ol>`),
 
-  ${sec('sampling', '3. Pengambilan contoh barang (sampling) yang representatif', `
+  sampling: sec('sampling', 'Pengambilan contoh barang (sampling)', `
     <p class="small">Rujukan: <b>PER-24/BC/2024</b> tentang Petunjuk Teknis Pengambilan Contoh Barang, Lampiran huruf D
       (minyak dan lemak dari tumbuhan dan hewan, termasuk CPO dan turunannya; acuan ISO 5555:2001 dengan modifikasi).
       Contoh barang harus <b>mewakili keseluruhan barang</b> (lot) yang akan diuji.</p>
@@ -115,9 +119,9 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li>Beri <b>label</b> dan <b>tanda pengaman (segel)</b>. Label memuat: no. &amp; tgl. permohonan, nama barang, bentuk/warna/bau, nama perusahaan, nama/no./tgl. dokumen, nama pemohon, catatan.</li>
       <li>Simpan di tempat yang terlindung dari cahaya, perubahan suhu, dan lembap.</li>
       <li>Catat hasilnya di lembar instruksi pemeriksaan, lalu buat <b>BA Pengambilan Contoh Barang</b> (SMARTS membuatnya otomatis dengan susunan yang merujuk PER-24/BC/2024 angka 3.7).</li>
-    </ol>`)}
+    </ol>`),
 
-  ${sec('pakai', '4. Cara memakai aplikasi', `
+  pakai: sec('pakai', 'Cara memakai aplikasi', `
     <p><b>Baru pertama kali?</b> Kalkulator tampil ringkas; ketuk <b>Ringkas</b> untuk memunculkan petunjuk di setiap kolom. Ketuk <b>Coba Data Contoh</b> untuk berlatih. Semua kolom terisi dan hasilnya langsung tampil; data latihan tidak disimpan.
       Ketuk <b>?</b> di samping nama kolom untuk penjelasannya, dan <b>Daftar Periksa</b> sebelum naik ke tangki.</p>
     <ol class="pd-steps">
@@ -134,18 +138,18 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
         Bagikan lewat WhatsApp/email atau cetak.</li>
     </ol>
     <p><b>Tangki yang belum tersimpan</b> bisa ditambahkan langsung di langkah 2 Kalkulator lewat <b>Tangki baru</b>, lalu tinggal dipilih untuk sounding berikutnya.</p>
-    <p><b>Tangki kapal</b> (air ballast, bahan bakar, muatan): di langkah 2 pilih <b>Tangki Kapal</b>, lalu isi koreksi trim/list dari tabel kapal. Hasilnya bisa dicetak sebagai Laporan Hitung, tetapi tidak dipakai di Laporan BA.</p>`)}
+    <p><b>Tangki kapal</b> (air ballast, bahan bakar, muatan): di langkah 2 pilih <b>Tangki Kapal</b>, lalu isi koreksi trim/list dari tabel kapal. Hasilnya bisa dicetak sebagai Laporan Hitung, tetapi tidak dipakai di Laporan BA.</p>`),
 
-  ${sec('metode', '5. Interpolasi atau fraksi?', `
+  metode: sec('metode', 'Interpolasi atau fraksi?', `
     <p>Pakai metode yang sesuai dengan tabel kalibrasi tangki:</p>
     <div class="pd-two">
       <div class="pd-box"><b>Interpolasi</b><p>Tabel hanya berisi volume per 1 cm. Volume di antara dua baris dihitung sebanding sisa mm:</p>
         <code>V = V1 + (sisa mm ÷ 10) × (V2 − V1)</code></div>
       <div class="pd-box"><b>Fraksi</b><p>Tabel punya lampiran volume per mm (tabel fraksi). Volume = baris cm + nilai fraksi sisa mm:</p>
         <code>V = V(cm) + V fraksi(mm)</code></div>
-    </div>`)}
+    </div>`),
 
-  ${sec('contoh', '6. Rumus &amp; contoh perhitungan', `
+  contoh: sec('contoh', 'Rumus &amp; contoh perhitungan', `
     <h4 class="pd-sub">Urutan rumus</h4>
     <ol class="rumus">
       <li>Tinggi rata-rata = (simplo + duplo + triplo) ÷ 3</li>
@@ -173,9 +177,9 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <div class="pd-terms" style="margin-top:8px">
       <div><b>Density yang dipakai</b><span>Density harus pada <b>suhu cairan saat sounding</b> (PER-11: density cairan pelaksanaan sounding, MT/KL). Bila laboratorium memberi density pada suhu acuan (mis. 15 °C), koreksi dulu ke suhu sounding; untuk minyak nabati koreksinya sekitar 0,00068 kg/L per °C. Bila kontrak memakai berat di udara (<i>in air</i>), pakai density in air (sekitar 0,0011 kg/L lebih kecil dari density in vacuo).</span></div>
       <div><b>Koefisien muai tangki</b><span>Isi sesuai yang tercantum di tabel kalibrasi tangki (umumnya 0,0000348 per °C), karena tabel itulah dokumen tera resminya. Standar API MPMS 12.1.1 memakai 2α (sekitar 0,000023 untuk baja), jadi hasilnya bisa sedikit berbeda dari laporan surveyor yang memakai API.</span></div>
-    </div>`)}
+    </div>`),
 
-  ${sec('faq', '7. Pertanyaan umum', `
+  faq: sec('faq', 'Pertanyaan umum', `
     <div class="pd-faq">
       <p><b>Apakah perlu internet?</b><br>Tidak. Setelah dipasang, semua fitur berjalan offline. Data tersimpan di HP Anda.</p>
       <p><b>Bagaimana memasang aplikasi?</b><br>Android (Chrome): buka Setelan › <b>Aplikasi</b>, lalu ketuk <b>Pasang</b>, atau pakai menu ⋮ › <i>Instal aplikasi</i>.
@@ -192,9 +196,25 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <p><b>Nomor BA dari mana? Kenapa tidak bisa diketik?</b><br>Nomor BA-PFP dan BA-PCB diambil dari register pusat di server (satu urutan per format nomor kantor per tahun), sehingga tidak ada nomor ganda antarpetugas. Nomor terbit saat laporan disimpan. Bila offline, laporan tetap tersimpan dan nomornya terbit otomatis setelah online; PDF yang dicetak sebelum itu belum bernomor dan belum ber-QR. Nomor laporan yang dihapus dicatat BATAL dan tidak dipakai ulang.</p>
       <p><b>QR dokumen yang datanya diubah atau dihapus?</b><br>Saat dipindai, QR lama tampil <b>"Dokumen sudah DIUBAH"</b> (oranye, dengan tautan ke versi terbaru setelah dicetak ulang) atau <b>"Dokumen DIBATALKAN"</b> (merah) beserta tanggalnya. Halaman QR juga menampilkan setelan pembulatan yang dipakai saat menghitung.</p>
       <p><b>Apa itu Lembar Lanjutan?</b><br>Halaman pertama BA hanya memuat satu tangki. Tangki kedua dan seterusnya dicetak di Lembar Lanjutan (2 tangki per halaman), dan Jumlah Barang di halaman pertama adalah total semua tangki.</p>
-    </div>`)}
+    </div>`),
 
-  ${sec('hukum', '8. Peraturan rujukan &amp; standar', htmlPeraturan())}
+  hukum: sec('hukum', 'Peraturan rujukan &amp; standar', htmlPeraturan()),
+  };
+  return `
+  <div class="card pd-hero">
+    <div class="pd-hero-pic">${demo}</div>
+    <div>
+      <h2>Panduan SMARTS</h2>
+      <p class="small muted">Dasar sounding tangki timbun, serta cara membuat Laporan Hitung dan BA dari HP.</p>
+    </div>
+  </div>
+
+  ${GRUP.map(([judul, ket, ik, warna, isi]) => `<details class="pd-grup"><summary><i class="ik ${warna}">${ik}</i><span><b>${judul}</b><small>${ket}</small></span></summary>
+    <div class="pd-grup-isi">${isi.map((k) => bagian[k]).join('')}</div></details>`).join('')}
+
+  ${contoh}
+
+  ${htmlAsisten()}
   `;
 }
 

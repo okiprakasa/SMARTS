@@ -8,6 +8,7 @@ import { tr } from './bahasa.js';
 import * as sync from './sync.js';
 import { bentukBarang, bentukOtomatis, bukaContohBarang } from './contoh-barang.js';
 import {
+  bilahMode,
   sekali,
   $, $$, I, JENIS_DOK, S, ambilForm, bacaDrafLap, bedaDataMaster, buangDrafLap, bukaBantuan, bukaPanduan, byId, cariSounding, catatNomor, cetakLaporan, confirmBox, dataSounding, duaBaris, formMaster, go, infoPJ, jenisDok, kantorProfil, lanjutkanDrafLap, loadAll, main, mintaPin, modePusat, namaPJ, nomorBerikut, nomorTertunda, opsiPenggunaJasa, opt, prosesServer, rencanaBa, rencanaSounding, renderData, samaNama, segZona, setTopbar, sheet, snapKantor, snapPegawai, soundingBerubah, soundingSegar, tahunDari, tandaiBilaBerubah, terkunci, toast, tombolBantu, tulisDrafLap, tzDefault, umum,
 } from './app.js';
@@ -161,7 +162,7 @@ export function renderLapForm() {
     : `<div class="field ada-bantu"><label>Nomor BA <span class="badge gray">otomatis</span></label>
         <input class="input panjang" value="${esc(L[name] || '')}" placeholder="Terbit saat disimpan" readonly tabindex="-1" aria-readonly="true" style="opacity:.8">
         <span class="tiny muted">${L[name] ? 'Nomor dari register pusat kantor; tidak dapat diubah.' : 'Nomor urut diambil dari register pusat kantor saat laporan disimpan. Bila offline, nomor terbit otomatis setelah online.'}</span>${tombolBantu('baNomor')}</div>`);
-  main().innerHTML = `
+  main().innerHTML = `${L.id ? bilahMode('edit', 'Mengedit Laporan BA', L.noBaPfp || '') : ''}
     ${!S.sounding.length && !L.id ? `<div class="alert warn" style="margin:0 0 12px">Belum ada data sounding. Simpan sounding awal &amp; akhir dari tab Hitung terlebih dahulu.</div>` : ''}
     <div class="card">
       <div class="card-title"><h2><span class="step">1</span>Hasil Sounding per Tangki</h2>${tombolBantu('baSounding')}</div>

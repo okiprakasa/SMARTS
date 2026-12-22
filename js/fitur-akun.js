@@ -117,7 +117,8 @@ export function formPerangkat() {
         ${pakaiPw ? isianPassword('psPw', 'Password Akun', 'current-password') : '<p class="small muted" style="margin:0">Untuk konfirmasi, Anda akan diminta memilih akun Google yang sama.</p>'}
         ${saklar('psIni', '', 'Keluar juga dari perangkat ini', '', true, ' lepas')}
       </form>
-      <p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Perangkat lain keluar dan datanya terhapus begitu tersambung internet; perubahan yang belum terkirim disimpan terkunci sampai akun ini masuk lagi di sana. Bila password mungkin diketahui orang lain, <b>ganti password</b> juga.</p>`,
+      <p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Bila password mungkin diketahui orang lain, <b>ganti password</b> juga.</p>
+      <details class="catatan"><summary>Apa yang terjadi di perangkat lain?</summary><p>Perangkat itu keluar dan datanya terhapus begitu tersambung internet. Perubahan yang belum terkirim disimpan terkunci sampai akun ini masuk lagi di sana.</p></details>`,
     foot: '<button type="button" class="btn ghost" data-close>Tutup</button><button class="btn danger" type="submit" form="fPerangkat" id="psKirim">Keluar dari semua</button>',
     onMount: (el, close) => {
       const q = (id) => $('#' + id, el);

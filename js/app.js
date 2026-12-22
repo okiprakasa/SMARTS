@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.20.0';
+export const APP_VERSION = '3.21.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -375,6 +375,10 @@ export function setTopbar(title, sub, actions = '', { tema = true } = {}) {
   $('#subtitle').textContent = sub;
   // tombol tema di semua halaman: cepat ke terang (silau matahari di atas tangki) atau gelap (sounding malam)
   $('#topbar-actions').innerHTML = actions + (tema ? '<button class="icon-btn" id="btnTema"></button>' : '');
+  // tombol kembali menempati tempat logo, di kiri judul
+  $('.brand > #btnBack')?.remove();
+  const kembali = $('#topbar-actions #btnBack');
+  if (kembali) { kembali.classList.add('tb-kembali'); $('.brand').prepend(kembali); }
   tombolTema();
   $('#btnTema')?.addEventListener('click', gantiTema);
 }
@@ -677,6 +681,8 @@ function htmlDataTangki(c, tangkiOpts) {
       </div>`;
 }
 
+/** Bilah yang tetap menempel di bawah judul selama mengedit atau berlatih, agar tidak dikira mengisi data baru. */
+export const bilahMode = (jenis, judul, ket, tombol = '') => `<div class="mode-bar ${jenis}" role="status">${jenis === 'edit' ? I.edit : I.flask}<p><b>${judul}</b> <span>${esc(ket)}</span></p>${tombol}</div>`;
 function renderHitung() {
   const c = S.calc;
   const kapal = c.objek === 'kapal';
@@ -684,14 +690,11 @@ function renderHitung() {
   setTopbar(S.editId ? 'Edit Sounding' : 'Kalkulator Sounding', 'Hitung barang curah dalam tangki');
   const tangkiOpts = S.tangki.map((t) => opt(t.id, `${t.nomor} — ${byId(S.perusahaan, t.perusahaanId)?.nama || 'tanpa perusahaan'}`, c.tangkiId)).join('');
   const editing = S.editId ? byId(S.sounding, S.editId) : null;
-  main().innerHTML = `
+  main().innerHTML = `${editing ? bilahMode('edit', 'Mengedit sounding', `${editing.noTangki} · ${waktuPendek(editing.waktu, editing.tz)}`, '<button type="button" id="btnBatalEdit">Batal</button>')
+    : c.contoh ? bilahMode('contoh', 'Data contoh', 'Bebas diubah, tidak bisa disimpan', '<button type="button" id="btnContohSelesai">Selesai</button>') : ''}
     <div id="installSlot"></div><div id="ingatSlot"></div>
     ${!S.settings.panduanDilihat && !editing ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted petunjuk">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span><span class="small muted saat-ringkas">Halaman ini dibuat ringkas. Tampilkan petunjuk bila ingin penjelasan di setiap kolom, atau coba dulu dengan data contoh.</span>
       <div class="pd-ajak-btn"><button class="btn sm saat-ringkas" data-petunjuk>Tampilkan Petunjuk</button><button class="btn sm ghost" id="btnPanduanAjak">Buka Panduan</button><button class="btn sm ghost" id="btnPanduanTutup">Nanti saja</button></div></div></div>` : ''}
-    ${editing ? `<div class="banner-edit"><span>Mengedit sounding Tangki ${esc(editing.noTangki)} · ${esc(waktuPendek(editing.waktu, editing.tz))}</span>
-      <button class="btn sm ghost" id="btnBatalEdit">Batal</button></div>` : ''}
-    ${c.contoh ? `<div class="latihan" role="status"><div><b>Mode latihan</b><p>Angka di bawah adalah contoh dan tidak bisa disimpan. Coba ubah angkanya.</p><p class="petunjuk">Ketuk <b>?</b> untuk penjelasan kolom.</p></div>
-      <button class="btn sm" id="btnContohSelesai">Selesai</button></div>` : ''}
     <div class="alat">
       <button type="button" class="btn sm ghost" id="btnPeriksa">${I.check} Daftar Periksa</button>
       ${c.contoh || editing ? '' : `<button type="button" class="btn sm ghost" id="btnContoh">${I.flask} Coba Data Contoh</button>`}
@@ -802,7 +805,7 @@ function renderHitung() {
   bar.setAttribute('aria-label', 'Hasil akhir');
   bar.innerHTML = `<div class="resultbar-inner">
       <div class="r-main" id="rMain"><div class="r-value num" id="rVal">0 KGM</div><div class="r-sub num" id="rSub">0,000 MT</div></div>
-      <button class="btn${umum() ? ' hidden' : ''}" id="btnSimpan">${I.save}<span>${S.editId ? 'Perbarui' : 'Simpan'}</span></button></div>`;
+      <button class="btn${umum() ? ' hidden' : ''}${S.editId ? ' ubah' : ''}" id="btnSimpan">${I.save}<span>${S.editId ? 'Simpan Perubahan' : 'Simpan'}</span></button></div>`;
   document.body.appendChild(bar);
 
   // event
@@ -935,7 +938,13 @@ function renderHitung() {
   $('#btnPanduanTutup')?.addEventListener('click', async () => { await saveSettings({ panduanDilihat: true }); renderHitung(); });
   renderInstallBanner();
   renderPengingat();
-  $('#btnBatalEdit')?.addEventListener('click', () => { S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung(); });
+  $('#btnBatalEdit')?.addEventListener('click', async () => {
+    const asli = { ...newCalc(), ...(editing.raw || {}) };
+    const berubah = Object.keys(editing.raw || {}).some((k) => JSON.stringify(asli[k]) !== JSON.stringify(S.calc[k]));
+    if (berubah && !(await confirmBox('Buang perubahan ini?', { ok: 'Buang', batal: 'Lanjut mengedit', danger: true, title: 'Batal Mengedit', ikon: I.edit, akibat: [['aman', 'Data yang sudah tersimpan tetap seperti semula']] }))) return;
+    S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung();
+    window.scrollTo({ top: 0 });
+  });
   updateCalc();
 }
 
@@ -1798,7 +1807,7 @@ function renderList() {
       if (act === 'dupS') { S.calc.waktu = nowLocalIso(); S.calc.catatan = ''; S.calc.t = ['', '', '']; S.calc.s = ['', '', '']; S.calc.v1 = ''; S.calc.v2 = ''; S.calc.vFraksi = ''; S.calc.koreksiTrim = ''; }
       saveDraft();
       go('hitung');
-      toast(act === 'editS' ? 'Silakan ubah data lalu tekan Perbarui' : 'Data tangki disalin. Isi pengukuran baru.');
+      if (act === 'dupS') toast('Data tangki disalin. Isi pengukuran baru.'); // mode edit sudah ditandai bilahnya
     }
     if (act === 'delS') {
       const s = byId(S.sounding, id);

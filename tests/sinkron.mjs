@@ -141,9 +141,9 @@ await uji('QR: Laporan Hitung terbit dan Cek Kode tanpa akun menemukannya', asyn
   pastikan(/^\d{18}$/.test(nip) && !terbit.includes(nip) && terbit.includes('*'.repeat(14) + nip.slice(-4)), 'NIP lengkap tersimpan di data QR');
   const tamu = await perangkat();
   await tamu.goto(`${DASAR}/lihat.html?v=${kode}`);
-  await tamu.getByText('Yang dipastikan').waitFor();
+  await tamu.getByText('Seharusnya isinya seperti di bawah ini').waitFor();
   if (process.env.SIMPAN_LAYAR) await tamu.screenshot({ path: `${process.env.SIMPAN_LAYAR}/cek-cocok.png` });
-  await tamu.getByText('Terdaftar di SMARTS').waitFor();
+  await tamu.getByText('Kode terdaftar di SMARTS').waitFor();
   await tamu.getByText('R17-A').first().waitFor();
   await tamu.context().close();
 });

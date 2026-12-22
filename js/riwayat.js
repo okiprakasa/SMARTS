@@ -5,6 +5,14 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.21.0', tgl: '2026-12-22', poin: [
+    "Kalkulator dan Laporan BA: saat mengedit data atau memakai data contoh, ada bilah berwarna yang tetap terlihat walau digulir. Tombolnya menjadi Simpan Perubahan, dan Batal bertanya dulu bila ada yang sudah diubah.",
+    "Cek Kode Dokumen: halaman hasil dirancang ulang. Setiap isian ditulis di bawah labelnya, dan perhitungan disusun berurutan lengkap dengan angka asalnya.",
+    "Cek Kode Dokumen: penjelasan hasil diperjelas. Data yang tampil adalah isi dokumen saat dicetak dari SMARTS, untuk dicocokkan dengan dokumen fisik.",
+    "Panduan: sebelas bagian dikelompokkan menjadi tiga topik (Memakai SMARTS, Sounding di lapangan, Rumus dan peraturan) tanpa nomor, sehingga halamannya lebih ringkas.",
+    "Tombol kembali kini menempati tempat logo di kiri atas, sehingga judul tidak bergeser.",
+    "Masukan & Lapor Bug: tombol Kirim ke GitHub dihapus. Keterangan panjang di sini, Perangkat & Sesi, Pembulatan, dan Cadangan Data diringkas; rinciannya bisa dibuka bila perlu.",
+  ] },
   { v: '3.20.0', tgl: '2026-12-22', poin: [
     "Data & Laporan: daftar Sounding dan Laporan BA bisa disaring menurut tanggal (hari ini, 7 hari, bulan ini, atau rentang pilihan sendiri).",
     "Panduan: bagian baru Kesalahan yang sering terjadi, berisi hal kecil yang membuat hasil salah, dokumen bermasalah, atau petugas celaka, beserta cara menghindarinya.",

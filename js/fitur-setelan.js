@@ -180,7 +180,12 @@ export function renderSetelan() {
           <li><b>Non-API</b> (0,1 mm, 1 °C, tidak dibulatkan): belum ditemukan rujukannya di API MPMS. Pilih hanya bila kantor atau kontrak memintanya.</li>
         </ul></details>
       <details class="help" style="margin-top:4px"><summary>Contoh pembulatan tahap demi tahap</summary><div id="isiContohBulat">${htmlContohBulat(st.opts)}</div></details>
-      <p class="tiny muted" style="margin:10px 2px 0">Tinggi dibaca 1 mm dan suhu 0,1 °C. Faktor koreksi tangki 5 desimal (CTSh, API MPMS 12.1.1). Volume liter 3 desimal, volume KL dan massa MT 3 desimal (= 1 liter dan 1 kg), KGM bilangan bulat. Setiap tahap dibulatkan satu kali saja (angka 5 ke atas dibulatkan naik, di bawah 5 dibulatkan turun), lalu nilai yang sudah dibulatkan dipakai di tahap berikutnya. Perubahan hanya berlaku untuk perhitungan baru; sounding yang sudah tersimpan tidak berubah.</p>
+      <details class="help" style="margin-top:4px"><summary>Aturan pembulatan bawaan</summary><ul class="aturan-bulat">
+        <li>Tinggi 1 mm dan suhu 0,1 °C.</li>
+        <li>Faktor koreksi tangki 5 desimal (CTSh, API MPMS 12.1.1).</li>
+        <li>Volume L, KL, dan massa MT 3 desimal. KGM bilangan bulat.</li>
+        <li>Setiap tahap dibulatkan satu kali, angka 5 ke atas naik.</li></ul></details>
+      <p class="tiny muted" style="margin:8px 2px 0">Perubahan hanya berlaku untuk perhitungan baru.</p>
     </div>
 
     <div class="card${kp}">
@@ -195,7 +200,7 @@ export function renderSetelan() {
     <div class="card${kp}">
       <div class="card-title"><h2>Cadangan Data</h2></div>
       <p class="small muted" style="margin:0 0 10px">${S.akun?.email ? 'Data sudah tersimpan di cloud akun Anda. Cadangan berguna sebagai salinan tambahan.' : 'Data hanya tersimpan di perangkat ini. Buat cadangan secara berkala, atau untuk memindahkan data ke HP lain.'}</p>
-      <p class="tiny muted" style="margin:0 0 10px">Berisi sounding, laporan BA, data master, setelan, bahasa, isian yang belum disimpan (kalkulator, draf BA & data master), centang Daftar Periksa, dan nilai Latihan. PIN dan sidik jari tidak ikut demi keamanan.</p>
+      <details class="catatan" style="margin:0 0 10px"><summary>Isi cadangan</summary><p>Sounding, laporan BA, data master, setelan, isian yang belum disimpan, centang Daftar Periksa, dan nilai Latihan. PIN tidak ikut demi keamanan.</p></details>
       <div class="grid g2">
         <button class="btn secondary" id="btnBackup">${I.download} Cadangkan</button>
         <label class="btn ghost" for="fileRestore">${I.upload} Pulihkan</label>

@@ -3,7 +3,7 @@ import { aturPil } from './gerak.js';
 import { htmlIstilah, pasangIstilah, tandaiIstilah } from './istilah.js';
 import { pasangLatihan } from './latihan.js';
 import { hitung } from './calc.js';
-import { htmlPanduan, pasangPanduan } from './panduan.js';
+import { bukaBagian, htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
 import {
   $, $$, I, S, ambilForm, animasiMasuk, bukaContohLaporan, bukaMasukan, calcInput, go, htmlCatatanKeliru, main, pilihSeg, saveSettings, setTopbar, tulisDrafLap, umum,
@@ -42,7 +42,7 @@ export function renderIsiPanduan() {
   pasangPanduan(el);
   $('#btnContohLaporan', el)?.addEventListener('click', () => bukaContohLaporan());
   tandaiIstilah(el); // bahasa lain: ditandai sesudah teksnya diterjemahkan
-  pasangAsisten(el);
+  pasangAsisten(el, bukaBagian);
 }
 
 export function bukaPanduan(bagian = '') {
@@ -63,8 +63,7 @@ export function bukaPanduan(bagian = '') {
     };
   }
   const keBagian = () => {
-    const tuju = bagian && document.getElementById(`pd-${bagian}`);
-    if (tuju) { tuju.closest('details').open = true; tuju.scrollIntoView({ block: 'start' }); }
+    if (bagian) bukaBagian(bagian);
   };
   if (dariLap) keBagian(); else Promise.resolve(go('panduan')).then(keBagian);
 }

@@ -20,9 +20,9 @@ const pergi = (url) => (dalam ? location.replace(url) : location.assign(url));
 if (dalam) {
   document.documentElement.classList.add('lihat-dalam');
   const atas = document.getElementById('topbar-actions');
-  atas.innerHTML = `<button type="button" class="icon-btn" id="btnTutupLihat" aria-label="Kembali ke aplikasi" title="Kembali ke aplikasi">
+  atas.innerHTML = `<button type="button" class="icon-btn tb-kembali" id="btnTutupLihat" aria-label="Kembali ke aplikasi" title="Kembali ke aplikasi">
     <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
-  atas.parentElement.prepend(atas); // tombol kembali di kiri, seperti layar lain di aplikasi
+  document.querySelector('.brand-icon').replaceWith(document.getElementById('btnTutupLihat')); // tepat di tempat logo, judul tidak bergeser
   document.getElementById('btnTutupLihat').onclick = () => window.parent.postMessage('smarts:tutupLihat', location.origin);
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
@@ -39,16 +39,21 @@ const ada = (v) => v !== undefined && v !== null && v !== '' && !(Array.isArray(
 
 // angka dan satuannya tidak boleh terpisah baris
 const rapat = (t) => String(t).replace(/ (?=(?:mm|m|°C|L|KL|MT|KGM|MT\/KL|WIB|WITA|WIT)(?![\w]))/g, '\u00a0');
-/** Isi sel: teks, atau larik teks (satu baris per butir). */
-const sel = (v) => (Array.isArray(v) ? v.map((t) => `<span class="baris2">${esc(rapat(t))}</span>`).join('') : esc(rapat(v)));
-const mtKgm = (v) => (Number.isFinite(v) ? [`${fmt(v, 3)} MT`, `${kgm(v)} KGM`] : '');
-
-function baris(rows) {
-  // teks panjang (alamat, lokasi) mendapat baris sendiri di bawah labelnya; lainnya sejajar agar halaman tidak memanjang
-  const kelas = (v, kuat) => [kuat && 'total', typeof v === 'string' && v.length > 34 && 'panjang'].filter(Boolean).join(' ');
-  return `<table class="detail">${rows.filter((r) => ada(r[1])).map(([l, v, kuat, rumus]) =>
-    `<tr class="${kelas(v, kuat)}"><td>${esc(l)}${rumus ? `<small class="lihat-rumus">${esc(rumus)}</small>` : ''}</td><td class="num">${sel(v)}</td></tr>`).join('')}</table>`;
+/** Label di atas isinya, rata kiri. Isian pendek yang berurutan berbagi satu baris; yang panjang (atau sendiri = true) memakai baris penuh. */
+function petak(rows) {
+  const r = rows.filter((x) => ada(x[1])).map(([l, v, sendiri]) => [l, v, !sendiri && String(v).length <= 17]);
+  for (let i = 0; i < r.length; i++) {
+    if (r[i][2] && r[i + 1]?.[2]) i++;
+    else r[i][2] = false;
+  }
+  return `<dl class="petak">${r.map(([l, v, pendek]) => `<div${pendek ? '' : ' class="penuh"'}><dt>${esc(l)}</dt><dd class="num">${esc(rapat(v))}</dd></div>`).join('')}</dl>`;
 }
+/** Hasil akhir dalam panel berwarna: MT besar, KGM di bawahnya. asal = hitungannya. */
+const jumlah = (judul, mt, asal = '') => (Number.isFinite(mt) ? `<div class="jumlah"><div><b>${esc(judul)}</b>${asal ? `<small class="num" data-tetap>${esc(rapat(asal))}</small>` : ''}</div>
+  <p class="num"><b>${esc(rapat(`${fmt(mt, 3)} MT`))}</b><span>${esc(rapat(`${kgm(mt)} KGM`))}</span></p></div>` : '');
+/** Alur perhitungan: nama, hasil, dan dari angka mana hasil itu didapat. tetap = hanya angka dan lambang, tidak diterjemahkan. */
+const alir = (rows) => `<ol class="alir">${rows.filter((x) => ada(x[1])).map(([l, v, asal, tetap]) =>
+  `<li><div><b>${esc(l)}</b><span class="num">${esc(rapat(v))}</span></div><small class="num"${tetap ? ' data-tetap' : ''}>${esc(asal)}</small></li>`).join('')}</ol>`;
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 const IK = {
   gedung: svg('<path d="M4 20.5h16M5.5 20.5V10M18.5 20.5V10M9.8 20.5V10M14.2 20.5V10M3.5 10L12 4l8.5 6z"/>'),
@@ -65,11 +70,11 @@ const IK = {
 };
 /** Kartu berikon; warna = kelas k-* (biru, ungu, hijau toska, kuning, merah muda, hijau). */
 const kartu = (judul, html, ik = 'dok', warna = 'k-sounding') => `<section class="card lihat-kartu"><div class="card-title"><h2><i class="ik ${warna}">${IK[ik] || IK.dok}</i><span>${esc(judul)}</span></h2></div>${html}</section>`;
-/** Nilai utama + bacaan per titik dalam kotak kecil sejajar (simplo/duplo/triplo, atas/tengah/bawah). */
+/** Rata-rata di kanan judul, bacaan per titik (simplo/duplo/triplo, atas/tengah/bawah) dalam satu strip; satu bacaan cukup satu baris. */
 function blokBacaan(judul, ik, nilaiUtama, nilai, nama, satuan) {
-  const kotak = nilai.map((v, i) => (Number.isFinite(v) ? `<div class="bc-kotak"><span>${esc(nama[i])}</span><b class="num">${esc(fmtRaw(v))}</b><small>${esc(satuan)}</small></div>` : '')).filter(Boolean);
+  const b = nilai.map((v, i) => (Number.isFinite(v) ? [nama[i], fmtRaw(v)] : null)).filter(Boolean);
   return `<div class="bc-blok"><div class="bc-kepala"><span class="bc-ik">${IK[ik]}</span><span class="bc-judul">${esc(judul)}</span><b class="num bc-nilai">${esc(rapat(nilaiUtama))}</b></div>
-    ${kotak.length ? `<div class="bc-baris" style="--n:${kotak.length}">${kotak.join('')}</div>` : ''}</div>`;
+    ${b.length ? `<div class="bc-strip${b.length === 1 ? ' satu' : ''}">${b.map(([n, v]) => `<div><span>${esc(n)}</span><b class="num">${esc(rapat(`${v} ${satuan}`))}</b></div>`).join('')}</div>` : ''}</div>`;
 }
 
 function tampilkan(s, status = '') {
@@ -78,6 +83,7 @@ function tampilkan(s, status = '') {
   const fraksi = i.metode === 'fraksi';
   const g = s.pegawai;
   const kapal = i.objek === 'kapal';
+  const faktor = Number.isFinite(h.faktorKoreksi) ? fmtRaw(Number(h.faktorKoreksi.toPrecision(12))) : '';
   document.title = `Laporan Hitung Tangki ${s.noTangki} — SMARTS`;
 
   isi.innerHTML = `${status}
@@ -88,30 +94,30 @@ function tampilkan(s, status = '') {
       <div class="lihat-meta">Tangki <b>${esc(s.noTangki)}</b> · ${esc((kapal && s.namaKapal) || s.perusahaan.nama || '-')}</div>
     </section>
 
-    ${kartu('Data Umum', baris([
+    ${kartu('Data Umum', petak([
       ['Nama Kapal', s.namaKapal],
+      ['Nomor Tangki', s.noTangki],
       ['Isi Tangki', s.isiTangki],
+      ['Cuaca', s.cuaca],
+      ['Waktu Sounding', s.waktu ? waktuPanjang(s.waktu, s.tz, true) : ''],
+      ['Lokasi Sounding', s.lokasi],
       ['Nama Perusahaan', s.perusahaan.nama],
       ['NPWP', s.perusahaan.npwp ? formatNpwp(s.perusahaan.npwp) : ''],
       ['Alamat Perusahaan', s.perusahaan.alamat],
-      ['Nomor Tangki', s.noTangki],
-      ['Waktu Sounding', s.waktu ? waktuPanjang(s.waktu, s.tz, true) : ''],
-      ['Lokasi Sounding', s.lokasi],
-      ['Cuaca', s.cuaca],
-      ['Catatan Lapangan', s.catatan],
       ['Kantor', s.kantor.kantor ? singkatKantor(s.kantor.kantor) : ''],
+      ['Catatan Lapangan', s.catatan],
     ]), 'gedung', 'k-dokumen')}
 
     ${kartu('Data Lapangan', blokBacaan('Tinggi Cairan', 'tinggi', m3(h.tinggiRata / 1000), i.tinggi, ['Simplo', 'Duplo', 'Triplo'], 'mm')
       + blokBacaan('Suhu Cairan', 'suhu', `${fmtRaw(h.suhuRata)} °C`, i.suhu, ['Atas', 'Tengah', 'Bawah'], '°C'), 'tinggi', 'k-sounding')}
 
-    ${kapal ? kartu('Data Tangki', baris([['Koreksi Trim/List', `${fmtRaw(Number.isFinite(i.koreksiTrim) ? i.koreksiTrim : 0)} mm`]]), 'tangki', 'k-alat') : kartu('Data Tangki', baris([
+    ${kapal ? kartu('Data Tangki', petak([['Koreksi Trim/List', `${fmtRaw(Number.isFinite(i.koreksiTrim) ? i.koreksiTrim : 0)} mm`]]), 'tangki', 'k-alat') : kartu('Data Tangki', petak([
       ['Suhu Kalibrasi Tangki', `${fmtRaw(i.suhuKalibrasi)} °C`],
       ['Tinggi Meja', `${fmtRaw(i.tinggiMeja)} mm`],
       ['Koefisien Muai Tangki', fmtRaw(i.muai)],
     ]), 'tangki', 'k-alat')}
 
-    ${kartu('Data Tabel', baris(fraksi
+    ${kartu('Data Tabel', petak(fraksi
       ? [
         [`Tabel Kalibrasi (${fmt(h.tabel.cmM, 2)} m)`, liter(i.v1)],
         [`Tabel Fraksi (${fmtRaw(h.tabel.sisaMm)} mm)`, liter(h.vFraksi)],
@@ -123,16 +129,16 @@ function tampilkan(s, status = '') {
         ['Massa Jenis Cairan', `${fmtRaw(i.density)} MT/KL`],
       ]), 'tabel', 'k-sampling')}
 
-    ${kartu(`Hasil Perhitungan ${fraksi ? 'Metode Fraksi' : 'Metode Interpolasi'}`, baris([
-      ['Tinggi Terkoreksi', m3(h.tinggiTerkoreksiM), false, kapal ? 'Tinggi cairan + koreksi trim/list' : 'Tinggi cairan + tinggi meja'],
-      ['Volume App', liter(h.vApp), false, fraksi ? 'Tabel kalibrasi + tabel fraksi' : 'Di antara dua baris tabel kalibrasi, menurut sisa mm'],
-      ['Faktor Koreksi Tangki', !kapal && Number.isFinite(h.faktorKoreksi) ? fmtRaw(Number(h.faktorKoreksi.toPrecision(12))) : '', false, '1 + (suhu cairan − suhu kalibrasi) × koefisien muai'],
-      ['Volume Obs', kapal ? '' : liter(h.vObs), false, 'Volume App × faktor koreksi'],
-      ['Volume', `${fmt(h.volumeKL, 3)} KL`, false, kapal ? 'Volume App ÷ 1.000' : 'Volume Obs ÷ 1.000'],
-      [kapal ? 'Isi Tangki' : 'Hasil Akhir Muatan', mtKgm(h.massaMT), true, 'Volume × massa jenis'],
-    ]) + (s.opts ? `${rincianBulat(s)}<p class="tiny muted lihat-bulat"><b>Pembulatan</b> <span>${esc(teksPembulatan(s.opts))}</span></p>` : ''), 'hasil', 'k-barang')}
+    ${kartu(`Hasil Perhitungan ${fraksi ? 'Metode Fraksi' : 'Metode Interpolasi'}`, alir([
+      ['Tinggi Terkoreksi', m3(h.tinggiTerkoreksiM), kapal ? `Cairan ${fmtRaw(h.tinggiRata)} mm, koreksi trim/list ${fmtRaw(Number.isFinite(i.koreksiTrim) ? i.koreksiTrim : 0)} mm` : `Cairan ${fmtRaw(h.tinggiRata)} mm + meja ${fmtRaw(i.tinggiMeja)} mm`],
+      ['Volume App', liter(h.vApp), fraksi ? `Tabel kalibrasi ${liter(i.v1)} + tabel fraksi ${liter(h.vFraksi)}` : `Tabel kalibrasi pada ${fmt(h.tabel.cmM, 2)} m, ditambah sisa ${fmtRaw(h.tabel.sisaMm)} mm`],
+      ['Faktor Koreksi Tangki', !kapal && faktor ? faktor : '', `1 + (${fmtRaw(h.suhuRata)} − ${fmtRaw(i.suhuKalibrasi)}) × ${fmtRaw(i.muai)}`, true],
+      ['Volume Obs', kapal ? '' : liter(h.vObs), `${liter(h.vApp)} × ${faktor}`, true],
+      ['Volume', `${fmt(h.volumeKL, 3)} KL`, `${liter(kapal ? h.vApp : h.vObs)} ÷ 1.000`, true],
+    ]) + jumlah(kapal ? 'Isi Tangki' : 'Hasil Akhir Muatan', h.massaMT, `${fmt(h.volumeKL, 3)} KL × ${fmtRaw(i.density)}`)
+      + rincianBulat(s), 'hasil', 'k-barang')}
 
-    ${kartu('Pemeriksa Bea dan Cukai', baris([
+    ${kartu('Pemeriksa Bea dan Cukai', petak([
       ['Nama', g.nama],
       ['NIP', g.nip ? nipSpasi(g.nip) : ''],
       ['Pangkat/Golongan', [g.pangkat, g.gol].filter(Boolean).join(' / ')],
@@ -140,7 +146,7 @@ function tampilkan(s, status = '') {
       ['Email', s.emailPetugas],
     ]), 'lencana', 'k-mutu')}
 
-    ${s.penggunaJasa.nama ? kartu('Eksportir/Pengguna Jasa', baris([
+    ${s.penggunaJasa.nama ? kartu('Eksportir/Pengguna Jasa', petak([
       ['Nama', s.penggunaJasa.nama],
       ['Jabatan', s.penggunaJasa.jabatan],
     ]), 'orang', 'k-dokumen') : ''}`;
@@ -151,12 +157,14 @@ function tampilkan(s, status = '') {
  * Hanya tampil bila hasil hitung ulang sama persis dengan hasil yang tercatat (laporan lama tanpa setelan lengkap dilewati).
  */
 function rincianBulat(s) {
-  if (!Number.isFinite(s.opts?.desFaktor)) return '';
+  if (!s.opts) return '';
+  const aturan = `<p class="tiny muted lihat-bulat"><b>Pembulatan</b> <span>${esc(teksPembulatan(s.opts))}</span></p>`;
+  if (!Number.isFinite(s.opts.desFaktor)) return aturan;
   try {
     const r = hitung(s.input, s.opts);
-    if (!r.ok || r.massaMT !== s.hasil.massaMT) return '';
-    return `<details class="rb-lipat"><summary>Lihat angka dan rumus tiap langkah</summary>${PENGANTAR_BULAT}${htmlRincianBulat(s.input, r, { ...DEFAULT_OPTS, ...s.opts })}</details>`;
-  } catch (e) { console.warn('rincian pembulatan', e); return ''; }
+    if (!r.ok || r.massaMT !== s.hasil.massaMT) return aturan;
+    return `<details class="rb-lipat"><summary>Lihat rumus dan pembulatan tiap langkah</summary>${PENGANTAR_BULAT}${htmlRincianBulat(s.input, r, { ...DEFAULT_OPTS, ...s.opts })}${aturan}</details>`;
+  } catch (e) { console.warn('rincian pembulatan', e); return aturan; }
 }
 /** Tautan ke Laporan Hitung sounding yang dipakai BA (kode cek tersimpan saat BA dicetak). */
 const tautanHitung = (k) => (POLA_KODE.test(k || '') ? `<a class="bc-kode" href="?v=${esc(k)}">Laporan Hitung <b data-tetap>${esc(kodeTampil(k))}</b> ›</a>` : '');
@@ -171,21 +179,21 @@ function tampilkanBa(b, status = '') {
       <div class="lihat-sub num">${esc(kgm(b.totalMT))} KGM · ${b.tangki.length} tangki</div>
       <div class="lihat-meta">${esc(b.eksportir.nama || '-')}</div>
     </section>
-    ${kartu('Berita Acara', baris([
-      ['BA Pemeriksaan Fisik', b.noPfp], ['Tanggal BA-PFP', b.tglPfp ? tglPanjang(b.tglPfp) : ''],
-      ['BA Pengambilan Contoh', b.noPcb], ['Tanggal BA-PCB', b.tglPcb ? tglPanjang(b.tglPcb) : ''],
+    ${kartu('Berita Acara', petak([
+      ['BA Pemeriksaan Fisik', b.noPfp], ['Tanggal BA-PFP', b.tglPfp ? tglPanjang(b.tglPfp) : '', true],
+      ['BA Pengambilan Contoh', b.noPcb], ['Tanggal BA-PCB', b.tglPcb ? tglPanjang(b.tglPcb) : '', true],
       [{ peb: 'Nomor PEB', pib: 'Nomor PIB' }[b.dok] || 'Nomor Form 3D', b.form3d], ['Instruksi Pemeriksaan', b.instruksi || '-'],
       ['Kantor', b.kantor ? singkatKantor(b.kantor) : ''],
     ]), 'dok', 'k-sounding')}
-    ${kartu('Eksportir & Barang', baris([
+    ${kartu('Eksportir & Barang', petak([
       ['Nama Eksportir', b.eksportir.nama], ['NPWP', b.eksportir.npwp ? formatNpwp(b.eksportir.npwp) : ''],
       ['Lokasi', b.lokasi], ['Sarana Pengangkut', b.sarkut], ['Jenis Barang', b.produk], ['Jumlah Contoh', b.jumlahContoh],
     ]), 'kotak', 'k-dokumen')}
     ${b.tangki.map((t, i) => kartu(`Tangki ${i + 1}${t.no ? ' · ' + t.no : ''}`, `<div class="bc-baris" style="--n:2">${[['Sounding Awal', t.awal], ['Sounding Akhir', t.akhir]].map(([l, x], j) => `<div class="bc-kotak">
         <span>${esc(l)}</span><b class="num">${x ? `${esc(fmt(x.mt, 3))} MT` : 'Kosong'}</b><small>${x ? esc(x.w ? waktuPendek(x.w, x.tz) : `${kgm(x.mt)} KGM`) : '0 MT'}</small>${tautanHitung(b.kh?.[i]?.[j])}</div>`).join('')}</div>
-      ${baris([['Hasil Sounding', mtKgm(t.mt), true]])}`, 'tangki', 'k-alat')).join('')}
-    ${kartu('Pemeriksa Bea dan Cukai', baris(b.petugas.flatMap((p, i) => [[`Petugas ${i + 1}`, p.nama], ['NIP', p.nip ? nipSpasi(p.nip) : '']])), 'lencana', 'k-mutu')}
-    ${kartu('Yang Menyaksikan', baris(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])), 'orang', 'k-dokumen')}
+      ${jumlah('Hasil Sounding', t.mt)}`, 'tangki', 'k-alat')).join('')}
+    ${kartu('Pemeriksa Bea dan Cukai', petak(b.petugas.flatMap((p, i) => [[`Petugas ${i + 1}`, p.nama], ['NIP', p.nip ? nipSpasi(p.nip) : '']])), 'lencana', 'k-mutu')}
+    ${kartu('Yang Menyaksikan', petak(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])), 'orang', 'k-dokumen')}
     ${b.bulat?.length ? kartu('Pembulatan yang Dipakai', b.bulat.map((t) => `<p class="small" style="margin:0 0 6px">${esc(t)}</p>`).join(''), 'bulat', 'k-alat') : ''}`;
 }
 
@@ -196,8 +204,8 @@ const ikon = { ok: '✓', no: '✕', info: 'i', warn: '!' };
  * cocok = datanya ada di server dan masih berlaku; banding = isinya masih layak dicocokkan; samar = NIP dan NPWP ditutup sebagian.
  */
 const catatanCek = ({ cocok = false, banding = true, samar = true } = {}) => `<section class="cek-arti" aria-label="Arti hasil cek">
-  ${banding ? '<div><i class="aksi" aria-hidden="true">=</i><p><b>Cocokkan dengan dokumen fisik</b><span>Bila ada angka atau nama yang berbeda, dokumen itu patut diragukan.</span></p></div>' : ''}
-  ${cocok ? '<div><i class="ya" aria-hidden="true">✓</i><p><b>Yang dipastikan</b><span>Dokumen dibuat dengan SMARTS dan isinya sama dengan yang dicatat penerbitnya.</span></p></div>' : ''}
+  ${cocok ? '<div><i class="ya" aria-hidden="true">✓</i><p><b>Seharusnya isinya seperti di bawah ini</b><span>Data ini disimpan server saat dokumen dicetak dari SMARTS dan tidak bisa diubah.</span></p></div>' : ''}
+  ${banding ? '<div><i class="aksi" aria-hidden="true">=</i><p><b>Cocokkan dengan dokumen fisik</b><span>Angka dan namanya harus sama. Bila ada yang berbeda, jangan dipakai dulu dan tanyakan ke penerbitnya.</span></p></div>' : ''}
   <div><i aria-hidden="true">!</i><p><b>Bukan pengesahan</b><span>Dokumen baru resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang. QR bukan pengganti tanda tangan, cap, maupun stempel.</span></p></div>
   <p class="cek-kaki">${samar ? '<span>Sebagian angka NIP dan NPWP ditutup (*) karena halaman ini bisa dibuka siapa saja.</span> ' : ''}<span>SMARTS bukan aplikasi resmi DJBC.</span></p></section>`;
 const kotak = (jenis, judul, teks) => `<section class="verif verif-${jenis}" role="status">
@@ -298,7 +306,7 @@ async function verifikasi(kode) {
        ${v.pengganti ? `Versi terbaru diterbitkan${v.penggantiPada ? ` pada ${esc(tglTerbit(v.penggantiPada))}` : ''}.` : 'Versi terbaru belum dicetak ulang.'}
        Data di bawah adalah versi lama.</span>${linkBaru}`);
   } else {
-    st = kotak('ok', 'Terdaftar di SMARTS, data cocok', `${terbit} Data di bawah diambil dari server dan tidak dapat diubah.`);
+    st = kotak('ok', 'Kode terdaftar di SMARTS', terbit);
   }
   const tanpaPdf = v.status ? 'PDF tidak tersedia karena dokumen ini tidak berlaku.'
     : ba && !cetakBa ? 'PDF tidak tersedia: BA ini terbit sebelum SMARTS 2.10.' : '';

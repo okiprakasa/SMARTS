@@ -1,6 +1,14 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.21.0': [
+    "Calculator and BA Report: while editing data or using sample data, a coloured bar stays visible as you scroll. The button now reads Save Changes, and Cancel asks first if anything was changed.",
+    "Check Document Code: the result page has been redesigned. Each entry sits below its label, and the calculation runs in order with the numbers it comes from.",
+    "Check Document Code: the result is explained more clearly. The data shown is the document's content when it was printed from SMARTS, to be compared with the paper document.",
+    "Guide: the eleven sections are grouped into three topics (Using SMARTS, Sounding in the field, Formulas and regulations) without numbers, so the page is shorter.",
+    "The back button now takes the place of the logo at the top left, so the title no longer shifts.",
+    "Feedback & Bug Report: the Send to GitHub button has been removed. Long notes here and in Devices & Sessions, Rounding, and Data Backup are shorter; open them for the details.",
+  ],
   '3.20.0': [
     "Data & Reports: the Sounding and BA Report lists can be filtered by date (today, 7 days, this month, or your own range).",
     "Guide: new section Common mistakes, covering small things that lead to wrong results, document problems or accidents, and how to avoid them.",

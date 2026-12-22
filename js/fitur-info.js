@@ -51,7 +51,6 @@ export async function bukaRiwayat() {
 }
 
 // ------------------------------------------------------------------ masukan & lapor bug
-export const REPO_GITHUB = 'https://github.com/okiprakasa/SMARTS';
 
 export const JENIS_MASUKAN = [['saran', 'Saran'], ['bug', 'Lapor Bug'], ['tanya', 'Pertanyaan']];
 
@@ -99,10 +98,10 @@ export function bukaMasukan(awal = 'saran') {
       <div class="grid" style="margin-top:14px">
         ${bisaServer ? `<button type="button" class="btn" id="mkKirim">${I.pesan} Kirim</button>` : ''}
         <button type="button" class="btn${bisaServer ? ' ghost' : ''}" id="mkEmail">${I.pesan} Kirim lewat Email</button>
-        <button type="button" class="btn ghost" id="mkGithub">${I.share} Kirim ke GitHub</button>
         <button type="button" class="btn ghost sm" id="mkSalin">${I.copy} Salin teks</button>
       </div>
-      <p class="tiny muted" style="margin:10px 2px 0">${bisaServer ? '<b>Kirim</b> mengirim pesan beserta fotonya langsung ke pengembang (butuh internet); balasan dikirim ke email akun Anda. ' : ''}<b>Email</b> membuka aplikasi email Anda dengan pesan siap kirim ke ${EMAIL_MASUKAN}; foto dilampirkan sendiri di aplikasi email. <b>GitHub</b> membutuhkan akun GitHub dan laporannya terlihat publik, jadi jangan tulis data pribadi atau data perusahaan. Bila semuanya tidak bisa, salin teksnya lalu kirim lewat aplikasi lain.</p>`,
+      ${bisaServer ? '<p class="tiny muted" style="margin:10px 2px 0">Balasan dikirim ke email akun Anda.</p>' : ''}
+      <details class="catatan"><summary>Tidak bisa mengirim?</summary><p>${bisaServer ? '<b>Kirim</b> butuh internet. ' : ''}<b>Email</b> membuka aplikasi email dengan pesan siap kirim ke ${EMAIL_MASUKAN}; foto dilampirkan sendiri. Bila tetap tidak bisa, salin teksnya lalu kirim lewat aplikasi lain.</p></details>`,
     onMount: (el, close) => {
       const q = (id) => $('#' + id, el);
       const pesan = pesanLembar(q('mkMsg'));
@@ -165,13 +164,6 @@ export function bukaMasukan(awal = 'saran') {
         const badan = `${m.isi}\n\n${foto.length ? `(${foto.length} foto saya lampirkan)\n\n` : ''}${m.info ? `---\n${m.info}\n` : ''}${S.akun?.email ? `Akun: ${S.akun.email}\n` : ''}`;
         if (foto.length) toast('Lampirkan fotonya di aplikasi email sebelum mengirim');
         location.href = `mailto:${EMAIL_MASUKAN}?subject=${encodeURIComponent(`SMARTS ${m.judul}`)}&body=${encodeURIComponent(badan)}`;
-      };
-      q('mkGithub').onclick = () => {
-        const m = siapkan();
-        if (!m) return;
-        const badan = `${m.isi}\n\n${m.info ? `<details><summary>Info perangkat</summary>\n\n\`\`\`\n${m.info}\n\`\`\`\n</details>\n` : ''}`;
-        const lbl = { bug: 'bug', saran: 'enhancement', tanya: 'question' }[jenis];
-        window.open(`${REPO_GITHUB}/issues/new?title=${encodeURIComponent(m.judul)}&labels=${lbl}&body=${encodeURIComponent(badan)}`, '_blank', 'noopener');
       };
       q('mkSalin').onclick = async () => {
         const m = siapkan();

@@ -90,7 +90,7 @@ const KB = [
   { t: 'Cara sampling yang representatif', k: ['sampling', 'representatif', 'mewakili', 'ambil contoh', 'pengambilan contoh', 'ambil sampling', 'cara sampling', 'per 24', 'cpo', 'contoh barang'], s: 'sampling',
     a: 'Menurut <b>PER-24/BC/2024</b> Lampiran huruf D (minyak &amp; lemak nabati): perhatikan K3, keterwakilan, kecukupan jumlah (min. 250 mL), dan cuaca. Homogenkan dulu bila berlapis. Untuk tangki: barang homogen diambil di <b>5 titik</b> (1 atas, 3 tengah, 1 bawah) berurutan atas → tengah → bawah dengan volume sama, lalu dicampur. Barang tidak homogen diambil setiap <b>30 cm</b> dari permukaan sampai dasar.' },
   { t: 'Titik pengambilan contoh di tangki', k: ['titik sampling', 'sampling point', 'atas tengah bawah', 'top middle bottom', 'kedalaman', 'berapa titik', '5 titik', 'lima titik'], s: 'sampling',
-    a: 'Barang homogen: <b>atas</b> 1× (1/10 kedalaman di bawah permukaan), <b>tengah</b> 3× (setengah tinggi cairan), <b>bawah</b> 1× (1/10 tinggi cairan dari dasar). Di Panduan bagian 3 ada kalkulator: isi tinggi cairan, kedalaman tiap titik langsung dihitung (otomatis terisi dari tinggi terkoreksi di Kalkulator).' },
+    a: 'Barang homogen: <b>atas</b> 1× (1/10 kedalaman di bawah permukaan), <b>tengah</b> 3× (setengah tinggi cairan), <b>bawah</b> 1× (1/10 tinggi cairan dari dasar). Di bagian <b>Pengambilan contoh barang</b> ada kalkulator: isi tinggi cairan, kedalaman tiap titik langsung dihitung (otomatis terisi dari tinggi terkoreksi di Kalkulator).' },
   { t: 'Barang tidak homogen atau berlapis', k: ['tidak homogen', 'berlapis', 'lapisan', 'dua fase', 'endapan', 'homogen', 'pemanasan', 'aduk'], s: 'sampling',
     a: 'Homogenkan dulu dengan pengadukan dan/atau pemanasan bila memungkinkan. Bila tetap berlapis, ambil contoh setiap <b>minimal 30 cm</b> dari permukaan sampai dasar, dan setiap <b>minimal 10 cm</b> pada lapisan yang berbeda. Volume tiap pengambilan sama, semuanya dicampur menjadi satu contoh.' },
   { t: 'Sampling dari pipa atau flexitank', k: ['pipa', 'pipa penyalur', 'pemompaan', 'flexitank', 'flexibag', 'isotank', 'tangki mobil', 'horizontal'], s: 'sampling',
@@ -276,7 +276,7 @@ export function htmlAsisten() {
   </section>`;
 }
 
-export function pasangAsisten(root = document) {
+export function pasangAsisten(root = document, bukaBagian = () => {}) {
   const log = root.querySelector('#astLog');
   const saran = root.querySelector('#astSaran');
   const form = root.querySelector('#astForm');
@@ -361,7 +361,6 @@ export function pasangAsisten(root = document) {
     const a = ev.target.closest('[data-buka]');
     if (!a) return;
     ev.preventDefault();
-    const d = document.getElementById(`pd-${a.dataset.buka}`);
-    if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    bukaBagian(a.dataset.buka, { behavior: 'smooth' });
   });
 }

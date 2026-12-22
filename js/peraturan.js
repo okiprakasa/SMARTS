@@ -1,4 +1,4 @@
-// Peraturan & standar rujukan: tampil di Setelan › Info (lembar) dan Panduan bagian 8.
+// Peraturan & standar rujukan: tampil di Setelan › Info (lembar) dan Panduan.
 // Kalimatnya sengaja "rujukan", bukan "dasar hukum": SMARTS alat bantu pribadi, jadi tidak boleh terkesan disahkan atau dijamin sesuai.
 // `salinan` = berkas di folder peraturan/ repo ini, diunduh ke HP (dibuka langsung di aplikasi terpasang, penampil PDF Android tampil tanpa bilah dan pencarian).
 // `pdf` = naskah di situs resmi, dibuka di browser. `mb` = ukuran salinan dalam MB (dicek tests/index.html).

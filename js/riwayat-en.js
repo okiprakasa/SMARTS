@@ -1,6 +1,15 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.23.0': [
+    "New laptop layout: side menu, two-column Calculate with the result always in view, and Reports as a sortable table. Compact and Collapse all remain on phones.",
+    "Keyboard shortcuts on laptops: Alt + 1 to 4 to switch menus, Ctrl + S to save a sounding (Option and Command on Mac), and slash to search.",
+    "Phones: the open menu now shows its name, the background is warmer, small text is slightly larger, and switches follow Android or iPhone style.",
+    "Settings: a search box finds menus and settings across the app.",
+    "Calculate: the last density of the chosen tank is offered, so one tap is enough when the goods are the same.",
+    "Sign up: type the password only once, and official emails are set to a Dinas account automatically. The greeting that covered the screen is gone.",
+    "A one-question survey appears in Reports, at most once every 90 days, and can be skipped.",
+  ],
   '3.22.1': [
     "Feedback & Bug Report: senders receive a thank-you email as confirmation, at most once a day.",
     "Check Document Code: a Calculation Report opened from a BA Report now goes back to that BA Report first, also with the phone's Back button.",

@@ -93,7 +93,7 @@ await uji('Login: akun Dinas wajib email @kemenkeu.go.id', async () => {
   await pg.getByText('Dinas', { exact: true }).first().click();
   await pg.locator('main input[type=email]').fill('uji.coba@gmail.com');
   await pg.locator('main input[type=password]').nth(0).fill('Sandi#Uji2026');
-  await pg.locator('main input[type=password]').nth(1).fill('Sandi#Uji2026');
+  pastikan(await pg.locator('main input[type=password]').count() === 1, 'password masih diminta dua kali');
   await pg.locator('main input[type=checkbox]').last().check();
   await pg.locator('main form button[type=submit]').click();
   await pg.getByText('Akun Dinas harus memakai email @kemenkeu.go.id').waitFor();
@@ -665,6 +665,46 @@ await uji('Ganti bahasa ke English', async () => {
   await pg.locator('#tabbar button[data-tab=hitung]').click();
   await pg.locator('#btnRingkas').getByText('Compact').waitFor();
   await pg.evaluate(() => import('/js/bahasa.js').then((m) => m.setBahasa('id')));
+});
+
+await uji('Setelan: cari menu lalu langsung menuju letaknya', async () => {
+  await pg.locator('#tabbar button[data-tab=setelan]').click();
+  await pg.locator('#cariSetelan').fill('desimal');
+  await pg.locator('#hasilSetelan [data-i]').first().click();
+  pastikan(await pg.locator('#segDT').isVisible(), 'Pembulatan tidak terbuka dari pencarian');
+  await pg.locator('#cariSetelan').fill('meja ukur');
+  await pg.locator('#hasilSetelan [data-i]').first().click();
+  await pg.locator('#segData button.active', { hasText: 'Data Master' }).waitFor();
+});
+
+await uji('Laptop: menu samping, tabel, panel rincian, dan pintasan keyboard', async () => {
+  await pg.setViewportSize({ width: 1366, height: 768 });
+  await pg.reload();
+  await pg.locator('#btnSimpan').waitFor();
+  pastikan(await pg.locator('.kalk-hasil .resultbar').count() === 1, 'kotak hasil tidak di kolom kanan');
+  const nav = await pg.locator('#tabbar').boundingBox();
+  pastikan(nav.x === 0 && nav.height > 700, 'menu tidak di samping');
+  await pg.keyboard.press('Alt+2');
+  await pg.locator('#segData [data-t=sounding]').click();
+  await pg.locator('.dt-baris').first().waitFor();
+  const jumlah = await pg.locator('.dt-baris').count();
+  await pg.locator('[data-urut=massa]').click();
+  const kg = (await pg.locator('.dt-baris td:nth-child(6)').allInnerTexts()).map((x) => +x.replace(/\D/g, ''));
+  pastikan(kg.length === jumlah && kg.every((x, i) => !i || kg[i - 1] >= x), `massa tidak urut: ${kg}`);
+  await pg.locator('.dt-baris').first().click();
+  await pg.keyboard.press('ArrowDown');
+  const pilih = await pg.locator('.dt-baris[aria-selected=true] b').first().innerText();
+  pastikan((await pg.locator('.dt-panel h2').innerText()).includes(pilih), 'panel tidak mengikuti baris yang dipilih');
+  pastikan(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'halaman meluber ke samping');
+  await pg.locator('body').press('/');
+  pastikan(await pg.evaluate(() => document.activeElement.id === 'q'), 'tombol / tidak ke kotak cari');
+  await pg.keyboard.press('Alt+1');
+  await pg.locator('#f-t\\.0').waitFor();
+  await pg.locator('#f-t\\.0').fill('1234');
+  await pg.setViewportSize({ width: 390, height: 844 }); // jendela disempitkan: isian tetap, kotak hasil kembali ke bawah
+  await pg.waitForFunction(() => document.querySelector('.resultbar')?.parentElement === document.body);
+  pastikan(await pg.locator('#f-t\\.0').inputValue() === '1234', 'isian hilang saat jendela berubah');
+  await pg.locator('#f-t\\.0').fill('');
 });
 
 await uji('Tidak ada galat JavaScript selama alur utama', async () => {

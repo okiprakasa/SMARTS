@@ -118,6 +118,9 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh`, `pasangContoh` (daftar kosong), `bukaContohLaporan` (Panduan); PDF bertanda lewat opsi `contoh` di reports.js |
 | Tampilan ringkas Kalkulator (bawaan pengguna baru) | `aturRingkas`, `bukaButuhBantuan`; `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
 | Kartu & daftar Sounding / Laporan BA | app.js `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
+| Tampilan laptop (menu samping, dua kolom, pintasan keyboard) | css/laptop.css; app.js `laptop`, `tempatHasil`, `tulisNav`; tabel Laporan dan panel rincian di fitur-tabel.js `tulisTabel`, `KOLOM`. Elemen khusus laptop berkelas `khusus-laptop` |
+| Kotak cari di Setelan | fitur-setelan.js `TUJUAN` (tambah baris bila ada menu baru), `pasangCari` |
+| Survei satu pertanyaan | app.js `perluSurvei`; fitur-info.js `tawarkanSurvei` |
 | Rekap bulanan per tangki / perusahaan (tombol di Sounding dan Laporan BA) + Excel | fitur-rekap.js `bukaRekap(jenis)`, `JENIS`; Laporan BA: `rekapBulanan`, menurut `tglBaPfp`; Sounding: `rekapSounding`, massa sengaja tidak dijumlahkan |
 | Ekspor ke Excel (pilih data dan tanggal) | fitur-ekspor.js `bukaEkspor`, `lembarEkspor`; penulis .xlsx di xlsx.js `unduhExcel` |
 | Data Master (petugas, tangki, perusahaan, pengguna jasa) | fitur-master.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
@@ -179,8 +182,9 @@ index.html            kerangka aplikasi
 manifest.webmanifest  manifest PWA
 sw.js                 service worker (cache offline)
 css/app.css           tampilan (terang/gelap)
+css/laptop.css        tampilan laptop, 1024px ke atas
 js/app.js             antarmuka inti: kalkulator, daftar data, PDF, navigasi, pemuat fitur
-js/fitur-*.js         fitur yang dimuat saat dibuka: masuk (login/onboarding), akun, setelan, info, panduan, master, ba, rekap, ekspor, contoh
+js/fitur-*.js         fitur yang dimuat saat dibuka: masuk (login/onboarding), akun, setelan, info, panduan, master, ba, rekap, ekspor, contoh, tabel
 js/calc.js            perhitungan sounding
 js/util.js            pembulatan, format angka/tanggal, NIP/NPWP, terbilang
 js/reports.js         tata letak 3 dokumen PDF

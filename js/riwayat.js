@@ -5,6 +5,15 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.23.0', tgl: '2026-12-22', poin: [
+    "Tampilan laptop baru: menu di samping, Hitung dua kolom dengan hasil yang selalu terlihat, dan daftar Laporan berupa tabel yang bisa diurutkan. Fitur Ringkas dan Lipat semua tetap ada di HP.",
+    "Pintasan keyboard di laptop: Alt + 1 sampai 4 untuk pindah menu, Ctrl + S untuk menyimpan sounding (Option dan Command di Mac), dan garis miring untuk mencari.",
+    "HP: menu yang sedang dibuka kini bertulisan, warna latar lebih hangat, huruf kecil sedikit diperbesar, dan bentuk sakelar mengikuti Android atau iPhone.",
+    "Setelan: ada kotak cari untuk menemukan menu dan setelan di seluruh aplikasi.",
+    "Hitung: density terakhir tangki yang dipilih ditawarkan, sehingga cukup satu ketukan bila barangnya sama.",
+    "Daftar akun: password cukup diketik satu kali, dan email dinas otomatis dipilihkan sebagai akun Dinas. Sapaan yang menutupi layar dihapus.",
+    "Survei singkat satu pertanyaan muncul di Laporan, paling sering sekali dalam 90 hari dan boleh dilewati.",
+  ] },
   { v: '3.22.1', tgl: '2026-12-22', poin: [
     "Masukan & Lapor Bug: pengirim mendapat email terima kasih sebagai tanda terima, paling banyak satu kali sehari.",
     "Cek Kode Dokumen: Laporan Hitung yang dibuka dari Laporan BA kini kembali ke Laporan BA itu dulu, termasuk lewat tombol Kembali HP.",

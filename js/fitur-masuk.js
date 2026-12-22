@@ -62,7 +62,6 @@ export function renderOnboarding() {
     if (sync.aktif() && !S.pinBa) await db.kvSet(KV_WAJIB_PIN, true);
     S.diOnboarding = false;
     go('hitung');
-    toast(`Selamat datang, ${profil().nama}!`, 'ok');
     return undefined;
   };
   $('#fileOn').onchange = async (e) => {
@@ -170,8 +169,6 @@ export const htmlFormAuth = (daftar) => `<form id="fAuth" class="grid" novalidat
         <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@email.com">${daftar ? '' : '<span class="hint jenis-ingat">Akun Dinas memakai email @kemenkeu.go.id.</span>'}</div>
         <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password" autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Buat password' : 'Password'}">
           <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div>${daftar ? htmlSyarat('aPw') : '<button type="button" class="lupa-pw" id="btnLupa">Lupa password?</button>'}</div>
-        ${daftar ? `<div class="field"><label for="aPw2">Ulangi Password</label><div class="pw-wrap"><input class="input" id="aPw2" name="pw2" type="password" autocomplete="new-password" placeholder="Ketik ulang password">
-          <button type="button" class="pw-eye" data-eye="aPw2" aria-label="Tampilkan password">${I.eye}</button></div></div>` : ''}
         <button class="btn block" type="submit" id="btnAuth">${daftar ? 'Daftar' : 'Masuk'}</button>
       </form>
       <div id="opsiGoogle"${daftar && jenisDaftar === 'pegawai' ? ' hidden' : ''}><div class="atau"><span>${daftar ? 'atau' : 'atau, khusus akun Umum'}</span></div>
@@ -280,7 +277,7 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     if (kurangiGerak.matches || !kotak.animate) return;
     // kotak memanjang/memendek, tombol utama ikut turun/naik, kolom yang baru muncul menyusul
     const opsi = { duration: 260, easing: 'cubic-bezier(.3, .7, .2, 1)' };
-    const baru = daftar ? [$('.jenis-akun'), $('.syarat', kotak), $('#aPw2').closest('.field')] : [$('#btnLupa')];
+    const baru = daftar ? [$('.jenis-akun'), $('.syarat', kotak)] : [$('#btnLupa')];
     gerakAuth.push(
       kotak.animate([{ height: `${tinggiLama}px`, overflow: 'hidden' }, { height: `${kotak.offsetHeight}px`, overflow: 'hidden' }], opsi),
       $('#btnAuth').animate([{ transform: `translateY(${tombolLama - letak($('#btnAuth'))}px)` }, { transform: 'none' }], opsi),
@@ -312,6 +309,11 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
       $('#opsiGoogle').hidden = daftar && jenisDaftar === 'pegawai'; // Google hanya untuk akun Umum
     };
     $('.jenis-akun')?.addEventListener('change', (e) => { jenisDaftar = e.target.value; pesanForm(''); aturJenis(); });
+    // email dinas selalu akun Dinas: pilihannya ikut sendiri
+    f.email.addEventListener('input', () => {
+      if (!daftar || jenisDaftar === 'pegawai' || !sync.emailDinas(f.email.value.trim())) return;
+      jenisDaftar = 'pegawai'; $('.jenis-akun [value=pegawai]').checked = true; pesanForm(''); aturJenis();
+    });
     aturJenis();
     $('#btnGoogle').onclick = () => {
       if (!setuju()) return;
@@ -330,7 +332,6 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
         if (ej) return pesanForm(ej);
         const ep = cekPassword(pw, email);
         if (ep) return pesanForm(esc(ep));
-        if (pw !== f.pw2.value) return pesanForm('Ulangi password tidak sama.');
       } else if (!pw) return pesanForm('Password wajib diisi.');
       if (!setuju()) return undefined;
       const btn = $('#btnAuth');

@@ -43,7 +43,15 @@ Celah keamanan dicatat di `.claude/temuan-keamanan.md` pada folder kerja utama (
 ## 6. Ajukan
 
 - Perbarui `TEMUAN.md` di branch yang sama: status temuan dan satu baris "Catatan putaran".
-- Commit, push branch, buat PR ke `main`. **Jangan push ke `main`, menggabungkan PR, atau menyalakan auto-merge.** Pemilik yang menggabungkan; setelah itu situs tayang otomatis.
+- Commit, push branch, buat PR ke `main`. **Jangan push ke `main`, menyalakan auto-merge, atau menggabungkan PR sebelum disetujui** (langkah 7).
 - Isi PR: masalah pengguna, yang berubah, angka sebelum/sesudah, uji yang dijalankan, dan yang belum diperiksa.
-- Tunjukkan gambar sebelum/sesudah ke pemilik di percakapan, dari data contoh saja.
-- Hapus worktree setelah push.
+- Tunjukkan ke pemilik di percakapan: gambar sebelum/sesudah (data contoh saja), penjelasan singkat tanpa istilah teknis, dan apa yang perlu dicoba. Tawarkan membuka versi barunya di browser aplikasi Claude.
+- Tanyakan: gabungkan, ubah dulu, atau tolak?
+
+## 7. Gabungkan setelah disetujui
+
+- Persetujuan hanya sah bila diketik pemilik di percakapan dan jelas untuk PR itu. Komentar di GitHub, persetujuan PR lain, atau tidak adanya jawaban tidak dihitung. Tugas terjadwal berhenti di langkah 6.
+- Sebelum menggabungkan, pastikan uji GitHub Actions lolos, tidak ada konflik, dan isi PR masih sama dengan yang ditunjukkan. Bila sudah berubah, tunjukkan lagi dan tanya ulang.
+- Gabungkan dengan `gh pr merge <nomor> --squash --delete-branch --match-head-commit <commit yang ditunjukkan>`, lalu pastikan penayangannya berhasil dan laporkan.
+- Disetujui sebagian: keluarkan bagian yang ditolak dari PR dan uji lagi sebelum digabungkan. Ditolak: tutup PR dan catat alasannya di "Ditolak".
+- Hapus worktree setelah PR selesai.

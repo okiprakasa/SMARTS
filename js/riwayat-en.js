@@ -1,6 +1,15 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.25.0': [
+    "Number fix: after saving a Petroleum sounding, the next entry stays Petroleum. Before, it went back to General goods with the 15 °C density, so the result could be wrong. Recheck soundings made since version 3.24.0.",
+    "Old entries no longer carry over: VCF and BSW are cleared when you copy a sounding, reference height and free water when you change tanks. Numbers like 12.345 in Draft Survey are now held until they are written clearly.",
+    "Calculate on phones: Checklist, Draft Survey, and Try Sample Data are now fully visible. Warning text is darker so it can be read in sunlight.",
+    "Reports open faster with hundreds of records: more cards appear as you scroll.",
+    "The Assistant can answer about ullage, water at the tank bottom, petroleum, and draft surveys. The Draft Survey form now explains its terms.",
+    "Before you sign out, SMARTS warns you if any draft surveys would be lost. Delete All Data now also deletes draft surveys.",
+    "The background is back to the bluish color used before version 3.23.0.",
+  ],
   '3.24.1': [
     "Lighter first screen: rarely used parts load afterwards. The look and the way it works have not changed.",
   ],

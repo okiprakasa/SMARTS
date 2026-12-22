@@ -19,7 +19,7 @@ export function renderOnboarding() {
   $('#tabbar').classList.add('hidden');
   setTopbar('Selamat datang', '');
   main().innerHTML = `
-    <div class="welcome"><img src="icons/icon-192.png" alt="">${sync.aktif() && S.pinBa ? '<span class="langkah-ke">Langkah 2 dari 2</span>' : ''}<h2>Selamat Datang</h2>
+    <div class="welcome"><img src="icons/logo.svg" alt="">${sync.aktif() && S.pinBa ? '<span class="langkah-ke">Langkah 2 dari 2</span>' : ''}<h2>Selamat Datang</h2>
       <p>Hitung muatan barang curah dari hasil sounding tangki dan terbitkan Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh, juga tanpa internet.</p></div>
     <div class="card" style="margin-top:16px">
       <div class="card-title"><h2>Data Petugas (Profil Anda)</h2></div>
@@ -91,7 +91,7 @@ export function renderSetujuUlang() {
   sembunyikanNavigasi();
   setTopbar('Ketentuan & Kebijakan', '');
   main().innerHTML = `
-    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Ketentuan Diperbarui</h2>
+    <div class="welcome"><img src="icons/logo.svg" alt=""><h2>Ketentuan Diperbarui</h2>
       <p>Ketentuan Penggunaan, Kebijakan Privasi, dan Disclaimer diperbarui. Baca dan setujui untuk melanjutkan. Data Anda tidak berubah.</p></div>
     <div class="card auth grid" style="margin-top:16px">${htmlSetuju(false)}
       <button class="btn block" id="btnSetuju" disabled>Lanjutkan</button>
@@ -225,7 +225,7 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     <select id="pilihBahasa" aria-label="Bahasa / Language">${BAHASA.map(([v, l]) => `<option value="${v}" lang="${v}"${bahasa() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`, { tema: false });
   $('#title').innerHTML = 'Sounding Mobile Apps<br>Report &amp; Sampling'; // dua baris tetap, tidak patah sembarang
   main().innerHTML = `
-    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
+    <div class="welcome"><img src="icons/logo.svg" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
       <div class="login-fitur"><span>${I.awanCek}Tersimpan di cloud</span><span>${I.luring}Bisa dipakai offline</span></div></div>
     <div class="card auth">
       <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
@@ -366,7 +366,7 @@ export function renderVerifikasi(user) {
   sembunyikanNavigasi();
   setTopbar('Verifikasi email', '');
   main().innerHTML = `
-    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2>Verifikasi Email</h2>
+    <div class="welcome"><img src="icons/logo.svg" alt=""><h2>Verifikasi Email</h2>
       <p>Masukkan kode 6 angka yang kami kirim ke <b>${esc(user.email)}</b>.</p></div>
     <div class="card auth">
       <div id="authMsg"></div>
@@ -414,7 +414,7 @@ export function renderDitolak(sebab) {
   sembunyikanNavigasi();
   setTopbar('Akses ditolak server', '');
   main().innerHTML = `
-    <div class="welcome"><img src="icons/icon-192.png" alt=""><h2 id="dtJudul">Memeriksa Akses…</h2>
+    <div class="welcome"><img src="icons/logo.svg" alt=""><h2 id="dtJudul">Memeriksa Akses…</h2>
       <p id="dtTeks">Akun <b>${esc(S.akun?.email || '')}</b> ditolak saat mengakses database. Sedang mencari penyebabnya…</p></div>
     <div class="card auth grid">
       <div id="dtDetail"></div>

@@ -693,8 +693,41 @@ await uji('Hitung: ullage, air bebas, minyak bumi, dan koreksi trim dari tabel',
   for (const [k, v] of Object.entries({ depan: '5', belakang: '6,5', t1: '1', k1: '-10', t2: '2', k2: '-20' })) await lembar(pg).locator(`[data-tr=${k}]`).fill(v);
   await lembar(pg).locator('#trPakai').click();
   pastikan(await pg.locator('#f-koreksiTrim').inputValue() === '-15', 'koreksi trim tidak terisi');
+  await pg.locator('#btnTrimTabel').click();
+  pastikan(await lembar(pg).locator('#trLuar').isHidden(), 'trim di antara kolom diperingatkan');
+  await lembar(pg).locator('[data-tr=t2]').fill('1,2');
+  await lembar(pg).locator('#trLuar').waitFor();
+  await lembar(pg).locator('[data-close]').first().click();
   // kembali seperti semula untuk uji berikutnya
   for (const s of ['#segUkur [data-v=tinggi]', '#segCairan [data-v=umum]', '#segObjek [data-o=darat]']) await pg.locator(s).click();
+});
+
+await uji('Isian tidak terbawa keliru: sesudah menyimpan minyak bumi, menyalin, dan berganti tangki', async () => {
+  const jam = await pg.evaluate(() => Date.now());
+  const isi = async (o) => { for (const [k, v] of Object.entries(o)) await pg.fill(`[id="f-${k}"]`, v); };
+  const calc = () => pg.evaluate(() => structuredClone(window.__app.S.calc));
+  await pg.evaluate(async () => { const { db, loadAll, S, go } = window.__app; for (const n of ['A', 'B']) await db.put('tangki', { id: `uji${n}`, nomor: `UJI-${n}`, perusahaanId: S.perusahaan[0].id, lokasi: 'Uji', suhuKalibrasi: '28', tinggiMeja: '0', muai: '0,0000348', metode: 'interpolasi' }); await loadAll(); await go('data'); await go('hitung'); });
+  await pg.selectOption('#selTangki', 'ujiA');
+  await pg.locator('#segUkur [data-v=ullage]').click();
+  await pg.locator('#segCairan [data-v=minyak]').click();
+  await isi({ ullageAcuan: '15000', 't.0': '13000', 't.1': '13000', 't.2': '13000', 's.0': '35', 's.1': '35', 's.2': '35', v1: '100000', v2: '100500', density: '0,85', vcf: '0,9835', bsw: '0,5' });
+  await pg.locator('#btnSimpan:not([disabled])').click();
+  await lembar(pg).locator('.btn[data-ok], .btn[type=submit], .foot .btn:last-child, .sheet-foot .btn:last-child').last().click();
+  await pg.waitForFunction((t) => window.__app.S.sounding.some((s) => s.input.vcf && s.noTangki === 'UJI-A') && !window.__app.S.calc.t[0], jam);
+  let c = await calc();
+  pastikan(c.cairan === 'minyak' && c.density === '0,85' && c.ukur === 'ullage' && c.ullageAcuan === '15000', `dasar hitung tidak terbawa: ${JSON.stringify(c)}`);
+  pastikan(!c.vcf && !c.bsw && !c.airBebas, 'VCF, BSW, atau air bebas lama terbawa');
+  await pg.evaluate(() => { document.querySelectorAll('#sheet-root [data-close]').forEach((x) => x.click()); });
+  await pg.selectOption('#selTangki', 'ujiB');
+  c = await calc();
+  pastikan(c.tangkiId === 'ujiB' && !c.ullageAcuan, 'tinggi acuan tangki lama terbawa');
+  const id = await pg.evaluate(() => window.__app.S.sounding.find((s) => s.input.vcf && s.noTangki === 'UJI-A').id);
+  await pg.evaluate(() => { const { S, go } = window.__app; S.dataTab = 'sounding'; S.q = ''; return go('data'); });
+  await pg.locator(`#list [data-a=dupS][data-id="${id}"]`).click();
+  c = await calc();
+  pastikan(c.cairan === 'minyak' && !c.vcf && !c.bsw, 'VCF atau BSW lama tersalin');
+  await pg.evaluate(async (x) => { const { db, loadAll, S, go } = window.__app; await db.del('sounding', x); for (const n of ['A', 'B']) await db.del('tangki', `uji${n}`); await loadAll(); Object.assign(S.calc, { tangkiId: '', noTangki: '' }); await go('data'); await go('hitung'); }, id);
+  for (const s of ['#segUkur [data-v=tinggi]', '#segCairan [data-v=umum]']) await pg.locator(s).click();
 });
 
 await uji('Draft survey: isi, hitung, simpan, cetak PDF, dan ikut cadangan', async () => {
@@ -710,6 +743,12 @@ await uji('Draft survey: isi, hitung, simpan, cetak PDF, dan ikut cadangan', asy
     for (const [x, v] of Object.entries({ ...k, disp })) await f.locator(`#ds-${g}-${x}`).fill(v);
   }
   pastikan((await f.locator('.ds-besar').innerText()).includes('29.853,658'), await f.locator('.ds-besar').innerText());
+  // titik ribuan: hasil ditahan dan tidak bisa disimpan
+  await f.locator('#ds-akhir-ballast').fill('1.250');
+  pastikan((await f.locator('.ds-besar').innerText()).trim() === '–', 'angka bertitik ribuan tetap dihitung');
+  await f.locator('#dsSimpan').click();
+  pastikan(await f.locator('#dsSimpan').isVisible(), 'angka bertitik ribuan tersimpan');
+  await f.locator('#ds-akhir-ballast').fill('1000');
   await f.locator('#dsSimpan').click();
   await lembar(pg).locator('.ds-item', { hasText: 'MV Uji Draft' }).waitFor();
   const cad = await pg.evaluate(() => import('/js/fitur-setelan.js').then((m) => m.buatCadangan()).then((c) => JSON.stringify(c)));
@@ -717,6 +756,46 @@ await uji('Draft survey: isi, hitung, simpan, cetak PDF, dan ikut cadangan', asy
   const pdf = await pg.evaluate(async () => { const { db } = await import('/js/db.js'); const m = await import('/js/fitur-draft.js'); const b = (await m.pdfDraft((await db.kvGet('draftSurvey'))[0])).output(); const s = new TextDecoder('latin1').decode(b instanceof Uint8Array ? b : new Uint8Array(await b.arrayBuffer())); return [s.slice(0, 5), s.length]; });
   pastikan(pdf[0] === '%PDF-' && pdf[1] > 2000, `PDF rusak: ${pdf}`);
   await lembar(pg).locator('[data-close]').first().click();
+});
+
+await uji('Laporan dengan banyak data: digambar bertahap, lengkap saat digulir, dan tidak kembali ke awal saat digambar ulang', async () => {
+  await pg.evaluate(async () => {
+    const { db, loadAll, S, go } = window.__app;
+    const s = S.sounding.find((x) => x.input.objek !== 'kapal');
+    for (let i = 0; i < 100; i++) await db.putLokal('sounding', { ...s, id: `banyak${i}`, noTangki: `BANYAK-${i}`, waktu: '2020-01-01T08:00' });
+    await loadAll(); S.dataTab = 'sounding'; S.q = 'BANYAK'; await go('data');
+  });
+  const kartu = pg.locator('#list > .item');
+  pastikan(await kartu.count() < 100, 'semua kartu digambar sekaligus');
+  await pg.waitForFunction(() => { window.scrollTo(0, document.body.scrollHeight); return document.querySelectorAll('#list > .item').length === 100; });
+  pastikan(await pg.locator('.ujung-daftar').count() === 0, 'penanda ujung tertinggal');
+  await pg.locator('#q').evaluate((e) => e.dispatchEvent(new Event('input', { bubbles: true })));
+  pastikan(await kartu.count() === 100, 'daftar menciut saat digambar ulang');
+  await pg.evaluate(async () => { const { db, loadAll, S, go } = window.__app; for (let i = 0; i < 100; i++) await db.delLokal('sounding', `banyak${i}`); await loadAll(); S.q = ''; await go('data'); });
+});
+
+await uji('Data berisi tanda HTML tampil sebagai teks di daftar, tabel laptop, dan draft survey', async () => {
+  const X = '<b class=sisip>x</b>';
+  await pg.evaluate(async (t) => {
+    const { db, loadAll, S, go } = window.__app;
+    const s = S.sounding.find((x) => x.input.objek !== 'kapal');
+    await db.put('sounding', { ...s, id: 'sisip', noTangki: t, lokasi: t, catatan: t, perusahaan: { ...s.perusahaan, nama: t, alamat: t }, pegawai: { ...s.pegawai, nama: t }, penggunaJasa: { nama: t, jabatan: t } });
+    await db.kvSet('draftSurvey', [{ id: 'd', namaKapal: t, barang: t, lokasi: t, arah: 'muat', kapal: { lbp: t }, awal: { waktu: t, disp: t }, akhir: { waktu: t }, dibuat: 1 }]);
+    await loadAll(); await go('data');
+  }, X);
+  const bersih = async (di) => { await pg.getByText(X).first().waitFor(); pastikan(!(await pg.locator('.sisip').count()), `markup dari data dijalankan di ${di}`); };
+  await bersih('daftar');
+  await pg.setViewportSize({ width: 1366, height: 768 });
+  await pg.locator('.dt-baris[data-id=sisip]').click();
+  await bersih('tabel laptop');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+  await pg.locator('#btnDraft').click();
+  await bersih('daftar draft survey');
+  await lembar(pg).locator('[data-buka]').click();
+  pastikan(!(await pg.locator('.sisip').count()), 'markup dari data dijalankan di formulir draft survey');
+  await lembar(pg).locator('[data-close]').first().click();
+  await pg.evaluate(async () => { const { db, loadAll } = window.__app; await db.del('sounding', 'sisip'); await db.kvDel('draftSurvey'); localStorage.removeItem('drafSurvei'); await loadAll(); });
 });
 
 await uji('Laptop: menu samping, tabel, panel rincian, dan pintasan keyboard', async () => {

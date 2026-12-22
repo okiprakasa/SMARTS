@@ -121,7 +121,7 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Gaya (CSS) | css/app.css dimuat di awal; css/data.css (lembar dan layar fitur-*.js), css/panduan.css, dan css/lihat.css (Cek Kode) dimuat saat dibutuhkan lewat app.js `gaya`, `GAYA`. Kelas yang juga dipakai layar awal taruh di app.css |
 | Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh`, `pasangContoh` (daftar kosong), `bukaContohLaporan` (Panduan); PDF bertanda lewat opsi `contoh` di reports.js |
 | Tampilan ringkas Kalkulator (bawaan pengguna baru) | app.js `aturRingkas`; fitur-periksa.js `bukaButuhBantuan`; `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
-| Kartu & daftar Sounding / Laporan BA | app.js `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
+| Kartu & daftar Sounding / Laporan BA | app.js `kartuBertahap` (40 kartu sekali gambar), `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
 | Tampilan laptop (menu samping, dua kolom, pintasan keyboard) | css/laptop.css; app.js `laptop`, `tempatHasil`, `tulisNav`; tabel Laporan dan panel rincian di fitur-tabel.js `tulisTabel`, `KOLOM`. Elemen khusus laptop berkelas `khusus-laptop` |
 | Kotak cari di Setelan | fitur-setelan.js `TUJUAN` (tambah baris bila ada menu baru), `pasangCari` |
 | Survei satu pertanyaan | app.js `perluSurvei`; fitur-info.js `tawarkanSurvei` |

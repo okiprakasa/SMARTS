@@ -170,6 +170,8 @@ async function simpanSounding(simpanTangki) {
   // pertahankan data tangki & pengguna jasa untuk sounding berikutnya (mis. sounding akhir)
   S.calc = newCalc({
     metode: c.metode, suhuKalibrasi: c.suhuKalibrasi, tinggiMeja: c.tinggiMeja, muai: c.muai, density: c.density, densAsal: c.densAsal, rhoLab: c.rhoLab, suhuLab: c.suhuLab, koefDens: c.koefDens,
+    // tanpa ini density 15 °C terbaca sebagai density suhu cairan; VCF, BSW, dan air bebas diisi lagi karena berubah tiap pengukuran
+    cairan: c.cairan, udara: c.udara, ukur: c.ukur, ullageAcuan: c.ullageAcuan,
     ...(kapal ? { objek: 'kapal', namaKapal: c.namaKapal, isiTangki: c.isiTangki } : { tangkiId: c.tangkiId, noTangki: c.noTangki }),
     lokasi: c.lokasi, tz: c.tz, pegawaiId: c.pegawaiId, penggunaJasaId: c.penggunaJasaId,
   });

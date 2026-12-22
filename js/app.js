@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.21.1';
+export const APP_VERSION = '3.22.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -48,6 +48,7 @@ export function bukaPanduan(...a) { return fitur('panduan').then((m) => m.bukaPa
 export function renderSetelan(...a) { return fitur('setelan').then((m) => { if (S.tab === 'setelan') m.renderSetelan(...a); }); }
 export function bukaMasukan(...a) { return fitur('info').then((m) => m.bukaMasukan(...a)); }
 export function bukaContohLaporan(...a) { return fitur('contoh').then((m) => m.bukaContohLaporan(...a)); }
+export function bukaEkspor(...a) { return fitur('ekspor').then((m) => m.bukaEkspor(...a)); }
 export function bukaRekap(...a) { return fitur('rekap').then((m) => m.bukaRekap(...a)); }
 export function bukaRiwayat(...a) { return fitur('info').then((m) => m.bukaRiwayat(...a)); }
 
@@ -1626,8 +1627,8 @@ function renderIsiData() {
   $('#isiData').innerHTML = `
     ${draf?.lap ? `<div class="alert info draf-bar" style="margin:0 0 12px">${I.info}<span style="flex:1">Ada Laporan BA yang belum selesai diisi${draf.lap.noBaPfp ? ` (<b>${esc(draf.lap.noBaPfp)}</b>)` : ''}, terakhir diubah ${esc(new Date(draf.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}.</span>
       <button class="btn sm" id="btnDrafLanjut">Lanjutkan</button><button class="btn sm ghost" id="btnDrafBuang">Buang</button></div>` : ''}
-    <div class="cari-rekap"><input class="input search" id="q" type="search" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="${isS ? 'Cari tangki, nomor BA, kode cek…' : 'Cari BA atau tangki…'}" value="${esc(S.q)}">
-      ${!isS && S.laporan.length ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button>` : ''}</div>
+    <div class="cari-rekap"><input class="input search" id="q" type="search" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="${isS ? 'Cari tangki atau kode…' : 'Cari BA atau tangki…'}" value="${esc(S.q)}">
+      ${(isS ? S.sounding : S.laporan).length ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button>` : ''}</div>
     ${(isS ? S.sounding : S.laporan).length ? htmlSaringTgl() : ''}
     <div id="list"></div>`;
   pasangSaringTgl();
@@ -1636,7 +1637,7 @@ function renderIsiData() {
     if (!(await confirmBox('Buang isian Laporan BA yang belum disimpan?', { ok: 'Buang', danger: true }))) return;
     buangDrafLap(); renderData();
   });
-  $('#btnRekap')?.addEventListener('click', () => bukaRekap());
+  $('#btnRekap')?.addEventListener('click', () => bukaRekap(S.dataTab));
   $('#q').oninput = (e) => { S.q = e.target.value; renderList(); };
   renderList();
   tandaiTunda();
@@ -1701,16 +1702,17 @@ export function ukurSounding(s) {
 }
 const cariKode = (v) => (v?.kode ? [kodeTampil(v.kode), v.kode] : []);
 
-/** Belum ada data: contoh laporan jadi tampil di bawah keterangannya (js/fitur-contoh.js), sampai disembunyikan atau ada data asli. */
+/** Belum ada data: contoh laporan jadi tampil di bawah keterangannya (js/fitur-contoh.js), sampai disembunyikan atau ada data asli.
+ *  Setelah disembunyikan, tinggal tombol pembukanya. */
 function sisipContoh(el) {
-  if (umum() || S.settings.contohTutup || S.q.trim()) return;
+  if (umum() || S.q.trim()) return;
   const slot = document.createElement('div');
   el.append(slot);
-  fitur('contoh').then((m) => { if (slot.isConnected) m.pasangContoh(slot, S.dataTab); }).catch((e) => console.warn('contoh', e));
+  fitur('contoh').then((m) => { if (slot.isConnected) (S.settings.contohTutup ? m.pasangTombolContoh : m.pasangContoh)(slot, S.dataTab); }).catch((e) => console.warn('contoh', e));
 }
 // ------------------------------------------------------------------ saringan tanggal (Sounding & Laporan BA)
-const SARING = [['semua', 'Semua'], ['hari', 'Hari ini'], ['pekan', '7 hari'], ['bulan', 'Bulan ini'], ['rentang', 'Tanggal']];
-const dalamTgl = (iso, [dari, sampai]) => { const t = String(iso || '').slice(0, 10); return (!dari || t >= dari) && (!sampai || t <= sampai); };
+export const SARING = [['semua', 'Semua'], ['hari', 'Hari ini'], ['pekan', '7 hari'], ['bulan', 'Bulan ini'], ['rentang', 'Tanggal']];
+export const dalamTgl = (iso, [dari, sampai]) => { const t = String(iso || '').slice(0, 10); return (!dari || t >= dari) && (!sampai || t <= sampai); };
 const htmlSaringTgl = () => `<div class="saring" id="saringTgl"><div class="saring-pil" role="group" aria-label="Saring menurut tanggal">
     ${SARING.map(([v, l]) => `<button type="button" class="chip" data-saring="${v}" aria-pressed="${S.saring.mode === v}">${v === 'rentang' ? I.kalender : ''}${l}</button>`).join('')}</div>
   <div class="saring-rentang${S.saring.mode === 'rentang' ? '' : ' hidden'}"><div class="field"><label for="tglDari">Dari</label><input class="input" type="date" id="tglDari" value="${esc(S.saring.dari)}"></div>

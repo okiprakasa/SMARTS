@@ -2,7 +2,7 @@
 import { fmt } from './util.js';
 import { svgTangki } from './viz.js';
 import { htmlAsisten } from './asisten.js';
-import { htmlPeraturan } from './peraturan.js';
+import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 
 const sec = (id, judul, isi) =>
   `<details class="acc" id="pd-${id}"><summary>${judul}</summary><div class="acc-body">${isi}</div></details>`;
@@ -388,6 +388,7 @@ export function titikSampling(h) {
 }
 
 export function pasangPanduan(root = document) {
+  pasangPeraturan(root);
   pasangSimulasi(root);
   const inp = root.querySelector('#sampH');
   const out = root.querySelector('#sampOut');

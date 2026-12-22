@@ -1,6 +1,15 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.22.0': [
+    "Reference Regulations: there is now a search box for the number, title, purpose and status of each regulation.",
+    "Sounding: there is now a Recap button, as in BA Reports. It shows the number of soundings and the latest result of each tank per month, and can be exported to Excel.",
+    "Export to Excel in Settings: choose the data you need (Soundings, BA Reports, BA Tank Details) and the dates. If you choose nothing, all data is included.",
+    "SMARTS Assistant: the conversation now scrolls inside its own box, and earlier questions stay visible without tapping a button.",
+    "Delete Account: there is now a Download Data Backup button, and the reference email no longer looks like an input field.",
+    "Empty Sounding and BA Report lists now say that sample reports are in the Guide menu. If the samples are hidden, a button opens them again.",
+    "Feedback & Bug Report: once sent, a message confirms that your feedback reached the developer's email.",
+  ],
   '3.21.1': [
     "Calculator: Calculation Details now shows the numbers behind each result, as on the Check Document Code page. Calculation and Rounding Details open by tapping their titles, like Steps 1–4.",
     "Sample data: the Save button is hidden, because sample data cannot be saved.",

@@ -90,3 +90,11 @@ export function buatXlsx(daftar) {
     ...daftar.map((d, i) => f(`xl/worksheets/sheet${i + 1}.xml`, lembar(d))),
   ]);
 }
+
+/** Buat lalu unduh file .xlsx. */
+export function unduhExcel(daftar, nama) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buatXlsx(daftar)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  a.download = nama; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}

@@ -86,10 +86,35 @@ const unduh = (p) => `<a class="btn sm" href="peraturan/${esc(p.salinan)}" downl
 /** Warna status mengikuti kata awalnya: berlaku, dicabut sebagian, atau belum ditemukan. */
 const kelasStatus = (st) => (/^Berlaku/.test(st) ? 'ya' : 'awas');
 
+const kataCari = (s) => String(s).toLowerCase().replace(/(\d)(?=\p{L})|(\p{L})(?=\d)/gu, '$& ').split(/[^\p{L}\p{N}]+/u).map((x) => x.replace(/^0+(?=\d)/, '')).filter(Boolean);
+/** Tiap kata harus menjadi awal salah satu kata peraturan; "per08", "PER-8", dan "per 8" dianggap sama. Teks Cina tidak berspasi, jadi cukup termuat. */
+export function cocokPeraturan(q, teks) {
+  const ada = kataCari(teks);
+  return kataCari(q).every((k) => ada.some((x) => x.startsWith(k) || (/\p{Script=Han}/u.test(k) && x.includes(k))));
+}
+/** Hidupkan kotak carinya. Teks layar (bahasa aktif) dan teks Indonesia sama-sama bisa dicari. */
+export function pasangPeraturan(root) {
+  const cari = root.querySelector('.per-cari');
+  if (!cari) return;
+  const daftar = [...root.querySelectorAll('.per-daftar .per')];
+  cari.oninput = () => {
+    let n = 0;
+    for (const el of daftar) {
+      const p = PERATURAN[+el.dataset.i];
+      const layar = [...el.querySelectorAll('.per-status, .per-guna')].map((x) => x.textContent).join(' ');
+      el.hidden = !cocokPeraturan(cari.value, `${p.no} ${p.judul} ${p.guna} ${p.status} ${layar}`);
+      if (!el.hidden) n++;
+    }
+    root.querySelector('.per-kosong').hidden = n > 0;
+  };
+}
+
 export const htmlPeraturan = () => `
   <div class="per-catatan"><b>Rujukan, bukan jaminan</b>
     <p>SMARTS disusun dengan merujuk peraturan di bawah, tetapi tidak disahkan, diuji, atau dijamin sesuai dengannya. Bila ada perbedaan, ikuti naskah resmi dan petunjuk kantor Anda.</p></div>
-  <div class="per-daftar">${PERATURAN.map((p) => `<article class="per">
+  <input class="input search per-cari" type="search" aria-label="Cari nomor, judul, atau kegunaan peraturan" placeholder="Cari nomor, judul, atau kegunaan…">
+  <p class="muted per-kosong" role="status" hidden>Tidak ada hasil pencarian.</p>
+  <div class="per-daftar">${PERATURAN.map((p, i) => `<article class="per" data-i="${i}">
       <div data-tetap><h4>${esc(p.no)}</h4><p>${esc(p.judul)}</p></div>
       <p class="per-status ${kelasStatus(p.status)}">${esc(p.status)}</p>
       <p class="per-guna">${esc(p.guna)}</p>
@@ -99,7 +124,7 @@ export const htmlPeraturan = () => `
   <ul class="tiny muted per-kaki">
     <li><b>Unduh PDF</b> menyimpan salinan ke HP. Salinan ini bisa tertinggal dari naskah terbaru, jadi cek statusnya di sumbernya.</li>
     <li><b>Naskah resmi</b> membuka situs penerbitnya di browser.</li>
-    <li>Ingin mencari kata? Unduh dulu, lalu buka di aplikasi PDF. Beberapa naskah berupa hasil pindai, sehingga katanya tidak bisa dicari.</li>
+    <li>Ingin mencari kata di dalam isi peraturan? Unduh dulu, lalu buka di aplikasi PDF. Beberapa naskah berupa hasil pindai, sehingga katanya tidak bisa dicari.</li>
   </ul>
   <p class="tiny muted">Status diperiksa pada ${DIPERIKSA} dan dapat berubah sesudahnya. Membuka tautan memerlukan internet.</p>
   <h4 class="pd-sub">Standar teknis</h4>

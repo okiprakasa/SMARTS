@@ -246,6 +246,10 @@ await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak
   await pg.locator('#segData button', { hasText: 'Sounding' }).click();
   await pg.locator('[data-tutup-contoh]').click();
   pastikan(await pg.locator('.item-contoh').count() === 0, 'contoh tidak bisa disembunyikan');
+  await foto(pg, 'contoh-tombol');
+  await pg.locator('.contoh-buka button').click();
+  await lembar(pg).locator('.item-contoh').nth(5).waitFor();
+  await lembar(pg).locator('[data-close]').first().click();
   await pg.locator('#tabbar button[data-tab=panduan]').click();
   await pg.locator('#btnContohLaporan').click();
   await lembar(pg).locator('.item-contoh').nth(5).waitFor();
@@ -479,6 +483,95 @@ await uji('Rekap bulanan: hitungan, tampilan, dan ekspor Excel', async () => {
   if (process.env.SIMPAN_LAYAR) await unduhan.saveAs(`${process.env.SIMPAN_LAYAR}/rekap.xlsx`);
   await lembar(pg).locator('[data-close]').first().click();
   await foto(pg, 'daftar-ba');
+});
+
+await uji('Rekap Sounding: hasil terakhir per tangki, tanpa menjumlahkan massa', async () => {
+  const salah = await pg.evaluate(async () => {
+    const { rekapSounding } = await import('/js/fitur-rekap.js');
+    const s = (noTangki, nama, waktu, mt, namaKapal) => ({ noTangki, perusahaan: { nama }, waktu, hasil: { massaMT: mt }, namaKapal });
+    const d = [s('T1', 'PT A', '2026-11-02T14:00', 3), s('t1 ', 'pt  a', '2026-11-01T08:00', 9), s('T1', 'PT B', '2026-11-03T08:00', 5), s('WBT', '', '2026-11-04T08:00', 7, 'MT X'), s('T1', 'PT A', '2026-12-01T08:00', 99)];
+    const r = (m) => { const x = rekapSounding(d, '2026-11', m); return JSON.stringify([x.n, x.jumlahTangki, x.baris.map((b) => [b.pemilik, b.tangki, b.n, b.jumlahTangki, b.akhir.hasil.massaMT])]); };
+    return r('tangki') === '[4,3,[["MT X","WBT",1,1,7],["PT A","T1",2,1,3],["PT B","T1",1,1,5]]]' ? '' : r('tangki');
+  });
+  pastikan(!salah, salah);
+  await pg.locator('#segData button', { hasText: 'Sounding' }).click();
+  await pg.locator('#btnRekap').click();
+  const isi = lembar(pg).locator('#isiRekap');
+  await isi.getByText('Tangki R17-A').waitFor();
+  pastikan((await isi.locator('.rekap-total').innerText()).includes('3 sounding'), 'jumlah sounding di rekap salah');
+  await foto(pg, 'rekap-sounding');
+  await lembar(pg).locator('[data-m=perusahaan]').click();
+  await isi.getByText('MT Uji Coba').waitFor();
+  const [f] = await Promise.all([pg.waitForEvent('download'), lembar(pg).locator('#btnRekapXlsx').click()]);
+  pastikan(/^SMARTS Rekap Sounding \d{4}-\d{2}\.xlsx$/.test(f.suggestedFilename()), f.suggestedFilename());
+  await lembar(pg).locator('[data-close]').first().click();
+});
+
+await uji('Ekspor Excel: hanya data dan tanggal yang dipilih', async () => {
+  await pg.locator('#tabbar button[data-tab=setelan]').click();
+  await pg.evaluate(() => import('/js/app.js').then((m) => m.bukaEkspor()));
+  const s = lembar(pg);
+  const ringkas = () => s.locator('#eksRingkas').innerText();
+  await s.locator('#eksRingkas b').nth(2).waitFor();
+  pastikan(/3 baris[^]*1 baris[^]*1 baris/.test(await ringkas()), `bawaan bukan semua data: ${await ringkas()}`);
+  await foto(pg, 'ekspor');
+  for (const k of ['sounding', 'rincian']) await s.locator(`#eks-${k}`).evaluate((e) => e.click());
+  const [f] = await Promise.all([pg.waitForEvent('download'), s.locator('#eksKirim').click()]);
+  const teks = (await readFile(await f.path())).toString('utf8');
+  pastikan(teks.includes('name="Laporan BA"') && !teks.includes('name="Sounding"') && !teks.includes('name="Rincian'), 'lembar yang tidak dipilih ikut diekspor');
+  await pg.evaluate(() => import('/js/app.js').then((m) => m.bukaEkspor()));
+  await lembar(pg).locator('[data-saring=rentang]').click();
+  await lembar(pg).locator('#eksSampai').fill('2020-01-01');
+  await lembar(pg).locator('#eksSampai').dispatchEvent('change');
+  pastikan(await lembar(pg).locator('#eksKirim').isDisabled(), 'bisa mengekspor tanpa data');
+  await lembar(pg).locator('[data-close]').first().click();
+});
+
+await uji('Asisten: percakapan digulir di kotaknya, pertanyaan lama tetap ada, halaman tetap bisa digulir', async () => {
+  await pg.locator('#tabbar button[data-tab=panduan]').click();
+  for (const t of ['cara pakai aplikasi', 'cadangan data', 'nomor BA', 'akun umum']) {
+    const n = await pg.locator('.ast-msg.bot:not(.ketik)').count();
+    await pg.locator('#astIn').fill(t);
+    await pg.keyboard.press('Enter');
+    await pg.waitForFunction((x) => document.querySelectorAll('.ast-msg.bot:not(.ketik)').length > x, n);
+  }
+  await pg.waitForTimeout(900);
+  await foto(pg, 'asisten');
+  const h = await pg.evaluate(() => { const l = document.querySelector('#astLog'); const u = [...l.querySelectorAll('.ast-msg.user')]; return { user: u.filter((x) => x.checkVisibility()).length, gulir: l.scrollHeight > l.clientHeight + 50, atas: l.scrollTop, jarak: u.at(-1).getBoundingClientRect().top - l.getBoundingClientRect().top, tinggi: l.clientHeight }; });
+  pastikan(h.user === 4 && h.gulir && h.atas > 0 && h.jarak >= 0 && h.jarak < h.tinggi, JSON.stringify(h));
+  await pg.locator('#astLog').hover();
+  const y = await pg.evaluate(() => scrollY);
+  for (let i = 0; i < 14; i++) { await pg.mouse.wheel(0, -500); await pg.waitForTimeout(120); }
+  pastikan(await pg.evaluate(() => scrollY) < y, 'halaman tersangkut di kotak Asisten');
+});
+
+await uji('Peraturan Rujukan: kotak cari', async () => {
+  await pg.evaluate(() => import('/js/panduan.js').then((m) => m.bukaBagian('hukum')));
+  const cari = pg.locator('.per-cari');
+  await cari.fill('per 08 2020');
+  const no = () => pg.locator('.per-daftar .per:visible h4').allInnerTexts();
+  pastikan((await no()).includes('PER-8/BC/2020') && (await no()).length < 4, `hasil cari: ${await no()}`);
+  await cari.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await foto(pg, 'peraturan-cari');
+  await cari.fill('zzz');
+  pastikan((await no()).length === 0 && await pg.locator('.per-kosong').isVisible(), 'hasil kosong tidak diberi keterangan');
+  await cari.fill('');
+  pastikan((await no()).length > 10, 'daftar tidak kembali');
+});
+
+await uji('Hapus Akun: tombol cadangan dan email acuan', async () => {
+  await pg.evaluate(async () => { const { S } = await import('/js/app.js'); const m = await import('/js/fitur-setelan.js'); const lama = S.akun; S.akun = { uid: 'u', email: 'uji.coba@kemenkeu.go.id' }; m.formHapusAkun(); S.akun = lama; });
+  const s = lembar(pg);
+  const [f] = await Promise.all([pg.waitForEvent('download'), s.locator('#haCadangan').click()]);
+  pastikan(JSON.parse(await readFile(await f.path(), 'utf8')).data.sounding.length === 3, 'cadangan tidak lengkap');
+  await s.getByText('File cadangan sudah dibuat').waitFor();
+  pastikan(await s.locator('#haKirim').isDisabled(), 'tombol hapus aktif sebelum email diketik');
+  await s.locator('#haEmail').fill('uji.coba@kemenkeu.go.id');
+  pastikan(await s.locator('#haKirim').isEnabled(), 'email cocok tidak dikenali');
+  await s.locator('#haEmail').scrollIntoViewIfNeeded();
+  await foto(pg, 'hapus-akun');
+  await s.locator('[data-close]').first().click();
+  await pg.locator('#tabbar button[data-tab=data]').click();
 });
 
 await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Masukan', async () => {

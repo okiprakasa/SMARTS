@@ -1,8 +1,8 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Rekap bulanan Laporan BA per tangki atau per perusahaan (menu Laporan › Laporan BA).
-// Sumbernya hanya Laporan BA, dikelompokkan menurut tanggal BA-PFP. Sounding yang belum dibuatkan BA tidak dihitung.
+// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Rekap bulanan Laporan BA dan Sounding per tangki atau per perusahaan (menu Data & Laporan).
+// Rekap Laporan BA hanya bersumber dari Laporan BA, dikelompokkan menurut tanggal BA-PFP. Sounding yang belum dibuatkan BA tidak dihitung.
 import { totalHasil } from './calc.js';
 import { bahasa } from './bahasa.js';
-import { esc, fmt, isNum, kgm, round, todayIso } from './util.js';
+import { esc, fmt, isNum, kgm, round, todayIso, waktuPendek } from './util.js';
 import { $, I, S, pilihSeg, sheet, toast } from './app.js';
 
 const MODE = { tangki: 'Per Tangki', perusahaan: 'Per Perusahaan' };
@@ -12,7 +12,8 @@ const namaBulan = (b, loc = { en: 'en-GB', zh: 'zh-CN' }[bahasa()] || 'id-ID') =
 const urutNama = (a, b) => a.localeCompare(b, 'id', { numeric: true });
 
 /** Bulan (YYYY-MM) yang punya Laporan BA, terbaru dulu. */
-export const bulanTersedia = (laporan) => [...new Set(laporan.map(bulanBa))].filter((b) => /^\d{4}-\d{2}$/.test(b)).sort().reverse();
+const urutBulan = (daftar) => [...new Set(daftar)].filter((b) => /^\d{4}-\d{2}$/.test(b)).sort().reverse();
+export const bulanTersedia = (laporan) => urutBulan(laporan.map(bulanBa));
 
 /**
  * Rekap satu bulan. Nomor tangki yang sama milik perusahaan berbeda tidak digabung.
@@ -50,40 +51,99 @@ function htmlRekap(bulan, mode) {
     <p class="tiny muted rekap-ket">Sumber: Laporan BA menurut tanggal BA-PFP. Sounding yang belum dibuatkan BA tidak dihitung.</p>`;
 }
 
+const unduhXlsx = async (lembar, nama) => { const { unduhExcel } = await import('./xlsx.js'); unduhExcel(lembar, nama); };
+const kg = (mt) => (isNum(mt) ? round(mt * 1000, 0) : '');
+
 async function eksporRekap(bulan) {
-  const { buatXlsx } = await import('./xlsx.js');
   const nb = namaBulan(bulan, 'id-ID');
-  const kg = (mt) => (isNum(mt) ? round(mt * 1000, 0) : '');
   const t = rekapBulanan(S.laporan, bulan, 'tangki');
   const p = rekapBulanan(S.laporan, bulan, 'perusahaan');
   const rincian = S.laporan.filter((r) => bulanBa(r) === bulan).sort((a, b) => a.tglBaPfp.localeCompare(b.tglBaPfp));
-  const blob = new Blob([buatXlsx([
+  await unduhXlsx([
     { nama: 'Per Tangki', kolom: ['Bulan BA-PFP', 'Perusahaan', 'Nomor Tangki', 'Jumlah BA', 'Jumlah Barang (MT)', 'KGM'],
       baris: [...t.baris.map((b) => [nb, b.perusahaan, b.tangki, b.ba, b.mt, kg(b.mt)]), ['Total', '', '', t.ba, t.mt, kg(t.mt)]] },
     { nama: 'Per Perusahaan', kolom: ['Bulan BA-PFP', 'Perusahaan', 'Jumlah Tangki', 'Jumlah BA', 'Jumlah Barang (MT)', 'KGM'],
       baris: [...p.baris.map((b) => [nb, b.perusahaan, b.jumlahTangki, b.ba, b.mt, kg(b.mt)]), ['Total', '', '', p.ba, p.mt, kg(p.mt)]] },
     { nama: 'Rincian BA', kolom: ['Nomor BA-PFP', 'Tanggal BA-PFP', 'Perusahaan', 'Nomor Tangki', 'Jenis Barang', 'Hasil Sounding (MT)', 'KGM'],
       baris: rincian.flatMap((r) => r.pairs.map((x) => { const s = x.awal || x.akhir; return [r.noBaPfp || 'Menunggu nomor', r.tglBaPfp, s?.perusahaan?.nama, s?.noTangki, r.produk, isNum(x.hasilMT) ? x.hasilMT : '', kg(x.hasilMT)]; })) },
-  ])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = `SMARTS Rekap ${bulan}.xlsx`; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  ], `SMARTS Rekap ${bulan}.xlsx`);
 }
 
-export function bukaRekap() {
-  const daftar = bulanTersedia(S.laporan);
-  if (!daftar.length) { toast('Belum ada laporan BA.'); return; }
+// ------------------------------------------------------------------ rekap sounding
+// Massa tidak dijumlahkan: sounding awal dan akhir mengukur isi tangki yang sama, jadi totalnya tidak bermakna.
+// Yang ditampilkan jumlah pengukuran dan hasil pengukuran terakhir tiap tangki.
+const bulanS = (s) => String(s.waktu || '').slice(0, 7);
+const pemilik = (s) => s.namaKapal || s.perusahaan?.nama || '-';
+
+/**
+ * Rekap sounding satu bulan. Tangki kapal dikelompokkan menurut nama kapalnya.
+ * @returns {{ baris: {tangki: string, pemilik: string, n: number, jumlahTangki: number, akhir: object}[], n: number, jumlahTangki: number }}
+ */
+export function rekapSounding(sounding, bulan, mode) {
+  const pilih = sounding.filter((s) => bulanS(s) === bulan);
+  const idTangki = (s) => `${kunci(pemilik(s))}|${kunci(s.noTangki)}`;
+  const grup = new Map();
+  for (const s of pilih) {
+    const k = mode === 'tangki' ? idTangki(s) : kunci(pemilik(s));
+    if (!grup.has(k)) grup.set(k, { tangki: s.noTangki || '-', pemilik: pemilik(s), n: 0, semuaTangki: new Set(), akhir: s });
+    const g = grup.get(k);
+    g.n++; g.semuaTangki.add(idTangki(s));
+    if (s.waktu > g.akhir.waktu) g.akhir = s;
+  }
+  const baris = [...grup.values()].map(({ semuaTangki, ...g }) => ({ ...g, jumlahTangki: semuaTangki.size }))
+    .sort((a, b) => urutNama(a.pemilik, b.pemilik) || urutNama(a.tangki, b.tangki));
+  return { baris, n: pilih.length, jumlahTangki: new Set(pilih.map(idTangki)).size };
+}
+
+function htmlRekapSounding(bulan, mode) {
+  const d = rekapSounding(S.sounding, bulan, mode);
+  const jumlah = (b) => `<div class="tiny muted">${b.n} sounding</div>`;
+  return `<div class="rekap-baris rekap-total"><div><b>Total</b></div><div class="item-value">${d.n} sounding<small>${d.jumlahTangki} tangki</small></div></div>
+    ${d.baris.map((b) => (mode === 'tangki'
+      ? `<div class="rekap-baris"><div><b>Tangki ${esc(b.tangki)}</b><div class="tiny muted" data-tetap>${esc(b.pemilik)}</div>${jumlah(b)}<div class="tiny muted">Terakhir ${esc(waktuPendek(b.akhir.waktu, b.akhir.tz))}</div></div>${nilai(b.akhir.hasil?.massaMT)}</div>`
+      : `<div class="rekap-baris"><div><b data-tetap>${esc(b.pemilik)}</b></div><div class="item-value">${b.n} sounding<small>${b.jumlahTangki} tangki</small></div></div>`)).join('')}
+    <p class="tiny muted rekap-ket">${mode === 'tangki' ? 'Angka KGM adalah hasil sounding terakhir di bulan ini, bukan jumlah semua sounding. ' : ''}Jumlah barang yang dimuat atau dibongkar ada di Rekap Laporan BA.</p>`;
+}
+
+async function eksporRekapSounding(bulan) {
+  const nb = namaBulan(bulan, 'id-ID');
+  const w = (s) => `${String(s.waktu || '').replace('T', ' ')} ${s.tz || ''}`.trim();
+  const mt = (s) => (isNum(s.hasil?.massaMT) ? s.hasil.massaMT : '');
+  const t = rekapSounding(S.sounding, bulan, 'tangki');
+  const p = rekapSounding(S.sounding, bulan, 'perusahaan');
+  await unduhXlsx([
+    { nama: 'Per Tangki', kolom: ['Bulan Sounding', 'Perusahaan/Kapal', 'Nomor Tangki', 'Jumlah Sounding', 'Waktu Sounding Terakhir', 'Hasil Terakhir (MT)', 'KGM'],
+      baris: t.baris.map((b) => [nb, b.pemilik, b.tangki, b.n, w(b.akhir), mt(b.akhir), kg(b.akhir.hasil?.massaMT)]) },
+    { nama: 'Per Perusahaan atau Kapal', kolom: ['Bulan Sounding', 'Perusahaan/Kapal', 'Jumlah Tangki', 'Jumlah Sounding'],
+      baris: [...p.baris.map((b) => [nb, b.pemilik, b.jumlahTangki, b.n]), ['Total', '', p.jumlahTangki, p.n]] },
+    { nama: 'Rincian Sounding', kolom: ['Waktu', 'Perusahaan/Kapal', 'Nomor Tangki', 'Tinggi Rata (mm)', 'Suhu Rata (C)', 'Massa (MT)', 'KGM', 'Petugas'],
+      baris: S.sounding.filter((s) => bulanS(s) === bulan).sort((a, b) => a.waktu.localeCompare(b.waktu))
+        .map((s) => [w(s), pemilik(s), s.noTangki, s.hasil?.tinggiRata, s.hasil?.suhuRata, mt(s), kg(s.hasil?.massaMT), s.pegawai?.nama]) },
+  ], `SMARTS Rekap Sounding ${bulan}.xlsx`);
+}
+
+// ------------------------------------------------------------------ lembar
+const JENIS = {
+  laporan: { judul: 'Rekap Laporan BA', kosong: 'Belum ada laporan BA.', mode: MODE, bulan: () => bulanTersedia(S.laporan), html: htmlRekap, ekspor: eksporRekap },
+  sounding: { judul: 'Rekap Sounding', kosong: 'Belum ada data sounding.', mode: { tangki: 'Per Tangki', perusahaan: 'Per Perusahaan/Kapal' }, bulan: () => urutBulan(S.sounding.map(bulanS)), html: htmlRekapSounding, ekspor: eksporRekapSounding },
+};
+
+/** jenis = 'laporan' atau 'sounding'. */
+export function bukaRekap(jenis = 'laporan') {
+  const J = JENIS[jenis];
+  const daftar = J.bulan();
+  if (!daftar.length) { toast(J.kosong); return; }
   const kini = todayIso().slice(0, 7);
   let bulan = daftar.includes(kini) ? kini : daftar[0];
   let mode = 'tangki';
   sheet({
-    title: 'Rekap Bulanan',
+    title: J.judul,
     body: `<div class="field"><label for="rekapBulan">Bulan</label><select class="input" id="rekapBulan" data-tetap>${daftar.map((b) => `<option value="${b}"${b === bulan ? ' selected' : ''}>${esc(namaBulan(b))}</option>`).join('')}</select></div>
-      <div class="seg" id="segRekap" role="tablist" aria-label="Kelompok rekap">${Object.entries(MODE).map(([k, v]) => `<button type="button" role="tab" data-m="${k}" aria-selected="${k === mode}" class="${k === mode ? 'active' : ''}">${v}</button>`).join('')}</div>
+      <div class="seg" id="segRekap" role="tablist" aria-label="Kelompok rekap">${Object.entries(J.mode).map(([k, v]) => `<button type="button" role="tab" data-m="${k}" aria-selected="${k === mode}" class="${k === mode ? 'active' : ''}">${v}</button>`).join('')}</div>
       <div id="isiRekap"></div>`,
     foot: `<button class="btn secondary" id="btnRekapXlsx">${I.table} Ekspor ke Excel</button>`,
     onMount: (el) => {
-      const gambar = () => { $('#isiRekap', el).innerHTML = htmlRekap(bulan, mode); };
+      const gambar = () => { $('#isiRekap', el).innerHTML = J.html(bulan, mode); };
       gambar();
       $('#rekapBulan', el).onchange = (e) => { bulan = e.target.value; gambar(); };
       $('#segRekap', el).onclick = (e) => {
@@ -93,7 +153,7 @@ export function bukaRekap() {
         pilihSeg($('#segRekap', el), b);
         gambar();
       };
-      $('#btnRekapXlsx', el).onclick = () => eksporRekap(bulan).catch((e) => toast(e.message || 'Gagal membuat file Excel', 'err'));
+      $('#btnRekapXlsx', el).onclick = () => J.ekspor(bulan).catch((e) => toast(e.message || 'Gagal membuat file Excel', 'err'));
     },
   });
 }

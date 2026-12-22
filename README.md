@@ -97,7 +97,7 @@ npm --prefix tests test
 ## Peta kode
 
 > **Baca bagian ini dulu sebelum membuka kode.** Cari fungsinya dengan `grep -n "^function nama\|^async function nama" js/app.js`, lalu
-> baca bagian itu saja (`sed -n 'a,bp'`). Jangan membaca utuh `js/app.js` (±3.100 baris) dan `js/kamus.js` (±1.700 baris panjang).
+> baca bagian itu saja (`sed -n 'a,bp'`). Jangan membaca utuh `js/app.js` (±3.100 baris) dan `js/kamus.js` (±2.100 baris panjang).
 > Fitur yang jarang dipakai ada di `js/fitur-*.js` dan dimuat saat dibuka pertama kali lewat `fitur(nama)` di app.js; app.js hanya
 > menyimpan pembungkus tipis bernama sama (`export function renderSetelan(...a) { return fitur('setelan').then(...) }`).
 > Daftar semua bagian: `grep -nE "^// [-=]{5,}" js/app.js`.
@@ -117,7 +117,8 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh`, `pasangContoh` (daftar kosong), `bukaContohLaporan` (Panduan); PDF bertanda lewat opsi `contoh` di reports.js |
 | Tampilan ringkas Kalkulator (bawaan pengguna baru) | `aturRingkas`, `bukaButuhBantuan`; `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
 | Kartu & daftar Sounding / Laporan BA | app.js `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
-| Rekap bulanan per tangki / perusahaan (tombol di Laporan BA) + Excel | fitur-rekap.js `rekapBulanan` (hitungan), `bukaRekap`, `eksporRekap`; sumbernya hanya Laporan BA, menurut `tglBaPfp` |
+| Rekap bulanan per tangki / perusahaan (tombol di Sounding dan Laporan BA) + Excel | fitur-rekap.js `bukaRekap(jenis)`, `JENIS`; Laporan BA: `rekapBulanan`, menurut `tglBaPfp`; Sounding: `rekapSounding`, massa sengaja tidak dijumlahkan |
+| Ekspor ke Excel (pilih data dan tanggal) | fitur-ekspor.js `bukaEkspor`, `lembarEkspor`; penulis .xlsx di xlsx.js `unduhExcel` |
 | Data Master (petugas, tangki, perusahaan, pengguna jasa) | fitur-master.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
 | Contoh jenis barang & bentuk fisik otomatis | contoh-barang.js `CONTOH_BARANG`, `bukaContohBarang`, `bentukBarang`, `bentukOtomatis` |
 | Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB, Sinkronkan | fitur-ba.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan`, `sinkronBa`, `sinkronSounding` |
@@ -125,7 +126,7 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | PDF & nama file PDF | reports.js `pdfLaporanHitung` (mencoba 4 tingkat kerapatan sampai muat **satu halaman**), `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi`; NIP/NPWP disamarkan `samarkan` sebelum terbit, sidik tetap dari data lengkap |
 | Panduan / Istilah / Latihan | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (topik dan urutannya di `GRUP`, `bukaBagian` membuka satu bagian), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), latihan-bahasa.js (terjemahan soal, **urutannya sama** dengan `SOAL`), permainan.js (`PERMAINAN`, `mainkan`; tiga bahasa di berkas itu), asisten.js (`KB`, `SINONIM`, `dekat`); gambar alur di panduan.js `ALUR`, `balok`; alur perbaikan `htmlPerbaikan`; simulasi tangki `htmlSimulasi` |
-| Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`): cek tautan & status sebelum mengubahnya; salinan PDF di `peraturan/` |
+| Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`, `pasangPeraturan` = kotak cari): cek tautan & status sebelum mengubahnya; salinan PDF di `peraturan/` |
 | Pilih kantor, bilah A–Z | app.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
 | Density & keterangan kolom rawan | app.js `calcInput`, `tulisBacaan`; bantuan.js `koreksiDensity` |
 | Keluar akun | app.js `keluarAkun`, `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
@@ -141,7 +142,8 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Sinkronisasi & data tertunda | sync.js (versi terbaru menang menurut `_ubah`; waktunya selalu dari `waktuUbah` di db.js, bukan `Date.now()` langsung); app.js `prosesServer`, `dataTertunda`, `renderSinkronBar` |
 | Nama & kode kantor | seed.js `KANTOR_AWAL`, `namaUnit` (pola: daerah · jenis kantor) |
 | Pop-up, pesan singkat | app.js `sheet`, `confirmBox`, `toast`; fokus & `inert` di `aturInert` |
-| Cadangan & pemulihan | db.js `exportAll`, `periksaCadangan`, `importAll` (satu transaksi); fitur-setelan.js `buatCadangan`, `tanyaPulihkan` |
+| Hapus akun | fitur-setelan.js `formHapusAkun` |
+| Cadangan & pemulihan | db.js `exportAll`, `periksaCadangan`, `importAll` (satu transaksi); fitur-setelan.js `buatCadangan`, `unduhCadangan`, `tanyaPulihkan` |
 | Galat tak terduga | app.js `tangkapGalat`, `galatTerakhir`, `kirimGalat`; server `laporGalat` (functions/index.js); ikut di `infoTeknis` (fitur-info.js) |
 | Transisi, geser menu, tombol Kembali | gerak.js; app.js `animasiMasuk`, `pilihSeg`, `lembarPergi` |
 | Tampilan | css/app.css; aturan terbaru di bagian `v3.0` paling bawah |
@@ -177,7 +179,7 @@ manifest.webmanifest  manifest PWA
 sw.js                 service worker (cache offline)
 css/app.css           tampilan (terang/gelap)
 js/app.js             antarmuka inti: kalkulator, daftar data, PDF, navigasi, pemuat fitur
-js/fitur-*.js         fitur yang dimuat saat dibuka: masuk (login/onboarding), akun, setelan, info, panduan, master, ba, rekap, contoh
+js/fitur-*.js         fitur yang dimuat saat dibuka: masuk (login/onboarding), akun, setelan, info, panduan, master, ba, rekap, ekspor, contoh
 js/calc.js            perhitungan sounding
 js/util.js            pembulatan, format angka/tanggal, NIP/NPWP, terbilang
 js/reports.js         tata letak 3 dokumen PDF

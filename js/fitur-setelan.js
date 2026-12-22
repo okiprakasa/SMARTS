@@ -1,17 +1,16 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
 import { BAHASA, bahasa } from './bahasa.js';
 import { STORES, db, periksaCadangan } from './db.js';
-import { esc, isNum, nipSpasi, pangkatDari, round, tglPanjang, todayIso } from './util.js';
+import { esc, nipSpasi, pangkatDari, tglPanjang, todayIso } from './util.js';
 import * as sync from './sync.js';
 import * as biometrik from './biometrik.js';
 import { htmlDisclaimer, htmlKetentuan, htmlPrivasi } from './kebijakan.js';
 import { aturPil, transisi } from './gerak.js';
-import { htmlPeraturan } from './peraturan.js';
+import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 import { DEFAULT_SETTINGS } from './seed.js';
-import { kodeTampil } from './tautan.js';
 import { lupakanSalah } from './pin.js';
 import {
-  $, $$, APP_VERSION, CALC_KEY, I, JENIS_DOK, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, jenisDok, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
+  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
 } from './app.js';
 import { aturBiometrik, formGantiPassword, formPerangkat } from './fitur-akun.js';
 
@@ -34,6 +33,21 @@ export async function buatCadangan() {
   data.bahasa = bahasa();
   data.jumlah = Object.fromEntries(Object.entries(data.data).map(([k, v]) => [k, v.length])); // untuk dibaca manusia
   return data;
+}
+
+/** Bagikan (HP) atau unduh file cadangan. false = lembar bagikan ditutup tanpa menyimpan. */
+async function unduhCadangan() {
+  const data = await buatCadangan();
+  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+  const name = `cadangan-smarts-${todayIso()}.json`;
+  const file = new File([blob], name, { type: 'application/json' });
+  if (navigator.canShare?.({ files: [file] }) && /android|iphone|ipad/i.test(navigator.userAgent)) {
+    try { await navigator.share({ files: [file], title: 'Cadangan SMARTS' }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  return true;
 }
 
 /** Baca file cadangan pilihan pengguna; isinya diperiksa sebelum ada data yang disentuh. */
@@ -207,7 +221,7 @@ export function renderSetelan() {
       </div>
       <input type="file" id="fileRestore" accept="application/json,.json" class="hidden">
       <button class="btn ghost block" id="btnCsv" style="margin-top:10px">${I.table} Ekspor ke Excel</button>
-      <p class="tiny muted" style="margin:6px 2px 0">Satu file .xlsx berisi lembar Sounding, Laporan BA, dan Rincian Tangki BA.</p>
+      <p class="tiny muted" style="margin:6px 2px 0">Sounding, Laporan BA, atau rincian tangkinya, menurut tanggal yang Anda pilih.</p>
       ${S.akun?.email ? '<p class="tiny muted" style="margin:10px 2px 0">Saat login, data tersimpan di cloud. Untuk menghapus data dari perangkat ini, gunakan <b>Keluar dari akun</b>.</p>'
         : `<button class="btn danger-ghost block" id="btnWipe" style="margin-top:10px">${I.trash} Hapus Semua Data</button>`}
     </div>
@@ -274,25 +288,14 @@ export function renderSetelan() {
   $('#swPemandu').onchange = (e) => saveSettings({ pemandu: e.target.checked });
   $('#swSalinKode').onchange = (e) => saveSettings({ salinKode: e.target.checked });
   $('#swJumlah').onchange = (e) => saveSettings({ tampilJumlah: e.target.checked });
-  $('#btnPeraturan').onclick = () => sheet({ title: 'Peraturan Rujukan', body: htmlPeraturan(), foot: '<button class="btn" data-close>Tutup</button>' });
+  $('#btnPeraturan').onclick = () => sheet({ title: 'Peraturan Rujukan', body: htmlPeraturan(), foot: '<button class="btn" data-close>Tutup</button>', onMount: (el) => pasangPeraturan(el) });
   pasangHandlerInstall(main(), () => renderSetelan());
   navigator.serviceWorker?.getRegistration().then((r) => {
     const el = $('#swStatus');
     if (el) el.textContent = r?.active ? '✓ Siap dipakai offline (file aplikasi sudah tersimpan di perangkat).' : 'Mode offline aktif setelah aplikasi dibuka melalui HTTPS.';
   });
 
-  $('#btnBackup').onclick = async () => {
-    const data = await buatCadangan();
-    const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
-    const name = `cadangan-smarts-${todayIso()}.json`;
-    const file = new File([blob], name, { type: 'application/json' });
-    if (navigator.canShare?.({ files: [file] }) && /android|iphone|ipad/i.test(navigator.userAgent)) {
-      try { await navigator.share({ files: [file], title: 'Cadangan SMARTS' }); return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 30000);
-  };
+  $('#btnBackup').onclick = () => unduhCadangan();
   $('#fileRestore').onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -313,41 +316,7 @@ export function renderSetelan() {
     } catch (err) { toast(err.message || 'File tidak valid', 'err'); }
     e.target.value = '';
   };
-  $('#btnCsv').onclick = async () => {
-    const { buatXlsx } = await import('./xlsx.js');
-    const n = (v) => (isNum(v) ? v : '');
-    const w = (iso) => String(iso || '').replace('T', ' ');
-    const sounding = {
-      nama: 'Sounding',
-      kolom: ['Nomor Tangki', 'Perusahaan', 'Waktu', 'Zona', 'Lokasi', 'Metode', 'Tinggi Rata (mm)', 'Suhu Rata (C)', 'Suhu Kalibrasi (C)', 'Tinggi Meja (mm)', 'Koef Muai', 'V Tabel 1 (L)', 'V Tabel 2 (L)', 'V Fraksi (L)', 'Density (MT/KL)', 'Tinggi Terkoreksi (m)', 'V App (L)', 'V Obs (L)', 'Volume (KL)', 'Massa (MT)', 'KGM', 'Petugas', 'NIP', 'Pengguna Jasa', 'Cuaca', 'Catatan Lapangan', 'Kode Cek', 'Jenis Tangki', 'Nama Kapal', 'Isi Tangki', 'Koreksi Trim/List (mm)'],
-      baris: S.sounding.map((s) => [s.noTangki, s.perusahaan?.nama, w(s.waktu), s.tz, s.lokasi, s.input.metode,
-        n(s.hasil.tinggiRata), n(s.hasil.suhuRata), n(s.input.suhuKalibrasi), n(s.input.tinggiMeja), n(s.input.muai), n(s.input.v1), n(s.input.v2), n(s.hasil.vFraksi), n(s.input.density),
-        n(s.hasil.tinggiTerkoreksiM), n(s.hasil.vApp), n(s.hasil.vObs), n(s.hasil.volumeKL), n(s.hasil.massaMT), isNum(s.hasil.massaMT) ? round(s.hasil.massaMT * 1000, 0) : '',
-        s.pegawai?.nama, s.pegawai?.nip, s.penggunaJasa?.nama, s.cuaca, s.catatan, s.verifikasi?.kode ? kodeTampil(s.verifikasi.kode) : '',
-        s.input.objek === 'kapal' ? 'Kapal' : 'Darat', s.namaKapal, s.isiTangki, s.input.objek === 'kapal' ? n(s.input.koreksiTrim) : '']),
-    };
-    const ref = (r) => r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
-    const laporan = {
-      nama: 'Laporan BA',
-      kolom: ['Nomor BA-PFP', 'Tanggal BA-PFP', 'Nomor BA-PCB', 'Tanggal BA-PCB', 'Dasar Dokumen', 'Nomor Dokumen', 'Instruksi Pemeriksaan', 'Eksportir', 'NPWP', 'Lokasi', 'Sarana Pengangkut', 'Jenis Barang', 'Bentuk Fisik/Warna/Bau', 'Jumlah Contoh', 'Waktu Pengajuan Contoh', 'Jumlah Tangki', 'Nomor Tangki', 'Jumlah Barang (MT)', 'KGM', 'Petugas 1', 'NIP Petugas 1', 'Petugas 2', 'NIP Petugas 2', 'Saksi 1', 'Saksi 2', 'Tempat BA', 'Kode Cek'],
-      baris: S.laporan.map((r) => [r.noBaPfp || 'Menunggu nomor', r.tglBaPfp, r.noBaPcb || 'Menunggu nomor', r.tglBaPcb, JENIS_DOK[jenisDok(r)], r.form3d, r.noInstruksi,
-        ref(r).perusahaan?.nama, ref(r).perusahaan?.npwp, ref(r).lokasi, r.sarkut, r.produk, r.bentuk, r.jumlahContoh, `${w(r.waktuAju)}${r.tzAju ? ` ${r.tzAju}` : ''}`,
-        r.pairs.length, r.pairs.map((p) => (p.awal || p.akhir)?.noTangki).filter(Boolean).join(', '), n(r.totalMT), isNum(r.totalMT) ? round(r.totalMT * 1000, 0) : '',
-        ref(r).pegawai?.nama, ref(r).pegawai?.nip, r.petugas2?.nama, r.petugas2?.nip, ref(r).penggunaJasa?.nama, r.saksi2?.nama, r.lokasiBa, r.verifikasi?.kode ? kodeTampil(r.verifikasi.kode) : '']),
-    };
-    const rincian = {
-      nama: 'Rincian Tangki BA',
-      kolom: ['Nomor BA-PFP', 'Tangki ke', 'Nomor Tangki', 'Waktu Sounding Awal', 'Sounding Awal (MT)', 'Waktu Sounding Akhir', 'Sounding Akhir (MT)', 'Hasil Sounding (MT)', 'KGM'],
-      baris: S.laporan.flatMap((r) => r.pairs.map((p, i) => [r.noBaPfp || 'Menunggu nomor', i + 1, (p.awal || p.akhir)?.noTangki,
-        p.awal ? `${w(p.awal.waktu)} ${p.awal.tz || ''}`.trim() : 'Kosong', p.awal ? n(p.awal.hasil?.massaMT) : 0,
-        p.akhir ? `${w(p.akhir.waktu)} ${p.akhir.tz || ''}`.trim() : 'Kosong', p.akhir ? n(p.akhir.hasil?.massaMT) : 0,
-        n(p.hasilMT), isNum(p.hasilMT) ? round(p.hasilMT * 1000, 0) : ''])),
-    };
-    const blob = new Blob([buatXlsx([sounding, laporan, rincian])], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `SMARTS ${todayIso()}.xlsx`; a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  };
+  $('#btnCsv').onclick = () => bukaEkspor();
   const aturPin = async (mode) => { if (await formPin(mode)) renderSetelan(); };
   $('#btnPin').onclick = () => aturPin(S.pinBa ? 'ganti' : 'buat');
   $('#btnLupaPin')?.addEventListener('click', () => aturPin('lupa'));
@@ -396,11 +365,12 @@ export function formHapusAkun() {
         <li>Catatan verifikasi QR dokumen yang sudah dicetak, agar keasliannya tetap bisa dicek</li>
         <li>Nomor BA yang sudah terbit di register nomor kantor, beserta email penerbitnya</li>
       </ul></section>
-      <p class="tiny muted" style="margin:8px 2px 12px">Butuh salinan? Batalkan dulu, lalu buat cadangan di Setelan › Aplikasi › Cadangan Data.</p>`}
+      <button type="button" class="btn secondary block" id="haCadangan" style="margin-top:12px">${I.download} Unduh Cadangan Data</button>
+      <p class="tiny muted" id="haCadanganKet" role="status" style="margin:6px 2px 12px">Salinan sounding, laporan BA, dan Data Master Anda, sebelum dihapus.</p>`}
       <div id="haMsg" role="alert"></div>
       <form id="fHapusAkun" class="grid" novalidate>
         <div class="field"><label for="haEmail">Ketik email akun ini untuk konfirmasi</label>
-          <div class="hapus-email" id="haEmailTeks" data-tetap>${esc(email).replace('@', '<wbr>@')}</div>
+          <p class="hapus-email" id="haEmailTeks"><span>Email akun ini:</span> <b data-tetap>${esc(email).replace('@', '<wbr>@')}</b></p>
           <input class="input" id="haEmail" type="text" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="haEmailTeks haCocok">
           <span class="hint" id="haCocok" role="status"></span></div>
         <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
@@ -413,6 +383,14 @@ export function formHapusAkun() {
       const btn = q('haKirim');
       const cocok = () => q('haEmail').value.trim().toLowerCase() === email.toLowerCase();
       pasangMata(el);
+      q('haCadangan')?.addEventListener('click', async (e) => {
+        const b = e.currentTarget;
+        b.disabled = true;
+        try {
+          if (await unduhCadangan()) q('haCadanganKet').textContent = 'File cadangan sudah dibuat. Pastikan sudah tersimpan sebelum menghapus akun.';
+        } catch (err) { pesan(esc(`Cadangan gagal dibuat: ${err?.message || err}`)); }
+        b.disabled = false;
+      });
       q('haEmail').addEventListener('input', () => {
         btn.disabled = !cocok();
         q('haCocok').textContent = cocok() ? '✓ Email cocok' : '';

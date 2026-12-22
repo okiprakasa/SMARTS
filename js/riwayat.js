@@ -5,6 +5,15 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.22.0', tgl: '2026-12-22', poin: [
+    "Peraturan Rujukan: ada kotak pencarian untuk nomor, judul, kegunaan, dan status peraturan.",
+    "Sounding: ada tombol Rekap seperti di Laporan BA. Isinya jumlah sounding dan hasil terakhir tiap tangki per bulan, dan bisa diekspor ke Excel.",
+    "Ekspor ke Excel di Setelan: pilih data yang diperlukan (Sounding, Laporan BA, Rincian Tangki BA) dan tanggalnya. Tanpa memilih apa pun, semua data ikut.",
+    "Asisten SMARTS: percakapan kini digulir di dalam kotaknya sendiri, dan pertanyaan sebelumnya tetap terlihat tanpa harus mengetuk tombol.",
+    "Hapus Akun: ada tombol Unduh Cadangan Data, dan email acuan tidak lagi terlihat seperti kolom isian.",
+    "Daftar Sounding dan Laporan BA yang masih kosong memberi tahu bahwa contoh laporan ada di menu Panduan. Bila contohnya disembunyikan, ada tombol untuk membukanya lagi.",
+    "Masukan & Lapor Bug: setelah terkirim, ada keterangan bahwa masukan sudah sampai ke email pengembang.",
+  ] },
   { v: '3.21.1', tgl: '2026-12-22', poin: [
     "Kalkulator: Rincian Perhitungan menampilkan angka asal tiap hasil, sama dengan halaman Cek Kode. Rincian Perhitungan dan Pembulatan dibuka dengan mengetuk judulnya, seperti Langkah 1–4.",
     "Data contoh: tombol Simpan disembunyikan karena data contoh memang tidak bisa disimpan.",

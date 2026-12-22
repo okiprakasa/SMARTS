@@ -102,25 +102,32 @@ function pasangTombol(el, d) {
   });
 }
 
+/** Contoh sudah disembunyikan, tetapi daftarnya masih kosong: jalan pintas ke lembar contoh. */
+export function pasangTombolContoh(slot, jenis) {
+  slot.className = 'contoh-buka';
+  slot.innerHTML = `<button type="button" class="btn secondary">${I.doc} Lihat Contoh Laporan Jadi</button><p class="tiny muted">Contoh ini juga ada di menu <b>Panduan</b>.</p>`;
+  $('button', slot).onclick = () => bukaContohLaporan(jenis);
+}
+
 /** Di bawah "Belum ada data": jenis = 'sounding' atau 'laporan'. */
 export function pasangContoh(slot, jenis) {
   const d = dataContoh();
   slot.className = 'contoh-blok';
-  slot.innerHTML = `<div class="contoh-kepala"><div><b>Contoh laporan jadi</b><p>Datanya fiktif dan tidak tersimpan. Contoh hilang sendiri setelah Anda punya data asli.</p></div>
+  slot.innerHTML = `<div class="contoh-kepala"><div><b>Contoh laporan jadi</b><p>Datanya fiktif dan hilang sendiri setelah ada data asli. Sesudah itu, contoh tetap ada di menu <b>Panduan</b>.</p></div>
       <button type="button" class="btn sm ghost" data-tutup-contoh>Sembunyikan</button></div>
     ${daftar(d, jenis)}${jenis === 'sounding' ? CATATAN_KAPAL : ''}`;
   $('[data-tutup-contoh]', slot).onclick = () => {
-    slot.remove();
+    pasangTombolContoh(slot, jenis);
     saveSettings({ contohTutup: true });
-    toast('Contoh disembunyikan. Masih bisa dilihat di menu Panduan.');
+    toast('Contoh disembunyikan. Masih ada di menu Panduan.');
   };
   pasangTombol(slot, d);
 }
 
 /** Kepala bagian menempel di atas selama bagiannya digulir, jadi selalu terlihat ini contoh laporan yang mana. */
 const kepalaBagian = (ikon, judul, ket) => `<div class="contoh-judul"><i aria-hidden="true">${ikon}</i><div><h3>${judul}</h3><p>${ket}</p></div></div>`;
-/** Semua contoh dalam satu lembar (dari Panduan). */
-export function bukaContohLaporan() {
+/** Semua contoh dalam satu lembar (dari Panduan atau daftar kosong). jenis 'laporan' langsung ke bagian Laporan BA. */
+export function bukaContohLaporan(jenis) {
   const d = dataContoh();
   sheet({
     title: 'Contoh Laporan Jadi',
@@ -130,6 +137,7 @@ export function bukaContohLaporan() {
       <section class="contoh-bagian ba" id="coBa">${kepalaBagian(I.doc, 'Laporan BA', 'Berita acara dari pasangan sounding awal dan akhir')}${daftar(d, 'laporan')}</section>`,
     onMount: (el) => {
       pasangTombol($('.sheet-body', el), d);
+      if (jenis === 'laporan') $('#coBa', el).scrollIntoView({ block: 'start' });
       $('.contoh-lompat', el).onclick = (e) => {
         const b = e.target.closest('[data-ke]');
         if (b) $(`#${b.dataset.ke}`, el).scrollIntoView({ block: 'start', behavior: 'smooth' });

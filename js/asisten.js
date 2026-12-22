@@ -122,7 +122,7 @@ const KB = [
   { t: 'Tampilan kecil / harus di-zoom', k: ['kecil', 'zoom', 'tidak penuh', 'mengecil', 'situs desktop', 'desktop site', 'tampilan', 'geser'],
     a: 'Biasanya karena Chrome memakai <b>Situs desktop</b>. Buka Chrome › menu ⋮ › hilangkan centang <b>Situs desktop</b>, lalu buka ulang aplikasi. SMARTS juga mencoba menyesuaikan otomatis.' },
   { t: 'Cadangan data', k: ['cadangan', 'backup', 'pulihkan', 'restore', 'pindah hp', 'csv', 'excel', 'ekspor'],
-    a: 'Di <b>Setelan › Cadangan Data</b>: <b>Cadangkan</b> membuat file JSON, <b>Pulihkan</b> memasukkannya kembali, dan <b>Ekspor Sounding ke CSV</b> untuk Excel. Bila login, data juga tersimpan di cloud.' },
+    a: 'Di <b>Setelan › Cadangan Data</b>: <b>Cadangkan</b> membuat file JSON, <b>Pulihkan</b> memasukkannya kembali, dan <b>Ekspor ke Excel</b> membuat file .xlsx dari data dan tanggal yang Anda pilih. Bila login, data juga tersimpan di cloud.' },
   { t: 'Menambah pegawai, perusahaan, tangki', k: ['master', 'pegawai', 'petugas', 'perusahaan', 'pengguna jasa', 'tambah data', 'saksi', 'kantor'],
     a: 'Buka tab <b>Laporan</b> › <b>Data Master</b>, pilih jenis data (Petugas BC, Tangki, Perusahaan, Pengguna Jasa), lalu tekan tombol <b>Tambah</b> di bawah. Data kantor sudah tetap dan diperbarui lewat pembaruan aplikasi. Profil Anda ada di <b>Setelan › Akun</b>; nama dan NIP-nya terikat ke akun dan tidak bisa diubah.' },
   { t: 'Peraturan rujukan format BA', k: ['peraturan', 'dasar hukum', 'per 11', 'per-11', 'per 24', 'per-24', 'pmk', 'lampiran', 'format ba'],
@@ -300,27 +300,17 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
     log.appendChild(d);
     return d;
   };
-  /** Hanya tanya jawab terakhir yang tampil penuh agar halaman tidak memanjang; yang lebih lama dibuka lewat tombolnya. */
-  const ringkasLama = () => {
-    log.querySelector('.ast-lama')?.remove();
-    const lama = [...log.querySelectorAll('.ast-msg')];
-    if (!lama.some((x) => x.classList.contains('user'))) return;
-    lama.forEach((x) => { x.hidden = true; });
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'link-btn ast-lama';
-    b.textContent = 'Tampilkan percakapan sebelumnya';
-    b.onclick = () => { b.remove(); lama.forEach((x) => { x.hidden = false; }); };
-    log.prepend(b);
+  /** Percakapan digulir di dalam kotaknya; jawaban panjang dibaca dari pertanyaannya. Di ujung kotak, gulir berlanjut ke halaman. */
+  const kePertanyaan = (tanya) => {
+    log.scrollTo({ top: tanya.offsetTop - 8, behavior: 'smooth' });
+    form.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
   const jawab = (teks, idx = null) => {
     hapus.hidden = false;
     const ini = putaran;
-    ringkasLama();
     const tanya = tambah('user', esc(teks));
-    // percakapan ikut gulir halaman (kotaknya tidak punya gulir sendiri); jawaban panjang dibaca dari pertanyaannya
-    const kePertanyaan = () => tanya.scrollIntoView({ block: 'start', behavior: 'smooth' });
     const mengetik = tambah('bot ketik', '<span></span><span></span><span></span>');
+    kePertanyaan(tanya);
     const hasil = idx !== null ? [{ e: KBN[idx] }] : cari(teks);
     setTimeout(() => {
       if (ini !== putaran) return;
@@ -336,12 +326,12 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
         }
         saran.innerHTML = (topik.length ? topik : SARAN_AWAL).map(chip).join('');
         saran.scrollLeft = 0;
-        kePertanyaan();
+        kePertanyaan(tanya);
         return;
       }
       const e = hasil[0].e;
       tambah('bot', `<b>${esc(e.t)}</b><br><span>${e.a}</span>${e.s ? `<br><a href="#pd-${e.s}" class="ast-link" data-buka="${e.s}">Baca selengkapnya di Panduan ›</a>` : ''}`);
-      kePertanyaan();
+      kePertanyaan(tanya);
       const lain = hasil.slice(1, 4).map((x) => KBN.indexOf(x.e));
       saran.innerHTML = (lain.length ? lain : SARAN_AWAL.filter((i) => KBN[i] !== e).slice(0, 3)).map(chip).join('');
     }, 380);

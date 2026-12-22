@@ -729,10 +729,9 @@ img, svg { -webkit-touch-callout: none; }
 .ast-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .ast-ava { width: 34px; height: 34px; border-radius: 9px; flex: none; }
 /* tanpa gulir sendiri: usapan yang dimulai di kotak ini tetap menggulir halaman */
-.ast-log { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-.ast-msg { scroll-margin-top: calc(var(--safe-t) + 80px); }
-.ast-msg[hidden] { display: none; }
-.ast-lama { align-self: center; font-size: 13px; }
+.ast-log { position: relative; max-height: min(56vh, 460px); overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.ast-log > * { flex: none; }
+.ast-form { scroll-margin-bottom: calc(var(--safe-b, 0px) + 84px); }
 .ast-msg { max-width: 88%; padding: 9px 12px; border-radius: 16px; font-size: 14.5px; line-height: 1.45; animation: masuk .2s ease-out both; }
 .ast-msg.bot { background: var(--primary-soft); align-self: flex-start; border-bottom-left-radius: 4px; }
 .ast-msg.user { background: var(--primary); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
@@ -949,7 +948,8 @@ button.vz-row { width: 100%; border-width: 0 0 0 3px; font: inherit; text-align:
 .hapus-blok.hilang li::before { content: "✕"; font-size: 12px; top: 1px; }
 .hapus-blok.tetap li::before { content: "✓"; }
 #fHapusAkun { margin-top: 14px; }
-.hapus-email { margin: 0 0 8px; padding: 9px 12px; border: 1px dashed var(--line); border-radius: 10px; background: var(--input); font-size: 15px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.hapus-email { margin: 0 0 8px; font-size: 14px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+.hapus-email b { color: var(--text); }
 #haCocok { color: var(--ok); font-weight: 600; }
 #haCocok:empty { display: none; }
 
@@ -2146,3 +2146,15 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 :root.maks-350 :is(#wrapV1, #wrapV2, #wrapVf, .field):has(> .input-unit > :is(#f-v1, #f-v2, #f-vFraksi)) .unit { right: 8px; }
 :root.maks-350 .alat { flex-wrap: wrap; }
 #detail .formula { text-wrap: balance; }
+
+/* pilihan ekspor ke Excel (js/fitur-ekspor.js) */
+.eks-judul { margin: 0 0 8px; font-size: 15px; }
+.baris-set.eks-isi { margin: 0 -14px 18px; }
+.eks-ringkas { padding: 10px 12px; border-radius: 12px; background: var(--input); font-size: 14px; }
+.eks-ringkas div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+.contoh-buka { margin-top: 4px; text-align: center; }
+.contoh-buka p { margin: 8px 0 0; }
+.per-cari { margin-bottom: 12px; }
+.per[hidden] { display: none; }
+.per-daftar .per[hidden] + .per { margin-top: 0; }
+.per-kosong { padding: 16px; text-align: center; }

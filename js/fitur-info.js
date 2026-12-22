@@ -149,7 +149,7 @@ export function bukaMasukan(awal = 'saran') {
         try {
           await sync.kirimMasukan({ jenis, judul: m.judulAsli, isi: m.isi, info: m.info, foto: foto.map(({ nama, data }) => ({ nama, data })) });
           close();
-          toast('Terima kasih, masukan terkirim', 'ok');
+          toast('Terima kasih, masukan sudah terkirim ke email pengembang.', 'ok');
         } catch (e) {
           console.warn(e);
           const kode = String(e?.code || '').replace('functions/', '');

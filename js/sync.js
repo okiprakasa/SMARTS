@@ -423,6 +423,9 @@ async function panggil(nama, data, { akun = 'aktif' } = {}) {
   }
 }
 
+/** Laporkan galat aplikasi: [{ v: versi, j: jenis, l: 'berkas.js:baris' }]. */
+export const laporGalat = (galat) => panggil('laporGalat', { galat });
+
 /**
  * Tandai status dokumen verifikasi milik sendiri:
  *  - 'diubah'     : data dokumen sudah diubah setelah terbit (pengganti = kode versi baru, bila sudah dicetak ulang)

@@ -12,6 +12,8 @@ const kasus = [
   ['masukan kosong', f.kirimMasukan, { data: { isi: '   ' }, auth: { uid: 'u', token: { email: 'a@b.co', email_verified: true } } }, 'invalid-argument'],
   ['masukan isi bukan teks', f.kirimMasukan, { data: { isi: { $gt: '' } }, auth: { uid: 'u', token: { email: 'a@b.co', email_verified: true } } }, 'invalid-argument'],
   ['foto bukan gambar', f.kirimMasukan, { data: { isi: 'ok', foto: [{ data: Buffer.from('bukan gambar').toString('base64') }] }, auth: { uid: 'u', token: { email: 'a@b.co', email_verified: true } } }, 'invalid-argument'],
+  ['galat tanpa login', f.laporGalat, { data: { galat: [] }, auth: null }, 'unauthenticated'],
+  ['galat berisi teks bebas', f.laporGalat, { data: { galat: [{ v: '3.19.0', j: 'TypeError', l: 'NIP 199001012010011001' }, { v: '3.19.0', j: 'pesan panjang', l: '' }, null, 'x'] }, auth: { uid: 'u', token: { email: 'a@b.co', email_verified: true } } }, 'invalid-argument'],
   ['kode akun tanpa login', f.kirimKodeDinas, { data: {}, auth: null }, 'unauthenticated'],
   ['kode akun sudah terverifikasi', f.cekKodeDinas, { data: { kode: '123456' }, auth: { uid: 'u', token: { email: 'a@kemenkeu.go.id', email_verified: true } } }, 'already-exists'],
   ['reset: email tidak valid', f.kirimKodeReset, { data: { email: 'bukan-email' }, auth: null }, 'invalid-argument'],

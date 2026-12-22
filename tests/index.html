@@ -15,7 +15,7 @@
   <p id="sum"></p>
   <ol id="out"></ol>
   <script type="module">
-    import { round, fmt, parseNum, terbilang, pangkatDari, cekNip, formatNpwp, cekNpwp } from '../js/util.js';
+    import { round, fmt, parseNum, terbilang, pangkatDari, cekNip, formatNpwp, cekNpwp, nipSpasi, samarNip, samarNpwp, samarNitku } from '../js/util.js';
     import { hitung, infoTabel, hasilPasangan, totalHasil } from '../js/calc.js';
     import { qrEncode } from '../js/qr.js';
     import { cekPassword, syaratSandi } from '../js/sandi.js';
@@ -25,7 +25,7 @@
     import { KAMUS } from '../js/kamus.js';
     import { KANTOR_AWAL, gabungKantor, namaUnit } from '../js/seed.js';
     import { namaBa, namaFile } from '../js/reports.js';
-    import { jsonBa, dariJsonBa } from '../js/tautan.js';
+    import { jsonBa, dariJsonBa, jsonLaporan, samarkan, samarkanJson } from '../js/tautan.js';
     import { TERKAIT, KATA_PANDUAN, tandaiIstilah } from '../js/istilah.js';
     import { ISTILAH, KATEGORI } from '../js/isi-istilah.js';
     import { SOAL } from '../js/soal.js';
@@ -99,6 +99,8 @@
     eq('NIP valid', cekNip('199001012010011001'), '');
     eq('NIP 17 digit', cekNip('19900101201001100') !== '', true);
     eq('NPWP 15', formatNpwp('012345678901000'), '01.234.567.8-901.000');
+    eq('samaran NIP & NPWP: sebagian angka, tetap berformat, boleh diulang', [nipSpasi(samarNip('199001012010011001')), formatNpwp(samarNpwp('012345678901000')), samarNpwp(samarNpwp('0012345678901000')), samarNitku('0012345678901000000012'), samarNip('')],
+      ['******** ****** 1 001', '01.2**.***.*-***.000', '001**********000', '****************000012', '']);
     eq('NPWP 16 valid', cekNpwp('0012345678901000'), '');
     eq('NPWP 14 invalid', cekNpwp('12345678901234') !== '', true);
 
@@ -258,6 +260,15 @@
       eq('nama PDF Laporan Hitung ber-kode', namaFile('Laporan Hitung', 'Tangki R17', 'K7Q2M-9XAB3'), 'Laporan Hitung Tangki R17 K7Q2M-9XAB3.pdf');
       const ba = { form3d: 'X1', pairs: [{ awal: null, akhir: null, hasilMT: 0 }] };
       eq('sidik BA lama (Form 3D) tidak berubah', jsonBa(ba).includes('"dok"'), false);
+      {
+        const NIP = '199001012010011001'; const NIP2 = '198505052008121002'; const NPWP = '0012345678901000'; const NITKU = '0012345678901000000000';
+        const sd = (nip) => ({ noTangki: 'T1', waktu: '2026-12-20T08:31', perusahaan: { nama: 'PT', npwp: NPWP, nitku: NITKU }, pegawai: { nama: 'A', nip }, input: {}, hasil: { massaMT: 1 } });
+        const r = { petugas2: { nama: 'B', nip: NIP2 }, pairs: [{ awal: sd(NIP), akhir: null, hasilMT: 1 }, { awal: sd(NIP2), akhir: null, hasilMT: 1 }] };
+        const terbit = samarkanJson(jsonLaporan(sd(NIP))) + samarkanJson(jsonBa(r, { lengkap: true }));
+        eq('data QR: NIP, NPWP, dan NITKU lengkap tidak ikut terbit', [NIP, NIP2, NPWP].filter((x) => terbit.includes(x)), []);
+        eq('data QR: BA tersamar tetap bisa disusun jadi PDF', dariJsonBa(samarkan(JSON.parse(jsonBa(r, { lengkap: true })))).pairs[1].awal.pegawai.nip, '**************1002');
+        eq('data QR: sidik tetap dari data lengkap', jsonLaporan(sd(NIP)).includes(NIP), true);
+      }
       eq('dasar dokumen PEB ikut tersimpan', JSON.parse(jsonBa({ ...ba, jenisDok: 'peb' })).dok, 'peb');
       const teks = [...Object.values(ISTILAH).flatMap((x) => [x[3], x[4]]), ...SOAL.map((x) => x[2]), ...SOAL_HITUNG.map((f) => f()[2])];
       eq('istilah: semua rujukan ada', teks.flatMap((t) => [...t.matchAll(/\{([^|}]*)\|/g)].map((m) => m[1])).concat(Object.values(TERKAIT).flat()).filter((id) => !ISTILAH[id]), []);

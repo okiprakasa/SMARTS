@@ -12,8 +12,12 @@
 //   emailDinasTerpakai/{email} = { uid, pada }                                                satu email untuk satu akun
 //   kirimDinasHarian/{tgl}     = { n }                                                        batas kirim seluruh aplikasi
 //   kirimIpHarian/{tgl_sidik}  = { n }                                                        batas kirim per IP (lupa password & akun Umum)
+//   kirimIpHarian/{tgl_sidik}_dinas = { n }                                                   batas kirim per IP (akun Dinas, lebih longgar)
 //   masukanHarian/{tgl_uid}    = { n }                                                        batas Masukan & Lapor Bug per akun
 //   masukanHarian/{tgl}        = { n }                                                        batas Masukan & Lapor Bug seluruh aplikasi
+//   galat/{sidik}              = { v, j, l, n, pertama, terakhir }                            galat aplikasi per versi, jenis, dan letak (tanpa pengguna)
+//   galatHarian/{tgl_uid}      = { n }                                                        batas laporan galat per akun
+//   galatHarian/{tgl}          = { n, email }                                                 batas laporan galat seluruh aplikasi & email pemberitahuannya
 //
 // Rahasia: GMAIL_SANDI_APLIKASI = Sandi Aplikasi akun Gmail pengirim (lihat FIREBASE.md).
 const { onCall, HttpsError } = require('firebase-functions/v2/https');
@@ -43,7 +47,9 @@ const enforceAppCheck = WAJIB_APP_CHECK || process.env.UJI_APP_CHECK === '1'; //
  * agar rincian internal (pesan Admin SDK, jejak tumpukan) tidak sampai ke aplikasi. Data harus berupa objek.
  */
 const aman = (opsi, fn) => onCall({ enforceAppCheck, ...opsi }, async (req) => {
-  logger.info('App Check', { tanda: req.app ? 'ada' : 'tidak', fungsi: process.env.K_SERVICE || '' }); // tanpa data pengguna
+  // tanpa data pengguna; hop = jumlah alamat di X-Forwarded-For, lebih dari 1 berarti pengirim menyisipkan alamat sendiri
+  const hop = String(req.rawRequest?.headers?.['x-forwarded-for'] || '').split(',').filter((x) => x.trim()).length;
+  logger.info('App Check', { tanda: req.app ? 'ada' : 'tidak', fungsi: process.env.K_SERVICE || '', hop });
   if (req.data !== null && req.data !== undefined && (typeof req.data !== 'object' || Array.isArray(req.data))) {
     throw new HttpsError('invalid-argument', 'Permintaan tidak valid.');
   }
@@ -68,7 +74,9 @@ const BERLAKU_MS = 15 * 60 * 1000;   // kode berlaku 15 menit
 const JEDA_MS = 60 * 1000;           // kirim ulang paling cepat 1 menit
 const MAKS_PER_HARI = 5;             // per akun / per email
 const MAKS_IP_HARIAN = 20;           // kode lupa password & akun Umum per alamat IP
+const MAKS_IP_DINAS = 100;           // kode akun Dinas per alamat IP: longgar, karena satu kantor bisa berbagi satu IP
 const MAKS_APLIKASI_HARIAN = 300;    // seluruh aplikasi (batas Gmail sekitar 500/hari)
+const MAKS_DAFTAR_HARIAN = 250;      // pendaftaran berhenti lebih dulu, sisanya dicadangkan untuk lupa password pegawai
 const MAKS_UMUM_HARIAN = 200;        // email Umum berhenti lebih dulu, sisanya dicadangkan untuk pegawai
 const MAKS_SALAH = 5;                // salah ketik per kode
 
@@ -97,10 +105,11 @@ function cekPassword(pw, email) {
 /**
  * Buat kode baru di refK (dengan batas jeda, harian per kunci, dan harian aplikasi), lalu kirim emailnya.
  * refBatas: dokumen batas tambahan { ref, maks, pesan } (mis. per IP), boleh null.
+ * maksHarian: batas harian seluruh aplikasi untuk email dinas pada permintaan ini.
  * terkirim=false (email tidak terdaftar): semua batas diperiksa dan dicatat sama persis, tetapi email tidak dikirim dan
  * emailnya tidak disimpan. Tanpa ini, penolakan "tunggu satu menit" hanya muncul untuk email yang punya akun.
  */
-async function buatDanKirimKode({ refK, kunci, email, subjek, isi, refBatas = null, terkirim = true }) {
+async function buatDanKirimKode({ refK, kunci, email, subjek, isi, refBatas = null, maksHarian = MAKS_APLIKASI_HARIAN, terkirim = true }) {
   const kode = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
   const tgl = hariIni();
   const refH = db.doc(`kirimDinasHarian/${tgl}`);
@@ -113,7 +122,7 @@ async function buatDanKirimKode({ refK, kunci, email, subjek, isi, refBatas = nu
     }
     if (nHari >= MAKS_PER_HARI) throw new HttpsError('resource-exhausted', `Batas ${MAKS_PER_HARI} kali kirim kode per hari tercapai. Coba lagi besok.`);
     if (refBatas && (sB.exists ? sB.data().n : 0) >= refBatas.maks) throw new HttpsError('resource-exhausted', refBatas.pesan);
-    if ((sH.exists ? sH.data().n : 0) >= (POLA_DINAS.test(email) ? MAKS_APLIKASI_HARIAN : MAKS_UMUM_HARIAN)) {
+    if ((sH.exists ? sH.data().n : 0) >= (POLA_DINAS.test(email) ? maksHarian : MAKS_UMUM_HARIAN)) {
       throw new HttpsError('resource-exhausted', 'Mohon maaf, kuota pendaftaran dan pengiriman kode hari ini sudah habis. Silakan coba lagi besok mulai pukul 00.00 WIB.');
     }
     tx.set(refK, {
@@ -170,10 +179,10 @@ async function periksaKode(refK, kunci, kode) {
   });
 }
 
-/** Batas kirim per alamat IP per hari. */
-const batasIp = (req) => ({
-  ref: db.doc(`kirimIpHarian/${hariIni()}_${sha(String(req.rawRequest?.ip || 'tanpa-ip')).slice(0, 32)}`),
-  maks: MAKS_IP_HARIAN, pesan: 'Terlalu banyak permintaan kode dari jaringan ini hari ini. Coba lagi besok.',
+/** Batas kirim per alamat IP per hari. Akun Dinas dihitung terpisah, agar pendaftaran sekantor tidak menghabiskan jatah lupa password. */
+const batasIp = (req, { dinas = false } = {}) => ({
+  ref: db.doc(`kirimIpHarian/${hariIni()}_${sha(String(req.rawRequest?.ip || 'tanpa-ip')).slice(0, 32)}${dinas ? '_dinas' : ''}`),
+  maks: dinas ? MAKS_IP_DINAS : MAKS_IP_HARIAN, pesan: 'Terlalu banyak permintaan kode dari jaringan ini hari ini. Coba lagi besok.',
 });
 
 /**
@@ -206,7 +215,7 @@ exports.kirimKodeDinas = aman({ secrets: [SANDI] }, async (req) => {
   return buatDanKirimKode({
     refK: db.doc(`kodeDinas/${uid}`), kunci: uid, email,
     subjek: 'Kode verifikasi akun SMARTS', isi: 'Kode verifikasi akun SMARTS Anda',
-    refBatas: POLA_DINAS.test(email) ? null : batasIp(req), // satu kantor bisa berbagi satu IP: pegawai tidak dibatasi per IP
+    refBatas: batasIp(req, { dinas: POLA_DINAS.test(email) }), maksHarian: MAKS_DAFTAR_HARIAN,
   });
 });
 
@@ -349,4 +358,59 @@ exports.kirimMasukan = aman({ secrets: [SANDI], memory: '512MiB', enforceAppChec
     throw new HttpsError('unavailable', 'Masukan gagal dikirim. Coba lagi beberapa saat lagi, atau kirim lewat email.');
   }
   return { ok: true, foto: foto.length };
+});
+
+// ------------------------------------------------------------------ pemantauan galat
+// Aplikasi mengirim jenis galat, letaknya di kode, dan versi aplikasi; tidak pernah isi pesan maupun data pengguna.
+// Yang disimpan hanya jumlah per galat, tanpa akun. Galat yang belum pernah tercatat diberitahukan ke kotak masuk aplikasi.
+const MAKS_GALAT_KIRIMAN = 5;     // galat per permintaan
+const MAKS_GALAT_AKUN = 20;       // permintaan per akun per hari
+const MAKS_GALAT_APLIKASI = 1000; // permintaan seluruh aplikasi per hari
+const MAKS_GALAT_EMAIL = 5;       // email pemberitahuan per hari
+/** Hanya bentuk yang memang dibuat aplikasi yang diterima, agar data pengguna tidak bisa ikut tersimpan. */
+function bersihGalat(x) {
+  const { v, j, l } = x && typeof x === 'object' ? x : {};
+  if (typeof v !== 'string' || !/^\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(v)) return null;
+  if (typeof j !== 'string' || !/^\w{1,40}$/.test(j)) return null;
+  if (typeof l !== 'string' || !/^([\w-]{1,60}\.js:\d{1,6})?$/.test(l)) return null;
+  return { v, j, l };
+}
+
+// App Check tidak diwajibkan, alasannya sama dengan kirimMasukan: galat di perangkat yang reCAPTCHA-nya gagal juga perlu diketahui.
+exports.laporGalat = aman({ secrets: [SANDI], enforceAppCheck: false }, async (req) => {
+  const a = req.auth;
+  if (!a) throw new HttpsError('unauthenticated', 'Masuk akun dulu.');
+  if (a.token.email_verified !== true) throw new HttpsError('failed-precondition', 'Verifikasi email akun dulu.');
+  const masuk = (Array.isArray(req.data?.galat) ? req.data.galat : []).slice(0, MAKS_GALAT_KIRIMAN).map(bersihGalat).filter(Boolean);
+  const unik = [...new Map(masuk.map((g) => [sha(`${g.v}|${g.j}|${g.l}`).slice(0, 32), g]))];
+  if (!unik.length) throw new HttpsError('invalid-argument', 'Tidak ada galat yang sah.');
+
+  const tgl = hariIni();
+  const refA = db.doc(`galatHarian/${tgl}_${a.uid}`);
+  const refH = db.doc(`galatHarian/${tgl}`);
+  const beritahu = await db.runTransaction(async (tx) => {
+    const [sA, sH, ...sG] = await tx.getAll(refA, refH, ...unik.map(([id]) => db.doc(`galat/${id}`)));
+    const h = sH.data() || {};
+    if ((sA.data()?.n || 0) >= MAKS_GALAT_AKUN || (h.n || 0) >= MAKS_GALAT_APLIKASI) throw new HttpsError('resource-exhausted', 'Batas laporan galat hari ini tercapai.');
+    const baru = unik.filter((_, i) => !sG[i].exists).map(([, g]) => g);
+    const kirimEmail = baru.length > 0 && (h.email || 0) < MAKS_GALAT_EMAIL;
+    tx.set(refA, { n: FieldValue.increment(1) }, { merge: true });
+    tx.set(refH, { n: FieldValue.increment(1), ...(kirimEmail ? { email: FieldValue.increment(1) } : {}) }, { merge: true });
+    unik.forEach(([, g], i) => tx.set(sG[i].ref, {
+      ...g, n: FieldValue.increment(1), terakhir: FieldValue.serverTimestamp(), ...(sG[i].exists ? {} : { pertama: FieldValue.serverTimestamp() }),
+    }, { merge: true }));
+    return kirimEmail ? baru : [];
+  });
+
+  if (beritahu.length) {
+    const baris = beritahu.map((g) => `v${g.v}  ${g.j}  ${g.l || '(letak tidak diketahui)'}`);
+    try {
+      await nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user: PENGIRIM, pass: SANDI.value() } }).sendMail({
+        from: `"SMARTS Galat" <${PENGIRIM}>`, to: PENGIRIM,
+        subject: `SMARTS [Galat baru] ${baris[0].replace(/ {2}/g, ' ')}`,
+        text: ['Galat yang belum pernah tercatat:', '', ...baris, '', 'Jumlah kejadiannya ada di Firestore, koleksi galat. Langkah berikutnya: OPERASIONAL.md.'].join('\n'),
+      });
+    } catch (e) { console.error('kirim pemberitahuan galat gagal', e); } // galatnya sudah tercatat
+  }
+  return { ok: true, dicatat: unik.length };
 });

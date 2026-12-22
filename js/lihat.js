@@ -1,5 +1,5 @@
 // Halaman laporan web yang dibuka dari QR Code Laporan Hitung (lihat.html#kode).
-import { bacaKode, dariJsonLaporan, dariJsonBa, tautanVerifikasi, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
+import { bacaKode, dariJsonLaporan, dariJsonBa, samarkan, tautanVerifikasi, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { kepalaMandiri, htmlRecaptcha } from './appcheck.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile, namaBa } from './reports.js';
@@ -146,7 +146,8 @@ function tampilkan(s, status = '') {
     ]), 'orang', 'k-dokumen') : ''}
 
     <p class="tiny muted lihat-catatan">Cocokkan isi halaman ini dengan dokumen fisik yang ditandatangani.
-      Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>`;
+      Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>
+    <p class="tiny muted lihat-catatan">Sebagian angka NIP dan NPWP disamarkan (*) karena halaman ini bisa dibuka siapa saja. Cocokkan angka yang terlihat.</p>`;
 }
 
 /**
@@ -191,7 +192,8 @@ function tampilkanBa(b, status = '') {
     ${kartu('Yang Menyaksikan', baris(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])), 'orang', 'k-dokumen')}
     ${b.bulat?.length ? kartu('Pembulatan yang Dipakai', b.bulat.map((t) => `<p class="small" style="margin:0 0 6px">${esc(t)}</p>`).join(''), 'bulat', 'k-alat') : ''}
     <p class="tiny muted lihat-catatan">Cocokkan isi halaman ini dengan dokumen fisik yang ditandatangani.
-      Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>`;
+      Bila ada angka atau nama yang berbeda, dokumen tersebut patut diragukan.</p>
+    <p class="tiny muted lihat-catatan">Sebagian angka NIP dan NPWP disamarkan (*) karena halaman ini bisa dibuka siapa saja. Cocokkan angka yang terlihat.</p>`;
 }
 
 // ------------------------------------------------------------ verifikasi ke server (tanpa login)
@@ -278,7 +280,8 @@ async function verifikasi(kode) {
        dari aplikasi SMARTS atau telah dipalsukan. Pastikan kode diketik dengan benar.`) + formKode();
     return;
   }
-  const data = JSON.parse(v.d);
+  const data = samarkan(JSON.parse(v.d)); // dokumen lama tersimpan dengan NIP dan NPWP lengkap
+  v.d = JSON.stringify(data);
   const ba = data?.t === 'ba';
   const cetakBa = ba ? dariJsonBa(data) : null;
   const tampil = ba ? (st) => tampilkanBa(data, st) : (st) => tampilkan(dariJsonLaporan(v.d), st);

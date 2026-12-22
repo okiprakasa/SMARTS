@@ -1826,7 +1826,8 @@ main:has(.pd-ajak) .ajak-lengkap { display: none; }
 .contoh-label { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .contoh-label > span + span + span::before { content: '·'; margin-right: 8px; }
 .empty:has(+ .contoh-blok) { padding: 16px 20px 24px; }
-.badge-contoh { background: var(--warn-soft); color: var(--warn); font-size: 12px; }
+.badge-contoh { background: var(--warn-soft); color: #8a4a06; font-size: 12px; }
+:root[data-theme="dark"] .badge-contoh { color: #f6d3a8; }
 .contoh-judul { margin: 16px 2px 8px; font-size: 15px; }
 .contoh-kaki { margin: 4px 4px 0; }
 

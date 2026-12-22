@@ -157,7 +157,7 @@ export const pangkatDari = (gol) => PANGKAT[gol] || '';
 
 /** "199001012010011001" -> "19900101 201001 1 001" */
 export function nipSpasi(nip) {
-  const s = String(nip || '').replace(/\D/g, '');
+  const s = String(nip || '').replace(/[^\d*]/g, ''); // * = angka yang disamarkan (samarNip)
   if (s.length !== 18) return nip || '';
   return `${s.slice(0, 8)} ${s.slice(8, 14)} ${s.slice(14, 15)} ${s.slice(15)}`;
 }
@@ -184,12 +184,20 @@ export function cekNip(nip) {
  * format baru 16 digit (PMK 112/PMK.03/2022, berlaku penuh 2024).
  */
 export function formatNpwp(v) {
-  const s = String(v || '').replace(/\D/g, '');
+  const s = String(v || '').replace(/[^\d*]/g, '');
   if (s.length === 15) {
     return `${s.slice(0, 2)}.${s.slice(2, 5)}.${s.slice(5, 8)}.${s.slice(8, 9)}-${s.slice(9, 12)}.${s.slice(12)}`;
   }
   return s;
 }
+/**
+ * Penyamaran untuk halaman QR yang terbuka bagi siapa saja: angka yang tersisa cukup untuk dicocokkan dengan kertasnya.
+ * NIP: 4 angka terakhir (tanggal lahir tertutup). NPWP: 3 angka pertama dan terakhir. NITKU: 6 angka terakhir (nomor cabang).
+ */
+const samar = (v, awal, akhir) => String(v || '').replace(/[^\d*]/g, '').replace(/\d/g, (d, i, s) => (i < awal || i >= s.length - akhir ? d : '*'));
+export const samarNip = (v) => samar(v, 0, 4);
+export const samarNpwp = (v) => samar(v, 3, 3);
+export const samarNitku = (v) => samar(v, 0, 6);
 export function cekNpwp(v) {
   const s = String(v || '').replace(/\D/g, '');
   if (s.length === 15 || s.length === 16) return '';

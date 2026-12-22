@@ -16,7 +16,7 @@ Ringkasan apa yang dilindungi, di mana pemeriksaannya dilakukan, dan batasannya.
 | Sesi | "Keluar dari semua perangkat" dan ganti/reset password memajukan `meta/sesi`; token lama ditolak aturan walau belum kedaluwarsa | `firestore.rules` (`sesiBerlaku`) |
 | Data | Hanya pemilik `uid`; koleksi tertentu; kunci dokumen `j/u/h` saja; ukuran dibatasi; nama dokumen `meta` terbatas pada yang dipakai aplikasi; `meta/sesi` dan `meta/identitas` tidak bisa diubah aplikasi | `firestore.rules` |
 | Identitas | Nama & NIP ditulis sekali, tidak bisa diubah | `firestore.rules` |
-| QR verifikasi | Kode acak 10 huruf; isi dokumen tidak bisa diubah/dihapus; penerbit hanya bisa menandai `diubah`/`dibatalkan` | `firestore.rules` |
+| QR verifikasi | Kode acak 10 huruf; NIP & NPWP disamarkan sebelum terbit (sejak v3.19.0); isi dokumen tidak bisa diubah/dihapus; penerbit hanya bisa menandai `diubah`/`dibatalkan` | `firestore.rules` |
 | Nomor BA | Nomor hanya naik satu per satu, tercatat penerbitnya, tidak bisa dihapus atau dipakai ulang | `firestore.rules` |
 | Halaman | CSP ketat (skrip hanya dari situs sendiri, SDK Firebase, login Google, & reCAPTCHA), tidak bisa dibingkai situs lain, `referrer` dibatasi | `index.html`, `lihat.html`, `js/awal.js` |
 
@@ -47,7 +47,8 @@ Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja ata
   - galat tak terduga hanya dicatat di log dan dijawab dengan pesan umum.
 
 - Lupa password menjawab sama (isi, penolakan, dan lama menjawab) untuk email terdaftar maupun tidak (`samakanWaktu`, `terkirim` di `functions/index.js`).
-- Galat tak terduga dicatat di perangkat hanya berupa jenis, letak di kode, waktu, dan versi (`tangkapGalat` di `js/app.js`), tanpa isi pesannya.
+- Galat tak terduga dicatat di perangkat hanya berupa jenis, letak di kode, waktu, dan versi (`tangkapGalat` di `js/app.js`), tanpa isi pesannya. Jenis, letak, dan versi dikirim ke `laporGalat`, yang hanya menerima bentuk itu dan menyimpannya tanpa akun.
+- Batas per IP memakai alamat pertama di `X-Forwarded-For` (bawaan Functions Framework), yang bisa diisi sendiri oleh pengirim, jadi hanya menahan penyalahgunaan sederhana. Penahan utamanya kuota harian: pendaftaran berhenti di 250 email agar lupa password pegawai tetap jalan. Log `App Check` mencatat `hop` (jumlah alamat); bila permintaan biasa selalu bernilai 1, `batasIp` aman diganti memakai alamat terakhir.
 
 ## Saran pengaturan di Console (sekali saja)
 
@@ -56,7 +57,7 @@ Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja ata
    - pantau Firebase Console › App Check › APIs selama 1–2 minggu sampai hampir semua permintaan *verified* (versi lama aplikasi dan jaringan yang memblokir reCAPTCHA tercatat *unverified*);
    - Firestore diwajibkan di Console, lebih dulu.
    - Cloud Functions menyusul setelah Firestore lancar: ubah `WAJIB_APP_CHECK` menjadi `true` di `functions/index.js`, lalu `firebase deploy --only functions`. Selama `false`, fungsi hanya mencatat. Pantau di Logs Explorer dengan `jsonPayload.message="App Check"`; tambahkan `jsonPayload.tanda="tidak"` untuk melihat yang tanpa tanda sah. Membatalkan: kembalikan ke `false` dan deploy lagi.
-   - `kirimMasukan` (Lapor Bug) sengaja tidak pernah diwajibkan, agar pengguna yang reCAPTCHA-nya gagal tetap bisa melapor.
+   - `kirimMasukan` (Lapor Bug) dan `laporGalat` sengaja tidak pernah diwajibkan, agar gangguan di perangkat yang reCAPTCHA-nya gagal tetap terlaporkan.
    Pengguna yang reCAPTCHA-nya diblokir tetap bisa memakai data di perangkat (status **Tertahan**, sejak v3.15.0); versi lama menampilkan "Akses ditolak server".
    reCAPTCHA memberi nilai: pengguna asli pun kadang ditolak ("App attestation failed"), dan SDK baru mencoba lagi setelah aplikasi dibuka ulang. Browser otomatis (headless) wajar ditolak.
    Bila banyak pengguna gagal sinkron setelahnya, batalkan *Enforce* (berlaku dalam beberapa menit).
@@ -64,4 +65,4 @@ Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja ata
 
 ## Uji otomatis
 
-`tests/aturan.mjs` menguji `firestore.rules` di emulator (siapa boleh membaca dan menulis apa) dan `functions/uji-reset.js` menguji lupa password. `tests/sinkron.mjs` memasukkan akun palsu di dua perangkat lewat emulator: PIN, sinkronisasi, QR, akun Umum, dan keluar. Semuanya, bersama `tests/cek-modul.mjs`, `tests/cek-riwayat.mjs`, dan `tests/e2e.mjs`, dijalankan GitHub Actions (`.github/workflows/uji.yml`) di setiap push ke `main`.
+`tests/aturan.mjs` menguji `firestore.rules` di emulator (siapa boleh membaca dan menulis apa) dan `functions/uji-reset.js` menguji lupa password, `functions/uji-batas.js` menguji batas kirim kode dan laporan galat. `tests/sinkron.mjs` memasukkan akun palsu di dua perangkat lewat emulator: PIN, sinkronisasi, QR, akun Umum, dan keluar. Semuanya, bersama `tests/cek-modul.mjs`, `tests/cek-riwayat.mjs`, dan `tests/e2e.mjs`, dijalankan GitHub Actions (`.github/workflows/uji.yml`) di setiap push ke `main`.

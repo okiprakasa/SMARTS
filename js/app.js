@@ -17,10 +17,10 @@ import { PANJANG_PIN, buatPin, cekPinBaru, periksaPin, lupakanSalah } from './pi
 import { cekPassword, syaratSandi } from './sandi.js';
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
-import { jsonLaporan, jsonBa, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
+import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, titleCase, waktuPendek, tglPanjang, nowLocalIso, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.18.1';
+export const APP_VERSION = '3.19.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -2256,7 +2256,7 @@ async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = null) {
     if (!kode) {
       toast('Mendaftarkan kode verifikasi dokumen…');
       kode = kodeAcak();
-      if (!(await sync.terbitkanVerifikasi(kode, d))) {
+      if (!(await sync.terbitkanVerifikasi(kode, samarkanJson(d)))) {
         toast('Kode verifikasi belum bisa didaftarkan (periksa internet). QR berisi data tanpa verifikasi; cetak ulang saat online.', 'err');
         return null;
       }
@@ -3319,6 +3319,7 @@ export async function lanjutApp() {
   if (umum()) go('hitung'); // tanpa PIN, nama, dan NIP
   else if (!S.pegawai.length) renderOnboarding(); else { go('hitung'); tanyaIdentitas(); }
   mintaPersisten();
+  setTimeout(kirimGalat, 8000); // galat dari sesi sebelumnya, setelah sinkronisasi awal
   const pesanToast = sessionStorage.getItem('pesanToast');
   if (pesanToast) { sessionStorage.removeItem('pesanToast'); toast(pesanToast, 'err'); }
   // beri waktu sinkronisasi awal dulu: yang masih tertunda sesudahnya baru diingatkan
@@ -3424,16 +3425,35 @@ function tutupSplash() {
 
 // ------------------------------------------------------------------ galat tak terduga
 // Dicatat di perangkat tanpa isi pesannya (pesan galat bisa memuat potongan data): jenis, letak di kode, waktu, versi.
-// Ikut terkirim hanya bila pengguna melapor bug dan membiarkan "Sertakan info perangkat" tercentang.
+// Dikirim ke server sekali per galat per hari (kirimGalat); ikut juga di Lapor Bug bila "Sertakan info perangkat" tercentang.
 const KUNCI_GALAT = 'galatTerakhir';
 export const galatTerakhir = () => { try { const g = JSON.parse(localStorage.getItem(KUNCI_GALAT)); return Array.isArray(g) ? g : []; } catch { return []; } };
+const simpanGalat = (l) => { try { localStorage.setItem(KUNCI_GALAT, JSON.stringify(l)); } catch { /* penyimpanan penuh */ } };
+const samaGalat = (a, b) => a.v === b.v && a.j === b.j && a.l === b.l;
+let galatDikirim = false;
+/** Kirim galat yang belum terkirim (jenis, letak, versi saja). Gagal = dicoba lagi saat aplikasi dibuka atau galat berikutnya. */
+async function kirimGalat() {
+  if (galatDikirim || !S.akun || !sudahSetuju() || !navigator.onLine) return;
+  const antrean = galatTerakhir().filter((g) => !g.s && g.v && g.j);
+  if (!antrean.length) return;
+  galatDikirim = true;
+  try {
+    await sync.laporGalat(antrean.map(({ v, j, l }) => ({ v, j, l: l || '' })));
+    simpanGalat(galatTerakhir().map((g) => (antrean.some((x) => samaGalat(x, g)) ? { ...g, s: 1 } : g)));
+  } catch { /* tidak boleh mengganggu pengguna */ } finally { galatDikirim = false; }
+}
 let galatTampil = 0;
 function tangkapGalat(e) {
   if (!e || e.name === 'AbortError' || /ResizeObserver loop/.test(e.message || '')) return;
   const letak = /([\w-]+\.js):(\d+):\d+/.exec(e.stack || '');
   const jenis = String(e.name || 'Error').replace(/[^\w]/g, '').slice(0, 40);
-  try { localStorage.setItem(KUNCI_GALAT, JSON.stringify([{ t: Date.now(), v: APP_VERSION, j: jenis, l: letak ? `${letak[1]}:${letak[2]}` : '' }, ...galatTerakhir()].slice(0, 5))); } catch { /* penyimpanan penuh */ }
-  if (typeof e.code === 'string') return; // galat Firebase di belakang layar sudah punya penanganannya sendiri
+  const g = { t: Date.now(), v: APP_VERSION, j: jenis, l: letak ? `${letak[1]}:${letak[2]}` : '' };
+  const firebase = typeof e.code === 'string'; // galat Firebase di belakang layar sudah punya penanganannya sendiri
+  // s = tidak perlu dikirim: sudah terkirim hari ini, atau galat jaringan Firebase
+  if (firebase || galatTerakhir().some((x) => x.s && samaGalat(x, g) && g.t - x.t < 864e5)) g.s = 1;
+  simpanGalat([g, ...galatTerakhir()].slice(0, 5));
+  kirimGalat();
+  if (firebase) return;
   if (Date.now() - galatTampil < 30000) return;
   galatTampil = Date.now();
   if (e.name === 'QuotaExceededError') { toast('Penyimpanan perangkat penuh, data terakhir belum tersimpan. Kosongkan ruang lalu simpan lagi.', 'err'); return; }

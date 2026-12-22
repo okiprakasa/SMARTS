@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node cek-modul.mjs && node cek-riwayat.mjs && node e2e.mjs",
-    "aturan": "cd .. && npx --yes firebase-tools@14.27.0 emulators:exec --only firestore,auth --project demo-smarts \"node tests/aturan.mjs && node functions/uji-reset.js\"",
+    "aturan": "cd .. && npx --yes firebase-tools@14.27.0 emulators:exec --only firestore,auth --project demo-smarts \"node tests/aturan.mjs && node functions/uji-reset.js && node functions/uji-batas.js\"",
     "sinkron": "cd .. && npx --yes firebase-tools@14.27.0 emulators:exec --only firestore,auth --project demo-smarts \"node tests/sinkron.mjs\"",
     "modul": "node cek-modul.mjs",
     "e2e": "node e2e.mjs"

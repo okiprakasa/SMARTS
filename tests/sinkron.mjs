@@ -136,6 +136,9 @@ await uji('QR: Laporan Hitung terbit dan Cek Kode tanpa akun menemukannya', asyn
   await a.locator('#tabbar button[data-tab=data]').click();
   await a.locator('main [data-a=pdfS]').first().click();
   await sampai(async () => { kode = (await isiKoleksi('verifikasi'))[0]?.name.split('/').pop() || ''; return kode; }, 'catatan verifikasi tidak terbit');
+  const nip = await a.evaluate(async () => (await (await import('/js/db.js')).db.all('sounding'))[0].pegawai.nip);
+  const terbit = JSON.stringify(await isiKoleksi('verifikasi'));
+  pastikan(/^\d{18}$/.test(nip) && !terbit.includes(nip) && terbit.includes('*'.repeat(14) + nip.slice(-4)), 'NIP lengkap tersimpan di data QR');
   const tamu = await perangkat();
   await tamu.goto(`${DASAR}/lihat.html?v=${kode}`);
   await tamu.getByText('Yang dipastikan').waitFor();
@@ -143,6 +146,31 @@ await uji('QR: Laporan Hitung terbit dan Cek Kode tanpa akun menemukannya', asyn
   await tamu.getByText('Terdaftar di SMARTS').waitFor();
   await tamu.getByText('R17-A').first().waitFor();
   await tamu.context().close();
+});
+
+await uji('galat: dikirim sekali tanpa isi pesan, dan dicoba lagi bila server gagal', async () => {
+  const kiriman = []; let status = 500;
+  const cors = { 'access-control-allow-origin': DASAR, 'access-control-allow-headers': '*, authorization, content-type, x-firebase-appcheck' };
+  await a.route('**/laporGalat', (rt) => {
+    if (rt.request().method() === 'OPTIONS') return rt.fulfill({ status: 204, headers: cors });
+    kiriman.push(rt.request().postDataJSON().data);
+    return rt.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(status === 200 ? { result: { ok: true } } : { error: { status: 'INTERNAL', message: 'x' } }) });
+  });
+  const lempar = () => a.evaluate(() => { window.dispatchEvent(new ErrorEvent('error', { error: new TypeError('RAHASIA') })); });
+  const tanda = () => a.evaluate(() => JSON.parse(localStorage.getItem('galatTerakhir')).filter((g) => g.j === 'TypeError').map((g) => g.s || 0).join());
+  await lempar();
+  await sampai(() => kiriman.length === 1, 'galat tidak dikirim');
+  await a.waitForTimeout(500);
+  pastikan(await tanda() === '0', 'galat yang gagal dikirim dianggap terkirim');
+  status = 200;
+  await lempar();
+  await sampai(async () => await tanda() === '1,1', 'galat tidak dikirim ulang');
+  const n = kiriman.length;
+  await lempar();
+  await a.waitForTimeout(700);
+  pastikan(kiriman.length === n, 'galat yang sama dikirim berulang');
+  pastikan(!JSON.stringify(kiriman).includes('RAHASIA') && kiriman.every((k) => k.galat.every((g) => Object.keys(g).sort().join() === 'j,l,v')), 'kiriman memuat lebih dari jenis, letak, dan versi');
+  await a.unroute('**/laporGalat');
 });
 
 await uji('perangkat B: masuk dengan akun yang sama, data langsung ada tanpa mengisi profil lagi', async () => {

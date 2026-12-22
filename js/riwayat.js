@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.19.0', tgl: '2026-12-22', poin: [
+    "Halaman Cek Kode dan QR: sebagian angka NIP dan NPWP kini disamarkan, karena halaman itu bisa dibuka siapa saja yang memegang QR. PDF yang Anda cetak dari aplikasi tetap menampilkan nomor lengkap.",
+    "Bila aplikasi mengalami gangguan, jenis dan letak gangguannya dikirim otomatis ke pengembang agar cepat diperbaiki. Isi data, nama, dan akun tidak disertakan.",
+    "Pendaftaran akun Dinas dibatasi per jaringan, dan sebagian kuota email harian dicadangkan untuk Lupa password, agar pendaftaran palsu tidak mengganggu pengguna lain.",
+    "Kebijakan Privasi diperbarui sesuai perubahan di atas, jadi persetujuan diminta sekali lagi.",
+    "Tulisan label Contoh lebih mudah dibaca di tema terang dan gelap.",
+  ] },
   { v: '3.18.1', tgl: '2026-12-22', poin: [
     "Sinkronisasi: perubahan atau penghapusan data tidak lagi hilang bila jam di salah satu perangkat terlalu maju.",
   ] },

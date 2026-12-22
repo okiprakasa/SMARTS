@@ -9,6 +9,8 @@
 // Format DATA: "z" + base64url(deflate-raw(JSON))  — atau "j" + base64url(JSON) bila browser
 // tidak mendukung CompressionStream. JSON berupa array ringkas (lihat kemas/bongkar), versi 1.
 
+import { samarNip, samarNpwp, samarNitku } from './util.js';
+
 const VERSI = 1;
 const n = (x) => (Number.isFinite(x) ? x : null);
 const num = (x) => (x === null || x === undefined ? NaN : x);
@@ -59,6 +61,27 @@ function kemas(s, bulat = true) {
  * bulat=false dipakai untuk sidik (deteksi perubahan data) agar sama dengan versi sebelumnya.
  */
 export const jsonLaporan = (s, { bulat = false } = {}) => JSON.stringify(kemas(s, bulat));
+/**
+ * Salinan data verifikasi (larik laporan hitung atau objek BA) dengan NIP dan NPWP disamarkan. Dipakai sebelum data dikirim ke
+ * server atau dimasukkan ke QR, dan sekali lagi di lihat.js untuk dokumen yang terbit sebelum v3.19. Sidik tetap dihitung dari data lengkap.
+ */
+export function samarkan(data) {
+  const d = structuredClone(data);
+  if (Array.isArray(d)) {
+    if (Array.isArray(d[5])) d[5][2] = samarNpwp(d[5][2]);
+    if (Array.isArray(d[9])) d[9][1] = samarNip(d[9][1]);
+  } else if (d?.t === 'ba') {
+    if (d.eksportir) d.eksportir.npwp = samarNpwp(d.eksportir.npwp);
+    d.petugas?.forEach((p) => { p.nip = samarNip(p.nip); });
+    if (d.x) {
+      d.x.ni = samarNitku(d.x.ni);
+      d.x.tk?.forEach((t) => { if (t.g) t.g[1] = samarNip(t.g[1]); });
+    }
+  }
+  return d;
+}
+export const samarkanJson = (json) => JSON.stringify(samarkan(JSON.parse(json)));
+
 /** Kebalikan jsonLaporan. */
 export const dariJsonLaporan = (json) => bongkar(JSON.parse(json));
 
@@ -204,7 +227,7 @@ async function alirkan(bytes, stream) {
 
 /** Kode ringkas untuk satu sounding (dipakai di belakang "#"). */
 export async function kodeLaporan(s) {
-  const json = new TextEncoder().encode(JSON.stringify(kemas(s)));
+  const json = new TextEncoder().encode(JSON.stringify(samarkan(kemas(s))));
   if (typeof CompressionStream === 'function') {
     try { return 'z' + keB64(await alirkan(json, new CompressionStream('deflate-raw'))); } catch { /* jatuh ke tanpa kompresi */ }
   }
@@ -220,7 +243,7 @@ export async function bacaKode(kode) {
     if (typeof DecompressionStream !== 'function') throw new Error('Versi browser ini sudah lama dan tidak bisa membuka laporan. Perbarui browser Anda.');
     bytes = await alirkan(bytes, new DecompressionStream('deflate-raw'));
   } else if (k[0] !== 'j') throw new Error('Format tautan tidak dikenal');
-  return bongkar(JSON.parse(new TextDecoder().decode(bytes)));
+  return bongkar(samarkan(JSON.parse(new TextDecoder().decode(bytes))));
 }
 
 /** Tautan lengkap ke halaman laporan web. */

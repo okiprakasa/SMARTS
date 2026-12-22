@@ -506,6 +506,8 @@ await uji('Cek Kode: rincian pembulatan dan catatan bukan pengesahan', async () 
   await p2.locator('.cek-arti').waitFor();
   pastikan(await p2.getByText('Yang dipastikan').count() === 0, 'data yang belum diverifikasi server dinyatakan pasti');
   await foto(p2, 'cek-atas');
+  await p2.getByText('******** ****** 1 001').waitFor();
+  pastikan(!(await p2.content()).includes('199001012010011001'), 'NIP lengkap tampil di halaman QR');
   await p2.locator('.rb-lipat summary').click();
   await p2.locator('.rb-lipat li').first().waitFor();
   await p2.getByText('QR bukan pengganti tanda tangan, cap, maupun stempel', { exact: false }).waitFor();

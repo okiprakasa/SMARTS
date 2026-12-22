@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.19.0': [
+    "Check Code page and QR: some NIP and NPWP digits are now masked, because anyone holding the QR can open that page. PDFs you print from the app still show the full numbers.",
+    "When the app hits a problem, its type and location in the code are sent to the developer automatically so it can be fixed sooner. Your data, name and account are not included.",
+    "Work account sign-ups are limited per network, and part of the daily email quota is reserved for Forgot password, so fake sign-ups do not affect other users.",
+    "The Privacy Policy has been updated to reflect these changes, so you are asked to agree once more.",
+    "The Sample label is easier to read in light and dark themes.",
+  ],
   '3.18.1': [
     "Sync: changes and deletions are no longer lost when the clock on one of your devices is set too far ahead.",
   ],

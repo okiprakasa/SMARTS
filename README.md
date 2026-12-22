@@ -25,7 +25,7 @@ Ada dua jenis akun: **Dinas** (email @kemenkeu.go.id, semua fitur) dan **Umum** 
 Service worker & instalasi hanya aktif di HTTPS (atau `localhost`). Cukup unggah isi folder repo ini
 apa adanya ke hosting statis mana pun — tidak ada proses build:
 
-- **GitHub Pages**: push folder ini ke repo, Settings → Pages → pilih branch/folder.
+- **GitHub Pages**: push folder ini ke repo, Settings → Pages → Source: **GitHub Actions** (job `tayang` di `.github/workflows/uji.yml`).
 - **Netlify / Cloudflare Pages**: drag & drop folder ini.
 - Server kantor: salin ke direktori web yang memakai HTTPS.
 
@@ -88,7 +88,7 @@ npm --prefix tests test
 - `tests/cek-modul.mjs`: setiap impor antarmodul cocok dengan ekspornya, dan setiap berkas JS terdaftar di `ASSETS` sw.js.
 - `tests/cek-riwayat.mjs`: versi app.js, sw.js, dan riwayat sama; jumlah poin riwayat ID/EN/ZH sama.
 - `tests/e2e.mjs`: di Chrome tanpa tampilan, menjalankan `tests/index.html` (uji perhitungan), login, simpan sounding, cetak Laporan Hitung, buat dan cetak Laporan BA, Cek Kode, ganti bahasa, dan offline. Bila gagal, isi `SIMPAN_LAYAR=folder` untuk menyimpan tangkapan layar.
-- `npm --prefix tests run aturan` (butuh Java 21): `tests/aturan.mjs` menguji `firestore.rules` di emulator, dan `functions/uji-reset.js` menguji lupa password dengan pengirim email tiruan.
+- `npm --prefix tests run aturan` (butuh Java 21): `tests/aturan.mjs` menguji `firestore.rules` di emulator, dan `functions/uji-reset.js` menguji lupa password dengan pengirim email tiruan. `functions/uji-batas.js` menguji batas per IP, cadangan kuota, dan laporan galat.
 - `npm --prefix tests run sinkron` (butuh Chrome dan Java 21): `tests/sinkron.mjs` memasukkan akun palsu di dua perangkat lewat emulator (PIN, sinkronisasi, QR, akun Umum, keluar). Server asli tidak dihubungi.
 - `functions/uji.js` (`npm --prefix functions test`): Cloud Functions menolak permintaan yang salah sebelum menyentuh database atau email.
 
@@ -123,7 +123,7 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB, Sinkronkan | fitur-ba.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan`, `sinkronBa`, `sinkronSounding` |
 | Nomor BA | fitur-ba.js `penomoranBaru`; app.js `nomorBerikut`, `catatNomor`; kode kantor di seed.js |
 | PDF & nama file PDF | reports.js `pdfLaporanHitung` (mencoba 4 tingkat kerapatan sampai muat **satu halaman**), `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
-| Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi` |
+| Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi`; NIP/NPWP disamarkan `samarkan` sebelum terbit, sidik tetap dari data lengkap |
 | Panduan / Istilah / Latihan | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (rumus di bagian 6), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), latihan-bahasa.js (terjemahan soal, **urutannya sama** dengan `SOAL`), permainan.js (`PERMAINAN`, `mainkan`; tiga bahasa di berkas itu), asisten.js (`KB`, `SINONIM`, `dekat`); gambar alur di panduan.js `ALUR`, `balok`; alur perbaikan `htmlPerbaikan`; simulasi tangki `htmlSimulasi` |
 | Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`): cek tautan & status sebelum mengubahnya; salinan PDF di `peraturan/` |
 | Pilih kantor, bilah A–Z | app.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
@@ -142,7 +142,7 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Nama & kode kantor | seed.js `KANTOR_AWAL`, `namaUnit` (pola: daerah · jenis kantor) |
 | Pop-up, pesan singkat | app.js `sheet`, `confirmBox`, `toast`; fokus & `inert` di `aturInert` |
 | Cadangan & pemulihan | db.js `exportAll`, `periksaCadangan`, `importAll` (satu transaksi); fitur-setelan.js `buatCadangan`, `tanyaPulihkan` |
-| Galat tak terduga | app.js `tangkapGalat`, `galatTerakhir`; ikut di `infoTeknis` (fitur-info.js) |
+| Galat tak terduga | app.js `tangkapGalat`, `galatTerakhir`, `kirimGalat`; server `laporGalat` (functions/index.js); ikut di `infoTeknis` (fitur-info.js) |
 | Transisi, geser menu, tombol Kembali | gerak.js; app.js `animasiMasuk`, `pilihSeg`, `lembarPergi` |
 | Tampilan | css/app.css; aturan terbaru di bagian `v3.0` paling bawah |
 
@@ -167,7 +167,7 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 
 1. Naikkan `APP_VERSION` (js/app.js) dan `VERSION` (sw.js) ke angka yang sama.
 2. Tambah entri paling atas di js/riwayat.js, beserta terjemahan dengan jumlah poin yang sama di riwayat-en.js dan riwayat-zh.js. Perbarui bagian ini bila strukturnya berubah.
-3. Commit `vX.Y.Z: ringkasan perubahan`, lalu push ke `main` (GitHub Pages menayangkannya otomatis).
+3. Commit `vX.Y.Z: ringkasan perubahan`, lalu push ke `main`. GitHub Actions menayangkannya setelah semua uji lolos; kembali ke versi lama: lihat OPERASIONAL.md.
 
 ## Struktur
 
@@ -217,6 +217,7 @@ firestore.rules       aturan keamanan Firestore
 FIREBASE.md           langkah menyiapkan Firebase
 tests/index.html      uji otomatis perhitungan
 tests/*.mjs           uji modul, riwayat, dan alur utama di Chrome (lihat Pengujian)
-functions/            Cloud Functions (kode verifikasi email, reset password, Masukan); uji di functions/uji.js
+functions/            Cloud Functions (kode verifikasi email, reset password, Masukan, laporan galat); uji di functions/uji.js
 KEAMANAN.md           model keamanan dan batasannya
+OPERASIONAL.md        pencadangan server, kembali ke versi lama, pemantauan galat, admin cadangan
 ```

@@ -117,7 +117,7 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Tangki kapal (ballast, bahan bakar, muatan) | `input.objek === 'kapal'` + `koreksiTrim`; app.js `htmlDataTangki`, `tulisBacaan`; calc.js; reports.js; tautan.js (unsur ke-15 QR). Tidak ikut Laporan BA (`opsiSounding`, `barisSoundingTangki`, `cariPasangan` melewatinya) |
 | Ullage, air bebas, minyak bumi (density 15 °C, VCF, BSW) | isian `ukur`, `cairan` di app.js `newCalc`, `calcInput`, `renderHitung`; rumus calc.js `lengkapiHasil`; tampilan rumus `isianLain`, `tahapLain` (dipakai PDF, Cek Kode, Hitung); tautan.js (unsur ke-16 QR). Kunci input hanya ditulis bila dipakai |
 | Koreksi trim dan heel dari tabel kapal | fitur-trim.js `koreksiKapal`, `bukaTrim`; hasilnya mengisi `koreksiTrim` |
-| Draft survey (curah padat) | rumus draft.js; daftar, formulir, PDF di fitur-draft.js; tersimpan di kv `draftSurvey` (perangkat ini dan Cadangan Data, tidak disinkronkan) |
+| Draft survey (curah padat) | rumus & isi kode cek draft.js; pilihan Sounding/Draft Survey di menu Hitung app.js `htmlJenisHitung`, `pilihJenisHitung`; formulir, kartu, cetak fitur-draft.js; PDF reports-draft.js; tabel laptop fitur-tabel.js `panelDraft`; rekap fitur-rekap.js `rekapDraft`; ekspor fitur-ekspor.js; halaman QR lihat.js `tampilkanDraft`; tersimpan di kv `draftSurvey` (perangkat ini dan Cadangan Data, tidak disinkronkan) |
 | Gaya (CSS) | css/app.css dimuat di awal; css/data.css (lembar dan layar fitur-*.js), css/panduan.css, dan css/lihat.css (Cek Kode) dimuat saat dibutuhkan lewat app.js `gaya`, `GAYA`. Kelas yang juga dipakai layar awal taruh di app.css |
 | Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh`, `pasangContoh` (daftar kosong), `bukaContohLaporan` (Panduan); PDF bertanda lewat opsi `contoh` di reports.js |
 | Tampilan ringkas Kalkulator (bawaan pengguna baru) | app.js `aturRingkas`; fitur-periksa.js `bukaButuhBantuan`; `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
@@ -129,7 +129,7 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Ekspor ke Excel (pilih data dan tanggal) | fitur-ekspor.js `bukaEkspor`, `lembarEkspor`; penulis .xlsx di xlsx.js `unduhExcel` |
 | Data Master (petugas, tangki, perusahaan, pengguna jasa) | fitur-master.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
 | Contoh jenis barang & bentuk fisik otomatis | contoh-barang.js `CONTOH_BARANG`, `bukaContohBarang`, `bentukBarang`, `bentukOtomatis` |
-| Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB, Sinkronkan | fitur-ba.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan`, `sinkronBa`, `sinkronSounding` |
+| Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB, penyamaan salinan data (otomatis bila belum dicetak: `segarkanSalinan`; ditanya dulu bila sudah) | fitur-ba.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan`, `sinkronBa`, `sinkronSounding` |
 | Nomor BA | fitur-ba.js `penomoranBaru`; app.js `nomorBerikut`, `catatNomor`; kode kantor di seed.js |
 | PDF & nama file PDF | reports.js `pdfLaporanHitung` (mencoba 4 tingkat kerapatan sampai muat **satu halaman**), `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi`; NIP/NPWP disamarkan `samarkan` sebelum terbit, sidik tetap dari data lengkap |
@@ -192,6 +192,7 @@ js/fitur-*.js         fitur yang dimuat saat dibuka: masuk (login/onboarding), a
 js/calc.js            perhitungan sounding
 js/util.js            pembulatan, format angka/tanggal, NIP/NPWP, terbilang
 js/reports.js         tata letak 3 dokumen PDF
+js/reports-draft.js   tata letak PDF Laporan Draft Survey
 js/pdf.js             penulis PDF minimal (tanpa pustaka luar)
 js/qr.js              pembuat kode QR
 js/lebar.js           kelas lebar layar (tetap benar pada mode "Situs desktop")

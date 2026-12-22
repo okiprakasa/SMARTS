@@ -20,7 +20,7 @@ const mtKgm = (mt) => `${fmt(mt, 3)} MT (${kgm(mt)} KGM)`;
 const metodeNama = (s) => (s.input.metode === 'fraksi' ? 'Metode Fraksi' : 'Metode Interpolasi');
 
 let logoCache;
-async function logo() {
+export async function logo() {
   if (logoCache === undefined) {
     try { logoCache = await loadJpeg('./img/logo_bc.png', 300); } catch { logoCache = null; }
   }
@@ -102,7 +102,7 @@ function isiQr(s) {
  * Mengembalikan batas kiri keterangan, agar teks kop dibungkus sebelum menyentuhnya.
  */
 const QR_POJOK = 58;
-function qrPojok(doc, v, kanan, atas, size = QR_POJOK) {
+export function qrPojok(doc, v, kanan, atas, size = QR_POJOK) {
   const x = kanan - size;
   doc.qr(qrEncode(v.url, 'M'), x, atas, size);
   const xt = x - 7;
@@ -113,22 +113,22 @@ function qrPojok(doc, v, kanan, atas, size = QR_POJOK) {
   return xt - Math.max(textWidth('Pindai untuk cek', 7), textWidth('catatan SMARTS', 7), textWidth(v.kodeTampil, 8.5, 'bold')) - 10;
 }
 /** Batas kiri keterangan QR pojok tanpa menggambarnya (untuk membungkus teks kop lebih dulu). */
-const batasQrPojok = (v, kanan) => kanan - QR_POJOK - 7 - Math.max(textWidth('Pindai untuk cek', 7), textWidth('catatan SMARTS', 7), textWidth(v.kodeTampil, 8.5, 'bold')) - 10;
+export const batasQrPojok = (v, kanan) => kanan - QR_POJOK - 7 - Math.max(textWidth('Pindai untuk cek', 7), textWidth('catatan SMARTS', 7), textWidth(v.kodeTampil, 8.5, 'bold')) - 10;
 
 // ------------------------------------------------------------ 1. Laporan Hitung
 
 // Tidak ada format baku untuk Laporan Hitung (hanya BA yang mengikuti lampiran peraturan), jadi tata letaknya bebas.
 // Warna dipilih agar tetap terbaca bila dicetak hitam putih: teks tidak pernah bergantung pada warna saja.
-const BIRU = [22, 50, 92];
-const EMAS = [201, 154, 46];
-const LEMBUT = [241, 245, 250];
-const GARIS = [208, 216, 227];
-const REDUP = [84, 96, 112];
-const PUTIH = [255, 255, 255];
-const KIRI = 40;
+export const BIRU = [22, 50, 92];
+export const EMAS = [201, 154, 46];
+export const LEMBUT = [241, 245, 250];
+export const GARIS = [208, 216, 227];
+export const REDUP = [84, 96, 112];
+export const PUTIH = [255, 255, 255];
+export const KIRI = 40;
 
 /** PDF contoh: tulisan CONTOH besar di belakang isi dan keterangan di tepi atas, di setiap halaman. */
-function tandaiContoh(doc) {
+export function tandaiContoh(doc) {
   doc.capAir('CONTOH', 'CONTOH - DATA FIKTIF, JANGAN DIPAKAI');
 }
 

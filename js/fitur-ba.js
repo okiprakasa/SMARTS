@@ -10,13 +10,13 @@ import { bentukBarang, bentukOtomatis, bukaContohBarang } from './contoh-barang.
 import {
   bilahMode,
   sekali,
-  $, $$, I, JENIS_DOK, S, ambilForm, bacaDrafLap, bedaDataMaster, buangDrafLap, bukaBantuan, bukaPanduan, byId, cariSounding, catatNomor, cetakLaporan, confirmBox, dataSounding, duaBaris, formMaster, go, infoPJ, jenisDok, kantorProfil, lanjutkanDrafLap, loadAll, main, mintaPin, modePusat, namaPJ, nomorBerikut, nomorTertunda, opsiPenggunaJasa, opt, prosesServer, rencanaBa, rencanaSounding, renderData, samaNama, segZona, setTopbar, sheet, snapKantor, snapPegawai, soundingBerubah, soundingSegar, tahunDari, tandaiBilaBerubah, terkunci, toast, tombolBantu, tulisDrafLap, tzDefault, umum,
+  $, $$, I, JENIS_DOK, S, ambilForm, bacaDrafLap, bedaDataMaster, buangDrafLap, bukaBantuan, bukaPanduan, byId, cariSounding, catatNomor, cetakLaporan, confirmBox, dataSounding, duaBaris, formMaster, gambarUlangDaftar, go, infoPJ, jenisDok, kantorProfil, lanjutkanDrafLap, loadAll, main, mintaPin, modePusat, namaPJ, nomorBerikut, nomorTertunda, opsiPenggunaJasa, opt, prosesServer, rencanaBa, rencanaSounding, renderData, samaNama, segZona, setTopbar, sheet, snapKantor, snapPegawai, soundingBerubah, soundingSegar, tahunDari, tandaiBilaBerubah, terkunci, toast, tombolBantu, tulisDrafLap, tzDefault, umum,
 } from './app.js';
 
 // hanya selama form BA masih terbuka (setelah Simpan/Batal/Kembali tidak menulis lagi)
 export const simpanDrafLap = debounce(() => { if (S.view === 'lap') tulisDrafLap(true); }, 300);
 
-export async function bukaLapForm(r = null, duplikat = false, pairs = null) {
+export async function bukaLapForm(r = null, pairs = null) {
   if (umum()) return;
   if (bacaDrafLap()?.lap) {
     const lanjut = await confirmBox('Masih ada Laporan BA yang belum selesai diisi. Lanjutkan isian tersebut?', { ok: 'Lanjutkan Draf', batal: 'Buang & Buat Baru' });
@@ -35,11 +35,6 @@ export async function bukaLapForm(r = null, duplikat = false, pairs = null) {
     S.lap.pairs = r.pairs.map((p) => ({ awalId: p.awalId, akhirId: p.akhirId }));
     S.lap.petugas2Id = r.petugas2?.id || '';
     S.lap.saksi2Id = r.saksi2?.id || '';
-    if (duplikat) {
-      for (const k2 of ['id', 'penomoran', 'verifikasi', 'verifikasiLama', 'createdAt']) delete S.lap[k2];
-      const pusat = modePusat();
-      Object.assign(S.lap, { noBaPfp: pusat ? '' : nomorBerikut('pfp'), noBaPcb: pusat ? '' : nomorBerikut('pcb'), tglBaPfp: todayIso(), tglBaPcb: todayIso(), pairs: [{ awalId: '', akhirId: '' }] });
-    }
   } else {
     S.lap = {
       pairs: pairs || [{ awalId: '', akhirId: '' }], produk: '', bentuk: '', sarkut: '', jumlahContoh: '1 botol @ 1.000 ml',
@@ -322,18 +317,20 @@ export function htmlBeda(beda) {
 
 export const htmlCatatanSinkron = (c) => (c.length ? `<div class="alert warn" style="margin:12px 0 0">${I.warn}<span>${c.map((x) => `<span class="blok">${esc(x)}</span>`).join('')}</span></div>` : '');
 
-export function tanyaLembar({ title, body, ok }) {
+/** Selesai dengan { idSakelar: true/false } bila disetujui, false bila memilih tombol `lain`, null bila lembar ditutup. */
+export function tanyaLembar({ title, body, ok, lain }) {
   return new Promise((res) => {
     let done = false;
     sheet({
       title, body,
-      foot: `<button class="btn ghost" data-close>Batal</button><button class="btn" data-ok>${I.segar} ${esc(ok)}</button>`,
+      foot: `${lain ? `<button class="btn ghost" data-lain>${esc(lain)}</button>` : '<button class="btn ghost" data-close>Batal</button>'}<button class="btn" data-ok>${I.segar} ${esc(ok)}</button>`,
       onMount: (el, cl) => {
         el.querySelector('[data-ok]').onclick = () => {
           done = true;
           const pilihan = Object.fromEntries([...el.querySelectorAll('input[type=checkbox][id]')].map((i) => [i.id, i.checked]));
           cl(); res(pilihan);
         };
+        el.querySelector('[data-lain]')?.addEventListener('click', () => { done = true; cl(); res(false); });
         const obs = new MutationObserver(() => { if (!el.isConnected) { obs.disconnect(); if (!done) res(null); } });
         obs.observe($('#sheet-root'), { childList: true });
       },
@@ -358,22 +355,49 @@ export async function simpanSinkron(soundingBaru, recBa = null) {
   }
 }
 
+/**
+ * Samakan salinan data tanpa bertanya, hanya untuk dokumen yang BELUM pernah dicetak: nama dan identitas dari Data Master,
+ * serta sounding terbaru di Laporan BA. updatedAt tidak diubah agar urutan daftar tetap.
+ */
+let sedangSegar = false;
+export async function segarkanSalinan() {
+  if (sedangSegar || umum()) return;
+  sedangSegar = true;
+  try {
+    let n = 0;
+    for (const { id } of [...S.sounding]) {
+      const s = byId(S.sounding, id); const baru = s && rencanaSounding(s, true).baru;
+      if (baru) { await db.put('sounding', baru); n++; }
+    }
+    if (n) await loadAll();
+    let m = 0;
+    for (const { id } of [...S.laporan]) {
+      const r = byId(S.laporan, id);
+      const rec = r && !r.verifikasi?.kode && rencanaBa(r, true).rec;
+      if (rec) { await db.put('laporan', rec); m++; }
+    }
+    if (m) await loadAll();
+    if (n || m) gambarUlangDaftar();
+  } finally { sedangSegar = false; }
+}
+
+/** Sounding yang datanya sudah berubah di Data Master, saat akan diubah. true = lanjut ke formulir, false = lembar ditutup. */
 export async function sinkronSounding(id) {
   const s = byId(S.sounding, id);
-  if (!s) return;
+  if (!s) return false;
   const rs = rencanaSounding(s);
   const ba = laporanPemakai(id).map((r) => ({ r, p: rencanaBa(r) })).filter((x) => x.p.rec);
-  if (!rs.baru && !ba.length) { toast(rs.catatan[0] || 'Sounding ini sudah sesuai data terbaru', rs.catatan.length ? 'err' : 'ok'); return; }
-  const body = `<p class="small muted" style="margin:0 0 10px">${rs.baru ? 'Data berikut akan diperbarui dari Data Master:' : 'Sounding ini sudah sesuai Data Master, tetapi Laporan BA yang memakainya belum.'}</p>
-    ${rs.baru ? htmlBeda(rs.beda) : ''}${htmlCatatanSinkron(rs.catatan)}
+  if (!rs.baru) return true;
+  const body = `<p class="small muted" style="margin:0 0 10px">Data berikut sudah berubah di Data Master:</p>
+    ${htmlBeda(rs.beda)}${htmlCatatanSinkron(rs.catatan)}
     ${ba.length ? `<div class="card sinkron-ba"><label class="switch"><span>Perbarui juga Laporan BA yang memakai sounding ini<br><span class="tiny muted" data-tetap>${ba.map((x) => esc(x.r.noBaPfp || tr('Menunggu nomor BA'))).join(', ')}</span></span>
       <input type="checkbox" id="swSinkronBa" checked><span class="track"></span></label></div>` : ''}
     ${s.verifikasi?.kode ? '<p class="tiny muted" style="margin:10px 2px 0">Laporan Hitung yang sudah dicetak akan bertanda "diubah"; cetak ulang agar QR-nya sesuai.</p>' : ''}`;
-  const jawab = await tanyaLembar({ title: `Sinkronkan Tangki ${s.noTangki}`, body, ok: 'Sinkronkan' });
-  if (!jawab) return;
+  const jawab = await tanyaLembar({ title: 'Pakai Data Terbaru?', body, ok: 'Pakai', lain: 'Tetap Data Lama' });
+  if (!jawab) return jawab === false;
   const ikutBa = ba.length > 0 && jawab.swSinkronBa !== false;
-  if (ikutBa && !(await mintaPin('menyinkronkan laporan BA'))) return;
-  if (rs.baru) await simpanSinkron([rs.baru]);
+  if (ikutBa && !(await mintaPin('mengubah laporan BA'))) return false;
+  await simpanSinkron([rs.baru]);
   await loadAll();
   let n = 0;
   if (ikutBa) {
@@ -381,7 +405,8 @@ export async function sinkronSounding(id) {
     await loadAll();
   }
   renderData();
-  toast(n ? `Sounding dan ${n} Laporan BA disinkronkan` : 'Sounding disinkronkan', 'ok');
+  toast(n ? 'Sounding dan Laporan BA diperbarui' : 'Data sounding diperbarui', 'ok');
+  return true;
 }
 
 export async function sinkronBa(id) {
@@ -394,12 +419,12 @@ export async function sinkronBa(id) {
     ${p.sounding.length ? `<p class="tiny muted" style="margin:10px 2px 0"><span class="blok">Data sounding yang dipakai ikut diperbarui agar Laporan Hitung sama dengan BA:</span>
       <span class="blok" data-tetap>${p.sounding.map((x) => esc(`${x.noTangki} · ${waktuPendek(x.waktu, x.tz)}`)).join('<br>')}</span></p>` : ''}
     ${r.verifikasi?.kode ? '<p class="tiny muted" style="margin:6px 2px 0">BA yang sudah dicetak akan bertanda "diubah"; cetak ulang agar QR-nya sesuai.</p>' : ''}`;
-  if (!(await tanyaLembar({ title: `Sinkronkan ${r.noBaPfp || 'Laporan BA'}`, body, ok: 'Sinkronkan' }))) return;
-  if (!(await mintaPin('menyinkronkan laporan BA'))) return;
+  if (!(await tanyaLembar({ title: 'Perbarui Laporan BA', body, ok: 'Perbarui' }))) return;
+  if (!(await mintaPin('mengubah laporan BA'))) return;
   await simpanSinkron(p.sounding, p.rec);
   await loadAll();
   renderData();
-  toast('Laporan BA disinkronkan', 'ok', { label: 'Buat PDF', fn: () => cetakLaporan(id) });
+  toast('Laporan BA diperbarui', 'ok', { label: 'Buat PDF', fn: () => cetakLaporan(id) });
 }
 
 export const MIN_FORM3D = 23;

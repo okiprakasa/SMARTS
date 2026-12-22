@@ -692,23 +692,13 @@ img, svg { -webkit-touch-callout: none; }
 .item-head > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 .item-rinci { font-size: 13px; }
 .item-ukur { font-variant-numeric: tabular-nums; }
-/* Kode cek: satu baris sendiri di bawah isi kartu (tidak lagi berdesakan dengan massa di kolom kanan) */
-.item-kode { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 10px; padding: 7px 10px; border-radius: 10px;
-  background: var(--input); border: 1px solid var(--line); color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; text-align: left; line-height: 1.3; }
-.item-kode .ik-lbl { flex: none; }
-.item-kode .ik-kode { margin-left: auto; min-width: 0; color: var(--text); font-size: 14px; font-weight: 700; letter-spacing: .05em; font-variant-numeric: tabular-nums;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.item-kode > .ic { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.item-kode.usang { background: var(--warn-soft); border-color: transparent; color: var(--warn); }
-.item-kode.usang .ik-lbl { font-weight: 700; }
-.item-kode.usang .ik-kode { color: var(--warn); opacity: .75; font-size: 13px; font-weight: 600; letter-spacing: .03em; }
-:root[data-theme="dark"] .item-kode.usang { color: #f0b860; }
-:root[data-theme="dark"] .item-kode.usang .ik-kode { color: #f0b860; }
-button.item-kode { cursor: pointer; }
-button.item-kode:active { filter: brightness(.96); }
-.item-kode .salin-ic { flex: none; display: flex; color: currentColor; opacity: .7; }
-.item-kode .salin-ic svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
-div.item-kode .ik-kode { -webkit-user-select: text; user-select: text; }
+/* Kode cek: tepat di bawah angka KGM, tanpa baris sendiri */
+.it-kode { display: block; width: fit-content; margin: 2px 0 0 auto; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .03em; -webkit-user-select: text; user-select: text; }
+button.it-kode { margin: -6px -8px -8px auto; padding: 8px; cursor: pointer; }
+.it-kode.usang { color: var(--warn); font-weight: 700; letter-spacing: 0; }
+:root[data-theme="dark"] .it-kode.usang { color: #f0b860; }
+:is(.item, .dt-panel):has(.it-kode.usang) .btn[data-a^="pdf"] { background: var(--warn-soft); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+:root[data-theme="dark"] :is(.item, .dt-panel):has(.it-kode.usang) .btn[data-a^="pdf"] { color: #f0b860; }
 /* ruang kosong di bawah daftar agar tombol mengambang tidak menutupi kartu terakhir */
 body:has(> .fab) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 92px); }
 
@@ -888,8 +878,6 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 .item-title { font-size: 18px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
 .item-nomor { font-size: 16px; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
 .item-head { gap: 10px; }
-.item-kode b { letter-spacing: .02em; }
-button.item-kode { padding-left: 7px; padding-right: 24px; }
 .item-head > div:first-child { flex: 1; }
 .it-pt { margin: 2px 0 5px; font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--text); }
 .item-nomor + .item-head .it-pt { margin-top: 0; }
@@ -1278,10 +1266,6 @@ main { touch-action: pan-y pinch-zoom; }
 :root[data-theme="dark"] .it-tgl b, :root[data-theme="dark"] .it-tgl small:last-child { color: #cfe0f7; }
 
 /* Data sudah diubah: baris kode jadi tombol cetak ulang, tombol PDF ikut oranye */
-.item-kode.cetak-ulang { border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent); cursor: pointer; }
-.item-kode.cetak-ulang .ik-lbl { flex: 1; min-width: 0; }
-.item-kode.cetak-ulang ~ .item-actions .btn.secondary[data-a^="pdf"] { background: var(--warn-soft); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
-:root[data-theme="dark"] .item-kode.cetak-ulang ~ .item-actions .btn.secondary[data-a^="pdf"] { color: #f0b860; }
 /* Data Lapangan: kolom tinggi & suhu tanpa warna berbeda; rata-rata cukup kotak abu-abu */
 .lap .avg-chip { background: var(--bg); color: var(--text); }
 .lap .avg-chip span { color: var(--muted); }
@@ -1448,18 +1432,12 @@ details.help .banding-bulat td { font-size: 14px; }
 }
 details > summary { transition: color .15s ease; }
 
-/* v3.8.2 — tombol Sinkronkan di kartu Sounding & Laporan BA; titik oranye bila ada data terbaru */
-.icon-btn.sinkron { position: relative; }
-.icon-btn.sinkron.ada { color: var(--warn); background: var(--warn-soft); }
-.icon-btn.sinkron.ada::after { content: ""; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--warn-soft); animation: sinkron-denyut 2.4s ease-in-out infinite; }
-@keyframes sinkron-denyut { 50% { transform: scale(1.25); opacity: .7; } }
 
 .alert .blok { display: block; }
 .alert .blok + .blok { margin-top: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
-  .icon-btn.sinkron.ada::after { animation: none; }
   details::details-content { transition: none; }
 }
 
@@ -1737,3 +1715,20 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 .massa-dasar { grid-column: 1 / -1; }
 .ujung-daftar { height: 1px; }
 .ds-arti { display: grid; gap: 6px; margin: 0; padding-left: 18px; }
+
+/* pilihan jenis hitungan di menu Hitung: Sounding dan Draft Survey, sama besar */
+.jenis-hitung { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.jenis-hitung button { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 64px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); text-align: left; cursor: pointer; }
+.jenis-hitung i { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--bg); color: var(--muted); }
+.jenis-hitung span { min-width: 0; }
+.jenis-hitung :is(b, small) { display: block; line-height: 1.25; }
+.jenis-hitung b { font-size: 16px; }
+.jenis-hitung small { margin-top: 2px; font-size: 13px; color: var(--muted); }
+.jenis-hitung [aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); }
+.jenis-hitung [aria-pressed="true"] i { background: var(--primary); color: var(--card); }
+.jenis-hitung [aria-pressed="true"] b { color: var(--primary); }
+.jenis-hitung button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+:root.maks-420 .jenis-hitung button { gap: 8px; padding: 10px 8px; }
+:root.maks-420 .jenis-hitung i { width: 34px; height: 34px; }
+:root.maks-420 .jenis-hitung b { font-size: 15px; }
+:root.maks-350 .jenis-hitung small { display: none; }

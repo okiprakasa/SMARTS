@@ -2,10 +2,11 @@
 // Tombol di panel memakai data-a yang sama dengan kartu di HP, jadi ditangani renderList di app.js.
 import { esc, fmt, fmtRaw, isNum, kgm, parseLocal, waktuPendek } from './util.js';
 import { cariPasangan } from './bantuan.js';
-import { $, $$, I, S, bukaLapForm, htmlKode, rencanaBa, rencanaSounding, renderData, tandaiTunda, tombolSinkron } from './app.js';
+import { hasil, sah, waktuDraft } from './draft.js';
+import { $, $$, I, S, bukaLapForm, htmlKode, renderData, tandaiTunda } from './app.js';
 
-const urut = { sounding: { k: 'tgl', arah: -1 }, laporan: { k: 'tgl', arah: -1 } };
-const pilih = { sounding: null, laporan: null };
+const urut = { sounding: { k: 'tgl', arah: -1 }, draft: { k: 'tgl', arah: -1 }, laporan: { k: 'tgl', arah: -1 } };
+const pilih = { sounding: null, draft: null, laporan: null };
 const nol = (v) => (isNum(v) ? v : -Infinity);
 const ref = (r) => r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
 const tangkiBa = (r) => [...new Set(r.pairs.map((p) => (p.awal || p.akhir)?.noTangki).filter(Boolean))];
@@ -19,6 +20,10 @@ const bawah = (s) => (s.namaKapal ? `<small><span data-tetap>${esc(s.namaKapal)}
 const tunda = `<span class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></span>`;
 const statusBa = (s) => (kapal(s) ? 'Tidak perlu' : baDari(s.id) ? 'Sudah ada' : 'Belum dibuat');
 
+/** Berat muatan draft survey (MT); NaN bila isiannya belum lengkap. */
+const muatan = (d) => { const r = hasil(d); return sah(d, r) ? r.muatan : NaN; };
+const kegiatan = (d) => (d.arah === 'bongkar' ? 'Bongkar' : 'Muat');
+
 // kunci: [judul, isi sel, nilai untuk mengurutkan, kelas]
 const KOLOM = {
   sounding: {
@@ -29,6 +34,13 @@ const KOLOM = {
     suhu: ['Suhu (°C)', (s) => (isNum(s.hasil.suhuRata) ? fmt(s.hasil.suhuRata, S.settings.opts.desSuhu) : '–'), (s) => nol(s.hasil.suhuRata), 'n'],
     massa: ['Massa (KGM)', (s) => `<b>${kgm(s.hasil.massaMT)}</b>`, (s) => nol(s.hasil.massaMT), 'n'],
     ba: ['Laporan BA', (s) => `<span class="dt-st${kapal(s) ? '' : baDari(s.id) ? ' ada' : ' belum'}">${statusBa(s)}</span>`, statusBa],
+  },
+  draft: {
+    tgl: ['Tanggal', (d) => tgl(waktuDraft(d), true), waktuDraft],
+    kapal: ['Kapal', (d) => `<b data-tetap>${esc(d.namaKapal || '-')}</b><small data-tetap>${esc(d.perusahaan || d.lokasi || '-')}</small>`, (d) => d.namaKapal || ''],
+    barang: ['Barang', (d) => `<span data-tetap>${esc(d.barang || '-')}</span>`, (d) => d.barang || ''],
+    arah: ['Kegiatan', kegiatan, kegiatan],
+    massa: ['Massa (KGM)', (d) => { const v = muatan(d); return isNum(v) ? `<b>${kgm(v)}</b>` : '<span class="dt-st belum">Belum lengkap</span>'; }, (d) => nol(muatan(d)), 'n'],
   },
   laporan: {
     tgl: ['Tanggal', (r) => tgl(r.tglBaPfp), (r) => r.tglBaPfp || ''],
@@ -47,32 +59,40 @@ function urutkan(jenis, list) {
   return [...list].sort((a, b) => arah * banding(nilai(a), nilai(b)));
 }
 
-const fakta = (l) => `<dl class="dt-fakta">${l.filter(([, v]) => v).map(([j, v]) => `<div><dt>${j}</dt><dd${j === 'Metode' ? '' : ' data-tetap'}>${v}</dd></div>`).join('')}</dl>`;
-const lainnya = (x, j) => `<details class="dt-lain"><summary>Lainnya</summary><div>
-    <button type="button" class="btn sm ghost" data-a="dup${j}" data-id="${x.id}">${I.copy} Duplikat</button>
-    <button type="button" class="btn sm danger-ghost" data-a="del${j}" data-id="${x.id}">${I.trash} Hapus</button></div></details>`;
+const fakta = (l) => `<dl class="dt-fakta">${l.filter(([, v]) => v).map(([j, v]) => `<div><dt>${j}</dt><dd${['Metode', 'Kegiatan'].includes(j) ? '' : ' data-tetap'}>${v}</dd></div>`).join('')}</dl>`;
+const kaki = (x, j, ubah = true) => `<div class="dt-dua">${ubah ? `<button type="button" class="btn ghost" data-a="edit${j}" data-id="${x.id}">${I.edit} Ubah data</button>` : ''}
+    <button type="button" class="btn danger-ghost" data-a="del${j}" data-id="${x.id}">${I.trash} Hapus</button></div>`;
 function panelSounding(s) {
   const h = s.hasil;
   const ba = baDari(s.id);
   return `<h2>Tangki ${esc(s.noTangki)}</h2><p class="dt-sub">${bawah(s)}<small>${esc(waktuPendek(s.waktu, s.tz))}</small></p>
-    <p class="dt-massa"><small>Massa cairan</small><b data-tetap>${kgm(h.massaMT)} <em>KGM</em></b><span data-tetap>${fmt(h.massaMT, 3)} MT</span></p>
+    <p class="dt-massa"><small>Massa cairan</small><b data-tetap>${kgm(h.massaMT)} <em>KGM</em></b>${htmlKode(s.verifikasi)}</p>
     ${fakta([['Tinggi rata-rata', isNum(h.tinggiRata) && `${fmt(h.tinggiRata, S.settings.opts.desTinggi)} mm`], ['Suhu rata-rata', isNum(h.suhuRata) && `${fmt(h.suhuRata, S.settings.opts.desSuhu)} °C`],
       ['Volume', isNum(h.volumeKL) && `${fmt(h.volumeKL, 3)} KL`], ['Density', isNum(s.input.density) && fmtRaw(s.input.density)], ['Metode', s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi']])}
-    ${htmlKode(s.verifikasi, 'pdfS', s.id)}
     ${kapal(s) ? '' : ba ? `<button type="button" class="btn" data-ba="${ba.id}">${I.doc} Lihat Laporan BA</button>` : `<button type="button" class="btn" data-buat="${s.id}">${I.docPlus} Buat Laporan BA</button>`}
     <button type="button" class="btn ${kapal(s) ? '' : 'secondary'}" data-a="pdfS" data-id="${s.id}">${I.pdf} ${s.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Hitung'}</button>
-    <div class="dt-dua"><button type="button" class="btn ghost" data-a="editS" data-id="${s.id}">${I.edit} Ubah data</button>${tombolSinkron('syncS', s.id, !!rencanaSounding(s).baru)}</div>
-    ${lainnya(s, 'S')}`;
+    ${kaki(s, 'S')}`;
 }
 function panelLaporan(r) {
   return `<h2 class="dt-nomor">${r.noBaPfp ? `<span data-tetap>${esc(r.noBaPfp)}</span>` : 'Menunggu nomor BA'}</h2><p class="dt-sub"><small data-tetap>${esc(ref(r).perusahaan?.nama || '-')}</small><small>${esc(waktuPendek(r.tglBaPfp).slice(0, 10))}</small></p>
-    <p class="dt-massa"><small>Massa cairan</small><b data-tetap>${kgm(r.totalMT)} <em>KGM</em></b><span data-tetap>${fmt(r.totalMT, 3)} MT</span></p>
+    <p class="dt-massa"><small>Massa cairan</small><b data-tetap>${kgm(r.totalMT)} <em>KGM</em></b>${htmlKode(r.verifikasi)}</p>
     ${fakta([['Tangki', esc(tangkiBa(r).join(', '))], ['Barang', esc(r.produk || '')], ['Sarana Pengangkut', esc(r.sarkut || '')]])}
-    ${htmlKode(r.verifikasi, 'pdfL', r.id)}
     <button type="button" class="btn" data-a="pdfL" data-id="${r.id}">${I.pdf} ${r.verifikasi?.usang ? 'Cetak Ulang' : 'Cetak PDF BA'}</button>
-    <div class="dt-dua"><button type="button" class="btn ghost" data-a="editL" data-id="${r.id}">${I.edit} Ubah data</button>${tombolSinkron('syncL', r.id, !!rencanaBa(r).rec)}</div>
-    ${lainnya(r, 'L')}`;
+    ${kaki(r, 'L')}`;
 }
+
+function panelDraft(d) {
+  const r = hasil(d); const v = muatan(d); const id = esc(d.id);
+  const mt = (x) => isNum(x) && `${fmt(x, 3)} MT`;
+  const ubah = (kelas, teks) => `<button type="button" class="btn ${kelas}" data-a="editD" data-id="${id}">${I.edit} ${teks}</button>`;
+  return `<h2 data-tetap>${esc(d.namaKapal || '-')}</h2><p class="dt-sub"><small data-tetap>${esc(d.barang || '-')}</small><small>${esc(waktuPendek(waktuDraft(d), d.tz))}</small></p>
+    <p class="dt-massa"><small>Berat muatan</small>${isNum(v) ? `<b data-tetap>${kgm(v)} <em>KGM</em></b>${htmlKode(d.verifikasi)}` : '<span>Belum lengkap</span>'}</p>
+    ${fakta([['Kegiatan', kegiatan(d)], ['Lokasi', esc(d.lokasi || '')], ['Displacement awal', mt(r.awal.bersih)], ['Displacement akhir', mt(r.akhir.bersih)], ['Konstanta kapal', mt(r.konstanta)]])}
+    ${isNum(v) ? `<button type="button" class="btn" data-a="pdfD" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Draft Survey'}</button>` : ubah('', 'Lanjutkan Mengisi')}
+    ${kaki({ id }, 'D', isNum(v))}<p class="tiny muted">Draft survey tersimpan di perangkat ini saja dan hilang bila Anda keluar dari akun. Cetak PDF-nya atau buat Cadangan Data dulu.</p>`;
+}
+const PANEL = { sounding: panelSounding, draft: panelDraft, laporan: panelLaporan };
+const NAMA = { sounding: 'Sounding', draft: 'Draft Survey', laporan: 'Laporan BA' };
 
 /** Tulis tabel ke el. total = jumlah semua data sebelum disaring atau dicari. */
 export function tulisTabel(el, jenis, list, total) {
@@ -82,8 +102,8 @@ export function tulisTabel(el, jenis, list, total) {
   const { k: kunci, arah } = urut[jenis];
   const belum = jenis === 'sounding' ? S.sounding.filter((s) => !kapal(s) && !baDari(s.id)).length : 0;
   $('#subtitle').textContent = belum ? `${belum} sounding belum dibuatkan Laporan BA` : '';
-  el.innerHTML = `<div class="dt"><div class="dt-kotak"><div class="dt-gulir"><table role="grid" aria-label="${jenis === 'sounding' ? 'Sounding' : 'Laporan BA'}"><thead><tr>${kolom.map(([k, [judul, , , kelas = '']]) => `<th scope="col" class="kol-${k} ${kelas}" aria-sort="${k !== kunci ? 'none' : arah > 0 ? 'ascending' : 'descending'}"><button type="button" data-urut="${k}">${judul}</button></th>`).join('')}</tr></thead>
-      <tbody>${data.map((x) => `<tr class="dt-baris" data-id="${x.id}">${kolom.map(([k, [, isi, , kelas = '']]) => `<td class="kol-${k} ${kelas}">${isi(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  el.innerHTML = `<div class="dt"><div class="dt-kotak"><div class="dt-gulir"><table role="grid" aria-label="${NAMA[jenis]}"><thead><tr>${kolom.map(([k, [judul, , , kelas = '']]) => `<th scope="col" class="kol-${k} ${kelas}" aria-sort="${k !== kunci ? 'none' : arah > 0 ? 'ascending' : 'descending'}"><button type="button" data-urut="${k}">${judul}</button></th>`).join('')}</tr></thead>
+      <tbody>${data.map((x) => `<tr class="dt-baris" data-id="${esc(x.id)}">${kolom.map(([k, [, isi, , kelas = '']]) => `<td class="kol-${k} ${kelas}">${isi(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <p class="dt-kaki" role="status">${list.length === total ? `${total} data` : `${list.length} dari ${total} data`}</p></div>
     <aside class="dt-panel card"></aside></div>`;
   const baris = $$('.dt-baris', el);
@@ -96,7 +116,7 @@ export function tulisTabel(el, jenis, list, total) {
       if (ya && fokus) b.focus();
     }
     const x = data.find((d) => d.id === id);
-    $('.dt-panel', el).innerHTML = jenis === 'sounding' ? panelSounding(x) : panelLaporan(x);
+    $('.dt-panel', el).innerHTML = PANEL[jenis](x);
   };
   tandai(pilih[jenis]);
   tandaiTunda();
@@ -116,7 +136,7 @@ export function tulisTabel(el, jenis, list, total) {
     if (s) {
       const awal = cariPasangan(s, S.sounding, S.laporan);
       S.dataTab = 'laporan';
-      bukaLapForm(null, false, [awal ? { awalId: awal.id, akhirId: s.id } : { awalId: s.id, akhirId: '' }]);
+      bukaLapForm(null, [awal ? { awalId: awal.id, akhirId: s.id } : { awalId: s.id, akhirId: '' }]);
     }
   });
   $('tbody', el).addEventListener('keydown', (e) => {

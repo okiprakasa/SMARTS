@@ -74,6 +74,8 @@ export function samarkan(data) {
   if (Array.isArray(d)) {
     if (Array.isArray(d[5])) d[5][2] = samarNpwp(d[5][2]);
     if (Array.isArray(d[9])) d[9][1] = samarNip(d[9][1]);
+  } else if (d?.t === 'ds') {
+    if (d.petugas) d.petugas.nip = samarNip(d.petugas.nip);
   } else if (d?.t === 'ba') {
     if (d.eksportir) d.eksportir.npwp = samarNpwp(d.eksportir.npwp);
     d.petugas?.forEach((p) => { p.nip = samarNip(p.nip); });

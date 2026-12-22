@@ -5,6 +5,15 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '3.26.0', tgl: '2026-12-22', poin: [
+    "Draft Survey kini setara dengan Sounding: dipilih langsung di atas menu Hitung, diisi dalam empat langkah dengan gambar kapal, dan punya daftar, rekap, serta ekspor Excel sendiri di menu Laporan.",
+    "Laporan Draft Survey memakai tata letak yang sama rapi dengan Laporan Hitung, lengkap dengan QR dan kode cek yang bisa diperiksa di halaman Cek Kode.",
+    "Logo baru: atap tangki dan lambung kapal di satu garis air, karena SMARTS menghitung keduanya.",
+    "Kartu di menu Laporan lebih ringkas: beratnya dalam KGM saja, dengan kode cek tepat di bawahnya. Tombol sinkron dan salin dihapus.",
+    "Data menyesuaikan sendiri: bila nama di Data Master atau angka sounding berubah, dokumen yang belum dicetak ikut berubah. Dokumen yang sudah dicetak baru berubah setelah Anda setujui.",
+    "Panduan: kotak bergambar tangki di bagian atas dihapus, dan ada topik baru Draft survey di kapal.",
+    "Laptop: Panduan dan Setelan memakai seluruh lebar layar, tanpa ruang kosong di kanan.",
+  ] },
   { v: '3.25.1', tgl: '2026-12-22', poin: [
     "Menu bawah di HP kembali hanya ikon, karena nama halamannya sudah ada di bagian atas.",
   ] },

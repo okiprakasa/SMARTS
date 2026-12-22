@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.25.1';
+export const APP_VERSION = '3.26.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -68,7 +68,7 @@ export const bukaPeriksa = bukaDari('periksa', 'bukaPeriksa');
 export const bukaButuhBantuan = bukaDari('periksa', 'bukaButuhBantuan');
 export const bukaRincianTunda = bukaDari('periksa', 'bukaRincianTunda');
 export const bukaPetunjukPasang = bukaDari('periksa', 'bukaPetunjukPasang');
-export function bukaDraft(...a) { return fitur('draft').then((m) => m.bukaDraft(...a)); }
+export function renderDraft() { return fitur('draft').then((m) => { if (S.tab === 'hitung' && !S.view && S.jenisHitung === 'draft') m.renderDraft(); }); }
 export function bukaRekap(...a) { return fitur('rekap').then((m) => m.bukaRekap(...a)); }
 export function bukaRiwayat(...a) { return fitur('info').then((m) => m.bukaRiwayat(...a)); }
 
@@ -142,9 +142,9 @@ export const I = {
 // ------------------------------------------------------------------ state
 export const S = {
   settings: { ...DEFAULT_SETTINGS },
-  kantor: [], pegawai: [], perusahaan: [], penggunaJasa: [], tangki: [], sounding: [], laporan: [],
+  kantor: [], pegawai: [], perusahaan: [], penggunaJasa: [], tangki: [], sounding: [], laporan: [], draft: [],
   giliranGo: 0, tab: 'hitung', dataTab: 'sounding', masterTab: 'pegawai', panduanTab: 'panduan', q: '', qMaster: '', saring: { mode: 'semua', dari: '', sampai: '' },
-  calc: null, editId: null, view: null, lap: null, installEvt: window.__instal || null, bukaManual: {}, bulatBuka: false,
+  jenisHitung: localStorage.getItem('jenisHitung') === 'draft' ? 'draft' : 'sounding', calc: null, editId: null, view: null, lap: null, installEvt: window.__instal || null, bukaManual: {}, bulatBuka: false,
 };
 // Jenis Barang disimpan di setelan tersinkron (daftarnya kecil); dibaca seperti data master lain lewat S.jenisBarang.
 Object.defineProperty(S, 'jenisBarang', { get: () => [...((!umum() && S.settings?.jenisBarang) || [])].sort((a, b) => a.nama.localeCompare(b.nama)) });
@@ -168,6 +168,7 @@ export const KV_UMUM = 'akunUmum'; // jenis akun terakhir, untuk membuka aplikas
 
 export async function loadAll() {
   for (const s of STORES) S[s] = umum() && s !== 'kantor' ? [] : await db.all(s);
+  S.draft = (await db.kvGet(KV_DRAFT_SURVEY)) || [];
   S.pinBa = (!umum() && await db.kvGet('pinBa')) || null;
   S.bio = (!umum() && await db.kvGet('biometrik')) || null; // sidik jari / Face ID di perangkat ini
   S.kantor = gabungKantor(S.kantor);
@@ -435,7 +436,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThe
 export const laptop = () => document.documentElement.classList.contains('min-1024');
 const MAC = /mac/i.test(navigator.platform);
 /** Hasil akhir: di atas rincian (kolom kanan) pada laptop, menempel di atas menu bawah pada HP. */
-function tempatHasil() {
+export function tempatHasil() {
   const bar = $('.resultbar');
   const kolom = laptop() && $('.kalk-hasil');
   if (bar && kolom && bar.parentElement !== kolom) kolom.prepend(bar);
@@ -684,6 +685,20 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-is
 export const CALC_KEY = 'calcDraft';
 /** Draft survey (fitur-draft.js): daftar tersimpan di kv, isian yang belum disimpan di localStorage. */
 export const KV_DRAFT_SURVEY = 'draftSurvey';
+export const simpanDaftarDraft = async (daftar) => { await db.kvSet(KV_DRAFT_SURVEY, daftar); S.draft = daftar; };
+
+/** Dua jenis hitungan di menu Hitung, setara: cairan di tangki (renderHitung) dan curah padat di kapal (fitur-draft.js renderDraft). */
+const JENIS_HITUNG = { sounding: ['tank', 'Sounding', 'Cairan dalam tangki'], draft: ['kapal', 'Draft Survey', 'Curah padat di kapal'] };
+export const htmlJenisHitung = () => `<div class="jenis-hitung" id="jenisHitung" role="group" aria-label="Jenis perhitungan">${Object.entries(JENIS_HITUNG).map(([k, [ikon, judul, ket]]) =>
+  `<button type="button" data-jenis="${k}" aria-pressed="${k === S.jenisHitung}"><i>${I[ikon]}</i><span><b>${judul}</b><small>${ket}</small></span></button>`).join('')}</div>`;
+export const pasangJenisHitung = () => { $('#jenisHitung').onclick = (e) => { const j = e.target.closest('[data-jenis]')?.dataset.jenis; if (j && j !== S.jenisHitung) pilihJenisHitung(j); }; };
+/** Buka menu Hitung pada jenis ini; pilihannya diingat untuk pembukaan berikutnya. */
+export function pilihJenisHitung(j) {
+  const arah = S.tab === 'hitung' ? (j === 'draft' ? 1 : -1) : undefined;
+  S.jenisHitung = j;
+  try { localStorage.setItem('jenisHitung', j); } catch { /* penuh */ }
+  return go('hitung', { arah });
+}
 export const KUNCI_DRAF_SURVEI = 'drafSurvei';
 export function newCalc(keep = {}) {
   return {
@@ -767,6 +782,7 @@ export const bilahMode = (jenis, judul, ket, tombol = '') => `<div class="mode-b
 /** Hiasan di kotak hasil laptop; permukaan cairannya bukan skala, hanya tingginya yang dituliskan. */
 const TANGKI_HASIL = '<svg viewBox="0 0 120 125"><ellipse cx="60" cy="113" rx="52" ry="9" fill="#0002"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22z" fill="#dfe6ef"/><path class="cairan" d="M14 45v59c0 6 20 11 46 11s46-5 46-11V45z" fill="#f0b445"/><ellipse class="cairan" cx="60" cy="45" rx="46" ry="9" fill="#d99524"/><ellipse cx="60" cy="22" rx="46" ry="10" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M84 6v98" stroke="#c62845" stroke-width="2.5"/><circle cx="84" cy="7" r="5" fill="#c62845"/></svg>';
 export function renderHitung() {
+  if (S.jenisHitung === 'draft') return renderDraft();
   const c = S.calc;
   const kapal = c.objek === 'kapal';
   const ullage = c.ukur === 'ullage';
@@ -781,11 +797,11 @@ export function renderHitung() {
   main().innerHTML = `${editing ? bilahMode('edit', 'Mengedit sounding', `${editing.noTangki} · ${waktuPendek(editing.waktu, editing.tz)}`, '<button type="button" id="btnBatalEdit">Batal</button>')
     : c.contoh ? bilahMode('contoh', 'Data contoh', 'Bebas diubah, tidak bisa disimpan', '<button type="button" id="btnContohSelesai">Selesai</button>') : ''}
     <div id="installSlot"></div><div id="ingatSlot"></div>
+    ${htmlJenisHitung()}
     ${!S.settings.panduanDilihat && !editing && !c.contoh ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted petunjuk">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span><span class="small muted saat-ringkas">Halaman ini dibuat ringkas. Tampilkan petunjuk bila ingin penjelasan di setiap kolom, atau coba dulu dengan data contoh.</span>
       <div class="pd-ajak-btn"><button class="btn sm saat-ringkas" data-petunjuk>Tampilkan Petunjuk</button><button class="btn sm ghost" id="btnPanduanAjak">Buka Panduan</button><button class="btn sm ghost" id="btnPanduanTutup">Nanti saja</button></div></div></div>` : ''}
     <div class="kalk-alat"><div class="alat">
       <button type="button" class="btn sm ghost" id="btnPeriksa">${I.check} Daftar Periksa</button>
-      <button type="button" class="btn sm ghost" id="btnDraft">${I.kapal} Draft Survey</button>
       ${c.contoh || editing ? '' : `<button type="button" class="btn sm ghost" id="btnContoh">${I.flask} Coba Data Contoh</button>`}
     </div>
     <div class="atur-ringkas">
@@ -1036,7 +1052,7 @@ export function renderHitung() {
   pasangPembacaAngka(main(), () => S.tab === 'hitung' && !S.view);
   $('#btnContohSelesai')?.addEventListener('click', selesaiContoh);
   $('#btnPeriksa').onclick = bukaPeriksa;
-  $('#btnDraft').onclick = bukaDraft;
+  pasangJenisHitung();
   // petunjuk disembunyikan lewat CSS (main.ringkas), jadi isian dan langkah yang diciutkan tidak berubah
   $('#btnRingkas').onclick = () => aturRingkas(!S.settings.kalkRingkas);
   $('#btnLipat').onclick = () => {
@@ -1480,10 +1496,10 @@ export const snapKantor = (k) => k && ({ id: k.id, kota: k.kota, kantor: k.kanto
 // ================================================================== DATA / LAPORAN
 export const EMPTY_ICON = I.doc;
 
-const SUB_DATA = ['sounding', 'laporan', 'master'];
+const SUB_DATA = ['sounding', 'draft', 'laporan', 'master'];
 /** Angka total hanya bila diminta di Setelan › Aplikasi. */
 const jumlah = (k) => (S.settings.tampilJumlah ? ` (${S[k].length})` : '');
-const labelData = () => ({ sounding: `Sounding${jumlah('sounding')}`, laporan: `Laporan BA${jumlah('laporan')}`, master: 'Data Master' });
+const labelData = () => ({ sounding: `Sounding${jumlah('sounding')}`, draft: `Draft Survey${jumlah('draft')}`, laporan: `Laporan BA${jumlah('laporan')}`, master: 'Data Master' });
 
 export function renderData() {
   if (S.view !== 'lap' && bacaDrafLap()?.terbuka && lanjutkanDrafLap()) S.dataTab = 'laporan'; // kembali ke BA yang sedang diisi
@@ -1506,6 +1522,7 @@ export function renderData() {
   renderIsiData();
   renderPengingat();
   aturPil();
+  if (S.laporan.length || S.sounding.length) fitur('ba').then((m) => m.segarkanSalinan()).catch((e) => console.error('salinan', e));
 }
 /** Per akun di perangkat ini; tidak ikut terhapus saat Keluar, dan tidak berlaku untuk akun berikutnya. */
 export const kunciSurvei = () => `survei:${S.akun?.uid || ''}`;
@@ -1519,18 +1536,25 @@ function perluSurvei() {
   const geser = [...S.akun.uid].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 9973, 7);
   return (Math.floor(Date.now() / 864e5) + geser) % 90 < 7;
 }
-/** Isi di bawah pilihan Sounding / Laporan BA / Data Master. */
+/** Teks tiap daftar: [petunjuk kotak cari, tombol tambah, yang dilakukan tombolnya]. */
+const DAFTAR = {
+  sounding: ['Cari tangki atau kode…', 'Sounding Baru', () => pilihJenisHitung('sounding')],
+  draft: ['Cari kapal atau barang…', 'Draft Survey Baru', () => pilihJenisHitung('draft')],
+  laporan: ['Cari BA atau tangki…', 'Buat Laporan BA', () => bukaLapForm()],
+};
+/** Isi di bawah pilihan Sounding / Draft Survey / Laporan BA / Data Master. */
 function renderIsiData() {
   $('#subtitle').textContent = ''; // diisi lagi oleh tabel Sounding di laptop
   if (S.dataTab === 'master') return renderMaster();
-  const isS = S.dataTab === 'sounding';
-  const draf = isS ? null : bacaDrafLap();
+  const [cari, tambah, buatBaru] = DAFTAR[S.dataTab];
+  const adaData = S[S.dataTab].length;
+  const draf = S.dataTab === 'laporan' ? bacaDrafLap() : null;
   $('#isiData').innerHTML = `
     ${draf?.lap ? `<div class="alert info draf-bar" style="margin:0 0 12px">${I.info}<span style="flex:1">Ada Laporan BA yang belum selesai diisi${draf.lap.noBaPfp ? ` (<b>${esc(draf.lap.noBaPfp)}</b>)` : ''}, terakhir diubah ${esc(new Date(draf.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}.</span>
       <button class="btn sm" id="btnDrafLanjut">Lanjutkan</button><button class="btn sm ghost" id="btnDrafBuang">Buang</button></div>` : ''}
-    <div class="cari-rekap"><input class="input search" id="q" type="search" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="${isS ? 'Cari tangki atau kode…' : 'Cari BA atau tangki…'}" value="${esc(S.q)}">
-      ${(isS ? S.sounding : S.laporan).length ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button><button type="button" class="btn secondary khusus-laptop" id="btnEkspor">${I.table} Ekspor Excel</button>` : ''}</div>
-    ${(isS ? S.sounding : S.laporan).length ? htmlSaringTgl() : ''}
+    <div class="cari-rekap"><input class="input search" id="q" type="search" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="${cari}" value="${esc(S.q)}">
+      ${adaData ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button><button type="button" class="btn secondary khusus-laptop" id="btnEkspor">${I.table} Ekspor Excel</button>` : ''}</div>
+    ${adaData ? htmlSaringTgl() : ''}
     <div id="list"></div>`;
   if (perluSurvei()) fitur('info').then((m) => m.tawarkanSurvei($('#isiData')));
   pasangSaringTgl();
@@ -1544,23 +1568,22 @@ function renderIsiData() {
   $('#q').oninput = (e) => { S.q = e.target.value; renderList(); };
   renderList();
   tandaiTunda();
-  pasangFab(isS ? `${I.plus} Sounding Baru` : `${I.plus} Buat Laporan BA`, () => (isS ? go('hitung') : bukaLapForm()));
+  pasangFab(`${I.plus} ${tambah}`, buatBaru);
 }
 
-/** Kode cek dokumen (QR) di kartu daftar: satu baris sendiri di bawah kartu agar tidak berebut tempat dengan isi lain.
- *  Bila datanya sudah berubah sejak dicetak, baris itu sendiri jadi tombol "cetak ulang" (oranye) yang langsung membuat PDF baru,
- *  jadi petugas tidak perlu menebak harus menekan tombol yang mana. aksi: 'pdfS' (sounding) atau 'pdfL' (laporan BA). */
-export function htmlKode(v, aksi, id) {
+/** Kode cek di bawah angka KGM pada kartu dan panel. Bila datanya berubah sejak dicetak, gantinya ajakan cetak ulang. */
+export function htmlKode(v) {
   if (!v?.kode) return '';
+  if (v.usang) return '<small class="it-kode usang">Perlu cetak ulang</small>'; // tombol cetaknya ikut berwarna oranye
   const kode = esc(kodeTampil(v.kode));
-  if (v.usang) {
-    return `<button type="button" class="item-kode usang cetak-ulang" data-a="${aksi}" data-id="${id}">${I.warn}<span class="ik-lbl">Data diubah. Ketuk untuk cetak ulang</span><span class="salin-ic">${I.chevron}</span></button>`;
-  }
-  const isi = `<span class="ik-lbl">Kode cek</span><b class="ik-kode">${kode}</b>`;
-  // Setelan "Salin kode cek dengan mengetuknya": baris jadi tombol; bila mati, teksnya bisa dipilih manual seperti biasa
+  // Setelan "Ketuk kode cek untuk menyalin": kodenya jadi tombol; bila mati, teksnya bisa dipilih manual seperti biasa
   return S.settings.salinKode
-    ? `<button type="button" class="item-kode bisa-salin" data-a="salinKode" data-kode="${kode}" title="Ketuk untuk menyalin">${isi}<span class="salin-ic">${I.copy}</span></button>`
-    : `<div class="item-kode">${isi}</div>`;
+    ? `<button type="button" class="it-kode" data-a="salinKode" data-kode="${kode}" title="Kode cek. Ketuk untuk menyalin" data-tetap>${kode}</button>`
+    : `<small class="it-kode" title="Kode cek" data-tetap>${kode}</small>`;
+}
+export async function salinKode(kode) {
+  const ok = await salinTeks(kode);
+  toast(ok ? `Kode cek ${kode} disalin` : 'Kode tidak dapat disalin di browser ini.', ok ? 'ok' : 'err');
 }
 /** Salin teks ke clipboard; cadangan execCommand untuk browser lama / browser di dalam aplikasi. */
 async function salinTeks(teks) {
@@ -1634,14 +1657,14 @@ function pilihSaring(mode) {
   renderList();
 }
 /** Daftar kosong padahal datanya ada: sebutkan penyebabnya dan beri jalan keluarnya. */
-function tulisTakKetemu(el, tersaring) {
+export function tulisTakKetemu(el, tersaring) {
   el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>${tersaring ? 'Tidak ada data yang cocok pada tanggal ini.' : 'Tidak ada hasil pencarian.'}</p>${tersaring ? '<button type="button" class="btn sm ghost" id="btnSemuaTgl">Tampilkan semua tanggal</button>' : ''}</div>`;
   $('#btnSemuaTgl')?.addEventListener('click', () => pilihSaring('semua'));
 }
-const infoSaring = (n, total, aktif) => (aktif ? `<p class="saring-jml" role="status">${n} dari ${total} data</p>` : '');
+export const infoSaring = (n, total, aktif) => (aktif ? `<p class="saring-jml" role="status">${n} dari ${total} data</p>` : '');
 
 /** Laptop: daftar digambar sebagai tabel (fitur-tabel.js). Tombolnya memakai data-a yang sama, jadi ditangani el.onclick di renderList. */
-function tabel(el, list, total) {
+export function tabel(el, list, total) {
   const giliran = el._giliran = (el._giliran || 0) + 1;
   fitur('tabel').then((m) => {
     if (!el.isConnected || giliran !== el._giliran || !laptop()) return; // sudah digambar ulang atau pindah bagian
@@ -1654,7 +1677,7 @@ function tabel(el, list, total) {
  */
 const SEKALI_GAMBAR = 40;
 let kartuTampil = { kunci: '', n: SEKALI_GAMBAR };
-function kartuBertahap(el, atas, list, kartu) {
+export function kartuBertahap(el, atas, list, kartu) {
   const kunci = JSON.stringify([S.dataTab, S.q, S.saring]);
   if (kartuTampil.kunci !== kunci) kartuTampil = { kunci, n: SEKALI_GAMBAR };
   const tampil = kartuTampil;
@@ -1683,6 +1706,12 @@ function renderList() {
   const el = $('#list');
   el._giliran = (el._giliran || 0) + 1;
   el._pantau?.disconnect(); // daftar lama berhenti menambah kartu (lihat kartuBertahap)
+  if (S.dataTab === 'draft') {
+    const giliran = el._giliran;
+    fitur('draft').then((m) => { if (el.isConnected && giliran === el._giliran) m.daftarDraft(el, batas, tersaring); })
+      .catch((e) => { console.error('draft', e); toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'); });
+    return;
+  }
   if (S.dataTab === 'sounding') {
     const list = S.sounding.filter((s) => dalamTgl(s.waktu, batas) && (!q || cocokCari(q, ['Tangki', tr('Tangki'), s.noTangki, s.namaKapal, s.isiTangki, s.input.metode, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, s.penggunaJasa?.nama, waktuPendek(s.waktu, s.tz), tglPanjang(s.waktu), cariMassa(s.hasil.massaMT), cariKode(s.verifikasi)])));
     if (!list.length) {
@@ -1697,15 +1726,12 @@ function renderList() {
         <div class="item-head ada-tgl">${lencanaTgl(s.waktu)}
           <div><div class="item-title">Tangki ${esc(s.noTangki)}</div>
             <div class="it-pt">${s.namaKapal ? `<span data-tetap>${esc(s.namaKapal)}</span> · <span>${esc(s.isiTangki || '')}</span>` : esc(s.perusahaan?.nama || '-')}</div></div>
-          <div class="item-value">${kgm(s.hasil.massaMT)} KGM<small>${fmt(s.hasil.massaMT, 3)} MT</small></div>
+          <div class="item-value">${kgm(s.hasil.massaMT)} KGM${htmlKode(s.verifikasi)}</div>
         </div>
         ${ukurSounding(s)}
-        ${htmlKode(s.verifikasi, 'pdfS', s.id)}
         <div class="item-actions">
           <button class="btn sm secondary" data-a="pdfS" data-id="${s.id}">${I.pdf} ${s.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Hitung'}</button>
-          ${tombolSinkron('syncS', s.id, !!rencanaSounding(s).baru)}
           <button class="icon-btn" data-a="editS" data-id="${s.id}" title="Edit" aria-label="Edit">${I.edit}</button>
-          <button class="icon-btn" data-a="dupS" data-id="${s.id}" title="Salin ke kalkulator" aria-label="Duplikat">${I.copy}</button>
           <button class="icon-btn danger" data-a="delS" data-id="${s.id}" title="Hapus" aria-label="Hapus">${I.trash}</button>
         </div>
       </div>`);
@@ -1726,15 +1752,12 @@ function renderList() {
         <div class="item-title item-nomor">${r.noBaPfp ? esc(r.noBaPfp).replace(/-/g, '\u2011').replace('/', '/<wbr>') : '<span class="badge badge-tunggu">Menunggu nomor BA</span>'}</div>
         <div class="item-head ada-tgl">${lencanaTgl(r.tglBaPfp)}
           <div><div class="it-pt">${esc(s0?.perusahaan?.nama || '-')}</div></div>
-          <div class="item-value">${kgm(r.totalMT)} KGM<small>${fmt(r.totalMT, 3)} MT</small></div>
+          <div class="item-value">${kgm(r.totalMT)} KGM${htmlKode(r.verifikasi)}</div>
         </div>
         <div class="it-rinci">${barisMeta(I.tank, `Tangki ${esc(tangki)}`)}${barisMeta(I.kotak, esc(r.produk || ''), 'kuat')}${barisMeta(I.kapal, esc(r.sarkut || ''), 'kapal')}</div>
-        ${htmlKode(r.verifikasi, 'pdfL', r.id)}
         <div class="item-actions">
           <button class="btn sm secondary" data-a="pdfL" data-id="${r.id}">${I.pdf} ${r.verifikasi?.usang ? 'Cetak Ulang' : 'Cetak PDF BA'}</button>
-          ${tombolSinkron('syncL', r.id, !!rencanaBa(r).rec)}
           <button class="icon-btn" data-a="editL" data-id="${r.id}" title="Edit" aria-label="Edit">${I.edit}</button>
-          <button class="icon-btn" data-a="dupL" data-id="${r.id}" title="Duplikat" aria-label="Duplikat">${I.copy}</button>
           <button class="icon-btn danger" data-a="delL" data-id="${r.id}" title="Hapus" aria-label="Hapus">${I.trash}</button>
         </div></div>`;
     });
@@ -1746,19 +1769,17 @@ function renderList() {
     const id = b.dataset.id;
     const act = b.dataset.a;
     if (act === 'salinKode') {
-      const ok = await salinTeks(b.dataset.kode);
-      toast(ok ? `Kode cek ${b.dataset.kode} disalin` : 'Kode tidak dapat disalin di browser ini.', ok ? 'ok' : 'err');
+      salinKode(b.dataset.kode);
       return;
     }
     if (act === 'pdfS') cetakSounding(id);
-    if (act === 'editS' || act === 'dupS') {
+    if (act === 'editS') {
+      if (rencanaSounding(byId(S.sounding, id)).baru && !(await sinkronSounding(id))) return; // data di Data Master berubah: tawarkan dulu
       const s = byId(S.sounding, id);
       S.calc = { ...newCalc(), ...(s.raw || {}) };
-      S.editId = act === 'editS' ? id : null;
-      if (act === 'dupS') { S.calc.waktu = nowLocalIso(); S.calc.catatan = ''; S.calc.t = ['', '', '']; S.calc.s = ['', '', '']; S.calc.v1 = ''; S.calc.v2 = ''; S.calc.vFraksi = ''; S.calc.koreksiTrim = ''; S.calc.airBebas = ''; S.calc.vcf = ''; S.calc.bsw = ''; }
+      S.editId = id;
       saveDraft();
-      go('hitung');
-      if (act === 'dupS') toast('Data tangki disalin. Isi pengukuran baru.'); // mode edit sudah ditandai bilahnya
+      pilihJenisHitung('sounding');
     }
     if (act === 'delS') {
       const s = byId(S.sounding, id);
@@ -1770,11 +1791,8 @@ function renderList() {
         await db.del('sounding', id); await loadAll(); renderData(); toast('Data dihapus');
       }
     }
-    if (act === 'syncS') sinkronSounding(id);
-    if (act === 'syncL') sinkronBa(id);
     if (act === 'pdfL') cetakLaporan(id);
     if (act === 'editL') bukaLapForm(byId(S.laporan, id));
-    if (act === 'dupL') bukaLapForm(byId(S.laporan, id), true);
     if (act === 'delL') {
       const r = byId(S.laporan, id);
       const pusat = r.penomoran?.mode === 'pusat' && (r.noBaPfp || r.noBaPcb);
@@ -1900,7 +1918,7 @@ export function bedaDataMaster(L) {
   return out;
 }
 /** Petugas 2 / saksi 2 laporan yang masih dipilih tetapi sudah dihapus dari Data Master (tetap memakai salinan di laporan). */
-// ------------------------------------------------------------------ Sinkronkan (tombol di kartu Sounding & Laporan BA)
+// ------------------------------------------------------------------ menyamakan salinan data di Sounding & Laporan BA dengan Data Master
 // Sounding dan laporan BA menyimpan salinan data saat disimpan. Sinkronkan mengambil ulang data terkait yang terbaru:
 // petugas, pengguna jasa, perusahaan, kantor, data & tabel tangki (hasil dihitung ulang dengan pembulatan sounding itu),
 // dan untuk BA juga data sounding yang dipakainya. Semua yang akan berubah ditampilkan dulu untuk dikonfirmasi.
@@ -1944,16 +1962,20 @@ function bedaSounding(a, b, label = '') {
 const ABAI_SINKRON = new Set(['verifikasi', 'verifikasiLama', 'updatedAt', 'createdAt', 'emailPetugas']);
 const isiSounding = (s) => JSON.stringify(Object.entries(s || {}).filter(([k]) => !ABAI_SINKRON.has(k) && !k.startsWith('_'))); // _ubah dsb.: catatan internal penyimpanan
 
-/** Rencana sinkron sounding: { baru (null bila sudah sesuai), beda, catatan }. */
-export function rencanaSounding(s) {
+/**
+ * Rencana sinkron sounding: { baru (null bila sudah sesuai), beda, catatan }.
+ * otomatis: hanya nama dan identitas; dokumen yang sudah dicetak, data tangki, dan hasil hitungnya tidak pernah diubah diam-diam.
+ */
+export function rencanaSounding(s, otomatis = false) {
+  if (otomatis && s.verifikasi?.kode) return { baru: null, beda: [], catatan: [] };
   const catatan = [];
   const baru = { ...s, pegawai: segarPegawai(s.pegawai), penggunaJasa: segarPJ(s.penggunaJasa), perusahaan: segarPerusahaan(s.perusahaan) };
   if (s.pegawai?.id && !byId(S.pegawai, s.pegawai.id)) catatan.push(`Petugas ${s.pegawai.nama} sudah dihapus dari Data Master; datanya di sounding dipertahankan.`);
   if (s.penggunaJasa?.id && !byId(S.penggunaJasa, s.penggunaJasa.id)) catatan.push(`Pengguna jasa ${s.penggunaJasa.nama} sudah dihapus dari Data Master; datanya di sounding dipertahankan.`);
   const k = s.kantor && baru.pegawai?.kantorId && byId(S.kantor, baru.pegawai.kantorId);
-  if (k) baru.kantor = snapKantor(k);
+  if (k && (!otomatis || k.id === s.kantor.id)) baru.kantor = snapKantor(k);
   // data tangki & tabel kalibrasinya; hasil dihitung ulang dengan pembulatan yang dipakai sounding ini
-  const t = s.raw?.tangkiId && byId(S.tangki, s.raw.tangkiId);
+  const t = !otomatis && s.raw?.tangkiId && byId(S.tangki, s.raw.tangkiId);
   if (t) {
     const o = s.opts || S.settings.opts;
     const raw = { ...s.raw };
@@ -1987,7 +2009,7 @@ export function rencanaSounding(s) {
 }
 
 /** Rencana sinkron laporan BA: { rec (null bila sudah sesuai), beda, catatan, sounding: [sounding yang ikut diperbarui] }. */
-export function rencanaBa(r) {
+export function rencanaBa(r, otomatis = false) {
   const beda = []; const catatan = []; const sounding = new Map(); const sudah = new Set();
   const tambah = (list) => { for (const b of list) { const k = `${b.kunci}|${b.isi.map((x) => x.l + x.baru).join()}`; if (!sudah.has(k)) { sudah.add(k); beda.push(b); } } };
   const pairs = r.pairs.map((p) => {
@@ -1997,7 +2019,7 @@ export function rencanaBa(r) {
       if (!salin) continue;
       const kini = byId(S.sounding, p[idk]);
       if (!kini) { catatan.push(`Sounding ${label} Tangki ${salin.noTangki} sudah dihapus; laporan tetap memakai salinannya.`); continue; }
-      const rs = sounding.has(kini.id) ? { baru: sounding.get(kini.id), catatan: [] } : rencanaSounding(kini);
+      const rs = sounding.has(kini.id) ? { baru: sounding.get(kini.id), catatan: [] } : rencanaSounding(kini, otomatis);
       if (rs.baru) sounding.set(kini.id, rs.baru);
       for (const c of rs.catatan) if (!catatan.includes(c)) catatan.push(c);
       const target = rs.baru || kini;
@@ -2022,7 +2044,6 @@ export function rencanaBa(r) {
   return { rec: { ...r, pairs, totalMT, petugas2, saksi2, kantor: ref?.kantor || r.kantor }, beda, catatan, sounding: [...sounding.values()] };
 }
 
-export const tombolSinkron = (a, id, ada) => `<button class="icon-btn sinkron${ada ? ' ada' : ''}" data-a="${a}" data-id="${id}" title="${ada ? 'Ada data terbaru. Sinkronkan' : 'Sinkronkan'}" aria-label="${ada ? 'Ada data terbaru. Sinkronkan' : 'Sinkronkan'}">${I.segar}</button>`;
 /** Lembar konfirmasi; selesai dengan { idSakelar: true/false } bila disetujui, atau null bila dibatalkan. */
 /** Simpan hasil sinkron: sounding yang berubah dulu, lalu laporan BA (salinannya ikut bertanda waktu sama). */
 /** Nomor Form 3D yang lengkap paling sedikit sekian karakter (tanpa spasi). */
@@ -2045,7 +2066,7 @@ export async function tandaiBilaBerubah(rec, dSidik, alasan, dSidikLengkap = nul
   antre({ jenis: 'verif', kode: v.kode, status: 'diubah', alasan });
 }
 /** Data dihapus: semua QR yang pernah terbit untuk data ini dibatalkan. */
-function batalkanDokumen(rec, alasan) {
+export function batalkanDokumen(rec, alasan) {
   for (const kode of [rec?.verifikasi?.kode, ...(rec?.verifikasiLama || [])].filter(Boolean)) {
     antre({ jenis: 'verif', kode, status: 'dibatalkan', alasan });
   }
@@ -2156,12 +2177,13 @@ export function tandaiTunda(semua = dataTertunda()) {
     const tunda = ids.has(id) || nomor.has(id);
     el.classList.toggle('tunda', tunda);
     const t = $('.tunda-tanda', el);
+    if (!t) continue; // baris draft survey: tidak disinkronkan
     t.hidden = !tunda;
     if (tunda) $('span', t).textContent = ids.has(id) ? 'Belum sinkron ke server' : 'Belum sinkron: menunggu nomor BA dari server';
   }
 }
 
-function renderPengingat() {
+export function renderPengingat() {
   const semua = dataTertunda();
   if (sync.aktif()) titipkanTunda(semua);
   tandaiTunda(semua);
@@ -2259,8 +2281,8 @@ const kodeHitung = (s) => {
   const v = (s && byId(S.sounding, s.id))?.verifikasi;
   return v?.kode && !v.usang ? v.kode : '';
 };
-async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = null) {
-  if (!sync.aktif() || !S.akun) return null;
+export async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = null) {
+  if (!sync.aktif() || !S.akun || umum()) return null; // akun Umum tidak boleh menerbitkan kode (firestore.rules)
   try {
     const h = await sidik(dSidik);
     const hx = dSidikLengkap ? await sidik(dSidikLengkap) : null;
@@ -2271,15 +2293,17 @@ async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = null) {
       toast('Mendaftarkan kode verifikasi dokumen…');
       kode = kodeAcak();
       if (!(await sync.terbitkanVerifikasi(kode, samarkanJson(d)))) {
-        toast('Kode verifikasi belum bisa didaftarkan (periksa internet). QR berisi data tanpa verifikasi; cetak ulang saat online.', 'err');
+        toast(store === 'draft' ? 'Kode cek belum bisa didaftarkan (periksa internet). PDF dibuat tanpa QR; cetak ulang saat online.'
+          : 'Kode verifikasi belum bisa didaftarkan (periksa internet). QR berisi data tanpa verifikasi; cetak ulang saat online.', 'err');
         return null;
       }
-      const rec = byId(store === 'laporan' ? S.laporan : S.sounding, s.id);
+      const rec = byId(S[store], s.id);
       const lama = s.verifikasi?.kode;
       if (lama && lama !== kode) antre({ jenis: 'verif', kode: lama, status: 'diubah', pengganti: kode, alasan: 'Data diubah dan dicetak ulang' });
       if (rec) {
         const verifikasiLama = lama && lama !== kode ? [...(rec.verifikasiLama || []), lama] : rec.verifikasiLama;
-        await db.put(store, { ...rec, verifikasi: { kode, h, ...(hx ? { hx } : {}) }, ...(verifikasiLama ? { verifikasiLama } : {}) });
+        const baru = { ...rec, verifikasi: { kode, h, ...(hx ? { hx } : {}) }, ...(verifikasiLama ? { verifikasiLama } : {}) };
+        if (store === 'draft') await simpanDaftarDraft(S.draft.map((x) => (x.id === baru.id ? baru : x))); else await db.put(store, baru);
         await loadAll();
         gambarUlangDaftar(); // kode lama yang dicoret langsung berganti kode baru di kartu, tanpa memuat ulang aplikasi
       }
@@ -2579,7 +2603,7 @@ export function slotInstall() {
   renderInstallBanner();
 }
 
-function renderInstallBanner() {
+export function renderInstallBanner() {
   const slot = $('#installSlot');
   if (!slot) return;
   if (slot.dataset.bawah) {
@@ -3183,8 +3207,8 @@ export function updateStatusSinkron() {
 }
 
 /** Kartu di tab Laporan digambar ulang di tempat (juga saat ada lembar terbuka di atasnya); posisi gulir tetap. */
-function gambarUlangDaftar() {
-  if (S.tab !== 'data' || S.view || !$('#list') || !['sounding', 'laporan'].includes(S.dataTab)) return;
+export function gambarUlangDaftar() {
+  if (S.tab !== 'data' || S.view || !$('#list') || !DAFTAR[S.dataTab]) return;
   const y = scrollY;
   renderList();
   window.scrollTo({ top: y, behavior: 'instant' });

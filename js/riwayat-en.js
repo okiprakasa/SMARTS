@@ -1,6 +1,15 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '3.26.0': [
+    "Draft Survey is now on par with Sounding: choose it at the top of the Calculate menu, fill it in four steps with a ship drawing, and find its own list, summary, and Excel export in the Reports menu.",
+    "The Draft Survey Report has the same tidy layout as the Calculation Report, with a QR and check code that can be verified on the Check Code page.",
+    "New logo: a tank roof and a ship's hull on one waterline, because SMARTS calculates both.",
+    "Cards in the Reports menu are simpler: weight in KGM only, with the check code right below it. The sync and copy buttons are gone.",
+    "Data adjusts itself: when a name in Master Data or a sounding figure changes, documents not yet printed change too. Printed documents change only after you approve.",
+    "Guide: the box with the tank picture at the top is gone, and there is a new topic, Draft survey on ships.",
+    "Laptop: Guide and Settings use the full screen width, with no empty space on the right.",
+  ],
   '3.25.1': [
     "The bottom menu on phones is icons only again, because the page name is already shown at the top.",
   ],

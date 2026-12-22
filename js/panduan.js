@@ -1,6 +1,5 @@
 // Halaman Panduan: pengenalan sounding & cara memakai aplikasi.
 import { fmt } from './util.js';
-import { svgTangki } from './viz.js';
 import { htmlAsisten } from './asisten.js';
 import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 
@@ -8,10 +7,11 @@ const sec = (id, judul, isi) =>
   `<details class="acc" id="pd-${id}"><summary>${judul}</summary><div class="acc-body">${isi}</div></details>`;
 
 const gb = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-/** Topik Panduan: [judul, isinya, ikon, warna, bagian]. Dua tingkat agar yang tampil pertama hanya tiga pilihan. */
+/** Topik Panduan: [judul, isinya, ikon, warna, bagian]. Dua tingkat agar yang tampil pertama hanya empat pilihan. */
 const GRUP = [
   ['Memakai SMARTS', 'Alur kerja, cara pakai, perbaikan data, pertanyaan umum', gb('<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M10.5 18h3M9.800 10.500l1.700 1.700 3-3.200"/>'), 'k-sounding', ['alur', 'pakai', 'perbaikan', 'faq']],
   ['Sounding di lapangan', 'Dasar sounding, langkah kerja, contoh barang, kesalahan umum', gb('<ellipse cx="12" cy="6" rx="7" ry="2.500"/><path d="M5 6v12c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500V6M12 3v11M10.500 14h3L12 16.500z"/>'), 'k-barang', ['apa', 'lapangan', 'sampling', 'keliru']],
+  ['Draft survey di kapal', 'Kapan dipakai, langkah kerja, rumus, kesalahan umum', gb('<path d="M4 14.500h16l-2 4.500H6zM7 14.500V9h7l3 5.500M9 9V5.500h3V9"/>'), 'k-sampling', ['dsapa', 'dslangkah', 'dsrumus', 'dskeliru']],
   ['Rumus dan peraturan', 'Metode tabel, contoh perhitungan, peraturan rujukan', gb('<path d="M4.500 6.500h6M7.500 3.500v6M13.500 6.500h6M5.300 14.300l4.400 4.400M9.700 14.300l-4.400 4.400M13.500 16.500h6"/><path d="M16.500 13.500h.01M16.500 19.500h.01"/>'), 'k-alat', ['metode', 'contoh', 'hukum']],
 ];
 
@@ -24,9 +24,31 @@ export function bukaBagian(id, gulir = {}) {
 }
 
 export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
-  const demo = svgTangki({ tinggiRata: 12346, meja: 200, terkoreksi: 12546, suhu: [50, 50, 49] });
   const bagian = {
   alur: sec('alur', 'Alur kerja SMARTS', htmlAlur()),
+  dsapa: sec('dsapa', 'Apa itu draft survey?', `<p>Draft survey menghitung berat muatan dari <b>sarat kapal</b>, yaitu bagian lambung yang terbenam. Kapal yang dimuati akan turun, dan selisih beratnya adalah berat muatan.</p>
+    <p>Dipakai untuk <b>curah padat</b> di palka, seperti batu bara, pupuk, atau bungkil. Untuk cairan di dalam tangki, pakai sounding.</p>`),
+  dslangkah: sec('dslangkah', 'Langkah draft survey', `<ol>
+    <li>Sebelum muat atau bongkar, baca <b>enam sarat</b>: haluan, tengah, dan buritan, masing-masing sisi kiri dan kanan.</li>
+    <li>Ukur <b>density air</b> di sekitar kapal dengan hidrometer.</li>
+    <li>Catat isi <b>ballast, air tawar, dan bahan bakar</b>.</li>
+    <li>Buka <b>Hitung</b> › <b>Draft Survey</b>, lalu isi data kapal dan bacaan Kondisi Awal. Aplikasi menampilkan quarter mean.</li>
+    <li>Baca <b>tabel hidrostatik</b> kapal pada quarter mean itu, lalu isi angkanya.</li>
+    <li>Ketuk <b>Simpan</b>. Survei yang belum lengkap bisa dilanjutkan dari menu Laporan.</li>
+    <li>Setelah kegiatan selesai, ulangi untuk Kondisi Akhir, simpan, lalu cetak laporannya.</li></ol>`),
+  dsrumus: sec('dsrumus', 'Rumus draft survey', `<ol>
+    <li><b>Quarter mean</b> = (haluan + buritan + 6 × tengah) ÷ 8</li>
+    <li><b>Koreksi trim 1</b> = trim × LCF × TPC × 100 ÷ LBP</li>
+    <li><b>Koreksi trim 2</b> = trim² × 50 × selisih MTC ÷ LBP</li>
+    <li><b>Displacement terkoreksi</b> = (displacement tabel + koreksi trim 1 + koreksi trim 2) × density air ÷ density tabel</li>
+    <li><b>Displacement bersih</b> = displacement terkoreksi − ballast, air tawar, bahan bakar, dan lainnya</li>
+    <li><b>Berat muatan</b> = selisih displacement bersih awal dan akhir</li></ol>
+    <p class="small muted">Trim = sarat buritan − sarat haluan. LCF plus bila ke arah buritan.</p>`),
+  dskeliru: sec('dskeliru', 'Kesalahan umum draft survey', `<ul>
+    <li>Membaca sarat saat air bergelombang tanpa mengambil rata-ratanya.</li>
+    <li>Memakai density 1,025 tanpa mengukur, padahal air di sungai lebih tawar.</li>
+    <li>Tanda LCF terbalik. Periksa di buku kapal dari mana LCF diukur.</li>
+    <li>Isi ballast berubah selama kegiatan, tetapi tidak dicatat ulang.</li></ul>`),
 
   perbaikan: sec('perbaikan', 'Alur perbaikan data', htmlPerbaikan()),
 
@@ -200,19 +222,11 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
 
   hukum: sec('hukum', 'Peraturan rujukan &amp; standar', htmlPeraturan()),
   };
-  return `
-  <div class="card pd-hero">
-    <div class="pd-hero-pic">${demo}</div>
-    <div>
-      <h2>Panduan SMARTS</h2>
-      <p class="small muted">Dasar sounding tangki timbun, serta cara membuat Laporan Hitung dan BA dari HP.</p>
-    </div>
-  </div>
-
+  return `<div class="pd-topik">
   ${GRUP.map(([judul, ket, ik, warna, isi]) => `<details class="pd-grup"><summary><i class="ik ${warna}">${ik}</i><span><b>${judul}</b><small>${ket}</small></span></summary>
     <div class="pd-grup-isi">${isi.map((k) => bagian[k]).join('')}</div></details>`).join('')}
 
-  ${contoh}
+  ${contoh}</div>
 
   ${htmlAsisten()}
   `;
@@ -325,7 +339,7 @@ const htmlPerbaikan = () => `<div class="pd-two">
         <ol class="pd-steps ringkas-langkah">
           <li>Buka <b>Laporan › Sounding</b>, lalu ketuk ikon pensil di kartunya.</li>
           <li>Perbaiki angkanya, lalu ketuk <b>Simpan</b>.</li>
-          <li>Sudah dipakai di Laporan BA? Ketuk <b>Sinkronkan</b>, lalu masukkan PIN.</li>
+          <li>Laporan BA yang belum dicetak ikut berubah sendiri. Bila BA sudah dicetak, ketuk <b>Perbarui</b> pada pesan yang muncul, lalu masukkan PIN.</li>
           <li>Cetak ulang Laporan Hitung dan BA-nya.</li>
         </ol></div>
       <div class="pd-box"><b>Isi Laporan BA keliru</b>
@@ -336,7 +350,7 @@ const htmlPerbaikan = () => `<div class="pd-two">
         </ol></div>
     </div>
     <p class="tiny muted" style="margin:10px 2px 0">QR di cetakan lama menampilkan "Dokumen sudah DIUBAH", jadi pakai cetakan yang baru.</p>
-    <p class="tiny muted" style="margin:4px 2px 0">Nama perusahaan atau data tangki berubah? Perbaiki di Data Master, lalu ketuk ikon <b>Sinkronkan</b> di kartu yang memakainya.</p>`;
+    <p class="tiny muted" style="margin:4px 2px 0">Nama perusahaan atau data tangki berubah? Perbaiki di Data Master. Nama dan identitas di dokumen yang belum dicetak ikut berubah sendiri; untuk data tangki atau dokumen yang sudah dicetak, ketuk ikon pensil di kartunya.</p>`;
 
 /** Simulasi: geser tinggi dan suhu, lihat volume, density, dan beratnya berubah. Tangki silinder contoh bergaris tengah 20 m. */
 const SIM = { d: 20, tinggiMaks: 12, suhuKal: 30, muai: 0.0000348, rho15: 0.9226, koef: 0.00068 };

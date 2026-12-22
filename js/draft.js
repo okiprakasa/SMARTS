@@ -2,7 +2,8 @@
 // Urutan mengikuti praktik draught survey UN/ECE: sarat di garis tegak lurus → quarter mean → displacement dari tabel hidrostatik
 // → koreksi trim pertama & kedua → koreksi density air → dikurangi ballast, air tawar, bahan bakar, dan lainnya.
 // Tanda: trim plus = buritan lebih dalam; LCF plus = di belakang tengah kapal (ke arah buritan).
-import { isNum, round } from './util.js';
+import { fmtRaw, isNum, parseNum, round } from './util.js';
+import { tampakRibuan } from './bantuan.js';
 
 export const SARAT = ['haluanKi', 'haluanKa', 'tengahKi', 'tengahKa', 'buritanKi', 'buritanKa'];
 const TABEL = [['disp', 'Displacement'], ['tpc', 'TPC'], ['lcf', 'LCF'], ['dmtc', 'Selisih MTC'], ['rho', 'Density air']];
@@ -62,4 +63,36 @@ export function hitungDraft({ arah, kapal, awal, akhir }) {
   if (r.muatan <= 0) r.err.push(arah === 'bongkar' ? 'Muatan tidak lebih dari 0. Pastikan kondisi awal adalah sebelum bongkar.' : 'Muatan tidak lebih dari 0. Pastikan kondisi awal adalah sebelum muat.');
   r.ok = !r.err.length;
   return r;
+}
+
+// ------------------------------------------------------------ rekaman draft survey (dipakai formulir, daftar, PDF, rekap, dan Cek Kode)
+// [kunci, label, satuan, contoh]
+export const KAPAL = [['lbp', 'LBP', 'm', '182,00'], ['lightship', 'Lightship', 'MT', '9850'], ['rhoTabel', 'Density tabel', 't/m³', '1,025'],
+  ['jarakH', 'Jarak angka haluan', 'm', '0'], ['jarakT', 'Jarak angka tengah', 'm', '0'], ['jarakB', 'Jarak angka buritan', 'm', '0']];
+export const BACAAN = [['haluanKi', 'Haluan kiri'], ['haluanKa', 'Haluan kanan'], ['tengahKi', 'Tengah kiri'], ['tengahKa', 'Tengah kanan'], ['buritanKi', 'Buritan kiri'], ['buritanKa', 'Buritan kanan']];
+export const HIDRO = [['disp', 'Displacement', 'MT'], ['tpc', 'TPC', 't/cm'], ['lcf', 'LCF', 'm'], ['dmtc', 'Selisih MTC', 't·m/cm'], ['rho', 'Density air', 't/m³']];
+export const PENGURANG = [['ballast', 'Air ballast'], ['airTawar', 'Air tawar'], ['bahanBakar', 'Bahan bakar'], ['lain', 'Lainnya']];
+
+/** Isian tersimpan sebagai teks seperti yang diketik; angka() mengubahnya jadi bilangan. */
+export const angka = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, k === 'waktu' ? v : parseNum(v)]));
+export const hasil = (d) => hitungDraft({ arah: d.arah, kapal: angka(d.kapal), awal: angka(d.awal), akhir: angka(d.akhir) });
+/** Isian boleh kosong, tetapi yang terisi harus angka: salah ketik tidak boleh dianggap 0. */
+export const keliru = (d) => [...Object.entries(d.kapal), ...Object.entries(d.awal), ...Object.entries(d.akhir)].some(([k, v]) => k !== 'waktu' && String(v).trim() && !isNum(parseNum(v)));
+/** "12.345" terbaca 12,345 MT. Berat kapal dan pengurangnya tidak wajar sekecil itu, jadi hasilnya ditahan sampai penulisannya jelas. */
+const BERAT = new Set(['lightship', 'disp', ...KURANG]);
+const LABEL_BERAT = Object.fromEntries([...KAPAL, ...HIDRO, ...PENGURANG].map(([k, l]) => [k, l]));
+export const ribuan = (d) => [['', d.kapal], ['Awal', d.awal], ['Akhir', d.akhir]].flatMap(([g, o]) => Object.entries(o).filter(([k, v]) => BERAT.has(k) && tampakRibuan(v))
+  .map(([k, v]) => { const x = `${LABEL_BERAT[k]} "${String(v).trim()}" terbaca ${fmtRaw(parseNum(v))} MT. Bila titiknya pemisah ribuan, ketik ${String(v).trim().replace('.', '')} tanpa titik.`; return g ? [g, x] : x; }));
+export const sah = (d, r = hasil(d)) => r.ok && !keliru(d) && !ribuan(d).length;
+/** Waktu yang mewakili survei di daftar, saringan, dan rekap: kondisi akhir, atau awal bila akhirnya belum diisi. */
+export const waktuDraft = (d) => d.akhir.waktu || d.awal.waktu || '';
+
+/** Data untuk kode cek (verifikasi/{kode}) sekaligus bahan sidiknya. Isian kosong tidak ditulis. */
+export function jsonDraft(d) {
+  const isi = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => String(v ?? '').trim()));
+  return JSON.stringify({
+    t: 'ds', v: 1, arah: d.arah, namaKapal: d.namaKapal || '', barang: d.barang || '', lokasi: d.lokasi || '', perusahaan: d.perusahaan || '',
+    wakil: d.wakil || '', catatan: d.catatan || '', kapal: isi(d.kapal), awal: isi(d.awal), akhir: isi(d.akhir), tz: d.tz || '',
+    petugas: { nama: d.petugas?.nama || '', nip: d.petugas?.nip || '' }, kantor: d.kantor || '', mt: hasil(d).muatan,
+  });
 }

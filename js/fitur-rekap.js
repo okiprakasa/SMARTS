@@ -1,6 +1,7 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Rekap bulanan Laporan BA dan Sounding per tangki atau per perusahaan (menu Data & Laporan).
 // Rekap Laporan BA hanya bersumber dari Laporan BA, dikelompokkan menurut tanggal BA-PFP. Sounding yang belum dibuatkan BA tidak dihitung.
 import { totalHasil } from './calc.js';
+import { hasil, sah, waktuDraft } from './draft.js';
 import { bahasa } from './bahasa.js';
 import { esc, fmt, isNum, kgm, round, todayIso, waktuPendek } from './util.js';
 import { $, I, S, pilihSeg, sheet, toast } from './app.js';
@@ -122,20 +123,57 @@ async function eksporRekapSounding(bulan) {
   ], `SMARTS Rekap Sounding ${bulan}.xlsx`);
 }
 
+// ------------------------------------------------------------------ rekap draft survey
+// Muat dan bongkar tidak pernah dijumlahkan jadi satu. Survei yang belum lengkap tidak dihitung.
+const bulanD = (d) => String(waktuDraft(d)).slice(0, 7);
+const ARAH = { muat: 'Muat', bongkar: 'Bongkar' };
+
+/** @returns {{ baris: {nama: string, arah: string, n: number, mt: number}[], n: number, belum: number, total: {muat: number, bongkar: number} }} */
+export function rekapDraft(draft, bulan, mode) {
+  const semua = draft.filter((d) => bulanD(d) === bulan).map((d) => ({ d, r: hasil(d) }));
+  const pilih = semua.filter(({ d, r }) => sah(d, r));
+  const grup = new Map();
+  const total = { muat: [], bongkar: [] };
+  for (const { d, r } of pilih) {
+    const arah = d.arah === 'bongkar' ? 'bongkar' : 'muat';
+    const nama = d[mode === 'kapal' ? 'namaKapal' : 'barang'] || '-';
+    const k = `${kunci(nama)}|${arah}`;
+    if (!grup.has(k)) grup.set(k, { nama, arah, mt: [] });
+    grup.get(k).mt.push(r.muatan); total[arah].push(r.muatan);
+  }
+  const baris = [...grup.values()].map((g) => ({ nama: g.nama, arah: g.arah, n: g.mt.length, mt: totalHasil(g.mt) })).sort((a, b) => urutNama(a.nama, b.nama) || urutNama(b.arah, a.arah));
+  return { baris, n: pilih.length, belum: semua.length - pilih.length, total: { muat: totalHasil(total.muat), bongkar: totalHasil(total.bongkar) } };
+}
+function htmlRekapDraft(bulan, mode) {
+  const d = rekapDraft(S.draft, bulan, mode);
+  const jumlah = (b) => `<div class="tiny muted"><span>${ARAH[b.arah]}</span> · <span>${b.n} survei</span></div>`;
+  return `${Object.keys(ARAH).filter((a) => d.baris.some((b) => b.arah === a)).map((a) => `<div class="rekap-baris rekap-total"><div><b>Total ${ARAH[a]}</b></div>${nilai(d.total[a])}</div>`).join('')}
+    ${d.baris.map((b) => `<div class="rekap-baris"><div><b data-tetap>${esc(b.nama)}</b>${jumlah(b)}</div>${nilai(b.mt)}</div>`).join('')}
+    ${d.belum ? `<p class="tiny muted rekap-ket">${d.belum} survei belum lengkap, jadi tidak dihitung.</p>` : ''}
+    <p class="tiny muted rekap-ket">Menurut waktu survei akhir. Muat dan bongkar dijumlahkan terpisah.</p>`;
+}
+async function eksporRekapDraft(bulan) {
+  const nb = namaBulan(bulan, 'id-ID');
+  const lembar = (mode, judul) => ({ nama: `Per ${judul}`, kolom: ['Bulan', judul, 'Kegiatan', 'Jumlah Survei', 'Berat Muatan (MT)', 'KGM'],
+    baris: rekapDraft(S.draft, bulan, mode).baris.map((b) => [nb, b.nama, ARAH[b.arah], b.n, b.mt, kg(b.mt)]) });
+  await unduhXlsx([lembar('kapal', 'Kapal'), lembar('barang', 'Barang')], `SMARTS Rekap Draft Survey ${bulan}.xlsx`);
+}
+
 // ------------------------------------------------------------------ lembar
 const JENIS = {
   laporan: { judul: 'Rekap Laporan BA', kosong: 'Belum ada laporan BA.', mode: MODE, bulan: () => bulanTersedia(S.laporan), html: htmlRekap, ekspor: eksporRekap },
   sounding: { judul: 'Rekap Sounding', kosong: 'Belum ada data sounding.', mode: { tangki: 'Per Tangki', perusahaan: 'Per Perusahaan/Kapal' }, bulan: () => urutBulan(S.sounding.map(bulanS)), html: htmlRekapSounding, ekspor: eksporRekapSounding },
+  draft: { judul: 'Rekap Draft Survey', kosong: 'Belum ada draft survey.', mode: { kapal: 'Per Kapal', barang: 'Per Barang' }, bulan: () => urutBulan(S.draft.map(bulanD)), html: htmlRekapDraft, ekspor: eksporRekapDraft },
 };
 
-/** jenis = 'laporan' atau 'sounding'. */
+/** jenis = 'laporan', 'sounding', atau 'draft'. */
 export function bukaRekap(jenis = 'laporan') {
   const J = JENIS[jenis];
   const daftar = J.bulan();
   if (!daftar.length) { toast(J.kosong); return; }
   const kini = todayIso().slice(0, 7);
   let bulan = daftar.includes(kini) ? kini : daftar[0];
-  let mode = 'tangki';
+  let mode = Object.keys(J.mode)[0];
   sheet({
     title: J.judul,
     body: `<div class="field"><label for="rekapBulan">Bulan</label><select class="input" id="rekapBulan" data-tetap>${daftar.map((b) => `<option value="${b}"${b === bulan ? ' selected' : ''}>${esc(namaBulan(b))}</option>`).join('')}</select></div>

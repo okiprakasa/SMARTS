@@ -50,8 +50,9 @@
   & #navProfil b { font-size: 13.5px; }
   & #navProfil small { font-size: 12px; font-weight: 400; color: var(--muted); }
 
-  & main { max-width: 900px; margin: 0; padding: 4px 28px 32px; min-height: calc(100vh - 72px); }
-  & main:has(.kalk, #list) { max-width: 1800px; }
+  & main { max-width: 1800px; margin: 0; padding: 4px 28px 32px; min-height: calc(100vh - 72px); }
+  & :is(#segPanduan, #segSetelan) { max-width: 480px; }
+  & .cari-setelan { max-width: 480px; }
   & .mode-bar { top: 72px; margin: 0 0 14px; border-radius: 12px; }
   & .abj { --abj-atas: 72px; }
   & #toast-root { left: var(--nav-l); }
@@ -220,11 +221,10 @@
   & .dt-fakta dt { color: var(--muted); font-size: 13px; }
   & .dt-fakta dd { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
   & .dt-panel .btn { min-height: 42px; font-size: 14px; }
-  & .dt-panel .item-kode { margin: 0; }
+  & .dt-massa .it-kode { margin-left: 0; font-size: 14px; }
+  & .dt-massa button.it-kode { margin-left: -8px; }
   & .dt-dua { display: flex; gap: 8px; }
   & .dt-dua .btn { flex: 1; }
-  & .dt-lain summary { padding: 6px; border-radius: 8px; color: var(--muted); font-size: 14px; font-weight: 600; text-align: center; cursor: pointer; }
-  & .dt-lain > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
 }
 :root.min-1200:has(#tabbar:not(.hidden)) .dt { grid-template-columns: minmax(0, 1fr) 316px; }
 /* jendela sempit: kolom yang juga ada di panel rincian tidak diulang di tabel */
@@ -237,3 +237,12 @@
 :root.min-1024:not(.min-1200) .kalk-alat .alat-kecil span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :root.min-1024:not(.min-1200) #subtitle { display: none !important; }
 :root.min-1024:not(.min-1200) .kalk-alat .alat .btn .ic { display: none; }
+
+/* Panduan: topik di kiri, Asisten menetap di kanan. Setelan: kartunya dua kolom. Tidak ada ruang kosong di sisi kanan */
+:root.min-1200:has(#tabbar:not(.hidden)) {
+  & #isiPanduan:has(> .pd-topik) { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+  & #isiPanduan > .ast { position: sticky; top: 84px; margin: 0; }
+  & #isiPanduan .ast-log { max-height: calc(100vh - 330px); }
+  & .set-grup { columns: 2; column-gap: 16px; }
+  & .set-grup > * { break-inside: avoid; }
+}

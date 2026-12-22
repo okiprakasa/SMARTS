@@ -1,7 +1,7 @@
 {
   "name": "SMARTS — Sounding Mobile Apps Report & Sampling",
   "short_name": "SMARTS",
-  "description": "Kalkulator sounding barang curah dengan Laporan Hitung, BA Pemeriksaan Fisik sebelum pengajuan PEB dalam bentuk curah, dan BA Pengambilan Contoh Barang. Berjalan offline.",
+  "description": "Hitung barang curah dari sounding tangki dan draft survey kapal: Laporan Hitung, BA Pemeriksaan Fisik sebelum pengajuan PEB dalam bentuk curah, dan BA Pengambilan Contoh Barang. Berjalan offline.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

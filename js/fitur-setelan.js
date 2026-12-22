@@ -10,7 +10,7 @@ import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import { lupakanSalah } from './pin.js';
 import {
-  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KV_DRAFT_SURVEY, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaDraft, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
+  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KV_DRAFT_SURVEY, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihJenisHitung, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
 } from './app.js';
 import { aturBiometrik, formGantiPassword, formPerangkat } from './fitur-akun.js';
 
@@ -105,9 +105,10 @@ export function htmlProfil(p, k) {
 
 // [nama, letak, kata lain, bagian Setelan + id-nya, atau fungsi pembukanya, hanya pegawai]
 const TUJUAN = [
-  ['Kalkulator Sounding', 'Hitung', 'hitung kalkulator volume massa', () => go('hitung')],
-  ['Draft Survey', 'Hitung', 'curah padat batu bara pupuk kapal sarat displacement', () => { go('hitung'); bukaDraft(); }],
+  ['Kalkulator Sounding', 'Hitung', 'hitung kalkulator volume massa', () => pilihJenisHitung('sounding')],
+  ['Kalkulator Draft Survey', 'Hitung', 'curah padat batu bara pupuk kapal sarat displacement', () => pilihJenisHitung('draft')],
   ['Daftar Sounding', 'Laporan', 'riwayat data laporan hitung pdf', () => bukaData('sounding'), true],
+  ['Daftar Draft Survey', 'Laporan', 'riwayat laporan curah padat kapal sarat pdf', () => bukaData('draft'), true],
   ['Laporan BA', 'Laporan', 'berita acara pemeriksaan fisik contoh barang nomor pdf', () => bukaData('laporan'), true],
   ['Data Tangki', 'Laporan › Data Master', 'tabel kalibrasi master meja ukur muai', () => bukaData('master', 'tangki'), true],
   ['Perusahaan', 'Laporan › Data Master', 'eksportir npwp master', () => bukaData('master', 'perusahaan'), true],
@@ -232,7 +233,7 @@ export function renderSetelan() {
       <div class="card-title"><h2>Kemudahan</h2></div>
       <div class="baris-set rapat">
         ${saklar('swPemandu', 'jalan', 'Petunjuk setelah menyimpan', 'Saran langkah berikutnya muncul setiap sounding disimpan.', st.pemandu)}
-        ${saklar('swSalinKode', 'copy', 'Ketuk kode cek untuk menyalin', 'Berlaku di kartu Sounding dan Laporan BA.', st.salinKode)}
+        ${saklar('swSalinKode', 'copy', 'Ketuk kode cek untuk menyalin', 'Berlaku di semua kartu di menu Laporan.', st.salinKode)}
         ${saklar('swJumlah', 'angka', 'Jumlah data di tab', 'Contoh: Sounding (12). Bila mati, hanya nama tabnya.', st.tampilJumlah)}
       </div>
     </div>

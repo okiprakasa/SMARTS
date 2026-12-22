@@ -579,8 +579,8 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   await pg.locator('#segData button', { hasText: 'Data Master' }).click();
   await pg.getByText('Bagus Suhardja').or(pg.getByText('Andi Uji Coba')).first().waitFor();
   await pg.locator('#tabbar button[data-tab=panduan]').click();
-  await pg.getByText('Panduan SMARTS').first().waitFor();
-  pastikan(await pg.locator('.pd-grup').count() === 3 && !(await pg.locator('.pd-grup .acc summary').first().isVisible()), 'topik Panduan tidak tertutup di awal');
+  await pg.locator('.pd-grup').first().waitFor();
+  pastikan(await pg.locator('.pd-grup').count() === 4 && !(await pg.locator('.pd-grup .acc summary').first().isVisible()), 'topik Panduan tidak tertutup di awal');
   pastikan(!(await pg.locator('.acc > summary').allInnerTexts()).some((t) => /^\d/.test(t)), 'judul bagian Panduan masih ada yang bernomor');
   for (const id of ['alur', 'pakai', 'ba', 'perbaikan', 'faq', 'apa', 'lapangan', 'sampling', 'keliru', 'metode', 'contoh', 'hukum']) {
     await pg.evaluate((x) => import('/js/panduan.js').then((m) => m.bukaBagian(x)), id);
@@ -723,39 +723,120 @@ await uji('Isian tidak terbawa keliru: sesudah menyimpan minyak bumi, menyalin, 
   pastikan(c.tangkiId === 'ujiB' && !c.ullageAcuan, 'tinggi acuan tangki lama terbawa');
   const id = await pg.evaluate(() => window.__app.S.sounding.find((s) => s.input.vcf && s.noTangki === 'UJI-A').id);
   await pg.evaluate(() => { const { S, go } = window.__app; S.dataTab = 'sounding'; S.q = ''; return go('data'); });
-  await pg.locator(`#list [data-a=dupS][data-id="${id}"]`).click();
-  c = await calc();
-  pastikan(c.cairan === 'minyak' && !c.vcf && !c.bsw, 'VCF atau BSW lama tersalin');
+  // kartu ringkas: tanpa tombol sinkron dan salin, satuannya KGM saja, kode cek tepat di bawah angkanya
+  const krt = pg.locator(`#list .item[data-id="${id}"]`);
+  pastikan(await krt.locator('.item-actions button').count() === 3 && !/\bMT\b/.test(await krt.innerText()), 'kartu sounding tidak ringkas');
   await pg.evaluate(async (x) => { const { db, loadAll, S, go } = window.__app; await db.del('sounding', x); for (const n of ['A', 'B']) await db.del('tangki', `uji${n}`); await loadAll(); Object.assign(S.calc, { tangkiId: '', noTangki: '' }); await go('data'); await go('hitung'); }, id);
   for (const s of ['#segUkur [data-v=tinggi]', '#segCairan [data-v=umum]']) await pg.locator(s).click();
 });
 
-await uji('Draft survey: isi, hitung, simpan, cetak PDF, dan ikut cadangan', async () => {
-  await pg.locator('#btnDraft').click();
-  await lembar(pg).locator('[data-baru]').click();
-  const f = lembar(pg);
-  await f.locator('#ds-namaKapal').fill('MV Uji Draft');
-  await f.locator('#dsArah [data-v=bongkar]').click();
-  await f.locator('#ds-kapal-lbp').fill('200');
+await uji('Salinan data: ikut Data Master sendiri bila belum dicetak, yang sudah dicetak dan angkanya tidak diubah diam-diam', async () => {
+  const hasil = await pg.evaluate(async () => {
+    const { S, db, loadAll } = window.__app;
+    const { segarkanSalinan } = await import('/js/fitur-ba.js');
+    const dasar = S.sounding.find((s) => s.pegawai?.id);
+    const pr = { id: 'ujiPr', nama: 'PT Nama Baru', npwp: '', nitku: '', alamat: '' };
+    await db.put('perusahaan', pr);
+    await db.put('tangki', { id: 'ujiT', nomor: 'UJI-T', perusahaanId: 'ujiPr', tinggiMeja: '999' });
+    const buat = (id, x = {}) => ({ ...structuredClone(dasar), id, noTangki: 'UJI-T', raw: { ...dasar.raw, tangkiId: 'ujiT', noTangki: 'UJI-T' }, verifikasi: undefined, perusahaan: { ...pr, nama: 'PT Nama Lama' }, ...x });
+    const a = buat('sgrA'); const b = buat('sgrB', { verifikasi: { kode: 'ABCDE23456', h: 'x' } });
+    const lap = (id, x = {}) => ({ id, noBaPfp: id, tglBaPfp: '2026-01-02', pairs: [{ awalId: 'sgrA', akhirId: '', awal: structuredClone(a), akhir: null, hasilMT: a.hasil.massaMT }], totalMT: a.hasil.massaMT, updatedAt: 1, ...x });
+    for (const s of [a, b]) await db.put('sounding', s);
+    for (const r of [lap('sgrL1'), lap('sgrL2', { verifikasi: { kode: 'FGHJK23456', h: 'x' } })]) await db.put('laporan', r);
+    await loadAll();
+    await segarkanSalinan();
+    const c = (id) => S.sounding.find((s) => s.id === id); const l = (id) => S.laporan.find((s) => s.id === id);
+    const out = { a: c('sgrA').perusahaan.nama, b: c('sgrB').perusahaan.nama, l1: l('sgrL1').pairs[0].awal.perusahaan.nama, l2: l('sgrL2').pairs[0].awal.perusahaan.nama, massa: c('sgrA').hasil.massaMT === dasar.hasil.massaMT, meja: c('sgrA').raw.tinggiMeja === dasar.raw.tinggiMeja, urut: l('sgrL1').updatedAt === 1 };
+    for (const id of ['sgrL1', 'sgrL2']) await db.del('laporan', id);
+    return out;
+  });
+  pastikan(JSON.stringify(hasil) === JSON.stringify({ a: 'PT Nama Baru', b: 'PT Nama Lama', l1: 'PT Nama Baru', l2: 'PT Nama Lama', massa: true, meja: true, urut: true }), JSON.stringify(hasil));
+  // Ubah sounding yang datanya berbeda dengan Data Master: ditawari dulu, dan boleh tetap memakai data lama
+  await pg.evaluate(async () => { const { S, go, loadAll } = window.__app; await loadAll(); S.dataTab = 'sounding'; S.q = ''; return go('data'); });
+  await foto(pg, 'daftar-sounding');
+  await pg.locator('#list [data-a=editS][data-id=sgrB]').click();
+  await lembar(pg).getByText('PT Nama Baru').waitFor();
+  await foto(pg, 'pakai-terbaru');
+  await lembar(pg).locator('[data-lain]').click();
+  await pg.locator('.mode-bar.edit').waitFor();
+  await pg.evaluate(async () => { const { S, db, loadAll, go } = window.__app; for (const id of ['sgrA', 'sgrB']) await db.del('sounding', id); await db.del('tangki', 'ujiT'); await db.del('perusahaan', 'ujiPr'); await loadAll(); S.editId = null; Object.assign(S.calc, { tangkiId: '', noTangki: '' }); await go('data'); return go('hitung'); });
+});
+
+await uji('Draft survey: isi, hitung, simpan, daftar, laporan PDF, ubah, rekap, dan ikut cadangan', async () => {
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+  await pg.locator('[data-jenis=draft]').click();
+  await foto(pg, 'draft-kosong');
+  await pg.locator('#ds-namaKapal').fill('MV Uji Draft');
+  await pg.locator('#ds-barang').fill('Batu bara');
+  await pg.locator('#dsArah [data-v=bongkar]').click();
+  await pg.locator('#ds-kapal-lbp').fill('200');
   const k = { haluanKi: '8', haluanKa: '8', tengahKi: '9', tengahKa: '9', buritanKi: '10', buritanKa: '10', disp: '40000', tpc: '50', lcf: '2', dmtc: '10', rho: '1,02', ballast: '1000' };
-  for (const [g, disp] of [['awal', '40000'], ['akhir', '10000']]) {
-    await f.locator(`#dsBagian [data-v=${g}]`).click();
-    for (const [x, v] of Object.entries({ ...k, disp })) await f.locator(`#ds-${g}-${x}`).fill(v);
-  }
-  pastikan((await f.locator('.ds-besar').innerText()).includes('29.853,658'), await f.locator('.ds-besar').innerText());
+  pastikan(/Awal.*Haluan kiri/.test(await pg.locator('#dsSub').innerText()), 'isian berikutnya tidak ditunjuk');
+  for (const [g, disp] of [['awal', '40000'], ['akhir', '10000']]) for (const [x, v] of Object.entries({ ...k, disp })) await pg.locator(`#ds-${g}-${x}`).fill(v);
+  const hasil = () => pg.locator('#dsSub').innerText();
+  pastikan((await hasil()).includes('29.853,658'), await hasil());
+  await foto(pg, 'draft-terisi', true);
   // titik ribuan: hasil ditahan dan tidak bisa disimpan
-  await f.locator('#ds-akhir-ballast').fill('1.250');
-  pastikan((await f.locator('.ds-besar').innerText()).trim() === '–', 'angka bertitik ribuan tetap dihitung');
-  await f.locator('#dsSimpan').click();
-  pastikan(await f.locator('#dsSimpan').isVisible(), 'angka bertitik ribuan tersimpan');
-  await f.locator('#ds-akhir-ballast').fill('1000');
-  await f.locator('#dsSimpan').click();
-  await lembar(pg).locator('.ds-item', { hasText: 'MV Uji Draft' }).waitFor();
+  await pg.locator('#ds-akhir-ballast').fill('1.250');
+  pastikan(!(await hasil()).includes('MT'), 'angka bertitik ribuan tetap dihitung');
+  await pg.locator('#btnSimpan').click();
+  pastikan(await pg.locator('#dsArah').isVisible(), 'angka bertitik ribuan tersimpan');
+  await pg.locator('#ds-akhir-ballast').fill('1000');
+  // isian tidak hilang saat pindah jenis hitungan
+  await pg.locator('[data-jenis=sounding]').click();
+  await pg.locator('#segUkur').waitFor();
+  await pg.locator('[data-jenis=draft]').click();
+  pastikan((await hasil()).includes('29.853,658'), 'isian hilang setelah pindah ke Sounding');
+  await pg.locator('#btnSimpan').click();
+  // tersimpan: langsung ke daftarnya di menu Laporan
+  const kartu = pg.locator('#list .item', { hasText: 'MV Uji Draft' });
+  await kartu.waitFor();
+  pastikan((await kartu.innerText()).includes('29.853.658 KGM'), 'berat tidak tampil di daftar');
+  await foto(pg, 'draft-daftar');
+  await kartu.locator('[data-a=pdfD]').click();
+  const pdf = await unduhPdf(pg);
+  if (process.env.SIMPAN_LAYAR) await writeFile(`${process.env.SIMPAN_LAYAR}/draft.pdf`, pdf);
+  pastikan(pdf.toString('latin1').split('/Type /Page ').length <= 2, 'laporan lebih dari satu halaman');
   const cad = await pg.evaluate(() => import('/js/fitur-setelan.js').then((m) => m.buatCadangan()).then((c) => JSON.stringify(c)));
   pastikan(cad.includes('MV Uji Draft'), 'draft survey tidak ikut cadangan');
-  const pdf = await pg.evaluate(async () => { const { db } = await import('/js/db.js'); const m = await import('/js/fitur-draft.js'); const b = (await m.pdfDraft((await db.kvGet('draftSurvey'))[0])).output(); const s = new TextDecoder('latin1').decode(b instanceof Uint8Array ? b : new Uint8Array(await b.arrayBuffer())); return [s.slice(0, 5), s.length]; });
-  pastikan(pdf[0] === '%PDF-' && pdf[1] > 2000, `PDF rusak: ${pdf}`);
+  // ubah: rekaman yang sama diganti, bukan ditambah
+  await kartu.locator('[data-a=editD]').click();
+  await pg.locator('.mode-bar.edit').waitFor();
+  await pg.locator('#ds-akhir-disp').fill('11000');
+  await pg.locator('#btnSimpan').click();
+  await kartu.waitFor();
+  pastikan(await pg.locator('#list .item').count() === 1, 'mengubah malah menambah data');
+  pastikan(!(await kartu.innerText()).includes('29.853.658'), 'perubahan tidak tersimpan');
+  await pg.locator('#btnRekap').click();
+  pastikan((await lembar(pg).innerText()).includes('Total Bongkar'), 'rekap draft survey tidak tampil');
   await lembar(pg).locator('[data-close]').first().click();
+  // laptop: tabel dengan panel rincian
+  await pg.setViewportSize({ width: 1366, height: 768 });
+  await pg.locator('.dt-panel [data-a=pdfD]').waitFor();
+  await foto(pg, 'draft-tabel');
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+  await pg.locator('#dsContoh').click();
+  await foto(pg, 'draft-laptop');
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.locator('#dsContohSelesai').click();
+  await pg.locator('[data-jenis=sounding]').click();
+  await pg.locator('#segUkur').waitFor();
+  await foto(pg, 'hitung-sounding');
+});
+
+await uji('Cek Kode: laporan draft survey tampil dari data server dan NIP disamarkan', async () => {
+  const { ctx: c2, pg: p2 } = await halaman();
+  const d = await pg.evaluate(async () => { const { jsonDraft } = await import('/js/draft.js'); const { samarkanJson } = await import('/js/tautan.js'); return samarkanJson(jsonDraft({ ...window.__app.S.draft[0], petugas: { nama: 'Petugas Uji', nip: '199001012015011001' } })); });
+  await c2.route('**/documents/verifikasi/**', (rt) => rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ fields: { d: { stringValue: d }, email: { stringValue: 'uji@contoh.test' }, dibuat: { timestampValue: '2026-01-01T00:00:00Z' } } }) }));
+  await p2.goto(`${DASAR}/lihat.html?v=ABCDE23456`);
+  await p2.locator('.lihat-hero', { hasText: 'MV Uji Draft' }).waitFor();
+  await p2.locator('#btnPdf[href^="blob:"]').waitFor();
+  const isi = await p2.locator('#isi').innerText();
+  pastikan(isi.includes('Kondisi Akhir') && isi.includes('Petugas Uji'), 'rincian tidak lengkap');
+  pastikan(!isi.replace(/\s/g, '').includes('199001012015011001'), 'NIP tampil lengkap');
+  await foto(p2, 'draft-cek', true);
+  pastikan(!p2.galat.length, p2.galat.join(' | '));
+  await c2.close();
 });
 
 await uji('Laporan dengan banyak data: digambar bertahap, lengkap saat digulir, dan tidak kembali ke awal saat digambar ulang', async () => {
@@ -790,11 +871,17 @@ await uji('Data berisi tanda HTML tampil sebagai teks di daftar, tabel laptop, d
   await bersih('tabel laptop');
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.locator('#tabbar button[data-tab=hitung]').click();
-  await pg.locator('#btnDraft').click();
+  await pg.evaluate(() => { window.__app.S.dataTab = 'draft'; return window.__app.go('data'); });
   await bersih('daftar draft survey');
-  await lembar(pg).locator('[data-buka]').click();
+  await pg.setViewportSize({ width: 1366, height: 768 });
+  await pg.locator('.dt-panel [data-a=editD]').waitFor();
+  await bersih('tabel draft survey');
+  await pg.locator('.dt-panel [data-a=editD]').click();
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.locator('#ds-namaKapal').waitFor();
   pastikan(!(await pg.locator('.sisip').count()), 'markup dari data dijalankan di formulir draft survey');
-  await lembar(pg).locator('[data-close]').first().click();
+  await pg.locator('#dsBatal').click();
+  await pg.locator('[data-jenis=sounding]').click();
   await pg.evaluate(async () => { const { db, loadAll } = window.__app; await db.del('sounding', 'sisip'); await db.kvDel('draftSurvey'); localStorage.removeItem('drafSurvei'); await loadAll(); });
 });
 

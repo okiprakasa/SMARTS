@@ -179,9 +179,9 @@ async function simpanSounding(simpanTangki) {
   saveDraft();
   if (wasEdit) {
     go('data');
-    // laporan BA menyimpan salinan sounding: beri tahu agar BA ikut diperbarui (bukan diam-diam tetap memakai angka lama)
-    const ba = S.laporan.filter((x) => x.pairs.some((p) => p.awalId === rec.id || p.akhirId === rec.id));
-    if (ba.length) toast(`Data sounding diperbarui. Laporan BA ${ba[0].noBaPfp || ''} masih memakai data lama: ketuk Sinkronkan agar ikut berubah.`.replace('BA  ', 'BA '), 'ok', { label: 'Sinkronkan', fn: () => sinkronBa(ba[0].id) });
+    // BA yang belum dicetak ikut diperbarui sendiri (segarkanSalinan); yang sudah dicetak perlu persetujuan karena QR-nya berubah
+    const ba = S.laporan.find((x) => x.verifikasi?.kode && x.pairs.some((p) => p.awalId === rec.id || p.akhirId === rec.id));
+    if (ba) toast('Data sounding diperbarui. Laporan BA yang sudah dicetak masih memakai data lama.', 'ok', { label: 'Perbarui', fn: () => sinkronBa(ba.id) });
     else toast('Data sounding diperbarui', 'ok');
   } else {
     renderHitung();
@@ -206,7 +206,7 @@ function langkahSetelahSimpan(rec) {
     foot: `<button class="btn ghost" id="lsPdf">${I.pdf} Laporan Hitung</button>${awal ? `<button class="btn" id="lsBa">${I.docPlus} Buat BA</button>` : '<button class="btn" data-close>Lanjut</button>'}`,
     onMount: (el, close) => {
       $('#lsPdf', el).onclick = () => { close(); cetakSounding(rec.id); };
-      $('#lsBa', el)?.addEventListener('click', () => { close(); S.dataTab = 'laporan'; bukaLapForm(null, false, [{ awalId: awal.id, akhirId: rec.id }]); });
+      $('#lsBa', el)?.addEventListener('click', () => { close(); S.dataTab = 'laporan'; bukaLapForm(null, [{ awalId: awal.id, akhirId: rec.id }]); });
     },
   });
 }

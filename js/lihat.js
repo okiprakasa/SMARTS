@@ -222,6 +222,36 @@ function tampilkanBa(b, status = '', kodeBa = '') {
     ${b.bulat?.length ? kartu('Pembulatan yang Dipakai', b.bulat.map((t) => `<p class="small" style="margin:0 0 6px">${esc(t)}</p>`).join(''), 'bulat', 'k-alat') : ''}`;
 }
 
+/** Laporan Draft Survey dari data verifikasi (jsonDraft di draft.js). M = modul draft.js. */
+function tampilkanDraft(d, M, status = '') {
+  const r = M.hasil(d);
+  const mt = (v) => (isNum(v) ? `${fmt(v, 3)} MT` : '');
+  const kp = M.angka(d.kapal);
+  document.title = `Draft Survey ${d.namaKapal} — SMARTS`;
+  const kondisi = (g, judul, warna) => {
+    const x = M.angka(d[g]); const h = r[g];
+    if (!h.sarat) return '';
+    return kartu(judul, petak([['Waktu pembacaan', x.waktu ? waktuPendek(x.waktu, d.tz) : '', true], ...M.BACAAN.map(([k, l]) => [l, `${fmt(x[k], 3)} m`]), ...M.HIDRO.map(([k, l, u]) => [l, `${fmtRaw(x[k])} ${u}`]), ...M.PENGURANG.map(([k, l]) => [l, `${fmt(x[k] || 0, 3)} MT`])])
+      + alir([['Quarter mean', `${fmt(h.sarat.qm, 4)} m`, `(${fmt(h.sarat.h, 4)} + ${fmt(h.sarat.b, 4)} + 6 × ${fmt(h.sarat.t, 4)}) ÷ 8`, true], ['Trim', `${fmt(h.sarat.trim, 4)} m`, `${fmt(h.sarat.b, 4)} − ${fmt(h.sarat.h, 4)}`, true],
+        ['Koreksi trim 1', mt(h.koreksi1), 'trim × LCF × TPC × 100 ÷ LBP', true], ['Koreksi trim 2', mt(h.koreksi2), 'trim² × 50 × ΔMTC ÷ LBP', true],
+        ['Displacement terkoreksi', mt(h.dispAir), `${fmt(h.dispTrim, 3)} × ${fmtRaw(x.rho)} ÷ ${fmtRaw(h.rhoTabel)}`, true], ['Displacement bersih', mt(h.bersih), `${fmt(h.dispAir, 3)} − ${fmt(h.pengurang, 3)}`, true]]), 'tinggi', warna);
+  };
+  isi.innerHTML = `${status}
+    <section class="lihat-hero">
+      <div class="lihat-label">Berat muatan</div>
+      <div class="lihat-nilai num">${esc(fmt(d.mt, 3))} MT</div>
+      <div class="lihat-sub num">${esc(kgm(d.mt))} KGM · <span>${d.arah === 'bongkar' ? 'Bongkar' : 'Muat'}</span></div>
+      <div class="lihat-meta"><b data-tetap>${esc(d.namaKapal)}</b> · <span data-tetap>${esc(d.barang || '-')}</span></div>
+    </section>
+    ${kartu('Data Survei', petak([['Nama Kapal', d.namaKapal], ['Barang', d.barang], ['Nama Perusahaan', d.perusahaan], ['Lokasi', d.lokasi], ['Kantor', d.kantor ? singkatKantor(d.kantor) : ''], ['Catatan', d.catatan]]), 'gedung', 'k-dokumen')}
+    ${kartu('Data Kapal', petak([...M.KAPAL.map(([k, l, u]) => [l, isNum(kp[k]) ? `${fmtRaw(kp[k])} ${u}` : '']), ['Konstanta kapal', mt(r.konstanta)]]), 'kotak', 'k-alat')}
+    ${kondisi('awal', 'Kondisi Awal', 'k-barang')}
+    ${kondisi('akhir', 'Kondisi Akhir', 'k-sampling')}
+    ${kartu('Hasil Perhitungan', jumlah('Berat muatan', d.mt, d.arah === 'bongkar' ? `${fmt(r.awal.bersih, 3)} − ${fmt(r.akhir.bersih, 3)}` : `${fmt(r.akhir.bersih, 3)} − ${fmt(r.awal.bersih, 3)}`), 'hasil', 'k-barang')}
+    ${kartu('Pemeriksa Bea dan Cukai', petak([['Nama', d.petugas.nama], ['NIP', d.petugas.nip ? nipSpasi(d.petugas.nip) : '']]), 'lencana', 'k-mutu')}
+    ${d.wakil ? kartu('Nakhoda/Wakil Kapal', petak([['Nama', d.wakil]]), 'orang', 'k-dokumen') : ''}`;
+}
+
 // ------------------------------------------------------------ verifikasi ke server (tanpa login)
 const ikon = { ok: '✓', no: '✕', info: 'i', warn: '!' };
 /**
@@ -314,8 +344,9 @@ async function verifikasi(kode) {
   const data = samarkan(JSON.parse(v.d)); // dokumen lama tersimpan dengan NIP dan NPWP lengkap
   v.d = JSON.stringify(data);
   const ba = data?.t === 'ba';
+  const M = data?.t === 'ds' ? await import('./draft.js') : null; // draft survey
   const cetakBa = ba ? dariJsonBa(data) : null;
-  const tampil = ba ? (st) => tampilkanBa(data, st, kode) : (st) => tampilkan(dariJsonLaporan(v.d), st);
+  const tampil = M ? (st) => tampilkanDraft(data, M, st) : ba ? (st) => tampilkanBa(data, st, kode) : (st) => tampilkan(dariJsonLaporan(v.d), st);
   const terbit = `Kode <b>${esc(k)}</b> diterbitkan oleh akun <b>${esc(v.email)}</b>${v.dibuat ? ` pada ${esc(tglTerbit(v.dibuat))}` : ''}.`;
   const sejak = (t) => (t ? ` sejak <b>${esc(tglTerbit(t))}</b>` : '');
   const alasan = v.alasan ? ` Keterangan: ${esc(v.alasan)}.` : '';
@@ -343,7 +374,9 @@ async function verifikasi(kode) {
     if (y) { sessionStorage.removeItem(kunciGulir(kode)); scrollTo({ top: +y, behavior: 'instant' }); }
   } catch { /* penyimpanan diblokir */ }
   if (tanpaPdf) return;
-  if (ba) {
+  if (M) {
+    siapkanPdf(kode, async (vf) => (await import('./reports-draft.js')).pdfDraft(data, { verifikasi: vf }), namaFile('Draft Survey', data.namaKapal, kodeTampil(kode)));
+  } else if (ba) {
     siapkanPdf(kode, (vf) => pdfLaporanBa(cetakBa, { jenisBarangDiBa: cetakBa.jenisBarangDiBa, verifikasi: vf }), namaBa(data.noPfp, kodeTampil(kode)));
   } else {
     const s = dariJsonLaporan(v.d);
@@ -355,7 +388,7 @@ async function verifikasi(kode) {
 function formKode(nilai = '') {
   return `<section class="card kode-kartu"><i class="kode-ik" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7.500 2.800v5.700c0 4.500-3.100 7.900-7.500 9.500-4.400-1.600-7.500-5-7.500-9.500V5.800z"/><path d="M8.800 12l2.300 2.300 4.200-4.400"/></svg></i>
     <h2>Masukkan kode dokumen</h2>
-    <p class="small muted">10 huruf dan angka di samping QR pada Laporan Hitung atau Berita Acara.</p>
+    <p class="small muted">10 huruf dan angka di samping QR pada Laporan Hitung, Draft Survey, atau Berita Acara.</p>
     <form id="fKode">
       <div class="kode-isian"><input id="inKode" class="input" placeholder="XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" value="${esc(nilai)}" aria-label="Kode dokumen" aria-describedby="pesanKode">
       ${navigator.clipboard?.readText ? `<button type="button" id="btnTempel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/></svg> <span>Tempel</span></button>` : ''}</div>

@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.8.6': [
+    "Guide, Practice: the figures on the sounding tape picture are now in millimetres, for example 11.750, the same as the question and the answer. Before, the picture used metres (11,75), which was confusing.",
+    "The hint and explanation for reading the tape are rewritten: find the nearest figure below the wet line, then add the small ticks.",
+  ],
   '4.8.5': [
     "Sounding Calculator: on phones with a narrow screen, the Liquid temperature and Another temperature buttons under Liquid Density no longer stick out of their card.",
   ],

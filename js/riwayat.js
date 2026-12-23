@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.8.6', tgl: '2026-12-24', poin: [
+    "Panduan, Latihan: angka pada gambar pita ukur kini ditulis dalam milimeter, misalnya 11.750, sama dengan soal dan jawabannya. Sebelumnya gambar memakai meter (11,75) sehingga membingungkan.",
+    "Petunjuk dan pembahasan membaca pita ukur ditulis ulang: cari angka terdekat di bawah batas basah, lalu tambah jumlah garis kecilnya.",
+  ] },
   { v: '4.8.5', tgl: '2026-12-24', poin: [
     "Kalkulator Sounding: di HP berlayar sempit, tombol Suhu cairan dan Suhu lain pada Density Cairan tidak lagi keluar dari kartunya saat memakai bahasa Inggris.",
   ] },

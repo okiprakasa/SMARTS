@@ -246,8 +246,8 @@ function buatSounding(k, u) {
   const pita = k.ukur === 'pita';
   if (pita) {
     p.tambah({ j: T('Baca pita ukur', 'Read the sounding tape', '读取量油尺'), pita: coba[2], data: [[NM.simplo[0], `${n0(coba[0])} mm`], [NM.simplo[1], `${n0(coba[1])} mm`]],
-      isi: [angka('a_t3', T('Bacaan ketiga (triplo) pada gambar', 'Third reading (triplo) in the picture', '图中第三次读数（triplo）'), 'mm', 0, () => coba[2], () => `${fmt(Math.floor(coba[2] / 10) / 100, 2)} m + ${coba[2] % 10} mm`, { tol: 1 })],
-      bantu: T('Angka besar adalah meter dan sentimeter, garis kecil 1 mm. Baca di batas atas bagian yang basah, lalu tulis dalam milimeter: 8,43 m lebih 6 mm menjadi 8436.', 'Large figures are metres and centimetres; small ticks are 1 mm. Read at the top edge of the wet part and write it in millimetres: 8,43 m plus 6 mm becomes 8436.', '大数字为米和厘米，小刻度为 1 mm。在湿痕上缘读数，并以毫米书写：8,43 m 加 6 mm 即 8436。') });
+      isi: [angka('a_t3', T('Bacaan ketiga (triplo) pada gambar', 'Third reading (triplo) in the picture', '图中第三次读数（triplo）'), 'mm', 0, () => coba[2], () => `${n0(coba[2] - (coba[2] % 10))} + ${coba[2] % 10}`, { tol: 1 })],
+      bantu: T('Angka pada pita dalam milimeter, satu garis kecil 1 mm. Cari angka terdekat di bawah batas basah, lalu tambah jumlah garis kecil di atasnya. Contoh: angka 8.430 dan 6 garis kecil berarti 8.436 mm.', 'The figures on the tape are in millimetres; one small tick is 1 mm. Find the nearest figure below the wet line, then add the small ticks above it. Example: figure 8.430 and 6 small ticks mean 8.436 mm.', '尺上数字的单位为毫米，一小格为 1 mm。先找湿痕线下方最近的数字，再加上其上方的小格数。例如：数字 8.430 加 6 小格即 8.436 mm。') });
   }
   const bacaCoba = (v) => (pita ? [coba[0], coba[1], v.a_t3] : coba);
   p.tambah({ j: T('Periksa bacaan', 'Check the readings', '检查读数'), pakai: pita ? ['a_t3'] : [], data: coba.slice(0, pita ? 2 : 3).map((x, i) => [NM.simplo[i], `${n0(x)} mm`]),

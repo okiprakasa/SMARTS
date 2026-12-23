@@ -28,8 +28,8 @@ const T = {
   lanjut: ['Lanjut', 'Next', '继续'], lagi: ['Main Lagi', 'Play Again', '再玩一次'], pilih: ['Pilih yang lain', 'Choose another', '选择其他'],
   benar: ['Benar', 'Correct', '正确'], salah: ['Belum tepat', 'Not quite', '不正确'], terbaik: ['Nilai terbaik baru.', 'New best score.', '新的最高分。'],
   tanyaPita: ['Berapa bacaan pitanya?', 'What does the tape read?', '量油尺读数是多少？'],
-  ketPita: ['Bagian berwarna kuning terkena cairan. Angka besar adalah meter dan sentimeter, garis kecil 1 mm.', 'The yellow part was in the liquid. Large figures are metres and centimetres; small ticks are 1 mm.', '黄色部分浸过液体。大数字为米和厘米，小刻度为 1 mm。'],
-  bahasPita: ['Batas basah ada di {0} m lebih {1} mm, jadi {2} mm.', 'The wet mark is at {0} m plus {1} mm, so {2} mm.', '湿痕位于 {0} m 再加 {1} mm，即 {2} mm。'],
+  ketPita: ['Bagian berwarna kuning terkena cairan. Angka pada pita dalam milimeter, satu garis kecil 1 mm.', 'The yellow part was in the liquid. The figures on the tape are in millimetres; one small tick is 1 mm.', '黄色部分浸过液体。尺上数字的单位为毫米，一小格为 1 mm。'],
+  bahasPita: ['Batas basah ada {1} garis kecil di atas angka {0}, jadi {2} mm.', 'The wet mark is {1} mm above {0}, so {2} mm.', '湿痕在数字 {0} 上方 {1} 小格处，即 {2} mm。'],
   tanyaTitik: ['Barang homogen: ketuk 5 titik pengambilan, dari yang pertama sampai terakhir.', 'Homogeneous goods: tap the 5 sampling points, from first to last.', '均质货物：从第一个到最后一个，点按 5 个取样点。'],
   atas: ['Terlalu dekat permukaan.', 'Too close to the surface.', '离液面太近。'], dasar: ['Terlalu dekat dasar, endapan bisa ikut terambil.', 'Too close to the bottom, sediment may get in.', '离罐底太近，可能带入沉淀物。'],
   urutan: ['Ambil berurutan dari atas ke bawah.', 'Take them in order from top to bottom.', '请从上到下依次取样。'],
@@ -64,7 +64,7 @@ export function svgPita(mm, bawah) {
   for (let v = bawah; v <= bawah + 60; v++) {
     const p = v % 10 === 0 ? 46 : v % 5 === 0 ? 30 : 18;
     garis += `<path d="M70 ${y(v)}h${p}" stroke-width="${v % 10 === 0 ? 2 : 1}"/>`;
-    if (v % 10 === 0) garis += `<text x="122" y="${y(v) + 5}">${fmt(v / 1000, 2)}</text>`;
+    if (v % 10 === 0) garis += `<text x="122" y="${y(v) + 5}">${fmt(v, 0)}</text>`;
   }
   return `<svg class="mn-pita" viewBox="0 0 240 288" aria-hidden="true"><defs><clipPath id="mnKlip"><rect x="66" y="2" width="108" height="284" rx="6"/></clipPath></defs>
     <g clip-path="url(#mnKlip)"><rect x="66" y="2" width="108" height="284" fill="#f3f5f8"/><rect x="66" y="${y(mm)}" width="108" height="284" fill="#d99a2b"/></g>
@@ -136,7 +136,7 @@ export function mainkan(el, k, kembali) {
     pilihan(5, t('tanyaPita'), () => {
       const s = soalPita();
       return { gambar: `${svgPita(s.mm, s.bawah)}<p class="tiny muted mn-catatan">${t('ketPita')}</p>`, pil: s.pil.map((v) => [`${fmt(v, 0)} mm`, v === s.mm]),
-        bahas: t('bahasPita', fmt(Math.floor(s.mm / 10) / 100, 2), s.mm % 10, fmt(s.mm, 0)) };
+        bahas: t('bahasPita', fmt(s.mm - (s.mm % 10), 0), s.mm % 10, fmt(s.mm, 0)) };
     });
   } else if (k === 'tebak') {
     const pakai = new Set();

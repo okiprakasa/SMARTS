@@ -1224,6 +1224,46 @@ await uji('Data berisi tanda HTML tampil sebagai teks di daftar, tabel laptop, d
   await pg.evaluate(async () => { const { db, loadAll } = window.__app; await db.del('sounding', 'sisip'); await db.del('draft', 'd'); localStorage.removeItem('drafSurvei'); await loadAll(); });
 });
 
+await uji('Pemantau gulir tidak menumpuk: tombol mengambang dan bilah A–Z tetap mengikuti gulir', async () => {
+  const sisa = await pg.evaluate(async () => {
+    const { htmlAbjad, pasangAbjad } = await import('/js/abjad.js');
+    const { go } = window.__app;
+    const jeda = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+    const daftar = [...'ABCDEFGH'].flatMap((h) => Array.from({ length: 20 }, (_, i) => `${h}${i}`));
+    const hidup = new Set();
+    const pulih = [window, document].map((t) => {
+      t.addEventListener = function (j, f, o) { if (j === 'scroll' || j === 'resize') hidup.add(f); return EventTarget.prototype.addEventListener.call(this, j, f, o); };
+      t.removeEventListener = function (j, f, o) { hidup.delete(f); return EventTarget.prototype.removeEventListener.call(this, j, f, o); };
+      return () => { delete t.addEventListener; delete t.removeEventListener; };
+    });
+    try {
+      for (let i = 0; i < 5; i++) {
+        await go('data'); await jeda(); await go('hitung'); await jeda();
+        const d = document.createElement('div');
+        d.innerHTML = htmlAbjad(daftar, (x) => x, (x) => `<p>${x}</p>`);
+        document.querySelector('main').append(d); pasangAbjad(d); await jeda(); d.remove();
+      }
+    } finally { pulih.forEach((f) => f()); }
+    return hidup.size;
+  });
+  pastikan(sisa === 0, `${sisa} pemantau gulir tertinggal setelah 5 kali buka`);
+  // masih bekerja: label tombol menyusut saat digulir ke bawah dan kembali saat ke atas; huruf ikut berpindah
+  await pg.evaluate(async () => {
+    const { htmlAbjad, pasangAbjad } = await import('/js/abjad.js');
+    window.__app.S.dataTab = 'sounding'; await window.__app.go('data');
+    const d = document.createElement('div'); d.id = 'ujiAbjad';
+    d.innerHTML = htmlAbjad([...'ABCDEFGH'].flatMap((h) => Array.from({ length: 20 }, (_, i) => `${h}${i}`)), (x) => x, (x) => `<p>${x}</p>`);
+    document.querySelector('main').append(d); pasangAbjad(d);
+  });
+  await pg.locator('#ujiAbjad [data-h=A].active').waitFor();
+  await pg.evaluate(() => { document.querySelector('#ujiAbjad [data-kel=E]').scrollIntoView({ behavior: 'instant' }); });
+  await pg.locator('.fab.ciut').waitFor();
+  await pg.locator('#ujiAbjad [data-h=E].active').waitFor();
+  await pg.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); });
+  await pg.locator('.fab:not(.ciut)').waitFor();
+  await pg.evaluate(() => { document.querySelector('#ujiAbjad').remove(); return window.__app.go('hitung'); });
+});
+
 await uji('Laptop: menu samping, tabel, panel rincian, dan pintasan keyboard', async () => {
   await pg.setViewportSize({ width: 1366, height: 768 });
   await pg.reload();

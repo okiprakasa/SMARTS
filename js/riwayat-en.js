@@ -1,10 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
-  '4.4.1': [
+  '4.4.2': [
     "Dark mode: warnings, error messages and delete buttons are now clearly readable.",
     "Page titles and the Clear button are no longer cut off on phones, also when offline. The connection sign on phones is now just an icon.",
     "The app uses less data on first open.",
+  ],
+  '4.4.1': [
+    "Memory use no longer grows little by little each time the Reports menu or an A–Z list (Terms and Choose Office) is opened.",
   ],
   '4.4.0': [
     "The video tutorials in the Guide now have a laptop version. It appears by default on a laptop, and you can choose Phone or Laptop.",

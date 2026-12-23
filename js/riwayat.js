@@ -5,10 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
-  { v: '4.4.1', tgl: '2026-12-23', poin: [
+  { v: '4.4.2', tgl: '2026-12-23', poin: [
     "Mode gelap: tulisan peringatan, pesan salah, dan tombol hapus sekarang jelas terbaca.",
     "Judul halaman dan tombol Kosongkan tidak lagi terpotong di HP, juga saat offline. Tanda koneksi di HP kini berupa ikon saja.",
     "Aplikasi lebih hemat data saat pertama dibuka.",
+  ] },
+  { v: '4.4.1', tgl: '2026-12-23', poin: [
+    "Pemakaian memori tidak lagi bertambah sedikit demi sedikit setiap kali menu Laporan atau daftar A–Z (Istilah dan Pilih Kantor) dibuka.",
   ] },
   { v: '4.4.0', tgl: '2026-12-23', poin: [
     "Video tutorial di Panduan sekarang ada versi laptop. Di laptop versi itu langsung tampil, dan Anda bisa memilih HP atau Laptop.",

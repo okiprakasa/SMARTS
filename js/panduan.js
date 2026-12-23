@@ -5,6 +5,7 @@ import { htmlTabelKalibrasi, svgTangki } from './viz.js';
 import { aturPil } from './gerak.js';
 import { htmlAsisten } from './asisten.js';
 import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
+import { htmlVideo, pasangVideo } from './video.js';
 
 const CONTOH_SARAT = { haluanKi: 3.10, haluanKa: 3.30, tengahKi: 3.85, tengahKa: 4.05, buritanKi: 4.60, buritanKa: 4.80 };
 const CONTOH_TANGKI = { tinggiRata: 12346, meja: 200, terkoreksi: 12546, suhu: [50, 50, 49] };
@@ -270,6 +271,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
   hukum: sec('hukum', 'Peraturan rujukan &amp; standar', htmlPeraturan()),
   };
   return `<div class="pd-topik">
+  ${htmlVideo()}
   ${GRUP.map(([judul, ket, ik, warna, isi]) => `<details class="pd-grup"><summary><i class="ik ${warna}">${ik}</i><span><b>${judul}</b><small>${ket}</small></span></summary>
     <div class="pd-grup-isi">${isi.map((k) => bagian[k]).join('')}</div></details>`).join('')}
 
@@ -499,6 +501,7 @@ export function pasangPanduan(root = document) {
   pasangPeraturan(root);
   pasangSimulasi(root);
   pasangSimAir(root);
+  pasangVideo(root);
   for (const [id, gambar] of [['#pdKapal', (x) => svgKapal3d(CONTOH_SARAT, { lbp: 180, putar: x })]]) {
     const el = root.querySelector(id);
     if (el) pasangPutar(el, (x) => { el.innerHTML = gambar(x); });

@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.2.0': [
+    "New: three video tutorials at the top of the Guide menu: meet SMARTS, from sounding to the BA report, and from draft survey to the report.",
+    "Tap a chapter title below the video to jump straight to that part. The explanations are written on screen in Indonesian, with no voice-over.",
+    "Fixed: the sounding time zone on a newly created account now follows the chosen office right away, instead of being set to WIT.",
+  ],
   '4.1.6': [
     "The 3D tank drawing in Ullage mode now matches how it is measured: the tape stops at the liquid surface, and the ullage, reference height, and liquid level are drawn separately. This applies to shore tanks and ship tanks.",
     "In Guide › What is sounding?, the tank drawing can be switched between Liquid level and Ullage.",

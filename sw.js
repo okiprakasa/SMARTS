@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v4.1.6';
+const VERSION = 'v4.2.0';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -25,6 +25,7 @@ const ASSETS = [
   './js/seed.js',
   './js/util.js',
   './js/viz.js',
+  './js/video.js',
   './js/panduan.js',
   './js/contoh-barang.js',
   './js/istilah.js',
@@ -79,6 +80,9 @@ const ASSETS = [
   './js/tautan.js',
   './js/lihat.js',
   './lihat.html',
+  './img/video-umum.jpg',
+  './img/video-sounding.jpg',
+  './img/video-draft.jpg',
   './icons/logo.svg',
   './icons/icon.svg',
   './icons/icon-192.png',
@@ -121,7 +125,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (req.method !== 'GET' || url.origin !== location.origin) return;
-  if (url.pathname.includes('/peraturan/')) return; // PDF besar: langsung dari server, tidak memenuhi penyimpanan HP
+  if (/\/(peraturan|video)\//.test(url.pathname)) return; // PDF dan video besar: langsung dari server, tidak memenuhi penyimpanan HP
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true });

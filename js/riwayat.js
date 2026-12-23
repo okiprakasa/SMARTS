@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.2.0', tgl: '2026-12-23', poin: [
+    "Baru: tiga video tutorial di awal menu Panduan, yaitu kenalan dengan SMARTS, sounding sampai jadi Laporan BA, dan draft survey sampai jadi laporan.",
+    "Ketuk judul bab di bawah video untuk langsung ke bagian yang dicari. Penjelasannya tertulis di layar, tanpa suara narasi.",
+    "Perbaikan: zona waktu sounding pada akun yang baru dibuat langsung mengikuti kantor yang dipilih, tidak lagi terisi WIT.",
+  ] },
   { v: '4.1.6', tgl: '2026-12-23', poin: [
     "Gambar tangki 3D di mode Ullage kini sesuai cara ukurnya: pita berhenti di permukaan cairan, dan ullage, tinggi acuan, serta tinggi cairan digambar terpisah. Berlaku untuk tangki darat dan tangki kapal.",
     "Di Panduan › Apa itu sounding?, gambar tangki bisa dipilih antara Tinggi cairan dan Ullage.",

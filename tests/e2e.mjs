@@ -18,14 +18,22 @@ import { fileURLToPath } from 'node:url';
 
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
-  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.pdf': 'application/pdf' };
+  '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.jpg': 'image/jpeg' };
 const server = http.createServer(async (q, r) => {
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
   if (p.includes('..')) { r.writeHead(400); r.end(); return; }
   try {
     const b = await readFile(join(AKAR, p));
-    r.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' });
+    const jenis = { 'content-type': MIME[extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' };
+    const [, a, z] = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || '') || []; // video hanya bisa dilompati bila server melayani potongan
+    if (a) {
+      const akhir = Math.min(z ? +z : b.length - 1, b.length - 1);
+      r.writeHead(206, { ...jenis, 'content-range': `bytes ${a}-${akhir}/${b.length}`, 'accept-ranges': 'bytes' });
+      r.end(b.subarray(+a, akhir + 1));
+      return;
+    }
+    r.writeHead(200, { ...jenis, 'accept-ranges': 'bytes' });
     r.end(b);
   } catch { r.writeHead(404); r.end(); }
 }).listen(0, '127.0.0.1');
@@ -211,6 +219,7 @@ await uji('Setujui ketentuan dan isi profil petugas', async () => {
   await pg.locator('#btnSimpan').waitFor();
   pastikan(await pg.locator('main.ringkas').count() === 1, 'pengguna baru tidak memakai tampilan ringkas');
   pastikan(await pg.locator('#btnContoh').isVisible(), 'Coba Data Contoh tersembunyi di tampilan ringkas');
+  pastikan(await pg.evaluate(() => window.__app.S.calc.tz) === 'WIB', 'zona waktu sounding pertama tidak mengikuti kantor (Aceh, WIB)');
   pastikan(!(await pg.locator('#detailWrap').isVisible()) && !(await pg.locator('#bulatWrap').isVisible()), 'rincian terbuka di tampilan ringkas');
   await foto(pg, 'ringkas');
   await pg.locator('#btnHelp').click();
@@ -621,6 +630,28 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   pastikan(await info.isChecked(), 'info perangkat mati di Lapor Bug');
   pastikan(await lembar(pg).getByText('GitHub').count() === 0, 'tombol GitHub masih ada');
   await lembar(pg).locator('[data-close]').first().click();
+});
+
+await uji('Video tutorial di Panduan: tiga video, bab melompat ke waktunya, berhenti saat ditutup', async () => {
+  await pg.locator('#tabbar button[data-tab=panduan]').click();
+  await pg.locator('.pd-video [data-video]').first().waitFor();
+  pastikan(await pg.locator('.pd-video [data-video]').count() === 3, 'jumlah video bukan tiga');
+  const daftar = await pg.evaluate(() => import('/js/video.js').then((m) => m.VIDEO.map(({ id, dtk, bab }) => ({ id, dtk, bab }))));
+  for (const v of daftar) {
+    pastikan(await pg.evaluate((id) => { const i = document.querySelector(`[data-video=${id}] img`); i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }, v.id), `sampul ${v.id} tidak tampil`);
+    await pg.locator(`[data-video=${v.id}]`).click();
+    const durasi = await lembar(pg).locator('video').evaluate((el) => new Promise((ok) => { if (el.readyState) ok(el.duration); else { el.onloadedmetadata = () => ok(el.duration); el.onerror = () => ok(0); } }));
+    pastikan(Math.abs(durasi - v.dtk) < 1.5, `durasi video ${v.id} ${durasi}, tercatat ${v.dtk}`);
+    pastikan(v.bab.length > 4 && v.bab.every(([d], i) => d < v.dtk && (!i || d > v.bab[i - 1][0])), `bab video ${v.id} tidak berurutan`);
+    await lembar(pg).locator('[data-dtk]').nth(2).click();
+    await pg.waitForFunction((d) => { const el = document.querySelector('#sheet-root video'); return Math.abs(el.currentTime - d) < 3 && document.querySelector('.pd-bab [aria-current]')?.dataset.dtk === String(d); }, v.bab[2][0]);
+    pastikan(await lembar(pg).locator('.alert').isHidden(), 'pesan gagal putar tampil');
+    await foto(pg, `video-${v.id}`);
+    const el = await lembar(pg).locator('video').elementHandle();
+    await lembar(pg).locator('[data-close]').first().click();
+    pastikan(await el.evaluate((x) => x.paused), 'video tetap berjalan setelah lembar ditutup');
+  }
+  await pg.locator('#tabbar button[data-tab=setelan]').click();
 });
 
 await uji('Pop-up: fokus masuk, layar di belakang tidak terjangkau, fokus kembali ke pembuka', async () => {

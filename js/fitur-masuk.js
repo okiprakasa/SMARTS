@@ -8,7 +8,7 @@ import { BAHASA, bahasa } from './bahasa.js';
 import { cekPassword } from './sandi.js';
 import { aturPil } from './gerak.js';
 import {
-  $, $$, APP_VERSION, I, JABATAN_SARAN, KODE_BAHASA, KUNCI_SETUJU, KUNCI_WAJIB, KV_PESAN_SESI, KV_WAJIB_PIN, S, ambilForm, applyTheme, bisaPasang, bukaKebijakan, confirmBox, fitur, formResetPassword, gantiBahasa, go, htmlPilihKantor, htmlSyarat, isIOS, isInApp, isStandalone, kalkAwal, keluarAkun, kunciIdentitas, kurangiGerak, lanjutAkun, lanjutApp, loadAll, main, opt, pasangHandlerInstall, pasangMata, pasangSyarat, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, saveSettings, sembunyikanNavigasi, setTopbar, sheet, slotInstall, sudahSetuju, tandaiSetuju, tanyaIdentitas, toast,
+  $, $$, APP_VERSION, I, JABATAN_SARAN, KODE_BAHASA, KUNCI_SETUJU, KUNCI_WAJIB, KV_PESAN_SESI, KV_WAJIB_PIN, S, ambilForm, applyTheme, bisaPasang, bukaKebijakan, confirmBox, fitur, formResetPassword, gantiBahasa, go, htmlPilihKantor, htmlSyarat, isIOS, isInApp, isStandalone, kalkAwal, keluarAkun, kunciIdentitas, kurangiGerak, lanjutAkun, lanjutApp, loadAll, main, opt, pasangHandlerInstall, pasangMata, pasangSyarat, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, saveSettings, sembunyikanNavigasi, setTopbar, sheet, slotInstall, sudahSetuju, tandaiSetuju, tanyaIdentitas, toast, tzDefault,
 } from './app.js';
 
 // ------------------------------------------------------------------ hapus akun
@@ -59,6 +59,7 @@ export function renderOnboarding() {
     await saveSettings({ profilId: rec.id, onboarded: true });
     await kunciIdentitas(rec);
     S.calc.pegawaiId = profil().id;
+    S.calc.tz = tzDefault(); // kalkulator dibuat sebelum kantornya dipilih
     if (sync.aktif() && !S.pinBa) await db.kvSet(KV_WAJIB_PIN, true);
     S.diOnboarding = false;
     go(kalkAwal());

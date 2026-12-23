@@ -200,3 +200,27 @@
 .per-daftar .per[hidden] + .per { margin-top: 0; }
 .per-kosong { padding: 16px; text-align: center; }
 .ast-chip { min-height: 44px; }
+
+/* Video tutorial: digeser mendatar di HP, berjajar tiga di laptop */
+.pd-video { margin-bottom: 14px; }
+.pd-video h3 { margin: 2px 2px 8px; font-size: 16px; font-weight: 700; }
+.pd-video-baris { display: flex; gap: 10px; margin: 0 -16px; padding: 0 16px 4px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 16px; scrollbar-width: none; }
+.pd-video-baris::-webkit-scrollbar { display: none; }
+.pd-video-baris > button { flex: 0 0 min(224px, 62%); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0 0 10px; border: 0; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); color: var(--text); font: inherit; text-align: left; cursor: pointer; overflow: hidden; scroll-snap-align: start; }
+.pd-video-baris b { display: block; padding: 9px 12px 0; font-size: 14px; line-height: 1.35; }
+.pd-video-sampul { position: relative; display: block; aspect-ratio: 16 / 9; background: #012a5c; }
+.pd-video-sampul img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pd-video-sampul i { position: absolute; inset: 0; margin: auto; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, .94); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0, 20, 50, .35); }
+.pd-video-sampul i svg { width: 24px; height: 24px; fill: #012a5c; }
+.pd-video-sampul small { position: absolute; right: 8px; bottom: 8px; padding: 2px 7px; border-radius: 6px; background: rgba(1, 16, 42, .82); color: #fff; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+:root.min-1024 .pd-video-baris { margin: 0; padding: 0; overflow: visible; }
+:root.min-1024 .pd-video-baris > button { flex: 1 1 0; }
+.pd-putar { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: #012a5c; margin-bottom: 12px; }
+.pd-putar ~ .alert[hidden] { display: none; }
+.pd-bab { list-style: none; margin: 10px 0 0; padding: 0; }
+.pd-bab button { width: 100%; min-height: 44px; display: flex; align-items: baseline; gap: 14px; padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.pd-bab b { font-weight: 500; }
+.pd-bab span { flex: none; min-width: 36px; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 14px; }
+.pd-bab button[aria-current] { background: var(--primary-soft); color: var(--primary); }
+.pd-bab button[aria-current] b { font-weight: 700; }
+.pd-bab button[aria-current] span { color: inherit; }

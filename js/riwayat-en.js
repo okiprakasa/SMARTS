@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.6.6': [
+    "The SMARTS icon used when installing on a laptop or phone now points to the latest logo. If the old icon still appears, update or reinstall the app from your browser.",
+  ],
   '4.6.5': [
     "Guide › Video tutorials on a laptop: press the left or right arrow key to go back or forward 5 seconds. It works as soon as the video opens, useful if you have not finished reading the text.",
   ],

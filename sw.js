@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v4.6.5';
+const VERSION = 'v4.6.6';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -93,9 +93,9 @@ const ASSETS = [
   './img/video-draft-web.jpg',
   './icons/logo.svg',
   './icons/icon.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
+  './icons/smarts-s-192.png',
+  './icons/smarts-s-512.png',
+  './icons/smarts-s-maskable-512.png',
   './icons/apple-touch-icon.png',
 ];
 
@@ -191,7 +191,7 @@ async function ingatkanTunda({ online = false } = {}) {
   }[['en', 'zh'].includes(bhs) ? bhs : 'id'];
   const isi = [nomor ? T.nomor : '', kirim ? T.kirim : ''].filter(Boolean).join(T.pisah);
   await self.registration.showNotification(T.judul, {
-    body: isi + T.ajak, tag: 'tunda', renotify: true, icon: './icons/icon-192.png', badge: './icons/icon-192.png', lang: T.lang,
+    body: isi + T.ajak, tag: 'tunda', renotify: true, icon: './icons/smarts-s-192.png', badge: './icons/smarts-s-192.png', lang: T.lang,
   });
   if (!online) await kv('readwrite', (s) => s.put(Object.fromEntries(list.map((x) => [x.id, tingkat(x.t)])), 'tundaNotif'));
 }

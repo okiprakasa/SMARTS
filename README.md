@@ -176,6 +176,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 - **Tinggi layar di CSS**: pakai `var(--tinggi-layar, 100vh)`, jangan `100vh` saja; pada "Situs desktop" satuan `vh` membesar ±2,6 kali dan menyisakan ruang kosong.
 - Berkas JS baru harus masuk `ASSETS` di `sw.js`; yang diimpor app.js juga masuk `modulepreload` di index.html (keduanya diperiksa `tests/cek-modul.mjs`).
 - **Label isian**: `<div class="field"><label>Judul</label><input>` disambungkan otomatis (`sambungLabel` di app.js). Untuk grup radio atau isian dalam pembungkus lain, beri `for`/`aria-label` sendiri.
+- **Mengganti gambar ikon aplikasi**: beri nama berkas baru di `icons/` dan di `manifest.webmanifest`, jangan menimpa isinya. Chrome mengenali ikon dari alamatnya; dengan nama yang sama, aplikasi yang sudah dipasang tetap memakai ikon lama.
 - Model keamanan dan batasannya ada di `KEAMANAN.md`.
 
 ### Menguji

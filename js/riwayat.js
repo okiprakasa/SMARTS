@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.6.6', tgl: '2026-12-23', poin: [
+    "Ikon SMARTS saat dipasang di laptop dan HP diarahkan ke logo terbaru. Bila ikon lama masih tampil, perbarui atau pasang ulang aplikasinya dari browser.",
+  ] },
   { v: '4.6.5', tgl: '2026-12-23', poin: [
     "Panduan › Video tutorial di laptop: tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik. Langsung bisa dipakai begitu video dibuka, berguna bila tulisannya belum selesai dibaca.",
   ] },

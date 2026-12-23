@@ -51,6 +51,10 @@ const URUT = [
   [['Dari sounding ke BA', 'From sounding to BA', '从检尺到 BA'],
     [['Simpan sounding awal', 'Save the opening sounding', '保存期初检尺'], ['Tunggu pemuatan selesai', 'Wait until loading is finished', '等待装货完成'], ['Simpan sounding akhir', 'Save the closing sounding', '保存期末检尺'],
       ['Buat Laporan BA dan pilih pasangannya', 'Create the BA Report and pick the pair', '创建 BA 报告并选择对应检尺'], ['Cetak, lalu periksa isinya', 'Print it and check the contents', '打印并核对内容'], ['Tanda tangani', 'Sign it', '签字']]],
+  [['Draft survey saat kapal muat', 'Draft survey while loading', '装货时的水尺计重'],
+    [['Hentikan pompa ballast dan kegiatan lain', 'Stop the ballast pumps and other work', '停止压载泵和其他作业'], ['Lakukan survei awal: draft, density air, dan isi tangki', 'Do the initial survey: draft, water density and tanks', '初次测量：吃水、水密度和舱柜存量'],
+      ['Hitung konstanta, periksa kewajarannya', 'Calculate the constant and check that it is plausible', '计算常数并检查是否合理'], ['Tunggu pemuatan selesai', 'Wait until loading is finished', '等待装货完成'],
+      ['Lakukan survei akhir dengan cara yang sama', 'Do the final survey in the same way', '以相同方法进行终次测量'], ['Kurangkan displacement bersih awal dari yang akhir', 'Subtract the initial net displacement from the final one', '用终次净排水量减去初次净排水量']]],
 ];
 
 /** Potongan pita 60 mm di sekitar batas basah; angka naik ke atas karena nolnya di ujung bandul. */

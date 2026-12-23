@@ -1,11 +1,12 @@
-// Tampilan Panduan › Latihan: Campuran & Pengetahuan (pilihan ganda) dan Hitungan (jawaban diketik, pembahasan per langkah).
+// Tampilan Panduan › Latihan: Campuran & Pengetahuan (pilihan ganda), Hitungan (jawaban diketik, pembahasan per langkah), dan Draft Survey (keduanya).
 // Paket Lengkap (satu kasus dari awal sampai akhir) ada di paket.js.
-// Soal pengetahuan ada di soal.js. Angka soal hitungan dibuat acak di sini dan rumusnya sama dengan Kalkulator (calc.js).
+// Soal pengetahuan ada di soal.js; semua soal draft survey ada di soal-draft.js. Angka soal hitungan dibuat acak di sini dan rumusnya sama dengan Kalkulator (calc.js).
 import { esc, fmt, round, parseNum, isNum } from './util.js';
 import { hitung } from './calc.js';
 import { isiIstilah, panahKeluar } from './istilah.js';
 import { SITUS_CPO } from './isi-istilah.js';
 import { SOAL } from './soal.js';
+import { HITUNGAN_DRAFT, SOAL_DRAFT, SOAL_HITUNG_DRAFT } from './soal-draft.js';
 import { bhs } from './latihan-bahasa.js';
 import { bahasa } from './bahasa.js';
 import { PERMAINAN, mainkan, skorMain } from './permainan.js';
@@ -152,8 +153,44 @@ export const HITUNGAN = {
         satuan: 'KL', jawab: kl, des: 0, tol: 0.5, petunjuk: 'Volume = berat ÷ density',
         langkah: [`${fmt(mt, 3)} ÷ ${fmt(r, 3)} = <b>${n0(kl)} KL</b>`, 'Kebalikan dari menghitung berat: dibagi {density|density}'] };
     },
+    () => {
+      const v = antara(800, 4200) * 1000 + antara(1, 999); const air = antara(20, 160) * 100 + antara(1, 99);
+      return { jenis: 'Air bebas di dasar tangki', tanya: 'Berapa volume minyaknya tanpa air bebas?', data: [['V app', `${n0(v)} L`], ['Volume air bebas dari tabel', `${n0(air)} L`]],
+        satuan: 'L', jawab: v - air, des: 0, tol: 0, petunjuk: 'Air bukan barang, jadi volumenya dikurangkan.',
+        langkah: [`${n0(v)} − ${n0(air)} = <b>${n0(v - air)} L</b>`, 'Tinggi airnya dibaca dengan {pastaair|pasta air}'] };
+    },
+    () => {
+      const { h, v1, v2 } = sukuTangki(); const s = antara(1, 9); const u = 1600 - h; const j = round(v2 - (s / 10) * (v2 - v1), 1);
+      return { jenis: 'Tabel ullage', tanya: 'Tabel ini berisi ullage, jadi volumenya mengecil ke bawah. Berapa V app-nya? Boleh dibulatkan ke 1 liter.', data: [['Ullage', `${n0(u * 10 + s)} mm`], [`Tabel ${n0(u)} cm`, `${n0(v2)} L`], [`Tabel ${n0(u + 1)} cm`, `${n0(v1)} L`]],
+        satuan: 'L', jawab: j, des: 1, tol: 1, petunjuk: 'Kurangi volume baris pertama sebanyak (sisa mm ÷ 10) × selisih kedua baris.',
+        langkah: [`Sisa mm: ${n0(u * 10 + s)} − ${n0(u * 10)} = ${s} mm`, `(${s} ÷ 10) × ${n0(v2 - v1)} = ${pas((s / 10) * (v2 - v1), 1)} L`, `${n0(v2)} − ${pas((s / 10) * (v2 - v1), 1)} = <b>${pas(j, 1)} L</b>`, 'Makin besar {ullage|ullage}, makin sedikit isinya'] };
+    },
+    () => {
+      const t = antara(3000, 11000); const k = antara(8, 55);
+      return { jenis: 'Koreksi trim tangki kapal', tanya: 'Berapa tinggi yang dipakai untuk membaca tabel tangki kapal?', data: [['Bacaan sounding rata-rata', `${n0(t)} mm`], ['Koreksi trim dari tabel', `−${k} mm`]],
+        satuan: 'mm', jawab: t - k, des: 0, tol: 0, petunjuk: 'Koreksinya minus, jadi bacaannya berkurang.',
+        langkah: [`${n0(t)} − ${k} = <b>${n0(t - k)} mm</b>`, 'Kapal jarang benar-benar rata, jadi periksa dulu {trim|trim dan list}'] };
+    },
+    () => {
+      const kl = round(antara(600000, 4200000) / 1000, 3); const vcf = antara(9820, 9895) / 10000; const j = round(kl * vcf, 3);
+      return { jenis: 'Volume pada 15 °C', tanya: 'Berapa volumenya pada 15 °C? Bulatkan 3 desimal.', data: [['Volume pada suhu cairan', `${fmt(kl, 3)} KL`], ['VCF dari tabel', fmt(vcf, 4)]],
+        satuan: 'KL', jawab: j, des: 3, tol: 0.002, petunjuk: 'Volume 15 °C = volume pada suhu cairan × VCF',
+        langkah: [`${fmt(kl, 3)} × ${fmt(vcf, 4)} = <b>${fmt(j, 3)} KL</b>`, 'Suhu cairan di atas 15 °C, jadi volumenya mengecil'] };
+    },
+    () => {
+      const kl = antara(700, 4200); const bsw = antara(5, 60) / 100; const j = round(kl * (1 - bsw / 100), 3);
+      return { jenis: 'Potongan BSW', tanya: 'Berapa volume bersihnya setelah air dan endapan dikurangi? Bulatkan 3 desimal.', data: [['Volume pada 15 °C', `${n0(kl)} KL`], ['BSW', `${fmt(bsw, 2)}%`]],
+        satuan: 'KL', jawab: j, des: 3, tol: 0.002, petunjuk: 'Volume bersih = volume × (1 − BSW ÷ 100)',
+        langkah: [`${n0(kl)} × ${fmt(bsw, 2)} ÷ 100 = ${fmt(kl * bsw / 100, 3)} KL`, `${n0(kl)} − ${fmt(kl * bsw / 100, 3)} = <b>${fmt(j, 3)} KL</b>`] };
+    },
   ],
   lanjutan: [
+    () => {
+      const kl = round(antara(700000, 4200000) / 1000, 3); const r = antara(8300, 8600) / 10000; const j = round(kl * round(r - 0.0011, 4), 3);
+      return { jenis: 'Berat minyak bumi di udara', tanya: 'Berapa beratnya di udara? Bulatkan 3 desimal.', data: [['Volume bersih pada 15 °C', `${fmt(kl, 3)} KL`], ['Density pada 15 °C', `${fmt(r, 4)} MT/KL`], ['Koreksi daya apung udara', '0,0011']],
+        satuan: 'MT', jawab: j, des: 3, tol: 0.006, petunjuk: 'Kurangi density dengan 0,0011, lalu kalikan dengan volumenya.',
+        langkah: [`${fmt(r, 4)} − 0,0011 = ${fmt(r - 0.0011, 4)} MT/KL`, `${fmt(kl, 3)} × ${fmt(r - 0.0011, 4)} = <b>${fmt(j, 3)} MT</b> ({udara|berat di udara})`] };
+    },
     () => {
       const a = [0, 1].map(() => round(antara(900000, 3200000) / 1000, 3)); const b = a.map((x) => round(x * antara(5, 60) / 100, 3));
       const h = a.map((x, i) => round(x - b[i], 3)); const j = round(h[0] + h[1], 3);
@@ -213,9 +250,10 @@ export function cocok(teks, s) {
 // ------------------------------------------------------------------ sesi
 export const JUMLAH_SOAL = 10;
 export const MODE = [
-  ['campuran', 'Campuran', 'Pengetahuan dan hitungan singkat', '<path d="M4 7h3.5c5 0 4 10 9 10H20M4 17h3.5c1.8 0 2.8-1.300 3.600-3M13 9.500c.8-1.500 1.800-2.500 3.500-2.500H20"/><path d="M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/>'],
+  ['campuran', 'Campuran', 'Sounding dan draft survey, dengan hitungan singkat', '<path d="M4 7h3.5c5 0 4 10 9 10H20M4 17h3.5c1.8 0 2.8-1.300 3.600-3M13 9.500c.8-1.500 1.800-2.500 3.500-2.500H20"/><path d="M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/>'],
   ['teori', 'Pengetahuan', 'Sounding, sampling, jenis barang, dokumen', '<path d="M12 6.5C10 5 7 4.500 3.500 4.500v13c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2v-13c-3.500 0-6.500.5-8.500 2zM12 6.500v13"/>'],
-  ['hitungan', 'Hitungan', 'Ketik jawaban sendiri, ada langkahnya', '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.500 7h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16.500h.01M12 16.500h.01M15.500 16.500h.01"/>'],
+  ['hitungan', 'Hitungan', 'Sounding: ketik jawaban sendiri, ada langkahnya', '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.500 7h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16.500h.01M12 16.500h.01M15.500 16.500h.01"/>'],
+  ['draft', 'Draft Survey', 'Pengetahuan dan hitungan khusus curah di kapal', '<path d="M3 13h18l-2.500 6h-13zM7 13V8h7v5M9.500 8V5"/>'],
 ];
 // skor Campuran memakai kunci lama agar nilai terbaik pengguna tidak hilang
 const kunciSkor = (mode) => (mode === 'campuran' ? 'latihanTerbaik' : `latihanTerbaik-${mode}`);
@@ -223,13 +261,16 @@ const bacaSkor = (mode) => { try { return Number(localStorage.getItem(kunciSkor(
 let sesi = null; // { mode, soal, i, jawab: [indeks pilihan | teks], petunjuk }; tetap ada saat pindah menu
 
 const ganda = ([tanya, pil, bahas]) => ({ tanya, bahas, pil: kocok(pil.map((teks, k) => ({ teks, benar: k === 0 }))) });
+const soalDraft = (n) => kocok(SOAL_DRAFT).slice(0, n).map(([t, pil, bahas]) => [t[0], pil.map((p) => p[0]), bahas[0]]);
 export function buatSesi(mode = 'campuran') {
   let soal;
+  const ambil = (bank, k, n) => kocok(bank[k]).slice(0, n).map((f) => f());
   if (mode === 'hitungan') {
-    const ambil = (k, n) => kocok(HITUNGAN[k]).slice(0, n).map((f) => f());
-    soal = [...ambil('dasar', 3), ...ambil('menengah', 4), ...ambil('lanjutan', 2), ...ambil('kasus', 1)]; // makin lama makin sulit
+    soal = [...ambil(HITUNGAN, 'dasar', 3), ...ambil(HITUNGAN, 'menengah', 4), ...ambil(HITUNGAN, 'lanjutan', 2), ...ambil(HITUNGAN, 'kasus', 1)]; // makin lama makin sulit
+  } else if (mode === 'draft') { // pengetahuan dulu, lalu hitungan yang makin sulit
+    soal = [...soalDraft(5).map(ganda), ...ambil(HITUNGAN_DRAFT, 'dasar', 1), ...ambil(HITUNGAN_DRAFT, 'menengah', 2), ...ambil(HITUNGAN_DRAFT, 'lanjutan', 1), ...ambil(HITUNGAN_DRAFT, 'kasus', 1)];
   } else if (mode === 'teori') soal = kocok(SOAL).slice(0, JUMLAH_SOAL).map(ganda);
-  else soal = kocok([...kocok(SOAL).slice(0, JUMLAH_SOAL - 3), ...SOAL_HITUNG.map((f) => f())]).map(ganda);
+  else soal = kocok([...kocok(SOAL).slice(0, 5), ...soalDraft(2), ...kocok(SOAL_HITUNG).slice(0, 2).map((f) => f()), kocok(SOAL_HITUNG_DRAFT)[0]()]).map(ganda);
   return { mode, soal, i: 0, jawab: [], petunjuk: false };
 }
 const benarkah = (s, j) => (s.pil ? s.pil[j].benar : cocok(j, s));

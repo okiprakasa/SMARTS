@@ -648,6 +648,8 @@ await uji('Paket lengkap: Belajar dengan pembahasan, lanjut setelah pindah menu,
   // Ujian: satu kasus draft survey dari awal sampai akhir
   await pg.locator('#pkMenu').click();
   await pg.locator('[data-paket=draft]').click();
+  pastikan(await pg.locator('[data-kasus]').count() === 15, 'bukan 15 kasus draft survey');
+  await foto(pg, 'paket-daftar-draft', true);
   await pg.locator('#pkMode [data-m=ujian]').click();
   await pg.locator('[data-kasus=dap]').click();
   pastikan(await pg.locator('#pkPetunjuk').count() === 0, 'petunjuk ada di mode Ujian');
@@ -673,6 +675,21 @@ await uji('Paket lengkap: Belajar dengan pembahasan, lanjut setelah pindah menu,
   await pg.locator('#pkDaftar').click();
   await pg.locator('[data-kasus=dap] .lat-terbaik').waitFor();
   await pg.locator('#pkMenu').click();
+  await pg.locator('#menuPaket').waitFor();
+  // latihan Draft Survey: 5 pengetahuan, lalu 5 hitungan yang diketik
+  await foto(pg, 'latihan-menu', true);
+  await pg.locator('[data-mode=draft]').click();
+  for (let i = 0; i < 10; i++) {
+    pastikan(await pg.locator('#latJwb').count() === (i < 5 ? 0 : 1), `jenis soal ${i + 1} keliru`);
+    if (i < 5) await pg.locator('.lat-pil [data-p="0"]').click();
+    else { await pg.locator('#latPetunjuk').click(); await pg.locator('.lat-petunjuk').waitFor(); await pg.fill('#latJwb', '1'); await pg.locator('#latHit button[type=submit]').click(); }
+    await pg.locator('.lat-bahas').waitFor();
+    pastikan(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `soal ${i + 1} melebar keluar layar`);
+    if (i === 0 || i === 9) await foto(pg, `latihan-draft-${i + 1}`, true);
+    await pg.locator('#latLanjut').click();
+  }
+  await pg.locator('.lat-cincin').waitFor();
+  await pg.locator('#latGanti').click();
   await pg.locator('#menuPaket').waitFor();
   await pg.locator('#segPanduan [data-t=panduan]').click();
 });

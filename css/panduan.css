@@ -152,6 +152,8 @@
 .pd-steps.ringkas-langkah { margin-top: 8px; font-size: 14px; }
 .m-paket { --w: #a3386c; }
 :root[data-theme="dark"] .m-paket { --w: #f29ac0; }
+.m-draft { --w: #0f7490; }
+:root[data-theme="dark"] .m-draft { --w: #67cde6; }
 .pkt-atas { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
 .pkt-atas h2 { margin: 0; font-size: 19px; }
 .pkt-ket { min-height: 40px; margin: 8px 4px 12px; }

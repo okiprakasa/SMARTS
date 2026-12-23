@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.6.0': [
+    "Guide › Quiz: a new Draft Survey option with 49 knowledge questions and 21 kinds of calculation for bulk cargo on ships. You type the answers yourself, the numbers are new every time, and each step is explained.",
+    "The draft survey full cases grow by 4 to 15: a bent hull (hogging and sagging), layered water density in an estuary, partial discharge, and a ship already carrying other cargo.",
+    "Sounding gains 10 knowledge questions and 6 kinds of calculation, including free water, ullage tables, ship tank trim correction, volume at 15 °C, BSW, and weight in air.",
+    "The Mixed quiz now covers both sounding and draft survey. The Order the Steps game has a new sequence: draft survey while a ship is loading.",
+  ],
   '4.5.3': [
     "Guide on laptops: the search box now sits on the same row as the Guide, Terms, and Quiz tabs, aligned with the content below.",
   ],

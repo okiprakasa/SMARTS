@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.6.0', tgl: '2026-12-23', poin: [
+    "Panduan › Latihan: ada pilihan baru Draft Survey, berisi 49 soal pengetahuan dan 21 jenis hitungan khusus curah di kapal. Hitungannya diketik sendiri, angkanya baru setiap kali, dan langkahnya dibahas.",
+    "Paket Draft Survey bertambah 4 kasus menjadi 15: lambung melengkung (hogging dan sagging), density air berlapis di muara, bongkar sebagian muatan, dan kapal yang sudah berisi muatan lain.",
+    "Soal sounding bertambah 10 soal pengetahuan dan 6 jenis hitungan, antara lain air bebas, tabel ullage, koreksi trim tangki kapal, volume 15 °C, BSW, dan berat di udara.",
+    "Latihan Campuran kini memuat sounding dan draft survey. Permainan Urutkan Langkah punya urutan baru: draft survey saat kapal muat.",
+  ] },
   { v: '4.5.3', tgl: '2026-12-23', poin: [
     "Panduan di laptop: kotak cari kini sebaris dengan pilihan Panduan, Istilah, dan Latihan, dan lebarnya lurus dengan isi di bawahnya.",
   ] },

@@ -30,6 +30,8 @@
     import { TERKAIT, KATA_PANDUAN, tandaiIstilah } from '../js/istilah.js';
     import { ISTILAH, KATEGORI } from '../js/isi-istilah.js';
     import { SOAL } from '../js/soal.js';
+    import { SOAL_DRAFT, SOAL_HITUNG_DRAFT, HITUNGAN_DRAFT } from '../js/soal-draft.js';
+    import { bhs, SOAL_EN, SOAL_ZH } from '../js/latihan-bahasa.js';
     import { SOAL_HITUNG, HITUNGAN, MODE, cocok, buatSesi } from '../js/latihan.js';
     import { soalPita, soalTebak } from '../js/permainan.js';
     import { KASUS, buatPaket } from '../js/paket-soal.js';
@@ -241,7 +243,7 @@
 
     // --- bantuan kolom & gambar awal/akhir di form BA
     {
-      const hit = Object.values(HITUNGAN).flat().flatMap((f) => Array.from({ length: 40 }, f));
+      const hit = [HITUNGAN, HITUNGAN_DRAFT].flatMap((x) => Object.values(x).flat()).flatMap((f) => Array.from({ length: 40 }, f));
       eq('hitungan: jawaban benar diterima (dengan & tanpa titik ribuan)', hit.filter((s) => !cocok(fmt(s.jawab, s.des), s) || !cocok(String(s.jawab).replace('.', ','), s)).map((s) => s.jenis), []);
       eq('hitungan: jawaban meleset 1% ditolak', hit.filter((s) => s.jenis !== 'Faktor koreksi' && cocok(String(s.jawab * 1.01 + s.tol).replace('.', ','), s)).map((s) => s.jenis), []);
       eq('hitungan: langkah terakhir memuat jawabannya', hit.filter((s) => !s.langkah.join(' ').includes('<b>')).map((s) => s.jenis), []);
@@ -252,7 +254,7 @@
       const tebak = Array.from({ length: 60 }, () => soalTebak(pakai));
       eq('permainan tebak: 4 pilihan berbeda dan jawabannya ada', tebak.filter((s) => new Set(s.pil).size !== 4 || !s.pil.includes(s.id)), []);
       eq('permainan tebak: soal tidak berulang', new Set(tebak.map((s) => s.id)).size, 60);
-      eq('latihan: setiap jenis 10 soal', MODE.map(([k]) => buatSesi(k).soal.length), [10, 10, 10]);
+      eq('latihan: setiap jenis 10 soal', MODE.map(([k]) => buatSesi(k).soal.length), [10, 10, 10, 10]);
       eq('peraturan: tautan https & isi lengkap', PERATURAN.filter((p) => [p.pdf, p.laman].some((u) => u && !u.startsWith('https://')) || !p.laman || !p.guna || !p.status || !p.sumber).map((p) => p.no), []);
       const ada = new Set(KAMUS.map((r) => r[0]));
       eq('peraturan: ada di kamus', PERATURAN.flatMap((p) => [p.guna, p.status, p.sumber]).filter((x) => !ada.has(x)), []);
@@ -284,19 +286,26 @@
         eq('data QR: sidik tetap dari data lengkap', jsonLaporan(sd(NIP)).includes(NIP), true);
       }
       eq('dasar dokumen PEB ikut tersimpan', JSON.parse(jsonBa({ ...ba, jenisDok: 'peb' })).dok, 'peb');
-      const teks = [...Object.values(ISTILAH).flatMap((x) => [x[3], x[4]]), ...SOAL.map((x) => x[2]), ...SOAL_HITUNG.map((f) => f()[2])];
+      const teks = [...Object.values(ISTILAH).flatMap((x) => [x[3], x[4]]), ...SOAL.map((x) => x[2]), ...SOAL_DRAFT.flatMap((x) => x[2]), ...[...SOAL_HITUNG, ...SOAL_HITUNG_DRAFT].map((f) => f()[2])];
       eq('istilah: semua rujukan ada', teks.flatMap((t) => [...t.matchAll(/\{([^|}]*)\|/g)].map((m) => m[1])).concat(Object.values(TERKAIT).flat()).filter((id) => !ISTILAH[id]), []);
       eq('istilah: kelompok dikenal & isi lengkap', Object.entries(ISTILAH).filter(([, x]) => !KATEGORI.some(([k]) => k === x[0]) || x.slice(0, 5).some((y) => !y)).map(([k]) => k), []);
       eq('istilah: kolom bantuan dikenal', Object.keys(TERKAIT).filter((k) => !BANTUAN[k]), []);
-      eq('latihan: 4 jawaban berbeda', [...SOAL, ...Array.from({ length: 60 }, (_, i) => SOAL_HITUNG[i % SOAL_HITUNG.length]())].filter((x) => new Set(x[1]).size !== 4).map((x) => x[0]), []);
+      { // semua teks latihan punya terjemahan
+        eq('latihan: jumlah terjemahan sama dengan soal', [SOAL_EN, SOAL_ZH].map((a) => a.length === SOAL.length && a.every((x, i) => x[1].length === SOAL[i][1].length)), [true, true]);
+        eq('soal draft survey: tiga bahasa lengkap', SOAL_DRAFT.filter(([t, p, b]) => p.length !== 4 || [t, ...p, b].some((x) => x.length !== 3 || x.some((y) => !y.trim()))).map((x) => x[0][0]), []);
+        eq('latihan: 4 pilihan tetap berbeda setelah diterjemahkan', ['en', 'zh'].flatMap((b) => [...SOAL, ...SOAL_DRAFT.map(([t, p]) => [t[0], p.map((x) => x[0])])].filter((x) => new Set(x[1].map((p) => bhs(p, b))).size !== 4).map((x) => `${b}: ${x[0]}`)), []);
+        const hasil = [HITUNGAN, HITUNGAN_DRAFT].flatMap((x) => Object.values(x).flat()).flatMap((f) => Array.from({ length: 12 }, f)).flatMap((s) => [s.jenis, s.tanya, s.petunjuk, ...s.data.flat(), ...s.langkah]).concat([...SOAL_HITUNG, ...SOAL_HITUNG_DRAFT].flatMap((f) => { const x = f(); return [x[0], x[2]]; }));
+        eq('hitungan: semua teks punya terjemahan Mandarin', [...new Set(hasil.filter((x) => /[A-Za-z]{4,}/.test(x.replace(/<[^>]*>/g, '')) && bhs(x, 'zh') === x))].slice(0, 8), []);
+      }
+      eq('latihan: 4 jawaban berbeda', [...SOAL, ...SOAL_DRAFT.flatMap(([, p]) => [0, 1, 2].map((b) => [p[0][b], p.map((x) => x[b])])), ...Array.from({ length: 120 }, (_, i) => { const l = [...SOAL_HITUNG, ...SOAL_HITUNG_DRAFT]; return l[i % l.length](); })].filter((x) => new Set(x[1]).size !== 4).map((x) => x[0]), []);
       const ses = buatSesi();
       eq('latihan: 10 soal, satu jawaban benar', [ses.soal.length, ses.soal.every((x) => x.pil.filter((p) => p.benar).length === 1)], [10, true]);
-      const hit = Object.values(HITUNGAN).flat().flatMap((f) => Array.from({ length: 40 }, f));
+      const hit = [HITUNGAN, HITUNGAN_DRAFT].flatMap((x) => Object.values(x).flat()).flatMap((f) => Array.from({ length: 40 }, f));
       eq('hitungan: jawaban benar diterima (dengan & tanpa titik ribuan)', hit.filter((s) => !cocok(fmt(s.jawab, s.des), s) || !cocok(String(s.jawab).replace('.', ','), s)).map((s) => s.jenis), []);
       eq('hitungan: jawaban meleset 1% ditolak', hit.filter((s) => s.jenis !== 'Faktor koreksi' && cocok(String(s.jawab * 1.01 + s.tol).replace('.', ','), s)).map((s) => s.jenis), []);
       eq('hitungan: langkah terakhir memuat jawabannya', hit.filter((s) => !s.langkah.join(' ').includes('<b>')).map((s) => s.jenis), []);
       eq('hitungan: rujukan istilah ada', hit.flatMap((s) => [...s.langkah.join(' ').matchAll(/\{([^|}]*)\|/g)].map((m) => m[1])).filter((id) => !ISTILAH[id]), []);
-      eq('latihan: setiap jenis 10 soal', MODE.map(([k]) => buatSesi(k).soal.length), [10, 10, 10]);
+      eq('latihan: setiap jenis 10 soal', MODE.map(([k]) => buatSesi(k).soal.length), [10, 10, 10, 10]);
       { // Paket lengkap: tiap kasus dihitung ulang dengan mesin hitung aplikasi, 25 angka acak per kasus
         const salah = new Set(); const lapor = (k, x) => salah.add(`${k.id}: ${x}`);
         const teksKoma = (x, d) => x.toFixed(d).replace('.', ',');
@@ -336,7 +345,7 @@
           if (/undefined|NaN/.test([0, 1, 2].flatMap((b) => p.tahap.map((t) => t.gambar?.(b) || '')).join('') + isian.filter((f) => f.cara).map((f) => f.cara(v)).join(''))) lapor(k, 'gambar atau cara hitung cacat');
           if (k.metode === 'cincin') p.tahap.filter((t) => t.isi.some((f) => f.id.endsWith('_v1'))).forEach((t, i) => { if (!t.gambar(0).includes(`<th>C${v[`${i ? 'b' : 'a'}_cin`]}<`)) lapor(k, 'cincin yang benar tidak ada di kutipan tabel'); });
         }
-        eq('paket lengkap: 22 kasus cocok dengan Kalkulator, kuncinya diterima, dan teksnya lengkap', [KASUS.sounding.length + KASUS.draft.length, ...[...salah].slice(0, 8)], [22]);
+        eq('paket lengkap: 26 kasus cocok dengan Kalkulator, kuncinya diterima, dan teksnya lengkap', [KASUS.sounding.length + KASUS.draft.length, ...[...salah].slice(0, 8)], [26]);
         const p = buatPaket('sdasar', 11); const isi = Object.fromEntries(p.tahap.flatMap((t) => t.isi).filter((f) => !f.diam).map((f) => [f.id, f.jenis === 'angka' ? teksKoma(p.v[f.id], f.des) : p.v[f.id]]));
         const beda = { ...isi, a_kl: teksKoma(p.v.a_kl + 10, 3) }; beda.a_mt = teksKoma(round((p.v.a_kl + 10) * p.uji.A.rho, 3), 3); beda.a_kgm = '1';
         const n = nilaiUjian(p, beda);

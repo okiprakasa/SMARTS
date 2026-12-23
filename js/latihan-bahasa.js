@@ -1,6 +1,7 @@
 // Terjemahan Latihan. SOAL_EN & SOAL_ZH urutannya HARUS sama dengan SOAL di soal.js (juga urutan pilihan jawabannya).
-// KALIMAT = teks soal hitungan di latihan.js: [Indonesia, Inggris, Mandarin]; {0}, {1} = angka yang berubah, {id|tulisan} = istilah.
+// Soal draft survey (tanya, pilihan, hitungan) sudah tiga bahasa di soal-draft.js. KALIMAT = teks soal hitungan di latihan.js: [Indonesia, Inggris, Mandarin]; {0}, {1} = angka yang berubah, {id|tulisan} = istilah.
 import { SOAL } from './soal.js';
+import { KALIMAT_DRAFT, SOAL_DRAFT } from './soal-draft.js'; // soal draft survey: tiga bahasa di berkas itu
 import { bahasa } from './bahasa.js';
 
 export const SOAL_EN = [
@@ -112,6 +113,16 @@ export const SOAL_EN = [
   ["The invoice, packing list and sounding result differ widely. The first step is…", ["Recheck the measurement, then note the difference", "Change the sounding result to match", "Ignore it", "Delete the report"], "Inspection results are written as found. The {invoice|invoice and packing list} are only for comparison."],
   ["Sounding data was corrected after the BA was printed. What is needed?", ["Sync the BA, then reprint it", "Cross out the old figure with a pen", "Nothing", "Create a new BA with another number"], "The QR on the old printout will show that the document has been changed. The {bapfp|BA-PFP} number stays the same."],
   ["A grounding cable is attached before gauging to…", ["Equalise the electric charge so that no spark occurs", "Light the tank", "Measure temperature", "Hold the bob"], "{grounding|Grounding} drains static electricity before the tape is lowered."],
+  ["The diesel volume was converted to 15 °C with the VCF. Which density is used to calculate the weight?", ["The density at 15 °C", "The density at the liquid temperature", "The density of water", "The average of both"], "Volume and {density|density} must be at the same temperature. If the volume is at 15 °C, the density must be too."],
+  ["A BSW of 0,2% in petroleum means…", ["0,2% is water and sediment that must be deducted", "The oil is 0,2 tonnes short", "The temperature rises by 0,2 °C", "The density is 0,2"], "BSW (basic sediment and water) is not oil, so it is deducted from the volume. See {endapan|sediment and bottom water}."],
+  ["The liquid temperature is 32 °C. The VCF to 15 °C is…", ["Slightly below 1", "Slightly above 1", "Exactly 1", "About 32"], "Liquid cooled to 15 °C shrinks, so its volume is multiplied by a figure below 1."],
+  ["A ship tank is sounded while the ship is not level. Before reading the volume table…", ["Correct the reading with the trim table", "Use the reading straight away", "Add the draft", "Multiply the reading by the density"], "The liquid gathers on one side, so the reading in the sounding pipe differs from the average level ({trim|trim and list})."],
+  ["In an ullage table, a larger ullage means the volume is…", ["Smaller", "Larger", "The same", "Doubled"], "{ullage|Ullage} is the empty space. The larger the empty space, the less the tank contains."],
+  ["The fraction table of a tank is listed per course. Which column is used depends on…", ["Which course the liquid level is in", "The liquid temperature", "The name of the goods", "Always the first course"], "The plate thickness differs for each {cincin|course}, so the contents per millimetre differ slightly too."],
+  ["The water finding paste shows free water at the bottom of an oil tank. The volume of that water is…", ["Deducted from the oil volume", "Added to the oil volume", "Ignored", "Multiplied by the oil density"], "The water is not part of the goods. Its volume is read from the same table ({pastaair|water finding paste})."],
+  ["In a horizontal cylindrical tank, one centimetre holds the most at…", ["The middle of the tank", "The bottom of the tank", "The top of the tank", "It is the same at every level"], "The liquid surface is widest in the middle. That is why the volume is always taken from the {tabel|calibration table}."],
+  ["Why is the weight of petroleum in air slightly less than its weight in vacuum?", ["Air lifts the goods slightly", "All the oil evaporates", "The temperature changes", "The tank is smaller"], "The buoyancy of air is corrected by reducing the density by about 0,0011 ({udara|weight in air and in vacuum})."],
+  ["One shipment is taken from two tanks. The quantity of goods is…", ["The difference of each tank, added together", "Taken from the larger tank only", "The average of both tanks", "Both levels added together, then read from one table"], "Each tank has its own {tabel|calibration table} and its own {awalakhir|opening and closing sounding}."],
 ];
 
 export const SOAL_ZH = [
@@ -223,6 +234,16 @@ export const SOAL_ZH = [
   ["发票、装箱单与检尺结果相差很大。第一步应…", ["重新核对测量，并记录差异", "修改检尺结果使其一致", "忽略不管", "删除报告"], "查验结果应如实记录。{invoice|发票和装箱单}仅供对照。"],
   ["BA 打印后又更正了检尺数据。应当怎样做？", ["同步 BA，然后重新打印", "用笔划掉旧数字", "无需处理", "用新编号另建 BA"], "旧打印件的二维码会显示文件已更改。{bapfp|BA-PFP} 编号不变。"],
   ["测量前连接接地线是为了…", ["平衡电荷，防止产生火花", "照亮储罐", "测量温度", "固定尺锤"], "放下量油尺前，{grounding|接地}可导走静电。"],
+  ["柴油体积已用 VCF 换算到 15 °C。计算重量应使用哪个密度？", ["15 °C 密度", "液体温度下的密度", "水的密度", "两者平均"], "体积与{density|密度}必须对应同一温度。体积为 15 °C 时，密度也应为 15 °C。"],
+  ["石油的 BSW 为 0,2% 表示…", ["含有 0,2% 的水和沉淀物，须扣除", "油少了 0,2 吨", "温度升高 0,2 °C", "密度为 0,2"], "BSW（水和沉淀物）不是油，因此从体积中扣除。见{endapan|沉淀物与底水}。"],
+  ["液体温度为 32 °C。换算到 15 °C 的 VCF…", ["略小于 1", "略大于 1", "正好为 1", "约为 32"], "液体冷却到 15 °C 会收缩，因此体积乘以小于 1 的系数。"],
+  ["船舶不平时对船舱检尺。查体积表之前应…", ["用纵倾表修正读数", "直接使用读数", "加上吃水", "用读数乘以密度"], "液体会聚集在一侧，因此测深管读数与平均液位不同（{trim|纵倾和横倾}）。"],
+  ["在空高表中，空高越大表示体积…", ["越小", "越大", "不变", "加倍"], "{ullage|空高}是液面上方的空间。空间越大，罐内液体越少。"],
+  ["储罐小数表按罐圈（course）编制。应使用哪一列取决于…", ["液位处于哪一圈", "液体温度", "货物名称", "始终用第一圈"], "各{cincin|罐圈}的钢板厚度不同，因此每毫米的体积也略有差别。"],
+  ["试水膏显示油罐底部有游离水。该水的体积应…", ["从油的体积中扣除", "加到油的体积中", "忽略", "乘以油的密度"], "水不属于所计货物。其体积在同一张表中查取（{pastaair|试水膏}）。"],
+  ["卧式圆筒罐中，每厘米体积最大的位置是…", ["罐的中部", "罐底", "罐顶", "各高度相同"], "中部的液面最宽。因此体积必须从{tabel|罐容表}中读取。"],
+  ["为什么石油在空气中的重量略小于真空中的重量？", ["空气对货物有轻微浮力", "油全部蒸发了", "温度变化了", "储罐较小"], "空气浮力通过将密度减少约 0,0011 来修正（{udara|空气中与真空中的重量}）。"],
+  ["一批货物取自两个储罐。货物数量应…", ["分别计算每个储罐的差额，再相加", "只取较大储罐的数量", "取两罐平均值", "将两罐液位相加后查同一张表"], "每个储罐都有自己的{tabel|罐容表}以及{awalakhir|期初与期末检尺}。"],
 ];
 
 /** Teks di latihan.js (SOAL_HITUNG dan HITUNGAN). Rumus yang hanya berisi angka tidak perlu ditulis di sini. */
@@ -378,6 +399,39 @@ export const KALIMAT = [
   ["jam", "hours", "小时"],
   ["Hitung volume yang dipompa, lalu bagi dengan laju pompa.", "Find the volume pumped, then divide by the pump rate.", "先求泵送体积，再除以泵速。"],
   ["Berguna untuk memperkirakan kapan {awalakhir|sounding akhir} dilakukan", "Useful for estimating when to do the {awalakhir|closing sounding}", "有助于估计何时进行{awalakhir|期末检尺}"],
+  ["Air bebas di dasar tangki", "Free water at the tank bottom", "罐底游离水"],
+  ["Berapa volume minyaknya tanpa air bebas?", "What is the oil volume without the free water?", "扣除游离水后油的体积是多少？"],
+  ["Volume air bebas dari tabel", "Free water volume from the table", "表中游离水体积"],
+  ["Air bukan barang, jadi volumenya dikurangkan.", "Water is not part of the goods, so its volume is deducted.", "水不属于货物，因此扣除其体积。"],
+  ["Tinggi airnya dibaca dengan {pastaair|pasta air}", "The water level is read with {pastaair|water finding paste}", "水位用{pastaair|试水膏}读取"],
+  ["Tabel ullage", "Ullage table", "空高表"],
+  ["Tabel ini berisi ullage, jadi volumenya mengecil ke bawah. Berapa V app-nya? Boleh dibulatkan ke 1 liter.", "This table lists ullage, so the volumes decrease downwards. What is the V app? You may round to 1 litre.", "此表按空高编制，体积向下递减。V app 是多少？可取整到 1 升。"],
+  ["Tabel {0} cm", "Table {0} cm", "罐容表 {0} cm"],
+  ["Kurangi volume baris pertama sebanyak (sisa mm ÷ 10) × selisih kedua baris.", "Reduce the first row volume by (remaining mm ÷ 10) × the difference between the rows.", "第一行体积减去（剩余 mm ÷ 10）× 两行之差。"],
+  ["Makin besar {ullage|ullage}, makin sedikit isinya", "The larger the {ullage|ullage}, the smaller the contents", "{ullage|空高}越大，液体越少"],
+  ["Koreksi trim tangki kapal", "Ship tank trim correction", "船舱纵倾修正"],
+  ["Berapa tinggi yang dipakai untuk membaca tabel tangki kapal?", "Which level is used to read the ship tank table?", "查船舱容积表应使用的高度是多少？"],
+  ["Bacaan sounding rata-rata", "Average sounding reading", "平均测深读数"],
+  ["Koreksi trim dari tabel", "Trim correction from the table", "表中的纵倾修正"],
+  ["Koreksinya minus, jadi bacaannya berkurang.", "The correction is negative, so the reading gets smaller.", "修正值为负，因此读数减小。"],
+  ["Kapal jarang benar-benar rata, jadi periksa dulu {trim|trim dan list}", "A ship is rarely level, so check {trim|trim and list} first", "船舶很少完全平正，因此先检查{trim|纵倾和横倾}"],
+  ["Volume pada 15 °C", "Volume at 15 °C", "15 °C 体积"],
+  ["Berapa volumenya pada 15 °C? Bulatkan 3 desimal.", "What is the volume at 15 °C? Round to 3 decimals.", "15 °C 体积是多少？保留 3 位小数。"],
+  ["Volume pada suhu cairan", "Volume at the liquid temperature", "液体温度下的体积"],
+  ["VCF dari tabel", "VCF from the table", "表中的 VCF"],
+  ["Volume 15 °C = volume pada suhu cairan × VCF", "Volume at 15 °C = volume at the liquid temperature × VCF", "15 °C 体积 = 液体温度下的体积 × VCF"],
+  ["Suhu cairan di atas 15 °C, jadi volumenya mengecil", "The liquid is warmer than 15 °C, so the volume shrinks", "液温高于 15 °C，因此体积变小"],
+  ["Potongan BSW", "BSW deduction", "BSW 扣除"],
+  ["Berapa volume bersihnya setelah air dan endapan dikurangi? Bulatkan 3 desimal.", "What is the net volume after deducting water and sediment? Round to 3 decimals.", "扣除水和沉淀物后的净体积是多少？保留 3 位小数。"],
+  ["Volume bersih = volume × (1 − BSW ÷ 100)", "Net volume = volume × (1 − BSW ÷ 100)", "净体积 = 体积 ×（1 − BSW ÷ 100）"],
+  ["Berat minyak bumi di udara", "Weight of petroleum in air", "石油在空气中的重量"],
+  ["Berapa beratnya di udara? Bulatkan 3 desimal.", "What is the weight in air? Round to 3 decimals.", "在空气中的重量是多少？保留 3 位小数。"],
+  ["Volume bersih pada 15 °C", "Net volume at 15 °C", "15 °C 净体积"],
+  ["Density pada 15 °C", "Density at 15 °C", "15 °C 密度"],
+  ["Koreksi daya apung udara", "Air buoyancy correction", "空气浮力修正"],
+  ["Kurangi density dengan 0,0011, lalu kalikan dengan volumenya.", "Reduce the density by 0,0011, then multiply by the volume.", "密度减去 0,0011，再乘以体积。"],
+  ["{0} × {1} = <b>{2} MT</b> ({udara|berat di udara})", "{0} × {1} = <b>{2} MT</b> ({udara|weight in air})", "{0} × {1} = <b>{2} MT</b>（{udara|空气中重量}）"],
+  ...KALIMAT_DRAFT,
 ];
 
 // ------------------------------------------------------------------ penerjemah
@@ -385,6 +439,8 @@ export const KALIMAT = [
 const kamusSoal = (asing) => {
   const m = new Map();
   SOAL.forEach((s, i) => { const a = asing[i]; m.set(s[0], a[0]); s[1].forEach((p, k) => m.set(p, a[1][k])); m.set(s[2], a[2]); });
+  const k = asing === SOAL_ZH ? 2 : 1;
+  SOAL_DRAFT.forEach(([t, pil, bahas]) => [t, ...pil, bahas].forEach((x) => m.set(x[0], x[k])));
   return m;
 };
 const ANGKA = '([−+\\-\\d.,]+)'; // isi {0} pada KALIMAT selalu angka, sehingga pola tidak salah menangkap kalimat lain

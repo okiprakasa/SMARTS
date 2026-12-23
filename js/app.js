@@ -21,7 +21,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.6.6';
+export const APP_VERSION = '4.6.7';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -542,9 +542,11 @@ export function pilihSeg(seg, btn) {
 const lembarTerbuka = () => $$('#sheet-root > .sheet-backdrop:not(.tertutup)');
 export const terkunci = () => document.body.classList.contains('terkunci');
 pasangKembali({
-  kedalaman: () => lembarTerbuka().length + (S.view ? 1 : 0) + (KALKULATOR.includes(S.tab) ? 0 : 1),
+  kedalaman: () => lembarTerbuka().length + ($('#sheet-root .pd-layar.penuh') ? 1 : 0) + (S.view ? 1 : 0) + (KALKULATOR.includes(S.tab) ? 0 : 1),
   mundur: () => {
     if (terkunci()) return false;
+    const video = $('#sheet-root .pd-layar.penuh .pd-penuh'); // video layar penuh di atas lembarnya
+    if (video) { video.click(); return true; }
     const atas = lembarTerbuka().pop();
     if (atas) { const x = $('[data-close]', atas); x?.click(); return !atas.isConnected; }
     if (S.view && $('#btnBack')) { $('#btnBack').click(); return true; }

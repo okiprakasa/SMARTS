@@ -2762,6 +2762,8 @@ export const KAMUS = [
   ["Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.", "The explanations are written in the video in Indonesian, with no voice-over. Turn the phone sideways and go full screen for a clearer view.", "说明以印尼语文字显示在视频中，没有配音。将手机横放并全屏观看会更清楚。"],
   ["Tonton di YouTube", "Watch on YouTube", "在 YouTube 上观看"],
   ["Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas. Tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik.", "The explanations are written in the video in Indonesian, with no voice-over. Go full screen for a clearer view. Press the left or right arrow key to go back or forward 5 seconds.", "视频中有印尼语文字说明，没有旁白。全屏观看更清楚。按键盘左右方向键可后退或前进 5 秒。"],
+  ["Layar penuh", "Full screen", "全屏"],
+  ["Keluar dari layar penuh", "Exit full screen", "退出全屏"],
   ["Versi video", "Video version", "视频版本"],
   ["HP", "Phone", "手机"],
   ["Laptop", "Laptop", "电脑"],

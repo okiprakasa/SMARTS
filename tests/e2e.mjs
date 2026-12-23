@@ -769,6 +769,37 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   await lembar(pg).locator('[data-close]').first().click();
 });
 
+await uji('Video di Android: layar penuh sendiri tanpa pesan Chrome, keluar lewat tombol X, Kembali, dan putar HP', async () => {
+  const hp = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'id-ID', serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' });
+  const p = await hp.newPage();
+  try {
+    await p.route('**/js/firebase-config.js', (rt) => rt.fulfill({ contentType: 'text/javascript', body: 'export const FIREBASE_CONFIG = null;' }));
+    await p.goto(`${DASAR}/index.html`);
+    await p.waitForFunction(() => window.__app, null, { timeout: 15000 });
+    await p.evaluate(() => { __app.lanjutApp(); __app.go('panduan'); });
+    await p.locator('[data-video=sounding]').click();
+    const penuh = () => p.evaluate(() => { const w = document.querySelector('#sheet-root .pd-layar'); const v = w.querySelector('video').getBoundingClientRect(); const x = w.querySelector('.pd-penuh').getBoundingClientRect(); return { ya: w.matches('.penuh:popover-open'), bawaan: !!document.fullscreenElement, pas: Math.abs(v.width - innerWidth) < 2 && Math.abs(v.height - innerHeight) < 2, x: x.top >= 0 && x.right <= innerWidth && x.bottom <= innerHeight }; });
+    await foto(p, 'video-android');
+    for (const cara of ['tombol', 'kembali']) {
+      await p.locator('.pd-penuh').click();
+      let k = await penuh();
+      pastikan(k.ya && !k.bawaan && k.pas && k.x, `layar penuh tegak: ${JSON.stringify(k)}`);
+      await foto(p, 'video-penuh-tegak');
+      await p.setViewportSize({ width: 844, height: 390 });
+      k = await penuh();
+      pastikan(k.ya && k.pas && k.x, `layar penuh mendatar: ${JSON.stringify(k)}`);
+      await foto(p, 'video-penuh-mendatar');
+      await p.setViewportSize({ width: 390, height: 844 });
+      if (cara === 'tombol') await p.locator('.pd-penuh').click(); else await p.goBack();
+      await p.waitForFunction(() => document.querySelector('#sheet-root .pd-layar') && !document.querySelector('.pd-layar.penuh'));
+      await p.waitForTimeout(400); // langkah riwayat yang tersisa ikut dirapikan
+      pastikan(await p.locator('#sheet-root .pd-layar').count() === 1, `lembar video ikut tertutup lewat ${cara}`);
+    }
+    await p.goBack();
+    await p.waitForFunction(() => !document.querySelector('#sheet-root .pd-layar'));
+  } finally { await hp.close(); }
+});
+
 await uji('Video tutorial di Panduan: tiga video per versi HP dan laptop, bab melompat ke waktunya, berhenti saat ditutup', async () => {
   await pg.locator('#tabbar button[data-tab=panduan]').click();
   await pg.locator('.pd-video [data-video]').first().waitFor();

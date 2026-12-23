@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.6.7', tgl: '2026-12-23', poin: [
+    "Video tutorial di HP Android: layar penuh tidak lagi memunculkan pesan bawaan Chrome, dan kini ada tombol X untuk keluar. Tombol Kembali juga bisa dipakai.",
+  ] },
   { v: '4.6.6', tgl: '2026-12-23', poin: [
     "Ikon SMARTS saat dipasang di laptop dan HP diarahkan ke logo terbaru. Bila ikon lama masih tampil, perbarui atau pasang ulang aplikasinya dari browser.",
   ] },

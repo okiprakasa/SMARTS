@@ -805,6 +805,7 @@ body:has(> .fab) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 92px
 
 @keyframes kedip { 50% { opacity: .25; } }
 button.vz-row { width: 100%; border-width: 0 0 0 3px; font: inherit; text-align: left; color: var(--text); cursor: pointer; }
+:root:not(.min-1024) :is(.vz-row, .vz-trow) { align-items: center; min-height: 44px; } /* mudah diketuk jari; di laptop tetap ringkas */
 
 /* Data Master: empat pilihan, dua baris dua kolom */
 .seg.dua { display: grid; grid-template-columns: 1fr 1fr; }

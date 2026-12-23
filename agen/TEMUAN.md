@@ -32,9 +32,12 @@ Status: `periksa` (belum pasti masalah), `contoh dulu` (gambar rancangannya perl
 | T22 | lainnya | Keluar akun menghapus draft survey tanpa peringatan, dan Hapus Semua Data tidak menghapusnya. | 5 − 1 − 1 = 3 | selesai |
 | T23 | lainnya | Isian minyak bumi, VCF, tinggi acuan, dan air bebas terbawa keliru ke pengukuran berikutnya, dan "12.345" di Draft Survey terbaca 12,345 (tinjauan v3.24.0). Salah angka tanpa peringatan. | 5 − 1 − 1 = 3 | selesai |
 | T24 | tampilan | Peraturan Rujukan dari Setelan tampil tanpa gaya bila Panduan belum dibuka (sejak v3.24.1). | 4 − 1 − 1 = 2 | selesai |
-| T25 | tampilan | Di mode gelap `--warn` dan `--danger` masih memakai warna mode terang: peringatan 2,39 : 1, tombol hapus dan pesan salah 2,90 : 1 (sasaran 4,5 : 1). | 4 − 1 − 1 = 2 | PR |
-| T26 | tampilan | Judul "Kalkulator Draft Survey" dan tombol "Kosongkan" terpotong di HP 360 px; di 320 px juga judul Sounding dan keterangan data contoh. Saat offline, tulisan di lencana koneksi memotong judul sampai layar 412 px. | 3 − 1 − 1 = 1 | PR |
-| T27 | performa | `riwayat.js` (20 KB gzip, bertambah setiap rilis) ikut terunduh di awal walau Riwayat Pembaruan belum dibuka. | 3 − 1 − 1 = 1 | PR |
+| T25 | tampilan | Di mode gelap `--warn` dan `--danger` masih memakai warna mode terang: peringatan 2,39 : 1, tombol hapus dan pesan salah 2,90 : 1 (sasaran 4,5 : 1). | 4 − 1 − 1 = 2 | selesai |
+| T26 | tampilan | Judul "Kalkulator Draft Survey" dan tombol "Kosongkan" terpotong di HP 360 px; di 320 px juga judul Sounding dan keterangan data contoh. Saat offline, tulisan di lencana koneksi memotong judul sampai layar 412 px. | 3 − 1 − 1 = 1 | selesai |
+| T27 | performa | `riwayat.js` (20 KB gzip, bertambah setiap rilis) ikut terunduh di awal walau Riwayat Pembaruan belum dibuka. | 3 − 1 − 1 = 1 | selesai |
+| T28 | tampilan | Di HP, baris yang bisa diketuk pada gambar tangki (bacaan, tinggi meja, V1, V2) hanya setinggi 25 px. "Rincian Perhitungan" dan "Rincian Pembulatan" juga dilaporkan `ukur.mjs`, tetapi area ketuknya sebenarnya 55 px (seluruh kepala kartu). | 3 − 1 − 1 = 1 | PR |
+| T29 | tampilan | Panduan di laptop: Asisten mengambang mulai dari kotak cari, kosong di atas dan bawahnya, dan tombol topiknya terpotong (dari pemilik). | 3 − 1 − 1 = 1 | PR |
+| T30 | tampilan | Setelan › Akun di laptop: kolom kiri 692 px, kanan 392 px (dari pemilik). | 3 − 1 − 1 = 1 | PR |
 
 ## Ditolak
 
@@ -55,3 +58,4 @@ Jangan diajukan lagi tanpa bukti baru.
 | 2026-12-22 | T6 | v3.24.1. app.js 75 menjadi 69 KB, app.css 36 menjadi 27 KB (gzip); sisanya dimuat sesudah layar pertama. Gaya setiap elemen dibandingkan di 37 layar: tidak ada yang berubah. Ke-16 temuan selesai. |
 | 2026-12-22 | tampilan, performa, keamanan, bahasa, lainnya | v3.25.0 (T17–T24). Laporan 600 sounding (CPU ÷4) 847 menjadi 93 ms. Isian Minyak bumi yang terbawa keliru sejak v3.24.0 diperbaiki. |
 | 2026-12-23 | tampilan, performa, keamanan, bahasa, lainnya | v4.4.2 (T25–T27). Kontras peringatan mode gelap 2,39 menjadi 7,92 : 1, unduhan awal 334 menjadi 314 KB. Bahasa: tidak ada teks yang belum diterjemahkan di menu utama. Keamanan: `npm audit` bersih. |
+| 2026-12-23 | tampilan | v4.5.1 (T28–T30), pilihan pemilik. Baris gambar tangki 25 menjadi 44 px di HP; Asisten menjadi panel setinggi layar; kolom Setelan › Akun hampir sama tinggi. |

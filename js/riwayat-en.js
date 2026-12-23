@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.5.1': [
+    "Sounding Calculator on phones: the rows in the tank picture (reading, datum height, V1, V2) are taller and easier to tap.",
+    "Guide on laptops: the SMARTS Assistant is now a fixed, full-height panel on the right, no longer floating mid-page.",
+    "Settings › Account: Account & Sync now sits right below your profile, followed by the BA Report PIN. On laptops the two columns are now balanced.",
+  ],
   '4.5.0': [
     "New in Guide › Quiz: Full cases. There are 11 sounding cases and 11 draft survey cases, each worked step by step from start to finish by typing your own answers. The numbers are new every time you start.",
     "The cases differ: upright, horizontal and ship tanks; tables per cm, fraction, course and ullage tables; free water and petroleum; barges up to Panamax; draft marks outside FP and AP; LCF with a different reference and sign; and a negative constant.",

@@ -1406,6 +1406,32 @@ await uji('Pemantau gulir tidak menumpuk: tombol mengambang dan bilah A–Z teta
   await pg.evaluate(() => { document.querySelector('#ujiAbjad').remove(); return window.__app.go('hitung'); });
 });
 
+await uji('Baris gambar tangki mudah diketuk di HP; Asisten di laptop setinggi layar dan topiknya tidak terpotong', async () => {
+  const semula = pg.viewportSize();
+  await pg.setViewportSize({ width: 360, height: 740 });
+  await pg.waitForFunction(() => innerWidth === 360 && !document.documentElement.classList.contains('min-1024'));
+  await pg.evaluate(() => window.__app.go('hitung'));
+  await pg.locator('button.vz-row').first().waitFor();
+  const pendek = await pg.evaluate(() => [...document.querySelectorAll('button.vz-row, button.vz-trow')].map((e) => Math.round(e.getBoundingClientRect().height)).filter((t) => t < 44));
+  pastikan(!pendek.length, `baris gambar tangki terlalu pendek: ${pendek.join(', ')} px`);
+  await pg.evaluate(() => { window.__app.S.panduanTab = 'panduan'; return window.__app.go('panduan'); });
+  for (const [w, h] of [[1200, 640], [1366, 768], [1728, 962]]) {
+    await pg.setViewportSize({ width: w, height: h });
+    await pg.waitForFunction((x) => innerWidth === x && document.documentElement.classList.contains('min-1200'), w);
+    const k = await pg.evaluate(async () => {
+      const kotak = (s) => document.querySelector(s).getBoundingClientRect();
+      scrollTo({ top: 0, behavior: 'instant' });
+      const a = kotak('.ast'); const awal = { atas: Math.abs(a.top - kotak('#segPanduan').top), bawah: innerHeight - a.bottom, tindih: kotak('.pd-topik').right > a.left };
+      const potong = [...document.querySelectorAll('.ast-chip')].filter((c) => c.getBoundingClientRect().right > a.right).length;
+      scrollTo({ top: 9999, behavior: 'instant' });
+      await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); });
+      return { ...awal, potong, geser: Math.abs(kotak('.ast').top - a.top), form: kotak('#astForm').bottom <= innerHeight, log: kotak('#astLog').height };
+    });
+    pastikan(k.atas <= 2 && k.bawah >= 0 && k.bawah <= 40 && !k.tindih && !k.potong && k.geser <= 2 && k.form && k.log >= 80, `letak Asisten di ${w} px: ${JSON.stringify(k)}`);
+  }
+  await pg.setViewportSize(semula);
+});
+
 await uji('Laptop: menu samping, tabel, panel rincian, dan pintasan keyboard', async () => {
   await pg.setViewportSize({ width: 1366, height: 768 });
   await pg.reload();

@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.5.1', tgl: '2026-12-23', poin: [
+    "Kalkulator Sounding di HP: baris pada gambar tangki (bacaan, tinggi meja, V1, V2) lebih tinggi sehingga mudah diketuk.",
+    "Panduan di laptop: Asisten SMARTS menjadi panel tetap di sisi kanan setinggi layar, tidak lagi mengambang di tengah halaman.",
+    "Setelan › Akun: Akun & Sinkronisasi kini tepat di bawah profil, dan PIN Laporan BA sesudahnya. Di laptop kedua kolomnya jadi seimbang.",
+  ] },
   { v: '4.5.0', tgl: '2026-12-23', poin: [
     "Baru di Panduan › Latihan: Paket lengkap. Ada 11 kasus sounding dan 11 kasus draft survey, masing-masing dikerjakan langkah demi langkah dari awal sampai akhir dengan mengisi jawaban sendiri. Angkanya baru setiap kali dimulai.",
     "Kasusnya berbeda-beda: tangki tegak, tangki rebah, dan tangki kapal; tabel per cm, fraksi, cincin, dan ullage; air bebas dan minyak bumi; tongkang sampai Panamax; angka draft di luar FP dan AP; LCF dengan acuan dan tanda berbeda; serta konstanta minus.",

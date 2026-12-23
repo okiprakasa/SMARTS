@@ -238,13 +238,16 @@
 :root.min-1024:not(.min-1200) .kalk-alat .alat-kecil span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :root.min-1024:not(.min-1200) #subtitle { display: none !important; }
 
-/* Panduan: topik di kiri, Asisten menetap di kanan. Setelan: kartunya dua kolom. Tidak ada ruang kosong di sisi kanan */
+/* Panduan: topik di kiri; Asisten menjadi panel tetap di kanan, dari sejajar pilihan Panduan/Istilah/Latihan sampai dasar jendela.
+   Setelan: kartunya dua kolom yang hampir sama tinggi (urutannya di fitur-setelan.js) */
 :root.min-1200:has(#tabbar:not(.hidden)) {
-  & #isiPanduan:has(> .pd-topik) { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto auto 1fr; gap: 16px; align-items: start; }
-  & #isiPanduan:has(> .pd-topik) > :is(.search, #hasilPanduan, .pd-topik) { grid-column: 1; }
-  & #isiPanduan > #hasilPanduan:empty { margin-bottom: -16px; }
-  & #isiPanduan > .ast { grid-area: 1 / 2 / span 3; position: sticky; top: 84px; margin: 0; }
-  & #isiPanduan .ast-log { max-height: calc(100vh - 330px); }
+  & main:has(> #isiPanduan > .ast) { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: repeat(4, auto) 1fr; column-gap: 20px; align-items: start; }
+  & main:has(> #isiPanduan > .ast) > *, & #isiPanduan:has(> .ast) > * { grid-column: 1; min-width: 0; }
+  & #isiPanduan:has(> .ast) { display: contents; }
+  & #isiPanduan > .ast { grid-area: 1 / 2 / span 5; position: sticky; top: 76px; height: calc(100vh - 108px); margin: 0; display: flex; flex-direction: column; }
+  & #isiPanduan .ast-log { flex: 1; min-height: 0; max-height: none; }
+  & #isiPanduan .ast-saran { flex: none; max-height: 50%; overflow: hidden auto; padding-top: 8px; }
+  & #isiPanduan .ast-chip { min-height: 36px; }
   & .set-grup { columns: 2; column-gap: 16px; }
   & .set-grup > * { break-inside: avoid; }
 }

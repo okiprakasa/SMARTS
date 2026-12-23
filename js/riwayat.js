@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.4.1', tgl: '2026-12-23', poin: [
+    "Pemakaian memori tidak lagi bertambah sedikit demi sedikit setiap kali menu Laporan atau daftar A–Z (Istilah dan Pilih Kantor) dibuka.",
+  ] },
   { v: '4.4.0', tgl: '2026-12-23', poin: [
     "Video tutorial di Panduan sekarang ada versi laptop. Di laptop versi itu langsung tampil, dan Anda bisa memilih HP atau Laptop.",
     "Musik di semua video tutorial diganti dengan yang lebih ceria.",

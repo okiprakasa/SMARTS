@@ -37,6 +37,14 @@ export function htmlAbjad(daftar, nama, baris) {
     <div class="abj-isi">${isi}</div></div>`;
 }
 
+// Satu pemantau gulir untuk semua bilah yang sedang tampil (rel → fungsi penandanya). Bila dipasang per bilah,
+// pemantau dan daftar yang sudah ditutup menumpuk di memori setiap kali daftarnya digambar ulang.
+const tampil = new Map();
+const buangLama = () => { for (const rel of tampil.keys()) if (!rel.isConnected) tampil.delete(rel); };
+const ikutiSemua = () => { buangLama(); for (const ikuti of tampil.values()) ikuti(); };
+document.addEventListener('scroll', ikutiSemua, { capture: true, passive: true });
+addEventListener('resize', ikutiSemua, { passive: true });
+
 /** Pasang setelah htmlAbjad digambar. Panggil ulang setiap kali daftarnya digambar ulang. */
 export function pasangAbjad(wadah) {
   const pita = wadah.querySelector('.abj-pita');
@@ -106,7 +114,6 @@ export function pasangAbjad(wadah) {
   };
   pasAtas();
   const ikuti = () => {
-    if (!rel.isConnected) { document.removeEventListener('scroll', ikuti, true); removeEventListener('resize', ikuti); return; }
     pasAtas();
     if (geser) return;
     const batas = pita.getBoundingClientRect().bottom + 24;
@@ -115,7 +122,7 @@ export function pasangAbjad(wadah) {
     kini = h;
     tandai(h);
   };
-  document.addEventListener('scroll', ikuti, { capture: true, passive: true });
-  addEventListener('resize', ikuti, { passive: true });
-  requestAnimationFrame(ikuti);
+  buangLama();
+  tampil.set(rel, ikuti);
+  requestAnimationFrame(() => { if (rel.isConnected) ikuti(); });
 }

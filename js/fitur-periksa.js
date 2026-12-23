@@ -69,6 +69,7 @@ export function bukaRincianTunda(judul = 'Data Belum Sinkron') {
   });
 }
 
+let siapLama = null;
 /** Hanya bila dialog bawaan browser tidak bisa dibuka. terpasang = aplikasinya sudah ada di perangkat ini. */
 export function bukaPetunjukPasang(terpasang = false) {
   const kepala = (ket) => `<div class="lk-hero"><img src="icons/logo.svg" alt=""><div><b>SMARTS</b><span>${ket}</span></div></div>`;
@@ -95,6 +96,8 @@ export function bukaPetunjukPasang(terpasang = false) {
         btn.textContent = 'Pasang Sekarang';
         btn.onclick = () => { close(); mintaPasang(); };
       };
+      window.removeEventListener('instalsiap', siapLama); // petunjuk yang sudah ditutup tidak ikut menunggu
+      siapLama = siap;
       window.addEventListener('instalsiap', siap, { once: true });
       siap();
     },

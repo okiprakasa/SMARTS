@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.4.1': [
+    "Memory use no longer grows little by little each time the Reports menu or an A–Z list (Terms and Choose Office) is opened.",
+  ],
   '4.4.0': [
     "The video tutorials in the Guide now have a laptop version. It appears by default on a laptop, and you can choose Phone or Laptop.",
     "The music in all video tutorials is replaced with a more cheerful tune.",

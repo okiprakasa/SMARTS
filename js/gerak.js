@@ -71,6 +71,7 @@ export function sinkronKembali() {
 /** kedalaman(): jumlah lapis di atas halaman Hitung. mundur(): tutup satu lapis; false bila tidak bisa ditutup. */
 export function pasangKembali(opsi) {
   atur = opsi;
+  addEventListener('beforeunload', () => clearTimeout(jeda)); // history.go() di tengah muat ulang membatalkan muat ulangnya
   addEventListener('popstate', () => {
     if (menunggu) { clearTimeout(menunggu); menunggu = 0; samakan(); return; }
     while (atur.kedalaman() > diRiwayat()) if (!atur.mundur()) break;

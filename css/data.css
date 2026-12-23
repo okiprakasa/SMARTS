@@ -238,9 +238,11 @@
 #dsPesan .alert { margin: 0 0 10px; }
 .ds-simpan { margin: 0 2px 10px; }
 :root.min-1024 .ds-baca { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; grid-auto-flow: column; }
-:root.min-1024 .ds-tabel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-:root.min-1024 .ds-tabel.dua { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-:root.min-1024 .ds-kurang { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:root.min-1024 .ds-baca .input-unit .input { padding-right: 34px; }
+/* kolom dijajarkan hanya bila angkanya muat, mis. displacement 104850,5 */
+:root.min-1200 .ds-tabel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:root.min-1360 :is(.ds-tabel.dua, .ds-kurang) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+:root.min-1200:not(.min-1360) .ds-tabel.dua { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* ilustrasi draft survey (ilustrasi-draft.js) */
 .k3-laut { fill: #8cc4f5; }

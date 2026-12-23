@@ -1,5 +1,5 @@
 /* Tampilan laptop (lebar 1024px ke atas). HP tidak memakai berkas ini.
-   Lebarnya dibaca dari kelas min-1024/min-1200 (js/lebar.js) agar HP dalam mode "Situs desktop" tetap bertampilan HP.
+   Lebarnya dibaca dari kelas min-1024/min-1200/min-1360 (js/lebar.js) agar HP dalam mode "Situs desktop" tetap bertampilan HP.
    Isi halamannya sama dengan HP; hanya letaknya yang diatur ulang di sini. Daftar berupa tabel: js/fitur-tabel.js. */
 
 :root.min-1024 {
@@ -109,7 +109,8 @@
   & .resultbar .btn:disabled kbd { display: none; }
   & .resultbar kbd { background: rgba(255, 255, 255, .45); border-color: transparent; color: #2c1b00; }
 }
-:root.min-1200:has(#tabbar:not(.hidden)) {
+/* isian sebaris baru muat mulai 1360px; di bawahnya angka seperti 12345 terpotong */
+:root.min-1360:has(#tabbar:not(.hidden)) {
   & .kalk { grid-template-columns: minmax(0, 1fr) 400px; }
   & .r-tangki { display: block; position: absolute; right: 18px; top: 12px; width: 92px; }
   & .r-tangki svg { display: block; width: 100%; }
@@ -120,7 +121,9 @@
 
   /* tinggi dan suhu: satu baris masing-masing */
   & .lap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 10px; }
-  & .lap-kol { display: grid; grid-row: auto; grid-template-columns: 124px repeat(3, minmax(0, 1fr)) 112px; grid-template-rows: none; gap: 10px; align-items: start; }
+  & .lap-kol { display: grid; grid-row: auto; grid-template-columns: 120px repeat(3, minmax(0, 1fr)) 112px; grid-template-rows: none; gap: 10px 8px; align-items: start; }
+  & .lap .input-unit .input { padding-left: 10px; padding-right: 34px; font-size: 19px; } /* 12345,5 muat di layar 1366 */
+  & .lap .input-unit .unit { right: 8px; }
   & .lap-judul { align-self: start; min-height: 42px; margin-top: 24px; padding: 0; border: 0; }
   & .lap-judul > button { margin-left: 0; }
   & .lap .avg-chip.v { min-height: 42px; margin-top: 24px; padding: 3px 10px; background: var(--primary-soft); color: var(--primary); justify-content: center; }

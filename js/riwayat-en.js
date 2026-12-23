@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.1.1': [
+    "Small laptop screens: figures in the Sounding and Draft Survey fields are no longer cut off. Before, a level of 12345 could show only as 123. The calculated results were always correct.",
+  ],
   '4.1.0': [
     "Sounding: the tank drawing is now 3D and can be rotated. The liquid level, datum plate and temperatures follow your entries. Ship tanks have their own drawing too.",
     "Sounding: there is now an example of how to take figures from the calibration table, for both the interpolation and fraction methods, right above the fields.",

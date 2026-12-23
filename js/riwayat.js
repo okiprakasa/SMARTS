@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.1.1', tgl: '2026-12-23', poin: [
+    "Laptop berlayar kecil: angka di kolom Sounding dan Draft Survey tidak lagi terpotong. Sebelumnya, misalnya, tinggi 12345 hanya terlihat 123. Hasil hitungnya sejak awal tetap benar.",
+  ] },
   { v: '4.1.0', tgl: '2026-12-23', poin: [
     "Sounding: gambar tangki kini 3D dan bisa diputar. Tinggi cairan, meja ukur, dan suhunya mengikuti isian Anda. Tangki kapal juga punya gambarnya sendiri.",
     "Sounding: ada contoh cara mengambil angka dari tabel kalibrasi, untuk metode interpolasi dan fraksi, tepat di atas kolom isiannya.",

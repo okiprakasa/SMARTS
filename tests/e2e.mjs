@@ -971,6 +971,35 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   await foto(pg, 'hitung-sounding');
 });
 
+await uji('Angka di kolom Sounding dan Draft Survey tidak terpotong di semua lebar laptop', async () => {
+  const panjang = { 'f-t': '12345,5', 'f-s': '50,5', 'f-v1': '13595150,5', 'f-v2': '13598084,5', 'f-muai': '0,0000348', 'f-density': '0,90465', 'ds-kapal-lightship': '19850,5', 'ds-awal-disp': '104850,5', 'ds-awal-ballast': '36200,5', 'ds-awal-tpc': '148,25' };
+  const potong = [];
+  for (const t of ['hitung', 'draft']) {
+    await pg.evaluate((x) => window.__app.go(x), t);
+    await pg.locator(t === 'draft' ? '#ds-awal-disp' : '#segUkur').waitFor();
+    for (const w of [1024, 1100, 1200, 1280, 1359, 1366, 1440]) {
+      await pg.setViewportSize({ width: w, height: 800 });
+      // kelas min-… dipasang js/lebar.js sesudah peristiwa resize: tunggu dua bingkai agar yang diukur tata letak barunya
+      await pg.waitForFunction((x) => innerWidth === x && document.documentElement.classList.contains('min-1200') === (x >= 1200), w);
+      await pg.evaluate(() => new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); }));
+      const r = await pg.evaluate((p) => {
+        const c = document.createElement('canvas').getContext('2d');
+        const kolom = [...document.querySelectorAll('main .input-unit input')].filter((e) => e.offsetParent);
+        return { n: kolom.length, salah: kolom.filter((e) => {
+          const g = getComputedStyle(e); c.font = `${g.fontWeight} ${g.fontSize} ${g.fontFamily}`;
+          return c.measureText(p[e.id] || p[e.id.split('.')[0]] || '12,345').width > e.clientWidth; // clientWidth isian teks di Chrome sudah tanpa jarak tepi
+        }).map((e) => e.id) };
+      }, panjang);
+      pastikan(r.n >= 10, `kolom isian tidak ditemukan di ${t}`);
+      if (r.salah.length) potong.push(`${t} ${w}: ${r.salah}`);
+    }
+  }
+  await pg.setViewportSize({ width: 390, height: 844 });
+  await pg.evaluate(() => window.__app.go('hitung'));
+  await pg.locator('#segUkur').waitFor();
+  pastikan(!potong.length, `angka terpotong: ${potong.join('; ')}`);
+});
+
 await uji('Draft survey bentuk lama dipecah menjadi dua survei tanpa mengubah laporannya', async () => {
   const h = await pg.evaluate(async () => {
     const { db, loadAll, S } = window.__app; const { jsonDraft } = await import('/js/draft.js');

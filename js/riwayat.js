@@ -5,10 +5,16 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
-  { v: '4.3.1', tgl: '2026-12-23', poin: [
+  { v: '4.4.1', tgl: '2026-12-23', poin: [
     "Mode gelap: tulisan peringatan, pesan salah, dan tombol hapus sekarang jelas terbaca.",
     "Judul halaman dan tombol Kosongkan tidak lagi terpotong di HP, juga saat offline. Tanda koneksi di HP kini berupa ikon saja.",
     "Aplikasi lebih hemat data saat pertama dibuka.",
+  ] },
+  { v: '4.4.0', tgl: '2026-12-23', poin: [
+    "Video tutorial di Panduan sekarang ada versi laptop. Di laptop versi itu langsung tampil, dan Anda bisa memilih HP atau Laptop.",
+    "Musik di semua video tutorial diganti dengan yang lebih ceria.",
+    "Video draft survey menjelaskan cara mengisi letak angka draft.",
+    "Di laptop, hasil pencarian Panduan tampil di kolom kiri, tidak lagi menyisakan ruang kosong, dan petunjuk di Rincian Perhitungan tidak terpotong.",
   ] },
   { v: '4.3.0', tgl: '2026-12-23', poin: [
     "Letak angka draft terhadap FP, tengah kapal, dan AP sekarang langsung tampil di Data Kapal, tidak perlu dibuka dulu. Bila jarak haluan atau buritan kosong, ada pengingatnya.",

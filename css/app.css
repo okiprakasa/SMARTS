@@ -1720,7 +1720,7 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 .detail tr.kosong td { padding: 4px 2px 8px; border: 0; text-align: left; font-size: 14px; font-weight: 400; color: var(--muted); }
 .terkait-judul { margin: 14px 0 6px; font-size: 14px; }
 
-#detail td:last-child { width: 1%; padding-left: 10px; white-space: nowrap; }
+#detail tr:not(.kosong) td:last-child { width: 1%; padding-left: 10px; white-space: nowrap; }
 /* layar sempit: volume tabel 7 digit tetap terlihat utuh */
 :root.maks-350 :is(#f-v1, #f-v2, #f-vFraksi) { padding-left: 9px; padding-right: 24px; font-size: 16px; }
 :root.maks-350 :is(#wrapV1, #wrapV2, #wrapVf, .field):has(> .input-unit > :is(#f-v1, #f-v2, #f-vFraksi)) .unit { right: 8px; }

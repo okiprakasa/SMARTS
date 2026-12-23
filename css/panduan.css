@@ -203,7 +203,10 @@
 
 /* Video tutorial: digeser mendatar di HP, berjajar tiga di laptop */
 .pd-video { margin-bottom: 14px; }
-.pd-video h3 { margin: 2px 2px 8px; font-size: 16px; font-weight: 700; }
+.pd-video-kop { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 8px; }
+.pd-video h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.pd-video-kop .seg { flex: 0 0 auto; margin: 0; }
+.pd-video-kop .seg button { min-width: 72px; }
 .pd-video-baris { display: flex; gap: 10px; margin: 0 -16px; padding: 0 16px 4px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 16px; scrollbar-width: none; }
 .pd-video-baris::-webkit-scrollbar { display: none; }
 .pd-video-baris > button { flex: 0 0 min(224px, 62%); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; padding: 0 0 10px; border: 0; border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); color: var(--text); font: inherit; text-align: left; cursor: pointer; overflow: hidden; scroll-snap-align: start; }

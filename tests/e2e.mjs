@@ -636,12 +636,15 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   await lembar(pg).locator('[data-close]').first().click();
 });
 
-await uji('Video tutorial di Panduan: tiga video, bab melompat ke waktunya, berhenti saat ditutup', async () => {
+await uji('Video tutorial di Panduan: tiga video per versi HP dan laptop, bab melompat ke waktunya, berhenti saat ditutup', async () => {
   await pg.locator('#tabbar button[data-tab=panduan]').click();
   await pg.locator('.pd-video [data-video]').first().waitFor();
-  pastikan(await pg.locator('.pd-video [data-video]').count() === 3, 'jumlah video bukan tiga');
+  const tampil = () => pg.locator('.pd-video [data-video]').evaluateAll((l) => l.map((b) => b.dataset.video).join());
+  pastikan(await tampil() === (await pg.evaluate(() => document.documentElement.classList.contains('min-1024')) ? 'umum-web,sounding-web,draft-web' : 'umum,sounding,draft'), 'versi video tidak mengikuti perangkat');
   const daftar = await pg.evaluate(() => import('/js/video.js').then((m) => m.VIDEO.map(({ id, dtk, bab }) => ({ id, dtk, bab }))));
+  pastikan(daftar.length === 6, 'jumlah video bukan enam');
   for (const v of daftar) {
+    await pg.locator(`.pd-video [data-versi=${v.id.endsWith('-web') ? 'laptop' : 'hp'}]`).click();
     pastikan(await pg.evaluate((id) => { const i = document.querySelector(`[data-video=${id}] img`); i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }, v.id), `sampul ${v.id} tidak tampil`);
     await pg.locator(`[data-video=${v.id}]`).click();
     const durasi = await lembar(pg).locator('video').evaluate((el) => new Promise((ok) => { if (el.readyState) ok(el.duration); else { el.onloadedmetadata = () => ok(el.duration); el.onerror = () => ok(0); } }));

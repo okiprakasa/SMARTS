@@ -5,10 +5,28 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
-  { v: '4.4.4', tgl: '2026-12-23', poin: [
+  { v: '4.5.1', tgl: '2026-12-23', poin: [
     "Kalkulator Sounding di HP: baris pada gambar tangki (bacaan, tinggi meja, V1, V2) lebih tinggi sehingga mudah diketuk.",
-    "Panduan di laptop: Asisten SMARTS menjadi panel tetap di sisi kanan setinggi layar, dan semua pilihan topiknya terlihat.",
+    "Panduan di laptop: Asisten SMARTS menjadi panel tetap di sisi kanan setinggi layar, tidak lagi mengambang di tengah halaman.",
     "Setelan › Akun: Akun & Sinkronisasi kini tepat di bawah profil, dan PIN Laporan BA sesudahnya. Di laptop kedua kolomnya jadi seimbang.",
+  ] },
+  { v: '4.5.0', tgl: '2026-12-23', poin: [
+    "Baru di Panduan › Latihan: Paket lengkap. Ada 11 kasus sounding dan 11 kasus draft survey, masing-masing dikerjakan langkah demi langkah dari awal sampai akhir dengan mengisi jawaban sendiri. Angkanya baru setiap kali dimulai.",
+    "Kasusnya berbeda-beda: tangki tegak, tangki rebah, dan tangki kapal; tabel per cm, fraksi, cincin, dan ullage; air bebas dan minyak bumi; tongkang sampai Panamax; angka draft di luar FP dan AP; LCF dengan acuan dan tanda berbeda; serta konstanta minus.",
+    "Ada dua cara mengerjakan. Belajar memberi petunjuk, dua kali kesempatan, dan pembahasan di setiap bagian. Ujian tanpa petunjuk, dengan waktu berjalan, dan dinilai di akhir. Yang belum selesai bisa dilanjutkan nanti di perangkat yang sama.",
+  ] },
+  { v: '4.4.7', tgl: '2026-12-23', poin: [
+    "Kebijakan Privasi dan cara menghapus akun sekarang punya halaman web sendiri yang bisa dibuka tanpa masuk akun. Tautannya ada di Setelan › Info, paling bawah.",
+  ] },
+  { v: '4.4.6', tgl: '2026-12-23', poin: [
+    "Memuat ulang aplikasi tepat setelah menutup pop-up tidak lagi batal.",
+  ] },
+  { v: '4.4.5', tgl: '2026-12-23', poin: [
+    "Panduan di HP: ketiga video tutorial sekarang tersusun ke bawah dan langsung terlihat semua, tidak perlu digeser ke samping.",
+    "Asisten SMARTS: saran pertanyaan tidak lagi terpotong. Ketuk Topik lainnya untuk melihat saran selebihnya.",
+  ] },
+  { v: '4.4.4', tgl: '2026-12-23', poin: [
+    "Angka di bulatan kuning, misalnya di Kalkulator Draft Survey, sekarang tepat di tengah.",
   ] },
   { v: '4.4.3', tgl: '2026-12-23', poin: [
     "Data Master di HP: keenam jenis data, termasuk Jenis Barang, sekarang langsung terlihat dalam dua baris. Tidak perlu digeser ke samping lagi.",

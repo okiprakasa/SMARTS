@@ -321,6 +321,7 @@ await uji('aturan server lama: draft survey tetap di perangkat, sounding tetap t
   await lembar(a).getByText('draft survey hanya tersimpan di perangkat ini').waitFor();
   await lembar(a).locator('[data-close], [data-batal]').first().click();
   await pasangAturan(aturan);
+  await a.waitForTimeout(60); // muat ulang sebelum riwayat sempat disamakan (120 ms, gerak.js): dulu muat ulangnya batal
   await a.reload();
   await sampai(async () => JSON.stringify(await isiKoleksi(`users/${uid}/draft`)).includes('MV Uji Sinkron'), 'draft tidak terkirim setelah aturan dipasang');
 });

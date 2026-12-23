@@ -58,4 +58,4 @@ Jangan diajukan lagi tanpa bukti baru.
 | 2026-12-22 | T6 | v3.24.1. app.js 75 menjadi 69 KB, app.css 36 menjadi 27 KB (gzip); sisanya dimuat sesudah layar pertama. Gaya setiap elemen dibandingkan di 37 layar: tidak ada yang berubah. Ke-16 temuan selesai. |
 | 2026-12-22 | tampilan, performa, keamanan, bahasa, lainnya | v3.25.0 (T17–T24). Laporan 600 sounding (CPU ÷4) 847 menjadi 93 ms. Isian Minyak bumi yang terbawa keliru sejak v3.24.0 diperbaiki. |
 | 2026-12-23 | tampilan, performa, keamanan, bahasa, lainnya | v4.4.2 (T25–T27). Kontras peringatan mode gelap 2,39 menjadi 7,92 : 1, unduhan awal 334 menjadi 314 KB. Bahasa: tidak ada teks yang belum diterjemahkan di menu utama. Keamanan: `npm audit` bersih. |
-| 2026-12-23 | tampilan | v4.4.4 (T28–T30), pilihan pemilik. Baris gambar tangki 25 menjadi 44 px di HP; Asisten menjadi panel setinggi layar; kolom Setelan › Akun hampir sama tinggi. |
+| 2026-12-23 | tampilan | v4.5.1 (T28–T30), pilihan pemilik. Baris gambar tangki 25 menjadi 44 px di HP; Asisten menjadi panel setinggi layar; kolom Setelan › Akun hampir sama tinggi. |

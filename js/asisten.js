@@ -41,6 +41,8 @@ const KB = [
     a: '<b>Sounding</b> adalah pengukuran tinggi cairan di tangki timbun dengan sounding tape (pita ukur) yang diturunkan dari gauge hatch (lubang ukur) di atap sampai ke meja ukur. Tinggi itu diubah menjadi volume memakai <b>tabel kalibrasi</b>, dikoreksi suhu, lalu dikali <b>density</b> untuk mendapat berat (MT/KGM).' },
   { t: 'Latihan dengan data contoh', k: ['contoh data', 'data contoh', 'isi contoh', 'latihan', 'belajar', 'coba coba', 'pemula', 'pertama kali', 'petugas baru', 'mode latihan'], s: 'pakai',
     a: 'Di menu <b>Sounding</b> atau <b>Draft Survey</b>, ketuk <b>Contoh</b>. Semua kolom terisi dan hasilnya langsung tampil. Data latihan <b>tidak bisa disimpan</b>, jadi tidak tercampur dengan data asli. Ketuk <b>Selesai</b> untuk kembali; isian Anda sebelumnya dipulihkan.' },
+  { t: 'Latihan soal untuk ujian', k: ['ujian', 'sertifikasi', 'latihan soal', 'soal', 'kuis', 'paket lengkap', 'simulasi ujian', 'latihan ujian', 'latihan draft survey', 'latihan sounding'], s: 'pakai',
+    a: 'Buka <b>Panduan</b> › <b>Latihan</b>, lalu pilih <b>Paket Sounding</b> atau <b>Paket Draft Survey</b>. Tiap paket berisi 11 kasus yang dikerjakan dari awal sampai akhir, misalnya tangki berbeda, letak angka draft berbeda, atau konstanta minus. Angkanya baru setiap kali dimulai. Mode <b>Belajar</b> memberi petunjuk dan pembahasan di setiap bagian. Mode <b>Ujian</b> tanpa petunjuk dan dinilai di akhir. Soalnya buatan SMARTS, bukan soal resmi ujian sertifikasi.' },
   { t: 'Melihat contoh laporan', k: ['contoh laporan', 'contoh ba', 'contoh pdf', 'laporan contoh', 'dummy', 'bentuk laporan', 'hasil laporan'],
     a: 'Buka <b>Panduan</b>, lalu ketuk <b>Contoh Laporan Jadi</b>. Ada Laporan Hitung tangki darat dan tangki kapal, metode interpolasi dan fraksi, Laporan BA, serta Laporan Draft Survey. Semuanya data fiktif dan PDF-nya bertanda CONTOH. Khusus akun Pegawai.' },
   { t: 'Daftar periksa lapangan', k: ['daftar periksa', 'checklist', 'ceklis', 'persiapan', 'peralatan', 'alat yang dibawa', 'sebelum sounding'], s: 'lapangan',
@@ -171,6 +173,7 @@ const KATA = [
   ['Apakah SMARTS aplikasi resmi?', 'official,official app,djbc,who made,developer', '官方,官方应用,谁开发'],
   ['Apa itu sounding?', 'sounding,gauging,gauge tape,dip', '检尺,量油尺,液位测量'],
   ['Latihan dengan data contoh', 'practice,sample data,example,beginner,first time,training', '练习,示例,新手,第一次'],
+  ['Latihan soal untuk ujian', 'exam,certification,quiz,practice questions,test,full cases', '考试,认证,题目,测验,案例'],
   ['Daftar periksa lapangan', 'checklist,preparation,equipment,tools,before sounding', '清单,准备,工具'],
   ['Titik ribuan saat mengetik angka', 'thousands separator,typing numbers,comma,dot', '千位,分隔符,小数点,逗号'],
   ['Simplo, duplo, triplo itu apa?', 'simplo,duplo,triplo,three times,average', '三次,平均'],
@@ -275,6 +278,8 @@ function dekat(tanya) {
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const chip = (i) => `<button type="button" class="ast-chip" data-q="${i}">${esc(KB[i].t)}</button>`;
+/** Tiga saran pertama; sisanya dibuka lewat tombol, bukan digeser ke samping (dulu saran yang tersembunyi tidak ketahuan). */
+const isiSaran = (l) => l.slice(0, 3).map(chip).join('') + (l.length > 3 ? `<button type="button" class="ast-chip ast-lain" data-lain="${l.slice(3)}">Topik lainnya</button>` : '');
 
 export function htmlAsisten() {
   return `<section class="card ast" id="asisten">
@@ -286,7 +291,7 @@ export function htmlAsisten() {
     <div class="ast-log" id="astLog" aria-live="polite">
       <div class="ast-msg bot">Halo! Ketik pertanyaan Anda, misalnya <i>"cara pakai aplikasi"</i> atau <i>"QR verifikasi"</i>, atau pilih topik di bawah.</div>
     </div>
-    <div class="ast-saran" id="astSaran">${SARAN_AWAL.map(chip).join('')}</div>
+    <div class="ast-saran" id="astSaran">${isiSaran(SARAN_AWAL)}</div>
     <form class="ast-form" id="astForm" autocomplete="off">
       <input class="input" id="astIn" placeholder="Tulis pertanyaan…" enterkeyhint="send" aria-label="Pertanyaan untuk asisten">
       <button class="btn" type="submit" aria-label="Kirim"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -306,8 +311,7 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
   hapus.addEventListener('click', () => {
     putaran++;
     log.innerHTML = awal;
-    saran.innerHTML = SARAN_AWAL.map(chip).join('');
-    saran.scrollLeft = 0;
+    saran.innerHTML = isiSaran(SARAN_AWAL);
     inp.value = '';
     hapus.hidden = true;
   });
@@ -342,8 +346,7 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
           tambah('bot', topik.length ? 'Saya belum menemukan jawaban yang pas. Mungkin salah satu topik di bawah ini yang Anda maksud?'
             : 'Maaf, saya belum menemukan jawabannya. Coba kata lain (mis. <i>density</i>, <i>nomor BA</i>, <i>offline</i>), pilih topik di bawah, atau baca bagian Panduan.');
         }
-        saran.innerHTML = (topik.length ? topik : SARAN_AWAL).map(chip).join('');
-        saran.scrollLeft = 0;
+        saran.innerHTML = isiSaran(topik.length ? topik : SARAN_AWAL);
         kePertanyaan(tanya);
         return;
       }
@@ -351,7 +354,7 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
       tambah('bot', `<b>${esc(e.t)}</b><br><span>${e.a}</span>${e.s ? `<br><a href="#pd-${e.s}" class="ast-link" data-buka="${e.s}">Baca selengkapnya di Panduan ›</a>` : ''}`);
       kePertanyaan(tanya);
       const lain = hasil.slice(1, 4).map((x) => KBN.indexOf(x.e));
-      saran.innerHTML = (lain.length ? lain : SARAN_AWAL.filter((i) => KBN[i] !== e).slice(0, 3)).map(chip).join('');
+      saran.innerHTML = isiSaran(lain.length ? lain : SARAN_AWAL.filter((i) => KBN[i] !== e));
     }, 380);
   };
   form.addEventListener('submit', (ev) => {
@@ -362,6 +365,13 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
     jawab(t);
   });
   saran.addEventListener('click', (ev) => {
+    const lagi = ev.target.closest('[data-lain]');
+    if (lagi) {
+      const n = saran.children.length - 1;
+      lagi.outerHTML = lagi.dataset.lain.split(',').map(chip).join('');
+      saran.children[n].focus({ preventScroll: true });
+      return;
+    }
     const b = ev.target.closest('[data-q]');
     if (b) jawab(KB[+b.dataset.q].t, +b.dataset.q);
   });

@@ -555,6 +555,28 @@ await uji('Ekspor Excel: hanya data dan tanggal yang dipilih', async () => {
   await lembar(pg).locator('[data-close]').first().click();
 });
 
+await uji('Panduan: semua video dan saran Asisten terlihat tanpa digeser, sisanya lewat Topik lainnya', async () => {
+  const semula = pg.viewportSize();
+  await pg.evaluate(() => window.__app.go('panduan'));
+  await pg.locator('#astSaran [data-lain]').waitFor();
+  const periksa = async (width) => {
+    await pg.setViewportSize({ width, height: 800 });
+    await pg.waitForFunction(() => !document.getAnimations().some((x) => x.effect.target?.contains(document.querySelector('.pd-video')))); // layar selesai bergeser masuk
+    const luar = await pg.evaluate(() => ['.pd-video-baris', '#astSaran'].flatMap((s) => {
+      const w = document.querySelector(s); const k = w.getBoundingClientRect();
+      return [...w.children].filter((b) => { const q = b.getBoundingClientRect(); return q.left < k.left - 1 || q.right > k.right + 1 || q.right > innerWidth || b.scrollWidth > b.clientWidth; }).map((b) => b.innerText);
+    }));
+    pastikan(!luar.length, `lebar ${width}, terpotong: ${luar.join('; ')}`);
+  };
+  for (const w of [320, 360, 390, 600, 768, 1366]) await periksa(w);
+  await pg.setViewportSize({ width: 320, height: 800 });
+  await pg.locator('#astSaran [data-lain]').click();
+  pastikan(await pg.locator('#astSaran [data-q]').count() === 7 && !(await pg.locator('#astSaran [data-lain]').count()), 'saran lain tidak terbuka');
+  await periksa(320);
+  await pg.setViewportSize(semula);
+  await pg.evaluate(() => window.__app.go('hitung'));
+});
+
 await uji('Asisten: percakapan digulir di kotaknya, pertanyaan lama tetap ada, halaman tetap bisa digulir', async () => {
   await pg.locator('#tabbar button[data-tab=panduan]').click();
   for (const t of ['cara pakai aplikasi', 'cadangan data', 'nomor BA', 'akun umum']) {
@@ -571,6 +593,88 @@ await uji('Asisten: percakapan digulir di kotaknya, pertanyaan lama tetap ada, h
   const y = await pg.evaluate(() => scrollY);
   for (let i = 0; i < 14; i++) { await pg.mouse.wheel(0, -500); await pg.waitForTimeout(120); }
   pastikan(await pg.evaluate(() => scrollY) < y, 'halaman tersangkut di kotak Asisten');
+});
+
+await uji('Paket lengkap: Belajar dengan pembahasan, lanjut setelah pindah menu, dan Ujian dinilai di akhir', async () => {
+  const kirim = () => pg.locator('#pkForm button[type=submit]').evaluate((b) => b.click());
+  /** Kunci bagian yang sedang tampil, dihitung dari sesi yang tersimpan. */
+  const kunci = (id, mode) => pg.evaluate(async ([k, m]) => {
+    const { buatPaket } = await import('/js/paket-soal.js');
+    const s = JSON.parse(localStorage.getItem('latihanPaket'))[`${k}-${m}`]; const p = buatPaket(k, s.benih);
+    return p.tahap[s.i].isi.filter((f) => !f.diam).map((f) => ({ id: f.id, jenis: f.jenis, n: f.langkah?.length, v: f.jenis === 'angka' ? p.v[f.id].toFixed(f.des).replace('.', ',') : f.benar }));
+  }, [id, mode]);
+  const isi = async (l) => {
+    for (const f of l) {
+      if (f.jenis === 'angka') await pg.fill(`#pkt-${f.id}`, f.v);
+      else if (f.jenis === 'pilih') await pg.locator(`[data-f="${f.id}"] [data-p="${f.v}"]`).click();
+      else for (let i = 0; i < f.n; i++) await pg.locator(`[data-f="${f.id}"] [data-u="${i}"]`).click();
+    }
+  };
+  const bagian = async () => +/\d+/.exec(await pg.locator('.pkt .lat-no').innerText())[0];
+  await pg.locator('#tabbar button[data-tab=panduan]').click();
+  await pg.locator('#segPanduan [data-t=latihan]').click();
+  await pg.locator('[data-paket=sounding]').click();
+  pastikan(await pg.locator('[data-kasus]').count() === 11, 'bukan 11 kasus sounding');
+  await foto(pg, 'paket-daftar', true);
+  await pg.locator('[data-kasus=sdasar]').click();
+  await kirim(); // belum diisi: diberi tahu, tidak dinilai
+  await pg.getByText('Isi semuanya dulu, lalu periksa.').waitFor();
+  await pg.locator('[data-f] [data-u="0"]').click();
+  await pg.locator('[data-f] [data-u="0"]').click(); // ketuk lagi: batal
+  pastikan(await pg.locator('[data-ulang]').isHidden(), 'Ulangi urutan tampil padahal belum ada yang dipilih');
+  await pg.locator('#pkForm').dispatchEvent('change');
+  await isi(await kunci('sdasar', 'belajar'));
+  await kirim();
+  await pg.getByText('Semuanya benar.').waitFor();
+  await kirim();
+  pastikan(await bagian() === 2, 'tidak lanjut ke bagian 2');
+  // salah dua kali: petunjuk, lalu jawaban dan pembahasan
+  const [pita] = await kunci('sdasar', 'belajar');
+  await pg.fill(`#pkt-${pita.id}`, '1');
+  await kirim();
+  await pg.locator('.pkt .lat-petunjuk').waitFor();
+  await kirim();
+  await pg.locator('.pkt-kunci').waitFor();
+  pastikan((await pg.locator('.pkt-kunci').innerText()).replace(/\D/g, '') === pita.v, 'jawaban yang ditampilkan keliru');
+  await foto(pg, 'paket-pembahasan', true);
+  await kirim();
+  // pindah menu lalu kembali: tetap di bagian yang sama; setelah dimuat ulang, dilanjutkan dari daftar kasus
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+  await pg.locator('#tabbar button[data-tab=panduan]').click();
+  await pg.locator('.pkt .lat-no').waitFor();
+  pastikan(await bagian() === 3, 'tidak kembali ke bagian yang sama');
+  await pg.locator('#pkDaftar').click();
+  await pg.locator('[data-kasus=sdasar] .jalan', { hasText: 'Bagian 3' }).waitFor();
+  // Ujian: satu kasus draft survey dari awal sampai akhir
+  await pg.locator('#pkMenu').click();
+  await pg.locator('[data-paket=draft]').click();
+  await pg.locator('#pkMode [data-m=ujian]').click();
+  await pg.locator('[data-kasus=dap]').click();
+  pastikan(await pg.locator('#pkPetunjuk').count() === 0, 'petunjuk ada di mode Ujian');
+  await pg.waitForFunction(() => document.querySelector('.pkt-jam').textContent !== '0:00');
+  const n = await pg.locator('.pkt .lat-titik button').count();
+  for (let i = 1; i <= n; i++) {
+    await pg.locator('#pkForm').dispatchEvent('change');
+    if (i !== 3) await isi(await kunci('dap', 'ujian'));
+    pastikan(await pg.locator('.pkt-isian.ok, .pkt-isian.no').count() === 0, 'jawaban sudah dinilai sebelum dikumpulkan');
+    const potong = await pg.evaluate(() => [...document.querySelectorAll('.pkt .tabel-geser, .pkt .input')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className));
+    pastikan(!potong.length, `terpotong di bagian ${i}: ${potong}`);
+    if (i === 7) await foto(pg, 'paket-ujian', true);
+    await kirim();
+  }
+  await pg.getByText('Masih ada 3 isian kosong').waitFor();
+  await kirim();
+  await pg.locator('.lat-cincin').waitFor();
+  await foto(pg, 'paket-hasil', true);
+  pastikan(await pg.locator('.pkt-ulas').count() === 1, 'hanya satu bagian yang perlu dipelajari lagi');
+  const nilai = +(await pg.locator('.lat-cincin').innerText());
+  pastikan(nilai > 85 && nilai < 100, `nilai ujian ${nilai}`);
+  pastikan(await pg.evaluate(() => Number(localStorage.getItem('latihanTerbaik-dap'))) === nilai, 'nilai terbaik tidak tersimpan');
+  await pg.locator('#pkDaftar').click();
+  await pg.locator('[data-kasus=dap] .lat-terbaik').waitFor();
+  await pg.locator('#pkMenu').click();
+  await pg.locator('#menuPaket').waitFor();
+  await pg.locator('#segPanduan [data-t=panduan]').click();
 });
 
 await uji('Peraturan Rujukan: kotak cari', async () => {
@@ -619,6 +723,16 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   await pg.locator('.legal .acc summary').first().click();
   if (process.env.SIMPAN_LAYAR) await pg.locator('.legal').scrollIntoViewIfNeeded();
   await foto(pg, 'legal', true);
+  // versi web Kebijakan Privasi terbuka di atas aplikasi, dan tombolnya maupun Kembali HP kembali ke Setelan
+  for (const tutup of [() => pg.frameLocator('.lihat-lapis iframe').locator('.tb-kembali').click(), () => pg.goBack()]) {
+    await pg.locator('.legal a[href="privasi.html"]').click();
+    await pg.frameLocator('.lihat-lapis iframe').locator('#isiPrivasi li').first().waitFor();
+    await pg.frameLocator('.lihat-lapis iframe').locator('.tb-kembali').waitFor();
+    await foto(pg, 'privasi-dalam');
+    await tutup();
+    await pg.locator('.lihat-lapis').waitFor({ state: 'detached' });
+    pastikan(await pg.locator('.legal a[href="privasi.html"]').isVisible(), 'tidak kembali ke Setelan › Info');
+  }
   const minta = []; const catat = (q) => minta.push(new URL(q.url()).pathname);
   pg.on('request', catat);
   await pg.evaluate(() => import('/js/app.js').then((m) => m.bukaRiwayat()));
@@ -775,6 +889,14 @@ await uji('Terbaca: warna peringatan di mode terang dan gelap, judul dan tombol 
     await pg.setViewportSize(semula[0]);
     await pg.evaluate((t) => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }, semula[1]);
   }
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+});
+
+await uji('Bulatan kuning bernomor: angkanya tepat di tengah', async () => {
+  await pg.locator('#tabbar button[data-tab=draft]').click();
+  await pg.locator('#ds-kapal-lbp').waitFor();
+  const [n, geser] = await pg.evaluate(() => { const b = [...document.querySelectorAll('.il-no')].filter((e) => e.checkVisibility()); return [b.length, b.map((e) => { const r = document.createRange(); r.selectNodeContents(e); const [t, k] = [r.getBoundingClientRect(), e.getBoundingClientRect()]; return Math.hypot((t.left + t.right - k.left - k.right) / 2, (t.top + t.bottom - k.top - k.bottom) / 2); }).filter((x) => x > 0.75)]; });
+  pastikan(n > 0 && !geser.length, `${geser.length} dari ${n} angka tidak di tengah: ${geser.map((x) => x.toFixed(1))}`);
   await pg.locator('#tabbar button[data-tab=hitung]').click();
 });
 
@@ -1379,6 +1501,37 @@ await uji('Cek Kode: rincian pembulatan dan catatan bukan pengesahan', async () 
   await p2.goto(`${DASAR}/lihat.html?v=CONTOH`);
   await p2.getByText('Ini dokumen contoh').waitFor();
   pastikan(!p2.galat.length, p2.galat.join('; '));
+  await ctx.close();
+});
+
+await uji('Halaman privasi: terbuka tanpa akun, isinya sama dengan aplikasi, dan semua teksnya diterjemahkan', async () => {
+  const { ctx, pg: p } = await halaman();
+  const luar = [];
+  p.on('request', (q) => { if (!q.url().startsWith(DASAR) && !q.url().startsWith('data:')) luar.push(q.url()); });
+  await p.goto(`${DASAR}/privasi.html#hapus-akun`);
+  await p.locator('#isiPrivasi li').first().waitFor();
+  const { jumlah, email } = await p.evaluate(() => import('/js/kebijakan.js').then((m) => ({ jumlah: m.PRIVASI.length, email: m.EMAIL_PENGEMBANG })));
+  pastikan(await p.locator('#isiPrivasi li').count() === jumlah, 'isi kebijakan tidak lengkap');
+  pastikan(await p.locator(`#hapus-akun a[href^="mailto:${email}?"]`).innerText() === email, 'email kontak berbeda dengan kebijakan.js');
+  pastikan((await p.locator('#hapus-akun h2').innerText()) === 'Cara menghapus akun SMARTS', 'bagian hapus akun tidak ada');
+  await foto(p, 'privasi', true);
+  // teks (atau paragraf bertag) yang tidak ada di kamus tetap berbahasa Indonesia
+  const teks = () => p.evaluate(() => [document.title, ...[...document.querySelectorAll('h1, h2, h3, p, li, a.btn')].filter((e) => !e.querySelector('[data-tetap], svg')).map((e) => e.innerText.trim())].filter(Boolean));
+  const id = await teks();
+  for (const b of ['en', 'zh']) {
+    await p.evaluate((x) => import('/js/bahasa.js').then((m) => m.setBahasa(x)), b);
+    const kini = await teks();
+    const sama = id.filter((t, i) => t === kini[i]);
+    pastikan(kini.length === id.length && !sama.length, `belum diterjemahkan (${b}): ${sama}`);
+    await foto(p, `privasi-${b}`, true);
+  }
+  for (const w of [340, 1280]) {
+    await p.setViewportSize({ width: w, height: 800 });
+    pastikan(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `halaman melebar di ${w} px`);
+    await foto(p, `privasi-${w}`);
+  }
+  pastikan(!luar.length, `menghubungi server lain: ${luar}`);
+  pastikan(!p.galat.length, p.galat.join('; '));
   await ctx.close();
 });
 

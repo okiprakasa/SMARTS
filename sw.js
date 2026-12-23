@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v4.4.4';
+const VERSION = 'v4.5.1';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -40,6 +40,8 @@ const ASSETS = [
   './js/riwayat-zh.js',
   './js/abjad.js',
   './js/latihan.js',
+  './js/paket.js',
+  './js/paket-soal.js',
   './js/permainan.js',
   './js/soal.js',
   './js/peraturan.js',
@@ -80,6 +82,8 @@ const ASSETS = [
   './js/tautan.js',
   './js/lihat.js',
   './lihat.html',
+  './js/privasi.js',
+  './privasi.html',
   './img/video-umum.jpg',
   './img/video-sounding.jpg',
   './img/video-draft.jpg',
@@ -194,7 +198,7 @@ self.addEventListener('sync', (e) => { if (e.tag === 'tunda-online') e.waitUntil
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   e.waitUntil((async () => {
-    const c = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((x) => !x.url.includes('lihat.html'));
+    const c = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((x) => !/(lihat|privasi)\.html/.test(x.url));
     if (c) await c.focus(); else await self.clients.openWindow('./');
   })());
 });

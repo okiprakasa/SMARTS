@@ -1,4 +1,5 @@
 // Tampilan Panduan › Latihan: Campuran & Pengetahuan (pilihan ganda) dan Hitungan (jawaban diketik, pembahasan per langkah).
+// Paket Lengkap (satu kasus dari awal sampai akhir) ada di paket.js.
 // Soal pengetahuan ada di soal.js. Angka soal hitungan dibuat acak di sini dan rumusnya sama dengan Kalkulator (calc.js).
 import { esc, fmt, round, parseNum, isNum } from './util.js';
 import { hitung } from './calc.js';
@@ -8,6 +9,7 @@ import { SOAL } from './soal.js';
 import { bhs } from './latihan-bahasa.js';
 import { bahasa } from './bahasa.js';
 import { PERMAINAN, mainkan, skorMain } from './permainan.js';
+import { bukaPaket, htmlMenuPaket, paketTerbuka } from './paket.js';
 
 const acak = (n) => Math.floor(Math.random() * n);
 const antara = (a, b) => a + acak(b - a + 1);
@@ -245,10 +247,12 @@ export function pasangLatihan(el) {
     el.innerHTML = `<p class="small muted pd-antar">${JUMLAH_SOAL} soal acak setiap kali mulai. Pembahasan muncul setelah setiap jawaban.</p>
       <div class="lat-mode">${MODE.map(([k, n, ket, ik]) => `<button type="button" class="card m-${k}" data-mode="${k}"><span class="ik"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ik}</svg></span>
         <span class="lat-mode-isi"><b>${n}</b><span class="small muted">${ket}</span></span>${bacaSkor(k) ? `<span class="lat-terbaik"><small>Terbaik</small><b>${bacaSkor(k)}</b></span>` : ''}</button>`).join('')}</div>
+      ${htmlMenuPaket()}
       <h3 class="mn-judul">Permainan singkat</h3>
       <div class="mn-menu" data-tetap>${PERMAINAN.map(([k, n, ket, ik]) => `<button type="button" class="card m-main" data-main="${k}"><span class="ik"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ik}</svg></span><b>${n[bhsKe()]}</b><span class="small muted">${ket[bhsKe()]}</span>${skorMain(k) ? `<em>${skorMain(k)}</em>` : ''}</button>`).join('')}</div>
       <a class="card pd-link" href="${SITUS_CPO}#latihan" target="_blank" rel="noopener">${panahKeluar}<span><b>Latihan lanjutan</b><br><span class="small muted">Soal klasifikasi dan proses di situs Peta Produk Sawit (perlu internet)</span></span></a>`;
     el.querySelector('.lat-mode').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b) mulai(b.dataset.mode); };
+    el.querySelector('#menuPaket').onclick = (e) => { const b = e.target.closest('[data-paket]'); if (b) { bukaPaket(el, b.dataset.paket, awal); window.scrollTo({ top: 0 }); } };
     el.querySelector('.mn-menu').onclick = (e) => {
       const b = e.target.closest('[data-main]');
       if (b) { mainkan(el, b.dataset.main, () => { awal(); window.scrollTo({ top: 0 }); }); window.scrollTo({ top: 0 }); }
@@ -317,5 +321,5 @@ export function pasangLatihan(el) {
     el.querySelector('#latMulai').onclick = () => mulai(mode);
     el.querySelector('#latGanti').onclick = () => { sesi = null; gambar(); window.scrollTo({ top: 0 }); };
   };
-  gambar();
+  if (paketTerbuka()) bukaPaket(el, null, awal); else gambar();
 }

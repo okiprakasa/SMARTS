@@ -25,13 +25,15 @@
     import { KAMUS } from '../js/kamus.js';
     import { KANTOR_AWAL, gabungKantor, namaUnit } from '../js/seed.js';
     import { namaBa, namaFile } from '../js/reports.js';
-    import { bacaTabelKapal, hitungKondisi, hitungDraft, interpolasiTabel, kunciKapal, patah } from '../js/draft.js';
+    import { bacaTabelKapal, hitungKondisi, hitungDraft, hitungSarat, interpolasiTabel, kunciKapal, patah } from '../js/draft.js';
     import { jsonBa, dariJsonBa, dariJsonLaporan, jsonLaporan, samarkan, samarkanJson } from '../js/tautan.js';
     import { TERKAIT, KATA_PANDUAN, tandaiIstilah } from '../js/istilah.js';
     import { ISTILAH, KATEGORI } from '../js/isi-istilah.js';
     import { SOAL } from '../js/soal.js';
     import { SOAL_HITUNG, HITUNGAN, MODE, cocok, buatSesi } from '../js/latihan.js';
     import { soalPita, soalTebak } from '../js/permainan.js';
+    import { KASUS, buatPaket } from '../js/paket-soal.js';
+    import { cocokIsian, nilaiUjian } from '../js/paket.js';
     import { PERATURAN } from '../js/peraturan.js';
     import { buatIdentitas, perbaikanProfil } from '../js/identitas.js';
     import { KETENTUAN, PRIVASI, DISCLAIMER } from '../js/kebijakan.js';
@@ -295,6 +297,51 @@
       eq('hitungan: langkah terakhir memuat jawabannya', hit.filter((s) => !s.langkah.join(' ').includes('<b>')).map((s) => s.jenis), []);
       eq('hitungan: rujukan istilah ada', hit.flatMap((s) => [...s.langkah.join(' ').matchAll(/\{([^|}]*)\|/g)].map((m) => m[1])).filter((id) => !ISTILAH[id]), []);
       eq('latihan: setiap jenis 10 soal', MODE.map(([k]) => buatSesi(k).soal.length), [10, 10, 10]);
+      { // Paket lengkap: tiap kasus dihitung ulang dengan mesin hitung aplikasi, 25 angka acak per kasus
+        const salah = new Set(); const lapor = (k, x) => salah.add(`${k.id}: ${x}`);
+        const teksKoma = (x, d) => x.toFixed(d).replace('.', ',');
+        for (const k of [...KASUS.sounding, ...KASUS.draft]) for (let s = 1; s <= 25; s++) {
+          const p = buatPaket(k.id, s * 7919); const { v } = p; const { A, Z, ...o } = p.uji; const isian = p.tahap.flatMap((t) => t.isi);
+          if (Object.values(v).some((x) => typeof x === 'number' && !Number.isFinite(x))) lapor(k, 'bukan angka');
+          if (new Set(isian.map((f) => f.id)).size !== isian.length) lapor(k, 'id kembar');
+          for (const [x, d] of [['a', A], ['b', Z]]) if (k.id[0] === 's') {
+            const i = { metode: k.metode === 'interpolasi' ? 'interpolasi' : 'fraksi', tinggi: d.tinggi, suhu: d.suhu, suhuKalibrasi: o.sk, tinggiMeja: o.meja, muai: 0.0000348, density: k.density === '15' ? o.rho15 : k.density === 'lab' ? v[`${x}_rho`] : d.rho, v1: v[`${x}_v1`] * o.konv, v2: v[`${x}_v2`] * o.konv, vFraksi: v[`${x}_vf`] * o.konv };
+            if (k.bentuk === 'kapal') Object.assign(i, { objek: 'kapal', koreksiTrim: d.kt });
+            if (k.ukur === 'ullage') i.ullageAcuan = o.acuan;
+            if (k.ukur === 'tabelUllage') Object.assign(i, { ullageAcuan: o.acuan, tinggiMeja: 0, v1: i.v2, v2: i.v1 });
+            if (k.air) i.airBebas = o.vAir;
+            if (k.density === '15') Object.assign(i, { vcf: v[`${x}_vcf`], bsw: o.bsw, udara: true });
+            const r = hitung(i, { desFaktor: 5 });
+            if (!r.ok || r.warn.length || Math.abs(r.massaMT - v[`${x}_mt`]) > 0.002) lapor(k, `berat ${x} ${r.massaMT} / ${v[`${x}_mt`]} ${r.err} ${r.warn}`);
+          } else if (d) {
+            const kapal = { lbp: o.lbp, lightship: o.ls, rhoTabel: k.rt, ...(x === 'a' ? { jarakH: o.jarak[0], jarakT: o.jarak[1], jarakB: o.jarak[2] } : {}) };
+            const bc = x === 'a' ? d : { haluanKi: d.h, haluanKa: d.h, tengahKi: d.t, tengahKa: d.t, buritanKi: d.b, buritanKa: d.b };
+            const tb = interpolasiTabel(d.brs.map((r) => ({ ...r, lcf: k.lcf === 'ap' ? o.lbp / 2 - r.baca : k.lcf === 'balik' ? -r.baca : r.baca })), hitungSarat(bc, kapal).qm);
+            const r = hitungKondisi({ ...bc, ...tb, rho: d.rho, ballast: d.balM ? (d.balAsli || d.balM) * d.balR : 0, airTawar: d.fw || 0, bahanBakar: d.bb || 0, lain: d.lain || 0 }, kapal);
+            if (!r.ok || r.tolak.length || Math.abs(r.bersih - (x === 'a' && k.minus ? v.a_net2 : v[`${x}_net`])) > 1.5) lapor(k, `displacement ${x} ${r.bersih} / ${v[`${x}_net`]}`);
+          }
+          if (!((v.jml ?? v.muatan) > 0)) lapor(k, 'jumlah tidak plus');
+          const terlihat = isian.filter((f) => !f.diam);
+          const benar = Object.fromEntries(terlihat.map((f) => [f.id, f.jenis === 'angka' ? teksKoma(v[f.id], f.des) : v[f.id]]));
+          terlihat.forEach((f) => { // kunci diterima, juga dengan titik ribuan dan dengan desimal seperti yang diminta
+            for (const j of f.jenis === 'angka' ? [benar[f.id], fmt(v[f.id], f.des), fmt(round(v[f.id], f.minta ?? f.des), f.minta ?? f.des)] : [v[f.id]]) if (!cocokIsian(f, j, v[f.id])) lapor(k, `kunci ditolak ${f.id} ${j}`);
+            if (f.jenis === 'angka' && cocokIsian(f, teksKoma(v[f.id] + Math.max(f.tol * 3, Math.abs(v[f.id]) * 0.05, 0.001), 6), v[f.id])) lapor(k, `jawaban meleset diterima ${f.id}`);
+            if (f.jenis === 'pilih' && new Set(f.pil.map((y) => y[0])).size !== f.pil.length) lapor(k, `pilihan kembar ${f.id}`);
+          });
+          if (terlihat.some((f) => !nilaiUjian(p, benar)[f.id].ok)) lapor(k, 'ujian: jawaban benar tidak dinilai benar');
+          if (Object.values(nilaiUjian(p, {})).some((x) => x.ok)) lapor(k, 'ujian: isian kosong dinilai benar');
+          const teks = p.tahap.flatMap((t) => [t.j, t.cerita, t.bantu, ...t.data.flat(), ...t.isi.flatMap((f) => [f.l, f.sebab, ...(f.pil || []), ...(f.langkah || [])])]).concat([k.n, k.k]).filter(Array.isArray);
+          teks.filter((x) => x.length !== 3 || x.some((y) => !String(y).trim())).forEach((x) => lapor(k, `teks tidak lengkap ${x[0]}`));
+          teks.flat().flatMap((x) => [...String(x).matchAll(/\{([^|}]*)\|/g)].map((m) => m[1])).filter((id) => !ISTILAH[id]).forEach((id) => lapor(k, `istilah tidak ada ${id}`));
+          if (/undefined|NaN/.test([0, 1, 2].flatMap((b) => p.tahap.map((t) => t.gambar?.(b) || '')).join('') + isian.filter((f) => f.cara).map((f) => f.cara(v)).join(''))) lapor(k, 'gambar atau cara hitung cacat');
+          if (k.metode === 'cincin') p.tahap.filter((t) => t.isi.some((f) => f.id.endsWith('_v1'))).forEach((t, i) => { if (!t.gambar(0).includes(`<th>C${v[`${i ? 'b' : 'a'}_cin`]}<`)) lapor(k, 'cincin yang benar tidak ada di kutipan tabel'); });
+        }
+        eq('paket lengkap: 22 kasus cocok dengan Kalkulator, kuncinya diterima, dan teksnya lengkap', [KASUS.sounding.length + KASUS.draft.length, ...[...salah].slice(0, 8)], [22]);
+        const p = buatPaket('sdasar', 11); const isi = Object.fromEntries(p.tahap.flatMap((t) => t.isi).filter((f) => !f.diam).map((f) => [f.id, f.jenis === 'angka' ? teksKoma(p.v[f.id], f.des) : p.v[f.id]]));
+        const beda = { ...isi, a_kl: teksKoma(p.v.a_kl + 10, 3) }; beda.a_mt = teksKoma(round((p.v.a_kl + 10) * p.uji.A.rho, 3), 3); beda.a_kgm = '1';
+        const n = nilaiUjian(p, beda);
+        eq('paket lengkap: ujian tetap membenarkan cara yang benar dari angka keliru sebelumnya', [n.a_kl.ok, n.a_mt.ok, n.a_mt.ikut, n.a_kgm.ok], [false, true, true, false]);
+      }
       eq('panduan: kata yang ditandai merujuk istilah yang ada', Object.entries(KATA_PANDUAN).filter(([, id]) => !ISTILAH[id]).map(([k]) => k), []);
       {
         const d = document.createElement('div');

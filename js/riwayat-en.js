@@ -1,10 +1,28 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
-  '4.4.4': [
+  '4.5.1': [
     "Sounding Calculator on phones: the rows in the tank picture (reading, datum height, V1, V2) are taller and easier to tap.",
-    "Guide on laptops: the SMARTS Assistant is now a fixed, full-height panel on the right, with all its topic buttons visible.",
+    "Guide on laptops: the SMARTS Assistant is now a fixed, full-height panel on the right, no longer floating mid-page.",
     "Settings › Account: Account & Sync now sits right below your profile, followed by the BA Report PIN. On laptops the two columns are now balanced.",
+  ],
+  '4.5.0': [
+    "New in Guide › Quiz: Full cases. There are 11 sounding cases and 11 draft survey cases, each worked step by step from start to finish by typing your own answers. The numbers are new every time you start.",
+    "The cases differ: upright, horizontal and ship tanks; tables per cm, fraction, course and ullage tables; free water and petroleum; barges up to Panamax; draft marks outside FP and AP; LCF with a different reference and sign; and a negative constant.",
+    "There are two ways to work. Learn gives hints, two attempts and an explanation after every part. Exam has no hints, shows the running time and is scored at the end. Unfinished cases can be resumed later on the same device.",
+  ],
+  '4.4.7': [
+    "The Privacy Policy and the steps to delete an account now have their own web page that opens without signing in. The link is at the bottom of Settings › Info.",
+  ],
+  '4.4.6': [
+    "Reloading the app right after closing a pop-up is no longer cancelled.",
+  ],
+  '4.4.5': [
+    "Guide on a phone: the three video tutorials are now listed one below another and all visible at once, with no need to swipe sideways.",
+    "SMARTS Assistant: suggested questions are no longer cut off. Tap More topics to see the rest.",
+  ],
+  '4.4.4': [
+    "Numbers in the yellow circles, for example in the Draft Survey Calculator, are now centered.",
   ],
   '4.4.3': [
     "Master Data on a phone: all six data types, including Type of Goods, are now visible at once in two rows. No need to swipe sideways.",

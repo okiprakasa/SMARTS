@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <!-- Halaman umum tanpa akun: alamat Kebijakan Privasi dan permintaan hapus akun (#hapus-akun). Tidak menghubungi server mana pun. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kebijakan Privasi dan Hapus Akun SMARTS</title>
+  <meta name="description" content="Kebijakan Privasi SMARTS dan cara menghapus akun SMARTS beserta datanya.">
+  <meta name="theme-color" content="#023E7D">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/data.css">
+  <style>
+    main.privasi { padding-bottom: calc(var(--safe-b) + 28px); }
+    .privasi section { scroll-margin-top: 84px; }
+    .privasi h2 { margin: 0 0 10px; font-size: 18px; }
+    .privasi section > h3 { margin: 18px 0 6px; font-size: 15px; }
+    .privasi p { margin: 0 0 10px; line-height: 1.5; }
+    .privasi .urut-hapus { margin: 0 0 14px; padding-left: 22px; line-height: 1.5; }
+    .privasi .urut-hapus li + li { margin-top: 6px; }
+    .privasi .surel { font-weight: 700; overflow-wrap: anywhere; }
+  </style>
+  <script src="js/awal.js" data-tema></script>
+  <script src="js/lebar.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="icons/logo.svg" alt="" class="brand-icon">
+        <div>
+          <div class="wordmark">SMARTS</div>
+          <h1>Kebijakan Privasi</h1>
+        </div>
+      </div>
+      <div id="topbar-actions">
+        <a class="icon-btn" href="./" aria-label="Buka aplikasi SMARTS" title="Buka aplikasi SMARTS">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V18a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V9.5M10 20v-5h4v5"/></svg></a>
+      </div>
+    </div>
+  </header>
+  <main class="privasi">
+    <section class="card">
+      <p style="margin:0">SMARTS dikembangkan secara pribadi oleh Oki Matra Prakasa sebagai alat bantu. SMARTS bukan aplikasi resmi Direktorat Jenderal Bea dan Cukai (DJBC) dan tidak mewakili DJBC.</p>
+    </section>
+
+    <!-- Isinya harus sama dengan yang benar-benar dihapus: sync.js hapusAkun, functions/index.js bersihkanEmailDinas -->
+    <section class="card" id="hapus-akun">
+      <h2>Cara menghapus akun SMARTS</h2>
+      <ol class="urut-hapus">
+        <li>Buka SMARTS di browser atau di aplikasinya, lalu masuk ke akun Anda. Aplikasi yang sudah dicopot tidak perlu dipasang lagi.</li>
+        <li>Unduh cadangan dulu bila datanya masih diperlukan. Data yang sudah dihapus tidak bisa dikembalikan.</li>
+        <li>Buka <b>Setelan › Akun</b>, lalu ketuk <b>Hapus akun</b> di bagian paling bawah.</li>
+        <li>Ikuti konfirmasinya sampai selesai. Menghapus akun butuh internet.</li>
+      </ol>
+      <a class="btn block" href="./">Buka SMARTS</a>
+      <h3>Tidak bisa masuk ke akun?</h3>
+      <p>Kirim permintaan hapus akun ke alamat di bawah ini, dari alamat email yang dipakai untuk akun SMARTS. Email ke alamat ini dibaca pengembang.</p>
+      <p><a class="surel" data-tetap href="mailto:smarts.noreply@gmail.com?subject=Hapus%20akun%20SMARTS">smarts.noreply@gmail.com</a></p>
+      <div class="hapus-blok hilang"><h3>Yang dihapus</h3>
+        <ul class="hapus-daftar">
+          <li>Akun login</li>
+          <li>Semua data di server: sounding, draft survey, laporan, Data Master, setelan, dan PIN</li>
+          <li>Semua data di perangkat yang dipakai untuk menghapus; perangkat lain otomatis keluar</li>
+        </ul></div>
+      <div class="hapus-blok tetap"><h3>Yang tetap ada</h3>
+        <ul class="hapus-daftar">
+          <li>Catatan verifikasi QR dokumen yang sudah terbit, agar keasliannya tetap bisa dicek</li>
+          <li>Nomor BA yang sudah terbit di register nomor kantor, beserta email penerbitnya</li>
+          <li>Masukan dan laporan bug yang pernah Anda kirim, karena diterima pengembang sebagai email</li>
+          <li>Catatan teknis berupa waktu dan jumlah kiriman, tanpa nama dan email</li>
+          <li>Salinan di cadangan server, paling lama 14 hari, lalu terhapus otomatis</li>
+        </ul></div>
+    </section>
+
+    <section class="card" id="kebijakan-privasi">
+      <h2>Kebijakan Privasi</h2>
+      <div id="isiPrivasi"><noscript>Aktifkan JavaScript di browser untuk membaca Kebijakan Privasi.</noscript></div>
+    </section>
+  </main>
+  <script type="module" src="js/privasi.js"></script>
+</body>
+</html>

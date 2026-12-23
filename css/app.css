@@ -1087,7 +1087,7 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 
 /* isian density: pilih suhunya dulu, baru angkanya */
 .dens-tanya { margin: 0 0 10px; font-size: 15px; }
-.dens-pilih { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+.dens-pilih { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 14px; }
 .dens-pilih button { position: relative; display: grid; align-content: start; gap: 3px; padding: 11px 34px 11px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--input); color: var(--text); text-align: left; font: inherit; cursor: pointer; transition: border-color .2s, background-color .2s; }
 .dens-pilih button b { font-size: 16px; }
 .dens-pilih button span { font-size: 13px; line-height: 1.35; color: var(--muted); }
@@ -1405,6 +1405,9 @@ main.ringkas .ada-bantu > label { padding-right: 0; }
 main.ringkas .dens-pilih button { align-content: center; }
 .dens-pilih button::after { box-sizing: border-box; }
 main.ringkas .dens-pilih button::after { top: calc(50% - 9px); }
+:root.maks-350 .dens-pilih button { padding: 11px 30px 11px 9px; }
+:root.maks-350 .dens-pilih button::after { right: 8px; }
+:root.maks-350 .dens-pilih button b { font-size: 14px; } /* "temperature" muat di layar 320 px */
 
 /* v3.8.0 — draf data master, data master berubah di BA, rincian pembulatan, foto masukan, catatan kekeliruan */
 

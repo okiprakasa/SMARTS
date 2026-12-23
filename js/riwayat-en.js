@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.8.5': [
+    "Sounding Calculator: on phones with a narrow screen, the Liquid temperature and Another temperature buttons under Liquid Density no longer stick out of their card.",
+  ],
   '4.8.4': [
     "Field titles in every menu are now darker and bolder, so they are easy to tell apart from the note below them and the sample number inside the box.",
   ],

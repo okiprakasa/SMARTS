@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.8.5', tgl: '2026-12-24', poin: [
+    "Kalkulator Sounding: di HP berlayar sempit, tombol Suhu cairan dan Suhu lain pada Density Cairan tidak lagi keluar dari kartunya saat memakai bahasa Inggris.",
+  ] },
   { v: '4.8.4', tgl: '2026-12-23', poin: [
     "Judul isian di semua menu kini lebih gelap dan tebal, sehingga mudah dibedakan dari keterangan di bawahnya dan dari contoh angka di dalam kotak.",
   ] },

@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.6.5', tgl: '2026-12-23', poin: [
+    "Panduan › Video tutorial di laptop: tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik. Langsung bisa dipakai begitu video dibuka, berguna bila tulisannya belum selesai dibaca.",
+  ] },
   { v: '4.6.4', tgl: '2026-12-23', poin: [
     "Panduan › Latihan di laptop lebih ringkas: jenis soal tampil empat kolom dan Paket lengkap dua kolom, jadi semua pilihan lebih mudah terlihat sekaligus.",
     "Panduan › Istilah di laptop: kotak cari kini sebaris dengan pilihan Panduan, Istilah, dan Latihan. Tautan ke situs Peta Produk Sawit pindah ke bawah daftar.",

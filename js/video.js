@@ -45,7 +45,7 @@ export function bukaVideo(id) {
     title: v.judul,
     body: `<video class="pd-putar" controls playsinline preload="metadata" poster="img/video-${v.id}.jpg" src="video/${v.id}.mp4" width="1280" height="720"></video>
       <div class="alert err" role="alert" hidden>Video belum bisa diputar. Periksa internet, lalu buka lagi.</div>
-      <p class="small muted">${laptop() ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas.' : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>
+      <p class="small muted">${laptop() ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas. Tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik.' : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>
       ${v.yt ? `<p><a class="btn secondary block" href="${esc(v.yt)}" target="_blank" rel="noopener noreferrer">Tonton di YouTube</a></p>` : ''}
       <ol class="pd-bab">${v.bab.map(([d, j]) => `<li><button type="button" data-dtk="${d}"><span data-tetap>${jam(d)}</span><b>${j}</b></button></li>`).join('')}</ol>`,
     onMount(el) {
@@ -54,7 +54,17 @@ export function bukaVideo(id) {
       // tanpa atribut autoplay: salinan lembar saat ditutup (lembarPergi) tidak ikut berbunyi
       const putar = () => vid.play().catch(() => { /* ditolak browser: pengguna menekan putar sendiri */ });
       putar();
-      const lepas = new MutationObserver(() => { if (!el.isConnected) { lepas.disconnect(); vid.pause(); } });
+      // panah kiri/kanan langsung jalan tanpa mengklik videonya dulu. Ditangkap lebih dulu (capture) agar geseran bawaan Chrome (1% durasi) tidak ikut terhitung
+      const geser = (e) => {
+        const arah = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+        if (!arah || el.inert || !vid.duration || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault(); e.stopPropagation();
+        const habis = vid.ended;
+        vid.currentTime = Math.min(Math.max(vid.currentTime + arah * 5, 0), vid.duration);
+        if (habis && arah < 0) putar();
+      };
+      document.addEventListener('keydown', geser, true);
+      const lepas = new MutationObserver(() => { if (!el.isConnected) { lepas.disconnect(); document.removeEventListener('keydown', geser, true); vid.pause(); } });
       lepas.observe(el.parentNode, { childList: true });
       vid.addEventListener('error', () => { el.querySelector('.alert').hidden = false; });
       vid.addEventListener('playing', () => { el.querySelector('.alert').hidden = true; });

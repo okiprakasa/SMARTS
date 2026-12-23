@@ -787,6 +787,16 @@ await uji('Video tutorial di Panduan: tiga video per versi HP dan laptop, bab me
     await pg.waitForFunction((d) => { const el = document.querySelector('#sheet-root video'); return Math.abs(el.currentTime - d) < 3 && document.querySelector('.pd-bab [aria-current]')?.dataset.dtk === String(d); }, v.bab[2][0]);
     pastikan(await lembar(pg).locator('.alert').isHidden(), 'pesan gagal putar tampil');
     await foto(pg, `video-${v.id}`);
+    // panah kiri/kanan bergeser 5 detik, baik fokusnya di lembar maupun di videonya
+    for (const fokus of ['.sheet', 'video']) {
+      const geser = await lembar(pg).locator('video').evaluate((x) => { x.pause(); x.currentTime = 60; return x.currentTime; });
+      await lembar(pg).locator(fokus).evaluate((x) => { x.tabIndex = -1; x.focus(); });
+      for (const [tombol, tuju] of [['ArrowRight', geser + 5], ['ArrowLeft', geser], ['ArrowLeft', geser - 5]]) {
+        await pg.keyboard.press(tombol);
+        const kini = await lembar(pg).locator('video').evaluate((x) => x.currentTime);
+        pastikan(Math.abs(kini - tuju) < 0.1, `${tombol} dengan fokus di ${fokus}: ${kini}, seharusnya ${tuju}`);
+      }
+    }
     const el = await lembar(pg).locator('video').elementHandle();
     await lembar(pg).locator('[data-close]').first().click();
     pastikan(await el.evaluate((x) => x.paused), 'video tetap berjalan setelah lembar ditutup');

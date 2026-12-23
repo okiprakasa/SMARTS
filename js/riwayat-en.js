@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.6.5': [
+    "Guide › Video tutorials on a laptop: press the left or right arrow key to go back or forward 5 seconds. It works as soon as the video opens, useful if you have not finished reading the text.",
+  ],
   '4.6.4': [
     "Guide › Quiz on laptops is more compact: question types are shown in four columns and Full cases in two, so all choices are easier to see at once.",
     "Guide › Terms on laptops: the search box is now on the same row as the Guide, Terms, and Quiz tabs. The link to the Palm Product Map site moved below the list.",

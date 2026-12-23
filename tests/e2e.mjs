@@ -1054,6 +1054,10 @@ await uji('Simulasi angka draft: air digeser, berombak dicatat lima kali, lalu d
   const teks = async (l) => (await sa.locator(l).innerText()).replace(/\s+/g, ' ');
   await sa.scrollIntoViewIfNeeded();
   pastikan((await teks('.sa-isi-tenang')).includes('3,40 m + Air di atasnya 5 cm = Bacaan draft 3,45 m'), 'bacaan awal salah');
+  const pita = await sa.locator('.sa-tarik').boundingBox(); // ditarik dari tepi kiri garis air, bukan dari tombol kuningnya
+  await pg.mouse.move(pita.x + 20, pita.y + pita.height / 2 + 20); await pg.mouse.down(); await pg.mouse.move(pita.x + 20, pita.y + pita.height / 2 - 20, { steps: 4 }); await pg.mouse.up();
+  const tarikan = Number(await sa.locator('input').inputValue());
+  pastikan(tarikan > 360 && tarikan < 372, `air tidak ikut tarikan: ${tarikan}`);
   await sa.locator('input').fill('372');
   pastikan((await teks('.sa-isi-tenang')).includes('angka 6 3,60 m + Air di atasnya 12 cm = Bacaan draft 3,72 m'), 'bacaan tidak mengikuti geseran');
   await sa.locator('[data-air=ombak]').click();

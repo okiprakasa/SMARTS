@@ -121,17 +121,11 @@ export function ketMiring(k) {
 }
 
 // ------------------------------------------------------------------ arti draft dan cara membaca angkanya
-/** Kiri: draft = dari dasar kapal sampai permukaan air. Kanan: angka di lambung dari dekat, permukaan air di 3,45 m. */
-export const htmlBacaSarat = () => {
-  const y = (v) => 118 - (v - 3.45) * 230; // 10 cm = 23 satuan, setinggi satu angka
-  const angka = [[3.2, '2'], [3.4, '4'], [3.6, '6'], [3.8, '8']].map(([v, t]) => `<text class="il-cat" x="172" y="${y(v).toFixed(1)}">${t}</text>`).join('');
-  const tunjuk = (v, teks, nilai, kelas = '') => `<path class="il-tunjuk ${kelas}" d="M186 ${y(v).toFixed(1)}H222"/><text class="il-ket ${kelas}" x="226" y="${(y(v) - 2).toFixed(1)}">${teks}</text><text class="il-ket nilai ${kelas}" x="226" y="${(y(v) + 13).toFixed(1)}" data-tetap>${nilai}</text>`;
-  return `<figure class="il"><svg viewBox="0 0 340 214" role="img" aria-label="Arti draft dan cara membaca angkanya di lambung"><path class="il-lambung" d="M22 46H110V128Q110 146 92 146H40Q22 146 22 128Z"/><path class="il-lambung il-dek" d="M44 28H88V46H44Z"/><path class="il-air" d="M0 88H132V166H0Z"/>
-    <path class="il-sarat" d="M66 90V144M60 98l6-8 6 8M60 136l6 8 6-8"/><text class="il-ket putih" x="74" y="122">draft</text><text x="66" y="162">dasar kapal</text><text x="66" y="207">Kapal dilihat dari depan</text>
-    <path class="il-lambung" d="M146 8H200V190H146Z"/>${angka}<path class="il-air" d="M140 118q8-5 16 0t16 0 16 0 16 0V190H140Z"/><path class="il-permukaan" d="M140 118q8-5 16 0t16 0 16 0 16 0"/>
-    ${tunjuk(3.6, 'bawah angka 6', '3,60 m')}${tunjuk(3.45, 'permukaan air', '3,45 m', 'kena')}${tunjuk(3.2, 'bawah angka 2', '3,20 m')}<text x="236" y="207">Angka di lambung, dari dekat</text></svg>
-    <figcaption>Tepi <b>bawah</b> tiap angka menunjukkan nilainya, dan tinggi satu angka 10 cm. Di contoh ini air tepat di tengah angka 4 pada meter ke-3, jadi draft kapalnya <b>3,45 m</b>.</figcaption></figure>${htmlSimAir()}`;
-};
+/** Arti draft: dari dasar kapal sampai permukaan air. Cara membaca angkanya ada di simulasi di bawahnya. */
+export const htmlBacaSarat = () => `<figure class="il"><svg viewBox="0 0 340 164" role="img" aria-label="Arti draft: dari dasar kapal sampai permukaan air"><path class="il-lambung" d="M96 34H184V116Q184 134 166 134H114Q96 134 96 116Z"/><path class="il-lambung il-dek" d="M118 14H162V34H118Z"/><path class="il-air" d="M30 76H218V164H30Z"/>
+    <path class="il-sarat" d="M140 78V132M134 86l6-8 6 8M134 124l6 8 6-8"/><text class="il-ket putih" x="148" y="110">draft</text>
+    <path class="il-tunjuk" d="M184 76H232M168 134H232"/><text class="il-ket" x="237" y="80">permukaan air</text><text class="il-ket" x="237" y="138">dasar kapal</text></svg>
+    <figcaption>Angkanya dicat di lambung. Tepi <b>bawah</b> tiap angka menunjukkan nilainya, dan tinggi satu angka 10 cm.</figcaption></figure>${htmlSimAir()}`;
 
 // ------------------------------------------------------------------ angka draft dan garis tegak lurus
 /** Angka draft haluan, tengah, dan buritan terhadap FP, tengah kapal, dan AP, beserta contoh barisnya di buku stabilitas. */

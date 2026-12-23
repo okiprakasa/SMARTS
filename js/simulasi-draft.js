@@ -19,13 +19,13 @@ const ayun = (t) => { const p = (t / LAMA) * 2; const k = Math.floor(p); const f
 export const htmlSimAir = () => {
   const angka = [[300, '3M'], [320, '2'], [340, '4'], [360, '6'], [380, '8'], [400, '4M']].map(([v, t]) => `<text class="il-cat" x="${KIRI}" y="${y(v)}">${t}</text>`).join('');
   const baris = (k, l) => `<tr data-sa="${k}"><th scope="row">${l}</th>${'<td data-tetap>–</td>'.repeat(N)}<td class="ambil" data-tetap>–</td></tr>`;
-  return `<div class="sa" data-sim-air><p class="sa-judul"><b>Coba sendiri: geser tinggi airnya</b></p>
+  return `<div class="sa" data-sim-air><p class="sa-judul"><b>Coba sendiri: tarik airnya naik atau turun</b></p>
     <div class="seg sa-mode" role="group" aria-label="Keadaan air"><button type="button" class="active" aria-pressed="true" data-air="tenang">Air tenang</button><button type="button" aria-pressed="false" data-air="ombak">Berombak</button></div>
     <figure class="il"><svg viewBox="0 0 340 222" role="img" aria-label="Simulasi tinggi air di angka draft"><path class="il-lambung" d="M24 0H108V222H24Z"/>${angka}
       <path class="il-air sa-air"/><path class="sa-muka"/><g class="sa-catat"></g>
       <g class="sa-tenang"><path class="il-tunjuk kena" d="M108 0H206"/><text class="il-ket kena" x="212" y="-3">permukaan air</text><text class="il-ket nilai kena" x="212" y="14" data-tetap></text>
-        <g class="sa-pegang"><circle cx="158" cy="0" r="15"/><path d="M158 -9V9M153.500 -4.500l4.500-4.500 4.500 4.500M153.500 4.500l4.500 4.500 4.500-4.500"/></g></g>
-      <g class="sa-hasil"></g></svg></figure>
+        <g class="sa-pegang"><circle cx="158" cy="0" r="20"/><path d="M158 -12V12M152 -6l6-6 6 6M152 6l6 6 6-6"/></g></g>
+      <g class="sa-hasil"></g></svg><div class="sa-tarik" aria-hidden="true"></div></figure>
     <label class="sa-geser"><span>Tinggi air</span><input type="range" min="${MIN}" max="${MAKS}" step="1" value="${AWAL}"></label>
     <div class="sa-isi-tenang"><div class="sa-hitung"><span><small>Tepi bawah angka <i data-tetap></i></small><b data-tetap></b></span><em>+</em><span><small>Air di atasnya</small><b data-tetap></b></span><em>=</em><span class="jadi"><small>Bacaan draft</small><b data-tetap></b></span></div></div>
     <div class="sa-isi-ombak" hidden><div class="sa-tombol"><button type="button" class="btn sm secondary" data-air="jeda">Jeda</button><button type="button" class="btn sm ghost" data-air="ulang">Ulangi</button></div>
@@ -44,7 +44,7 @@ function pasang(el) {
   el.dataset.siap = '1';
   const $ = (s) => el.querySelector(s);
   const [svg, geser, air, muka, tenang, catat, hasil, jeda] = ['svg', 'input', '.sa-air', '.sa-muka', '.sa-tenang', '.sa-catat', '.sa-hasil', '[data-air=jeda]'].map($);
-  let cm = AWAL; let ombak = false; let jalan = false; let t = 0; let lalu = 0; let dicatat = -1; let tampak = true; let bingkai = 0;
+  const tarik = $('.sa-tarik'); let cm = AWAL; let ombak = false; let jalan = false; let t = 0; let lalu = 0; let dicatat = -1; let tampak = true; let bingkai = 0;
 
   const garisAir = () => {
     const p = []; // ombak merambat ke kanan: titik di sebelah kanan mengikuti titik angka sedikit terlambat
@@ -53,7 +53,7 @@ function pasang(el) {
   };
   const tulisTenang = () => {
     const dasar = Math.floor(cm / 20) * 20; const nilai = `${m(cm)} m`;
-    tenang.setAttribute('transform', `translate(0 ${y(cm)})`);
+    tenang.setAttribute('transform', `translate(0 ${y(cm)})`); tarik.style.top = `${(y(cm) / 222) * 100}%`;
     tenang.querySelector('.nilai').textContent = nilai;
     $('.sa-isi-tenang i').textContent = dasar % 100 ? String((dasar % 100) / 10) : `${dasar / 100}M`;
     [`${m(dasar)} m`, `${cm - dasar} cm`, nilai].forEach((v, i) => { el.querySelectorAll('.sa-isi-tenang b')[i].textContent = v; });
@@ -107,12 +107,15 @@ function pasang(el) {
     catat.innerHTML = ''; hasil.innerHTML = '';
     if (ombak) mulai(); else { putar(false); gambar(); }
   });
-  const pegang = $('.sa-pegang');
-  let beda = null;
+  // Daerah tariknya elemen HTML selebar gambar, bukan bagian SVG: touch-action tidak berlaku di dalam SVG, sehingga tarikan jari dianggap menggulir halaman.
+  let beda = null; let ditarik = false;
   const letak = (e) => { const c = svg.getScreenCTM(); return (e.clientY - c.f) / c.d; };
-  pegang.addEventListener('pointerdown', (e) => { beda = letak(e) - y(cm); pegang.setPointerCapture?.(e.pointerId); e.preventDefault(); });
-  pegang.addEventListener('pointermove', (e) => { if (beda !== null) ubah(300 + (210 - (letak(e) - beda)) / 1.8); });
-  for (const x of ['pointerup', 'pointercancel']) pegang.addEventListener(x, () => { beda = null; });
-  svg.addEventListener('touchstart', (e) => { if (e.target.closest('.sa-pegang')) e.stopPropagation(); }, { passive: true }); // menggeser air, bukan pindah menu
+  const keCm = (v) => 300 + (210 - v) / 1.8;
+  $('figure').addEventListener('pointerdown', () => { ditarik = false; }, true); // sesudah tarikan jari tidak ada click, jadi tandanya dihapus di sini
+  tarik.addEventListener('pointerdown', (e) => { beda = letak(e) - y(cm); tarik.setPointerCapture?.(e.pointerId); });
+  tarik.addEventListener('pointermove', (e) => { if (beda === null) return; const baru = Math.round(keCm(letak(e) - beda)); if (baru !== cm) { ditarik = true; ubah(baru); } });
+  for (const x of ['pointerup', 'pointercancel']) tarik.addEventListener(x, () => { beda = null; });
+  tarik.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); // menarik air, bukan pindah menu
+  $('figure').addEventListener('click', (e) => { if (!ombak && !ditarik) ubah(keCm(letak(e))); }); // ketuk di mana saja: air pindah ke situ
   gambar();
 }

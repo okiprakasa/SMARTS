@@ -1448,6 +1448,76 @@ await uji('Data Master: semua jenis langsung terlihat di HP tanpa digeser', asyn
   await pg.evaluate(() => { const { S, go } = window.__app; S.masterTab = 'pegawai'; S.dataTab = 'sounding'; return go('hitung'); });
 });
 
+await uji('Data Master: hapus menyebut datanya dan akibatnya dalam tiga bahasa, dan Batal tidak menghapus', async () => {
+  const semula = pg.viewportSize();
+  const bahasa = (b) => pg.evaluate((x) => import('/js/bahasa.js').then((m) => m.setBahasa(x)), b);
+  const jenis = (t) => pg.evaluate((x) => { const { S, go } = window.__app; S.masterTab = x; S.dataTab = 'master'; return go('data'); }, t);
+  const hapus = async (id, tombol) => { // buka pertanyaannya, baca, lalu tutup dengan tombol itu
+    await pg.locator(`#mList [data-a=del][data-id=${id}]`).click();
+    await lembar(pg).locator('.tanya').waitFor();
+    const r = await lembar(pg).evaluate((e) => ({ teks: e.innerText.replace(/\s+/g, ' '), luber: [...e.querySelectorAll('h2, h3, .tanya *, .btn')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').map((x) => x.textContent) }));
+    pastikan(!r.luber.length, `keluar dari lembar: ${r.luber}`);
+    await foto(pg, `hapus-master-${id}-${await pg.evaluate(() => document.documentElement.lang)}`);
+    await lembar(pg).locator(tombol).last().click();
+    await pg.waitForFunction(() => !document.querySelector('#sheet-root .tanya'));
+    return r.teks;
+  };
+  const cocok = (teks, ...isi) => { for (const x of isi) pastikan(teks.includes(x), `"${x}" tidak ada di: ${teks}`); };
+  const ada = (toko, id) => pg.evaluate(([t, i]) => window.__app.S[t].some((x) => x.id === i), [toko, id]);
+  try {
+    await pg.evaluate(async () => {
+      const { db, loadAll } = window.__app;
+      const { putMaster } = await import('/js/fitur-master.js');
+      await db.put('perusahaan', { id: 'hpsP', nama: 'PT Hapus Coba', npwp: '0012345678901000', alamat: 'Jl. A' });
+      await db.put('tangki', { id: 'hpsT', nomor: 'HPS-1', perusahaanId: 'hpsP', suhuKalibrasi: 28, tinggiMeja: 10, muai: 0.0000348, metode: 'interpolasi', tabel: '100:1000;101:1010', fraksi: '1:1' });
+      await putMaster('jenisBarang', { id: 'hpsJ', nama: 'Minyak bumi' });
+      await putMaster('kapal', { id: 'hpsK', nama: 'MV Hapus Coba', lbp: '180', rhoTabel: '1,025', tabel: '8 35000 49,5 420 2,2' });
+      await loadAll();
+    });
+    await pg.setViewportSize({ width: 320, height: 740 });
+    await jenis('tangki');
+    cocok(await hapus('hpsT', '[data-close]'), 'Hapus Tangki', 'Hapus tangki ini?', 'Tidak bisa dikembalikan.', 'Tangki HPS-1', 'PT Hapus Coba', '3 baris tabel kalibrasinya ikut TERHAPUS', 'Hasil dan laporan yang sudah tersimpan tidak berubah');
+    pastikan(await ada('tangki', 'hpsT'), 'Batal tetap menghapus tangki');
+    await jenis('kapal');
+    cocok(await hapus('hpsK', '[data-close]'), 'MV Hapus Coba', 'Tabel hidrostatiknya ikut TERHAPUS');
+    await jenis('tangki');
+    await pg.locator('#mList [data-a=tabel][data-id=hpsT]').click();
+    await lembar(pg).locator('#tbHapusSemua').click();
+    await lembar(pg).locator('.tanya').waitFor();
+    cocok((await lembar(pg).innerText()).replace(/\s+/g, ' '), 'Hapus Tabel Kalibrasi', '3 baris TERHAPUS', 'Sounding yang sudah tersimpan tidak berubah');
+    await lembar(pg).locator('[data-close]').last().click();
+    await pg.waitForFunction(() => !document.querySelector('#sheet-root .tanya'));
+    await lembar(pg).locator('[data-close]').last().click();
+    await pg.waitForFunction(() => !document.querySelector('#sheet-root').children.length);
+    for (const [b, ...isi] of [['en', 'Delete Company', 'Delete this company?', '1 tank(s) in Master Data will no longer have a company name', 'Saved results and reports stay the same'], ['zh', '删除公司', '删除此公司？', '主数据中 1 个储罐将不再有公司名称', '已保存的结果和报告不受影响']]) {
+      await bahasa(b);
+      await jenis('perusahaan');
+      cocok(await hapus('hpsP', '[data-close]'), 'PT Hapus Coba', ...isi);
+    }
+    await bahasa('en');
+    await jenis('jenisBarang');
+    cocok(await hapus('hpsJ', '[data-close]'), 'Delete Type of Goods', 'Minyak bumi');
+    await bahasa('id');
+    pastikan(await pg.locator('.topbar h1').innerText() === 'Laporan', 'judul halaman tidak sama dengan nama menunya');
+    await jenis('tangki');
+    await hapus('hpsT', '[data-ok]');
+    await pg.waitForFunction(() => !window.__app.S.tangki.some((x) => x.id === 'hpsT'));
+  } finally {
+    await bahasa('id');
+    await pg.evaluate(async () => {
+      const { S, db, go, loadAll } = window.__app;
+      const { delMaster } = await import('/js/fitur-master.js');
+      for (const [t, id] of [['tangki', 'hpsT'], ['perusahaan', 'hpsP']]) await db.del(t, id);
+      await delMaster('kapal', 'hpsK');
+      await delMaster('jenisBarang', 'hpsJ');
+      await loadAll();
+      S.masterTab = 'pegawai'; S.dataTab = 'sounding';
+      return go('hitung');
+    });
+    await pg.setViewportSize(semula);
+  }
+});
+
 await uji('Pemantau gulir tidak menumpuk: tombol mengambang dan bilah A–Z tetap mengikuti gulir', async () => {
   const sisa = await pg.evaluate(async () => {
     const { htmlAbjad, pasangAbjad } = await import('/js/abjad.js');

@@ -21,7 +21,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.8.6';
+export const APP_VERSION = '4.8.7';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -300,7 +300,7 @@ function lembarPergi(el) {
 
 /**
  * Tanya sebelum bertindak. Kalimat tanya di awal msg tampil besar, sisanya keterangan di bawahnya.
- * objek = [judul, keterangan] benda yang dikenai (mis. nomor BA). akibat = [[jenis, teks]]: 'bahaya' | 'info' | 'aman';
+ * objek = [judul, keterangan, tetap] benda yang dikenai (mis. nomor BA); tetap = isian pengguna, jangan diterjemahkan. akibat = [[jenis, teks]]: 'bahaya' | 'info' | 'aman';
  * teksnya HTML dari kode (bukan isian pengguna), agar statusnya bisa ditebalkan dan ikut berwarna.
  */
 export function confirmBox(msg, { ok = 'Ya', batal = 'Batal', danger = false, title = 'Konfirmasi', objek = null, akibat = [], ikon = '' } = {}) {
@@ -316,7 +316,7 @@ export function confirmBox(msg, { ok = 'Ya', batal = 'Batal', danger = false, ti
       title,
       body: `<div class="tanya${danger ? ' bahaya' : ''}"><i class="tanya-ik" aria-hidden="true">${ikon || (danger ? I.warn : I.help)}</i>
         <p class="tanya-inti" data-tetap>${esc(tanya)}</p>
-        ${objek ? `<div class="tanya-objek"><b>${esc(objek[0])}</b>${objek[1] ? `<span>${esc(objek[1])}</span>` : ''}</div>` : ''}
+        ${objek ? `<div class="tanya-objek"${objek[2] ? ' data-tetap' : ''}><b>${esc(objek[0])}</b>${objek[1] ? `<span>${esc(objek[1])}</span>` : ''}</div>` : ''}
         ${ket ? `<p class="tanya-ket" data-tetap>${esc(ket)}</p>` : ''}
         ${akibat.length ? `<ul class="tanya-akibat">${akibat.map(([j, t]) => `<li class="${j}"><i aria-hidden="true">${IK_AKIBAT[j]}</i><span>${t}</span></li>`).join('')}</ul>` : ''}</div>`,
       foot: `<button class="btn ghost" data-close>${esc(batal)}</button><button class="btn ${danger ? 'danger' : ''}" data-ok>${esc(ok)}</button>`,
@@ -1553,7 +1553,7 @@ const subTerakhir = {};
 export function renderData() {
   if (S.view !== 'lap' && bacaDrafLap()?.terbuka && lanjutkanDrafLap()) S.dataTab = 'laporan'; // kembali ke BA yang sedang diisi
   if (S.view === 'lap') return renderLapForm();
-  setTopbar('Data & Laporan', '');
+  setTopbar('Laporan', '');
   const g = bagianKini();
   main().innerHTML = `<div id="ingatSlot"></div><div id="sinkronBar"></div>
     <div class="seg seg-data" id="segData" role="tablist" aria-label="Bagian data">

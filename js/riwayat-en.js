@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.8.7': [
+    "Reports, Master Data: before deleting, SMARTS now names the data to be deleted and what happens, for example that a tank's calibration table is deleted too. Saved results and reports stay the same.",
+    "The Data & Reports page title is now Reports, the same as its menu name. Its contents and location are unchanged.",
+  ],
   '4.8.6': [
     "Guide, Practice: the figures on the sounding tape picture are now in millimetres, for example 11.750, the same as the question and the answer. Before, the picture used metres (11,75), which was confusing.",
     "The hint and explanation for reading the tape are rewritten: find the nearest figure below the wet line, then add the small ticks.",

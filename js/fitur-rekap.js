@@ -1,4 +1,4 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Rekap bulanan Laporan BA dan Sounding per tangki atau per perusahaan (menu Data & Laporan).
+// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Rekap bulanan Laporan BA dan Sounding per tangki atau per perusahaan (menu Laporan).
 // Rekap Laporan BA hanya bersumber dari Laporan BA, dikelompokkan menurut tanggal BA-PFP. Sounding yang belum dibuatkan BA tidak dihitung.
 import { totalHasil } from './calc.js';
 import { hasil, sah, waktuDraft } from './draft.js';

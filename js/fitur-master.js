@@ -4,6 +4,7 @@ import { db } from './db.js';
 import { barisDariSounding, ringkasTabel } from './tabel.js';
 import { bukaTabelTangki } from './tabel-ui.js';
 import { aturPil } from './gerak.js';
+import { tr } from './bahasa.js';
 import { bukaContohBarang } from './contoh-barang.js';
 import { bacaTabelKapal, kunciKapal, tidakCocokTpc } from './draft.js';
 import {
@@ -39,7 +40,7 @@ export const MASTER = {
     sub: (r) => `NPWP ${esc(formatNpwp(r.npwp))}<br>${esc(r.alamat)}`,
     validate: (v) => cekNpwp(v.npwp) || (v.nitku && v.nitku.replace(/\D/g, '').length !== 22 ? 'NITKU harus 22 digit' : ''),
     clean: (v) => ({ ...v, npwp: v.npwp.replace(/\D/g, ''), nitku: (v.nitku || '').replace(/\D/g, '') }),
-    canDelete: (r) => (S.penggunaJasa.some((p) => p.perusahaanId === r.id) ? 'Perusahaan masih dipakai oleh data pengguna jasa.' : ''),
+    canDelete: (r) => (S.penggunaJasa.some((p) => p.perusahaanId === r.id) ? 'Perusahaan masih dipakai oleh data pengguna jasa. Ubah atau hapus dulu pengguna jasanya.' : ''),
   },
   penggunaJasa: {
     label: 'Pengguna Jasa', single: 'Pengguna Jasa',
@@ -189,6 +190,28 @@ export function kartuMaster(t, r) {
     </div></div>`;
 }
 
+/** Data yang akan dihapus, untuk ditampilkan di pertanyaan konfirmasinya; nama dari pengguna tidak ikut diterjemahkan. */
+const objekHapus = (t, r) => [t === 'tangki' ? tr(`Tangki ${r.nomor}`) : r.nama, {
+  pegawai: () => (r.nip ? `NIP ${nipSpasi(r.nip)}` : ''),
+  tangki: () => byId(S.perusahaan, r.perusahaanId)?.nama || '',
+  kapal: () => (r.lbp ? `LBP ${r.lbp} m` : ''),
+  perusahaan: () => (r.npwp ? `NPWP ${formatNpwp(r.npwp)}` : ''),
+  penggunaJasa: () => byId(S.perusahaan, r.perusahaanId)?.nama || r.jabatan,
+  jenisBarang: () => r.bentuk || '',
+}[t](), true];
+
+/** Akibat menghapus satu data, bentuknya sama dengan opsi akibat di confirmBox. */
+function akibatHapus(t, r) {
+  const { baris, fraksi } = t === 'tangki' ? ringkasTabel(r) : { baris: 0, fraksi: 0 };
+  const tangki = t === 'perusahaan' ? S.tangki.filter((x) => x.perusahaanId === r.id).length : 0;
+  return [
+    baris + fraksi && ['bahaya', `${fmt(baris + fraksi, 0)} baris tabel kalibrasinya ikut <b>TERHAPUS</b>`],
+    t === 'kapal' && r.tabel && ['bahaya', 'Tabel hidrostatiknya ikut <b>TERHAPUS</b>'],
+    tangki && ['bahaya', `${tangki} tangki di Data Master tidak lagi punya nama perusahaan`],
+    ['aman', 'Hasil dan laporan yang sudah tersimpan tidak berubah karena menyimpan salinannya'],
+  ].filter(Boolean);
+}
+
 export const MASTER_IKON = { pegawai: I.lencana, tangki: I.tank, kapal: I.kapal, perusahaan: I.gedung, penggunaJasa: I.orang, jenisBarang: I.kotak };
 
 export function renderMaster() {
@@ -237,7 +260,7 @@ export function renderMaster() {
     if (b.dataset.a === 'del') {
       const why = m.canDelete?.(r);
       if (why) { toast(why, 'err'); return; }
-      if (await confirmBox(`Hapus ${m.single.toLowerCase()} ini?`, { ok: 'Hapus', danger: true })) {
+      if (await confirmBox(`Hapus ${m.single.toLowerCase()} ini? Tidak bisa dikembalikan.`, { ok: 'Hapus', danger: true, title: `Hapus ${m.single}`, ikon: I.trash, objek: objekHapus(t, r), akibat: akibatHapus(t, r) })) {
         await delMaster(t, r.id);
         await loadAll(); renderMaster(); toast('Data dihapus');
       }

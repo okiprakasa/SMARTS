@@ -125,7 +125,11 @@ export function bukaTabelTangki(t, alat) {
       };
       $('#tbHapusSemua').onclick = async () => {
         if (!tabel().size && !fraksi().size) return;
-        if (await konfirmasi(`Hapus semua baris tabel kalibrasi Tangki ${t.nomor}?`, { ok: 'Hapus', danger: true })) ganti(new Map(), new Map());
+        const n = tabel().size + fraksi().size;
+        if (await konfirmasi(`Hapus semua baris tabel kalibrasi Tangki ${t.nomor}?`, {
+          ok: 'Hapus Semua', danger: true, title: 'Hapus Tabel Kalibrasi',
+          akibat: [['bahaya', `${fmt(n, 0)} baris <b>TERHAPUS</b>. Baris yang ditempel dari Excel harus ditempel ulang`], ['aman', 'Sounding yang sudah tersimpan tidak berubah']],
+        })) ganti(new Map(), new Map());
       };
       gambar();
     },

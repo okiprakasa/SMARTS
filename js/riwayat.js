@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.8.7', tgl: '2026-12-24', poin: [
+    "Laporan, Data Master: sebelum menghapus, SMARTS kini menyebut data yang akan dihapus dan akibatnya, misalnya tabel kalibrasi tangki yang ikut terhapus. Hasil dan laporan yang sudah tersimpan tidak berubah.",
+    "Judul halaman Data & Laporan kini Laporan, sama dengan nama menunya. Isi dan letaknya tidak berubah.",
+  ] },
   { v: '4.8.6', tgl: '2026-12-24', poin: [
     "Panduan, Latihan: angka pada gambar pita ukur kini ditulis dalam milimeter, misalnya 11.750, sama dengan soal dan jawabannya. Sebelumnya gambar memakai meter (11,75) sehingga membingungkan.",
     "Petunjuk dan pembahasan membaca pita ukur ditulis ulang: cari angka terdekat di bawah batas basah, lalu tambah jumlah garis kecilnya.",

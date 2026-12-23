@@ -231,7 +231,7 @@ export class PdfDoc {
     const d = new Date();
     const pad = (v) => String(v).padStart(2, '0');
     const date = `D:${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
-    const infoId = add(() => put(`<< /Title ${pdfStr(this.title)} /Author ${pdfStr(this.author)} /Creator (SMARTS - Sounding Mobile Apps Report & Sampling) /CreationDate (${date}) >>`));
+    const infoId = add(() => put(`<< /Title ${pdfStr(this.title)} /Author ${pdfStr(this.author)} /Creator (SMARTS - Survey & Measurement App for Reports, Tanks & Ships) /CreationDate (${date}) >>`));
     objs[catalogId - 1] = () => put(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
     objs[pagesId - 1] = () => put(`<< /Type /Pages /Kids [${pageIds.map((i) => i + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`);
 

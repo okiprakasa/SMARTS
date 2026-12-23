@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.0.1', tgl: '2026-12-23', poin: [
+    "Petunjuk di setiap kolom kini bisa ditampilkan dan disembunyikan langsung dari tulisannya di atas kalkulator, baik Sounding maupun Draft Survey. Tidak perlu lagi lewat tombol Bantuan.",
+    "Ikon menu Sounding diganti menjadi gambar tangki, dan penanda menu yang aktif tepat di tengah ikonnya.",
+    "Contoh angka di kotak isian kini seragam: angkanya saja. Beberapa teks yang belum diterjemahkan, seperti di Hitung dari Dua Baris, sudah tersedia dalam bahasa Inggris dan Mandarin.",
+    "SMARTS kini singkatan dari Survey & Measurement App for Reports, Tanks & Ships.",
+    "Batas tanggung jawab di Disclaimer diperjelas, termasuk untuk kesalahan rumus, pembulatan, dan logika aplikasi. Karena isinya berubah, persetujuan diminta sekali lagi.",
+  ] },
   { v: '4.0.0', tgl: '2026-12-23', poin: [
     "Menu Hitung kini menjadi dua menu di bawah: Sounding dan Draft Survey. Tombol di atas kalkulator dirapikan menjadi satu baris saja, dan keduanya punya Contoh, Periksa, Lipat, Bantuan, dan Kosongkan.",
     "Draft survey diisi seperti sounding: angkanya dulu untuk satu kali baca, baru nama kapal, waktu, dan keterangan lain saat disimpan. Survei kedua boleh beda hari, lalu laporannya dibuat dengan memilih survei awal dan akhir dari kapal yang sama. Laporan lama tetap ada.",

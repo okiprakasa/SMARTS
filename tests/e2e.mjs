@@ -876,6 +876,28 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   await isi(Object.fromEntries(Object.entries(awal).slice(0, 6)));
   await pg.locator('#dsDariTabel').click();
   pastikan(await pg.locator('#ds-awal-disp').inputValue() === '40000' && await pg.locator('#ds-awal-dmtc').inputValue() === '11', 'angka dari tabel kapal keliru');
+  await pg.locator('#dsDuaBaris').click();
+  await foto(pg, 'draft-dua-baris');
+  for (const [x, v] of Object.entries({ s1: '8,9', disp1: '39000', tpc1: '49', lcf1: '2', s2: '9,1', disp2: '41000', tpc2: '51', lcf2: '1,8', mtc1: '420', mtc2: '431' })) await lembar(pg).locator(`#db-${x}`).fill(v);
+  await lembar(pg).locator('#dbPakai').click();
+  pastikan(await pg.locator('#ds-awal-disp').inputValue() === '40000' && await pg.locator('#ds-awal-lcf').inputValue() === '1,9', 'hitungan dari dua baris keliru');
+  // petunjuk ditampilkan dan disembunyikan langsung dari tulisannya, di kedua kalkulator
+  for (const t of ['draft', 'hitung', 'draft']) {
+    await tab(t);
+    for (let i = 0; i < 2; i++) {
+      const ringkas = await pg.locator('main.ringkas').count();
+      await pg.locator(ringkas ? '[data-petunjuk]' : '[data-sembunyi]').last().click();
+      await pg.waitForFunction((r) => document.querySelectorAll('main.ringkas').length !== r, ringkas);
+    }
+  }
+  for (const b of ['#dsPeriksa', '#dsBantu']) { await pg.locator(b).click(); await lembar(pg).locator('[data-close]').first().waitFor(); await foto(pg, `draft-${b.slice(3)}`); await lembar(pg).locator('[data-close]').first().click(); }
+  // contoh angka di kotak isian: angkanya saja, di semua kalkulator dan formulir kapal
+  const cth = () => pg.evaluate(() => [...document.querySelectorAll('[placeholder]')].map((x) => x.placeholder).filter((x) => /^(Cth|mis\.|E\.g\.)\W*-?[\d.,]+$/.test(x)));
+  pastikan(!(await cth()).length, `contoh angka tidak seragam: ${await cth()}`);
+  // penanda menu tepat di tengah ikonnya, juga di layar 360
+  await pg.setViewportSize({ width: 360, height: 780 });
+  const geser = await pg.evaluate(() => { const t = [...document.querySelectorAll('#tabbar button svg')].filter((x) => x.getClientRects().length); const l = document.querySelector('#tabbar').clientWidth / t.length; return t.map((x, i) => { const r = x.getBoundingClientRect(); return Math.abs(r.x + r.width / 2 - (i + 0.5) * l); }); });
+  pastikan(Math.max(...geser) < 1, `ikon menu tidak di tengah: ${geser}`);
   // laptop: tabel dengan panel rincian
   await pg.setViewportSize({ width: 1366, height: 768 });
   await tab('data');

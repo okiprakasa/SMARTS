@@ -1,4 +1,4 @@
-// SMARTS (Sounding Mobile Apps Report & Sampling) PWA — antarmuka utama.
+// SMARTS (Survey & Measurement App for Reports, Tanks & Ships) PWA — antarmuka utama.
 import { db, mintaPersisten, STORES, setPencatat, waktuUbah } from './db.js';
 import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, gabungKantor, namaUnit } from './seed.js';
 import { svgTangki, panelTabel, tandaViz, catatanViz, catatanVizKapal } from './viz.js';
@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.0.0';
+export const APP_VERSION = '4.0.1';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -99,7 +99,7 @@ export const I = {
   eye: svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
   save: svg('<path d="M6 3.5h9.5l5 5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5z"/><path d="M8 3.5V8h6M7.5 20.5V15A1.5 1.5 0 0 1 9 13.5h6a1.5 1.5 0 0 1 1.5 1.5v5.5"/>'),
   doc: svg('<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v3.5A1.5 1.5 0 0 0 15.5 8H19"/>'),
-  tank: svg('<ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>'),
+  tank: svg('<path d="M3.500 8.500V20h17V8.500C18.500 6 15.500 4.800 12 4.800S5.500 6 3.500 8.500zM3.500 8.500h17M2 20h20"/><path d="M12 11.200c1.600 1.800 2.300 2.800 2.300 3.800a2.300 2.300 0 0 1-4.600 0c0-1 .7-2 2.300-3.800z"/>'),
   info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),
   chevron: svg('<path d="M9 6l6 6-6 6"/>'),
   help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7v.4M12 17v.5"/>'),
@@ -742,6 +742,7 @@ export const htmlAlat = (tombol) => `<div class="kalk-alat"><div class="atur-rin
       <div class="alat-kecil" role="toolbar" aria-label="Alat kalkulator">${tombol.filter(Boolean).map(([id, ikon, tulisan, ket]) => `<button type="button" id="${id}"${ket ? ` title="${ket}"` : ''}>${ikon || ''}<span>${tulisan}</span></button>`).join('')}</div>
       <p class="petunjuk">Di semua kotak angka, <b>koma</b> untuk desimal dan <b>titik</b> untuk ribuan. Contoh: <b>12.345,67</b></p>
       <p class="saat-ringkas ajak-lengkap"><span>Bingung mengisinya?</span> <button type="button" data-petunjuk>Tampilkan petunjuk</button></p>
+      <p class="petunjuk tutup-lengkap"><button type="button" data-sembunyi>Sembunyikan petunjuk</button></p>
     </div></div>`;
 export const KUNCI_DRAF_SURVEI = 'drafSurvei';
 export function newCalc(keep = {}) {
@@ -804,7 +805,7 @@ function htmlDataTangki(c, tangkiOpts) {
         <button type="button" role="radio" aria-checked="${kapal}" data-o="kapal" class="${kapal ? 'active' : ''}">Tangki Kapal</button></div>`;
   if (kapal) {
     return `${seg}<p class="tiny muted petunjuk" style="margin:0 2px 12px">Untuk air ballast, bahan bakar, atau muatan kapal. Bila yang diukur ruang kosong, pilih <b>Ullage</b> di Langkah 1.</p>
-      <div class="grid">${numField('Koreksi Trim / List', 'koreksiTrim', c.koreksiTrim, 'mm', { ph: 'Cth: -12', baca: true })}
+      <div class="grid">${numField('Koreksi Trim / List', 'koreksiTrim', c.koreksiTrim, 'mm', { ph: '-12', baca: true })}
         <button type="button" class="btn sm ghost" id="btnTanda" style="justify-self:start">± Ubah tanda plus/minus</button>
         <button type="button" class="btn sm secondary" id="btnTrimTabel" style="justify-self:start">${I.table} Hitung dari tabel kapal</button></div>`;
   }
@@ -848,7 +849,7 @@ export function renderHitung() {
     <div class="card k-sounding langkah" data-l="1">
       <div class="card-title lk-kepala"><h2><i class="ik">${I.check}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="true"><small>Langkah 1 dari 4</small><span>Data Lapangan</span><em class="lk-ringkas" id="lkRingkas1" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div class="ukur-pilih"><div class="seg" id="segUkur" role="radiogroup" aria-label="Yang diukur">${[['tinggi', 'Tinggi cairan'], ['ullage', 'Ullage']].map(([v, l]) => `<button type="button" role="radio" aria-checked="${(c.ukur || 'tinggi') === v}" data-v="${v}" class="${(c.ukur || 'tinggi') === v ? 'active' : ''}">${l}</button>`).join('')}</div>
-        ${ullage ? numField('Tinggi Acuan', 'ullageAcuan', c.ullageAcuan, 'mm', { ph: 'Cth: 15200', hint: 'Dari meja ukur sampai titik acuan di lubang ukur' }) : ''}</div>
+        ${ullage ? numField('Tinggi Acuan', 'ullageAcuan', c.ullageAcuan, 'mm', { ph: '15200', hint: 'Dari meja ukur sampai titik acuan di lubang ukur' }) : ''}</div>
       <div class="lap">
         <div class="lap-kol">
           <div class="lap-judul">${I.tinggi}${ullage ? 'Ullage' : 'Tinggi Cairan'}${tombolBantu(ullage ? 'ullageAcuan' : 'tinggi')}</div>
@@ -1093,6 +1094,7 @@ export function renderHitung() {
     });
   };
   $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturRingkas(false); });
+  $$('[data-sembunyi]', main()).forEach((b) => { b.onclick = () => aturRingkas(true); });
   $('#btnReset').onclick = async () => {
     if (S.calc.contoh) { selesaiContoh(); return; }
     if (await confirmBox('Kosongkan semua isian kalkulator?', { ok: 'Kosongkan', title: 'Kosongkan Kalkulator', ikon: I.reset })) {

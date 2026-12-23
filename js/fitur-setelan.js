@@ -292,7 +292,7 @@ export function renderSetelan() {
     <div class="card tentang">
       <img src="icons/logo.svg" alt="" class="tentang-logo">
       <div class="tentang-nama">SMARTS</div>
-      <p class="tentang-sub">Sounding Mobile Apps Report &amp; Sampling</p>
+      <p class="tentang-sub">Survey &amp; Measurement App for Reports, Tanks &amp; Ships</p>
       <div class="tentang-baris"><span class="tentang-versi">Versi ${APP_VERSION}</span><button type="button" id="btnCekUpdate">${I.reset} <span>Periksa Pembaruan</span></button></div>
       <p class="tiny muted" id="updStatus" role="status"></p>
       <p class="tentang-ket">Alat bantu hitung sounding barang curah dan penyusun Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh Barang.</p>

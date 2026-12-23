@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.0.1': [
+    "The hints for each field can now be shown and hidden directly from the text above the calculator, in both Sounding and Draft Survey. You no longer need the Help button for this.",
+    "The Sounding menu icon is now a tank, and the active menu marker is centred on its icon.",
+    "Example numbers in the input boxes are now consistent: just the number. Some untranslated text, such as in Calculate from Two Rows, is now available in English and Chinese.",
+    "SMARTS now stands for Survey & Measurement App for Reports, Tanks & Ships.",
+    "The limitation of liability in the Disclaimer is clearer and now covers errors in the app's formulas, rounding and logic. Because the text changed, you will be asked to agree once more.",
+  ],
   '4.0.0': [
     "The Calculate menu is now two menus at the bottom: Sounding and Draft Survey. The buttons above the calculator are down to a single row, and both have Sample, Check, Collapse, Help and Clear.",
     "A draft survey is filled in like a sounding: the figures for one reading first, then the ship's name, time and other details when saving. The second survey may be on another day; the report is made by choosing the initial and final surveys of the same ship. Old reports are kept.",

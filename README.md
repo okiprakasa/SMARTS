@@ -1,6 +1,6 @@
-# SMARTS — Sounding Mobile Apps Report & Sampling (PWA)
+# SMARTS — Survey & Measurement App for Reports, Tanks & Ships (PWA)
 
-**SMARTS – Sounding Mobile Apps Report & Sampling**, dikembangkan oleh Oki Matra Prakasa.
+**SMARTS – Survey & Measurement App for Reports, Tanks & Ships**, dikembangkan oleh Oki Matra Prakasa.
 Alamat: <https://okiprakasa.github.io/SMARTS/>
 Menghitung barang curah dalam tangki timbun dan langsung menghasilkan:
 

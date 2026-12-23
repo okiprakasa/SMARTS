@@ -128,7 +128,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div class="pd-samp-pic">${svgSampling()}</div>
       <div>
         <label class="field"><span class="label">Tinggi cairan dari dasar (mm)</span>
-          <input class="input" id="sampH" inputmode="decimal" placeholder="mis. 12546" value="${tinggi ? Math.round(tinggi) : ''}"></label>
+          <input class="input" id="sampH" inputmode="decimal" placeholder="12546" value="${tinggi ? Math.round(tinggi) : ''}"></label>
         ${tinggi ? '<p class="tiny muted" style="margin:4px 2px 0">Terisi dari tinggi terkoreksi di Kalkulator.</p>' : ''}
         <div id="sampOut" class="pd-samp-out"></div>
       </div>

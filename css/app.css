@@ -479,7 +479,8 @@ main:has(#fAuth) { flex: 1; min-height: 0 !important; width: 100%; display: flex
 main:has(#fAuth) > * { width: 100%; flex: none; }
 .card.login-cek { max-width: 440px; margin: 0 auto; }
 #app:has(#fAuth) .brand h1 { white-space: normal; font-size: 16px; line-height: 1.2; }
-:root.maks-420 #app:has(#fAuth) .brand h1 { font-size: clamp(13px, 3.75vw, 15.5px); }
+:root.maks-420 #app:has(#fAuth) .brand h1 { font-size: clamp(10.5px, 3.3vw, 14px); line-height: 1.3; white-space: nowrap; }
+:root.maks-420 #app:has(#fAuth) .net-st.ok { display: none; } /* tempatnya untuk nama aplikasi; tanda offline tetap tampil */
 /* pilihan bahasa di bilah atas: tombol berbingkai (bola dunia, kode, panah), select asli transparan di atasnya */
 .pilih-bahasa { position: relative; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 9px 0 8px; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 999px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .pilih-bahasa .ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; }
@@ -643,7 +644,7 @@ img, svg { -webkit-touch-callout: none; }
 }
 #splash img { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); animation: denyut 1.4s ease-in-out infinite; }
 #splash .wordmark { font-size: 30px; letter-spacing: .22em; margin-top: 8px; color: #fff; }
-#splash p { margin: 0; font-size: 14px; opacity: .8; letter-spacing: .02em; }
+#splash p { margin: 0; text-align: center; line-height: 1.5; font-size: 14px; opacity: .8; letter-spacing: .02em; }
 #splash.pergi { opacity: 0; pointer-events: none; }
 @keyframes denyut { 50% { transform: scale(1.05); } }
 
@@ -749,7 +750,8 @@ body:has(> .fab) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 92px
 :root.maks-350 .topbar h1 { font-size: 15px; }
 :root.maks-350 .brand-icon { width: 38px; height: 38px; }
 .tabbar svg { width: 27px; height: 27px; }
-.tabbar button svg { padding: 6px 22px; border-radius: 20px; }
+.tabbar button { min-width: 0; padding: 0; } /* lima menu tetap sama lebar, ikonnya tepat di tengah penanda */
+.tabbar button svg { padding: 6px 0; }
 
 .toast { padding-right: 8px; }
 .toast > span { flex: 1; }
@@ -1516,7 +1518,9 @@ details:is(.help, .rb-lipat, .tb-tempel, .catatan)[open] > summary::after { marg
 /* Cek Kode: arti hasil cek, dua baris berikon */
 
 /* Kalkulator ringkas: jalan menuju petunjuk lengkap */
-.ajak-lengkap button { padding: 6px 2px; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tutup-lengkap { margin: 0; }
+:root.min-1024 .tutup-lengkap { display: none; }
+:is(.ajak-lengkap, .tutup-lengkap) button { padding: 6px 2px; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 main:has(.pd-ajak) .ajak-lengkap { display: none; }
 
 /* Contoh laporan (data fiktif) */

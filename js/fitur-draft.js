@@ -23,7 +23,7 @@ const mt = (v) => (isNum(v) ? `${fmt(v, 3)} MT` : '–');
 const m = (v) => (isNum(v) ? `${fmt(v, 4)} m` : '–');
 /** Angka untuk diisikan ke kolom: koma desimal, tanpa titik ribuan. */
 const isian = (v, d = 3) => String(round(v, d)).replace('.', ',');
-const TABEL = [['disp', 'Displacement', 'MT', 'Cth: 18540'], ['tpc', 'TPC', 't/cm', 'Cth: 48,3'], ['lcf', 'LCF', 'm', 'Cth: -4,0'], ['dmtc', 'Selisih MTC', 't·m/cm', 'Cth: 9,5']];
+const TABEL = [['disp', 'Displacement', 'MT', '18540'], ['tpc', 'TPC', 't/cm', '48,3'], ['lcf', 'LCF', 'm', '-4,0'], ['dmtc', 'Selisih MTC', 't·m/cm', '9,5']];
 const JARAK = [['jarakH', 'Haluan', 'Di belakang FP', 'Di depan FP'], ['jarakT', 'Tengah', 'Di belakang midship', 'Di depan midship'], ['jarakB', 'Buritan', 'Di depan AP', 'Di belakang AP']];
 
 // ------------------------------------------------------------------ halaman
@@ -81,7 +81,7 @@ export function renderDraft() {
       <div class="ds-isi-tabel"><button type="button" class="btn sm secondary hidden" id="dsDariTabel">${I.table} <span>Isi dari tabel kapal</span></button><button type="button" class="btn sm ghost" id="dsDuaBaris">${I.otomatis} <span>Sarat ada di antara dua baris?</span></button></div>
       <div class="grid g2 ds-tabel dua">${TABEL.map(([k, l, u, ph], i) => kolom('awal', k, l, u, ph, i + 1)).join('')}</div>
       <p class="small muted petunjuk">LCF plus bila di belakang tengah kapal (ke arah buritan), minus bila di depannya. Periksa di buku kapal dari mana LCF diukur.</p>`)}
-    ${langkah(4, I.kotak, 'k-sampling', 'Air dan Pengurang', `<div class="grid g2">${kolom('awal', 'rho', 'Density air', 't/m³', 'Cth: 1,020')}</div><p class="small muted petunjuk">Diukur dengan hidrometer di samping kapal pada waktu yang sama. Pengurang adalah semua berat di kapal yang bukan muatan, dari hasil sounding tangkinya.</p>
+    ${langkah(4, I.kotak, 'k-sampling', 'Air dan Pengurang', `<div class="grid g2">${kolom('awal', 'rho', 'Density air', 't/m³', '1,020')}</div><p class="small muted petunjuk">Diukur dengan hidrometer di samping kapal pada waktu yang sama. Pengurang adalah semua berat di kapal yang bukan muatan, dari hasil sounding tangkinya.</p>
       <div class="grid g2 ds-kurang">${PENGURANG.map(([k, l]) => kolom('awal', k, l, 'MT', '0')).join('')}</div>`)}
     ${umum() && S.draft.length ? `<button type="button" class="btn sm ghost" id="dsLama">${I.doc} Survei lama di perangkat ini</button>` : ''}
     </div><div class="kalk-hasil">
@@ -123,7 +123,7 @@ function pasang(lama) {
   // catatan "tidak mungkin" menunggu kolomnya selesai diisi: "1" dari "180" bukan kesalahan
   const kalk = $('.kalk.ds');
   kalk.addEventListener('focusin', (e) => { const k = e.target.dataset.k; const x = SARAT.includes(k) ? k : ''; if (x !== aktif) { aktif = x; gambar(); } });
-  kalk.addEventListener('focusout', () => { aktif = ''; tulis(true); });
+  kalk.addEventListener('focusout', () => { aktif = ''; if ($('#dsNilai')) tulis(true); }); // halaman bisa sudah diganti saat kolomnya masih aktif
   for (const el of $$('.langkah', main())) {
     const kepala = $('.lk-kepala', el);
     const balik = () => { aturLangkah(+el.dataset.l, tutup.has(+el.dataset.l)); tulisLipat(); };
@@ -155,6 +155,7 @@ function pasang(lama) {
   $('#dsDuaBaris').onclick = bukaDuaBaris;
   $('#dsLama')?.addEventListener('click', () => fitur('lapdraft').then((x) => x.bukaTersimpan()));
   $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturRingkas(false); });
+  $$('[data-sembunyi]', main()).forEach((b) => { b.onclick = () => aturRingkas(true); });
   $('#btnSimpan').onclick = simpan;
 }
 /** Ke isian yang masih kosong, atau ke langkah yang angkanya tidak mungkin. */
@@ -247,7 +248,7 @@ function bukaDuaBaris() {
   sheet({
     title: 'Hitung dari Dua Baris',
     body: `<p class="small" style="margin:0 0 4px"><span>Quarter mean Anda</span>: <b data-tetap>${fmt(qm, 4)} m</b>. <span>Salin baris tepat di atas dan di bawahnya dari tabel kapal.</span></p>
-      <div class="ds-dua-baris">${blok(1, 'Baris sarat lebih kecil', ['Cth: 4,00', '18540', '48,3', '-4,0'])}${blok(2, 'Baris sarat lebih besar', ['Cth: 4,10', '19024', '48,4', '-3,9'])}
+      <div class="ds-dua-baris">${blok(1, 'Baris sarat lebih kecil', ['4,00', '18540', '48,3', '-4,0'])}${blok(2, 'Baris sarat lebih besar', ['4,10', '19024', '48,4', '-3,9'])}
       <h4>MTC</h4><div class="grid g2">${kol('mtc2', `Pada sarat ${fmt(qm + 0.5, 2)} m`, '440,7')}${kol('mtc1', `Pada sarat ${fmt(qm - 0.5, 2)} m`, '431,2')}</div></div>
       <div id="dbPesan"></div>`,
     foot: `<button class="btn ghost" data-close>Batal</button><button class="btn" id="dbPakai">${I.check} Pakai Hasilnya</button>`,

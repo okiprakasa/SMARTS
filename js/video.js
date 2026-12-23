@@ -31,9 +31,7 @@ export function pasangVideo(root) {
     if (v) {
       pilihan = v;
       for (const b of bagian.querySelectorAll('[data-versi]')) { b.classList.toggle('active', b.dataset.versi === v); b.setAttribute('aria-pressed', b.dataset.versi === v); }
-      const baris = bagian.querySelector('.pd-video-baris');
-      baris.innerHTML = kartu();
-      baris.scrollLeft = 0;
+      bagian.querySelector('.pd-video-baris').innerHTML = kartu();
     }
     const id = e.target.closest('[data-video]')?.dataset.video;
     if (id) bukaVideo(id);

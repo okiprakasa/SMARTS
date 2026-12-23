@@ -1123,7 +1123,7 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 
 /* tombol geser & gulir: gerakan mendatar di isi halaman dipakai untuk pindah menu */
 main { touch-action: pan-y pinch-zoom; }
-.ast-saran, .seg.scroll { touch-action: pan-x pan-y; }
+.seg.scroll { touch-action: pan-x pan-y; }
 @media (prefers-reduced-motion: reduce) {
   .masuk, .dari-kanan, .dari-kiri, .fab.btn, .setuju.kurang, .sheet, .sheet-backdrop { animation: none; }
   .seg.berpil::before, .tabbar::before, #sheet-root > .sheet-backdrop .sheet { transition: none; }

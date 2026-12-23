@@ -5,8 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
-  { v: '4.4.5', tgl: '2026-12-23', poin: [
+  { v: '4.4.6', tgl: '2026-12-23', poin: [
     "Memuat ulang aplikasi tepat setelah menutup pop-up tidak lagi batal.",
+  ] },
+  { v: '4.4.5', tgl: '2026-12-23', poin: [
+    "Panduan di HP: ketiga video tutorial sekarang tersusun ke bawah dan langsung terlihat semua, tidak perlu digeser ke samping.",
+    "Asisten SMARTS: saran pertanyaan tidak lagi terpotong. Ketuk Topik lainnya untuk melihat saran selebihnya.",
   ] },
   { v: '4.4.4', tgl: '2026-12-23', poin: [
     "Angka di bulatan kuning, misalnya di Kalkulator Draft Survey, sekarang tepat di tengah.",

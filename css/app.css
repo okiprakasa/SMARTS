@@ -115,9 +115,9 @@ main.with-result { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 84px); }
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
   border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer;
 }
-.tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tabbar svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
 .tabbar button.active { color: var(--primary); }
-.tabbar button.active svg { stroke-width: 2; }
+.tabbar button.active svg { stroke-width: 1.6; }
 
 /* ---------------------------------------------------------------- cards & sections */
 .card {

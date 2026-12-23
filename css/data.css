@@ -177,11 +177,13 @@
 .contoh-label > span + span + span::before { content: '·'; margin-right: 8px; }
 .badge-contoh { background: var(--warn-soft); color: #8a4a06; font-size: 12px; }
 :root[data-theme="dark"] .badge-contoh { color: #f6d3a8; }
-.contoh-lompat { display: flex; gap: 8px; margin-bottom: 4px; }
+.contoh-lompat { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
 .contoh-lompat .chip { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; }
 .contoh-bagian { --w: var(--primary); scroll-margin-top: -4px; }
 .contoh-bagian.ba { --w: #3d7a1f; margin-top: 18px; }
 :root[data-theme="dark"] .contoh-bagian.ba { --w: #93cf72; }
+.contoh-bagian.draft { --w: #8a5a00; margin-top: 18px; }
+:root[data-theme="dark"] .contoh-bagian.draft { --w: #f0c469; }
 .contoh-judul { position: sticky; top: -4px; z-index: 2; display: flex; align-items: center; gap: 10px; margin: 0 -16px 10px; padding: 10px 16px; background: color-mix(in srgb, var(--w) 12%, var(--card)); border-left: 4px solid var(--w); }
 .contoh-judul i { flex: none; color: var(--w); }
 .contoh-judul .ic { display: block; width: 22px; height: 22px; }

@@ -10,7 +10,7 @@ import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import { lupakanSalah } from './pin.js';
 import {
-  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
+  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_KUNCI_AKUN, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
 } from './app.js';
 import { aturBiometrik, formGantiPassword, formPerangkat } from './fitur-akun.js';
 
@@ -474,6 +474,7 @@ export function formHapusAkun() {
           close();
           await sync.hapusAkun();
           await hapusDataLokal();
+          await db.kvDel(KV_KUNCI_AKUN);
           await db.kvDel('akunUid');
           await db.kvDel(KV_UMUM);
           localStorage.removeItem(KUNCI_WAJIB);

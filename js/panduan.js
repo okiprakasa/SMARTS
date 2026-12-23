@@ -1,4 +1,4 @@
-// Halaman Panduan: pengenalan sounding & cara memakai aplikasi.
+// Halaman Panduan: sounding, draft survey, dan cara memakai aplikasi.
 import { fmt } from './util.js';
 import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, pasangPutar, svgKapal3d } from './ilustrasi-draft.js';
 import { htmlTabelKalibrasi, svgTangki } from './viz.js';
@@ -13,7 +13,7 @@ const sec = (id, judul, isi) =>
 const gb = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 /** Topik Panduan: [judul, isinya, ikon, warna, bagian]. Dua tingkat agar yang tampil pertama hanya empat pilihan. */
 const GRUP = [
-  ['Memakai SMARTS', 'Alur kerja, cara pakai, perbaikan data, pertanyaan umum', gb('<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M10.5 18h3M9.800 10.500l1.700 1.700 3-3.200"/>'), 'k-sounding', ['alur', 'pakai', 'perbaikan', 'faq']],
+  ['Memakai SMARTS', 'Alur kerja sounding dan draft survey, cara pakai, perbaikan data, pertanyaan umum', gb('<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M10.5 18h3M9.800 10.500l1.700 1.700 3-3.200"/>'), 'k-sounding', ['alur', 'pakai', 'perbaikan', 'faq']],
   ['Sounding di lapangan', 'Dasar sounding, langkah kerja, contoh barang, kesalahan umum', gb('<ellipse cx="12" cy="6" rx="7" ry="2.500"/><path d="M5 6v12c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500V6M12 3v11M10.500 14h3L12 16.500z"/>'), 'k-barang', ['apa', 'lapangan', 'sampling', 'keliru']],
   ['Draft survey di kapal', 'Langkah kerja, membaca draft dan tabel, rumus, konstanta', gb('<path d="M4 14.500h16l-2 4.500H6zM7 14.500V9h7l3 5.500M9 9V5.500h3V9"/>'), 'k-sampling', ['dsapa', 'dslangkah', 'dssarat', 'dsjarak', 'dstabel', 'dsrumus', 'dskonstanta', 'dskeliru']],
   ['Rumus dan peraturan', 'Metode tabel, contoh perhitungan, peraturan rujukan', gb('<path d="M4.500 6.500h6M7.500 3.500v6M13.500 6.500h6M5.300 14.300l4.400 4.400M9.700 14.300l-4.400 4.400M13.500 16.500h6"/><path d="M16.500 13.500h.01M16.500 19.500h.01"/>'), 'k-alat', ['metode', 'contoh', 'hukum']],
@@ -164,23 +164,40 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     </ol>`),
 
   pakai: sec('pakai', 'Cara memakai aplikasi', `
-    <p><b>Baru pertama kali?</b> Kalkulator tampil ringkas; ketuk <b>Bantuan</b> untuk memunculkan petunjuk di setiap kolom. Ketuk <b>Contoh</b> untuk berlatih. Semua kolom terisi dan hasilnya langsung tampil; data latihan tidak disimpan.
-      Ketuk <b>?</b> di samping nama kolom untuk penjelasannya, dan <b>Periksa</b> sebelum naik ke tangki.</p>
+    <p><b>Baru pertama kali?</b> Kalkulator <b>Sounding</b> dan <b>Draft Survey</b> tampil ringkas; ketuk <b>Bantuan</b> untuk memunculkan petunjuknya. Ketuk <b>Contoh</b> untuk berlatih. Semua kolom terisi dan hasilnya langsung tampil; data latihan tidak disimpan.
+      Ketuk <b>Periksa</b> sebelum naik ke tangki atau membaca draft kapal.</p>
+    <h4 class="pd-sub">Persiapan, cukup sekali</h4>
     <ol class="pd-steps">
       <li><b>Isi profil</b> (nama, NIP, golongan, kantor) saat pertama kali membuka aplikasi.</li>
-      <li><b>Laporan › Data Master</b> (opsional tapi menghemat waktu): simpan data <b>perusahaan</b>, <b>pengguna jasa</b> (penanda tangan perusahaan) dan <b>tangki</b>
-        (suhu kalibrasi, tinggi meja, koefisien muai). Format nomor BA dibentuk otomatis dari kode kantor Anda.</li>
-      <li><b>Sounding</b>: pilih metode tabel (Interpolasi/Fraksi), isi tinggi &amp; suhu, data tangki (atau pilih tangki tersimpan),
+      <li><b>Laporan › Data Master</b> (opsional tapi menghemat waktu): simpan data <b>perusahaan</b>, <b>pengguna jasa</b> (penanda tangan perusahaan), <b>tangki</b>
+        (suhu kalibrasi, tinggi meja, koefisien muai), dan <b>kapal</b> (LBP, lightship, tabel hidrostatik). Format nomor BA dibentuk otomatis dari kode kantor Anda.</li>
+    </ol>
+    <h4 class="pd-sub">Sounding: cairan di dalam tangki</h4>
+    <ol class="pd-steps">
+      <li>Buka menu <b>Sounding</b>. Pilih metode tabel (Interpolasi/Fraksi), isi tinggi &amp; suhu, data tangki (atau pilih tangki tersimpan),
         lalu nilai dari tabel kalibrasi. Gambar tangki menunjukkan <b>baris tabel mana yang harus dibaca</b>. Hasil langsung muncul di bawah.</li>
       <li>Ketuk <b>Simpan</b>, pilih pengguna jasa, nomor tangki, waktu, dan lokasi. Laporan Hitung (PDF) bisa langsung dibuka atau dibagikan.</li>
-      <li id="pd-ba">Setelah sounding awal dan akhir tersimpan, buka <b>Laporan › Laporan BA › Buat Laporan BA</b>. Pilih pasangan awal/akhir untuk setiap tangki
+      <li id="pd-ba">Setelah sounding awal dan akhir tersimpan, buka <b>Laporan › Sounding › Laporan BA</b>, lalu ketuk <b>Buat Laporan BA</b>. Pilih pasangan awal/akhir untuk setiap tangki
         (pilihan otomatis disaring per tangki). Gunakan <b>Kosong (0)</b> bila tangki kosong saat awal/akhir.</li>
       <li>Isi jenis barang, bentuk fisik, sarana pengangkut, data contoh, nomor &amp; tanggal BA, dan dasar dokumennya (Form 3D, PEB, atau PIB), lalu <b>Simpan</b>.</li>
       <li>Ketuk <b>Cetak PDF BA</b> untuk membuat PDF: BA Pemeriksaan Fisik (dengan lembar lanjutan bila lebih dari satu tangki) dan BA Pengambilan Contoh Barang.
         Bagikan lewat WhatsApp/email atau cetak.</li>
     </ol>
     <p><b>Tangki yang belum tersimpan</b> bisa ditambahkan langsung di langkah 2 Kalkulator lewat <b>Tangki baru</b>, lalu tinggal dipilih untuk sounding berikutnya.</p>
-    <p><b>Tangki kapal</b> (air ballast, bahan bakar, muatan): di langkah 2 pilih <b>Tangki Kapal</b>, lalu isi koreksi trim/list dari tabel kapal. Hasilnya bisa dicetak sebagai Laporan Hitung, tetapi tidak dipakai di Laporan BA.</p>`),
+    <p><b>Tangki kapal</b> (air ballast, bahan bakar, muatan): di langkah 2 pilih <b>Tangki Kapal</b>, lalu isi koreksi trim/list dari tabel kapal. Hasilnya bisa dicetak sebagai Laporan Hitung, tetapi tidak dipakai di Laporan BA.</p>
+    <h4 class="pd-sub">Draft survey: curah padat di kapal</h4>
+    <ol class="pd-steps">
+      <li>Buka menu <b>Draft Survey</b>. Pilih kapal tersimpan atau ketik data kapalnya, lalu isi <b>enam bacaan draft</b>. Aplikasi menampilkan quarter mean.</li>
+      <li>Baca <b>tabel hidrostatik</b> pada quarter mean itu, lalu isi angkanya. Bila tabelnya sudah ada di Data Master, ketuk <b>Isi dari tabel kapal</b>.</li>
+      <li>Isi density air dan berat selain muatan (ballast, air tawar, bahan bakar). <b>Displacement bersih</b> langsung muncul di bawah.</li>
+      <li>Ketuk <b>Simpan</b>, lalu isi nama kapal, waktu, dan pilih <b>Awal</b>.</li>
+      <li>Sesudah muat atau bongkar, isi lagi sebagai survei <b>Akhir</b>. Data kapalnya sudah terisi.</li>
+      <li>Buka <b>Laporan › Draft Survey › Laporan Draft Survey</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li>
+      <li>Ketuk <b>Laporan Draft Survey</b> di kartunya untuk membuat PDF. Bagikan lewat WhatsApp/email atau cetak.</li>
+    </ol>
+    <p>Cara membaca draft dan tabelnya ada di topik <b>Draft survey di kapal</b>.</p>
+    <h4 class="pd-sub">Sesudah tersimpan</h4>
+    <p>Semua hasil ada di menu <b>Laporan</b>, terbagi menjadi <b>Sounding</b> dan <b>Draft Survey</b>. Di sana Anda bisa mencari, mengubah, menghapus, dan membuat rekap bulanan.</p>`),
 
   metode: sec('metode', 'Interpolasi atau fraksi?', `
     <p>Pakai metode yang sesuai dengan tabel kalibrasi tangki:</p>
@@ -193,7 +210,8 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <h4 class="pd-sub">Membaca tabel, metode interpolasi</h4>${htmlTabelKalibrasi('interpolasi')}
     <h4 class="pd-sub">Membaca tabel, metode fraksi</h4>${htmlTabelKalibrasi('fraksi')}`),
 
-  contoh: sec('contoh', 'Rumus &amp; contoh perhitungan', `
+  contoh: sec('contoh', 'Rumus &amp; contoh perhitungan sounding', `
+    <p class="small muted">Rumus draft survey ada di topik <b>Draft survey di kapal</b>.</p>
     <h4 class="pd-sub">Urutan rumus</h4>
     <ol class="rumus">
       <li>Tinggi rata-rata = (simplo + duplo + triplo) ÷ 3</li>
@@ -225,14 +243,17 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
 
   faq: sec('faq', 'Pertanyaan umum', `
     <div class="pd-faq">
+      <p><b>Pakai Sounding atau Draft Survey?</b><br>Cairan di dalam tangki memakai <b>Sounding</b>. Curah padat di palka kapal, seperti batu bara atau pupuk, memakai <b>Draft Survey</b>.</p>
       <p><b>Apakah perlu internet?</b><br>Tidak. Setelah dipasang, semua fitur berjalan offline. Data tersimpan di HP Anda.</p>
       <p><b>Bagaimana memasang aplikasi?</b><br>Android (Chrome): buka Setelan › <b>Aplikasi</b>, lalu ketuk <b>Pasang</b>, atau pakai menu ⋮ › <i>Instal aplikasi</i>.
         iPhone (Safari): tombol <b>Bagikan</b> › <i>Tambah ke Layar Utama</i>. Jika dibuka dari WhatsApp/Instagram, buka dulu di Chrome/Safari.</p>
       <p><b>Ganti HP atau takut data hilang?</b><br>Setelan › <b>Cadangkan</b> untuk menyimpan file cadangan, lalu <b>Pulihkan</b> di HP baru.</p>
-      <p><b>Kapan PIN diminta?</b><br>Saat membuat, mengubah, dan menghapus laporan BA; mencetak tidak perlu PIN. Ganti PIN atau buat ulang bila lupa di Setelan › <b>PIN Laporan BA</b>.</p>
+      <p><b>Kapan PIN diminta?</b><br>Saat membuat, mengubah, dan menghapus laporan BA; mencetak tidak perlu PIN. Laporan draft survey tidak memakai PIN. Ganti PIN atau buat ulang bila lupa di Setelan › <b>PIN Laporan BA</b>.</p>
       <p><b>HP hilang atau pernah masuk di HP orang lain?</b><br>Setelan › <b>Perangkat &amp; sesi</b> › <b>Keluar dari semua</b>, lalu ganti password. Aktifkan juga <b>Kunci aplikasi</b> di Setelan agar aplikasi meminta PIN setelah ditinggalkan.</p>
       <p><b>Hasil berbeda dengan aplikasi lama?</b><br>Versi lama membulatkan suhu ke 1 °C dan membulatkan berulang kali. Suhu 1 °C masih bisa dipilih di Setelan › Pembulatan, tetapi bertanda Non-API.</p>
       <p><b>Hasil BA negatif?</b><br>Sounding akhir lebih besar dari awal. Periksa apakah awal dan akhirnya tertukar.</p>
+      <p><b>Dua survei draft tidak bisa dibuat laporan?</b><br>Nama kapal, data kapal, dan zona waktunya harus sama di kedua survei. Samakan lewat ikon pensil di kartu surveinya.</p>
+      <p><b>Hasil draft survey bisa dipakai di Laporan BA?</b><br>Tidak. Laporan BA hanya memakai sounding tangki darat. Draft survey punya laporan sendiri, tanpa nomor BA.</p>
       <p><b>Nomor BA tidak terisi otomatis?</b><br>Format nomor dibentuk otomatis dari kode kantor. Bila kode kantor Anda belum ada di aplikasi, nomor diketik manual sampai kodenya ditambahkan lewat pembaruan aplikasi.</p>
       <p><b>Muncul pengingat "Belum sinkron"?</b><br>Ada data yang belum sampai ke server atau laporan yang belum mendapat nomor BA selama 1, 3, atau 7 hari. Sambungkan internet lalu ketuk <b>Sinkronkan</b>. Jangan menghapus data browser atau meng-uninstall aplikasi sebelum sinkron.</p>
       <p><b>Mengecek kode dokumen lain?</b><br>Di halaman hasil pindai QR, ketuk <b>← Cek kode lain</b> lalu ketik kode cek dokumen. Tombol <b>Cetak PDF</b> di halaman itu mencetak laporan seperti aslinya (untuk BA yang QR-nya terbit sejak versi 2.10).</p>
@@ -270,6 +291,11 @@ const HIJAU = ['#7fd3a8', '#2f9d68', '#1f7a4e'];
 const EMAS = ['#ffd98a', '#e0a02c', '#b87b14'];
 /** Lembar dokumen miring di atas alasnya. */
 const lembar = (x, y, warna) => balok(x, y, 26, 20, 3, warna);
+/** Kapal dari samping. turun = seberapa dalam lambungnya terbenam, isi = ada muatan di palkanya. */
+const kapal = (turun, isi = false) => `<g transform="translate(0 ${turun})">${isi ? '<path d="M34 37q8-13 16 0zM50 37q8-13 16 0z" fill="#4a4f57"/><path d="M34 37q8-13 11-6-5 1-7 6zM50 37q8-13 11-6-5 1-7 6z" fill="#7b828c"/>' : ''}
+    <path d="M12 38V20h14v18z" fill="#f4f8fc" stroke="#9fb3c9"/><path d="M26 38V20l5 3v15z" fill="#aebfd4"/><path d="M15 24h8M15 29h8" stroke="#2f6fb5" stroke-width="2.500"/><path d="M15 20v-7h6v7z" fill="#e0a02c"/>
+    <path d="M6 36H92L82 68q-1 3-5 3H18q-5 0-6-4z" fill="url(#paLambung)"/><path d="M6 36H92l-1.300 4H7z" fill="#7fb2ea"/></g>
+    <path d="M2 62q11-5 23 0t23 0 23 0 23 0V80q-46 12-92 0z" fill="#5fa3e0" opacity=".72"/><path d="M2 62q11-5 23 0t23 0 23 0 23 0" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.500"/>`;
 const bayang = '<ellipse cx="48" cy="82" rx="34" ry="8" fill="currentColor" opacity=".08"/>';
 const GAMBAR = {
   ukur: `<defs><linearGradient id="paTangki"><stop offset="0" stop-color="#8fa6c0"/><stop offset=".35" stop-color="#e8eff7"/><stop offset="1" stop-color="#7389a3"/></linearGradient>
@@ -286,21 +312,49 @@ const GAMBAR = {
     <ellipse cx="48" cy="26" rx="28" ry="8" fill="#f4f8fc" stroke="#9fb3c9"/><path d="M48 36v18M41 48l7 8 7-8" fill="none" stroke="#1d4f8a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
   ba: `${lembar(52, 84, BIRU)}${lembar(48, 74, PUTIH)}${lembar(44, 64, PUTIH)}
     <g stroke="#2f6fb5" stroke-width="2" stroke-linecap="round"><path d="M27 48l14 7M31 45.500l14 7M36 43l14 7"/></g>${balok(68, 40, 7, 7, 14, EMAS)}<ellipse cx="68" cy="20" rx="7" ry="6" fill="#b87b14"/>`,
+  draft: `<defs><linearGradient id="paLambung" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3f7fc4"/><stop offset=".55" stop-color="#1d4f8a"/><stop offset=".56" stop-color="#d8432f"/><stop offset="1" stop-color="#8f2a1c"/></linearGradient></defs>
+    ${kapal(0)}<circle cx="70" cy="50" r="13" fill="#fff" fill-opacity=".9" stroke="#e0a02c" stroke-width="3.500"/><path d="M79 60l8 9" stroke="#b87b14" stroke-width="5" stroke-linecap="round"/>
+    <g stroke="#1d4f8a" stroke-width="2.200" stroke-linecap="round"><path d="M65 44h10M65 50h6M65 56h10"/></g>`,
+  draftLagi: `${kapal(11, true)}<path d="M50 4v14M43 12l7 8 7-8" fill="none" stroke="#e0a02c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
   cetak: `${balok(48, 84, 28, 26, 18, PUTIH)}${balok(46, 62, 18, 17, 2, BIRU)}<path d="M30 52l18-9V22l-18 9z" fill="#fff" stroke="#aebfd4"/>
     <g stroke="#2f6fb5" stroke-width="1.8" stroke-linecap="round"><path d="M34 36l10-5M34 41l10-5M34 46l7-3.500"/></g>
     <path d="M62 44l16-22 6 4-16 22-7 3z" fill="#e0a02c"/><path d="M62 44l6 4-7 3z" fill="#3a2a08"/>`,
 };
+/** Alur kerja, satu per jenis barang: { judul, ket, langkah: [gambar, judul, keterangan][], rumus: [dikurangi, pengurang, hasil], catatan }. */
 const ALUR = [
-  ['ukur', 'Ukur', 'Tinggi cairan 3 kali, suhu di 3 titik'],
-  ['hitung', 'Hitung', 'Pilih tangki, isi volume tabel dan density'],
-  ['simpan', 'Simpan', 'Jadi sounding awal, Laporan Hitung bisa dicetak'],
-  ['lagi', 'Ukur lagi', 'Setelah pemuatan selesai: sounding akhir'],
-  ['ba', 'Buat Laporan BA', 'Pilih pasangan awal dan akhir, isi data barang'],
-  ['cetak', 'Cetak dan tanda tangan', 'Periksa isinya, lalu tanda tangani'],
+  {
+    judul: 'Sounding: cairan di dalam tangki', ket: 'Misalnya CPO, minyak, atau bahan kimia cair di tangki timbun.',
+    langkah: [
+      ['ukur', 'Ukur', 'Tinggi cairan 3 kali, suhu di 3 titik'],
+      ['hitung', 'Hitung', 'Pilih tangki, isi volume tabel dan density'],
+      ['simpan', 'Simpan', 'Jadi sounding awal, Laporan Hitung bisa dicetak'],
+      ['lagi', 'Ukur lagi', 'Setelah pemuatan selesai: sounding akhir'],
+      ['ba', 'Buat Laporan BA', 'Pilih pasangan awal dan akhir, isi data barang'],
+      ['cetak', 'Cetak dan tanda tangan', 'Periksa isinya, lalu tanda tangani'],
+    ],
+    rumus: ['Sounding awal', 'Sounding akhir', 'Jumlah barang'],
+    catatan: 'Sounding tangki kapal (ballast, bahan bakar, muatan) selesai di langkah 3. Hasilnya dicetak sebagai Laporan Hitung, bukan Laporan BA.',
+  },
+  {
+    judul: 'Draft survey: curah padat di kapal', ket: 'Misalnya batu bara, pupuk, atau bungkil di palka kapal.',
+    langkah: [
+      ['draft', 'Baca draft', 'Enam angka di lambung, density air, dan isi ballast'],
+      ['hitung', 'Hitung', 'Isi data kapal, draft, dan angka tabel hidrostatik'],
+      ['simpan', 'Simpan', 'Jadi survei awal, data kapalnya bisa dipakai lagi'],
+      ['draftLagi', 'Baca lagi', 'Setelah muat atau bongkar selesai: survei akhir'],
+      ['ba', 'Buat Laporan', 'Pilih kedua survei, lalu Muat atau Bongkar'],
+      ['cetak', 'Cetak dan tanda tangan', 'Periksa isinya, lalu tanda tangani'],
+    ],
+    rumus: ['Survei akhir', 'Survei awal', 'Berat muatan'],
+    catatan: 'Yang dikurangkan adalah displacement bersihnya. Untuk bongkar, urutannya dibalik: survei awal − survei akhir.',
+  },
 ];
-const htmlAlur = () => `<ol class="alur">${ALUR.map(([g, j, k]) => `<li><svg viewBox="0 0 96 92" aria-hidden="true">${bayang}${GAMBAR[g]}</svg><b>${j}</b><span>${k}</span></li>`).join('')}</ol>
-    <div class="alur-rumus"><span>Sounding awal</span><i>−</i><span>Sounding akhir</span><i>=</i><b>Jumlah barang</b></div>
-    <p class="tiny muted" style="margin:10px 2px 0">Akun Umum memakai langkah Ukur dan Hitung saja.</p>`;
+const htmlAlur = () => `<p>SMARTS punya <b>dua alur kerja</b>. Pilih menurut barangnya.</p>
+    ${ALUR.map((a) => `<h4 class="pd-sub">${a.judul}</h4><p class="small muted">${a.ket}</p>
+    <ol class="alur">${a.langkah.map(([g, j, k]) => `<li><svg viewBox="0 0 96 92" aria-hidden="true">${bayang}${GAMBAR[g]}</svg><b>${j}</b><span>${k}</span></li>`).join('')}</ol>
+    <div class="alur-rumus"><span>${a.rumus[0]}</span><i>−</i><span>${a.rumus[1]}</span><i>=</i><b>${a.rumus[2]}</b></div>
+    <p class="tiny muted" style="margin:10px 2px 0">${a.catatan}</p>`).join('')}
+    <p class="tiny muted" style="margin:14px 2px 0">Akun Umum memakai langkah 1 dan 2 saja di kedua alur, tanpa menyimpan.</p>`;
 
 /** Gambar tangki dengan 5 titik sampling (barang homogen): silinder tembus pandang agar kedalaman titiknya terlihat. */
 function svgSampling() {
@@ -359,20 +413,34 @@ const htmlKeliru = () => `<p class="small">Hal-hal berikut sering dianggap sepel
 const htmlPerbaikan = () => `<div class="pd-two">
       <div class="pd-box"><b>Angka sounding keliru</b>
         <ol class="pd-steps ringkas-langkah">
-          <li>Buka <b>Laporan › Sounding</b>, lalu ketuk ikon pensil di kartunya.</li>
-          <li>Perbaiki angkanya, lalu ketuk <b>Simpan</b>.</li>
+          <li>Buka <b>Laporan › Sounding › Hasil Sounding</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Perbaiki angkanya, lalu ketuk <b>Simpan Perubahan</b>.</li>
           <li>Laporan BA yang belum dicetak ikut berubah sendiri. Bila BA sudah dicetak, ketuk <b>Perbarui</b> pada pesan yang muncul, lalu masukkan PIN.</li>
           <li>Cetak ulang Laporan Hitung dan BA-nya.</li>
         </ol></div>
       <div class="pd-box"><b>Isi Laporan BA keliru</b>
         <ol class="pd-steps ringkas-langkah">
-          <li>Buka <b>Laporan › Laporan BA</b>, lalu ketuk ikon pensil di kartunya.</li>
-          <li>Perbaiki isinya, ketuk <b>Simpan</b>, lalu masukkan PIN.</li>
+          <li>Buka <b>Laporan › Sounding › Laporan BA</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Perbaiki isinya, ketuk <b>Simpan Perubahan</b>, lalu masukkan PIN.</li>
           <li>Cetak ulang dan tanda tangani kembali. Nomor BA tidak berubah.</li>
+        </ol></div>
+      <div class="pd-box"><b>Angka draft survey keliru</b>
+        <ol class="pd-steps ringkas-langkah">
+          <li>Buka <b>Laporan › Draft Survey › Hasil Survei</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Perbaiki angkanya, lalu ketuk <b>Simpan Perubahan</b>.</li>
+          <li>Laporan yang memakai survei itu ikut berubah sendiri. Bila sudah dicetak, ketuk <b>Perbarui</b> pada pesan yang muncul.</li>
+          <li>Cetak ulang Laporan Draft Survey-nya.</li>
+        </ol></div>
+      <div class="pd-box"><b>Isi Laporan Draft Survey keliru</b>
+        <ol class="pd-steps ringkas-langkah">
+          <li>Buka <b>Laporan › Draft Survey › Laporan Draft Survey</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Perbaiki pilihan survei, kegiatan, atau keterangannya, lalu ketuk <b>Simpan</b>. PIN tidak diminta.</li>
+          <li>Cetak ulang dan tanda tangani kembali.</li>
         </ol></div>
     </div>
     <p class="tiny muted" style="margin:10px 2px 0">QR di cetakan lama menampilkan "Dokumen sudah DIUBAH", jadi pakai cetakan yang baru.</p>
-    <p class="tiny muted" style="margin:4px 2px 0">Nama perusahaan atau data tangki berubah? Perbaiki di Data Master. Nama dan identitas di dokumen yang belum dicetak ikut berubah sendiri; untuk data tangki atau dokumen yang sudah dicetak, ketuk ikon pensil di kartunya.</p>`;
+    <p class="tiny muted" style="margin:4px 2px 0">Nama perusahaan atau data tangki berubah? Perbaiki di Data Master. Nama dan identitas di dokumen yang belum dicetak ikut berubah sendiri; untuk data tangki atau dokumen yang sudah dicetak, ketuk ikon pensil di kartunya.</p>
+    <p class="tiny muted" style="margin:4px 2px 0">Data kapal di Data Master berubah? Survei yang sudah tersimpan tidak ikut berubah. Perbaiki lewat ikon pensil di kartu surveinya.</p>`;
 
 /** Simulasi: geser tinggi dan suhu, lihat volume, density, dan beratnya berubah. Tangki silinder contoh bergaris tengah 20 m. */
 const SIM = { d: 20, tinggiMaks: 12, suhuKal: 30, muai: 0.0000348, rho15: 0.9226, koef: 0.00068 };

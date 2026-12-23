@@ -1,6 +1,14 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.1.4': [
+    "Guide › Using SMARTS: the workflow, how to use, correcting data, and common questions now cover both Sounding and Draft Survey, not just Sounding.",
+    "The SMARTS Assistant also explains the Draft Survey workflow, and the \"Read more\" link for table methods now opens the right section.",
+    "Finished Sample Reports in the Guide now include a Draft Survey Report.",
+    "Fingerprint / Face ID and Auto-lock no longer need to be set up again after signing out: the settings return by themselves when the same account signs in again on that device.",
+    "The Sounding menu icon is now a tank with liquid inside, and all menu icons have thinner lines.",
+    "On small laptop screens, the Save button and the details in the right column of the Calculator are no longer cut off.",
+  ],
   '4.1.3': [
     "The \"Work\" account is now called \"Employee\". Your email, password, data and features stay the same, so there is no need to sign up again.",
     "Calculation Report and Draft Survey Report (PDF): the agency logo in the header has been removed. The contents and results have not changed.",

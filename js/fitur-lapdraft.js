@@ -15,7 +15,7 @@ const mt = (v) => (isNum(v) ? `${fmt(v, 3)} MT` : '–');
 const lencana = (periksa) => `<span class="badge badge-tunggu">${periksa ? 'Perlu diperiksa' : 'Belum lengkap'}</span>`;
 
 /** Laporan contoh dengan data fiktif: kapal 180 m memuat batu bara. */
-const contohDraft = () => ({
+export const contohDraft = () => ({
   id: 'contoh', contoh: true, namaKapal: 'MV Contoh Bahari', barang: 'Batu bara', perusahaan: 'PT Contoh Tambang', lokasi: 'Pelabuhan Contoh', wakil: 'Wakil Kapal', catatan: '', arah: 'muat', tz: 'WIB',
   kapal: { lbp: '180', lightship: '9850', rhoTabel: '1,025' },
   awal: { waktu: '2026-01-10T08:00', haluanKi: '3,10', haluanKa: '3,14', tengahKi: '3,84', tengahKa: '3,90', buritanKi: '4,60', buritanKa: '4,64', disp: '17850', tpc: '48,2', lcf: '-4,1', dmtc: '9,5', rho: '1,022', ballast: '6200', airTawar: '210', bahanBakar: '940', lain: '0' },
@@ -230,7 +230,7 @@ export async function segarkanLaporan(d) {
   toast(`${berubah.length} laporan ikut diperbarui`, 'ok');
 }
 
-async function cetakDraft(d) {
+export async function cetakDraft(d) {
   if (!sah(d)) { toast('Laporan ini perlu diperiksa dulu sebelum dicetak', 'err'); return; }
   try {
     const { namaFile } = await import('./reports.js');

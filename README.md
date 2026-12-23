@@ -148,7 +148,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
 | Setelan, Info, Periksa Pembaruan | fitur-setelan.js `renderSetelan`, `htmlProfil`; app.js `pasangCekUpdate`, `daftarSW` |
 | Riwayat Pembaruan, Masukan & Lapor Bug | fitur-info.js `bukaRiwayat`, `bukaMasukan` |
-| PIN, sidik jari, ganti/reset password, Perangkat & Sesi | fitur-akun.js `formPin`, `aturBiometrik`, `formGantiPassword`, `formResetPassword`, `formPerangkat` |
+| PIN, sidik jari (setelannya diingat per akun saat keluar: app.js `ingatKunci`, `pulihkanKunci`), ganti/reset password, Perangkat & Sesi | fitur-akun.js `formPin`, `aturBiometrik`, `formGantiPassword`, `formResetPassword`, `formPerangkat` |
 | Jenis akun Pegawai / Umum | app.js `umum()` (bagian yang disembunyikan), `urutTab`, `KARTU_JENIS`, `cekJenis`; penegaknya `pegawai()` di firestore.rules; sync.js `emailDinas`, `mulai` |
 | Login Google (khusus Umum) | sync.js `masukGoogle` (menolak email dinas), `konfirmasiAkun`; app.js `mulaiGoogle`, `saranGoogle`; butuh `apis.google.com` & `frame-src` di CSP index.html |
 | Verifikasi email & lupa password (kode) | fitur-masuk.js `renderVerifikasi`; fitur-akun.js `formResetPassword`; server functions/index.js |

@@ -5,6 +5,14 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.1.4', tgl: '2026-12-23', poin: [
+    "Panduan › Memakai SMARTS: alur kerja, cara pakai, perbaikan data, dan pertanyaan umum kini menjelaskan Sounding dan Draft Survey, tidak lagi hanya Sounding.",
+    "Asisten SMARTS ikut menjelaskan alur Draft Survey, dan tautan \"Baca selengkapnya\" untuk metode tabel sudah membuka bagian yang benar.",
+    "Contoh Laporan Jadi di Panduan kini memuat Laporan Draft Survey.",
+    "Sidik jari / Face ID dan Kunci otomatis tidak perlu diatur ulang setelah keluar akun: setelannya kembali sendiri saat akun yang sama masuk lagi di perangkat itu.",
+    "Ikon Sounding di menu diganti menjadi gambar tangki berisi cairan, dan garis semua ikon menu dibuat lebih tipis.",
+    "Di laptop berlayar kecil, tombol Simpan dan rincian di kolom kanan Kalkulator tidak lagi terpotong.",
+  ] },
   { v: '4.1.3', tgl: '2026-12-23', poin: [
     "Nama akun \"Dinas\" diganti menjadi \"Pegawai\". Email, password, data, dan fiturnya tetap sama, jadi tidak perlu mendaftar ulang.",
     "Laporan Hitung dan Laporan Draft Survey (PDF): logo instansi di kop dihapus. Isi dan hasil hitungnya tidak berubah.",

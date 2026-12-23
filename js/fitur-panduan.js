@@ -43,7 +43,7 @@ export function renderIsiPanduan() {
   }
   let tinggi = null;
   try { if (!S.calc.contoh) tinggi = hitung(calcInput(S.calc), S.settings.opts).tinggiTerkoreksiMm ?? null; } catch { /* kalkulator kosong */ }
-  el.innerHTML = htmlCari() + htmlPanduan({ tinggi, contoh: umum() ? '' : `<button type="button" class="card pd-link" id="btnContohLaporan"><i class="ik k-dokumen">${I.doc}</i><span><b>Contoh Laporan Jadi</b><br><span class="small muted">Lihat PDF Laporan Hitung dan BA dari data fiktif</span></span>${I.chevron}</button>` });
+  el.innerHTML = htmlCari() + htmlPanduan({ tinggi, contoh: umum() ? '' : `<button type="button" class="card pd-link" id="btnContohLaporan"><i class="ik k-dokumen">${I.doc}</i><span><b>Contoh Laporan Jadi</b><br><span class="small muted">Lihat PDF Laporan Hitung, BA, dan Draft Survey dari data fiktif</span></span>${I.chevron}</button>` });
   pasangPanduan(el);
   $('#btnContohLaporan', el)?.addEventListener('click', () => bukaContohLaporan());
   tandaiIstilah(el); // bahasa lain: ditandai sesudah teksnya diterjemahkan

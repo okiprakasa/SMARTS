@@ -338,10 +338,31 @@ await uji('draft survey: sampai ke perangkat B, tanpa catatan perangkat ini saja
 });
 
 await uji('keluar: data hilang dari perangkat, tetap ada di server', async () => {
-  await b.evaluate(async () => { const m = await import('/js/app.js'); m.keluarAkun({ tanpaTanya: true }); }).catch(() => {});
+  await b.evaluate(async () => {
+    const [m, { db }] = await Promise.all([import('/js/app.js'), import('/js/db.js')]);
+    await db.kvSet('biometrik', { id: 'uji', alg: -7, kunci: null, dibuat: 1 });
+    await m.saveSettings({ kunciApp: 15 });
+    m.keluarAkun({ tanpaTanya: true });
+  }).catch(() => {});
   await b.locator('#aEmail').waitFor();
   pastikan(await b.evaluate(async () => (await (await import('/js/db.js')).db.all('sounding')).length) === 0, 'sounding masih tersisa di perangkat');
   pastikan((await isiKoleksi(`users/${uid}/sounding`)).length === 1, 'sounding di server ikut hilang');
+});
+
+await uji('keluar lalu masuk lagi: sidik jari dan Kunci otomatis kembali untuk akun yang sama, tidak untuk akun lain', async () => {
+  const kunci = () => b.evaluate(async () => { const { db } = await import('/js/db.js'); return { bio: (await db.kvGet('biometrik'))?.id || '', menit: (await db.kvGet('settings')).kunciApp || 0 }; });
+  const sama = (x, bio, menit, kapan) => pastikan(x.bio === bio && x.menit === menit, `${kapan}: ${JSON.stringify(x)}`);
+  sama(await kunci(), '', 0, 'setelah keluar');
+  await buatAkun('uji.lain@kemenkeu.go.id');
+  await masuk(b, 'uji.lain@kemenkeu.go.id');
+  await b.locator('#wpBaru').waitFor();
+  sama(await kunci(), '', 0, 'akun lain');
+  await b.evaluate(async () => { const m = await import('/js/app.js'); m.keluarAkun({ tanpaTanya: true }); }).catch(() => {});
+  await b.locator('#aEmail').waitFor();
+  await masuk(b, DINAS);
+  await b.locator('#f-density').waitFor();
+  sama(await kunci(), 'uji', 15, 'akun yang sama');
+  pastikan(await b.locator('#kunci').count() === 0, 'langsung terkunci padahal baru memasukkan password');
 });
 
 await uji('tidak ada galat JavaScript dan server asli tidak dihubungi', async () => {

@@ -21,7 +21,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.1.3';
+export const APP_VERSION = '4.1.4';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -100,7 +100,7 @@ export const I = {
   eye: svg('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
   save: svg('<path d="M6 3.5h9.5l5 5V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5z"/><path d="M8 3.5V8h6M7.5 20.5V15A1.5 1.5 0 0 1 9 13.5h6a1.5 1.5 0 0 1 1.5 1.5v5.5"/>'),
   doc: svg('<path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v3.5A1.5 1.5 0 0 0 15.5 8H19"/>'),
-  tank: svg('<path d="M3.500 8.500V20h17V8.500C18.500 6 15.500 4.800 12 4.800S5.500 6 3.500 8.500zM3.500 8.500h17M2 20h20"/><path d="M12 11.200c1.600 1.800 2.300 2.800 2.300 3.800a2.300 2.300 0 0 1-4.600 0c0-1 .7-2 2.300-3.800z"/>'),
+  tank: svg('<ellipse cx="12" cy="6" rx="7.5" ry="2.75"/><path d="M19.5 6v12c0 1.5-3.35 2.75-7.5 2.75S4.5 19.5 4.5 18V6M4.5 13.5c1.25-1 2.5-1 3.75 0s2.5 1 3.75 0 2.5-1 3.75 0 2.5 1 3.75 0"/>'),
   info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),
   chevron: svg('<path d="M9 6l6 6-6 6"/>'),
   help: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.7v.4M12 17v.5"/>'),
@@ -3049,7 +3049,28 @@ async function adopsiDataLokal() {
   if (!S.settings._ubahSinkron && S.settings.profilId) await db.kvSet('settings', (S.settings = { ...S.settings, _ubahSinkron: 1 }));
 }
 
+/**
+ * Setelan kunci di perangkat ini (sidik jari / Face ID dan Kunci otomatis) diingat per akun saat keluar, lalu dipasang lagi bila akun
+ * yang sama masuk. Isinya hanya kunci publik dan lama kunci; PIN tidak ikut dan datang lagi dari server.
+ */
+export const KV_KUNCI_AKUN = 'kunciAkun'; // { uid, bio, kunciApp }
+async function ingatKunci() {
+  const uid = S.akun?.uid || await db.kvGet('akunUid');
+  const bio = (await db.kvGet('biometrik')) || null;
+  const kunciApp = S.settings.kunciApp || 0;
+  if (uid && (bio || kunciApp)) await db.kvSet(KV_KUNCI_AKUN, { uid, bio, kunciApp });
+}
+async function pulihkanKunci(uid) {
+  const x = await db.kvGet(KV_KUNCI_AKUN);
+  if (x?.uid !== uid) return;
+  if (x.bio && !(await db.kvGet('biometrik'))) await db.kvSet('biometrik', x.bio);
+  if (x.kunciApp && !S.settings.kunciApp) await saveSettings({ kunciApp: x.kunciApp });
+  await db.kvDel(KV_KUNCI_AKUN); // dipakai sekali: setelan yang dimatikan sesudah ini tidak menyala lagi sendiri
+  catatAktif(); // baru saja memasukkan password: jangan langsung terkunci
+}
+
 export async function hapusDataLokal() {
+  await ingatKunci();
   for (const s of STORES) await db.clear(s);
   localStorage.removeItem(CALC_KEY);
   localStorage.removeItem(KUNCI_PERIKSA);
@@ -3296,6 +3317,7 @@ async function masukAkun(user) {
   const prev = await db.kvGet('akunUid');
   if (prev && prev !== user.uid) await hapusDataLokal();
   else if (!prev && sync.emailDinas(user.email)) await adopsiDataLokal();
+  if (prev !== user.uid && sync.emailDinas(user.email)) await pulihkanKunci(user.uid);
   await db.kvSet('akunUid', user.uid);
   await db.kvDel(KV_TERKUNCI);
   await db.kvDel(KV_PESAN_SESI);

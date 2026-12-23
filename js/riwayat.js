@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.8.1', tgl: '2026-12-23', poin: [
+    "Kalkulator Draft Survey, Letak angka draft: tampilannya lebih rapi. Tombol pilihan letak kini satu baris dan sama tinggi, dan isiannya lebih dekat ke gambarnya.",
+    "Kalkulator Draft Survey: Sembunyikan petunjuk kini juga menyembunyikan keterangan gambar, memendekkan catatan jarak kosong, dan menutup kotak bantuan. Kotak bantuan tetap bisa dibuka dengan diketuk.",
+  ] },
   { v: '4.8.0', tgl: '2026-12-23', poin: [
     "Panduan › Draft survey di kapal: ada topik baru Macam-macam tabel hidrostatik (nama kolom di buku kapal, cara mengubah tanda LCF, draft moulded, tabel per trim, satuan Inggris) dan Membaca tabel tangki kapal, lengkap dengan contoh hitungan ballast.",
     "Panduan › Istilah: 12 istilah baru di sekitar tabel kapal, misalnya draft moulded, LCB, KM, skala deadweight, pipa sounding, koreksi heel, dan TPI.",

@@ -1250,6 +1250,12 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
       const ringkas = await pg.locator('main.ringkas').count();
       await pg.locator(ringkas ? '[data-petunjuk]' : '[data-sembunyi]').last().click();
       await pg.waitForFunction((r) => document.querySelectorAll('main.ringkas').length !== r, ringkas);
+      // kotak bantuan di Draft Survey ikut tertutup, dan catatan jarak kosong menjadi satu baris
+      if (t === 'draft') {
+        await pg.waitForFunction((buka) => [...document.querySelectorAll('details[data-bantu]')].filter((x) => x.open === buka).length === 3, !!ringkas);
+        pastikan((await pg.locator('#dsKetJarak').innerText()).startsWith(ringkas ? 'Jarak haluan atau buritan' : 'Jarak yang kosong'), 'catatan jarak kosong tidak mengikuti sakelar petunjuk');
+        pastikan(await pg.locator('#dsGambarJarak + figcaption').isVisible() === !!ringkas, 'keterangan gambar jarak tidak mengikuti sakelar petunjuk');
+      }
     }
   }
   for (const b of ['#dsPeriksa', '#dsBantu']) { await pg.locator(b).click(); await lembar(pg).locator('[data-close]').first().waitFor(); await foto(pg, `draft-${b.slice(3)}`); await lembar(pg).locator('[data-close]').first().click(); }

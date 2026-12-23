@@ -21,7 +21,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.8.0';
+export const APP_VERSION = '4.8.1';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -1159,8 +1159,16 @@ export function aturRingkas(ya) {
 }
 
 /** Kotak yang ikut Tampilan ringkas: terbuka bila ringkas mati, kecuali dibuka/ditutup sendiri (S.bukaManual). */
-const bukaIkut = (k) => S.bukaManual?.[k] ?? (laptop() || !S.settings.kalkRingkas);
+const bukaIkut = (k) => S.bukaManual?.[k] ?? petunjukTampil();
+/** Kotak bantuan di Draft Survey (details[data-bantu]): tertutup saat petunjuk disembunyikan; selain itu terbuka sampai ditutup sendiri, dan pilihannya diingat perangkat. */
+const petunjukTampil = () => laptop() || !S.settings.kalkRingkas;
+export const bukaBantu = (id) => (petunjukTampil() ? !localStorage.getItem(`${id}Tutup`) : !!S.bukaManual?.[id]);
+export function ingatBantu(id, buka) {
+  if (!petunjukTampil()) S.bukaManual[id] = buka;
+  else if (buka) localStorage.removeItem(`${id}Tutup`); else localStorage.setItem(`${id}Tutup`, '1');
+}
 function aturBukaIkut() {
+  $$('details[data-bantu]', main()).forEach((b) => { b.open = bukaBantu(b.id); });
   const d = bukaIkut('detail');
   $('#detailWrap')?.classList.toggle('hidden', !d);
   const b = $('#btnDetail');

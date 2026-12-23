@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.8.1': [
+    "Draft Survey calculator, Position of the draft marks: a tidier layout. The position buttons now fit on one line at equal height, and the fields sit closer to the picture.",
+    "Draft Survey calculator: Hide hints now also hides the picture caption, shortens the note about blank distances, and closes the help boxes. Tap a help box to open it.",
+  ],
   '4.8.0': [
     "Guide › Draft survey on ships: new topics Types of hydrostatic tables (column names in ship booklets, converting the LCF sign, moulded draft, tables by trim, imperial units) and Reading ship tank tables, with a worked ballast example.",
     "Guide › Terms: 12 new terms about ship tables, such as moulded draft, LCB, KM, deadweight scale, sounding pipe, heel correction and TPI.",

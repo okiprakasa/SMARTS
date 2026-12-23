@@ -9,7 +9,7 @@ import { PENGANTAR_BULAT, htmlRincianDraft } from './pembulatan.js';
 import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, hasilSurvei, hitungSarat, interpolasiTabel, keliru, kunciKapal, ribuan, sahSurvei } from './draft.js';
 import { KET_JARAK, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgJarakSarat, svgKapal3d } from './ilustrasi-draft.js';
 import {
-  $, $$, I, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturRingkas, bilahMode, bukaButuhBantuan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, kantorProfil, laptop, main, muatDraft, opt, profil,
+  $, $$, I, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturRingkas, bilahMode, bukaBantu, bukaButuhBantuan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, ingatBantu, kantorProfil, laptop, main, muatDraft, opt, profil,
   renderInstallBanner, renderPengingat, saveSettings, segZona, sekali, setTopbar, sheet, tempatHasil, toast, tzDefault, umum,
 } from './app.js';
 
@@ -28,8 +28,10 @@ const TABEL = [['disp', 'Displacement', 'MT', '18540'], ['tpc', 'TPC', 't/cm', '
 const ARTI = { lbp: 'panjang dari FP ke AP', lightship: 'berat kapal kosong', rhoTabel: 'umumnya 1,025', haluanKi: 'depan', haluanKa: 'depan', buritanKi: 'belakang', buritanKa: 'belakang',
   disp: 'berat kapal dan isinya', tpc: 'berat per 1 cm draft', lcf: 'titik tumpu kapal', dmtc: 'MTC di atas − di bawah', rho: 'air di samping kapal' };
 /** Letak angka draft: [kunci, label, pilihan kiri, pilihan kanan], urut seperti di gambar (kiri = ke buritan). Tiap pilihan: [tanda di rumus, teks]. */
-const JARAK = [['jarakH', 'Haluan (depan)', ['', 'Di belakang FP'], ['-', 'Di depan FP']], ['jarakT', 'Tengah', ['', 'Di belakang tengah kapal'], ['-', 'Di depan tengah kapal']], ['jarakB', 'Buritan (belakang)', ['-', 'Di belakang AP'], ['', 'Di depan AP']]];
+const JARAK = [['jarakH', 'Haluan (depan)', ['', 'Di belakang FP'], ['-', 'Di depan FP']], ['jarakT', 'Tengah', ['', 'Di belakang tengah'], ['-', 'Di depan tengah']], ['jarakB', 'Buritan (belakang)', ['-', 'Di belakang AP'], ['', 'Di depan AP']]];
 const TANPA_JARAK = 'Jarak haluan atau buritan belum diisi, jadi angka draftnya dianggap tepat di FP atau AP. Cari di buku stabilitas, atau isi 0 bila memang tepat.';
+/** Saat petunjuk disembunyikan cukup satu baris; tidak dihilangkan karena jarak yang terlewat mengubah hasil. */
+const JARAK_KOSONG = 'Jarak yang kosong dihitung 0 m.';
 const tanpaJarak = () => !D.kapal.jarakH || !D.kapal.jarakB;
 
 // ------------------------------------------------------------------ halaman
@@ -83,15 +85,15 @@ export function renderDraft() {
     ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
       <h3>Letak angka draft</h3><p class="small muted petunjuk">Angka draft di haluan dan buritan hampir selalu dicat bergeser dari titik ukurnya (FP dan AP). Isi jaraknya, lalu pilih letaknya. Tanda plus atau minus dibuat otomatis.</p>
       <figure class="il"><div id="dsGambarJarak"></div>${KET_JARAK}</figure>
-      <div class="grid ds-tiga">${JARAK.map(kolomJarak).join('')}</div><p class="small ds-ket-jarak" id="dsKetJarak">${TANPA_JARAK}</p>
-      <details class="help" id="dsJarak" ${localStorage.getItem('dsJarakTutup') ? '' : 'open'}><summary>Di mana FP, AP, dan jaraknya dicari?</summary>${htmlCariJarak()}</details>
+      <div class="grid ds-tiga">${JARAK.map(kolomJarak).join('')}</div><p class="small ds-ket-jarak" id="dsKetJarak"><span class="petunjuk">${TANPA_JARAK}</span><span class="saat-ringkas">${JARAK_KOSONG}</span></p>
+      <details class="help" id="dsJarak" data-bantu ${bukaBantu('dsJarak') ? 'open' : ''}><summary>Di mana FP, AP, dan jaraknya dicari?</summary>${htmlCariJarak()}</details>
       <details class="help petunjuk"><summary>Arti istilahnya</summary><ul class="small ds-arti"><li><b>Haluan</b>: bagian depan kapal. <b>Buritan</b>: bagian belakang kapal.</li><li><b>Draft</b>: dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air.</li><li><b>Quarter mean</b>: draft rata-rata kapal. Draft tengah dihitung enam kali karena badan kapal bisa sedikit melengkung.</li><li><b>Trim</b>: selisih draft buritan dan haluan.</li><li><b>Displacement</b>: berat kapal beserta seluruh isinya.</li><li><b>LBP</b>: panjang kapal antara titik ukur depan (FP) dan belakang (AP).</li><li><b>TPC</b>: berat muatan yang membuat kapal turun 1 cm.</li><li><b>LCF</b>: titik tumpu kapal saat haluan atau buritannya naik turun, diukur dari tengah kapal.</li><li><b>MTC</b>: gaya putar yang mengubah trim 1 cm.</li><li><b>Lightship</b>: berat kapal kosong. <b>Konstanta</b>: berat lain yang tidak tercatat, seperti perlengkapan dan endapan.</li></ul></details>`)}
     ${langkah(2, I.tinggi, 'k-sounding', 'Bacaan Draft', `<p class="ds-arti-sarat petunjuk"><b>Draft</b> adalah dalamnya badan kapal yang terbenam. Baca angka di lambung tepat di permukaan air, di enam tempat: depan, tengah, dan belakang, masing-masing sisi kiri dan kanan.</p>
-      <details class="help" id="dsSarat" ${localStorage.getItem('dsSaratTutup') ? '' : 'open'}><summary>Cara membaca angka draft</summary>${htmlBacaSarat()}<p class="small muted">Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p></details>
+      <details class="help" id="dsSarat" data-bantu ${bukaBantu('dsSarat') ? 'open' : ''}><summary>Cara membaca angka draft</summary>${htmlBacaSarat()}<p class="small muted">Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p></details>
       <div class="k3"><div id="dsKapal3d"></div><p class="k3-ket" id="dsKet"></p></div>
       <div class="grid g2 ds-baca">${BACAAN.map(([k, l]) => kolom('awal', k, l, 'm')).join('')}</div>
       <div class="ds-dua"><div class="avg-chip v"><span>Quarter mean<small>draft rata-rata</small></span><b id="dsQm" data-tetap>–</b></div><div class="avg-chip v"><span>Trim<small>belakang − depan</small></span><b id="dsTrim" data-tetap>–</b></div></div>`)}
-    ${langkah(3, I.table, 'k-barang', 'Tabel Hidrostatik', `<details class="help" id="dsTabel" ${localStorage.getItem('dsTabelTutup') ? '' : 'open'}><summary>Bagian mana yang dibaca di tabel?</summary><div id="dsContohTabel"></div></details>
+    ${langkah(3, I.table, 'k-barang', 'Tabel Hidrostatik', `<details class="help" id="dsTabel" data-bantu ${bukaBantu('dsTabel') ? 'open' : ''}><summary>Bagian mana yang dibaca di tabel?</summary><div id="dsContohTabel"></div></details>
       <div class="ds-isi-tabel"><button type="button" class="btn sm secondary hidden" id="dsDariTabel">${I.table} <span>Isi dari tabel kapal</span></button><button type="button" class="btn sm ghost" id="dsDuaBaris">${I.otomatis} <span>Draft ada di antara dua baris?</span></button></div>
       <div class="grid g2 ds-tabel dua">${TABEL.map(([k, l, u, ph], i) => kolom('awal', k, l, u, ph, i + 1)).join('')}</div>
       <p class="small muted petunjuk">LCF diisi plus bila letaknya di belakang tengah kapal, minus bila di depannya. Cek di buku kapal dari mana LCF diukur.</p>`)}
@@ -151,9 +153,7 @@ function pasang(lama) {
   pasangPutar($('#dsKapal3d'), (x) => { putar = x; gambar(); }, putar);
   pasangSimAir();
   gambarJarak();
-  $('#dsJarak').ontoggle = (e) => { if (e.target.open) localStorage.removeItem('dsJarakTutup'); else localStorage.setItem('dsJarakTutup', '1'); };
-  $('#dsSarat').ontoggle = (e) => { if (e.target.open) localStorage.removeItem('dsSaratTutup'); else localStorage.setItem('dsSaratTutup', '1'); };
-  $('#dsTabel').ontoggle = (e) => { if (e.target.open) localStorage.removeItem('dsTabelTutup'); else localStorage.setItem('dsTabelTutup', '1'); };
+  $$('details[data-bantu]', main()).forEach((b) => { b.ontoggle = () => ingatBantu(b.id, b.open); });
   $('#dsBulat').onclick = () => aturBulat(!bulatBuka);
   $('#dsMain').onclick = tunjuk;
   $('#dsPeriksa').onclick = () => bukaPeriksa('draft');

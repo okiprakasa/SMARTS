@@ -350,12 +350,15 @@
 .ds-pilih-kapal { display: flex; gap: 8px; }
 .ds-pilih-kapal select { flex: 1; min-width: 0; }
 .ds-pilih-kapal .btn { flex: none; }
-.ds-tiga { gap: 12px; margin-top: 12px; }
+.ds-tiga { gap: 12px; }
+.ds-kondisi > .il { margin-bottom: 0; }
+main.ringkas #dsGambarJarak + figcaption { display: none; }
 .ds-jarak { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 130px); align-items: center; gap: 6px 8px; }
 .ds-jarak .ds-saat { grid-column: 1 / -1; }
 .ds-jarak .ds-saat label { display: grid; }
 .ds-jarak .ds-saat label > span { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; font-size: 14px; line-height: 1.25; text-align: center; }
 .ds-jarak .ds-saat i { font-style: normal; }
+@media (max-width: 379px) { .ds-jarak .ds-saat label > span { gap: 4px; padding: 8px 2px; font-size: 13px; } } /* tombol tetap satu baris di HP sempit */
 .ds-jarak .ds-saat input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
 .il-tabel td.arti { white-space: normal; }
 .ds-kondisi .ds-ket-jarak { padding: 10px 12px; border-radius: 12px; background: var(--primary-soft); color: var(--text); }

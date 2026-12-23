@@ -775,8 +775,8 @@ await uji('Video di Android: layar penuh sendiri tanpa pesan Chrome, keluar lewa
   try {
     await p.route('**/js/firebase-config.js', (rt) => rt.fulfill({ contentType: 'text/javascript', body: 'export const FIREBASE_CONFIG = null;' }));
     await p.goto(`${DASAR}/index.html`);
-    await p.waitForFunction(() => window.__app, null, { timeout: 15000 });
-    await p.evaluate(() => { __app.lanjutApp(); __app.go('panduan'); });
+    await p.waitForFunction(() => window.__app && !document.querySelector('#splash'), null, { timeout: 30000 }); // layar pertama selesai dulu, agar tidak menimpa Panduan
+    await p.evaluate(() => __app.go('panduan'));
     await p.locator('[data-video=sounding]').click();
     const penuh = () => p.evaluate(() => { const w = document.querySelector('#sheet-root .pd-layar'); const v = w.querySelector('video').getBoundingClientRect(); const x = w.querySelector('.pd-penuh').getBoundingClientRect(); return { ya: w.matches('.penuh:popover-open'), bawaan: !!document.fullscreenElement, pas: Math.abs(v.width - innerWidth) < 2 && Math.abs(v.height - innerHeight) < 2, x: x.top >= 0 && x.right <= innerWidth && x.bottom <= innerHeight }; });
     await foto(p, 'video-android');

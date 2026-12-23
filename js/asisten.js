@@ -275,6 +275,8 @@ function dekat(tanya) {
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const chip = (i) => `<button type="button" class="ast-chip" data-q="${i}">${esc(KB[i].t)}</button>`;
+/** Tiga saran pertama; sisanya dibuka lewat tombol, bukan digeser ke samping (dulu saran yang tersembunyi tidak ketahuan). */
+const isiSaran = (l) => l.slice(0, 3).map(chip).join('') + (l.length > 3 ? `<button type="button" class="ast-chip ast-lain" data-lain="${l.slice(3)}">Topik lainnya</button>` : '');
 
 export function htmlAsisten() {
   return `<section class="card ast" id="asisten">
@@ -286,7 +288,7 @@ export function htmlAsisten() {
     <div class="ast-log" id="astLog" aria-live="polite">
       <div class="ast-msg bot">Halo! Ketik pertanyaan Anda, misalnya <i>"cara pakai aplikasi"</i> atau <i>"QR verifikasi"</i>, atau pilih topik di bawah.</div>
     </div>
-    <div class="ast-saran" id="astSaran">${SARAN_AWAL.map(chip).join('')}</div>
+    <div class="ast-saran" id="astSaran">${isiSaran(SARAN_AWAL)}</div>
     <form class="ast-form" id="astForm" autocomplete="off">
       <input class="input" id="astIn" placeholder="Tulis pertanyaan…" enterkeyhint="send" aria-label="Pertanyaan untuk asisten">
       <button class="btn" type="submit" aria-label="Kirim"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -306,8 +308,7 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
   hapus.addEventListener('click', () => {
     putaran++;
     log.innerHTML = awal;
-    saran.innerHTML = SARAN_AWAL.map(chip).join('');
-    saran.scrollLeft = 0;
+    saran.innerHTML = isiSaran(SARAN_AWAL);
     inp.value = '';
     hapus.hidden = true;
   });
@@ -342,8 +343,7 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
           tambah('bot', topik.length ? 'Saya belum menemukan jawaban yang pas. Mungkin salah satu topik di bawah ini yang Anda maksud?'
             : 'Maaf, saya belum menemukan jawabannya. Coba kata lain (mis. <i>density</i>, <i>nomor BA</i>, <i>offline</i>), pilih topik di bawah, atau baca bagian Panduan.');
         }
-        saran.innerHTML = (topik.length ? topik : SARAN_AWAL).map(chip).join('');
-        saran.scrollLeft = 0;
+        saran.innerHTML = isiSaran(topik.length ? topik : SARAN_AWAL);
         kePertanyaan(tanya);
         return;
       }
@@ -351,7 +351,7 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
       tambah('bot', `<b>${esc(e.t)}</b><br><span>${e.a}</span>${e.s ? `<br><a href="#pd-${e.s}" class="ast-link" data-buka="${e.s}">Baca selengkapnya di Panduan ›</a>` : ''}`);
       kePertanyaan(tanya);
       const lain = hasil.slice(1, 4).map((x) => KBN.indexOf(x.e));
-      saran.innerHTML = (lain.length ? lain : SARAN_AWAL.filter((i) => KBN[i] !== e).slice(0, 3)).map(chip).join('');
+      saran.innerHTML = isiSaran(lain.length ? lain : SARAN_AWAL.filter((i) => KBN[i] !== e));
     }, 380);
   };
   form.addEventListener('submit', (ev) => {
@@ -362,6 +362,13 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
     jawab(t);
   });
   saran.addEventListener('click', (ev) => {
+    const lagi = ev.target.closest('[data-lain]');
+    if (lagi) {
+      const n = saran.children.length - 1;
+      lagi.outerHTML = lagi.dataset.lain.split(',').map(chip).join('');
+      saran.children[n].focus({ preventScroll: true });
+      return;
+    }
     const b = ev.target.closest('[data-q]');
     if (b) jawab(KB[+b.dataset.q].t, +b.dataset.q);
   });

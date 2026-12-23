@@ -555,6 +555,28 @@ await uji('Ekspor Excel: hanya data dan tanggal yang dipilih', async () => {
   await lembar(pg).locator('[data-close]').first().click();
 });
 
+await uji('Panduan: semua video dan saran Asisten terlihat tanpa digeser, sisanya lewat Topik lainnya', async () => {
+  const semula = pg.viewportSize();
+  await pg.evaluate(() => window.__app.go('panduan'));
+  await pg.locator('#astSaran [data-lain]').waitFor();
+  const periksa = async (width) => {
+    await pg.setViewportSize({ width, height: 800 });
+    await pg.waitForFunction(() => !document.getAnimations().some((x) => x.effect.target?.contains(document.querySelector('.pd-video')))); // layar selesai bergeser masuk
+    const luar = await pg.evaluate(() => ['.pd-video-baris', '#astSaran'].flatMap((s) => {
+      const w = document.querySelector(s); const k = w.getBoundingClientRect();
+      return [...w.children].filter((b) => { const q = b.getBoundingClientRect(); return q.left < k.left - 1 || q.right > k.right + 1 || q.right > innerWidth || b.scrollWidth > b.clientWidth; }).map((b) => b.innerText);
+    }));
+    pastikan(!luar.length, `lebar ${width}, terpotong: ${luar.join('; ')}`);
+  };
+  for (const w of [320, 360, 390, 600, 768, 1366]) await periksa(w);
+  await pg.setViewportSize({ width: 320, height: 800 });
+  await pg.locator('#astSaran [data-lain]').click();
+  pastikan(await pg.locator('#astSaran [data-q]').count() === 7 && !(await pg.locator('#astSaran [data-lain]').count()), 'saran lain tidak terbuka');
+  await periksa(320);
+  await pg.setViewportSize(semula);
+  await pg.evaluate(() => window.__app.go('hitung'));
+});
+
 await uji('Asisten: percakapan digulir di kotaknya, pertanyaan lama tetap ada, halaman tetap bisa digulir', async () => {
   await pg.locator('#tabbar button[data-tab=panduan]').click();
   for (const t of ['cara pakai aplikasi', 'cadangan data', 'nomor BA', 'akun umum']) {

@@ -2801,4 +2801,5 @@ export const KAMUS = [
   ["FP dan AP tidak dicat di lambung, jadi jaraknya tidak bisa dikira-kira dari dermaga. Ambil dari buku stabilitas atau gambar kapal, atau tanyakan ke mualim.", "FP and AP are not painted on the hull, so the distance cannot be estimated from the quay. Take it from the stability booklet or the ship's drawings, or ask the ship's officer.", "FP 和 AP 不会漆在船身上，因此无法在码头上目测距离。请查稳性手册或船舶图纸，或询问船舶驾驶员。"],
   ["Artinya", "Meaning", "含义"],
   ["<b>Aft</b> berarti ke arah belakang, <b>fwd</b> atau <b>forward</b> berarti ke arah depan. Bila di buku hanya ada tanda plus atau minus, baca keterangan di halaman itu, karena artinya bisa berbeda di tiap kapal.", "<b>Aft</b> means toward the rear, <b>fwd</b> or <b>forward</b> means toward the front. If the booklet only shows a plus or minus sign, read the note on that page, because its meaning can differ from ship to ship.", "<b>Aft</b> 指向后，<b>fwd</b> 或 <b>forward</b> 指向前。若手册只标正负号，请看该页说明，因为各船的含义可能不同。"],
+  ["Topik lainnya", "More topics", "更多主题"],
 ];

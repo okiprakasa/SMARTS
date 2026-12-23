@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.4.5': [
+    "Guide on a phone: the three video tutorials are now listed one below another and all visible at once, with no need to swipe sideways.",
+    "SMARTS Assistant: suggested questions are no longer cut off. Tap More topics to see the rest.",
+  ],
   '4.4.4': [
     "Numbers in the yellow circles, for example in the Draft Survey Calculator, are now centered.",
   ],

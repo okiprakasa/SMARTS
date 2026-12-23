@@ -5,6 +5,7 @@ import { barisDariSounding, ringkasTabel } from './tabel.js';
 import { bukaTabelTangki } from './tabel-ui.js';
 import { aturPil } from './gerak.js';
 import { bukaContohBarang } from './contoh-barang.js';
+import { bacaTabelKapal, kunciKapal } from './draft.js';
 import {
   $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, sekali, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast,
 } from './app.js';
@@ -92,6 +93,31 @@ export const MASTER_JENIS_BARANG = MASTER.jenisBarang = {
   clean: (v) => ({ ...v, nama: v.nama.trim().replace(/\s+/g, ' '), bentuk: (v.bentuk || '').trim() }),
 };
 
+// kapal juga di setelan tersinkron; isinya dipakai Kalkulator Draft Survey
+MASTER.kapal = {
+  label: 'Kapal', single: 'Kapal',
+  fields: () => [
+    { k: 'nama', l: 'Nama Kapal', req: true, ph: 'Cth: MV Bahari Jaya' },
+    { k: 'lbp', l: 'LBP (m)', mode: 'decimal', req: true, num: true, ph: 'Cth: 180' },
+    { k: 'lightship', l: 'Lightship (MT)', mode: 'decimal', ph: 'Cth: 9850', hint: 'Berat kapal kosong, dari buku stabilitas.' },
+    { k: 'rhoTabel', l: 'Density tabel (t/m³)', mode: 'decimal', ph: '1,025' },
+    { k: 'jarakH', l: 'Jarak angka sarat haluan (m)', ph: 'Cth: 1,20', hint: 'Dari garis FP. Minus bila letaknya di depan FP.' },
+    { k: 'jarakT', l: 'Jarak angka sarat tengah (m)', ph: 'Cth: 0,50', hint: 'Dari midship. Minus bila letaknya di depan midship.' },
+    { k: 'jarakB', l: 'Jarak angka sarat buritan (m)', ph: 'Cth: 6,80', hint: 'Dari garis AP. Minus bila letaknya di belakang AP.' },
+    { k: 'tabel', l: 'Tabel hidrostatik', type: 'textarea', ph: '3,50  16120  47,9  431,2  -4,2\n4,00  18540  48,3  436,0  -4,0', hint: 'Opsional. Satu baris per sarat: sarat, displacement, TPC, MTC, LCF. Bisa disalin dari Excel. LCF diukur dari tengah kapal, minus bila ke arah haluan.' },
+  ],
+  validate: (v) => {
+    const bukan = MASTER.kapal.fields().filter((f) => !['nama', 'tabel'].includes(f.k) && String(v[f.k] || '').trim() && !isNum(parseNum(v[f.k])));
+    if (bukan.length) return `${bukan.map((f) => f.l).join(', ')} harus berupa angka`;
+    const L = parseNum(v.lbp); const rho = parseNum(v.rhoTabel);
+    if (L < 20 || L > 400) return 'LBP umumnya 20 sampai 400 m. Periksa koma dan satuannya.';
+    if (isNum(rho) && (rho < 0.98 || rho > 1.05)) return 'Density tabel umumnya 1,025. Bila tertulis 1025 kg/m³, isi 1,025.';
+    return bacaTabelKapal(v.tabel).err;
+  },
+  clean: (v) => ({ ...v, nama: v.nama.trim().replace(/\s+/g, ' '), rhoTabel: (v.rhoTabel || '').trim() || '1,025', tabel: (v.tabel || '').trim() }),
+};
+const DI_SETELAN = ['jenisBarang', 'kapal'];
+
 export const CONTOH_JENIS = [
   { nama: 'CPO', bentuk: 'Cair/semi padat, jingga kemerahan, bau khas', densMin: '0,8889', densMax: '0,8896', suhuRef: '50' },
   { nama: 'RBD Palm Olein', bentuk: 'Cair, kuning jernih, hampir tidak berbau', densMin: '0,8960', densMax: '0,8975', suhuRef: '40' },
@@ -99,16 +125,16 @@ export const CONTOH_JENIS = [
 ];
 
 export async function putMaster(type, rec) {
-  if (type !== 'jenisBarang') return db.put(type, rec);
-  await saveSettings({ jenisBarang: [...(S.settings.jenisBarang || []).filter((x) => x.id !== rec.id), rec] });
+  if (!DI_SETELAN.includes(type)) return db.put(type, rec);
+  await saveSettings({ [type]: [...(S.settings[type] || []).filter((x) => x.id !== rec.id), rec] });
 }
 
 export async function delMaster(type, id) {
-  if (type !== 'jenisBarang') return db.del(type, id);
-  await saveSettings({ jenisBarang: (S.settings.jenisBarang || []).filter((x) => x.id !== id) });
+  if (!DI_SETELAN.includes(type)) return db.del(type, id);
+  await saveSettings({ [type]: (S.settings[type] || []).filter((x) => x.id !== id) });
 }
 
-export const MASTER_ORDER = ['pegawai', 'tangki', 'perusahaan', 'penggunaJasa', 'jenisBarang'];
+export const MASTER_ORDER = ['pegawai', 'tangki', 'kapal', 'perusahaan', 'penggunaJasa', 'jenisBarang'];
 
 export const urutMaster = (t, list) => (t === 'pegawai' ? [...list].sort((a, b) => (b.id === profil()?.id) - (a.id === profil()?.id)) : list);
 
@@ -145,6 +171,9 @@ export function kartuMaster(t, r) {
     jenisBarang: () => [ik(I.kotak), esc(r.nama), esc(r.bentuk || ''), [isNum(parseNum(r.densMin))
       ? infoMk(I.flask, `Density pembanding <b class="num">${fmt(parseNum(r.densMin), 4)} – ${fmt(parseNum(r.densMax), 4)}</b> MT/KL pada ${koma(parseNum(r.suhuRef))} °C`)
       : infoMk(I.flask, 'Tanpa density pembanding', 'redup')]],
+    kapal: () => { const n = bacaTabelKapal(r.tabel).baris.length; return [ik(I.kapal), esc(r.nama), `${S.survei.filter((x) => kunciKapal(x.namaKapal) === kunciKapal(r.nama)).length} survei`, [
+      `<span class="mk-angka"><span>${I.tinggi}<b class="num">${esc(r.lbp)} m</b><small>LBP</small></span><span>${I.kapal}<b class="num">${r.lightship ? `${esc(fmtRaw(parseNum(r.lightship)))} MT` : '–'}</b><small>Lightship</small></span><span>${I.flask}<b class="num">${esc(r.rhoTabel || '1,025')}</b><small>Density tabel</small></span></span>`,
+      infoMk(I.table, n ? `Tabel hidrostatik ${n} baris` : 'Tabel hidrostatik belum diisi', n ? '' : 'redup')]]; },
     tangki: () => [ik(I.tank), `Tangki ${esc(r.nomor)}`, per(r.perusahaanId), [infoMk(I.peta, esc(r.lokasi || '')),
       `<span class="mk-angka"><span>${I.suhu}<b class="num">${koma(r.suhuKalibrasi)} °C</b><small>Suhu kalibrasi</small></span><span>${I.tinggi}<b class="num">${koma(r.tinggiMeja)} mm</b><small>Tinggi meja</small></span><span>${I.table}<b class="num">${koma(r.muai)}</b><small>Muai /°C</small></span></span>`,
       infoMk(I.table, r.metode === 'fraksi' ? 'Metode Fraksi' : 'Metode Interpolasi')]],
@@ -160,7 +189,7 @@ export function kartuMaster(t, r) {
     </div></div>`;
 }
 
-export const MASTER_IKON = { pegawai: I.lencana, tangki: I.tank, perusahaan: I.gedung, penggunaJasa: I.orang, jenisBarang: I.kotak };
+export const MASTER_IKON = { pegawai: I.lencana, tangki: I.tank, kapal: I.kapal, perusahaan: I.gedung, penggunaJasa: I.orang, jenisBarang: I.kotak };
 
 export function renderMaster() {
   const t = S.masterTab;
@@ -171,6 +200,7 @@ export function renderMaster() {
       ${MASTER_ORDER.map((k) => `<button type="button" role="tab" aria-selected="${k === t}" data-t="${k}" class="${k === t ? 'active' : ''}"><i>${MASTER_IKON[k]}</i><span>${MASTER[k].label}</span>${S.settings.tampilJumlah ? `<small data-tetap>${S[k].length}</small>` : ''}</button>`).join('')}
     </div>
     ${t === 'tangki' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data tetap tangki (suhu kalibrasi, tinggi meja, koefisien muai) agar tidak perlu diketik ulang.</p>' : ''}
+    ${t === 'kapal' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data kapal dan tabel hidrostatiknya sekali, lalu tinggal dipilih di Kalkulator Draft Survey.</p>' : ''}
     ${t === 'jenisBarang' ? `<div class="mk-contoh"><p class="small muted">Barang yang disimpan di sini muncul sebagai pilihan di Laporan BA, lengkap dengan bentuk fisiknya.</p><button type="button" class="btn sm ghost" id="btnContohJenis">${I.kotak} Tambah dari contoh</button></div>` : ''}
     ${list.length >= 5 ? `<input class="input search" id="qM" type="search" placeholder="Cari ${m.label.toLowerCase()}…" value="${esc(S.qMaster)}">` : ''}
     <div id="mList">${list.length ? urutMaster(t, list).map((r) => kartuMaster(t, r)).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p></div>`}</div>`;
@@ -293,6 +323,7 @@ export function formMaster(type, row, onSaved, awal = null) {
         if (bad.length) { toast(`${bad.join(', ')} harus berupa angka`, 'err'); return; }
         const msg = m.validate?.(v);
         if (msg) { toast(msg, 'err'); return; }
+        if (type === 'kapal' && S.kapal.some((k) => k.id !== row?.id && kunciKapal(k.nama) === kunciKapal(v.nama))) { toast('Kapal dengan nama ini sudah tersimpan', 'err'); return; }
         const rec = { ...(row || {}), ...(m.clean ? m.clean(v, row) : v), id: row?.id || uid() };
         await putMaster(type, rec);
         localStorage.removeItem(drafKey);

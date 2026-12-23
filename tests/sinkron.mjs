@@ -310,7 +310,7 @@ await uji('aturan server lama: draft survey tetap di perangkat, sounding tetap t
   });
   await a.reload();
   await a.locator('#tabbar button[data-tab=data]').click();
-  await a.locator('main [data-t=draft]').first().click();
+  await a.locator('main [data-g=draft]').first().click();
   await a.getByText('MV Uji Sinkron').first().waitFor();
   await a.getByText('Draft survey tersimpan di perangkat ini saja').first().waitFor();
   pastikan(!(await a.getByText('Akses ditolak').count()) && !(await a.getByText('Aturan Database Belum Sesuai').count()), 'aplikasi terkunci karena koleksi draft ditolak');
@@ -328,7 +328,7 @@ await uji('aturan server lama: draft survey tetap di perangkat, sounding tetap t
 await uji('draft survey: sampai ke perangkat B, tanpa catatan perangkat ini saja, penghapusan ikut', async () => {
   await b.reload();
   await b.locator('#tabbar button[data-tab=data]').click();
-  await b.locator('main [data-t=draft]').first().click();
+  await b.locator('main [data-g=draft]').first().click();
   await b.getByText('MV Uji Sinkron').first().waitFor();
   pastikan(!(await b.getByText('Draft survey tersimpan di perangkat ini saja').count()), 'catatan lama masih tampil');
   if (process.env.SIMPAN_LAYAR) await b.screenshot({ path: `${process.env.SIMPAN_LAYAR}/draft-sinkron.png` });

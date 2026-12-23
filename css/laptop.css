@@ -67,12 +67,10 @@
 /* ---------------------------------------------------------------- Hitung */
 :root.min-1024:has(#tabbar:not(.hidden)) {
   & .kalk-alat { position: fixed; z-index: 32; top: 14px; right: 28px; display: flex; gap: 8px; }
-  & .kalk-alat .alat { margin: 0; }
   & .kalk-alat .atur-ringkas { margin: 0; }
-  & .kalk-alat .atur-ringkas > p, & :is(#btnRingkas, #btnLipat) { display: none; } /* semua isian sudah terlihat */
+  & .kalk-alat .atur-ringkas > p, & :is(#btnLipat, #dsLipat) { display: none; } /* semua isian sudah terlihat */
   & .kalk-alat .alat-kecil { display: flex; gap: 8px; border: 0; border-radius: 0; background: none; overflow: visible; }
   & .kalk-alat .alat-kecil button { flex-direction: row; gap: 7px; min-height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); font-size: 14px; }
-  & .kalk-alat .alat .btn { min-height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; font-size: 14px; }
   & .kalk-alat .ic { width: 18px; height: 18px; }
 
   & .kalk { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 18px; align-items: start; }
@@ -222,7 +220,7 @@
   & .dt-fakta dd { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
   & .dt-panel .btn { min-height: 42px; font-size: 14px; }
   & .dt-massa .it-kode { margin-left: 0; font-size: 14px; }
-  & .dt-massa button.it-kode { margin-left: -8px; }
+  & .dt-massa button.it-kode { margin: 6px 0 0; }
   & .dt-dua { display: flex; gap: 8px; }
   & .dt-dua .btn { flex: 1; }
 }
@@ -236,7 +234,6 @@
 /* laptop sempit: Bantuan dan Kosongkan cukup ikonnya agar tidak menutupi judul (tulisannya tetap terbaca pembaca layar) */
 :root.min-1024:not(.min-1200) .kalk-alat .alat-kecil span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :root.min-1024:not(.min-1200) #subtitle { display: none !important; }
-:root.min-1024:not(.min-1200) .kalk-alat .alat .btn .ic { display: none; }
 
 /* Panduan: topik di kiri, Asisten menetap di kanan. Setelan: kartunya dua kolom. Tidak ada ruang kosong di sisi kanan */
 :root.min-1200:has(#tabbar:not(.hidden)) {

@@ -1,6 +1,16 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.0.0': [
+    "The Calculate menu is now two menus at the bottom: Sounding and Draft Survey. The buttons above the calculator are down to a single row, and both have Sample, Check, Collapse, Help and Clear.",
+    "A draft survey is filled in like a sounding: the figures for one reading first, then the ship's name, time and other details when saving. The second survey may be on another day; the report is made by choosing the initial and final surveys of the same ship. Old reports are kept.",
+    "Input safeguards for draft surveys: twisted readings, displacement from the wrong row, wrong density, or a ship lighter than its empty weight are rejected, with the likely cause.",
+    "A three-dimensional ship drawing follows the draft readings: an arrow shows the deeper side, and the drawing can be rotated. The draft mark positions and how to read the hydrostatic table now have illustrated examples.",
+    "Rounding Details are now in the draft survey too, from the mean drafts to the net displacement.",
+    "Master Data stores ships with their hydrostatic tables. The table figures are then filled in with one tap, even when the draft is between two rows.",
+    "The Reports menu is grouped into Sounding, Draft Survey and Master Data, so it is no longer a long row. The check code is now a button with a copy icon.",
+    "The number reader shown while typing now floats below the field, so the fields next to it no longer shift. The draft survey guide is also more complete: reading drafts, reading the table, and what the ship's constant means.",
+  ],
   '3.27.0': [
     "Draft surveys are now saved to your work account and appear on all your devices, like soundings. Those already on this device are sent automatically.",
     "Draft surveys that have not reached the server are marked in the Reports menu. The sign-out warning only appears if some have not been sent.",

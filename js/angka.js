@@ -27,6 +27,8 @@ function isi(inp) {
   if (!t) return ''; // aturan titik & koma cukup satu kalimat di atas Kalkulator
   const v = parseNum(t);
   if (!isNum(v)) return '<div class="ba-baris ba-salah"><span>Belum terbaca sebagai angka. Contoh penulisan: 12345 atau 0,8950</span></div>';
+  // angka pendek tidak mungkin salah baca: tidak perlu dibacakan ulang
+  if (Math.abs(v) < 1000 && !t.includes('.')) return '';
   if (tampakRibuan(t)) {
     // satu titik diikuti tepat 3 angka: bisa ribuan (Indonesia) atau desimal (Inggris)
     const ribu = t.replace('.', ''); const desi = t.replace('.', ',');
@@ -43,7 +45,7 @@ function isi(inp) {
 const terpasang = new WeakSet();
 /**
  * Pasang pada wadah berisi input[data-k].num (Kalkulator); aman dipanggil berkali-kali. boleh() = apakah halamannya sedang
- * Kalkulator (wadahnya dipakai bergantian oleh menu lain). Hanya satu pembaca yang tampil: di bawah kolom yang sedang diisi.
+ * Kalkulator (wadahnya dipakai bergantian oleh menu lain). Hanya satu pembaca yang tampil: melayang di bawah kolom yang sedang diisi.
  */
 export function pasangPembacaAngka(root, boleh = () => true) {
   if (terpasang.has(root)) return;
@@ -57,7 +59,7 @@ export function pasangPembacaAngka(root, boleh = () => true) {
     const inp = e.target.closest('input.num[data-k]');
     if (!inp || !boleh()) return;
     kini = inp;
-    inp.closest('.input-unit').after(el);
+    inp.closest('.input-unit').append(el); // melayang di bawah kolomnya, jadi kolom lain tidak bergeser
     tulis();
     requestAnimationFrame(() => el.classList.add('tampil'));
   });

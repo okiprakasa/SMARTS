@@ -17,7 +17,7 @@ import { CDN, pasangAppCheck, kepalaAppCheck, tandaAppCheck } from './appcheck.j
 export { tandaAppCheck } from './appcheck.js';
 
 /** Kunci setelan yang ikut disinkronkan (sisanya khusus perangkat, mis. tema). */
-export const KUNCI_SETELAN_SINKRON = ['profilId', 'opts', 'jenisBarangDiBa', 'counters', 'jenisBarang']; // jenisBarang: data master kecil, ikut setelan agar tidak perlu koleksi baru di Firebase
+export const KUNCI_SETELAN_SINKRON = ['profilId', 'opts', 'jenisBarangDiBa', 'counters', 'jenisBarang', 'kapal']; // jenisBarang dan kapal: data master kecil, ikut setelan agar tidak perlu koleksi baru di Firebase
 
 let fb = null;          // { auth, fs, A, F }
 let lepas = [];         // fungsi berhenti-dengar onSnapshot

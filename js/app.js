@@ -20,7 +20,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '3.27.0';
+export const APP_VERSION = '4.0.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -68,7 +68,7 @@ export const bukaPeriksa = bukaDari('periksa', 'bukaPeriksa');
 export const bukaButuhBantuan = bukaDari('periksa', 'bukaButuhBantuan');
 export const bukaRincianTunda = bukaDari('periksa', 'bukaRincianTunda');
 export const bukaPetunjukPasang = bukaDari('periksa', 'bukaPetunjukPasang');
-export function renderDraft() { return fitur('draft').then((m) => { if (S.tab === 'hitung' && !S.view && S.jenisHitung === 'draft') m.renderDraft(); }); }
+export function renderDraft() { return fitur('draft').then((m) => { if (S.tab === 'draft' && !S.view) m.renderDraft(); }); }
 export function bukaRekap(...a) { return fitur('rekap').then((m) => m.bukaRekap(...a)); }
 export function bukaRiwayat(...a) { return fitur('info').then((m) => m.bukaRiwayat(...a)); }
 
@@ -142,12 +142,14 @@ export const I = {
 // ------------------------------------------------------------------ state
 export const S = {
   settings: { ...DEFAULT_SETTINGS },
-  kantor: [], pegawai: [], perusahaan: [], penggunaJasa: [], tangki: [], sounding: [], laporan: [], draft: [],
+  kantor: [], pegawai: [], perusahaan: [], penggunaJasa: [], tangki: [], sounding: [], laporan: [], draft: [], survei: [],
   giliranGo: 0, tab: 'hitung', dataTab: 'sounding', masterTab: 'pegawai', panduanTab: 'panduan', q: '', qMaster: '', saring: { mode: 'semua', dari: '', sampai: '' },
-  jenisHitung: localStorage.getItem('jenisHitung') === 'draft' ? 'draft' : 'sounding', calc: null, editId: null, view: null, lap: null, installEvt: window.__instal || null, bukaManual: {}, bulatBuka: false,
+  calc: null, editId: null, view: null, lap: null, installEvt: window.__instal || null, bukaManual: {}, bulatBuka: false,
 };
 // Jenis Barang disimpan di setelan tersinkron (daftarnya kecil); dibaca seperti data master lain lewat S.jenisBarang.
 Object.defineProperty(S, 'jenisBarang', { get: () => [...((!umum() && S.settings?.jenisBarang) || [])].sort((a, b) => a.nama.localeCompare(b.nama)) });
+// Kapal (data tetap dan tabel hidrostatik untuk draft survey) disimpan dengan cara yang sama.
+Object.defineProperty(S, 'kapal', { get: () => [...((!umum() && S.settings?.kapal) || [])].sort((a, b) => a.nama.localeCompare(b.nama)) });
 export const $ = (sel, el = document) => el.querySelector(sel);
 export const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 /** Untuk tombol Simpan: ketukan berikutnya diabaikan sampai proses pertama selesai, agar data tidak tersimpan dua kali. */
@@ -169,6 +171,7 @@ export const KV_UMUM = 'akunUmum'; // jenis akun terakhir, untuk membuka aplikas
 export async function loadAll() {
   await pindahkanDraftLama();
   for (const s of STORES) S[s] = umum() && !['kantor', 'draft'].includes(s) ? [] : await db.all(s); // draft survey akun Umum hanya di perangkat
+  await pecahDraftLama();
   S.pinBa = (!umum() && await db.kvGet('pinBa')) || null;
   S.bio = (!umum() && await db.kvGet('biometrik')) || null; // sidik jari / Face ID di perangkat ini
   S.kantor = gabungKantor(S.kantor);
@@ -446,7 +449,7 @@ let laptopTadi = laptop();
 addEventListener('resize', () => { // jendela dilebarkan/disempitkan: isian yang sedang diketik tidak digambar ulang
   if (laptop() === laptopTadi) return;
   laptopTadi = laptop();
-  if (S.tab === 'hitung' && $('.kalk')) {
+  if (KALKULATOR.includes(S.tab) && $('.kalk')) {
     tempatHasil();
     main().classList.toggle('ringkas', !!S.settings.kalkRingkas && !laptop());
     aturBukaIkut();
@@ -463,10 +466,10 @@ function tulisNav() {
   urutTab().forEach((t, i) => { $(`#tabbar [data-tab=${t}] .nav-teks`).dataset.pintas = `${MAC ? '⌥' : 'Alt '}${i + 1}`; });
 }
 $('#navProfil').onclick = () => go('setelan');
-// Pintasan keyboard: Alt+1–4 pindah menu, Ctrl/Cmd+S menyimpan sounding, "/" ke kotak cari
+// Pintasan keyboard: Alt+1–5 pindah menu, Ctrl/Cmd+S menyimpan sounding, "/" ke kotak cari
 document.addEventListener('keydown', (e) => {
   if (!laptop() || terkunci() || $('#tabbar').classList.contains('hidden') || lembarTerbuka().length) return;
-  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && /^Digit[1-4]$/.test(e.code)) {
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && /^Digit[1-5]$/.test(e.code)) {
     const t = urutTab()[+e.code.slice(5) - 1];
     if (t) { e.preventDefault(); if (t !== S.tab || S.view) go(t); }
   } else if ((MAC ? e.metaKey : e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's' && $('#btnSimpan')) {
@@ -478,7 +481,10 @@ document.addEventListener('keydown', (e) => {
 });
 
 // ------------------------------------------------------------------ navigasi
-const urutTab = () => ['hitung', 'data', 'panduan', 'setelan'].filter((t) => t !== 'data' || !umum());
+const KALKULATOR = ['hitung', 'draft'];
+/** Kalkulator yang terakhir dipakai: dibuka lebih dulu saat aplikasi dibuka lagi. */
+export const kalkAwal = () => (localStorage.getItem('jenisHitung') === 'draft' ? 'draft' : 'hitung');
+const urutTab = () => ['hitung', 'draft', 'data', 'panduan', 'setelan'].filter((t) => t !== 'data' || !umum());
 /** arah: 1 = isi baru datang dari kanan, -1 = dari kiri; bila tidak diisi, dihitung dari urutan menu. */
 export function go(tab, { keepView = false, arah } = {}) {
   if (!urutTab().includes(tab)) { tab = 'hitung'; keepView = false; } // menu Laporan khusus pegawai
@@ -486,6 +492,7 @@ export function go(tab, { keepView = false, arah } = {}) {
   if (S.view === 'lap' && !keepView && $('#fLap')) { Object.assign(S.lap, ambilForm($('#fLap'))); tulisDrafLap(true); }
   const geser = arah ?? Math.sign(urutTab().indexOf(tab) - urutTab().indexOf(S.tab));
   S.tab = tab;
+  if (KALKULATOR.includes(tab)) try { localStorage.setItem('jenisHitung', tab === 'draft' ? 'draft' : 'sounding'); } catch { /* penuh */ }
   if (!keepView) S.view = null;
   $$('#tabbar button').forEach((b) => { const ya = b.dataset.tab === tab; b.classList.toggle('active', ya); if (ya) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   $('#tabbar').classList.remove('hidden');
@@ -501,7 +508,7 @@ export function go(tab, { keepView = false, arah } = {}) {
     window.scrollTo({ top: 0, behavior: 'instant' });
     sinkronKembali();
   };
-  const r = ({ hitung: renderHitung, data: renderData, panduan: renderPanduan, setelan: renderSetelan })[tab]();
+  const r = ({ hitung: renderHitung, draft: renderDraft, data: renderData, panduan: renderPanduan, setelan: renderSetelan })[tab]();
   if (!r?.then) return lanjut();
   return r.then(lanjut, (e) => { console.error('memuat menu', e); toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'); });
 }
@@ -530,17 +537,17 @@ export function pilihSeg(seg, btn) {
   return arah;
 }
 
-// tombol Kembali HP: tutup lembar teratas, keluar dari form, lalu ke Hitung; baru sesudah itu keluar aplikasi
+// tombol Kembali HP: tutup lembar teratas, keluar dari form, lalu ke kalkulator; baru sesudah itu keluar aplikasi
 const lembarTerbuka = () => $$('#sheet-root > .sheet-backdrop:not(.tertutup)');
 export const terkunci = () => document.body.classList.contains('terkunci');
 pasangKembali({
-  kedalaman: () => lembarTerbuka().length + (S.view ? 1 : 0) + (S.tab !== 'hitung' ? 1 : 0),
+  kedalaman: () => lembarTerbuka().length + (S.view ? 1 : 0) + (KALKULATOR.includes(S.tab) ? 0 : 1),
   mundur: () => {
     if (terkunci()) return false;
     const atas = lembarTerbuka().pop();
     if (atas) { const x = $('[data-close]', atas); x?.click(); return !atas.isConnected; }
     if (S.view && $('#btnBack')) { $('#btnBack').click(); return true; }
-    if (S.tab !== 'hitung') { go('hitung'); return true; }
+    if (!KALKULATOR.includes(S.tab)) { go(kalkAwal()); return true; }
     return false;
   },
 });
@@ -692,22 +699,50 @@ async function pindahkanDraftLama() {
   for (const d of lama) if (d?.id && !(await db.get('draft', d.id))) await db.put('draft', d);
   await db.kvDel(KV_DRAFT_LAMA);
 }
+const adaIsi = (k) => Object.entries(k || {}).some(([x, v]) => !['waktu', 'rho'].includes(x) && String(v ?? '').trim());
+/** Koleksi 'draft' berisi dua macam: satu kali survei (tunggal: true) dan laporan draft survey yang memakai dua survei. */
+export async function muatDraft() {
+  const semua = await db.all('draft');
+  S.survei = semua.filter((d) => d.tunggal).sort((a, b) => String(b.awal.waktu).localeCompare(String(a.awal.waktu)) || b.dibuat - a.dibuat);
+  S.draft = semua.filter((d) => !d.tunggal);
+}
+/**
+ * Sebelum v4 kondisi awal dan akhir diisi dalam satu rekaman. Rekamannya tetap menjadi laporan (kode ceknya tidak berubah), dan isinya
+ * disalin menjadi dua survei. Rekaman yang baru terisi satu kondisi menjadi survei itu sendiri. Aman diulang: id surveinya selalu sama.
+ */
+async function pecahDraftLama() {
+  let sisa = null;
+  try { sisa = JSON.parse(localStorage.getItem(KUNCI_DRAF_SURVEI)); } catch { /* abaikan */ }
+  if (sisa?.kapal && !sisa.tunggal) { // isian lama yang belum disimpan
+    if ((adaIsi(sisa.awal) || adaIsi(sisa.akhir)) && !(await db.get('draft', sisa.id))) await db.put('draft', sisa);
+    localStorage.removeItem(KUNCI_DRAF_SURVEI);
+  }
+  await muatDraft();
+  if (umum() || (sync.aktif() && !S.akunSiap)) return; // data server yang lebih baru belum datang
+  const lama = S.draft.filter((d) => !d.awalId && d.kapal && d.awal && d.akhir);
+  if (!lama.length) return;
+  for (const d of lama) {
+    const { verifikasi, verifikasiLama, _ubah, ...isi } = d;
+    const survei = (kondisi, id) => ({ ...isi, id, tunggal: true, kondisi, awal: { ...d[kondisi] }, akhir: { waktu: '' } });
+    const ada = ['awal', 'akhir'].filter((g) => adaIsi(d[g]));
+    if (ada.length < 2 && !verifikasi) await db.put('draft', survei(ada[0] || 'awal', d.id));
+    else {
+      for (const g of ada) if (!(await db.get('draft', `${d.id}-${g}`))) await db.put('draft', survei(g, `${d.id}-${g}`));
+      await db.put('draft', { ...d, awalId: `${d.id}-awal`, akhirId: `${d.id}-akhir` });
+    }
+  }
+  await muatDraft();
+}
 /** Draft survey hanya ada di perangkat ini: tanpa akun, akun Umum, atau aturan server belum mengizinkannya. */
 export const draftLokal = () => !sync.aktif() || umum() || sync.draftDitolak();
 export const catatanDraft = () => (draftLokal() ? '<p class="tiny muted ds-simpan">Draft survey tersimpan di perangkat ini saja dan hilang bila Anda keluar dari akun. Cetak PDF-nya atau buat Cadangan Data dulu.</p>' : '');
 
-/** Dua jenis hitungan di menu Hitung, setara: cairan di tangki (renderHitung) dan curah padat di kapal (fitur-draft.js renderDraft). */
-const JENIS_HITUNG = { sounding: ['tank', 'Sounding', 'Cairan dalam tangki'], draft: ['kapal', 'Draft Survey', 'Curah padat di kapal'] };
-export const htmlJenisHitung = () => `<div class="jenis-hitung" id="jenisHitung" role="group" aria-label="Jenis perhitungan">${Object.entries(JENIS_HITUNG).map(([k, [ikon, judul, ket]]) =>
-  `<button type="button" data-jenis="${k}" aria-pressed="${k === S.jenisHitung}"><i>${I[ikon]}</i><span><b>${judul}</b><small>${ket}</small></span></button>`).join('')}</div>`;
-export const pasangJenisHitung = () => { $('#jenisHitung').onclick = (e) => { const j = e.target.closest('[data-jenis]')?.dataset.jenis; if (j && j !== S.jenisHitung) pilihJenisHitung(j); }; };
-/** Buka menu Hitung pada jenis ini; pilihannya diingat untuk pembukaan berikutnya. */
-export function pilihJenisHitung(j) {
-  const arah = S.tab === 'hitung' ? (j === 'draft' ? 1 : -1) : undefined;
-  S.jenisHitung = j;
-  try { localStorage.setItem('jenisHitung', j); } catch { /* penuh */ }
-  return go('hitung', { arah });
-}
+/** Alat di atas kedua kalkulator: satu baris, ikon di atas tulisan. Tiap tombol: [id, ikon, tulisan, keterangan panjang]. */
+export const htmlAlat = (tombol) => `<div class="kalk-alat"><div class="atur-ringkas">
+      <div class="alat-kecil" role="toolbar" aria-label="Alat kalkulator">${tombol.filter(Boolean).map(([id, ikon, tulisan, ket]) => `<button type="button" id="${id}"${ket ? ` title="${ket}"` : ''}>${ikon || ''}<span>${tulisan}</span></button>`).join('')}</div>
+      <p class="petunjuk">Di semua kotak angka, <b>koma</b> untuk desimal dan <b>titik</b> untuk ribuan. Contoh: <b>12.345,67</b></p>
+      <p class="saat-ringkas ajak-lengkap"><span>Bingung mengisinya?</span> <button type="button" data-petunjuk>Tampilkan petunjuk</button></p>
+    </div></div>`;
 export const KUNCI_DRAF_SURVEI = 'drafSurvei';
 export function newCalc(keep = {}) {
   return {
@@ -791,7 +826,6 @@ export const bilahMode = (jenis, judul, ket, tombol = '') => `<div class="mode-b
 /** Hiasan di kotak hasil laptop; permukaan cairannya bukan skala, hanya tingginya yang dituliskan. */
 const TANGKI_HASIL = '<svg viewBox="0 0 120 125"><ellipse cx="60" cy="113" rx="52" ry="9" fill="#0002"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22z" fill="#dfe6ef"/><path class="cairan" d="M14 45v59c0 6 20 11 46 11s46-5 46-11V45z" fill="#f0b445"/><ellipse class="cairan" cx="60" cy="45" rx="46" ry="9" fill="#d99524"/><ellipse cx="60" cy="22" rx="46" ry="10" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M84 6v98" stroke="#c62845" stroke-width="2.5"/><circle cx="84" cy="7" r="5" fill="#c62845"/></svg>';
 export function renderHitung() {
-  if (S.jenisHitung === 'draft') return renderDraft();
   const c = S.calc;
   const kapal = c.objek === 'kapal';
   const ullage = c.ukur === 'ullage';
@@ -806,22 +840,9 @@ export function renderHitung() {
   main().innerHTML = `${editing ? bilahMode('edit', 'Mengedit sounding', `${editing.noTangki} · ${waktuPendek(editing.waktu, editing.tz)}`, '<button type="button" id="btnBatalEdit">Batal</button>')
     : c.contoh ? bilahMode('contoh', 'Data contoh', 'Bebas diubah, tidak bisa disimpan', '<button type="button" id="btnContohSelesai">Selesai</button>') : ''}
     <div id="installSlot"></div><div id="ingatSlot"></div>
-    ${htmlJenisHitung()}
     ${!S.settings.panduanDilihat && !editing && !c.contoh ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted petunjuk">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span><span class="small muted saat-ringkas">Halaman ini dibuat ringkas. Tampilkan petunjuk bila ingin penjelasan di setiap kolom, atau coba dulu dengan data contoh.</span>
       <div class="pd-ajak-btn"><button class="btn sm saat-ringkas" data-petunjuk>Tampilkan Petunjuk</button><button class="btn sm ghost" id="btnPanduanAjak">Buka Panduan</button><button class="btn sm ghost" id="btnPanduanTutup">Nanti saja</button></div></div></div>` : ''}
-    <div class="kalk-alat"><div class="alat">
-      <button type="button" class="btn sm ghost" id="btnPeriksa">${I.check} Daftar Periksa</button>
-      ${c.contoh || editing ? '' : `<button type="button" class="btn sm ghost" id="btnContoh">${I.flask} Coba Data Contoh</button>`}
-    </div>
-    <div class="atur-ringkas">
-      <div class="alat-kecil" role="toolbar" aria-label="Alat kalkulator">
-        <button type="button" id="btnRingkas" aria-pressed="${!!S.settings.kalkRingkas}" title="Tampilan ringkas">${I.ringkas}<span>Ringkas</span></button>
-        <button type="button" id="btnLipat"></button>
-        <button type="button" id="btnHelp">${I.help}<span>Bantuan</span></button>
-        <button type="button" id="btnReset" title="Kosongkan form">${I.reset}<span>Kosongkan</span></button></div>
-      <p class="petunjuk">Di semua kotak angka, <b>koma</b> untuk desimal dan <b>titik</b> untuk ribuan. Contoh: <b>12.345,67</b></p>
-      <p class="saat-ringkas ajak-lengkap"><span>Bingung mengisinya?</span> <button type="button" data-petunjuk>Tampilkan petunjuk</button></p>
-    </div></div>
+    ${htmlAlat([!(c.contoh || editing) && ['btnContoh', I.flask, 'Contoh', 'Coba Data Contoh'], ['btnPeriksa', I.check, 'Periksa', 'Daftar Periksa'], ['btnLipat', I.lipat, 'Lipat'], ['btnHelp', I.help, 'Bantuan'], ['btnReset', I.reset, 'Kosongkan', 'Kosongkan form']])}
     <div class="kalk"><div class="kalk-isi">
 
     <div class="card k-sounding langkah" data-l="1">
@@ -1058,12 +1079,10 @@ export function renderHitung() {
   $$('[data-bantu]', main()).forEach((b) => { b.onclick = () => bukaBantuan(b.dataset.bantu); });
   $('#btnContoh')?.addEventListener('click', isiContoh);
   tandaiIstilah(main(), '.viz-cap');
-  pasangPembacaAngka(main(), () => S.tab === 'hitung' && !S.view);
+  pasangPembacaAngka(main(), () => KALKULATOR.includes(S.tab) && !S.view);
   $('#btnContohSelesai')?.addEventListener('click', selesaiContoh);
-  $('#btnPeriksa').onclick = bukaPeriksa;
-  pasangJenisHitung();
+  $('#btnPeriksa').onclick = () => bukaPeriksa();
   // petunjuk disembunyikan lewat CSS (main.ringkas), jadi isian dan langkah yang diciutkan tidak berubah
-  $('#btnRingkas').onclick = () => aturRingkas(!S.settings.kalkRingkas);
   $('#btnLipat').onclick = () => {
     const buka = !adaYangTerbuka();
     transisi(() => {
@@ -1080,7 +1099,7 @@ export function renderHitung() {
       S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung();
     }
   };
-  $('#btnHelp').onclick = bukaButuhBantuan;
+  $('#btnHelp').onclick = () => bukaButuhBantuan();
   $('#btnPanduanAjak')?.addEventListener('click', () => bukaPanduan());
   $('#btnPanduanTutup')?.addEventListener('click', async () => { await saveSettings({ panduanDilihat: true }); renderHitung(); });
   renderInstallBanner();
@@ -1109,7 +1128,7 @@ export function htmlContohBulat(o) {
   const non = hitung(inp, { ...o, desTinggi: 1, desSuhu: 0, desFaktor: null });
   const kini = hitung(inp, o);
   const baris = (judul, a, b) => `<tr><td>${judul}</td><td class="num" data-tetap>${a}</td><td class="num" data-tetap>${b}</td></tr>`;
-  return `<p>Data contoh: tinggi <b>12.345 · 12.346 · 12.348 mm</b>, suhu <b>50 · 50 · 49 °C</b>, data tangki, tabel, dan density seperti tombol <b>Coba Data Contoh</b> di Kalkulator.</p>
+  return `<p>Data contoh: tinggi <b>12.345 · 12.346 · 12.348 mm</b>, suhu <b>50 · 50 · 49 °C</b>, data tangki, tabel, dan density seperti tombol <b>Contoh</b> di Kalkulator.</p>
     <div class="tabel-geser"><table class="detail banding-bulat"><thead><tr><th>Tahap</th><th>API</th><th>Non-API</th></tr></thead><tbody>
       ${baris('Tinggi cairan rata-rata', `${fmt(api.tinggiRata, 0)} mm`, `${fmt(non.tinggiRata, 1)} mm`)}
       ${baris('Suhu cairan rata-rata', `${fmt(api.suhuRata, 1)} °C`, `${fmt(non.suhuRata, 0)} °C`)}
@@ -1124,7 +1143,6 @@ export function htmlContohBulat(o) {
 export function aturRingkas(ya) {
   S.settings.kalkRingkas = ya;
   S.bukaManual = {}; // sakelar diubah: kotak yang ikut ringkas kembali mengikuti sakelar
-  $('#btnRingkas')?.setAttribute('aria-pressed', ya);
   transisi(() => { main().classList.toggle('ringkas', ya); aturBukaIkut(); });
   saveSettings({ kalkRingkas: ya });
 }
@@ -1140,7 +1158,7 @@ function aturBukaIkut() {
   if (k && k.open !== bukaIkut('koef')) k.open = bukaIkut('koef');
   tulisTombolLipat();
 }
-/** Rincian Pembulatan: tertutup sampai dibuka sendiri atau lewat "Buka semua". */
+/** Rincian Pembulatan: tertutup sampai dibuka sendiri atau lewat tombol "Buka". */
 function aturBulat(buka) {
   S.bulatBuka = buka;
   $('#bulatWrap').classList.toggle('hidden', !buka);
@@ -1165,8 +1183,8 @@ const adaYangTerbuka = () => [1, 2, 3, 4].some(langkahTerbuka) || bukaIkut('deta
 /** Satu tombol dua arah untuk empat langkah dan dua kartu rincian: masih ada yang terbuka = lipat semua, selain itu = buka semua. */
 function tulisTombolLipat() {
   const b = $('#btnLipat');
-  const ket = adaYangTerbuka() ? 'Lipat semua' : 'Buka semua';
-  if (b && b.dataset.ket !== ket) { b.dataset.ket = ket; b.innerHTML = `${ket === 'Lipat semua' ? I.lipat : I.bentang}<span>${ket}</span>`; }
+  const ket = adaYangTerbuka() ? 'Lipat' : 'Buka';
+  if (b && b.dataset.ket !== ket) { b.dataset.ket = ket; b.innerHTML = `${ket === 'Lipat' ? I.lipat : I.bentang}<span>${ket}</span>`; }
 }
 function aturLangkah(n, buka, animasi = true) {
   const el = $(`.langkah[data-l="${n}"]`, main());
@@ -1505,33 +1523,51 @@ export const snapKantor = (k) => k && ({ id: k.id, kota: k.kota, kantor: k.kanto
 // ================================================================== DATA / LAPORAN
 export const EMPTY_ICON = I.doc;
 
-const SUB_DATA = ['sounding', 'draft', 'laporan', 'master'];
-/** Angka total hanya bila diminta di Setelan › Aplikasi. */
-const jumlah = (k) => (S.settings.tampilJumlah ? ` (${S[k].length})` : '');
-const labelData = () => ({ sounding: `Sounding${jumlah('sounding')}`, draft: `Draft Survey${jumlah('draft')}`, laporan: `Laporan BA${jumlah('laporan')}`, master: 'Data Master' });
+/** Menu Laporan: tiga bagian, dan di dalamnya hasil pengukuran lalu laporannya. */
+const BAGIAN = { sounding: ['Sounding', [['sounding', 'Hasil Sounding'], ['laporan', 'Laporan BA']]], draft: ['Draft Survey', [['survei', 'Hasil Survei'], ['draft', 'Laporan Draft Survey']]], master: ['Data Master', [['master', '']]] };
+const bagianKini = () => Object.keys(BAGIAN).find((g) => BAGIAN[g][1].some(([k]) => k === S.dataTab));
+const subTerakhir = {};
 
 export function renderData() {
   if (S.view !== 'lap' && bacaDrafLap()?.terbuka && lanjutkanDrafLap()) S.dataTab = 'laporan'; // kembali ke BA yang sedang diisi
   if (S.view === 'lap') return renderLapForm();
   setTopbar('Data & Laporan', '');
-  const l = labelData();
+  const g = bagianKini();
   main().innerHTML = `<div id="ingatSlot"></div><div id="sinkronBar"></div>
     <div class="seg seg-data" id="segData" role="tablist" aria-label="Bagian data">
-      ${SUB_DATA.map((k) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === S.dataTab}" class="${k === S.dataTab ? 'active' : ''}">${l[k]}</button>`).join('')}
+      ${Object.entries(BAGIAN).map(([k, [l]]) => `<button type="button" role="tab" data-g="${k}" aria-selected="${k === g}" class="${k === g ? 'active' : ''}">${l}</button>`).join('')}
     </div>
-    <div id="isiData"></div>`;
+    <div id="subData"></div><div id="isiData"></div>`;
   $('#segData').onclick = (e) => {
-    const b = e.target.closest('button[data-t]');
-    if (!b || b.dataset.t === S.dataTab) return;
-    S.dataTab = b.dataset.t;
-    const arah = pilihSeg($('#segData'), b);
-    renderIsiData();
-    animasiMasuk($('#isiData'), arah);
+    const b = e.target.closest('button[data-g]');
+    if (!b || b.dataset.g === bagianKini()) return;
+    S.dataTab = subTerakhir[b.dataset.g] || BAGIAN[b.dataset.g][1][0][0];
+    gantiIsi(pilihSeg($('#segData'), b));
   };
+  renderSubData();
   renderIsiData();
   renderPengingat();
   aturPil();
   if (S.laporan.length || S.sounding.length) fitur('ba').then((m) => m.segarkanSalinan()).catch((e) => console.error('salinan', e));
+}
+function gantiIsi(arah) {
+  S.q = '';
+  renderSubData();
+  renderIsiData();
+  animasiMasuk($('#isiData'), arah);
+}
+/** Baris kedua: hasil pengukuran atau laporannya. Data Master punya pilihannya sendiri (fitur-master.js). */
+function renderSubData() {
+  const g = bagianKini(); const sub = BAGIAN[g][1];
+  subTerakhir[g] = S.dataTab;
+  $('#subData').innerHTML = sub.length < 2 ? '' : `<div class="subseg" id="segSub" role="tablist" aria-label="Jenis data">${sub.map(([k, l]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === S.dataTab}" class="${k === S.dataTab ? 'active' : ''}"><span>${l}</span>${S.settings.tampilJumlah ? `<small data-tetap>${S[k].length}</small>` : ''}</button>`).join('')}</div>`;
+  $('#segSub')?.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-t]');
+    if (!b || b.dataset.t === S.dataTab) return;
+    const arah = Math.sign(sub.findIndex(([k]) => k === b.dataset.t) - sub.findIndex(([k]) => k === S.dataTab));
+    S.dataTab = b.dataset.t;
+    gantiIsi(arah);
+  });
 }
 /** Per akun di perangkat ini; tidak ikut terhapus saat Keluar, dan tidak berlaku untuk akun berikutnya. */
 export const kunciSurvei = () => `survei:${S.akun?.uid || ''}`;
@@ -1547,11 +1583,12 @@ function perluSurvei() {
 }
 /** Teks tiap daftar: [petunjuk kotak cari, tombol tambah, yang dilakukan tombolnya]. */
 const DAFTAR = {
-  sounding: ['Cari tangki atau kode…', 'Sounding Baru', () => pilihJenisHitung('sounding')],
-  draft: ['Cari kapal atau barang…', 'Draft Survey Baru', () => pilihJenisHitung('draft')],
+  sounding: ['Cari tangki atau kode…', 'Sounding Baru', () => go('hitung')],
+  survei: ['Cari kapal atau barang…', 'Survei Baru', () => go('draft')],
+  draft: ['Cari kapal atau barang…', 'Buat Laporan', () => fitur('lapdraft').then((m) => m.bukaLaporanBaru())],
   laporan: ['Cari BA atau tangki…', 'Buat Laporan BA', () => bukaLapForm()],
 };
-/** Isi di bawah pilihan Sounding / Draft Survey / Laporan BA / Data Master. */
+/** Isi di bawah pilihan bagian: daftar menurut S.dataTab, atau Data Master. */
 function renderIsiData() {
   $('#subtitle').textContent = ''; // diisi lagi oleh tabel Sounding di laptop
   if (S.dataTab === 'master') return renderMaster();
@@ -1562,7 +1599,7 @@ function renderIsiData() {
     ${draf?.lap ? `<div class="alert info draf-bar" style="margin:0 0 12px">${I.info}<span style="flex:1">Ada Laporan BA yang belum selesai diisi${draf.lap.noBaPfp ? ` (<b>${esc(draf.lap.noBaPfp)}</b>)` : ''}, terakhir diubah ${esc(new Date(draf.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}.</span>
       <button class="btn sm" id="btnDrafLanjut">Lanjutkan</button><button class="btn sm ghost" id="btnDrafBuang">Buang</button></div>` : ''}
     <div class="cari-rekap"><input class="input search" id="q" type="search" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="${cari}" value="${esc(S.q)}">
-      ${adaData ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button><button type="button" class="btn secondary khusus-laptop" id="btnEkspor">${I.table} Ekspor Excel</button>` : ''}</div>
+      ${adaData && S.dataTab !== 'survei' ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button>` : ''}${adaData ? `<button type="button" class="btn secondary khusus-laptop" id="btnEkspor">${I.table} Ekspor Excel</button>` : ''}</div>
     ${adaData ? htmlSaringTgl() : ''}
     <div id="list"></div>`;
   if (perluSurvei()) fitur('info').then((m) => m.tawarkanSurvei($('#isiData')));
@@ -1587,11 +1624,16 @@ export function htmlKode(v) {
   const kode = esc(kodeTampil(v.kode));
   // Setelan "Ketuk kode cek untuk menyalin": kodenya jadi tombol; bila mati, teksnya bisa dipilih manual seperti biasa
   return S.settings.salinKode
-    ? `<button type="button" class="it-kode" data-a="salinKode" data-kode="${kode}" title="Kode cek. Ketuk untuk menyalin" data-tetap>${kode}</button>`
+    ? `<button type="button" class="it-kode" data-a="salinKode" data-kode="${kode}" title="Kode cek. Ketuk untuk menyalin" aria-label="Salin kode cek"><span data-tetap>${kode}</span><i>${I.copy}</i></button>`
     : `<small class="it-kode" title="Kode cek" data-tetap>${kode}</small>`;
 }
-export async function salinKode(kode) {
+export async function salinKode(kode, tombol) {
   const ok = await salinTeks(kode);
+  if (ok && tombol) { // ikonnya sebentar menjadi centang
+    tombol.classList.add('tersalin'); $('i', tombol).innerHTML = I.centang;
+    clearTimeout(tombol._salin);
+    tombol._salin = setTimeout(() => { tombol.classList.remove('tersalin'); $('i', tombol).innerHTML = I.copy; }, 1800);
+  }
   toast(ok ? `Kode cek ${kode} disalin` : 'Kode tidak dapat disalin di browser ini.', ok ? 'ok' : 'err');
 }
 /** Salin teks ke clipboard; cadangan execCommand untuk browser lama / browser di dalam aplikasi. */
@@ -1715,9 +1757,9 @@ function renderList() {
   const el = $('#list');
   el._giliran = (el._giliran || 0) + 1;
   el._pantau?.disconnect(); // daftar lama berhenti menambah kartu (lihat kartuBertahap)
-  if (S.dataTab === 'draft') {
+  if (['draft', 'survei'].includes(S.dataTab)) {
     const giliran = el._giliran;
-    fitur('draft').then((m) => { if (el.isConnected && giliran === el._giliran) m.daftarDraft(el, batas, tersaring); })
+    fitur('lapdraft').then((m) => { if (el.isConnected && giliran === el._giliran) m.daftar(el, S.dataTab, batas, tersaring); })
       .catch((e) => { console.error('draft', e); toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'); });
     return;
   }
@@ -1725,7 +1767,7 @@ function renderList() {
     const list = S.sounding.filter((s) => dalamTgl(s.waktu, batas) && (!q || cocokCari(q, ['Tangki', tr('Tangki'), s.noTangki, s.namaKapal, s.isiTangki, s.input.metode, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, s.penggunaJasa?.nama, waktuPendek(s.waktu, s.tz), tglPanjang(s.waktu), cariMassa(s.hasil.massaMT), cariKode(s.verifikasi)])));
     if (!list.length) {
       if (S.sounding.length) return tulisTakKetemu(el, tersaring);
-      el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>Belum ada data sounding.<br>Hitung dan simpan dari tab <b>Hitung</b>.</p></div>`;
+      el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>Belum ada data sounding.<br>Hitung dan simpan dari menu <b>Sounding</b>.</p></div>`;
       sisipContoh(el);
       return;
     }
@@ -1778,7 +1820,7 @@ function renderList() {
     const id = b.dataset.id;
     const act = b.dataset.a;
     if (act === 'salinKode') {
-      salinKode(b.dataset.kode);
+      salinKode(b.dataset.kode, b);
       return;
     }
     if (act === 'pdfS') cetakSounding(id);
@@ -1788,7 +1830,7 @@ function renderList() {
       S.calc = { ...newCalc(), ...(s.raw || {}) };
       S.editId = id;
       saveDraft();
-      pilihJenisHitung('sounding');
+      go('hitung');
     }
     if (act === 'delS') {
       const s = byId(S.sounding, id);
@@ -2154,10 +2196,11 @@ const tingkatTunda = (t) => { const h = (Date.now() - t) / HARI_MS; return h >= 
 export function dataTertunda() {
   if (!sync.aktif()) return [];
   const m = new Map();
-  for (const { store, id, t } of sync.belumTerkirim()) if (byId(S[store], id) && !(store === 'draft' && draftLokal())) m.set(id, { id, t, store });
+  const cari = (store, id) => byId(S[store], id) || (store === 'draft' && byId(S.survei, id));
+  for (const { store, id, t } of sync.belumTerkirim()) if (cari(store, id) && !(store === 'draft' && draftLokal())) m.set(id, { id, t, store });
   for (const r of S.laporan.filter(nomorTertunda)) m.set(r.id, { id: r.id, store: 'laporan', nomor: true, t: Math.min(m.get(r.id)?.t || Infinity, r.createdAt || r.updatedAt || Date.now()) });
   return [...m.values()].sort((a, b) => a.t - b.t).map((x) => {
-    const r = byId(S[x.store], x.id);
+    const r = cari(x.store, x.id);
     return { ...x, label: x.store === 'laporan' ? `${r.noBaPfp || `Laporan BA ${r.produk}`} · ${tglPanjang(r.tglBaPfp)}` : x.store === 'draft' ? `Draft survey ${r.namaKapal || '-'} · ${waktuPendek(r.akhir?.waktu || r.awal?.waktu, r.tz)}` : `Sounding tangki ${r.noTangki} · ${waktuPendek(r.waktu, r.tz)}` };
   });
 }
@@ -2176,7 +2219,7 @@ const titipkanTunda = debounce(async (list) => {
   }
 }, 800);
 
-/** Kotak pengingat di tab Hitung & Laporan; tampil selama ada data yang tertunda 1 hari atau lebih. */
+/** Kotak pengingat di kalkulator & Laporan; tampil selama ada data yang tertunda 1 hari atau lebih. */
 /** Kartu di tab Laporan yang datanya belum sampai ke server: diwarnai dan diberi tanda. */
 export function tandaiTunda(semua = dataTertunda()) {
   const ids = new Set(semua.filter((x) => !x.nomor || sync.belumTerkirim().some((b) => b.id === x.id)).map((x) => x.id));
@@ -2506,7 +2549,7 @@ export function htmlLangkahPasang() {
   return `<ol class="lk-pasang">${langkah.map((t, i) => `<li><span class="lk-no">${i + 1}</span><div>${t}</div></li>`).join('')}</ol>`;
 }
 
-/** Baris ringkas ajakan memasang. denganTutup = tampilkan tombol × (tab Hitung). */
+/** Baris ringkas ajakan memasang. denganTutup = tampilkan tombol × (kalkulator). */
 function htmlChipPasang(denganTutup) {
   return `<div class="inst-chip-wrap"><button class="inst-chip" data-inst="buka">
       <img class="inst-chip-logo" src="icons/logo.svg" alt="">
@@ -3175,7 +3218,7 @@ function updateLencanaNet() {
   b.innerHTML = `${ikon}<span class="net-teks">${tr(teks)}</span>`;
   b.title = !online ? tr('Offline. Data tersimpan di perangkat dan dikirim otomatis saat online.')
     : S.tanpaServer ? tr(TEKS_TANPA_SERVER) : tunda ? tr('Online. Sedang mengirim perubahan ke server.')
-      : S.akun?.uid && sync.aktif() && !umum() && !(S.draft?.length && draftLokal()) ? tr('Online. Semua data sudah tersimpan di server.') : tr('Online. Tersambung ke internet.');
+      : S.akun?.uid && sync.aktif() && !umum() && !((S.draft?.length || S.survei?.length) && draftLokal()) ? tr('Online. Semua data sudah tersimpan di server.') : tr('Online. Tersambung ke internet.');
   b.setAttribute('aria-label', b.title);
 }
 // unduhan peraturan (js/peraturan.js): browser HP sering diam saja, jadi beri tahu di mana berkasnya
@@ -3221,7 +3264,7 @@ const terapkanRemote = debounce(async () => {
   if (!S.akunSiap || S.akunDitolak) return;
   if ($('#sheet-root').children.length || S.view) { S.gambarNanti = true; gambarUlangDaftar(); return; }
   if (S.diWajibPin) { if (!(await perluPin())) lanjutApp(); return; }
-  if (S.diOnboarding && S.pegawai.length) { S.diOnboarding = false; go('hitung'); return; }
+  if (S.diOnboarding && S.pegawai.length) { S.diOnboarding = false; go(kalkAwal()); return; }
   if (S.tab === 'data') renderData();
   else if (S.tab === 'setelan') renderSetelan();
 }, 400);
@@ -3257,6 +3300,7 @@ async function bukaAkun() {
   await loadAll();
   if (S.akunSiap) return;
   S.akunSiap = true;
+  await pecahDraftLama();
   S.calc = loadDraft() || newCalc();
   if (S.editId && !byId(S.sounding, S.editId)) S.editId = null;
   await lanjutApp();
@@ -3362,8 +3406,8 @@ export async function lanjutApp() {
   S.diWajibPin = false;
   if (S.pinBa) await db.kvDel(KV_WAJIB_PIN);
   kunciBilaPerlu();
-  if (umum()) go('hitung'); // tanpa PIN, nama, dan NIP
-  else if (!S.pegawai.length) renderOnboarding(); else { go('hitung'); tanyaIdentitas(); }
+  if (umum()) go(kalkAwal()); // tanpa PIN, nama, dan NIP
+  else if (!S.pegawai.length) renderOnboarding(); else { go(kalkAwal()); tanyaIdentitas(); }
   mintaPersisten();
   setTimeout(kirimGalat, 8000); // galat dari sesi sebelumnya, setelah sinkronisasi awal
   const pesanToast = sessionStorage.getItem('pesanToast');

@@ -5,6 +5,16 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.0.0', tgl: '2026-12-23', poin: [
+    "Menu Hitung kini menjadi dua menu di bawah: Sounding dan Draft Survey. Tombol di atas kalkulator dirapikan menjadi satu baris saja, dan keduanya punya Contoh, Periksa, Lipat, Bantuan, dan Kosongkan.",
+    "Draft survey diisi seperti sounding: angkanya dulu untuk satu kali baca, baru nama kapal, waktu, dan keterangan lain saat disimpan. Survei kedua boleh beda hari, lalu laporannya dibuat dengan memilih survei awal dan akhir dari kapal yang sama. Laporan lama tetap ada.",
+    "Pengaman pengisian draft survey: bacaan yang terpuntir, displacement salah baris, density keliru, atau kapal yang lebih ringan daripada kapal kosong ditolak, disertai kemungkinan penyebabnya.",
+    "Gambar kapal tiga dimensi mengikuti bacaan sarat: panah menunjukkan sisi yang lebih dalam, dan gambarnya bisa diputar. Letak angka sarat dan cara membaca tabel hidrostatik kini punya contoh bergambar.",
+    "Rincian Pembulatan kini ada juga di draft survey, dari sarat rata-rata sampai displacement bersih.",
+    "Data Master menyimpan kapal beserta tabel hidrostatiknya. Angka tabelnya lalu terisi dengan satu ketukan, termasuk bila saratnya ada di antara dua baris.",
+    "Menu Laporan dikelompokkan menjadi Sounding, Draft Survey, dan Data Master, sehingga tidak berderet panjang. Kode cek kini berbentuk tombol dengan ikon salin.",
+    "Pembaca angka saat mengetik kini melayang di bawah kolom, jadi kolom di sebelahnya tidak bergeser. Panduan draft survey juga dilengkapi: membaca sarat, membaca tabel, dan arti konstanta kapal.",
+  ] },
   { v: '3.27.0', tgl: '2026-12-23', poin: [
     "Draft survey kini tersimpan di akun Dinas dan muncul di semua perangkat Anda, seperti sounding. Yang sudah ada di perangkat ini ikut dikirim otomatis.",
     "Draft survey yang belum sampai ke server diberi tanda di menu Laporan. Peringatan saat keluar hanya muncul bila masih ada yang belum terkirim.",

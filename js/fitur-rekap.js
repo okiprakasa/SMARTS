@@ -124,7 +124,7 @@ async function eksporRekapSounding(bulan) {
 }
 
 // ------------------------------------------------------------------ rekap draft survey
-// Muat dan bongkar tidak pernah dijumlahkan jadi satu. Survei yang belum lengkap tidak dihitung.
+// Muat dan bongkar tidak pernah dijumlahkan jadi satu. Laporan yang belum lengkap atau janggal tidak dihitung.
 const bulanD = (d) => String(waktuDraft(d)).slice(0, 7);
 const ARAH = { muat: 'Muat', bongkar: 'Bongkar' };
 
@@ -146,15 +146,15 @@ export function rekapDraft(draft, bulan, mode) {
 }
 function htmlRekapDraft(bulan, mode) {
   const d = rekapDraft(S.draft, bulan, mode);
-  const jumlah = (b) => `<div class="tiny muted"><span>${ARAH[b.arah]}</span> · <span>${b.n} survei</span></div>`;
+  const jumlah = (b) => `<div class="tiny muted"><span>${ARAH[b.arah]}</span> · <span>${b.n} laporan</span></div>`;
   return `${Object.keys(ARAH).filter((a) => d.baris.some((b) => b.arah === a)).map((a) => `<div class="rekap-baris rekap-total"><div><b>Total ${ARAH[a]}</b></div>${nilai(d.total[a])}</div>`).join('')}
     ${d.baris.map((b) => `<div class="rekap-baris"><div><b data-tetap>${esc(b.nama)}</b>${jumlah(b)}</div>${nilai(b.mt)}</div>`).join('')}
-    ${d.belum ? `<p class="tiny muted rekap-ket">${d.belum} survei belum lengkap, jadi tidak dihitung.</p>` : ''}
+    ${d.belum ? `<p class="tiny muted rekap-ket">${d.belum} laporan belum lengkap atau perlu diperiksa, jadi tidak dihitung.</p>` : ''}
     <p class="tiny muted rekap-ket">Menurut waktu survei akhir. Muat dan bongkar dijumlahkan terpisah.</p>`;
 }
 async function eksporRekapDraft(bulan) {
   const nb = namaBulan(bulan, 'id-ID');
-  const lembar = (mode, judul) => ({ nama: `Per ${judul}`, kolom: ['Bulan', judul, 'Kegiatan', 'Jumlah Survei', 'Berat Muatan (MT)', 'KGM'],
+  const lembar = (mode, judul) => ({ nama: `Per ${judul}`, kolom: ['Bulan', judul, 'Kegiatan', 'Jumlah Laporan', 'Berat Muatan (MT)', 'KGM'],
     baris: rekapDraft(S.draft, bulan, mode).baris.map((b) => [nb, b.nama, ARAH[b.arah], b.n, b.mt, kg(b.mt)]) });
   await unduhXlsx([lembar('kapal', 'Kapal'), lembar('barang', 'Barang')], `SMARTS Rekap Draft Survey ${bulan}.xlsx`);
 }
@@ -163,7 +163,7 @@ async function eksporRekapDraft(bulan) {
 const JENIS = {
   laporan: { judul: 'Rekap Laporan BA', kosong: 'Belum ada laporan BA.', mode: MODE, bulan: () => bulanTersedia(S.laporan), html: htmlRekap, ekspor: eksporRekap },
   sounding: { judul: 'Rekap Sounding', kosong: 'Belum ada data sounding.', mode: { tangki: 'Per Tangki', perusahaan: 'Per Perusahaan/Kapal' }, bulan: () => urutBulan(S.sounding.map(bulanS)), html: htmlRekapSounding, ekspor: eksporRekapSounding },
-  draft: { judul: 'Rekap Draft Survey', kosong: 'Belum ada draft survey.', mode: { kapal: 'Per Kapal', barang: 'Per Barang' }, bulan: () => urutBulan(S.draft.map(bulanD)), html: htmlRekapDraft, ekspor: eksporRekapDraft },
+  draft: { judul: 'Rekap Draft Survey', kosong: 'Belum ada laporan draft survey.', mode: { kapal: 'Per Kapal', barang: 'Per Barang' }, bulan: () => urutBulan(S.draft.map(bulanD)), html: htmlRekapDraft, ekspor: eksporRekapDraft },
 };
 
 /** jenis = 'laporan', 'sounding', atau 'draft'. */

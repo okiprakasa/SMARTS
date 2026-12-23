@@ -10,7 +10,7 @@ import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import { lupakanSalah } from './pin.js';
 import {
-  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihJenisHitung, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
+  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
 } from './app.js';
 import { aturBiometrik, formGantiPassword, formPerangkat } from './fitur-akun.js';
 
@@ -104,10 +104,11 @@ export function htmlProfil(p, k) {
 
 // [nama, letak, kata lain, bagian Setelan + id-nya, atau fungsi pembukanya, hanya pegawai]
 const TUJUAN = [
-  ['Kalkulator Sounding', 'Hitung', 'hitung kalkulator volume massa', () => pilihJenisHitung('sounding')],
-  ['Kalkulator Draft Survey', 'Hitung', 'curah padat batu bara pupuk kapal sarat displacement', () => pilihJenisHitung('draft')],
+  ['Kalkulator Sounding', 'Sounding', 'hitung kalkulator volume massa', () => go('hitung')],
+  ['Kalkulator Draft Survey', 'Draft Survey', 'curah padat batu bara pupuk kapal sarat displacement', () => go('draft')],
   ['Daftar Sounding', 'Laporan', 'riwayat data laporan hitung pdf', () => bukaData('sounding'), true],
-  ['Daftar Draft Survey', 'Laporan', 'riwayat laporan curah padat kapal sarat pdf', () => bukaData('draft'), true],
+  ['Laporan Draft Survey', 'Laporan', 'riwayat laporan curah padat kapal sarat pdf', () => bukaData('draft'), true],
+  ['Data Kapal', 'Laporan › Data Master', 'lbp lightship tabel hidrostatik draft survey master', () => bukaData('master', 'kapal'), true],
   ['Laporan BA', 'Laporan', 'berita acara pemeriksaan fisik contoh barang nomor pdf', () => bukaData('laporan'), true],
   ['Data Tangki', 'Laporan › Data Master', 'tabel kalibrasi master meja ukur muai', () => bukaData('master', 'tangki'), true],
   ['Perusahaan', 'Laporan › Data Master', 'eksportir npwp master', () => bukaData('master', 'perusahaan'), true],

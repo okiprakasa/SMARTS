@@ -109,7 +109,7 @@ Tanpa proses build dan tanpa pustaka luar (kecuali Firebase dari gstatic): modul
 
 `boot()` → `bootAkun()` → `renderLogin` / `renderVerifikasi` / `renderWajibPin` / `renderOnboarding` → `lanjutApp()` → `go('hitung')`. Akun Umum melewati PIN dan onboarding.
 Keadaan aplikasi ada di objek `S` (`S.tab`, `S.view`, `S.dataTab`, `S.settings`, `S.sounding`, `S.laporan`, `S.lap`, …).
-Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum tanpa `data`), dipindah lewat `go(tab)`. Layar penuh di atas menu memakai `S.view` (`'lap'` = form BA).
+Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan · setelan** (akun Umum tanpa `data`), dipindah lewat `go(tab)`. Layar penuh di atas menu memakai `S.view` (`'lap'` = form BA).
 
 | Yang ingin diubah | Letaknya |
 |---|---|
@@ -117,7 +117,11 @@ Empat menu di `urutTab()`: **hitung · data · panduan · setelan** (akun Umum t
 | Tangki kapal (ballast, bahan bakar, muatan) | `input.objek === 'kapal'` + `koreksiTrim`; app.js `htmlDataTangki`, `tulisBacaan`; calc.js; reports.js; tautan.js (unsur ke-15 QR). Tidak ikut Laporan BA (`opsiSounding`, `barisSoundingTangki`, `cariPasangan` melewatinya) |
 | Ullage, air bebas, minyak bumi (density 15 °C, VCF, BSW) | isian `ukur`, `cairan` di app.js `newCalc`, `calcInput`, `renderHitung`; rumus calc.js `lengkapiHasil`; tampilan rumus `isianLain`, `tahapLain` (dipakai PDF, Cek Kode, Hitung); tautan.js (unsur ke-16 QR). Kunci input hanya ditulis bila dipakai |
 | Koreksi trim dan heel dari tabel kapal | fitur-trim.js `koreksiKapal`, `bukaTrim`; hasilnya mengisi `koreksiTrim` |
-| Draft survey (curah padat) | rumus & isi kode cek draft.js; pilihan Sounding/Draft Survey di menu Hitung app.js `htmlJenisHitung`, `pilihJenisHitung`; formulir, kartu, cetak fitur-draft.js; PDF reports-draft.js; tabel laptop fitur-tabel.js `panelDraft`; rekap fitur-rekap.js `rekapDraft`; ekspor fitur-ekspor.js; halaman QR lihat.js `tampilkanDraft`; tersimpan di koleksi `draft` dan tersinkron seperti sounding (kv lama `draftSurvey` dipindahkan app.js `pindahkanDraftLama`); akun Umum atau aturan server lama: hanya di perangkat, app.js `draftLokal`, sync.js `draftDitolak` |
+| Draft survey (curah padat): kalkulator satu survei | rumus, pengaman isian (`periksaKondisi`, `patah`, `janggal`), isi kode cek: draft.js; kalkulator dan lembar simpan fitur-draft.js `renderDraft`, `bukaDiForm`, `surveiKedua`; gambar kapal, letak angka sarat, contoh tabel: ilustrasi-draft.js; Rincian Pembulatan pembulatan.js `htmlRincianDraft`; akun Umum tanpa Simpan |
+| Draft survey: hasil survei dan laporan (dua survei kapal yang sama) | fitur-lapdraft.js `daftar`, `bukaLaporanBaru`, `segarkanLaporan`, `cetakDraft`; PDF reports-draft.js; tabel laptop fitur-tabel.js; rekap fitur-rekap.js `rekapDraft`; ekspor fitur-ekspor.js; halaman QR lihat.js `tampilkanDraft` |
+| Draft survey: penyimpanan | koleksi `draft`: laporan, dan survei tunggal bertanda `tunggal: true`; dipisah menjadi `S.draft` dan `S.survei` di app.js `muatDraft`; bentuk lama dipecah `pecahDraftLama`; akun Umum atau aturan server lama hanya di perangkat: app.js `draftLokal`, sync.js `draftDitolak` |
+| Data kapal dan tabel hidrostatiknya | Data Master `kapal` (tersimpan di setelan, `KUNCI_SETELAN_SINKRON`); fitur-master.js; draft.js `bacaTabelKapal`, `interpolasiTabel` |
+| Bagian menu Laporan (Sounding, Draft Survey, Data Master) | app.js `BAGIAN`, `renderSubData`; dua baris: `#segData`, `#segSub` |
 | Gaya (CSS) | css/app.css dimuat di awal; css/data.css (lembar dan layar fitur-*.js), css/panduan.css, dan css/lihat.css (Cek Kode) dimuat saat dibutuhkan lewat app.js `gaya`, `GAYA`. Kelas yang juga dipakai layar awal taruh di app.css |
 | Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh`, `pasangContoh` (daftar kosong), `bukaContohLaporan` (Panduan); PDF bertanda lewat opsi `contoh` di reports.js |
 | Tampilan ringkas Kalkulator (bawaan pengguna baru) | app.js `aturRingkas`; fitur-periksa.js `bukaButuhBantuan`; `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
@@ -188,10 +192,12 @@ sw.js                 service worker (cache offline)
 css/app.css           tampilan (terang/gelap)
 css/laptop.css        tampilan laptop, 1024px ke atas
 js/app.js             antarmuka inti: kalkulator, daftar data, PDF, navigasi, pemuat fitur
-js/fitur-*.js         fitur yang dimuat saat dibuka: masuk (login/onboarding), akun, setelan, info, panduan, master, ba, rekap, ekspor, contoh, tabel
+js/fitur-*.js         fitur yang dimuat saat dibuka: masuk (login/onboarding), akun, setelan, info, panduan, master, ba, rekap, ekspor, contoh, tabel, draft (kalkulator), lapdraft (survei dan laporan)
 js/calc.js            perhitungan sounding
 js/util.js            pembulatan, format angka/tanggal, NIP/NPWP, terbilang
 js/reports.js         tata letak 3 dokumen PDF
+js/draft.js           rumus dan pengaman draft survey
+js/ilustrasi-draft.js gambar kapal, letak angka sarat, contoh tabel hidrostatik
 js/reports-draft.js   tata letak PDF Laporan Draft Survey
 js/pdf.js             penulis PDF minimal (tanpa pustaka luar)
 js/qr.js              pembuat kode QR

@@ -1,21 +1,24 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Lembar kecil: Daftar Periksa, bantuan Kalkulator, rincian data yang belum sinkron, dan petunjuk pasang aplikasi.
-import { PERIKSA } from './bantuan.js';
+import { PERIKSA, PERIKSA_DRAFT } from './bantuan.js';
 import { esc } from './util.js';
 import { $, $$, I, KUNCI_PERIKSA, S, adaDialogPasang, aktifkanNotif, aturRingkas, bukaPanduan, dataTertunda, htmlLangkahPasang, isInApp, laptop, mintaPasang, pasangHandlerInstall, sheet, sinkronkanSekarang } from './app.js';
 
-export function bukaPeriksa() {
+/** jenis: 'draft' untuk draft survey, selain itu sounding. Centangnya disimpan terpisah. */
+export function bukaPeriksa(jenis) {
+  const isi = jenis === 'draft' ? PERIKSA_DRAFT : PERIKSA;
+  const kunci = jenis === 'draft' ? `${KUNCI_PERIKSA}Draft` : KUNCI_PERIKSA;
   let cek = {};
-  try { cek = JSON.parse(localStorage.getItem(KUNCI_PERIKSA)) || {}; } catch { /* abaikan */ }
-  const total = PERIKSA.reduce((n, [, l]) => n + l.length, 0);
+  try { cek = JSON.parse(localStorage.getItem(kunci)) || {}; } catch { /* abaikan */ }
+  const total = isi.reduce((n, [, l]) => n + l.length, 0);
   sheet({
     title: 'Daftar Periksa Lapangan',
-    body: `<div class="pk-maju" aria-hidden="true"><i id="pkMaju"></i></div><p class="small muted" id="pkJml" style="margin:0 0 4px"></p>${PERIKSA.map(([judul, list]) => `<h4 class="pk-judul">${judul}</h4>
+    body: `<div class="pk-maju" aria-hidden="true"><i id="pkMaju"></i></div><p class="small muted" id="pkJml" style="margin:0 0 4px"></p>${isi.map(([judul, list]) => `<h4 class="pk-judul">${judul}</h4>
       ${list.map(([id, teks]) => `<label class="pk"><input type="checkbox" data-pk="${id}" ${cek[id] ? 'checked' : ''}><span>${teks}</span></label>`).join('')}`).join('')}`,
     foot: '<button class="btn ghost" id="pkUlang">Mulai ulang</button><button class="btn" data-close>Tutup</button>',
     onMount: (el) => {
       const tulis = () => {
         cek = Object.fromEntries($$('[data-pk]', el).filter((x) => x.checked).map((x) => [x.dataset.pk, 1]));
-        try { localStorage.setItem(KUNCI_PERIKSA, JSON.stringify(cek)); } catch { /* penuh */ }
+        try { localStorage.setItem(kunci, JSON.stringify(cek)); } catch { /* penuh */ }
         $('#pkMaju', el).style.width = `${(Object.keys(cek).length / total) * 100}%`;
         $('#pkJml', el).textContent = `${Object.keys(cek).length} dari ${total} selesai. Centang tersimpan di HP ini dan tidak ikut tercetak.`;
       };
@@ -27,11 +30,13 @@ export function bukaPeriksa() {
 }
 
 /** Tombol "?" di atas Kalkulator: petunjuk kolom, kesalahan yang sering terjadi, atau Panduan. Data contoh punya tombolnya sendiri di atas. */
-export function bukaButuhBantuan() {
+export function bukaButuhBantuan(jenis) {
+  const ds = jenis === 'draft';
   const pilihan = [
-    S.settings.kalkRingkas && !laptop() && ['petunjuk', I.help, 'Tampilkan petunjuk di setiap kolom', 'Mematikan mode Ringkas: penjelasan dan tombol ? muncul di tiap kolom'],
-    ['keliru', I.warn, 'Kesalahan yang sering terjadi', 'Hal kecil yang membuat hasil salah atau membahayakan petugas'],
-    ['panduan', I.book, 'Baca Panduan', 'Dasar sounding, rumus, dan cara memakai aplikasi'],
+    S.settings.kalkRingkas && !laptop() && ['petunjuk', I.help, 'Tampilkan petunjuk di setiap kolom', 'Penjelasan dan tombol ? muncul di tiap kolom'],
+    !S.settings.kalkRingkas && !laptop() && ['ringkas', I.ringkas, 'Sembunyikan petunjuk', 'Halaman lebih pendek untuk yang sudah terbiasa'],
+    ['keliru', I.warn, 'Kesalahan yang sering terjadi', ds ? 'Hal kecil yang membuat berat muatan salah' : 'Hal kecil yang membuat hasil salah atau membahayakan petugas'],
+    ['panduan', I.book, 'Baca Panduan', ds ? 'Apa itu draft survey, urutan kerja, dan rumusnya' : 'Dasar sounding, rumus, dan cara memakai aplikasi'],
   ].filter(Boolean);
   sheet({
     title: 'Butuh bantuan?',
@@ -41,8 +46,8 @@ export function bukaButuhBantuan() {
         const k = e.target.closest('[data-b]')?.dataset.b;
         if (!k) return;
         close();
-        if (k === 'petunjuk') aturRingkas(false);
-        else bukaPanduan(k === 'keliru' ? 'keliru' : undefined);
+        if (k === 'petunjuk' || k === 'ringkas') aturRingkas(k === 'ringkas');
+        else bukaPanduan(k === 'keliru' ? (ds ? 'dskeliru' : 'keliru') : ds ? 'dsapa' : undefined);
       };
     },
   });

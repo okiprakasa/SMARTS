@@ -25,7 +25,7 @@
     import { KAMUS } from '../js/kamus.js';
     import { KANTOR_AWAL, gabungKantor, namaUnit } from '../js/seed.js';
     import { namaBa, namaFile } from '../js/reports.js';
-    import { hitungKondisi, hitungDraft } from '../js/draft.js';
+    import { bacaTabelKapal, hitungKondisi, hitungDraft, interpolasiTabel, kunciKapal, patah } from '../js/draft.js';
     import { jsonBa, dariJsonBa, dariJsonLaporan, jsonLaporan, samarkan, samarkanJson } from '../js/tautan.js';
     import { TERKAIT, KATA_PANDUAN, tandaiIstilah } from '../js/istilah.js';
     import { ISTILAH, KATEGORI } from '../js/isi-istilah.js';
@@ -40,7 +40,7 @@
     import { cari } from '../js/asisten.js';
     import { periksaTandaTangan, namaCara } from '../js/biometrik.js';
     import { RIWAYAT } from '../js/riwayat.js';
-    import { arahBulat, angkaMentah, htmlRincianBulat } from '../js/pembulatan.js';
+    import { arahBulat, angkaMentah, htmlRincianBulat, htmlRincianDraft } from '../js/pembulatan.js';
 
     const out = document.getElementById('out');
     let pass = 0, fail = 0;
@@ -471,6 +471,16 @@
         const ringan = { ...k, disp: 10000 };
         eq('draft: bongkar = awal − akhir', hitungDraft({ arah: 'bongkar', kapal, awal: k, akhir: ringan }).muatan, 29853.658);
         eq('draft: muat = akhir − awal, konstanta dari kondisi kosong', [hitungDraft({ arah: 'muat', kapal, awal: ringan, akhir: k }).muatan, hitungDraft({ arah: 'muat', kapal, awal: ringan, akhir: k }).konstanta], [29853.658, 1060.683]);
+        const tolak = (x, kp = kapal) => hitungKondisi({ ...k, ...x }, kp).tolak.map((t) => t.l);
+        eq('draft: data wajar tidak ditolak', tolak({}), []);
+        eq('draft: isian yang tidak mungkin ditunjuk langkahnya', [tolak({ tengahKi: 9.1, tengahKa: 8.9, haluanKi: 7.9, haluanKa: 8.1 }), tolak({ disp: 4000 }), tolak({ rho: 1020 }), tolak({}, { ...kapal, lightship: 39900 })], [[2], [3, 3], [4], [4]]);
+        eq('draft: beda 2 cm belum dianggap terpuntir', patah({ haluanKi: 1, haluanKa: 1.01, tengahKi: 1.01, tengahKa: 1, buritanKi: 1, buritanKa: 1 }).length, 0);
+        const tb = bacaTabelKapal('sarat displ tpc mtc lcf\n4 16000 48 430 -4\n5 21000 49 440 -3,5\n6 26000 50 452 -3');
+        eq('draft: angka di antara dua baris tabel', interpolasiTabel(tb.baris, 4.5), { disp: 18500, tpc: 48.5, lcf: -3.75, dmtc: 10 });
+        eq('draft: tabel yang tidak menaik ditolak', bacaTabelKapal('4 16000 48 430 -4\n3 21000 49 440 -3').baris.length, 0);
+        eq('draft: nama kapal disamakan', kunciKapal('MV. Bahari  Jaya'), kunciKapal('mv bahari jaya'));
+        const rb = htmlRincianDraft(k, kapal, hitungKondisi(k, kapal));
+        eq('draft: rincian pembulatan berakhir di displacement bersih', [rb.includes('38.914,341 MT'), rb.includes('9,0000 m')], [true, true]);
         eq('draft: arah terbalik ditolak', hitungDraft({ arah: 'muat', kapal, awal: k, akhir: ringan }).ok, false);
       }
       eq('riwayat: entri teratas = versi aplikasi (sw.js)', RIWAYAT[0].v, vSw);

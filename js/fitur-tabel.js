@@ -2,11 +2,11 @@
 // Tombol di panel memakai data-a yang sama dengan kartu di HP, jadi ditangani renderList di app.js.
 import { esc, fmt, fmtRaw, isNum, kgm, parseLocal, waktuPendek } from './util.js';
 import { cariPasangan } from './bantuan.js';
-import { hasil, sah, waktuDraft } from './draft.js';
+import { hasil, hasilSurvei, janggal, sah, sahSurvei, waktuDraft } from './draft.js';
 import { $, $$, I, S, bukaLapForm, catatanDraft, htmlKode, renderData, tandaiTunda } from './app.js';
 
-const urut = { sounding: { k: 'tgl', arah: -1 }, draft: { k: 'tgl', arah: -1 }, laporan: { k: 'tgl', arah: -1 } };
-const pilih = { sounding: null, draft: null, laporan: null };
+const urut = { sounding: { k: 'tgl', arah: -1 }, survei: { k: 'tgl', arah: -1 }, draft: { k: 'tgl', arah: -1 }, laporan: { k: 'tgl', arah: -1 } };
+const pilih = { sounding: null, survei: null, draft: null, laporan: null };
 const nol = (v) => (isNum(v) ? v : -Infinity);
 const ref = (r) => r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
 const tangkiBa = (r) => [...new Set(r.pairs.map((p) => (p.awal || p.akhir)?.noTangki).filter(Boolean))];
@@ -22,6 +22,10 @@ const statusBa = (s) => (kapal(s) ? 'Tidak perlu' : baDari(s.id) ? 'Sudah ada' :
 
 /** Berat muatan draft survey (MT); NaN bila isiannya belum lengkap. */
 const muatan = (d) => { const r = hasil(d); return sah(d, r) ? r.muatan : NaN; };
+/** Displacement bersih satu survei; NaN bila isiannya belum lengkap atau tidak mungkin. */
+const bersih = (d) => { const r = hasilSurvei(d); return sahSurvei(d, r) ? r.bersih : NaN; };
+const belumSah = (r) => ((Array.isArray(r.tolak) && r.tolak.length) || (r.awal && janggal(r).length) ? 'Perlu diperiksa' : 'Belum lengkap');
+const kondisi = (d) => (d.kondisi === 'akhir' ? 'Akhir' : 'Awal');
 const kegiatan = (d) => (d.arah === 'bongkar' ? 'Bongkar' : 'Muat');
 
 // kunci: [judul, isi sel, nilai untuk mengurutkan, kelas]
@@ -35,12 +39,19 @@ const KOLOM = {
     massa: ['Massa (KGM)', (s) => `<b>${kgm(s.hasil.massaMT)}</b>`, (s) => nol(s.hasil.massaMT), 'n'],
     ba: ['Laporan BA', (s) => `<span class="dt-st${kapal(s) ? '' : baDari(s.id) ? ' ada' : ' belum'}">${statusBa(s)}</span>`, statusBa],
   },
+  survei: {
+    tgl: ['Tanggal', (d) => tgl(waktuDraft(d), true), waktuDraft],
+    kapal: ['Kapal', (d) => `<b data-tetap>${esc(d.namaKapal || '-')}</b><small data-tetap>${esc(d.perusahaan || d.lokasi || '-')}</small>${tunda}`, (d) => d.namaKapal || ''],
+    kondisi: ['Kondisi', kondisi, kondisi],
+    sarat: ['Quarter mean (m)', (d) => { const q = hasilSurvei(d).sarat?.qm; return isNum(q) ? fmt(q, 3) : '–'; }, (d) => nol(hasilSurvei(d).sarat?.qm), 'n'],
+    massa: ['Displacement bersih (MT)', (d) => { const v = bersih(d); return isNum(v) ? `<b>${fmt(v, 3)}</b>` : `<span class="dt-st belum">${belumSah(hasilSurvei(d))}</span>`; }, (d) => nol(bersih(d)), 'n'],
+  },
   draft: {
     tgl: ['Tanggal', (d) => tgl(waktuDraft(d), true), waktuDraft],
     kapal: ['Kapal', (d) => `<b data-tetap>${esc(d.namaKapal || '-')}</b><small data-tetap>${esc(d.perusahaan || d.lokasi || '-')}</small>${tunda}`, (d) => d.namaKapal || ''],
     barang: ['Barang', (d) => `<span data-tetap>${esc(d.barang || '-')}</span>`, (d) => d.barang || ''],
     arah: ['Kegiatan', kegiatan, kegiatan],
-    massa: ['Massa (KGM)', (d) => { const v = muatan(d); return isNum(v) ? `<b>${kgm(v)}</b>` : '<span class="dt-st belum">Belum lengkap</span>'; }, (d) => nol(muatan(d)), 'n'],
+    massa: ['Massa (KGM)', (d) => { const v = muatan(d); return isNum(v) ? `<b>${kgm(v)}</b>` : `<span class="dt-st belum">${belumSah(hasil(d))}</span>`; }, (d) => nol(muatan(d)), 'n'],
   },
   laporan: {
     tgl: ['Tanggal', (r) => tgl(r.tglBaPfp), (r) => r.tglBaPfp || ''],
@@ -59,7 +70,7 @@ function urutkan(jenis, list) {
   return [...list].sort((a, b) => arah * banding(nilai(a), nilai(b)));
 }
 
-const fakta = (l) => `<dl class="dt-fakta">${l.filter(([, v]) => v).map(([j, v]) => `<div><dt>${j}</dt><dd${['Metode', 'Kegiatan'].includes(j) ? '' : ' data-tetap'}>${v}</dd></div>`).join('')}</dl>`;
+const fakta = (l) => `<dl class="dt-fakta">${l.filter(([, v]) => v).map(([j, v]) => `<div><dt>${j}</dt><dd${['Metode', 'Kegiatan', 'Kondisi'].includes(j) ? '' : ' data-tetap'}>${v}</dd></div>`).join('')}</dl>`;
 const kaki = (x, j, ubah = true) => `<div class="dt-dua">${ubah ? `<button type="button" class="btn ghost" data-a="edit${j}" data-id="${x.id}">${I.edit} Ubah data</button>` : ''}
     <button type="button" class="btn danger-ghost" data-a="del${j}" data-id="${x.id}">${I.trash} Hapus</button></div>`;
 function panelSounding(s) {
@@ -86,13 +97,22 @@ function panelDraft(d) {
   const mt = (x) => isNum(x) && `${fmt(x, 3)} MT`;
   const ubah = (kelas, teks) => `<button type="button" class="btn ${kelas}" data-a="editD" data-id="${id}">${I.edit} ${teks}</button>`;
   return `<h2 data-tetap>${esc(d.namaKapal || '-')}</h2><p class="dt-sub"><small data-tetap>${esc(d.barang || '-')}</small><small>${esc(waktuPendek(waktuDraft(d), d.tz))}</small></p>
-    <p class="dt-massa"><small>Berat muatan</small>${isNum(v) ? `<b data-tetap>${kgm(v)} <em>KGM</em></b>${htmlKode(d.verifikasi)}` : '<span>Belum lengkap</span>'}</p>
+    <p class="dt-massa"><small>Berat muatan</small>${isNum(v) ? `<b data-tetap>${kgm(v)} <em>KGM</em></b>${htmlKode(d.verifikasi)}` : `<span>${belumSah(r)}</span>`}</p>
     ${fakta([['Kegiatan', kegiatan(d)], ['Lokasi', esc(d.lokasi || '')], ['Displacement awal', mt(r.awal.bersih)], ['Displacement akhir', mt(r.akhir.bersih)], ['Konstanta kapal', mt(r.konstanta)]])}
-    ${isNum(v) ? `<button type="button" class="btn" data-a="pdfD" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Draft Survey'}</button>` : ubah('', 'Lanjutkan Mengisi')}
+    ${isNum(v) ? `<button type="button" class="btn" data-a="pdfD" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Draft Survey'}</button>` : ubah('', 'Periksa Laporan')}
     ${kaki({ id }, 'D', isNum(v))}${catatanDraft()}`;
 }
-const PANEL = { sounding: panelSounding, draft: panelDraft, laporan: panelLaporan };
-const NAMA = { sounding: 'Sounding', draft: 'Draft Survey', laporan: 'Laporan BA' };
+function panelSurvei(d) {
+  const r = hasilSurvei(d); const v = bersih(d); const id = esc(d.id);
+  const mt = (x) => isNum(x) && `${fmt(x, 3)} MT`; const mm = (x) => isNum(x) && `${fmt(x, 3)} m`;
+  return `<h2 data-tetap>${esc(d.namaKapal || '-')}</h2><p class="dt-sub"><small data-tetap>${esc(d.barang || '-')}</small><small>${esc(waktuPendek(waktuDraft(d), d.tz))}</small></p>
+    <p class="dt-massa"><small>Displacement bersih</small>${isNum(v) ? `<b data-tetap>${fmt(v, 3)} <em>MT</em></b>` : `<span>${belumSah(r)}</span>`}</p>
+    ${fakta([['Kondisi', kondisi(d)], ['Lokasi', esc(d.lokasi || '')], ['Quarter mean', mm(r.sarat?.qm)], ['Trim', mm(r.sarat?.trim)], ['Muatan + konstanta', mt(r.isi)]])}
+    ${isNum(v) ? `<button type="button" class="btn" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button>` : `<button type="button" class="btn" data-a="editV" data-id="${id}">${I.edit} Lanjutkan Mengisi</button>`}
+    ${kaki({ id }, 'V', isNum(v))}${catatanDraft()}`;
+}
+const PANEL = { sounding: panelSounding, survei: panelSurvei, draft: panelDraft, laporan: panelLaporan };
+const NAMA = { sounding: 'Hasil Sounding', survei: 'Hasil Survei', draft: 'Laporan Draft Survey', laporan: 'Laporan BA' };
 
 /** Tulis tabel ke el. total = jumlah semua data sebelum disaring atau dicari. */
 export function tulisTabel(el, jenis, list, total) {
@@ -123,7 +143,7 @@ export function tulisTabel(el, jenis, list, total) {
   $('.dt', el).addEventListener('click', (e) => {
     const u = e.target.closest('[data-urut]')?.dataset.urut;
     if (u) {
-      urut[jenis] = { k: u, arah: u === kunci ? -arah : ['tgl', 'tinggi', 'suhu', 'massa'].includes(u) ? -1 : 1 };
+      urut[jenis] = { k: u, arah: u === kunci ? -arah : ['tgl', 'tinggi', 'suhu', 'sarat', 'massa'].includes(u) ? -1 : 1 };
       tulisTabel(el, jenis, list, total);
       $(`[data-urut=${u}]`, el).focus();
       return;

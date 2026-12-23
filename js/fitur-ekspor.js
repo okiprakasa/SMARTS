@@ -1,11 +1,11 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Ekspor ke Excel dari Setelan › Aplikasi › Cadangan Data: pilih isi dan tanggalnya.
 import { batasTgl, esc, isNum, round, todayIso } from './util.js';
 import { kodeTampil } from './tautan.js';
-import { BACAAN, HIDRO, KAPAL, PENGURANG, angka, hasil, sah, waktuDraft } from './draft.js';
+import { BACAAN, HIDRO, KAPAL, PENGURANG, angka, hasil, hasilSurvei, sah, sahSurvei, waktuDraft } from './draft.js';
 import { $, $$, I, JENIS_DOK, S, SARING, dalamTgl, jenisDok, saklar, sheet, toast } from './app.js';
 
 /** Semua lembar yang bisa diekspor, dari data yang sudah disaring. */
-export function lembarEkspor(dataS, dataL, dataD = []) {
+export function lembarEkspor(dataS, dataL, dataD = [], dataV = []) {
   const n = (v) => (isNum(v) ? v : '');
   const w = (iso) => String(iso || '').replace('T', ' ');
   const sounding = {
@@ -35,8 +35,18 @@ export function lembarEkspor(dataS, dataL, dataD = []) {
       p.akhir ? `${w(p.akhir.waktu)} ${p.akhir.tz || ''}`.trim() : 'Kosong', p.akhir ? n(p.akhir.hasil?.massaMT) : 0,
       n(p.hasilMT), isNum(p.hasilMT) ? round(p.hasilMT * 1000, 0) : ''])),
   };
+  const survei = {
+    nama: 'Hasil Survei Kapal',
+    kolom: ['Nama Kapal', 'Kondisi', 'Waktu', 'Zona', 'Barang', 'Perusahaan', 'Lokasi', ...KAPAL.map(([, l, u]) => `${l} (${u})`), ...BACAAN.map(([, l]) => `${l} (m)`), 'Quarter Mean (m)', 'Trim (m)',
+      ...HIDRO.map(([, l, u]) => `${l} (${u})`), ...PENGURANG.map(([, l]) => `${l} (MT)`), 'Displacement Bersih (MT)', 'Muatan + Konstanta (MT)', 'Petugas', 'NIP', 'Nakhoda/Wakil Kapal', 'Catatan'],
+    baris: dataV.map((d) => {
+      const r = hasilSurvei(d); const kp = angka(d.kapal); const x = angka(d.awal); const ok = sahSurvei(d, r);
+      return [d.namaKapal, d.kondisi === 'akhir' ? 'Akhir' : 'Awal', w(d.awal.waktu), d.tz, d.barang, d.perusahaan, d.lokasi, ...KAPAL.map(([k]) => n(kp[k])), ...BACAAN.map(([k]) => n(x[k])), n(r.sarat?.qm), n(r.sarat?.trim),
+        ...HIDRO.map(([k]) => n(x[k])), ...PENGURANG.map(([k]) => n(x[k])), ok ? n(r.bersih) : '', ok ? n(r.isi) : '', d.petugas?.nama, d.petugas?.nip, d.wakil, d.catatan];
+    }),
+  };
   const draft = {
-    nama: 'Draft Survey',
+    nama: 'Laporan Draft Survey',
     kolom: ['Nama Kapal', 'Barang', 'Perusahaan', 'Lokasi', 'Kegiatan', ...KAPAL.map(([, l, u]) => `${l} (${u})`),
       ...['Awal', 'Akhir'].flatMap((g) => [`Waktu ${g}`, ...BACAAN.map(([, l]) => `${l} ${g} (m)`), `Quarter Mean ${g} (m)`, ...HIDRO.map(([, l, u]) => `${l} ${g} (${u})`), ...PENGURANG.map(([, l]) => `${l} ${g} (MT)`), `Displacement Bersih ${g} (MT)`]),
       'Konstanta Kapal (MT)', 'Berat Muatan (MT)', 'KGM', 'Petugas', 'NIP', 'Nakhoda/Wakil Kapal', 'Catatan', 'Kode Cek'],
@@ -47,17 +57,18 @@ export function lembarEkspor(dataS, dataL, dataD = []) {
         n(r.konstanta), n(v), isNum(v) ? round(v * 1000, 0) : '', d.petugas?.nama, d.petugas?.nip, d.wakil, d.catatan, d.verifikasi?.kode ? kodeTampil(d.verifikasi.kode) : ''];
     }),
   };
-  return { sounding, draft, laporan, rincian };
+  return { sounding, laporan, rincian, survei, draft };
 }
 
-const ISI = [['sounding', 'tank', 'Sounding', 'Semua ukuran dan hasil hitung tiap sounding'],
-  ['draft', 'kapal', 'Draft Survey', 'Satu baris per survei: bacaan sarat, tabel, dan berat muatannya'],
+const ISI = [['sounding', 'tank', 'Hasil Sounding', 'Semua ukuran dan hasil hitung tiap sounding'],
   ['laporan', 'doc', 'Laporan BA', 'Satu baris per BA: nomor, eksportir, barang, dan jumlahnya'],
-  ['rincian', 'table', 'Rincian Tangki BA', 'Satu baris per tangki: sounding awal, akhir, dan hasilnya']];
+  ['rincian', 'table', 'Rincian Tangki BA', 'Satu baris per tangki: sounding awal, akhir, dan hasilnya'],
+  ['survei', 'kapal', 'Hasil Survei Kapal', 'Satu baris per survei: bacaan sarat, tabel, dan displacement'],
+  ['draft', 'doc', 'Laporan Draft Survey', 'Satu baris per laporan: survei awal, akhir, dan berat muatannya']];
 
 /** Bawaannya semua data semua tanggal, jadi tanpa memilih apa pun hasilnya lengkap. */
 export function bukaEkspor() {
-  if (!S.sounding.length && !S.laporan.length && !S.draft.length) { toast('Belum ada data untuk diekspor.'); return; }
+  if (!S.sounding.length && !S.laporan.length && !S.draft.length && !S.survei.length) { toast('Belum ada data untuk diekspor.'); return; }
   const saring = { mode: 'semua', dari: '', sampai: '' };
   sheet({
     title: 'Ekspor ke Excel',
@@ -68,14 +79,14 @@ export function bukaEkspor() {
         ${SARING.map(([v, l]) => `<button type="button" class="chip" data-saring="${v}" aria-pressed="${v === saring.mode}">${v === 'rentang' ? I.kalender : ''}${l}</button>`).join('')}</div>
       <div class="saring-rentang hidden"><div class="field"><label for="eksDari">Dari</label><input class="input" type="date" id="eksDari"></div>
         <div class="field"><label for="eksSampai">Sampai</label><input class="input" type="date" id="eksSampai"></div></div></div>
-      <p class="tiny muted" style="margin:0 2px 10px">Sounding menurut waktu pengukuran, Draft Survey menurut waktu survei akhir, Laporan BA menurut tanggal BA-PFP.</p>
+      <p class="tiny muted" style="margin:0 2px 10px">Sounding menurut waktu pengukuran, Laporan Draft Survey menurut waktu survei akhir, Laporan BA menurut tanggal BA-PFP.</p>
       <div class="eks-ringkas" id="eksRingkas" role="status"></div>`,
     foot: `<button type="button" class="btn ghost" data-close>Batal</button><button type="button" class="btn" id="eksKirim">${I.table} Ekspor</button>`,
     onMount: (el, close) => {
       const q = (id) => $('#' + id, el);
       const pilihan = () => {
         const batas = batasTgl(saring);
-        const semua = lembarEkspor(S.sounding.filter((s) => dalamTgl(s.waktu, batas)), S.laporan.filter((r) => dalamTgl(r.tglBaPfp, batas)), S.draft.filter((d) => dalamTgl(waktuDraft(d), batas)));
+        const semua = lembarEkspor(S.sounding.filter((s) => dalamTgl(s.waktu, batas)), S.laporan.filter((r) => dalamTgl(r.tglBaPfp, batas)), S.draft.filter((d) => dalamTgl(waktuDraft(d), batas)), S.survei.filter((d) => dalamTgl(waktuDraft(d), batas)));
         return ISI.filter(([k]) => q(`eks-${k}`).checked).map(([k]) => semua[k]);
       };
       const ringkas = () => {

@@ -694,7 +694,13 @@ img, svg { -webkit-touch-callout: none; }
 .item-ukur { font-variant-numeric: tabular-nums; }
 /* Kode cek: tepat di bawah angka KGM, tanpa baris sendiri */
 .it-kode { display: block; width: fit-content; margin: 2px 0 0 auto; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; letter-spacing: .03em; -webkit-user-select: text; user-select: text; }
-button.it-kode { margin: -6px -8px -8px auto; padding: 8px; cursor: pointer; }
+/* bisa diketuk: bentuk tombol dengan ikon salin, menjadi centang setelah tersalin */
+button.it-kode { position: relative; display: flex; align-items: center; gap: 5px; margin: 5px 0 0 auto; padding: 4px 8px; border: 1px solid color-mix(in srgb, var(--primary) 32%, var(--card)); border-radius: 9px; background: var(--primary-soft); color: var(--primary); cursor: pointer; transition: background-color .2s, color .2s; }
+button.it-kode::after { content: ""; position: absolute; inset: -8px -6px; } /* sasaran ketuk lebih besar daripada bentuknya */
+button.it-kode i { display: grid; }
+button.it-kode .ic { width: 15px; height: 15px; }
+button.it-kode:active { background: color-mix(in srgb, var(--primary) 20%, var(--card)); }
+button.it-kode.tersalin { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--card)); color: var(--ok); }
 .it-kode.usang { color: var(--warn); font-weight: 700; letter-spacing: 0; }
 :root[data-theme="dark"] .it-kode.usang { color: #f0b860; }
 :is(.item, .dt-panel):has(.it-kode.usang) .btn[data-a^="pdf"] { background: var(--warn-soft); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
@@ -718,11 +724,6 @@ body:has(> .fab) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 92px
 .btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 
 /* ================================================================ v2.14 bantuan petugas baru */
-.alat { display: flex; gap: 8px; margin-bottom: 12px; }
-.alat .btn { flex: 1; padding: 6px 8px; white-space: nowrap; }
-.alat .btn.ghost { background: var(--card); }
-/* HP: tiga tombol dengan ikon di atas tulisan, seperti bilah alat di bawahnya; tidak ada yang terpotong */
-:root:not(.min-1024) .alat .btn { flex: 1 1 auto; flex-direction: column; gap: 3px; min-width: 0; min-height: 52px; padding: 7px 5px 6px; font-size: 12px; line-height: 1.25; white-space: normal; }
 .bantu { display: inline-grid; place-items: center; flex: none; position: relative; line-height: 1; width: 34px; height: 34px; margin: -8px -7px; padding: 0; border: 0; background: none; color: var(--primary); font-size: 13px; font-weight: 800; cursor: pointer; }
 .bantu::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 1.5px solid currentColor; opacity: .6; }
 .bantu:focus-visible { outline: 2px solid var(--primary); border-radius: 8px; }
@@ -858,8 +859,8 @@ ol.rumus li::marker { color: var(--primary); font-weight: 700; }
 .tabbar button { position: relative; }
 .tabbar button svg { position: relative; }
 .tabbar button.active svg { background: none; }
-.tabbar { --lebar-tab: min(25%, 190px); --n-tab: 4; }
-.tabbar.umum { --lebar-tab: min(100% / 3, 190px); --n-tab: 3; } /* akun Umum: tanpa menu Laporan */
+.tabbar { --lebar-tab: min(20%, 190px); --n-tab: 5; }
+.tabbar.umum { --lebar-tab: min(25%, 190px); --n-tab: 4; } /* akun Umum: tanpa menu Laporan */
 .tabbar.umum [data-tab="data"] { display: none; }
 .tabbar::before { content: ""; position: absolute; top: calc((var(--nav-h) - 39px) / 2); left: calc(50% - var(--n-tab) / 2 * var(--lebar-tab)); width: var(--lebar-tab); height: 39px; transform: translateX(calc(var(--tab, 0) * 100%));
   background: var(--primary-soft); clip-path: inset(0 calc(50% - 35.5px) round 20px); transition: transform .34s cubic-bezier(.2, .8, .2, 1); }
@@ -1098,8 +1099,10 @@ main { touch-action: pan-y pinch-zoom; }
 .lap .avg-chip { background: color-mix(in srgb, var(--w) 12%, transparent); color: var(--w); }
 
 /* pembaca angka di bawah kolom Kalkulator yang sedang diisi (angka.js) */
-.baca-angka { margin-top: 6px; padding: 8px 10px; border-radius: 12px; background: var(--primary-soft); color: var(--text); font-size: 13px; line-height: 1.35; opacity: 0; transform: translateY(-4px); transition: opacity .15s, transform .15s; }
+.baca-angka { position: absolute; z-index: 6; top: calc(100% + 6px); left: 0; width: max-content; min-width: 100%; max-width: min(300px, 82vw); padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--card)); border-radius: 12px; box-shadow: 0 8px 24px #0b254533; pointer-events: none; background: var(--card); color: var(--text); font-size: 13px; line-height: 1.35; opacity: 0; transform: translateY(-4px); transition: opacity .15s, transform .15s; }
 .baca-angka.tampil { opacity: 1; transform: none; }
+.baca-angka button { pointer-events: auto; }
+.g2 > .field:nth-child(even) .baca-angka, .lap-kol + .lap-kol .baca-angka { left: auto; right: 0; }
 .ba-baris { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .ba-baris + .ba-baris { margin-top: 6px; }
 .ba-label { color: var(--muted); font-size: 12px; font-weight: 600; }
@@ -1530,12 +1533,11 @@ main:has(.pd-ajak) .ajak-lengkap { display: none; }
 :is(.baris-tombol, .baris-hapus) > .ic { flex: none; color: var(--muted); }
 :is(.baris-tombol, .baris-hapus) > i { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); }
 
-/* Kalkulator: empat alat kecil dalam satu bilah, ikon di atas label */
-.alat-kecil { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+/* Kalkulator: semua alat dalam satu bilah, ikon di atas label */
+.alat-kecil { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
 .alat-kecil button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 52px; padding: 7px 2px 6px; border: 0; background: none; color: var(--primary); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; cursor: pointer; }
 .alat-kecil button + button { border-left: 1px solid var(--line); }
 .alat-kecil button:active { background: var(--primary-soft); }
-.alat-kecil button[aria-pressed="true"] { background: var(--primary); color: var(--card); }
 .alat-kecil button:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
 .alat-kecil .ic { width: 20px; height: 20px; }
 .alat-kecil span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1716,19 +1718,3 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 .ujung-daftar { height: 1px; }
 .ds-arti { display: grid; gap: 6px; margin: 0; padding-left: 18px; }
 
-/* pilihan jenis hitungan di menu Hitung: Sounding dan Draft Survey, sama besar */
-.jenis-hitung { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
-.jenis-hitung button { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 64px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); text-align: left; cursor: pointer; }
-.jenis-hitung i { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--bg); color: var(--muted); }
-.jenis-hitung span { min-width: 0; }
-.jenis-hitung :is(b, small) { display: block; line-height: 1.25; }
-.jenis-hitung b { font-size: 16px; }
-.jenis-hitung small { margin-top: 2px; font-size: 13px; color: var(--muted); }
-.jenis-hitung [aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); }
-.jenis-hitung [aria-pressed="true"] i { background: var(--primary); color: var(--card); }
-.jenis-hitung [aria-pressed="true"] b { color: var(--primary); }
-.jenis-hitung button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-:root.maks-420 .jenis-hitung button { gap: 8px; padding: 10px 8px; }
-:root.maks-420 .jenis-hitung i { width: 34px; height: 34px; }
-:root.maks-420 .jenis-hitung b { font-size: 15px; }
-:root.maks-350 .jenis-hitung small { display: none; }

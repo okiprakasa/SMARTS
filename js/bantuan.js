@@ -72,7 +72,7 @@ export const BANTUAN = {
   // form Laporan BA (h = judul bagian "cari")
   baSounding: { j: 'Sounding Awal dan Akhir', h: 'Cara memilih',
     apa: 'Sounding <b>awal</b> diukur sebelum muat, sounding <b>akhir</b> sesudah muat. Jumlah barang adalah hasil awal dikurangi hasil akhir.',
-    cari: 'Pilih dari sounding yang sudah disimpan di tab Hitung. Setelah salah satu dipilih, pilihan lainnya hanya menampilkan tangki yang sama. Pilih <b>Kosong (0 MT)</b> bila tangki kosong saat itu.',
+    cari: 'Pilih dari sounding yang sudah disimpan di menu Sounding. Setelah salah satu dipilih, pilihan lainnya hanya menampilkan tangki yang sama. Pilih <b>Kosong (0 MT)</b> bila tangki kosong saat itu.',
     awas: 'Hasil negatif biasanya berarti pilihan awal dan akhir tertukar.' },
   baContoh: { j: 'Jumlah Contoh Barang', h: 'Cara mengisi',
     apa: 'Jumlah wadah dan isi contoh barang yang diambil. Teksnya tercetak apa adanya di kedua BA.',
@@ -99,6 +99,24 @@ export const BANTUAN = {
 };
 
 /** Daftar periksa; isinya mengikuti Panduan (langkah sounding dan contoh barang). */
+export const PERIKSA_DRAFT = [
+  ['Sebelum mulai', [
+    ['dokumen', 'Buku stabilitas atau tabel hidrostatik kapal sudah diminta dari mualim'],
+    ['alat', 'Hidrometer, botol contoh air, senter, dan alat tulis lengkap'],
+    ['saksi', 'Wakil kapal dan wakil pemilik barang hadir menyaksikan'],
+    ['tenang', 'Muat, bongkar, dan pemompaan ballast dihentikan selama survei'],
+  ]],
+  ['Saat membaca', [
+    ['enam', 'Sarat dibaca di enam titik: haluan, tengah, buritan, kiri dan kanan'],
+    ['ombak', 'Bila berombak, dibaca beberapa kali lalu diambil rata-ratanya'],
+    ['air', 'Air laut diambil di samping kapal dan density-nya langsung diukur'],
+    ['tangki', 'Semua tangki ballast, air tawar, dan bahan bakar disounding'],
+  ]],
+  ['Sesudahnya', [
+    ['cocok', 'Quarter mean dan angka tabel dicocokkan dengan hitungan mualim'],
+    ['simpan', 'Survei disimpan di aplikasi, lalu diulang sesudah muat atau bongkar'],
+  ]],
+];
 export const PERIKSA = [
   ['Sebelum naik ke tangki', [
     ['alat', 'Sounding tape (pita ukur), termometer, alat tulis, dan botol contoh lengkap'],

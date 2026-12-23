@@ -8,7 +8,7 @@ import { BAHASA, bahasa } from './bahasa.js';
 import { cekPassword } from './sandi.js';
 import { aturPil } from './gerak.js';
 import {
-  $, $$, APP_VERSION, I, JABATAN_SARAN, KODE_BAHASA, KUNCI_SETUJU, KUNCI_WAJIB, KV_PESAN_SESI, KV_WAJIB_PIN, S, ambilForm, applyTheme, bisaPasang, bukaKebijakan, confirmBox, fitur, formResetPassword, gantiBahasa, go, htmlPilihKantor, htmlSyarat, isIOS, isInApp, isStandalone, keluarAkun, kunciIdentitas, kurangiGerak, lanjutAkun, lanjutApp, loadAll, main, opt, pasangHandlerInstall, pasangMata, pasangSyarat, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, saveSettings, sembunyikanNavigasi, setTopbar, sheet, slotInstall, sudahSetuju, tandaiSetuju, tanyaIdentitas, toast,
+  $, $$, APP_VERSION, I, JABATAN_SARAN, KODE_BAHASA, KUNCI_SETUJU, KUNCI_WAJIB, KV_PESAN_SESI, KV_WAJIB_PIN, S, ambilForm, applyTheme, bisaPasang, bukaKebijakan, confirmBox, fitur, formResetPassword, gantiBahasa, go, htmlPilihKantor, htmlSyarat, isIOS, isInApp, isStandalone, kalkAwal, keluarAkun, kunciIdentitas, kurangiGerak, lanjutAkun, lanjutApp, loadAll, main, opt, pasangHandlerInstall, pasangMata, pasangSyarat, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, saveSettings, sembunyikanNavigasi, setTopbar, sheet, slotInstall, sudahSetuju, tandaiSetuju, tanyaIdentitas, toast,
 } from './app.js';
 
 // ------------------------------------------------------------------ hapus akun
@@ -61,7 +61,7 @@ export function renderOnboarding() {
     S.calc.pegawaiId = profil().id;
     if (sync.aktif() && !S.pinBa) await db.kvSet(KV_WAJIB_PIN, true);
     S.diOnboarding = false;
-    go('hitung');
+    go(kalkAwal());
     return undefined;
   };
   $('#fileOn').onchange = async (e) => {
@@ -75,7 +75,7 @@ export function renderOnboarding() {
       await loadAll();
       applyTheme();
       S.diOnboarding = false;
-      go('hitung');
+      go(kalkAwal());
       tanyaIdentitas();
       toast('Data dipulihkan', 'ok');
     } catch (err) { toast(err.message || 'File tidak valid', 'err'); }

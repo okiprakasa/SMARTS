@@ -5,8 +5,14 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
-  { v: '4.4.3', tgl: '2026-12-23', poin: [
+  { v: '4.4.5', tgl: '2026-12-23', poin: [
     "Memuat ulang aplikasi tepat setelah menutup pop-up tidak lagi batal.",
+  ] },
+  { v: '4.4.4', tgl: '2026-12-23', poin: [
+    "Angka di bulatan kuning, misalnya di Kalkulator Draft Survey, sekarang tepat di tengah.",
+  ] },
+  { v: '4.4.3', tgl: '2026-12-23', poin: [
+    "Data Master di HP: keenam jenis data, termasuk Jenis Barang, sekarang langsung terlihat dalam dua baris. Tidak perlu digeser ke samping lagi.",
   ] },
   { v: '4.4.2', tgl: '2026-12-23', poin: [
     "Mode gelap: tulisan peringatan, pesan salah, dan tombol hapus sekarang jelas terbaca.",

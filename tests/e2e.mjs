@@ -778,6 +778,14 @@ await uji('Terbaca: warna peringatan di mode terang dan gelap, judul dan tombol 
   await pg.locator('#tabbar button[data-tab=hitung]').click();
 });
 
+await uji('Bulatan kuning bernomor: angkanya tepat di tengah', async () => {
+  await pg.locator('#tabbar button[data-tab=draft]').click();
+  await pg.locator('#ds-kapal-lbp').waitFor();
+  const [n, geser] = await pg.evaluate(() => { const b = [...document.querySelectorAll('.il-no')].filter((e) => e.checkVisibility()); return [b.length, b.map((e) => { const r = document.createRange(); r.selectNodeContents(e); const [t, k] = [r.getBoundingClientRect(), e.getBoundingClientRect()]; return Math.hypot((t.left + t.right - k.left - k.right) / 2, (t.top + t.bottom - k.top - k.bottom) / 2); }).filter((x) => x > 0.75)]; });
+  pastikan(n > 0 && !geser.length, `${geser.length} dari ${n} angka tidak di tengah: ${geser.map((x) => x.toFixed(1))}`);
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+});
+
 await uji('Pencarian: kata yang cocok ditandai, dan kotak cari di Panduan membuka bagiannya', async () => {
   const tanda = async (sel, isi) => { await pg.locator(sel).fill(isi); await pg.waitForTimeout(250); return pg.evaluate(() => [...(CSS.highlights.get('cari') || [])].map((r) => r.toString().toLowerCase())); };
   await pg.evaluate(async () => { const { S, go } = await import('/js/app.js'); S.panduanTab = 'panduan'; await go('panduan'); });
@@ -1222,6 +1230,26 @@ await uji('Data berisi tanda HTML tampil sebagai teks di daftar, tabel laptop, d
   await pg.locator('#dsBatal').click();
   await pg.locator('#tabbar button[data-tab=hitung]').click();
   await pg.evaluate(async () => { const { db, loadAll } = window.__app; await db.del('sounding', 'sisip'); await db.del('draft', 'd'); localStorage.removeItem('drafSurvei'); await loadAll(); });
+});
+
+await uji('Data Master: semua jenis langsung terlihat di HP tanpa digeser', async () => {
+  const semula = pg.viewportSize();
+  await pg.evaluate(() => { window.__app.S.dataTab = 'master'; return window.__app.go('data'); });
+  await pg.locator('#segMaster').waitFor();
+  for (const width of [320, 360, 390, 600, 768]) {
+    await pg.setViewportSize({ width, height: 800 });
+    await pg.waitForFunction(() => !document.getAnimations().some((x) => x.effect.target?.contains(document.querySelector('#segMaster')))); // layar selesai bergeser masuk
+    const r = await pg.evaluate(() => {
+      const w = document.querySelector('#segMaster');
+      const luar = [...w.querySelectorAll('button')].filter((b) => { const q = b.getBoundingClientRect(); return q.left < 0 || q.right > innerWidth || q.bottom > innerHeight || b.scrollWidth > b.clientWidth; });
+      return { n: w.children.length, luar: luar.map((b) => b.innerText), geser: w.scrollWidth > w.clientWidth };
+    });
+    pastikan(r.n === 6 && !r.luar.length && !r.geser, `lebar ${width}: ${JSON.stringify(r)}`);
+  }
+  await pg.setViewportSize(semula);
+  await pg.locator('#segMaster [data-t=jenisBarang]').click();
+  await pg.locator('#btnContohJenis').waitFor();
+  await pg.evaluate(() => { const { S, go } = window.__app; S.masterTab = 'pegawai'; S.dataTab = 'sounding'; return go('hitung'); });
 });
 
 await uji('Pemantau gulir tidak menumpuk: tombol mengambang dan bilah A–Z tetap mengikuti gulir', async () => {

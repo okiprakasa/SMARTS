@@ -386,7 +386,7 @@ a { color: var(--primary); }
 .il-tabel .baca td:first-child { font-weight: 800; }
 .il-tabel .ambil { background: color-mix(in srgb, var(--accent) 24%, var(--card)); font-weight: 700; }
 .il-tabel .ambil.dua { background: var(--primary-soft); }
-.il-no { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-left: 4px; border-radius: 50%; background: var(--accent); color: #2c1b00; font: 800 11px/1 inherit; font-style: normal; vertical-align: 1px; }
+.il-no { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 4px; border-radius: 50%; background: var(--accent); color: #2c1b00; font-size: 12px; font-weight: 800; line-height: 1; font-style: normal; vertical-align: 1px; }
 .il-hitung { display: block; margin-top: 4px; }
 .il-tabel caption { font-weight: 600; }
 .il-atas { margin: 0 0 6px !important; }

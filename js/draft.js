@@ -1,5 +1,5 @@
-// Rumus draft survey: berat muatan curah padat dari sarat (draft) kapal sebelum dan sesudah muat/bongkar.
-// Urutan mengikuti praktik draught survey UN/ECE: sarat di garis tegak lurus → quarter mean → displacement dari tabel hidrostatik
+// Rumus draft survey: berat muatan curah padat dari draft kapal sebelum dan sesudah muat/bongkar.
+// Urutan mengikuti praktik draught survey UN/ECE: draft di garis tegak lurus → quarter mean → displacement dari tabel hidrostatik
 // → koreksi trim pertama & kedua → koreksi density air → dikurangi ballast, air tawar, bahan bakar, dan lainnya.
 // Tanda: trim plus = buritan lebih dalam; LCF plus = di belakang tengah kapal (ke arah buritan).
 import { fmt, fmtRaw, isNum, parseNum, round } from './util.js';
@@ -10,12 +10,12 @@ const TABEL = [['disp', 'Displacement'], ['tpc', 'TPC'], ['lcf', 'LCF'], ['dmtc'
 const KURANG = ['ballast', 'airTawar', 'bahanBakar', 'lain'];
 const nol = (v) => (isNum(v) ? v : 0);
 
-/** Sarat rata-rata satu kondisi. k = angka (bukan teks); kapal = { lbp, jarakH, jarakT, jarakB } dalam meter. */
+/** Draft rata-rata satu kondisi. k = angka (bukan teks); kapal = { lbp, jarakH, jarakT, jarakB } dalam meter. */
 export function hitungSarat(k, kapal) {
   if (!SARAT.every((x) => isNum(k[x]))) return null;
   const H = (k.haluanKi + k.haluanKa) / 2; const T = (k.tengahKi + k.tengahKa) / 2; const B = (k.buritanKi + k.buritanKa) / 2;
   const dH = nol(kapal.jarakH); const dT = nol(kapal.jarakT); const dB = nol(kapal.jarakB);
-  // jarak angka sarat ke garis tegak lurus. Plus: angka haluan di belakang FP, tengah di belakang midship, buritan di depan AP
+  // jarak angka draft ke garis tegak lurus. Plus: angka haluan di belakang FP, tengah di belakang midship, buritan di depan AP
   const antar = kapal.lbp - dH - dB;
   const miring = (dH || dT || dB) && antar > 0 ? (B - H) / antar : 0;
   const h = round(H - miring * dH, 4); const t = round(T - miring * dT, 4); const b = round(B + miring * dB, 4);
@@ -26,8 +26,8 @@ export function hitungSarat(k, kapal) {
 export function hitungKondisi(k, kapal) {
   const err = [];
   if (!(kapal.lbp > 0)) err.push('LBP belum diisi');
-  if (!SARAT.every((x) => isNum(k[x]))) err.push('Enam bacaan sarat belum lengkap');
-  else if (SARAT.some((x) => k[x] < 0)) err.push('Sarat tidak boleh negatif');
+  if (!SARAT.every((x) => isNum(k[x]))) err.push('Enam bacaan draft belum lengkap');
+  else if (SARAT.some((x) => k[x] < 0)) err.push('Draft tidak boleh negatif');
   for (const [x, l] of TABEL) if (!isNum(k[x])) err.push(`${l} belum diisi`);
   for (const [x, l] of [['disp', 'Displacement'], ['tpc', 'TPC'], ['rho', 'Density air']]) if (isNum(k[x]) && k[x] <= 0) err.push(`${l} harus lebih dari 0`);
   if (isNum(k.dmtc) && k.dmtc < 0) err.push('Selisih MTC tidak boleh negatif');
@@ -64,26 +64,26 @@ function periksaKondisi(k, kapal, r) {
   const panjangOk = L >= 20 && L <= 400;
   if (isNum(L) && !panjangOk) tolak(1, `LBP ${fmtRaw(L)} m tidak wajar, umumnya 20 sampai 400 m. Periksa koma dan satuannya.`);
   if (isNum(kapal.rhoTabel) && (kapal.rhoTabel < 0.98 || kapal.rhoTabel > 1.05)) tolak(1, `Density tabel ${fmtRaw(kapal.rhoTabel)} t/m³ tidak mungkin, umumnya 1,025. Bila di buku tertulis 1025 kg/m³, isi 1,025.`);
-  if (panjangOk && ['jarakH', 'jarakT', 'jarakB'].some((x) => Math.abs(nol(kapal[x])) > L * 0.2)) tolak(1, 'Jarak angka sarat terlalu jauh. Isi jarak ke titik ukur terdekat (FP, tengah, atau AP), bukan ke ujung kapal yang lain.');
-  // 2. bacaan sarat
+  if (panjangOk && ['jarakH', 'jarakT', 'jarakB'].some((x) => Math.abs(nol(kapal[x])) > L * 0.2)) tolak(1, 'Jarak angka draft terlalu jauh. Isi jarak ke titik ukur terdekat (FP, tengah, atau AP), bukan ke ujung kapal yang lain.');
+  // 2. bacaan draft
   if (r.sarat && panjangOk) {
     const dalam = BACAAN.find(([x]) => k[x] > 25);
-    if (dalam) tolak(2, `Sarat ${dalam[1].toLowerCase()} ${n(k[dalam[0]])} m terlalu dalam. Periksa koma dan satuannya.`);
+    if (dalam) tolak(2, `Draft ${dalam[1].toLowerCase()} ${n(k[dalam[0]])} m terlalu dalam. Periksa koma dan satuannya.`);
     const beda = [['haluan', k.haluanKa - k.haluanKi], ['tengah', k.tengahKa - k.tengahKi], ['buritan', k.buritanKa - k.buritanKi]];
     const parah = beda.find(([, v]) => Math.abs(v) > L / 60);
-    if (parah) tolak(2, `Sarat ${parah[0]} kiri dan kanan berbeda ${n(Math.abs(parah[1]))} m. Kapal tidak mungkin semiring itu. Kemungkinan salah satu angkanya salah ketik.`);
-    else if (beda.some(([, v]) => Math.abs(v) > Math.max(0.3, L / 300))) awas(2, 'Selisih sarat kiri dan kanan besar. Periksa kemiringan kapal atau bacaannya.');
+    if (parah) tolak(2, `Draft ${parah[0]} kiri dan kanan berbeda ${n(Math.abs(parah[1]))} m. Kapal tidak mungkin semiring itu. Kemungkinan salah satu angkanya salah ketik.`);
+    else if (beda.some(([, v]) => Math.abs(v) > Math.max(0.3, L / 300))) awas(2, 'Selisih draft kiri dan kanan besar. Periksa kemiringan kapal atau bacaannya.');
     r.patah = patah(k);
     const cukup = dalam || parah; // satu salah ketik memicu catatan lain: tunjukkan sumbernya saja
     if (cukup) r.patah.length = 0;
     if (r.patah.length) (r.patah.kuat ? tolak : awas)(2, `Arah miringnya tidak sama: ${beda.filter(([, v]) => Math.abs(v) >= 0.02).map(([x, v]) => `${x} lebih dalam di ${v > 0 ? 'kanan' : 'kiri'}`).join(', ')}. Lambung kapal kaku, jadi semuanya harus miring ke sisi yang sama. Kemungkinan bacaan kiri dan kanan tertukar.`);
     const { h, t, b, trim } = r.sarat;
     const lengkung = t - (h + b) / 2;
-    if (!cukup && Math.abs(trim) > L * 0.05) tolak(2, `Trim ${n(trim)} m terlalu besar untuk kapal ${n(L, 0)} m. Periksa sarat haluan dan buritan.`);
+    if (!cukup && Math.abs(trim) > L * 0.05) tolak(2, `Trim ${n(trim)} m terlalu besar untuk kapal ${n(L, 0)} m. Periksa draft haluan dan buritan.`);
     else if (!cukup && trim < -0.3) awas(2, 'Haluan lebih dalam daripada buritan. Ini jarang terjadi. Pastikan bacaannya tidak tertukar.');
-    else if (!cukup && trim > L * 0.025) awas(2, `Trim ${n(trim)} m cukup besar. Pastikan sarat haluan dan buritan sudah benar.`);
-    if (!cukup && Math.abs(lengkung) > Math.max(0.25, L / 250)) tolak(2, `Sarat tengah menyimpang ${n(Math.abs(lengkung))} m dari garis lurus haluan ke buritan. Lambung tidak bisa melengkung sebanyak itu. Periksa sarat tengah.`);
-    else if (!cukup && Math.abs(lengkung) > Math.max(0.12, L / 800)) awas(2, `Lambung melengkung ${n(Math.abs(lengkung))} m di bagian tengah. Periksa lagi sarat tengahnya.`);
+    else if (!cukup && trim > L * 0.025) awas(2, `Trim ${n(trim)} m cukup besar. Pastikan draft haluan dan buritan sudah benar.`);
+    if (!cukup && Math.abs(lengkung) > Math.max(0.25, L / 250)) tolak(2, `Draft tengah menyimpang ${n(Math.abs(lengkung))} m dari garis lurus haluan ke buritan. Lambung tidak bisa melengkung sebanyak itu. Periksa draft tengah.`);
+    else if (!cukup && Math.abs(lengkung) > Math.max(0.12, L / 800)) awas(2, `Lambung melengkung ${n(Math.abs(lengkung))} m di bagian tengah. Periksa lagi draft tengah.`);
   }
   // 3. tabel hidrostatik
   if (panjangOk && k.tpc > 0) {
@@ -92,11 +92,11 @@ function periksaKondisi(k, kapal, r) {
     else if (r.sarat?.qm > 0 && k.disp > 0) {
       const penuh = k.tpc * 100 * r.sarat.qm; const f = k.disp / penuh; // berat bila lambung selebar bidang airnya sampai ke dasar
       const kira = [`${n(penuh * 0.65, 0)}`, `${n(penuh, 0)}`];
-      if (f < 0.45) tolak(3, `Displacement ${n(k.disp, 0)} MT terlalu kecil untuk sarat ${n(r.sarat.qm)} m. Perkiraannya ${kira[0]} sampai ${kira[1]} MT. Kemungkinan salah baris, salah kolom, atau digitnya kurang.`);
-      else if (f > 1.12) tolak(3, `Displacement ${n(k.disp, 0)} MT terlalu besar untuk sarat ${n(r.sarat.qm)} m. Perkiraannya ${kira[0]} sampai ${kira[1]} MT. Kemungkinan salah baris, salah kolom, atau digitnya kelebihan.`);
-      else if (f < 0.58 || f > 1.03) awas(3, `Displacement ${n(k.disp, 0)} MT kurang cocok dengan sarat ${n(r.sarat.qm)} m. Periksa lagi barisnya di tabel.`);
+      if (f < 0.45) tolak(3, `Displacement ${n(k.disp, 0)} MT terlalu kecil untuk draft ${n(r.sarat.qm)} m. Perkiraannya ${kira[0]} sampai ${kira[1]} MT. Kemungkinan salah baris, salah kolom, atau digitnya kurang.`);
+      else if (f > 1.12) tolak(3, `Displacement ${n(k.disp, 0)} MT terlalu besar untuk draft ${n(r.sarat.qm)} m. Perkiraannya ${kira[0]} sampai ${kira[1]} MT. Kemungkinan salah baris, salah kolom, atau digitnya kelebihan.`);
+      else if (f < 0.58 || f > 1.03) awas(3, `Displacement ${n(k.disp, 0)} MT kurang cocok dengan draft ${n(r.sarat.qm)} m. Periksa lagi barisnya di tabel.`);
     }
-    if (kTpc >= 0.05 && isNum(k.dmtc) && k.dmtc > (7 * k.tpc * k.tpc * 6.5 / L) * 0.35) tolak(3, `Selisih MTC ${fmtRaw(k.dmtc)} terlalu besar. Yang diisi bukan MTC-nya, melainkan selisih dua MTC: pada sarat + 50 cm dikurangi pada sarat − 50 cm.`);
+    if (kTpc >= 0.05 && isNum(k.dmtc) && k.dmtc > (7 * k.tpc * k.tpc * 6.5 / L) * 0.35) tolak(3, `Selisih MTC ${fmtRaw(k.dmtc)} terlalu besar. Yang diisi bukan MTC-nya, melainkan selisih dua MTC: pada draft + 50 cm dikurangi pada draft − 50 cm.`);
   }
   if (panjangOk && isNum(k.lcf)) {
     if (k.lcf > L * 0.3 && k.lcf < L * 0.7) tolak(3, `LCF ${fmtRaw(k.lcf)} m sepertinya diukur dari garis AP. Yang dipakai di sini diukur dari tengah kapal: isi ${fmtRaw(round(L / 2 - k.lcf, 3))}.`);
@@ -138,7 +138,7 @@ export function hitungDraft({ arah, kapal, awal, akhir }) {
   const dSarat = (b.sarat.qm - a.sarat.qm) * 100;
   if (Math.abs(dSarat) > 30) {
     const naik = (akhir.disp - awal.disp) / dSarat;
-    if (naik < Math.min(awal.tpc, akhir.tpc) * 0.8 || naik > Math.max(awal.tpc, akhir.tpc) * 1.2) r.tolak.push(`Displacement kedua survei tidak cocok dengan perubahan saratnya: ${fmt(naik, 1)} t tiap cm, padahal TPC-nya ${fmtRaw(awal.tpc)} dan ${fmtRaw(akhir.tpc)}. Salah satu displacement kemungkinan dibaca di baris yang salah.`);
+    if (naik < Math.min(awal.tpc, akhir.tpc) * 0.8 || naik > Math.max(awal.tpc, akhir.tpc) * 1.2) r.tolak.push(`Displacement kedua survei tidak cocok dengan perubahan draft: ${fmt(naik, 1)} t tiap cm, padahal TPC-nya ${fmtRaw(awal.tpc)} dan ${fmtRaw(akhir.tpc)}. Salah satu displacement kemungkinan dibaca di baris yang salah.`);
   }
   if (r.konstanta > Math.max(500, kapal.lightship * 0.08)) r.warn.push('Konstanta kapal besar. Mungkin masih ada muatan lain di kapal, atau ada ballast yang belum dicatat.');
   r.ok = !r.err.length;
@@ -176,7 +176,7 @@ export const sahSurvei = (d, r = hasilSurvei(d)) => r.ok && !r.tolak.length && !
 export const kunciKapal = (nama) => String(nama || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 
 /**
- * Tabel hidrostatik yang ditempel atau diketik: tiap baris "sarat displacement TPC MTC LCF", dipisah spasi, tab, atau titik koma.
+ * Tabel hidrostatik yang ditempel atau diketik: tiap baris "draft displacement TPC MTC LCF", dipisah spasi, tab, atau titik koma.
  * @returns {{ baris: {s: number, disp: number, tpc: number, mtc: number, lcf: number}[], err: string }}
  */
 export function bacaTabelKapal(teks) {
@@ -185,16 +185,16 @@ export function bacaTabelKapal(teks) {
   for (const [i, g] of garis.entries()) {
     const x = g.split(/[\s;|]+/).filter(Boolean).map((v, n) => (n === 1 && tampakRibuan(v) ? parseNum(v.replace('.', '')) : parseNum(v)));
     if (!i && !x.some(isNum)) continue; // judul kolom ikut tersalin
-    if (x.length !== 5 || !x.every(isNum)) return gagal(i + 1, 'harus lima angka: sarat, displacement, TPC, MTC, LCF');
+    if (x.length !== 5 || !x.every(isNum)) return gagal(i + 1, 'harus lima angka: draft, displacement, TPC, MTC, LCF');
     const [s, disp, tpc, mtc, lcf] = x;
     const lalu = baris.at(-1);
     if (s <= 0 || s > 25 || disp < 20 || tpc <= 0 || mtc <= 0) return gagal(i + 1, 'ada angka yang tidak wajar. Periksa urutan kolomnya');
-    if (lalu && (s <= lalu.s || disp <= lalu.disp)) return gagal(i + 1, 'sarat dan displacement harus makin besar ke bawah');
+    if (lalu && (s <= lalu.s || disp <= lalu.disp)) return gagal(i + 1, 'draft dan displacement harus makin besar ke bawah');
     baris.push({ s, disp, tpc, mtc, lcf });
   }
   return baris.length === 1 ? { baris: [], err: 'Tabel kapal minimal dua baris' } : { baris, err: '' };
 }
-/** Angka tabel pada sarat qm (interpolasi lurus antarbaris); null bila saratnya di luar tabel. dmtc NaN bila ±50 cm-nya di luar tabel. */
+/** Angka tabel pada draft qm (interpolasi lurus antarbaris); null bila draft di luar tabel. dmtc NaN bila ±50 cm-nya di luar tabel. */
 export function interpolasiTabel(baris, qm) {
   const di = (s, k) => {
     const i = baris.findIndex((x) => x.s >= s - 1e-9);

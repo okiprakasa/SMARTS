@@ -63,7 +63,7 @@ export function lembarEkspor(dataS, dataL, dataD = [], dataV = []) {
 const ISI = [['sounding', 'tank', 'Hasil Sounding', 'Semua ukuran dan hasil hitung tiap sounding'],
   ['laporan', 'doc', 'Laporan BA', 'Satu baris per BA: nomor, eksportir, barang, dan jumlahnya'],
   ['rincian', 'table', 'Rincian Tangki BA', 'Satu baris per tangki: sounding awal, akhir, dan hasilnya'],
-  ['survei', 'kapal', 'Hasil Survei Kapal', 'Satu baris per survei: bacaan sarat, tabel, dan displacement'],
+  ['survei', 'kapal', 'Hasil Survei Kapal', 'Satu baris per survei: bacaan draft, tabel, dan displacement'],
   ['draft', 'doc', 'Laporan Draft Survey', 'Satu baris per laporan: survei awal, akhir, dan berat muatannya']];
 
 /** Bawaannya semua data semua tanggal, jadi tanpa memilih apa pun hasilnya lengkap. */

@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.1.2', tgl: '2026-12-23', poin: [
+    "Draft Survey: istilah \"sarat\" diganti menjadi \"draft\" di semua layar, panduan, dan laporan PDF, sesuai istilah yang biasa dipakai di lapangan. Rumus dan hasil hitungnya tidak berubah.",
+  ] },
   { v: '4.1.1', tgl: '2026-12-23', poin: [
     "Laptop berlayar kecil: angka di kolom Sounding dan Draft Survey tidak lagi terpotong. Sebelumnya, misalnya, tinggi 12345 hanya terlihat 123. Hasil hitungnya sejak awal tetap benar.",
   ] },

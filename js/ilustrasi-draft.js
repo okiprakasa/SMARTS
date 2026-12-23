@@ -1,4 +1,4 @@
-// Ilustrasi draft survey: kapal 3D yang mengikuti bacaan sarat (kalkulator), letak angka sarat terhadap garis tegak lurus,
+// Ilustrasi draft survey: kapal 3D yang mengikuti bacaan draft (kalkulator), letak angka draft terhadap garis tegak lurus,
 // dan contoh tabel hidrostatik. Dipakai fitur-draft.js dan panduan.js. Hanya menggambar; rumusnya di draft.js.
 import { fmt, isNum } from './util.js';
 import { nomorIsian as no } from './viz.js';
@@ -17,7 +17,7 @@ const kotak = (x1, x2, y, z1, z2) => { // rumah geladak dan tutup palka
 
 /**
  * Kapal terapung miring sesuai bacaan. Kemiringannya dilebihkan agar beda beberapa sentimeter terlihat.
- * @param {object} k bacaan sarat (angka; boleh ada yang kosong)
+ * @param {object} k bacaan draft (angka; boleh ada yang kosong)
  * @param {{ lbp?: number, putar?: number, aktif?: string, patah?: string[] }} o putar = sudut pandang (radian), aktif = isian yang sedang diketik
  */
 export function svgKapal3d(k, { lbp, putar = 0.5, aktif = '', patah = [] } = {}) {
@@ -78,7 +78,7 @@ export function svgKapal3d(k, { lbp, putar = 0.5, aktif = '', patah = [] } = {})
   const htmlBangunan = bangunan.map(({ b1, c }) => b1.map((p) => ({ p, ...tampak(p, c) })).filter((x) => x.ya).map((x) => `<path class="k3-geladak-isi" d="${jalur(x.p)}" style="--t:${Math.round(x.terang * 60)}%"/>`).join('')).join('');
   const airLaut = [[-6.4, -3.3, 0], [6.4, -3.3, 0], [6.4, 3.3, 0], [-6.4, 3.3, 0]].map(laut);
 
-  // enam angka sarat: sisi yang dekat mata ditulis di bawah gambar, sisi jauh di atasnya
+  // enam angka draft: sisi yang dekat mata ditulis di bawah gambar, sisi jauh di atasnya
   const dekat = cp >= 0 ? 'Ka' : 'Ki';
   const label = ['Ka', 'Ki'].map((sisi2) => {
     const s = sisi2 === 'Ka' ? 1 : -1; const bawah = sisi2 === dekat;
@@ -105,7 +105,7 @@ export function svgKapal3d(k, { lbp, putar = 0.5, aktif = '', patah = [] } = {})
     const p = ruang([x, 0, z]); const px = jepit(X(p), 38, 322); const py = Math.max(6, Y(p) - 13);
     return `<g class="k3-papan ${kelas}"><path d="M${X(p).toFixed(1)} ${Y(p).toFixed(1)}V${(py - 4).toFixed(1)}"/><rect x="${(px - 36).toFixed(1)}" y="${(py - 26).toFixed(1)}" width="72" height="28" rx="8"/><text x="${px.toFixed(1)}" y="${(py - 14).toFixed(1)}">${besar}</text><text class="k3-kecil" x="${px.toFixed(1)}" y="${(py - 3).toFixed(1)}">${kecil}</text></g>`;
   }).join('');
-  return `<svg viewBox="0 -64 360 304" role="img" aria-label="Gambar kapal mengikuti bacaan sarat"><path class="k3-laut" d="${jalur(airLaut)}"/>${arah}${lihat.map((x) => gambar(x, false)).join('')}<path class="k3-laut tipis" d="${jalur(airLaut)}"/>
+  return `<svg viewBox="0 -64 360 304" role="img" aria-label="Gambar kapal mengikuti bacaan draft"><path class="k3-laut" d="${jalur(airLaut)}"/>${arah}${lihat.map((x) => gambar(x, false)).join('')}<path class="k3-laut tipis" d="${jalur(airLaut)}"/>
     ${lihat.map((x) => gambar(x, true)).join('')}${garis}<path class="k3-geladak" d="${jalur(geladak)}"/>${htmlBangunan}${panah}${papan}${label}</svg>`;
 }
 
@@ -118,29 +118,29 @@ export function ketMiring(k) {
   return [cm ? `▼ Kapal miring ke ${s > 0 ? 'kanan' : 'kiri'} ${cm} cm` : 'Kiri dan kanan rata', Math.abs(trim) < 0.005 ? 'Haluan (depan) dan buritan (belakang) sama dalam' : `▼ ${trim > 0 ? 'Buritan (belakang)' : 'Haluan (depan)'} lebih dalam ${fmt(Math.abs(trim), 2)} m`];
 }
 
-// ------------------------------------------------------------------ arti sarat dan cara membaca angkanya
-/** Kiri: sarat = dari dasar kapal sampai permukaan air. Kanan: angka di lambung dari dekat, permukaan air di 3,45 m. */
+// ------------------------------------------------------------------ arti draft dan cara membaca angkanya
+/** Kiri: draft = dari dasar kapal sampai permukaan air. Kanan: angka di lambung dari dekat, permukaan air di 3,45 m. */
 export const htmlBacaSarat = () => {
   const y = (v) => 118 - (v - 3.45) * 230; // 10 cm = 23 satuan, setinggi satu angka
   const angka = [[3.2, '2'], [3.4, '4'], [3.6, '6'], [3.8, '8']].map(([v, t]) => `<text class="il-cat" x="172" y="${y(v).toFixed(1)}">${t}</text>`).join('');
   const tunjuk = (v, teks, nilai, kelas = '') => `<path class="il-tunjuk ${kelas}" d="M186 ${y(v).toFixed(1)}H222"/><text class="il-ket ${kelas}" x="226" y="${(y(v) - 2).toFixed(1)}">${teks}</text><text class="il-ket nilai ${kelas}" x="226" y="${(y(v) + 13).toFixed(1)}" data-tetap>${nilai}</text>`;
-  return `<figure class="il"><svg viewBox="0 0 340 214" role="img" aria-label="Arti sarat dan cara membaca angkanya di lambung"><path class="il-lambung" d="M22 46H110V128Q110 146 92 146H40Q22 146 22 128Z"/><path class="il-lambung il-dek" d="M44 28H88V46H44Z"/><path class="il-air" d="M0 88H132V166H0Z"/>
-    <path class="il-sarat" d="M66 90V144M60 98l6-8 6 8M60 136l6 8 6-8"/><text class="il-ket putih" x="74" y="122">sarat</text><text x="66" y="162">dasar kapal</text><text x="66" y="207">Kapal dilihat dari depan</text>
+  return `<figure class="il"><svg viewBox="0 0 340 214" role="img" aria-label="Arti draft dan cara membaca angkanya di lambung"><path class="il-lambung" d="M22 46H110V128Q110 146 92 146H40Q22 146 22 128Z"/><path class="il-lambung il-dek" d="M44 28H88V46H44Z"/><path class="il-air" d="M0 88H132V166H0Z"/>
+    <path class="il-sarat" d="M66 90V144M60 98l6-8 6 8M60 136l6 8 6-8"/><text class="il-ket putih" x="74" y="122">draft</text><text x="66" y="162">dasar kapal</text><text x="66" y="207">Kapal dilihat dari depan</text>
     <path class="il-lambung" d="M146 8H200V190H146Z"/>${angka}<path class="il-air" d="M140 118q8-5 16 0t16 0 16 0 16 0V190H140Z"/><path class="il-permukaan" d="M140 118q8-5 16 0t16 0 16 0 16 0"/>
     ${tunjuk(3.6, 'bawah angka 6', '3,60 m')}${tunjuk(3.45, 'permukaan air', '3,45 m', 'kena')}${tunjuk(3.2, 'bawah angka 2', '3,20 m')}<text x="236" y="207">Angka di lambung, dari dekat</text></svg>
-    <figcaption>Tepi <b>bawah</b> tiap angka menunjukkan nilainya, dan tinggi satu angka 10 cm. Di contoh ini air tepat di tengah angka 4 pada meter ke-3, jadi saratnya <b>3,45 m</b>.</figcaption></figure>`;
+    <figcaption>Tepi <b>bawah</b> tiap angka menunjukkan nilainya, dan tinggi satu angka 10 cm. Di contoh ini air tepat di tengah angka 4 pada meter ke-3, jadi draft kapalnya <b>3,45 m</b>.</figcaption></figure>`;
 };
 
-// ------------------------------------------------------------------ angka sarat dan garis tegak lurus
-/** Angka sarat haluan, tengah, dan buritan terhadap FP, tengah kapal, dan AP, beserta contoh barisnya di buku stabilitas. */
+// ------------------------------------------------------------------ angka draft dan garis tegak lurus
+/** Angka draft haluan, tengah, dan buritan terhadap FP, tengah kapal, dan AP, beserta contoh barisnya di buku stabilitas. */
 export const htmlJarakSarat = () => {
   const ukur = (n, tegak, angka) => `<path class="il-ukur" d="M${tegak} 104H${angka}"/><circle class="il-bulat" cx="${(tegak + angka) / 2}" cy="104" r="8.500"/><text class="il-nomor" x="${(tegak + angka) / 2}" y="108" data-tetap>${n}</text>`;
   const tegak = (x, l) => `<path class="il-tegak" d="M${x} 14V122"/><text x="${x}" y="11" data-tetap>${l}</text>`;
   const sarat = (x) => `<path class="il-angka" d="M${x} 50V84M${x - 4} 54h8M${x - 4} 62h8M${x - 4} 70h8M${x - 4} 78h8"/>`;
-  return `<figure class="il"><svg viewBox="0 0 340 138" role="img" aria-label="Jarak angka sarat ke titik ukur kapal"><path class="il-lambung" d="M14 40h26V22h30v18h232l20 0q-4 26-20 46H46q-6-14-24-18z"/><path class="il-air" d="M0 60H340V94H0z"/>
+  return `<figure class="il"><svg viewBox="0 0 340 138" role="img" aria-label="Jarak angka draft ke titik ukur kapal"><path class="il-lambung" d="M14 40h26V22h30v18h232l20 0q-4 26-20 46H46q-6-14-24-18z"/><path class="il-air" d="M0 60H340V94H0z"/>
     ${tegak(30, 'AP')}${tegak(168, 'Midship')}${tegak(306, 'FP')}${sarat(76)}${sarat(142)}${sarat(270)}${ukur(3, 30, 76)}${ukur(2, 168, 142)}${ukur(1, 306, 270)}
     <text x="58" y="134">Buritan (belakang)</text><text x="160" y="134">Tengah</text><text x="284" y="134">Haluan (depan)</text></svg>
-    <figcaption>Garis putus-putus = titik ukur kapal (AP, tengah, FP). Garis merah = tempat angka sarat dicat. Isi jarak di antara keduanya.</figcaption></figure>
+    <figcaption>Garis putus-putus = titik ukur kapal (AP, tengah, FP). Garis merah = tempat angka draft dicat. Isi jarak di antara keduanya.</figcaption></figure>
   <figure class="il"><div class="tabel-geser"><table class="il-tabel"><caption>Contoh di buku stabilitas, biasanya di halaman "Draft marks"</caption><thead data-tetap><tr><th>Draft marks</th><th>Distance</th><th></th></tr></thead>
     <tbody data-tetap><tr><td>Fore</td><td class="ambil">1.20 m aft of FP</td><td>${no(1)}</td></tr><tr><td>Midship</td><td class="ambil">0.50 m aft of midship</td><td>${no(2)}</td></tr><tr><td>Aft</td><td class="ambil">6.80 m fwd of AP</td><td>${no(3)}</td></tr></tbody></table></div>
     <figcaption>Dari contoh ini, isi haluan 1,20, tengah 0,50, dan buritan 6,80. Bila halamannya tidak ada, biarkan kosong.</figcaption></figure>`;

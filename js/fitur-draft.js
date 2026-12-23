@@ -26,7 +26,7 @@ const isian = (v, d = 3) => String(round(v, d)).replace('.', ',');
 const TABEL = [['disp', 'Displacement', 'MT', '18540'], ['tpc', 'TPC', 't/cm', '48,3'], ['lcf', 'LCF', 'm', '-4,0'], ['dmtc', 'Selisih MTC', 't·m/cm', '9,5']];
 /** Arti singkat tiap kolom, ditulis di bawah labelnya. */
 const ARTI = { lbp: 'panjang dari FP ke AP', lightship: 'berat kapal kosong', rhoTabel: 'umumnya 1,025', haluanKi: 'depan', haluanKa: 'depan', buritanKi: 'belakang', buritanKa: 'belakang',
-  disp: 'berat kapal dan isinya', tpc: 'berat per 1 cm sarat', lcf: 'titik tumpu kapal', dmtc: 'MTC di atas − di bawah', rho: 'air di samping kapal' };
+  disp: 'berat kapal dan isinya', tpc: 'berat per 1 cm draft', lcf: 'titik tumpu kapal', dmtc: 'MTC di atas − di bawah', rho: 'air di samping kapal' };
 const JARAK = [['jarakH', 'Haluan (depan)', 'Di belakang FP', 'Di depan FP'], ['jarakT', 'Tengah', 'Di belakang tengah kapal', 'Di depan tengah kapal'], ['jarakB', 'Buritan (belakang)', 'Di depan AP', 'Di belakang AP']];
 
 // ------------------------------------------------------------------ halaman
@@ -45,7 +45,7 @@ const kolom = (grup, k, label, unit, ph = '', nomor = 0) => `<div class="field">
   <input class="input num" id="ds-${grup}-${k}" data-g="${grup}" data-k="${k}" inputmode="${k === 'lcf' ? 'text' : 'decimal'}" autocomplete="off" enterkeyhint="next" value="${esc(D[grup][k] || '')}" placeholder="${ph}"><span class="unit">${unit}</span></div></div>`;
 const langkah = (n, ikon, warna, judul, isi) => `<div class="card ${warna} langkah${tutup.has(n) ? ' tutup' : ''}" data-l="${n}">
   <div class="card-title lk-kepala"><h2><i class="ik">${ikon}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="${!tutup.has(n)}"><small>Langkah ${n} dari 4</small><span>${judul}</span><em class="lk-ringkas" data-ringkas="${n}" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div><div class="ds-kondisi">${isi}<div class="ds-catat" data-catat="${n}" aria-live="polite"></div></div></div>`;
-/** Jarak angka sarat: angkanya diketik tanpa tanda, arahnya dipilih. Tersimpan sebagai angka bertanda seperti di rumus. */
+/** Jarak angka draft: angkanya diketik tanpa tanda, arahnya dipilih. Tersimpan sebagai angka bertanda seperti di rumus. */
 const kolomJarak = ([k, label, plus, minus], n) => {
   const v = String(D.kapal[k] || ''); const neg = v.startsWith('-');
   return `<div class="field ds-jarak"><label for="ds-j-${k}"><span>${label}${nomorIsian(n + 1)}</span></label><div class="input-unit"><input class="input num" id="ds-j-${k}" data-j="${k}" inputmode="decimal" autocomplete="off" value="${esc(v.replace(/^-/, ''))}" placeholder="0"><span class="unit">m</span></div>
@@ -65,7 +65,7 @@ export function renderDraft() {
   const lama = !D.contoh && byId(S.survei, D.id);
   const pilih = umum() || D.contoh ? '' : `<div class="field"><label for="dsKapal">Isi dari kapal tersimpan</label><div class="ds-pilih-kapal"><select class="input" id="dsKapal"><option value="">— Ketik sendiri —</option>${S.kapal.map((k) => opt(k.id, k.nama, D.kapalId)).join('')}</select>
     <button type="button" class="btn sm ghost" id="dsKapalBaru">${I.plus} Kapal baru</button></div></div>`;
-  setTopbar(lama ? 'Edit Draft Survey' : 'Kalkulator Draft Survey', laptop() ? 'Desimal pakai koma: 12.345,67' : 'Berat curah padat dari sarat kapal');
+  setTopbar(lama ? 'Edit Draft Survey' : 'Kalkulator Draft Survey', laptop() ? 'Desimal pakai koma: 12.345,67' : 'Berat curah padat dari draft kapal');
   main().innerHTML = `${lama ? bilahMode('edit', 'Mengedit survei', `${lama.namaKapal} · ${waktuPendek(lama.awal.waktu, lama.tz)}`, '<button type="button" id="dsBatal">Batal</button>')
     : D.contoh ? bilahMode('contoh', 'Data contoh', 'Bebas diubah, tidak bisa disimpan', '<button type="button" id="dsContohSelesai">Selesai</button>') : ''}
     <div id="installSlot"></div><div id="ingatSlot"></div>
@@ -73,20 +73,20 @@ export function renderDraft() {
     <div class="kalk ds"><div class="kalk-isi">
     <p class="petunjuk ds-mulai">Isi untuk <b>satu kali baca</b> dulu, misalnya sebelum muat. Sesudah muat, isi lagi sebagai survei kedua. Laporannya dibuat dari dua survei itu.</p>
     ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
-      <details class="help" id="dsJarak"><summary>Angka sarat dicat bergeser dari FP atau AP?</summary>
-        <p class="small muted"><b>FP</b> adalah titik ukur di haluan (depan) dan <b>AP</b> di buritan (belakang). Angka sarat sering dicat sedikit bergeser dari titik itu. Isi jaraknya bila tertulis di buku stabilitas. Bila tidak ada, lewati saja.</p>${htmlJarakSarat()}
+      <details class="help" id="dsJarak"><summary>Angka draft dicat bergeser dari FP atau AP?</summary>
+        <p class="small muted"><b>FP</b> adalah titik ukur di haluan (depan) dan <b>AP</b> di buritan (belakang). Angka draft sering dicat sedikit bergeser dari titik itu. Isi jaraknya bila tertulis di buku stabilitas. Bila tidak ada, lewati saja.</p>${htmlJarakSarat()}
         <div class="grid ds-tiga">${JARAK.map(kolomJarak).join('')}</div></details>
-      <details class="help petunjuk"><summary>Arti istilahnya</summary><ul class="small ds-arti"><li><b>Haluan</b>: bagian depan kapal. <b>Buritan</b>: bagian belakang kapal.</li><li><b>Sarat (draft)</b>: dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air.</li><li><b>Quarter mean</b>: sarat rata-rata kapal. Sarat tengah dihitung enam kali karena badan kapal bisa sedikit melengkung.</li><li><b>Trim</b>: selisih sarat buritan dan haluan.</li><li><b>Displacement</b>: berat kapal beserta seluruh isinya.</li><li><b>LBP</b>: panjang kapal antara titik ukur depan (FP) dan belakang (AP).</li><li><b>TPC</b>: berat muatan yang membuat kapal turun 1 cm.</li><li><b>LCF</b>: titik tumpu kapal saat haluan atau buritannya naik turun, diukur dari tengah kapal.</li><li><b>MTC</b>: gaya putar yang mengubah trim 1 cm.</li><li><b>Lightship</b>: berat kapal kosong. <b>Konstanta</b>: berat lain yang tidak tercatat, seperti perlengkapan dan endapan.</li></ul></details>`)}
-    ${langkah(2, I.tinggi, 'k-sounding', 'Bacaan Sarat (Draft)', `<p class="ds-arti-sarat"><b>Sarat</b> adalah dalamnya badan kapal yang terbenam. Baca angka di lambung tepat di permukaan air, di enam tempat: depan, tengah, dan belakang, masing-masing sisi kiri dan kanan.</p>
-      <details class="help" id="dsSarat" ${localStorage.getItem('dsSaratTutup') ? '' : 'open'}><summary>Cara membaca angka sarat</summary>${htmlBacaSarat()}<p class="small muted">Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p></details>
+      <details class="help petunjuk"><summary>Arti istilahnya</summary><ul class="small ds-arti"><li><b>Haluan</b>: bagian depan kapal. <b>Buritan</b>: bagian belakang kapal.</li><li><b>Draft</b>: dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air.</li><li><b>Quarter mean</b>: draft rata-rata kapal. Draft tengah dihitung enam kali karena badan kapal bisa sedikit melengkung.</li><li><b>Trim</b>: selisih draft buritan dan haluan.</li><li><b>Displacement</b>: berat kapal beserta seluruh isinya.</li><li><b>LBP</b>: panjang kapal antara titik ukur depan (FP) dan belakang (AP).</li><li><b>TPC</b>: berat muatan yang membuat kapal turun 1 cm.</li><li><b>LCF</b>: titik tumpu kapal saat haluan atau buritannya naik turun, diukur dari tengah kapal.</li><li><b>MTC</b>: gaya putar yang mengubah trim 1 cm.</li><li><b>Lightship</b>: berat kapal kosong. <b>Konstanta</b>: berat lain yang tidak tercatat, seperti perlengkapan dan endapan.</li></ul></details>`)}
+    ${langkah(2, I.tinggi, 'k-sounding', 'Bacaan Draft', `<p class="ds-arti-sarat"><b>Draft</b> adalah dalamnya badan kapal yang terbenam. Baca angka di lambung tepat di permukaan air, di enam tempat: depan, tengah, dan belakang, masing-masing sisi kiri dan kanan.</p>
+      <details class="help" id="dsSarat" ${localStorage.getItem('dsSaratTutup') ? '' : 'open'}><summary>Cara membaca angka draft</summary>${htmlBacaSarat()}<p class="small muted">Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p></details>
       <div class="k3"><div id="dsKapal3d"></div><p class="k3-ket" id="dsKet"></p></div>
       <div class="grid g2 ds-baca">${BACAAN.map(([k, l]) => kolom('awal', k, l, 'm')).join('')}</div>
-      <div class="ds-dua"><div class="avg-chip v"><span>Quarter mean<small>sarat rata-rata</small></span><b id="dsQm" data-tetap>–</b></div><div class="avg-chip v"><span>Trim<small>belakang − depan</small></span><b id="dsTrim" data-tetap>–</b></div></div>`)}
+      <div class="ds-dua"><div class="avg-chip v"><span>Quarter mean<small>draft rata-rata</small></span><b id="dsQm" data-tetap>–</b></div><div class="avg-chip v"><span>Trim<small>belakang − depan</small></span><b id="dsTrim" data-tetap>–</b></div></div>`)}
     ${langkah(3, I.table, 'k-barang', 'Tabel Hidrostatik', `<details class="help" id="dsTabel" ${localStorage.getItem('dsTabelTutup') ? '' : 'open'}><summary>Bagian mana yang dibaca di tabel?</summary><div id="dsContohTabel"></div></details>
-      <div class="ds-isi-tabel"><button type="button" class="btn sm secondary hidden" id="dsDariTabel">${I.table} <span>Isi dari tabel kapal</span></button><button type="button" class="btn sm ghost" id="dsDuaBaris">${I.otomatis} <span>Sarat ada di antara dua baris?</span></button></div>
+      <div class="ds-isi-tabel"><button type="button" class="btn sm secondary hidden" id="dsDariTabel">${I.table} <span>Isi dari tabel kapal</span></button><button type="button" class="btn sm ghost" id="dsDuaBaris">${I.otomatis} <span>Draft ada di antara dua baris?</span></button></div>
       <div class="grid g2 ds-tabel dua">${TABEL.map(([k, l, u, ph], i) => kolom('awal', k, l, u, ph, i + 1)).join('')}</div>
       <p class="small muted petunjuk">LCF diisi plus bila letaknya di belakang tengah kapal, minus bila di depannya. Cek di buku kapal dari mana LCF diukur.</p>`)}
-    ${langkah(4, I.kotak, 'k-sampling', 'Air dan Berat Selain Muatan', `<div class="grid g2">${kolom('awal', 'rho', 'Density air', 't/m³', '1,020')}</div><p class="small muted petunjuk">Ambil air di samping kapal saat membaca sarat, lalu ukur dengan hidrometer. Di bawah ini, isi berat di kapal yang bukan muatan. Angkanya dari sounding tangki kapal, dan nanti dikurangkan.</p>
+    ${langkah(4, I.kotak, 'k-sampling', 'Air dan Berat Selain Muatan', `<div class="grid g2">${kolom('awal', 'rho', 'Density air', 't/m³', '1,020')}</div><p class="small muted petunjuk">Ambil air di samping kapal saat membaca draft, lalu ukur dengan hidrometer. Di bawah ini, isi berat di kapal yang bukan muatan. Angkanya dari sounding tangki kapal, dan nanti dikurangkan.</p>
       <div class="grid g2 ds-kurang">${PENGURANG.map(([k, l]) => kolom('awal', k, l, 'MT', '0')).join('')}</div>`)}
     ${umum() && S.draft.length ? `<button type="button" class="btn sm ghost" id="dsLama">${I.doc} Survei lama di perangkat ini</button>` : ''}
     </div><div class="kalk-hasil">
@@ -248,20 +248,20 @@ function isiTabel(x) {
 /** Tabel buku biasanya tiap 5 atau 10 cm: dua baris yang mengapit quarter mean diisi, angka di antaranya dihitung. */
 function bukaDuaBaris() {
   const qm = hasilSurvei(D).sarat?.qm;
-  if (!isNum(qm)) { toast('Isi LBP dan enam bacaan sarat dulu', 'err'); return; }
+  if (!isNum(qm)) { toast('Isi LBP dan enam bacaan draft dulu', 'err'); return; }
   const kol = (id, l, ph) => `<div class="field"><label for="db-${id}">${l}</label><input class="input num" id="db-${id}" data-k="${id}" inputmode="${id.startsWith('lcf') ? 'text' : 'decimal'}" autocomplete="off" placeholder="${ph}"></div>`;
-  const blok = (n, judul, [s, d, t, l]) => `<h4>${judul}</h4><div class="grid g2">${kol(`s${n}`, 'Sarat (m)', s)}${kol(`disp${n}`, 'Displacement (MT)', d)}${kol(`tpc${n}`, 'TPC (t/cm)', t)}${kol(`lcf${n}`, 'LCF (m)', l)}</div>`;
+  const blok = (n, judul, [s, d, t, l]) => `<h4>${judul}</h4><div class="grid g2">${kol(`s${n}`, 'Draft (m)', s)}${kol(`disp${n}`, 'Displacement (MT)', d)}${kol(`tpc${n}`, 'TPC (t/cm)', t)}${kol(`lcf${n}`, 'LCF (m)', l)}</div>`;
   sheet({
     title: 'Hitung dari Dua Baris',
     body: `<p class="small" style="margin:0 0 4px"><span>Quarter mean Anda</span>: <b data-tetap>${fmt(qm, 4)} m</b>. <span>Salin baris tepat di atas dan di bawahnya dari tabel kapal.</span></p>
-      <div class="ds-dua-baris">${blok(1, 'Baris sarat lebih kecil', ['4,00', '18540', '48,3', '-4,0'])}${blok(2, 'Baris sarat lebih besar', ['4,10', '19024', '48,4', '-3,9'])}
-      <h4>MTC</h4><div class="grid g2">${kol('mtc2', `Pada sarat ${fmt(qm + 0.5, 2)} m`, '440,7')}${kol('mtc1', `Pada sarat ${fmt(qm - 0.5, 2)} m`, '431,2')}</div></div>
+      <div class="ds-dua-baris">${blok(1, 'Baris draft lebih kecil', ['4,00', '18540', '48,3', '-4,0'])}${blok(2, 'Baris draft lebih besar', ['4,10', '19024', '48,4', '-3,9'])}
+      <h4>MTC</h4><div class="grid g2">${kol('mtc2', `Pada draft ${fmt(qm + 0.5, 2)} m`, '440,7')}${kol('mtc1', `Pada draft ${fmt(qm - 0.5, 2)} m`, '431,2')}</div></div>
       <div id="dbPesan"></div>`,
     foot: `<button class="btn ghost" data-close>Batal</button><button class="btn" id="dbPakai">${I.check} Pakai Hasilnya</button>`,
     onMount: (el, close) => {
       $('#dbPakai', el).onclick = () => {
         const v = Object.fromEntries($$('input', el).map((x) => [x.dataset.k, parseNum(/^disp/.test(x.dataset.k) && /^\d{1,3}\.\d{3}$/.test(x.value.trim()) ? x.value.trim().replace('.', '') : x.value)]));
-        const salah = Object.values(v).some((x) => !isNum(x)) ? 'Semua kolom harus diisi angka.' : !(v.s1 < v.s2) ? 'Sarat baris kedua harus lebih besar.'
+        const salah = Object.values(v).some((x) => !isNum(x)) ? 'Semua kolom harus diisi angka.' : !(v.s1 < v.s2) ? 'Draft baris kedua harus lebih besar.'
           : qm < v.s1 - 1e-9 || qm > v.s2 + 1e-9 ? 'Quarter mean tidak berada di antara dua baris ini.' : v.disp2 <= v.disp1 ? 'Displacement baris kedua harus lebih besar.' : '';
         if (salah) { $('#dbPesan', el).innerHTML = `<div class="alert err">${I.warn}<span>${salah}</span></div>`; return; }
         const f = (qm - v.s1) / (v.s2 - v.s1); const di = (k) => v[`${k}1`] + (v[`${k}2`] - v[`${k}1`]) * f;
@@ -295,7 +295,7 @@ function simpan() {
           <button type="button" class="btn sm ghost" id="ssSekarang" style="align-self:flex-start;margin-top:4px">Pakai waktu sekarang</button></div>
         <div class="field"><span class="label">Zona Waktu</span>${segZona('tz', D.tz)}</div>
         ${teks('barang', `Barang ${kecil}`, 'Cth: Batu bara')}${teks('perusahaan', `Nama Perusahaan ${kecil}`, 'Cth: PT Maju Jaya', 120)}${teks('lokasi', `Lokasi ${kecil}`, 'Cth: Dermaga 3')}${teks('wakil', `Nakhoda/Wakil Kapal ${kecil}`, 'Cth: Budi Santoso')}${teks('catatan', `Catatan ${kecil}`, 'Cth: Laut tenang', 300)}
-        <label class="switch"><span>Simpan data kapal ini untuk dipakai lagi<br><span class="tiny muted">LBP, lightship, density tabel, dan jarak angka sarat</span></span><input type="checkbox" name="simpanKapal" ${lama ? '' : 'checked'}><span class="track"></span></label>
+        <label class="switch"><span>Simpan data kapal ini untuk dipakai lagi<br><span class="tiny muted">LBP, lightship, density tabel, dan jarak angka draft</span></span><input type="checkbox" name="simpanKapal" ${lama ? '' : 'checked'}><span class="track"></span></label>
       </form>`,
     foot: `<button class="btn ghost" data-close>Batal</button><button class="btn" id="ssSimpan">${I.save} Simpan</button>`,
     onMount: (el, close) => {

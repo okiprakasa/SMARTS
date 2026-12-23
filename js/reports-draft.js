@@ -40,7 +40,7 @@ function susun(d, { verifikasi, lg, rapat, contoh }) {
   let ukJudul = 16;
   while (ukJudul > 11 && textWidth('LAPORAN HITUNG DRAFT SURVEY', ukJudul, 'bold') > batas - xj) ukJudul -= 0.5;
   doc.text('LAPORAN HITUNG DRAFT SURVEY', xj, 47, { size: ukJudul, font: 'bold', warna: BIRU });
-  doc.text('Berat Muatan Curah Padat dari Sarat Kapal', xj, 62, { size: 10 });
+  doc.text('Berat Muatan Curah Padat dari Draft Kapal', xj, 62, { size: 10 });
   if (d.kantor) wrap(singkatKantor(d.kantor), batas - xj, 8.5).slice(0, 2).forEach((ln, n) => doc.text(ln, xj, 75 + n * 10, { size: 8.5, warna: REDUP }));
   doc.line(KIRI, 95, KANAN, 95, 2, BIRU);
   doc.line(KIRI, 97.6, KIRI + 90, 97.6, 1.2, EMAS);
@@ -91,7 +91,7 @@ function susun(d, { verifikasi, lg, rapat, contoh }) {
   const yB = daftar([
     ['Nama Kapal', d.namaKapal], ['LBP', `${fmtRaw(kp.lbp)} m`], ['Lightship', isNum(kp.lightship) ? `${fmtRaw(kp.lightship)} MT` : ''],
     ['Konstanta kapal', isNum(r.konstanta) ? `${fmt(r.konstanta, 3)} MT` : ''], ['Density tabel', `${fmtRaw(r.awal.rhoTabel)} t/m³`],
-    ['Jarak angka sarat', jarak.length ? jarak.map(([l, v]) => `${l} ${fmtRaw(v)} m`).join(', ') : 'Tepat di garis tegak lurus'],
+    ['Jarak angka draft', jarak.length ? jarak.map(([l, v]) => `${l} ${fmtRaw(v)} m`).join(', ') : 'Tepat di garis tegak lurus'],
   ], xK, wK, y + 17, 84);
   y = Math.max(yA, yB);
   if (d.catatan) { doc.line(KIRI, y, KANAN, y, 0.4, GARIS); y = daftar([['Catatan', d.catatan]], KIRI, LEBAR, y, 66); }
@@ -113,7 +113,7 @@ function susun(d, { verifikasi, lg, rapat, contoh }) {
     y += br;
     doc.line(KIRI, y, KANAN, y, 0.4, GARIS);
   };
-  for (const [k, l] of BACAAN) baris(`Sarat ${l.toLowerCase()}`, 'm', (x) => fmt(x[k], 3));
+  for (const [k, l] of BACAAN) baris(`Draft ${l.toLowerCase()}`, 'm', (x) => fmt(x[k], 3));
   baris('Trim terkoreksi', 'm, buritan − haluan', (_, h) => fmt(h.sarat.trim, 4));
   baris('Quarter mean', '(haluan + buritan + 6 × tengah) ÷ 8, m', (_, h) => fmt(h.sarat.qm, 4), true);
   for (const [k, l, u] of HIDRO) baris(l, u, (x) => fmtRaw(x[k]));

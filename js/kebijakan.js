@@ -43,7 +43,7 @@ export const PRIVASI = [
 
 export const DISCLAIMER = [
   '<b>Bukan aplikasi resmi.</b> SMARTS dikembangkan secara pribadi sebagai alat bantu. SMARTS tidak dibuat, diuji, atau disahkan oleh Direktorat Jenderal Bea dan Cukai, dan tidak menggantikan sistem, prosedur, maupun perintah kedinasan.',
-  '<b>Hasil adalah alat bantu hitung.</b> Angka bergantung sepenuhnya pada data yang dimasukkan: tinggi cairan, suhu, tabel kalibrasi, koefisien muai, density, sarat kapal, dan tabel hidrostatik. Kesalahan kecil pada data dapat menghasilkan selisih berat yang besar.',
+  '<b>Hasil adalah alat bantu hitung.</b> Angka bergantung sepenuhnya pada data yang dimasukkan: tinggi cairan, suhu, tabel kalibrasi, koefisien muai, density, draft kapal, dan tabel hidrostatik. Kesalahan kecil pada data dapat menghasilkan selisih berat yang besar.',
   '<b>Petugas wajib memeriksa.</b> Sebelum menandatangani atau menyerahkan dokumen, periksa kembali data, hasil, dan isi dokumennya. Tanggung jawab atas dokumen yang ditandatangani ada pada penandatangannya.',
   '<b>Identitas tidak diperiksa.</b> Nama dan NIP diisi sendiri oleh pengguna. SMARTS hanya mengikatnya ke email akun dan tidak mencocokkannya dengan data kepegawaian. Tercantumnya nama di dokumen atau halaman QR bukan bukti kewenangan seseorang.',
   '<b>Tabel dan alat ukur.</b> SMARTS tidak memeriksa keabsahan tabel kalibrasi, masa berlaku tera, maupun ketelitian pita ukur dan termometer. Pastikan semuanya sah dan layak dipakai.',

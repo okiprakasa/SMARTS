@@ -101,10 +101,10 @@ MASTER.kapal = {
     { k: 'lbp', l: 'LBP (m)', mode: 'decimal', req: true, num: true, ph: '180' },
     { k: 'lightship', l: 'Lightship (MT)', mode: 'decimal', ph: '9850', hint: 'Berat kapal kosong, dari buku stabilitas.' },
     { k: 'rhoTabel', l: 'Density tabel (t/m³)', mode: 'decimal', ph: '1,025' },
-    { k: 'jarakH', l: 'Jarak angka sarat haluan (m)', ph: '1,20', hint: 'Dari garis FP. Minus bila letaknya di depan FP.' },
-    { k: 'jarakT', l: 'Jarak angka sarat tengah (m)', ph: '0,50', hint: 'Dari midship. Minus bila letaknya di depan midship.' },
-    { k: 'jarakB', l: 'Jarak angka sarat buritan (m)', ph: '6,80', hint: 'Dari garis AP. Minus bila letaknya di belakang AP.' },
-    { k: 'tabel', l: 'Tabel hidrostatik', type: 'textarea', ph: '3,50  16120  47,9  431,2  -4,2\n4,00  18540  48,3  436,0  -4,0', hint: 'Opsional. Satu baris per sarat: sarat, displacement, TPC, MTC, LCF. Bisa disalin dari Excel. LCF diukur dari tengah kapal, minus bila ke arah haluan.' },
+    { k: 'jarakH', l: 'Jarak angka draft haluan (m)', ph: '1,20', hint: 'Dari garis FP. Minus bila letaknya di depan FP.' },
+    { k: 'jarakT', l: 'Jarak angka draft tengah (m)', ph: '0,50', hint: 'Dari midship. Minus bila letaknya di depan midship.' },
+    { k: 'jarakB', l: 'Jarak angka draft buritan (m)', ph: '6,80', hint: 'Dari garis AP. Minus bila letaknya di belakang AP.' },
+    { k: 'tabel', l: 'Tabel hidrostatik', type: 'textarea', ph: '3,50  16120  47,9  431,2  -4,2\n4,00  18540  48,3  436,0  -4,0', hint: 'Opsional. Satu baris per draft: draft, displacement, TPC, MTC, LCF. Bisa disalin dari Excel. LCF diukur dari tengah kapal, minus bila ke arah haluan.' },
   ],
   validate: (v) => {
     const bukan = MASTER.kapal.fields().filter((f) => !['nama', 'tabel'].includes(f.k) && String(v[f.k] || '').trim() && !isNum(parseNum(v[f.k])));

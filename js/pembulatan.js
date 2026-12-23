@@ -191,7 +191,7 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
  */
 export function htmlRincianDraft(k, kapal, r) {
   const s = r.sarat;
-  if (!s) return '<p class="small muted" style="margin:0">Isi LBP dan enam bacaan sarat untuk melihat pembulatan tiap tahap.</p>';
+  if (!s) return '<p class="small muted" style="margin:0">Isi LBP dan enam bacaan draft untuk melihat pembulatan tiap tahap.</p>';
   const L = []; let no = 0;
   const rapi = (x) => round(x, 9); // buang galat biner penjumlahan, mis. 439,47600000000057
   const tambah = (t) => L.push(tahap({ no: ++no, ...t }));
@@ -200,7 +200,7 @@ export function htmlRincianDraft(k, kapal, r) {
   const rata = (x) => (k[`${x}Ki`] + k[`${x}Ka`]) / 2;
   const antar = kapal.lbp - dH - dB; const trimBaca = rata('buritan') - rata('haluan');
   const geser = (dH || dT || dB) && antar > 0;
-  for (const [x, judul, d, tanda] of [['haluan', 'Sarat haluan', dH, -1], ['tengah', 'Sarat tengah', dT, -1], ['buritan', 'Sarat buritan', dB, 1]]) {
+  for (const [x, judul, d, tanda] of [['haluan', 'Draft haluan', dH, -1], ['tengah', 'Draft tengah', dT, -1], ['buritan', 'Draft buritan', dB, 1]]) {
     const koreksi = geser && d ? (tanda * d * trimBaca) / antar : 0; const mentah = rapi(rata(x) + koreksi);
     tambah({
       judul, rumus: koreksi ? '(kiri + kanan) ÷ 2, lalu dikoreksi ke garis tegak lurus' : '(kiri + kanan) ÷ 2',
@@ -208,7 +208,7 @@ export function htmlRincianDraft(k, kapal, r) {
       mentah, d: 4, u: 'm', aturan: 'Dibulatkan ke 4 desimal',
     });
   }
-  tambah({ judul: 'Trim', rumus: 'sarat buritan − sarat haluan', hitung: `${n(s.b, 4)} − ${n(s.h, 4)} = ${angkaMentah(rapi(s.b - s.h), 4)} m`, mentah: rapi(s.b - s.h), d: 4, u: 'm', aturan: 'Dibulatkan ke 4 desimal' });
+  tambah({ judul: 'Trim', rumus: 'draft buritan − draft haluan', hitung: `${n(s.b, 4)} − ${n(s.h, 4)} = ${angkaMentah(rapi(s.b - s.h), 4)} m`, mentah: rapi(s.b - s.h), d: 4, u: 'm', aturan: 'Dibulatkan ke 4 desimal' });
   const qm = rapi((s.h + s.b + 6 * s.t) / 8);
   tambah({ judul: 'Quarter mean', rumus: '(haluan + buritan + 6 × tengah) ÷ 8', hitung: `(${n(s.h, 4)} + ${n(s.b, 4)} + 6 × ${n(s.t, 4)}) ÷ 8 = ${angkaMentah(qm, 4)} m`, mentah: qm, d: 4, u: 'm', aturan: 'Dibulatkan ke 4 desimal', dasar: 'UN/ECE' });
   if (isNum(r.bersih)) {

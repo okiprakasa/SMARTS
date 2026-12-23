@@ -107,7 +107,7 @@ export const PERIKSA_DRAFT = [
     ['tenang', 'Muat, bongkar, dan pemompaan ballast dihentikan selama survei'],
   ]],
   ['Saat membaca', [
-    ['enam', 'Sarat dibaca di enam titik: haluan, tengah, buritan, kiri dan kanan'],
+    ['enam', 'Draft dibaca di enam titik: haluan, tengah, buritan, kiri dan kanan'],
     ['ombak', 'Bila berombak, dibaca beberapa kali lalu diambil rata-ratanya'],
     ['air', 'Air laut diambil di samping kapal dan density-nya langsung diukur'],
     ['tangki', 'Semua tangki ballast, air tawar, dan bahan bakar disounding'],

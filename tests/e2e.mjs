@@ -641,6 +641,16 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   await pg.locator('.legal .acc summary').first().click();
   if (process.env.SIMPAN_LAYAR) await pg.locator('.legal').scrollIntoViewIfNeeded();
   await foto(pg, 'legal', true);
+  // versi web Kebijakan Privasi terbuka di atas aplikasi, dan tombolnya maupun Kembali HP kembali ke Setelan
+  for (const tutup of [() => pg.frameLocator('.lihat-lapis iframe').locator('.tb-kembali').click(), () => pg.goBack()]) {
+    await pg.locator('.legal a[href="privasi.html"]').click();
+    await pg.frameLocator('.lihat-lapis iframe').locator('#isiPrivasi li').first().waitFor();
+    await pg.frameLocator('.lihat-lapis iframe').locator('.tb-kembali').waitFor();
+    await foto(pg, 'privasi-dalam');
+    await tutup();
+    await pg.locator('.lihat-lapis').waitFor({ state: 'detached' });
+    pastikan(await pg.locator('.legal a[href="privasi.html"]').isVisible(), 'tidak kembali ke Setelan › Info');
+  }
   const minta = []; const catat = (q) => minta.push(new URL(q.url()).pathname);
   pg.on('request', catat);
   await pg.evaluate(() => import('/js/app.js').then((m) => m.bukaRiwayat()));
@@ -1383,6 +1393,37 @@ await uji('Cek Kode: rincian pembulatan dan catatan bukan pengesahan', async () 
   await p2.goto(`${DASAR}/lihat.html?v=CONTOH`);
   await p2.getByText('Ini dokumen contoh').waitFor();
   pastikan(!p2.galat.length, p2.galat.join('; '));
+  await ctx.close();
+});
+
+await uji('Halaman privasi: terbuka tanpa akun, isinya sama dengan aplikasi, dan semua teksnya diterjemahkan', async () => {
+  const { ctx, pg: p } = await halaman();
+  const luar = [];
+  p.on('request', (q) => { if (!q.url().startsWith(DASAR) && !q.url().startsWith('data:')) luar.push(q.url()); });
+  await p.goto(`${DASAR}/privasi.html#hapus-akun`);
+  await p.locator('#isiPrivasi li').first().waitFor();
+  const { jumlah, email } = await p.evaluate(() => import('/js/kebijakan.js').then((m) => ({ jumlah: m.PRIVASI.length, email: m.EMAIL_PENGEMBANG })));
+  pastikan(await p.locator('#isiPrivasi li').count() === jumlah, 'isi kebijakan tidak lengkap');
+  pastikan(await p.locator(`#hapus-akun a[href^="mailto:${email}?"]`).innerText() === email, 'email kontak berbeda dengan kebijakan.js');
+  pastikan((await p.locator('#hapus-akun h2').innerText()) === 'Cara menghapus akun SMARTS', 'bagian hapus akun tidak ada');
+  await foto(p, 'privasi', true);
+  // teks (atau paragraf bertag) yang tidak ada di kamus tetap berbahasa Indonesia
+  const teks = () => p.evaluate(() => [document.title, ...[...document.querySelectorAll('h1, h2, h3, p, li, a.btn')].filter((e) => !e.querySelector('[data-tetap], svg')).map((e) => e.innerText.trim())].filter(Boolean));
+  const id = await teks();
+  for (const b of ['en', 'zh']) {
+    await p.evaluate((x) => import('/js/bahasa.js').then((m) => m.setBahasa(x)), b);
+    const kini = await teks();
+    const sama = id.filter((t, i) => t === kini[i]);
+    pastikan(kini.length === id.length && !sama.length, `belum diterjemahkan (${b}): ${sama}`);
+    await foto(p, `privasi-${b}`, true);
+  }
+  for (const w of [340, 1280]) {
+    await p.setViewportSize({ width: w, height: 800 });
+    pastikan(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `halaman melebar di ${w} px`);
+    await foto(p, `privasi-${w}`);
+  }
+  pastikan(!luar.length, `menghubungi server lain: ${luar}`);
+  pastikan(!p.galat.length, p.galat.join('; '));
   await ctx.close();
 });
 

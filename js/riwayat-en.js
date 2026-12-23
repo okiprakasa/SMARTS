@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.4.7': [
+    "The Privacy Policy and the steps to delete an account now have their own web page that opens without signing in. The link is at the bottom of Settings › Info.",
+  ],
   '4.4.6': [
     "Reloading the app right after closing a pop-up is no longer cancelled.",
   ],

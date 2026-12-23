@@ -308,6 +308,7 @@ export function renderSetelan() {
     <section class="legal" aria-label="Ketentuan dan disclaimer">
       ${[['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()]]
     .map(([j, h]) => `<details class="acc"><summary>${j}</summary><div class="acc-body">${h}</div></details>`).join('')}
+      <p class="small" style="margin:12px 2px 0;text-align:center"><a href="privasi.html">Versi web: Kebijakan Privasi dan cara hapus akun</a></p>
     </section>
     </div>`;
 

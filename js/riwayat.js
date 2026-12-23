@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.4.7', tgl: '2026-12-23', poin: [
+    "Kebijakan Privasi dan cara menghapus akun sekarang punya halaman web sendiri yang bisa dibuka tanpa masuk akun. Tautannya ada di Setelan › Info, paling bawah.",
+  ] },
   { v: '4.4.6', tgl: '2026-12-23', poin: [
     "Memuat ulang aplikasi tepat setelah menutup pop-up tidak lagi batal.",
   ] },

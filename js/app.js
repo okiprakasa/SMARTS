@@ -21,7 +21,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.4.6';
+export const APP_VERSION = '4.4.7';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -664,7 +664,7 @@ document.addEventListener('keydown', (e) => {
 
 // Cek Kode Dokumen dibuka dalam bingkai di atas aplikasi: Kembali menutupnya tanpa memuat ulang aplikasi.
 document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href^="lihat.html"]');
+  const a = e.target.closest('a[href^="lihat.html"], a[href^="privasi.html"]');
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.target === '_blank') return;
   e.preventDefault();
   bukaLihat(a.getAttribute('href'));
@@ -672,7 +672,7 @@ document.addEventListener('click', (e) => {
 function bukaLihat(href) {
   const el = document.createElement('div');
   el.className = 'sheet-backdrop lihat-lapis';
-  el.innerHTML = `<button type="button" data-close hidden></button><iframe title="Verifikasi Dokumen" src="${esc(href)}"></iframe>`;
+  el.innerHTML = `<button type="button" data-close hidden></button><iframe title="${href.startsWith('privasi') ? 'Kebijakan Privasi' : 'Verifikasi Dokumen'}" src="${esc(href)}"></iframe>`;
   const tutup = () => {
     if (!el.isConnected) return;
     el.remove();

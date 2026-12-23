@@ -154,6 +154,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Login Google (khusus Umum) | sync.js `masukGoogle` (menolak email dinas), `konfirmasiAkun`; app.js `mulaiGoogle`, `saranGoogle`; butuh `apis.google.com` & `frame-src` di CSP index.html |
 | Verifikasi email & lupa password (kode) | fitur-masuk.js `renderVerifikasi`; fitur-akun.js `formResetPassword`; server functions/index.js |
 | Login, persetujuan, onboarding, disclaimer | fitur-masuk.js `renderLogin`, `htmlFormAuth`, `renderSetujuUlang`, `renderOnboarding`; app.js `bukaKebijakan`, `catatSetuju`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah agar disetujui ulang) |
+| Halaman web Kebijakan Privasi & cara hapus akun (umum, tanpa akun; tautan di Setelan › Info) | privasi.html (langkah serta daftar yang dihapus dan yang tetap ada; samakan bila `hapusAkun` di sync.js atau `bersihkanEmailDinas` di functions berubah), privasi.js; kebijakannya dari kebijakan.js |
 | Identitas akun (nama & NIP terkunci) | identitas.js; app.js `terapkanIdentitas`, `kunciIdentitas`, `terimaIdentitas`, `tanyaIdentitas`, `milikAkun`; server `meta/identitas` |
 | Sinkronisasi & data tertunda | sync.js (versi terbaru menang menurut `_ubah`; waktunya selalu dari `waktuUbah` di db.js, bukan `Date.now()` langsung); app.js `prosesServer`, `dataTertunda`, `renderSinkronBar` |
 | Nama & kode kantor | seed.js `KANTOR_AWAL`, `namaUnit` (pola: daerah · jenis kantor) |
@@ -236,6 +237,7 @@ js/bahasa.js          terjemahan tampilan (teks di kode tetap Indonesia)
 js/kamus.js           kamus Indonesia – Inggris – Mandarin; teks baru di layar ditambahkan di sini
 js/tautan.js          kode verifikasi & tautan QR (cadangan offline: data dimampatkan ke dalam tautan)
 lihat.html, js/lihat.js  halaman verifikasi & laporan versi web yang dibuka dari QR
+privasi.html, js/privasi.js  halaman umum Kebijakan Privasi & cara hapus akun (alamatnya untuk Play Console)
 js/appcheck.js        App Check/reCAPTCHA: tanda aplikasi asli (hanya di situs resmi; gagal = tetap jalan tanpa tanda) & versi SDK Firebase
 js/firebase-config.js konfigurasi Firebase (null = tanpa login)
 firestore.rules       aturan keamanan Firestore

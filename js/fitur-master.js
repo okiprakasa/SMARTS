@@ -202,7 +202,7 @@ export function renderMaster() {
     ${t === 'tangki' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data tetap tangki (suhu kalibrasi, tinggi meja, koefisien muai) agar tidak perlu diketik ulang.</p>' : ''}
     ${t === 'kapal' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data kapal dan tabel hidrostatiknya sekali, lalu tinggal dipilih di Kalkulator Draft Survey.</p>' : ''}
     ${t === 'jenisBarang' ? `<div class="mk-contoh"><p class="small muted">Barang yang disimpan di sini muncul sebagai pilihan di Laporan BA, lengkap dengan bentuk fisiknya.</p><button type="button" class="btn sm ghost" id="btnContohJenis">${I.kotak} Tambah dari contoh</button></div>` : ''}
-    ${list.length >= 5 ? `<input class="input search" id="qM" type="search" placeholder="Cari ${m.label.toLowerCase()}…" value="${esc(S.qMaster)}">` : ''}
+    ${list.length >= 5 ? `<input class="input search" id="qM" type="search" data-sorot="#mList" placeholder="Cari ${m.label.toLowerCase()}…" value="${esc(S.qMaster)}">` : ''}
     <div id="mList">${list.length ? urutMaster(t, list).map((r) => kartuMaster(t, r)).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p></div>`}</div>`;
   $('#segMaster').onclick = (e) => {
     const b = e.target.closest('button[data-t]');

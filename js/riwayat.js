@@ -5,6 +5,14 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.1.0', tgl: '2026-12-23', poin: [
+    "Sounding: gambar tangki kini 3D dan bisa diputar. Tinggi cairan, meja ukur, dan suhunya mengikuti isian Anda. Tangki kapal juga punya gambarnya sendiri.",
+    "Sounding: ada contoh cara mengambil angka dari tabel kalibrasi, untuk metode interpolasi dan fraksi, tepat di atas kolom isiannya.",
+    "Draft Survey: gambar kapal diberi tulisan DEPAN (haluan) dan BELAKANG (buritan). Haluannya berwarna merah, dan panah di air menunjukkan arah depan kapal.",
+    "Draft Survey: arti sarat dan cara membaca angkanya di lambung dijelaskan dengan gambar. Setiap kolom diberi keterangan singkat, dan terjemahan Inggris dan Mandarinnya diperbaiki.",
+    "Pencarian: kata yang cocok ditandai kuning, termasuk di Riwayat Pembaruan, Peraturan Rujukan, Laporan, Istilah, dan Data Master. Bila yang cocok tidak tampil di kartu, misalnya nama petugas, isiannya ikut ditulis.",
+    "Panduan: ada kotak cari. Ketuk hasilnya untuk langsung membuka bagian yang memuat kata itu.",
+  ] },
   { v: '4.0.2', tgl: '2026-12-23', poin: [
     "Laporan sounding hanya menampilkan bacaan yang diisi. Bila tinggi atau suhu diukur sekali, kolom duplo, triplo, titik suhu lain, dan rata-rata tidak ikut tercetak. Halaman hasil pindai QR dan rincian pembulatan mengikuti.",
     "Batas tanggung jawab di Disclaimer disederhanakan: pembulatan atau logika perhitungan yang ternyata kurang tepat tetap tercakup. Persetujuan diminta sekali lagi.",

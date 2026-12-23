@@ -127,6 +127,9 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Tampilan ringkas Kalkulator (bawaan pengguna baru) | app.js `aturRingkas`; fitur-periksa.js `bukaButuhBantuan`; `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
 | Kartu & daftar Sounding / Laporan BA | app.js `kartuBertahap` (40 kartu sekali gambar), `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
 | Tampilan laptop (menu samping, dua kolom, pintasan keyboard) | css/laptop.css; app.js `laptop`, `tempatHasil`, `tulisNav`; tabel Laporan dan panel rincian di fitur-tabel.js `tulisTabel`, `KOLOM`. Elemen khusus laptop berkelas `khusus-laptop` |
+| Gambar tangki 3D dan contoh membaca tabel kalibrasi (Sounding) | viz.js `svgTangki` (darat dan kapal), `htmlTabelKalibrasi`, `panelTabel`, `pasangPutar` (dipakai juga gambar kapal); dipasang di app.js `updateCalc`; gaya `.vz-`, `.il-`, `.k3` di app.css |
+| Tanda kuning di hasil pencarian | sorot.js: beri kotak carinya `data-sorot="pemilih hasilnya"` (`data-cara` untuk cara mencocokkan khusus); isian yang cocok tetapi tidak tampil di kartu: app.js `barisCocok` |
+| Kotak cari di Panduan | fitur-panduan.js `htmlCari`, `pasangCari`; istilahnya dari istilah.js `cariKataIstilah` |
 | Kotak cari di Setelan | fitur-setelan.js `TUJUAN` (tambah baris bila ada menu baru), `pasangCari` |
 | Survei satu pertanyaan | app.js `perluSurvei`; fitur-info.js `tawarkanSurvei` |
 | Rekap bulanan per tangki / perusahaan (tombol di Sounding dan Laporan BA) + Excel | fitur-rekap.js `bukaRekap(jenis)`, `JENIS`; Laporan BA: `rekapBulanan`, menurut `tglBaPfp`; Sounding: `rekapSounding`, massa sengaja tidak dijumlahkan |
@@ -197,14 +200,15 @@ js/calc.js            perhitungan sounding
 js/util.js            pembulatan, format angka/tanggal, NIP/NPWP, terbilang
 js/reports.js         tata letak 3 dokumen PDF
 js/draft.js           rumus dan pengaman draft survey
-js/ilustrasi-draft.js gambar kapal, letak angka sarat, contoh tabel hidrostatik
+js/ilustrasi-draft.js gambar kapal, cara membaca sarat, letak angka sarat, contoh tabel hidrostatik
 js/reports-draft.js   tata letak PDF Laporan Draft Survey
 js/pdf.js             penulis PDF minimal (tanpa pustaka luar)
 js/qr.js              pembuat kode QR
 js/lebar.js           kelas lebar layar (tetap benar pada mode "Situs desktop")
 js/db.js              penyimpanan IndexedDB + cadangan
 js/seed.js            data tetap kantor DJBC (PMK 58/2026) beserta kode unit untuk nomor BA; ubah di sini lalu rilis versi baru
-js/viz.js             ilustrasi tangki di kalkulator & form Laporan BA
+js/viz.js             tangki 3D dan contoh tabel kalibrasi di kalkulator, isi tangki di form Laporan BA
+js/sorot.js           pola kata pencarian dan penandaannya di hasil
 js/bantuan.js         data contoh (mode latihan), penjelasan kolom, daftar periksa, koreksi density
 js/panduan.js         halaman panduan/tutorial
 js/istilah.js         tampilan istilah: kelompok, daftar A–Z, pop-up bertingkat

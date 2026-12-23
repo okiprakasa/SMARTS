@@ -1,8 +1,9 @@
 // SMARTS (Survey & Measurement App for Reports, Tanks & Ships) PWA — antarmuka utama.
 import { db, mintaPersisten, STORES, setPencatat, waktuUbah } from './db.js';
 import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, gabungKantor, namaUnit } from './seed.js';
-import { svgTangki, panelTabel, tandaViz, catatanViz, catatanVizKapal } from './viz.js';
+import { svgTangki, ketTangki, pasangPutar, htmlTabelKalibrasi, panelTabel, catatanViz, catatanVizKapal } from './viz.js';
 import { pasangPembacaAngka } from './angka.js';
+import { kena, pasangSorot, polaCari } from './sorot.js';
 import { bacaTabel } from './tabel.js';
 import { bukaIstilah, htmlTerkait, tandaiIstilah } from './istilah.js';
 import { htmlAbjad, pasangAbjad } from './abjad.js';
@@ -20,7 +21,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.0.2';
+export const APP_VERSION = '4.1.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -369,7 +370,7 @@ function bukaPilihKantor(tombol) {
   const baris = ({ k, daerah, jenis }) => `<button type="button" class="kt-baris${k.id === nilai.value ? ' dipilih' : ''}" data-id="${esc(k.id)}"><span><b>${esc(daerah)}</b><small>${esc(jenis)}</small></span>${k.id === nilai.value ? I.check : ''}</button>`;
   sheet({
     title: 'Pilih Kantor',
-    body: '<div class="cari-tetap"><input class="input search" id="qKt" type="search" autocomplete="off" placeholder="Cari kota, KPPBC, Kanwil, BLBC…"></div><div id="ktIsi"></div>',
+    body: '<div class="cari-tetap"><input class="input search" id="qKt" type="search" data-sorot="#ktIsi" autocomplete="off" placeholder="Cari kota, KPPBC, Kanwil, BLBC…"></div><div id="ktIsi"></div>',
     onMount: (el, close) => {
       el.classList.add('sheet-kantor');
       const isi = $('#ktIsi', el);
@@ -607,7 +608,7 @@ function bukaPilihan(sel) {
   const banyak = opsi.length > 9;
   sheet({
     title: judulPilihan(sel),
-    body: `${banyak ? '<div class="cari-tetap"><input class="input search" id="qPilih" type="search" autocomplete="off" placeholder="Cari…"></div>' : ''}<div class="pl-daftar" role="listbox">${grup(anak)}</div>`,
+    body: `${banyak ? '<div class="cari-tetap"><input class="input search" id="qPilih" type="search" data-sorot=".pl-daftar" autocomplete="off" placeholder="Cari…"></div>' : ''}<div class="pl-daftar" role="listbox">${grup(anak)}</div>`,
     onMount: (el, close) => {
       el.classList.add('sheet-pilih');
       const isi = $('.pl-daftar', el);
@@ -825,6 +826,8 @@ function htmlDataTangki(c, tangkiOpts) {
 /** Bilah yang tetap menempel di bawah judul selama mengedit atau berlatih, agar tidak dikira mengisi data baru. */
 export const bilahMode = (jenis, judul, ket, tombol = '') => `<div class="mode-bar ${jenis}" role="status">${jenis === 'edit' ? I.edit : I.flask}<p><b>${judul}</b> <span>${esc(ket)}</span></p>${tombol}</div>`;
 /** Hiasan di kotak hasil laptop; permukaan cairannya bukan skala, hanya tingginya yang dituliskan. */
+let putarTangki = 0.5; // sudut pandang gambar tangki
+let isiViz = null; // isi gambar terakhir, dipakai lagi saat diputar
 const TANGKI_HASIL = '<svg viewBox="0 0 120 125"><ellipse cx="60" cy="113" rx="52" ry="9" fill="#0002"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22z" fill="#dfe6ef"/><path class="cairan" d="M14 45v59c0 6 20 11 46 11s46-5 46-11V45z" fill="#f0b445"/><ellipse class="cairan" cx="60" cy="45" rx="46" ry="9" fill="#d99524"/><ellipse cx="60" cy="22" rx="46" ry="10" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M84 6v98" stroke="#c62845" stroke-width="2.5"/><circle cx="84" cy="7" r="5" fill="#c62845"/></svg>';
 export function renderHitung() {
   const c = S.calc;
@@ -866,6 +869,7 @@ export function renderHitung() {
           <div class="avg-chip v"><span>Rata-rata</span><b id="avgS">–</b></div>
         </div>
       </div>
+      <div class="k3 k3-tangki"><div id="vizSvg"></div><p class="k3-ket" id="vizKet"></p></div>
     </div>
 
     <div class="card k-alat langkah" data-l="2">
@@ -875,8 +879,8 @@ export function renderHitung() {
 
     <div class="card k-barang langkah" data-l="3">
       <div class="card-title lk-kepala"><h2><i class="ik">${I.tinggi}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="true"><small>Langkah 3 dari 4</small><span>Data Tabel Kalibrasi</span><em class="lk-ringkas" id="lkRingkas3" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
-      <details class="viz-lipat" id="vizLipat" ${localStorage.getItem('vizBuka') === '1' ? 'open' : ''}><summary>${I.tinggi}<span>Baris mana yang dibaca di tabel?</span><b class="num" id="vizRingkas" data-tetap></b></summary>
-      <div class="viz${kapal ? ' viz-kapal' : ''}" id="viz"><div class="viz-tanda" id="vizTanda"></div><div class="viz-pic" id="vizSvg"></div><div class="viz-side" id="vizSide"></div></div>
+      <details class="viz-lipat" id="vizLipat" ${localStorage.getItem('vizBuka') === '0' ? '' : 'open'}><summary>${I.tinggi}<span>Baris mana yang dibaca di tabel?</span><b class="num" id="vizRingkas" data-tetap></b></summary>
+      <div class="viz" id="viz"><div id="vizTabel"></div><div><b class="viz-anda">Untuk isian Anda</b><div class="viz-side" id="vizSide"></div></div></div>
       <p class="viz-cap petunjuk">${kapal ? catatanVizKapal : catatanViz}</p></details>
       <div class="metode-blok">
         <div class="lap-judul" id="judulMetode">${I.table}Metode Tabel${tombolBantu('metode')}</div>
@@ -1065,6 +1069,7 @@ export function renderHitung() {
     S.calc.jenisId = S.calc.jenisId === b.dataset.j ? '' : b.dataset.j; // ketuk lagi untuk melepas
     saveDraft(); updateCalc();
   });
+  pasangPutar($('#vizSvg'), (x) => { putarTangki = x; if (isiViz) $('#vizSvg').innerHTML = svgTangki(isiViz, x); }, putarTangki);
   $('#viz').onclick = (e) => {
     const b = e.target.closest('[data-go]');
     if (b) keKolom(b.dataset.go);
@@ -1439,9 +1444,11 @@ function updateCalc() {
     suhu: c.s.map(parseNum), tabel: tb, metode: c.metode, v1: parseNum(c.v1), v2: parseNum(c.v2), vf: parseNum(c.vFraksi),
     desTinggi: S.settings.opts.desTinggi, kapal, koreksi: isNum(inp.koreksiTrim) ? inp.koreksiTrim : 0,
   };
-  $('#vizSvg').innerHTML = kapal ? '' : svgTangki(vz); // gambar tangki timbun tidak mewakili bentuk tangki kapal
+  isiViz = vz;
+  $('#vizSvg').innerHTML = svgTangki(vz, putarTangki);
+  $('#vizKet').innerHTML = ketTangki(vz);
   $('#vizSide').innerHTML = panelTabel(vz);
-  $('#vizTanda').innerHTML = kapal ? '' : tandaViz(vz);
+  if ($('#vizTabel').dataset.m !== c.metode) { $('#vizTabel').dataset.m = c.metode; $('#vizTabel').innerHTML = htmlTabelKalibrasi(c.metode); }
 
   const row = (l, v, f = '') => `<tr><td>${l}${f ? `<span class="formula">${f}</span>` : ''}</td><td>${v}</td></tr>`;
   const n = (v, d = 3, t = false) => (isNum(v) ? fmt(v, d, t) : '–');
@@ -1600,7 +1607,7 @@ function renderIsiData() {
   $('#isiData').innerHTML = `
     ${draf?.lap ? `<div class="alert info draf-bar" style="margin:0 0 12px">${I.info}<span style="flex:1">Ada Laporan BA yang belum selesai diisi${draf.lap.noBaPfp ? ` (<b>${esc(draf.lap.noBaPfp)}</b>)` : ''}, terakhir diubah ${esc(new Date(draf.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}.</span>
       <button class="btn sm" id="btnDrafLanjut">Lanjutkan</button><button class="btn sm ghost" id="btnDrafBuang">Buang</button></div>` : ''}
-    <div class="cari-rekap"><input class="input search" id="q" type="search" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="${cari}" value="${esc(S.q)}">
+    <div class="cari-rekap"><input class="input search" id="q" type="search" data-sorot="#list" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="${cari}" value="${esc(S.q)}">
       ${adaData && S.dataTab !== 'survei' ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button>` : ''}${adaData ? `<button type="button" class="btn secondary khusus-laptop" id="btnEkspor">${I.table} Ekspor Excel</button>` : ''}</div>
     ${adaData ? htmlSaringTgl() : ''}
     <div id="list"></div>`;
@@ -1657,6 +1664,12 @@ export function cocokCari(q, isian) {
     const p = kata.replace(/[^a-z0-9]+/g, '');
     return teks.includes(kata) || (p.length > 2 && polos.includes(p));
   });
+}
+/** Kata yang dicari ada di isian yang tidak tampil di kartu (mis. petugas atau lokasi): tulis isiannya, agar jelas kenapa data ini muncul. */
+export function barisCocok(kolom) {
+  const pola = S.q.trim() ? polaCari(S.q) : [];
+  const ada = pola.length ? kolom.filter(([, v]) => v && pola.some((re) => kena(re, String(v)))) : [];
+  return ada.length ? `<div class="it-cocok">${ada.map(([l, v]) => `<span><span>${l}</span>: <b data-tetap>${esc(v)}</b></span>`).join('')}</div>` : '';
 }
 const cariMassa = (mt) => [`${kgm(mt)} KGM`, `${fmt(mt, 3)} MT`];
 /** Baris rincian kartu: ikon kecil + teks. */
@@ -1781,7 +1794,7 @@ function renderList() {
             <div class="it-pt">${s.namaKapal ? `<span data-tetap>${esc(s.namaKapal)}</span> · <span>${esc(s.isiTangki || '')}</span>` : esc(s.perusahaan?.nama || '-')}</div></div>
           <div class="item-value">${kgm(s.hasil.massaMT)} KGM${htmlKode(s.verifikasi)}</div>
         </div>
-        ${ukurSounding(s)}
+        ${ukurSounding(s)}${barisCocok([['Lokasi', s.lokasi], ['Petugas', s.pegawai?.nama], ['Pengguna Jasa', s.penggunaJasa?.nama], ['Perusahaan', s.namaKapal && s.perusahaan?.nama], ['Metode', s.input.metode]])}
         <div class="item-actions">
           <button class="btn sm secondary" data-a="pdfS" data-id="${s.id}">${I.pdf} ${s.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Hitung'}</button>
           <button class="icon-btn" data-a="editS" data-id="${s.id}" title="Edit" aria-label="Edit">${I.edit}</button>
@@ -1807,7 +1820,7 @@ function renderList() {
           <div><div class="it-pt">${esc(s0?.perusahaan?.nama || '-')}</div></div>
           <div class="item-value">${kgm(r.totalMT)} KGM${htmlKode(r.verifikasi)}</div>
         </div>
-        <div class="it-rinci">${barisMeta(I.tank, `Tangki ${esc(tangki)}`)}${barisMeta(I.kotak, esc(r.produk || ''), 'kuat')}${barisMeta(I.kapal, esc(r.sarkut || ''), 'kapal')}</div>
+        <div class="it-rinci">${barisMeta(I.tank, `Tangki ${esc(tangki)}`)}${barisMeta(I.kotak, esc(r.produk || ''), 'kuat')}${barisMeta(I.kapal, esc(r.sarkut || ''), 'kapal')}</div>${barisCocok([['Nomor BA-PCB', r.noBaPcb], [jenisDok(r) === '3d' ? 'Form 3D' : JENIS_DOK[jenisDok(r)], r.form3d], ['Tangki', semua.slice(3).join(', ')]])}
         <div class="item-actions">
           <button class="btn sm secondary" data-a="pdfL" data-id="${r.id}">${I.pdf} ${r.verifikasi?.usang ? 'Cetak Ulang' : 'Cetak PDF BA'}</button>
           <button class="icon-btn" data-a="editL" data-id="${r.id}" title="Edit" aria-label="Edit">${I.edit}</button>
@@ -3598,6 +3611,7 @@ async function boot() {
 const FITUR_BELAKANG = ['simpan', 'setelan', 'panduan', 'info'];
 
 boot();
+pasangSorot();
 
 // untuk pengujian manual dari konsol (hanya di komputer pengembang)
 if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__app = { S, db, terimaIdentitas, tanyaIdentitas, hitung, round, go, loadAll, lanjutApp, renderLogin, renderVerifikasi, renderSetelan, renderOnboarding, renderWajibPin, tawarkanBiometrik };

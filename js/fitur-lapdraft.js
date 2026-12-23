@@ -4,7 +4,7 @@ import { db } from './db.js';
 import { esc, fmt, isNum, kgm, parseNum, tglPanjang, uid, waktuPendek } from './util.js';
 import { KAPAL, hasil, hasilSurvei, janggal, jsonDraft, kunciKapal, sah, sahSurvei, waktuDraft } from './draft.js';
 import {
-  $, I, S, ambilForm, batalkanDokumen, byId, catatanDraft, cocokCari, confirmBox, dalamTgl, fitur, go, htmlKode, infoSaring, kantorProfil, kartuBertahap, laptop, lencanaTgl, muatDraft, opt, profil, renderPengingat, salinKode, sekali,
+  $, I, S, ambilForm, barisCocok, batalkanDokumen, byId, catatanDraft, cocokCari, confirmBox, dalamTgl, fitur, go, htmlKode, infoSaring, kantorProfil, kartuBertahap, laptop, lencanaTgl, muatDraft, opt, profil, renderPengingat, salinKode, sekali,
   sheet, siapkanVerifikasi, tabel, tampilkanPdf, tandaiBilaBerubah, toast, tulisTakKetemu, umum,
 } from './app.js';
 
@@ -33,14 +33,14 @@ const ikonKecil = (a, id, nama, ikon, kelas = '') => `<button class="icon-btn ${
 function kartuSurvei(d) {
   const r = hasilSurvei(d); const ok = sahSurvei(d, r); const id = esc(d.id);
   return `<div class="item ds-item" data-id="${id}">${kepala(d, ok ? `<span data-tetap>${mt(r.bersih)}</span><small>Displacement bersih</small>` : lencana(r.tolak.length))}
-    <div class="it-ukur"><span class="ds-kond ${d.kondisi}">${KONDISI[d.kondisi] || 'Awal'}</span>${r.sarat ? `<span>${I.tinggi}<span>Quarter mean</span> <b data-tetap>${fmt(r.sarat.qm, 2)} m</b></span>` : ''}${d.lokasi ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>` : ''}</div>
+    <div class="it-ukur"><span class="ds-kond ${d.kondisi}">${KONDISI[d.kondisi] || 'Awal'}</span>${r.sarat ? `<span>${I.tinggi}<span>Quarter mean</span> <b data-tetap>${fmt(r.sarat.qm, 2)} m</b></span>` : ''}${d.lokasi ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>` : ''}</div>${barisCocok([['Petugas', d.petugas?.nama]])}
     <div class="item-actions">${ok ? `<button class="btn sm secondary" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button>${ikonKecil('editV', id, 'Edit', I.edit)}` : `<button class="btn sm secondary" data-a="editV" data-id="${id}">${I.edit} Lanjutkan Mengisi</button>`}
       ${ikonKecil('delV', id, 'Hapus', I.trash, 'danger')}</div></div>`;
 }
 function kartuLaporan(d) {
   const r = hasil(d); const ok = sah(d, r); const id = esc(d.id);
   return `<div class="item ds-item" data-id="${id}">${kepala(d, ok ? `<span data-tetap>${kgm(r.muatan)} KGM</span>${htmlKode(d.verifikasi)}` : lencana(janggal(r).length || r.err.length))}
-    <div class="it-ukur"><span>${I.kapal}<span>${ARAH[d.arah] || 'Muat'}</span></span>${d.lokasi ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>` : ''}</div>
+    <div class="it-ukur"><span>${I.kapal}<span>${ARAH[d.arah] || 'Muat'}</span></span>${d.lokasi ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>` : ''}</div>${barisCocok([['Petugas', d.petugas?.nama]])}
     <div class="item-actions">${ok ? `<button class="btn sm secondary" data-a="pdfD" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Draft Survey'}</button>${umum() ? '' : ikonKecil('editD', id, 'Edit', I.edit)}`
     : umum() ? '' : `<button class="btn sm secondary" data-a="editD" data-id="${id}">${I.edit} Periksa Laporan</button>`}
       ${ikonKecil('delD', id, 'Hapus', I.trash, 'danger')}</div></div>`;

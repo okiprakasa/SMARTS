@@ -179,7 +179,7 @@ export function renderSetelan() {
       <p class="tiny muted" id="swStatus" style="margin:10px 2px 0"></p>
     </div>`;
   main().innerHTML = `
-    <input class="input search cari-setelan" id="cariSetelan" type="search" placeholder="Cari menu atau setelan…" aria-label="Cari menu atau setelan…">
+    <input class="input search cari-setelan" id="cariSetelan" type="search" data-sorot="#hasilSetelan" placeholder="Cari menu atau setelan…" aria-label="Cari menu atau setelan…">
     <div id="hasilSetelan" role="status"></div>
     <div class="seg set-tab" id="segSetelan" role="tablist" aria-label="Bagian setelan">
       ${[['akun', 'Akun'], ['aplikasi', 'Aplikasi'], ['info', 'Info']].map(([v, l]) => `<button type="button" role="tab" data-g="${v}" aria-selected="${grup === v}" class="${grup === v ? 'active' : ''}">${l}</button>`).join('')}

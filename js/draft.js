@@ -64,7 +64,7 @@ function periksaKondisi(k, kapal, r) {
   const panjangOk = L >= 20 && L <= 400;
   if (isNum(L) && !panjangOk) tolak(1, `LBP ${fmtRaw(L)} m tidak wajar, umumnya 20 sampai 400 m. Periksa koma dan satuannya.`);
   if (isNum(kapal.rhoTabel) && (kapal.rhoTabel < 0.98 || kapal.rhoTabel > 1.05)) tolak(1, `Density tabel ${fmtRaw(kapal.rhoTabel)} t/m³ tidak mungkin, umumnya 1,025. Bila di buku tertulis 1025 kg/m³, isi 1,025.`);
-  if (panjangOk && ['jarakH', 'jarakT', 'jarakB'].some((x) => Math.abs(nol(kapal[x])) > L * 0.2)) tolak(1, 'Jarak angka sarat terlalu jauh. Isi jarak ke garis tegak terdekat, bukan ke ujung kapal yang lain.');
+  if (panjangOk && ['jarakH', 'jarakT', 'jarakB'].some((x) => Math.abs(nol(kapal[x])) > L * 0.2)) tolak(1, 'Jarak angka sarat terlalu jauh. Isi jarak ke titik ukur terdekat (FP, tengah, atau AP), bukan ke ujung kapal yang lain.');
   // 2. bacaan sarat
   if (r.sarat && panjangOk) {
     const dalam = BACAAN.find(([x]) => k[x] > 25);

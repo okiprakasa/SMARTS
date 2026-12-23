@@ -1,106 +1,132 @@
-// Ilustrasi tangki 3D (SVG) yang mengikuti isian kalkulator:
-// tinggi bacaan + meja ukur = tinggi terkoreksi, posisi suhu atas/tengah/bawah,
-// dan baris tabel kalibrasi yang harus dibaca.
+// Ilustrasi sounding: tangki 3D yang mengikuti isian kalkulator dan bisa diputar (tangki darat atau tangki kapal),
+// baris tabel kalibrasi yang harus dibaca, contoh cara membaca tabelnya, dan isi tangki awal/akhir di Laporan BA.
 import { fmt, fmtRaw, isNum } from './util.js';
 
-// Geometri tangki di viewBox 0 0 228 262
-const CX = 92, RX = 66, RY = 15, TOP = 58, BOT = 232;
-const L = CX - RX, R = CX + RX, TINGGI = BOT - TOP;
-const DIP_X = 128;
-
 const n0 = (v) => (isNum(v) ? fmt(v, 0) : '–');
+const jepit = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/** Gambar bisa diputar dengan digeser mendatar. gambarUlang(putar) dipanggil tiap sudutnya berubah. Dipakai juga gambar kapal. */
+export function pasangPutar(el, gambarUlang, awal = 0.5) {
+  let mulai = null;
+  let putar = awal;
+  el.addEventListener('pointerdown', (e) => { mulai = { x: e.clientX, putar }; el.setPointerCapture?.(e.pointerId); });
+  el.addEventListener('pointermove', (e) => { if (mulai) { putar = mulai.putar - (e.clientX - mulai.x) * 0.012; gambarUlang(putar); } });
+  for (const x of ['pointerup', 'pointercancel']) el.addEventListener(x, () => { mulai = null; });
+  el.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true }); // geser di sini memutar gambar, bukan pindah menu
+}
+
+// ------------------------------------------------------------------ tangki 3D
+const CX = 112; const DASAR = 224; const TINGGI = 156; // sumbu tangki, garis dasar, dan tinggi dinding di layar
+const [CE, SE] = [Math.cos(0.3), Math.sin(0.3)]; // mata sedikit di atas
+/** Denah tangki dilihat dari atas: lingkaran (tangki darat) atau persegi panjang (tangki kapal), dalam piksel. */
+const DENAH = {
+  darat: Array.from({ length: 40 }, (_, i) => [Math.sin((i / 40) * 2 * Math.PI) * 76, Math.cos((i / 40) * 2 * Math.PI) * 76]),
+  kapal: [[-74, -40], [74, -40], [74, 40], [-74, 40]],
+};
 
 /**
- * @param {object} d { tinggiRata, meja, terkoreksi (mm), suhu: [atas, tengah, bawah], suhuRata }
+ * @param {object} d { tinggiRata, meja, koreksi, terkoreksi (mm), suhu: [atas, tengah, bawah], kapal }
+ * @param {number} putar sudut pandang (radian)
  */
-export function svgTangki(d) {
+export function svgTangki(d, putar = 0.5) {
   const ada = isNum(d.terkoreksi) && d.terkoreksi > 0;
-  // Tinggi tangki tidak diketahui: anggap 16 m (umum untuk tangki timbun CPO), atau lebih bila cairan lebih tinggi
-  const hTangki = Math.max(16000, (ada ? d.terkoreksi : 0) * 1.12);
-  const frac = ada ? Math.min(0.94, d.terkoreksi / hTangki) : 0.62;
-  const yCair = BOT - frac * TINGGI;
-  const mejaPx = Math.max(8, Math.min(22, ((isNum(d.meja) ? d.meja : 200) / hTangki) * TINGGI));
-  const yMeja = BOT - mejaPx;
+  // Tinggi tangki tidak diketahui: anggap 16 m (umum untuk tangki timbun CPO; tangki kapal 8 m), atau lebih bila cairannya lebih tinggi
+  const hTangki = Math.max(d.kapal ? 8000 : 16000, (ada ? d.terkoreksi : 0) * 1.12);
+  const isi = (ada ? Math.min(0.94, d.terkoreksi / hTangki) : 0.62) * TINGGI;
+  const meja = d.kapal ? 0 : jepit(((isNum(d.meja) ? d.meja : 200) / hTangki) * TINGGI, 9, 24);
+  const [cp, sp] = [Math.cos(putar), Math.sin(putar)];
+  /** Titik denah [x, y] setinggi h → layar. y ke arah mata. */
+  const T = ([x, y], h) => [CX + x * cp - y * sp, DASAR - h * CE + (x * sp + y * cp) * SE];
+  const tulis = (p) => p.map((v) => `${v[0].toFixed(1)} ${v[1].toFixed(1)}`).join('L');
+  const bidang = (p, kelas, x = '') => `<path class="${kelas}" d="M${tulis(p)}Z"${x}/>`;
+  const garis = (p, kelas) => `<path class="${kelas}" d="M${tulis(p)}"/>`;
+  const datar = (denah, h, skala = 1) => denah.map(([x, y]) => T([x * skala, y * skala], h));
 
-  // titik suhu: atas (dekat permukaan), tengah, bawah (dekat dasar)
-  const dalam = BOT - yCair;
-  const titikSuhu = [0.15, 0.5, 0.85].map((f, i) => ({ y: yCair + dalam * f, v: d.suhu?.[i], label: ['atas', 'tengah', 'bawah'][i] }));
+  // dinding: tiap ruas denah; dekat = menghadap mata, terang = menghadap cahaya dari kiri depan
+  const denah = DENAH[d.kapal ? 'kapal' : 'darat'];
+  const ruas = denah.map((a, i) => {
+    const b = denah[(i + 1) % denah.length];
+    const pj = Math.hypot(b[0] - a[0], b[1] - a[1]); let [nx, ny] = [(b[1] - a[1]) / pj, -(b[0] - a[0]) / pj];
+    if (nx * (a[0] + b[0]) + ny * (a[1] + b[1]) < 0) { nx = -nx; ny = -ny; }
+    const kanan = nx * cp - ny * sp; const muka = nx * sp + ny * cp;
+    return { a, b, dekat: muka > 0, t: Math.round(jepit(0.5 + muka * 0.3 - kanan * 0.45, 0, 1) * 100) };
+  });
+  const dinding = (r, h1, h2, kelas) => bidang([T(r.a, h1), T(r.b, h1), T(r.b, h2), T(r.a, h2)], kelas, ` style="--t:${r.t}%"`);
+  const depan = ruas.filter((r) => r.dekat); const belakang = ruas.filter((r) => !r.dekat);
+  const sabuk = (h) => depan.map((r) => garis([T(r.a, h), T(r.b, h)], 'vz-ring')).join('');
+  // sambungan pelat tegak berselang-seling, supaya putarannya terlihat
+  const tegak = d.kapal ? depan.flatMap((r) => [0.25, 0.5, 0.75].map((f) => { const p = [r.a[0] + (r.b[0] - r.a[0]) * f, r.a[1] + (r.b[1] - r.a[1]) * f]; return garis([T(p, 0), T(p, TINGGI)], 'vz-ring'); })).join('')
+    : ruas.map((r, i) => (r.dekat && i % 5 === 0 ? [0, 1, 2, 3].filter((n) => (n + i / 5) % 2 === 0).map((n) => garis([T(r.a, (n * TINGGI) / 4), T(r.a, ((n + 1) * TINGGI) / 4)], 'vz-ring')).join('') : '')).join('');
 
-  const panah = (x, y1, y2, k) => (Math.abs(y2 - y1) < 3 ? '' : `
-    <line class="vz-dim vz-dim-${k}" x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" marker-start="url(#vz-ar-${k})" marker-end="url(#vz-ar-${k})"/>`);
+  // lubang ukur, pita ukur, dan titik suhu ikut berputar bersama tangkinya
+  const lubang = d.kapal ? [46, 0] : [34, 26]; const termo = d.kapal ? [-34, 0] : [-32, 8];
+  const atap = d.kapal ? 0 : 17; // atap kerucut; geladak kapal rata
+  const hLubang = TINGGI + (d.kapal ? 0 : atap * (1 - Math.hypot(...lubang) / 76));
+  const P = (h) => T(lubang, h); const [px] = P(0);
+  const titikSuhu = [0.85, 0.5, 0.15].map((f, i) => { const [x, y] = T(termo, isi * f); const v = d.suhu?.[i]; return `<g class="vz-temp"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/><text x="${(x + 6).toFixed(1)}" y="${(y + 4).toFixed(1)}"${isNum(v) ? ' data-tetap' : ''}>${isNum(v) ? `${fmtRaw(v)}°` : ['atas', 'tengah', 'bawah'][i]}</text></g>`; }).join('');
 
-  return `<svg class="viz-tank" viewBox="0 0 228 262" role="img" aria-label="Ilustrasi tangki: tinggi cairan ${n0(d.terkoreksi)} mm">
-  <defs>
-    <linearGradient id="vz-shell" x1="0" x2="1">
-      <stop offset="0" class="vz-s1"/><stop offset=".32" class="vz-s2"/><stop offset=".55" class="vz-s3"/><stop offset="1" class="vz-s1"/>
-    </linearGradient>
-    <linearGradient id="vz-inner" x1="0" x2="1">
-      <stop offset="0" class="vz-i1"/><stop offset=".5" class="vz-i2"/><stop offset="1" class="vz-i1"/>
-    </linearGradient>
-    <linearGradient id="vz-liq" x1="0" x2="1">
-      <stop offset="0" stop-color="#b9780c"/><stop offset=".35" stop-color="#f0bb3c"/><stop offset=".6" stop-color="#e3a422"/><stop offset="1" stop-color="#a86a08"/>
-    </linearGradient>
-    <radialGradient id="vz-surf" cx=".4" cy=".4" r=".7">
-      <stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#e9ad2e"/>
-    </radialGradient>
-    <linearGradient id="vz-roof" x1="0" x2="1">
-      <stop offset="0" class="vz-r1"/><stop offset=".4" class="vz-r2"/><stop offset="1" class="vz-r1"/>
-    </linearGradient>
-    <clipPath id="vz-clip">
-      <ellipse cx="${CX}" cy="${TOP}" rx="${RX}" ry="${RY}"/>
-      <rect x="${L}" y="${TOP}" width="${RX * 2}" height="${TINGGI}"/>
-      <ellipse cx="${CX}" cy="${BOT}" rx="${RX}" ry="${RY}"/>
-    </clipPath>
-    ${['a', 'b', 'c'].map((k) => `<marker id="vz-ar-${k}" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-      <path d="M0 0L6 3L0 6z" class="vz-ah-${k}"/></marker>`).join('')}
-  </defs>
+  const pucuk = T([0, 0], TINGGI + atap);
+  const htmlAtap = d.kapal ? bidang(datar(denah, TINGGI), 'vz-atap', ' style="--t:70%"')
+    : ruas.map((r) => bidang([T(r.a, TINGGI), T(r.b, TINGGI), pucuk], 'vz-atap', ` style="--t:${r.t}%"`)).join('') + ruas.filter((_, i) => i % 5 === 0).map((r) => garis([T(r.a, TINGGI), pucuk], 'vz-ring')).join('');
+  const pagar = (l) => l.map((r, i) => garis([T(r.a, TINGGI + 9), T(r.b, TINGGI + 9)], 'vz-pagar') + (i % 2 ? '' : garis([T(r.a, TINGGI), T(r.a, TINGGI + 9)], 'vz-pagar'))).join('');
+  // tangga melingkar di luar dinding; bagian di balik tangki tidak digambar
+  let tangga = '';
+  if (!d.kapal) {
+    const L = 26; const di = (i, r, h) => { const s = -1.2 + (i / L) * 1.15; return { p: T([Math.sin(s) * r, Math.cos(s) * r], (i / L) * TINGGI + h), dekat: Math.sin(s) * sp + Math.cos(s) * cp > -0.12 }; };
+    for (let i = 0; i < L; i++) {
+      const [a, b, c, e] = [di(i, 77, 0), di(i + 1, 77, 0), di(i, 86, 0), di(i + 1, 86, 0)];
+      if (a.dekat && b.dekat) tangga += bidang([a.p, b.p, e.p, c.p], 'vz-anak') + garis([di(i, 86, 9).p, di(i + 1, 86, 9).p], 'vz-pagar') + (i % 3 ? '' : garis([c.p, di(i, 86, 9).p], 'vz-pagar'));
+    }
+  }
+  const mulut = [0, 7].map((h) => Array.from({ length: 12 }, (_, i) => T([lubang[0] + Math.sin(i * 0.5236) * 8, lubang[1] + Math.cos(i * 0.5236) * 8], hLubang + h)));
 
-  <ellipse cx="${CX}" cy="${BOT + 12}" rx="${RX + 16}" ry="${RY - 2}" class="vz-shadow"/>
-  <path d="M${L - 6} ${BOT} v8 a${RX + 6} ${RY + 2} 0 0 0 ${2 * RX + 12} 0 v-8 a${RX + 6} ${RY + 2} 0 0 1 ${-(2 * RX + 12)} 0z" class="vz-base"/>
+  // garis ukur di kanan gambar, setinggi titik-titik pada pita ukurnya
+  const [yAtas, yMeja, yDasar] = [isi, meja, 0].map((h) => P(h)[1]);
+  const bantu = (y, x2) => `<path class="vz-guide" d="M${(px + 6).toFixed(1)} ${y.toFixed(1)}H${x2}"/>`;
+  const ukur = (x, y1, y2, k) => `<path class="vz-dim vz-dim-${k}" d="M${x} ${y1.toFixed(1)}V${y2.toFixed(1)}M${x - 4} ${y1.toFixed(1)}h8M${x - 4} ${y2.toFixed(1)}h8"/>`;
+  const label = (x, y, k, nama, nilai, jangkar = 'start') => `<text class="vz-lbl vz-lbl-${k}" x="${x}" y="${y.toFixed(1)}" text-anchor="${jangkar}">${nama}</text>${nilai ? `<text class="vz-lbl vz-angka vz-lbl-${k}" x="${x}" y="${(y + 14).toFixed(1)}" text-anchor="${jangkar}" data-tetap>${nilai}</text>` : ''}`;
+  const tengah = (yAtas + yMeja) / 2;
+  const nilai = (v, satuan, des = 0) => (isNum(v) ? `${fmt(v, des)} ${satuan}` : '');
 
-  <!-- bagian dalam (belakang) -->
-  <g clip-path="url(#vz-clip)">
-    <rect x="${L}" y="${TOP - RY}" width="${RX * 2}" height="${TINGGI + 2 * RY}" fill="url(#vz-inner)"/>
-    <!-- cairan -->
-    <rect x="${L}" y="${yCair}" width="${RX * 2}" height="${BOT - yCair + RY}" fill="url(#vz-liq)"/>
-    <ellipse cx="${CX}" cy="${yCair}" rx="${RX}" ry="${RY}" fill="url(#vz-surf)" class="vz-surface"/>
-    <!-- meja ukur (datum plate) -->
-    <rect x="${DIP_X - 13}" y="${yMeja}" width="26" height="3" rx="1" class="vz-plate"/>
-    <line x1="${DIP_X - 10}" y1="${yMeja + 3}" x2="${DIP_X - 10}" y2="${BOT + 4}" class="vz-leg"/>
-    <line x1="${DIP_X + 10}" y1="${yMeja + 3}" x2="${DIP_X + 10}" y2="${BOT + 4}" class="vz-leg"/>
-    <!-- titik suhu -->
-    ${ada ? titikSuhu.map((t) => `<g class="vz-temp"><circle cx="${CX - 34}" cy="${t.y}" r="3.2"/>
-      <text x="${CX - 28}" y="${t.y + 3.5}">${isNum(t.v) ? fmtRaw(t.v) + '°' : t.label}</text></g>`).join('') : ''}
-  </g>
-
-  <!-- dinding depan (kaca/tembus pandang) -->
-  <path d="M${L} ${TOP} V${BOT} A${RX} ${RY} 0 0 0 ${R} ${BOT} V${TOP}" fill="url(#vz-shell)" class="vz-glass"/>
-  <path d="M${L} ${TOP} V${BOT} A${RX} ${RY} 0 0 0 ${R} ${BOT} V${TOP}" class="vz-outline"/>
-  ${[0.25, 0.5, 0.75].map((f) => `<path d="M${L} ${TOP + TINGGI * f} A${RX} ${RY} 0 0 0 ${R} ${TOP + TINGGI * f}" class="vz-ring"/>`).join('')}
-
-  <!-- atap kubah -->
-  <path d="M${L} ${TOP} C${L + 10} ${TOP - 34} ${R - 10} ${TOP - 34} ${R} ${TOP} A${RX} ${RY} 0 0 1 ${L} ${TOP}z" fill="url(#vz-roof)" class="vz-outline"/>
-  <rect x="${DIP_X - 7}" y="${TOP - 27}" width="14" height="9" rx="2" class="vz-hatch"/>
-  <!-- tangga -->
-  <path d="M${L - 2} ${BOT} L${L - 2} ${TOP + 4} M${L - 9} ${BOT} L${L - 9} ${TOP + 8}" class="vz-ladder"/>
-  ${Array.from({ length: 11 }, (_, i) => `<line x1="${L - 9}" x2="${L - 2}" y1="${BOT - 6 - i * 15}" y2="${BOT - 6 - i * 15}" class="vz-ladder"/>`).join('')}
-
-  <!-- pita ukur (dipstick) dari lubang ukur ke meja ukur -->
-  <line x1="${DIP_X}" y1="${TOP - 26}" x2="${DIP_X}" y2="${yMeja}" class="vz-tape"/>
-  <path d="M${DIP_X - 3} ${yMeja - 7} h6 l-3 7z" class="vz-bob"/>
-  <line x1="${DIP_X - 8}" x2="${DIP_X + 8}" y1="${yCair}" y2="${yCair}" class="vz-cut"/>
-
-  <!-- garis ukur -->
-  <line x1="${DIP_X + 8}" x2="${R + 32}" y1="${yCair}" y2="${yCair}" class="vz-guide"/>
-  <line x1="${DIP_X + 14}" x2="${R + 32}" y1="${yMeja}" y2="${yMeja}" class="vz-guide"/>
-  <line x1="${R}" x2="${R + 32}" y1="${BOT}" y2="${BOT}" class="vz-guide"/>
-  ${panah(R + 12, yMeja, yCair, 'a')}
-  ${panah(R + 12, BOT, yMeja, 'b')}
-  ${panah(R + 28, BOT, yCair, 'c')}
-  <text class="vz-lbl vz-lbl-a" transform="translate(${R + 9} ${(yMeja + yCair) / 2}) rotate(-90)" text-anchor="middle">bacaan</text>
-  <text class="vz-lbl vz-lbl-c" transform="translate(${R + 25} ${(BOT + yCair) / 2 + 30}) rotate(-90)" text-anchor="middle">terkoreksi</text>
-  <text class="vz-lbl vz-lbl-b" x="${R + 34}" y="${BOT - mejaPx / 2 + 3}">meja</text>
+  return `<svg class="viz-tank" viewBox="0 22 320 256" role="img" aria-label="Gambar tangki mengikuti isian">
+  ${bidang(datar(denah, -4, 1.13), 'vz-alas')}
+  ${belakang.map((r) => dinding(r, 0, TINGGI, 'vz-dalam')).join('')}${bidang(datar(denah, 0), 'vz-lantai')}
+  ${depan.map((r) => dinding(r, 0, isi, 'vz-cair')).join('')}${bidang(datar(denah, isi), 'vz-muka')}
+  ${depan.map((r) => dinding(r, isi, TINGGI, 'vz-kaca')).join('')}${sabuk(0)}${[1, 2, 3].map((n) => sabuk((n * TINGGI) / 4)).join('')}${tegak}
+  ${d.kapal ? '' : `<rect class="vz-plate" x="${(px - 15).toFixed(1)}" y="${yMeja.toFixed(1)}" width="30" height="4" rx="1"/><path class="vz-leg" d="M${px - 11} ${yMeja + 4}V${yDasar}M${px + 11} ${yMeja + 4}V${yDasar}"/>`}
+  ${titikSuhu}
+  ${pagar(belakang)}${htmlAtap}${pagar(depan)}${tangga}
+  <path class="vz-tape" d="M${px} ${P(hLubang + 7)[1]}V${yMeja - 6}"/><path class="vz-basah" d="M${px} ${yAtas}V${yMeja - 6}"/><path class="vz-bob" d="M${px - 4} ${yMeja - 9}h8l-4 9z"/>
+  ${bidang(mulut[0], 'vz-hatch')}${bidang(mulut[1], 'vz-hatch atas')}<path class="vz-cut" d="M${px - 9} ${yAtas}h18"/>
+  ${bantu(yAtas, 308)}${meja ? bantu(yMeja, 222) : ''}${bantu(yDasar, 308)}
+  ${ukur(216, yAtas, yMeja, 'a')}${meja ? ukur(216, yMeja, yDasar, 'b') : ''}${ukur(304, yAtas, yDasar, 'c')}
+  ${label(224, tengah - 2, 'a', 'Bacaan', nilai(d.tinggiRata, 'mm'))}
+  ${meja ? label(224, yDasar + 15, 'b', 'Meja ukur', nilai(d.meja, 'mm')) : ''}${d.kapal && d.koreksi ? label(224, tengah + 30, 'b', 'Koreksi trim', nilai(d.koreksi, 'mm')) : ''}
+  ${label(308, yAtas - 20, 'c', 'Tinggi terkoreksi', ada ? nilai(d.terkoreksi / 1000, 'm', 3) : '', 'end')}
 </svg>`;
+}
+
+/** Kalimat di bawah gambar tangki. */
+export const ketTangki = (d) => `<small>${isNum(d.terkoreksi) && d.terkoreksi > 0 ? 'Gambar sesuai isian Anda. Geser untuk memutar.' : 'Gambar contoh. Isi tinggi cairan, gambarnya ikut berubah. Geser untuk memutar.'}</small>`;
+
+// ------------------------------------------------------------------ contoh membaca tabel kalibrasi
+export const nomorIsian = (n) => `<i class="il-no" data-tetap>${n}</i>`;
+/**
+ * Contoh tabel dengan angka tetap (tinggi terkoreksi 12,546 m, sama dengan contoh perhitungan di Panduan).
+ * @param {string} metode 'interpolasi' | 'fraksi'
+ */
+export function htmlTabelKalibrasi(metode) {
+  const fraksi = metode === 'fraksi'; const no = nomorIsian;
+  const br = (kiri, kanan, n) => `<tr${n ? ' class="baca"' : ''}><td>${kiri}</td><td${n ? ' class="ambil"' : ''}>${kanan}${n ? no(n) : ''}</td></tr>`;
+  const titik = '<tr class="lewat"><td>⋮</td><td></td></tr>';
+  const tabel = (judul, k1, s1, baris) => `<table class="il-tabel"><caption>${judul}</caption><thead><tr><th><span>${k1}</span><small data-tetap>${s1}</small></th><th><span>Volume</span><small data-tetap>L</small></th></tr></thead><tbody data-tetap>${titik}${baris}${titik}</tbody></table>`;
+  const cm = tabel('Tabel kalibrasi', 'Tinggi', 'm', br('12,53', '3.592.216') + br('12,54', '3.595.150', 1) + br('12,55', '3.598.084', fraksi ? 0 : 2) + br('12,56', '3.601.018'));
+  const mm = fraksi ? tabel('Tabel fraksi', 'Sisa', 'mm', br('5', '1.467') + br('6', '1.760', 2) + br('7', '2.054') + br('8', '2.347')) : '';
+  return `<figure class="il il-kal"><figcaption class="il-atas">Contoh bila tinggi terkoreksi 12,546 m</figcaption>
+    <div class="il-pecah" aria-hidden="true"><b data-tetap>12,54<em>6</em> m</b><i>→</i><span><small>baris cm</small><b data-tetap>12,54 m</b></span><i>+</i><span class="sisa"><small>sisa mm</small><b data-tetap>6 mm</b></span></div>
+    <div class="il-dua${fraksi ? '' : ' satu'}">${cm}${mm}</div>
+    <figcaption>${fraksi ? `<span>${no(1)} Volume di baris 12,54 m, ditambah ${no(2)} volume 6 mm dari tabel fraksi.</span><span class="il-hitung" data-tetap><b>3.595.150 + 1.760 = 3.596.910 L</b></span>`
+    : `<span>${no(1)} V1 = baris 12,54 m. ${no(2)} V2 = baris tepat di bawahnya, 12,55 m.</span> <span>Sisa 6 mm dihitung di antara keduanya.</span><span class="il-hitung" data-tetap><b>3.595.150 + 6/10 × (3.598.084 − 3.595.150) = 3.596.910,4 L</b></span>`}</figcaption></figure>`;
 }
 
 /**
@@ -129,13 +155,6 @@ export function panelTabel(d) {
        <button type="button" class="vz-trow" data-go="v2"><span>V2 · <b>${fmt(tb.nextCmM, 2)} m</b></span><span>${vol(d.v2)}</span></button>`;
   return `${eq}
     <div class="vz-tab"><div class="vz-tab-h">Baca di tabel kalibrasi</div>${rows}</div>`;
-}
-
-/** Penanda di atas gambar: gambar ini hidup, dan apakah yang tampil masih contoh atau sudah sesuai isian. */
-export function tandaViz(d) {
-  return isNum(d.terkoreksi) && d.terkoreksi > 0
-    ? '<span class="vz-live ada">Gambar interaktif</span><span>Sesuai isian Anda</span>'
-    : '<span class="vz-live">Gambar interaktif</span><button type="button" data-go="t.0">Isi tinggi cairan, gambar ikut berubah</button>';
 }
 
 export const catatanViz = 'Pita ukur dibaca dari <b>meja ukur</b> (datum plate), sedangkan tabel kalibrasi dihitung dari <b>dasar tangki</b>; karena itu tinggi meja ditambahkan. Suhu diukur di 3 titik: atas, tengah, bawah.';

@@ -685,6 +685,43 @@ await uji('Ganti bahasa ke English', async () => {
   await pg.evaluate(() => import('/js/bahasa.js').then((m) => m.setBahasa('id')));
 });
 
+await uji('Pencarian: kata yang cocok ditandai, dan kotak cari di Panduan membuka bagiannya', async () => {
+  const tanda = async (sel, isi) => { await pg.locator(sel).fill(isi); await pg.waitForTimeout(250); return pg.evaluate(() => [...(CSS.highlights.get('cari') || [])].map((r) => r.toString().toLowerCase())); };
+  await pg.evaluate(async () => { const { S, go } = await import('/js/app.js'); S.panduanTab = 'panduan'; await go('panduan'); });
+  await pg.locator('#cariPanduan').waitFor();
+  const h = await tanda('#cariPanduan', 'quarter mean');
+  pastikan(h.includes('quarter') && h.includes('mean'), `tanda di Panduan: ${h}`);
+  await pg.locator('#hasilPanduan [data-i]', { hasText: 'Membaca tabel hidrostatik' }).click();
+  pastikan(await pg.locator('#pd-dstabel').evaluate((e) => e.open && e.closest('.pd-grup').open), 'bagian Panduan tidak terbuka');
+  await tanda('#cariPanduan', 'zzzqq');
+  await pg.locator('#hasilPanduan').getByText('Tidak ditemukan').waitFor();
+  pastikan((await tanda('#cariPanduan', '')).length === 0, 'tanda tidak hilang saat kotak dikosongkan');
+  await pg.evaluate(() => import('/js/panduan.js').then((m) => m.bukaBagian('hukum')));
+  const per = await tanda('.per-cari', 'per08');
+  pastikan(per.includes('per') && per.includes('8'), `tanda di Peraturan: ${per}`);
+  await tanda('.per-cari', '');
+  await pg.evaluate(() => import('/js/fitur-info.js').then((m) => m.bukaRiwayat()));
+  pastikan((await tanda('#rwCari', 'v3.9')).includes('3.9'), 'nomor versi tidak ditandai');
+  await lembar(pg).locator('[data-close]').last().click();
+  await pg.evaluate(async () => { const { S, go } = await import('/js/app.js'); S.dataTab = 'sounding'; await go('data'); });
+  const petugas = await tanda('#q', 'andi uji');
+  pastikan(petugas.includes('andi') && await pg.locator('.it-cocok', { hasText: 'Petugas' }).first().isVisible(), `isian yang tidak tampil di kartu tidak dijelaskan: ${petugas}`);
+  await tanda('#q', '');
+});
+
+await uji('Gambar tangki 3D mengikuti isian dan bisa diputar; contoh tabel mengikuti metode', async () => {
+  await pg.evaluate(() => import('/js/app.js').then((m) => m.go('hitung')));
+  await pg.locator('#vizSvg').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' })); // bukan di balik bilah hasil
+  const isi = () => pg.locator('#vizSvg').innerHTML();
+  const awal = await isi(); const k = await pg.locator('#vizSvg').boundingBox();
+  await pg.mouse.move(k.x + 200, k.y + 60); await pg.mouse.down(); await pg.mouse.move(k.x + 100, k.y + 60); await pg.mouse.up();
+  pastikan(await isi() !== awal && !/NaN|undefined/.test(await isi()), 'gambar tangki tidak berputar');
+  await pg.locator('#segMetode [data-m=fraksi]').click();
+  pastikan(await pg.locator('#vizTabel .il-tabel').count() === 2, 'contoh tabel fraksi tidak tampil');
+  await pg.locator('#segMetode [data-m=interpolasi]').click();
+  pastikan(await pg.locator('#vizTabel .il-tabel').count() === 1, 'contoh tabel interpolasi tidak tampil');
+});
+
 await uji('Setelan: cari menu lalu langsung menuju letaknya', async () => {
   await pg.locator('#tabbar button[data-tab=setelan]').click();
   await pg.locator('#cariSetelan').fill('desimal');

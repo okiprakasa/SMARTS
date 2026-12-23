@@ -1,9 +1,11 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
 import { aturPil } from './gerak.js';
-import { htmlIstilah, pasangIstilah, tandaiIstilah } from './istilah.js';
+import { cariKataIstilah, htmlIstilah, pasangIstilah, tandaiIstilah } from './istilah.js';
 import { hitung } from './calc.js';
 import { bukaBagian, htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
+import { cuplikan, kena, polaCari } from './sorot.js';
+import { esc } from './util.js';
 import {
   toast,  $, $$, I, S, ambilForm, animasiMasuk, bukaContohLaporan, bukaMasukan, calcInput, go, htmlCatatanKeliru, main, pilihSeg, saveSettings, setTopbar, tulisDrafLap, umum,
 } from './app.js';
@@ -41,11 +43,64 @@ export function renderIsiPanduan() {
   }
   let tinggi = null;
   try { if (!S.calc.contoh) tinggi = hitung(calcInput(S.calc), S.settings.opts).tinggiTerkoreksiMm ?? null; } catch { /* kalkulator kosong */ }
-  el.innerHTML = htmlPanduan({ tinggi, contoh: umum() ? '' : `<button type="button" class="card pd-link" id="btnContohLaporan"><i class="ik k-dokumen">${I.doc}</i><span><b>Contoh Laporan Jadi</b><br><span class="small muted">Lihat PDF Laporan Hitung dan BA dari data fiktif</span></span>${I.chevron}</button>` });
+  el.innerHTML = htmlCari() + htmlPanduan({ tinggi, contoh: umum() ? '' : `<button type="button" class="card pd-link" id="btnContohLaporan"><i class="ik k-dokumen">${I.doc}</i><span><b>Contoh Laporan Jadi</b><br><span class="small muted">Lihat PDF Laporan Hitung dan BA dari data fiktif</span></span>${I.chevron}</button>` });
   pasangPanduan(el);
   $('#btnContohLaporan', el)?.addEventListener('click', () => bukaContohLaporan());
   tandaiIstilah(el); // bahasa lain: ditandai sesudah teksnya diterjemahkan
   pasangAsisten(el, bukaBagian);
+  pasangCari(el);
+}
+
+// ------------------------------------------------------------------ kotak cari di Panduan
+const htmlCari = () => `<input class="input search cari-setelan" id="cariPanduan" type="search" data-sorot="#hasilPanduan, .pd-topik" placeholder="Cari di panduan…" aria-label="Cari di panduan…" value="${esc(S.qPanduan || '')}">
+    <div id="hasilPanduan" role="status"></div>`;
+const BLOK = 'summary, p, li, h4, tr, dt, dd, figcaption, caption, code, .pd-terms > div > *';
+/** Isi satu bagian per paragraf atau baris: [{ el, teks }], menurut bahasa yang sedang tampil. */
+function bacaBagian(sec) {
+  const blok = new Map();
+  const jalan = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT);
+  while (jalan.nextNode()) {
+    const n = jalan.currentNode; const p = n.parentElement;
+    if (!n.data.trim() || p.closest('svg, #sampOut')) continue;
+    const el = p.closest(BLOK) || p; const sel = p.closest('td, th');
+    const lalu = blok.get(el);
+    blok.set(el, { sel, teks: lalu ? lalu.teks + (sel !== lalu.sel ? ' ' : '') + n.data : n.data });
+  }
+  return [...blok].map(([el, x]) => ({ el, teks: x.teks.replace(/\s+/g, ' ').trim() }));
+}
+/** Semua kata harus ada di bagian itu; yang judulnya cocok tampil lebih dulu. Istilah yang cocok ditawarkan di bawahnya. */
+function pasangCari(root) {
+  const inp = $('#cariPanduan', root); const hasil = $('#hasilPanduan', root);
+  let temu = [];
+  const tulis = () => {
+    S.qPanduan = inp.value;
+    const pola = polaCari(inp.value);
+    if (!pola.length) { temu = []; hasil.innerHTML = ''; return; }
+    const frasa = new RegExp(pola.map((re) => `(?:${re.source})`).join('\\s+'), 'giu');
+    temu = $$('.pd-grup .acc', root).map((sec) => {
+      const blok = bacaBagian(sec); const judul = blok[0]?.teks || '';
+      if (!pola.every((re) => blok.some((b) => kena(re, b.teks)))) return null;
+      const jml = (b) => pola.filter((re) => kena(re, b.teks)).length + (kena(frasa, b.teks) ? 0.5 : 0); // kata yang berurutan persis lebih diutamakan
+      const isi = blok.slice(1).reduce((a, b) => (jml(b) > (a ? jml(a) : 0) ? b : a), null); // paragraf yang memuat kata terbanyak
+      return { id: sec.id.slice(3), judul, isi, grup: $('summary b', sec.closest('.pd-grup')).textContent, nilai: jml(blok[0]) * 10 + (isi ? jml(isi) : 0) };
+    }).filter(Boolean).sort((a, b) => b.nilai - a.nilai).slice(0, 8);
+    const ist = cariKataIstilah(inp.value).slice(0, 4);
+    hasil.innerHTML = temu.length || ist.length ? `<div class="card cari-hasil">${temu.map((t, i) => `<button type="button" class="pd-link" data-i="${i}"><span data-tetap><b>${esc(t.judul)}</b><small>${esc(t.grup)}</small>${t.isi ? `<small class="cari-cuplik">${esc(cuplikan(t.isi.teks, kena(frasa, t.isi.teks) ? [frasa] : pola))}</small>` : ''}</span>${I.chevron}</button>`).join('')}
+      ${ist.map((x) => `<button type="button" class="pd-link" data-ist="${x.id}"><span><b data-tetap>${esc(x.nama)}</b><small>Istilah</small><small class="cari-cuplik" data-tetap>${esc(x.singkat)}</small></span>${I.chevron}</button>`).join('')}</div>`
+      : '<p class="small muted" style="margin:0 4px 12px">Tidak ditemukan. Coba kata lain.</p>';
+  };
+  inp.oninput = tulis;
+  inp.onfocus = () => { if (inp.value && !hasil.firstChild) tulis(); }; // hasilnya tertutup setelah dipilih; katanya tetap ditandai di isi panduan
+  hasil.onclick = (e) => {
+    const t = temu[e.target.closest('[data-i]')?.dataset.i];
+    if (!t) return;
+    hasil.innerHTML = '';
+    bukaBagian(t.id);
+    if (!t.isi) return;
+    for (let d = t.isi.el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    t.isi.el.scrollIntoView({ block: 'center' });
+  };
+  if (inp.value) setTimeout(() => { if (inp.isConnected) tulis(); }, 0); // sesudah teksnya diterjemahkan
 }
 
 export function bukaPanduan(bagian = '') {

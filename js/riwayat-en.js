@@ -1,6 +1,14 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.1.0': [
+    "Sounding: the tank drawing is now 3D and can be rotated. The liquid level, datum plate and temperatures follow your entries. Ship tanks have their own drawing too.",
+    "Sounding: there is now an example of how to take figures from the calibration table, for both the interpolation and fraction methods, right above the fields.",
+    "Draft Survey: the ship drawing is labelled FRONT (bow) and REAR (stern). The bow is red, and an arrow on the water shows which way is forward.",
+    "Draft Survey: a picture explains what draft means and how to read the marks on the hull. Each field has a short note, and the English and Chinese translations have been improved.",
+    "Search: matching words are highlighted in yellow, including in Update History, Reference Regulations, Reports, Terms and Master Data. If the match is not shown on the card, such as the officer's name, that entry is written out.",
+    "Guide: there is now a search box. Tap a result to open the section that contains the word.",
+  ],
   '4.0.2': [
     "Sounding reports show only the readings you filled in. If the level or temperature was measured once, the duplo, triplo, other temperature points and average are not printed. The QR scan page and rounding details follow the same rule.",
     "The limitation of liability in the Disclaimer is simpler: rounding or calculation logic that turns out to be inaccurate is still covered. You will be asked to agree once more.",

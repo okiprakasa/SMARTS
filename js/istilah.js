@@ -1,4 +1,5 @@
 // Tampilan Panduan › Istilah: kelompok berwarna, daftar per abjad, dan pop-up bertingkat. Isinya di isi-istilah.js.
+import { cuplikan, kena, polaCari } from './sorot.js';
 import { esc } from './util.js';
 import { SITUS_CPO, KATEGORI, ISTILAH } from './isi-istilah.js';
 import { htmlAbjad, pasangAbjad } from './abjad.js';
@@ -187,14 +188,21 @@ export function cariIstilah(kalimat, maks = 4) {
   }).filter(Boolean).sort((a, b) => b.p - a.p).slice(0, maks).map(({ id, nama }) => ({ id, nama }));
 }
 
+/** Istilah yang nama atau arti singkatnya memuat semua kata ini (kotak cari Panduan): [{ id, nama, singkat }]. */
+export function cariKataIstilah(q) {
+  const pola = polaCari(q);
+  return pola.length ? Object.keys(ISTILAH).map((id) => ({ id, nama: ist(id)[1], singkat: ist(id)[2] })).filter((x) => pola.every((re) => kena(re, `${x.nama} ${x.singkat}`)))
+    .sort((a, b) => kena(pola[0], b.nama) - kena(pola[0], a.nama)) : [];
+}
+
 // ------------------------------------------------------------------ daftar istilah
 const st = { q: '', kat: '' };
 /** Semua istilah dalam bahasa aktif, urut abjad (Cina: urut pinyin). */
 const semuaIst = () => Object.keys(ISTILAH).map((id) => [id, ist(id)]).sort((a, b) => a[1][1].localeCompare(b[1][1], { en: 'en', zh: 'zh' }[bahasa()] || 'id', { sensitivity: 'base' }));
-const baris = ([id, x]) => `<button type="button" class="ist-baris k-${x[0]}" data-ist="${id}">${ikonKat(x[0])}<span class="isi"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span>${panah}</button>`;
+const baris = ([id, x], cocok = '') => `<button type="button" class="ist-baris k-${x[0]}" data-ist="${id}">${ikonKat(x[0])}<span class="isi"><b>${esc(x[1])}</b><small>${esc(x[2])}</small>${cocok ? `<small class="ist-cocok">${esc(cocok)}</small>` : ''}</span>${panah}</button>`;
 export function htmlIstilah() {
   return `<a class="ist-situs atas" href="${SITUS_CPO}" target="_blank" rel="noopener" data-tetap>${panahKeluar}<span>${t('situsAtas')}</span></a>
-    <div class="ist-cari" data-tetap><input class="input search" id="qIst" type="search" placeholder="${t('cari')}" value="${esc(st.q)}">
+    <div class="ist-cari" data-tetap><input class="input search" id="qIst" type="search" data-sorot="#daftarIst" placeholder="${t('cari')}" value="${esc(st.q)}">
       <button type="button" class="ist-acak" id="acakIst" aria-label="${t('acak')}" title="${t('acak')}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7H7c5 0 4.500 10 9.500 10H20M3.500 17H7c1.600 0 2.600-1 3.400-2.500M13.200 9.500C14 8 15 7 16.500 7H20M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/></svg></button></div>
     <div class="ist-kat" id="katIst" role="group" aria-label="${t('kelompok')}" data-tetap>${katUrut().map(([k]) => `<button type="button" class="k-${k}" data-k="${k}">${ikonKat(k)}<b>${esc(namaKat(k))}</b></button>`).join('')}</div>
     <div id="daftarIst" data-tetap></div>`;
@@ -208,10 +216,13 @@ export function pasangIstilah(root) {
     root.querySelectorAll('#katIst button').forEach((b) => { const ya = b.dataset.k === st.kat; b.classList.toggle('active', ya); b.setAttribute('aria-pressed', ya); });
     const cocok = semua.filter(([, x]) => (!st.kat || x[0] === st.kat) && (!q || q.split(/\s+/).every((w) => polos(x.slice(1, 5).join(' ')).toLowerCase().includes(w))));
     if (!cocok.length) { el.innerHTML = `<div class="empty"><p>${t('kosong')}</p></div>`; return; }
-    if (!q) { el.innerHTML = htmlAbjad(cocok, ([, x]) => x[1], baris); pasangAbjad(el); return; }
+    if (!q) { el.innerHTML = htmlAbjad(cocok, ([, x]) => x[1], (x) => baris(x)); pasangAbjad(el); return; }
     // yang namanya cocok tampil lebih dulu daripada yang hanya disebut di penjelasan
     const nilai = ([, x]) => (x[1].toLowerCase().startsWith(q) ? 2 : `${x[1]} ${x[2]}`.toLowerCase().includes(q) ? 1 : 0);
-    el.innerHTML = `<div class="abj-baris" data-tetap>${cocok.sort((a, b) => nilai(b) - nilai(a)).map(baris).join('')}</div>`;
+    // katanya hanya ada di penjelasan: tampilkan potongan kalimatnya
+    const pola = polaCari(q);
+    const alasan = ([, x]) => (pola.every((re) => kena(re, `${x[1]} ${x[2]}`)) ? '' : cuplikan(polos(`${x[3]} ${x[4]}`), pola));
+    el.innerHTML = `<div class="abj-baris" data-tetap>${cocok.sort((a, b) => nilai(b) - nilai(a)).map((x) => baris(x, alasan(x))).join('')}</div>`;
   };
   root.querySelector('#qIst').oninput = (e) => { st.q = e.target.value; tulis(); };
   root.querySelector('#katIst').onclick = (e) => { const b = e.target.closest('button'); if (b) { st.kat = st.kat === b.dataset.k ? '' : b.dataset.k; tulis(); } };

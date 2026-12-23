@@ -112,7 +112,7 @@ export function pasangPeraturan(root) {
 export const htmlPeraturan = () => `
   <div class="per-catatan"><b>Rujukan, bukan jaminan</b>
     <p>SMARTS disusun dengan merujuk peraturan di bawah, tetapi tidak disahkan, diuji, atau dijamin sesuai dengannya. Bila ada perbedaan, ikuti naskah resmi dan petunjuk kantor Anda.</p></div>
-  <input class="input search per-cari" type="search" aria-label="Cari nomor, judul, atau kegunaan peraturan" placeholder="Cari nomor, judul, atau kegunaan…">
+  <input class="input search per-cari" type="search" data-sorot=".per-daftar" data-cara="awal" aria-label="Cari nomor, judul, atau kegunaan peraturan" placeholder="Cari nomor, judul, atau kegunaan…">
   <p class="muted per-kosong" role="status" hidden>Tidak ada hasil pencarian.</p>
   <div class="per-daftar">${PERATURAN.map((p, i) => `<article class="per" data-i="${i}">
       <div data-tetap><h4>${esc(p.no)}</h4><p>${esc(p.judul)}</p></div>

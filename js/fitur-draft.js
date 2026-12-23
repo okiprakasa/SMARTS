@@ -7,7 +7,7 @@ import { pasangPembacaAngka } from './angka.js';
 import { transisi } from './gerak.js';
 import { PENGANTAR_BULAT, htmlRincianDraft } from './pembulatan.js';
 import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, hasilSurvei, hitungSarat, interpolasiTabel, keliru, kunciKapal, ribuan, sahSurvei } from './draft.js';
-import { htmlJarakSarat, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, svgKapal3d } from './ilustrasi-draft.js';
+import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, svgKapal3d } from './ilustrasi-draft.js';
 import {
   $, $$, I, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturRingkas, bilahMode, bukaButuhBantuan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, kantorProfil, laptop, main, muatDraft, opt, profil,
   renderInstallBanner, renderPengingat, saveSettings, segZona, sekali, setTopbar, sheet, tempatHasil, toast, tzDefault, umum,
@@ -24,7 +24,10 @@ const m = (v) => (isNum(v) ? `${fmt(v, 4)} m` : '–');
 /** Angka untuk diisikan ke kolom: koma desimal, tanpa titik ribuan. */
 const isian = (v, d = 3) => String(round(v, d)).replace('.', ',');
 const TABEL = [['disp', 'Displacement', 'MT', '18540'], ['tpc', 'TPC', 't/cm', '48,3'], ['lcf', 'LCF', 'm', '-4,0'], ['dmtc', 'Selisih MTC', 't·m/cm', '9,5']];
-const JARAK = [['jarakH', 'Haluan', 'Di belakang FP', 'Di depan FP'], ['jarakT', 'Tengah', 'Di belakang midship', 'Di depan midship'], ['jarakB', 'Buritan', 'Di depan AP', 'Di belakang AP']];
+/** Arti singkat tiap kolom, ditulis di bawah labelnya. */
+const ARTI = { lbp: 'panjang dari FP ke AP', lightship: 'berat kapal kosong', rhoTabel: 'umumnya 1,025', haluanKi: 'depan', haluanKa: 'depan', buritanKi: 'belakang', buritanKa: 'belakang',
+  disp: 'berat kapal dan isinya', tpc: 'berat per 1 cm sarat', lcf: 'titik tumpu kapal', dmtc: 'MTC di atas − di bawah', rho: 'air di samping kapal' };
+const JARAK = [['jarakH', 'Haluan (depan)', 'Di belakang FP', 'Di depan FP'], ['jarakT', 'Tengah', 'Di belakang tengah kapal', 'Di depan tengah kapal'], ['jarakB', 'Buritan (belakang)', 'Di depan AP', 'Di belakang AP']];
 
 // ------------------------------------------------------------------ halaman
 let D = null; // survei yang sedang diisi
@@ -38,7 +41,7 @@ const titip = () => { if (!D.contoh) try { localStorage.setItem(KUNCI_DRAF_SURVE
 const buangSisa = () => localStorage.removeItem(KUNCI_DRAF_SURVEI);
 const isiDari = (x) => JSON.stringify([x.kapal, x.awal]);
 
-const kolom = (grup, k, label, unit, ph = '', nomor = 0) => `<div class="field"><label for="ds-${grup}-${k}"><span>${label}${nomor ? nomorIsian(nomor) : ''}</span></label><div class="input-unit">
+const kolom = (grup, k, label, unit, ph = '', nomor = 0) => `<div class="field"><label for="ds-${grup}-${k}"><span>${label}${nomor ? nomorIsian(nomor) : ''}</span>${ARTI[k] ? `<small>${ARTI[k]}</small>` : ''}</label><div class="input-unit">
   <input class="input num" id="ds-${grup}-${k}" data-g="${grup}" data-k="${k}" inputmode="${k === 'lcf' ? 'text' : 'decimal'}" autocomplete="off" enterkeyhint="next" value="${esc(D[grup][k] || '')}" placeholder="${ph}"><span class="unit">${unit}</span></div></div>`;
 const langkah = (n, ikon, warna, judul, isi) => `<div class="card ${warna} langkah${tutup.has(n) ? ' tutup' : ''}" data-l="${n}">
   <div class="card-title lk-kepala"><h2><i class="ik">${ikon}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="${!tutup.has(n)}"><small>Langkah ${n} dari 4</small><span>${judul}</span><em class="lk-ringkas" data-ringkas="${n}" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div><div class="ds-kondisi">${isi}<div class="ds-catat" data-catat="${n}" aria-live="polite"></div></div></div>`;
@@ -70,18 +73,20 @@ export function renderDraft() {
     <div class="kalk ds"><div class="kalk-isi">
     <p class="petunjuk ds-mulai">Isi untuk <b>satu kali baca</b> dulu, misalnya sebelum muat. Sesudah muat, isi lagi sebagai survei kedua. Laporannya dibuat dari dua survei itu.</p>
     ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
-      <details class="help" id="dsJarak"><summary>Angka sarat tidak tepat di garis tegak lurus?</summary>
-        <p class="small muted">Umumnya angka sarat dicat sedikit bergeser dari garis tegak. Isi jaraknya bila tercantum di buku stabilitas.</p>${htmlJarakSarat()}
+      <details class="help" id="dsJarak"><summary>Angka sarat dicat bergeser dari FP atau AP?</summary>
+        <p class="small muted"><b>FP</b> adalah titik ukur di haluan (depan) dan <b>AP</b> di buritan (belakang). Angka sarat sering dicat sedikit bergeser dari titik itu. Isi jaraknya bila tertulis di buku stabilitas. Bila tidak ada, lewati saja.</p>${htmlJarakSarat()}
         <div class="grid ds-tiga">${JARAK.map(kolomJarak).join('')}</div></details>
-      <details class="help petunjuk"><summary>Arti istilahnya</summary><ul class="small ds-arti"><li><b>Sarat</b>: kedalaman bagian kapal yang terbenam, dibaca dari angka di lambung.</li><li><b>Quarter mean</b>: sarat rata-rata yang memberi bobot lebih pada tengah kapal, karena badan kapal bisa melengkung.</li><li><b>Displacement</b>: berat kapal beserta seluruh isinya.</li><li><b>LBP</b>: panjang kapal antara garis tegak haluan (FP) dan buritan (AP).</li><li><b>TPC</b>: berat yang membuat kapal turun 1 cm.</li><li><b>LCF</b>: letak titik tumpu kapal saat haluan atau buritannya naik turun, diukur dari tengah kapal.</li><li><b>MTC</b>: momen yang mengubah trim sebesar 1 cm.</li><li><b>Lightship</b>: berat kapal kosong. <b>Konstanta</b>: berat lain yang tidak tercatat, seperti perlengkapan dan endapan.</li></ul></details>`)}
-    ${langkah(2, I.tinggi, 'k-sounding', 'Bacaan Sarat', `<div class="k3"><div id="dsKapal3d"></div><p class="k3-ket" id="dsKet"></p></div>
+      <details class="help petunjuk"><summary>Arti istilahnya</summary><ul class="small ds-arti"><li><b>Haluan</b>: bagian depan kapal. <b>Buritan</b>: bagian belakang kapal.</li><li><b>Sarat (draft)</b>: dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air.</li><li><b>Quarter mean</b>: sarat rata-rata kapal. Sarat tengah dihitung enam kali karena badan kapal bisa sedikit melengkung.</li><li><b>Trim</b>: selisih sarat buritan dan haluan.</li><li><b>Displacement</b>: berat kapal beserta seluruh isinya.</li><li><b>LBP</b>: panjang kapal antara titik ukur depan (FP) dan belakang (AP).</li><li><b>TPC</b>: berat muatan yang membuat kapal turun 1 cm.</li><li><b>LCF</b>: titik tumpu kapal saat haluan atau buritannya naik turun, diukur dari tengah kapal.</li><li><b>MTC</b>: gaya putar yang mengubah trim 1 cm.</li><li><b>Lightship</b>: berat kapal kosong. <b>Konstanta</b>: berat lain yang tidak tercatat, seperti perlengkapan dan endapan.</li></ul></details>`)}
+    ${langkah(2, I.tinggi, 'k-sounding', 'Bacaan Sarat (Draft)', `<p class="ds-arti-sarat"><b>Sarat</b> adalah dalamnya badan kapal yang terbenam. Baca angka di lambung tepat di permukaan air, di enam tempat: depan, tengah, dan belakang, masing-masing sisi kiri dan kanan.</p>
+      <details class="help" id="dsSarat" ${localStorage.getItem('dsSaratTutup') ? '' : 'open'}><summary>Cara membaca angka sarat</summary>${htmlBacaSarat()}<p class="small muted">Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p></details>
+      <div class="k3"><div id="dsKapal3d"></div><p class="k3-ket" id="dsKet"></p></div>
       <div class="grid g2 ds-baca">${BACAAN.map(([k, l]) => kolom('awal', k, l, 'm')).join('')}</div>
-      <div class="ds-dua"><div class="avg-chip v"><span>Quarter mean</span><b id="dsQm" data-tetap>–</b></div><div class="avg-chip v"><span>Trim</span><b id="dsTrim" data-tetap>–</b></div></div>`)}
+      <div class="ds-dua"><div class="avg-chip v"><span>Quarter mean<small>sarat rata-rata</small></span><b id="dsQm" data-tetap>–</b></div><div class="avg-chip v"><span>Trim<small>belakang − depan</small></span><b id="dsTrim" data-tetap>–</b></div></div>`)}
     ${langkah(3, I.table, 'k-barang', 'Tabel Hidrostatik', `<details class="help" id="dsTabel" ${localStorage.getItem('dsTabelTutup') ? '' : 'open'}><summary>Bagian mana yang dibaca di tabel?</summary><div id="dsContohTabel"></div></details>
       <div class="ds-isi-tabel"><button type="button" class="btn sm secondary hidden" id="dsDariTabel">${I.table} <span>Isi dari tabel kapal</span></button><button type="button" class="btn sm ghost" id="dsDuaBaris">${I.otomatis} <span>Sarat ada di antara dua baris?</span></button></div>
       <div class="grid g2 ds-tabel dua">${TABEL.map(([k, l, u, ph], i) => kolom('awal', k, l, u, ph, i + 1)).join('')}</div>
-      <p class="small muted petunjuk">LCF plus bila di belakang tengah kapal (ke arah buritan), minus bila di depannya. Periksa di buku kapal dari mana LCF diukur.</p>`)}
-    ${langkah(4, I.kotak, 'k-sampling', 'Air dan Pengurang', `<div class="grid g2">${kolom('awal', 'rho', 'Density air', 't/m³', '1,020')}</div><p class="small muted petunjuk">Diukur dengan hidrometer di samping kapal pada waktu yang sama. Pengurang adalah semua berat di kapal yang bukan muatan, dari hasil sounding tangkinya.</p>
+      <p class="small muted petunjuk">LCF diisi plus bila letaknya di belakang tengah kapal, minus bila di depannya. Cek di buku kapal dari mana LCF diukur.</p>`)}
+    ${langkah(4, I.kotak, 'k-sampling', 'Air dan Berat Selain Muatan', `<div class="grid g2">${kolom('awal', 'rho', 'Density air', 't/m³', '1,020')}</div><p class="small muted petunjuk">Ambil air di samping kapal saat membaca sarat, lalu ukur dengan hidrometer. Di bawah ini, isi berat di kapal yang bukan muatan. Angkanya dari sounding tangki kapal, dan nanti dikurangkan.</p>
       <div class="grid g2 ds-kurang">${PENGURANG.map(([k, l]) => kolom('awal', k, l, 'MT', '0')).join('')}</div>`)}
     ${umum() && S.draft.length ? `<button type="button" class="btn sm ghost" id="dsLama">${I.doc} Survei lama di perangkat ini</button>` : ''}
     </div><div class="kalk-hasil">
@@ -131,7 +136,8 @@ function pasang(lama) {
     kepala.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); balik(); } };
   }
   pasangPembacaAngka(main(), () => ['hitung', 'draft'].includes(S.tab) && !S.view);
-  pasangPutar($('#dsKapal3d'), (x) => { putar = x; gambar(); });
+  pasangPutar($('#dsKapal3d'), (x) => { putar = x; gambar(); }, putar);
+  $('#dsSarat').ontoggle = (e) => { if (e.target.open) localStorage.removeItem('dsSaratTutup'); else localStorage.setItem('dsSaratTutup', '1'); };
   $('#dsTabel').ontoggle = (e) => { if (e.target.open) localStorage.removeItem('dsTabelTutup'); else localStorage.setItem('dsTabelTutup', '1'); };
   $('#dsBulat').onclick = () => aturBulat(!bulatBuka);
   $('#dsMain').onclick = tunjuk;

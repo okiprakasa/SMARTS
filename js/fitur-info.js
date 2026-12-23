@@ -28,7 +28,7 @@ export async function bukaRiwayat() {
   sheet({
     title: 'Riwayat Pembaruan',
     body: `<p class="small muted" style="margin:0 0 10px">Perubahan, fitur baru, dan perbaikan di setiap versi SMARTS, terbaru di atas.</p>
-      <input class="input search" id="rwCari" type="search" aria-label="Cari nomor versi atau isi pembaruan" placeholder="Cari nomor versi atau isi pembaruan…">
+      <input class="input search" id="rwCari" type="search" data-sorot="#rwIsi" data-cara="versi" aria-label="Cari nomor versi atau isi pembaruan" placeholder="Cari nomor versi atau isi pembaruan…">
       <div class="riwayat" id="rwIsi" data-tetap></div>
       <button type="button" class="btn ghost block" id="rwLama" style="margin-top:12px">Tampilkan versi lama</button>`,
     foot: '<button class="btn" data-close>Tutup</button>',

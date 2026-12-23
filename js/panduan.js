@@ -1,10 +1,12 @@
 // Halaman Panduan: pengenalan sounding & cara memakai aplikasi.
 import { fmt } from './util.js';
-import { htmlJarakSarat, htmlTabelHidro, svgKapal3d } from './ilustrasi-draft.js';
+import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, pasangPutar, svgKapal3d } from './ilustrasi-draft.js';
+import { htmlTabelKalibrasi, svgTangki } from './viz.js';
 import { htmlAsisten } from './asisten.js';
 import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 
 const CONTOH_SARAT = { haluanKi: 3.10, haluanKa: 3.30, tengahKi: 3.85, tengahKa: 4.05, buritanKi: 4.60, buritanKa: 4.80 };
+const CONTOH_TANGKI = { tinggiRata: 12346, meja: 200, terkoreksi: 12546, suhu: [50, 50, 49] };
 const sec = (id, judul, isi) =>
   `<details class="acc" id="pd-${id}"><summary>${judul}</summary><div class="acc-body">${isi}</div></details>`;
 
@@ -41,10 +43,11 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <li>Setelah kegiatan selesai, ulangi semuanya sebagai survei <b>Akhir</b>.</li>
     <li>Buka <b>Laporan › Draft Survey › Laporan Draft Survey</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li></ol>
     <p class="small muted">Akun Umum hanya memakai kalkulatornya, tanpa menyimpan dan membuat laporan.</p>`),
-  dssarat: sec('dssarat', 'Membaca sarat kapal', `<p>Angka sarat dicat di lambung. Yang dibaca adalah angka tepat di permukaan air. Pada angka metrik, tinggi satu angka 10 cm dan jarak antarangka juga 10 cm.</p>
-    <div class="k3">${svgKapal3d(CONTOH_SARAT, { lbp: 180 })}<p class="k3-ket"><small>Contoh: kapal miring ke kanan dan buritannya lebih dalam.</small></p></div>
+  dssarat: sec('dssarat', 'Membaca sarat kapal', `<p><b>Sarat</b> (draft) adalah dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air. Angkanya dicat di lambung, di enam tempat: depan (haluan), tengah, dan belakang (buritan), masing-masing sisi kiri dan kanan.</p>${htmlBacaSarat()}
+    <p>Cara mengenali depan dan belakang: haluan runcing, sedangkan buritan biasanya tempat anjungan, cerobong, dan baling-baling. Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p>
+    <div class="k3"><div id="pdKapal">${svgKapal3d(CONTOH_SARAT, { lbp: 180 })}</div><p class="k3-ket"><small>Contoh: kapal miring ke kanan dan buritannya lebih dalam. Geser untuk memutar.</small></p></div>
     <ul><li>Baca sedekat mungkin dengan permukaan air, dari perahu bila perlu.</li><li>Bila berombak, baca beberapa kali lalu ambil rata-ratanya.</li><li>Kapal hanya bisa miring ke satu sisi. Bila haluan dan buritan lebih dalam di kanan tetapi tengahnya lebih dalam di kiri, ada bacaan yang salah.</li></ul>`),
-  dsjarak: sec('dsjarak', 'Jarak angka sarat ke garis tegak', `<p>Rumus memakai sarat di garis tegak haluan (FP), tengah kapal, dan garis tegak buritan (AP). Angka saratnya sering dicat sedikit bergeser, jadi bacaannya dikoreksi dengan jarak itu.</p>${htmlJarakSarat()}`),
+  dsjarak: sec('dsjarak', 'Jarak angka sarat ke FP dan AP', `<p>Rumus memakai sarat di titik ukur depan (FP), tengah kapal, dan titik ukur belakang (AP). Angka sarat sering dicat sedikit bergeser dari titik itu, jadi bacaannya dikoreksi dengan jaraknya.</p>${htmlJarakSarat()}`),
   dstabel: sec('dstabel', 'Membaca tabel hidrostatik', `<p>Tabel ini ada di buku stabilitas kapal. Angkanya dibaca pada <b>quarter mean</b>, bukan pada sarat rata-rata biasa.</p>${htmlTabelHidro()}
     <ul><li>Bila quarter mean ada di antara dua baris, ketuk <b>Sarat ada di antara dua baris?</b>. Angkanya dihitung sendiri.</li><li>Tabel yang sering dipakai bisa disimpan di <b>Data Master › Kapal</b>, lalu terisi dengan satu ketukan.</li></ul>`),
   dsrumus: sec('dsrumus', 'Rumus draft survey', `<ol>
@@ -75,6 +78,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     lalu dibaca batas basahnya.</p>
     <p>Tinggi cairan diubah menjadi volume memakai <b>tabel kalibrasi tangki</b> (tabel tera). Volume itu dikoreksi karena dinding
     tangki memuai saat panas, lalu dikalikan <b>density</b> untuk mendapat berat (MT/KGM).</p>
+    <div class="k3 k3-tangki" style="margin-bottom:12px"><div id="pdTangki">${svgTangki(CONTOH_TANGKI)}</div><p class="k3-ket"><small>Contoh tangki. Geser untuk memutar.</small></p></div>
     <div class="pd-terms">
       <div><b>Simplo, duplo, triplo</b><span>Tiga kali pembacaan tinggi cairan; yang dipakai rata-ratanya.</span></div>
       <div><b>Meja ukur</b><span>Pelat acuan di dekat dasar tangki tempat bandul berhenti. Tingginya dari dasar tangki biasanya tercantum pada dokumen tabel kalibrasi.</span></div>
@@ -185,7 +189,9 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
         <code>V = V1 + (sisa mm ÷ 10) × (V2 − V1)</code></div>
       <div class="pd-box"><b>Fraksi</b><p>Tabel punya lampiran volume per mm (tabel fraksi). Volume = baris cm + nilai fraksi sisa mm:</p>
         <code>V = V(cm) + V fraksi(mm)</code></div>
-    </div>`),
+    </div>
+    <h4 class="pd-sub">Membaca tabel, metode interpolasi</h4>${htmlTabelKalibrasi('interpolasi')}
+    <h4 class="pd-sub">Membaca tabel, metode fraksi</h4>${htmlTabelKalibrasi('fraksi')}`),
 
   contoh: sec('contoh', 'Rumus &amp; contoh perhitungan', `
     <h4 class="pd-sub">Urutan rumus</h4>
@@ -420,6 +426,10 @@ export function titikSampling(h) {
 export function pasangPanduan(root = document) {
   pasangPeraturan(root);
   pasangSimulasi(root);
+  for (const [id, gambar] of [['#pdKapal', (x) => svgKapal3d(CONTOH_SARAT, { lbp: 180, putar: x })], ['#pdTangki', (x) => svgTangki(CONTOH_TANGKI, x)]]) {
+    const el = root.querySelector(id);
+    if (el) pasangPutar(el, (x) => { el.innerHTML = gambar(x); });
+  }
   const inp = root.querySelector('#sampH');
   const out = root.querySelector('#sampOut');
   if (!inp || !out) return;

@@ -60,7 +60,7 @@ export function bukaContohBarang({ tambah = false, onPilih }) {
   sheet({
     title: tambah ? 'Tambah dari Contoh' : 'Pilih Jenis Barang',
     body: `<div class="alert info" style="margin:0 0 10px">${I.info}<span>Ini hanya contoh. Ubah seperlunya, dan sesuaikan bentuk fisiknya dengan barang yang diperiksa.</span></div>
-      <input class="input search" id="cbCari" type="search" aria-label="Cari jenis barang" placeholder="Cari jenis barang…">
+      <input class="input search" id="cbCari" type="search" data-sorot="#cbIsi" aria-label="Cari jenis barang" placeholder="Cari jenis barang…">
       <div id="cbIsi"></div>`,
     foot: `<button class="btn${tambah ? '' : ' ghost'}" data-close>${tambah ? 'Selesai' : 'Tutup'}</button>`,
     onMount: (el, close) => {

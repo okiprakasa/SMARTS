@@ -1,4 +1,4 @@
-// PIN Laporan BA: diminta saat membuat, mengubah, dan menghapus laporan BA (mencetak tidak perlu PIN).
+// PIN: diminta saat membuat, mengubah, dan menghapus laporan BA (mencetak tidak perlu PIN).
 // Yang disimpan hanya sidik PBKDF2 + garam acak, tidak pernah PIN aslinya: { g, h, i: putaran, u: waktu ubah }.
 export const PANJANG_PIN = 6;
 const PUTARAN = 200000;

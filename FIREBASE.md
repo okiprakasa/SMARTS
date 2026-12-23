@@ -129,7 +129,7 @@ Akun Umum boleh daftar dan masuk dengan Google; akun Pegawai tetap email dinas d
 - `users/{uid}/meta/perangkat_{id}`: daftar perangkat (nama browser/OS, waktu login, terakhir dibuka).
 - **Kunci aplikasi** (Setelan): meminta PIN bila aplikasi ditinggalkan 1/5/15 menit. Mengunci tampilan, tidak mengenkripsi
   data di perangkat; tetap pakai kunci layar HP.
-- **Sidik jari / Face ID** (Setelan › PIN Laporan BA, sejak v2.19.0): pengganti PIN di satu perangkat, memakai WebAuthn
+- **Sidik jari / Face ID** (Setelan › PIN, sejak v2.19.0): pengganti PIN di satu perangkat, memakai WebAuthn
   (kunci di chip keamanan HP, `js/biometrik.js`). Tidak ada yang dikirim ke server; dicabut otomatis saat keluar dari akun.
 - **Content-Security-Policy** di `index.html` & `lihat.html` hanya mengizinkan kode aplikasi sendiri dan SDK Firebase; `index.html`
   juga mengizinkan alamat Cloud Functions (`asia-southeast2-sounding-calculator-pwa.cloudfunctions.net`) untuk kode verifikasi.

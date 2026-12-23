@@ -6,7 +6,7 @@
 //
 // Struktur Firestore:  users/{uid}/{store}/{id}  = { j: JSON rekaman | null, u: _ubah, h: true bila dihapus }
 //                      users/{uid}/meta/setelan  = { j: JSON setelan bersama, u: waktu ubah }
-//                      users/{uid}/meta/pin      = { j: JSON sidik PIN Laporan BA (lihat pin.js), u: waktu ubah }
+//                      users/{uid}/meta/pin      = { j: JSON sidik PIN (lihat pin.js), u: waktu ubah }
 //                      users/{uid}/meta/identitas = { j: JSON { id, nama, nip, … } pemilik akun, u } (sekali tulis, lihat identitas.js)
 //                      users/{uid}/meta/persetujuan = { j: JSON { v: versi kebijakan, t: waktu disetujui }, u }
 //                      users/{uid}/meta/sesi     = { u: batas waktu login (detik); sesi yang login sebelumnya harus keluar }

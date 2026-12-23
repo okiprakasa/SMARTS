@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v4.6.1';
+const VERSION = 'v4.6.2';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -113,6 +113,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('message', (e) => {
   if (e.data === 'skipWaiting') self.skipWaiting();
+  if (e.data === 'versi') e.ports[0]?.postMessage(VERSION.slice(1)); // ditanya aplikasi sebelum versi ini dipasang
 });
 
 // Cache-first untuk aset aplikasi; navigasi selalu jatuh ke index.html saat offline.

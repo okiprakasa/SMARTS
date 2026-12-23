@@ -19,12 +19,14 @@ import { fileURLToPath } from 'node:url';
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
   '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.pdf': 'application/pdf', '.mp4': 'video/mp4', '.jpg': 'image/jpeg' };
+let versiPalsu = ''; // diisi = sw.js disajikan sebagai versi ini, seolah ada rilis baru
 const server = http.createServer(async (q, r) => {
   let p = decodeURIComponent(new URL(q.url, 'http://x').pathname);
   if (p.endsWith('/')) p += 'index.html';
   if (p.includes('..')) { r.writeHead(400); r.end(); return; }
   try {
-    const b = await readFile(join(AKAR, p));
+    let b = await readFile(join(AKAR, p));
+    if (versiPalsu && p === '/sw.js') b = Buffer.from(b.toString().replace(/VERSION = 'v[^']+'/, `VERSION = 'v${versiPalsu}'`));
     const jenis = { 'content-type': MIME[extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' };
     const [, a, z] = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || '') || []; // video hanya bisa dilompati bila server melayani potongan
     if (a) {
@@ -464,7 +466,7 @@ await uji('Buat Laporan BA dan cetak PDF', async () => {
   }
   if (process.env.DEBUG_BA) console.log(await pg.evaluate(() => [...document.querySelectorAll('#fLap input, #fLap select, #fLap textarea, button')].map((x) => `${x.id}/${x.name}/${x.type}/${x.required ? 'W' : ''}:${(x.value || x.innerText || '').slice(0, 18)}`).join('\n')));
   await pg.click('#btnLapSimpan');
-  // pertama kali: buat PIN Laporan BA (6 angka, dua kali)
+  // pertama kali: buat PIN (6 angka, dua kali)
   const pin = lembar(pg).locator('input');
   await pin.first().waitFor();
   await pin.nth(0).fill('739154');
@@ -1623,6 +1625,30 @@ await uji('Tetap terbuka saat offline (service worker)', async () => {
   await pg.locator('#tabbar button[data-tab=setelan]').click();
   await pg.getByText('Andi Uji Coba').first().waitFor();
   await ctxUtama.setOffline(false);
+});
+
+await uji('Periksa Pembaruan menyebut nomor versi baru', async () => {
+  const { ctx, pg: p } = await halaman({ tanpaAkun: true });
+  await p.goto(DASAR + '/');
+  await p.evaluate(() => navigator.serviceWorker.ready);
+  await p.reload(); // kunjungan kedua: halaman sudah dikendalikan service worker
+  await p.waitForFunction(() => navigator.serviceWorker.controller);
+  await p.locator('main input[type=checkbox]').check();
+  await p.click('#btnSetuju');
+  await p.locator('[name=nip]').waitFor();
+  await p.evaluate(async () => { const m = await import('/js/app.js'); m.S.setelanTab = 'info'; m.go('setelan'); });
+  await p.locator('#btnCekUpdate').click();
+  await p.getByText('Aplikasi sudah versi terbaru.').waitFor();
+  versiPalsu = '99.1.2';
+  try {
+    await p.locator('#btnCekUpdate').click();
+    await p.locator('#updStatus', { hasText: 'Versi baru 99.1.2 siap dipasang.' }).waitFor({ timeout: 30000 });
+    await p.locator('#toast-root', { hasText: 'Versi baru 99.1.2 tersedia' }).waitFor();
+    pastikan((await p.locator('#btnCekUpdate').innerText()).trim() === 'Pasang Pembaruan', 'tombolnya tidak berubah menjadi Pasang Pembaruan');
+    await foto(p, 'pembaruan');
+  } finally { versiPalsu = ''; }
+  pastikan(!p.galat.length, p.galat.join('; '));
+  await ctx.close();
 });
 
 await ctxUtama.close();

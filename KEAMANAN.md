@@ -20,7 +20,7 @@ Ringkasan apa yang dilindungi, di mana pemeriksaannya dilakukan, dan batasannya.
 | Nomor BA | Nomor hanya naik satu per satu, tercatat penerbitnya, tidak bisa dihapus atau dipakai ulang | `firestore.rules` |
 | Halaman | CSP ketat (skrip hanya dari situs sendiri, SDK Firebase, login Google, & reCAPTCHA), tidak bisa dibingkai situs lain, `referrer` dibatasi | `index.html`, `lihat.html`, `js/awal.js` |
 
-## PIN Laporan BA dan sidik jari
+## PIN dan sidik jari
 
 Keduanya adalah **kunci tambahan di perangkat**, bukan cara masuk akun:
 

@@ -54,7 +54,7 @@
       out.insertAdjacentHTML('beforeend', `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${name}${ok ? '' : ` — dapat <code>${JSON.stringify(got)}</code>, harus <code>${JSON.stringify(exp)}</code>`}</li>`);
     };
 
-    // --- PIN Laporan BA
+    // --- PIN
     {
       const p = await buatPin('482915');
       eq('PIN benar cocok', await cocokPin('482915', p), true);

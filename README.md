@@ -17,8 +17,8 @@ Berjalan 100% offline setelah dibuka sekali, bisa dipasang di Android & iPhone, 
 Semua data tersimpan di perangkat (IndexedDB); gunakan menu **Setelan → Cadangkan** secara berkala.
 
 Bahasa tampilan (Indonesia, English, 中文) dipilih di halaman login atau **Setelan → Tampilan**; dokumen PDF tetap berbahasa Indonesia.
-Ada dua jenis akun: **Pegawai** (email @kemenkeu.go.id, semua fitur) dan **Umum** (email lain, tanpa NIP; hanya Kalkulator, Panduan, dan Latihan; bisa juga masuk dengan Google). Verifikasi dan lupa password memakai kode 6 angka dari email (lihat FIREBASE.md). PIN Laporan BA bisa digantikan **sidik jari / Face ID** per perangkat (Setelan → PIN Laporan BA).
-**Setelan → Info → Periksa Pembaruan** memeriksa dan memasang versi terbaru aplikasi.
+Ada dua jenis akun: **Pegawai** (email @kemenkeu.go.id, semua fitur) dan **Umum** (email lain, tanpa NIP; hanya Kalkulator, Panduan, dan Latihan; bisa juga masuk dengan Google). Verifikasi dan lupa password memakai kode 6 angka dari email (lihat FIREBASE.md). PIN bisa digantikan **sidik jari / Face ID** per perangkat (Setelan → PIN).
+**Setelan → Info → Periksa Pembaruan** memeriksa dan memasang versi terbaru aplikasi, beserta nomor versi barunya.
 
 ## Hosting (wajib HTTPS)
 
@@ -149,7 +149,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Density & keterangan kolom rawan | app.js `calcInput`, `tulisBacaan`; bantuan.js `koreksiDensity` |
 | Keluar akun | app.js `keluarAkun`, `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
 | Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
-| Setelan, Info, Periksa Pembaruan | fitur-setelan.js `renderSetelan`, `htmlProfil`; app.js `pasangCekUpdate`, `daftarSW` |
+| Setelan, Info, Periksa Pembaruan | fitur-setelan.js `renderSetelan`, `htmlProfil`; app.js `pasangCekUpdate`, `versiSW` (nomor versi baru), `daftarSW` |
 | Riwayat Pembaruan, Masukan & Lapor Bug | fitur-info.js `bukaRiwayat`, `bukaMasukan` |
 | PIN, sidik jari (setelannya diingat per akun saat keluar: app.js `ingatKunci`, `pulihkanKunci`), ganti/reset password, Perangkat & Sesi | fitur-akun.js `formPin`, `aturBiometrik`, `formGantiPassword`, `formResetPassword`, `formPerangkat` |
 | Jenis akun Pegawai / Umum | app.js `umum()` (bagian yang disembunyikan), `urutTab`, `KARTU_JENIS`, `cekJenis`; penegaknya `pegawai()` di firestore.rules; sync.js `emailDinas`, `mulai` |

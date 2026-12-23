@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.6.2', tgl: '2026-12-23', poin: [
+    "Periksa Pembaruan kini menyebut nomor versi baru yang siap dipasang. Pemberitahuan versi baru juga menampilkan nomornya.",
+    "Sebutan \"PIN Laporan BA\" diganti menjadi \"PIN\" saja, karena PIN yang sama juga dipakai untuk membuka aplikasi yang terkunci.",
+  ] },
   { v: '4.6.1', tgl: '2026-12-23', poin: [
     "Setelan di laptop: pilihan Akun, Aplikasi, dan Info kini sebaris dengan kotak cari, masing-masing lurus dengan kolom kartu di bawahnya.",
   ] },

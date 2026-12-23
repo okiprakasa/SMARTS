@@ -117,7 +117,7 @@ const TUJUAN = [
   ['Ekspor ke Excel', 'Setelan › Aplikasi', 'unduh xlsx tabel', ['aplikasi', 'btnCsv'], true],
   ['Istilah', 'Panduan', 'kamus arti interpolasi fraksi density muai', () => { S.panduanTab = 'istilah'; go('panduan'); }],
   ['Latihan', 'Panduan', 'kuis soal belajar', () => { S.panduanTab = 'latihan'; go('panduan'); }],
-  ['PIN Laporan BA', 'Setelan › Akun', 'ganti lupa kunci sidik jari', ['akun', 'btnPin'], true],
+  ['PIN', 'Setelan › Akun', 'ganti lupa kunci sidik jari laporan ba', ['akun', 'btnPin'], true],
   ['Ganti password', 'Setelan › Akun', 'sandi kata kunci', ['akun', 'btnGantiPw']],
   ['Perangkat & sesi', 'Setelan › Akun', 'keluar hp lain login', ['akun', 'btnPerangkat']],
   ['Hapus akun', 'Setelan › Akun', 'tutup akun permanen', ['akun', 'btnHapusAkun']],
@@ -201,7 +201,7 @@ export function renderSetelan() {
     </div>` : ''}
 
     <div class="card${kp}">
-      <div class="card-title"><h2>PIN Laporan BA</h2></div>
+      <div class="card-title"><h2>PIN</h2></div>
       <p class="small muted" style="margin:0 0 10px">${S.pinBa ? 'Diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.' : 'Belum dibuat. PIN akan diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'}</p>
       <div class="baris-set">
         ${barisSet('btnPin', 'gembok', S.pinBa ? 'Ganti PIN' : 'Buat PIN')}

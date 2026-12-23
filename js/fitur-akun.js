@@ -35,7 +35,7 @@ export async function aturBiometrik(sw) {
 export function formPin(mode, aksi = '') {
   const email = S.akun?.email;
   return lembarTanya({
-    title: { buat: 'Buat PIN Laporan BA', ganti: 'Ganti PIN', lupa: 'Buat Ulang PIN' }[mode],
+    title: { buat: 'Buat PIN', ganti: 'Ganti PIN', lupa: 'Buat Ulang PIN' }[mode],
     body: `<div id="pbMsg" role="alert"></div>
       ${mode === 'buat' ? `<p class="small muted" style="margin:0 0 12px">${aksi ? `Buat PIN dulu untuk ${esc(aksi)}. ` : ''}PIN ini diminta setiap kali membuat, mengubah, atau menghapus laporan BA, dan berlaku di semua perangkat dengan akun yang sama.</p>` : ''}
       ${mode === 'lupa' ? `<p class="small muted" style="margin:0 0 12px">Masukkan password akun <b>${esc(email)}</b> untuk membuat PIN baru. Butuh internet.</p>` : ''}

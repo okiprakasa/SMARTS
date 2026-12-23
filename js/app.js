@@ -21,7 +21,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.6.1';
+export const APP_VERSION = '4.6.2';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -2722,7 +2722,7 @@ export const pesanLembar = (wadah) => (t, jenis = 'err') => {
   if (t) wadah.scrollIntoView({ block: 'nearest' });
 };
 
-// ------------------------------------------------------------------ PIN Laporan BA
+// ------------------------------------------------------------------ PIN
 // Bukan type="password": agar pengelola password browser tidak menawarkan menyimpan PIN sebagai password akun.
 export const isianPin = (id, label) => `<div class="field"><label for="${id}">${label}</label>
     <input class="input pin-in" id="${id}" type="text" inputmode="numeric" maxlength="${PANJANG_PIN}" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${'•'.repeat(PANJANG_PIN)}"></div>`;
@@ -2978,7 +2978,7 @@ function kunciBilaPerlu() {
   if (lama >= 0 && lama < menit * 60000) return;
   const el = document.createElement('div');
   el.id = 'kunci';
-  el.innerHTML = `<div class="welcome"><img src="icons/logo.svg" alt=""><h2>Aplikasi Terkunci</h2><p>Masukkan PIN Laporan BA untuk melanjutkan.</p></div>
+  el.innerHTML = `<div class="welcome"><img src="icons/logo.svg" alt=""><h2>Aplikasi Terkunci</h2><p>Masukkan PIN untuk melanjutkan.</p></div>
     <form class="card auth grid" id="fKunci" novalidate><div id="kcMsg" role="alert"></div>
       ${S.bio ? `<button type="button" class="btn block" id="kcBio">${I.sidik} Buka dengan ${biometrik.namaCara()}</button>` : ''}${isianPin('kcPin', 'PIN')}
       <button class="btn block" type="submit">Buka</button>
@@ -3477,18 +3477,28 @@ function tungguTerunduh(w) {
     cek();
   });
 }
+/** Nomor versi service worker yang menunggu dipasang, mis. '4.7.0'; '' bila tidak dijawab. */
+function versiSW(w) {
+  return new Promise((res) => {
+    const k = new MessageChannel();
+    k.port1.onmessage = (e) => res(String(e.data || ''));
+    setTimeout(() => res(''), 2000);
+    try { w.postMessage('versi', [k.port2]); } catch { res(''); }
+  });
+}
 /** Tombol "Check Update" di Setelan: tanya server, unduh, lalu tombolnya berubah menjadi "Pasang Pembaruan". */
 export function pasangCekUpdate() {
   const btn = $('#btnCekUpdate');
   const label = $('span', btn);
   const ket = (t) => { $('#updStatus').textContent = t; };
   const tampil = (el) => el.isConnected; // Setelan bisa digambar ulang selagi menunggu
-  const siapPasang = (reg) => {
+  const siapPasang = async (reg) => {
     label.textContent = 'Pasang Pembaruan';
     btn.classList.add('siap');
     btn.disabled = false;
-    ket('Pembaruan siap dipasang. Isian yang belum disimpan tetap ada sebagai draf.');
     btn.onclick = () => { btn.disabled = true; if (reg.waiting) reg.waiting.postMessage('skipWaiting'); else location.reload(); };
+    const v = await versiSW(reg.waiting);
+    if (tampil(btn)) ket(`${v ? `Versi baru ${v}` : 'Pembaruan'} siap dipasang. Isian yang belum disimpan tetap ada sebagai draf.`);
   };
   const cek = async () => {
     const reg = await navigator.serviceWorker?.getRegistration();
@@ -3521,7 +3531,10 @@ export function pasangCekUpdate() {
 function daftarSW() {
   if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
   navigator.serviceWorker.register('./sw.js').then((reg) => {
-    const tawarkan = (w) => toast('Versi baru aplikasi tersedia', '', { label: 'Muat ulang', fn: () => w.postMessage('skipWaiting') });
+    const tawarkan = async (w) => {
+      const v = await versiSW(w);
+      toast(v ? `Versi baru ${v} tersedia` : 'Versi baru aplikasi tersedia', '', { label: 'Muat ulang', fn: () => w.postMessage('skipWaiting') });
+    };
     if (reg.waiting && navigator.serviceWorker.controller) tawarkan(reg.waiting);
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;

@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.6.2': [
+    "Check for Updates now tells you the number of the new version that is ready to install. The new version notice shows the number too.",
+    "\"BA Report PIN\" is now simply called \"PIN\", because the same PIN also unlocks the app.",
+  ],
   '4.6.1': [
     "Settings on laptops: the Account, App, and Info tabs now share a row with the search box, each aligned with the card column below.",
   ],

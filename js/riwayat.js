@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.4.4', tgl: '2026-12-23', poin: [
+    "Kalkulator Sounding di HP: baris pada gambar tangki (bacaan, tinggi meja, V1, V2) lebih tinggi sehingga mudah diketuk.",
+    "Panduan di laptop: Asisten SMARTS menjadi panel tetap di sisi kanan setinggi layar, dan semua pilihan topiknya terlihat.",
+    "Setelan › Akun: Akun & Sinkronisasi kini tepat di bawah profil, dan PIN Laporan BA sesudahnya. Di laptop kedua kolomnya jadi seimbang.",
+  ] },
   { v: '4.4.3', tgl: '2026-12-23', poin: [
     "Data Master di HP: keenam jenis data, termasuk Jenis Barang, sekarang langsung terlihat dalam dua baris. Tidak perlu digeser ke samping lagi.",
   ] },

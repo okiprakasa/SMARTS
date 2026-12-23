@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.4.4': [
+    "Sounding Calculator on phones: the rows in the tank picture (reading, datum height, V1, V2) are taller and easier to tap.",
+    "Guide on laptops: the SMARTS Assistant is now a fixed, full-height panel on the right, with all its topic buttons visible.",
+    "Settings › Account: Account & Sync now sits right below your profile, followed by the BA Report PIN. On laptops the two columns are now balanced.",
+  ],
   '4.4.3': [
     "Master Data on a phone: all six data types, including Type of Goods, are now visible at once in two rows. No need to swipe sideways.",
   ],

@@ -188,18 +188,6 @@ export function renderSetelan() {
     <div class="set-grup${grup === 'akun' ? '' : ' hidden'}" data-grup="akun">
     ${htmlProfil(p, k)}
 
-    <div class="card${kp}">
-      <div class="card-title"><h2>PIN Laporan BA</h2></div>
-      <p class="small muted" style="margin:0 0 10px">${S.pinBa ? 'Diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.' : 'Belum dibuat. PIN akan diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'}</p>
-      <div class="baris-set">
-        ${barisSet('btnPin', 'gembok', S.pinBa ? 'Ganti PIN' : 'Buat PIN')}
-        ${S.pinBa && S.akun?.email ? barisSet('btnLupaPin', 'help', 'Lupa PIN?') : ''}
-        ${S.pinBa && S.bioBisa ? saklar('swBio', 'sidik', `Buka dengan ${biometrik.namaCara()}`, 'Pengganti PIN di perangkat ini. PIN tetap bisa dipakai.', S.bio) : ''}
-        ${sync.aktif() ? `<div class="saklar tegak"><i>${I.jam}</i><span class="sk-isi"><b>Kunci otomatis</b><small>PIN diminta lagi bila aplikasi ditinggalkan selama ini. Berlaku di perangkat ini saja.</small></span>
-        <div class="seg" id="segKunci" role="group" aria-label="Kunci otomatis">${[[0, 'Mati'], [1, '1 mnt'], [5, '5 mnt'], [15, '15 mnt']].map(([v, l]) => `<button data-v="${v}" class="${(st.kunciApp || 0) === v ? 'active' : ''}">${l}</button>`).join('')}</div></div>` : ''}
-      </div>
-    </div>
-
     ${sync.aktif() ? `<div class="card">
       <div class="card-title"><h2>Akun &amp; Sinkronisasi</h2>${S.akun?.email ? '<span id="syncStatus" class="sync-st" role="status"></span>' : ''}</div>
       ${S.akun?.email ? `${profil() && milikAkun(profil()) || umum() ? '' : `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>`}
@@ -211,6 +199,18 @@ export function renderSetelan() {
         </div>`
         : '<p class="small muted" style="margin:0">Belum tersambung ke server. Sinkronisasi berjalan setelah aplikasi dibuka saat online.</p>'}
     </div>` : ''}
+
+    <div class="card${kp}">
+      <div class="card-title"><h2>PIN Laporan BA</h2></div>
+      <p class="small muted" style="margin:0 0 10px">${S.pinBa ? 'Diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.' : 'Belum dibuat. PIN akan diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'}</p>
+      <div class="baris-set">
+        ${barisSet('btnPin', 'gembok', S.pinBa ? 'Ganti PIN' : 'Buat PIN')}
+        ${S.pinBa && S.akun?.email ? barisSet('btnLupaPin', 'help', 'Lupa PIN?') : ''}
+        ${S.pinBa && S.bioBisa ? saklar('swBio', 'sidik', `Buka dengan ${biometrik.namaCara()}`, 'Pengganti PIN di perangkat ini. PIN tetap bisa dipakai.', S.bio) : ''}
+        ${sync.aktif() ? `<div class="saklar tegak"><i>${I.jam}</i><span class="sk-isi"><b>Kunci otomatis</b><small>PIN diminta lagi bila aplikasi ditinggalkan selama ini. Berlaku di perangkat ini saja.</small></span>
+        <div class="seg" id="segKunci" role="group" aria-label="Kunci otomatis">${[[0, 'Mati'], [1, '1 mnt'], [5, '5 mnt'], [15, '15 mnt']].map(([v, l]) => `<button data-v="${v}" class="${(st.kunciApp || 0) === v ? 'active' : ''}">${l}</button>`).join('')}</div></div>` : ''}
+      </div>
+    </div>
 
     ${sync.aktif() && S.akun?.email ? `<button class="btn secondary block" id="btnKeluar">${I.keluar} Keluar dari akun</button>
     <div class="card zona-hapus"><button type="button" class="baris-hapus" id="btnHapusAkun"><i>${I.trash}</i><span><b>Hapus akun</b><small>Akun dan semua datanya hilang permanen</small></span>${I.chevron}</button></div>` : ''}

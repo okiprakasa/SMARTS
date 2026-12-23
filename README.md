@@ -11,7 +11,7 @@ Menghitung barang curah dalam tangki timbun dan langsung menghasilkan:
 - **BA Pengambilan Contoh Barang**, format PER-24/BC/2024 Lampiran angka 3.7
 
 Panduan memuat **Asisten SMARTS**: tanya-jawab berbasis kata kunci (js/asisten.js) yang bekerja offline,
-tanpa layanan AI. Tambah/ubah jawaban di larik `KB` pada berkas itu. Di sebelahnya ada **Istilah** (pop-up bertingkat, isinya di js/isi-istilah.js) dan **Latihan** (js/latihan.js; soal pengetahuan di js/soal.js, hitungan dibuat acak).
+tanpa layanan AI. Tambah/ubah jawaban di larik `KB` pada berkas itu. Di sebelahnya ada **Istilah** (pop-up bertingkat, isinya di js/isi-istilah.js) dan **Latihan** (js/latihan.js; soal pengetahuan di js/soal.js, hitungan dibuat acak; Paket lengkap di js/paket.js dan js/paket-soal.js).
 
 Berjalan 100% offline setelah dibuka sekali, bisa dipasang di Android & iPhone, tanpa server/backend.
 Semua data tersimpan di perangkat (IndexedDB); gunakan menu **Setelan → Cadangkan** secara berkala.
@@ -141,7 +141,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Nomor BA | fitur-ba.js `penomoranBaru`; app.js `nomorBerikut`, `catatNomor`; kode kantor di seed.js |
 | PDF & nama file PDF | reports.js `pdfLaporanHitung` (mencoba 4 tingkat kerapatan sampai muat **satu halaman**), `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi`; NIP/NPWP disamarkan `samarkan` sebelum terbit, sidik tetap dari data lengkap |
-| Panduan / Istilah / Latihan | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (topik dan urutannya di `GRUP`, `bukaBagian` membuka satu bagian), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), latihan-bahasa.js (terjemahan soal, **urutannya sama** dengan `SOAL`), permainan.js (`PERMAINAN`, `mainkan`; tiga bahasa di berkas itu), asisten.js (`KB`, `SINONIM`, `dekat`); gambar alur di panduan.js `ALUR`, `balok`; alur perbaikan `htmlPerbaikan`; simulasi tangki `htmlSimulasi` |
+| Panduan / Istilah / Latihan | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js (topik dan urutannya di `GRUP`, `bukaBagian` membuka satu bagian), isi-istilah.js (`ISTILAH`, `KATEGORI`), istilah.js (tampilan, `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan), soal.js (`SOAL`), latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`), latihan-bahasa.js (terjemahan soal, **urutannya sama** dengan `SOAL`), permainan.js (`PERMAINAN`, `mainkan`; tiga bahasa di berkas itu), **Paket lengkap** (kasus sounding dan draft survey dari awal sampai akhir): soalnya di paket-soal.js (`KASUS_SOUNDING`, `KASUS_DRAFT`, `buatPaket`), tampilan dan penilaiannya di paket.js (`bukaPaket`, `nilaiUjian`), keduanya tiga bahasa di berkas itu, asisten.js (`KB`, `SINONIM`, `dekat`); gambar alur di panduan.js `ALUR`, `balok`; alur perbaikan `htmlPerbaikan`; simulasi tangki `htmlSimulasi` |
 | Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`, `pasangPeraturan` = kotak cari): cek tautan & status sebelum mengubahnya; salinan PDF di `peraturan/` |
 | Pilih kantor, bilah A–Z | app.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
 | Density & keterangan kolom rawan | app.js `calcInput`, `tulisBacaan`; bantuan.js `koreksiDensity` |
@@ -221,6 +221,8 @@ js/abjad.js           daftar per huruf dengan bilah A–Z (istilah, pemilih kant
 js/latihan.js         latihan: campuran, pengetahuan, hitungan
 js/soal.js            bank soal pengetahuan
 js/permainan.js       permainan singkat di Latihan
+js/paket.js           Paket lengkap di Latihan: daftar kasus, mode Belajar dan Ujian, penilaian
+js/paket-soal.js      pembuat soal Paket lengkap; tambah kasus = tambah baris di `KASUS_SOUNDING` / `KASUS_DRAFT`
 js/peraturan.js       peraturan rujukan beserta tautan naskahnya
 js/asisten.js         Asisten SMARTS: tanya-jawab kata kunci
 js/gerak.js           kapsul segmen, geser layar antar menu, tombol Kembali HP

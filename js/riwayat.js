@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.5.0', tgl: '2026-12-23', poin: [
+    "Baru di Panduan › Latihan: Paket lengkap. Ada 11 kasus sounding dan 11 kasus draft survey, masing-masing dikerjakan langkah demi langkah dari awal sampai akhir dengan mengisi jawaban sendiri. Angkanya baru setiap kali dimulai.",
+    "Kasusnya berbeda-beda: tangki tegak, tangki rebah, dan tangki kapal; tabel per cm, fraksi, cincin, dan ullage; air bebas dan minyak bumi; tongkang sampai Panamax; angka draft di luar FP dan AP; LCF dengan acuan dan tanda berbeda; serta konstanta minus.",
+    "Ada dua cara mengerjakan. Belajar memberi petunjuk, dua kali kesempatan, dan pembahasan di setiap bagian. Ujian tanpa petunjuk, dengan waktu berjalan, dan dinilai di akhir. Yang belum selesai bisa dilanjutkan nanti di perangkat yang sama.",
+  ] },
   { v: '4.4.7', tgl: '2026-12-23', poin: [
     "Kebijakan Privasi dan cara menghapus akun sekarang punya halaman web sendiri yang bisa dibuka tanpa masuk akun. Tautannya ada di Setelan › Info, paling bawah.",
   ] },

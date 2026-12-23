@@ -1,0 +1,566 @@
+// Pembuat soal Paket Lengkap (Panduan › Latihan): satu kasus dikerjakan dari awal sampai akhir, isian demi isian.
+// Hanya data dan rumus; tampilannya di paket.js. Angkanya diundi dari benih, jadi benih yang sama selalu memberi soal yang sama.
+// Rumusnya sama dengan Kalkulator (calc.js, draft.js); tests/index.html mencocokkan keduanya.
+// Semua teks ditulis tiga bahasa di sini: [Indonesia, Inggris, Mandarin]. {id|tulisan} = istilah yang bisa diketuk.
+import { fmt, round } from './util.js';
+import { APUNG_UDARA } from './calc.js';
+
+/** Naikkan bila pembuat soal berubah: soal yang tersimpan setengah jalan dari versi lama dibuang. */
+export const VERSI_PAKET = 1;
+const T = (id, en, zh) => [id, en, zh];
+const n0 = (v) => fmt(v, 0);
+const pas = (v, d = 3) => fmt(v, d, true); // tanpa nol di belakang
+const mnus = (v, d = 3) => (v < 0 ? `(${pas(v, d)})` : pas(v, d)); // angka minus di tengah rumus
+
+export function undian(benih) {
+  let a = benih >>> 0;
+  const r = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const antara = (x, y) => x + Math.floor(r() * (y - x + 1));
+  const des = (x, y, d) => round(antara(Math.round(x * 10 ** d), Math.round(y * 10 ** d)) / 10 ** d, d);
+  const pilih = (l) => l[antara(0, l.length - 1)];
+  const kocok = (l) => { const c = [...l]; for (let i = c.length - 1; i > 0; i--) { const j = antara(0, i); [c[i], c[j]] = [c[j], c[i]]; } return c; };
+  return { r, antara, des, pilih, kocok };
+}
+
+// ------------------------------------------------------------------ bagian soal
+/**
+ * Isian angka. f(v) menghitung jawabannya dari jawaban-jawaban sebelumnya (v), sehingga di Ujian jawaban yang memakai angka
+ * keliru dari langkah sebelumnya tetap bisa dikenali. cara(v) = rumus dengan angkanya, untuk pembahasan.
+ * o: tol = selisih yang masih dianggap benar, minta = desimal yang diminta, minus = bisa bernilai minus, diam = tidak ditanyakan, hanya di pembahasan (sembunyi: tidak di pembahasan juga).
+ */
+const angka = (id, l, sat, des, f, cara, o = {}) => ({ jenis: 'angka', id, l, sat, des, tol: des ? 10 ** -des : 0, ...o, f: (v) => round(f(v), des), cara });
+const diam = (x) => ({ ...x, diam: true });
+/** Pilihan: yang pertama benar; urutannya diacak saat dibuat. */
+const pilihan = (u, id, l, pil, sebab) => { const urut = u.kocok(pil.map((_, i) => i)); return { jenis: 'pilih', id, l, pil: urut.map((i) => pil[i]), benar: urut.indexOf(0), sebab }; };
+const urutan = (u, id, l, langkah) => { let acak = u.kocok(langkah.map((_, i) => i)); if (acak.every((x, i) => x === i)) acak = acak.reverse(); return { jenis: 'urut', id, l, langkah, acak }; };
+
+function penyusun() {
+  const tahap = []; const v = {};
+  return { tahap, v, tambah(t) { t.isi = t.isi.filter(Boolean); t.data = (t.data || []).filter(Boolean); for (const f of t.isi) v[f.id] = f.jenis === 'angka' ? f.f(v) : f.jenis === 'pilih' ? f.benar : f.langkah.map((_, i) => i); tahap.push(t); } };
+}
+const tx = (x, b) => (Array.isArray(x) ? x[b] : x);
+/** Kutipan tabel. kolom = [[nama, satuan]], baris = [[teks…]] atau null untuk baris yang dilewati. */
+const tabel = (judul, kolom, baris, ket) => (b) => `<figure class="il"><div class="tabel-geser"><table class="il-tabel"><caption>${judul[b]}</caption><thead><tr>${kolom.map(([n, s]) => `<th>${tx(n, b)}${s ? `<small>${tx(s, b)}</small>` : ''}</th>`).join('')}</tr></thead>
+  <tbody>${baris.map((r) => (r ? `<tr>${r.map((x) => `<td>${x}</td>`).join('')}</tr>` : `<tr class="lewat"><td>⋮</td>${'<td></td>'.repeat(kolom.length - 1)}</tr>`)).join('')}</tbody></table></div>${ket ? `<figcaption>${ket[b]}</figcaption>` : ''}</figure>`;
+
+const persenDokumen = (u, awalan, jml, kunciJml, sat) => { // isian penutup: bandingkan dengan dokumen
+  const dok = round(jml * (1 + (u.r() < 0.5 ? -1 : 1) * u.antara(6, 40) / 10000), 0);
+  const lebih = jml > dok;
+  return { dok, isi: [
+    angka(`${awalan}sel`, T('Selisih dengan dokumen (tanpa minus)', 'Difference from the document (without minus)', '与单证的差额（不带负号）'), sat, sat === 'KGM' ? 0 : 3, (v) => Math.abs(kunciJml(v) - dok), (v) => `| ${pas(kunciJml(v))} − ${n0(dok)} |`, { tol: sat === 'KGM' ? 20 : 3, minta: 0 }),
+    angka(`${awalan}pct`, T('Persen selisih terhadap dokumen', 'Difference as a percentage of the document', '差额占单证数量的百分比'), '%', 2, (v) => (v[`${awalan}sel`] / dok) * 100, (v) => `${pas(v[`${awalan}sel`])} ÷ ${n0(dok)} × 100`, { tol: 0.011 }),
+    pilihan(u, `${awalan}arah`, T('Hasil ukur dibanding dokumen', 'Measured result compared with the document', '测量结果与单证相比'), lebih ? [T('Lebih banyak', 'More', '偏多'), T('Lebih sedikit', 'Less', '偏少')] : [T('Lebih sedikit', 'Less', '偏少'), T('Lebih banyak', 'More', '偏多')],
+      T('Bandingkan jumlah hasil ukur dengan jumlah di dokumen, satuannya harus sama.', 'Compare the measured quantity with the document quantity in the same unit.', '用相同单位比较测量数量与单证数量。')),
+  ] };
+};
+
+// ================================================================== SOUNDING
+const MUAI = 0.0000348;
+/** r15 = density pada 15 °C, koef = turunnya density tiap 1 °C, suhu = rentang suhu cairan. */
+const BARANG = {
+  cpo: { n: T('CPO', 'CPO', '毛棕榈油（CPO）'), r15: 0.914, koef: 0.00068, suhu: [48, 55] },
+  olein: { n: T('RBD palm olein', 'RBD palm olein', '精炼棕榈液油'), r15: 0.918, koef: 0.00068, suhu: [31, 38] },
+  stearin: { n: T('RBD palm stearin', 'RBD palm stearin', '精炼棕榈硬脂'), r15: 0.911, koef: 0.00068, suhu: [58, 65] },
+  pfad: { n: T('PFAD', 'PFAD', '棕榈脂肪酸馏出物（PFAD）'), r15: 0.906, koef: 0.00068, suhu: [58, 66] },
+  cpko: { n: T('CPKO', 'CPKO', '毛棕榈仁油（CPKO）'), r15: 0.923, koef: 0.00068, suhu: [40, 47] },
+  uco: { n: T('Minyak jelantah (UCO)', 'Used cooking oil (UCO)', '废食用油（UCO）'), r15: 0.921, koef: 0.00068, suhu: [31, 36] },
+  gliserin: { n: T('Gliserin', 'Glycerine', '甘油'), r15: 1.262, koef: 0.0006, suhu: [32, 40] },
+  solar: { n: T('Solar', 'Diesel oil', '柴油'), r15: 0.845, koef: 0.0007, suhu: [29, 34] },
+};
+const H = {
+  tinggi: T('Tinggi', 'Level', '液位'), volume: T('Volume', 'Volume', '体积'), kapasitas: T('Kapasitas', 'Capacity', '容量'),
+};
+/** Pilihan tiap kasus: barang, bentuk (tegak, rebah, kapal), ukur (pita, ullage, tabelUllage), metode (interpolasi, fraksi, cincin), density (cairan, lab, 15), arah (keluar, masuk). tabel = [kolom tinggi, satuan, kolom volume, satuan]. */
+export const KASUS_SOUNDING = [
+  { id: 'sdasar', lvl: 1, n: T('Tangki silinder tegak', 'Vertical cylindrical tank', '立式圆筒罐'), k: T('CPO, tabel per cm, interpolasi', 'CPO, table per cm, interpolation', '毛棕榈油，每厘米罐容表，插值'),
+    c: T('CPO di tangki timbun akan dipompa ke kapal untuk diekspor. Ukur tangkinya sebelum dan sesudah dipompa, lalu hitung jumlah barangnya.', 'CPO in a shore tank is about to be pumped to a ship for export. Gauge the tank before and after pumping, then calculate the quantity.', '岸罐中的毛棕榈油即将泵送上船出口。请在泵送前后各检尺一次，然后计算货物数量。'),
+    barang: 'cpo', bentuk: 'tegak', ukur: 'pita', metode: 'interpolasi', density: 'cairan', arah: 'keluar', tabel: [H.tinggi, 'm', H.volume, 'L'] },
+  { id: 'sfraksi', lvl: 1, n: T('Tabel fraksi', 'Fraction table', '小数表'), k: T('Olein, volume per mm, density laboratorium', 'Olein, volume per mm, laboratory density', '棕榈液油，每毫米体积，实验室密度'),
+    c: T('Tabel kalibrasi tangki ini punya lampiran volume per milimeter. Density yang ada berasal dari laboratorium, jadi suhunya berbeda dengan suhu cairan.', 'The calibration table of this tank has an annex with the volume per millimetre. The density comes from the laboratory, so its temperature differs from the liquid temperature.', '本罐的罐容表附有每毫米体积表。密度来自实验室，因此其温度与液体温度不同。'),
+    barang: 'olein', bentuk: 'tegak', ukur: 'pita', metode: 'fraksi', density: 'lab', arah: 'keluar', tabel: [H.tinggi, 'm', H.volume, 'L'] },
+  { id: 'sulang', lvl: 1, n: T('Bacaan harus diulang', 'Readings must be repeated', '读数须重测'), k: T('CPKO masuk ke tangki, bacaan pertama tidak layak', 'CPKO received into the tank, first readings not usable', '毛棕榈仁油入罐，首次读数不可用'),
+    c: T('CPKO dibongkar dari kapal ke tangki timbun. Tangkinya diukur sebelum dan sesudah diisi. Periksa dulu apakah bacaannya layak dipakai.', 'CPKO is discharged from a ship into a shore tank. The tank is gauged before and after filling. First check whether the readings are usable.', '毛棕榈仁油从船上卸入岸罐。装罐前后各检尺一次。请先检查读数是否可用。'),
+    barang: 'cpko', bentuk: 'tegak', ukur: 'pita', metode: 'interpolasi', density: 'lab', arah: 'masuk', ulang: true, tabel: ['Dip', 'cm', H.volume, 'L'] },
+  { id: 'sullage', lvl: 2, n: T('Diukur dari atas (ullage)', 'Measured from the top (ullage)', '从上方测量（空高）'), k: T('PFAD, tabelnya memakai innage dan KL', 'PFAD, table in innage and KL', '棕榈脂肪酸馏出物，罐容表用实高和 KL'),
+    c: T('PFAD di tangki ini diukur ruang kosongnya. Tabel kalibrasinya memakai istilah innage, yaitu tinggi cairan dari dasar tangki, dan volumenya dalam KL.', 'The empty space above the PFAD in this tank is measured. The calibration table uses the term innage, which is the liquid level from the tank bottom, with volumes in KL.', '本罐测量的是棕榈脂肪酸馏出物上方的空高。罐容表使用“innage”（实高，即从罐底起的液位），体积单位为 KL。'),
+    barang: 'pfad', bentuk: 'tegak', ukur: 'ullage', metode: 'interpolasi', density: 'cairan', arah: 'keluar', tabel: ['Innage', 'm', 'Capacity', 'KL'] },
+  { id: 'stabelullage', lvl: 2, n: T('Tabel berisi ullage', 'Table listed by ullage', '按空高编制的罐容表'), k: T('Olein, volumenya makin kecil ke bawah', 'Olein, volumes get smaller downwards', '棕榈液油，体积向下递减'),
+    c: T('Tabel tangki ini langsung memuat ullage, bukan tinggi cairan. Makin besar ullage, makin sedikit isinya, jadi angka volumenya mengecil ke bawah.', 'The table of this tank lists ullage directly instead of the liquid level. The larger the ullage, the smaller the contents, so the volumes decrease downwards.', '本罐的罐容表直接按空高编制，而非液位。空高越大，罐内液体越少，因此体积数字向下递减。'),
+    barang: 'olein', bentuk: 'tegak', ukur: 'tabelUllage', metode: 'interpolasi', density: 'lab', arah: 'keluar', tabel: ['Ullage', 'cm', 'Contents', 'KL'] },
+  { id: 'scincin', lvl: 2, n: T('Fraksi per cincin tangki', 'Fractions per tank course', '按罐圈分的小数表'), k: T('Stearin, pilih kolom cincin yang tepat', 'Stearin, choose the right course column', '棕榈硬脂，选择正确的罐圈列'),
+    c: T('Dinding tangki tersusun dari beberapa cincin pelat (course). Tabel fraksinya berbeda di tiap cincin, jadi pilih kolom sesuai tinggi cairannya.', 'The tank wall is built from several plate rings (courses). The fraction table differs for each course, so choose the column that matches the liquid level.', '罐壁由多圈钢板（course）组成。每圈的小数表不同，因此须按液位选择对应的列。'),
+    barang: 'stearin', bentuk: 'tegak', ukur: 'pita', metode: 'cincin', density: 'cairan', arah: 'keluar', tabel: ['Level', 'cm', 'Volume', 'L'] },
+  { id: 'sair', lvl: 2, n: T('Ada air di dasar tangki', 'Water at the tank bottom', '罐底有游离水'), k: T('Minyak jelantah, dikurangi air bebas', 'Used cooking oil, free water deducted', '废食用油，扣除游离水'),
+    c: T('Pasta air di bandul berubah warna, artinya ada air bebas di dasar tangki. Air itu bukan barang, jadi volumenya harus dikurangkan.', 'The water finding paste on the bob changed colour, so there is free water at the tank bottom. That water is not part of the goods, so its volume must be deducted.', '尺锤上的试水膏变色，说明罐底有游离水。水不属于货物，因此须扣除其体积。'),
+    barang: 'uco', bentuk: 'tegak', ukur: 'pita', metode: 'interpolasi', density: 'lab', arah: 'keluar', air: true, tabel: [H.tinggi, 'mm', H.volume, 'L'] },
+  { id: 'srebah', lvl: 2, n: T('Tangki silinder rebah', 'Horizontal cylindrical tank', '卧式圆筒罐'), k: T('Gliserin, density di atas 1', 'Glycerine, density above 1', '甘油，密度大于 1'),
+    c: T('Tangki kecil ini terbaring. Isi setiap sentimeternya tidak sama: sedikit di dasar, banyak di tengah. Karena itu volumenya selalu diambil dari tabel.', 'This small tank lies on its side. Each centimetre holds a different volume: little at the bottom, much in the middle. That is why the volume is always taken from the table.', '这个小罐是横卧的。每厘米的体积不同：底部少，中部多。因此体积必须从罐容表中读取。'),
+    barang: 'gliserin', bentuk: 'rebah', ukur: 'pita', metode: 'interpolasi', density: 'cairan', arah: 'keluar', tabel: ['Dip', 'cm', 'Contents', 'L'] },
+  { id: 'skapal', lvl: 3, n: T('Tangki kapal dengan trim', 'Ship tank with trim', '有纵倾的船舱'), k: T('Olein, koreksi trim, tabel dalam m³', 'Olein, trim correction, table in m³', '棕榈液油，纵倾修正，表用 m³'),
+    c: T('Olein dimuat ke tangki kapal. Kapal sedang tidak rata, jadi bacaan pipa ukurnya dikoreksi dulu dengan tabel trim. Tangki kapal tidak memakai koreksi muai dinding.', 'Olein is loaded into a ship tank. The ship is not level, so the sounding pipe reading is first corrected with the trim table. Ship tanks have no wall expansion correction.', '棕榈液油装入船舱。船舶不平，因此须先用纵倾表修正测深管读数。船舱不做罐壁膨胀修正。'),
+    barang: 'olein', bentuk: 'kapal', ukur: 'pita', metode: 'interpolasi', density: 'lab', arah: 'masuk', tabel: ['Sounding', 'm', 'Volume', 'm³'] },
+  { id: 'sminyak', lvl: 3, n: T('Minyak bumi: VCF dan BSW', 'Petroleum: VCF and BSW', '石油：VCF 与 BSW'), k: T('Solar masuk ke tangki, massa di udara', 'Diesel received into the tank, mass in air', '柴油入罐，空气中质量'),
+    c: T('Solar impor dibongkar ke tangki timbun. Volumenya diubah ke suhu 15 °C dengan VCF, dikurangi air dan endapan (BSW), lalu beratnya dihitung di udara.', 'Imported diesel is discharged into a shore tank. The volume is converted to 15 °C with the VCF, water and sediment (BSW) are deducted, then the mass in air is calculated.', '进口柴油卸入岸罐。用 VCF 将体积换算到 15 °C，扣除水和沉淀物（BSW），再计算空气中的质量。'),
+    barang: 'solar', bentuk: 'tegak', ukur: 'pita', metode: 'interpolasi', density: '15', arah: 'masuk', tabel: ['Dip', 'mm', 'T.O.V.', 'L'] },
+  { id: 'sdua', lvl: 3, n: T('Barang dari dua tangki', 'Goods from two tanks', '来自两个储罐的货物'), k: T('CPO, hasil dua tangki dijumlahkan', 'CPO, two tanks added together', '毛棕榈油，两罐相加'),
+    c: T('Satu pengiriman CPO diambil dari dua tangki. Anda mengukur tangki pertama, rekan Anda mengukur tangki kedua. Hasil keduanya dijumlahkan.', 'One CPO shipment is taken from two tanks. You gauge the first tank, your colleague gauges the second. The two results are added together.', '一批毛棕榈油取自两个储罐。您测量第一罐，同事测量第二罐，两者结果相加。'),
+    barang: 'cpo', bentuk: 'tegak', ukur: 'pita', metode: 'fraksi', density: 'lab', arah: 'keluar', dua: true, tabel: [H.tinggi, 'cm', H.kapasitas, 'KL'] },
+];
+
+const L = { // nama isian yang dipakai di sounding awal dan akhir
+  rata: T('Tinggi cairan rata-rata', 'Average liquid level', '平均液位'), rataUll: T('Ullage rata-rata', 'Average ullage', '平均空高'),
+  cair: T('Tinggi cairan dari meja ukur', 'Liquid level from the datum plate', '从基准板起的液位'), kt: T('Koreksi trim dari tabel', 'Trim correction from the table', '表中的纵倾修正'),
+  kor: T('Tinggi terkoreksi', 'Corrected height', '修正后高度'), suhu: T('Suhu cairan rata-rata', 'Average liquid temperature', '液体平均温度'), fak: T('Faktor koreksi tangki', 'Tank correction factor', '储罐修正系数'),
+  baris: T('Baris tabel di bawahnya (V1)', 'Table row just below (V1)', '其下方的表行（V1）'), barisUll: T('Baris ullage sebelum bacaan (V1)', 'Ullage row just before the reading (V1)', '读数之前的空高行（V1）'),
+  sisa: T('Sisa milimeter', 'Remaining millimetres', '剩余毫米'), v1: T('Volume V1 di tabel', 'Volume V1 in the table', '表中体积 V1'), v2: T('Volume V2 di baris berikutnya', 'Volume V2 in the next row', '下一行体积 V2'),
+  cin: T('Cincin ke berapa?', 'Which course?', '第几圈？'), vf: T('Volume fraksi untuk sisa mm', 'Fraction volume for the remaining mm', '剩余毫米的小数体积'), vapp: T('V app dalam liter', 'V app in litres', 'V app（升）'),
+  tair: T('Tinggi air terkoreksi', 'Corrected water level', '修正后水位'), vair: T('Volume air bebas', 'Free water volume', '游离水体积'), vnet: T('Volume tanpa air bebas', 'Volume without free water', '扣除游离水后的体积'),
+  vobs: T('V obs', 'V obs', 'V obs'), kl: T('Volume dalam KL', 'Volume in KL', '体积（KL）'), vcf: T('VCF dari tabel', 'VCF from the table', '表中的 VCF'), v15: T('Volume pada 15 °C', 'Volume at 15 °C', '15 °C 体积'),
+  vn: T('Volume bersih 15 °C (tanpa BSW)', 'Net volume at 15 °C (without BSW)', '15 °C 净体积（扣除 BSW）'), rho: T('Density pada suhu cairan', 'Density at the liquid temperature', '液体温度下的密度'), rhoU: T('Density di udara', 'Density in air', '空气中密度'),
+  mt: T('Berat', 'Weight', '重量'), kgm: T('Berat dalam KGM', 'Weight in KGM', '重量（KGM）'),
+};
+const NM = {
+  awal: T('Sounding awal', 'Opening sounding', '期初检尺'), akhir: T('Sounding akhir', 'Closing sounding', '期末检尺'),
+  simplo: ['Simplo', 'Duplo', 'Triplo'], atas: T('Suhu atas / tengah / bawah', 'Temperature top / middle / bottom', '温度 上 / 中 / 下'),
+  meja: T('Tinggi meja ukur', 'Datum plate height', '基准板高度'), acuan: T('Tinggi acuan', 'Reference height', '基准高度'), sk: T('Suhu kalibrasi', 'Calibration temperature', '标定温度'), muai: T('Koefisien muai', 'Expansion coefficient', '膨胀系数'),
+  rho: T('Density cairan', 'Liquid density', '液体密度'), koef: T('Penurunan density tiap 1 °C', 'Density drop per 1 °C', '每升高 1 °C 密度下降'), trim: T('Trim kapal', 'Ship trim', '船舶纵倾'),
+};
+const perCm = (d) => (Math.PI / 4) * d * d * 10; // liter per cm, silinder tegak bergaris tengah d meter
+const OFSET = [[0, 1, -1], [1, 0, -1], [0, 0, 1], [1, 1, 0], [2, 0, 1], [0, -1, 0]]; // tiga bacaan dalam rentang 2 mm
+
+/** VCF produk minyak (rumus di balik tabel ASTM 54B untuk solar): rho dalam kg/m³ pada 15 °C. */
+const vcf54 = (rho, t) => { const a = 186.9696 / (rho * rho) + 0.4862 / rho; const x = a * (t - 15); return round(Math.exp(-x * (1 + 0.8 * x)), 4); };
+
+function buatSounding(k, u) {
+  const p = penyusun(); const B = BARANG[k.barang]; const kapal = k.bentuk === 'kapal'; const tUll = k.ukur === 'tabelUllage'; const minyak = k.density === '15';
+  const [kolT, satT, kolV, satV] = k.tabel; const konv = satV === 'L' ? 1 : 1000; const desV = satV === 'L' ? 0 : satV === 'KL' ? 3 : 1;
+  const tulisT = (cm) => (satT === 'm' ? fmt(cm / 100, 2) : n0(satT === 'mm' ? cm * 10 : cm)); const nilaiT = (cm) => (satT === 'm' ? round(cm / 100, 2) : satT === 'mm' ? cm * 10 : cm);
+  // bentuk tangki → volume (satuan tabel) pada tinggi cm
+  const d = u.antara(13, 26); const isi = perCm(d); const cincin = u.pilih([160, 180, 200]); const luas = u.antara(150, 260);
+  const D = u.antara(26, 32) * 10; const P = u.antara(8, 13); // tangki rebah: garis tengah cm, panjang m
+  const perCin = (c) => isi * (1 + 0.0012 * c); // cincin atas berpelat lebih tipis, jadi sedikit lebih lega
+  const liter = (cm) => {
+    if (kapal) return luas * 10 * cm;
+    if (k.bentuk === 'rebah') { const R = D / 200; const h = Math.min(cm, D) / 100; return 1000 * P * (R * R * Math.acos((R - h) / R) - (R - h) * Math.sqrt(Math.max(0, 2 * R * h - h * h))); }
+    if (k.metode !== 'cincin') return isi * cm;
+    let s = 0; for (let c = 0; c * cincin < cm; c++) s += perCin(c) * Math.min(cincin, cm - c * cincin); return s;
+  };
+  const acuan = u.antara(1420, 1560) * 10; // mm, dari meja ukur (dari dasar tangki pada tabel ullage)
+  const vol = (cm) => round(liter(tUll ? acuan / 10 - cm : cm) / konv, desV);
+  const tinggiCm = k.bentuk === 'rebah' ? [u.antara(Math.round(D * 0.6), Math.round(D * 0.85)), u.antara(Math.round(D * 0.08), Math.round(D * 0.2))] : [u.antara(700, 1200), u.antara(60, 260)];
+  if (k.arah === 'masuk') tinggiCm.reverse();
+  const meja = k.bentuk === 'rebah' ? u.antara(1, 4) * 5 : u.antara(3, 20) * 10; const sk = u.antara(28, 40);
+  const lab = u.pilih([20, 25, 30]); const rhoLab = round(B.r15 + u.antara(-20, 20) / 10000 - B.koef * (lab - 15), 4);
+  const rho15 = 0.845; const bsw = u.des(0.05, 0.4, 2); const trim = u.pilih([1, 1.5, 2]);
+  const cmAir = u.antara(24, 38); // baris tabel tempat batas air bebas
+
+  /** Data satu kali sounding di tinggi cm. */
+  const ukur = (cm) => {
+    const sisa = u.antara(1, 9); const t = cm * 10 + sisa;
+    const kt = kapal ? -u.antara(12, 48) : 0;
+    let rata = kapal ? t - kt : tUll ? acuan - t : t - meja;
+    const o = {};
+    if (k.ukur === 'ullage') rata = acuan - rata;
+    const of = u.pilih(OFSET); const geser = Math.round((of[0] + of[1] + of[2]) / 3);
+    o.tinggi = of.map((x) => rata - geser + x); o.kt = kt;
+    o.cm = tUll ? Math.floor(rata / 10) : cm; // baris yang dibaca di tabel
+    const s = minyak ? u.antara(B.suhu[0] * 2, B.suhu[1] * 2) / 2 : u.des(B.suhu[0], B.suhu[1], 1);
+    o.suhu = minyak ? [round(s + 0.1, 1), s, round(s - 0.1, 1)] : [s, round(s - u.antara(0, 9) / 10, 1), round(s - u.antara(5, 18) / 10, 1)];
+    const sr = (o.suhu[0] + o.suhu[1] + o.suhu[2]) / 3;
+    o.rho = round(B.r15 - B.koef * (sr - 15) + u.antara(-9, 9) / 10000, 4);
+    // baris di sekitar bacaan; urutannya digeser agar letak jawabannya tidak selalu sama
+    const mulai = o.cm - u.antara(1, 2); o.brs = Array.from({ length: 5 }, (_, i) => mulai + i);
+    return o;
+  };
+  const A = ukur(tinggiCm[0]); const Z = ukur(tinggiCm[1]);
+  const peta = (o, cm) => (o.brs.includes(cm) ? vol(cm) : NaN);
+  const fraksiMm = (mm, c = 0) => round(((k.metode === 'cincin' ? perCin(c) : isi) / 10) * mm / konv, desV);
+
+  // ---------------------------------------------------------------- isian; x = 'a' (awal) atau 'b' (akhir)
+  const F = (x, o, bacaan) => {
+    const w = (n) => `${x}_${n}`; const V = (v, n) => v[w(n)];
+    const cmDari = (v) => Math.floor(round(V(v, 'kor') / 10, 6));
+    return {
+      rata: angka(w('rata'), k.ukur === 'pita' ? L.rata : L.rataUll, 'mm', 0, (v) => { const t = bacaan(v); return (t[0] + t[1] + t[2]) / 3; }, (v) => { const t = bacaan(v); return `(${t.map(n0).join(' + ')}) ÷ 3`; }),
+      cair: k.ukur === 'ullage' && angka(w('cair'), L.cair, 'mm', 0, (v) => acuan - V(v, 'rata'), (v) => `${n0(acuan)} − ${n0(V(v, 'rata'))}`),
+      kt: kapal && angka(w('kt'), L.kt, 'mm', 0, () => o.kt, () => `Trim ${fmt(trim, 1)} m →`, { minus: true, dariTabel: true }),
+      kor: tUll ? { ...diam(angka(w('kor'), L.rataUll, 'mm', 0, (v) => V(v, 'rata'), (v) => n0(V(v, 'rata')))), sembunyi: true }
+        : angka(w('kor'), L.kor, 'mm', 0, (v) => (kapal ? V(v, 'rata') + V(v, 'kt') : V(v, k.ukur === 'ullage' ? 'cair' : 'rata') + meja), (v) => (kapal ? `${n0(V(v, 'rata'))} + ${mnus(V(v, 'kt'), 0)}` : `${n0(V(v, k.ukur === 'ullage' ? 'cair' : 'rata'))} + ${meja}`)),
+      suhu: angka(w('suhu'), L.suhu, '°C', 1, () => (o.suhu[0] + o.suhu[1] + o.suhu[2]) / 3, () => `(${o.suhu.map((s) => fmt(s, 1)).join(' + ')}) ÷ 3`, { tol: 0 }),
+      fak: !kapal && angka(w('fak'), L.fak, '', 5, (v) => 1 + (V(v, 'suhu') - sk) * MUAI, (v) => `1 + (${fmt(V(v, 'suhu'), 1)} − ${sk}) × 0,0000348`, { tol: 0.00001 }),
+      baris: angka(w('baris'), tUll ? L.barisUll : L.baris, satT, satT === 'm' ? 2 : 0, (v) => nilaiT(cmDari(v)), (v) => `${n0(V(v, 'kor'))} mm →`, { tol: 0 }),
+      sisa: angka(w('sisa'), L.sisa, 'mm', 0, (v) => V(v, 'kor') - cmDari(v) * 10, (v) => `${n0(V(v, 'kor'))} − ${n0(cmDari(v) * 10)}`),
+      v1: angka(w('v1'), L.v1, satV, desV, (v) => peta(o, cmDari(v)), (v) => `${tulisT(cmDari(v))} ${satT} →`, { tol: 0, dariTabel: true }),
+      v2: k.metode === 'interpolasi' && angka(w('v2'), L.v2, satV, desV, (v) => peta(o, cmDari(v) + 1), (v) => `${tulisT(cmDari(v) + 1)} ${satT} →`, { tol: 0, dariTabel: true }),
+      cin: k.metode === 'cincin' && angka(w('cin'), L.cin, '', 0, (v) => Math.floor(V(v, 'kor') / 10 / cincin) + 1, (v) => `${fmt(V(v, 'kor') / 10, 1)} cm ÷ ${cincin} cm →`),
+      vf: k.metode !== 'interpolasi' && angka(w('vf'), L.vf, satV, desV, (v) => fraksiMm(V(v, 'sisa'), k.metode === 'cincin' ? V(v, 'cin') - 1 : 0), (v) => `${n0(V(v, 'sisa'))} mm →`, { tol: 0, dariTabel: true }),
+      vapp: angka(w('vapp'), L.vapp, 'L', 1, (v) => (k.metode === 'interpolasi' ? V(v, 'v1') + (V(v, 'sisa') / 10) * (V(v, 'v2') - V(v, 'v1')) : V(v, 'v1') + V(v, 'vf')) * konv,
+        (v) => { const s = (n) => fmt(V(v, n), desV); const r = k.metode === 'interpolasi' ? `${s('v1')} + (${n0(V(v, 'sisa'))} ÷ 10) × (${s('v2')} − ${s('v1')})` : `${s('v1')} + ${s('vf')}`; return konv === 1 ? r : `[${r}] × 1.000`; }, { tol: 1, minta: 0 }),
+      vobs: !kapal && angka(w('vobs'), L.vobs, 'L', 3, (v) => V(v, k.air ? 'vnet' : 'vapp') * V(v, 'fak'), (v) => `${pas(V(v, k.air ? 'vnet' : 'vapp'), 1)} × ${fmt(V(v, 'fak'), 5)}`, { tol: 1.2, minta: 0 }),
+      kl: angka(w('kl'), L.kl, 'KL', 3, (v) => V(v, kapal ? 'vapp' : 'vobs') / 1000, (v) => `${pas(V(v, kapal ? 'vapp' : 'vobs'))} ÷ 1.000`, { tol: 0.0015 }),
+      vcf: minyak && angka(w('vcf'), L.vcf, '', 4, (v) => vcf54(rho15 * 1000, V(v, 'suhu')), (v) => `${fmt(V(v, 'suhu'), 1)} °C, ${fmt(rho15, 3)} →`, { tol: 0, dariTabel: true }),
+      v15: minyak && angka(w('v15'), L.v15, 'KL', 3, (v) => V(v, 'kl') * V(v, 'vcf'), (v) => `${fmt(V(v, 'kl'), 3)} × ${fmt(V(v, 'vcf'), 4)}`, { tol: 0.003 }),
+      vn: minyak && angka(w('vn'), L.vn, 'KL', 3, (v) => V(v, 'v15') * (1 - bsw / 100), (v) => `${fmt(V(v, 'v15'), 3)} × (1 − ${pas(bsw, 2)} ÷ 100)`, { tol: 0.003 }),
+      rhoU: minyak && angka(w('rhoU'), L.rhoU, 'MT/KL', 4, () => rho15 - APUNG_UDARA, () => `${fmt(rho15, 3)} − ${pas(APUNG_UDARA, 4)}`, { tol: 0 }),
+      rho: k.density === 'lab' && angka(w('rho'), L.rho, 'MT/KL', 4, (v) => rhoLab - B.koef * (V(v, 'suhu') - lab), (v) => `${fmt(rhoLab, 4)} − ${pas(B.koef, 5)} × (${fmt(V(v, 'suhu'), 1)} − ${lab})`, { tol: 0.0001 }),
+      mt: angka(w('mt'), L.mt, 'MT', 3, (v) => (minyak ? V(v, 'vn') * V(v, 'rhoU') : V(v, 'kl') * (k.density === 'lab' ? V(v, 'rho') : o.rho)), (v) => (minyak ? `${fmt(V(v, 'vn'), 3)} × ${fmt(V(v, 'rhoU'), 4)}` : `${fmt(V(v, 'kl'), 3)} × ${fmt(k.density === 'lab' ? V(v, 'rho') : o.rho, 4)}`), { tol: 0.006 }),
+      kgm: angka(w('kgm'), L.kgm, 'KGM', 0, (v) => V(v, 'mt') * 1000, (v) => `${fmt(V(v, 'mt'), 3)} × 1.000`, { tol: 6 }),
+    };
+  };
+  const gambarTabel = (o, ket) => {
+    const cm = tabel(T('Kutipan tabel kalibrasi', 'Extract of the calibration table', '罐容表摘录'), [[kolT, satT], [kolV, satV]], [null, ...o.brs.map((c) => [tulisT(c), fmt(vol(c), desV)]), null], ket);
+    if (k.metode === 'interpolasi') return cm;
+    const cins = [0, 1, 2, 3].map((c) => c + Math.max(0, Math.min(Math.floor(o.cm / cincin) - (o.cm % 3), Math.ceil(1300 / cincin) - 4))); // empat cincin saja, agar muat di HP; letak yang benar berganti-ganti
+    const fr = k.metode === 'fraksi' ? tabel(T('Tabel fraksi', 'Fraction table', '小数表'), [[T('Sisa', 'Remaining', '剩余'), 'mm'], [kolV, satV]], Array.from({ length: 9 }, (_, i) => [i + 1, fmt(fraksiMm(i + 1), desV)]))
+      : tabel(T(`Tabel fraksi per cincin (course), dalam liter. Tinggi satu cincin ${cincin} cm.`, `Fraction table per course, in litres. Each course is ${cincin} cm high.`, `按罐圈（course）分的小数表，单位升。每圈高 ${cincin} cm。`),
+        [['mm', ''], ...cins.map((c) => [`C${c + 1}`, `${c * cincin}–${(c + 1) * cincin}`])], Array.from({ length: 9 }, (_, i) => [i + 1, ...cins.map((c) => n0(fraksiMm(i + 1, c)))]));
+    return (b) => (k.metode === 'fraksi' ? `<div class="il-dua">${cm(b)}${fr(b)}</div>` : cm(b) + fr(b));
+  };
+  const gambarTrim = (o) => { // koreksi tabel kapal: baris sounding, kolom trim; kolom trim kapal ini berisi koreksinya
+    const baris = [-100, 0, 100].map((g) => [fmt((Math.round((o.tinggi[0]) / 1000) * 1000 + g * 10) / 1000, 2), ...[0.5, 1, 1.5, 2, 2.5].map((t) => (t === trim ? n0(o.kt) : n0(Math.round((o.kt * t) / trim))))]);
+    return tabel(T('Koreksi trim (mm), trim ke buritan', 'Trim correction (mm), trim by the stern', '纵倾修正（mm），尾倾'), [['Sounding', 'm'], ...['0,5 m', '1,0 m', '1,5 m', '2,0 m', '2,5 m'].map((x) => [x, ''])], baris,
+      T('Di soal ini koreksinya sama di semua baris sounding.', 'In this question the correction is the same in every sounding row.', '本题中各测深行的修正值相同。'));
+  };
+  const gambarVcf = (o) => { const s = o.suhu[1]; const mulai = s - 0.5 * u.antara(1, 3);
+    return tabel(T('Kutipan tabel VCF, gaya ASTM 54B', 'Extract of a VCF table, ASTM 54B style', 'VCF 表摘录（ASTM 54B 格式）'), [[T('Suhu', 'Temp.', '温度'), '°C'], ...[0.84, 0.845, 0.85].map((r) => [fmt(r, 3), 'kg/L'])], Array.from({ length: 5 }, (_, i) => { const t = round(mulai + i * 0.5, 1); return [fmt(t, 1), ...[840, 845, 850].map((r) => fmt(vcf54(r, t), 4))]; })); };
+  const dSuhu = (o) => [NM.atas, `${o.suhu.map((s) => fmt(s, 1)).join(' / ')} °C`];
+  const dRho = (o) => (k.density === 'cairan' ? [[NM.rho, `${fmt(o.rho, 4)} MT/KL`]] : k.density === 'lab' ? [[T('Density laboratorium', 'Laboratory density', '实验室密度'), `${fmt(rhoLab, 4)} (${lab} °C)`], [NM.koef, pas(B.koef, 5)]] : [[T('Density 15 °C', 'Density at 15 °C', '15 °C 密度'), `${fmt(rho15, 3)} MT/KL`]]);
+
+  // ---------------------------------------------------------------- tahap 1-9: sounding awal, langkah demi langkah
+  p.tambah({ j: T('Urutan kerja', 'Order of work', '工作顺序'), cerita: k.c, isi: [urutan(u, 'urut', T('Ketuk langkahnya sesuai urutan', 'Tap the steps in order', '按顺序点按步骤'), [
+    T('Siapkan alat dan tabel kalibrasi tangki itu', 'Prepare the tools and the calibration table of that tank', '准备工具和该罐的罐容表'),
+    T('Pastikan pompa mati dan cairan diam', 'Make sure the pump is off and the liquid is still', '确认泵已停且液面静止'),
+    T('Ukur tinggi dan suhu cairan', 'Measure the liquid level and temperature', '测量液位和温度'),
+    T('Baca volume di tabel kalibrasi', 'Read the volume in the calibration table', '在罐容表中读取体积'),
+    T('Kalikan volume dengan density', 'Multiply the volume by the density', '体积乘以密度'),
+    T('Bandingkan sounding awal dan akhir', 'Compare the opening and closing soundings', '比较期初与期末检尺')])],
+  bantu: T('Mulai dari persiapan, lalu pengukuran, lalu hitungan.', 'Start with preparation, then measuring, then calculating.', '先准备，再测量，然后计算。') });
+
+  const ulang = !!k.ulang || (k.ukur === 'pita' && u.r() < 0.2);
+  const a0 = A.tinggi; let coba = a0; // bacaan pertama; bila tidak layak, diganti bacaan ulang
+  if (ulang) { const x = u.antara(5, 9); coba = u.pilih([[a0[0], a0[0] + 1, a0[0] + x], [a0[0], a0[0] + x, a0[0] + 1], [a0[0] + x, a0[0], a0[0] + 2]]); }
+  const layak = pilihan(u, 'a_layak', T('Apa yang dilakukan dengan tiga bacaan ini?', 'What do you do with these three readings?', '如何处理这三次读数？'),
+    ulang ? [T('Ukur ulang', 'Measure again', '重新测量'), T('Langsung dirata-rata', 'Average them straight away', '直接取平均'), T('Pakai yang terbesar', 'Use the largest one', '取最大值')]
+      : [T('Langsung dirata-rata', 'Average them straight away', '直接取平均'), T('Ukur ulang', 'Measure again', '重新测量'), T('Pakai yang terbesar', 'Use the largest one', '取最大值')],
+    T('Selisih tiga bacaan paling banyak 3 mm. Lebih dari itu, ukur ulang ({triplo|simplo, duplo, triplo}).', 'Three readings may differ by 3 mm at most. Beyond that, measure again ({triplo|simplo, duplo, triplo}).', '三次读数最多相差 3 mm，超过则重新测量（{triplo|三次读数}）。'));
+  const pita = k.ukur === 'pita';
+  if (pita) {
+    p.tambah({ j: T('Baca pita ukur', 'Read the sounding tape', '读取量油尺'), pita: coba[2], data: [[NM.simplo[0], `${n0(coba[0])} mm`], [NM.simplo[1], `${n0(coba[1])} mm`]],
+      isi: [angka('a_t3', T('Bacaan ketiga (triplo) pada gambar', 'Third reading (triplo) in the picture', '图中第三次读数（triplo）'), 'mm', 0, () => coba[2], () => `${fmt(Math.floor(coba[2] / 10) / 100, 2)} m + ${coba[2] % 10} mm`, { tol: 1 })],
+      bantu: T('Angka besar adalah meter dan sentimeter, garis kecil 1 mm. Baca di batas atas bagian yang basah, lalu tulis dalam milimeter: 8,43 m lebih 6 mm menjadi 8436.', 'Large figures are metres and centimetres; small ticks are 1 mm. Read at the top edge of the wet part and write it in millimetres: 8,43 m plus 6 mm becomes 8436.', '大数字为米和厘米，小刻度为 1 mm。在湿痕上缘读数，并以毫米书写：8,43 m 加 6 mm 即 8436。') });
+  }
+  const bacaCoba = (v) => (pita ? [coba[0], coba[1], v.a_t3] : coba);
+  p.tambah({ j: T('Periksa bacaan', 'Check the readings', '检查读数'), pakai: pita ? ['a_t3'] : [], data: coba.slice(0, pita ? 2 : 3).map((x, i) => [NM.simplo[i], `${n0(x)} mm`]),
+    isi: [angka('a_beda', T('Selisih terbesar ketiga bacaan', 'Largest difference between the three readings', '三次读数的最大差值'), 'mm', 0, (v) => Math.max(...bacaCoba(v)) - Math.min(...bacaCoba(v)), (v) => `${n0(Math.max(...bacaCoba(v)))} − ${n0(Math.min(...bacaCoba(v)))}`, { tol: 1 }), layak],
+    bantu: T('Kurangkan bacaan terkecil dari yang terbesar. Batasnya 3 mm.', 'Subtract the smallest reading from the largest. The limit is 3 mm.', '用最大读数减去最小读数。限值为 3 mm。') });
+
+  const fa = F('a', A, ulang || !pita ? () => a0 : bacaCoba);
+  p.tambah({ j: T('Tinggi cairan', 'Liquid level', '液位'), pakai: ulang || !pita ? [] : ['a_t3'],
+    data: [...(ulang || !pita ? a0 : coba.slice(0, 2)).map((x, i) => [ulang ? T(`${NM.simplo[i]} (diukur ulang)`, `${NM.simplo[i]} (measured again)`, `${NM.simplo[i]}（重测）`) : NM.simplo[i], `${n0(x)} mm`]),
+      k.ukur === 'ullage' && [NM.acuan, `${n0(acuan)} mm`], !kapal && !tUll && [NM.meja, `${meja} mm`], kapal && [NM.trim, `${fmt(trim, 1)} m`]],
+    gambar: kapal ? gambarTrim(A) : null, isi: [fa.rata, fa.cair, fa.kt, fa.kor],
+    bantu: kapal ? T('Cari kolom sesuai trim kapal. Koreksinya minus, jadi bacaannya berkurang. Ketuk ± untuk mengubah tandanya.', 'Find the column that matches the ship trim. The correction is negative, so the reading gets smaller. Tap ± to change the sign.', '找到与船舶纵倾对应的列。修正值为负，因此读数减小。点按 ± 可更改符号。')
+      : k.ukur === 'ullage' ? T('Ullage adalah ruang kosong. Tinggi cairan = tinggi acuan − ullage, lalu tambahkan tinggi {meja|meja ukur}.', 'Ullage is the empty space. Liquid level = reference height − ullage, then add the {meja|datum plate} height.', '空高是液面上方的空间。液位 = 基准高度 − 空高，然后加上{meja|基准板}高度。')
+        : tUll ? T('Tabelnya memakai ullage, jadi rata-ratanya langsung dipakai. Tidak perlu diubah menjadi tinggi cairan.', 'The table uses ullage, so the average is used directly. There is no need to convert it to a liquid level.', '罐容表按空高编制，因此直接使用平均值，无需换算成液位。')
+          : T('Jumlahkan ketiganya, bagi 3, bulatkan ke 1 mm. Lalu tambahkan tinggi {meja|meja ukur} karena tabel dihitung dari dasar tangki.', 'Add all three, divide by 3 and round to 1 mm. Then add the {meja|datum plate} height because the table is counted from the tank bottom.', '三数相加除以 3，舍入到 1 mm。再加上{meja|基准板}高度，因为罐容表从罐底起算。') });
+  p.tambah({ j: kapal ? T('Suhu cairan', 'Liquid temperature', '液体温度') : T('Suhu dan faktor koreksi', 'Temperature and correction factor', '温度与修正系数'), data: [dSuhu(A), !kapal && [NM.sk, `${sk} °C`], !kapal && [NM.muai, '0,0000348']], isi: [fa.suhu, fa.fak],
+    bantu: kapal ? T('Jumlahkan ketiganya, lalu bagi 3.', 'Add all three, then divide by 3.', '三数相加后除以 3。') : T('Faktor = 1 + (suhu cairan − suhu kalibrasi) × koefisien muai ({faktor|faktor koreksi tangki}).', 'Factor = 1 + (liquid temperature − calibration temperature) × expansion coefficient ({faktor|tank correction factor}).', '系数 = 1 +（液体温度 − 标定温度）× 膨胀系数（{faktor|储罐修正系数}）。') });
+  p.tambah({ j: T('Baca tabel tangki', 'Read the tank table', '查罐容表'), pakai: [tUll ? 'a_rata' : 'a_kor'], gambar: gambarTabel(A), isi: [fa.baris, fa.sisa, fa.v1, fa.v2, fa.cin, fa.vf],
+    bantu: k.metode === 'interpolasi' ? T('Ubah ke satuan tabel, lalu ambil baris yang angkanya tepat sebelum bacaan. Sisanya beberapa milimeter. V2 adalah baris sesudahnya.', 'Convert to the table unit, then take the row just before the reading. A few millimetres remain. V2 is the row after it.', '换算成表中的单位，取读数之前最近的一行，余下几毫米。V2 是其后一行。')
+      : k.metode === 'cincin' ? T('Baca baris cm-nya dulu. Lalu cari cincin yang memuat tinggi itu, dan ambil volume sisa milimeter di kolom cincin tersebut.', 'Read the cm row first. Then find the course that contains that level and take the volume for the remaining millimetres in that column.', '先读取厘米行。再找到包含该液位的罐圈，在该列中取剩余毫米的体积。')
+        : T('Baca baris cm di tabel kalibrasi, lalu baris sisa milimeter di {fraksi|tabel fraksi}.', 'Read the cm row in the calibration table, then the remaining millimetres in the {fraksi|fraction table}.', '先在罐容表中读取厘米行，再在{fraksi|小数表}中读取剩余毫米。') });
+  p.tambah({ j: T('Volume dari tabel (V app)', 'Volume from the table (V app)', '表中体积（V app）'), pakai: ['a_sisa', 'a_v1', k.metode === 'interpolasi' ? 'a_v2' : 'a_vf'], data: [konv > 1 && [T(`Satuan volume di tabel`, 'Volume unit in the table', '表中的体积单位'), `1 ${satV} = 1.000 L`]], isi: [fa.vapp],
+    bantu: k.metode !== 'interpolasi' ? T('V app = volume baris cm + volume fraksi.', 'V app = cm row volume + fraction volume.', 'V app = 厘米行体积 + 小数体积。')
+      : tUll ? T('V app = V1 + (sisa mm ÷ 10) × (V2 − V1). Di tabel ullage V2 lebih kecil, jadi hasilnya berkurang dari V1.', 'V app = V1 + (remaining mm ÷ 10) × (V2 − V1). In an ullage table V2 is smaller, so the result is less than V1.', 'V app = V1 +（剩余 mm ÷ 10）×（V2 − V1）。空高表中 V2 较小，因此结果小于 V1。')
+        : T('V app = V1 + (sisa mm ÷ 10) × (V2 − V1), disebut {interpolasi|interpolasi}.', 'V app = V1 + (remaining mm ÷ 10) × (V2 − V1), called {interpolasi|interpolation}.', 'V app = V1 +（剩余 mm ÷ 10）×（V2 − V1），称为{interpolasi|插值}。') });
+  const airIsi = (x, o) => { // batas air dibaca dengan pasta; tingginya selalu tepat di satu baris cm
+    const mmAir = cmAir * 10 - meja; const w = (n) => `${x}_${n}`;
+    return { data: [[T('Batas warna pasta air', 'Water paste colour line', '试水膏变色线'), `${mmAir} mm`], [NM.meja, `${meja} mm`]], isi: [
+      angka(w('tair'), L.tair, 'mm', 0, () => mmAir + meja, () => `${mmAir} + ${meja}`), angka(w('vair'), L.vair, 'L', 0, () => vol(cmAir), () => `${tulisT(cmAir)} ${satT} →`, { tol: 0, dariTabel: true }),
+      angka(w('vnet'), L.vnet, 'L', 1, (v) => v[w('vapp')] - v[w('vair')], (v) => `${pas(v[w('vapp')], 1)} − ${n0(v[w('vair')])}`, { tol: 1, minta: 0 })],
+    gambar: tabel(T('Kutipan tabel kalibrasi bagian bawah', 'Lower part of the calibration table', '罐容表下部摘录'), [[kolT, satT], [kolV, satV]], [null, ...[-2, -1, 0, 1, 2].map((i) => [tulisT(cmAir + i), n0(vol(cmAir + i))]), null]), o };
+  };
+  if (k.air) { const g = airIsi('a', A); p.tambah({ j: T('Kurangi air bebas', 'Deduct the free water', '扣除游离水'), pakai: ['a_vapp'], data: g.data, gambar: g.gambar, isi: g.isi,
+    bantu: T('Tinggi air juga diukur dari meja ukur, jadi tambahkan tinggi mejanya. Cari volumenya di tabel yang sama, lalu kurangkan dari V app ({pastaair|pasta air}).', 'The water level is also measured from the datum plate, so add the plate height. Find its volume in the same table, then deduct it from V app ({pastaair|water finding paste}).', '水位同样从基准板量起，因此要加上基准板高度。在同一张表中查出体积，再从 V app 中扣除（{pastaair|试水膏}）。') }); }
+  p.tambah({ j: kapal ? T('Volume dalam KL', 'Volume in KL', '体积（KL）') : T('Volume terkoreksi (V obs)', 'Corrected volume (V obs)', '修正后体积（V obs）'), pakai: [k.air ? 'a_vnet' : 'a_vapp', !kapal && 'a_fak'].filter(Boolean), isi: [fa.vobs, fa.kl],
+    bantu: kapal ? T('Tangki kapal tidak memakai faktor koreksi. Cukup ubah liter menjadi KL: bagi 1.000.', 'Ship tanks use no correction factor. Just convert litres to KL: divide by 1.000.', '船舱不使用修正系数。只需将升换算为 KL：除以 1.000。') : T('V obs = V app × faktor koreksi. Untuk KL, bagi 1.000 ({vobs|V obs}).', 'V obs = V app × correction factor. For KL, divide by 1.000 ({vobs|V obs}).', 'V obs = V app × 修正系数。换算为 KL 时除以 1.000（{vobs|V obs}）。') });
+  if (minyak) p.tambah({ j: T('Volume pada 15 °C', 'Volume at 15 °C', '15 °C 体积'), pakai: ['a_kl', 'a_suhu'], data: [...dRho(A), ['BSW', `${pas(bsw, 2)}%`]], gambar: gambarVcf(A), isi: [fa.vcf, fa.v15, fa.vn],
+    bantu: T('Cari VCF di baris suhu cairan dan kolom density 15 °C. Kalikan dengan volume, lalu kurangi persen BSW.', 'Find the VCF in the liquid temperature row and the 15 °C density column. Multiply by the volume, then deduct the BSW percentage.', '在液体温度行与 15 °C 密度列查出 VCF。乘以体积，再扣除 BSW 百分比。') });
+  p.tambah({ j: T('Density dan berat', 'Density and weight', '密度与重量'), pakai: [minyak ? 'a_vn' : 'a_kl', k.density === 'lab' && 'a_suhu'].filter(Boolean), data: [...dRho(A), minyak && [T('Koreksi daya apung udara', 'Air buoyancy correction', '空气浮力修正'), pas(APUNG_UDARA, 4)]], isi: [fa.rhoU, fa.rho, fa.mt, fa.kgm],
+    bantu: minyak ? T('Density di udara = density 15 °C − 0,0011. Berat = volume bersih 15 °C × density di udara ({udara|berat di udara}).', 'Density in air = 15 °C density − 0,0011. Weight = net volume at 15 °C × density in air ({udara|weight in air}).', '空气中密度 = 15 °C 密度 − 0,0011。重量 = 15 °C 净体积 × 空气中密度（{udara|空气中重量}）。')
+      : k.density === 'lab' ? T('Makin panas, density makin kecil: density laboratorium − penurunan × selisih suhu. Berat = KL × density.', 'The hotter, the lower the density: laboratory density − drop × temperature difference. Weight = KL × density.', '温度越高，密度越小：实验室密度 − 下降值 × 温差。重量 = KL × 密度。')
+        : T('Berat = volume (KL) × {density|density} pada suhu cairan. 1 MT = 1.000 KGM.', 'Weight = volume (KL) × {density|density} at the liquid temperature. 1 MT = 1.000 KGM.', '重量 = 体积（KL）× 液体温度下的{density|密度}。1 MT = 1.000 KGM。') });
+
+  // ---------------------------------------------------------------- sounding akhir: langkah yang sama, lebih ringkas
+  const fb = F('b', Z, () => Z.tinggi);
+  p.tambah({ j: T('Sounding akhir: tinggi dan volume', 'Closing sounding: level and volume', '期末检尺：液位与体积'),
+    cerita: k.arah === 'masuk' ? T('Pengisian selesai dan cairan sudah diam. Tangki yang sama diukur lagi.', 'Filling is complete and the liquid is still. The same tank is gauged again.', '装罐完成且液面静止。对同一储罐再次检尺。') : T('Pemompaan selesai dan cairan sudah diam. Tangki yang sama diukur lagi.', 'Pumping is complete and the liquid is still. The same tank is gauged again.', '泵送完成且液面静止。对同一储罐再次检尺。'),
+    data: [[T('Simplo / duplo / triplo', 'Simplo / duplo / triplo', '三次读数'), `${Z.tinggi.map(n0).join(' / ')} mm`], k.ukur === 'ullage' && [NM.acuan, `${n0(acuan)} mm`], !kapal && !tUll && [NM.meja, `${meja} mm`], kapal && [L.kt, `${n0(Z.kt)} mm`]], gambar: gambarTabel(Z),
+    isi: [tUll ? fb.rata : diam(fb.rata), fb.cair && diam(fb.cair), fb.kt && diam(fb.kt), fb.kor, diam(fb.baris), diam(fb.sisa), fb.v1, fb.v2, fb.cin, fb.vf, fb.vapp].filter(Boolean),
+    bantu: T('Urutannya sama dengan sounding awal: rata-rata, tinggi untuk membaca tabel, baris tabel, sisa milimeter, lalu V app.', 'Same order as the opening sounding: average, level for reading the table, table row, remaining millimetres, then V app.', '顺序与期初检尺相同：平均值、查表液位、表行、剩余毫米，然后是 V app。') });
+  if (k.air) { const g = airIsi('b', Z); p.tambah({ j: T('Sounding akhir: air bebas', 'Closing sounding: free water', '期末检尺：游离水'), pakai: ['b_vapp'], data: g.data, gambar: g.gambar, isi: g.isi, bantu: T('Airnya masih ada di dasar tangki, jadi tetap dikurangkan.', 'The water is still at the tank bottom, so it is still deducted.', '水仍在罐底，因此仍须扣除。') }); }
+  p.tambah({ j: T('Sounding akhir: sampai berat', 'Closing sounding: up to the weight', '期末检尺：直到重量'), pakai: [k.air ? 'b_vnet' : 'b_vapp'], data: [dSuhu(Z), !kapal && [NM.sk, `${sk} °C`], !kapal && [NM.muai, '0,0000348'], ...dRho(Z), minyak && ['BSW', `${pas(bsw, 2)}%`]], gambar: minyak ? gambarVcf(Z) : null,
+    isi: [fb.suhu, fb.fak, fb.vobs && diam(fb.vobs), fb.kl, fb.vcf, fb.v15 && diam(fb.v15), fb.vn, fb.rhoU && diam(fb.rhoU), fb.rho, fb.mt],
+    bantu: T('Suhu rata-rata, faktor koreksi (tangki darat), volume KL, density, lalu berat. Suhunya berubah, jadi faktor dan density dihitung lagi.', 'Average temperature, correction factor (shore tanks), volume in KL, density, then weight. The temperature has changed, so the factor and density are calculated again.', '平均温度、修正系数（岸罐）、KL 体积、密度，然后是重量。温度已变，因此须重新计算系数和密度。') });
+
+  // ---------------------------------------------------------------- jumlah barang
+  const masuk = k.arah === 'masuk'; const semula = masuk ? ['b_mt', 'a_mt'] : ['a_mt', 'b_mt'];
+  const c = k.dua && { a: u.des(900, 2600, 3), b: u.des(60, 400, 3) };
+  const jml = angka('jml', T('Jumlah barang', 'Quantity of goods', '货物数量'), 'MT', 3, (v) => v[semula[0]] - v[semula[1]] + (k.dua ? v.c_mt : 0), (v) => `${fmt(v[semula[0]], 3)} − ${fmt(v[semula[1]], 3)}${k.dua ? ` + ${fmt(v.c_mt, 3)}` : ''}`, { tol: 0.012 });
+  const kgm = angka('kgm', T('Jumlah barang dalam KGM', 'Quantity of goods in KGM', '货物数量（KGM）'), 'KGM', 0, (v) => v.jml * 1000, (v) => `${fmt(v.jml, 3)} × 1.000`, { tol: 12 });
+  const am = T('Sounding awal − sounding akhir', 'Opening − closing sounding', '期初检尺 − 期末检尺'); const ma = T('Sounding akhir − sounding awal', 'Closing − opening sounding', '期末检尺 − 期初检尺');
+  p.tambah({ j: T('Jumlah barang', 'Quantity of goods', '货物数量'), pakai: ['a_mt', 'b_mt'], data: k.dua ? [[T('Tangki 2, sounding awal', 'Tank 2, opening sounding', '2 号罐，期初检尺'), `${fmt(c.a, 3)} MT`], [T('Tangki 2, sounding akhir', 'Tank 2, closing sounding', '2 号罐，期末检尺'), `${fmt(c.b, 3)} MT`]] : [],
+    isi: [pilihan(u, 'rumus', T('Rumus yang dipakai', 'Formula to use', '使用的公式'), [masuk ? ma : am, masuk ? am : ma, T('Sounding awal + sounding akhir', 'Opening + closing sounding', '期初检尺 + 期末检尺')],
+      masuk ? T('Barang masuk ke tangki, jadi isi akhirnya lebih banyak.', 'The goods entered the tank, so the closing contents are larger.', '货物入罐，因此期末量更多。') : T('Barang keluar dari tangki, jadi isi awalnya lebih banyak. Lihat {awalakhir|sounding awal dan akhir}.', 'The goods left the tank, so the opening contents are larger. See {awalakhir|opening and closing sounding}.', '货物出罐，因此期初量更多。参见{awalakhir|期初与期末检尺}。')),
+    k.dua && angka('c_mt', T('Barang dari tangki 2', 'Goods from tank 2', '来自 2 号罐的货物'), 'MT', 3, () => c.a - c.b, () => `${fmt(c.a, 3)} − ${fmt(c.b, 3)}`, { tol: 0.001 }), jml, kgm],
+    bantu: T('Kurangkan isi yang lebih sedikit dari isi yang lebih banyak. Jumlah barang tidak pernah minus.', 'Subtract the smaller contents from the larger ones. The quantity of goods is never negative.', '用较多的罐内量减去较少的罐内量。货物数量不会为负。') });
+  const tutup = persenDokumen(u, 'd_', p.v.kgm, (v) => v.kgm, 'KGM');
+  p.tambah({ j: T('Cocokkan dengan dokumen', 'Compare with the document', '与单证核对'), pakai: ['kgm'], data: [[masuk ? T('Jumlah di dokumen (PIB)', 'Quantity in the document (PIB)', '单证数量（PIB）') : T('Jumlah di dokumen (PEB)', 'Quantity in the document (PEB)', '单证数量（PEB）'), `${n0(tutup.dok)} KGM`]], isi: tutup.isi,
+    bantu: T('Persen = selisih ÷ jumlah di dokumen × 100.', 'Percentage = difference ÷ document quantity × 100.', '百分比 = 差额 ÷ 单证数量 × 100。') });
+  return { ...p, uji: { k, A: { ...A, tinggi: a0 }, Z, meja, sk, acuan, rhoLab, lab, koef: B.koef, rho15, bsw, vAir: k.air ? vol(cmAir) : null, konv, cincin } };
+}
+
+// ================================================================== DRAFT SURVEY
+/** L = LBP (m), ct = lebar bidang air (untuk TPC), ls = lightship ÷ LBP², q = quarter mean kosong dan penuh ÷ LBP. */
+const KAPAL = {
+  handy: { n: T('Kapal curah Handysize', 'Handysize bulk carrier', '灵便型散货船'), L: [160, 170], ct: 0.142, ls: 0.235, q: [[0.028, 0.032], [0.052, 0.057]], bb: [450, 900], fw: [120, 260] },
+  supra: { n: T('Kapal curah Supramax', 'Supramax bulk carrier', '超灵便型散货船'), L: [180, 186], ct: 0.142, ls: 0.3, q: [[0.029, 0.033], [0.055, 0.06]], bb: [700, 1500], fw: [150, 320] },
+  panamax: { n: T('Kapal curah Panamax', 'Panamax bulk carrier', '巴拿马型散货船'), L: [214, 219], ct: 0.13, ls: 0.245, q: [[0.028, 0.032], [0.053, 0.058]], bb: [900, 1900], fw: [180, 380] },
+  coaster: { n: T('Kapal general cargo kecil', 'Small general cargo ship', '小型杂货船'), L: [94, 104], ct: 0.135, ls: 0.24, q: [[0.029, 0.034], [0.053, 0.058]], bb: [60, 140], fw: [30, 80] },
+  tongkang: { n: T('Tongkang', 'Barge', '驳船'), L: [84, 90], ct: 0.268, ls: 0, q: [[0.0088, 0.0106], [0.046, 0.05]], datar: true },
+};
+const BIASA = ['Draft', 'Displacement', 'TPC', 'MTC', 'LCF'];
+/** jarak = letak angka draft [haluan, tengah, buritan] dalam meter: plus = haluan di belakang FP, tengah di belakang tengah kapal, buritan di depan AP. lcf: tengah, balik (tanda terbalik), ap (diukur dari AP). kol = nama kolom di tabel kapal. */
+export const KASUS_DRAFT = [
+  { id: 'ddasar', lvl: 1, n: T('Kapal Handysize muat batubara', 'Handysize ship loading coal', '灵便型船装煤'), k: T('Angka draft tepat di FP, tengah, dan AP', 'Draft marks exactly at FP, midship and AP', '水尺标志正好位于 FP、船中和 AP'),
+    c: T('Kapal kosong akan dimuati batubara. Baca draft sebelum dan sesudah muat, lalu hitung berat muatannya. Angka draft kapal ini dicat tepat di titik ukurnya.', 'An empty ship is about to load coal. Read the drafts before and after loading, then calculate the cargo weight. The draft marks of this ship are painted exactly at the measuring points.', '一艘空船即将装煤。请在装货前后读取吃水并计算货重。该船的水尺标志正好位于测量点。'),
+    kapal: 'handy', arah: 'muat', jarak: null, lcf: 'tengah', kol: BIASA, rt: 1.025, air: [1.012, 1.022], trim: [[1.2, 2.2], [0, 0.4]] },
+  { id: 'dtongkang', lvl: 1, n: T('Tongkang di sungai', 'Barge in a river', '内河驳船'), k: T('Air tawar, tanpa ballast dan bahan bakar', 'Fresh water, no ballast or fuel', '淡水，无压载水和燃油'),
+    c: T('Batubara dimuat ke tongkang di dermaga sungai. Airnya tawar, sedangkan tabel tongkang dibuat untuk air laut. Tongkang tidak punya mesin, jadi tidak ada bahan bakar.', 'Coal is loaded onto a barge at a river jetty. The water is fresh, while the barge table is made for sea water. A barge has no engine, so there is no fuel.', '在内河码头向驳船装煤。河水为淡水，而驳船的静水力表按海水编制。驳船没有主机，因此无燃油。'),
+    kapal: 'tongkang', arah: 'muat', jarak: null, lcf: 'tengah', kol: ['Draft', 'Displacement', 'TPC', 'MTC 1 cm', 'LCF'], rt: 1.025, air: [0.997, 1.004], trim: [[0.1, 0.35], [0.02, 0.15]] },
+  { id: 'dletak', lvl: 2, n: T('Supramax, angka draft bergeser', 'Supramax, draft marks offset', '超灵便型船，水尺标志偏移'), k: T('Haluan di belakang FP, buritan di depan AP', 'Bow marks aft of FP, stern marks forward of AP', '船首标志在 FP 之后，船尾标志在 AP 之前'),
+    c: T('Letak ini umum ditemui: angka haluan sedikit di belakang FP dan angka buritan di depan AP. Bacaannya harus dipindahkan dulu ke FP, tengah, dan AP.', 'This is a common layout: the bow marks are slightly aft of FP and the stern marks forward of AP. The readings must first be moved to FP, midship and AP.', '这种布置很常见：船首标志略在 FP 之后，船尾标志在 AP 之前。读数须先换算到 FP、船中和 AP。'),
+    kapal: 'supra', arah: 'muat', jarak: [[0.8, 2.4], [0, 0], [4.5, 8]], lcf: 'tengah', kol: BIASA, rt: 1.025, air: [1.016, 1.023], trim: [[1.4, 2.6], [0, 0.5]] },
+  { id: 'dombak', lvl: 2, n: T('Bongkar pupuk saat berombak', 'Discharging fertilizer in waves', '有浪时卸化肥'), k: T('Bacaan tertinggi dan terendah, survei awal penuh', 'Highest and lowest readings, first survey loaded', '最高与最低读数，首次测量为满载'),
+    c: T('Pupuk impor dibongkar. Survei awal dilakukan saat kapal masih penuh dan survei akhir saat kapal kosong. Air di buritan berombak.', 'Imported fertilizer is discharged. The initial survey is done while the ship is still full and the final survey when it is empty. There are waves at the stern.', '卸载进口化肥。初次测量时船舶满载，终次测量时已卸空。船尾处有波浪。'),
+    kapal: 'handy', arah: 'bongkar', jarak: [[0.6, 1.8], [0, 0], [3.5, 6.5]], lcf: 'tengah', kol: ['Draft', 'Displ. (S.W.)', 'TPC', 'MCTC', 'LCF'], rt: 1.025, air: [1.014, 1.022], trim: [[0.1, 0.5], [1.4, 2.4]], ombak: true },
+  { id: 'dap', lvl: 2, n: T('LCF diukur dari AP', 'LCF measured from AP', 'LCF 从 AP 量起'), k: T('Panamax bongkar gandum, istilah tabel berbeda', 'Panamax discharging wheat, different table terms', '巴拿马型船卸小麦，表中术语不同'),
+    c: T('Buku kapal Panamax ini mengukur LCF dari AP, bukan dari tengah kapal. Istilahnya juga lain: DISPT berarti displacement dan MCTC sama dengan MTC.', 'The book of this Panamax measures LCF from AP, not from midship. Its terms differ too: DISPT means displacement and MCTC is the same as MTC.', '这艘巴拿马型船的资料中 LCF 从 AP 量起，而非船中。术语也不同：DISPT 即排水量，MCTC 等同于 MTC。'),
+    kapal: 'panamax', arah: 'bongkar', jarak: [[1, 2.6], [0, 0], [6, 10]], buku: true, lcf: 'ap', kol: ['DRAFT', 'DISPT', 'TPC', 'MCTC', 'LCF from AP'], rt: 1.025, air: [1.015, 1.024], trim: [[0.1, 0.5], [1.6, 3]] },
+  { id: 'dtanda', lvl: 2, n: T('Tanda LCF terbalik', 'LCF sign reversed', 'LCF 符号相反'), k: T('Plus berarti ke depan, minus ke belakang', 'Plus means forward, minus means aft', '正号表示向前，负号表示向后'),
+    c: T('Di buku kapal ini, LCF plus berarti di depan tengah kapal (F) dan minus di belakangnya (A). Rumus di sini memakai arah sebaliknya, jadi tandanya diubah dulu.', 'In this ship book a positive LCF is forward of midship (F) and a negative one is aft (A). The formula here uses the opposite direction, so change the sign first.', '该船资料中，LCF 为正表示在船中之前（F），为负表示在其后（A）。此处公式方向相反，因此须先改变符号。'),
+    kapal: 'supra', arah: 'muat', jarak: [[0.8, 2], [0, 0], [4, 7]], lcf: 'balik', kol: ['Draft', 'Δ (S.W.)', 'Immersion', 'Moment 1\u00a0cm', 'LCF (+F\u00a0/\u00a0−A)'], rt: 1.025, air: [1.016, 1.023], trim: [[1.3, 2.4], [0, 0.5]] },
+  { id: 'dluar', lvl: 3, n: T('Angka draft di luar FP dan AP', 'Draft marks outside FP and AP', '水尺标志在 FP 与 AP 之外'), k: T('Haluan di depan FP, buritan di belakang AP, tengah bergeser', 'Bow marks forward of FP, stern marks aft of AP, midship offset', '船首标志在 FP 之前，船尾标志在 AP 之后，船中偏移'),
+    c: T('Letak seperti ini jarang, jadi mudah keliru. Jaraknya bertanda minus karena angkanya berada di luar FP dan AP. Baca keterangan di buku kapal dengan teliti.', 'This layout is rare, so mistakes are easy to make. The distances are negative because the marks lie outside FP and AP. Read the ship book carefully.', '这种布置少见，因此容易出错。由于标志位于 FP 与 AP 之外，距离取负号。请仔细阅读船舶资料。'),
+    kapal: 'handy', arah: 'muat', jarak: [[-1.4, -0.4], [0.3, 1.2], [-2.8, -0.8]], buku: true, lcf: 'tengah', kol: BIASA, rt: 1.025, air: [1.012, 1.022], trim: [[1.3, 2.3], [0, 0.4]] },
+  { id: 'dhaluan', lvl: 3, n: T('Haluan lebih dalam', 'Trim by the head', '首倾'), k: T('Kapal kecil, trim minus', 'Small ship, negative trim', '小型船，纵倾为负'),
+    c: T('Kapal kecil ini menukik ke depan: haluannya lebih dalam daripada buritan. Trimnya minus, jadi perhatikan tanda di setiap koreksi.', 'This small ship is deeper at the bow than at the stern. Its trim is negative, so watch the sign in every correction.', '这艘小型船船首吃水大于船尾。纵倾为负，因此每项修正都要注意符号。'),
+    kapal: 'coaster', arah: 'muat', jarak: [[0.4, 1.2], [0, 0], [2, 4]], lcf: 'tengah', kol: ['Draft', 'Displacement', 'TPC', 'MCT 1\u00a0cm', 'LCF'], rt: 1.025, air: [1.012, 1.021], trim: [[-0.75, -0.35], [-0.3, -0.1]] },
+  { id: 'dtawar', lvl: 3, n: T('Tabel kapal untuk air tawar', 'Ship table for fresh water', '按淡水编制的船舶表'), k: T('Density tabel 1,000, dermaga di muara', 'Table density 1,000, jetty at an estuary', '表列密度 1,000，河口码头'),
+    c: T('Tabel hidrostatik kapal ini dihitung untuk air tawar, density 1,000. Dermaganya di muara, airnya payau. Jangan memakai 1,025 hanya karena terbiasa.', 'The hydrostatic table of this ship is calculated for fresh water, density 1,000. The jetty is at an estuary with brackish water. Do not use 1,025 out of habit.', '该船静水力表按淡水（密度 1,000）编制。码头位于河口，水为半咸水。不要习惯性地使用 1,025。'),
+    kapal: 'coaster', arah: 'muat', jarak: [[0.4, 1.2], [0, 0], [2, 4]], lcf: 'tengah', kol: ['Draft', 'Displ. (F.W.)', 'TPC', 'MTC', 'LCF'], rt: 1, air: [1.004, 1.014], trim: [[0.5, 1.1], [0, 0.3]] },
+  { id: 'dkonstanta', lvl: 3, n: T('Konstanta sudah diketahui', 'Constant already known', '常数已知'), k: T('Satu survei saja, muatan dari lightship dan konstanta', 'One survey only, cargo from lightship and constant', '只做一次测量，由空船重量和常数求货重'),
+    c: T('Kapal tiba dalam keadaan penuh dan tidak sempat disurvei saat kosong. Konstantanya diambil dari survei terakhir, jadi muatan dihitung dari satu survei saja.', 'The ship arrived loaded and was never surveyed empty. The constant comes from the last survey, so the cargo is calculated from a single survey.', '船舶满载抵港，未在空船时测量。常数取自上次测量，因此只用一次测量计算货重。'),
+    kapal: 'supra', arah: 'satu', jarak: [[0.8, 2.2], [0, 0], [4, 7.5]], lcf: 'tengah', kol: BIASA, rt: 1.025, air: [1.015, 1.023], trim: [[0.1, 0.6]] },
+  { id: 'dminus', lvl: 3, n: T('Konstanta minus', 'Negative constant', '常数为负'), k: T('Ballast salah catat, harus disounding ulang', 'Ballast recorded wrongly, must be sounded again', '压载水记录有误，须重新测量'),
+    c: T('Setelah survei awal dihitung, konstantanya ternyata minus. Itu tidak mungkin, berarti ada angka yang keliru. Cari sebabnya sebelum kapal dimuati.', 'After the initial survey the constant turns out to be negative. That is impossible, so a figure must be wrong. Find the cause before the ship is loaded.', '初次测量计算后，常数竟为负数。这不可能，说明有数字出错。请在装货前找出原因。'),
+    kapal: 'handy', arah: 'muat', jarak: [[0.6, 1.8], [0, 0], [3.5, 6.5]], lcf: 'tengah', kol: BIASA, rt: 1.025, air: [1.012, 1.022], trim: [[1.2, 2.2], [0, 0.4]], minus: true },
+];
+const POSISI = { haluan: T('Haluan', 'Bow', '船首'), tengah: T('Tengah', 'Middle', '船中'), buritan: T('Buritan', 'Stern', '船尾') };
+const SISI = { Ki: T('kiri', 'port', '左舷'), Ka: T('kanan', 'starboard', '右舷') };
+const D = {
+  H: T('Haluan rata-rata', 'Average bow draft', '船首平均吃水'), Tg: T('Tengah rata-rata', 'Average midship draft', '船中平均吃水'), B: T('Buritan rata-rata', 'Average stern draft', '船尾平均吃水'),
+  lbm: T('Jarak antar angka haluan dan buritan', 'Distance between the bow and stern marks', '船首与船尾标志间距'), tb: T('Trim terbaca (buritan − haluan)', 'Apparent trim (stern − bow)', '观测纵倾（船尾 − 船首）'),
+  h: T('Draft di FP', 'Draft at FP', 'FP 处吃水'), t: T('Draft di tengah kapal', 'Draft at midship', '船中处吃水'), b: T('Draft di AP', 'Draft at AP', 'AP 处吃水'), trim: T('Trim (AP − FP)', 'Trim (AP − FP)', '纵倾（AP − FP）'),
+  fa: T('Rata-rata FP dan AP', 'Mean of FP and AP', 'FP 与 AP 的平均'), mm: T('Rata-rata dari rata-rata (mean of means)', 'Mean of means', '平均之平均（mean of means）'), qm: T('Quarter mean', 'Quarter mean', '加权平均吃水'),
+  frak: T('Letaknya di antara dua baris (0 sampai 1)', 'Position between two rows (0 to 1)', '在两行之间的位置（0 到 1）'), disp: T('Displacement', 'Displacement', '排水量'), tpc: T('TPC', 'TPC', 'TPC'),
+  lcfB: T('LCF seperti di tabel', 'LCF as in the table', '表中的 LCF'), lcf: T('LCF dari tengah kapal (plus = ke belakang)', 'LCF from midship (plus = aft)', 'LCF 距船中（正 = 向后）'),
+  m1: T('MTC pada draft + 50 cm', 'MTC at draft + 50 cm', '吃水 + 50 cm 处的 MTC'), m2: T('MTC pada draft − 50 cm', 'MTC at draft − 50 cm', '吃水 − 50 cm 处的 MTC'), dm: T('Selisih MTC', 'MTC difference', 'MTC 差值'),
+  k1: T('Koreksi trim pertama', 'First trim correction', '第一纵倾修正'), k2: T('Koreksi trim kedua', 'Second trim correction', '第二纵倾修正'), dt: T('Displacement setelah koreksi trim', 'Displacement after trim corrections', '纵倾修正后排水量'),
+  da: T('Displacement setelah koreksi density', 'Displacement after density correction', '密度修正后排水量'), bal: T('Berat air ballast', 'Weight of ballast water', '压载水重量'), kur: T('Jumlah pengurang', 'Total deductions', '扣除合计'),
+  net: T('Displacement bersih', 'Net displacement', '净排水量'), kon: T('Konstanta kapal', "Ship's constant", '船舶常数'),
+};
+/** Angka tabel kapal pada draft s, disisipkan lurus di antara dua baris; NaN bila di luar kutipan. */
+const sisip = (brs, s, k) => { const i = brs.findIndex((x) => x.s >= s - 1e-9); if (i < 1) return i === 0 && Math.abs(brs[0].s - s) < 1e-9 ? brs[0][k] : NaN; const [a, b] = [brs[i - 1], brs[i]]; return a[k] + ((b[k] - a[k]) * (s - a.s)) / (b.s - a.s); };
+
+function buatDraft(k, u) {
+  const p = penyusun(); const K = KAPAL[k.kapal]; const lbp = u.des(K.L[0], K.L[1], 1); const satu = k.arah === 'satu'; const bongkar = k.arah === 'bongkar';
+  const jarak = (k.jarak || [[0, 0], [0, 0], [0, 0]]).map(([a, b]) => u.des(a, b, 2)); const [jH, jT, jB] = jarak;
+  // tabel hidrostatik kapal ini
+  const s0 = 0.022 * lbp; const T0 = k.rt * 0.01 * K.ct * lbp * lbp * (1 + u.antara(-20, 20) / 1000); const uk = 182 / lbp; const lereng = K.datar ? 0.004 : 0.0207;
+  const model = (s) => { const x = s - s0; const lcf = lbp * (K.datar ? -0.004 + 0.0006 * uk * x : -0.022 + 0.0033 * uk * x);
+    return { s: round(s, 2), disp: round(100 * T0 * (s0 * 0.96 + x + (lereng * uk * x * x) / 2), 0), tpc: round(T0 * (1 + lereng * uk * x), 2), mtc: round(T0 * 9.03 * (lbp / 182) * (1 + 0.0218 * uk * x), 1), baca: round(k.lcf === 'ap' ? lbp / 2 - lcf : k.lcf === 'balik' ? -lcf : lcf, 2) }; };
+  const keTengah = (x) => (k.lcf === 'ap' ? lbp / 2 - x : k.lcf === 'balik' ? -x : x);
+  const kutip = (qm) => { const d = Math.floor(round(qm * 10, 6)) / 10; const br = (l) => l.map((x) => model(round(d + x, 2))); return { bawah: br([-0.5, -0.4]), kini: br([-0.1, 0, 0.1, 0.2]), atas: br([0.5, 0.6]) }; };
+
+  /** Bacaan satu survei: dicari yang quarter mean-nya jatuh di antara dua baris tabel, tidak mepet ke salah satunya. */
+  const survei = (i, penuh, diAngka) => {
+    for (;;) {
+      const [q1, q2] = K.q[penuh ? 1 : 0]; const q = lbp * (q1 + (q2 - q1) * u.r()); const trim = u.des(k.trim[i][0], k.trim[i][1], 2); const lengkung = u.antara(K.datar ? -1 : -3, K.datar ? 1 : 3) / 100;
+      const m = trim / lbp; const rata = q - lengkung * 0.75;
+      const [h, t, b] = [rata - trim / 2, rata + lengkung, rata + trim / 2];
+      const o = {};
+      if (diAngka) {
+        const arah = u.pilih([-1, 1]); const miring = u.antara(K.datar ? 1 : 2, K.datar ? 3 : 7); const dua = (x, f) => { const g = (arah * miring * f) / 200; return [round(x - g, 2), round(x + g, 2)]; };
+        [o.haluanKi, o.haluanKa] = dua(h + m * jH, 0.5); [o.tengahKi, o.tengahKa] = dua(t + m * jT, 1); [o.buritanKi, o.buritanKa] = dua(b - m * jB, 0.7);
+      } else Object.assign(o, { h: round(h, 3), t: round(t, 3), b: round(b, 3) });
+      const [H1, T1, B1] = diAngka ? [(o.haluanKi + o.haluanKa) / 2, (o.tengahKi + o.tengahKa) / 2, (o.buritanKi + o.buritanKa) / 2] : [o.h, o.t, o.b];
+      const mm = diAngka ? (B1 - H1) / (lbp - jH - jB) : 0; const qm = (H1 - mm * jH * !!diAngka + B1 + mm * jB * !!diAngka + 6 * (T1 - mm * jT * !!diAngka)) / 8;
+      const f = (qm * 10) % 1;
+      if (f < 0.12 || f > 0.88 || (diAngka && Math.abs(o.haluanKi - Math.round(o.haluanKi * 5) / 5) < 0.015)) continue; // garis air di gambar tidak tepat di tepi angka
+      o.tabel = kutip(qm); o.brs = [...o.tabel.bawah, ...o.tabel.kini, ...o.tabel.atas]; o.rho = u.des(k.air[0], k.air[1], 3); if (o.rho === k.rt) continue;
+      o.penuh = penuh; o.amp = u.antara(5, 13);
+      return o;
+    }
+  };
+  const A = survei(0, bongkar || satu, true); const Z = satu ? null : survei(1, !bongkar, false);
+
+  const pengurang = (o) => [['bal', o.balM && [T('Volume air ballast', 'Ballast water volume', '压载水体积'), `${n0(o.balM)} m³`], o.balM && [T('Density air ballast', 'Ballast water density', '压载水密度'), `${fmt(o.balR, 3)} t/m³`]],
+    ['fw', o.fw && [T('Air tawar', 'Fresh water', '淡水'), `${n0(o.fw)} MT`]], ['bb', o.bb && [T('Bahan bakar', 'Fuel', '燃油'), `${n0(o.bb)} MT`]], ['lain', o.lain && [T('Air di dasar tongkang', 'Bilge water in the barge', '驳船舱底水'), `${n0(o.lain)} MT`]]].flatMap(([, ...x]) => x.filter(Boolean));
+
+  // ---------------------------------------------------------------- isian; x = 'a' atau 'b'
+  const F = (x, o) => {
+    const w = (n) => `${x}_${n}`; const V = (v, n) => v[w(n)]; const g = (z) => (id, f, cara, sat, des, tol, e = {}) => angka(w(id), z[id], sat, des, f, cara, { tol, ...e });
+    const q = g(D); const baca = (kunci) => (v) => (kunci === 'haluanKi' && x === 'a' ? v.a_img : kunci === 'buritanKa' && k.ombak && x === 'a' ? v.a_omb : o[kunci]);
+    const dua = (kode, a, b) => q(kode, (v) => (baca(a)(v) + baca(b)(v)) / 2, (v) => `(${fmt(baca(a)(v), 2)} + ${fmt(baca(b)(v), 2)}) ÷ 2`, 'm', 3, 0.0011);
+    const sel = (n) => (v) => sisip(o.brs, round(V(v, 'qm') + n, 4), 'mtc');
+    const fr = (v) => pas(V(v, 'frak'), 3); const dBaris = (v, kol, n = 0, des = 0) => { const s = round(V(v, 'qm') + n, 4); const i = o.brs.findIndex((r) => r.s >= s - 1e-9); if (i < 1) return '–'; const [a, b] = [o.brs[i - 1][kol], o.brs[i][kol]]; return `${fmt(a, des)} + ${fr(v)} × (${fmt(b, des)} − ${mnus(a, des)})`; };
+    const lurus = !k.jarak || x === 'b'; // draft sudah di FP, tengah, dan AP
+    const hv = (v) => (x === 'b' ? o.h : lurus ? V(v, 'H') : V(v, 'h')); const tv = (v) => (x === 'b' ? o.t : lurus ? V(v, 'Tg') : V(v, 't')); const bv = (v) => (x === 'b' ? o.b : lurus ? V(v, 'B') : V(v, 'b'));
+    const m4 = (v) => pas(v, 4);
+    return {
+      H: dua('H', 'haluanKi', 'haluanKa'), Tg: dua('Tg', 'tengahKi', 'tengahKa'), B: dua('B', 'buritanKi', 'buritanKa'),
+      lbm: q('lbm', () => lbp - jH - jB, () => `${pas(lbp)} − ${mnus(jH)} − ${mnus(jB)}`, 'm', 2, 0.01),
+      tb: q('tb', (v) => V(v, 'B') - V(v, 'H'), (v) => `${m4(V(v, 'B'))} − ${m4(V(v, 'H'))}`, 'm', 3, 0.0011, { minus: true }),
+      h: q('h', (v) => V(v, 'H') - (V(v, 'tb') * jH) / V(v, 'lbm'), (v) => `${m4(V(v, 'H'))} − (${mnus(V(v, 'tb'))} × ${mnus(jH)} ÷ ${pas(V(v, 'lbm'))})`, 'm', 4, 0.0011, { minta: 3 }),
+      t: q('t', (v) => V(v, 'Tg') - (V(v, 'tb') * jT) / V(v, 'lbm'), (v) => `${m4(V(v, 'Tg'))} − (${mnus(V(v, 'tb'))} × ${mnus(jT)} ÷ ${pas(V(v, 'lbm'))})`, 'm', 4, 0.0011, { minta: 3 }),
+      b: q('b', (v) => V(v, 'B') + (V(v, 'tb') * jB) / V(v, 'lbm'), (v) => `${m4(V(v, 'B'))} + (${mnus(V(v, 'tb'))} × ${mnus(jB)} ÷ ${pas(V(v, 'lbm'))})`, 'm', 4, 0.0011, { minta: 3 }),
+      trim: q('trim', (v) => bv(v) - hv(v), (v) => `${m4(bv(v))} − ${m4(hv(v))}`, 'm', 4, 0.0021, { minta: 3, minus: true }),
+      fa: q('fa', (v) => (hv(v) + bv(v)) / 2, (v) => `(${m4(hv(v))} + ${m4(bv(v))}) ÷ 2`, 'm', 4, 0.0011),
+      mm: q('mm', (v) => (V(v, 'fa') + tv(v)) / 2, (v) => `(${m4(V(v, 'fa'))} + ${m4(tv(v))}) ÷ 2`, 'm', 4, 0.0011),
+      qm: q('qm', (v) => (V(v, 'mm') + tv(v)) / 2, (v) => `(${m4(V(v, 'mm'))} + ${m4(tv(v))}) ÷ 2`, 'm', 4, 0.0011),
+      frak: q('frak', (v) => (V(v, 'qm') - Math.floor(round(V(v, 'qm') * 10, 6)) / 10) / 0.1, (v) => { const d = Math.floor(round(V(v, 'qm') * 10, 6)) / 10; return `(${fmt(V(v, 'qm'), 4)} − ${fmt(d, 2)}) ÷ 0,10`; }, '', 3, 0.012),
+      disp: q('disp', (v) => sisip(o.brs, V(v, 'qm'), 'disp'), (v) => dBaris(v, 'disp'), 'MT', 1, 6),
+      tpc: q('tpc', (v) => sisip(o.brs, V(v, 'qm'), 'tpc'), (v) => dBaris(v, 'tpc', 0, 2), 't/cm', 2, 0.02),
+      lcfB: k.lcf !== 'tengah' && q('lcfB', (v) => sisip(o.brs, V(v, 'qm'), 'baca'), (v) => dBaris(v, 'baca', 0, 2), 'm', 3, 0.011, { minta: 2, minus: true }),
+      lcf: q('lcf', (v) => (k.lcf === 'tengah' ? sisip(o.brs, V(v, 'qm'), 'baca') : keTengah(V(v, 'lcfB'))), (v) => (k.lcf === 'tengah' ? dBaris(v, 'baca', 0, 2) : k.lcf === 'ap' ? `${pas(lbp)} ÷ 2 − ${pas(V(v, 'lcfB'))}` : `−1 × ${mnus(V(v, 'lcfB'))}`), 'm', 3, 0.011, { minta: 2, minus: true }),
+      m1: q('m1', sel(0.5), (v) => dBaris(v, 'mtc', 0.5, 1), 't·m/cm', 2, 0.11, { minta: 1 }), m2: q('m2', sel(-0.5), (v) => dBaris(v, 'mtc', -0.5, 1), 't·m/cm', 2, 0.11, { minta: 1 }),
+      dm: q('dm', (v) => V(v, 'm1') - V(v, 'm2'), (v) => `${pas(V(v, 'm1'))} − ${pas(V(v, 'm2'))}`, 't·m/cm', 2, 0.16, { minta: 1 }),
+      k1: angka(w('k1'), D.k1, 'MT', 3, (v) => (V(v, 'trim') * V(v, 'lcf') * V(v, 'tpc') * 100) / lbp, (v) => `${mnus(V(v, 'trim'), 4)} × ${mnus(V(v, 'lcf'))} × ${pas(V(v, 'tpc'))} × 100 ÷ ${pas(lbp)}`, { tol: 1, minta: 1, minus: true }),
+      k2: angka(w('k2'), D.k2, 'MT', 3, (v) => (V(v, 'trim') ** 2 * 50 * V(v, 'dm')) / lbp, (v) => `${mnus(V(v, 'trim'), 4)}² × 50 × ${pas(V(v, 'dm'))} ÷ ${pas(lbp)}`, { tol: 0.3, minta: 1, minus: true }),
+      dt: angka(w('dt'), D.dt, 'MT', 3, (v) => V(v, 'disp') + V(v, 'k1') + V(v, 'k2'), (v) => `${pas(V(v, 'disp'))} + ${mnus(V(v, 'k1'))} + ${pas(V(v, 'k2'))}`, { tol: 1, minta: 1 }),
+      da: angka(w('da'), D.da, 'MT', 3, (v) => (V(v, 'dt') * o.rho) / k.rt, (v) => `${pas(V(v, 'dt'))} × ${fmt(o.rho, 3)} ÷ ${fmt(k.rt, 3)}`, { tol: 1, minta: 1 }),
+      bal: o.balM && angka(w('bal'), D.bal, 'MT', 3, () => o.balM * o.balR, () => `${n0(o.balM)} × ${fmt(o.balR, 3)}`, { tol: 0.6, minta: 1 }),
+      kur: angka(w('kur'), D.kur, 'MT', 3, (v) => (o.balM ? V(v, 'bal') : 0) + (o.fw || 0) + (o.bb || 0) + (o.lain || 0), (v) => [o.balM && pas(V(v, 'bal')), o.fw && n0(o.fw), o.bb && n0(o.bb), o.lain && n0(o.lain)].filter(Boolean).join(' + '), { tol: 0.6, minta: 1 }),
+      net: angka(w('net'), D.net, 'MT', 3, (v) => V(v, 'da') - V(v, 'kur'), (v) => `${pas(V(v, 'da'))} − ${pas(V(v, 'kur'))}`, { tol: 1.5, minta: 1 }),
+    };
+  };
+  const fa = F('a', A); const gambarHidro = (o) => { const br = (x) => [fmt(x.s, 2), n0(x.disp), fmt(x.tpc, 2), fmt(x.mtc, 1), fmt(x.baca, 2)]; const s = ['m', 't', 't/cm', 't·m/cm', 'm'];
+    return tabel(T(`Kutipan tabel hidrostatik kapal, density ${fmt(k.rt, 3)}`, `Extract of the ship hydrostatic table, density ${fmt(k.rt, 3)}`, `船舶静水力表摘录，密度 ${fmt(k.rt, 3)}`), k.kol.map((n, i) => [n, s[i]]), [...o.tabel.bawah.map(br), null, ...o.tabel.kini.map(br), null, ...o.tabel.atas.map(br)],
+      k.lcf === 'ap' ? T('LCF diukur dari AP ke arah depan.', 'LCF is measured forward from AP.', 'LCF 从 AP 向前量起。') : k.lcf === 'balik' ? T('LCF: plus (F) di depan tengah kapal, minus (A) di belakangnya.', 'LCF: plus (F) forward of midship, minus (A) aft of it.', 'LCF：正（F）在船中之前，负（A）在其后。')
+        : T('LCF diukur dari tengah kapal: minus di depan, plus di belakang.', 'LCF is measured from midship: minus forward, plus aft.', 'LCF 从船中量起：负在前，正在后。')); };
+  const dDraft = (o, tanpa = []) => ['haluan', 'tengah', 'buritan'].flatMap((x) => ['Ki', 'Ka'].filter((s) => !tanpa.includes(x + s)).map((s) => [T(...[0, 1, 2].map((i) => `${POSISI[x][i]} ${SISI[s][i]}`)), `${fmt(o[x + s], 2)} m`]));
+  const rhoData = (o) => [[T('Density air di samping kapal', 'Water density alongside', '船旁水密度'), `${fmt(o.rho, 3)} t/m³`], [T('Density tabel kapal', 'Table density', '表列密度'), `${fmt(k.rt, 3)} t/m³`]];
+  const dKapal = [T('LBP', 'LBP', 'LBP'), `${pas(lbp)} m`];
+
+  // ---------------------------------------------------------------- tahap survei pertama, langkah demi langkah
+  p.tambah({ j: T('Urutan kerja', 'Order of work', '工作顺序'), cerita: k.c, data: [[T('Jenis kapal', 'Ship type', '船型'), K.n], dKapal], isi: [urutan(u, 'urut', T('Ketuk langkahnya sesuai urutan', 'Tap the steps in order', '按顺序点按步骤'), [
+    T('Hentikan muat, bongkar, dan pompa ballast', 'Stop loading, discharging and ballast pumps', '停止装卸和压载泵'), T('Baca draft di enam titik', 'Read the draft at six points', '在六处读取吃水'), T('Hitung quarter mean', 'Calculate the quarter mean', '计算加权平均吃水'),
+    T('Baca tabel hidrostatik', 'Read the hydrostatic table', '查静水力表'), T('Koreksi trim', 'Correct for trim', '纵倾修正'), T('Koreksi density air', 'Correct for water density', '水密度修正'), T('Kurangi ballast, air tawar, dan bahan bakar', 'Deduct ballast, fresh water and fuel', '扣除压载水、淡水和燃油')])],
+  bantu: T('Dari bacaan di lambung, ke tabel kapal, lalu koreksi, dan terakhir pengurang ({draftsurvey|draft survey}).', 'From the hull readings to the ship table, then the corrections, and finally the deductions ({draftsurvey|draft survey}).', '从船体读数到船舶表，再到修正，最后是扣除项（{draftsurvey|水尺计重}）。') });
+  p.tambah({ j: T('Baca angka draft', 'Read the draft marks', '读取水尺标志'), draft: round(A.haluanKi * 100, 0), data: k.ombak ? [[T('Buritan kanan, rata-rata air tertinggi', 'Stern starboard, average highest water', '船尾右舷，最高水位平均'), `${fmt(A.buritanKa + A.amp / 100, 2)} m`], [T('Buritan kanan, rata-rata air terendah', 'Stern starboard, average lowest water', '船尾右舷，最低水位平均'), `${fmt(A.buritanKa - A.amp / 100, 2)} m`]] : [],
+    isi: [angka('a_img', T('Draft haluan kiri pada gambar', 'Bow port draft in the picture', '图中船首左舷吃水'), 'm', 2, () => A.haluanKi, () => { const d = Math.floor(round(A.haluanKi * 5, 6)) / 5; return `${fmt(d, 2)} + ${n0((A.haluanKi - d) * 100)} cm`; }, { tol: 0.02 }),
+      k.ombak && angka('a_omb', T('Draft buritan kanan (tengahnya)', 'Stern starboard draft (midpoint)', '船尾右舷吃水（取中值）'), 'm', 2, () => A.buritanKa, () => `(${fmt(A.buritanKa + A.amp / 100, 2)} + ${fmt(A.buritanKa - A.amp / 100, 2)}) ÷ 2`, { tol: 0.005 })],
+    bantu: T('Tepi bawah angka menunjukkan nilainya, dan tinggi satu angka 10 cm. Lihat sampai mana air menutup angkanya. Bila berombak, ambil tengah antara air tertinggi dan terendah.', 'The bottom edge of a figure marks its value, and each figure is 10 cm high. See how far the water covers the figure. In waves, take the midpoint between the highest and lowest water.', '数字下缘表示其数值，每个数字高 10 cm。看水面淹没到数字的哪一处。有浪时取最高与最低水位的中间值。') });
+  const kosongkan = ['haluanKi', k.ombak && 'buritanKa'].filter(Boolean);
+  p.tambah({ j: T('Rata-rata kiri dan kanan', 'Average of port and starboard', '左右舷平均'), pakai: ['a_img', k.ombak && 'a_omb'].filter(Boolean), data: dDraft(A, kosongkan), isi: [fa.H, fa.Tg, fa.B],
+    bantu: T('Di setiap posisi: (kiri + kanan) ÷ 2.', 'At each position: (port + starboard) ÷ 2.', '每个位置：（左舷 + 右舷）÷ 2。') });
+  if (k.jarak) {
+    const letak = (n, plus, minus) => (k.buku ? `${fmt(Math.abs(n), 2).replace(',', '.')} m ${n >= 0 ? plus[1] : minus[1]}` : T(...[0, 1, 2].map((i) => `${fmt(Math.abs(n), 2)} m ${(n >= 0 ? plus : minus)[0][i]}`)));
+    const tepat = T('Tepat di tengah kapal', 'Exactly at midship', '正好在船中');
+    p.tambah({ j: T('Pindahkan ke FP, tengah, dan AP', 'Move to FP, midship and AP', '换算到 FP、船中和 AP'), pakai: ['a_H', 'a_Tg', 'a_B'], jarak, data: [dKapal,
+      [T('Angka haluan', 'Bow marks', '船首标志'), letak(jH, [T('di belakang FP', 'aft of FP', '在 FP 之后'), 'aft of FP'], [T('di depan FP', 'forward of FP', '在 FP 之前'), 'fwd of FP'])],
+      [T('Angka tengah', 'Midship marks', '船中标志'), jT ? letak(jT, [T('di belakang tengah kapal', 'aft of midship', '在船中之后'), 'aft of midship'], [T('di depan tengah kapal', 'forward of midship', '在船中之前'), 'fwd of midship']) : tepat],
+      [T('Angka buritan', 'Stern marks', '船尾标志'), letak(jB, [T('di depan AP', 'forward of AP', '在 AP 之前'), 'fwd of AP'], [T('di belakang AP', 'aft of AP', '在 AP 之后'), 'aft of AP'])]],
+    isi: [fa.lbm, fa.tb, fa.h, jT ? fa.t : diam(fa.t), fa.b],
+    bantu: T('Tanda jarak: plus bila angka haluan di belakang FP, angka tengah di belakang tengah kapal, atau angka buritan di depan AP; selain itu minus. Jarak antar angka = LBP − jarak haluan − jarak buritan. Draft FP = haluan − trim terbaca × jarak haluan ÷ jarak antar angka. Draft tengah caranya sama. Draft AP ditambah, bukan dikurangi.',
+      'Sign of the distances: plus when the bow marks are aft of FP, the midship marks aft of midship, or the stern marks forward of AP; otherwise minus. Distance between marks = LBP − bow distance − stern distance. Draft at FP = bow − apparent trim × bow distance ÷ distance between marks. Midship works the same way. For AP, add instead of subtract.',
+      '距离的符号：船首标志在 FP 之后、船中标志在船中之后、船尾标志在 AP 之前时取正，否则取负。标志间距 = LBP − 船首距离 − 船尾距离。FP 吃水 = 船首 − 观测纵倾 × 船首距离 ÷ 标志间距。船中算法相同。AP 则为加，不是减。') });
+  }
+  const [ih, it, ib] = k.jarak ? ['a_h', 'a_t', 'a_b'] : ['a_H', 'a_Tg', 'a_B'];
+  const buritanDalam = T('Buritan (belakang)', 'Stern (rear)', '船尾（后）'); const haluanDalam = T('Haluan (depan)', 'Bow (front)', '船首（前）'); const arahTrim = p.v[ib] > p.v[ih];
+  p.tambah({ j: T('Trim', 'Trim', '纵倾'), pakai: [ih, ib], isi: [fa.trim, pilihan(u, 'a_dalam', T('Bagian mana yang lebih dalam?', 'Which end is deeper?', '哪一端更深？'), arahTrim ? [buritanDalam, haluanDalam] : [haluanDalam, buritanDalam],
+    T('{trim|Trim} plus berarti buritan lebih dalam, minus berarti haluan lebih dalam.', 'Positive {trim|trim} means the stern is deeper, negative means the bow is deeper.', '{trim|纵倾}为正表示船尾更深，为负表示船首更深。'))],
+  bantu: T('Trim = draft di AP − draft di FP. Bila haluan lebih dalam, hasilnya minus. Ketuk ± untuk mengubah tandanya.', 'Trim = draft at AP − draft at FP. When the bow is deeper the result is negative. Tap ± to change the sign.', '纵倾 = AP 吃水 − FP 吃水。船首更深时结果为负。点按 ± 可更改符号。') });
+  p.tambah({ j: T('Quarter mean', 'Quarter mean', '加权平均吃水'), pakai: [ih, it, ib], isi: [fa.fa, fa.mm, fa.qm],
+    bantu: T('Rata-ratakan FP dan AP. Rata-ratakan lagi dengan draft tengah. Sekali lagi dengan draft tengah. Sama dengan (FP + AP + 6 × tengah) ÷ 8.', 'Average FP and AP. Average that with the midship draft. Then once more with the midship draft. This equals (FP + AP + 6 × midship) ÷ 8.', '先求 FP 与 AP 的平均，再与船中吃水平均，然后再与船中吃水平均一次。等于（FP + AP + 6 × 船中）÷ 8。') });
+  const catatLcf = k.lcf === 'ap' ? T(' LCF dari tengah kapal = LBP ÷ 2 − LCF dari AP.', ' LCF from midship = LBP ÷ 2 − LCF from AP.', ' LCF 距船中 = LBP ÷ 2 − LCF 距 AP。') : k.lcf === 'balik' ? T(' Lalu balik tanda LCF-nya: minus menjadi plus, plus menjadi minus.', ' Then reverse the LCF sign: minus becomes plus, plus becomes minus.', ' 然后将 LCF 的符号反过来：负变正，正变负。') : T('', '', '');
+  const bantuTabel = T(...[T('Cari dua baris yang mengapit quarter mean. Letak = (quarter mean − baris atasnya) ÷ jarak antarbaris 0,10. Angka = baris pertama + letak × (baris kedua − baris pertama).', 'Find the two rows on either side of the quarter mean. Position = (quarter mean − upper row) ÷ row spacing 0,10. Value = first row + position × (second row − first row).', '找到夹住加权平均吃水的两行。位置 =（加权平均吃水 − 前一行）÷ 行距 0,10。数值 = 第一行 + 位置 ×（第二行 − 第一行）。')].flat().map((x, i) => x + catatLcf[i]));
+  p.tambah({ j: T('Tabel hidrostatik', 'Hydrostatic table', '静水力表'), pakai: ['a_qm'], data: k.lcf === 'ap' ? [dKapal] : [], gambar: gambarHidro(A), isi: [fa.frak, fa.disp, fa.tpc, fa.lcfB, fa.lcf], bantu: bantuTabel });
+  p.tambah({ j: T('Selisih MTC', 'MTC difference', 'MTC 差值'), pakai: ['a_qm', 'a_frak'], gambar: gambarHidro(A), isi: [fa.m1, fa.m2, fa.dm],
+    bantu: T('Tambah dan kurangi quarter mean dengan 0,50 m, lalu baca {0} di kedua draft itu. Letaknya di antara dua baris sama dengan sebelumnya.', 'Add 0,50 m to and subtract it from the quarter mean, then read {0} at both drafts. The position between the rows is the same as before.', '将加权平均吃水加减 0,50 m，在两处吃水读取 {0}。在两行之间的位置与之前相同。').map((x) => x.replace('{0}', k.kol[3])) });
+  p.tambah({ j: T('Koreksi trim', 'Trim corrections', '纵倾修正'), pakai: ['a_trim', 'a_disp', 'a_tpc', 'a_lcf', 'a_dm'], data: [dKapal], isi: [fa.k1, fa.k2, fa.dt],
+    bantu: T('Pertama = trim × LCF × TPC × 100 ÷ LBP, tandanya mengikuti trim dan LCF. Kedua = trim² × 50 × selisih MTC ÷ LBP, selalu plus. Keduanya ditambahkan ke displacement.', 'First = trim × LCF × TPC × 100 ÷ LBP, its sign follows trim and LCF. Second = trim² × 50 × MTC difference ÷ LBP, always positive. Add both to the displacement.', '第一 = 纵倾 × LCF × TPC × 100 ÷ LBP，符号随纵倾和 LCF。第二 = 纵倾² × 50 × MTC 差值 ÷ LBP，始终为正。两者都加到排水量上。') });
+  const kecil = T('Lebih kecil dari sebelum dikoreksi', 'Smaller than before the correction', '比修正前小'); const besar = T('Lebih besar dari sebelum dikoreksi', 'Larger than before the correction', '比修正前大');
+  p.tambah({ j: T('Koreksi density air', 'Water density correction', '水密度修正'), pakai: ['a_dt'], data: rhoData(A), isi: [pilihan(u, 'a_efek', T('Displacement setelah dikoreksi akan…', 'After the correction the displacement will be…', '修正后的排水量将……'), A.rho < k.rt ? [kecil, besar, T('Tetap sama', 'Unchanged', '不变')] : [besar, kecil, T('Tetap sama', 'Unchanged', '不变')],
+    T('Air yang lebih ringan dari air di tabel berarti berat yang dipindahkan juga lebih kecil, begitu pula sebaliknya.', 'Water lighter than the table water means a smaller displaced weight, and the other way round.', '水比表列水轻，则排开的重量也较小；反之亦然。')), fa.da],
+  bantu: T('Displacement × density air di samping kapal ÷ density tabel.', 'Displacement × water density alongside ÷ table density.', '排水量 × 船旁水密度 ÷ 表列密度。') });
+
+  // pengurang diisi mundur dari displacement, supaya konstanta kapalnya wajar
+  const konst = K.datar ? u.antara(6, 30) : lbp < 120 ? u.antara(25, 80) : u.antara(130, 380);
+  let ls = K.datar ? 0 : round(K.ls * lbp * lbp, 0);
+  const isiPengurang = (o, da, penuh) => { // tangki ballast kapal penuh hampir kosong
+    if (K.datar) { o.lain = u.antara(4, 18); if (!ls) ls = round(da - konst - o.lain, 0); return; }
+    o.fw = u.antara(...K.fw); o.bb = u.antara(...K.bb); o.balR = u.pilih([1.025, 1.02, 1.022]); o.balM = penuh ? u.antara(120, 480) : round((da - ls - konst - o.fw - o.bb) / o.balR, 0);
+  };
+  isiPengurang(A, p.v.a_da, A.penuh);
+  const salahCatat = k.minus ? u.antara(konst + 60, konst + 160) : 0; if (k.minus) { A.balAsli = A.balM; A.balM += salahCatat; }
+  const fa2 = F('a', A);
+  const dLs = [T('Lightship', 'Lightship', '空船重量'), `${n0(ls)} MT`];
+  const kon = (x, id = 'kon', net = `${x}_net`) => angka(id, D.kon, 'MT', 3, (v) => v[net] - ls, (v) => `${pas(v[net])} − ${n0(ls)}`, { tol: 1.5, minta: 1, minus: true });
+  const bantuKur = T('Ballast = volume × density-nya. Jumlahkan semua pengurang, lalu kurangkan dari displacement. Konstanta = displacement bersih kapal kosong − lightship.', 'Ballast = volume × its density. Add up all deductions, then subtract them from the displacement. Constant = net displacement of the empty ship − lightship.', '压载水 = 体积 × 其密度。将所有扣除项相加，再从排水量中减去。常数 = 空船净排水量 − 空船重量。');
+  p.tambah({ j: T('Pengurang dan displacement bersih', 'Deductions and net displacement', '扣除项与净排水量'), pakai: ['a_da'], data: [...pengurang(A), !A.penuh && dLs], isi: [fa2.bal, fa2.kur, fa2.net, !A.penuh && kon('a', k.minus ? 'kon1' : 'kon')], bantu: bantuKur });
+  let netA = 'a_net';
+  if (k.minus) {
+    netA = 'a_net2';
+    p.tambah({ j: T('Konstanta minus', 'Negative constant', '常数为负'), pakai: ['kon1', 'a_da'], data: [[T('Volume ballast setelah disounding ulang', 'Ballast volume after re-sounding', '重新测量后的压载水体积'), `${n0(A.balAsli)} m³`], [T('Density air ballast', 'Ballast water density', '压载水密度'), `${fmt(A.balR, 3)} t/m³`], [T('Air tawar', 'Fresh water', '淡水'), `${n0(A.fw)} MT`], [T('Bahan bakar', 'Fuel', '燃油'), `${n0(A.bb)} MT`], dLs],
+      isi: [pilihan(u, 'a_sebab', T('Penyebab yang paling mungkin', 'Most likely cause', '最可能的原因'), [T('Ballast dicatat terlalu banyak', 'Ballast recorded too high', '压载水记录过多'), T('Muatan belum dimasukkan', 'Cargo not yet entered', '尚未计入货物'), T('Lightship dicatat terlalu kecil', 'Lightship recorded too low', '空船重量记录过小')],
+        T('Konstanta minus berarti yang dikurangkan terlalu banyak. Yang pertama diperiksa adalah ballast dan bahan bakar.', 'A negative constant means too much was deducted. Check ballast and fuel first.', '常数为负说明扣除过多。首先检查压载水和燃油。')),
+      angka('a_kur2', D.kur, 'MT', 3, () => A.balAsli * A.balR + A.fw + A.bb, () => `${n0(A.balAsli)} × ${fmt(A.balR, 3)} + ${n0(A.fw)} + ${n0(A.bb)}`, { tol: 0.6, minta: 1 }), angka('a_net2', D.net, 'MT', 3, (v) => v.a_da - v.a_kur2, (v) => `${pas(v.a_da)} − ${pas(v.a_kur2)}`, { tol: 1.5, minta: 1 }), kon('a', 'kon', 'a_net2')],
+      bantu: T('Hitung lagi pengurangnya dengan volume ballast yang baru. Konstanta seharusnya menjadi plus.', 'Recalculate the deductions with the new ballast volume. The constant should become positive.', '用新的压载水体积重新计算扣除项。常数应变为正数。') });
+  }
+
+  // ---------------------------------------------------------------- survei kedua: langkah yang sama, lebih ringkas
+  const mt = T('Muatan', 'Cargo', '货物'); let muatan; let konLama;
+  if (Z) {
+    const fz = F('b', Z);
+    p.tambah({ j: T('Survei akhir: trim dan quarter mean', 'Final survey: trim and quarter mean', '终次测量：纵倾与加权平均吃水'), cerita: bongkar ? T('Pembongkaran selesai dan palka kosong. Draft dibaca lagi dan sudah dipindahkan ke FP, tengah, dan AP.', 'Discharging is complete and the holds are empty. The drafts are read again and already moved to FP, midship and AP.', '卸货完成，货舱已空。再次读取吃水，并已换算到 FP、船中和 AP。') : T('Pemuatan selesai. Draft dibaca lagi dan sudah dipindahkan ke FP, tengah, dan AP.', 'Loading is complete. The drafts are read again and already moved to FP, midship and AP.', '装货完成。再次读取吃水，并已换算到 FP、船中和 AP。'),
+      data: [[D.h, `${fmt(Z.h, 3)} m`], [D.t, `${fmt(Z.t, 3)} m`], [D.b, `${fmt(Z.b, 3)} m`]], isi: [fz.trim, diam(fz.fa), diam(fz.mm), fz.qm], bantu: T('Trim = AP − FP. Quarter mean = (FP + AP + 6 × tengah) ÷ 8.', 'Trim = AP − FP. Quarter mean = (FP + AP + 6 × midship) ÷ 8.', '纵倾 = AP − FP。加权平均吃水 =（FP + AP + 6 × 船中）÷ 8。') });
+    p.tambah({ j: T('Survei akhir: tabel hidrostatik', 'Final survey: hydrostatic table', '终次测量：静水力表'), pakai: ['b_qm'], data: k.lcf === 'ap' ? [dKapal] : [], gambar: gambarHidro(Z), isi: [diam(fz.frak), fz.disp, fz.tpc, fz.lcfB && diam(fz.lcfB), fz.lcf, diam(fz.m1), diam(fz.m2), fz.dm], bantu: bantuTabel });
+    p.tambah({ j: T('Survei akhir: koreksi', 'Final survey: corrections', '终次测量：修正'), pakai: ['b_trim', 'b_disp', 'b_tpc', 'b_lcf', 'b_dm'], data: [dKapal, ...rhoData(Z)], isi: [fz.k1, fz.k2, fz.dt, fz.da],
+      bantu: T('Koreksi trim pertama dan kedua, jumlahkan ke displacement, lalu kalikan density air ÷ density tabel. Density airnya bisa berubah, jadi pakai yang baru.', 'First and second trim corrections, add them to the displacement, then multiply by water density ÷ table density. The water density may have changed, so use the new one.', '第一和第二纵倾修正，加到排水量上，再乘以水密度 ÷ 表列密度。水密度可能已变，请用新的数值。') });
+    isiPengurang(Z, p.v.b_da, Z.penuh); const fz2 = F('b', Z);
+    p.tambah({ j: T('Survei akhir: displacement bersih', 'Final survey: net displacement', '终次测量：净排水量'), pakai: ['b_da'], data: [...pengurang(Z), !Z.penuh && dLs], isi: [fz2.bal, fz2.kur, fz2.net, !Z.penuh && kon('b')], bantu: bantuKur });
+    const [x, y] = bongkar ? [netA, 'b_net'] : ['b_net', netA]; const ab = T('Displacement bersih awal − akhir', 'Initial − final net displacement', '初次 − 终次净排水量'); const ba = T('Displacement bersih akhir − awal', 'Final − initial net displacement', '终次 − 初次净排水量');
+    muatan = { pakai: [netA, 'b_net'], isi: [pilihan(u, 'rumus', T('Rumus yang dipakai', 'Formula to use', '使用的公式'), [bongkar ? ab : ba, bongkar ? ba : ab, T('Displacement bersih akhir − lightship', 'Final net displacement − lightship', '终次净排水量 − 空船重量')], bongkar ? T('Saat bongkar, kapal lebih berat di awal.', 'When discharging, the ship is heavier at the start.', '卸货时，船舶初始更重。') : T('Saat muat, kapal lebih berat di akhir. Konstanta ikut terhapus karena ada di kedua survei.', 'When loading, the ship is heavier at the end. The constant cancels out because it is in both surveys.', '装货时，船舶最终更重。常数在两次测量中都存在，因此相互抵消。')),
+      angka('muatan', mt, 'MT', 3, (v) => v[x] - v[y], (v) => `${pas(v[x])} − ${pas(v[y])}`, { tol: 3, minta: 0 })], bantu: T('Kurangkan yang lebih ringan dari yang lebih berat.', 'Subtract the lighter one from the heavier one.', '用较重的减去较轻的。') };
+  } else {
+    konLama = konst; muatan = { pakai: ['a_net'], data: [dLs, [T('Konstanta dari survei terakhir', 'Constant from the last survey', '上次测量的常数'), `${n0(konst)} MT`]], isi: [pilihan(u, 'rumus', T('Rumus yang dipakai', 'Formula to use', '使用的公式'), [T('Displacement bersih − lightship − konstanta', 'Net displacement − lightship − constant', '净排水量 − 空船重量 − 常数'), T('Displacement bersih − lightship', 'Net displacement − lightship', '净排水量 − 空船重量'), T('Displacement bersih − lightship + konstanta', 'Net displacement − lightship + constant', '净排水量 − 空船重量 + 常数')], T('Konstanta adalah berat yang bukan muatan, jadi ikut dikurangkan.', 'The constant is weight that is not cargo, so it is deducted too.', '常数是非货物重量，因此也要扣除。')),
+      angka('muatan', mt, 'MT', 3, (v) => v.a_net - ls - konst, (v) => `${pas(v.a_net)} − ${n0(ls)} − ${n0(konst)}`, { tol: 2, minta: 0 })], bantu: T('Yang tersisa setelah berat kapal kosong dan konstanta dikurangkan adalah muatan.', 'What remains after deducting the empty ship and the constant is the cargo.', '扣除空船重量和常数后，剩下的就是货物。') };
+  }
+  p.tambah({ j: T('Berat muatan', 'Cargo weight', '货物重量'), ...muatan });
+  const tutup = persenDokumen(u, 'd_', p.v.muatan, (v) => v.muatan, 'MT');
+  p.tambah({ j: T('Cocokkan dengan dokumen', 'Compare with the document', '与单证核对'), pakai: ['muatan'], data: [[T('Jumlah di bill of lading (B/L)', 'Bill of lading (B/L) quantity', '提单（B/L）数量'), `${n0(tutup.dok)} MT`]], isi: tutup.isi,
+    bantu: T('Persen = selisih ÷ jumlah di B/L × 100.', 'Percentage = difference ÷ B/L quantity × 100.', '百分比 = 差额 ÷ 提单数量 × 100。') });
+  return { ...p, uji: { k, lbp, jarak, ls, A, Z, konst, konLama } };
+}
+
+// ================================================================== dipakai paket.js dan tests/index.html
+export const KASUS = { sounding: KASUS_SOUNDING, draft: KASUS_DRAFT };
+export const cariKasus = (id) => [...KASUS_SOUNDING, ...KASUS_DRAFT].find((k) => k.id === id);
+/** { kasus, tahap, v } — v = kunci semua isian. */
+export function buatPaket(id, benih) {
+  const kasus = cariKasus(id); const u = undian(benih);
+  const p = kasus.id[0] === 's' ? buatSounding(kasus, u) : buatDraft(kasus, u);
+  return { kasus, tahap: p.tahap, v: p.v, uji: p.uji };
+}

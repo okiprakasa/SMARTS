@@ -54,7 +54,7 @@ const URUT = [
 ];
 
 /** Potongan pita 60 mm di sekitar batas basah; angka naik ke atas karena nolnya di ujung bandul. */
-function svgPita(mm, bawah) {
+export function svgPita(mm, bawah) {
   const y = (v) => 12 + (60 - (v - bawah)) * 4.4;
   let garis = '';
   for (let v = bawah; v <= bawah + 60; v++) {

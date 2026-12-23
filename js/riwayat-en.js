@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.5.0': [
+    "New in Guide › Quiz: Full cases. There are 11 sounding cases and 11 draft survey cases, each worked step by step from start to finish by typing your own answers. The numbers are new every time you start.",
+    "The cases differ: upright, horizontal and ship tanks; tables per cm, fraction, course and ullage tables; free water and petroleum; barges up to Panamax; draft marks outside FP and AP; LCF with a different reference and sign; and a negative constant.",
+    "There are two ways to work. Learn gives hints, two attempts and an explanation after every part. Exam has no hints, shows the running time and is scored at the end. Unfinished cases can be resumed later on the same device.",
+  ],
   '4.4.7': [
     "The Privacy Policy and the steps to delete an account now have their own web page that opens without signing in. The link is at the bottom of Settings › Info.",
   ],

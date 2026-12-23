@@ -291,7 +291,7 @@
 .ds .ds-kondisi label { flex-wrap: wrap; }
 .ds .ds-kondisi label small { flex: 1 0 100%; color: var(--muted); font-size: 12.5px; font-weight: 400; line-height: 1.3; }
 .ds-arti-sarat { font-size: 14.5px; line-height: 1.5; }
-.avg-chip.v span small { display: block; font-size: 11.5px; opacity: .85; }
+.avg-chip.v span small { display: block; font-size: 11.5px; }
 .il-air { fill: #6cb2f7; opacity: .4; }
 .sa { min-width: 0; margin: 4px 0 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .sa .sa-judul { margin: 0 0 8px; font-size: 14.5px; }

@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.3.1': [
+    "Dark mode: warnings, error messages and delete buttons are now clearly readable.",
+    "Page titles and the Clear button are no longer cut off on small phones.",
+    "The app uses less data on first open, because the Update History is now loaded only when you open it.",
+  ],
   '4.3.0': [
     "The position of the draft marks relative to FP, midship and AP now shows right away in Ship Data, with no need to open it first. If the bow or stern distance is blank, a reminder appears.",
     "Just choose whether the marks are ahead of or behind the measuring point. The plus or minus sign is set automatically, and the ship drawing follows your choice.",

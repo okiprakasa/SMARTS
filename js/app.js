@@ -21,7 +21,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.3.0';
+export const APP_VERSION = '4.3.1';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -71,7 +71,7 @@ export const bukaRincianTunda = bukaDari('periksa', 'bukaRincianTunda');
 export const bukaPetunjukPasang = bukaDari('periksa', 'bukaPetunjukPasang');
 export function renderDraft() { return fitur('draft').then((m) => { if (S.tab === 'draft' && !S.view) m.renderDraft(); }); }
 export function bukaRekap(...a) { return fitur('rekap').then((m) => m.bukaRekap(...a)); }
-export function bukaRiwayat(...a) { return fitur('info').then((m) => m.bukaRiwayat(...a)); }
+export const bukaRiwayat = bukaDari('info', 'bukaRiwayat');
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;

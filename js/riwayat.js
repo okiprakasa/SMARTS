@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.3.1', tgl: '2026-12-23', poin: [
+    "Mode gelap: tulisan peringatan, pesan salah, dan tombol hapus sekarang jelas terbaca.",
+    "Judul halaman dan tombol Kosongkan tidak lagi terpotong di HP berlayar kecil.",
+    "Aplikasi lebih hemat data saat pertama dibuka, karena Riwayat Pembaruan baru dimuat saat Anda membukanya.",
+  ] },
   { v: '4.3.0', tgl: '2026-12-23', poin: [
     "Letak angka draft terhadap FP, tengah kapal, dan AP sekarang langsung tampil di Data Kapal, tidak perlu dibuka dulu. Bila jarak haluan atau buritan kosong, ada pengingatnya.",
     "Letaknya cukup dipilih, di depan atau di belakang titik ukur. Tanda plus atau minus dibuat otomatis, dan gambar kapalnya mengikuti pilihan Anda.",

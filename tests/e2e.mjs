@@ -716,6 +716,31 @@ await uji('Ganti bahasa ke English', async () => {
   await pg.evaluate(() => import('/js/bahasa.js').then((m) => m.setBahasa('id')));
 });
 
+await uji('Terbaca: warna peringatan di mode terang dan gelap, judul dan tombol alat tidak terpotong di HP sempit', async () => {
+  const semula = [pg.viewportSize(), await pg.evaluate(() => document.documentElement.dataset.theme || '')];
+  for (const tema of ['light', 'dark']) {
+    const redup = await pg.evaluate((t) => {
+      document.documentElement.dataset.theme = t;
+      const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+      const gaya = getComputedStyle(document.documentElement);
+      const terang = (v) => { cv.fillStyle = gaya.getPropertyValue(v); cv.fillRect(0, 0, 1, 1); const [r, g, b] = [...cv.getImageData(0, 0, 1, 1).data].map((x) => (x / 255 <= 0.03928 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      return [['--warn', '--warn-soft'], ['--warn', '--card'], ['--danger', '--danger-soft'], ['--danger', '--card'], ['--ok', '--ok-soft'], ['--ok', '--card'], ['--muted', '--card'], ['--text', '--card']]
+        .map(([a, b]) => { const [x, y] = [terang(a), terang(b)]; return [`${a} di ${b}`, (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)]; }).filter(([, k]) => k < 4.5).map(([n, k]) => `${n} ${k.toFixed(2)}`);
+    }, tema);
+    pastikan(!redup.length, `kontras di mode ${tema}: ${redup}`);
+  }
+  for (const lebar of [360, 320]) for (const menu of ['hitung', 'draft']) {
+    await pg.setViewportSize({ width: lebar, height: 740 });
+    await pg.locator(`#tabbar button[data-tab=${menu}]`).click();
+    await pg.locator(menu === 'draft' ? '#ds-kapal-lbp' : '#segUkur').waitFor();
+    const potong = await pg.evaluate(() => [...document.querySelectorAll('.topbar h1, .alat-kecil span')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+    pastikan(!potong.length, `terpotong di ${lebar} px: ${potong}`);
+  }
+  await pg.setViewportSize(semula[0]);
+  await pg.evaluate((t) => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }, semula[1]);
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+});
+
 await uji('Pencarian: kata yang cocok ditandai, dan kotak cari di Panduan membuka bagiannya', async () => {
   const tanda = async (sel, isi) => { await pg.locator(sel).fill(isi); await pg.waitForTimeout(250); return pg.evaluate(() => [...(CSS.highlights.get('cari') || [])].map((r) => r.toString().toLowerCase())); };
   await pg.evaluate(async () => { const { S, go } = await import('/js/app.js'); S.panduanTab = 'panduan'; await go('panduan'); });

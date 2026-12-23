@@ -1,7 +1,6 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
 import { bahasa, tr } from './bahasa.js';
 import { esc, tglPanjang } from './util.js';
-import { RIWAYAT } from './riwayat.js';
 import * as sync from './sync.js';
 import { EMAIL_MASUKAN } from './kebijakan.js';
 import { aturPil } from './gerak.js';
@@ -12,7 +11,8 @@ import {
 // ------------------------------------------------------------------ riwayat pembaruan
 export async function bukaRiwayat() {
   const tgl = (t) => tr(tglPanjang(t));
-  // terjemahan riwayat ada di file terpisah dan baru dimuat saat dibutuhkan; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia
+  // riwayat bertambah panjang setiap rilis, jadi baru dimuat saat dibuka; begitu juga terjemahannya, dan versi yang belum diterjemahkan tampil dalam Bahasa Indonesia
+  const { RIWAYAT } = await import('./riwayat.js');
   const b = bahasa();
   let terj = {};
   try {

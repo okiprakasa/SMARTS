@@ -6,7 +6,7 @@
 // ±2,6 kali tinggi layar), jadi tinggi layar yang sebenarnya diberikan lewat variabel --tinggi-layar.
 (function () {
   var d = document.documentElement;
-  var MAKS = [330, 340, 350, 400, 420, 480];
+  var MAKS = [330, 340, 350, 380, 400, 420, 480];
   var MIN = [520, 600, 700, 1024, 1200, 1360]; // min-1024 = tampilan laptop (css/laptop.css, laptop() di app.js)
   var TINGGI = [700, 840, 960];
   function pas() {

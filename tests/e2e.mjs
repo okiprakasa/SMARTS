@@ -619,8 +619,12 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   await pg.locator('.legal .acc summary').first().click();
   if (process.env.SIMPAN_LAYAR) await pg.locator('.legal').scrollIntoViewIfNeeded();
   await foto(pg, 'legal', true);
+  const minta = []; const catat = (q) => minta.push(new URL(q.url()).pathname);
+  pg.on('request', catat);
   await pg.evaluate(() => import('/js/app.js').then((m) => m.bukaRiwayat()));
   await lembar(pg).getByRole('heading', { name: 'Riwayat Pembaruan' }).waitFor();
+  pg.off('request', catat);
+  pastikan(minta.includes('/js/riwayat.js'), 'riwayat.js sudah terunduh sebelum Riwayat Pembaruan dibuka');
   await lembar(pg).locator('[data-close]').first().click();
   await pg.evaluate(() => import('/js/app.js').then((m) => m.bukaMasukan()));
   await lembar(pg).getByRole('heading', { name: 'Masukan & Lapor Bug' }).waitFor();
@@ -717,6 +721,61 @@ await uji('Ganti bahasa ke English', async () => {
   await pg.locator('#tabbar button[data-tab=hitung]').click();
   await pg.locator('#btnReset').getByText('Clear').waitFor();
   await pg.evaluate(() => import('/js/bahasa.js').then((m) => m.setBahasa('id')));
+});
+
+await uji('Terbaca: warna peringatan di mode terang dan gelap, judul dan tombol alat tidak terpotong di HP', async () => {
+  const semula = [pg.viewportSize(), await pg.evaluate(() => document.documentElement.dataset.theme || '')];
+  const bahasa = (b) => pg.evaluate((x) => import('/js/bahasa.js').then((m) => m.setBahasa(x)), b);
+  try {
+    await pg.evaluate(() => Promise.all(['data', 'panduan'].map((n) => (document.querySelector(`link[href="css/${n}.css"]`) ? 0 : new Promise((ok) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `css/${n}.css`, onload: ok })))))));
+    for (const tema of ['light', 'dark']) {
+      const redup = await pg.evaluate((t) => {
+        document.documentElement.dataset.theme = t;
+        const cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        const terang = (w) => { cv.fillStyle = w; cv.fillRect(0, 0, 1, 1); const [r, g, b] = [...cv.getImageData(0, 0, 1, 1).data].map((x) => (x / 255 <= 0.03928 ? x / 255 / 12.92 : ((x / 255 + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+        const rasio = (a, b) => { const [x, y] = [terang(a), terang(b)]; return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        const v = (n) => getComputedStyle(document.documentElement).getPropertyValue(n);
+        // warna sebagai tulisan, lalu tulisan di atas latar berwarna bahaya
+        const hasil = [['--warn', '--warn-soft'], ['--warn', '--card'], ['--danger', '--danger-soft'], ['--danger', '--card'], ['--ok', '--ok-soft'], ['--ok', '--card'], ['--muted', '--card'], ['--text', '--card']].map(([a, b]) => [`${a} di ${b}`, rasio(v(a), v(b))]);
+        const wadah = document.createElement('div');
+        wadah.innerHTML = '<button class="btn danger" style="transition:none">x</button><button class="btn danger-ghost" style="transition:none">x</button><button class="lat-nav yakin" style="transition:none">x</button><div class="toast err">x</div><div class="alert warn">x</div><div class="alert err">x</div><div class="item-head ada-tgl"><div class="it-tgl minggu"><small>x</small><b>1</b><small>y</small></div></div>';
+        document.body.append(wadah);
+        for (const s of ['.btn.danger', '.btn.danger-ghost', '.lat-nav.yakin', '.toast.err', '.alert.warn', '.alert.err', '.it-tgl.minggu small']) { const g = getComputedStyle(wadah.querySelector(s)); hasil.push([s, rasio(g.color, g.backgroundColor)]); }
+        wadah.remove();
+        return hasil.filter(([, k]) => k < 4.5).map(([n, k]) => `${n} ${k.toFixed(2)}`);
+      }, tema);
+      pastikan(!redup.length, `kontras di mode ${tema}: ${redup}`);
+    }
+    const lebarkan = async (w) => { await pg.setViewportSize({ width: w, height: 740 }); await pg.waitForFunction((x) => innerWidth === x && document.documentElement.classList.contains('maks-350') === x <= 350 && document.documentElement.classList.contains('maks-380') === x <= 380, w); }; // kelas lebar dari lebar.js menyusul sesudah ukurannya berubah
+    const periksa = async (ket) => {
+      const potong = await pg.evaluate(() => [...document.querySelectorAll('.topbar h1, .alat-kecil span, .mode-bar span')].filter((e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width > e.getBoundingClientRect().width + 0.1; }).map((e) => e.textContent)); // lebar pecahan: selisih di bawah 1 px pun sudah memunculkan …
+      pastikan(!potong.length, `terpotong ${ket}: ${potong}`);
+    };
+    for (const bhs of ['id', 'en', 'zh']) {
+      await bahasa(bhs);
+      for (const menu of ['hitung', 'draft']) {
+        await pg.locator(`#tabbar button[data-tab=${menu}]`).click();
+        await pg.locator(menu === 'draft' ? '#ds-kapal-lbp' : '#segUkur').waitFor();
+        for (const offline of [false, true]) {
+          await pg.context().setOffline(offline);
+          await pg.locator(offline ? '#netStatus.off' : '#netStatus:not(.off)').waitFor();
+          for (const lebar of [320, 360, 390, 412]) { await lebarkan(lebar); await periksa(`${bhs} ${menu} ${lebar} px${offline ? ' offline' : ''}`); }
+        }
+        await pg.context().setOffline(false);
+      }
+      await pg.locator('#dsContoh').click();
+      await pg.locator('.mode-bar.contoh').waitFor();
+      await lebarkan(320);
+      await periksa(`${bhs} data contoh 320 px`);
+      await pg.locator('#dsContohSelesai').click();
+    }
+  } finally {
+    await pg.context().setOffline(false);
+    await bahasa('id');
+    await pg.setViewportSize(semula[0]);
+    await pg.evaluate((t) => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; }, semula[1]);
+  }
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
 });
 
 await uji('Pencarian: kata yang cocok ditandai, dan kotak cari di Panduan membuka bagiannya', async () => {

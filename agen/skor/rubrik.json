@@ -1,0 +1,70 @@
+{
+  "versi": 1,
+  "aspek": [
+    { "id": "hitung", "nama": "Ketepatan hitung", "bobot": 20, "indikator": [
+      { "id": "acuan", "nama": "Kasus acuan yang hasilnya sama persis (dihitung ulang dengan aritmetika pecahan, terpisah dari kode aplikasi)", "satuan": "%", "bobot": 45, "nol": 90, "penuh": 100 },
+      { "id": "salahIsi", "nama": "Contoh salah isi yang ditolak atau diperingatkan", "satuan": "%", "bobot": 30, "nol": 50, "penuh": 100 },
+      { "id": "cakupanRumus", "nama": "Bagian kode rumus yang tersentuh uji perhitungan", "satuan": "%", "bobot": 25, "nol": 50, "penuh": 100 }
+    ] },
+    { "id": "mudah", "nama": "Mudah dipakai", "bobot": 20, "indikator": [
+      { "id": "isianPertama", "nama": "Isian dan ketukan sampai sounding pertama tersimpan (data serba baru)", "satuan": "", "bobot": 15, "nol": 40, "penuh": 12 },
+      { "id": "isianKedua", "nama": "Isian dan ketukan untuk sounding berikutnya di tangki yang sama", "satuan": "", "bobot": 20, "nol": 20, "penuh": 8 },
+      { "id": "ketuk", "nama": "Sasaran ketuk berukuran paling sedikit 40 px di HP", "satuan": "%", "bobot": 15, "nol": 80, "penuh": 100 },
+      { "id": "amatiMudah", "nama": "Pengamatan", "bobot": 50, "butir": [
+        { "id": "M1", "tanya": "Layar pertama sesudah mengisi profil menunjukkan langkah pertama tanpa membuka Panduan", "cara": "intip hitung" },
+        { "id": "M2", "tanya": "Setiap menu utama paling banyak punya satu tombol yang paling menonjol, dan itu memang tindakan utamanya", "cara": "intip semua menu, 360 px" },
+        { "id": "M3", "tanya": "Saat Simpan belum bisa ditekan, layar menyebut isian mana yang kurang dan bisa langsung menuju ke sana", "cara": "intip hitung, lihat bilah hasil" },
+        { "id": "M4", "tanya": "Lima tugas ini selesai dicapai paling banyak 3 ketukan dari menu: rekap bulanan, ganti bahasa, cadangkan data, buka tabel tangki, periksa pembaruan", "cara": "hitung ketukannya dengan intip; 5 tugas = ya, 3-4 = sebagian" },
+        { "id": "M5", "tanya": "Kosongkan, Hapus, dan Keluar akun meminta konfirmasi yang menyebut akibatnya", "cara": "grep konfirmasi di js, lalu buka salah satunya" },
+        { "id": "M6", "tanya": "Fitur bisa dicari dari dalam aplikasi (menu dan setelan, bukan hanya isi panduan)", "cara": "intip setelan" }
+      ] }
+    ] },
+    { "id": "tampilan", "nama": "Tampilan dan keterbacaan", "bobot": 15, "indikator": [
+      { "id": "kontras", "nama": "Teks yang kontrasnya memenuhi WCAG AA, tema terang dan gelap", "satuan": "%", "bobot": 25, "nol": 85, "penuh": 100 },
+      { "id": "terpotong", "nama": "Teks terpotong atau meluber di 320 dan 360 px, tiga bahasa", "satuan": "", "bobot": 15, "nol": 20, "penuh": 0 },
+      { "id": "lebarLaptop", "nama": "Lebar isi di layar 1366 px (rata-rata Hitung dan Laporan)", "satuan": "%", "bobot": 10, "nol": 40, "penuh": 80 },
+      { "id": "ukuranHuruf", "nama": "Ukuran huruf berbeda di CSS (tanpa laptop.css)", "satuan": "", "bobot": 5, "nol": 30, "penuh": 8 },
+      { "id": "warna", "nama": "Warna hex berbeda di CSS (tanpa laptop.css)", "satuan": "", "bobot": 5, "nol": 160, "penuh": 40 },
+      { "id": "amatiTampilan", "nama": "Pengamatan", "bobot": 40, "butir": [
+        { "id": "T1", "tanya": "Di HP 360 px tidak ada tombol mengambang atau pesan yang menutupi isi yang sedang dibaca", "cara": "intip semua menu, 360 px" },
+        { "id": "T2", "tanya": "Jarak, sudut, dan perataan kartu seragam di semua menu", "cara": "intip semua menu, 360 dan 1366 px" },
+        { "id": "T3", "tanya": "Mode gelap serapi mode terang: tidak ada bagian yang hilang, menyilaukan, atau tertinggal warna terang", "cara": "intip --tema=terang,gelap" },
+        { "id": "T4", "tanya": "Di laptop terasa seperti web: menu samping bernama, isian dan hasil berdampingan, Laporan berupa tabel", "cara": "intip --lebar=1366" },
+        { "id": "T5", "tanya": "Hasil hitung (KGM/MT) menjadi angka yang paling menonjol dan selalu terlihat saat mengisi", "cara": "intip hitung sesudah Contoh" }
+      ] }
+    ] },
+    { "id": "aman", "nama": "Keamanan dan privasi", "bobot": 15, "indikator": [
+      { "id": "pengaman", "nama": "Butir pengaman yang terpasang (daftar tetap di skor.mjs)", "satuan": "%", "bobot": 50, "nol": 40, "penuh": 100 },
+      { "id": "audit", "nama": "Celah tingkat tinggi atau kritis di pustaka server (npm audit)", "satuan": "", "bobot": 25, "nol": 3, "penuh": 0 },
+      { "id": "aturan", "nama": "Uji aturan Firestore lolos", "satuan": "%", "bobot": 25, "nol": 90, "penuh": 100 }
+    ] },
+    { "id": "bahasa", "nama": "Mudah dipahami", "bobot": 10, "indikator": [
+      { "id": "terjemah", "nama": "Teks yang sudah diterjemahkan saat memakai Inggris dan Mandarin", "satuan": "%", "bobot": 25, "nol": 90, "penuh": 100 },
+      { "id": "kalimat", "nama": "Kalimat di layar yang paling panjang 20 kata", "satuan": "%", "bobot": 20, "nol": 60, "penuh": 100 },
+      { "id": "bantuan", "nama": "Kolom isian Hitung yang punya tombol penjelasan", "satuan": "%", "bobot": 15, "nol": 0, "penuh": 100 },
+      { "id": "amatiBahasa", "nama": "Pengamatan", "bobot": 40, "butir": [
+        { "id": "B1", "tanya": "Pesan salah menyebut apa yang keliru dan cara memperbaikinya", "cara": "baca semua err di calc.js dan draft.js: grep -o \"err.push([^;]*\"; paling sedikit 90% menyebut perbaikannya = ya, 50-89% = sebagian" },
+        { "id": "B2", "tanya": "Satu hal memakai satu nama di semua layar", "cara": "bandingkan nama menu, tombol, dan kolom di intip --teks" },
+        { "id": "B3", "tanya": "Istilah teknis di Hitung dijelaskan di tempatnya, dalam kalimat sederhana", "cara": "buka tiga tombol ? di Hitung" },
+        { "id": "B4", "tanya": "Pengguna baru punya jalan belajar bertingkat: contoh, panduan, latihan, dan video", "cara": "intip panduan" }
+      ] }
+    ] },
+    { "id": "cepat", "nama": "Kecepatan", "bobot": 10, "indikator": [
+      { "id": "buka", "nama": "Buka pertama di HP lambat (CPU ÷4, 1,6 Mbps)", "satuan": "detik", "bobot": 30, "nol": 6, "penuh": 1.5 },
+      { "id": "bukaUlang", "nama": "Buka berikutnya di HP lambat", "satuan": "detik", "bobot": 20, "nol": 4, "penuh": 0.5 },
+      { "id": "pindah", "nama": "Pindah menu (CPU ÷4)", "satuan": "ms", "bobot": 20, "nol": 1000, "penuh": 100 },
+      { "id": "banyak", "nama": "Membuka Laporan berisi 600 sounding (CPU ÷4)", "satuan": "ms", "bobot": 15, "nol": 1000, "penuh": 100 },
+      { "id": "unduh", "nama": "Unduhan pertama sampai tenang (gzip)", "satuan": "KB", "bobot": 15, "nol": 600, "penuh": 150 }
+    ] },
+    { "id": "andal", "nama": "Keandalan dan offline", "bobot": 5, "indikator": [
+      { "id": "uji", "nama": "Uji otomatis yang lolos", "satuan": "%", "bobot": 40, "nol": 90, "penuh": 100 },
+      { "id": "offline", "nama": "Menu yang tetap terbuka tanpa internet", "satuan": "%", "bobot": 40, "nol": 0, "penuh": 100 },
+      { "id": "galat", "nama": "Galat JavaScript selama pengukuran", "satuan": "", "bobot": 20, "nol": 3, "penuh": 0 }
+    ] },
+    { "id": "rapi", "nama": "Kerapian kode", "bobot": 5, "indikator": [
+      { "id": "berkasTerbesar", "nama": "Berkas kode terbesar (di luar kamus, soal, istilah, dan riwayat)", "satuan": "KB", "bobot": 35, "nol": 300, "penuh": 50 },
+      { "id": "fungsiPanjang", "nama": "Fungsi yang lebih dari 60 baris", "satuan": "%", "bobot": 35, "nol": 10, "penuh": 0 },
+      { "id": "barisPanjang", "nama": "Baris kode yang lebih dari 200 huruf", "satuan": "%", "bobot": 30, "nol": 20, "penuh": 0 }
+    ] }
+  ]
+}

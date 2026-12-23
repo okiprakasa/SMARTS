@@ -1,0 +1,199 @@
+[
+ {
+  "versi": "v3.22.1",
+  "tanggal": "2026-12-22",
+  "dinilai": "2026-12-23",
+  "rubrik": 1,
+  "ukur": {
+   "unduh": 399,
+   "buka": 2.4,
+   "bukaUlang": 0.3,
+   "pindah": 31,
+   "banyak": 888,
+   "ukuranHuruf": 27,
+   "warna": 152,
+   "berkasTerbesar": 223,
+   "fungsiPanjang": 1.6,
+   "barisPanjang": 3.2,
+   "pengaman": 66.7,
+   "audit": 0,
+   "acuan": 100,
+   "salahIsi": 100,
+   "cakupanRumus": 71.7,
+   "bantuan": 100,
+   "lebarLaptop": 56,
+   "isianPertama": 24,
+   "offline": 100,
+   "isianKedua": 10,
+   "ketuk": 89.3,
+   "kalimat": 95.2,
+   "kontras": 98.4,
+   "terpotong": 1,
+   "terjemah": 100,
+   "galat": 0,
+   "uji": 100,
+   "aturan": 100
+  },
+  "amati": {
+   "M1": {
+    "n": 1,
+    "b": "Kartu \"Baru pertama kali?\" di atas, Data Lapangan langsung terbuka, bilah hasil menulis \"Berikutnya: tinggi simplo\""
+   },
+   "M2": {
+    "n": 0.5,
+    "b": "Laporan, Panduan, dan Setelan rapi. Di Hitung, \"Tampilkan Petunjuk\" dan \"Ringkas\" sama-sama biru pekat, lebih menonjol daripada Simpan"
+   },
+   "M3": {
+    "n": 1,
+    "b": "Bilah hasil menulis \"Berikutnya: (nama kolom)\" dan mengetuknya menuju kolom itu (kolomBerikut di app.js)"
+   },
+   "M4": {
+    "n": 1,
+    "b": "Ketukan sesudah menu: rekap 2, bahasa 2, cadangkan 2, tabel tangki 3, periksa pembaruan 2"
+   },
+   "M5": {
+    "n": 0.5,
+    "b": "Kosongkan, hapus sounding, BA, semua data, dan keluar akun sudah menyebut akibatnya. Hapus di Data Master hanya bertanya \"Hapus tangki ini?\""
+   },
+   "M6": {
+    "n": 0,
+    "b": "Belum ada pencarian menu atau setelan. Yang bisa dicari hanya isi panduan lewat Asisten"
+   },
+   "T1": {
+    "n": 0,
+    "b": "\"Sounding Baru\" menutupi kartu Laporan (T2) dan pesan \"Selamat datang\" menutupi pilihan di atas halaman (T1 di TEMUAN.md)"
+   },
+   "T2": {
+    "n": 0.5,
+    "b": "Jarak dan sudut kartu seragam, tetapi tab aktif di Setelan berlatar biru muda sedangkan di Laporan dan Panduan putih"
+   },
+   "T3": {
+    "n": 0.5,
+    "b": "Warna --warn dan --danger belum punya nilai mode gelap, jadi teks peringatan 2,39 : 1 (T25 di TEMUAN.md)"
+   },
+   "T4": {
+    "n": 0,
+    "b": "Di 1366 px masih tampilan HP di tengah layar: menu ikon di bawah, satu kolom, Laporan berupa kartu"
+   },
+   "T5": {
+    "n": 1,
+    "b": "KGM paling besar di bilah hasil dan tetap terlihat saat halaman digulir"
+   },
+   "B1": {
+    "n": 0.5,
+    "b": "9 dari 24 pesan hanya \"… tidak boleh negatif\" tanpa cara memperbaiki; sisanya jelas (\"belum diisi\", \"Periksa …\")"
+   },
+   "B2": {
+    "n": 0.5,
+    "b": "Istilah hitung konsisten, tetapi menu \"Hitung\" berjudul \"Kalkulator Sounding\" dan menu \"Laporan\" berjudul \"Data & Laporan\""
+   },
+   "B3": {
+    "n": 1,
+    "b": "Tombol ? pada Tinggi, Muai, dan Tabel Kalibrasi menjelaskan arti, asal angkanya, dan kesalahan umum dalam kalimat pendek"
+   },
+   "B4": {
+    "n": 0.5,
+    "b": "Ada data contoh, panduan bertopik, istilah, dan latihan. Belum ada video"
+   }
+  },
+  "catatan": "versi awal, diukur dengan alat ini pada 23 Desember 2026"
+ },
+ {
+  "versi": "v4.8.4",
+  "tanggal": "2026-12-23",
+  "dinilai": "2026-12-23",
+  "rubrik": 1,
+  "ukur": {
+   "unduh": 327,
+   "buka": 2.3,
+   "bukaUlang": 0.3,
+   "pindah": 32,
+   "banyak": 66,
+   "ukuranHuruf": 27,
+   "warna": 187,
+   "berkasTerbesar": 229,
+   "fungsiPanjang": 1.2,
+   "barisPanjang": 4.4,
+   "pengaman": 66.7,
+   "audit": 0,
+   "acuan": 100,
+   "salahIsi": 100,
+   "bantuan": 100,
+   "lebarLaptop": 84,
+   "cakupanRumus": 71.2,
+   "isianPertama": 24,
+   "offline": 100,
+   "isianKedua": 10,
+   "ketuk": 93.7,
+   "kalimat": 96.3,
+   "kontras": 99.9,
+   "terpotong": 0,
+   "terjemah": 100,
+   "galat": 0,
+   "uji": 100,
+   "aturan": 100
+  },
+  "amati": {
+   "M1": {
+    "n": 1,
+    "b": "Kartu \"Baru pertama kali?\" di atas, Data Lapangan langsung terbuka, bilah hasil menulis \"Berikutnya: tinggi simplo\""
+   },
+   "M2": {
+    "n": 0.5,
+    "b": "Laporan, Panduan, dan Setelan rapi. Di menu Sounding, \"Tampilkan Petunjuk\" biru pekat dan lebih menonjol daripada Simpan"
+   },
+   "M3": {
+    "n": 1,
+    "b": "Bilah hasil menulis \"Berikutnya: (nama kolom)\" dan mengetuknya menuju kolom itu (kolomBerikut di app.js)"
+   },
+   "M4": {
+    "n": 1,
+    "b": "Ketukan sesudah menu: rekap 2, bahasa 2, cadangkan 2, tabel tangki 3, periksa pembaruan 2"
+   },
+   "M5": {
+    "n": 0.5,
+    "b": "Kosongkan, hapus sounding, BA, draft survey, semua data, dan keluar akun sudah menyebut akibatnya. Hapus di Data Master hanya bertanya \"Hapus tangki ini?\" (fitur-master.js:240)"
+   },
+   "M6": {
+    "n": 1,
+    "b": "Kotak \"Cari menu atau setelan\" di Setelan membuka langsung letaknya, termasuk Rekap Bulanan dan Cadangan Data"
+   },
+   "T1": {
+    "n": 0.5,
+    "b": "Pesan \"Selamat datang\" sudah dihapus. \"Sounding Baru\" masih menutupi nama tangki dan KGM di kartu Laporan sampai halaman digulir"
+   },
+   "T2": {
+    "n": 0.5,
+    "b": "Jarak dan sudut kartu seragam, tetapi tab aktif di Setelan berlatar biru muda sedangkan di Laporan dan Panduan putih"
+   },
+   "T3": {
+    "n": 1,
+    "b": "Semua menu di mode gelap terbaca; --warn dan --danger punya warna sendiri, kontras 99,9% teks memenuhi AA"
+   },
+   "T4": {
+    "n": 1,
+    "b": "Di 1366 px ada menu samping bernama dengan pintasan, isian di kiri dan hasil di kanan, Laporan berupa tabel bila ada data"
+   },
+   "T5": {
+    "n": 1,
+    "b": "KGM paling besar di bilah hasil dan tetap terlihat saat halaman digulir"
+   },
+   "B1": {
+    "n": 0.5,
+    "b": "13 dari 42 pesan (termasuk draft survey) hanya \"… tidak boleh negatif\" tanpa cara memperbaiki; sisanya jelas (\"belum diisi\", \"Periksa …\")"
+   },
+   "B2": {
+    "n": 0.5,
+    "b": "Menu Sounding dan judulnya sudah sejalan. Menu \"Laporan\" masih berjudul \"Data & Laporan\""
+   },
+   "B3": {
+    "n": 1,
+    "b": "Tombol ? pada Tinggi, Muai, dan Tabel Kalibrasi menjelaskan arti, asal angkanya, dan kesalahan umum dalam kalimat pendek"
+   },
+   "B4": {
+    "n": 1,
+    "b": "Data contoh, tiga video per versi HP dan laptop, panduan bertopik, istilah, latihan, dan paket kasus lengkap"
+   }
+  }
+ }
+]

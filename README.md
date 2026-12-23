@@ -93,6 +93,7 @@ node tests/uji.mjs
 - `npm --prefix tests run sinkron` (butuh Chrome dan Java 21): `tests/sinkron.mjs` memasukkan akun palsu di dua perangkat lewat emulator (PIN, sinkronisasi, QR, akun Umum, keluar). Server asli tidak dihubungi.
 - `functions/uji.js` (`npm --prefix functions test`): Cloud Functions menolak permintaan yang salah sebelum menyentuh database atau email.
 - `node tests/ukur.mjs`: bukan uji, hanya melaporkan angka mutu (waktu buka, ukuran unduhan, sasaran ketuk, keseragaman gaya) untuk `agen/MUTU.md`.
+- `node tests/skor.mjs ukur --ke=mentah.json`: bukan uji, mengukur mutu untuk skor per aspek (`/nilai-smarts`). `laporan` menghitung ulang `agen/SKOR.md` setelah bobot di `agen/skor/rubrik.json` diubah.
 - `node tests/intip.mjs hitung "setelan>Info"`: bukan uji, memotret layar yang disebut (pilihan `--lebar`, `--tema`, `--bahasa`, `--teks`, `--penuh`) dan menggabungkannya menjadi satu gambar.
 
 `tests/index.html` juga bisa dibuka langsung di browser melalui server lokal.
@@ -249,8 +250,8 @@ js/firebase-config.js konfigurasi Firebase (null = tanpa login)
 firestore.rules       aturan keamanan Firestore
 FIREBASE.md           langkah menyiapkan Firebase
 tests/index.html      uji otomatis perhitungan
-tests/*.mjs           uji modul, riwayat, dan alur utama di Chrome (lihat Pengujian); alat rilis.mjs, intip.mjs, ukur.mjs
-agen/                 putaran perbaikan: ukuran mutu dan batas, langkah kerja, daftar temuan (tidak ikut tayang)
+tests/*.mjs           uji modul, riwayat, dan alur utama di Chrome (lihat Pengujian); alat rilis.mjs, intip.mjs, ukur.mjs, skor.mjs
+agen/                 putaran perbaikan: ukuran mutu dan batas, langkah kerja, daftar temuan, skor mutu tiap versi (tidak ikut tayang)
 functions/            Cloud Functions (kode verifikasi email, reset password, Masukan, laporan galat); uji di functions/uji.js
 KEAMANAN.md           model keamanan dan batasannya
 OPERASIONAL.md        pencadangan server, kembali ke versi lama, pemantauan galat, admin cadangan

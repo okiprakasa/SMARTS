@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.7.1', tgl: '2026-12-23', poin: [
+    "Kalkulator Draft Survey: tombol Sembunyikan petunjuk kini juga menyembunyikan penjelasan arti draft di Bacaan Draft.",
+  ] },
   { v: '4.7.0', tgl: '2026-12-23', poin: [
     "Panduan › Istilah: ada kelompok baru Kapal & Draft berisi 31 istilah, misalnya quarter mean, displacement, TPC, konstanta kapal, dan ballast. Jenis Barang dan Mutu digabung menjadi Barang & Mutu.",
     "Istilah lain ditambah: VCF, BSW, density 15 °C, air bebas, minyak bumi, dan curah padat. Istilahnya juga bisa diketuk langsung di teks Panduan dan di penjelasan tombol tanda tanya.",

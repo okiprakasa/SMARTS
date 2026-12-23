@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.7.1': [
+    "Draft Survey calculator: Hide hints now also hides the explanation of draft under Draft Readings.",
+  ],
   '4.7.0': [
     "Guide › Terms: a new Ship & Draft group with 31 terms, such as quarter mean, displacement, TPC, ship's constant and ballast. Goods and Quality are now one group, Goods & Quality.",
     "More terms added: VCF, BSW, density at 15 °C, free water, petroleum and dry bulk. Terms can also be tapped directly in the Guide text and in the question mark explanations.",

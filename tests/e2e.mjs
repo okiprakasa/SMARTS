@@ -778,6 +778,14 @@ await uji('Terbaca: warna peringatan di mode terang dan gelap, judul dan tombol 
   await pg.locator('#tabbar button[data-tab=hitung]').click();
 });
 
+await uji('Bulatan kuning bernomor: angkanya tepat di tengah', async () => {
+  await pg.locator('#tabbar button[data-tab=draft]').click();
+  await pg.locator('#ds-kapal-lbp').waitFor();
+  const [n, geser] = await pg.evaluate(() => { const b = [...document.querySelectorAll('.il-no')].filter((e) => e.checkVisibility()); return [b.length, b.map((e) => { const r = document.createRange(); r.selectNodeContents(e); const [t, k] = [r.getBoundingClientRect(), e.getBoundingClientRect()]; return Math.hypot((t.left + t.right - k.left - k.right) / 2, (t.top + t.bottom - k.top - k.bottom) / 2); }).filter((x) => x > 0.75)]; });
+  pastikan(n > 0 && !geser.length, `${geser.length} dari ${n} angka tidak di tengah: ${geser.map((x) => x.toFixed(1))}`);
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+});
+
 await uji('Pencarian: kata yang cocok ditandai, dan kotak cari di Panduan membuka bagiannya', async () => {
   const tanda = async (sel, isi) => { await pg.locator(sel).fill(isi); await pg.waitForTimeout(250); return pg.evaluate(() => [...(CSS.highlights.get('cari') || [])].map((r) => r.toString().toLowerCase())); };
   await pg.evaluate(async () => { const { S, go } = await import('/js/app.js'); S.panduanTab = 'panduan'; await go('panduan'); });

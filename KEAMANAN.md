@@ -12,7 +12,7 @@ Ringkasan apa yang dilindungi, di mana pemeriksaannya dilakukan, dan batasannya.
 
 | Lapisan | Yang dijaga | Tempat |
 |---|---|---|
-| Akun | Email terverifikasi lewat kode 6 angka; akun Dinas wajib `@kemenkeu.go.id`; batas kirim kode per menit, per hari, per IP, dan kuota harian seluruh aplikasi | `functions/index.js` |
+| Akun | Email terverifikasi lewat kode 6 angka; akun Pegawai wajib `@kemenkeu.go.id`; batas kirim kode per menit, per hari, per IP, dan kuota harian seluruh aplikasi | `functions/index.js` |
 | Sesi | "Keluar dari semua perangkat" dan ganti/reset password memajukan `meta/sesi`; token lama ditolak aturan walau belum kedaluwarsa | `firestore.rules` (`sesiBerlaku`) |
 | Data | Hanya pemilik `uid`; koleksi tertentu; kunci dokumen `j/u/h` saja; ukuran dibatasi; nama dokumen `meta` terbatas pada yang dipakai aplikasi; `meta/sesi` dan `meta/identitas` tidak bisa diubah aplikasi | `firestore.rules` |
 | Identitas | Nama & NIP ditulis sekali, tidak bisa diubah | `firestore.rules` |

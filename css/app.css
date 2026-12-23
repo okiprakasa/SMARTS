@@ -1368,6 +1368,11 @@ main { touch-action: pan-y pinch-zoom; }
 :root.tinggi-960 .jk { grid-template-columns: auto 1fr; align-items: center; column-gap: 8px; padding: 9px 10px; border-radius: 14px; }
 :root.tinggi-960 .jk .ic { width: 16px; height: 16px; margin-bottom: 4px; padding: 5px; border-radius: 9px; }
 :root.tinggi-960 .jk small { grid-column: 1 / -1; }
+/* nama jenis akun (terpanjang: Employee) tidak tertimpa bulatan pilihan di HP sempit */
+:root.tinggi-960 .jk { column-gap: 6px; }
+:root.tinggi-960 .jk b { font-size: 15px; }
+:root.tinggi-960 .jk::after { right: 10px; width: 18px; height: 18px; }
+:root.tinggi-960.maks-350 .jk .ic { display: none; }
 :root.tinggi-700 .jk .ic { display: none; }
 :root.tinggi-700 .jenis-akun legend { position: absolute; clip-path: inset(50%); }
 :root.tinggi-700 .jenis-akun { position: relative; }

@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.1.3': [
+    "The \"Work\" account is now called \"Employee\". Your email, password, data and features stay the same, so there is no need to sign up again.",
+    "Calculation Report and Draft Survey Report (PDF): the agency logo in the header has been removed. The contents and results have not changed.",
+  ],
   '4.1.2': [
     "Draft Survey: the Indonesian screens, guide and PDF reports now use the word \"draft\" instead of \"sarat\", as is common in the field. The formulas and results have not changed.",
   ],

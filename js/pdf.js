@@ -1,5 +1,5 @@
 // Penulis PDF minimal tanpa dependensi (A4, font standar Helvetica, garis,
-// kotak, gambar JPEG). Koordinat memakai titik (pt) dengan asal di KIRI ATAS.
+// kotak). Koordinat memakai titik (pt) dengan asal di KIRI ATAS.
 
 // Lebar glyph Helvetica & Helvetica-Bold (AFM Adobe), karakter 32..126
 const W_REG = [278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
@@ -89,7 +89,6 @@ export class PdfDoc {
     this.W = 595.28;
     this.H = 841.89;
     this.pages = [];
-    this.images = [];
     this.title = title;
     this.author = author;
     this.addPage();
@@ -183,13 +182,6 @@ export class PdfDoc {
     this.ops.push(parts.join('\n'));
   }
 
-  /** Tambah gambar JPEG (Uint8Array) dan gambar di posisi tertentu. */
-  jpeg(bytes, pxW, pxH, x, y, w, h) {
-    const name = 'Im' + (this.images.length + 1);
-    this.images.push({ name, bytes, pxW, pxH });
-    this.ops.push(`q ${n2(w)} 0 0 ${n2(h)} ${n2(x)} ${n2(this.H - y - h)} cm /${name} Do Q`);
-  }
-
   /** @returns {Uint8Array} */
   output() {
     const enc = (s) => {
@@ -210,21 +202,12 @@ export class PdfDoc {
     for (const k of Object.keys(BASE)) {
       fontIds[k] = add(() => put(`<< /Type /Font /Subtype /Type1 /BaseFont /${BASE[k]} /Encoding /WinAnsiEncoding >>`));
     }
-    const imgIds = {};
-    for (const im of this.images) {
-      imgIds[im.name] = add(() => {
-        put(`<< /Type /XObject /Subtype /Image /Width ${im.pxW} /Height ${im.pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.bytes.length} >>\nstream\n`);
-        put(im.bytes);
-        put('\nendstream');
-      });
-    }
     const fontRes = Object.entries(fontIds).map(([k, id]) => `/${k} ${id} 0 R`).join(' ');
-    const imgRes = Object.entries(imgIds).map(([k, id]) => `/${k} ${id} 0 R`).join(' ');
     const pageIds = [];
     for (const ops of this.pages) {
       const content = ops.join('\n');
       const cId = add(() => put(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
-      const pId = add(() => put(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << ${fontRes} >> ${imgRes ? `/XObject << ${imgRes} >>` : ''} >> /Contents ${cId} 0 R >>`));
+      const pId = add(() => put(`<< /Type /Page /Parent ${pagesId} 0 R /MediaBox [0 0 ${this.W} ${this.H}] /Resources << /Font << ${fontRes} >> >> /Contents ${cId} 0 R >>`));
       pageIds.push(pId);
     }
     const pdfStr = (s) => '(' + escPdf(s) + ')';
@@ -252,27 +235,4 @@ export class PdfDoc {
     for (const c of chunks) { out.set(c, p); p += c.length; }
     return out;
   }
-}
-
-/** Muat gambar (URL) lalu ubah ke JPEG berlatar putih. */
-export async function loadJpeg(url, maxPx = 300) {
-  const img = await new Promise((res, rej) => {
-    const i = new Image();
-    i.onload = () => res(i);
-    i.onerror = rej;
-    i.src = url;
-  });
-  const scale = Math.min(1, maxPx / Math.max(img.naturalWidth, img.naturalHeight));
-  const w = Math.round(img.naturalWidth * scale), h = Math.round(img.naturalHeight * scale);
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(img, 0, 0, w, h);
-  const dataUrl = c.toDataURL('image/jpeg', 0.92);
-  const bin = atob(dataUrl.split(',')[1]);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return { bytes, w, h };
 }

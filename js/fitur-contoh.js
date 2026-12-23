@@ -1,4 +1,4 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Contoh laporan jadi untuk akun Dinas.
+// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Contoh laporan jadi untuk akun Pegawai.
 // Semua datanya fiktif dan hanya dibuat di memori: tidak masuk database, server, cadangan, ekspor, nomor BA, maupun pilihan sounding.
 // PDF-nya bertanda CONTOH di setiap halaman, dan QR-nya mengarah ke keterangan "Ini dokumen contoh" (lihat.js).
 import { hitung, hasilPasangan, totalHasil } from './calc.js';

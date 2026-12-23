@@ -17,7 +17,7 @@ Berjalan 100% offline setelah dibuka sekali, bisa dipasang di Android & iPhone, 
 Semua data tersimpan di perangkat (IndexedDB); gunakan menu **Setelan → Cadangkan** secara berkala.
 
 Bahasa tampilan (Indonesia, English, 中文) dipilih di halaman login atau **Setelan → Tampilan**; dokumen PDF tetap berbahasa Indonesia.
-Ada dua jenis akun: **Dinas** (email @kemenkeu.go.id, semua fitur) dan **Umum** (email lain, tanpa NIP; hanya Kalkulator, Panduan, dan Latihan; bisa juga masuk dengan Google). Verifikasi dan lupa password memakai kode 6 angka dari email (lihat FIREBASE.md). PIN Laporan BA bisa digantikan **sidik jari / Face ID** per perangkat (Setelan → PIN Laporan BA).
+Ada dua jenis akun: **Pegawai** (email @kemenkeu.go.id, semua fitur) dan **Umum** (email lain, tanpa NIP; hanya Kalkulator, Panduan, dan Latihan; bisa juga masuk dengan Google). Verifikasi dan lupa password memakai kode 6 angka dari email (lihat FIREBASE.md). PIN Laporan BA bisa digantikan **sidik jari / Face ID** per perangkat (Setelan → PIN Laporan BA).
 **Setelan → Info → Periksa Pembaruan** memeriksa dan memasang versi terbaru aplikasi.
 
 ## Hosting (wajib HTTPS)

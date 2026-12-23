@@ -203,8 +203,8 @@ Data di Firestore (semuanya ditulis server; aplikasi hanya boleh membaca `status
 `kodeReset/{sidik email}` kode lupa password (sama, ditambah batas 20 permintaan per IP per hari di `kirimIpHarian`, yang juga berlaku untuk verifikasi akun Umum;
 jawaban tidak membedakan email terdaftar atau tidak; setelah berhasil semua perangkat dikeluarkan), `statusDinas/{uid}`
 email dinas terverifikasi, `emailDinasTerpakai/{email}` agar satu email dinas hanya untuk satu akun,
-`kirimDinasHarian/{tanggal}` batas 300 email per hari seluruh aplikasi; email Umum berhenti di 200 agar pegawai tetap kebagian, dan pendaftaran Dinas berhenti di 250 agar lupa password tetap terkirim (per akun: 5 per hari, jeda 1 menit).
-Pendaftaran Dinas dibatasi 100 kode per IP per hari (`kirimIpHarian/{tanggal}_{sidik}_dinas`, terpisah dari batas 20 di atas).
+`kirimDinasHarian/{tanggal}` batas 300 email per hari seluruh aplikasi; email Umum berhenti di 200 agar pegawai tetap kebagian, dan pendaftaran Pegawai berhenti di 250 agar lupa password tetap terkirim (per akun: 5 per hari, jeda 1 menit).
+Pendaftaran Pegawai dibatasi 100 kode per IP per hari (`kirimIpHarian/{tanggal}_{sidik}_dinas`, terpisah dari batas 20 di atas).
 `galat` dan `galatHarian` diisi fungsi **laporGalat** (sejak v3.19.0). Pencadangan database dan pemantauan galat: lihat [OPERASIONAL.md](OPERASIONAL.md).
 
 Saat akun dihapus (dari aplikasi atau Console), `bersihkanEmailDinas` juga menghapus isi `users/{uid}` kecuali `meta/sesi`.

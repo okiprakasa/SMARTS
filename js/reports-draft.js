@@ -3,21 +3,20 @@
 import { PdfDoc, wrap, textWidth } from './pdf.js';
 import { BACAAN, HIDRO, PENGURANG, angka, hasil } from './draft.js';
 import { fmt, fmtRaw, isNum, kgm, nipSpasi, singkatKantor, waktuPanjang } from './util.js';
-import { BIRU, EMAS, GARIS, KIRI, LEMBUT, PUTIH, REDUP, batasQrPojok, logo, qrPojok, tandaiContoh } from './reports.js';
+import { BIRU, EMAS, GARIS, KIRI, LEMBUT, PUTIH, REDUP, batasQrPojok, qrPojok, tandaiContoh } from './reports.js';
 
 /** Satu halaman: disusun longgar dulu, lalu makin rapat bila catatannya panjang. */
 export async function pdfDraft(d, { verifikasi = null, contoh = false } = {}) {
-  const lg = await logo();
   let h;
   for (const rapat of [0, 1, 2, 3]) {
-    h = susun(d, { verifikasi, lg, rapat, contoh });
+    h = susun(d, { verifikasi, rapat, contoh });
     if (h.muat) break;
   }
   if (contoh) tandaiContoh(h.doc);
   return h.doc;
 }
 
-function susun(d, { verifikasi, lg, rapat, contoh }) {
+function susun(d, { verifikasi, rapat, contoh }) {
   const r = hasil(d); const kp = angka(d.kapal); const A = angka(d.awal); const B = angka(d.akhir);
   const doc = new PdfDoc({ title: `Laporan Draft Survey ${d.namaKapal}`, author: d.petugas?.nama });
   const KANAN = doc.W - KIRI;
@@ -31,17 +30,11 @@ function susun(d, { verifikasi, lg, rapat, contoh }) {
   if (verifikasi) {
     try { qrPojok(doc, verifikasi, KANAN, 24, 62); batas = batasQrPojok(verifikasi, KANAN) - 4; } catch (e) { console.warn('QR verifikasi', e); }
   }
-  let xj = KIRI;
-  if (lg) {
-    const hh = 56; const ww = (lg.w / lg.h) * hh;
-    doc.jpeg(lg.bytes, lg.w, lg.h, KIRI, 26, ww, hh);
-    xj = KIRI + ww + 14;
-  }
   let ukJudul = 16;
-  while (ukJudul > 11 && textWidth('LAPORAN HITUNG DRAFT SURVEY', ukJudul, 'bold') > batas - xj) ukJudul -= 0.5;
-  doc.text('LAPORAN HITUNG DRAFT SURVEY', xj, 47, { size: ukJudul, font: 'bold', warna: BIRU });
-  doc.text('Berat Muatan Curah Padat dari Draft Kapal', xj, 62, { size: 10 });
-  if (d.kantor) wrap(singkatKantor(d.kantor), batas - xj, 8.5).slice(0, 2).forEach((ln, n) => doc.text(ln, xj, 75 + n * 10, { size: 8.5, warna: REDUP }));
+  while (ukJudul > 11 && textWidth('LAPORAN HITUNG DRAFT SURVEY', ukJudul, 'bold') > batas - KIRI) ukJudul -= 0.5;
+  doc.text('LAPORAN HITUNG DRAFT SURVEY', KIRI, 47, { size: ukJudul, font: 'bold', warna: BIRU });
+  doc.text('Berat Muatan Curah Padat dari Draft Kapal', KIRI, 62, { size: 10 });
+  if (d.kantor) wrap(singkatKantor(d.kantor), batas - KIRI, 8.5).slice(0, 2).forEach((ln, n) => doc.text(ln, KIRI, 75 + n * 10, { size: 8.5, warna: REDUP }));
   doc.line(KIRI, 95, KANAN, 95, 2, BIRU);
   doc.line(KIRI, 97.6, KIRI + 90, 97.6, 1.2, EMAS);
 

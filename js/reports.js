@@ -4,7 +4,7 @@
 //     (+ Lembar Lanjutan bila lebih dari 1 tangki/pasangan sounding)
 //  3. Berita Acara Pengambilan Contoh Barang
 
-import { PdfDoc, wrap, textWidth, loadJpeg } from './pdf.js';
+import { PdfDoc, wrap, textWidth } from './pdf.js';
 import { qrEncode } from './qr.js';
 import { tautanLaporan } from './tautan.js';
 import { isianLain, tahapLain } from './calc.js';
@@ -18,14 +18,6 @@ const m3 = (v) => `${fmt(v, 3)} m`;
 const liter = (v) => `${fmt(v, 3, true)} L`;
 const mtKgm = (mt) => `${fmt(mt, 3)} MT (${kgm(mt)} KGM)`;
 const metodeNama = (s) => (s.input.metode === 'fraksi' ? 'Metode Fraksi' : 'Metode Interpolasi');
-
-let logoCache;
-export async function logo() {
-  if (logoCache === undefined) {
-    try { logoCache = await loadJpeg('./img/logo_bc.png', 300); } catch { logoCache = null; }
-  }
-  return logoCache;
-}
 
 // ------------------------------------------------------------ helper umum
 
@@ -134,7 +126,6 @@ export function tandaiContoh(doc) {
 
 /** Laporan Hitung selalu satu halaman: disusun longgar dulu, lalu makin rapat bila isinya (alamat, catatan) panjang. */
 export async function pdfLaporanHitung(s, { verifikasi = null, contoh = false } = {}) {
-  const lg = await logo();
   let qr = null;
   let keteranganQr = 'versi web laporan ini';
   if (!verifikasi) { // dicetak offline: QR berisi datanya sendiri, dicetak besar agar mudah dipindai
@@ -143,14 +134,14 @@ export async function pdfLaporanHitung(s, { verifikasi = null, contoh = false } 
   }
   let hasil;
   for (const rapat of [0, 1, 2, 3]) {
-    hasil = susunLaporanHitung(s, { verifikasi, lg, qr, keteranganQr, rapat });
+    hasil = susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat });
     if (hasil.muat) break;
   }
   if (contoh) tandaiContoh(hasil.doc);
   return hasil.doc;
 }
 
-function susunLaporanHitung(s, { verifikasi, lg, qr, keteranganQr, rapat }) {
+function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
   const doc = new PdfDoc({ title: `Laporan Hitung Tangki ${s.noTangki}`, author: s.pegawai?.nama });
   const KANAN = doc.W - KIRI;
   const LEBAR = KANAN - KIRI;
@@ -167,18 +158,12 @@ function susunLaporanHitung(s, { verifikasi, lg, qr, keteranganQr, rapat }) {
   if (verifikasi) {
     try { qrPojok(doc, verifikasi, KANAN, 24, 62); batas = batasQrPojok(verifikasi, KANAN) - 4; } catch (e) { console.warn('QR verifikasi', e); }
   }
-  let xj = KIRI;
-  if (lg) {
-    const hh = 56; const ww = (lg.w / lg.h) * hh;
-    doc.jpeg(lg.bytes, lg.w, lg.h, KIRI, 26, ww, hh);
-    xj = KIRI + ww + 14;
-  }
-  const lebarJudul = batas - xj;
+  const lebarJudul = batas - KIRI;
   let ukJudul = 16;
   while (ukJudul > 11 && textWidth('LAPORAN HITUNG BARANG CURAH', ukJudul, 'bold') > lebarJudul) ukJudul -= 0.5;
-  doc.text('LAPORAN HITUNG BARANG CURAH', xj, 47, { size: ukJudul, font: 'bold', warna: BIRU });
-  doc.text(`Hasil Pengukuran (Sounding) ${kapal ? 'Tangki Kapal' : 'Tangki Timbun'}`, xj, 62, { size: 10 });
-  if (s.kantor?.kantor) wrap(singkatKantor(s.kantor.kantor), lebarJudul, 8.5).slice(0, 2).forEach((ln, n) => doc.text(ln, xj, 75 + n * 10, { size: 8.5, warna: REDUP }));
+  doc.text('LAPORAN HITUNG BARANG CURAH', KIRI, 47, { size: ukJudul, font: 'bold', warna: BIRU });
+  doc.text(`Hasil Pengukuran (Sounding) ${kapal ? 'Tangki Kapal' : 'Tangki Timbun'}`, KIRI, 62, { size: 10 });
+  if (s.kantor?.kantor) wrap(singkatKantor(s.kantor.kantor), lebarJudul, 8.5).slice(0, 2).forEach((ln, n) => doc.text(ln, KIRI, 75 + n * 10, { size: 8.5, warna: REDUP }));
   doc.line(KIRI, 95, KANAN, 95, 2, BIRU);
   doc.line(KIRI, 97.6, KIRI + 90, 97.6, 1.2, EMAS);
 

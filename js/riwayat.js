@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.1.3', tgl: '2026-12-23', poin: [
+    "Nama akun \"Dinas\" diganti menjadi \"Pegawai\". Email, password, data, dan fiturnya tetap sama, jadi tidak perlu mendaftar ulang.",
+    "Laporan Hitung dan Laporan Draft Survey (PDF): logo instansi di kop dihapus. Isi dan hasil hitungnya tidak berubah.",
+  ] },
   { v: '4.1.2', tgl: '2026-12-23', poin: [
     "Draft Survey: istilah \"sarat\" diganti menjadi \"draft\" di semua layar, panduan, dan laporan PDF, sesuai istilah yang biasa dipakai di lapangan. Rumus dan hasil hitungnya tidak berubah.",
   ] },

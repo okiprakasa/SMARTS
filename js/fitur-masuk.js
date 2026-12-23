@@ -106,7 +106,7 @@ export function renderSetujuUlang() {
 export let jenisDaftar = 'pegawai';
 
 export const KARTU_JENIS = [
-  ['pegawai', 'lencana', 'Dinas', 'Email @kemenkeu.go.id', 'Semua fitur'],
+  ['pegawai', 'lencana', 'Pegawai', 'Email @kemenkeu.go.id', 'Semua fitur'],
   ['umum', 'orang', 'Umum', 'Email apa saja', 'Kalkulator &amp; Panduan'],
 ];
 
@@ -119,8 +119,8 @@ export const POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Pesan bila email tidak cocok dengan pilihan jenis akun, atau ''. */
 export function cekJenis(email) {
   const dinas = sync.emailDinas(email);
-  if (jenisDaftar === 'pegawai' && !dinas) return 'Akun Dinas harus memakai email @kemenkeu.go.id. Tidak punya? Pilih <b>Umum</b>.';
-  if (jenisDaftar === 'umum' && dinas) return 'Email @kemenkeu.go.id didaftarkan sebagai akun <b>Dinas</b>. Ganti pilihannya di atas.';
+  if (jenisDaftar === 'pegawai' && !dinas) return 'Akun Pegawai harus memakai email @kemenkeu.go.id. Tidak punya? Pilih <b>Umum</b>.';
+  if (jenisDaftar === 'umum' && dinas) return 'Email @kemenkeu.go.id didaftarkan sebagai akun <b>Pegawai</b>. Ganti pilihannya di atas.';
   return '';
 }
 
@@ -166,7 +166,7 @@ export function saranGoogle(jenis, lanjut, gagal = false) {
 /** Bagian yang berbeda antara Masuk dan Daftar; kepala, label, dan tautan di sekitarnya tidak ikut berubah. */
 export const htmlFormAuth = (daftar) => `<form id="fAuth" class="grid" novalidate>
         ${daftar ? htmlJenis() : ''}
-        <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@email.com">${daftar ? '' : '<span class="hint jenis-ingat">Akun Dinas memakai email @kemenkeu.go.id.</span>'}</div>
+        <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@email.com">${daftar ? '' : '<span class="hint jenis-ingat">Akun Pegawai memakai email @kemenkeu.go.id.</span>'}</div>
         <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password" autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Buat password' : 'Password'}">
           <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div>${daftar ? htmlSyarat('aPw') : '<button type="button" class="lupa-pw" id="btnLupa">Lupa password?</button>'}</div>
         <button class="btn block" type="submit" id="btnAuth">${daftar ? 'Daftar' : 'Masuk'}</button>
@@ -309,7 +309,7 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
       $('#opsiGoogle').hidden = daftar && jenisDaftar === 'pegawai'; // Google hanya untuk akun Umum
     };
     $('.jenis-akun')?.addEventListener('change', (e) => { jenisDaftar = e.target.value; pesanForm(''); aturJenis(); });
-    // email dinas selalu akun Dinas: pilihannya ikut sendiri
+    // email dinas selalu akun Pegawai: pilihannya ikut sendiri
     f.email.addEventListener('input', () => {
       if (!daftar || jenisDaftar === 'pegawai' || !sync.emailDinas(f.email.value.trim())) return;
       jenisDaftar = 'pegawai'; $('.jenis-akun [value=pegawai]').checked = true; pesanForm(''); aturJenis();

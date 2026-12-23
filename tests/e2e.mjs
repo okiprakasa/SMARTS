@@ -4,7 +4,7 @@
 //
 // Yang diuji:
 //  1. Uji perhitungan di tests/index.html: semua lulus.
-//  2. Halaman login: daftar akun Dinas dengan email non-kemenkeu ditolak di aplikasi sebelum menghubungi server.
+//  2. Halaman login: daftar akun Pegawai dengan email non-kemenkeu ditolak di aplikasi sebelum menghubungi server.
 //  3. Mode tanpa akun (FIREBASE_CONFIG = null): setujui ketentuan → isi profil → hitung → simpan sounding awal & akhir
 //     → cetak Laporan Hitung (PDF) → buat Laporan BA → cetak BA (PDF).
 //  4. Menu lain yang dimuat terpisah (js/fitur-*.js): Panduan, Setelan, Riwayat, Masukan, Data Master; ganti bahasa ke English.
@@ -86,17 +86,17 @@ await uji('Uji perhitungan (tests/index.html) semua lulus', async () => {
 });
 
 // ------------------------------------------------------------------ 2. login
-await uji('Login: akun Dinas wajib email @kemenkeu.go.id', async () => {
+await uji('Login: akun Pegawai wajib email @kemenkeu.go.id', async () => {
   const { ctx, pg } = await halaman();
   await pg.goto(DASAR + '/');
   await pg.locator('main').getByRole('button', { name: 'Daftar', exact: true }).first().click();
-  await pg.getByText('Dinas', { exact: true }).first().click();
+  await pg.getByText('Pegawai', { exact: true }).first().click();
   await pg.locator('main input[type=email]').fill('uji.coba@gmail.com');
   await pg.locator('main input[type=password]').nth(0).fill('Sandi#Uji2026');
   pastikan(await pg.locator('main input[type=password]').count() === 1, 'password masih diminta dua kali');
   await pg.locator('main input[type=checkbox]').last().check();
   await pg.locator('main form button[type=submit]').click();
-  await pg.getByText('Akun Dinas harus memakai email @kemenkeu.go.id').waitFor();
+  await pg.getByText('Akun Pegawai harus memakai email @kemenkeu.go.id').waitFor();
   pastikan(!pg.galat.length, 'galat halaman: ' + pg.galat.join('; '));
   await ctx.close();
 });

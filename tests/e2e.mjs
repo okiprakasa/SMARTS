@@ -383,6 +383,24 @@ await uji('Mode edit dan data contoh: bilah penanda tetap terlihat saat digulir,
   await pg.locator('.mode-bar').waitFor({ state: 'detached' });
 });
 
+await uji('Laporan Hitung hanya memuat bacaan tinggi dan suhu yang diisi', async () => {
+  const hasil = await pg.evaluate(async () => {
+    const { hitung, DEFAULT_OPTS } = await import('/js/calc.js'); const { pdfLaporanHitung } = await import('/js/reports.js'); const { htmlRincianBulat } = await import('/js/pembulatan.js');
+    const satu = async (tinggi, suhu) => {
+      const input = { metode: 'interpolasi', tinggi, suhu, suhuKalibrasi: 30, tinggiMeja: 0, muai: 0.0000348, v1: 1000000, v2: 1001000, density: 0.9 };
+      const h = hitung(input);
+      const doc = await pdfLaporanHitung({ id: 'x', noTangki: 'R1', waktu: '2026-01-10T08:00', tz: 'WIB', input, hasil: h, pegawai: { nama: 'Uji', nip: '199001012010011001' } });
+      return { pdf: btoa(Array.from(doc.output(), (x) => String.fromCharCode(x)).join('')), bulat: htmlRincianBulat(input, h, DEFAULT_OPTS) };
+    };
+    return Promise.all([satu([5001, NaN, NaN], [NaN, 50, NaN]), satu([5001, 5002, NaN], [50, 51, NaN]), satu([5001, 5002, 5001], [50, 51, 52])]);
+  });
+  const kata = ['Simplo', 'Duplo', 'Triplo', 'Atas', 'Tengah', 'Bawah', 'Rata-rata'];
+  const ada = hasil.map(({ pdf }) => { const t = Buffer.from(pdf, 'base64').toString('latin1'); return kata.filter((k) => t.includes(`(${k})`)).join(' '); });
+  if (process.env.SIMPAN_LAYAR) for (const [n, h] of hasil.entries()) await writeFile(`${process.env.SIMPAN_LAYAR}/bacaan-${n + 1}.pdf`, Buffer.from(h.pdf, 'base64'));
+  pastikan(ada[0] === '' && ada[1] === 'Simplo Duplo Atas Tengah Rata-rata' && ada[2] === kata.join(' '), `bacaan di laporan keliru: ${JSON.stringify(ada)}`);
+  pastikan(!/rata-rata<|simplo|÷ 1 =/.test(hasil[0].bulat) && hasil[2].bulat.includes('(simplo + duplo + triplo)'), 'rincian pembulatan satu bacaan masih menyebut rata-rata');
+});
+
 await uji('Tangki kapal: hitung dengan trim, simpan, tidak ditawarkan di Laporan BA', async () => {
   await pg.locator('#tabbar button[data-tab=hitung]').click();
   await pg.locator('#segObjek [data-o=kapal]').click();

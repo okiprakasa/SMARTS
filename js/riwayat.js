@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.0.2', tgl: '2026-12-23', poin: [
+    "Laporan sounding hanya menampilkan bacaan yang diisi. Bila tinggi atau suhu diukur sekali, kolom duplo, triplo, titik suhu lain, dan rata-rata tidak ikut tercetak. Halaman hasil pindai QR dan rincian pembulatan mengikuti.",
+    "Batas tanggung jawab di Disclaimer disederhanakan: pembulatan atau logika perhitungan yang ternyata kurang tepat tetap tercakup. Persetujuan diminta sekali lagi.",
+  ] },
   { v: '4.0.1', tgl: '2026-12-23', poin: [
     "Petunjuk di setiap kolom kini bisa ditampilkan dan disembunyikan langsung dari tulisannya di atas kalkulator, baik Sounding maupun Draft Survey. Tidak perlu lagi lewat tombol Bantuan.",
     "Ikon menu Sounding diganti menjadi gambar tangki, dan penanda menu yang aktif tepat di tengah ikonnya.",

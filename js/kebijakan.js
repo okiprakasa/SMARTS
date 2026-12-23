@@ -4,7 +4,7 @@
 // Setiap butir diterjemahkan lewat kamus.js (salin teks butir apa adanya ke kamus bila diubah).
 // Isinya harus sesuai kenyataan: bila data yang disimpan atau dibagikan berubah, perbarui PRIVASI.
 
-export const VERSI_KEBIJAKAN = '2026-12-23.2';
+export const VERSI_KEBIJAKAN = '2026-12-23.3';
 const BERLAKU = '23 Desember 2026';
 export const EMAIL_PENGEMBANG = 'smarts.noreply@gmail.com';
 /** Tujuan Masukan & Lapor Bug (kotak masuk aplikasi; dibaca pengembang). */
@@ -54,7 +54,7 @@ export const DISCLAIMER = [
   '<b>QR dan kode cek</b> menampilkan isi dokumen yang tercatat saat diterbitkan, agar bisa dibandingkan dengan kertasnya. Bila datanya diubah lalu dicetak ulang, terbit kode baru dan kode lama ditandai tidak berlaku setelah perangkat penerbit online. QR dan kode cek bukan tanda tangan elektronik, bukan pengesahan DJBC, bukan pengganti cap atau stempel, dan bukan bukti bahwa isi dokumen benar. Dokumen baru resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang.',
   '<b>Ketersediaan dan kehilangan data.</b> Layanan dapat terganggu dan data di perangkat dapat hilang. Sinkronkan dan cadangkan data secara berkala, dan siapkan cara hitung manual.',
   '<b>Bukan nasihat hukum.</b> Rujukan peraturan dan penjelasan di SMARTS disusun pengembang untuk membantu memahami. Isinya bukan nasihat hukum, bukan pendapat resmi DJBC, dan bukan keputusan atau penetapan siapa pun, baik pejabat bea dan cukai maupun pengembang.',
-  '<b>Batas tanggung jawab.</b> SMARTS disediakan apa adanya, tanpa jaminan bahwa hasilnya selalu benar atau aplikasinya bebas dari kesalahan, dan dipakai atas risiko pengguna sendiri. Sejauh diizinkan hukum yang berlaku, pengembang tidak bertanggung jawab atas kerugian, sanksi, atau sengketa apa pun yang timbul dari pemakaian SMARTS, termasuk akibat kesalahan data, salah pakai, kesalahan rumus, pembulatan, logika, tampilan, atau isi dokumen yang dihasilkan aplikasi, gangguan layanan, kehilangan data, atau perubahan peraturan. Batas ini tidak berlaku untuk kesengajaan, kelalaian berat, atau tanggung jawab yang menurut hukum tidak boleh dikecualikan.',
+  '<b>Batas tanggung jawab.</b> SMARTS adalah alat bantu yang disediakan gratis, dan hasilnya bisa berbeda karena pembulatan atau logika perhitungan yang ternyata kurang tepat. Sejauh diizinkan hukum yang berlaku, pengembang tidak bertanggung jawab atas kerugian, sanksi, atau sengketa yang timbul dari perbedaan hasil tersebut, kesalahan data, salah pakai, gangguan layanan, atau perubahan peraturan. Batas ini tidak berlaku untuk kesengajaan, kelalaian berat, atau tanggung jawab yang menurut hukum tidak boleh dikecualikan.',
 ];
 
 const daftar = (butir) => `<div class="kebijakan"><p class="tiny muted">Berlaku sejak ${BERLAKU}</p><ol>${butir.map((t) => `<li>${t}</li>`).join('')}</ol><p class="small">Kontak pengembang: ${EMAIL_PENGEMBANG}</p></div>`;

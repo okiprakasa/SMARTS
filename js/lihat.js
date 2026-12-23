@@ -88,11 +88,11 @@ const IK = {
 };
 /** Kartu berikon; warna = kelas k-* (biru, ungu, hijau toska, kuning, merah muda, hijau). */
 const kartu = (judul, html, ik = 'dok', warna = 'k-sounding') => `<section class="card lihat-kartu"><div class="card-title"><h2><i class="ik ${warna}">${IK[ik] || IK.dok}</i><span>${esc(judul)}</span></h2></div>${html}</section>`;
-/** Rata-rata di kanan judul, bacaan per titik (simplo/duplo/triplo, atas/tengah/bawah) dalam satu strip; satu bacaan cukup satu baris. */
+/** Rata-rata di kanan judul, bacaan per titik (simplo/duplo/triplo, atas/tengah/bawah) dalam satu strip; satu bacaan cukup nilainya di kanan judul. */
 function blokBacaan(judul, ik, nilaiUtama, nilai, nama, satuan) {
   const b = nilai.map((v, i) => (Number.isFinite(v) ? [nama[i], fmtRaw(v)] : null)).filter(Boolean);
   return `<div class="bc-blok"><div class="bc-kepala"><span class="bc-ik">${IK[ik]}</span><span class="bc-judul">${esc(judul)}</span><b class="num bc-nilai">${esc(rapat(nilaiUtama))}</b></div>
-    ${b.length ? `<div class="bc-strip${b.length === 1 ? ' satu' : ''}">${b.map(([n, v]) => `<div><span>${esc(n)}</span><b class="num">${esc(rapat(`${v} ${satuan}`))}</b></div>`).join('')}</div>` : ''}</div>`;
+    ${b.length > 1 ? `<div class="bc-strip">${b.map(([n, v]) => `<div><span>${esc(n)}</span><b class="num">${esc(rapat(`${v} ${satuan}`))}</b></div>`).join('')}</div>` : ''}</div>`;
 }
 
 function tampilkan(s, status = '') {

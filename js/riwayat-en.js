@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.0.2': [
+    "Sounding reports show only the readings you filled in. If the level or temperature was measured once, the duplo, triplo, other temperature points and average are not printed. The QR scan page and rounding details follow the same rule.",
+    "The limitation of liability in the Disclaimer is simpler: rounding or calculation logic that turns out to be inaccurate is still covered. You will be asked to agree once more.",
+  ],
   '4.0.1': [
     "The hints for each field can now be shown and hidden directly from the text above the calculator, in both Sounding and Draft Survey. You no longer need the Help button for this.",
     "The Sounding menu icon is now a tank, and the active menu marker is centred on its icon.",

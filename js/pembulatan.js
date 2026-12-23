@@ -78,20 +78,22 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
   const tambah = (t) => L.push(tahap({ no: ++no, ...t }));
   const tinggi = (inp.tinggi || []).filter(isNum);
   const suhu = (inp.suhu || []).filter(isNum);
+  const rumusRata = (x, tiga) => (x.length === 1 ? 'satu bacaan' : x.length === 2 ? 'jumlah dua bacaan ÷ 2' : tiga);
+  const hitungRata = (x) => (x.length === 1 ? r0(x[0]) : `(${x.map(r0).join(' + ')}) ÷ ${x.length}`);
   const desV = o.desVolume ?? 3;
   const desM = o.desMassa ?? 3;
 
   if (tinggi.length) {
     tambah({
-      judul: 'Tinggi cairan rata-rata', rumus: isNum(inp.ullageAcuan) ? 'tinggi acuan − rata-rata ullage' : '(simplo + duplo + triplo) ÷ jumlah bacaan',
-      hitung: `${isNum(inp.ullageAcuan) ? `${r0(inp.ullageAcuan)} − ` : ''}(${tinggi.map(r0).join(' + ')}) ÷ ${tinggi.length} = ${angkaMentah(r.tinggiRataRaw, o.desTinggi)} mm`,
+      judul: tinggi.length > 1 ? 'Tinggi cairan rata-rata' : 'Tinggi cairan', rumus: isNum(inp.ullageAcuan) ? (tinggi.length > 1 ? 'tinggi acuan − rata-rata ullage' : 'tinggi acuan − ullage') : rumusRata(tinggi, '(simplo + duplo + triplo) ÷ jumlah bacaan'),
+      hitung: `${isNum(inp.ullageAcuan) ? `${r0(inp.ullageAcuan)} − ` : ''}${hitungRata(tinggi)} = ${angkaMentah(r.tinggiRataRaw, o.desTinggi)} mm`,
       mentah: r.tinggiRataRaw, d: o.desTinggi, u: 'mm', aturan: `Dibulatkan ke ${satuan(o.desTinggi, 'mm')}`, dasar: o.desTinggi === 0 ? 'API MPMS 3.1A' : 'Non-API',
     });
   }
   if (suhu.length) {
     tambah({
-      judul: 'Suhu cairan rata-rata', rumus: '(atas + tengah + bawah) ÷ jumlah bacaan',
-      hitung: `(${suhu.map(r0).join(' + ')}) ÷ ${suhu.length} = ${angkaMentah(r.suhuRataRaw, o.desSuhu)} °C`,
+      judul: suhu.length > 1 ? 'Suhu cairan rata-rata' : 'Suhu cairan', rumus: rumusRata(suhu, '(atas + tengah + bawah) ÷ jumlah bacaan'),
+      hitung: `${hitungRata(suhu)} = ${angkaMentah(r.suhuRataRaw, o.desSuhu)} °C`,
       mentah: r.suhuRataRaw, d: o.desSuhu, u: '°C', aturan: `Dibulatkan ke ${satuan(o.desSuhu, '°C')}`, dasar: o.desSuhu === 1 ? 'API MPMS 7' : 'Non-API',
     });
   }

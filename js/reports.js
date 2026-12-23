@@ -236,18 +236,21 @@ function susunLaporanHitung(s, { verifikasi, lg, qr, keteranganQr, rapat }) {
   judul('Data Lapangan', KIRI, wK);
   judul(kapal ? 'Data Tabel Tangki Kapal' : 'Data Tangki dan Tabel Kalibrasi', xK, wK);
   const yKolom = y + 17;
-  // tabel bacaan: titik ukur per kolom, rata-rata di kolom terakhir
-  const bacaan = (kepala, nama, nilai, rata, y0) => {
-    const w0 = 0; const wKol = (wK - w0) / 4;
+  // tabel bacaan: hanya titik yang diisi, rata-rata di kolom terakhir; satu bacaan cukup satu baris tanpa rata-rata
+  const bacaan = (kepala, semua, angka, rata, y0) => {
+    const terisi = semua.map((t, n) => [t, angka?.[n]]).filter(([, v]) => Number.isFinite(v));
+    if (terisi.length < 2) return daftar([[kepala, terisi.length ? fmtRaw(terisi[0][1]) : rata]], KIRI, wK, y0, 110, true);
+    const nama = terisi.map(([t]) => t); const nilai = terisi.map(([, v]) => v); const akhir = nama.length;
+    const wKol = wK / (akhir + 1);
     const tKepala = br; const tNilai = br + 2;
     doc.text(kepala, KIRI, y0 + br * 0.7, { size: uk - 0.5, warna: REDUP });
     const ya = y0 + br;
     doc.kotak(KIRI, ya, wK, tKepala + tNilai, { garis: GARIS, r: 3 });
-    doc.kotak(KIRI + 3 * wKol, ya + 0.3, wKol - 0.3, tKepala + tNilai - 0.6, { isi: LEMBUT, r: 3 });
+    doc.kotak(KIRI + akhir * wKol, ya + 0.3, wKol - 0.3, tKepala + tNilai - 0.6, { isi: LEMBUT, r: 3 });
     [...nama, 'Rata-rata'].forEach((t, n) => {
       const xc = KIRI + wKol * (n + 0.5);
       doc.text(t, xc, ya + tKepala * 0.72, { size: 7.5, align: 'center', warna: REDUP });
-      doc.text(n === 3 ? rata : Number.isFinite(nilai[n]) ? fmtRaw(nilai[n]) : '-', xc, ya + tKepala + tNilai * 0.6, { size: uk, align: 'center', font: n === 3 ? 'bold' : 'normal' });
+      doc.text(n === akhir ? rata : fmtRaw(nilai[n]), xc, ya + tKepala + tNilai * 0.6, { size: uk, align: 'center', font: n === akhir ? 'bold' : 'normal' });
     });
     return ya + tKepala + tNilai;
   };

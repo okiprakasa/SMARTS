@@ -1224,6 +1224,26 @@ await uji('Data berisi tanda HTML tampil sebagai teks di daftar, tabel laptop, d
   await pg.evaluate(async () => { const { db, loadAll } = window.__app; await db.del('sounding', 'sisip'); await db.del('draft', 'd'); localStorage.removeItem('drafSurvei'); await loadAll(); });
 });
 
+await uji('Data Master: semua jenis langsung terlihat di HP tanpa digeser', async () => {
+  const semula = pg.viewportSize();
+  await pg.evaluate(() => { window.__app.S.dataTab = 'master'; return window.__app.go('data'); });
+  await pg.locator('#segMaster').waitFor();
+  for (const width of [320, 360, 390, 600, 768]) {
+    await pg.setViewportSize({ width, height: 800 });
+    await pg.waitForFunction(() => !document.getAnimations().some((x) => x.effect.target?.contains(document.querySelector('#segMaster')))); // layar selesai bergeser masuk
+    const r = await pg.evaluate(() => {
+      const w = document.querySelector('#segMaster');
+      const luar = [...w.querySelectorAll('button')].filter((b) => { const q = b.getBoundingClientRect(); return q.left < 0 || q.right > innerWidth || q.bottom > innerHeight || b.scrollWidth > b.clientWidth; });
+      return { n: w.children.length, luar: luar.map((b) => b.innerText), geser: w.scrollWidth > w.clientWidth };
+    });
+    pastikan(r.n === 6 && !r.luar.length && !r.geser, `lebar ${width}: ${JSON.stringify(r)}`);
+  }
+  await pg.setViewportSize(semula);
+  await pg.locator('#segMaster [data-t=jenisBarang]').click();
+  await pg.locator('#btnContohJenis').waitFor();
+  await pg.evaluate(() => { const { S, go } = window.__app; S.masterTab = 'pegawai'; S.dataTab = 'sounding'; return go('hitung'); });
+});
+
 await uji('Pemantau gulir tidak menumpuk: tombol mengambang dan bilah A–Z tetap mengikuti gulir', async () => {
   const sisa = await pg.evaluate(async () => {
     const { htmlAbjad, pasangAbjad } = await import('/js/abjad.js');

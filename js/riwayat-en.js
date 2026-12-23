@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.4.3': [
+    "Master Data on a phone: all six data types, including Type of Goods, are now visible at once in two rows. No need to swipe sideways.",
+  ],
   '4.4.2': [
     "Dark mode: warnings, error messages and delete buttons are now clearly readable.",
     "Page titles and the Clear button are no longer cut off on phones, also when offline. The connection sign on phones is now just an icon.",

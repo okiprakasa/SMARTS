@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.4.3', tgl: '2026-12-23', poin: [
+    "Data Master di HP: keenam jenis data, termasuk Jenis Barang, sekarang langsung terlihat dalam dua baris. Tidak perlu digeser ke samping lagi.",
+  ] },
   { v: '4.4.2', tgl: '2026-12-23', poin: [
     "Mode gelap: tulisan peringatan, pesan salah, dan tombol hapus sekarang jelas terbaca.",
     "Judul halaman dan tombol Kosongkan tidak lagi terpotong di HP, juga saat offline. Tanda koneksi di HP kini berupa ikon saja.",

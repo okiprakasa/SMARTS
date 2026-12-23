@@ -1,6 +1,6 @@
 // Halaman Panduan: sounding, draft survey, dan cara memakai aplikasi.
 import { fmt } from './util.js';
-import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, pasangPutar, svgKapal3d } from './ilustrasi-draft.js';
+import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, pasangPutar, pasangSimAir, svgKapal3d } from './ilustrasi-draft.js';
 import { htmlTabelKalibrasi, svgTangki } from './viz.js';
 import { htmlAsisten } from './asisten.js';
 import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
@@ -46,7 +46,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
   dssarat: sec('dssarat', 'Membaca draft kapal', `<p><b>Draft</b> adalah dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air. Angkanya dicat di lambung, di enam tempat: depan (haluan), tengah, dan belakang (buritan), masing-masing sisi kiri dan kanan.</p>${htmlBacaSarat()}
     <p>Cara mengenali depan dan belakang: haluan runcing, sedangkan buritan biasanya tempat anjungan, cerobong, dan baling-baling. Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p>
     <div class="k3"><div id="pdKapal">${svgKapal3d(CONTOH_SARAT, { lbp: 180 })}</div><p class="k3-ket"><small>Contoh: kapal miring ke kanan dan buritannya lebih dalam. Geser untuk memutar.</small></p></div>
-    <ul><li>Baca sedekat mungkin dengan permukaan air, dari perahu bila perlu.</li><li>Bila berombak, baca beberapa kali lalu ambil rata-ratanya.</li><li>Kapal hanya bisa miring ke satu sisi. Bila haluan dan buritan lebih dalam di kanan tetapi tengahnya lebih dalam di kiri, ada bacaan yang salah.</li></ul>`),
+    <ul><li>Baca sedekat mungkin dengan permukaan air, dari perahu bila perlu.</li><li>Bila berombak, catat air tertinggi dan terendah di beberapa ombak, lalu ambil tengahnya. Coba di simulasi di atas.</li><li>Kapal hanya bisa miring ke satu sisi. Bila haluan dan buritan lebih dalam di kanan tetapi tengahnya lebih dalam di kiri, ada bacaan yang salah.</li></ul>`),
   dsjarak: sec('dsjarak', 'Jarak angka draft ke FP dan AP', `<p>Rumus memakai draft di titik ukur depan (FP), tengah kapal, dan titik ukur belakang (AP). Angka draft sering dicat sedikit bergeser dari titik itu, jadi bacaannya dikoreksi dengan jaraknya.</p>${htmlJarakSarat()}`),
   dstabel: sec('dstabel', 'Membaca tabel hidrostatik', `<p>Tabel ini ada di buku stabilitas kapal. Angkanya dibaca pada <b>quarter mean</b>, bukan pada draft rata-rata biasa.</p>${htmlTabelHidro()}
     <ul><li>Bila quarter mean ada di antara dua baris, ketuk <b>Draft ada di antara dua baris?</b>. Angkanya dihitung sendiri.</li><li>Tabel yang sering dipakai bisa disimpan di <b>Data Master › Kapal</b>, lalu terisi dengan satu ketukan.</li></ul>`),
@@ -494,6 +494,7 @@ export function titikSampling(h) {
 export function pasangPanduan(root = document) {
   pasangPeraturan(root);
   pasangSimulasi(root);
+  pasangSimAir(root);
   for (const [id, gambar] of [['#pdKapal', (x) => svgKapal3d(CONTOH_SARAT, { lbp: 180, putar: x })], ['#pdTangki', (x) => svgTangki(CONTOH_TANGKI, x)]]) {
     const el = root.querySelector(id);
     if (el) pasangPutar(el, (x) => { el.innerHTML = gambar(x); });

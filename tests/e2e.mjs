@@ -992,12 +992,30 @@ await uji('Angka di kolom Sounding dan Draft Survey tidak terpotong di semua leb
       }, panjang);
       pastikan(r.n >= 10, `kolom isian tidak ditemukan di ${t}`);
       if (r.salah.length) potong.push(`${t} ${w}: ${r.salah}`);
+      const lebih = await pg.evaluate(() => { const k = document.querySelector('.kalk-hasil'); return k.scrollWidth - k.clientWidth; });
+      if (lebih > 0) potong.push(`${t} ${w}: kolom hasil terpotong ${lebih} piksel`);
     }
   }
   await pg.setViewportSize({ width: 390, height: 844 });
   await pg.evaluate(() => window.__app.go('hitung'));
   await pg.locator('#segUkur').waitFor();
   pastikan(!potong.length, `angka terpotong: ${potong.join('; ')}`);
+});
+
+await uji('Simulasi angka draft: air digeser, berombak dicatat lima kali, lalu dirata-rata', async () => {
+  await pg.evaluate(() => { localStorage.removeItem('dsSaratTutup'); return window.__app.go('draft'); });
+  const sa = pg.locator('[data-sim-air]');
+  const teks = async (l) => (await sa.locator(l).innerText()).replace(/\s+/g, ' ');
+  await sa.scrollIntoViewIfNeeded();
+  pastikan((await teks('.sa-isi-tenang')).includes('3,40 m + Air di atasnya 5 cm = Bacaan draft 3,45 m'), 'bacaan awal salah');
+  await sa.locator('input').fill('372');
+  pastikan((await teks('.sa-isi-tenang')).includes('angka 6 3,60 m + Air di atasnya 12 cm = Bacaan draft 3,72 m'), 'bacaan tidak mengikuti geseran');
+  await sa.locator('[data-air=ombak]').click();
+  await pg.waitForFunction(() => document.querySelector('.sa-tengah').textContent !== '–', null, { timeout: 25000 });
+  pastikan(await teks('.sa-tengah') === '(3,82 + 3,62) ÷ 2 = 3,72 m' && await teks('.sa-dua') === '3,75 m', `hasil ombak salah: ${await teks('.sa-tengah')}`);
+  await sa.locator('[data-air=tenang]').click();
+  await pg.evaluate(() => window.__app.go('hitung'));
+  await pg.locator('#segUkur').waitFor();
 });
 
 await uji('Draft survey bentuk lama dipecah menjadi dua survei tanpa mengubah laporannya', async () => {

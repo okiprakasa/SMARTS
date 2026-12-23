@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.1.5': [
+    "How to read the draft marks now has a simulation: move the water level yourself and see the reading explained at once.",
+    "Choose Waves to watch the water rise and fall. The highest and lowest water are noted over five waves, then averaged into the draft reading. Find it in the Draft Survey calculator and in the Guide.",
+  ],
   '4.1.4': [
     "Guide › Using SMARTS: the workflow, how to use, correcting data, and common questions now cover both Sounding and Draft Survey, not just Sounding.",
     "The SMARTS Assistant also explains the Draft Survey workflow, and the \"Read more\" link for table methods now opens the right section.",

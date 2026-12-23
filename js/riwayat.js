@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.1.5', tgl: '2026-12-23', poin: [
+    "Cara membaca angka draft kini punya simulasi: tinggi air bisa digeser sendiri, dan bacaannya langsung dijelaskan.",
+    "Pilih Berombak untuk melihat air naik turun. Air tertinggi dan terendah dicatat di lima ombak, lalu dirata-rata menjadi bacaan draft. Ada di kalkulator Draft Survey dan di Panduan.",
+  ] },
   { v: '4.1.4', tgl: '2026-12-23', poin: [
     "Panduan › Memakai SMARTS: alur kerja, cara pakai, perbaikan data, dan pertanyaan umum kini menjelaskan Sounding dan Draft Survey, tidak lagi hanya Sounding.",
     "Asisten SMARTS ikut menjelaskan alur Draft Survey, dan tautan \"Baca selengkapnya\" untuk metode tabel sudah membuka bagian yang benar.",

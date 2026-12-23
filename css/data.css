@@ -293,6 +293,39 @@
 .ds-arti-sarat { font-size: 14.5px; line-height: 1.5; }
 .avg-chip.v span small { display: block; font-size: 11.5px; opacity: .85; }
 .il-air { fill: #6cb2f7; opacity: .4; }
+.sa { min-width: 0; margin: 4px 0 14px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.sa .sa-judul { margin: 0 0 8px; font-size: 14.5px; }
+.sa .sa-mode { margin: 0 0 10px; }
+.sa .il { margin: 0; }
+.sa .il svg { max-height: 280px; }
+.sa .il svg .il-cat { font-size: 25px; }
+.sa-muka { fill: none; stroke: #2f8fe8; stroke-width: 2.4; stroke-linejoin: round; }
+.sa.berombak .sa-tenang { display: none; }
+.sa-pegang { cursor: ns-resize; touch-action: none; }
+.sa-pegang circle { fill: var(--accent); stroke: var(--card); stroke-width: 2; }
+.sa-pegang path { fill: none; stroke: #2c1b00; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sa-catat path { stroke-width: 1.5; }
+.sa path.atas { stroke: #f08c00; }
+.sa path.bawah { stroke: #7048e8; }
+.il svg .sa-hasil .il-ket.nilai { text-anchor: end; font-size: 13.5px; }
+.sa-geser { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; margin: 6px 0 8px; font-size: 14px; font-weight: 600; }
+.sa-geser input { width: 100%; min-width: 0; height: 36px; margin: 0; accent-color: var(--primary); }
+.sa-hitung { display: flex; align-items: stretch; gap: 6px; margin: 0 0 8px; }
+.sa-hitung > span { flex: 1; min-width: 0; padding: 7px 6px; border-radius: 10px; background: var(--input); text-align: center; }
+.sa-hitung small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
+.sa-hitung i { font-style: normal; font-weight: 700; }
+.sa-hitung b { font-size: 15.5px; font-variant-numeric: tabular-nums; }
+.sa-hitung em { align-self: center; font-style: normal; color: var(--muted); }
+.sa-hitung .jadi { background: var(--primary-soft); }
+.sa-hitung .jadi b { color: var(--primary); }
+.sa-tombol { display: flex; gap: 8px; margin: 0 0 10px; }
+.sa .tabel-geser { contain: inline-size; margin: 0 0 8px; }
+.sa .il-tabel { min-width: 286px; table-layout: fixed; font-size: 13px; }
+.sa .il-tabel :is(th, td) { padding: 6px 1px; }
+.sa .il-tabel th { font-size: 12px; white-space: normal; }
+.sa .il-tabel th:first-child { width: 22%; }
+.sa .il-tabel :is(th, td):last-child { width: 17%; }
+.sa-isi-ombak p { margin: 0 0 6px; }
 .il-tegak { stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .il-angka { fill: none; stroke: #e5383b; stroke-width: 2; }
 .il-ukur { stroke: var(--text); stroke-width: 1.6; }

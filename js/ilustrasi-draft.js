@@ -2,6 +2,8 @@
 // dan contoh tabel hidrostatik. Dipakai fitur-draft.js dan panduan.js. Hanya menggambar; rumusnya di draft.js.
 import { fmt, isNum } from './util.js';
 import { nomorIsian as no } from './viz.js';
+import { htmlSimAir } from './simulasi-draft.js';
+export { pasangSimAir } from './simulasi-draft.js';
 export { nomorIsian, pasangPutar } from './viz.js';
 
 // ------------------------------------------------------------------ kapal 3D
@@ -128,7 +130,7 @@ export const htmlBacaSarat = () => {
     <path class="il-sarat" d="M66 90V144M60 98l6-8 6 8M60 136l6 8 6-8"/><text class="il-ket putih" x="74" y="122">draft</text><text x="66" y="162">dasar kapal</text><text x="66" y="207">Kapal dilihat dari depan</text>
     <path class="il-lambung" d="M146 8H200V190H146Z"/>${angka}<path class="il-air" d="M140 118q8-5 16 0t16 0 16 0 16 0V190H140Z"/><path class="il-permukaan" d="M140 118q8-5 16 0t16 0 16 0 16 0"/>
     ${tunjuk(3.6, 'bawah angka 6', '3,60 m')}${tunjuk(3.45, 'permukaan air', '3,45 m', 'kena')}${tunjuk(3.2, 'bawah angka 2', '3,20 m')}<text x="236" y="207">Angka di lambung, dari dekat</text></svg>
-    <figcaption>Tepi <b>bawah</b> tiap angka menunjukkan nilainya, dan tinggi satu angka 10 cm. Di contoh ini air tepat di tengah angka 4 pada meter ke-3, jadi draft kapalnya <b>3,45 m</b>.</figcaption></figure>`;
+    <figcaption>Tepi <b>bawah</b> tiap angka menunjukkan nilainya, dan tinggi satu angka 10 cm. Di contoh ini air tepat di tengah angka 4 pada meter ke-3, jadi draft kapalnya <b>3,45 m</b>.</figcaption></figure>${htmlSimAir()}`;
 };
 
 // ------------------------------------------------------------------ angka draft dan garis tegak lurus

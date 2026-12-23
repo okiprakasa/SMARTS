@@ -7,7 +7,7 @@ import { pasangPembacaAngka } from './angka.js';
 import { transisi } from './gerak.js';
 import { PENGANTAR_BULAT, htmlRincianDraft } from './pembulatan.js';
 import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, hasilSurvei, hitungSarat, interpolasiTabel, keliru, kunciKapal, ribuan, sahSurvei } from './draft.js';
-import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, svgKapal3d } from './ilustrasi-draft.js';
+import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgKapal3d } from './ilustrasi-draft.js';
 import {
   $, $$, I, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturRingkas, bilahMode, bukaButuhBantuan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, kantorProfil, laptop, main, muatDraft, opt, profil,
   renderInstallBanner, renderPengingat, saveSettings, segZona, sekali, setTopbar, sheet, tempatHasil, toast, tzDefault, umum,
@@ -137,6 +137,7 @@ function pasang(lama) {
   }
   pasangPembacaAngka(main(), () => ['hitung', 'draft'].includes(S.tab) && !S.view);
   pasangPutar($('#dsKapal3d'), (x) => { putar = x; gambar(); }, putar);
+  pasangSimAir();
   $('#dsSarat').ontoggle = (e) => { if (e.target.open) localStorage.removeItem('dsSaratTutup'); else localStorage.setItem('dsSaratTutup', '1'); };
   $('#dsTabel').ontoggle = (e) => { if (e.target.open) localStorage.removeItem('dsTabelTutup'); else localStorage.setItem('dsTabelTutup', '1'); };
   $('#dsBulat').onclick = () => aturBulat(!bulatBuka);

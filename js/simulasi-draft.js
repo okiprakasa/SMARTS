@@ -1,0 +1,118 @@
+// Simulasi air di angka draft: tinggi air digeser sendiri, atau berombak lalu dicatat tertinggi dan terendahnya.
+// Dipakai htmlBacaSarat (ilustrasi-draft.js), jadi tampil di kalkulator Draft Survey dan di Panduan. Semua tinggi dalam cm bulat.
+import { fmt } from './util.js';
+
+const [MIN, MAKS, AWAL] = [315, 390, 345];
+// Lima ombak contoh: selisih puncak dan lembah dari tinggi air tenang (cm). Rata-ratanya tepat 10 cm.
+const PUNCAK = [8, 12, 9, 11, 10]; const LEMBAH = [10, 9, 12, 8, 11];
+const N = PUNCAK.length; const LAMA = 2200; // satu ombak, milidetik
+const KIRI = 66; // letak angka di lambung: tinggi air di sini yang dibaca
+const y = (cm) => 210 - (cm - 300) * 1.8;
+const m = (cm, d = 2) => fmt(cm / 100, d);
+const rata = (l) => l.reduce((a, b) => a + b, 0) / l.length;
+const kurangiGerak = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** Tinggi air terhadap air tenang pada titik balik ke-k: genap = lembah, ganjil = puncak. */
+const balik = (k) => { const i = ((k % (2 * N)) + 2 * N) % (2 * N); return i % 2 ? PUNCAK[(i - 1) / 2] : -LEMBAH[(i / 2 + N - 1) % N]; };
+const ayun = (t) => { const p = (t / LAMA) * 2; const k = Math.floor(p); const f = (1 - Math.cos((p - k) * Math.PI)) / 2; return balik(k) + (balik(k + 1) - balik(k)) * f; };
+
+export const htmlSimAir = () => {
+  const angka = [[300, '3M'], [320, '2'], [340, '4'], [360, '6'], [380, '8'], [400, '4M']].map(([v, t]) => `<text class="il-cat" x="${KIRI}" y="${y(v)}">${t}</text>`).join('');
+  const baris = (k, l) => `<tr data-sa="${k}"><th scope="row">${l}</th>${'<td data-tetap>–</td>'.repeat(N)}<td class="ambil" data-tetap>–</td></tr>`;
+  return `<div class="sa" data-sim-air><p class="sa-judul"><b>Coba sendiri: geser tinggi airnya</b></p>
+    <div class="seg sa-mode" role="group" aria-label="Keadaan air"><button type="button" class="active" aria-pressed="true" data-air="tenang">Air tenang</button><button type="button" aria-pressed="false" data-air="ombak">Berombak</button></div>
+    <figure class="il"><svg viewBox="0 0 340 222" role="img" aria-label="Simulasi tinggi air di angka draft"><path class="il-lambung" d="M24 0H108V222H24Z"/>${angka}
+      <path class="il-air sa-air"/><path class="sa-muka"/><g class="sa-catat"></g>
+      <g class="sa-tenang"><path class="il-tunjuk kena" d="M108 0H206"/><text class="il-ket kena" x="212" y="-3">permukaan air</text><text class="il-ket nilai kena" x="212" y="14" data-tetap></text>
+        <g class="sa-pegang"><circle cx="158" cy="0" r="15"/><path d="M158 -9V9M153.500 -4.500l4.500-4.500 4.500 4.500M153.500 4.500l4.500 4.500 4.500-4.500"/></g></g>
+      <g class="sa-hasil"></g></svg></figure>
+    <label class="sa-geser"><span>Tinggi air</span><input type="range" min="${MIN}" max="${MAKS}" step="1" value="${AWAL}"></label>
+    <div class="sa-isi-tenang"><div class="sa-hitung"><span><small>Tepi bawah angka <i data-tetap></i></small><b data-tetap></b></span><em>+</em><span><small>Air di atasnya</small><b data-tetap></b></span><em>=</em><span class="jadi"><small>Bacaan draft</small><b data-tetap></b></span></div></div>
+    <div class="sa-isi-ombak" hidden><div class="sa-tombol"><button type="button" class="btn sm secondary" data-air="jeda">Jeda</button><button type="button" class="btn sm ghost" data-air="ulang">Ulangi</button></div>
+      <div class="tabel-geser"><table class="il-tabel"><thead><tr><th scope="col">Ombak ke-</th>${PUNCAK.map((_, i) => `<th scope="col" data-tetap>${i + 1}</th>`).join('')}<th scope="col">Rata-rata</th></tr></thead><tbody>${baris('atas', 'Tertinggi')}${baris('bawah', 'Terendah')}</tbody></table></div>
+      <div class="sa-hitung"><span class="jadi"><small>Bacaan draft (tengahnya)</small><b class="sa-tengah" data-tetap>–</b></span></div>
+      <p class="small muted">Saat berombak, jangan baca sekali saja. Catat air tertinggi dan terendah di beberapa ombak, lalu ambil tengah dari kedua rata-ratanya.</p>
+      <p class="small muted"><span>Panduan UK P&amp;I Club menyebut cara lain yang juga lazim: titik dua pertiga dari terendah ke tertinggi. Di contoh ini hasilnya</span> <b class="sa-dua" data-tetap>–</b>. <span>Sepakati caranya dengan pihak kapal, lalu pakai cara yang sama di survei awal dan akhir.</span></p></div></div>`;
+};
+
+/** Pasang geseran dan gerak air pada semua simulasi di dalam root. Geraknya berhenti sendiri bila tidak terlihat atau halamannya diganti. */
+export function pasangSimAir(root = document) {
+  for (const el of root.querySelectorAll('[data-sim-air]:not([data-siap])')) pasang(el);
+}
+
+function pasang(el) {
+  el.dataset.siap = '1';
+  const $ = (s) => el.querySelector(s);
+  const [svg, geser, air, muka, tenang, catat, hasil, jeda] = ['svg', 'input', '.sa-air', '.sa-muka', '.sa-tenang', '.sa-catat', '.sa-hasil', '[data-air=jeda]'].map($);
+  let cm = AWAL; let ombak = false; let jalan = false; let t = 0; let lalu = 0; let dicatat = -1; let tampak = true; let bingkai = 0;
+
+  const garisAir = () => {
+    const p = []; // ombak merambat ke kanan: titik di sebelah kanan mengikuti titik angka sedikit terlambat
+    for (let x = 0; x <= 200; x += ombak ? 8 : 200) p.push(`${x} ${y(cm + (ombak ? ayun(t - ((x - KIRI) / 230) * LAMA) : 0)).toFixed(1)}`);
+    muka.setAttribute('d', `M${p.join('L')}`); air.setAttribute('d', `M${p.join('L')}V222H0Z`);
+  };
+  const tulisTenang = () => {
+    const dasar = Math.floor(cm / 20) * 20; const nilai = `${m(cm)} m`;
+    tenang.setAttribute('transform', `translate(0 ${y(cm)})`);
+    tenang.querySelector('.nilai').textContent = nilai;
+    $('.sa-isi-tenang i').textContent = dasar % 100 ? String((dasar % 100) / 10) : `${dasar / 100}M`;
+    [`${m(dasar)} m`, `${cm - dasar} cm`, nilai].forEach((v, i) => { el.querySelectorAll('.sa-isi-tenang b')[i].textContent = v; });
+    geser.setAttribute('aria-valuetext', nilai);
+  };
+  const tulisCatatan = () => { // satu titik balik air = satu catatan baru
+    const n = Math.min(2 * N, Math.max(0, Math.floor((t / LAMA) * 2)));
+    if (n === dicatat) return;
+    dicatat = n;
+    const atas = PUNCAK.slice(0, Math.ceil(n / 2)).map((v) => cm + v); const bawah = LEMBAH.slice(0, Math.floor(n / 2)).map((v) => cm - v);
+    const penuh = n === 2 * N;
+    for (const [k, l] of [['atas', atas], ['bawah', bawah]]) {
+      [...el.querySelectorAll(`[data-sa=${k}] td`)].forEach((td, i) => { td.textContent = i < N ? (i < l.length ? m(l[i]) : '–') : penuh ? m(rata(l)) : '–'; });
+    }
+    catat.innerHTML = [[atas, 'atas'], [bawah, 'bawah']].map(([l, k]) => l.map((v) => `<path class="${k}" d="M96 ${y(v)}h24"/>`).join('')).join('');
+    const [a, b] = penuh ? [rata(atas), rata(bawah)] : [];
+    $('.sa-tengah').textContent = penuh ? `(${m(a)} + ${m(b)}) ÷ 2 = ${m((a + b) / 2)} m` : '–';
+    $('.sa-dua').textContent = penuh ? `${m(b + ((a - b) * 2) / 3)} m` : '–';
+    const baris = (v, teks, k) => `<path class="il-tunjuk ${k}" d="M120 ${y(v)}H206"/><text class="il-ket ${k}" x="212" y="${y(v) + 4}">${teks}</text><text class="il-ket nilai ${k}" x="334" y="${y(v) + 4}" data-tetap>${m(v)} m</text>`;
+    hasil.innerHTML = penuh ? baris(a, 'tertinggi', 'atas') + baris((a + b) / 2, 'tengahnya', 'kena') + baris(b, 'terendah', 'bawah') : '';
+  };
+  const gambar = () => { garisAir(); if (ombak) tulisCatatan(); else tulisTenang(); };
+  const maju = (kini) => {
+    bingkai = 0;
+    if (!el.isConnected || !jalan || !ombak || !tampak) return;
+    t += Math.min(100, lalu ? kini - lalu : 0); lalu = kini;
+    gambar(); bingkai = requestAnimationFrame(maju);
+  };
+  const putar = (ya) => {
+    jalan = ya; lalu = 0; jeda.textContent = ya ? 'Jeda' : 'Putar';
+    if (ya && !bingkai) bingkai = requestAnimationFrame(maju);
+  };
+  const mulai = () => { // "kurangi gerakan": langsung tampilkan hasilnya, tanpa bergerak
+    dicatat = -1; t = kurangiGerak.matches ? N * LAMA : 0;
+    gambar(); putar(!kurangiGerak.matches);
+  };
+  const ubah = (v) => { cm = Math.max(MIN, Math.min(MAKS, Math.round(v))); geser.value = cm; if (ombak) { mulai(); } else gambar(); };
+
+  new IntersectionObserver((l) => { tampak = l[l.length - 1].isIntersecting; if (tampak && jalan) putar(true); }).observe(el);
+  geser.oninput = () => ubah(+geser.value);
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-air]'); if (!b) return;
+    const k = b.dataset.air;
+    if (k === 'jeda') { putar(!jalan); return; }
+    if (k === 'ulang') { dicatat = -1; t = 0; gambar(); putar(true); return; }
+    if ((k === 'ombak') === ombak) return;
+    ombak = !ombak;
+    el.classList.toggle('berombak', ombak);
+    el.querySelectorAll('.sa-mode button').forEach((x) => { const ya = x === b; x.classList.toggle('active', ya); x.setAttribute('aria-pressed', ya); });
+    $('.sa-isi-tenang').hidden = ombak; $('.sa-isi-ombak').hidden = !ombak;
+    catat.innerHTML = ''; hasil.innerHTML = '';
+    if (ombak) mulai(); else { putar(false); gambar(); }
+  });
+  const pegang = $('.sa-pegang');
+  let beda = null;
+  const letak = (e) => { const c = svg.getScreenCTM(); return (e.clientY - c.f) / c.d; };
+  pegang.addEventListener('pointerdown', (e) => { beda = letak(e) - y(cm); pegang.setPointerCapture?.(e.pointerId); e.preventDefault(); });
+  pegang.addEventListener('pointermove', (e) => { if (beda !== null) ubah(300 + (210 - (letak(e) - beda)) / 1.8); });
+  for (const x of ['pointerup', 'pointercancel']) pegang.addEventListener(x, () => { beda = null; });
+  svg.addEventListener('touchstart', (e) => { if (e.target.closest('.sa-pegang')) e.stopPropagation(); }, { passive: true }); // menggeser air, bukan pindah menu
+  gambar();
+}

@@ -1228,6 +1228,15 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   await pg.locator('#segMaster [data-t=kapal]').click();
   await pg.locator('#mList [data-a=edit]').click();
   await lembar(pg).locator('[name=tabel]').fill('sarat\tdispl\tTPC\tMTC\tLCF\n8\t35.000\t49,5\t420\t2,2\n9\t40000\t50\t430\t2\n10\t45100\t50,6\t442\t1,7');
+  // displacement salah ketik: diperingatkan, form tetap terbuka, lalu dibetulkan
+  const tabelBenar = await lembar(pg).locator('[name=tabel]').inputValue();
+  await lembar(pg).locator('[name=tabel]').fill(tabelBenar.replace('40000', '43000'));
+  await lembar(pg).locator('#btnMSave').click();
+  await lembar(pg).locator('[data-ok]', { hasText: 'Tetap Simpan' }).waitFor();
+  pastikan((await lembar(pg).innerText()).includes('Draft 8 ke 9 m: displacement naik 80,0 MT tiap cm'), 'baris yang tidak cocok dengan TPC tidak disebut');
+  await foto(pg, 'draft-tabel-tpc');
+  await lembar(pg).locator('[data-close]', { hasText: 'Periksa lagi' }).click();
+  await lembar(pg).locator('[name=tabel]').fill(tabelBenar);
   await lembar(pg).locator('#btnMSave').click();
   await pg.locator('#mList', { hasText: 'Tabel hidrostatik 3 baris' }).waitFor();
   await foto(pg, 'draft-master');
@@ -1240,8 +1249,15 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   pastikan(await pg.locator('#ds-awal-disp').inputValue() === '40000' && await pg.locator('#ds-awal-dmtc').inputValue() === '11', 'angka dari tabel kapal keliru');
   await pg.locator('#dsDuaBaris').click();
   await foto(pg, 'draft-dua-baris');
-  for (const [x, v] of Object.entries({ s1: '8,9', disp1: '39000', tpc1: '49', lcf1: '2', s2: '9,1', disp2: '41000', tpc2: '51', lcf2: '1,8', mtc1: '420', mtc2: '431' })) await lembar(pg).locator(`#db-${x}`).fill(v);
+  for (const [x, v] of Object.entries({ s1: '8,9', disp1: '39500', tpc1: '49', lcf1: '2', s2: '9,1', disp2: '42500', tpc2: '51', lcf2: '1,8', mtc1: '420', mtc2: '431' })) await lembar(pg).locator(`#db-${x}`).fill(v);
   await lembar(pg).locator('#dbPakai').click();
+  // displacement tidak cocok dengan TPC: diperingatkan dulu, bisa kembali membetulkan
+  await lembar(pg).locator('[data-ok]', { hasText: 'Tetap Pakai' }).waitFor();
+  await foto(pg, 'draft-dua-baris-tpc');
+  await lembar(pg).locator('[data-close]', { hasText: 'Periksa lagi' }).click();
+  await lembar(pg).locator('#db-disp2').fill('40500');
+  await lembar(pg).locator('#dbPakai').click();
+  await lembar(pg).locator('#dbPakai').waitFor({ state: 'detached' });
   pastikan(await pg.locator('#ds-awal-disp').inputValue() === '40000' && await pg.locator('#ds-awal-lcf').inputValue() === '1,9', 'hitungan dari dua baris keliru');
   // petunjuk ditampilkan dan disembunyikan langsung dari tulisannya, di kedua kalkulator
   for (const t of ['draft', 'hitung', 'draft']) {

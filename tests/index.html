@@ -25,7 +25,7 @@
     import { KAMUS } from '../js/kamus.js';
     import { KANTOR_AWAL, gabungKantor, namaUnit } from '../js/seed.js';
     import { namaBa, namaFile } from '../js/reports.js';
-    import { bacaTabelKapal, hitungKondisi, hitungDraft, hitungSarat, interpolasiTabel, kunciKapal, patah } from '../js/draft.js';
+    import { bacaTabelKapal, hitungKondisi, hitungDraft, hitungSarat, interpolasiTabel, kunciKapal, patah, tidakCocokTpc } from '../js/draft.js';
     import { jsonBa, dariJsonBa, dariJsonLaporan, jsonLaporan, samarkan, samarkanJson } from '../js/tautan.js';
     import { TERKAIT, KATA_PANDUAN, tandaiIstilah } from '../js/istilah.js';
     import { ISTILAH, KATEGORI } from '../js/isi-istilah.js';
@@ -533,6 +533,9 @@
         eq('draft: beda 2 cm belum dianggap terpuntir', patah({ haluanKi: 1, haluanKa: 1.01, tengahKi: 1.01, tengahKa: 1, buritanKi: 1, buritanKa: 1 }).length, 0);
         const tb = bacaTabelKapal('sarat displ tpc mtc lcf\n4 16000 48 430 -4\n5 21000 49 440 -3,5\n6 26000 50 452 -3');
         eq('draft: angka di antara dua baris tabel', interpolasiTabel(tb.baris, 4.5), { disp: 18500, tpc: 48.5, lcf: -3.75, dmtc: 10 });
+        const beda = (t) => tidakCocokTpc(bacaTabelKapal(t).baris).length;
+        eq('draft: tabel yang cocok dengan TPC tidak diperingatkan', [beda('4 16000 48 430 -4\n5 21000 49 440 -3,5\n6 26000 50 452 -3'), beda('8 81744,42 109,32 1898,78 -11,9\n8,02 81963,07 109,34 1899,72 -11,9'), beda('1 400 5 8 0\n1,01 406 5 8 0'), beda('')], [0, 0, 0, 0]);
+        eq('draft: displacement atau TPC salah ketik diperingatkan', [beda('8 81744,42 109,32 1898,78 -11,9\n8,02 82263,07 109,34 1899,72 -11,9'), beda('4 16000 48 430 -4\n5 21000 84 440 -3,5\n6 26000 50 452 -3'), beda('4 16000 48 430 -4\n5 20100 49 440 -3,5\n6 26000 50 452 -3')], [1, 2, 2]);
         eq('draft: tabel yang tidak menaik ditolak', bacaTabelKapal('4 16000 48 430 -4\n3 21000 49 440 -3').baris.length, 0);
         eq('draft: nama kapal disamakan', kunciKapal('MV. Bahari  Jaya'), kunciKapal('mv bahari jaya'));
         const rb = htmlRincianDraft(k, kapal, hitungKondisi(k, kapal));

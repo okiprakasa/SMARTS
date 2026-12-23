@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.8.3': [
+    "Ship Master Data and Calculate from Two Rows in the Draft Survey Calculator: when the rise in displacement between rows does not match the TPC, a warning names the rows. You can check again or continue anyway.",
+  ],
   '4.8.2': [
     "Draft Survey Calculator: the yellow field numbers now come before their labels, so they line up and are easier to match with the drawing and the sample table.",
   ],

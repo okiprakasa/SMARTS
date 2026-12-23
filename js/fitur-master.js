@@ -5,7 +5,7 @@ import { barisDariSounding, ringkasTabel } from './tabel.js';
 import { bukaTabelTangki } from './tabel-ui.js';
 import { aturPil } from './gerak.js';
 import { bukaContohBarang } from './contoh-barang.js';
-import { bacaTabelKapal, kunciKapal } from './draft.js';
+import { bacaTabelKapal, kunciKapal, tidakCocokTpc } from './draft.js';
 import {
   $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, sekali, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast,
 } from './app.js';
@@ -324,6 +324,8 @@ export function formMaster(type, row, onSaved, awal = null) {
         const msg = m.validate?.(v);
         if (msg) { toast(msg, 'err'); return; }
         if (type === 'kapal' && S.kapal.some((k) => k.id !== row?.id && kunciKapal(k.nama) === kunciKapal(v.nama))) { toast('Kapal dengan nama ini sudah tersimpan', 'err'); return; }
+        const beda = type === 'kapal' ? tidakCocokTpc(bacaTabelKapal(v.tabel).baris) : [];
+        if (beda.length && !(await confirmBox('Tetap simpan? Displacement di tabel tidak cocok dengan TPC-nya. Periksa angkanya di buku kapal.', { ok: 'Tetap Simpan', batal: 'Periksa lagi', title: 'Periksa Tabel Kapal', ikon: I.warn, akibat: beda.map((x) => ['info', esc(x)]) }))) return;
         const rec = { ...(row || {}), ...(m.clean ? m.clean(v, row) : v), id: row?.id || uid() };
         await putMaster(type, rec);
         localStorage.removeItem(drafKey);

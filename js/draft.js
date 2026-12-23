@@ -194,6 +194,18 @@ export function bacaTabelKapal(teks) {
   }
   return baris.length === 1 ? { baris: [], err: 'Tabel kapal minimal dua baris' } : { baris, err: '' };
 }
+/**
+ * Salah ketik di tabel kapal: kenaikan displacement tiap cm antarbaris harus mendekati rata-rata TPC-nya. Hanya peringatan, sebab bukunya sendiri bisa salah cetak.
+ * Longgarnya 5% (selisih wajar di buku asli paling besar 3,5%) ditambah pembulatan displacement ke 1 MT.
+ */
+export function tidakCocokTpc(baris) {
+  const p = baris.slice(1).flatMap((b, i) => {
+    const a = baris[i]; const cm = (b.s - a.s) * 100; const naik = (b.disp - a.disp) / cm; const tpc = (a.tpc + b.tpc) / 2;
+    return Math.abs(naik - tpc) <= tpc * 0.05 + 1 / cm ? []
+      : [`Draft ${fmtRaw(a.s)} ke ${fmtRaw(b.s)} m: displacement naik ${fmt(naik, 1)} MT tiap cm, padahal TPC-nya ${fmtRaw(a.tpc)} dan ${fmtRaw(b.tpc)}`];
+  });
+  return p.length > 4 ? [...p.slice(0, 3), `${p.length - 3} pasang baris lain juga tidak cocok`] : p;
+}
 /** Angka tabel pada draft qm (interpolasi lurus antarbaris); null bila draft di luar tabel. dmtc NaN bila ±50 cm-nya di luar tabel. */
 export function interpolasiTabel(baris, qm) {
   const di = (s, k) => {

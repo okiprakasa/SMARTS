@@ -6,7 +6,7 @@ import { esc, fmt, isNum, nowLocalIso, parseNum, round, uid, waktuPendek } from 
 import { pasangPembacaAngka } from './angka.js';
 import { transisi } from './gerak.js';
 import { PENGANTAR_BULAT, htmlRincianDraft } from './pembulatan.js';
-import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, hasilSurvei, hitungSarat, interpolasiTabel, keliru, kunciKapal, ribuan, sahSurvei } from './draft.js';
+import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, hasilSurvei, hitungSarat, interpolasiTabel, keliru, kunciKapal, ribuan, sahSurvei, tidakCocokTpc } from './draft.js';
 import { KET_JARAK, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgJarakSarat, svgKapal3d } from './ilustrasi-draft.js';
 import {
   $, $$, I, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturRingkas, bilahMode, bukaBantu, bukaButuhBantuan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, ingatBantu, kantorProfil, laptop, main, muatDraft, opt, profil,
@@ -274,15 +274,18 @@ function bukaDuaBaris() {
       <div id="dbPesan"></div>`,
     foot: `<button class="btn ghost" data-close>Batal</button><button class="btn" id="dbPakai">${I.check} Pakai Hasilnya</button>`,
     onMount: (el, close) => {
-      $('#dbPakai', el).onclick = () => {
+      $('#dbPakai', el).onclick = sekali(async () => {
         const v = Object.fromEntries($$('input', el).map((x) => [x.dataset.k, parseNum(/^disp/.test(x.dataset.k) && /^\d{1,3}\.\d{3}$/.test(x.value.trim()) ? x.value.trim().replace('.', '') : x.value)]));
         const salah = Object.values(v).some((x) => !isNum(x)) ? 'Semua kolom harus diisi angka.' : !(v.s1 < v.s2) ? 'Draft baris kedua harus lebih besar.'
           : qm < v.s1 - 1e-9 || qm > v.s2 + 1e-9 ? 'Quarter mean tidak berada di antara dua baris ini.' : v.disp2 <= v.disp1 ? 'Displacement baris kedua harus lebih besar.' : '';
         if (salah) { $('#dbPesan', el).innerHTML = `<div class="alert err">${I.warn}<span>${salah}</span></div>`; return; }
+        $('#dbPesan', el).innerHTML = '';
+        const beda = tidakCocokTpc([1, 2].map((n) => ({ s: v[`s${n}`], disp: v[`disp${n}`], tpc: v[`tpc${n}`] })));
+        if (beda.length && !(await confirmBox('Tetap pakai? Displacement kedua baris tidak cocok dengan TPC-nya. Periksa angkanya di buku kapal.', { ok: 'Tetap Pakai', batal: 'Periksa lagi', title: 'Periksa Dua Baris', ikon: I.warn, akibat: beda.map((x) => ['info', esc(x)]) }))) return;
         const f = (qm - v.s1) / (v.s2 - v.s1); const di = (k) => v[`${k}1`] + (v[`${k}2`] - v[`${k}1`]) * f;
         isiTabel({ disp: di('disp'), tpc: di('tpc'), lcf: di('lcf'), dmtc: v.mtc2 - v.mtc1 });
         close(); toast('Terisi dari dua baris tabel', 'ok');
-      };
+      });
     },
   });
 }

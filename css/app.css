@@ -151,7 +151,7 @@ main.with-result { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 84px); }
 
 /* ---------------------------------------------------------------- forms */
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.field > label, .field > .label { font-size: 14px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+.field > label, .field > .label { font-size: 14px; font-weight: 700; /* bukan 600: font tema HP baru menebal mulai 700 */ color: var(--text); display: flex; justify-content: space-between; gap: 6px; }
 .field .hint { font-size: 13px; color: var(--muted); }
 .field .err-text { font-size: 13px; color: var(--danger); }
 .input, select.input, textarea.input {

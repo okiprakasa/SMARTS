@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.8.4', tgl: '2026-12-23', poin: [
+    "Judul isian di semua menu kini lebih gelap dan tebal, sehingga mudah dibedakan dari keterangan di bawahnya dan dari contoh angka di dalam kotak.",
+  ] },
   { v: '4.8.3', tgl: '2026-12-23', poin: [
     "Data Master Kapal dan Hitung dari Dua Baris di Kalkulator Draft Survey: bila kenaikan displacement antarbaris tidak cocok dengan TPC-nya, muncul peringatan yang menyebut barisnya. Anda bisa memeriksa lagi atau tetap melanjutkan.",
   ] },

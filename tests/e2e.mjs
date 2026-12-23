@@ -1406,7 +1406,7 @@ await uji('Pemantau gulir tidak menumpuk: tombol mengambang dan bilah A–Z teta
   await pg.evaluate(() => { document.querySelector('#ujiAbjad').remove(); return window.__app.go('hitung'); });
 });
 
-await uji('Baris gambar tangki mudah diketuk di HP; Asisten di laptop setinggi layar dan topiknya tidak terpotong', async () => {
+await uji('Baris gambar tangki mudah diketuk di HP; Asisten di laptop setinggi layar dan topiknya tidak terpotong; kotak cari Panduan lurus dengan isinya', async () => {
   const semula = pg.viewportSize();
   await pg.setViewportSize({ width: 360, height: 740 });
   await pg.waitForFunction(() => innerWidth === 360 && !document.documentElement.classList.contains('min-1024'));
@@ -1427,6 +1427,12 @@ await uji('Baris gambar tangki mudah diketuk di HP; Asisten di laptop setinggi l
       await new Promise((r) => { requestAnimationFrame(() => requestAnimationFrame(r)); });
       return { ...awal, potong, geser: Math.abs(kotak('.ast').top - a.top), form: kotak('#astForm').bottom <= innerHeight, log: kotak('#astLog').height };
     });
+    const c = await pg.evaluate(() => {
+      const [seg, cari, isi] = ['#segPanduan', '#cariPanduan', '.pd-topik'].map((x) => document.querySelector(x).getBoundingClientRect());
+      const terpotong = [...document.querySelectorAll('#segPanduan button')].some((b) => b.scrollWidth > b.clientWidth);
+      return { kiri: Math.abs(seg.left - isi.left), kanan: Math.abs(cari.right - isi.right), atas: Math.abs(seg.top - cari.top), bawah: Math.abs(seg.bottom - cari.bottom), jarak: cari.left - seg.right, terpotong };
+    });
+    pastikan(c.kiri <= 1 && c.kanan <= 1 && c.atas <= 1 && c.bawah <= 1 && c.jarak >= 8 && !c.terpotong, `pilihan Panduan dan kotak cari di ${w} px tidak lurus dengan isinya: ${JSON.stringify(c)}`);
     pastikan(k.atas <= 2 && k.bawah >= 0 && k.bawah <= 40 && !k.tindih && !k.potong && k.geser <= 2 && k.form && k.log >= 80, `letak Asisten di ${w} px: ${JSON.stringify(k)}`);
   }
   await pg.setViewportSize(semula);

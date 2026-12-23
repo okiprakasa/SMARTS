@@ -272,7 +272,7 @@
 
 /* Video tutorial: digeser mendatar di HP, berjajar tiga di laptop */
 .pd-video { margin-bottom: 14px; }
-.pd-video-kop { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 2px 8px; }
+.pd-video-kop { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 8px 2px; }
 .pd-video h3 { margin: 0; font-size: 16px; font-weight: 700; }
 .pd-video-kop .seg { flex: 0 0 auto; margin: 0; }
 .pd-video-kop .seg button { min-width: 72px; }

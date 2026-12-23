@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.5.3', tgl: '2026-12-23', poin: [
+    "Panduan di laptop: kotak cari kini sebaris dengan pilihan Panduan, Istilah, dan Latihan, dan lebarnya lurus dengan isi di bawahnya.",
+  ] },
   { v: '4.5.2', tgl: '2026-12-23', poin: [
     "Kebijakan Privasi dilengkapi: masukan, laporan bug, dan catatan teknis tetap tersimpan setelah akun dihapus, dan alamat IP dicatat dalam bentuk sidik saat Anda meminta kode lewat email. Cara SMARTS menyimpan data tidak berubah. Persetujuan diminta satu kali lagi karena isinya berubah.",
   ] },

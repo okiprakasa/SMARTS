@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.1.6', tgl: '2026-12-23', poin: [
+    "Gambar tangki 3D di mode Ullage kini sesuai cara ukurnya: pita berhenti di permukaan cairan, dan ullage, tinggi acuan, serta tinggi cairan digambar terpisah. Berlaku untuk tangki darat dan tangki kapal.",
+    "Di Panduan › Apa itu sounding?, gambar tangki bisa dipilih antara Tinggi cairan dan Ullage.",
+    "Contoh angka dan petunjuk kolom berikutnya di mode Ullage kini memakai angka ullage, bukan tinggi cairan.",
+    "Gambar tangki yang hampir kosong lebih mudah dibaca: tulisan dan titik suhunya tidak lagi bertumpuk.",
+    "Titik pengambilan contoh bagian atas di Panduan digambar pada kedalaman yang benar, yaitu sepersepuluh dari permukaan.",
+  ] },
   { v: '4.1.5', tgl: '2026-12-23', poin: [
     "Cara membaca angka draft kini punya simulasi: tinggi air bisa digeser sendiri, dan bacaannya langsung dijelaskan.",
     "Pilih Berombak untuk melihat air naik turun. Air tertinggi dan terendah dicatat di lima ombak, lalu dirata-rata menjadi bacaan draft. Ada di kalkulator Draft Survey dan di Panduan.",

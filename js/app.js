@@ -1,7 +1,7 @@
 // SMARTS (Survey & Measurement App for Reports, Tanks & Ships) PWA — antarmuka utama.
 import { db, mintaPersisten, STORES, setPencatat, waktuUbah } from './db.js';
 import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, gabungKantor, namaUnit } from './seed.js';
-import { svgTangki, ketTangki, pasangPutar, htmlTabelKalibrasi, panelTabel, catatanViz, catatanVizKapal } from './viz.js';
+import { svgTangki, ketTangki, pasangPutar, htmlTabelKalibrasi, panelTabel, catatanViz, catatanVizKapal, catatanVizUllage } from './viz.js';
 import { pasangPembacaAngka } from './angka.js';
 import { kena, pasangSorot, polaCari } from './sorot.js';
 import { bacaTabel } from './tabel.js';
@@ -21,7 +21,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.1.5';
+export const APP_VERSION = '4.1.6';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -827,12 +827,14 @@ function htmlDataTangki(c, tangkiOpts) {
 export const bilahMode = (jenis, judul, ket, tombol = '') => `<div class="mode-bar ${jenis}" role="status">${jenis === 'edit' ? I.edit : I.flask}<p><b>${judul}</b> <span>${esc(ket)}</span></p>${tombol}</div>`;
 /** Hiasan di kotak hasil laptop; permukaan cairannya bukan skala, hanya tingginya yang dituliskan. */
 let putarTangki = 0.5; // sudut pandang gambar tangki
+const rataUllage = (c) => { const v = c.t.map(parseNum).filter(isNum); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; };
 let isiViz = null; // isi gambar terakhir, dipakai lagi saat diputar
-const TANGKI_HASIL = '<svg viewBox="0 0 120 125"><ellipse cx="60" cy="113" rx="52" ry="9" fill="#0002"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22z" fill="#dfe6ef"/><path class="cairan" d="M14 45v59c0 6 20 11 46 11s46-5 46-11V45z" fill="#f0b445"/><ellipse class="cairan" cx="60" cy="45" rx="46" ry="9" fill="#d99524"/><ellipse cx="60" cy="22" rx="46" ry="10" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M84 6v98" stroke="#c62845" stroke-width="2.5"/><circle cx="84" cy="7" r="5" fill="#c62845"/></svg>';
+const TANGKI_HASIL = (ullage) => `<svg viewBox="0 0 120 125"><ellipse cx="60" cy="113" rx="52" ry="9" fill="#0002"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22z" fill="#dfe6ef"/><path class="cairan" d="M14 45v59c0 6 20 11 46 11s46-5 46-11V45z" fill="#f0b445"/><ellipse class="cairan" cx="60" cy="45" rx="46" ry="9" fill="#d99524"/><ellipse cx="60" cy="22" rx="46" ry="10" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M84 6v${ullage ? 39 : 98}" stroke="#c62845" stroke-width="2.5"/><circle cx="84" cy="7" r="5" fill="#c62845"/></svg>`;
 export function renderHitung() {
   const c = S.calc;
   const kapal = c.objek === 'kapal';
   const ullage = c.ukur === 'ullage';
+  const phT = ullage ? CONTOH.t.map((v) => String(15200 - v)) : CONTOH.t; // contoh ullage untuk tinggi acuan 15200
   const minyak = c.cairan === 'minyak';
   // bilah atas cukup status & tema (sama dengan menu lain) agar judul tidak terpotong; Panduan & Kosongkan ada di baris Tampilan ringkas
   setTopbar(S.editId ? 'Edit Sounding' : 'Kalkulator Sounding', laptop() ? 'Desimal pakai koma: 12.345,67' : 'Hitung barang curah dalam tangki');
@@ -856,9 +858,9 @@ export function renderHitung() {
       <div class="lap">
         <div class="lap-kol">
           <div class="lap-judul">${I.tinggi}${ullage ? 'Ullage' : 'Tinggi Cairan'}${tombolBantu(ullage ? 'ullageAcuan' : 'tinggi')}</div>
-          ${numField('Simplo', 't.0', c.t[0], 'mm', { ph: CONTOH.t[0] })}
-          ${numField('Duplo', 't.1', c.t[1], 'mm', { ph: CONTOH.t[1] })}
-          ${numField('Triplo', 't.2', c.t[2], 'mm', { ph: CONTOH.t[2] })}
+          ${numField('Simplo', 't.0', c.t[0], 'mm', { ph: phT[0] })}
+          ${numField('Duplo', 't.1', c.t[1], 'mm', { ph: phT[1] })}
+          ${numField('Triplo', 't.2', c.t[2], 'mm', { ph: phT[2] })}
           <div class="avg-chip v"><span>${ullage ? 'Tinggi cairan' : 'Rata-rata'}</span><b id="avgT">–</b></div>
         </div>
         <div class="lap-kol k-mutu">
@@ -881,7 +883,7 @@ export function renderHitung() {
       <div class="card-title lk-kepala"><h2><i class="ik">${I.tinggi}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="true"><small>Langkah 3 dari 4</small><span>Data Tabel Kalibrasi</span><em class="lk-ringkas" id="lkRingkas3" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <details class="viz-lipat" id="vizLipat" ${localStorage.getItem('vizBuka') === '0' ? '' : 'open'}><summary>${I.tinggi}<span>Baris mana yang dibaca di tabel?</span><b class="num" id="vizRingkas" data-tetap></b></summary>
       <div class="viz" id="viz"><div id="vizTabel"></div><div><b class="viz-anda">Untuk isian Anda</b><div class="viz-side" id="vizSide"></div></div></div>
-      <p class="viz-cap petunjuk">${kapal ? catatanVizKapal : catatanViz}</p></details>
+      <p class="viz-cap petunjuk">${kapal ? catatanVizKapal : ullage ? catatanVizUllage : catatanViz}</p></details>
       <div class="metode-blok">
         <div class="lap-judul" id="judulMetode">${I.table}Metode Tabel${tombolBantu('metode')}</div>
         <div class="seg" id="segMetode" role="radiogroup" aria-labelledby="judulMetode">
@@ -957,7 +959,7 @@ export function renderHitung() {
   bar.className = 'resultbar';
   bar.setAttribute('role', 'region');
   bar.setAttribute('aria-label', 'Hasil akhir');
-  bar.innerHTML = `<div class="resultbar-inner"><small class="r-judul khusus-laptop">Hasil akhir</small>${kapal ? '' : `<div class="r-tangki khusus-laptop" aria-hidden="true">${TANGKI_HASIL}<b id="rTinggi" data-tetap></b></div>`}
+  bar.innerHTML = `<div class="resultbar-inner"><small class="r-judul khusus-laptop">Hasil akhir</small>${kapal ? '' : `<div class="r-tangki khusus-laptop" aria-hidden="true">${TANGKI_HASIL(S.calc.ukur === 'ullage')}<b id="rTinggi" data-tetap></b></div>`}
       <div class="r-main" id="rMain"><div class="r-value num" id="rVal">0 KGM</div><div class="r-sub num" id="rSub">0,000 MT</div></div>
       <button class="btn${umum() || c.contoh ? ' hidden' : ''}${S.editId ? ' ubah' : ''}" id="btnSimpan">${I.save}<span>${S.editId ? 'Simpan Perubahan' : 'Simpan'}</span><kbd class="khusus-laptop" data-tetap>${MAC ? '⌘' : 'Ctrl '}S</kbd></button></div>`;
   document.body.appendChild(bar);
@@ -1218,7 +1220,7 @@ function kolomBerikut(semua = false) {
   const c = S.calc;
   const tb = lastCalc?.tabel;
   const fraksi = c.metode === 'fraksi';
-  const urut = [...(c.ukur === 'ullage' ? [['ullageAcuan', 'tinggi acuan']] : []), ['t.0', 'tinggi simplo'], ['t.1', 'tinggi duplo'], ['t.2', 'tinggi triplo'], ['s.0', 'suhu atas'], ['s.1', 'suhu tengah'], ['s.2', 'suhu bawah'],
+  const urut = [...(c.ukur === 'ullage' ? [['ullageAcuan', 'tinggi acuan'], ['t.0', 'ullage simplo'], ['t.1', 'ullage duplo'], ['t.2', 'ullage triplo']] : [['t.0', 'tinggi simplo'], ['t.1', 'tinggi duplo'], ['t.2', 'tinggi triplo']]), ['s.0', 'suhu atas'], ['s.1', 'suhu tengah'], ['s.2', 'suhu bawah'],
     ...(c.objek === 'kapal' ? (trimKeliru(c) ? [['koreksiTrim', 'koreksi trim/list']] : [])
       : [['suhuKalibrasi', 'suhu kalibrasi'], ['tinggiMeja', 'tinggi meja ukur'], ['muai', 'koefisien muai']]),
     ['v1', tb ? `tabel baris ${fmt(tb.cmM, 2)} m` : 'tabel kalibrasi'],
@@ -1443,6 +1445,7 @@ function updateCalc() {
     tinggiRata: r.tinggiRata, meja: parseNum(c.tinggiMeja), terkoreksi: isNum(r.tinggiTerkoreksiM) ? r.tinggiTerkoreksiM * 1000 : NaN,
     suhu: c.s.map(parseNum), tabel: tb, metode: c.metode, v1: parseNum(c.v1), v2: parseNum(c.v2), vf: parseNum(c.vFraksi),
     desTinggi: S.settings.opts.desTinggi, kapal, koreksi: isNum(inp.koreksiTrim) ? inp.koreksiTrim : 0,
+    ullage: c.ukur === 'ullage' ? { acuan: parseNum(c.ullageAcuan), rata: rataUllage(c) } : null,
   };
   isiViz = vz;
   $('#vizSvg').innerHTML = svgTangki(vz, putarTangki);

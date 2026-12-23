@@ -720,6 +720,21 @@ await uji('Gambar tangki 3D mengikuti isian dan bisa diputar; contoh tabel mengi
   pastikan(await pg.locator('#vizTabel .il-tabel').count() === 2, 'contoh tabel fraksi tidak tampil');
   await pg.locator('#segMetode [data-m=interpolasi]').click();
   pastikan(await pg.locator('#vizTabel .il-tabel').count() === 1, 'contoh tabel interpolasi tidak tampil');
+  // ullage: pita berhenti di permukaan, dan garis ukurnya ullage + tinggi cairan; dikembalikan sesudahnya
+  const ujung = () => pg.locator('#vizSvg').evaluate((e) => { const y = (k) => e.querySelector(k).getBBox(); const b = y('.vz-bob'); const p = y('.vz-plate'); return { bandul: b.y + b.height, meja: p.y, teks: e.textContent }; });
+  const semula = await pg.evaluate(async () => { const { S } = await import('/js/app.js'); return structuredClone(S.calc); });
+  const pakai = (o) => pg.evaluate(async (x) => { const { S, go } = await import('/js/app.js'); Object.assign(S.calc, x); await go('panduan'); await go('hitung'); }, o);
+  await pakai({ objek: 'darat', ukur: 'tinggi', tinggiMeja: '200', t: ['12345', '12346', '12347'] });
+  let u = await ujung();
+  pastikan(Math.abs(u.bandul - u.meja) < 1 && u.teks.includes('12.346 mm') && !u.teks.includes('Ullage'), 'tinggi cairan: bandul tidak sampai meja ukur');
+  await pakai({ ukur: 'ullage', ullageAcuan: '15200', t: ['2853', '2854', '2855'] });
+  u = await ujung();
+  pastikan(u.meja - u.bandul > 60 && ['Ullage2.854 mm', 'Tinggi acuan15.200 mm', 'Tinggi cairan12.346 mm', '12,546 m'].every((x) => u.teks.includes(x)), `ullage: gambar tidak sesuai: ${JSON.stringify(u)}`);
+  pastikan((await pg.locator('#vizSide').textContent()).includes('Ullage rata-rata'), 'ullage: rincian masih memakai bacaan tinggi');
+  await pakai({ ullageAcuan: '15200', t: ['14800', '14800', '14800'] });
+  const tumpuk = await pg.locator('#vizSvg').evaluate((e) => { const k = [...e.querySelectorAll('.vz-lbl, .vz-temp text')].map((x) => x.getBBox()); return k.some((a, i) => k.slice(i + 1).some((b) => a.x < b.x + b.width - 2 && b.x < a.x + a.width - 2 && a.y < b.y + b.height - 4 && b.y < a.y + a.height - 4)); });
+  pastikan(!tumpuk, 'tangki hampir kosong: tulisan bertumpuk');
+  await pakai(semula);
 });
 
 await uji('Setelan: cari menu lalu langsung menuju letaknya', async () => {

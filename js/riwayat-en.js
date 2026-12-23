@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.1.6': [
+    "The 3D tank drawing in Ullage mode now matches how it is measured: the tape stops at the liquid surface, and the ullage, reference height, and liquid level are drawn separately. This applies to shore tanks and ship tanks.",
+    "In Guide › What is sounding?, the tank drawing can be switched between Liquid level and Ullage.",
+    "Sample numbers and the next-field hint in Ullage mode now use ullage figures, not the liquid level.",
+    "A nearly empty tank is easier to read: its labels and temperature points no longer overlap.",
+    "The upper sampling point in the Guide is drawn at the right depth, one tenth below the surface.",
+  ],
   '4.1.5': [
     "How to read the draft marks now has a simulation: move the water level yourself and see the reading explained at once.",
     "Choose Waves to watch the water rise and fall. The highest and lowest water are noted over five waves, then averaged into the draft reading. Find it in the Draft Survey calculator and in the Guide.",

@@ -2753,4 +2753,12 @@ export const KAMUS = [
   ["Saat berombak, jangan baca sekali saja. Catat air tertinggi dan terendah di beberapa ombak, lalu ambil tengah dari kedua rata-ratanya.", "In waves, do not read just once. Note the highest and lowest water over several waves, then take the middle of the two averages.", "有波浪时不要只读一次。记录几个波浪的最高和最低水位，再取两个平均值的中间值。"],
   ["Panduan UK P&I Club menyebut cara lain yang juga lazim: titik dua pertiga dari terendah ke tertinggi. Di contoh ini hasilnya", "The UK P&I Club guide gives another common method: the point two thirds of the way from lowest to highest. In this example that gives", "UK P&I Club 指南提到另一种常用方法：取从最低到最高三分之二处的点。在本例中结果为"],
   ["Sepakati caranya dengan pihak kapal, lalu pakai cara yang sama di survei awal dan akhir.", "Agree on the method with the ship, then use the same one for the initial and final surveys.", "请与船方商定方法，并在初次和终次测量中使用同一种方法。"],
+  ["ullage simplo", "first ullage reading", "第一次空高读数"],
+  ["ullage duplo", "second ullage reading", "第二次空高读数"],
+  ["ullage triplo", "third ullage reading", "第三次空高读数"],
+  ["− Ullage rata-rata", "− Average ullage", "− 平均空高"],
+  ["Gambar contoh. Isi tinggi acuan dan ullage, gambarnya ikut berubah. Geser untuk memutar.", "Sample drawing. Enter the reference height and ullage and it changes with them. Drag to rotate.", "示例图。填写基准高度和空高后图形会随之变化。拖动可旋转。"],
+  ["Isi <b>tinggi acuan</b> dan <b>ullage</b> untuk melihat baris tabel yang harus dibaca.", "Enter the <b>reference height</b> and <b>ullage</b> to see which table row to read.", "填写<b>基准高度</b>和<b>空高</b>以查看应读取表中的哪一行。"],
+  ["Ullage diukur dari <b>titik acuan</b> di lubang ukur turun ke permukaan cairan. Tinggi acuan dikurangi ullage = tinggi cairan dari meja ukur, lalu tinggi meja ditambahkan karena tabel kalibrasi dihitung dari <b>dasar tangki</b>.", "Ullage is measured from the <b>reference point</b> at the gauge hatch down to the liquid surface. Reference height minus ullage = liquid level from the datum plate, then the plate height is added because the calibration table counts from the <b>tank bottom</b>.", "空高从计量口的<b>基准点</b>向下量到液面。基准高度减去空高 = 从基准板量起的液位，再加上基准板高度，因为计量表从<b>罐底</b>算起。"],
+  ["Jarak dari titik acuan di lubang ukur turun ke permukaan cairan. Tinggi cairan = tinggi acuan − ullage. Pitanya cukup sampai permukaan, tidak sampai meja ukur.", "Distance from the reference point at the gauge hatch down to the liquid surface. Liquid level = reference height − ullage. The tape only goes to the surface, not to the datum plate.", "从计量口基准点向下到液面的距离。液位 = 基准高度 − 空高。量尺只需到液面，不必到基准板。"],
 ];

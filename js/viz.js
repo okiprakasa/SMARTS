@@ -25,15 +25,21 @@ const DENAH = {
 };
 
 /**
- * @param {object} d { tinggiRata, meja, koreksi, terkoreksi (mm), suhu: [atas, tengah, bawah], kapal }
+ * @param {object} d { tinggiRata, meja, koreksi, terkoreksi (mm), suhu: [atas, tengah, bawah], kapal, ullage: { acuan, rata } bila yang diukur ruang kosong }
  * @param {number} putar sudut pandang (radian)
  */
 export function svgTangki(d, putar = 0.5) {
   const ada = isNum(d.terkoreksi) && d.terkoreksi > 0;
   // Tinggi tangki tidak diketahui: anggap 16 m (umum untuk tangki timbun CPO; tangki kapal 8 m), atau lebih bila cairannya lebih tinggi
-  const hTangki = Math.max(d.kapal ? 8000 : 16000, (ada ? d.terkoreksi : 0) * 1.12);
-  const isi = (ada ? Math.min(0.94, d.terkoreksi / hTangki) : 0.62) * TINGGI;
+  const u = d.ullage; // pita hanya sampai permukaan; tinggi acuannya diketahui, jadi tangkinya bisa digambar sebanding
+  const lubang = d.kapal ? [46, 0] : [34, 26]; const termo = d.kapal ? [-34, 0] : [-32, 8];
+  const atap = d.kapal ? 0 : 17; // atap kerucut; geladak kapal rata
+  const hLubang = TINGGI + (d.kapal ? 0 : atap * (1 - Math.hypot(...lubang) / 76));
+  const hAcuan = hLubang + 7; // titik acuan = bibir atas lubang ukur
+  const hTangki = u && u.acuan > 0 ? ((u.acuan + (d.kapal ? 0 : d.meja || 0)) * TINGGI) / hAcuan : Math.max(d.kapal ? 8000 : 16000, (ada ? d.terkoreksi : 0) * 1.12);
   const meja = d.kapal ? 0 : jepit(((isNum(d.meja) ? d.meja : 200) / hTangki) * TINGGI, 9, 24);
+  // hampir kosong: permukaan tetap digambar di atas meja ukur supaya garis ukurnya terbaca
+  const isi = Math.max(meja + 12, (ada ? Math.min(0.94, d.terkoreksi / hTangki) : 0.62) * TINGGI);
   const [cp, sp] = [Math.cos(putar), Math.sin(putar)];
   /** Titik denah [x, y] setinggi h → layar. y ke arah mata. */
   const T = ([x, y], h) => [CX + x * cp - y * sp, DASAR - h * CE + (x * sp + y * cp) * SE];
@@ -59,11 +65,9 @@ export function svgTangki(d, putar = 0.5) {
     : ruas.map((r, i) => (r.dekat && i % 5 === 0 ? [0, 1, 2, 3].filter((n) => (n + i / 5) % 2 === 0).map((n) => garis([T(r.a, (n * TINGGI) / 4), T(r.a, ((n + 1) * TINGGI) / 4)], 'vz-ring')).join('') : '')).join('');
 
   // lubang ukur, pita ukur, dan titik suhu ikut berputar bersama tangkinya
-  const lubang = d.kapal ? [46, 0] : [34, 26]; const termo = d.kapal ? [-34, 0] : [-32, 8];
-  const atap = d.kapal ? 0 : 17; // atap kerucut; geladak kapal rata
-  const hLubang = TINGGI + (d.kapal ? 0 : atap * (1 - Math.hypot(...lubang) / 76));
   const P = (h) => T(lubang, h); const [px] = P(0);
-  const titikSuhu = [0.85, 0.5, 0.15].map((f, i) => { const [x, y] = T(termo, isi * f); const v = d.suhu?.[i]; return `<g class="vz-temp"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/><text x="${(x + 6).toFixed(1)}" y="${(y + 4).toFixed(1)}"${isNum(v) ? ' data-tetap' : ''}>${isNum(v) ? `${fmtRaw(v)}°` : ['atas', 'tengah', 'bawah'][i]}</text></g>`; }).join('');
+  const titikSuhu = [0.85, 0.5, 0.15].map((f, i) => { const [x, y] = T(isi < 45 ? [termo[0] + (i - 1) * 27, termo[1]] : termo, isi * f); const v = d.suhu?.[i]; // dangkal: berjajar, tidak bertumpuk
+     return `<g class="vz-temp"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/><text x="${(x + 6).toFixed(1)}" y="${(y + 4).toFixed(1)}"${isNum(v) ? ' data-tetap' : ''}>${isNum(v) ? `${fmtRaw(v)}°` : ['atas', 'tengah', 'bawah'][i]}</text></g>`; }).join('');
 
   const pucuk = T([0, 0], TINGGI + atap);
   const htmlAtap = d.kapal ? bidang(datar(denah, TINGGI), 'vz-atap', ' style="--t:70%"')
@@ -86,9 +90,28 @@ export function svgTangki(d, putar = 0.5) {
   const ukur = (x, y1, y2, k) => `<path class="vz-dim vz-dim-${k}" d="M${x} ${y1.toFixed(1)}V${y2.toFixed(1)}M${x - 4} ${y1.toFixed(1)}h8M${x - 4} ${y2.toFixed(1)}h8"/>`;
   const label = (x, y, k, nama, nilai, jangkar = 'start') => `<text class="vz-lbl vz-lbl-${k}" x="${x}" y="${y.toFixed(1)}" text-anchor="${jangkar}">${nama}</text>${nilai ? `<text class="vz-lbl vz-angka vz-lbl-${k}" x="${x}" y="${(y + 14).toFixed(1)}" text-anchor="${jangkar}" data-tetap>${nilai}</text>` : ''}`;
   const tengah = (yAtas + yMeja) / 2;
+  /** Label dari atas ke bawah, digeser ke atas bila berdempetan. Yang kosong dilewati. */
+  const susun = (daftar) => { let batas = Infinity; return daftar.filter(Boolean).reverse().map(([x, y, ...sisa]) => { batas = Math.min(y, batas - 28); return label(x, batas, ...sisa); }).join(''); };
   const nilai = (v, satuan, des = 0) => (isNum(v) ? `${fmt(v, des)} ${satuan}` : '');
 
-  return `<svg class="viz-tank" viewBox="0 22 320 256" role="img" aria-label="Gambar tangki mengikuti isian">
+  const des = d.desTinggi || 0;
+  const lMeja = meja ? [224, yDasar + 15, 'b', 'Meja ukur', nilai(d.meja, 'mm')] : null;
+  const lTrim = d.kapal && d.koreksi ? [224, tengah + 30, 'b', 'Koreksi trim', nilai(d.koreksi, 'mm')] : null;
+  const vTerkoreksi = ada ? nilai(d.terkoreksi / 1000, 'm', 3) : '';
+  const yAcuan = P(hAcuan)[1];
+  const garisUkur = u ? `${bantu(yAcuan, 222)}${bantu(yAtas, 322)}${bantu(yMeja, 222)}${meja ? bantu(yDasar, 322) : ''}<path class="vz-guide" d="M${(px - 6).toFixed(1)} ${yAcuan.toFixed(1)}H-10M${(px - 16).toFixed(1)} ${yMeja.toFixed(1)}H-10"/>
+  ${ukur(-4, yAcuan, yMeja, 'e')}${ukur(216, yAcuan, yAtas, 'a')}${ukur(216, yAtas, yMeja, 'd')}${meja ? ukur(216, yMeja, yDasar, 'b') : ''}${ukur(322, yAtas, yDasar, 'c')}
+  ${label(-14, yAcuan - 20, 'e', 'Tinggi acuan', nilai(u.acuan, 'mm'))}
+  ${susun([[224, (yAcuan + yAtas) / 2 - 2, 'a', 'Ullage', nilai(u.rata, 'mm', des)], [224, tengah - 16, 'd', 'Tinggi cairan', nilai(d.tinggiRata, 'mm', des)], [224, tengah + 14, 'c', 'Tinggi terkoreksi', vTerkoreksi], lTrim && [224, tengah + 44, ...lTrim.slice(2)], lMeja])}`
+    : `${bantu(yAtas, 308)}${meja ? bantu(yMeja, 222) : ''}${bantu(yDasar, 308)}
+  ${ukur(216, yAtas, yMeja, 'a')}${meja ? ukur(216, yMeja, yDasar, 'b') : ''}${ukur(304, yAtas, yDasar, 'c')}
+  ${susun([[308, yAtas - 20, 'c', 'Tinggi terkoreksi', vTerkoreksi, 'end'], [224, tengah - 2, 'a', 'Bacaan', nilai(d.tinggiRata, 'mm', des)], lTrim, lMeja])}`;
+  // tinggi cairan: bandul sampai meja ukur, bagian yang basah lebih gelap. Ullage: bandul berhenti di permukaan.
+  const pita = (y) => `<path class="vz-tape" d="M${px} ${yAcuan}V${y - 6}"/>`; const bandul = (y) => `<path class="vz-bob" d="M${px - 4} ${y - 9}h8l-4 9z"/>`;
+  const alat = u ? `<ellipse class="vz-riak" cx="${px}" cy="${yAtas}" rx="11" ry="3.4"/>${pita(yAtas)}${bandul(yAtas + 1)}`
+    : `${pita(yMeja)}<path class="vz-basah" d="M${px} ${yAtas}V${yMeja - 6}"/>${bandul(yMeja)}`;
+
+  return `<svg class="viz-tank" viewBox="${u ? '-18 16 348 262' : '0 22 320 256'}" role="img" aria-label="Gambar tangki mengikuti isian">
   ${bidang(datar(denah, -4, 1.13), 'vz-alas')}
   ${belakang.map((r) => dinding(r, 0, TINGGI, 'vz-dalam')).join('')}${bidang(datar(denah, 0), 'vz-lantai')}
   ${depan.map((r) => dinding(r, 0, isi, 'vz-cair')).join('')}${bidang(datar(denah, isi), 'vz-muka')}
@@ -96,18 +119,14 @@ export function svgTangki(d, putar = 0.5) {
   ${d.kapal ? '' : `<rect class="vz-plate" x="${(px - 15).toFixed(1)}" y="${yMeja.toFixed(1)}" width="30" height="4" rx="1"/><path class="vz-leg" d="M${px - 11} ${yMeja + 4}V${yDasar}M${px + 11} ${yMeja + 4}V${yDasar}"/>`}
   ${titikSuhu}
   ${pagar(belakang)}${htmlAtap}${pagar(depan)}${tangga}
-  <path class="vz-tape" d="M${px} ${P(hLubang + 7)[1]}V${yMeja - 6}"/><path class="vz-basah" d="M${px} ${yAtas}V${yMeja - 6}"/><path class="vz-bob" d="M${px - 4} ${yMeja - 9}h8l-4 9z"/>
-  ${bidang(mulut[0], 'vz-hatch')}${bidang(mulut[1], 'vz-hatch atas')}<path class="vz-cut" d="M${px - 9} ${yAtas}h18"/>
-  ${bantu(yAtas, 308)}${meja ? bantu(yMeja, 222) : ''}${bantu(yDasar, 308)}
-  ${ukur(216, yAtas, yMeja, 'a')}${meja ? ukur(216, yMeja, yDasar, 'b') : ''}${ukur(304, yAtas, yDasar, 'c')}
-  ${label(224, tengah - 2, 'a', 'Bacaan', nilai(d.tinggiRata, 'mm'))}
-  ${meja ? label(224, yDasar + 15, 'b', 'Meja ukur', nilai(d.meja, 'mm')) : ''}${d.kapal && d.koreksi ? label(224, tengah + 30, 'b', 'Koreksi trim', nilai(d.koreksi, 'mm')) : ''}
-  ${label(308, yAtas - 20, 'c', 'Tinggi terkoreksi', ada ? nilai(d.terkoreksi / 1000, 'm', 3) : '', 'end')}
+  ${alat}
+  ${bidang(mulut[0], 'vz-hatch')}${bidang(mulut[1], 'vz-hatch atas')}${u ? '' : `<path class="vz-cut" d="M${px - 9} ${yAtas}h18"/>`}
+  ${garisUkur}
 </svg>`;
 }
 
 /** Kalimat di bawah gambar tangki. */
-export const ketTangki = (d) => `<small>${isNum(d.terkoreksi) && d.terkoreksi > 0 ? 'Gambar sesuai isian Anda. Geser untuk memutar.' : 'Gambar contoh. Isi tinggi cairan, gambarnya ikut berubah. Geser untuk memutar.'}</small>`;
+export const ketTangki = (d) => `<small>${isNum(d.terkoreksi) && d.terkoreksi > 0 ? 'Gambar sesuai isian Anda. Geser untuk memutar.' : d.ullage ? 'Gambar contoh. Isi tinggi acuan dan ullage, gambarnya ikut berubah. Geser untuk memutar.' : 'Gambar contoh. Isi tinggi cairan, gambarnya ikut berubah. Geser untuk memutar.'}</small>`;
 
 // ------------------------------------------------------------------ contoh membaca tabel kalibrasi
 export const nomorIsian = (n) => `<i class="il-no" data-tetap>${n}</i>`;
@@ -131,18 +150,21 @@ export function htmlTabelKalibrasi(metode) {
 
 /**
  * Panel penjelasan di samping gambar.
- * @param {object} d { tinggiRata, meja, terkoreksi, tabel, metode, v1, v2, vf, desTinggi }
+ * @param {object} d { tinggiRata, meja, terkoreksi, tabel, metode, v1, v2, vf, desTinggi, ullage }
  */
 export function panelTabel(d) {
   const tb = d.tabel;
   const fraksi = d.metode === 'fraksi';
   const vol = (v) => (isNum(v) ? `${fmt(v, 3, true)} L` : '<i>isi di bawah</i>');
   const eq = `<div class="vz-eq">
-      <button type="button" class="vz-row vz-a" data-go="t.0"><span>Bacaan rata-rata</span><b>${isNum(d.tinggiRata) ? fmt(d.tinggiRata, d.desTinggi || 0) : '–'} mm</b></button>
+      ${d.ullage ? `<button type="button" class="vz-row vz-e" data-go="ullageAcuan"><span>Tinggi acuan</span><b>${n0(d.ullage.acuan)} mm</b></button>
+      <button type="button" class="vz-row vz-a" data-go="t.0"><span>− Ullage rata-rata</span><b>${isNum(d.ullage.rata) ? fmt(d.ullage.rata, d.desTinggi || 0) : '–'} mm</b></button>`
+    : `<button type="button" class="vz-row vz-a" data-go="t.0"><span>Bacaan rata-rata</span><b>${isNum(d.tinggiRata) ? fmt(d.tinggiRata, d.desTinggi || 0) : '–'} mm</b></button>`}
       ${d.kapal ? `<button type="button" class="vz-row vz-b" data-go="koreksiTrim"><span>+ Koreksi trim/list</span><b>${fmtRaw(d.koreksi)} mm</b></button>`
     : `<button type="button" class="vz-row vz-b" data-go="tinggiMeja"><span>+ Tinggi meja ukur</span><b>${n0(d.meja)} mm</b></button>`}
       <div class="vz-row vz-c"><span>= Tinggi terkoreksi</span><b>${isNum(d.terkoreksi) ? fmt(d.terkoreksi / 1000, 3) : '–'} m</b></div>
     </div>`;
+  if (!tb && d.ullage) return `${eq}<p class="vz-note">Isi <b>tinggi acuan</b> dan <b>ullage</b> untuk melihat baris tabel yang harus dibaca.</p>`;
   if (!tb) {
     return d.kapal ? `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> untuk melihat baris tabel sounding kapal yang harus dibaca.</p>` : `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> dan <b>tinggi meja</b> untuk melihat baris tabel kalibrasi yang harus dibaca.</p>`;
   }
@@ -158,6 +180,8 @@ export function panelTabel(d) {
 }
 
 export const catatanViz = 'Pita ukur dibaca dari <b>meja ukur</b> (datum plate), sedangkan tabel kalibrasi dihitung dari <b>dasar tangki</b>; karena itu tinggi meja ditambahkan. Suhu diukur di 3 titik: atas, tengah, bawah.';
+
+export const catatanVizUllage = 'Ullage diukur dari <b>titik acuan</b> di lubang ukur turun ke permukaan cairan. Tinggi acuan dikurangi ullage = tinggi cairan dari meja ukur, lalu tinggi meja ditambahkan karena tabel kalibrasi dihitung dari <b>dasar tangki</b>.';
 
 export const catatanVizKapal = 'Tabel kapal biasanya memuat volume dalam <b>m³</b>. Ubah dulu ke liter: 1 m³ = 1.000 L. Bila jarak antarbaris tabelnya bukan 1 cm, hitung dulu volume untuk baris cm yang diminta.';
 

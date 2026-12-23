@@ -2,11 +2,13 @@
 import { fmt } from './util.js';
 import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, pasangPutar, pasangSimAir, svgKapal3d } from './ilustrasi-draft.js';
 import { htmlTabelKalibrasi, svgTangki } from './viz.js';
+import { aturPil } from './gerak.js';
 import { htmlAsisten } from './asisten.js';
 import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 
 const CONTOH_SARAT = { haluanKi: 3.10, haluanKa: 3.30, tengahKi: 3.85, tengahKa: 4.05, buritanKi: 4.60, buritanKa: 4.80 };
 const CONTOH_TANGKI = { tinggiRata: 12346, meja: 200, terkoreksi: 12546, suhu: [50, 50, 49] };
+const CONTOH_ULLAGE = { ...CONTOH_TANGKI, ullage: { acuan: 15200, rata: 2854 } };
 const sec = (id, judul, isi) =>
   `<details class="acc" id="pd-${id}"><summary>${judul}</summary><div class="acc-body">${isi}</div></details>`;
 
@@ -78,9 +80,11 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     lalu dibaca batas basahnya.</p>
     <p>Tinggi cairan diubah menjadi volume memakai <b>tabel kalibrasi tangki</b> (tabel tera). Volume itu dikoreksi karena dinding
     tangki memuai saat panas, lalu dikalikan <b>density</b> untuk mendapat berat (MT/KGM).</p>
+    <div class="seg" id="segPdUkur" role="group" aria-label="Yang diukur"><button type="button" class="active" aria-pressed="true" data-pd="tinggi">Tinggi cairan</button><button type="button" aria-pressed="false" data-pd="ullage">Ullage</button></div>
     <div class="k3 k3-tangki" style="margin-bottom:12px"><div id="pdTangki">${svgTangki(CONTOH_TANGKI)}</div><p class="k3-ket"><small>Contoh tangki. Geser untuk memutar.</small></p></div>
     <div class="pd-terms">
       <div><b>Simplo, duplo, triplo</b><span>Tiga kali pembacaan tinggi cairan; yang dipakai rata-ratanya.</span></div>
+      <div><b>Ullage</b><span>Jarak dari titik acuan di lubang ukur turun ke permukaan cairan. Tinggi cairan = tinggi acuan − ullage. Pitanya cukup sampai permukaan, tidak sampai meja ukur.</span></div>
       <div><b>Meja ukur</b><span>Pelat acuan di dekat dasar tangki tempat bandul berhenti. Tingginya dari dasar tangki biasanya tercantum pada dokumen tabel kalibrasi.</span></div>
       <div><b>Tinggi terkoreksi</b><span>Bacaan + tinggi meja ukur = tinggi cairan dari dasar tangki, sesuai acuan tabel.</span></div>
       <div><b>Suhu kalibrasi</b><span>Suhu dinding tangki saat tabel dibuat. Selisih dengan suhu cairan dikoreksi memakai koefisien muai.</span></div>
@@ -368,11 +372,11 @@ function svgSampling() {
     <path d="M20 62V173A48 10 0 0 0 116 173V62Z" fill="url(#spCair)"/><ellipse cx="68" cy="62" rx="48" ry="10" fill="#ffe3a8" opacity=".85"/>
     <path d="M18 34V174A50 11 0 0 0 118 174V34" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
     <ellipse cx="68" cy="34" rx="50" ry="11" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/><ellipse cx="68" cy="34" rx="7" ry="2.4" fill="currentColor" opacity=".45"/>
-    <text x="122" y="58" font-size="10" fill="currentColor" opacity=".7">permukaan</text>
+    <text x="122" y="56" font-size="10" fill="currentColor" opacity=".7">permukaan</text>
     <text x="122" y="188" font-size="10" fill="currentColor" opacity=".7">dasar</text>
     <line x1="68" y1="10" x2="68" y2="160" stroke="#d8432f" stroke-width="1.8" stroke-dasharray="4 3"/>
-    ${titik(80, 1, '#0353a4', 'atas · 1×')}
-    ${titik(120, 3, '#1a8f5a', 'tengah · 3×')}
+    ${titik(73, 1, '#0353a4', 'atas · 1×')}
+    ${titik(118, 3, '#1a8f5a', 'tengah · 3×')}
     ${titik(162, 1, '#c62845', 'bawah · 1×')}
   </svg>`;
 }
@@ -495,9 +499,21 @@ export function pasangPanduan(root = document) {
   pasangPeraturan(root);
   pasangSimulasi(root);
   pasangSimAir(root);
-  for (const [id, gambar] of [['#pdKapal', (x) => svgKapal3d(CONTOH_SARAT, { lbp: 180, putar: x })], ['#pdTangki', (x) => svgTangki(CONTOH_TANGKI, x)]]) {
+  for (const [id, gambar] of [['#pdKapal', (x) => svgKapal3d(CONTOH_SARAT, { lbp: 180, putar: x })]]) {
     const el = root.querySelector(id);
     if (el) pasangPutar(el, (x) => { el.innerHTML = gambar(x); });
+  }
+  const tangki = root.querySelector('#pdTangki');
+  if (tangki) {
+    let contoh = CONTOH_TANGKI; let sudut = 0.5;
+    const gambar = () => { tangki.innerHTML = svgTangki(contoh, sudut); };
+    pasangPutar(tangki, (x) => { sudut = x; gambar(); });
+    root.querySelector('#segPdUkur').onclick = (e) => {
+      const b = e.target.closest('[data-pd]'); if (!b) return;
+      contoh = b.dataset.pd === 'ullage' ? CONTOH_ULLAGE : CONTOH_TANGKI;
+      for (const x of b.parentElement.children) { x.classList.toggle('active', x === b); x.setAttribute('aria-pressed', x === b); }
+      gambar(); aturPil();
+    };
   }
   const inp = root.querySelector('#sampH');
   const out = root.querySelector('#sampOut');

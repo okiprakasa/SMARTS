@@ -12,10 +12,10 @@ Yang dihemat hanya bacaan dan keluaran yang berulang. Pengamatan, uji, tinjauan,
 
 - Ikuti "Mulai dari sini" di `CLAUDE.md`: cari dengan `grep`, buka hanya fungsinya, potong keluaran dengan `cut`.
 - Gabungkan perintah yang tidak saling bergantung dalam satu panggilan, dan jalankan uji bersamaan.
-- Keluaran uji disimpan ke berkas; tampilkan hanya yang gagal dan ringkasannya: `grep -hv "✓" berkas | cut -c1-400`.
+- Uji memakai `node tests/uji.mjs`, yang hanya menampilkan yang gagal. Naik versi memakai `node tests/rilis.mjs`.
 - Temuan `selesai` tidak perlu dibaca di awal. Sebelum mencatat temuan baru, cari kata kuncinya di seluruh `TEMUAN.md` supaya tidak berulang.
-- Kecilkan gambar ke ukuran layarnya dan gabungkan beberapa layar menjadi satu gambar. Bila ada yang meragukan, buka layar itu sendiri.
-- Selama mengerjakan, cukup jalankan uji yang terkait; uji lengkap tetap wajib di langkah 5. `HANYA=` hanya untuk uji yang berdiri sendiri, karena banyak uji di bagian `utama` bergantung pada uji sebelumnya.
+- Potret layar dengan `node tests/intip.mjs`, yang menggabungkan beberapa layar menjadi satu gambar; pakai `--teks` bila cukup tulisannya. Bila ada yang meragukan, buka layar itu sendiri.
+- Selama mengerjakan, cukup jalankan uji yang terkait; uji lengkap tetap wajib di langkah 5. `--hanya` hanya untuk uji yang berdiri sendiri, karena banyak uji di bagian `utama` bergantung pada uji sebelumnya.
 
 ## 1. Siapkan
 

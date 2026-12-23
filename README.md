@@ -82,9 +82,10 @@ Semua uji berjalan otomatis di GitHub Actions (`.github/workflows/uji.yml`) seti
 
 ```bash
 npm --prefix tests install
-npm --prefix tests test
+node tests/uji.mjs
 ```
 
+- `tests/uji.mjs`: menjalankan uji di bawah ini bersamaan dan hanya menampilkan yang gagal. `--cepat` tanpa browser, `--hanya "nama"` satu uji, `--server` ditambah aturan dan sinkron.
 - `tests/cek-modul.mjs`: setiap impor antarmodul cocok dengan ekspornya, dan setiap berkas JS terdaftar di `ASSETS` sw.js.
 - `tests/cek-riwayat.mjs`: versi app.js, sw.js, dan riwayat sama; jumlah poin riwayat ID/EN/ZH sama.
 - `tests/e2e.mjs`: di Chrome tanpa tampilan, menjalankan `tests/index.html` (uji perhitungan), login, simpan sounding, cetak Laporan Hitung, buat dan cetak Laporan BA, Cek Kode, ganti bahasa, dan offline. Bila gagal, isi `SIMPAN_LAYAR=folder` untuk menyimpan tangkapan layar.
@@ -92,6 +93,7 @@ npm --prefix tests test
 - `npm --prefix tests run sinkron` (butuh Chrome dan Java 21): `tests/sinkron.mjs` memasukkan akun palsu di dua perangkat lewat emulator (PIN, sinkronisasi, QR, akun Umum, keluar). Server asli tidak dihubungi.
 - `functions/uji.js` (`npm --prefix functions test`): Cloud Functions menolak permintaan yang salah sebelum menyentuh database atau email.
 - `node tests/ukur.mjs`: bukan uji, hanya melaporkan angka mutu (waktu buka, ukuran unduhan, sasaran ketuk, keseragaman gaya) untuk `agen/MUTU.md`.
+- `node tests/intip.mjs hitung "setelan>Info"`: bukan uji, memotret layar yang disebut (pilihan `--lebar`, `--tema`, `--bahasa`, `--teks`, `--penuh`) dan menggabungkannya menjadi satu gambar.
 
 `tests/index.html` juga bisa dibuka langsung di browser melalui server lokal.
 
@@ -178,14 +180,14 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 
 ### Menguji
 
-1. `npm --prefix tests test` (lihat Pengujian), atau `python3 -m http.server 8080` lalu buka `/tests/index.html`.
+1. `node tests/uji.mjs` (lihat Pengujian), atau `python3 -m http.server 8080` lalu buka `/tests/index.html`.
 2. Uji tampilan di ukuran HP (375 × 812), terang dan gelap. Di localhost tersedia `window.__app` untuk melompati login: `__app.lanjutApp()`, `__app.go('data')`, `__app.renderLogin()`, `__app.db.put(…)`.
 3. Perubahan tidak tampak? Service worker masih memakai salinan lama: hapus registrasi dan cache-nya, lalu muat ulang.
 
 ### Merilis
 
-1. Naikkan `APP_VERSION` (js/app.js) dan `VERSION` (sw.js) ke angka yang sama.
-2. Tambah entri paling atas di js/riwayat.js, beserta terjemahan dengan jumlah poin yang sama di riwayat-en.js dan riwayat-zh.js. Perbarui bagian ini bila strukturnya berubah.
+1. Jalankan `node tests/rilis.mjs` dengan poin dalam tiga bahasa (contohnya di awal berkas itu). Skrip ini menaikkan `APP_VERSION` (js/app.js) dan `VERSION` (sw.js), lalu menambah entri di riwayat.js, riwayat-en.js, dan riwayat-zh.js.
+2. Uji lengkap: `node tests/uji.mjs`.
 3. Commit `vX.Y.Z: ringkasan perubahan`, lalu push ke `main`. GitHub Actions menayangkannya setelah semua uji lolos; kembali ke versi lama: lihat OPERASIONAL.md.
 
 ## Struktur
@@ -246,7 +248,7 @@ js/firebase-config.js konfigurasi Firebase (null = tanpa login)
 firestore.rules       aturan keamanan Firestore
 FIREBASE.md           langkah menyiapkan Firebase
 tests/index.html      uji otomatis perhitungan
-tests/*.mjs           uji modul, riwayat, dan alur utama di Chrome (lihat Pengujian)
+tests/*.mjs           uji modul, riwayat, dan alur utama di Chrome (lihat Pengujian); alat rilis.mjs, intip.mjs, ukur.mjs
 agen/                 putaran perbaikan: ukuran mutu dan batas, langkah kerja, daftar temuan (tidak ikut tayang)
 functions/            Cloud Functions (kode verifikasi email, reset password, Masukan, laporan galat); uji di functions/uji.js
 KEAMANAN.md           model keamanan dan batasannya

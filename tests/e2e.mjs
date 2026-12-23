@@ -46,7 +46,7 @@ const hasil = [];
 let bagian = 'awal';
 async function uji(nama, fn) {
   if (process.env.BAGIAN && process.env.BAGIAN !== bagian) return;
-  if (process.env.HANYA && !nama.includes(process.env.HANYA)) return; // satu uji yang berdiri sendiri, mis. HANYA="Cek Kode"
+  if (process.env.HANYA && !nama.includes(process.env.HANYA)) return; // satu uji yang berdiri sendiri, mis. HANYA="Login"
   const t0 = Date.now();
   try { await fn(); hasil.push(`  ✓ ${nama} (${Date.now() - t0} ms)`); } catch (e) {
     gagal++;

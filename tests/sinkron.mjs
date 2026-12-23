@@ -319,8 +319,8 @@ await uji('aturan server lama: draft survey tetap di perangkat, sounding tetap t
   pastikan(!(await isiKoleksi(`users/${uid}/draft`)).length, 'draft terkirim padahal ditolak');
   await a.evaluate(() => { import('/js/app.js').then((m) => m.keluarAkun({ tanpaTanya: true })); });
   await lembar(a).getByText('draft survey hanya tersimpan di perangkat ini').waitFor();
+  await pasangAturan(aturan); // sebelum pop-up ditutup: waktu memasangnya (sekitar 60 ms) membuat jeda di bawah ini lewat 120 ms
   await lembar(a).locator('[data-close], [data-batal]').first().click();
-  await pasangAturan(aturan);
   await a.waitForTimeout(60); // muat ulang sebelum riwayat sempat disamakan (120 ms, gerak.js): dulu muat ulangnya batal
   await a.reload();
   await sampai(async () => JSON.stringify(await isiKoleksi(`users/${uid}/draft`)).includes('MV Uji Sinkron'), 'draft tidak terkirim setelah aturan dipasang');

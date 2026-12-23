@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.6.4', tgl: '2026-12-23', poin: [
+    "Panduan › Latihan di laptop lebih ringkas: jenis soal tampil empat kolom dan Paket lengkap dua kolom, jadi semua pilihan lebih mudah terlihat sekaligus.",
+    "Panduan › Istilah di laptop: kotak cari kini sebaris dengan pilihan Panduan, Istilah, dan Latihan. Tautan ke situs Peta Produk Sawit pindah ke bawah daftar.",
+  ] },
   { v: '4.6.3', tgl: '2026-12-23', poin: [
     "Video tutorial di Panduan kini lebih tajam, tidak pecah lagi saat layar berganti, terutama di laptop.",
     "Keenam video dipersingkat dari sekitar 3,5–4 menit menjadi sekitar 2,5–3 menit: bagian yang diam dipangkas dan pengisian yang berulang dipercepat. Daftar bagiannya mengikuti waktu yang baru.",

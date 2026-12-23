@@ -236,6 +236,17 @@
 :root.min-1024:not(.min-1200) .kalk-alat .alat-kecil span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :root.min-1024:not(.min-1200) #subtitle { display: none !important; }
 
+/* Latihan: jenis soal empat kolom seperti Permainan singkat, Paket lengkap dua kolom. Istilah: tautan situs pindah ke bawah daftar */
+:root.min-1024:has(#tabbar:not(.hidden)) {
+  & .lat-mode:not(.pkt-daftar) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  & #menuPaket { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  & .lat-mode:not(.pkt-daftar, #menuPaket) > button { position: relative; flex-direction: column; align-items: flex-start; gap: 8px; }
+  & .lat-mode:not(.pkt-daftar, #menuPaket) .lat-mode-isi { flex: none; }
+  & .lat-mode:not(.pkt-daftar, #menuPaket) .lat-terbaik { position: absolute; top: 12px; right: 14px; }
+  & .ist-situs.atas { display: none; }
+  & .ist-situs.bawah { margin: 14px 4px 6px; }
+}
+
 /* Panduan: topik di kiri; Asisten menjadi panel tetap di kanan, dari sejajar pilihan Panduan/Istilah/Latihan sampai dasar jendela.
    Kotak cari sebaris dengan pilihan itu, tepi kanannya lurus dengan isi di bawahnya; lebar pilihan (--seg) sama di ketiga tab.
    Setelan: kartunya dua kolom yang hampir sama tinggi (urutannya di fitur-setelan.js); pilihan bagian tepat di atas kolom kiri, kotak cari di atas kolom kanan */
@@ -251,6 +262,11 @@
   & #isiPanduan .ast-log { flex: 1; min-height: 0; max-height: none; }
   & #isiPanduan .ast-saran { flex: none; max-height: 50%; overflow: hidden auto; padding-top: 8px; }
   & #isiPanduan .ast-chip { min-height: 36px; }
+  & main:has(> #isiPanduan > .ist-cari) { display: grid; grid-template-columns: var(--seg) minmax(0, 1fr); align-content: start; }
+  & main:has(> #isiPanduan > .ist-cari) > *, & #isiPanduan:has(> .ist-cari) > * { grid-column: 1 / -1; min-width: 0; }
+  & #isiPanduan:has(> .ist-cari) { display: contents; }
+  & main:has(> #isiPanduan > .ist-cari) > #segPanduan { grid-area: 1 / 1; max-width: none; margin-right: 0; }
+  & #isiPanduan > .ist-cari { grid-area: 1 / 2; margin-left: 12px; }
   & main:has(> #segSetelan) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-content: start; }
   & main:has(> #segSetelan) > * { grid-column: 1 / -1; min-width: 0; }
   & main > #segSetelan { grid-area: 1 / 1; }

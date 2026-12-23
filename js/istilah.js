@@ -201,11 +201,13 @@ const st = { q: '', kat: '' };
 const semuaIst = () => Object.keys(ISTILAH).map((id) => [id, ist(id)]).sort((a, b) => a[1][1].localeCompare(b[1][1], { en: 'en', zh: 'zh' }[bahasa()] || 'id', { sensitivity: 'base' }));
 const baris = ([id, x], cocok = '') => `<button type="button" class="ist-baris k-${x[0]}" data-ist="${id}">${ikonKat(x[0])}<span class="isi"><b>${esc(x[1])}</b><small>${esc(x[2])}</small>${cocok ? `<small class="ist-cocok">${esc(cocok)}</small>` : ''}</span>${panah}</button>`;
 export function htmlIstilah() {
-  return `<a class="ist-situs atas" href="${SITUS_CPO}" target="_blank" rel="noopener" data-tetap>${panahKeluar}<span>${t('situsAtas')}</span></a>
+  const situs = (kelas) => `<a class="ist-situs ${kelas}" href="${SITUS_CPO}" target="_blank" rel="noopener" data-tetap>${panahKeluar}<span>${t('situsAtas')}</span></a>`;
+  return `${situs('atas')}
     <div class="ist-cari" data-tetap><input class="input search" id="qIst" type="search" data-sorot="#daftarIst" placeholder="${t('cari')}" value="${esc(st.q)}">
       <button type="button" class="ist-acak" id="acakIst" aria-label="${t('acak')}" title="${t('acak')}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 7H7c5 0 4.500 10 9.500 10H20M3.500 17H7c1.600 0 2.600-1 3.400-2.500M13.200 9.500C14 8 15 7 16.500 7H20M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/></svg></button></div>
     <div class="ist-kat" id="katIst" role="group" aria-label="${t('kelompok')}" data-tetap>${katUrut().map(([k]) => `<button type="button" class="k-${k}" data-k="${k}">${ikonKat(k)}<b>${esc(namaKat(k))}</b></button>`).join('')}</div>
-    <div id="daftarIst" data-tetap></div>`;
+    <div id="daftarIst" data-tetap></div>
+    ${situs('bawah khusus-laptop')}`; // laptop: tautannya di bawah daftar, supaya kotak cari sebaris dengan pilihan tab
 }
 export function pasangIstilah(root) {
   const el = root.querySelector('#daftarIst');

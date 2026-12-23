@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.6.4': [
+    "Guide › Quiz on laptops is more compact: question types are shown in four columns and Full cases in two, so all choices are easier to see at once.",
+    "Guide › Terms on laptops: the search box is now on the same row as the Guide, Terms, and Quiz tabs. The link to the Palm Product Map site moved below the list.",
+  ],
   '4.6.3': [
     "The video tutorials in the Guide are now sharper and no longer blur when the screen changes, especially on laptops.",
     "All six videos were shortened from about 3.5–4 minutes to about 2.5–3 minutes: still moments were trimmed and repeated typing sped up. The chapter list follows the new times.",

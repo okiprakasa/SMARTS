@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.6.3': [
+    "The video tutorials in the Guide are now sharper and no longer blur when the screen changes, especially on laptops.",
+    "All six videos were shortened from about 3.5–4 minutes to about 2.5–3 minutes: still moments were trimmed and repeated typing sped up. The chapter list follows the new times.",
+    "The videos have new, more energetic music.",
+  ],
   '4.6.2': [
     "Check for Updates now tells you the number of the new version that is ready to install. The new version notice shows the number too.",
     "\"BA Report PIN\" is now simply called \"PIN\", because the same PIN also unlocks the app.",

@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.6.3', tgl: '2026-12-23', poin: [
+    "Video tutorial di Panduan kini lebih tajam, tidak pecah lagi saat layar berganti, terutama di laptop.",
+    "Keenam video dipersingkat dari sekitar 3,5–4 menit menjadi sekitar 2,5–3 menit: bagian yang diam dipangkas dan pengisian yang berulang dipercepat. Daftar bagiannya mengikuti waktu yang baru.",
+    "Musik videonya diganti dengan yang lebih bersemangat.",
+  ] },
   { v: '4.6.2', tgl: '2026-12-23', poin: [
     "Periksa Pembaruan kini menyebut nomor versi baru yang siap dipasang. Pemberitahuan versi baru juga menampilkan nomornya.",
     "Sebutan \"PIN Laporan BA\" diganti menjadi \"PIN\" saja, karena PIN yang sama juga dipakai untuk membuka aplikasi yang terkunci.",

@@ -91,9 +91,9 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.25; }
 .net-st.busy .ic { color: #ffd27a; animation: net-kedip 1s ease-in-out infinite alternate; }
 @keyframes net-kedip { to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .net-st.busy .ic { animation: none; } }
-/* bentuk ikonnya sudah berarti (awan centang, awan panah, awan seru, sinyal dicoret); tulisan ikut tampil bila ada yang perlu diketahui atau layarnya lebar */
+/* bentuk ikonnya sudah berarti (awan centang, awan panah, awan seru, sinyal dicoret); tulisannya hanya tampil bila layarnya cukup lebar, agar judul halaman tidak terpotong saat offline */
 @media (max-width: 559px) { .net-st.ok { width: 36px; padding: 0; justify-content: center; } .net-st.ok .net-teks { display: none; } }
-@media (max-width: 380px) { .net-st { width: 36px; padding: 0; justify-content: center; } .net-st .net-teks { display: none; } }
+:root.maks-480 .net-st { width: 36px; padding: 0; justify-content: center; } :root.maks-480 .net-teks { display: none; }
 .topbar .icon-btn { color: #fff; background: rgba(255, 255, 255, .14); }
 
 main {
@@ -765,7 +765,7 @@ body:has(> .fab) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 92px
 .sinkron-bar span { flex: 1; line-height: 1.35; }
 .sinkron-bar .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sinkron-bar .btn { flex: none; }
-:root[data-theme="dark"] .sinkron-bar { color: #f0b45a; border-color: #8a6420; }
+:root[data-theme="dark"] .sinkron-bar { color: var(--warn); border-color: #8a6420; }
 
 .btn[aria-disabled="true"] { opacity: .5; pointer-events: none; }
 
@@ -789,7 +789,8 @@ body:has(> .fab) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 92px
 .brand-icon { width: 44px; height: 44px; border-radius: 12px; }
 .brand h1 { font-size: 19px; }
 .wordmark { font-size: 13px; }
-:root.maks-400 .brand h1 { font-size: 16px; }
+:root.maks-400 .brand h1 { font-size: 18px; }
+:root.maks-380 .brand h1 { font-size: 16px; letter-spacing: -.02em; }
 :root.maks-350 .topbar h1 { font-size: 14px; line-height: 1.15; white-space: normal; }
 :root.maks-350 .brand-icon { width: 38px; height: 38px; }
 .tabbar svg { width: 27px; height: 27px; }
@@ -842,7 +843,6 @@ button.vz-row { width: 100%; border-width: 0 0 0 3px; font: inherit; text-align:
 .tunda-tanda { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--warn); margin: -2px 0 8px; }
 .tunda-tanda[hidden] { display: none; }
 .tunda-tanda .ic { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-:root[data-theme="dark"] .tunda-tanda { color: #f0b45a; }
 :root[data-theme="dark"] .item.tunda { border-color: #8a6420; }
 
 /* Profil Saya */

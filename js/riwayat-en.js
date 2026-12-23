@@ -3,8 +3,8 @@
 export const RIWAYAT_EN = {
   '4.3.1': [
     "Dark mode: warnings, error messages and delete buttons are now clearly readable.",
-    "Page titles and the Clear button are no longer cut off on small phones.",
-    "The app uses less data on first open, because the Update History is now loaded only when you open it.",
+    "Page titles and the Clear button are no longer cut off on phones, also when offline. The connection sign on phones is now just an icon.",
+    "The app uses less data on first open.",
   ],
   '4.3.0': [
     "The position of the draft marks relative to FP, midship and AP now shows right away in Ship Data, with no need to open it first. If the bow or stern distance is blank, a reminder appears.",

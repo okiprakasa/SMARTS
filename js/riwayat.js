@@ -7,8 +7,8 @@
 export const RIWAYAT = [
   { v: '4.3.1', tgl: '2026-12-23', poin: [
     "Mode gelap: tulisan peringatan, pesan salah, dan tombol hapus sekarang jelas terbaca.",
-    "Judul halaman dan tombol Kosongkan tidak lagi terpotong di HP berlayar kecil.",
-    "Aplikasi lebih hemat data saat pertama dibuka, karena Riwayat Pembaruan baru dimuat saat Anda membukanya.",
+    "Judul halaman dan tombol Kosongkan tidak lagi terpotong di HP, juga saat offline. Tanda koneksi di HP kini berupa ikon saja.",
+    "Aplikasi lebih hemat data saat pertama dibuka.",
   ] },
   { v: '4.3.0', tgl: '2026-12-23', poin: [
     "Letak angka draft terhadap FP, tengah kapal, dan AP sekarang langsung tampil di Data Kapal, tidak perlu dibuka dulu. Bila jarak haluan atau buritan kosong, ada pengingatnya.",

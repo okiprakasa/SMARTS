@@ -984,12 +984,12 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 /* ================================================================ v3.2 */
 /* warna kelompok istilah; ikon berlatar warna yang sama, pudar */
 .k-sounding { --w: #0b6bcb; } .k-alat { --w: #6d5bd0; } .k-sampling { --w: #0a8f80; }
-.k-barang { --w: #b8720a; } .k-mutu { --w: #c2416b; } .k-dokumen { --w: #3d7a1f; }
+.k-barang { --w: #b8720a; } :is(.k-mutu, .k-kapal) { --w: #c2416b; } .k-dokumen { --w: #3d7a1f; }
 :root[data-theme="dark"] :is(.k-sounding, .m-campuran) { --w: #6cb2f7; }
 :root[data-theme="dark"] :is(.k-alat, .m-teori) { --w: #a99bf5; }
 :root[data-theme="dark"] :is(.k-sampling, .m-hitungan) { --w: #4fd0bf; }
 :root[data-theme="dark"] .k-barang { --w: #f0b155; }
-:root[data-theme="dark"] .k-mutu { --w: #f286a9; }
+:root[data-theme="dark"] :is(.k-mutu, .k-kapal) { --w: #f286a9; }
 :root[data-theme="dark"] .k-dokumen { --w: #93cf72; }
 .ik { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: color-mix(in srgb, var(--w) 14%, transparent); color: var(--w); }
 .ik .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -1005,9 +1005,9 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 .ist-acak:active .ic { transform: rotate(18deg) scale(.9); }
 .ist-kat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
 :root.min-700 .ist-kat { grid-template-columns: repeat(6, 1fr); }
-.ist-kat button { display: grid; justify-items: center; gap: 6px; padding: 11px 4px 10px; border: 1.5px solid transparent; border-radius: 14px; background: var(--card); color: var(--text); box-shadow: var(--shadow); font: inherit; cursor: pointer; transition: opacity .2s, border-color .2s, transform .12s; }
+.ist-kat button { display: grid; justify-items: center; gap: 6px; padding: 11px 2px 10px; border: 1.5px solid transparent; border-radius: 14px; background: var(--card); color: var(--text); box-shadow: var(--shadow); font: inherit; cursor: pointer; transition: opacity .2s, border-color .2s, transform .12s; }
 .ist-kat button:active { transform: scale(.96); }
-.ist-kat b { font-size: 14px; font-weight: 600; }
+.ist-kat b { font-size: clamp(12.5px, 3.6vw, 14px); font-weight: 600; }
 .ist-kat .active { border-color: var(--w); }
 .ist-kat .active .ik { background: var(--w); color: var(--card); }
 .ist-kat.disaring button:not(.active) { opacity: .6; }

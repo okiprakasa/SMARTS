@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.7.0', tgl: '2026-12-23', poin: [
+    "Panduan › Istilah: ada kelompok baru Kapal & Draft berisi 31 istilah, misalnya quarter mean, displacement, TPC, konstanta kapal, dan ballast. Jenis Barang dan Mutu digabung menjadi Barang & Mutu.",
+    "Istilah lain ditambah: VCF, BSW, density 15 °C, air bebas, minyak bumi, dan curah padat. Istilahnya juga bisa diketuk langsung di teks Panduan dan di penjelasan tombol tanda tanya.",
+    "Semua istilah dicek ulang. Penjelasan ullage, trim, dan draft survey disesuaikan dengan menu yang ada sekarang, serta suhu bongkar muat olein dan edisi SNI CPO diperbarui.",
+  ] },
   { v: '4.6.7', tgl: '2026-12-23', poin: [
     "Video tutorial di HP Android: layar penuh tidak lagi memunculkan pesan bawaan Chrome, dan kini ada tombol X untuk keluar. Tombol Kembali juga bisa dipakai.",
   ] },

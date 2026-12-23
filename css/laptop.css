@@ -93,7 +93,7 @@
   & .kalk-hasil .card-title { margin-bottom: 6px; }
   & .kalk-hasil .detail { font-size: 14px; }
   & .kalk-hasil .detail td { padding: 6px 0; }
-  & .kalk-hasil .detail td:last-child { white-space: nowrap; padding-left: 10px; }
+  & .kalk-hasil .detail tr:not(.kosong) td:last-child { white-space: nowrap; padding-left: 10px; }
   & .kalk-hasil .detail tr.total { display: none; } /* sudah ada di kotak hasil */
 
   & .resultbar { position: static; padding: 0; pointer-events: auto; }
@@ -240,8 +240,10 @@
 
 /* Panduan: topik di kiri, Asisten menetap di kanan. Setelan: kartunya dua kolom. Tidak ada ruang kosong di sisi kanan */
 :root.min-1200:has(#tabbar:not(.hidden)) {
-  & #isiPanduan:has(> .pd-topik) { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
-  & #isiPanduan > .ast { position: sticky; top: 84px; margin: 0; }
+  & #isiPanduan:has(> .pd-topik) { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto auto 1fr; gap: 16px; align-items: start; }
+  & #isiPanduan:has(> .pd-topik) > :is(.search, #hasilPanduan, .pd-topik) { grid-column: 1; }
+  & #isiPanduan > #hasilPanduan:empty { margin-bottom: -16px; }
+  & #isiPanduan > .ast { grid-area: 1 / 2 / span 3; position: sticky; top: 84px; margin: 0; }
   & #isiPanduan .ast-log { max-height: calc(100vh - 330px); }
   & .set-grup { columns: 2; column-gap: 16px; }
   & .set-grup > * { break-inside: avoid; }

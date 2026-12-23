@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.4.0': [
+    "The video tutorials in the Guide now have a laptop version. It appears by default on a laptop, and you can choose Phone or Laptop.",
+    "The music in all video tutorials is replaced with a more cheerful tune.",
+    "The draft survey video explains how to enter the position of the draft marks.",
+    "On a laptop, Guide search results appear in the left column with no empty space, and the hint in Calculation Details is no longer cut off.",
+  ],
   '4.3.0': [
     "The position of the draft marks relative to FP, midship and AP now shows right away in Ship Data, with no need to open it first. If the bow or stern distance is blank, a reminder appears.",
     "Just choose whether the marks are ahead of or behind the measuring point. The plus or minus sign is set automatically, and the ship drawing follows your choice.",

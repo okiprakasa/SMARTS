@@ -101,14 +101,14 @@
  {
   "versi": "v4.8.4",
   "tanggal": "2026-12-23",
-  "dinilai": "2026-12-23",
+  "dinilai": "2026-12-24",
   "rubrik": 1,
   "ukur": {
    "unduh": 327,
    "buka": 2.3,
    "bukaUlang": 0.3,
    "pindah": 32,
-   "banyak": 66,
+   "banyak": 65,
    "ukuranHuruf": 27,
    "warna": 187,
    "berkasTerbesar": 229,
@@ -140,15 +140,15 @@
    },
    "M2": {
     "n": 0.5,
-    "b": "Laporan, Panduan, dan Setelan rapi. Di menu Sounding, \"Tampilkan Petunjuk\" biru pekat dan lebih menonjol daripada Simpan"
+    "b": "Draft Survey, Laporan, Panduan, dan Setelan rapi. Di menu Sounding, \"Tampilkan Petunjuk\" biru pekat sedangkan Simpan pucat karena belum aktif, jadi yang menonjol bukan tindakan utamanya"
    },
    "M3": {
     "n": 1,
-    "b": "Bilah hasil menulis \"Berikutnya: (nama kolom)\" dan mengetuknya menuju kolom itu (kolomBerikut di app.js)"
+    "b": "Sounding: \"Berikutnya: tinggi simplo\", Draft Survey: \"Isi dulu: LBP\". Mengetuk bilah Sounding menuju kolom itu (rMain di app.js)"
    },
    "M4": {
     "n": 1,
-    "b": "Ketukan sesudah menu: rekap 2, bahasa 2, cadangkan 2, tabel tangki 3, periksa pembaruan 2"
+    "b": "Ketukan sesudah menu: rekap 2, bahasa 2, cadangkan 2, tabel tangki 3 (Data Master, Tangki, tombol Tabel kalibrasi di kartunya), periksa pembaruan 2"
    },
    "M5": {
     "n": 0.5,
@@ -160,15 +160,15 @@
    },
    "T1": {
     "n": 0.5,
-    "b": "Pesan \"Selamat datang\" sudah dihapus. \"Sounding Baru\" masih menutupi nama tangki dan KGM di kartu Laporan sampai halaman digulir"
+    "b": "\"Sounding Baru\" masih menutupi nama tangki dan KGM di kartu Laporan sampai halaman digulir. Tidak ada pesan yang menutupi isi di lima menu"
    },
    "T2": {
     "n": 0.5,
-    "b": "Jarak dan sudut kartu seragam, tetapi tab aktif di Setelan berlatar biru muda sedangkan di Laporan dan Panduan putih"
+    "b": "Jarak dan sudut kartu seragam di lima menu, tetapi tab aktif di Setelan berlatar biru muda sedangkan di Laporan dan Panduan putih"
    },
    "T3": {
     "n": 1,
-    "b": "Semua menu di mode gelap terbaca; --warn dan --danger punya warna sendiri, kontras 99,9% teks memenuhi AA"
+    "b": "Lima menu di mode gelap terbaca dan tidak ada bagian yang tertinggal warna terang; 99,9% teks memenuhi kontras AA"
    },
    "T4": {
     "n": 1,

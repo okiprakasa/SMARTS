@@ -94,7 +94,7 @@ Tambahan poin pada rata-rata bila ukuran itu mencapai patokan penuh.
 | Buka pertama di HP lambat (CPU ÷4, 1,6 Mbps) | 30% | 2,4 detik | 2,3 detik | 82,2 |
 | Buka berikutnya di HP lambat | 20% | 0,3 detik | 0,3 detik | 100,0 |
 | Pindah menu (CPU ÷4) | 20% | 31 ms | 32 ms | 100,0 |
-| Membuka Laporan berisi 600 sounding (CPU ÷4) | 15% | 888 ms | 66 ms | 100,0 |
+| Membuka Laporan berisi 600 sounding (CPU ÷4) | 15% | 888 ms | 65 ms | 100,0 |
 | Unduhan pertama sampai tenang (gzip) | 15% | 399 KB | 327 KB | 60,7 |
 
 ### Keandalan dan offline (100,0)
@@ -118,14 +118,14 @@ Tambahan poin pada rata-rata bila ukuran itu mencapai patokan penuh.
 Ya = 1, sebagian = 0,5, tidak = 0.
 
 - **M1 ya** · Layar pertama sesudah mengisi profil menunjukkan langkah pertama tanpa membuka Panduan. Kartu "Baru pertama kali?" di atas, Data Lapangan langsung terbuka, bilah hasil menulis "Berikutnya: tinggi simplo"
-- **M2 sebagian** · Setiap menu utama paling banyak punya satu tombol yang paling menonjol, dan itu memang tindakan utamanya. Laporan, Panduan, dan Setelan rapi. Di menu Sounding, "Tampilkan Petunjuk" biru pekat dan lebih menonjol daripada Simpan
-- **M3 ya** · Saat Simpan belum bisa ditekan, layar menyebut isian mana yang kurang dan bisa langsung menuju ke sana. Bilah hasil menulis "Berikutnya: (nama kolom)" dan mengetuknya menuju kolom itu (kolomBerikut di app.js)
-- **M4 ya** · Lima tugas ini selesai dicapai paling banyak 3 ketukan dari menu: rekap bulanan, ganti bahasa, cadangkan data, buka tabel tangki, periksa pembaruan. Ketukan sesudah menu: rekap 2, bahasa 2, cadangkan 2, tabel tangki 3, periksa pembaruan 2
+- **M2 sebagian** · Setiap menu utama paling banyak punya satu tombol yang paling menonjol, dan itu memang tindakan utamanya. Draft Survey, Laporan, Panduan, dan Setelan rapi. Di menu Sounding, "Tampilkan Petunjuk" biru pekat sedangkan Simpan pucat karena belum aktif, jadi yang menonjol bukan tindakan utamanya
+- **M3 ya** · Saat Simpan belum bisa ditekan, layar menyebut isian mana yang kurang dan bisa langsung menuju ke sana. Sounding: "Berikutnya: tinggi simplo", Draft Survey: "Isi dulu: LBP". Mengetuk bilah Sounding menuju kolom itu (rMain di app.js)
+- **M4 ya** · Lima tugas ini selesai dicapai paling banyak 3 ketukan dari menu: rekap bulanan, ganti bahasa, cadangkan data, buka tabel tangki, periksa pembaruan. Ketukan sesudah menu: rekap 2, bahasa 2, cadangkan 2, tabel tangki 3 (Data Master, Tangki, tombol Tabel kalibrasi di kartunya), periksa pembaruan 2
 - **M5 sebagian** · Kosongkan, Hapus, dan Keluar akun meminta konfirmasi yang menyebut akibatnya. Kosongkan, hapus sounding, BA, draft survey, semua data, dan keluar akun sudah menyebut akibatnya. Hapus di Data Master hanya bertanya "Hapus tangki ini?" (fitur-master.js:240)
 - **M6 ya** · Fitur bisa dicari dari dalam aplikasi (menu dan setelan, bukan hanya isi panduan). Kotak "Cari menu atau setelan" di Setelan membuka langsung letaknya, termasuk Rekap Bulanan dan Cadangan Data
-- **T1 sebagian** · Di HP 360 px tidak ada tombol mengambang atau pesan yang menutupi isi yang sedang dibaca. Pesan "Selamat datang" sudah dihapus. "Sounding Baru" masih menutupi nama tangki dan KGM di kartu Laporan sampai halaman digulir
-- **T2 sebagian** · Jarak, sudut, dan perataan kartu seragam di semua menu. Jarak dan sudut kartu seragam, tetapi tab aktif di Setelan berlatar biru muda sedangkan di Laporan dan Panduan putih
-- **T3 ya** · Mode gelap serapi mode terang: tidak ada bagian yang hilang, menyilaukan, atau tertinggal warna terang. Semua menu di mode gelap terbaca; --warn dan --danger punya warna sendiri, kontras 99,9% teks memenuhi AA
+- **T1 sebagian** · Di HP 360 px tidak ada tombol mengambang atau pesan yang menutupi isi yang sedang dibaca. "Sounding Baru" masih menutupi nama tangki dan KGM di kartu Laporan sampai halaman digulir. Tidak ada pesan yang menutupi isi di lima menu
+- **T2 sebagian** · Jarak, sudut, dan perataan kartu seragam di semua menu. Jarak dan sudut kartu seragam di lima menu, tetapi tab aktif di Setelan berlatar biru muda sedangkan di Laporan dan Panduan putih
+- **T3 ya** · Mode gelap serapi mode terang: tidak ada bagian yang hilang, menyilaukan, atau tertinggal warna terang. Lima menu di mode gelap terbaca dan tidak ada bagian yang tertinggal warna terang; 99,9% teks memenuhi kontras AA
 - **T4 ya** · Di laptop terasa seperti web: menu samping bernama, isian dan hasil berdampingan, Laporan berupa tabel. Di 1366 px ada menu samping bernama dengan pintasan, isian di kiri dan hasil di kanan, Laporan berupa tabel bila ada data
 - **T5 ya** · Hasil hitung (KGM/MT) menjadi angka yang paling menonjol dan selalu terlihat saat mengisi. KGM paling besar di bilah hasil dan tetap terlihat saat halaman digulir
 - **B1 sebagian** · Pesan salah menyebut apa yang keliru dan cara memperbaikinya. 13 dari 42 pesan (termasuk draft survey) hanya "… tidak boleh negatif" tanpa cara memperbaiki; sisanya jelas ("belum diisi", "Periksa …")

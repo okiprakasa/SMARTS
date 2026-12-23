@@ -51,7 +51,6 @@
   & #navProfil small { font-size: 12px; font-weight: 400; color: var(--muted); }
 
   & main { max-width: 1800px; margin: 0; padding: 4px 28px 32px; min-height: calc(100vh - 72px); }
-  & #segSetelan, & #cariSetelan { max-width: 480px; }
   & .mode-bar { top: 72px; margin: 0 0 14px; border-radius: 12px; }
   & .abj { --abj-atas: 72px; }
   & #toast-root { left: var(--nav-l); }
@@ -239,7 +238,7 @@
 
 /* Panduan: topik di kiri; Asisten menjadi panel tetap di kanan, dari sejajar pilihan Panduan/Istilah/Latihan sampai dasar jendela.
    Kotak cari sebaris dengan pilihan itu, tepi kanannya lurus dengan isi di bawahnya; lebar pilihan (--seg) sama di ketiga tab.
-   Setelan: kartunya dua kolom yang hampir sama tinggi (urutannya di fitur-setelan.js) */
+   Setelan: kartunya dua kolom yang hampir sama tinggi (urutannya di fitur-setelan.js); pilihan bagian tepat di atas kolom kiri, kotak cari di atas kolom kanan */
 :root.min-1200:has(#tabbar:not(.hidden)) {
   & main:has(> #segPanduan) { --seg: clamp(224px, calc((100% - 432px) / 2), 480px); }
   & #segPanduan { max-width: var(--seg); }
@@ -252,6 +251,10 @@
   & #isiPanduan .ast-log { flex: 1; min-height: 0; max-height: none; }
   & #isiPanduan .ast-saran { flex: none; max-height: 50%; overflow: hidden auto; padding-top: 8px; }
   & #isiPanduan .ast-chip { min-height: 36px; }
+  & main:has(> #segSetelan) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-content: start; }
+  & main:has(> #segSetelan) > * { grid-column: 1 / -1; min-width: 0; }
+  & main > #segSetelan { grid-area: 1 / 1; }
+  & main > #cariSetelan { grid-area: 1 / 2; }
   & .set-grup { columns: 2; column-gap: 16px; }
   & .set-grup > * { break-inside: avoid; }
 }

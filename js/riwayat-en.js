@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.6.1': [
+    "Settings on laptops: the Account, App, and Info tabs now share a row with the search box, each aligned with the card column below.",
+  ],
   '4.6.0': [
     "Guide › Quiz: a new Draft Survey option with 49 knowledge questions and 21 kinds of calculation for bulk cargo on ships. You type the answers yourself, the numbers are new every time, and each step is explained.",
     "The draft survey full cases grow by 4 to 15: a bent hull (hogging and sagging), layered water density in an estuary, partial discharge, and a ship already carrying other cargo.",

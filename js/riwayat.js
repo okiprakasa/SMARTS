@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.6.1', tgl: '2026-12-23', poin: [
+    "Setelan di laptop: pilihan Akun, Aplikasi, dan Info kini sebaris dengan kotak cari, masing-masing lurus dengan kolom kartu di bawahnya.",
+  ] },
   { v: '4.6.0', tgl: '2026-12-23', poin: [
     "Panduan › Latihan: ada pilihan baru Draft Survey, berisi 49 soal pengetahuan dan 21 jenis hitungan khusus curah di kapal. Hitungannya diketik sendiri, angkanya baru setiap kali, dan langkahnya dibahas.",
     "Paket Draft Survey bertambah 4 kasus menjadi 15: lambung melengkung (hogging dan sagging), density air berlapis di muara, bongkar sebagian muatan, dan kapal yang sudah berisi muatan lain.",

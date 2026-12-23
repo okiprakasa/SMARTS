@@ -1423,7 +1423,7 @@ await uji('Pemantau gulir tidak menumpuk: tombol mengambang dan bilah A–Z teta
   await pg.evaluate(() => { document.querySelector('#ujiAbjad').remove(); return window.__app.go('hitung'); });
 });
 
-await uji('Baris gambar tangki mudah diketuk di HP; Asisten di laptop setinggi layar dan topiknya tidak terpotong; kotak cari Panduan lurus dengan isinya', async () => {
+await uji('Baris gambar tangki mudah diketuk di HP; Asisten di laptop setinggi layar dan topiknya tidak terpotong; kotak cari Panduan dan Setelan lurus dengan isinya', async () => {
   const semula = pg.viewportSize();
   await pg.setViewportSize({ width: 360, height: 740 });
   await pg.waitForFunction(() => innerWidth === 360 && !document.documentElement.classList.contains('min-1024'));
@@ -1451,6 +1451,18 @@ await uji('Baris gambar tangki mudah diketuk di HP; Asisten di laptop setinggi l
     });
     pastikan(c.kiri <= 1 && c.kanan <= 1 && c.atas <= 1 && c.bawah <= 1 && c.jarak >= 8 && !c.terpotong, `pilihan Panduan dan kotak cari di ${w} px tidak lurus dengan isinya: ${JSON.stringify(c)}`);
     pastikan(k.atas <= 2 && k.bawah >= 0 && k.bawah <= 40 && !k.tindih && !k.potong && k.geser <= 2 && k.form && k.log >= 80, `letak Asisten di ${w} px: ${JSON.stringify(k)}`);
+  }
+  await pg.evaluate(() => { window.__app.S.setelanTab = 'aplikasi'; return window.__app.go('setelan'); });
+  for (const w of [1200, 1366, 1728]) {
+    await pg.setViewportSize({ width: w, height: 800 });
+    await pg.waitForFunction((x) => innerWidth === x && document.documentElement.classList.contains('min-1200'), w);
+    const s = await pg.evaluate(() => {
+      const [seg, cari] = ['#segSetelan', '#cariSetelan'].map((x) => document.querySelector(x).getBoundingClientRect());
+      const kartu = [...document.querySelectorAll('.set-grup:not(.hidden) > .card:not(.hidden)')].map((e) => e.getBoundingClientRect());
+      const kiri = kartu[0]; const kanan = kartu.at(-1);
+      return { kolom: kanan.left > kiri.right, kiri: Math.abs(seg.left - kiri.left) + Math.abs(seg.right - kiri.right), kanan: Math.abs(cari.left - kanan.left) + Math.abs(cari.right - kanan.right), baris: Math.abs(seg.top - cari.top) + Math.abs(seg.bottom - cari.bottom) };
+    });
+    pastikan(s.kolom && s.kiri <= 2 && s.kanan <= 2 && s.baris <= 2, `pilihan dan kotak cari Setelan di ${w} px tidak lurus dengan kolom kartunya: ${JSON.stringify(s)}`);
   }
   await pg.setViewportSize(semula);
 });

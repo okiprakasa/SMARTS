@@ -159,6 +159,49 @@ export const SOAL_DRAFT = [
   [['Ketelitian draft survey yang dikerjakan dengan baik umumnya sekitar…', 'The accuracy of a well executed draft survey is generally about…', '操作良好的水尺计重，其精度一般约为…'],
     [['0,5%', '0,5%', '0,5%'], ['0,0001%', '0,0001%', '0,0001%'], ['10%', '10%', '10%'], ['25%', '25%', '25%']],
     ['Ombak, trim besar, dan ballast yang tidak teliti memperbesar selisihnya. Karena itu hasilnya jarang tepat sama dengan timbangan.', 'Waves, a large trim and careless ballast figures increase the difference. So the result rarely matches a weighbridge exactly.', '波浪、纵倾过大和压载水测量不准都会增大差异，因此结果很少与地磅完全一致。']],
+  // --- macam tabel hidrostatik dan tabel tangki kapal
+  [['Tabel kapal punya kolom DIS.(A) (dengan kemudi dan baling-baling) dan DIS.(N) (lambung saja). Yang dipakai…', 'A ship table has the columns DIS.(A) (with rudder and propeller) and DIS.(N) (bare hull). Use…', '船舶表有 DIS.(A)（含舵和螺旋桨）和 DIS.(N)（仅裸船体）两栏。应使用…'],
+    [['DIS.(A)', 'DIS.(A)', 'DIS.(A)'], ['DIS.(N)', 'DIS.(N)', 'DIS.(N)'], ['Rata-rata keduanya', 'The average of the two', '两者的平均值'], ['Selisih keduanya', 'The difference between the two', '两者之差']],
+    ['Kapal yang mengapung selalu lengkap dengan kemudi dan baling-balingnya. Pakai {dispextreme|displacement extreme}.', 'A floating ship always has its rudder and propeller. Use the {dispextreme|extreme displacement}.', '漂浮的船总是带着舵和螺旋桨。应使用{dispextreme|总排水量}。']],
+  [['Buku kapal menulis "(+) ke haluan" dan LCF +13,2 m dari tengah kapal. Di SMARTS diisi…', 'The ship booklet states "(+) forward" and LCF +13,2 m from midship. In SMARTS, enter…', '船舶手册注明“(+) 向船首”，LCF 距船中 +13,2 m。在 SMARTS 中填写…'],
+    [['−13,2', '−13,2', '−13,2'], ['13,2', '13,2', '13,2'], ['0', '0', '0'], ['LBP ÷ 2 − 13,2', 'LBP ÷ 2 − 13,2', 'LBP ÷ 2 − 13,2']],
+    ['Di SMARTS, plus berarti ke buritan. Buku yang memakai arah sebaliknya harus dibalik tandanya ({lcf|LCF}).', 'In SMARTS, plus means towards the stern. If the booklet uses the opposite direction, reverse the sign ({lcf|LCF}).', 'SMARTS 中正号表示向船尾。手册方向相反时须把符号反过来（{lcf|LCF}）。']],
+  [['Tabel kapal curah tidak menjelaskan tanda LCF. Isinya −6,8 di baris draft terkecil dan +1,9 di baris terdalam. Kemungkinan besar minus berarti…', 'A bulk carrier table does not explain the LCF sign. It shows −6,8 in the shallowest row and +1,9 in the deepest. Minus most likely means…', '某散货船的表未说明 LCF 符号：吃水最小一行为 −6,8，最深一行为 +1,9。负号最可能表示…'],
+    [['Ke arah haluan', 'Towards the bow', '向船首'], ['Ke arah buritan', 'Towards the stern', '向船尾'], ['Ke kiri kapal', 'Towards port', '向左舷'], ['Angkanya salah cetak', 'The figure is a misprint', '数字印刷错误']],
+    ['Pada kapal curah, {lcf|LCF} umumnya di depan tengah kapal saat draft dangkal dan bergeser ke belakang saat draft dalam. Tetap pastikan ke mualim I.', 'On bulk carriers the {lcf|LCF} is usually forward of midship at shallow draft and moves aft at deep draft. Still confirm it with the chief officer.', '散货船的{lcf|漂心}在浅吃水时通常位于船中之前，深吃水时向船尾移动。仍应向大副确认。']],
+  [['Di tabel ada kolom LCB dan LCF yang bersebelahan. Untuk koreksi trim dipakai…', 'The table has LCB and LCF columns side by side. For the trim correction, use…', '表中 LCB 与 LCF 两栏相邻。纵倾修正应使用…'],
+    [['LCF', 'LCF', 'LCF'], ['LCB', 'LCB', 'LCB'], ['Jumlah LCB dan LCF', 'The sum of LCB and LCF', 'LCB 与 LCF 之和'], ['Yang angkanya lebih besar', 'Whichever is larger', '数值较大者']],
+    ['LCF adalah titik tumpu saat trim berubah. {lcb|LCB} adalah titik apung dan hanya dipakai untuk stabilitas.', 'LCF is the pivot point when the trim changes. {lcb|LCB} is the centre of buoyancy and is used only for stability.', 'LCF 是纵倾变化时的支点。{lcb|LCB} 是浮心，仅用于稳性。']],
+  [['Kepala tabel hidrostatik bertuliskan "moulded draft". Sebelum membaca tabel…', 'The hydrostatic table heading says "moulded draft". Before reading the table…', '静水力表的标题写着“moulded draft”。查表前应…'],
+    [['Kurangi quarter mean dengan tebal pelat dasar', 'Subtract the keel plate thickness from the quarter mean', '从加权平均吃水中减去龙骨板厚度'], ['Tambahkan tebal pelat dasar ke quarter mean', 'Add the keel plate thickness to the quarter mean', '在加权平均吃水上加龙骨板厚度'], ['Kalikan quarter mean dengan 1,025', 'Multiply the quarter mean by 1,025', '将加权平均吃水乘以 1,025'], ['Tidak ada yang perlu diubah', 'Nothing needs to change', '无需更改']],
+    ['Angka draft di lambung diukur dari sisi bawah pelat dasar, sedangkan {draftmoulded|draft moulded} dari sisi atasnya.', 'The draft marks are measured from the underside of the bottom plate, while the {draftmoulded|moulded draft} is measured from its top.', '水尺标志从船底板下缘量起，而{draftmoulded|型吃水}从其上缘量起。']],
+  [['Kapal punya tabel hidrostatik khusus untuk trim 1 m ke buritan, dan trim kapal tepat 1 m. Koreksi trim-nya…', 'A ship has a hydrostatic table for 1 m trim by the stern, and its trim is exactly 1 m. The trim correction is…', '某船有专用于尾倾 1 m 的静水力表，而其纵倾正好为 1 m。纵倾修正…'],
+    [['Tidak ditambahkan lagi, karena sudah termasuk di tabel', 'Not added again, because it is already in the table', '不再添加，因为表中已包含'], ['Dihitung seperti biasa', 'Calculated as usual', '照常计算'], ['Dikalikan dua', 'Doubled', '加倍'], ['Hanya koreksi kedua yang dihitung', 'Only the second correction is calculated', '只计算第二修正']],
+    ['Pada {tabelpertrim|tabel per trim}, displacement sudah dikoreksi. Menambah koreksi lagi berarti menghitung dua kali.', 'In a {tabelpertrim|table by trim}, the displacement is already corrected. Adding the correction again counts it twice.', '{tabelpertrim|按纵倾编制的表}中的排水量已经修正，再加修正就重复计算了。']],
+  [['Kolom KMT dan KML di tabel hidrostatik dipakai untuk…', 'The KMT and KML columns in a hydrostatic table are used for…', '静水力表中的 KMT 和 KML 栏用于…'],
+    [['Memeriksa stabilitas kapal, bukan draft survey', 'Checking ship stability, not the draft survey', '核对船舶稳性，而非水尺计重'], ['Koreksi trim kedua', 'The second trim correction', '第二纵倾修正'], ['Menghitung berat ballast', 'Calculating the ballast weight', '计算压载水重量'], ['Mengubah density air', 'Converting the water density', '换算水密度']],
+    ['Yang dipakai draft survey adalah displacement, TPC, MTC, dan LCF. Kolom {metasentrum|KM} boleh dilewati.', 'A draft survey uses displacement, TPC, MTC and LCF. The {metasentrum|KM} columns can be skipped.', '水尺计重使用排水量、TPC、MTC 和 LCF。{metasentrum|KM} 栏可以跳过。']],
+  [['Nama kapal di buku stabilitas berbeda dengan nama di lambung. Yang harus dilakukan…', 'The ship name in the stability booklet differs from the name on the hull. You should…', '稳性手册上的船名与船体上的不同。应当…'],
+    [['Cocokkan nomor IMO-nya, karena kapal bisa berganti nama', 'Match the IMO number, because a ship can be renamed', '核对 IMO 编号，因为船舶可能改名'], ['Langsung menolak bukunya', 'Reject the booklet at once', '立即拒用该手册'], ['Memakai tabel kapal lain yang seukuran', 'Use the table of another ship of similar size', '使用尺寸相近的其他船的表'], ['Mengabaikannya', 'Ignore it', '不予理会']],
+    ['Nomor IMO tidak berubah walau kapal berganti nama atau bendera. Bila nomornya berbeda, bukunya milik kapal lain ({stabilitas|buku stabilitas}).', 'The IMO number stays the same when a ship changes name or flag. If the number differs, the booklet belongs to another ship ({stabilitas|stability booklet}).', '船舶改名或换旗后 IMO 编号不变。若编号不同，则手册属于另一艘船（{stabilitas|稳性手册}）。']],
+  [['Skala deadweight (gambar mistar di buku kapal) paling tepat dipakai untuk…', 'A deadweight scale (the drawing of scales in the ship booklet) is best used for…', '载重标尺（船舶手册中的标尺图）最适合用于…'],
+    [['Memeriksa kewajaran hasil', 'Checking whether the result is plausible', '核对结果是否合理'], ['Menggantikan tabel hidrostatik', 'Replacing the hydrostatic table', '代替静水力表'], ['Mengukur density air', 'Measuring the water density', '测量水密度'], ['Membaca draft kapal', 'Reading the ship draft', '读取船舶吃水']],
+    ['{skaladwt|Skala deadweight} dibaca dengan mata sehingga kurang teliti. Hitungannya memakai angka di tabel.', 'A {skaladwt|deadweight scale} is read by eye, so it is less precise. Use the table figures for the calculation.', '{skaladwt|载重标尺}靠目测读取，不够精确。计算应使用表中数字。']],
+  [['Tabel tangki menulis "trim minus = ke buritan". Draft haluan 6,00 m dan buritan 8,00 m. Kolom yang dibaca…', 'A tank table states "negative trim = by the stern". The forward draft is 6,00 m and the aft draft 8,00 m. Read the column…', '液舱表注明“负纵倾 = 尾倾”。船首吃水 6,00 m，船尾 8,00 m。应读取哪一栏？'],
+    [['Trim −2,00', 'Trim −2,00', 'Trim −2,00'], ['Trim +2,00', 'Trim +2,00', 'Trim +2,00'], ['Trim 0,00', 'Trim 0,00', 'Trim 0,00'], ['Trim −1,00', 'Trim −1,00', 'Trim −1,00']],
+    ['Buritan 2 m lebih dalam, dan buku itu menulisnya minus. Selalu baca arti tandanya di kepala tabel ({koreksitangki|koreksi tangki}).', 'The stern is 2 m deeper, which that booklet writes as minus. Always read the meaning of the sign in the table heading ({koreksitangki|tank correction}).', '船尾深 2 m，该手册记为负。务必查看表头对符号的说明（{koreksitangki|液舱修正}）。']],
+  [['Pita di tangki ballast terbaca 0. Kesimpulan yang benar…', 'The tape in a ballast tank reads 0. The correct conclusion is…', '压载舱的量油尺读数为 0。正确的结论是…'],
+    [['Mungkin masih ada air yang tidak terjangkau pipa sounding', 'There may still be water the sounding pipe does not reach', '可能仍有测深管测不到的水'], ['Tangki pasti kosong', 'The tank is certainly empty', '舱内一定没有水'], ['Tangki pasti penuh', 'The tank is certainly full', '舱内一定满水'], ['Tangki tidak perlu dicatat', 'The tank need not be recorded', '该舱无需记录']],
+    ['{sisaballast|Sisa ballast} bisa berkumpul jauh dari pipa. Catat volume tabel pada sounding 0 dan perhatikan trim kapalnya.', '{sisaballast|Residual ballast} can gather away from the pipe. Record the table volume at sounding 0 and note the ship trim.', '{sisaballast|残余压载水}可能积在远离测深管处。应记录表中检尺为 0 时的体积，并注意船舶纵倾。']],
+  [['Tabel tangki langsung memberi volume untuk trim saat itu. Di menu Sounding, kolom Koreksi Trim / List…', 'The tank table gives the volume directly for the current trim. In the Sounding menu, the Trim / List Correction field…', '液舱表直接给出当前纵倾下的体积。检尺菜单中的纵倾/横倾修正栏…'],
+    [['Dikosongkan', 'Is left blank', '留空'], ['Diisi trim kapal dalam meter', 'Takes the ship trim in metres', '填写船舶纵倾（米）'], ['Diisi volumenya', 'Takes the volume', '填写体积'], ['Diisi LCF', 'Takes the LCF', '填写 LCF']],
+    ['Volumenya sudah memperhitungkan trim. Kolom itu hanya untuk tabel yang memberi koreksi tinggi dalam mm ({koreksitangki|koreksi tangki}).', 'The volume already allows for the trim. The field is only for tables that give a level correction in mm ({koreksitangki|tank correction}).', '该体积已考虑纵倾。此栏仅用于以 mm 给出高度修正的表（{koreksitangki|液舱修正}）。']],
+  [['Tabel heel tangki bersatuan m³ dan menunjukkan +4,2. Angka itu…', 'The tank heel table is in m³ and shows +4,2. That figure is…', '液舱横倾表的单位为 m³，显示 +4,2。该数字应…'],
+    [['Ditambahkan ke volume', 'Added to the volume', '加到体积上'], ['Ditambahkan ke sounding', 'Added to the sounding', '加到检尺读数上'], ['Ditambahkan ke draft', 'Added to the draft', '加到吃水上'], ['Dikalikan dengan volume', 'Multiplied by the volume', '与体积相乘']],
+    ['Satuannya menentukan pemakaiannya: m³ untuk volume, cm atau mm untuk tinggi ({koreksitangki|koreksi tangki}).', 'The unit decides how it is used: m³ for volume, cm or mm for level ({koreksitangki|tank correction}).', '单位决定用法：m³ 用于体积，cm 或 mm 用于高度（{koreksitangki|液舱修正}）。']],
+  [['Tangki bernama "No.3 W.B.T. (S)" terletak di…', 'The tank named "No.3 W.B.T. (S)" is on the…', '名为“No.3 W.B.T. (S)”的舱位于…'],
+    [['Sisi kanan kapal', 'Starboard side', '右舷'], ['Sisi kiri kapal', 'Port side', '左舷'], ['Buritan kapal', 'Stern', '船尾'], ['Tengah kapal', 'Centre of the ship', '船舶中间']],
+    ['S berarti starboard (kanan) dan P berarti port (kiri). W.B.T. adalah tangki air ballast ({tabeltangki|tabel tangki}).', 'S means starboard and P means port. W.B.T. is a water ballast tank ({tabeltangki|tank table}).', 'S 表示右舷，P 表示左舷。W.B.T. 是压载水舱（{tabeltangki|舱容表}）。']],
 ];
 
 // ------------------------------------------------------------------ hitungan singkat (pilihan ganda, untuk Campuran)
@@ -228,6 +271,18 @@ export const HITUNGAN_DRAFT = {
         satuan: 'm', jawab: j, des: 1, tol: 0.02, petunjuk: 'LCF dari tengah kapal = LBP ÷ 2 − LCF dari AP',
         langkah: [`Tengah kapal: ${lbp} ÷ 2 = ${pas(lbp / 2, 1)} m dari AP`, `${pas(lbp / 2, 1)} − ${fmt(dari, 1)} = <b>${fmt(j, 1)} m</b>`] };
     },
+    () => {
+      const tebal = antara(12, 26); const qm = antara(5000, 12500) / 1000; const j = round(qm - tebal / 1000, 3);
+      return { jenis: 'Draft moulded', tanya: 'Tabel kapal memakai draft moulded. Pada draft berapa tabel dibaca?', data: [['Quarter mean', m3(qm)], ['Tebal pelat dasar', `${tebal} mm`]],
+        satuan: 'm', jawab: j, des: 3, tol: 0.0006, petunjuk: 'Draft moulded = quarter mean − tebal pelat dasar',
+        langkah: [`${tebal} mm = ${fmt(tebal / 1000, 3)} m`, `${fmt(qm, 3)} − ${fmt(tebal / 1000, 3)} = <b>${fmt(j, 3)} m</b>`] };
+    },
+    () => {
+      const tpi = antara(60, 160); const j = round(tpi * 0.4, 1);
+      return { jenis: 'TPI ke TPC', tanya: 'Tabel kapal lama memakai TPI. Berapa TPC-nya? Bulatkan 1 desimal.', data: [['TPI (long ton per inci)', `${tpi}`]],
+        satuan: 't/cm', jawab: j, des: 1, tol: 0.1, petunjuk: 'TPC = TPI × 0,4',
+        langkah: [`${tpi} × 0,4 = <b>${fmt(j, 1)} t/cm</b>`, '1 long ton = 1,016 MT dan 1 inci = 2,54 cm, jadi 1,016 ÷ 2,54 = 0,4 ({satuaninggris|satuan Inggris})'] };
+    },
   ],
   menengah: [
     () => {
@@ -278,6 +333,18 @@ export const HITUNGAN_DRAFT = {
         satuan: 'm', jawab: j, des: 3, tol: 0.0011, petunjuk: 'Draft FP = haluan − trim terbaca × jarak haluan ÷ jarak antar angka',
         langkah: [`${fmt(tb, 2)} × ${fmt(jH, 1)} ÷ ${fmt(antar, 1)} = ${fmt(kor, 4)} m`, `${fmt(H, 2)} − ${fmt(kor, 4)} = <b>${fmt(j, 3)} m</b>`, 'Buritan lebih dalam, jadi makin ke depan draft-nya makin kecil'] };
     },
+    () => {
+      const wpa = antara(450, 1100) * 10; const j = round((wpa * 1.025) / 100, 1);
+      return { jenis: 'TPC dari WPA', tanya: 'Tabel kapal tidak memuat TPC. Berapa perkiraan TPC-nya? Bulatkan 1 desimal.', data: [['Luas bidang air (WPA)', `${n0(wpa)} m²`], ['Density tabel kapal', '1,025 t/m³']],
+        satuan: 't/cm', jawab: j, des: 1, tol: 0.1, petunjuk: 'TPC = WPA × 1,025 ÷ 100',
+        langkah: [`${n0(wpa)} × 1,025 ÷ 100 = <b>${fmt(j, 1)} t/cm</b>`, 'Lapisan air setebal 1 cm bervolume WPA ÷ 100 m³ ({koefisienbentuk|WPA})'] };
+    },
+    () => {
+      const v2 = antara(1500, 6000) / 10; const d = antara(20, 60) / 10; const v1 = round(v2 + d, 1); const x = antara(1, 9); const j = round(v1 - (x / 10) * d, 1);
+      return { jenis: 'Volume tangki pada trim', tanya: 'Berapa volume tangki pada trim itu? Bulatkan 1 desimal.', data: [['Trim ke buritan', m2(1 + x / 10)], ['Kolom trim 1,00 m ke buritan', `${fmt(v1, 1)} m³`], ['Kolom trim 2,00 m ke buritan', `${fmt(v2, 1)} m³`]],
+        satuan: 'm³', jawab: j, des: 1, tol: 0.1, petunjuk: 'Hitung sebanding di antara kedua kolom trim.',
+        langkah: [`Selisih kolom: ${fmt(v1, 1)} − ${fmt(v2, 1)} = ${fmt(d, 1)} m³`, `${fmt(x / 10, 1)} × ${fmt(d, 1)} = ${pas((x / 10) * d, 2)} m³`, `${fmt(v1, 1)} − ${pas((x / 10) * d, 2)} = <b>${fmt(j, 1)} m³</b> ({koreksitangki|koreksi trim tangki})`] };
+    },
   ],
   lanjutan: [
     () => {
@@ -309,6 +376,15 @@ export const HITUNGAN_DRAFT = {
       return { jenis: 'Selisih dengan B/L', tanya: 'Berapa persen selisihnya terhadap B/L? Bulatkan 2 desimal.', data: [['Hasil draft survey', `${n0(h)} MT`], ['Jumlah di B/L', `${n0(bl)} MT`]],
         satuan: '%', jawab: j, des: 2, tol: 0.01, petunjuk: 'Persen = selisih ÷ jumlah di B/L × 100',
         langkah: [`Selisih: ${n0(Math.max(h, bl))} − ${n0(Math.min(h, bl))} = ${n0(s)} MT`, `${n0(s)} ÷ ${n0(bl)} × 100 = <b>${fmt(j, 2)}%</b> ({bl|bill of lading})`] };
+    },
+    () => {
+      const cm = antara(8, 40) * 10; const x = antara(1, 9); const luas = antara(120, 260); const a0 = round(luas * (cm / 100) * 0.95, 1); const g = antara(20, 60) / 10; const b0 = round(a0 - g, 1); const naik = round(luas / 10, 1); const a1 = round(a0 + naik, 1); const b1 = round(b0 + naik, 1);
+      const r0 = round((a0 + b0) / 2, 2); const r1 = round((a1 + b1) / 2, 2); const v = round(r0 + (x / 10) * (r1 - r0), 1); const j = round(v * 1.025, 1); const s0 = cm / 100; const s1 = round(s0 + 0.1, 2);
+      return { jenis: 'Berat ballast dari tabel tangki', tanya: 'Berapa berat air ballast di tangki ini? Bulatkan 1 desimal.',
+        data: [['Sounding', m2(s0 + x / 100)], ['Trim ke buritan', m2(1.5)], [`Baris ${fmt(s0, 2)} m, trim 1,00 m`, `${fmt(a0, 1)} m³`], [`Baris ${fmt(s0, 2)} m, trim 2,00 m`, `${fmt(b0, 1)} m³`], [`Baris ${fmt(s1, 2)} m, trim 1,00 m`, `${fmt(a1, 1)} m³`], [`Baris ${fmt(s1, 2)} m, trim 2,00 m`, `${fmt(b1, 1)} m³`], ['Density air ballast', '1,025 t/m³']],
+        satuan: 'MT', jawab: j, des: 1, tol: 0.3, petunjuk: 'Hitung volume pada trim 1,50 m di kedua baris, lalu volume pada soundingnya, lalu kalikan density.',
+        langkah: [`Baris ${fmt(s0, 2)} m: (${fmt(a0, 1)} + ${fmt(b0, 1)}) ÷ 2 = ${pas(r0, 2)} m³`, `Baris ${fmt(s1, 2)} m: (${fmt(a1, 1)} + ${fmt(b1, 1)}) ÷ 2 = ${pas(r1, 2)} m³`,
+          `${pas(r0, 2)} + (${x} ÷ 10) × ${pas(r1 - r0, 2)} = ${fmt(v, 1)} m³`, `${fmt(v, 1)} × 1,025 = <b>${fmt(j, 1)} MT</b> ({tabeltangki|tabel tangki})`] };
     },
   ],
   kasus: [
@@ -440,4 +516,33 @@ export const KALIMAT_DRAFT = [
   ['{0} ÷ {1} × 100 = <b>{2}%</b> ({bl|bill of lading})', '{0} ÷ {1} × 100 = <b>{2}%</b> ({bl|bill of lading})', '{0} ÷ {1} × 100 = <b>{2}%</b>（{bl|提单}）'],
   ['Koreksi pertama: {0} × {1} × {2} × 100 ÷ {3} = {4} MT', 'First correction: {0} × {1} × {2} × 100 ÷ {3} = {4} MT', '第一修正：{0} × {1} × {2} × 100 ÷ {3} = {4} MT'],
   ['Koreksi kedua: {0}² × 50 × {1} ÷ {2} = {3} MT', 'Second correction: {0}² × 50 × {1} ÷ {2} = {3} MT', '第二修正：{0}² × 50 × {1} ÷ {2} = {3} MT'],
+  // macam tabel dan tangki kapal
+  ['Draft moulded', 'Moulded draft', '型吃水'],
+  ['Tabel kapal memakai draft moulded. Pada draft berapa tabel dibaca?', 'The ship table uses moulded draft. At what draft is the table read?', '船舶表使用型吃水。应按多少吃水查表？'],
+  ['Tebal pelat dasar', 'Keel plate thickness', '龙骨板厚度'],
+  ['Draft moulded = quarter mean − tebal pelat dasar', 'Moulded draft = quarter mean − keel plate thickness', '型吃水 = 加权平均吃水 − 龙骨板厚度'],
+  ['TPI ke TPC', 'TPI to TPC', 'TPI 换算 TPC'],
+  ['Tabel kapal lama memakai TPI. Berapa TPC-nya? Bulatkan 1 desimal.', 'An older ship table uses TPI. What is the TPC? Round to 1 decimal.', '旧船的表使用 TPI。TPC 是多少？保留 1 位小数。'],
+  ['TPI (long ton per inci)', 'TPI (long tons per inch)', 'TPI（长吨/英寸）'],
+  ['1 long ton = 1,016 MT dan 1 inci = 2,54 cm, jadi 1,016 ÷ 2,54 = 0,4 ({satuaninggris|satuan Inggris})', '1 long ton = 1,016 MT and 1 inch = 2,54 cm, so 1,016 ÷ 2,54 = 0,4 ({satuaninggris|imperial units})', '1 长吨 = 1,016 MT，1 英寸 = 2,54 cm，因此 1,016 ÷ 2,54 = 0,4（{satuaninggris|英制单位}）'],
+  ['TPC dari WPA', 'TPC from WPA', '由 WPA 求 TPC'],
+  ['Tabel kapal tidak memuat TPC. Berapa perkiraan TPC-nya? Bulatkan 1 desimal.', 'The ship table has no TPC. What is the approximate TPC? Round to 1 decimal.', '船舶表中没有 TPC。TPC 约为多少？保留 1 位小数。'],
+  ['Luas bidang air (WPA)', 'Waterplane area (WPA)', '水线面面积（WPA）'],
+  ['Lapisan air setebal 1 cm bervolume WPA ÷ 100 m³ ({koefisienbentuk|WPA})', 'A layer of water 1 cm thick has a volume of WPA ÷ 100 m³ ({koefisienbentuk|WPA})', '厚 1 cm 的水层体积为 WPA ÷ 100 m³（{koefisienbentuk|WPA}）'],
+  ['Volume tangki pada trim', 'Tank volume at a trim', '某纵倾下的舱容'],
+  ['Berapa volume tangki pada trim itu? Bulatkan 1 desimal.', 'What is the tank volume at that trim? Round to 1 decimal.', '该纵倾下的舱容是多少？保留 1 位小数。'],
+  ['Trim ke buritan', 'Trim by the stern', '尾倾'],
+  ['Kolom trim 1,00 m ke buritan', 'Column for 1,00 m trim by the stern', '尾倾 1,00 m 栏'],
+  ['Kolom trim 2,00 m ke buritan', 'Column for 2,00 m trim by the stern', '尾倾 2,00 m 栏'],
+  ['Hitung sebanding di antara kedua kolom trim.', 'Work it out proportionally between the two trim columns.', '在两个纵倾栏之间按比例计算。'],
+  ['Selisih kolom: {0} − {1} = {2} m³', 'Column difference: {0} − {1} = {2} m³', '两栏之差：{0} − {1} = {2} m³'],
+  ['{0} − {1} = <b>{2} m³</b> ({koreksitangki|koreksi trim tangki})', '{0} − {1} = <b>{2} m³</b> ({koreksitangki|tank trim correction})', '{0} − {1} = <b>{2} m³</b>（{koreksitangki|液舱纵倾修正}）'],
+  ['Berat ballast dari tabel tangki', 'Ballast weight from a tank table', '由舱容表求压载水重量'],
+  ['Berapa berat air ballast di tangki ini? Bulatkan 1 desimal.', 'What is the weight of the ballast water in this tank? Round to 1 decimal.', '该舱压载水的重量是多少？保留 1 位小数。'],
+  ['Sounding', 'Sounding', '检尺'],
+  ['Baris {0} m, trim {1} m', 'Row {0} m, trim {1} m', '{0} m 行，纵倾 {1} m'],
+  ['Density air ballast', 'Ballast water density', '压载水密度'],
+  ['Hitung volume pada trim 1,50 m di kedua baris, lalu volume pada soundingnya, lalu kalikan density.', 'Work out the volume at 1,50 m trim in both rows, then the volume at the sounding, then multiply by the density.', '先在两行中求纵倾 1,50 m 时的体积，再求该检尺读数的体积，然后乘以密度。'],
+  ['Baris {0} m: ({1} + {2}) ÷ 2 = {3} m³', 'Row {0} m: ({1} + {2}) ÷ 2 = {3} m³', '{0} m 行：({1} + {2}) ÷ 2 = {3} m³'],
+  ['{0} × {1} = <b>{2} MT</b> ({tabeltangki|tabel tangki})', '{0} × {1} = <b>{2} MT</b> ({tabeltangki|tank table})', '{0} × {1} = <b>{2} MT</b>（{tabeltangki|舱容表}）'],
 ];

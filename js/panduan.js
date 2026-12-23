@@ -1,6 +1,6 @@
 // Halaman Panduan: sounding, draft survey, dan cara memakai aplikasi.
 import { fmt } from './util.js';
-import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, pasangPutar, pasangSimAir, svgKapal3d } from './ilustrasi-draft.js';
+import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, htmlTabelTangkiKapal, pasangPutar, pasangSimAir, svgKapal3d } from './ilustrasi-draft.js';
 import { htmlTabelKalibrasi, svgTangki } from './viz.js';
 import { aturPil } from './gerak.js';
 import { htmlAsisten } from './asisten.js';
@@ -18,7 +18,7 @@ const gb = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</
 const GRUP = [
   ['Memakai SMARTS', 'Alur kerja sounding dan draft survey, cara pakai, perbaikan data, pertanyaan umum', gb('<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M10.5 18h3M9.800 10.500l1.700 1.700 3-3.200"/>'), 'k-sounding', ['alur', 'pakai', 'perbaikan', 'faq']],
   ['Sounding di lapangan', 'Dasar sounding, langkah kerja, contoh barang, kesalahan umum', gb('<ellipse cx="12" cy="6" rx="7" ry="2.500"/><path d="M5 6v12c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500V6M12 3v11M10.500 14h3L12 16.500z"/>'), 'k-barang', ['apa', 'lapangan', 'sampling', 'keliru']],
-  ['Draft survey di kapal', 'Langkah kerja, membaca draft dan tabel, rumus, konstanta', gb('<path d="M4 14.500h16l-2 4.500H6zM7 14.500V9h7l3 5.500M9 9V5.500h3V9"/>'), 'k-sampling', ['dsapa', 'dslangkah', 'dssarat', 'dsjarak', 'dstabel', 'dsrumus', 'dskonstanta', 'dskeliru']],
+  ['Draft survey di kapal', 'Langkah kerja, membaca draft dan tabel, rumus, konstanta', gb('<path d="M4 14.500h16l-2 4.500H6zM7 14.500V9h7l3 5.500M9 9V5.500h3V9"/>'), 'k-sampling', ['dsapa', 'dslangkah', 'dssarat', 'dsjarak', 'dstabel', 'dsmacam', 'dstangki', 'dsrumus', 'dskonstanta', 'dskeliru']],
   ['Rumus dan peraturan', 'Metode tabel, contoh perhitungan, peraturan rujukan', gb('<path d="M4.500 6.500h6M7.500 3.500v6M13.500 6.500h6M5.300 14.300l4.400 4.400M9.700 14.300l-4.400 4.400M13.500 16.500h6"/><path d="M16.500 13.500h.01M16.500 19.500h.01"/>'), 'k-alat', ['metode', 'contoh', 'hukum']],
 ];
 
@@ -53,6 +53,46 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
   dsjarak: sec('dsjarak', 'Jarak angka draft ke FP dan AP', `<p>Rumus memakai draft di titik ukur depan (FP), tengah kapal, dan titik ukur belakang (AP). Angka draft sering dicat sedikit bergeser dari titik itu, jadi bacaannya dikoreksi dengan jaraknya.</p>${htmlJarakSarat()}`),
   dstabel: sec('dstabel', 'Membaca tabel hidrostatik', `<p>Tabel ini ada di buku stabilitas kapal. Angkanya dibaca pada <b>quarter mean</b>, bukan pada draft rata-rata biasa.</p>${htmlTabelHidro()}
     <ul><li>Bila quarter mean ada di antara dua baris, ketuk <b>Draft ada di antara dua baris?</b>. Angkanya dihitung sendiri.</li><li>Tabel yang sering dipakai bisa disimpan di <b>Data Master › Kapal</b>, lalu terisi dengan satu ketukan.</li></ul>`),
+  dsmacam: sec('dsmacam', 'Macam-macam tabel hidrostatik', `<p>Isi dan nama kolom tabel hidrostatik berbeda di setiap galangan. Yang dicari tetap sama: <b>draft, displacement, TPC, MTC, dan LCF</b>. Kolom lain boleh dilewati.</p>
+    <h4 class="pd-sub">Nama kolom di buku kapal</h4>
+    <div class="pd-terms">
+      <div><b><span data-tetap>Displacement</span></b><span>Pakai DISP(E), DIS.(A), atau extreme. Jangan pakai DISP(M), DIS.(N), moulded, atau deadweight.</span></div>
+      <div><b><span data-tetap>LCF</span></b><span>Ditulis juga MF atau XF. Jangan tertukar dengan LCB atau MB di sebelahnya.</span></div>
+      <div><b><span data-tetap>TPC</span></b><span>Berat per 1 cm draft. Bila hanya ada WPA, TPC kira-kira = WPA × 1,025 ÷ 100.</span></div>
+      <div><b><span data-tetap>MTC</span></b><span>Ditulis juga MCT atau MCTC. Yang diisi di SMARTS adalah selisih dua MTC.</span></div>
+      <div><b>Boleh dilewati</b><span>LCB, VCB, KB, KMT atau TKM, KML atau LKM, WSA, CB, CM, CP, dan CW. Semuanya untuk stabilitas dan rancangan kapal.</span></div>
+    </div>
+    <h4 class="pd-sub">Mengubah LCF ke cara SMARTS</h4>
+    <p>Di SMARTS, LCF diukur dari tengah kapal: plus ke buritan, minus ke haluan. Buku kapal bisa memakai cara lain.</p>
+    <ul><li>Dari tengah kapal, plus ke buritan: salin apa adanya.</li>
+      <li>Dari tengah kapal, plus ke haluan: balik tandanya. LCF +13,2 ditulis −13,2.</li>
+      <li>Dari AP: LBP ÷ 2 − LCF. Untuk LBP 180 dan LCF 92, hasilnya −2.</li></ul>
+    <p><b>Tidak ada keterangan tandanya?</b> Lihat baris draft terkecil. Pada kapal curah, LCF di baris itu umumnya ada di depan tengah kapal. Pastikan lagi ke mualim I.</p>
+    <h4 class="pd-sub">Bentuk tabel yang perlu diperhatikan</h4>
+    <ul><li><b>Terbagi dua bagian.</b> Displacement dan LCF di halaman depan, TPC dan MTC di halaman lanjutannya. Pastikan baris draft-nya sama.</li>
+      <li><b>Memakai draft moulded.</b> Kurangi dulu quarter mean dengan tebal pelat dasar, misalnya 8,020 − 0,020 = 8,000 m.</li>
+      <li><b>Terpisah per trim.</b> Displacement-nya sudah dikoreksi trim. Isi LCF dan selisih MTC dengan 0 supaya tidak terhitung dua kali.</li>
+      <li><b>Untuk air tawar.</b> Tabel tongkang sungai kadang memakai density 1,000. Isi angka itu di kolom Density tabel.</li>
+      <li><b>Satuan Inggris.</b> Draft × 0,3048 (kaki ke meter), displacement × 1,016 (long ton ke MT), dan TPC = TPI × 0,4.</li>
+      <li><b>Skala deadweight.</b> Berupa gambar mistar. Pakai untuk memeriksa kewajaran saja.</li></ul>`),
+  dstangki: sec('dstangki', 'Membaca tabel tangki kapal', `<p>Ballast, air tawar, dan bahan bakar diukur dengan sounding di tiap tangki kapal, lalu dibaca di tabel tangkinya. Tabel kapal biasanya punya beberapa kolom trim.</p>
+    ${htmlTabelTangkiKapal()}
+    <ol><li>Cocokkan nama tangkinya. P berarti kiri, S kanan, dan C tengah.</li>
+      <li>Periksa arti tanda trim. Di tabel contoh, minus berarti buritan lebih dalam, <b>kebalikan dari SMARTS</b>.</li>
+      <li>Hitung volume pada trim 1,50 m, di tengah kedua kolom. Baris 1,20: (182,4 + 186,8) ÷ 2 = 184,6. Baris 1,30: (198,6 + 203,2) ÷ 2 = 200,9.</li>
+      <li>Hitung volume pada sounding 1,23 m: 184,6 + (3 ÷ 10) × 16,3 = <b>189,5 m³</b>.</li>
+      <li>Bila kapal miring ke samping, tambahkan koreksi dari tabel heel.</li>
+      <li>Kalikan density air ballast yang diukur: 189,5 × 1,025 = <b>194,2 MT</b>. Jumlahkan semua tangki, lalu isi di Draft Survey.</li></ol>
+    <h4 class="pd-sub">Tiga bentuk koreksi trim dan heel</h4>
+    <ul><li><b>Volume langsung per trim</b>, seperti contoh di atas. Kolom Koreksi Trim / List di menu Sounding dikosongkan.</li>
+      <li><b>Koreksi sounding</b> dalam cm atau mm. Ditambahkan ke tinggi cairan sebelum membaca volume. Inilah yang diisi di kolom Koreksi Trim / List, dalam mm.</li>
+      <li><b>Koreksi volume</b> dalam m³. Ditambahkan ke volume, bukan ke tinggi.</li></ul>
+    <p>Percayai satuan yang tertulis di kepala tabel. Bila halaman penjelasannya menyebut satuan lain, tanyakan ke mualim I.</p>
+    <h4 class="pd-sub">Yang sering terlewat</h4>
+    <ul><li>Sounding 0 belum tentu kosong. Air bisa tersisa di bawah atau jauh dari pipa sounding.</li>
+      <li>Tangki yang disebut penuh tetap dibuktikan: air keluar dari semua pipa udaranya, atau disounding.</li>
+      <li>Tabel hanya berlaku sampai batas trimnya. Bila trim kapal lebih besar, minta kapal diratakan dulu.</li>
+      <li>Tabelnya tidak punya koreksi? Untuk tangki berbentuk kotak, kurangi sounding dengan trim × jarak pipa di belakang titik tengah tangki ÷ LBP. Ini hanya perkiraan dan tidak berlaku bila tangki hampir kosong atau hampir penuh.</li></ul>`),
   dsrumus: sec('dsrumus', 'Rumus draft survey', `<ol>
     <li><b>Quarter mean</b> = (haluan + buritan + 6 × tengah) ÷ 8</li>
     <li><b>Koreksi trim 1</b> = trim × LCF × TPC × 100 ÷ LBP</li>
@@ -68,6 +108,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <li>Membaca draft saat air bergelombang tanpa mengambil rata-ratanya.</li>
     <li>Memakai density 1,025 tanpa mengukur, padahal air di sungai lebih tawar.</li>
     <li>Tanda LCF terbalik. Periksa di buku kapal dari mana LCF diukur.</li>
+    <li>Tanda trim di tabel tangki terbalik. Sebagian buku memakai minus untuk trim ke buritan.</li>
     <li>Mengisi MTC, padahal yang diminta selisih dua MTC.</li>
     <li>Membaca kolom deadweight, padahal yang diminta displacement.</li>
     <li>Isi ballast berubah selama kegiatan, tetapi tidak dicatat ulang.</li></ul>`),

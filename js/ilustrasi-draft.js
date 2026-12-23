@@ -169,3 +169,12 @@ export const htmlTabelHidro = (qm) => {
     : 'Displacement, TPC, dan LCF dibaca di baris quarter mean. MTC dibaca 50 cm di atas dan 50 cm di bawahnya, lalu dikurangkan.'}
       <span class="il-hitung"><span>Selisih MTC di contoh</span>: <b data-tetap>440,7 − 431,2 = 9,5</b></span></figcaption></figure>`;
 };
+
+// ------------------------------------------------------------------ tabel tangki kapal (angka rekaan)
+/** Dua baris dan dua kolom trim yang mengapit bacaan disorot; hitungannya dijelaskan di Panduan, bagian Membaca tabel tangki kapal. */
+export const htmlTabelTangkiKapal = () => {
+  const br = (s, v, baca) => `<tr${baca ? ' class="baca"' : ''}><td>${s}</td>${v.map((x, i) => `<td${baca && i < 2 ? ' class="ambil"' : ''}>${x}</td>`).join('')}</tr>`;
+  return `<figure class="il"><div class="tabel-geser"><table class="il-tabel"><caption>Contoh: sounding 1,23 m, trim 1,50 m ke buritan</caption><thead data-tetap><tr><th>Sounding<small>m</small></th><th>Trim −2,00<small>m³</small></th><th>Trim −1,00<small>m³</small></th><th>Trim 0,00<small>m³</small></th></tr></thead>
+    <tbody data-tetap>${br('1,10', ['166,3', '170,5', '174,9'])}${br('1,20', ['182,4', '186,8', '191,3'], 1)}${br('1,30', ['198,6', '203,2', '207,7'], 1)}${br('1,40', ['215,0', '219,7', '224,3'])}</tbody></table></div>
+    <figcaption>Angka yang dipakai ada di empat kotak berwarna: dua baris yang mengapit sounding dan dua kolom yang mengapit trim.</figcaption></figure>`;
+};

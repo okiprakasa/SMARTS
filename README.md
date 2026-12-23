@@ -205,7 +205,7 @@ js/calc.js            perhitungan sounding
 js/util.js            pembulatan, format angka/tanggal, NIP/NPWP, terbilang
 js/reports.js         tata letak 3 dokumen PDF
 js/draft.js           rumus dan pengaman draft survey
-js/ilustrasi-draft.js gambar kapal, cara membaca angka draft, letaknya di lambung, contoh tabel hidrostatik
+js/ilustrasi-draft.js gambar kapal, cara membaca angka draft, letaknya di lambung, contoh tabel hidrostatik dan tabel tangki kapal
 js/simulasi-draft.js  simulasi tinggi air di angka draft: digeser sendiri atau berombak
 js/reports-draft.js   tata letak PDF Laporan Draft Survey
 js/pdf.js             penulis PDF minimal (tanpa pustaka luar)

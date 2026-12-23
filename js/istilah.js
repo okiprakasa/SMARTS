@@ -52,7 +52,7 @@ export const KATA_PANDUAN = {
   'tabel tera': 'tera', stratifikasi: 'stratifikasi',
   'draft survey': 'draftsurvey', 'draft kapal': 'draft', 'quarter mean': 'quartermean', 'tabel hidrostatik': 'hidrostatik', 'buku stabilitas': 'stabilitas', displacement: 'displacement', deadweight: 'deadweight',
   lightship: 'lightship', LBP: 'lbp', TPC: 'tpc', LCF: 'lcf', MTC: 'mtc', 'koreksi trim': 'koreksitrim', 'density air': 'densityair', hidrometer: 'hidrometer', ballast: 'ballast', 'curah padat': 'curahpadat', palka: 'palka',
-  VCF: 'vcf', BSW: 'bsw', 'air bebas': 'airbebas',
+  VCF: 'vcf', BSW: 'bsw', 'air bebas': 'airbebas', LCB: 'lcb', 'skala deadweight': 'skaladwt', 'draft moulded': 'draftmoulded', 'pipa sounding': 'pipaduga', 'Koreksi Trim / List': 'koreksitangki', heel: 'koreksitangki', TPI: 'satuaninggris', WPA: 'koefisienbentuk',
 };
 /** Kata yang sama dalam terjemahan Panduan (kamus.js). */
 const KATA_EN = {
@@ -66,7 +66,7 @@ const KATA_EN = {
   stratification: 'stratifikasi', ullage: 'ullage', stearin: 'stearin', olein: 'olein',
   'draft survey': 'draftsurvey', 'quarter mean': 'quartermean', 'hydrostatic table': 'hidrostatik', 'stability booklet': 'stabilitas', displacement: 'displacement', deadweight: 'deadweight',
   lightship: 'lightship', LBP: 'lbp', TPC: 'tpc', LCF: 'lcf', MTC: 'mtc', 'trim correction': 'koreksitrim', 'water density': 'densityair', hydrometer: 'hidrometer', ballast: 'ballast', 'dry bulk': 'curahpadat', holds: 'palka',
-  VCF: 'vcf', BSW: 'bsw', 'free water': 'airbebas',
+  VCF: 'vcf', BSW: 'bsw', 'free water': 'airbebas', LCB: 'lcb', 'deadweight scale': 'skaladwt', 'moulded draft': 'draftmoulded', 'sounding pipe': 'pipaduga', 'Trim / List Correction': 'koreksitangki', heel: 'koreksitangki', TPI: 'satuaninggris', WPA: 'koefisienbentuk',
 };
 const KATA_ZH = {
   量油尺: 'pita', 尺锤: 'bandul', 量油口: 'lubangukur', 基准板: 'meja', 罐容表: 'tabel', 小数表: 'fraksi', 插值: 'interpolasi', 修正后高度: 'terkoreksi', 标定温度: 'suhukal',
@@ -75,7 +75,7 @@ const KATA_ZH = {
   存档: 'arsip', 封志: 'segel', MSDS: 'msds', CPO: 'cpo', 查验指令: 'instruksi', 'Form 3D': 'form3d', PEB: 'peb', PIB: 'pib', '实物查验 BA': 'bapfp', '取样 BA': 'bapcb',
   'BA-PFP': 'bapfp', 'BA-PCB': 'bapcb', 续页: 'lanjutan', BLBC: 'blbc', NITKU: 'nitku', 分层: 'stratifikasi', 空距: 'ullage', 空高: 'ullage',
   水尺计重: 'draftsurvey', 加权平均吃水: 'quartermean', 静水力表: 'hidrostatik', 稳性手册: 'stabilitas', 排水量: 'displacement', 载重量: 'deadweight', 空船重量: 'lightship', LBP: 'lbp', TPC: 'tpc', LCF: 'lcf', MTC: 'mtc',
-  纵倾修正: 'koreksitrim', 水密度: 'densityair', 密度计: 'hidrometer', 比重计: 'hidrometer', 压载水: 'ballast', 固体散货: 'curahpadat', 货舱: 'palka', VCF: 'vcf', BSW: 'bsw', 游离水: 'airbebas',
+  纵倾修正: 'koreksitrim', 水密度: 'densityair', 密度计: 'hidrometer', 比重计: 'hidrometer', 压载水: 'ballast', 固体散货: 'curahpadat', 货舱: 'palka', VCF: 'vcf', BSW: 'bsw', 游离水: 'airbebas', LCB: 'lcb', 载重标尺: 'skaladwt', 型吃水: 'draftmoulded', 测深管: 'pipaduga', 横倾修正: 'koreksitangki', TPI: 'satuaninggris', WPA: 'koefisienbentuk',
 };
 const siapKata = {};
 /** Peta & pola kata untuk bahasa aktif. Kata Latin dibatasi huruf di kiri-kanannya; aksara Cina tidak berspasi, jadi tanpa batas. */
@@ -182,7 +182,7 @@ export function bukaIstilah(id, alat) {
 const TERKAIT = { tinggi: ['sounding', 'triplo', 'ullage', 'meja'], suhu: ['stratifikasi', 'pemanasan', 'leleh'], metode: ['tabel', 'interpolasi', 'fraksi'],
   suhuKalibrasi: ['suhukal', 'muai'], tinggiMeja: ['meja', 'acuan'], muai: ['muai', 'suhukal'], v1: ['tabel', 'interpolasi'], v2: ['tabel', 'interpolasi'],
   vFraksi: ['fraksi', 'tabel'], density: ['density', 'stratifikasi'], baContoh: ['representatif', 'titik', 'arsip'], baForm3d: ['form3d', 'peb', 'pib'], baSounding: ['bapfp'],
-  ullageAcuan: ['ullage', 'acuan'], airBebas: ['airbebas', 'pastaair'], vcf: ['vcf', 'density15'], bsw: ['bsw', 'airbebas'], koreksiTrim: ['trim', 'list', 'tanker'] };
+  ullageAcuan: ['ullage', 'acuan'], airBebas: ['airbebas', 'pastaair'], vcf: ['vcf', 'density15'], bsw: ['bsw', 'airbebas'], koreksiTrim: ['koreksitangki', 'trim', 'list', 'tabeltangki'] };
 export const htmlTerkait = (k) => (TERKAIT[k] ? `<p class="ist-terkait" data-tetap>${TERKAIT[k].map((id) => `<button type="button" class="ist" data-ist="${id}">${esc(ist(id)[1])}</button>`).join('')}</p>` : '');
 export { TERKAIT };
 /** Istilah yang namanya disebut dalam kalimat (dipakai Asisten): [{ id, nama }]. */

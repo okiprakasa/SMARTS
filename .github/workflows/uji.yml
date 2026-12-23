@@ -1,4 +1,5 @@
 # Uji otomatis setiap push dan pull request ke main. Di main, situs baru ditayangkan setelah semua uji lolos (job tayang).
+# Uji dibagi dua job yang berjalan bersamaan supaya cepat: uji (kode dan alur di Chrome) dan uji-server (Cloud Functions dan emulator Firebase).
 # Butuh Settings › Pages › Source = GitHub Actions. Kembali ke versi lama: lihat OPERASIONAL.md.
 name: Uji
 
@@ -40,6 +41,32 @@ jobs:
       - name: Jumlah poin riwayat versi terbaru sama di ID/EN/ZH
         run: node tests/cek-riwayat.mjs
 
+      - name: Uji perhitungan dan alur utama di Chrome
+        run: node tests/e2e.mjs
+        env:
+          SIMPAN_LAYAR: ${{ runner.temp }}/layar
+
+      - name: Simpan tangkapan layar bila gagal
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layar-gagal
+          path: ${{ runner.temp }}/layar
+          if-no-files-found: ignore
+
+  uji-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Pasang alat uji
+        run: npm --prefix tests install --no-audit --no-fund
+
       - name: Cloud Functions dimuat dan menolak permintaan yang salah
         working-directory: functions
         run: |
@@ -61,11 +88,6 @@ jobs:
       - name: Aturan Firestore dan lupa password di emulator
         run: npm --prefix tests run aturan
 
-      - name: Uji perhitungan dan alur utama di Chrome
-        run: node tests/e2e.mjs
-        env:
-          SIMPAN_LAYAR: ${{ runner.temp }}/layar
-
       - name: Masuk akun palsu dan sinkronisasi dua perangkat di emulator
         run: npm --prefix tests run sinkron
         env:
@@ -75,22 +97,22 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: layar-gagal
+          name: layar-gagal-server
           path: ${{ runner.temp }}/layar
           if-no-files-found: ignore
 
   tayang:
-    needs: uji
+    needs: [uji, uji-server] # keduanya harus lolos
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.pages.outputs.page_url }}
+      url: ${{ steps.pages.outputs.page_url || steps.pages2.outputs.page_url || steps.pages3.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -101,5 +123,24 @@ jobs:
         with:
           path: .
 
+      # Kadang GitHub belum menemukan berkas yang baru diunggah (v4.8.2 dan v4.8.3 gagal tayang karenanya), jadi dicoba sampai tiga kali.
       - id: pages
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Tunggu sebelum mencoba lagi
+        if: steps.pages.outcome == 'failure'
+        run: sleep 20
+
+      - id: pages2
+        if: steps.pages.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+
+      - name: Tunggu lebih lama sebelum percobaan terakhir
+        if: steps.pages2.outcome == 'failure'
+        run: sleep 60
+
+      - id: pages3
+        if: steps.pages2.outcome == 'failure'
         uses: actions/deploy-pages@v5

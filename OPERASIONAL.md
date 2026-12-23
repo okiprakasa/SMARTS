@@ -70,7 +70,7 @@ firebase firestore:databases:restore --database latihan-pulih --backup NAMA_CADA
 
 ## 2. Rilis dan kembali ke versi lama
 
-Situs ditayangkan oleh job **tayang** di `.github/workflows/uji.yml`, hanya setelah job **uji** lolos. Bila uji gagal, versi lama tetap tayang.
+Situs ditayangkan oleh job **tayang** di `.github/workflows/uji.yml`, hanya setelah job **uji** dan **uji-server** lolos. Bila uji gagal, versi lama tetap tayang.
 Ini bergantung pada **Settings › Pages › Source = GitHub Actions**; bila dikembalikan ke *Deploy from a branch*, situs tayang tanpa menunggu uji.
 
 **Cepat** (versi lama tayang lagi setelah uji diulang; hanya untuk rilis 30 hari terakhir):

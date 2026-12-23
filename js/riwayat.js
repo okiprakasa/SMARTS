@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.5.2', tgl: '2026-12-23', poin: [
+    "Kebijakan Privasi dilengkapi: masukan, laporan bug, dan catatan teknis tetap tersimpan setelah akun dihapus, dan alamat IP dicatat dalam bentuk sidik saat Anda meminta kode lewat email. Cara SMARTS menyimpan data tidak berubah. Persetujuan diminta satu kali lagi karena isinya berubah.",
+  ] },
   { v: '4.5.1', tgl: '2026-12-23', poin: [
     "Kalkulator Sounding di HP: baris pada gambar tangki (bacaan, tinggi meja, V1, V2) lebih tinggi sehingga mudah diketuk.",
     "Panduan di laptop: Asisten SMARTS menjadi panel tetap di sisi kanan setinggi layar, tidak lagi mengambang di tengah halaman.",

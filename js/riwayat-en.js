@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.5.2': [
+    "The Privacy Policy is now more complete: feedback, bug reports, and technical records remain after an account is deleted, and the IP address is recorded as a hash when you request a code by email. How SMARTS stores data has not changed. You are asked to agree once more because the text changed.",
+  ],
   '4.5.1': [
     "Sounding Calculator on phones: the rows in the tank picture (reading, datum height, V1, V2) are taller and easier to tap.",
     "Guide on laptops: the SMARTS Assistant is now a fixed, full-height panel on the right, no longer floating mid-page.",

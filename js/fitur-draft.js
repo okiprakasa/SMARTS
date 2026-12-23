@@ -46,14 +46,14 @@ const titip = () => { if (!D.contoh) try { localStorage.setItem(KUNCI_DRAF_SURVE
 const buangSisa = () => localStorage.removeItem(KUNCI_DRAF_SURVEI);
 const isiDari = (x) => JSON.stringify([x.kapal, x.awal]);
 
-const kolom = (grup, k, label, unit, ph = '', nomor = 0) => `<div class="field"><label for="ds-${grup}-${k}"><span>${label}${nomor ? nomorIsian(nomor) : ''}</span>${ARTI[k] ? `<small>${ARTI[k]}</small>` : ''}</label><div class="input-unit">
+const kolom = (grup, k, label, unit, ph = '', nomor = 0) => `<div class="field"><label for="ds-${grup}-${k}"><span>${nomor ? nomorIsian(nomor) : ''}${label}</span>${ARTI[k] ? `<small>${ARTI[k]}</small>` : ''}</label><div class="input-unit">
   <input class="input num" id="ds-${grup}-${k}" data-g="${grup}" data-k="${k}" inputmode="${k === 'lcf' ? 'text' : 'decimal'}" autocomplete="off" enterkeyhint="next" value="${esc(D[grup][k] || '')}" placeholder="${ph}"><span class="unit">${unit}</span></div></div>`;
 const langkah = (n, ikon, warna, judul, isi) => `<div class="card ${warna} langkah${tutup.has(n) ? ' tutup' : ''}" data-l="${n}">
   <div class="card-title lk-kepala"><h2><i class="ik">${ikon}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="${!tutup.has(n)}"><small>Langkah ${n} dari 4</small><span>${judul}</span><em class="lk-ringkas" data-ringkas="${n}" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div><div class="ds-kondisi">${isi}<div class="ds-catat" data-catat="${n}" aria-live="polite"></div></div></div>`;
 /** Jarak angka draft: angkanya diketik tanpa tanda, arahnya dipilih. Tersimpan sebagai angka bertanda seperti di rumus. */
 const kolomJarak = ([k, label, ...sisi], n) => {
   const v = String(D.kapal[k] || ''); const neg = v.startsWith('-');
-  return `<div class="field ds-jarak"><label for="ds-j-${k}"><span>${label}${nomorIsian(n + 1)}</span></label><div class="input-unit"><input class="input num" id="ds-j-${k}" data-j="${k}" inputmode="decimal" autocomplete="off" value="${esc(v.replace(/^-/, ''))}" placeholder="0"><span class="unit">m</span></div>
+  return `<div class="field ds-jarak"><label for="ds-j-${k}"><span>${nomorIsian(n + 1)}${label}</span></label><div class="input-unit"><input class="input num" id="ds-j-${k}" data-j="${k}" inputmode="decimal" autocomplete="off" value="${esc(v.replace(/^-/, ''))}" placeholder="0"><span class="unit">m</span></div>
     <div class="ds-saat" role="radiogroup" aria-label="${label}">${sisi.map(([t, l], i) => `<label><input type="radio" name="ds-a-${k}" data-arah="${k}" value="${t}" ${neg === (t === '-') ? 'checked' : ''}><span>${i ? '' : '<i aria-hidden="true" data-tetap>←</i>'}<b>${l}</b>${i ? '<i aria-hidden="true" data-tetap>→</i>' : ''}</span></label>`).join('')}</div></div>`;
 };
 /** Gambar letak angka draft mengikuti jarak dan arah yang sedang dipilih. */

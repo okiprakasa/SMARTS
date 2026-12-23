@@ -343,7 +343,7 @@
 .k3-panah { fill: var(--accent); stroke: var(--card); stroke-width: 1.2; stroke-linejoin: round; }
 
 /* kalkulator draft survey dan laporannya */
-.ds label .il-no { margin-left: 6px; }
+.ds label .il-no { margin: 0 6px 0 0; } /* di depan label, supaya angkanya sebaris tegak */
 .ds-catat { display: grid; gap: 8px; }
 .ds-catat:empty { display: none; }
 .ds-catat .alert, #ldHasil .alert { margin: 0; }
@@ -361,6 +361,8 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 @media (max-width: 379px) { .ds-jarak .ds-saat label > span { gap: 4px; padding: 8px 2px; font-size: 13px; } } /* tombol tetap satu baris di HP sempit */
 .ds-jarak .ds-saat input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
 .il-tabel td.arti { white-space: normal; }
+.il-tabel td.no-dulu { text-align: left; }
+.il-tabel td.no-dulu .il-no { margin: 0 5px 0 0; }
 .ds-kondisi .ds-ket-jarak { padding: 10px 12px; border-radius: 12px; background: var(--primary-soft); color: var(--text); }
 .ds-jarak > * { min-width: 0; }
 .ds-isi-tabel { display: flex; flex-wrap: wrap; gap: 8px; }

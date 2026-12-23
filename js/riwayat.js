@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.2.2', tgl: '2026-12-23', poin: [
+    "Video tutorial draft survey dan kenalan dengan SMARTS disesuaikan dengan gambar cara membaca angka draft yang baru.",
+  ] },
   { v: '4.2.1', tgl: '2026-12-23', poin: [
     "Cara membaca angka draft lebih ringkas: gambar angka yang membingungkan dihapus, cukup gambar arti draft dan simulasinya.",
     "Air di simulasi draft lebih mudah ditarik di HP: bisa dipegang di sekitar garis air, atau ketuk di mana saja pada gambar.",

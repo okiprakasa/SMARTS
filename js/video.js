@@ -6,7 +6,7 @@ import { sheet } from './app.js';
 export const VIDEO = [
   { id: 'umum', judul: 'Kenalan dengan SMARTS', dtk: 202, yt: '', bab: [[6, 'Buka lewat browser'], [33, 'Lima menu di bawah layar'], [48, 'Coba dengan data contoh'], [71, 'Draft survey untuk muatan curah'], [83, 'Semua hasil ada di Laporan'], [118, 'Panduan di dalam aplikasi'], [148, 'Atur sesuai kebutuhan']] },
   { id: 'sounding', judul: 'Sounding sampai jadi Laporan BA', dtk: 233, yt: '', bab: [[6, 'Siapkan dulu'], [20, 'Isi tinggi cairan'], [38, 'Isi data tangki'], [50, 'Lihat baris yang dibaca'], [68, 'Isi density, hasilnya keluar'], [86, 'Simpan sebagai sounding awal'], [125, 'Ukur lagi sesudah muat'], [155, 'Pasangan sounding terpilih'], [186, 'Simpan dengan PIN']] },
-  { id: 'draft', judul: 'Draft survey sampai jadi laporan', dtk: 227, yt: '', bab: [[6, 'Survei dilakukan dua kali'], [22, 'Isi data kapal'], [33, 'Kenali angka draft'], [85, 'Baca tabel hidrostatik'], [105, 'Isi density air dan berat lain'], [118, 'Hasilnya langsung keluar'], [136, 'Simpan survei awal'], [155, 'Ulangi sesudah muat'], [191, 'Berat muatan sudah terhitung']] },
+  { id: 'draft', judul: 'Draft survey sampai jadi laporan', dtk: 230, yt: '', bab: [[6, 'Survei dilakukan dua kali'], [22, 'Isi data kapal'], [33, 'Kenali angka draft'], [88, 'Baca tabel hidrostatik'], [107, 'Isi density air dan berat lain'], [120, 'Hasilnya langsung keluar'], [139, 'Simpan survei awal'], [158, 'Ulangi sesudah muat'], [193, 'Berat muatan sudah terhitung']] },
 ];
 
 const jam = (d) => `${Math.floor(d / 60)}.${String(Math.floor(d % 60)).padStart(2, '0')}`;

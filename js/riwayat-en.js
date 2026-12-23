@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.2.2': [
+    "The draft survey and Meet SMARTS video tutorials now match the new picture for reading the draft marks.",
+  ],
   '4.2.1': [
     "How to read the draft marks is shorter: the confusing picture of the marks is gone, leaving what draft means and the simulation.",
     "The water in the draft simulation is easier to drag on a phone: hold it anywhere near the waterline, or tap anywhere on the picture.",

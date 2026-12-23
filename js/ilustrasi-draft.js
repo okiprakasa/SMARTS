@@ -128,19 +128,35 @@ export const htmlBacaSarat = () => `<figure class="il"><svg viewBox="0 0 340 164
     <figcaption>Angkanya dicat di lambung. Tepi <b>bawah</b> tiap angka menunjukkan nilainya, dan tinggi satu angka 10 cm.</figcaption></figure>${htmlSimAir()}`;
 
 // ------------------------------------------------------------------ angka draft dan garis tegak lurus
-/** Angka draft haluan, tengah, dan buritan terhadap FP, tengah kapal, dan AP, beserta contoh barisnya di buku stabilitas. */
-export const htmlJarakSarat = () => {
-  const ukur = (n, tegak, angka) => `<path class="il-ukur" d="M${tegak} 104H${angka}"/><circle class="il-bulat" cx="${(tegak + angka) / 2}" cy="104" r="8.500"/><text class="il-nomor" x="${(tegak + angka) / 2}" y="108" data-tetap>${n}</text>`;
-  const tegak = (x, l) => `<path class="il-tegak" d="M${x} 14V122"/><text x="${x}" y="11" data-tetap>${l}</text>`;
-  const sarat = (x) => `<path class="il-angka" d="M${x} 50V84M${x - 4} 54h8M${x - 4} 62h8M${x - 4} 70h8M${x - 4} 78h8"/>`;
-  return `<figure class="il"><svg viewBox="0 0 340 138" role="img" aria-label="Jarak angka draft ke titik ukur kapal"><path class="il-lambung" d="M14 40h26V22h30v18h232l20 0q-4 26-20 46H46q-6-14-24-18z"/><path class="il-air" d="M0 60H340V94H0z"/>
-    ${tegak(30, 'AP')}${tegak(168, 'Midship')}${tegak(306, 'FP')}${sarat(76)}${sarat(142)}${sarat(270)}${ukur(3, 30, 76)}${ukur(2, 168, 142)}${ukur(1, 306, 270)}
-    <text x="58" y="134">Buritan (belakang)</text><text x="160" y="134">Tengah</text><text x="284" y="134">Haluan (depan)</text></svg>
-    <figcaption>Garis putus-putus = titik ukur kapal (AP, tengah, FP). Garis merah = tempat angka draft dicat. Isi jarak di antara keduanya.</figcaption></figure>
-  <figure class="il"><div class="tabel-geser"><table class="il-tabel"><caption>Contoh di buku stabilitas, biasanya di halaman "Draft marks"</caption><thead data-tetap><tr><th>Draft marks</th><th>Distance</th><th></th></tr></thead>
-    <tbody data-tetap><tr><td>Fore</td><td class="ambil">1.20 m aft of FP</td><td>${no(1)}</td></tr><tr><td>Midship</td><td class="ambil">0.50 m aft of midship</td><td>${no(2)}</td></tr><tr><td>Aft</td><td class="ambil">6.80 m fwd of AP</td><td>${no(3)}</td></tr></tbody></table></div>
-    <figcaption>Dari contoh ini, isi haluan 1,20, tengah 0,50, dan buritan 6,80. Bila halamannya tidak ada, biarkan kosong.</figcaption></figure>`;
+/**
+ * Letak angka draft terhadap FP, tengah kapal, dan AP. v = { jarakH, jarakT, jarakB }: { n: jarak (boleh kosong), minus } dengan tanda seperti di rumus:
+ * plus = haluan di belakang FP, tengah di belakang tengah kapal, buritan di depan AP. Buritan digambar di kiri, haluan di kanan.
+ */
+export const svgJarakSarat = (v) => {
+  const satu = (no, k, tegak, geserPlus, geserMinus, nama, xNama) => {
+    const { n, minus } = v[k]; const pas = n === 0;
+    const x = tegak + (pas ? 0 : minus ? geserMinus : geserPlus);
+    const pendek = Math.abs(x - tegak) < 20; // jarak sempit di ujung lambung: nomornya di sisi dalam
+    const xNo = pas ? tegak : pendek ? tegak + (tegak < 176 ? 18 : -18) : (tegak + x) / 2;
+    const bawah = pendek && !pas ? 60 : 84; const garis = [];
+    for (let y = 46; y < bawah; y += 8) garis.push(`M${x - 4} ${y}h8`);
+    return `<path class="il-angka" d="M${x} 42V${bawah}${garis.join('')}"/>${pas ? '' : `<path class="il-ukur" d="M${tegak} 104H${x}M${x} 99v10"/>`}<circle class="il-bulat" cx="${xNo}" cy="104" r="8.500"/><text class="il-nomor" x="${xNo}" y="108" data-tetap>${no}</text>
+      <text x="${xNama}" y="134">${nama}</text>${isNum(n) ? `<text class="il-jarak" x="${xNama}" y="150" data-tetap>${pas ? '' : minus ? '−' : '+'}${fmt(n, 2)} m</text>` : ''}`;
+  };
+  const tegak = (x, l) => `<path class="il-tegak" d="M${x} 14V122"/><text x="${x}" y="11"${l === 'Tengah' ? '' : ' data-tetap'}>${l}</text>`;
+  return `<svg viewBox="0 0 360 160" role="img" aria-label="Jarak angka draft ke titik ukur kapal"><path class="il-kemudi" d="M29 68h11v19H29z"/><path class="il-lambung" d="M12 40h28V22h30v18h282l-34 21q-4 16-18 25H52q-6-14-24-18z"/><path class="il-air" d="M0 60H360V94H0z"/>
+    <path class="il-plimsoll" d="M169 60h14M171 60a5 5 0 1 0 10 0a5 5 0 1 0-10 0"/>${tegak(34, 'AP')}${tegak(176, 'Tengah')}${tegak(318, 'FP')}
+    ${satu(3, 'jarakB', 34, 46, -14, 'Buritan (belakang)', 58)}${satu(2, 'jarakT', 176, -30, 30, 'Tengah', 176)}${satu(1, 'jarakH', 318, -46, 16, 'Haluan (depan)', 300)}</svg>`;
 };
+export const KET_JARAK = '<figcaption>Garis putus-putus = titik ukur kapal (AP, tengah, FP). Garis merah = tempat angka draft dicat. Isi jarak di antara keduanya.</figcaption>';
+/** Cara mengenali titik ukur, dan contoh barisnya di buku stabilitas. */
+export const htmlCariJarak = () => `<ul class="small ds-arti"><li><b>FP</b>: garis tegak di ujung depan kapal, tepat di garis air saat muatan penuh.</li><li><b>AP</b>: garis tegak di poros daun kemudi, di belakang kapal.</li><li><b>Tengah (midship)</b>: tepat di antara FP dan AP. Di lambung biasanya dekat lingkaran bergaris (tanda Plimsoll).</li></ul>
+  <p class="small muted">FP dan AP tidak dicat di lambung, jadi jaraknya tidak bisa dikira-kira dari dermaga. Ambil dari buku stabilitas atau gambar kapal, atau tanyakan ke mualim.</p>
+  <figure class="il"><div class="tabel-geser"><table class="il-tabel"><caption>Contoh di buku stabilitas, biasanya di halaman "Draft marks"</caption><thead><tr><th data-tetap>Draft marks</th><th data-tetap>Distance</th><th>Artinya</th></tr></thead>
+    <tbody>${[['Fore', '1.20 m aft of FP', 'Di belakang FP'], ['Midship', '0.50 m aft of midship', 'Di belakang tengah kapal'], ['Aft', '6.80 m fwd of AP', 'Di depan AP']].map(([x, d, arti], i) => `<tr><td data-tetap>${x}${no(i + 1)}</td><td class="ambil" data-tetap>${d}</td><td class="arti">${arti}</td></tr>`).join('')}</tbody></table></div>
+    <figcaption><b>Aft</b> berarti ke arah belakang, <b>fwd</b> atau <b>forward</b> berarti ke arah depan. Bila di buku hanya ada tanda plus atau minus, baca keterangan di halaman itu, karena artinya bisa berbeda di tiap kapal.</figcaption></figure>`;
+/** Untuk Panduan: gambar dengan angka contoh, lalu cara mencarinya. */
+export const htmlJarakSarat = () => `<figure class="il">${svgJarakSarat({ jarakH: { n: 1.2 }, jarakT: { n: 0.5 }, jarakB: { n: 6.8 } })}${KET_JARAK}</figure>${htmlCariJarak()}`;
 
 // ------------------------------------------------------------------ tabel hidrostatik
 /** Contoh tabel dengan angka tetap; qm = quarter mean pengguna, disebut di kalimatnya bila sudah ada. */

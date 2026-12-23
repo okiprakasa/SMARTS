@@ -7,7 +7,7 @@ import { pasangPembacaAngka } from './angka.js';
 import { transisi } from './gerak.js';
 import { PENGANTAR_BULAT, htmlRincianDraft } from './pembulatan.js';
 import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, hasilSurvei, hitungSarat, interpolasiTabel, keliru, kunciKapal, ribuan, sahSurvei } from './draft.js';
-import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgKapal3d } from './ilustrasi-draft.js';
+import { KET_JARAK, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgJarakSarat, svgKapal3d } from './ilustrasi-draft.js';
 import {
   $, $$, I, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturRingkas, bilahMode, bukaButuhBantuan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, kantorProfil, laptop, main, muatDraft, opt, profil,
   renderInstallBanner, renderPengingat, saveSettings, segZona, sekali, setTopbar, sheet, tempatHasil, toast, tzDefault, umum,
@@ -16,7 +16,7 @@ import {
 const baru = (isi = {}) => ({ id: uid(), tunggal: true, kondisi: 'awal', kapalId: '', namaKapal: '', barang: '', perusahaan: '', lokasi: '', wakil: '', catatan: '', arah: 'muat', tz: tzDefault(), kapal: { rhoTabel: '1,025' }, awal: { waktu: '' }, akhir: { waktu: '' }, dibuat: Date.now(), ...isi });
 /** Data fiktif: kapal 180 m sebelum muat. */
 const contohSurvei = () => baru({
-  contoh: true, namaKapal: 'MV Contoh Bahari', kapal: { lbp: '180', lightship: '9850', rhoTabel: '1,025' },
+  contoh: true, namaKapal: 'MV Contoh Bahari', kapal: { lbp: '180', lightship: '9850', rhoTabel: '1,025', jarakH: '1,20', jarakT: '0,50', jarakB: '6,80' },
   awal: { waktu: '', haluanKi: '3,10', haluanKa: '3,14', tengahKi: '3,84', tengahKa: '3,90', buritanKi: '4,60', buritanKa: '4,64', disp: '17850', tpc: '48,2', lcf: '-4,1', dmtc: '9,5', rho: '1,022', ballast: '6200', airTawar: '210', bahanBakar: '940', lain: '0' },
 });
 const mt = (v) => (isNum(v) ? `${fmt(v, 3)} MT` : '–');
@@ -27,7 +27,10 @@ const TABEL = [['disp', 'Displacement', 'MT', '18540'], ['tpc', 'TPC', 't/cm', '
 /** Arti singkat tiap kolom, ditulis di bawah labelnya. */
 const ARTI = { lbp: 'panjang dari FP ke AP', lightship: 'berat kapal kosong', rhoTabel: 'umumnya 1,025', haluanKi: 'depan', haluanKa: 'depan', buritanKi: 'belakang', buritanKa: 'belakang',
   disp: 'berat kapal dan isinya', tpc: 'berat per 1 cm draft', lcf: 'titik tumpu kapal', dmtc: 'MTC di atas − di bawah', rho: 'air di samping kapal' };
-const JARAK = [['jarakH', 'Haluan (depan)', 'Di belakang FP', 'Di depan FP'], ['jarakT', 'Tengah', 'Di belakang tengah kapal', 'Di depan tengah kapal'], ['jarakB', 'Buritan (belakang)', 'Di depan AP', 'Di belakang AP']];
+/** Letak angka draft: [kunci, label, pilihan kiri, pilihan kanan], urut seperti di gambar (kiri = ke buritan). Tiap pilihan: [tanda di rumus, teks]. */
+const JARAK = [['jarakH', 'Haluan (depan)', ['', 'Di belakang FP'], ['-', 'Di depan FP']], ['jarakT', 'Tengah', ['', 'Di belakang tengah kapal'], ['-', 'Di depan tengah kapal']], ['jarakB', 'Buritan (belakang)', ['-', 'Di belakang AP'], ['', 'Di depan AP']]];
+const TANPA_JARAK = 'Jarak haluan atau buritan belum diisi, jadi angka draftnya dianggap tepat di FP atau AP. Cari di buku stabilitas, atau isi 0 bila memang tepat.';
+const tanpaJarak = () => !D.kapal.jarakH || !D.kapal.jarakB;
 
 // ------------------------------------------------------------------ halaman
 let D = null; // survei yang sedang diisi
@@ -46,11 +49,16 @@ const kolom = (grup, k, label, unit, ph = '', nomor = 0) => `<div class="field">
 const langkah = (n, ikon, warna, judul, isi) => `<div class="card ${warna} langkah${tutup.has(n) ? ' tutup' : ''}" data-l="${n}">
   <div class="card-title lk-kepala"><h2><i class="ik">${ikon}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="${!tutup.has(n)}"><small>Langkah ${n} dari 4</small><span>${judul}</span><em class="lk-ringkas" data-ringkas="${n}" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div><div class="ds-kondisi">${isi}<div class="ds-catat" data-catat="${n}" aria-live="polite"></div></div></div>`;
 /** Jarak angka draft: angkanya diketik tanpa tanda, arahnya dipilih. Tersimpan sebagai angka bertanda seperti di rumus. */
-const kolomJarak = ([k, label, plus, minus], n) => {
+const kolomJarak = ([k, label, ...sisi], n) => {
   const v = String(D.kapal[k] || ''); const neg = v.startsWith('-');
   return `<div class="field ds-jarak"><label for="ds-j-${k}"><span>${label}${nomorIsian(n + 1)}</span></label><div class="input-unit"><input class="input num" id="ds-j-${k}" data-j="${k}" inputmode="decimal" autocomplete="off" value="${esc(v.replace(/^-/, ''))}" placeholder="0"><span class="unit">m</span></div>
-    <select class="input" data-arah="${k}" aria-label="${label}"><option value="">${plus}</option><option value="-" ${neg ? 'selected' : ''}>${minus}</option></select></div>`;
+    <div class="ds-saat" role="radiogroup" aria-label="${label}">${sisi.map(([t, l], i) => `<label><input type="radio" name="ds-a-${k}" data-arah="${k}" value="${t}" ${neg === (t === '-') ? 'checked' : ''}><span>${i ? '' : '<i aria-hidden="true" data-tetap>←</i>'}<b>${l}</b>${i ? '<i aria-hidden="true" data-tetap>→</i>' : ''}</span></label>`).join('')}</div></div>`;
 };
+/** Gambar letak angka draft mengikuti jarak dan arah yang sedang dipilih. */
+function gambarJarak() {
+  $('#dsGambarJarak').innerHTML = svgJarakSarat(Object.fromEntries(JARAK.map(([k]) => [k, { n: parseNum($(`[data-j=${k}]`).value), minus: $(`[data-arah=${k}]:checked`).value === '-' }])));
+  $('#dsKetJarak').classList.toggle('hidden', !tanpaJarak());
+}
 
 /** Isian wajib pertama yang masih kosong: [id elemen, langkah, label]. */
 function berikut() {
@@ -73,9 +81,10 @@ export function renderDraft() {
     <div class="kalk ds"><div class="kalk-isi">
     <p class="petunjuk ds-mulai">Isi untuk <b>satu kali baca</b> dulu, misalnya sebelum muat. Sesudah muat, isi lagi sebagai survei kedua. Laporannya dibuat dari dua survei itu.</p>
     ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
-      <details class="help" id="dsJarak"><summary>Angka draft dicat bergeser dari FP atau AP?</summary>
-        <p class="small muted"><b>FP</b> adalah titik ukur di haluan (depan) dan <b>AP</b> di buritan (belakang). Angka draft sering dicat sedikit bergeser dari titik itu. Isi jaraknya bila tertulis di buku stabilitas. Bila tidak ada, lewati saja.</p>${htmlJarakSarat()}
-        <div class="grid ds-tiga">${JARAK.map(kolomJarak).join('')}</div></details>
+      <h3>Letak angka draft</h3><p class="small muted petunjuk">Angka draft di haluan dan buritan hampir selalu dicat bergeser dari titik ukurnya (FP dan AP). Isi jaraknya, lalu pilih letaknya. Tanda plus atau minus dibuat otomatis.</p>
+      <figure class="il"><div id="dsGambarJarak"></div>${KET_JARAK}</figure>
+      <div class="grid ds-tiga">${JARAK.map(kolomJarak).join('')}</div><p class="small ds-ket-jarak" id="dsKetJarak">${TANPA_JARAK}</p>
+      <details class="help" id="dsJarak" ${localStorage.getItem('dsJarakTutup') ? '' : 'open'}><summary>Di mana FP, AP, dan jaraknya dicari?</summary>${htmlCariJarak()}</details>
       <details class="help petunjuk"><summary>Arti istilahnya</summary><ul class="small ds-arti"><li><b>Haluan</b>: bagian depan kapal. <b>Buritan</b>: bagian belakang kapal.</li><li><b>Draft</b>: dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air.</li><li><b>Quarter mean</b>: draft rata-rata kapal. Draft tengah dihitung enam kali karena badan kapal bisa sedikit melengkung.</li><li><b>Trim</b>: selisih draft buritan dan haluan.</li><li><b>Displacement</b>: berat kapal beserta seluruh isinya.</li><li><b>LBP</b>: panjang kapal antara titik ukur depan (FP) dan belakang (AP).</li><li><b>TPC</b>: berat muatan yang membuat kapal turun 1 cm.</li><li><b>LCF</b>: titik tumpu kapal saat haluan atau buritannya naik turun, diukur dari tengah kapal.</li><li><b>MTC</b>: gaya putar yang mengubah trim 1 cm.</li><li><b>Lightship</b>: berat kapal kosong. <b>Konstanta</b>: berat lain yang tidak tercatat, seperti perlengkapan dan endapan.</li></ul></details>`)}
     ${langkah(2, I.tinggi, 'k-sounding', 'Bacaan Draft', `<p class="ds-arti-sarat"><b>Draft</b> adalah dalamnya badan kapal yang terbenam. Baca angka di lambung tepat di permukaan air, di enam tempat: depan, tengah, dan belakang, masing-masing sisi kiri dan kanan.</p>
       <details class="help" id="dsSarat" ${localStorage.getItem('dsSaratTutup') ? '' : 'open'}><summary>Cara membaca angka draft</summary>${htmlBacaSarat()}<p class="small muted">Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p></details>
@@ -119,8 +128,11 @@ function pasang(lama) {
   main().oninput = (e) => {
     const { g, k, j } = e.target.dataset;
     if (e.target.dataset.arah || j) {
-      const x = j || e.target.dataset.arah; const v = $(`[data-j=${x}]`).value.trim();
-      D.kapal[x] = v && $(`[data-arah=${x}]`).value + v;
+      const x = j || e.target.dataset.arah; const el = $(`[data-j=${x}]`);
+      if (el.value.trim().startsWith('-')) { el.value = el.value.trim().slice(1); $(`[data-arah=${x}][value="-"]`).checked = true; } // minus diketik sendiri: pindahkan ke pilihan letaknya
+      const v = el.value.trim();
+      D.kapal[x] = v && $(`[data-arah=${x}]:checked`).value + v;
+      gambarJarak();
       if (j) e.target.classList.toggle('invalid', !!v && !isNum(parseNum(v)));
     } else if (g) { D[g][k] = e.target.value; e.target.classList.toggle('invalid', !!e.target.value.trim() && !isNum(parseNum(e.target.value))); } else return;
     titip(); tulis();
@@ -138,6 +150,8 @@ function pasang(lama) {
   pasangPembacaAngka(main(), () => ['hitung', 'draft'].includes(S.tab) && !S.view);
   pasangPutar($('#dsKapal3d'), (x) => { putar = x; gambar(); }, putar);
   pasangSimAir();
+  gambarJarak();
+  $('#dsJarak').ontoggle = (e) => { if (e.target.open) localStorage.removeItem('dsJarakTutup'); else localStorage.setItem('dsJarakTutup', '1'); };
   $('#dsSarat').ontoggle = (e) => { if (e.target.open) localStorage.removeItem('dsSaratTutup'); else localStorage.setItem('dsSaratTutup', '1'); };
   $('#dsTabel').ontoggle = (e) => { if (e.target.open) localStorage.removeItem('dsTabelTutup'); else localStorage.setItem('dsTabelTutup', '1'); };
   $('#dsBulat').onclick = () => aturBulat(!bulatBuka);
@@ -285,10 +299,11 @@ function simpan() {
   const nama = [...new Set([...S.kapal.map((k) => k.nama), ...S.survei.map((x) => x.namaKapal)].filter(Boolean))];
   const teks = (k, label, ph, maks = 80, lain = '') => `<div class="field"><label for="ss-${k}">${label}</label><input class="input" id="ss-${k}" name="${k}" autocomplete="off" maxlength="${maks}" value="${esc(D[k] || '')}" placeholder="${ph}" ${lain}></div>`;
   const kecil = '<small class="opsional">opsional</small>';
+  const periksa = [...(tanpaJarak() ? [TANPA_JARAK] : []), ...r.warn.map((w) => w.p)];
   sheet({
     title: lama ? 'Perbarui Data Survei' : 'Simpan Survei',
     body: `<div class="alert ok" style="margin:0 0 14px"><span>Displacement bersih: <b>${mt(r.bersih)}</b></span></div>
-      ${r.warn.length ? `<div class="alert warn" style="margin:0 0 14px">${I.warn}<div><b>Periksa dulu sebelum menyimpan</b><ul>${r.warn.map((w) => `<li>${esc(w.p)}</li>`).join('')}</ul></div></div>` : ''}
+      ${periksa.length ? `<div class="alert warn" style="margin:0 0 14px">${I.warn}<div><b>Periksa dulu sebelum menyimpan</b><ul>${periksa.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div></div>` : ''}
       <form id="fSurvei" class="grid" autocomplete="off">
         ${teks('namaKapal', 'Nama Kapal *', 'Cth: MV Bahari Jaya', 80, 'list="dlKapalDs" required')}<datalist id="dlKapalDs">${nama.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
         <div class="field"><span class="label">Survei ini dibaca saat *</span><div class="ds-saat" role="radiogroup">${KONDISI.map(([v, l, k]) => `<label><input type="radio" name="kondisi" value="${v}" ${D.kondisi === v ? 'checked' : ''}><span><b>${l}</b><small>${k}</small></span></label>`).join('')}</div></div>

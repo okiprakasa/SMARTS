@@ -880,6 +880,23 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   await foto(pg, 'draft-ketik');
   await pg.locator('#ds-kapal-lbp').fill('200');
   pastikan(/Isi dulu.*Haluan kiri/.test(await hasil()), 'isian berikutnya tidak ditunjuk');
+  // letak angka draft: tampil sejak awal, tanda dibuat dari pilihan arah, gambar dan isian mengikuti
+  const jarakSimpan = () => pg.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => localStorage[k]?.includes('"tunggal":true')))).kapal.jarakH);
+  pastikan(await pg.locator('#ds-j-jarakH').isVisible() && await pg.locator('#dsKetJarak').isVisible(), 'letak angka draft tidak tampil sejak awal');
+  await pg.locator('#ds-j-jarakH').fill('1,2');
+  pastikan(await jarakSimpan() === '1,2' && (await pg.locator('#dsGambarJarak').textContent()).includes('+1,20 m'), 'jarak di belakang FP harus plus');
+  await pg.locator('.ds-jarak label:has([data-arah=jarakH][value="-"])').click();
+  pastikan(await jarakSimpan() === '-1,2' && (await pg.locator('#dsGambarJarak').textContent()).includes('−1,20 m'), 'jarak di depan FP harus minus');
+  await pg.locator('.ds-jarak label:has([data-arah=jarakH][value=""])').click();
+  await pg.locator('#ds-j-jarakH').fill('-1,2');
+  pastikan(await jarakSimpan() === '-1,2' && await pg.locator('#ds-j-jarakH').inputValue() === '1,2', 'minus yang diketik tidak pindah ke pilihan arah');
+  const lebih = await pg.evaluate(() => [...document.querySelectorAll('.ds-kondisi > *')].filter((e) => e.getBoundingClientRect().right > e.closest('.card').getBoundingClientRect().right).map((e) => e.id || e.className));
+  pastikan(!lebih.length, `isian draft keluar dari kartunya: ${lebih}`);
+  await foto(pg, 'draft-jarak', true);
+  await pg.locator('#ds-j-jarakB').fill('0');
+  pastikan(!await pg.locator('#dsKetJarak').isVisible(), 'catatan jarak kosong tetap tampil');
+  await pg.locator('.ds-jarak label:has([data-arah=jarakH][value=""])').click();
+  for (const x of ['H', 'B']) await pg.locator(`#ds-j-jarak${x}`).fill('');
   const awal = { haluanKi: '8', haluanKa: '8', tengahKi: '9', tengahKa: '9', buritanKi: '10', buritanKa: '10', disp: '40000', tpc: '50', lcf: '2', dmtc: '10', rho: '1,02', ballast: '1000' };
   await isi(awal);
   pastikan((await hasil()).includes('38.914,341'), await hasil());

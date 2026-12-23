@@ -229,7 +229,7 @@
 #btnEditProfil { min-width: 40px; min-height: 40px; }
 
 /* draft survey: halaman hitung dan kartu di menu Laporan */
-.ds-kondisi { display: grid; gap: 12px; }
+.ds-kondisi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .ds-kondisi h3 { margin: 6px 0 -4px; font-size: 15px; }
 .ds-kondisi p { margin: 0; }
 .ds-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -330,6 +330,9 @@
 .il-tegak { stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .il-angka { fill: none; stroke: #e5383b; stroke-width: 2; }
 .il-ukur { stroke: var(--text); stroke-width: 1.6; }
+.il-kemudi { fill: var(--muted); }
+.il-plimsoll { fill: none; stroke: #fff; stroke-width: 1.5; }
+.il svg .il-jarak { fill: var(--text); font-size: 13px; font-weight: 700; }
 .il-bulat { fill: var(--accent); }
 .il svg .il-nomor { fill: #2c1b00; font-weight: 800; }
 .k3-panah { fill: var(--accent); stroke: var(--card); stroke-width: 1.2; stroke-linejoin: round; }
@@ -343,8 +346,14 @@
 .ds-pilih-kapal select { flex: 1; min-width: 0; }
 .ds-pilih-kapal .btn { flex: none; }
 .ds-tiga { gap: 12px; margin-top: 12px; }
-.ds-jarak { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 4px 8px; }
-.ds-jarak > label { grid-column: 1 / -1; }
+.ds-jarak { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 130px); align-items: center; gap: 6px 8px; }
+.ds-jarak .ds-saat { grid-column: 1 / -1; }
+.ds-jarak .ds-saat label { display: grid; }
+.ds-jarak .ds-saat label > span { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; font-size: 14px; line-height: 1.25; text-align: center; }
+.ds-jarak .ds-saat i { font-style: normal; }
+.ds-jarak .ds-saat input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+.il-tabel td.arti { white-space: normal; }
+.ds-kondisi .ds-ket-jarak { padding: 10px 12px; border-radius: 12px; background: var(--primary-soft); color: var(--text); }
 .ds-jarak > * { min-width: 0; }
 .ds-isi-tabel { display: flex; flex-wrap: wrap; gap: 8px; }
 .ds-mulai { margin: 0 2px 12px; font-size: 14px; line-height: 1.45; color: var(--muted); }

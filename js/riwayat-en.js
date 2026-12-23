@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.3.0': [
+    "The position of the draft marks relative to FP, midship and AP now shows right away in Ship Data, with no need to open it first. If the bow or stern distance is blank, a reminder appears.",
+    "Just choose whether the marks are ahead of or behind the measuring point. The plus or minus sign is set automatically, and the ship drawing follows your choice.",
+    "There is now an explanation of how to recognise FP, AP and midship, and what aft and fwd mean in the stability booklet.",
+    "The Draft Survey Report PDF states the position of the marks in words, for example aft of FP. If the distance is blank it says not filled in, instead of claiming the marks are exact.",
+  ],
   '4.2.2': [
     "The draft survey and Meet SMARTS video tutorials now match the new picture for reading the draft marks.",
   ],

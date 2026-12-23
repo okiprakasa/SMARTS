@@ -80,11 +80,11 @@ function susun(d, { verifikasi, rapat, contoh }) {
     ['Barang', d.barang], ['Perusahaan', d.perusahaan], ['Kegiatan', d.arah === 'bongkar' ? 'Bongkar' : 'Muat'], ['Lokasi', d.lokasi],
     ['Survei Awal', waktu(d.awal)], ['Survei Akhir', waktu(d.akhir)],
   ], KIRI, wK, y + 17, 66);
-  const jarak = [['haluan', kp.jarakH], ['tengah', kp.jarakT], ['buritan', kp.jarakB]].filter(([, v]) => v);
+  const jarak = [['haluan', kp.jarakH, 'di belakang FP', 'di depan FP'], ['tengah', kp.jarakT, 'di belakang tengah kapal', 'di depan tengah kapal'], ['buritan', kp.jarakB, 'di depan AP', 'di belakang AP']].filter(([, v]) => v);
   const yB = daftar([
     ['Nama Kapal', d.namaKapal], ['LBP', `${fmtRaw(kp.lbp)} m`], ['Lightship', isNum(kp.lightship) ? `${fmtRaw(kp.lightship)} MT` : ''],
     ['Konstanta kapal', isNum(r.konstanta) ? `${fmt(r.konstanta, 3)} MT` : ''], ['Density tabel', `${fmtRaw(r.awal.rhoTabel)} t/m³`],
-    ['Jarak angka draft', jarak.length ? jarak.map(([l, v]) => `${l} ${fmtRaw(v)} m`).join(', ') : 'Tepat di garis tegak lurus'],
+    ['Jarak angka draft', jarak.length ? jarak.map(([l, v, plus, minus]) => `${l} ${fmtRaw(Math.abs(v))} m ${v > 0 ? plus : minus}`).join(', ') : isNum(kp.jarakH) && isNum(kp.jarakB) ? 'Tepat di garis tegak lurus' : 'Tidak diisi'],
   ], xK, wK, y + 17, 84);
   y = Math.max(yA, yB);
   if (d.catatan) { doc.line(KIRI, y, KANAN, y, 0.4, GARIS); y = daftar([['Catatan', d.catatan]], KIRI, LEBAR, y, 66); }

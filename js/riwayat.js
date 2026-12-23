@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.3.0', tgl: '2026-12-23', poin: [
+    "Letak angka draft terhadap FP, tengah kapal, dan AP sekarang langsung tampil di Data Kapal, tidak perlu dibuka dulu. Bila jarak haluan atau buritan kosong, ada pengingatnya.",
+    "Letaknya cukup dipilih, di depan atau di belakang titik ukur. Tanda plus atau minus dibuat otomatis, dan gambar kapalnya mengikuti pilihan Anda.",
+    "Ada penjelasan cara mengenali FP, AP, dan tengah kapal, serta arti aft dan fwd di buku stabilitas.",
+    "PDF Laporan Draft Survey menulis letak angka draft dengan kata, misalnya di belakang FP. Bila jaraknya kosong, tertulis Tidak diisi, bukan lagi dianggap tepat.",
+  ] },
   { v: '4.2.2', tgl: '2026-12-23', poin: [
     "Video tutorial draft survey dan kenalan dengan SMARTS disesuaikan dengan gambar cara membaca angka draft yang baru.",
   ] },

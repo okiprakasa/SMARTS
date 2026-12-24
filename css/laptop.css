@@ -125,11 +125,6 @@
   & .lap-judul { align-self: start; min-height: 42px; margin-top: 24px; padding: 0; border: 0; }
   & .lap-judul > button { margin-left: 0; }
   & .lap .avg-chip.v { min-height: 42px; margin-top: 24px; padding: 3px 10px; background: var(--primary-soft); color: var(--primary); justify-content: center; }
-  & .lap-kol > .field { margin-top: 0; }
-  & .lap-kol > .baca-lain { grid-column: 3 / span 2; justify-self: start; width: auto; min-height: 42px; margin: 24px 0 0; padding: 0 12px; }
-  & .lap-kol > .link-btn.baca-lain { grid-column: 2 / -1; min-height: 0; margin: -6px 0 0; padding: 4px 0; }
-  & .lap-kol.satu > .avg-chip.v { grid-row: 1; grid-column: 5; }
-  & .lap-kol.satu > .baca-lain { grid-row: 1; }
   & .lap .avg-chip.v span { font-size: 11px; line-height: 1.2; }
   & .lap .avg-chip.v b { font-size: 16px; line-height: 1.2; }
 

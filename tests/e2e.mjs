@@ -269,13 +269,8 @@ await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak
   await pg.locator('#tabbar button[data-tab=hitung]').click();
 });
 
-/** Duplo-triplo dan suhu tengah-bawah tersembunyi sampai tombolnya diketuk; sesudah itu diingat perangkat. */
-async function bukaBacaan(p) {
-  for (const a of ['t', 's']) { const b = p.locator(`.btn[data-baca=${a}]`); if (await b.isVisible()) await b.click(); }
-}
 /** Isi kalkulator lalu simpan sounding lewat lembar Simpan Data Sounding. */
 async function simpanSounding({ tinggi, suhu, v1, v2, waktu, pjBaru }) {
-  await bukaBacaan(pg);
   for (let i = 0; i < 3; i++) await pg.fill(`[id="f-t.${i}"]`, String(tinggi[i]));
   for (let i = 0; i < 3; i++) await pg.fill(`[id="f-s.${i}"]`, String(suhu[i]));
   await pg.fill('#f-suhuKalibrasi', '40');
@@ -376,7 +371,7 @@ await uji('Mode edit dan data contoh: bilah penanda tetap terlihat saat digulir,
   pastikan(await pg.locator('.resultbar .r-value').evaluate((e) => e.scrollWidth <= e.clientWidth + 1), 'angka hasil terpotong tombol Simpan Perubahan');
   await foto(pg, 'mode-edit');
   await pg.getByRole('button', { name: 'Simpan Perubahan' }).waitFor();
-  await pg.locator('#f-density').fill('0,8');
+  for (const k of ['t.1', 't.2', 's.1']) await pg.locator(`[id="f-${k}"]`).fill(''); // larik t dan s tidak boleh ikut mengubah data tersimpan
   await pg.locator('#btnBatalEdit').click();
   await lembar(pg).getByRole('button', { name: 'Lanjut mengedit' }).click();
   await pg.locator('.mode-bar.edit').waitFor();
@@ -417,33 +412,27 @@ await uji('Laporan Hitung hanya memuat bacaan tinggi dan suhu yang diisi', async
   pastikan(!/rata-rata<|simplo|÷ 1 =/.test(hasil[0].bulat) && hasil[2].bulat.includes('(simplo + duplo + triplo)'), 'rincian pembulatan satu bacaan masih menyebut rata-rata');
 });
 
-await uji('Duplo-triplo dan suhu tengah-bawah opsional: satu bacaan cukup, sisanya dibuka lewat tombol', async () => {
+await uji('Duplo-triplo dan suhu tengah-bawah selalu tampil tetapi boleh kosong', async () => {
   await pg.locator('#tabbar button[data-tab=hitung]').click();
-  await pg.evaluate(async () => { for (const a of ['t', 's']) localStorage.removeItem(`baca-${a}`); await window.__app.go('hitung'); });
   const kol = (k) => pg.locator(`[id="f-${k}"]`);
-  const tampak = async (...k) => (await Promise.all(k.map((x) => kol(x).isVisible()))).join();
-  pastikan(await tampak('t.0', 't.1', 't.2', 's.0', 's.1', 's.2') === 'true,false,false,true,false,false', 'bacaan opsional tidak tersembunyi');
-  pastikan(/tinggi cairan/.test(await pg.locator('#rSub').innerText()), 'kolom pertama tidak ditunjuk');
+  for (const k of ['t.0', 't.1', 't.2', 's.0', 's.1', 's.2']) pastikan(await kol(k).isVisible(), `kolom ${k} tidak tampil`);
   for (const [k, v] of Object.entries({ 't.0': '12345', 's.0': '50', suhuKalibrasi: '40', tinggiMeja: '200', muai: '0,0000348', v1: '3595150', v2: '3598084', density: '0,9046' })) await kol(k).fill(v);
   await pg.locator('#btnSimpan:not([disabled])').waitFor();
   pastikan(await pg.locator('.langkah.selesai[data-l="1"]').count() === 1, 'satu bacaan belum dianggap selesai');
   pastikan(!/simplo|3 kali/i.test(await pg.locator('main .alert').allInnerTexts().then((x) => x.join())), 'satu bacaan masih diperingatkan');
-  await pg.locator('.btn[data-baca=t]').click();
-  pastikan(await tampak('t.1', 't.2', 's.1') === 'true,true,false', 'tombol tidak membuka duplo dan triplo saja');
-  pastikan(await kol('t.1').evaluate((e) => e === document.activeElement), 'duplo tidak langsung bisa diisi');
   await kol('t.1').fill('12349');
   pastikan(/12\.347 mm/.test(await pg.locator('#avgT').innerText()), 'duplo tidak ikut dirata-rata');
-  pastikan(await pg.locator('.link-btn[data-baca=t]').isHidden(), 'duplo yang berisi bisa disembunyikan');
-  await kol('t.1').fill('');
-  await pg.locator('.link-btn[data-baca=t]').click();
-  pastikan(await tampak('t.0', 't.1') === 'true,false', 'duplo kosong tidak bisa disembunyikan lagi');
-  for (const k of ['t.0', 's.0', 'suhuKalibrasi', 'tinggiMeja', 'muai', 'v1', 'v2', 'density']) await kol(k).fill('');
+  // berpindah ke ullage lalu kembali tidak menghapus bacaan
+  await pg.locator('#segUkur [data-v=ullage]').click();
+  pastikan(await kol('t.0').inputValue() === '' && await kol('t.1').inputValue() === '', 'bacaan tinggi terbawa menjadi ullage');
+  await pg.locator('#segUkur [data-v=tinggi]').click();
+  pastikan(await kol('t.0').inputValue() === '12345' && await kol('t.1').inputValue() === '12349', 'bacaan tinggi hilang setelah melihat ullage');
+  for (const k of ['t.0', 't.1', 's.0', 'suhuKalibrasi', 'tinggiMeja', 'muai', 'v1', 'v2', 'density']) await kol(k).fill('');
 });
 
 await uji('Tangki kapal: hitung dengan trim, simpan, tidak ditawarkan di Laporan BA', async () => {
   await pg.locator('#tabbar button[data-tab=hitung]').click();
   await pg.locator('#segObjek [data-o=kapal]').click();
-  await bukaBacaan(pg);
   for (const [k, v] of Object.entries({ 't.0': '2345', 't.1': '2346', 't.2': '2345', 's.0': '29', 's.1': '29', 's.2': '28', koreksiTrim: '12', v1: '215150', v2: '216084', density: '1,025' })) await pg.fill(`[id="f-${k}"]`, v);
   await pg.locator('#btnTanda').click();
   await pg.locator('#btnSimpan:not([disabled])').click();
@@ -1058,7 +1047,6 @@ await uji('Hitung: ullage, air bebas, minyak bumi, dan koreksi trim dari tabel',
   await pg.locator('#segObjek [data-o=darat]').click();
   await pg.locator('.lain-lipat summary').click();
   const isi = { ullageAcuan: '15000', 't.0': '13000', 't.1': '13000', 't.2': '13000', 's.0': '35', 's.1': '35', 's.2': '35', suhuKalibrasi: '28', tinggiMeja: '0', muai: '0,0000348', v1: '100000', v2: '100500', airBebas: '500', density: '0,85', vcf: '0,9835', bsw: '0,5' };
-  await bukaBacaan(pg);
   for (const [k, v] of Object.entries(isi)) await pg.fill(`[id="f-${k}"]`, v);
   await pg.locator('#btnSimpan:not([disabled])').waitFor();
   const rinci = await pg.locator('#detail').innerText();

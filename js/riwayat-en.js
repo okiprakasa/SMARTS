@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.9.1': [
+    "Sounding Calculator: the duplo, triplo, middle and bottom temperature fields are always shown again. One level reading and one temperature are still enough; the rest may be left empty.",
+    "Editing a sounding: changing or clearing readings and then tapping Cancel no longer removes duplo and triplo from the saved data.",
+    "Switching to Ullage and back to Liquid level no longer clears the readings already entered.",
+  ],
   '4.9.0': [
     "Sounding Calculator: the second and third level readings and the middle and bottom temperatures are now optional. Only one level field and one temperature field are shown; the others open with the \"2nd, 3rd\" and \"Mid, bottom\" buttons, and the choice is remembered on the device.",
     "The \"measured fewer than 3 times\" warning is gone. Warnings for readings more than 3 mm or 5 °C apart remain.",

@@ -64,6 +64,7 @@ Service worker & instalasi hanya aktif di HTTPS (atau `localhost`). Tidak ada pr
 isi folder repo ini juga bisa diunggah apa adanya ke hosting statis lain:
 
 - **GitHub Pages**: push folder ini ke repo, Settings → Pages → Source: **GitHub Actions** (job `tayang` di `.github/workflows/uji.yml`).
+- **Firebase Hosting** (`smarts-run.web.app`, alamat baru yang sedang disiapkan): `firebase deploy --only hosting`, lihat OPERASIONAL.md bagian 2.
 - **Netlify / Cloudflare Pages**: drag & drop folder ini.
 - Server kantor: salin ke direktori web yang memakai HTTPS.
 
@@ -294,7 +295,7 @@ js/firebase-config.js konfigurasi Firebase (null = tanpa login)
 firestore.rules       aturan keamanan Firestore
 FIREBASE.md           langkah menyiapkan Firebase
 tests/index.html      uji otomatis perhitungan
-tests/*.mjs           uji modul, dokumen, riwayat, dan alur utama di Chrome (lihat Pengujian); alat rilis.mjs, intip.mjs, ukur.mjs, skor.mjs
+tests/*.mjs           uji modul, dokumen, riwayat, dan alur utama di Chrome (lihat Pengujian); alat rilis.mjs, siapkan-tayang.mjs (berkas untuk Firebase Hosting), intip.mjs, ukur.mjs, skor.mjs
 agen/                 putaran perbaikan: ukuran mutu dan batas, langkah kerja, daftar temuan, skor mutu tiap versi (tidak ikut tayang)
 functions/            Cloud Functions (kode verifikasi email, reset password, Masukan, laporan galat); uji di functions/uji.js
 KEAMANAN.md           model keamanan dan batasannya

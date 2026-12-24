@@ -7,7 +7,8 @@ export const VERSI_SDK = '13.5.1';
 export const CDN = `https://www.gstatic.com/firebasejs/${VERSI_SDK}/`;
 /** Site key reCAPTCHA Enterprise. Memang publik; hanya berlaku di SITUS. */
 const SITE_KEY = '6LebPE0uAAAAANYodrqs32coCDs5AK1cgmem58Pl';
-const SITUS = 'okiprakasa.github.io';
+const SITUS = ['okiprakasa.github.io', 'smarts-run.web.app'];
+const situsResmi = () => SITUS.includes(location.hostname);
 const BATAS_MS = 8000;   // bawaan SDK 60 detik: terlalu lama bila jaringan kantor menahan reCAPTCHA
 const JEDA_MS = 60000;   // setelah gagal, jangan menahan setiap permintaan berikutnya
 
@@ -18,7 +19,7 @@ let gagalPada = -Infinity;
 /** Panggil segera setelah initializeApp, sebelum layanan Firebase lain dipakai. Di luar situs resmi (mis. localhost) dilewati. */
 export async function pasangAppCheck(app) {
   aplikasi = app;
-  if (ac || location.hostname !== SITUS) return;
+  if (ac || !situsResmi()) return;
   try {
     const modul = await import(CDN + 'firebase-app-check.js');
     const provider = new modul.ReCaptchaEnterpriseProvider(SITE_KEY);
@@ -45,7 +46,7 @@ export async function kepalaAppCheck() {
  * segera: jangan menunggu jeda setelah kegagalan terakhir.
  */
 export async function tandaAppCheck({ segera = false } = {}) {
-  if (location.hostname !== SITUS) return 'tidak';
+  if (!situsResmi()) return 'tidak';
   if (segera) gagalPada = -Infinity;
   if (!ac && aplikasi) await pasangAppCheck(aplikasi);
   return (await kepalaAppCheck())['X-Firebase-AppCheck'] ? 'ada' : 'gagal';
@@ -53,7 +54,7 @@ export async function tandaAppCheck({ segera = false } = {}) {
 
 /** Halaman tanpa SDK Firebase lain (lihat.html): nyalakan App Check saja, lalu beri kepalanya. */
 export async function kepalaMandiri() {
-  if (location.hostname !== SITUS) return {};
+  if (!situsResmi()) return {};
   if (!ac) {
     try { await pasangAppCheck((await import(CDN + 'firebase-app.js')).initializeApp(FIREBASE_CONFIG)); } catch { return {}; }
   }

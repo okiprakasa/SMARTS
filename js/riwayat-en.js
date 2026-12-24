@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.9.2': [
+    "SMARTS is being prepared to also open from a new address. The current address keeps working as usual and your data is unchanged.",
+  ],
   '4.9.1': [
     "Sounding Calculator: the duplo, triplo, middle and bottom temperature fields are always shown again. One level reading and one temperature are still enough; the rest may be left empty.",
     "Editing a sounding: changing or clearing readings and then tapping Cancel no longer removes duplo and triplo from the saved data.",

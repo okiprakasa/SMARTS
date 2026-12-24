@@ -26,7 +26,7 @@ Pendaftaran akun dan lupa password butuh paket **Blaze**: lihat [Kode verifikasi
 1. Menu **Security › Authentication** → **Get started**.
 2. Tab **Sign-in method** → **Email/Password** → aktifkan sakelar **Email/Password**
    (biarkan *Email link (passwordless sign-in)* mati) → **Save**.
-3. Tab **Settings** → **Authorized domains** → **Add domain** → ketik `okiprakasa.github.io` → **Add**.
+3. Tab **Settings** → **Authorized domains** → **Add domain** → ketik `okiprakasa.github.io` → **Add**; ulangi untuk `smarts-run.web.app`.
    (`localhost` dan domain `…firebaseapp.com` sudah ada dari awal, biarkan saja.)
 4. (Wajib sejak v2.13.0) Tab **Settings** → **Password policy** → pilih *Require enforcement*, minimal **8** karakter, centang
    **uppercase**, **lowercase**, **numeric**, dan **special character** → **Save**. Tanpa ini syarat password hanya diperiksa
@@ -152,7 +152,7 @@ Akun Umum boleh daftar dan masuk dengan Google; akun Pegawai tetap email dinas d
 ## Opsional (keamanan tambahan)
 
 - **Batasi API key**: Google Cloud Console › APIs & Services › Credentials › kunci "Browser key" →
-  *Application restrictions* › *Websites* → `https://okiprakasa.github.io/*`.
+  *Application restrictions* › *Websites* → `https://okiprakasa.github.io/*` dan `https://smarts-run.web.app/*`.
 - **Email template**: Security › Authentication › tab **Templates** — sesuaikan nama pengirim/teks email verifikasi & reset password.
 
 ## Kode verifikasi email & lupa password (sejak v3.6.0, butuh paket Blaze)

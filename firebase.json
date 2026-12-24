@@ -1,5 +1,18 @@
 {
   "firestore": { "rules": "firestore.rules" },
   "functions": [{ "source": "functions", "codebase": "default", "ignore": ["node_modules", ".git", "uji*.js"] }],
+  "hosting": {
+    "site": "smarts-run",
+    "public": ".tayang",
+    "predeploy": ["node tests/siapkan-tayang.mjs"],
+    "headers": [
+      { "source": "**", "headers": [
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'self'" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ] },
+      { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      { "source": "**/*.@(html|js|css|webmanifest)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+    ]
+  },
   "emulators": { "firestore": { "port": 8085 }, "auth": { "port": 9099 }, "ui": { "enabled": false } }
 }

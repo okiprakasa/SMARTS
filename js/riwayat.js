@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.9.2', tgl: '2026-12-24', poin: [
+    "SMARTS disiapkan agar juga bisa dibuka dari alamat baru. Alamat yang sekarang tetap dipakai seperti biasa dan data tidak berubah.",
+  ] },
   { v: '4.9.1', tgl: '2026-12-24', poin: [
     "Kalkulator Sounding: kolom duplo, triplo, serta suhu tengah dan bawah kembali selalu tampil. Satu bacaan tinggi dan satu suhu tetap sudah cukup, sisanya boleh kosong.",
     "Edit sounding: mengubah atau mengosongkan bacaan lalu menekan Batal tidak lagi menghilangkan duplo dan triplo dari data yang tersimpan.",

@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.8.13': [
+    "Bottom menu on phones: the open menu is now marked with a short blue line above its icon, replacing the blue background that was too tight for its label.",
+  ],
   '4.8.12': [
     "The Draft Survey menu icon is a ship again, and on phones each menu name now appears in small text under its icon.",
   ],

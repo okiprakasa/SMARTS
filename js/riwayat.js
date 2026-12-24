@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.8.13', tgl: '2026-12-24', poin: [
+    "Menu bawah di HP: menu yang sedang dibuka kini ditandai garis biru pendek di atas ikonnya, menggantikan latar biru yang terlalu sempit untuk tulisannya.",
+  ] },
   { v: '4.8.12', tgl: '2026-12-24', poin: [
     "Ikon menu Draft Survey kembali berbentuk kapal, dan di HP nama menu kini tertulis kecil di bawah setiap ikon.",
   ] },

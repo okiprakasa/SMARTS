@@ -1,10 +1,12 @@
 # Menyiapkan Login & Database (Firebase)
 
+> Situs resmi sudah terpasang. Panduan ini dipakai untuk memasang ulang di project baru atau memeriksa pengaturannya.
+
 Sebelum langkah ini selesai, aplikasi berjalan **tanpa login** (data hanya di HP). Setelah konfigurasi
 diisi, setiap pengguna wajib masuk dan datanya tersinkron di semua perangkat — tetap bisa dipakai offline.
 
-Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian kantor
-(kuota harian Firestore: 50.000 baca, 20.000 tulis, penyimpanan 1 GiB).
+Butuh akun Google. Langkah 1–4 memakai paket gratis (Spark; kuota harian Firestore: 50.000 baca, 20.000 tulis, penyimpanan 1 GiB).
+Pendaftaran akun dan lupa password butuh paket **Blaze**: lihat [Kode verifikasi email & lupa password](#kode-verifikasi-email--lupa-password-sejak-v360-butuh-paket-blaze).
 
 > Menu Firebase Console sekarang dikelompokkan per kategori di sisi kiri: **Project Overview**, **Settings**,
 > lalu *Product categories*: **Databases & Storage**, **Security**, **AI services**, **Hosting & Serverless**,
@@ -17,7 +19,7 @@ Waktu: ±15 menit. Butuh akun Google. Paket gratis (Spark) cukup untuk pemakaian
 1. Buka <https://console.firebase.google.com> → **Create a project** / **Get started with a Firebase project**.
 2. Nama, mis. `sounding-calculator` → setujui ketentuan → **Continue**.
 3. Gemini dan Google Analytics boleh dimatikan → **Create project** → tunggu selesai → **Continue**.
-4. Pastikan paket di kiri bawah menu tertulis **Spark — No-cost ($0/month)**. Tidak perlu *Upgrade*.
+4. Pastikan paket di kiri bawah menu tertulis **Spark — No-cost ($0/month)**. *Upgrade* ke Blaze dilakukan nanti, di bagian kode verifikasi.
 
 ## 2. Aktifkan login Email/Password
 
@@ -114,7 +116,7 @@ Akun Umum boleh daftar dan masuk dengan Google; akun Pegawai tetap email dinas d
 - Nomor awal suatu seri diambil dari nomor terakhir yang pernah dipakai petugas pertama di perangkatnya.
   Untuk mengoreksi nomor awal, ubah `n` di Console (hanya admin).
 - Tanpa aturan `firestore.rules` versi terbaru, nomor BA tidak bisa terbit (laporan tetap tersimpan tanpa nomor).
-- **Setiap kali `firestore.rules` berubah, salin ulang seluruh isinya ke Console › Rules lalu Publish.**
+- **Setiap kali `firestore.rules` berubah**, pasang lagi dengan `firebase deploy --only firestore:rules` (atau salin seluruh isinya ke Console › Rules lalu **Publish**).
 
 ## Keamanan akun (sejak v2.13.0)
 

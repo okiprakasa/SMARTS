@@ -1,7 +1,7 @@
 // Menjalankan semua uji bersamaan dan hanya menampilkan yang gagal beserta ringkasannya; keluaran lengkap disimpan ke berkas.
-//   node tests/uji.mjs                    modul, riwayat, dan e2e (wajib sebelum rilis)
-//   node tests/uji.mjs --cepat            modul dan riwayat saja (beberapa detik, tanpa browser)
-//   node tests/uji.mjs --hanya "Login"    uji e2e yang berdiri sendiri, ditambah modul dan riwayat
+//   node tests/uji.mjs                    modul, dokumen, riwayat, dan e2e (wajib sebelum rilis)
+//   node tests/uji.mjs --cepat            modul, dokumen, dan riwayat saja (beberapa detik, tanpa browser)
+//   node tests/uji.mjs --hanya "Login"    uji e2e yang berdiri sendiri, ditambah modul, dokumen, dan riwayat
 //   node tests/uji.mjs --server           ditambah aturan Firestore dan sinkronisasi di emulator (butuh Java 21)
 // SIMPAN_LAYAR=folder tetap berlaku seperti pada e2e.mjs.
 import { spawn } from 'node:child_process';
@@ -75,7 +75,7 @@ async function ujiServer(browser) {
   }
 }
 
-const tugas = [jalan('modul', node('cek-modul.mjs')), jalan('riwayat', node('cek-riwayat.mjs'))];
+const tugas = [jalan('modul', node('cek-modul.mjs')), jalan('panduan', node('cek-panduan.mjs')), jalan('riwayat', node('cek-riwayat.mjs'))];
 if (!cepat) for (const b of ['awal', 'utama']) tugas.push(jalan(`e2e-${b}`, node('e2e.mjs'), { BAGIAN: b, HANYA: hanya }));
 if (denganServer) tugas.push(ujiServer([...tugas]));
 await Promise.all(tugas);

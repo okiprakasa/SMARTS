@@ -22,6 +22,11 @@ Jangan membuka `.claude/launch.json` untuk mencari cara uji; pakai perintah di b
 - Cloud Functions (`functions/`) dan `firestore.rules` tidak ikut tayang lewat push; perlu deploy Firebase sendiri. Sebutkan ke pengguna bila diubah.
 - Jebakan lain: README.md bagian "Aturan yang mudah terlewat".
 
+## Nama
+
+- Nama aplikasi, repo, dan alamat web selalu `SMARTS` (kapital semua), walau folder di komputer pemilik bernama `Smarts`.
+- Jangan diganti: `sounding-calculator` (nama database di perangkat), `sounding-calculator-pwa` (id proyek Firebase dan penanda berkas cadangan), alamat email, `smarts-*` pada nama paket, ikon, dan skill. Mengganti dua yang pertama membuat data pengguna tidak terbaca.
+
 ## Putaran perbaikan
 
 Ukuran mutu dan batasnya di `agen/MUTU.md`, langkahnya di `agen/PUTARAN.md`, daftar temuan di `agen/TEMUAN.md`. Angka mutu: `node tests/ukur.mjs`.
@@ -33,4 +38,4 @@ Ukuran mutu dan batasnya di `agen/MUTU.md`, langkahnya di `agen/PUTARAN.md`, daf
 - Uji server: `node tests/uji.mjs --server` (butuh Java 21; port kosong dipilih sendiri, jadi jangan matikan proses orang lain).
 - Rilis: begitu perubahan selesai, jalankan skill `/rilis-smarts` sendiri; pengguna tidak perlu mengetiknya. Pengguna bilang jangan dirilis dulu: berhenti sebelum commit. Versi dan ketiga riwayat diisi `node tests/rilis.mjs`, bukan dengan tangan.
 - Setelah lolos uji, commit `vX.Y.Z: ringkasan` dan push ke `main` tanpa bertanya. **Kecuali putaran perbaikan** (`/perbaiki-smarts` atau tugas terjadwal): hanya lewat branch `perbaikan/…` dan PR, digabungkan setelah pemilik menyetujui PR itu di percakapan. `.claude/` dan `tests/package-lock.json` tidak ikut, kecuali `.claude/skills/*/SKILL.md`.
-- Bila letak fitur berubah, perbarui tabel di README.md supaya sesi berikutnya tidak perlu mencari lagi.
+- Bila letak fitur berubah, perbarui tabel di README.md supaya sesi berikutnya tidak perlu mencari lagi. `tests/cek-panduan.mjs` (ikut di `uji.mjs`) menolak letak yang salah, berkas kode yang belum tercantum, dan baris tabel di atas 600 huruf; pecah menurut topiknya.

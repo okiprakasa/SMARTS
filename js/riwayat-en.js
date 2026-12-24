@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.8.9': [
+    "Draft Survey menu: the icon is now an anchor, so it is simpler and matches the other menu icons. The menu's position and contents have not changed.",
+  ],
   '4.8.8': [
     "Sounding and Draft Survey calculators: the “cannot be negative” messages now say how to fix the entry, for example removing the minus sign or copying the number from the calibration table again. The calculation itself has not changed.",
   ],

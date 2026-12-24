@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.8.9', tgl: '2026-12-24', poin: [
+    "Menu Draft Survey: ikonnya diganti menjadi jangkar supaya lebih sederhana dan serasi dengan ikon menu lain. Letak dan isi menunya tidak berubah.",
+  ] },
   { v: '4.8.8', tgl: '2026-12-24', poin: [
     "Kalkulator Sounding dan Draft Survey: pesan “tidak boleh negatif” sekarang menyebut cara memperbaikinya, misalnya menghapus tanda minus atau menyalin lagi angkanya dari tabel kalibrasi. Cara menghitungnya tidak berubah.",
   ] },

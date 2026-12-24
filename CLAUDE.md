@@ -31,10 +31,32 @@ Jangan membuka `.claude/launch.json` untuk mencari cara uji; pakai perintah di b
 
 Ukuran mutu dan batasnya di `agen/MUTU.md`, langkahnya di `agen/PUTARAN.md`, daftar temuan di `agen/TEMUAN.md`. Angka mutu: `node tests/ukur.mjs`.
 
+## Wajib ditinjau
+
+Sebelum `/rilis-smarts`, panggil agen `peninjau` satu kali bila salah satu ini berubah:
+
+- `js/calc.js`, `js/tabel.js`, `js/pembulatan.js`, `js/draft.js`, `js/db.js`, `js/sync.js`;
+- `js/fitur-simpan.js`, `js/fitur-trim.js`, serta `round` dan `parseNum` di `js/util.js`;
+- `js/app.js`, hanya bagian isian dan data (`newCalc`, `calcInput`, `ambilForm`, `loadAll`, batal edit, ganti tangki atau pilihan);
+- `sw.js`, bila yang berubah lebih dari `VERSION` dan `ASSETS`.
+
+Urutan periksa: hasil hitung salah, isian lama terbawa, data hilang, gagal saat luring.
+
+- Beri agen perintah `git diff` khusus berkas itu dan maksud perubahannya dalam 1–2 kalimat. Jangan menempelkan isi diff atau meminta seluruh repo dibaca.
+- Pastikan sendiri temuannya sebelum memperbaiki. Tinjau ulang hanya bila perbaikannya mengubah hitungan atau penyimpanan, dengan mengirim pesan ke agen yang sama, bukan memanggil agen baru.
+- Tidak perlu ditinjau: komentar, teks layar, riwayat, dan nomor versi.
+- Agen yang sama dipakai di langkah 5 `agen/PUTARAN.md`. Agennya tidak ada (sesi cloud): `/code-review medium`.
+
+## Tampilan
+
+- Memotret: `node tests/intip.mjs hitung "setelan>Info" --lebar=360,1366 --tema=terang,gelap`; tambah `--bahasa=id,en,zh` bila teksnya berubah, atau `--teks` bila cukup tulisannya. Potret hanya layar yang berubah, dan jangan menulis skrip browser baru. Ukuran dan batasnya di `agen/MUTU.md`.
+- Perubahan kecil: kerjakan dan potret sendiri, tanpa agen. Perbaikan berkala: `/perbaiki-smarts tampilan`.
+- Agen `penata-tampilan` hanya untuk merombak satu layar atas permintaan pengguna (sebutkan cara kerja `rombak`). Pilihan yang disetujui dilanjutkan ke agen yang sama.
+- Soal selera (ikon, warna, letak menu): tunjukkan 2 pilihan gambar dan tunggu jawaban sebelum merilis. Ini pengecualian dari "push tanpa bertanya". Pengguna sudah menyebut pilihannya dengan jelas: langsung kerjakan.
+
 ## Uji dan rilis
 
 - Uji semua: `node tests/uji.mjs` (berjalan bersamaan, hanya menampilkan yang gagal). Selagi mengerjakan: `--cepat` tanpa browser, atau `--hanya "Login"` untuk satu uji yang berdiri sendiri.
-- Melihat layar: `node tests/intip.mjs hitung "setelan>Info" --lebar=360,1366 --tema=terang,gelap --bahasa=id,en,zh`; `--teks` bila cukup tulisannya. Jangan menulis skrip browser baru untuk ini.
 - Uji server: `node tests/uji.mjs --server` (butuh Java 21; port kosong dipilih sendiri, jadi jangan matikan proses orang lain).
 - Rilis: begitu perubahan selesai, jalankan skill `/rilis-smarts` sendiri; pengguna tidak perlu mengetiknya. Pengguna bilang jangan dirilis dulu: berhenti sebelum commit. Versi dan ketiga riwayat diisi `node tests/rilis.mjs`, bukan dengan tangan.
 - Setelah lolos uji, commit `vX.Y.Z: ringkasan` dan push ke `main` tanpa bertanya. **Kecuali putaran perbaikan** (`/perbaiki-smarts` atau tugas terjadwal): hanya lewat branch `perbaikan/…` dan PR, digabungkan setelah pemilik menyetujui PR itu di percakapan. `.claude/` dan `tests/package-lock.json` tidak ikut, kecuali `.claude/skills/*/SKILL.md`.

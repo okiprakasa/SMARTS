@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.8.11': [
+    "Bottom menu on phones and side menu on laptops: all five icons now have the same height, so they line up. The menu's position and contents have not changed.",
+  ],
   '4.8.10': [
     "Reports and Master Data on phones: the New Sounding, Create BA Report, and Add buttons no longer cover the tank name and KGM. The button is now a full row above the bottom menu; it hides when you scroll down the list and comes back when you scroll up.",
   ],

@@ -38,8 +38,8 @@ Status: `periksa` (belum pasti masalah), `contoh dulu` (gambar rancangannya perl
 | T28 | tampilan | Di HP, baris yang bisa diketuk pada gambar tangki (bacaan, tinggi meja, V1, V2) hanya setinggi 25 px. "Rincian Perhitungan" dan "Rincian Pembulatan" juga dilaporkan `ukur.mjs`, tetapi area ketuknya sebenarnya 55 px (seluruh kepala kartu). | 3 − 1 − 1 = 1 | selesai |
 | T29 | tampilan | Panduan di laptop: Asisten mengambang mulai dari kotak cari, kosong di atas dan bawahnya, dan tombol topiknya terpotong (dari pemilik). | 3 − 1 − 1 = 1 | selesai |
 | T30 | tampilan | Setelan › Akun di laptop: kolom kiri 692 px, kanan 392 px (dari pemilik). | 3 − 1 − 1 = 1 | selesai |
-| T31 | bahasa | Hapus di Data Master hanya bertanya "Hapus tangki ini?" tanpa menyebut data mana dan akibatnya (tabel kalibrasi atau hidrostatik ikut hilang, tangki kehilangan nama perusahaannya). "Hapus semua" di Tabel Kalibrasi juga tidak menyebut akibatnya. Pesan "Perusahaan masih dipakai…" tidak menyebut cara mengatasinya. | 4 − 1 − 1 = 2 | PR |
-| T32 | bahasa | Menu "Laporan" berjudul "Data & Laporan", padahal Panduan, Asisten, dan menunya menyebut "Laporan". | 3 − 1 − 1 = 1 | PR |
+| T31 | bahasa | Hapus di Data Master hanya bertanya "Hapus tangki ini?" tanpa menyebut data mana dan akibatnya (tabel kalibrasi atau hidrostatik ikut hilang, tangki kehilangan nama perusahaannya). "Hapus semua" di Tabel Kalibrasi juga tidak menyebut akibatnya. Pesan "Perusahaan masih dipakai…" tidak menyebut cara mengatasinya. | 4 − 1 − 1 = 2 | selesai |
+| T32 | bahasa | Menu "Laporan" berjudul "Data & Laporan", padahal Panduan, Asisten, dan menunya menyebut "Laporan". | 3 − 1 − 1 = 1 | selesai |
 | T33 | bahasa | 13 dari 42 pesan salah isi hanya "… tidak boleh negatif" tanpa cara memperbaiki. Teksnya ada di `calc.js` dan `draft.js`, wilayah rumus, jadi perlu izin walau hanya kalimatnya yang berubah. | 3 − 1 − 1 = 1 | perlu izin |
 
 ## Ditolak

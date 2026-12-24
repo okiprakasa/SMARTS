@@ -1,6 +1,6 @@
 # Menyiapkan Login & Database (Firebase)
 
-> Situs resmi sudah terpasang. Panduan ini dipakai untuk memasang ulang di project baru atau memeriksa pengaturannya.
+> Situs utama sudah terpasang. Panduan ini dipakai untuk memasang ulang di project baru atau memeriksa pengaturannya.
 
 Sebelum langkah ini selesai, aplikasi berjalan **tanpa login** (data hanya di HP). Setelah konfigurasi
 diisi, setiap pengguna wajib masuk dan datanya tersinkron di semua perangkat — tetap bisa dipakai offline.

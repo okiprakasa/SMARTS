@@ -1,28 +1,66 @@
-# SMARTS — Survey & Measurement App for Reports, Tanks & Ships (PWA)
+<p align="center"><img src="icons/smarts-s-192.png" width="96" alt="Logo SMARTS"></p>
+<h1 align="center">SMARTS</h1>
+<p align="center"><b>Survey &amp; Measurement App for Reports, Tanks &amp; Ships</b><br>
+Hitung barang curah dari sounding tangki dan draft survey kapal, langsung jadi laporan.</p>
+<p align="center"><a href="https://okiprakasa.github.io/SMARTS/"><b>Buka SMARTS</b></a> · <a href="#mulai-memakai">Mulai memakai</a> · <a href="#untuk-pengembang">Untuk pengembang</a></p>
 
-**SMARTS – Survey & Measurement App for Reports, Tanks & Ships**, dikembangkan oleh Oki Matra Prakasa.
-Alamat: <https://okiprakasa.github.io/SMARTS/>
-Menghitung barang curah dalam tangki timbun dan langsung menghasilkan:
+| Sounding | Draft survey | Laporan | Panduan |
+|:---:|:---:|:---:|:---:|
+| <img src=".github/layar/sounding.png" width="200" alt="Kalkulator Sounding dengan data contoh dan hasilnya dalam KGM"> | <img src=".github/layar/draft-survey.png" width="200" alt="Kalkulator Draft Survey dengan isian data kapal"> | <img src=".github/layar/laporan.png" width="200" alt="Daftar hasil sounding dan contoh laporan jadi"> | <img src=".github/layar/panduan.png" width="200" alt="Panduan dengan video tutorial"> |
 
-- **Laporan Hitung Barang Curah** (per sounding, dengan QR verifikasi keaslian: tautan `lihat.html?v=KODE`
-  yang dicek ke server dan bisa dibuka siapa saja tanpa akun; lihat FIREBASE.md)
-- **BA Pemeriksaan Fisik sebelum Pengajuan PEB dalam Bentuk Curah** (+ lembar lanjutan untuk >1 tangki),
-  format PER-11/BC/2023 Lampiran II huruf D
-- **BA Pengambilan Contoh Barang**, format PER-24/BC/2024 Lampiran angka 3.7
+> **Bukan aplikasi resmi.** SMARTS adalah alat bantu yang dikembangkan secara pribadi oleh Oki Matra Prakasa, bukan aplikasi resmi
+> Direktorat Jenderal Bea dan Cukai (DJBC). Periksa kembali data, hasil hitung, dan isi dokumen sebelum ditandatangani.
 
-Panduan memuat **Asisten SMARTS**: tanya-jawab berbasis kata kunci (js/asisten.js) yang bekerja offline,
-tanpa layanan AI. Tambah/ubah jawaban di larik `KB` pada berkas itu. Di sebelahnya ada **Istilah** (pop-up bertingkat, isinya di js/isi-istilah.js) dan **Latihan** (js/latihan.js; soal pengetahuan di js/soal.js, semua soal draft survey di js/soal-draft.js, hitungan dibuat acak; Paket lengkap di js/paket.js dan js/paket-soal.js).
+## Yang bisa dikerjakan
 
-Berjalan offline setelah dibuka sekali dan masuk akun; bisa dipasang di Android & iPhone.
-Data tersimpan di perangkat (IndexedDB) dan disinkronkan ke Firebase begitu ada internet. **Setelan → Cadangkan** membuat salinan tambahan.
+- **Sounding tangki darat dan kapal**: tinggi cairan atau ullage, interpolasi atau fraksi, koreksi suhu, trim dan heel, sampai volume dan massa.
+- **Draft survey** muatan curah padat: dua survei kapal yang sama menjadi satu laporan.
+- **Dokumen PDF siap cetak**:
+  - Laporan Hitung Barang Curah dan Laporan Draft Survey;
+  - BA Pemeriksaan Fisik sebelum Pengajuan PEB dalam Bentuk Curah (mengacu PER-11/BC/2023 Lampiran II huruf D);
+  - BA Pengambilan Contoh Barang (mengacu PER-24/BC/2024 Lampiran angka 3.7).
+- **QR verifikasi** di dokumen: siapa pun bisa memindainya untuk mengecek keaslian, tanpa akun.
+- **Tetap jalan tanpa sinyal** setelah dibuka sekali dan masuk akun; data disinkronkan begitu ada internet.
+- **Belajar di tempat**: panduan, video, kamus istilah, latihan soal, dan Asisten SMARTS (tanya-jawab offline, tanpa layanan AI).
+- **Rekap bulanan dan ekspor Excel.** Tampilan tersedia dalam bahasa Indonesia, Inggris, dan Mandarin; dokumen PDF berbahasa Indonesia.
 
-Bahasa tampilan (Indonesia, English, 中文) dipilih di halaman login atau **Setelan → Tampilan**; dokumen PDF tetap berbahasa Indonesia.
-Ada dua jenis akun: **Pegawai** (email @kemenkeu.go.id, semua fitur) dan **Umum** (email lain, tanpa NIP; hanya Kalkulator, Panduan, dan Latihan; bisa juga masuk dengan Google). Verifikasi dan lupa password memakai kode 6 angka dari email (lihat FIREBASE.md). PIN bisa digantikan **sidik jari / Face ID** per perangkat (Setelan → PIN).
-**Setelan → Info → Periksa Pembaruan** memeriksa dan memasang versi terbaru aplikasi, beserta nomor versi barunya.
+## Mulai memakai
+
+1. Buka <https://okiprakasa.github.io/SMARTS/> di HP atau laptop.
+2. Daftar, lalu masukkan kode 6 angka yang dikirim ke email.
+3. Pasang supaya terbuka seperti aplikasi biasa:
+   - **Android (Chrome)**: menu ⋮ → *Instal aplikasi*, atau tombol **Pasang** di menu Setelan.
+   - **iPhone/iPad (Safari)**: tombol *Bagikan* → *Tambah ke Layar Utama*.
+4. Belum pernah menghitung? Ketuk **Contoh** di kalkulator, atau tonton video di menu **Panduan**.
+
+| Jenis akun | Email | Yang bisa dipakai |
+|---|---|---|
+| **Pegawai** | @kemenkeu.go.id | Semua fitur, termasuk menyimpan, membuat laporan, dan QR |
+| **Umum** | email lain, atau masuk dengan Google | Kalkulator, Panduan, Latihan, dan Setelan |
+
+**Data Anda** tersimpan di perangkat dan di akun Anda sendiri; pengguna lain tidak bisa membukanya. Salinan tambahan: **Setelan → Cadangkan**.
+Versi baru dipasang lewat **Setelan → Info → Periksa Pembaruan**. Baca juga [Kebijakan Privasi dan cara hapus akun](https://okiprakasa.github.io/SMARTS/privasi.html).
+Saran atau kesalahan: menu **Setelan → Info → Masukan & Lapor Bug**.
+
+Hak cipta SMARTS ada pada pengembang.
+
+---
+
+# Untuk pengembang
+
+PWA dengan modul ES biasa, tanpa proses build dan tanpa pustaka luar selain Firebase. Dokumen lain:
+
+| Dokumen | Isi |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | Aturan kerja untuk sesi Claude Code |
+| [FIREBASE.md](FIREBASE.md) | Memasang login, database, dan Cloud Functions |
+| [KEAMANAN.md](KEAMANAN.md) | Model keamanan dan batasannya |
+| [OPERASIONAL.md](OPERASIONAL.md) | Pencadangan server, kembali ke versi lama, pemantauan galat |
+| [agen/](agen/) | Ukuran mutu, langkah putaran perbaikan, temuan, dan skor tiap versi |
 
 ## Hosting (wajib HTTPS)
 
-Service worker & instalasi hanya aktif di HTTPS (atau `localhost`). Tidak ada proses build. Situs resminya memakai GitHub Pages;
+Service worker & instalasi hanya aktif di HTTPS (atau `localhost`). Tidak ada proses build. Situs utamanya memakai GitHub Pages;
 isi folder repo ini juga bisa diunggah apa adanya ke hosting statis lain:
 
 - **GitHub Pages**: push folder ini ke repo, Settings → Pages → Source: **GitHub Actions** (job `tayang` di `.github/workflows/uji.yml`).
@@ -39,17 +77,9 @@ lalu buka http://localhost:8080.
 
 ## Login & sinkronisasi
 
-Situs resmi mewajibkan login dan menyinkronkan data antarperangkat lewat Firebase (Authentication + Cloud Firestore).
+Situs utama mewajibkan login dan menyinkronkan data antarperangkat lewat Firebase (Authentication + Cloud Firestore).
 Konfigurasinya di `js/firebase-config.js`, aturan keamanan database di [firestore.rules](firestore.rules), langkah pemasangan di
 [FIREBASE.md](FIREBASE.md). Bila konfigurasinya `null`, aplikasi berjalan tanpa login dan data hanya ada di perangkat.
-
-## Memasang di HP
-
-- **Android (Chrome)**: buka alamat aplikasi → menu ⋮ → *Instal aplikasi* / *Tambahkan ke layar utama*
-  (atau tombol **Pasang** di menu Setelan).
-- **iPhone/iPad (Safari)**: buka alamat aplikasi → tombol *Bagikan* → *Tambah ke Layar Utama*.
-
-Setelah dipasang, aplikasi terbuka layar penuh dan tetap bisa dipakai tanpa sinyal.
 
 ## Memperbarui aplikasi
 

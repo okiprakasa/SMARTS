@@ -253,8 +253,8 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div class="pd-box"><b>Fraksi</b><p>Tabel punya lampiran volume per mm (tabel fraksi). Volume = baris cm + nilai fraksi sisa mm:</p>
         <code>V = V(cm) + V fraksi(mm)</code></div>
     </div>
-    <h4 class="pd-sub">Membaca tabel, metode interpolasi</h4>${htmlTabelKalibrasi('interpolasi')}
-    <h4 class="pd-sub">Membaca tabel, metode fraksi</h4>${htmlTabelKalibrasi('fraksi')}`),
+    <h4 class="pd-sub">Membaca tabel, metode interpolasi</h4>${htmlTabelKalibrasi('interpolasi', true)}
+    <h4 class="pd-sub">Membaca tabel, metode fraksi</h4>${htmlTabelKalibrasi('fraksi', true)}`),
 
   contoh: sec('contoh', 'Rumus &amp; contoh perhitungan sounding', `
     <p class="small muted">Rumus draft survey ada di topik <b>Draft survey di kapal</b>.</p>

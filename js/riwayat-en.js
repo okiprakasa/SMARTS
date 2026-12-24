@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.9.3': [
+    "Sounding: the calibration table example now makes clear that you only enter the volumes from the tank table; the rest is calculated automatically. The full formula is still in the Guide.",
+  ],
   '4.9.2': [
     "SMARTS is being prepared to also open from a new address. The current address keeps working as usual and your data is unchanged.",
   ],

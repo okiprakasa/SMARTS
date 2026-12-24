@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.9.3', tgl: '2026-12-24', poin: [
+    "Sounding: contoh membaca tabel kalibrasi kini menegaskan bahwa Anda cukup mengisi volume dari tabel tangki, sisanya dihitung otomatis. Rumus lengkapnya tetap ada di Panduan.",
+  ] },
   { v: '4.9.2', tgl: '2026-12-24', poin: [
     "SMARTS disiapkan agar juga bisa dibuka dari alamat baru. Alamat yang sekarang tetap dipakai seperti biasa dan data tidak berubah.",
   ] },

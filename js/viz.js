@@ -132,20 +132,23 @@ export const ketTangki = (d) => `<small>${isNum(d.terkoreksi) && d.terkoreksi > 
 export const nomorIsian = (n) => `<i class="il-no" data-tetap>${n}</i>`;
 /**
  * Contoh tabel dengan angka tetap (tinggi terkoreksi 12,546 m, sama dengan contoh perhitungan di Panduan).
+ * Di Kalkulator rumusnya tidak ditampilkan supaya petugas tidak mengira harus menghitung sendiri.
  * @param {string} metode 'interpolasi' | 'fraksi'
+ * @param {boolean} rumus tampilkan juga hitungannya (Panduan)
  */
-export function htmlTabelKalibrasi(metode) {
+export function htmlTabelKalibrasi(metode, rumus = false) {
   const fraksi = metode === 'fraksi'; const no = nomorIsian;
   const br = (kiri, kanan, n) => `<tr${n ? ' class="baca"' : ''}><td>${kiri}</td><td${n ? ' class="ambil"' : ''}>${kanan}${n ? no(n) : ''}</td></tr>`;
   const titik = '<tr class="lewat"><td>⋮</td><td></td></tr>';
   const tabel = (judul, k1, s1, baris) => `<table class="il-tabel"><caption>${judul}</caption><thead><tr><th><span>${k1}</span><small data-tetap>${s1}</small></th><th><span>Volume</span><small data-tetap>L</small></th></tr></thead><tbody data-tetap>${titik}${baris}${titik}</tbody></table>`;
   const cm = tabel('Tabel kalibrasi', 'Tinggi', 'm', br('12,53', '3.592.216') + br('12,54', '3.595.150', 1) + br('12,55', '3.598.084', fraksi ? 0 : 2) + br('12,56', '3.601.018'));
   const mm = fraksi ? tabel('Tabel fraksi', 'Sisa', 'mm', br('5', '1.467') + br('6', '1.760', 2) + br('7', '2.054') + br('8', '2.347')) : '';
+  const hitung = rumus ? `<span class="il-hitung"><span>Yang dihitung SMARTS:</span> <b data-tetap>${fraksi ? '3.595.150 + 1.760 = 3.596.910 L' : '3.595.150 + 6/10 × (3.598.084 − 3.595.150) = 3.596.910,4 L'}</b></span>` : '';
   return `<figure class="il il-kal"><figcaption class="il-atas">Contoh bila tinggi terkoreksi 12,546 m</figcaption>
     <div class="il-pecah" aria-hidden="true"><b data-tetap>12,54<em>6</em> m</b><i>→</i><span><small>baris cm</small><b data-tetap>12,54 m</b></span><i>+</i><span class="sisa"><small>sisa mm</small><b data-tetap>6 mm</b></span></div>
     <div class="il-dua${fraksi ? '' : ' satu'}">${cm}${mm}</div>
-    <figcaption>${fraksi ? `<span>${no(1)} Volume di baris 12,54 m, ditambah ${no(2)} volume 6 mm dari tabel fraksi.</span><span class="il-hitung" data-tetap><b>3.595.150 + 1.760 = 3.596.910 L</b></span>`
-    : `<span>${no(1)} V1 = baris 12,54 m. ${no(2)} V2 = baris tepat di bawahnya, 12,55 m.</span> <span>Sisa 6 mm dihitung di antara keduanya.</span><span class="il-hitung" data-tetap><b>3.595.150 + 6/10 × (3.598.084 − 3.595.150) = 3.596.910,4 L</b></span>`}</figcaption></figure>`;
+    <figcaption>${fraksi ? `<span>${no(1)} Volume di baris 12,54 m. ${no(2)} Volume 6 mm dari tabel fraksi.</span><span class="il-hitung"><b>Anda cukup mengisi kedua volume itu dari tabel tangki Anda. SMARTS menjumlahkannya otomatis.</b></span>`
+    : `<span>${no(1)} V1 = baris 12,54 m. ${no(2)} V2 = baris tepat di bawahnya, 12,55 m.</span><span class="il-hitung"><b>Anda cukup mengisi V1 dan V2 dari tabel tangki Anda. Sisa mm dihitung otomatis oleh SMARTS.</b></span>`}${hitung}</figcaption></figure>`;
 }
 
 /**
@@ -173,7 +176,7 @@ export function panelTabel(d) {
        <div class="vz-plus">+</div>
        <button type="button" class="vz-trow" data-go="vFraksi" ${tb.sisaMm === 0 ? 'disabled' : ''}><span>Tabel fraksi · <b>${fmtRaw(tb.sisaMm)} mm</b></span><span>${tb.sisaMm === 0 ? '0 L' : vol(d.vf)}</span></button>`
     : `<button type="button" class="vz-trow" data-go="v1"><span>V1 · <b>${fmt(tb.cmM, 2)} m</b></span><span>${vol(d.v1)}</span></button>
-       <div class="vz-here" style="--pos:${Math.max(6, Math.min(94, tb.sisaMm * 10))}%"><span>▶ ${fmt(d.terkoreksi / 1000, 3)} m</span><small>${tb.sisaMm === 0 ? 'tepat di baris V1' : `${fmtRaw(tb.sisaMm)} mm di atas V1 → ${fmtRaw(tb.sisaMm / 10)} × (V2 − V1)`}</small></div>
+       <div class="vz-here" style="--pos:${Math.max(6, Math.min(94, tb.sisaMm * 10))}%"><span>▶ ${fmt(d.terkoreksi / 1000, 3)} m</span><small>${tb.sisaMm === 0 ? 'tepat di baris V1' : `${fmtRaw(tb.sisaMm)} mm di atas V1, dihitung otomatis`}</small></div>
        <button type="button" class="vz-trow" data-go="v2"><span>V2 · <b>${fmt(tb.nextCmM, 2)} m</b></span><span>${vol(d.v2)}</span></button>`;
   return `${eq}
     <div class="vz-tab"><div class="vz-tab-h">Baca di tabel kalibrasi</div>${rows}</div>`;

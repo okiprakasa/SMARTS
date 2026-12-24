@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.10.1', tgl: '2026-12-24', poin: [
+    "Sounding dan Panduan: contoh tabel metode fraksi kini pas di layar HP, tidak lagi keluar dari kotaknya.",
+  ] },
   { v: '4.10.0', tgl: '2026-12-24', poin: [
     "QR pada laporan dan BA yang baru dicetak memakai alamat tetap, sehingga tetap bisa dibuka walau alamat SMARTS berganti.",
     "Bila alamat SMARTS berganti, aplikasi memberi tahu dan memandu mengamankan data sebelum pindah.",

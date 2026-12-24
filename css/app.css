@@ -396,6 +396,11 @@ a { color: var(--primary); }
 .il-kal { margin: 0; padding: 10px; border-radius: 12px; background: var(--card); }
 .il-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .il-dua.satu { grid-template-columns: minmax(0, 1fr); }
+/* dua tabel berdampingan; yang kedua turun ke bawah bila layar tidak cukup lebar */
+.il-kal .il-dua:not(.satu) { display: flex; flex-wrap: wrap; gap: 8px; }
+.il-kal .il-dua:not(.satu) .il-tabel { flex: 1 1 auto; width: auto; font-size: 13px; }
+.il-kal .il-dua:not(.satu) .il-tabel :is(th, td) { padding-inline: 2px; }
+.il-kal .il-dua:not(.satu) td .il-no { margin-left: 3px; }
 .il-pecah { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-bottom: 8px; font-size: 15px; font-variant-numeric: tabular-nums; }
 .il-pecah em { font-style: normal; color: var(--warn); }
 .il-pecah i { font-style: normal; color: var(--muted); }

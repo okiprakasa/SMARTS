@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.10.1': [
+    "Sounding and Guide: the fraction method table example now fits phone screens and no longer spills out of its box.",
+  ],
   '4.10.0': [
     "QR codes on newly printed reports and official records use a permanent address, so they still open even if the SMARTS address changes.",
     "If the SMARTS address changes, the app tells you and guides you to secure your data before moving.",

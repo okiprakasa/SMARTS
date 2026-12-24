@@ -1738,7 +1738,7 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 :root:not(.min-1024) {
   & .tabbar button[data-tab] { gap: 3px; }
   & .tabbar button svg { width: 25px; height: 25px; padding: 0; }
-  & .tabbar::before { top: 0; height: 3px; background: var(--primary); clip-path: inset(0 calc(50% - 16px) round 0 0 3px 3px); } /* menu aktif: garis pendek di tepi atas, tanpa latar */
+  & .tabbar::before { top: 0; height: 3px; background: var(--accent); clip-path: inset(0 calc(50% - 16px) round 0 0 3px 3px); } /* menu aktif: garis kuning pendek di tepi atas, tanpa latar */
   & .nav-teks { font: 600 10.5px/14px "Jakarta SMARTS", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: -.01em; word-spacing: .08em; white-space: nowrap; }
 }
 :root.maks-350 .nav-teks { font-size: 9.5px; letter-spacing: -.03em; }

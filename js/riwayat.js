@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.8.14', tgl: '2026-12-24', poin: [
+    "Menu bawah di HP: garis penanda menu yang sedang dibuka kini berwarna kuning, senada dengan logo SMARTS.",
+  ] },
   { v: '4.8.13', tgl: '2026-12-24', poin: [
     "Menu bawah di HP: menu yang sedang dibuka kini ditandai garis biru pendek di atas ikonnya, menggantikan latar biru yang terlalu sempit untuk tulisannya.",
   ] },

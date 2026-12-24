@@ -246,9 +246,11 @@ input[type="datetime-local"].input, input[type="date"].input { min-height: 50px;
 .icon-btn.danger { color: var(--danger); }
 
 .fab {
-  position: fixed; right: max(16px, calc(50% - 364px)); bottom: calc(var(--nav-h) + var(--safe-b) + 16px); z-index: 25;
-  box-shadow: 0 6px 20px rgba(2, 62, 125, .35); border-radius: 16px; min-height: 52px; padding: 0 20px;
+  position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b)); z-index: 24; padding: 8px 12px;
+  background: var(--bg); border-top: 1px solid var(--line); transition: transform .22s ease, opacity .18s;
 }
+.fab .btn { display: flex; width: 100%; max-width: 728px; min-height: 48px; margin: 0 auto; }
+.fab.turun:not(:has(:focus-visible)) { transform: translateY(100%); opacity: 0; pointer-events: none; }
 
 /* ---------------------------------------------------------------- result bar */
 .resultbar {
@@ -309,6 +311,7 @@ input[type="datetime-local"].input, input[type="date"].input { min-height: 50px;
 .badge.gray { background: var(--bg); color: var(--muted); }
 .empty { text-align: center; padding: 40px 20px; color: var(--muted); }
 .empty svg { width: 54px; height: 54px; stroke: var(--line); fill: none; stroke-width: 1.5; margin-bottom: 10px; }
+.empty .btn svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2; margin: 0; }
 
 .pair { border: 1.5px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: var(--input); }
 
@@ -662,11 +665,11 @@ main.lihat { padding-bottom: calc(var(--safe-b) + 28px); }
 .brand #subtitle { display: none; }
 .brand-icon { background: none; border-radius: 10px; width: 38px; height: 38px; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
 .topbar { box-shadow: 0 2px 12px rgba(2, 30, 70, .18); }
-.topbar, .tabbar, .btn, .seg, .chip, summary, label, .icon-btn, .fab { -webkit-user-select: none; user-select: none; }
+.topbar, .tabbar, .btn, .seg, .chip, summary, label, .icon-btn { -webkit-user-select: none; user-select: none; }
 button, a, select, input, summary, label { touch-action: manipulation; }
 img, svg { -webkit-touch-callout: none; }
-.btn, .icon-btn, .tabbar button, .seg button, .fab { transition: transform .12s ease, background-color .15s ease, opacity .15s; }
-.btn:active:not(:disabled), .icon-btn:active, .seg button:active, .fab:active { transform: scale(.96); }
+.btn, .icon-btn, .tabbar button, .seg button { transition: transform .12s ease, background-color .15s ease, opacity .15s; }
+.btn:active:not(:disabled), .icon-btn:active, .seg button:active { transform: scale(.96); }
 
 /* bilah navigasi bawah gaya Material 3: indikator kapsul di belakang ikon aktif */
 .tabbar button svg { box-sizing: content-box; padding: 4px 20px; border-radius: 16px; transition: background-color .2s ease; }
@@ -751,8 +754,8 @@ button.it-kode.tersalin { border-color: var(--ok); background: color-mix(in srgb
 :root[data-theme="dark"] .it-kode.usang { color: #f0b860; }
 :is(.item, .dt-panel):has(.it-kode.usang) .btn[data-a^="pdf"] { background: var(--warn-soft); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
 :root[data-theme="dark"] :is(.item, .dt-panel):has(.it-kode.usang) .btn[data-a^="pdf"] { color: #f0b860; }
-/* ruang kosong di bawah daftar agar tombol mengambang tidak menutupi kartu terakhir */
-body:has(> .fab) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 92px); }
+/* ruang kosong di bawah daftar agar tombol tambah tidak menutupi kartu terakhir */
+body:has(> .fab) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 84px); }
 
 .ingat { border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; border: 1.5px solid; }
 .ingat b { display: block; font-size: 16px; }
@@ -881,8 +884,8 @@ ol.rumus li::marker { color: var(--primary); font-weight: 700; }
 /* tombol utama: sedikit timbul, turun saat ditekan */
 .btn:not(.ghost, .secondary, .danger, .danger-ghost) { background-image: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, 0) 60%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 1px 2px rgba(2, 40, 90, .22); }
 .btn:active:not(:disabled) { transform: translateY(1px) scale(.98); }
-.fab.btn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 6px 18px rgba(2, 48, 100, .3); animation: fab-masuk .28s cubic-bezier(.2, .8, .2, 1); }
-@keyframes fab-masuk { from { opacity: 0; transform: translateY(14px) scale(.94); } }
+.fab .btn { animation: fab-masuk .28s cubic-bezier(.2, .8, .2, 1); }
+@keyframes fab-masuk { from { opacity: 0; transform: translateY(10px); } }
 
 /* kapsul bilah segmen & menu bawah bergeser ke pilihan baru (letaknya diisi gerak.js) */
 .seg { position: relative; }
@@ -1126,7 +1129,7 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 main { touch-action: pan-y pinch-zoom; }
 .seg.scroll { touch-action: pan-x pan-y; }
 @media (prefers-reduced-motion: reduce) {
-  .masuk, .dari-kanan, .dari-kiri, .fab.btn, .setuju.kurang, .sheet, .sheet-backdrop { animation: none; }
+  .masuk, .dari-kanan, .dari-kiri, .fab .btn, .setuju.kurang, .sheet, .sheet-backdrop { animation: none; }
   .seg.berpil::before, .tabbar::before, #sheet-root > .sheet-backdrop .sheet { transition: none; }
 }
 
@@ -1509,14 +1512,10 @@ details > summary { transition: color .15s ease; }
 }
 @media (prefers-reduced-motion: reduce) { .sorot-ganti .input { animation: none; } }
 
-/* v3.12.0 — asisten, tombol tambah yang menciut, tangki kapal, contoh barang, peta alur */
+/* v3.12.0 — asisten, tombol tambah, tangki kapal, contoh barang, peta alur */
 
 .ist-jejak i { margin-right: 5px; padding: 1px 5px; border-radius: 6px; background: var(--primary-soft); color: var(--primary); font-size: 11px; font-style: normal; font-weight: 700; }
-.fab .fab-teks { display: inline-block; max-width: 240px; overflow: hidden; white-space: nowrap; transition: max-width .25s cubic-bezier(.2, .8, .2, 1), opacity .15s; }
-.fab { transition: padding .25s cubic-bezier(.2, .8, .2, 1), gap .25s; }
-.fab.ciut { gap: 0; padding: 0 15px; }
-.fab.ciut .fab-teks { max-width: 0; opacity: 0; }
-@media (prefers-reduced-motion: reduce) { .fab, .fab .fab-teks { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fab { transition: none; } }
 .seg-objek { margin-bottom: 14px; }
 .pilih-tambah { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pilih-tambah .input { flex: 1 1 200px; min-width: 0; }

@@ -41,6 +41,8 @@ Status: `periksa` (belum pasti masalah), `contoh dulu` (gambar rancangannya perl
 | T31 | bahasa | Hapus di Data Master hanya bertanya "Hapus tangki ini?" tanpa menyebut data mana dan akibatnya (tabel kalibrasi atau hidrostatik ikut hilang, tangki kehilangan nama perusahaannya). "Hapus semua" di Tabel Kalibrasi juga tidak menyebut akibatnya. Pesan "Perusahaan masih dipakai…" tidak menyebut cara mengatasinya. | 4 − 1 − 1 = 2 | selesai |
 | T32 | bahasa | Menu "Laporan" berjudul "Data & Laporan", padahal Panduan, Asisten, dan menunya menyebut "Laporan". | 3 − 1 − 1 = 1 | selesai |
 | T33 | bahasa | 13 dari 42 pesan salah isi hanya "… tidak boleh negatif" tanpa cara memperbaiki. Teksnya ada di `calc.js` dan `draft.js`, wilayah rumus, jadi perlu izin walau hanya kalimatnya yang berubah. | 3 − 1 − 1 = 1 | selesai |
+| T34 | tampilan | Di HP, tombol tambah di Laporan menutupi nama tangki dan KGM, juga setelah mengecil menjadi "+" (pengamatan T1 di `SKOR.md`). Dipilih pemilik. | 4 − 1 − 1 = 2 | selesai |
+| T35 | tampilan | Digulir tepat setelah pindah menu, layar bisa tertarik ke posisi lama: `history.go()` di `gerak.js` membuat browser memulihkan posisi gulir. Terukur dari 3000 px kembali ke 0; dengan `history.scrollRestoration = 'manual'` tetap 3000. | 2 − 1 − 1 = 0 | siap |
 
 ## Ditolak
 
@@ -64,3 +66,4 @@ Jangan diajukan lagi tanpa bukti baru.
 | 2026-12-23 | tampilan | v4.5.1 (T28–T30), pilihan pemilik. Baris gambar tangki 25 menjadi 44 px di HP; Asisten menjadi panel setinggi layar; kolom Setelan › Akun hampir sama tinggi. |
 | 2026-12-24 | bahasa | v4.8.7 (T31–T32). Konfirmasi hapus di Data Master menyebut datanya dan akibatnya; judul halaman sama dengan nama menunya. T33 menunggu izin pemilik. |
 | 2026-12-24 | bahasa | v4.8.8 (T33), diizinkan pemilik. 13 pesan "tidak boleh negatif" menyebut cara memperbaikinya. Hasil hitung kode lama dan baru dibandingkan pada 40.000 isian acak sounding dan 40.000 draft survey: tidak ada yang berubah. |
+| 2026-12-24 | tampilan | v4.8.10 (T34), pilihan pemilik. Tombol tambah menjadi baris di atas menu bawah dan hilang saat digulir ke bawah. Uji tombol yang dulu mengecil disesuaikan dengan perilaku baru ini. |

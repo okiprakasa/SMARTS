@@ -21,7 +21,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.8.9';
+export const APP_VERSION = '4.8.10';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -2469,25 +2469,25 @@ function rentangDensity(j, suhu, koef = 0.00068) {
 /** Tombol Tabel Kalibrasi di kartu tangki, dengan jumlah baris tersimpan. */
 /** Baris tabel yang pernah dipakai sounding tersimpan untuk tangki ini (yang terbaru menang). */
 /** Kartu Data Master: kepala (lingkaran inisial/ikon, nama, keterangan), baris info berikon, tombol Ubah & Hapus. */
-/** Satu tombol mengambang per layar: yang lama selalu dibuang dulu agar tidak menumpuk saat digambar ulang. */
+/** Satu tombol tambah per layar: yang lama selalu dibuang dulu agar tidak menumpuk saat digambar ulang.
+ *  Di HP berupa baris penuh yang menempel di atas menu bawah; di laptop di kanan atas (laptop.css). */
 export function pasangFab(html, fn) {
   $$('.fab').forEach((e) => e.remove());
-  const fab = document.createElement('button');
-  fab.className = 'btn fab';
-  fab.innerHTML = html.replace(/(<\/svg>)\s*([^<]+)$/, '$1<span class="fab-teks">$2</span>');
-  fab.dataset.untuk = S.tab;
-  fab.onclick = fn;
+  const fab = document.createElement('div');
+  fab.className = 'fab';
+  fab.innerHTML = `<button type="button" class="btn">${html}</button>`;
+  fab.firstChild.onclick = fn;
   document.body.appendChild(fab);
   yFab = scrollY;
 }
-// menggulir ke bawah: tinggal ikon "+" agar tidak menutupi kartu; menggulir ke atas: labelnya kembali.
+// menggulir ke bawah: barisnya hilang supaya kartu terbaca penuh; menggulir ke atas atau sampai ujung daftar: muncul lagi.
 // Satu pemantau untuk semua tombol: bila dipasang per tombol, pemantau tombol yang sudah dibuang menumpuk setiap pindah menu.
 let yFab = 0;
 addEventListener('scroll', () => {
   const fab = $('.fab');
   const d = scrollY - yFab;
   if (!fab || Math.abs(d) < 8) return;
-  fab.classList.toggle('ciut', d > 0 && scrollY > 40);
+  fab.classList.toggle('turun', d > 0 && scrollY > 40 && scrollY + innerHeight < document.documentElement.scrollHeight - 40);
   yFab = scrollY;
 }, { passive: true });
 

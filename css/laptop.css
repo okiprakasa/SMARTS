@@ -58,8 +58,8 @@
   & :is(.masuk, .dari-kanan, .dari-kiri) { animation: none; }
 
   /* tombol tambah: di kanan atas, tidak menutupi isi */
-  & .fab.btn, & .fab.btn.ciut { z-index: 32; top: 14px; right: 28px; bottom: auto; min-height: 44px; padding: 0 16px; gap: 8px; border-radius: 12px; box-shadow: none; animation: none; }
-  & .fab.ciut .fab-teks { max-width: 240px; opacity: 1; }
+  & .fab, & .fab.turun { display: contents; }
+  & .fab .btn { position: fixed; z-index: 32; top: 14px; right: 28px; width: auto; min-height: 44px; margin: 0; padding: 0 16px; gap: 8px; border-radius: 12px; box-shadow: none; animation: none; pointer-events: auto; }
 }
 
 /* ---------------------------------------------------------------- Hitung */

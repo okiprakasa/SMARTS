@@ -1541,7 +1541,7 @@ await uji('Pemantau gulir tidak menumpuk: tombol mengambang dan bilah A–Z teta
     return hidup.size;
   });
   pastikan(sisa === 0, `${sisa} pemantau gulir tertinggal setelah 5 kali buka`);
-  // masih bekerja: label tombol menyusut saat digulir ke bawah dan kembali saat ke atas; huruf ikut berpindah
+  // masih bekerja: tombol tambah hilang saat digulir ke bawah dan kembali saat ke atas; huruf ikut berpindah
   await pg.evaluate(async () => {
     const { htmlAbjad, pasangAbjad } = await import('/js/abjad.js');
     window.__app.S.dataTab = 'sounding'; await window.__app.go('data');
@@ -1550,11 +1550,30 @@ await uji('Pemantau gulir tidak menumpuk: tombol mengambang dan bilah A–Z teta
     document.querySelector('main').append(d); pasangAbjad(d);
   });
   await pg.locator('#ujiAbjad [data-h=A].active').waitFor();
+  await pg.waitForTimeout(1000); // riwayat browser dari pindah menu di atas selesai dulu; browser memulihkan posisi gulir lama (T35)
   await pg.evaluate(() => { document.querySelector('#ujiAbjad [data-kel=E]').scrollIntoView({ behavior: 'instant' }); });
-  await pg.locator('.fab.ciut').waitFor();
+  await pg.waitForFunction(() => { const f = document.querySelector('.fab.turun'); return f && getComputedStyle(f).opacity === '0' && getComputedStyle(f).pointerEvents === 'none'; });
   await pg.locator('#ujiAbjad [data-h=E].active').waitFor();
   await pg.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); });
-  await pg.locator('.fab:not(.ciut)').waitFor();
+  await pg.locator('.fab:not(.turun)').waitFor();
+  await pg.waitForFunction(() => document.querySelector('.fab').getAnimations({ subtree: true }).length === 0); // selesai meluncur naik
+  // di HP tombolnya selebar layar di atas menu bawah, jadi tidak menutupi sebagian kartu (dulu menutupi KGM); di ujung daftar muncul lagi
+  const letak = await pg.evaluate(() => { const b = document.querySelector('.fab').getBoundingClientRect(); return { kiri: b.left, sisa: innerWidth - b.right, jarak: Math.round(document.querySelector('#tabbar').getBoundingClientRect().top - b.bottom) }; });
+  pastikan(letak.kiri === 0 && letak.sisa === 0 && Math.abs(letak.jarak) <= 1, `letak tombol tambah: ${JSON.stringify(letak)}`);
+  await pg.evaluate(() => { document.querySelector('#ujiAbjad [data-kel=E]').scrollIntoView({ behavior: 'instant' }); });
+  await pg.locator('.fab.turun').waitFor({ state: 'attached' });
+  await pg.evaluate(() => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }); });
+  await pg.locator('.fab:not(.turun)').waitFor();
+  // di laptop tombolnya di kanan atas dan tetap bisa diklik sesudah digulir
+  const semula = pg.viewportSize();
+  await pg.setViewportSize({ width: 1366, height: 768 });
+  await pg.waitForFunction(() => innerWidth === 1366 && document.documentElement.classList.contains('min-1024'));
+  // dua bingkai: gulir ke atas harus terbaca dulu, kalau tidak keduanya menyatu menjadi satu gulir
+  await pg.evaluate(() => { window.scrollTo({ top: 0, behavior: 'instant' }); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); });
+  await pg.evaluate(() => { window.scrollTo({ top: 900, behavior: 'instant' }); });
+  await pg.locator('.fab.turun').waitFor({ state: 'attached' });
+  pastikan(await pg.evaluate(() => { const b = document.querySelector('.fab .btn'); const r = b.getBoundingClientRect(); return r.top < 80 && b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); }), 'tombol tambah di laptop tidak bisa diklik sesudah digulir');
+  await pg.setViewportSize(semula);
   await pg.evaluate(() => { document.querySelector('#ujiAbjad').remove(); return window.__app.go('hitung'); });
 });
 

@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.8.10', tgl: '2026-12-24', poin: [
+    "Laporan dan Data Master di HP: tombol Sounding Baru, Buat Laporan BA, dan Tambah tidak lagi menutupi nama tangki dan KGM. Tombolnya kini baris penuh di atas menu bawah, hilang saat daftar digulir ke bawah, dan muncul lagi saat digulir ke atas.",
+  ] },
   { v: '4.8.9', tgl: '2026-12-24', poin: [
     "Menu Draft Survey: ikonnya diganti menjadi jangkar supaya lebih sederhana dan serasi dengan ikon menu lain. Letak dan isi menunya tidak berubah.",
   ] },

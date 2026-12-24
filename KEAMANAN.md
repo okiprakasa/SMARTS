@@ -53,7 +53,7 @@ Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja ata
 
 ## Saran pengaturan di Console (sekali saja)
 
-1. **API key web** (Google Cloud Console › APIs & Services › Credentials): hanya untuk referrer `https://okiprakasa.github.io/*`, `https://smarts-run.web.app/*`, dan `https://sounding-calculator-pwa.firebaseapp.com/*`. Sudah berlaku untuk Authentication sejak 21 Desember 2026. SMARTS tidak memakai Google Maps; jangan tambahkan API Maps ke key ini.
+1. **API key web** (Google Cloud Console › APIs & Services › Credentials): hanya untuk referrer `https://okiprakasa.github.io/*`, `https://smarts-run.web.app/*`, `https://smarts.run/*`, dan `https://sounding-calculator-pwa.firebaseapp.com/*`. Sudah berlaku untuk Authentication sejak 21 Desember 2026. SMARTS tidak memakai Google Maps; jangan tambahkan API Maps ke key ini.
 2. **App Check (reCAPTCHA Enterprise):** dipasang di aplikasi sejak v3.14.0 (`js/appcheck.js`), tetapi **belum diwajibkan**. Sebelum menekan *Enforce*:
    - pantau Firebase Console › App Check › APIs selama 1–2 minggu sampai hampir semua permintaan *verified* (versi lama aplikasi dan jaringan yang memblokir reCAPTCHA tercatat *unverified*);
    - Firestore diwajibkan di Console, lebih dulu.

@@ -10,6 +10,7 @@
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'self'" },
         { "key": "X-Content-Type-Options", "value": "nosniff" }
       ] },
+      { "source": "/alamat.json", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }, { "key": "Cache-Control", "value": "no-cache" }] },
       { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
       { "source": "**/*.@(html|js|css|webmanifest)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
     ]

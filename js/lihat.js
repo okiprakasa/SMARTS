@@ -1,5 +1,6 @@
 // Halaman laporan web yang dibuka dari QR Code Laporan Hitung (lihat.html#kode).
 import { bacaKode, dariJsonLaporan, dariJsonBa, samarkan, tautanVerifikasi, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
+import { dasarTautan } from './alamat.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { kepalaMandiri, htmlRecaptcha } from './appcheck.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile, namaBa } from './reports.js';
@@ -304,7 +305,7 @@ async function siapkanPdf(kode, buat, nama) {
   const a = document.getElementById('btnPdf');
   if (!a) return;
   try {
-    const v = { kode, url: tautanVerifikasi(kode), kodeTampil: kodeTampil(kode), situs: new URL('lihat.html', document.baseURI).href.replace(/^https?:\/\//, '') };
+    const v = { kode, url: tautanVerifikasi(kode), kodeTampil: kodeTampil(kode), situs: new URL('lihat.html', dasarTautan()).href.replace(/^https?:\/\//, '') };
     const doc = await buat(v);
     a.href = URL.createObjectURL(new File([doc.output()], nama, { type: 'application/pdf' }));
     a.textContent = 'Cetak PDF';

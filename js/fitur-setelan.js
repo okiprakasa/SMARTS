@@ -36,7 +36,7 @@ export async function buatCadangan() {
 }
 
 /** Bagikan (HP) atau unduh file cadangan. false = lembar bagikan ditutup tanpa menyimpan. */
-async function unduhCadangan() {
+export async function unduhCadangan() {
   const data = await buatCadangan();
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
   const name = `cadangan-smarts-${todayIso()}.json`;

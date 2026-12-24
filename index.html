@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!-- Hanya kode dari aplikasi sendiri, SDK Firebase, skrip login Google, dan reCAPTCHA yang boleh jalan; data hanya boleh dikirim ke server Firebase. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://asia-southeast2-sounding-calculator-pwa.cloudfunctions.net https://content-firebaseappcheck.googleapis.com https://www.google.com/recaptcha/; frame-src 'self' https://sounding-calculator-pwa.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://smarts-run.web.app/alamat.json https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://asia-southeast2-sounding-calculator-pwa.cloudfunctions.net https://content-firebaseappcheck.googleapis.com https://www.google.com/recaptcha/; frame-src 'self' https://sounding-calculator-pwa.firebaseapp.com https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>SMARTS</title>
@@ -26,6 +26,7 @@
   <!-- Semua modul yang diimpor app.js diunduh bersamaan, bukan berantai (daftarnya diperiksa tests/cek-modul.mjs) -->
   <link rel="modulepreload" href="js/app.js">
   <link rel="modulepreload" href="js/db.js">
+  <link rel="modulepreload" href="js/alamat.js">
   <link rel="modulepreload" href="js/seed.js">
   <link rel="modulepreload" href="js/viz.js">
   <link rel="modulepreload" href="js/util.js">

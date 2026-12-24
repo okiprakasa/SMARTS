@@ -17,7 +17,7 @@ const ganti = (s, a, b) => { if (!s.includes(a)) throw new Error(`uji perlu dise
 const UBAH = {
   '/js/firebase-config.js': () => `export const FIREBASE_CONFIG = { apiKey: 'palsu', authDomain: 'localhost', projectId: '${PROYEK}', appId: '1:1:web:1' };`,
   '/js/sync.js': (s) => ganti(ganti(s, '  fb = { auth, fs, A, F };', `  A.connectAuthEmulator(auth, 'http://${AU}', { disableWarnings: true }); { const [h, p] = '${FS}'.split(':'); F.connectFirestoreEmulator(fs, h, +p); }\n  fb = { auth, fs, A, F };`), 'https://firestore.googleapis.com', `http://${FS}`),
-  '/js/appcheck.js': (s) => ganti(s, "'okiprakasa.github.io'", "'localhost'"), // App Check aktif, modulnya diganti tiruan di bawah
+  '/js/alamat.js': (s) => ganti(s, "'okiprakasa.github.io'", "'localhost'"), // App Check aktif, modulnya diganti tiruan di bawah
   '/js/lihat.js': (s) => ganti(s, 'https://firestore.googleapis.com', `http://${FS}`),
   '/index.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS} http://${AU} https://asia-southeast2-${PROYEK}.cloudfunctions.net`),
   '/lihat.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS}`),

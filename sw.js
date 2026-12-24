@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v4.9.3';
+const VERSION = 'v4.10.0';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -81,6 +81,7 @@ const ASSETS = [
   './js/sandi.js',
   './js/firebase-config.js',
   './js/appcheck.js',
+  './js/alamat.js',
   './js/tautan.js',
   './js/lihat.js',
   './lihat.html',

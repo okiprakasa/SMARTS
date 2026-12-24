@@ -1,14 +1,13 @@
 // Firebase App Check (reCAPTCHA Enterprise): menandai permintaan ke server sebagai berasal dari SMARTS yang asli.
 // Tidak pernah menghalangi aplikasi: bila reCAPTCHA diblokir, lambat, atau gagal, permintaan tetap dikirim tanpa tanda.
 // Server baru menolak permintaan tanpa tanda bila App Check diwajibkan (Enforce), lihat KEAMANAN.md.
+import { situsResmi } from './alamat.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 
 export const VERSI_SDK = '13.5.1';
 export const CDN = `https://www.gstatic.com/firebasejs/${VERSI_SDK}/`;
-/** Site key reCAPTCHA Enterprise. Memang publik; hanya berlaku di SITUS. */
+/** Site key reCAPTCHA Enterprise. Memang publik; hanya berlaku di situs resmi (js/alamat.js). */
 const SITE_KEY = '6LebPE0uAAAAANYodrqs32coCDs5AK1cgmem58Pl';
-const SITUS = ['okiprakasa.github.io', 'smarts-run.web.app'];
-const situsResmi = () => SITUS.includes(location.hostname);
 const BATAS_MS = 8000;   // bawaan SDK 60 detik: terlalu lama bila jaringan kantor menahan reCAPTCHA
 const JEDA_MS = 60000;   // setelah gagal, jangan menahan setiap permintaan berikutnya
 

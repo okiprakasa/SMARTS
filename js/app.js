@@ -18,10 +18,11 @@ import { PANJANG_PIN, buatPin, cekPinBaru, periksaPin, lupakanSalah } from './pi
 import { cekPassword, syaratSandi } from './sandi.js';
 import { hitung, hasilPasangan, tahapLain, totalHasil } from './calc.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
+import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.9.3';
+export const APP_VERSION = '4.10.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -68,6 +69,7 @@ export const bukaSimpanSounding = bukaDari('simpan', 'bukaSimpanSounding');
 export const bukaPeriksa = bukaDari('periksa', 'bukaPeriksa');
 export const bukaButuhBantuan = bukaDari('periksa', 'bukaButuhBantuan');
 export const bukaRincianTunda = bukaDari('periksa', 'bukaRincianTunda');
+const bukaAjakanPindah = bukaDari('periksa', 'bukaAjakanPindah');
 export const bukaPetunjukPasang = bukaDari('periksa', 'bukaPetunjukPasang');
 export function renderDraft() { return fitur('draft').then((m) => { if (S.tab === 'draft' && !S.view) m.renderDraft(); }); }
 export function bukaRekap(...a) { return fitur('rekap').then((m) => m.bukaRekap(...a)); }
@@ -2331,6 +2333,18 @@ function munculkanPengingat() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.tab) setTimeout(munculkanPengingat, 8000); });
 
+const KUNCI_PINDAH = 'pindahDiingatkan'; // tanggal terakhir ajakan pindah alamat ditampilkan
+/** Alamat aplikasi berganti (alamat.json): ajak pindah sekali sehari, tanpa menutupi lembar atau isian yang sedang dibuka. */
+export async function ajakPindah(aturan) {
+  aturan ||= await cekPindah();
+  const hari = nowLocalIso().slice(0, 10);
+  if (!aturan || S.view || document.activeElement?.matches('input, textarea, select') || $('#sheet-root').children.length || localStorage.getItem(KUNCI_PINDAH) === hari) return;
+  localStorage.setItem(KUNCI_PINDAH, hari);
+  bukaAjakanPindah(aturan, !!S.akun || S.pegawai.length > 0);
+}
+setTimeout(ajakPindah, 5000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(ajakPindah, 5000); });
+
 /** Notifikasi sistem. Pemeriksaan berkala saat aplikasi tertutup hanya didukung Chrome Android pada aplikasi terpasang. */
 /** Dimatikan dari Setelan: izin browser tetap ada, tetapi aplikasi & service worker tidak mengirim notifikasi. */
 export const KV_NOTIF_MATI = 'notifMati';
@@ -2400,7 +2414,7 @@ export async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = nul
       }
     }
     const url = tautanVerifikasi(kode);
-    return { kode, url, kodeTampil: kodeTampil(kode), situs: new URL('lihat.html', document.baseURI).href.replace(/^https?:\/\//, '') };
+    return { kode, url, kodeTampil: kodeTampil(kode), situs: new URL('lihat.html', dasarTautan()).href.replace(/^https?:\/\//, '') };
   } catch (e) { console.warn('verifikasi', e); return null; }
 }
 
@@ -3675,5 +3689,5 @@ boot();
 pasangSorot();
 
 // untuk pengujian manual dari konsol (hanya di komputer pengembang)
-if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__app = { S, db, terimaIdentitas, tanyaIdentitas, hitung, round, go, loadAll, lanjutApp, renderLogin, renderVerifikasi, renderSetelan, renderOnboarding, renderWajibPin, tawarkanBiometrik };
+if (['localhost', '127.0.0.1'].includes(location.hostname)) window.__app = { S, db, ajakPindah, terimaIdentitas, tanyaIdentitas, hitung, round, go, loadAll, lanjutApp, renderLogin, renderVerifikasi, renderSetelan, renderOnboarding, renderWajibPin, tawarkanBiometrik };
 void parseLocal; void formatNpwp;

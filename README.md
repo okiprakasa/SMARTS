@@ -64,7 +64,7 @@ Service worker & instalasi hanya aktif di HTTPS (atau `localhost`). Tidak ada pr
 isi folder repo ini juga bisa diunggah apa adanya ke hosting statis lain:
 
 - **GitHub Pages**: push folder ini ke repo, Settings → Pages → Source: **GitHub Actions** (job `tayang` di `.github/workflows/uji.yml`).
-- **Firebase Hosting** (`smarts-run.web.app`, alamat baru yang sedang disiapkan): `firebase deploy --only hosting`, lihat OPERASIONAL.md bagian 2.
+- **Firebase Hosting** (`smarts.run`, dengan alamat tetap `smarts-run.web.app`): `firebase deploy --only hosting`, lihat OPERASIONAL.md bagian 2.
 - **Netlify / Cloudflare Pages**: drag & drop folder ini.
 - Server kantor: salin ke direktori web yang memakai HTTPS.
 
@@ -180,6 +180,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB, penyamaan salinan data (otomatis bila belum dicetak: `segarkanSalinan`; ditanya dulu bila sudah) | fitur-ba.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan`, `sinkronBa`, `sinkronSounding` |
 | Nomor BA | fitur-ba.js `penomoranBaru`; app.js `nomorBerikut`, `catatNomor`; kode kantor di seed.js |
 | PDF & nama file PDF | reports.js `pdfLaporanHitung` (mencoba 4 tingkat kerapatan sampai muat **satu halaman**), `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
+| Alamat web, ajakan pindah alamat, dasar tautan QR | alamat.json (jadwalnya); alamat.js `ALAMAT_TETAP`, `SITUS`, `aturanPindah`, `dasarTautan`; app.js `ajakPindah`; lembarnya fitur-periksa.js `bukaAjakanPindah`. Domain baru juga didaftarkan di Firebase, API key, dan reCAPTCHA (FIREBASE.md) |
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi`; NIP/NPWP disamarkan tautan.js `samarkan` sebelum terbit, sidik tetap dari data lengkap |
 | Panduan (isi dan gambar alur) | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js: topik dan urutannya di `GRUP`, `bukaBagian` membuka satu bagian, gambar alur `ALUR`, `balok`, alur perbaikan `htmlPerbaikan`, simulasi tangki `htmlSimulasi` |
 | Asisten SMARTS (tanya-jawab di Panduan) | asisten.js `KB`, `SINONIM`, `dekat` |
@@ -291,6 +292,7 @@ js/tautan.js          kode verifikasi & tautan QR (cadangan offline: data dimamp
 lihat.html, js/lihat.js  halaman verifikasi & laporan versi web yang dibuka dari QR
 privasi.html, js/privasi.js  halaman umum Kebijakan Privasi & cara hapus akun (alamatnya untuk Play Console)
 js/appcheck.js        App Check/reCAPTCHA: tanda aplikasi asli (hanya di situs resmi; gagal = tetap jalan tanpa tanda) & versi SDK Firebase
+js/alamat.js          alamat resmi, alamat tetap untuk QR, dan ajakan pindah alamat (jadwalnya di alamat.json)
 js/firebase-config.js konfigurasi Firebase (null = tanpa login)
 firestore.rules       aturan keamanan Firestore
 FIREBASE.md           langkah menyiapkan Firebase

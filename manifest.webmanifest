@@ -14,7 +14,8 @@
   "prefer_related_applications": false,
   "related_applications": [
     { "platform": "webapp", "url": "https://okiprakasa.github.io/SMARTS/manifest.webmanifest" },
-    { "platform": "webapp", "url": "https://smarts-run.web.app/manifest.webmanifest" }
+    { "platform": "webapp", "url": "https://smarts-run.web.app/manifest.webmanifest" },
+    { "platform": "webapp", "url": "https://smarts.run/manifest.webmanifest" }
   ],
   "icons": [
     { "src": "icons/smarts-s-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

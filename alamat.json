@@ -1,0 +1,7 @@
+{
+  "keterangan": "Ajakan pindah alamat, dibaca js/alamat.js. 'mulai' kosong = belum diaktifkan. Tayangkan dengan: firebase deploy --only hosting",
+  "pindah": [
+    { "dari": "okiprakasa.github.io", "ke": "https://smarts.run/", "mulai": "", "akhir": "" },
+    { "dari": "smarts.run", "ke": "https://smarts-run.web.app/", "mulai": "2027-09-24", "akhir": "2027-12-24" }
+  ]
+}

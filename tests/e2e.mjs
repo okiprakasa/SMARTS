@@ -871,6 +871,32 @@ await uji('Pop-up: fokus masuk, layar di belakang tidak terjangkau, fokus kembal
   await pg.keyboard.press('Enter');
 });
 
+await uji('Pindah alamat: aturannya mengikuti tanggal dan hanya ke alamat SMARTS, ajakannya muncul sekali sehari', async () => {
+  const h = await pg.evaluate(async () => {
+    const { aturanPindah, dasarTautan } = await import('/js/alamat.js');
+    const isi = await (await fetch('/alamat.json')).json();
+    const pada = (host, tgl, x = isi) => aturanPindah(x, host, Date.parse(tgl))?.ke || '';
+    const palsu = (ke, mulai = '2026-01-01') => pada('smarts.run', '2027-01-01', { pindah: [{ dari: 'smarts.run', ke, mulai }] });
+    return { sebelum: pada('smarts.run', '2027-09-23'), sesudah: pada('smarts.run', '2027-10-01'), tetap: pada('smarts-run.web.app', '2030-01-01'),
+      sah: palsu('https://smarts-run.web.app/'), asing: palsu('https://smarts-run.web.app.contoh.com/'), skrip: palsu('javascript:alert(1)'), sendiri: palsu('https://smarts.run/'),
+      tanpaTanggal: palsu('https://smarts-run.web.app/', ''), rusak: aturanPindah(null, 'smarts.run'), dasar: dasarTautan() === document.baseURI };
+  });
+  pastikan(h.sebelum === '' && h.sesudah === 'https://smarts-run.web.app/' && h.tetap === '', `tanggal pindah smarts.run keliru: ${JSON.stringify(h)}`);
+  pastikan(h.sah && !h.asing && !h.skrip && !h.sendiri && !h.tanpaTanggal && h.rusak === null && h.dasar, `aturan pindah menerima isi yang salah: ${JSON.stringify(h)}`);
+  const ajak = () => pg.evaluate(() => { document.activeElement?.blur(); return window.__app.ajakPindah({ ke: 'https://smarts-run.web.app/', akhir: '2027-12-24' }); });
+  await pg.evaluate(() => localStorage.removeItem('pindahDiingatkan'));
+  await ajak();
+  const l = lembar(pg);
+  await l.getByRole('heading', { name: 'SMARTS Pindah Alamat' }).waitFor();
+  await l.getByText('hanya aktif sampai 24 Desember 2027').waitFor();
+  await foto(pg, 'pindah-alamat');
+  pastikan(await l.locator('#btnKePindah').getAttribute('href') === 'https://smarts-run.web.app/', 'tombol pindah menuju alamat lain');
+  await l.getByRole('button', { name: 'Nanti' }).click();
+  await ajak();
+  await pg.waitForTimeout(400);
+  pastikan(await pg.getByRole('heading', { name: 'SMARTS Pindah Alamat' }).count() === 0, 'ajakan muncul dua kali di hari yang sama');
+});
+
 await uji('Pulihkan cadangan: Batal tidak mengubah data, Gabungkan tidak menimpa, Ganti semua mengganti', async () => {
   const baca = () => pg.evaluate(async () => { const d = (await import('/js/db.js')).db; return { s: (await d.all('sounding')).length, t: (await d.all('tangki')).map((x) => x.nomor).sort().join() }; });
   await pg.evaluate(async () => { const d = (await import('/js/db.js')).db; await d.clear('tangki'); await d.put('tangki', { id: 'tuji', nomor: 'ASLI' }); });

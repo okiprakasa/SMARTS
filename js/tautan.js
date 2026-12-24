@@ -9,6 +9,7 @@
 // Format DATA: "z" + base64url(deflate-raw(JSON))  — atau "j" + base64url(JSON) bila browser
 // tidak mendukung CompressionStream. JSON berupa array ringkas (lihat kemas/bongkar), versi 1.
 
+import { dasarTautan } from './alamat.js';
 import { lengkapiHasil } from './calc.js';
 import { samarNip, samarNpwp, samarNitku } from './util.js';
 
@@ -180,7 +181,7 @@ export async function sidik(teks) {
   const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(teks)));
   return [...h.slice(0, 12)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
-export const tautanVerifikasi = (kode, dasar = document.baseURI) => `${new URL('lihat.html', dasar).href}?v=${kode}`;
+export const tautanVerifikasi = (kode, dasar = dasarTautan()) => `${new URL('lihat.html', dasar).href}?v=${kode}`;
 
 function bongkar(a) {
   if (!Array.isArray(a) || a[0] !== VERSI) throw new Error('Versi data tidak dikenal');
@@ -256,6 +257,6 @@ export async function bacaKode(kode) {
 }
 
 /** Tautan lengkap ke halaman laporan web. */
-export async function tautanLaporan(s, dasar = document.baseURI) {
+export async function tautanLaporan(s, dasar = dasarTautan()) {
   return `${new URL('lihat.html', dasar).href}#${await kodeLaporan(s)}`;
 }

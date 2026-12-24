@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.10.0', tgl: '2026-12-24', poin: [
+    "QR pada laporan dan BA yang baru dicetak memakai alamat tetap, sehingga tetap bisa dibuka walau alamat SMARTS berganti.",
+    "Bila alamat SMARTS berganti, aplikasi memberi tahu dan memandu mengamankan data sebelum pindah.",
+  ] },
   { v: '4.9.3', tgl: '2026-12-24', poin: [
     "Sounding: contoh membaca tabel kalibrasi kini menegaskan bahwa Anda cukup mengisi volume dari tabel tangki, sisanya dihitung otomatis. Rumus lengkapnya tetap ada di Panduan.",
   ] },

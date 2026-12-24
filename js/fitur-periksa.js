@@ -1,7 +1,7 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Lembar kecil: Daftar Periksa, bantuan Kalkulator, rincian data yang belum sinkron, dan petunjuk pasang aplikasi.
 import { PERIKSA, PERIKSA_DRAFT } from './bantuan.js';
-import { esc } from './util.js';
-import { $, $$, I, KUNCI_PERIKSA, S, adaDialogPasang, aktifkanNotif, aturRingkas, bukaPanduan, dataTertunda, htmlLangkahPasang, isInApp, laptop, mintaPasang, pasangHandlerInstall, sheet, sinkronkanSekarang } from './app.js';
+import { esc, tglPanjang } from './util.js';
+import { $, $$, I, KUNCI_PERIKSA, S, adaDialogPasang, aktifkanNotif, aturRingkas, bukaPanduan, dataTertunda, fitur, htmlLangkahPasang, isInApp, laptop, mintaPasang, pasangHandlerInstall, sheet, sinkronkanSekarang, umum } from './app.js';
 
 /** jenis: 'draft' untuk draft survey, selain itu sounding. Centangnya disimpan terpisah. */
 export function bukaPeriksa(jenis) {
@@ -65,6 +65,31 @@ export function bukaRincianTunda(judul = 'Data Belum Sinkron') {
     onMount: (el, close) => {
       $('#btnSinkronR', el).onclick = () => { close(); sinkronkanSekarang(); };
       $('#btnNotifR', el)?.addEventListener('click', async (e) => { const b = e.currentTarget; await aktifkanNotif(); b.remove(); });
+    },
+  });
+}
+
+/**
+ * Ajakan pindah alamat (aturannya dari js/alamat.js). Data yang belum terkirim diminta disinkronkan dulu sebelum tombol ke alamat baru tampil.
+ * masuk = false: belum ada akun yang masuk, jadi tidak ada data yang perlu diamankan.
+ */
+export function bukaAjakanPindah({ ke, akhir }, masuk) {
+  const tunda = masuk && dataTertunda().length > 0;
+  sheet({
+    title: 'SMARTS Pindah Alamat',
+    body: `<div class="lk-hero"><img src="icons/logo.svg" alt=""><div><b data-tetap>${esc(new URL(ke).hostname)}</b><span>Alamat baru SMARTS</span></div></div>
+      ${akhir ? `<p>Alamat yang Anda pakai sekarang hanya aktif sampai ${esc(tglPanjang(akhir))}.</p>` : ''}
+      ${masuk ? `<ol class="saran-google">
+        <li>${tunda ? 'Masih ada data yang belum terkirim ke server. Ketuk Sinkronkan dulu.' : umum() ? (S.draft.length || S.survei.length ? 'Survei lama hanya ada di perangkat ini. Cetak dulu bila masih diperlukan.' : 'Akun Umum tidak menyimpan data, jadi tidak ada yang perlu dipindahkan.') : 'Data akun Anda sudah terkirim ke server.'}</li>
+        <li>Buka alamat baru, lalu masuk dengan akun yang sama.</li>
+        ${umum() ? '<li>Pasang aplikasinya, lalu hapus yang lama.</li></ol>' : `<li>Pasang aplikasinya dan aktifkan lagi sidik jari.</li>
+        <li>Periksa datanya di sana, baru hapus aplikasi yang lama.</li></ol>
+      <button type="button" class="btn secondary block" id="btnCadanganPindah" style="margin-top:14px">${I.download} Unduh cadangan</button>
+      <p class="tiny muted" style="margin:8px 0 0">Cadangan dipulihkan di alamat baru lewat Setelan › Aplikasi.</p>`}` : '<p>Silakan masuk atau mendaftar di alamat baru. Akun lama tetap berlaku.</p>'}`,
+    foot: `<button class="btn ghost" data-close>Nanti</button>${tunda ? '<button class="btn" id="btnSinkronPindah">Sinkronkan</button>' : `<a class="btn" id="btnKePindah" href="${esc(ke)}" target="_blank" rel="noopener">Buka alamat baru</a>`}`,
+    onMount: (el, close) => {
+      $('#btnCadanganPindah', el)?.addEventListener('click', () => fitur('setelan').then((m) => m.unduhCadangan()));
+      $('#btnSinkronPindah', el)?.addEventListener('click', async () => { close(); await sinkronkanSekarang(); if (!dataTertunda().length) bukaAjakanPindah({ ke, akhir }, masuk); });
     },
   });
 }

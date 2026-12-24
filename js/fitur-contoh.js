@@ -2,6 +2,7 @@
 // Semua datanya fiktif dan hanya dibuat di memori: tidak masuk database, server, cadangan, ekspor, nomor BA, maupun pilihan sounding.
 // PDF-nya bertanda CONTOH di setiap halaman, dan QR-nya mengarah ke keterangan "Ini dokumen contoh" (lihat.js).
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
+import { dasarTautan } from './alamat.js';
 import { CONTOH } from './bantuan.js';
 import { esc, fmt, kgm, parseNum } from './util.js';
 import { $, I, S, fitur, kantorProfil, lencanaTgl, saveSettings, sheet, snapKantor, tampilkanPdf, toast, ukurSounding } from './app.js';
@@ -95,7 +96,7 @@ function pasangTombol(el, d) {
       if (b.dataset.contoh === 'draft') { const m = await fitur('lapdraft'); await m.cetakDraft(m.contohDraft()); return; }
       const rec = d[b.dataset.contoh].find((x) => x.id === b.dataset.id);
       const { pdfLaporanHitung, pdfLaporanBa } = await import('./reports.js');
-      const situs = new URL('lihat.html', document.baseURI).href;
+      const situs = new URL('lihat.html', dasarTautan()).href;
       const opsi = { contoh: true, verifikasi: { kode: 'CONTOH', kodeTampil: 'CONTOH', url: `${situs}?v=CONTOH`, situs: situs.replace(/^https?:\/\//, '') } };
       if (b.dataset.contoh === 'laporan') {
         const doc = await pdfLaporanBa(rec, { ...opsi, jenisBarangDiBa: S.settings.jenisBarangDiBa });

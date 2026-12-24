@@ -78,7 +78,8 @@ siapkan();
 function isian(s, K) {
   const t = s.trim();
   if (!t) return s;
-  let h = terjemah(t, K);
+  // beberapa kalimat yang titik akhirnya dilepas karena disambung kalimat lain: dicari dengan titiknya dulu
+  let h = (/[.?!]\s/.test(t) ? terjemah(`${t}.`, K)?.replace(/[.。]$/, '') : null) ?? terjemah(t, K);
   if (h === null && K.kecil.has(t.toLowerCase())) h = K.kecil.get(t.toLowerCase()).replace(/\S+/g, (w) => (/^[A-Z]{2}/.test(w) ? w : w.toLowerCase()));
   if (h === null && t.includes(', ')) {
     const d = t.split(', ').map((x) => terjemah(x, K) ?? x);

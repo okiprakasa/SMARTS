@@ -222,6 +222,28 @@
       eq('daftar kolom', tr('Nomor tangki, Petugas belum diisi'), 'Tank number, Officer: not filled in');
       eq('tanggal', tr('Jumat, 18 Desember 2026 Pukul 14.05 WITA'), 'Friday, 18 December 2026 14:05 WITA');
       eq('dua kalimat', tr('Data dihapus. Laporan dihapus.'), 'Data deleted. Report deleted.');
+      { // setiap pesan "tidak boleh negatif" menyebut cara memperbaikinya, dan saran itu ikut diterjemahkan
+        const d = { tinggi: [12345, 12345, 12345], suhu: [50, 50, 49], suhuKalibrasi: 40, tinggiMeja: 200, muai: 0.0000348, density: 0.9, metode: 'interpolasi', v1: 100, v2: 200 };
+        const f = { ...d, metode: 'fraksi', vFraksi: 1 };
+        const kp = { lbp: 200, rhoTabel: 1.025 };
+        const kd = { haluanKi: 3, haluanKa: 3, tengahKi: 4, tengahKa: 4, buritanKi: 5, buritanKa: 5, disp: 40000, tpc: 50, lcf: 2, dmtc: 10, rho: 1.02, ballast: 0, airTawar: 0, bahanBakar: 0, lain: 0 };
+        const pesan = [
+          ...[{ tinggi: [-1] }, { ukur: 'ullage', ullageAcuan: 15000, tinggi: [-1] }, { suhu: [-1] }, { tinggiMeja: -1 }, { suhuKalibrasi: -1 }, { muai: -0.001 }, { v1: -1 }, { v2: -1 }, { airBebas: -1 }].map((x) => hitung({ ...d, ...x })),
+          ...[{ v1: -1 }, { vFraksi: -1 }].map((x) => hitung({ ...f, ...x })),
+          ...[{ haluanKi: -1 }, { dmtc: -1 }, { ballast: -1 }].map((x) => hitungKondisi({ ...kd, ...x }, kp)),
+        ].map((r) => r.err.filter((x) => x.includes('tidak boleh negatif')));
+        eq('pesan negatif: masing-masing satu', pesan.map((x) => x.length), Array(14).fill(1));
+        eq('pesan negatif: ada caranya', pesan.flat().filter((x) => !/tidak boleh negatif\. (Hapus|Salin|Isi) .+[^.]\.$/.test(x)), []);
+        for (const [b, asli] of [['en', /[a-z] (tidak|dari|tanda|pada|lalu|bila) /i], ['zh', /[a-z]{4,}/i]]) {
+          await setBahasa(b);
+          eq(`pesan negatif: diterjemahkan (${b})`, pesan.flat().map((x) => tr(x)).filter((x) => asli.test(x)), []);
+        }
+        await setBahasa('en');
+        eq('pesan yang disambung ikut diterjemahkan', tr('Data Tangki T-01 berubah, tetapi tidak bisa dihitung: Ullage lebih besar dari tinggi acuan. Periksa lagi datanya. Perbarui lewat Edit.'),
+          'Tank T-01 data changed, but it cannot be calculated: Ullage is larger than the reference height. Check the data again. Update it through Edit.');
+        eq('pesan negatif yang disambung ikut diterjemahkan', tr('Data Tangki T-01 berubah, tetapi tidak bisa dihitung: Volume air bebas tidak boleh negatif. Hapus tanda minusnya, atau kosongkan bila tidak ada air bebas. Perbarui lewat Edit.'),
+          'Tank T-01 data changed, but it cannot be calculated: Free water volume cannot be negative. Remove the minus sign, or leave it empty if there is no free water. Update it through Edit.');
+      }
       eq('data pengguna tidak berubah', tr('PT Maju Jaya'), 'PT Maju Jaya');
       eq('asisten Inggris', [cari('how do I change my password')[0]?.e.t, cari('rounding')[0]?.e.t], ['Login, lupa/ganti password, email verifikasi', 'Aturan pembulatan']);
       await setBahasa('zh');

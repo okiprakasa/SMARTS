@@ -21,7 +21,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.8.7';
+export const APP_VERSION = '4.8.8';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -2076,7 +2076,7 @@ export function rencanaSounding(s, otomatis = false) {
       catatan.push(`Data Tangki ${t.nomor} berubah, tetapi tabel kalibrasinya belum memuat baris untuk tinggi barunya. Perbarui lewat Edit.`);
     } else if (isiSounding({ raw }) !== isiSounding({ raw: s.raw })) {
       const r = hitung(calcInput(raw, o), o);
-      if (!r.ok) catatan.push(`Data Tangki ${t.nomor} berubah, tetapi tidak bisa dihitung: ${r.err[0] || ''}. Perbarui lewat Edit.`);
+      if (!r.ok) catatan.push(`Data Tangki ${t.nomor} berubah, tetapi tidak bisa dihitung: ${(r.err[0] || '').replace(/\.$/, '')}. Perbarui lewat Edit.`);
       else {
         const { err, warn, ok, ...hasil } = r; void err; void warn; void ok;
         Object.assign(baru, { raw, input: calcInput(raw, o), hasil, noTangki: String(raw.noTangki || s.noTangki).trim().toUpperCase() });

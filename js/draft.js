@@ -27,11 +27,11 @@ export function hitungKondisi(k, kapal) {
   const err = [];
   if (!(kapal.lbp > 0)) err.push('LBP belum diisi');
   if (!SARAT.every((x) => isNum(k[x]))) err.push('Enam bacaan draft belum lengkap');
-  else if (SARAT.some((x) => k[x] < 0)) err.push('Draft tidak boleh negatif');
+  else if (SARAT.some((x) => k[x] < 0)) err.push('Draft tidak boleh negatif. Hapus tanda minusnya, lalu cocokkan dengan angka draft di lambung.');
   for (const [x, l] of TABEL) if (!isNum(k[x])) err.push(`${l} belum diisi`);
   for (const [x, l] of [['disp', 'Displacement'], ['tpc', 'TPC'], ['rho', 'Density air']]) if (isNum(k[x]) && k[x] <= 0) err.push(`${l} harus lebih dari 0`);
-  if (isNum(k.dmtc) && k.dmtc < 0) err.push('Selisih MTC tidak boleh negatif');
-  if (KURANG.some((x) => k[x] < 0)) err.push('Berat pengurang tidak boleh negatif');
+  if (isNum(k.dmtc) && k.dmtc < 0) err.push('Selisih MTC tidak boleh negatif. Isi MTC pada draft + 50 cm dikurangi MTC pada draft − 50 cm, jangan terbalik.');
+  if (KURANG.some((x) => k[x] < 0)) err.push('Berat pengurang tidak boleh negatif. Isi tanpa tanda minus, karena aplikasi yang mengurangkannya.');
   const rhoTabel = isNum(kapal.rhoTabel) ? kapal.rhoTabel : 1.025;
   if (!(rhoTabel > 0)) err.push('Density tabel harus lebih dari 0');
   const r = { err, warn: [], tolak: [], ok: false, sarat: kapal.lbp > 0 ? hitungSarat(k, kapal) : null };

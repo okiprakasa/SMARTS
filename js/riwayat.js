@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.8.8', tgl: '2026-12-24', poin: [
+    "Kalkulator Sounding dan Draft Survey: pesan “tidak boleh negatif” sekarang menyebut cara memperbaikinya, misalnya menghapus tanda minus atau menyalin lagi angkanya dari tabel kalibrasi. Cara menghitungnya tidak berubah.",
+  ] },
   { v: '4.8.7', tgl: '2026-12-24', poin: [
     "Laporan, Data Master: sebelum menghapus, SMARTS kini menyebut data yang akan dihapus dan akibatnya, misalnya tabel kalibrasi tangki yang ikut terhapus. Hasil dan laporan yang sudah tersimpan tidak berubah.",
     "Judul halaman Data & Laporan kini Laporan, sama dengan nama menunya. Isi dan letaknya tidak berubah.",

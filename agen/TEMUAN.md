@@ -43,6 +43,32 @@ Status: `periksa` (belum pasti masalah), `contoh dulu` (gambar rancangannya perl
 | T33 | bahasa | 13 dari 42 pesan salah isi hanya "… tidak boleh negatif" tanpa cara memperbaiki. Teksnya ada di `calc.js` dan `draft.js`, wilayah rumus, jadi perlu izin walau hanya kalimatnya yang berubah. | 3 − 1 − 1 = 1 | selesai |
 | T34 | tampilan | Di HP, tombol tambah di Laporan menutupi nama tangki dan KGM, juga setelah mengecil menjadi "+" (pengamatan T1 di `SKOR.md`). Dipilih pemilik. | 4 − 1 − 1 = 2 | selesai |
 | T35 | tampilan | Digulir tepat setelah pindah menu, layar bisa tertarik ke posisi lama: `history.go()` di `gerak.js` membuat browser memulihkan posisi gulir. Terukur dari 3000 px kembali ke 0; dengan `history.scrollRestoration = 'manual'` tetap 3000. | 2 − 1 − 1 = 0 | siap |
+| T36 | tampilan | Belum ada yang bisa dicoba sebelum punya akun: QR dan tautan promosi langsung membuka halaman Masuk. Usul: tombol "Coba dulu" untuk simulasi air, permainan, dan kalkulator dengan data contoh, tanpa menyimpan. Menyentuh alur akun dan persetujuan kebijakan. | 5 − 2 − 3 = 0 | perlu izin |
+| T37 | tampilan | Akun Umum yang baru masuk langsung bertemu kolom Simplo, Duplo, dan Triplo. Kartu "Baru pertama kali?" mengajak belajar mengisi, bukan mencoba. Usul: kartu "Coba ini dulu" berisi simulasi, permainan, dan data contoh. | 4 − 1 − 2 = 1 | contoh dulu |
+| T38 | tampilan | Belum ada permainan membaca angka draft di lambung; yang ada baru simulasi dan soal tertulis. Usul: permainan kelima, gambar lambung dan garis air dengan pilihan jawaban. | 4 − 1 − 2 = 1 | contoh dulu |
+| T39 | lainnya | Alamat SMARTS selalu membuka halaman depan; hanya `lihat.js` yang membaca isi alamat. Usul: alamat yang langsung membuka simulasi atau permainan. | 3 − 1 − 2 = 0 | contoh dulu |
+| T40 | tampilan | Nilai permainan tidak bisa dibagikan. Usul: tombol "Tantang teman" yang membagikan nilai dan alamat SMARTS. | 2 − 1 − 1 = 0 | contoh dulu |
+| T41 | tampilan | Arti draft masih gambar diam, dan simulasinya menggerakkan air, bukan kapalnya. Usul: ketuk untuk menambah muatan, lalu kapal turun dan angka draft-nya naik. | 3 − 1 − 2 = 0 | contoh dulu |
+| T42 | tampilan | Di simulasi air, rincian bacaan (tepi bawah angka + air di atasnya) hanya ada di kotak bawah gambar. Usul: garis di tepi bawah angkanya, langsung di gambar. | 3 − 1 − 1 = 1 | contoh dulu |
+| T43 | tampilan | Baca Pita di layar pendek: pada 360 × 640 pilihan jawaban mulai di 597 px, padahal menu bawah mulai di 581 px, jadi semuanya tertutup sebelum digulir. Pada 360 × 740 baris keduanya terpotong; 390 × 844 aman. | 3 − 1 − 1 = 1 | siap |
+| T44 | tampilan | Tulisan "permukaan air" di simulasi air hanya 9,9 px di layar 360 px. | 2 − 1 − 1 = 0 | siap |
+| T45 | tampilan | Simulasi air sulit ditemukan: di Draft Survey ada di lipatan tertutup "Cara membaca angka draft", sekitar 1.140 px dari atas; di Panduan ada di "Membaca draft kapal". Usul: tampilkan juga di Latihan. | 3 − 1 − 1 = 1 | contoh dulu |
+| T46 | tampilan | Pilihan bawaan di tab Daftar adalah Pegawai, jadi pengunjung umum harus menggantinya dulu. Usul: pilih Umum bila datang dari alamat promosi (setelah T39). | 2 − 1 − 1 = 0 | contoh dulu |
+| T47 | bahasa | Halaman Masuk tidak menyebut "bukan aplikasi resmi", padahal ada tulisan email @kemenkeu.go.id. Keterangannya baru terbaca setelah Disclaimer dibuka. Usul: satu baris pendek di halaman itu. | 3 − 1 − 1 = 1 | siap |
+
+## Klaim promosi yang belum bisa dipakai
+
+Dari pembuatan video story (v4.8.11). Periksa sebelum membuat materi promosi, dan perbarui bila fiturnya sudah jadi.
+
+| Klaim | Kenapa belum bisa | Boleh dipakai bila |
+|---|---|---|
+| "Langsung coba, tanpa daftar" | Isi aplikasi baru terbuka setelah punya akun | T36 selesai |
+| "Main kuis baca angka lambung di aplikasinya" | Permainannya belum ada | T38 selesai |
+| "Akurat" atau "pasti benar" | Kasus acuan di `SKOR.md` hanya menguji ketelitian hitung; belum ada pembanding dari luar di repo | Ada hasil banding dengan hitungan surveyor yang boleh ditunjukkan |
+| "Resmi" atau "dipakai Bea Cukai" | Proyek mandiri, tidak dibuat, diuji, atau disahkan DJBC | Ada pernyataan tertulis dari yang berwenang |
+| "Dipakai banyak orang" | Tidak ada angka pengguna atau ulasan yang bisa ditunjukkan | Ada angkanya, atau ulasan yang diizinkan penulisnya |
+| "Bisa simpan dan cetak laporan" | Hanya untuk akun Pegawai | Materinya memang untuk pegawai |
+| "Foto lambungnya, angkanya terbaca sendiri" | Angka dibaca mata, lalu diketik | Fiturnya ada dan sudah diuji dengan foto sungguhan |
 
 ## Ditolak
 
@@ -67,3 +93,4 @@ Jangan diajukan lagi tanpa bukti baru.
 | 2026-12-24 | bahasa | v4.8.7 (T31–T32). Konfirmasi hapus di Data Master menyebut datanya dan akibatnya; judul halaman sama dengan nama menunya. T33 menunggu izin pemilik. |
 | 2026-12-24 | bahasa | v4.8.8 (T33), diizinkan pemilik. 13 pesan "tidak boleh negatif" menyebut cara memperbaikinya. Hasil hitung kode lama dan baru dibandingkan pada 40.000 isian acak sounding dan 40.000 draft survey: tidak ada yang berubah. |
 | 2026-12-24 | tampilan | v4.8.10 (T34), pilihan pemilik. Tombol tambah menjadi baris di atas menu bawah dan hilang saat digulir ke bawah. Uji tombol yang dulu mengecil disesuaikan dengan perilaku baru ini. |
+| 2026-12-24 | video promosi | T36–T47 dan daftar klaim ditambahkan dari pembuatan video story, disetujui pemilik untuk dicatat. Belum ada yang dikerjakan. |

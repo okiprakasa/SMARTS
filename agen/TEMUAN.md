@@ -35,9 +35,12 @@ Status: `periksa` (belum pasti masalah), `contoh dulu` (gambar rancangannya perl
 | T25 | tampilan | Di mode gelap `--warn` dan `--danger` masih memakai warna mode terang: peringatan 2,39 : 1, tombol hapus dan pesan salah 2,90 : 1 (sasaran 4,5 : 1). | 4 − 1 − 1 = 2 | selesai |
 | T26 | tampilan | Judul "Kalkulator Draft Survey" dan tombol "Kosongkan" terpotong di HP 360 px; di 320 px juga judul Sounding dan keterangan data contoh. Saat offline, tulisan di lencana koneksi memotong judul sampai layar 412 px. | 3 − 1 − 1 = 1 | selesai |
 | T27 | performa | `riwayat.js` (20 KB gzip, bertambah setiap rilis) ikut terunduh di awal walau Riwayat Pembaruan belum dibuka. | 3 − 1 − 1 = 1 | selesai |
-| T28 | tampilan | Di HP, baris yang bisa diketuk pada gambar tangki (bacaan, tinggi meja, V1, V2) hanya setinggi 25 px. "Rincian Perhitungan" dan "Rincian Pembulatan" juga dilaporkan `ukur.mjs`, tetapi area ketuknya sebenarnya 55 px (seluruh kepala kartu). | 3 − 1 − 1 = 1 | PR |
-| T29 | tampilan | Panduan di laptop: Asisten mengambang mulai dari kotak cari, kosong di atas dan bawahnya, dan tombol topiknya terpotong (dari pemilik). | 3 − 1 − 1 = 1 | PR |
-| T30 | tampilan | Setelan › Akun di laptop: kolom kiri 692 px, kanan 392 px (dari pemilik). | 3 − 1 − 1 = 1 | PR |
+| T28 | tampilan | Di HP, baris yang bisa diketuk pada gambar tangki (bacaan, tinggi meja, V1, V2) hanya setinggi 25 px. "Rincian Perhitungan" dan "Rincian Pembulatan" juga dilaporkan `ukur.mjs`, tetapi area ketuknya sebenarnya 55 px (seluruh kepala kartu). | 3 − 1 − 1 = 1 | selesai |
+| T29 | tampilan | Panduan di laptop: Asisten mengambang mulai dari kotak cari, kosong di atas dan bawahnya, dan tombol topiknya terpotong (dari pemilik). | 3 − 1 − 1 = 1 | selesai |
+| T30 | tampilan | Setelan › Akun di laptop: kolom kiri 692 px, kanan 392 px (dari pemilik). | 3 − 1 − 1 = 1 | selesai |
+| T31 | bahasa | Hapus di Data Master hanya bertanya "Hapus tangki ini?" tanpa menyebut data mana dan akibatnya (tabel kalibrasi atau hidrostatik ikut hilang, tangki kehilangan nama perusahaannya). "Hapus semua" di Tabel Kalibrasi juga tidak menyebut akibatnya. Pesan "Perusahaan masih dipakai…" tidak menyebut cara mengatasinya. | 4 − 1 − 1 = 2 | PR |
+| T32 | bahasa | Menu "Laporan" berjudul "Data & Laporan", padahal Panduan, Asisten, dan menunya menyebut "Laporan". | 3 − 1 − 1 = 1 | PR |
+| T33 | bahasa | 13 dari 42 pesan salah isi hanya "… tidak boleh negatif" tanpa cara memperbaiki. Teksnya ada di `calc.js` dan `draft.js`, wilayah rumus, jadi perlu izin walau hanya kalimatnya yang berubah. | 3 − 1 − 1 = 1 | perlu izin |
 
 ## Ditolak
 
@@ -59,3 +62,4 @@ Jangan diajukan lagi tanpa bukti baru.
 | 2026-12-22 | tampilan, performa, keamanan, bahasa, lainnya | v3.25.0 (T17–T24). Laporan 600 sounding (CPU ÷4) 847 menjadi 93 ms. Isian Minyak bumi yang terbawa keliru sejak v3.24.0 diperbaiki. |
 | 2026-12-23 | tampilan, performa, keamanan, bahasa, lainnya | v4.4.2 (T25–T27). Kontras peringatan mode gelap 2,39 menjadi 7,92 : 1, unduhan awal 334 menjadi 314 KB. Bahasa: tidak ada teks yang belum diterjemahkan di menu utama. Keamanan: `npm audit` bersih. |
 | 2026-12-23 | tampilan | v4.5.1 (T28–T30), pilihan pemilik. Baris gambar tangki 25 menjadi 44 px di HP; Asisten menjadi panel setinggi layar; kolom Setelan › Akun hampir sama tinggi. |
+| 2026-12-24 | bahasa | v4.8.7 (T31–T32). Konfirmasi hapus di Data Master menyebut datanya dan akibatnya; judul halaman sama dengan nama menunya. T33 menunggu izin pemilik. |

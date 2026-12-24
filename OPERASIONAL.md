@@ -80,16 +80,8 @@ firebase deploy --only hosting
 ```
 
 Isinya diambil `tests/siapkan-tayang.mjs` dari commit terakhir di `main`, bukan dari folder kerja. Kembali ke versi lama: Firebase Console › Hosting › `smarts-run` › riwayat rilis › **Rollback**.
-### Domain `smarts.run`
 
-Domain berbayar di Porkbun (berlaku sampai 24 Desember 2027), disambungkan ke situs Hosting `smarts-run`. Isinya sama dengan `smarts-run.web.app`, yang gratis dan tetap hidup. QR dokumen selalu memakai `smarts-run.web.app`.
-Ajakan pindah diatur di `alamat.json`; perubahannya berlaku setelah push dan `firebase deploy --only hosting`, tanpa menunggu pengguna memperbarui aplikasi:
-
-- **Domain diperpanjang:** majukan `mulai` dan `akhir` milik `smarts.run` satu tahun, **sebelum 24 September 2027**. Bila terlewat, pengguna mulai diajak pindah.
-- **Domain tidak diperpanjang:** tidak perlu mengubah apa pun. Mulai 24 September 2027 pengguna `smarts.run` diajak pindah ke `smarts-run.web.app` sekali sehari. Setelah domain habis, cabut `smarts.run` dari Authorized domains, API key, dan reCAPTCHA.
-- **Mengajak pengguna alamat GitHub:** isi `mulai` milik `okiprakasa.github.io` dengan tanggal hari itu.
-
-Alamat GitHub jangan dimatikan walau pengguna sudah pindah: QR pada BA yang sudah dicetak membuka `lihat.html` di sana.
+Domain berbayar `smarts.run` memakai situs yang sama; cara memperpanjang atau melepasnya di [DOMAIN.md](DOMAIN.md).
 
 **Cepat** (versi lama tayang lagi setelah uji diulang; hanya untuk rilis 30 hari terakhir):
 GitHub › **Actions** › **Uji** › buka proses terakhir dari versi yang masih baik › **Re-run all jobs**.

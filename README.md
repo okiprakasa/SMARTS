@@ -56,6 +56,7 @@ PWA dengan modul ES biasa, tanpa proses build dan tanpa pustaka luar selain Fire
 | [FIREBASE.md](FIREBASE.md) | Memasang login, database, dan Cloud Functions |
 | [KEAMANAN.md](KEAMANAN.md) | Model keamanan dan batasannya |
 | [OPERASIONAL.md](OPERASIONAL.md) | Pencadangan server, kembali ke versi lama, pemantauan galat |
+| [DOMAIN.md](DOMAIN.md) | Domain `smarts.run`: jadwal, cara melepas atau memperpanjang (`/domain-smarts`) |
 | [agen/](agen/) | Ukuran mutu, langkah putaran perbaikan, temuan, dan skor tiap versi |
 
 ## Hosting (wajib HTTPS)
@@ -64,7 +65,7 @@ Service worker & instalasi hanya aktif di HTTPS (atau `localhost`). Tidak ada pr
 isi folder repo ini juga bisa diunggah apa adanya ke hosting statis lain:
 
 - **GitHub Pages**: push folder ini ke repo, Settings → Pages → Source: **GitHub Actions** (job `tayang` di `.github/workflows/uji.yml`).
-- **Firebase Hosting** (`smarts.run`, dengan alamat tetap `smarts-run.web.app`): `firebase deploy --only hosting`, lihat OPERASIONAL.md bagian 2.
+- **Firebase Hosting** (`smarts.run`, dengan alamat tetap `smarts-run.web.app`): `firebase deploy --only hosting`, lihat OPERASIONAL.md bagian 2 dan DOMAIN.md.
 - **Netlify / Cloudflare Pages**: drag & drop folder ini.
 - Server kantor: salin ke direktori web yang memakai HTTPS.
 
@@ -301,5 +302,6 @@ tests/*.mjs           uji modul, dokumen, riwayat, dan alur utama di Chrome (lih
 agen/                 putaran perbaikan: ukuran mutu dan batas, langkah kerja, daftar temuan, skor mutu tiap versi (tidak ikut tayang)
 functions/            Cloud Functions (kode verifikasi email, reset password, Masukan, laporan galat); uji di functions/uji.js
 KEAMANAN.md           model keamanan dan batasannya
+DOMAIN.md             domain smarts.run: jadwal, cara melepas atau memperpanjang
 OPERASIONAL.md        pencadangan server, kembali ke versi lama, pemantauan galat, admin cadangan
 ```

@@ -141,7 +141,7 @@ main.with-result { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 84px); }
 :root.maks-340 .g3 { grid-template-columns: 1fr 1fr; }
 
 /* Data Lapangan: kolom kiri tinggi cairan, kolom kanan suhu, masing-masing 3 baris */
-.lap { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.lap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .lap-kol { display: grid; gap: 10px; align-content: start; min-width: 0; }
 .lap-judul { font-size: 14px; font-weight: 800; color: var(--text); padding-bottom: 6px; border-bottom: 2px solid var(--primary-soft); }
 .lap .input-unit .input { padding-right: 40px; padding-left: 12px; font-size: 20px; font-weight: 600; }
@@ -1199,10 +1199,18 @@ main { touch-action: pan-y pinch-zoom; }
 /* Data Lapangan: kedua kolom berbagi baris yang sama, jadi judul yang turun 2 baris (mis. "Liquid Temperature")
    tidak membuat kolom Simplo/Atas dan seterusnya bergeser */
 @supports (grid-template-rows: subgrid) {
-  .lap { grid-template-rows: repeat(5, auto); row-gap: 10px; }
-  .lap-kol { grid-row: span 5; grid-template-rows: subgrid; gap: 0; row-gap: 10px; }
+  /* jaraknya memakai margin, supaya baris yang kosong (bacaan disembunyikan) tidak menyisakan celah */
+  .lap { grid-template-rows: repeat(7, auto); row-gap: 0; }
+  .lap-kol { grid-row: span 7; grid-template-rows: subgrid; gap: 0; }
   .lap-judul { align-self: stretch; }
+  .lap-kol > * + * { margin-top: 10px; }
+  .lap-kol > .avg-chip.v { margin-top: 12px; }
 }
+/* duplo-triplo dan suhu tengah-bawah opsional: tersembunyi selama kolomnya "satu" */
+.lap-kol.satu .bila-banyak, .lap-kol:not(.satu) .bila-satu, .lap-kol.satu > .field ~ .field, .lap-kol.satu > .avg-chip:not(.tetap) { display: none; }
+.lap-kol > .baca-lain[hidden] { display: none; }
+:root.maks-350 .lap-kol > .baca-lain { gap: 3px; padding-left: 2px; padding-right: 2px; font-size: 13px; }
+.lap-kol > .baca-lain { width: 100%; white-space: nowrap; margin-left: 0; margin-right: 0; padding-left: 6px; padding-right: 6px; font-size: 14px; align-self: start; }
 .ba-pilih b { white-space: nowrap; overflow-wrap: normal; }
 .lap .ba-pilih { grid-template-columns: 1fr; }
 .lap .ba-pilih button { grid-template-columns: auto 1fr; align-items: baseline; gap: 8px; padding: 6px 10px; text-align: left; }

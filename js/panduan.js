@@ -138,8 +138,8 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <ol class="pd-steps">
       <li><b>Siapkan</b> sounding tape (pita ukur), termometer, botol contoh, alat tulis, dan APD. Pastikan tabel kalibrasi tangki yang benar tersedia.</li>
       <li><b>Pastikan cairan sudah diam</b>: pompa mati, valve tertutup, dan permukaannya tidak bergelombang.</li>
-      <li><b>Ukur tinggi cairan 3 kali</b> (simplo, duplo, triplo) dalam milimeter. Bila selisihnya lebih dari 3 mm, ulangi pengukuran. Aplikasi akan memberi peringatan.</li>
-      <li><b>Ukur suhu di 3 titik</b>: atas, tengah, bawah cairan. Turunkan termometer elektronik (atau termometer dalam wadah) lewat gauge hatch (lubang ukur) ke tiap kedalaman, lalu tunggu angkanya stabil.</li>
+      <li><b>Ukur tinggi cairan 3 kali</b> (simplo, duplo, triplo) dalam milimeter. Bila selisihnya lebih dari 3 mm, ulangi pengukuran. Aplikasi akan memberi peringatan. Di Kalkulator, duplo dan triplo boleh dikosongkan.</li>
+      <li><b>Ukur suhu di 3 titik</b>: atas, tengah, bawah cairan. Turunkan termometer elektronik (atau termometer dalam wadah) lewat gauge hatch (lubang ukur) ke tiap kedalaman, lalu tunggu angkanya stabil. Di Kalkulator, satu suhu saja sudah cukup.</li>
       <li><b>Ambil contoh barang</b> bila diperlukan, dengan cara yang representatif (lihat bagian Pengambilan contoh barang), lalu catat jumlah/kemasannya untuk BA Pengambilan Contoh.</li>
       <li>Lakukan sounding <b>awal</b> (sebelum muat) dan <b>akhir</b> (sesudah muat). Jumlah barang = hasil awal − hasil akhir.</li>
     </ol>`),

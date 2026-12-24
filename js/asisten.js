@@ -56,7 +56,7 @@ const KB = [
   { t: 'Titik ribuan saat mengetik angka', k: ['titik ribuan', 'pemisah ribuan', 'ketik angka', 'koma atau titik', 'salah baca angka'],
     a: 'Ketik angka <b>tanpa titik ribuan</b>, misalnya <b>12345</b>. Koma dipakai untuk desimal. Satu titik seperti 12.345 terbaca sebagai 12,345, dan aplikasi memberi peringatan.' },
   { t: 'Simplo, duplo, triplo itu apa?', k: ['simplo', 'duplo', 'triplo', 'tiga kali', '3 kali', 'rata rata tinggi'], s: 'apa',
-    a: 'Tinggi cairan diukur <b>tiga kali</b> (simplo, duplo, triplo) dalam mm; yang dipakai adalah <b>rata-ratanya</b>. Bila selisih bacaan terbesar dan terkecil lebih dari <b>3 mm</b>, aplikasi memberi peringatan kuning agar Anda mempertimbangkan pengukuran ulang. Data tetap boleh disimpan.' },
+    a: 'Tinggi cairan diukur <b>tiga kali</b> (simplo, duplo, triplo) dalam mm; yang dipakai adalah <b>rata-ratanya</b>. Bila selisih bacaan terbesar dan terkecil lebih dari <b>3 mm</b>, aplikasi memberi peringatan kuning agar Anda mempertimbangkan pengukuran ulang. Data tetap boleh disimpan. Duplo dan triplo tidak wajib: satu bacaan sudah bisa dihitung.' },
   { t: 'Selisih bacaan lebih dari 3 mm, bagaimana?', k: ['selisih', '3 mm', 'peringatan', 'kuning', 'ukur ulang', 'pengukuran ulang', 'warning'],
     a: 'Itu hanya <b>peringatan ketelitian</b> (kotak kuning). Sebaiknya ulangi pengukuran bila memungkinkan, tetapi data tetap bisa disimpan. Yang <b>diblokir</b> (kotak merah) hanya data yang mustahil, misalnya volume tabel atas lebih kecil dari tabel bawah atau nilai negatif.' },
   { t: 'Kenapa tombol Simpan tidak bisa ditekan?', k: ['simpan tidak bisa', 'tidak bisa simpan', 'tombol simpan', 'merah', 'galat', 'error', 'diblokir', 'tidak masuk akal', 'abu abu'],

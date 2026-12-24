@@ -109,6 +109,7 @@ await uji('perangkat A: masuk, buat PIN, isi profil', async () => {
 
 await uji('perangkat A: sounding tersimpan sampai ke server', async () => {
   const isian = { 't.0': '12345', 't.1': '12346', 't.2': '12345', 's.0': '50', 's.1': '50', 's.2': '49', suhuKalibrasi: '40', tinggiMeja: '200', muai: '0,0000348', v1: '3595150', v2: '3598084', density: '0,9046' };
+  for (const b of ['t', 's']) await a.locator(`.btn[data-baca=${b}]`).click(); // duplo-triplo dan suhu tengah-bawah tersembunyi sampai dibuka
   for (const [k, v] of Object.entries(isian)) await a.fill(`[id="f-${k}"]`, v);
   await a.locator('#btnSimpan:not([disabled])').click();
   await lembar(a).locator('[name=noTangki]').fill('R17-A');

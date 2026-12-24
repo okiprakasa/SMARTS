@@ -21,7 +21,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.8.14';
+export const APP_VERSION = '4.9.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -832,6 +832,21 @@ let putarTangki = 0.5; // sudut pandang gambar tangki
 const rataUllage = (c) => { const v = c.t.map(parseNum).filter(isNum); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; };
 let isiViz = null; // isi gambar terakhir, dipakai lagi saat diputar
 const TANGKI_HASIL = (ullage) => `<svg viewBox="0 0 120 125"><ellipse cx="60" cy="113" rx="52" ry="9" fill="#0002"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22z" fill="#dfe6ef"/><path class="cairan" d="M14 45v59c0 6 20 11 46 11s46-5 46-11V45z" fill="#f0b445"/><ellipse class="cairan" cx="60" cy="45" rx="46" ry="9" fill="#d99524"/><ellipse cx="60" cy="22" rx="46" ry="10" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M14 22v82c0 6 20 11 46 11s46-5 46-11V22" fill="none" stroke="#9fb0c6" stroke-width="2"/><path d="M84 6v${ullage ? 39 : 98}" stroke="#c62845" stroke-width="2.5"/><circle cx="84" cy="7" r="5" fill="#c62845"/></svg>`;
+/** Bacaan kedua dan ketiga (t = tinggi, s = suhu) opsional: tampil bila sudah berisi atau pernah dibuka di perangkat ini. */
+const bacaLainIsi = (a) => S.calc[a].slice(1).some((v) => String(v).trim());
+const bacaBanyak = (a) => bacaLainIsi(a) || localStorage.getItem(`baca-${a}`) === '1';
+const labelBaca = (nama) => `<span class="bila-satu">Bacaan</span><span class="bila-banyak">${nama}</span>`;
+const tombolBaca = (a, nama) => `<button type="button" class="btn sm ghost baca-lain bila-satu" data-baca="${a}">${I.plus}<span>${nama}</span></button>
+          <button type="button" class="link-btn baca-lain bila-banyak" data-baca="${a}" ${bacaLainIsi(a) ? 'hidden' : ''}>Cukup satu bacaan</button>`;
+function aturBacaan(e) {
+  const a = e.currentTarget.dataset.baca;
+  const kol = e.currentTarget.closest('.lap-kol');
+  const satu = !kol.classList.contains('satu');
+  kol.classList.toggle('satu', satu);
+  localStorage.setItem(`baca-${a}`, satu ? '0' : '1');
+  document.getElementById(`f-${a}.${satu || !String(S.calc[a][0]).trim() ? 0 : 1}`).focus();
+  updateCalc();
+}
 export function renderHitung() {
   const c = S.calc;
   const kapal = c.objek === 'kapal';
@@ -858,19 +873,21 @@ export function renderHitung() {
       <div class="ukur-pilih"><div class="seg" id="segUkur" role="radiogroup" aria-label="Yang diukur">${[['tinggi', 'Tinggi cairan'], ['ullage', 'Ullage']].map(([v, l]) => `<button type="button" role="radio" aria-checked="${(c.ukur || 'tinggi') === v}" data-v="${v}" class="${(c.ukur || 'tinggi') === v ? 'active' : ''}">${l}</button>`).join('')}</div>
         ${ullage ? numField('Tinggi Acuan', 'ullageAcuan', c.ullageAcuan, 'mm', { ph: '15200', hint: 'Dari meja ukur sampai titik acuan di lubang ukur' }) : ''}</div>
       <div class="lap">
-        <div class="lap-kol">
+        <div class="lap-kol${bacaBanyak('t') ? '' : ' satu'}">
           <div class="lap-judul">${I.tinggi}${ullage ? 'Ullage' : 'Tinggi Cairan'}${tombolBantu(ullage ? 'ullageAcuan' : 'tinggi')}</div>
-          ${numField('Simplo', 't.0', c.t[0], 'mm', { ph: phT[0] })}
+          ${numField(labelBaca('Simplo'), 't.0', c.t[0], 'mm', { ph: phT[0] })}
           ${numField('Duplo', 't.1', c.t[1], 'mm', { ph: phT[1] })}
           ${numField('Triplo', 't.2', c.t[2], 'mm', { ph: phT[2] })}
-          <div class="avg-chip v"><span>${ullage ? 'Tinggi cairan' : 'Rata-rata'}</span><b id="avgT">–</b></div>
+          <div class="avg-chip v${ullage ? ' tetap' : ''}"><span>${ullage ? 'Tinggi cairan' : 'Rata-rata'}</span><b id="avgT">–</b></div>
+          ${tombolBaca('t', 'Duplo, triplo')}
         </div>
-        <div class="lap-kol k-mutu">
+        <div class="lap-kol k-mutu${bacaBanyak('s') ? '' : ' satu'}">
           <div class="lap-judul">${I.suhu}Suhu Cairan${tombolBantu('suhu')}</div>
-          ${numField('Atas', 's.0', c.s[0], '°C', { ph: CONTOH.s[0] })}
+          ${numField(labelBaca('Atas'), 's.0', c.s[0], '°C', { ph: CONTOH.s[0] })}
           ${numField('Tengah', 's.1', c.s[1], '°C', { ph: CONTOH.s[1] })}
           ${numField('Bawah', 's.2', c.s[2], '°C', { ph: CONTOH.s[2] })}
           <div class="avg-chip v"><span>Rata-rata</span><b id="avgS">–</b></div>
+          ${tombolBaca('s', 'Tengah, bawah')}
         </div>
       </div>
       <div class="k3 k3-tangki"><div id="vizSvg"></div><p class="k3-ket" id="vizKet"></p></div>
@@ -1003,6 +1020,7 @@ export function renderHitung() {
     h.addEventListener('click', ketukKepala);
     h.addEventListener('keydown', (e) => { if (e.target.matches('.judul-langkah') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ketukKepala(e); } });
   });
+  $$('.baca-lain', main()).forEach((b) => { b.onclick = aturBacaan; });
   $('#vizLipat').addEventListener('toggle', (e) => localStorage.setItem('vizBuka', e.target.open ? '1' : '0'));
   // semua langkah terbuka (petugas biasa menggulir ke atas untuk mengecek isian tadi);
   // langkah yang diciutkan sendiri tetap ciut selama masih sounding yang sama
@@ -1230,7 +1248,10 @@ function kolomBerikut(semua = false) {
   const c = S.calc;
   const tb = lastCalc?.tabel;
   const fraksi = c.metode === 'fraksi';
-  const urut = [...(c.ukur === 'ullage' ? [['ullageAcuan', 'tinggi acuan'], ['t.0', 'ullage simplo'], ['t.1', 'ullage duplo'], ['t.2', 'ullage triplo']] : [['t.0', 'tinggi simplo'], ['t.1', 'tinggi duplo'], ['t.2', 'tinggi triplo']]), ['s.0', 'suhu atas'], ['s.1', 'suhu tengah'], ['s.2', 'suhu bawah'],
+  // satu bacaan sudah cukup; bacaan lain hanya ditunjuk bila isinya bukan angka
+  const bacaan = (a, [satu, ...nama]) => nama.map((n, i) => [`${a}.${i}`, i || bacaBanyak(a) ? n : satu])
+    .filter((_, i) => String(c[a][i]).trim() || (!i && !c[a].some((v) => isNum(parseNum(v)))));
+  const urut = [...(c.ukur === 'ullage' ? [['ullageAcuan', 'tinggi acuan'], ...bacaan('t', ['ullage', 'ullage simplo', 'ullage duplo', 'ullage triplo'])] : bacaan('t', ['tinggi cairan', 'tinggi simplo', 'tinggi duplo', 'tinggi triplo'])), ...bacaan('s', ['suhu cairan', 'suhu atas', 'suhu tengah', 'suhu bawah']),
     ...(c.objek === 'kapal' ? (trimKeliru(c) ? [['koreksiTrim', 'koreksi trim/list']] : [])
       : [['suhuKalibrasi', 'suhu kalibrasi'], ['tinggiMeja', 'tinggi meja ukur'], ['muai', 'koefisien muai']]),
     ['v1', tb ? `tabel baris ${fmt(tb.cmM, 2)} m` : 'tabel kalibrasi'],
@@ -1432,6 +1453,7 @@ function updateCalc() {
   $('#wrapV2').classList.toggle('hidden', fraksi);
   $('#wrapVf').classList.toggle('hidden', !fraksi);
 
+  for (const a of ['t', 's']) $(`.link-btn[data-baca=${a}]`).hidden = bacaLainIsi(a);
   $('#avgT').textContent = isNum(r.tinggiRata) ? `${fmt(r.tinggiRata, S.settings.opts.desTinggi)} mm` : '–';
   if ($('#rTinggi')) $('#rTinggi').textContent = isNum(r.tinggiRata) ? $('#avgT').textContent : '';
   $('#avgS').textContent = isNum(r.suhuRata) ? `${fmt(r.suhuRata, S.settings.opts.desSuhu)} °C` : '–';

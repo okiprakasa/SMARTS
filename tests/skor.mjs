@@ -402,6 +402,7 @@ async function ukur() {
         const isi = async (l, v) => { if (!(await l.inputValue()).trim()) { await l.fill(v); n++; } };
         const tekan = async (l) => { await l.click(); n++; };
         const ukurSekali = async ({ t, s, v1, v2 }) => {
+          for (const b of await pg.locator('.btn[data-baca]').all()) if (await b.isVisible()) await tekan(b); // tiga bacaan tetap diisi supaya sebanding dengan versi lama
           for (let i = 0; i < 3; i++) { await isi(pg.locator(`[id="f-t.${i}"]`), t[i]); await isi(pg.locator(`[id="f-s.${i}"]`), s[i]); }
           for (const [k, v] of [['suhuKalibrasi', '40'], ['tinggiMeja', '200'], ['muai', '0,0000348'], ['v1', v1], ['v2', v2], ['density', '0,9046']]) await isi(pg.locator(`#f-${k}`), v);
           await tekan(pg.locator('#btnSimpan:not([disabled])'));

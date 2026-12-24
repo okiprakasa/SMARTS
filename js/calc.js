@@ -1,7 +1,7 @@
 // Mesin hitung sounding barang curah (cair) dalam tangki darat.
 //
 // Alur perhitungan (sama dengan versi Android, dengan perbaikan pembulatan):
-//   1. Tinggi cairan rata-rata  = rata-rata simplo/duplo/triplo, dibulatkan ke 1 mm
+//   1. Tinggi cairan rata-rata  = rata-rata simplo/duplo/triplo yang diisi (satu bacaan cukup), dibulatkan ke 1 mm
 //   2. Suhu cairan rata-rata    = rata-rata atas/tengah/bawah, dibulatkan (default 0,1 °C)
 //   3. Tinggi terkoreksi (mm)   = tinggi rata-rata + tinggi meja ukur
 //   4. Pembacaan tabel kalibrasi:
@@ -103,7 +103,6 @@ export function hitung(i, opts = {}) {
   if (tinggi.length > 1 && Math.max(...tinggi) - Math.min(...tinggi) > 3) {
     warn.push(`Selisih bacaan tinggi cairan ${String(round(Math.max(...tinggi) - Math.min(...tinggi), 1)).replace('.', ',')} mm (> 3 mm). Sebaiknya ukur ulang.`);
   }
-  if (tinggi.length && tinggi.length < 3) warn.push('Tinggi cairan diukur kurang dari 3 kali (simplo/duplo/triplo).');
   if (!suhu.length) err.push('Suhu cairan belum diisi');
   else if (suhu.some((t) => t < 0)) err.push('Suhu cairan tidak boleh negatif. Hapus tanda minusnya, lalu cocokkan dengan bacaan termometer.');
   else {

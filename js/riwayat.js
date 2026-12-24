@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.9.0', tgl: '2026-12-24', poin: [
+    "Kalkulator Sounding: duplo, triplo, serta suhu tengah dan bawah kini opsional. Yang tampil cukup satu isian tinggi dan satu isian suhu; bacaan lainnya dibuka lewat tombol \"Duplo, triplo\" dan \"Tengah, bawah\", dan pilihan itu diingat di perangkat.",
+    "Peringatan \"diukur kurang dari 3 kali\" dihapus. Peringatan selisih bacaan lebih dari 3 mm atau 5 °C tetap ada.",
+  ] },
   { v: '4.8.14', tgl: '2026-12-24', poin: [
     "Menu bawah di HP: garis penanda menu yang sedang dibuka kini berwarna kuning, senada dengan logo SMARTS.",
   ] },

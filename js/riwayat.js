@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.8.12', tgl: '2026-12-24', poin: [
+    "Ikon menu Draft Survey kembali berbentuk kapal, dan di HP nama menu kini tertulis kecil di bawah setiap ikon.",
+  ] },
   { v: '4.8.11', tgl: '2026-12-24', poin: [
     "Menu bawah di HP dan menu samping di laptop: tinggi kelima ikonnya disamakan supaya terlihat sebaris. Letak dan isi menunya tidak berubah.",
   ] },

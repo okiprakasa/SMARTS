@@ -157,6 +157,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Bagian menu Laporan (Sounding, Draft Survey, Data Master) | app.js `BAGIAN`, `renderSubData`; dua baris: `#segData`, `#segSub` |
 | Gaya (CSS) | css/app.css dimuat di awal; css/data.css (lembar dan layar fitur-*.js), css/panduan.css, dan css/lihat.css (Cek Kode) dimuat saat dibutuhkan lewat app.js `gaya`, `GAYA`. Kelas yang juga dipakai layar awal taruh di app.css |
 | Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh`, `pasangContoh` (daftar kosong), `bukaContohLaporan` (Panduan); PDF bertanda lewat opsi `contoh` di reports.js |
+| Menu bawah HP: ikon dan nama menu | index.html `#tabbar`; gaya `.tabbar` dan `.nav-teks` di css/app.css; huruf nama menu font/jakarta-600.woff2 (hanya huruf Latin, lisensi font/OFL.txt) |
 | Tombol tambah di Laporan dan Data Master (Sounding Baru, Buat Laporan BA, Tambah …) | app.js `pasangFab`; gaya `.fab` di css/app.css (HP: baris di atas menu bawah, hilang saat digulir ke bawah lewat kelas `turun`) dan css/laptop.css (kanan atas) |
 | Tampilan ringkas Kalkulator (bawaan pengguna baru) | app.js `aturRingkas`; fitur-periksa.js `bukaButuhBantuan`; `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi |
 | Kartu & daftar Sounding / Laporan BA | app.js `kartuBertahap` (40 kartu sekali gambar), `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |

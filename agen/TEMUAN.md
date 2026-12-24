@@ -76,7 +76,7 @@ Jangan diajukan lagi tanpa bukti baru.
 
 | Tanggal | Usulan | Alasan pemilik |
 |---|---|---|
-| 2026-12-22 | Tulisan pada menu bawah HP (T3, v3.23.0) | Pemilik lebih suka ikon saja karena nama halaman sudah ada di atas. Dikembalikan di v3.25.1; menu samping laptop tetap bertulisan. |
+| 2026-12-22 | Tulisan pada menu bawah HP (T3, v3.23.0) | Pemilik lebih suka ikon saja karena nama halaman sudah ada di atas. Dikembalikan di v3.25.1; menu samping laptop tetap bertulisan. **Dibatalkan pemilik 2026-12-24:** tulisan kecil di bawah ikon diminta kembali; jangan dihapus lagi. |
 | 2026-12-22 | Latar krem (`#f8f5ee`, v3.23.0) | Pemilik lebih suka latar kebiruan yang lama (`#f3f5f9`). Dikembalikan di v3.25.0. |
 
 ## Catatan putaran

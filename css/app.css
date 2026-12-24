@@ -788,7 +788,7 @@ body:has(> .fab) main { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 84px
 :root[data-theme="dark"] .alert.ok { color: #6fd6a3; }
 
 /* ================================================================ v2.16 */
-/* kepala halaman sedikit lebih besar: satu-satunya penunjuk nama halaman karena navigasi bawah hanya ikon */
+/* kepala halaman sedikit lebih besar: penunjuk utama nama halaman */
 .brand-icon { width: 44px; height: 44px; border-radius: 12px; }
 .brand h1 { font-size: 19px; }
 .wordmark { font-size: 13px; }
@@ -1733,8 +1733,15 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 
 .per[hidden] { display: none; }
 
-/* menu bawah HP: hanya ikon, nama halamannya sudah ada di bagian atas */
-:root:not(.min-1024) .nav-teks { display: none; }
+/* menu bawah HP: ikon dengan nama menu kecil di bawahnya; hurufnya disimpan di aplikasi supaya tampil juga saat offline */
+@font-face { font-family: "Jakarta SMARTS"; src: url("../font/jakarta-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+:root:not(.min-1024) {
+  & .tabbar button[data-tab] { gap: 3px; }
+  & .tabbar button svg { width: 25px; height: 25px; padding: 0; }
+  & .tabbar::before { top: 4px; height: 50px; }
+  & .nav-teks { font: 600 10.5px/14px "Jakarta SMARTS", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; letter-spacing: -.01em; word-spacing: .08em; white-space: nowrap; }
+}
+:root.maks-350 .nav-teks { font-size: 9.5px; letter-spacing: -.03em; }
 
 /* sakelar mengikuti kebiasaan tiap sistem */
 :root.ios .switch :is(input, .track) { width: 51px; height: 31px; }

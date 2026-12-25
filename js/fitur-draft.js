@@ -368,6 +368,8 @@ export async function bukaDiForm(d) {
   go('draft');
   return true;
 }
+/** Tampilkan isian yang belum disimpan, juga bila kalkulator sedang memakai data contoh. */
+export function bukaSisa() { if (D?.contoh) D = null; go('draft'); }
 /** Survei berikutnya untuk kapal yang sama: data kapal dan keterangannya sudah terisi. */
 export async function surveiKedua(d) {
   const { namaKapal, barang, perusahaan, lokasi, wakil, tz, kapal } = d;

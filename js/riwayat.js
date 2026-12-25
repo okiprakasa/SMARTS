@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.10.2', tgl: '2026-12-25', poin: [
+    "Setelan: saat keluar dari akun, isian Draft Survey yang belum disimpan kini disebut dengan jelas dan bisa langsung dibuka lewat tombol Buka Isian. Formulir yang kosong tidak lagi diperingatkan.",
+  ] },
   { v: '4.10.1', tgl: '2026-12-24', poin: [
     "Sounding dan Panduan: contoh tabel metode fraksi kini pas di layar HP, tidak lagi keluar dari kotaknya.",
   ] },

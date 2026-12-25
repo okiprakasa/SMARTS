@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.10.2': [
+    "Settings: when signing out, an unsaved Draft Survey entry is now clearly described and can be opened right away with the Open Entry button. Empty forms no longer trigger a warning.",
+  ],
   '4.10.1': [
     "Sounding and Guide: the fraction method table example now fits phone screens and no longer spills out of its box.",
   ],

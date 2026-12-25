@@ -160,7 +160,7 @@ export function formPerangkat() {
         try {
           await sync.konfirmasiAkun(q('psPw')?.value, { salah: 'Password akun salah.', coba: 3 });
           await sync.keluarkanPerangkatLain();
-          if (ini) { close(); await keluarAkun({ tanpaTanya: true }); return; }
+          if (ini) { close(); await keluarAkun({ tanpaTanya: true, bisaBuka: true }); return; }
           if (q('psPw')) q('psPw').value = '';
           pesan('Semua perangkat lain sudah dikeluarkan.', 'ok');
           muat();

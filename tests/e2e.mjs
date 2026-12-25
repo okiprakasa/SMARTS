@@ -1287,6 +1287,30 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   await tab('draft');
   await pg.locator('#dsKosong').click();
   await lembar(pg).locator('[data-ok]').click();
+  // keluar akun: hanya isian yang benar-benar ada yang diperingatkan, dan bisa dibuka dari peringatannya
+  const keluar = async (bisaBuka = true) => {
+    await pg.evaluate((b) => { import('/js/app.js').then((m) => m.keluarAkun({ bisaBuka: b })); }, bisaBuka);
+    await lembar(pg).filter({ hasText: 'hanya tersimpan di perangkat ini' }).locator('[data-ok]').click(); // tanpa akun, survei tersimpan selalu ditanyakan
+  };
+  const tutupLembar = async (teks) => { const l = lembar(pg).filter({ hasText: teks }); await l.locator('[data-close]').first().click(); await l.waitFor({ state: 'detached' }); };
+  await pg.locator('#ds-kapal-lbp').fill('9');
+  await pg.locator('#ds-kapal-lbp').fill('');
+  pastikan(await pg.evaluate(() => !!localStorage.getItem('drafSurvei')), 'uji perlu disesuaikan: isian kosong tidak lagi dititipkan');
+  await keluar();
+  await lembar(pg).getByText('Keluar dari akun?').waitFor(); // isian kosong tidak diperingatkan
+  await tutupLembar('Keluar dari akun?');
+  await pg.locator('#ds-awal-haluanKi').fill('3,1');
+  await keluar(false);
+  await lembar(pg).getByText('Ada isian Draft Survey yang belum disimpan').waitFor();
+  pastikan(!(await lembar(pg).locator('[data-lain]').count()), 'isian bisa dibuka dari luar aplikasi');
+  await tutupLembar('Ada isian Draft Survey');
+  await tab('setelan');
+  await keluar();
+  await lembar(pg).locator('[data-lain]').waitFor();
+  await foto(pg, 'keluar-isian-draft');
+  await lembar(pg).locator('[data-lain]').click();
+  await pg.locator('#ds-awal-haluanKi').waitFor();
+  pastikan(await pg.locator('#ds-awal-haluanKi').inputValue() === '3,1', 'isian tidak terbuka dari peringatan keluar');
   await pg.evaluate(() => { const s = document.querySelector('#dsKapal'); s.value = s.options[1].value; s.dispatchEvent(new Event('change', { bubbles: true })); });
   await isi(Object.fromEntries(Object.entries(awal).slice(0, 6)));
   await pg.locator('#dsDariTabel').click();

@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.10.1';
+export const APP_VERSION = '4.10.2';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -303,9 +303,10 @@ function lembarPergi(el) {
 /**
  * Tanya sebelum bertindak. Kalimat tanya di awal msg tampil besar, sisanya keterangan di bawahnya.
  * objek = [judul, keterangan, tetap] benda yang dikenai (mis. nomor BA); tetap = isian pengguna, jangan diterjemahkan. akibat = [[jenis, teks]]: 'bahaya' | 'info' | 'aman';
+ * lain = tulisan tombol kiri pengganti Batal; ditekan menghasilkan 'lain' (menutup lembar tetap false).
  * teksnya HTML dari kode (bukan isian pengguna), agar statusnya bisa ditebalkan dan ikut berwarna.
  */
-export function confirmBox(msg, { ok = 'Ya', batal = 'Batal', danger = false, title = 'Konfirmasi', objek = null, akibat = [], ikon = '' } = {}) {
+export function confirmBox(msg, { ok = 'Ya', batal = 'Batal', danger = false, title = 'Konfirmasi', objek = null, akibat = [], ikon = '', lain = '' } = {}) {
   const teks = tr(msg);
   const kalimat = teks.split(/(?<=[.?!])\s+(?=[\p{Lu}])|(?<=[。？！])/u);
   const t = Math.max(0, kalimat.findIndex((x) => /[?？]$/.test(x)));
@@ -321,9 +322,10 @@ export function confirmBox(msg, { ok = 'Ya', batal = 'Batal', danger = false, ti
         ${objek ? `<div class="tanya-objek"${objek[2] ? ' data-tetap' : ''}><b>${esc(objek[0])}</b>${objek[1] ? `<span>${esc(objek[1])}</span>` : ''}</div>` : ''}
         ${ket ? `<p class="tanya-ket" data-tetap>${esc(ket)}</p>` : ''}
         ${akibat.length ? `<ul class="tanya-akibat">${akibat.map(([j, t]) => `<li class="${j}"><i aria-hidden="true">${IK_AKIBAT[j]}</i><span>${t}</span></li>`).join('')}</ul>` : ''}</div>`,
-      foot: `<button class="btn ghost" data-close>${esc(batal)}</button><button class="btn ${danger ? 'danger' : ''}" data-ok>${esc(ok)}</button>`,
+      foot: `<button class="btn ghost" ${lain ? 'data-lain' : 'data-close'}>${esc(lain || batal)}</button><button class="btn ${danger ? 'danger' : ''}" data-ok>${esc(ok)}</button>`,
       onMount: (el, cl) => {
         el.querySelector('[data-ok]').onclick = () => { done = true; cl(); res(true); };
+        el.querySelector('[data-lain]')?.addEventListener('click', () => { done = true; cl(); res('lain'); });
         const obs = new MutationObserver(() => { if (!el.isConnected) { obs.disconnect(); if (!done) res(false); } });
         obs.observe($('#sheet-root'), { childList: true });
       },
@@ -737,6 +739,19 @@ async function pecahDraftLama() {
     }
   }
   await muatDraft();
+}
+/** Isian kalkulator Draft Survey yang benar-benar akan hilang: bukan formulir kosong, salinan data kapal, atau survei tersimpan yang tidak diubah. */
+function isianBelumDisimpan(sisa, semua) {
+  if (!sisa?.kapal) return false;
+  const teks = (v) => String(v ?? '').trim();
+  const sama = (a, b) => [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].every((k) => teks(a?.[k]) === teks(b?.[k]));
+  const asli = semua.find((d) => d.id === sisa.id);
+  if (asli) return !(sama(asli.kapal, sisa.kapal) && sama(asli.awal, sisa.awal) && sama(asli.akhir, sisa.akhir)
+    && ['namaKapal', 'barang', 'perusahaan', 'lokasi', 'wakil', 'catatan', 'kondisi', 'tz'].every((k) => teks(asli[k]) === teks(sisa[k])));
+  if ([sisa.awal, sisa.akhir].some((g) => Object.values(g || {}).some(teks))) return true;
+  // hanya data kapal: ditanyakan bila diketik sendiri, tidak bila sama dengan kapal atau survei yang sudah tersimpan
+  const kapal = Object.entries(sisa.kapal).filter(([k, v]) => teks(v) && !(k === 'rhoTabel' && teks(v) === '1,025'));
+  return kapal.length > 0 && ![...(S.kapal || []), ...semua.map((d) => d.kapal)].some((x) => x && kapal.every(([k, v]) => teks(x[k]) === teks(v)));
 }
 /** Draft survey hanya ada di perangkat ini: tanpa akun, akun Umum, atau aturan server belum mengizinkannya. */
 export const draftLokal = () => !sync.aktif() || umum() || sync.draftDitolak();
@@ -3384,17 +3399,23 @@ async function bukaAkun() {
   setTimeout(prosesServer, 1500);
 }
 
-export async function keluarAkun({ tanpaTanya = false } = {}) {
+/** bisaBuka: hanya dari dalam aplikasi yang sudah terbuka; dari layar PIN dan layar masuk, isian tidak boleh bisa dibuka. */
+export async function keluarAkun({ tanpaTanya = false, bisaBuka = false } = {}) {
   if (S.tanpaServer && !(await cobaSambungLagi())
     && !(await confirmBox('Server sedang menolak sinkronisasi. Perubahan yang belum terkirim akan HILANG bila Anda keluar sekarang. Sebaiknya coba jaringan lain dulu.', { ok: 'Tetap keluar', danger: true }))) return;
   // draft survey yang tidak ada di cloud ditanyakan tersendiri, juga bila keluar tanpa pertanyaan biasa
   if (!draftLokal()) await sync.tungguTerkirim();
   const belum = new Set(sync.belumTerkirim().filter((x) => x.store === 'draft').map((x) => x.id));
-  const tersimpan = (await db.all('draft')).filter((d) => draftLokal() || belum.has(d.id));
+  const semua = await db.all('draft');
+  const tersimpan = semua.filter((d) => draftLokal() || belum.has(d.id));
   let sisa = null;
   try { sisa = JSON.parse(localStorage.getItem(KUNCI_DRAF_SURVEI)); } catch { /* rusak */ }
-  const nDraft = tersimpan.length + (sisa && !tersimpan.some((d) => d.id === sisa.id) ? 1 : 0); // termasuk isian yang belum disimpan
-  if (nDraft && !(await confirmBox(`${nDraft} draft survey hanya tersimpan di perangkat ini dan akan HILANG bila Anda keluar. Simpan lalu cetak PDF-nya dulu.`, { ok: 'Tetap keluar', danger: true, title: 'Draft Survey Belum Dicadangkan' }))) return;
+  if (tersimpan.length && !(await confirmBox(`${tersimpan.length} draft survey hanya tersimpan di perangkat ini dan akan HILANG bila Anda keluar. Cetak PDF-nya dulu.`, { ok: 'Tetap keluar', danger: true, title: 'Draft Survey Belum Dicadangkan' }))) return;
+  if (isianBelumDisimpan(sisa, semua)) {
+    const jawab = await confirmBox('Ada isian Draft Survey yang belum disimpan. Isian itu akan HILANG bila Anda keluar.', { ok: 'Tetap keluar', danger: true, title: 'Isian Belum Disimpan', lain: bisaBuka ? 'Buka Isian' : '' });
+    if (jawab === 'lain') (await fitur('draft')).bukaSisa();
+    if (jawab !== true) return;
+  }
   if (!tanpaTanya && !(await confirmBox('Keluar dari akun? Demi keamanan, data di perangkat ini akan dihapus. Data Anda tetap aman di cloud dan muncul kembali saat masuk lagi.', { ok: 'Keluar', title: 'Keluar', ikon: I.keluar }))) return;
   S.sedangKeluar = true; // jangan memuat ulang (pantauAkun) sebelum data perangkat selesai dihapus
   renderMemuat('Mengeluarkan akun…'); // langsung terlihat: mengirim perubahan terakhir bisa butuh beberapa detik

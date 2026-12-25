@@ -390,7 +390,7 @@ export function renderSetelan() {
   $('#swBio')?.addEventListener('change', (e) => aturBiometrik(e.target));
   $('#btnGantiPw')?.addEventListener('click', () => formGantiPassword());
   $('#btnPerangkat')?.addEventListener('click', () => formPerangkat());
-  $('#btnKeluar')?.addEventListener('click', () => keluarAkun());
+  $('#btnKeluar')?.addEventListener('click', () => keluarAkun({ bisaBuka: true }));
   $('#btnNotif')?.addEventListener('click', async () => { await aktifkanNotif(); renderSetelan(); });
   $('#swNotif')?.addEventListener('change', async (e) => {
     if (e.target.checked) { await db.kvDel(KV_NOTIF_MATI); S.notifMati = false; await daftarkanCekBerkala(); toast('Notifikasi pengingat aktif', 'ok'); }

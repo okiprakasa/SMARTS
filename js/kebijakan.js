@@ -4,8 +4,8 @@
 // Setiap butir diterjemahkan lewat kamus.js (salin teks butir apa adanya ke kamus bila diubah).
 // Isinya harus sesuai kenyataan: bila data yang disimpan atau dibagikan berubah, perbarui PRIVASI.
 
-export const VERSI_KEBIJAKAN = '2026-12-23.4';
-const BERLAKU = '23 Desember 2026';
+export const VERSI_KEBIJAKAN = '2026-12-25.1';
+const BERLAKU = '25 Desember 2026';
 export const EMAIL_PENGEMBANG = 'smarts.noreply@gmail.com';
 /** Tujuan Masukan & Lapor Bug (kotak masuk aplikasi; dibaca pengembang). */
 export const EMAIL_MASUKAN = 'smarts.noreply@gmail.com';
@@ -44,6 +44,7 @@ export const PRIVASI = [
 export const DISCLAIMER = [
   '<b>Bukan aplikasi resmi.</b> SMARTS dikembangkan secara pribadi sebagai alat bantu. SMARTS tidak dibuat, diuji, atau disahkan oleh Direktorat Jenderal Bea dan Cukai, dan tidak menggantikan sistem, prosedur, maupun perintah kedinasan.',
   '<b>Hasil adalah alat bantu hitung.</b> Angka bergantung sepenuhnya pada data yang dimasukkan: tinggi cairan, suhu, tabel kalibrasi, koefisien muai, density, draft kapal, dan tabel hidrostatik. Kesalahan kecil pada data dapat menghasilkan selisih berat yang besar.',
+  '<b>Hasil bisa berbeda karena pembulatan.</b> Hitungan manual, aplikasi lain, atau laporan surveyor dapat memakai aturan pembulatan yang berbeda, sehingga hasilnya bisa sedikit berbeda walaupun datanya sama. Hal itu tidak selalu berarti salah satunya keliru. Bandingkan dulu cara pembulatannya di Rincian Pembulatan. Bila kantor atau kontrak menentukan aturan tertentu, sesuaikan di Setelan › Aplikasi › Pembulatan.',
   '<b>Petugas wajib memeriksa.</b> Sebelum menandatangani atau menyerahkan dokumen, periksa kembali data, hasil, dan isi dokumennya. Tanggung jawab atas dokumen yang ditandatangani ada pada penandatangannya.',
   '<b>Identitas tidak diperiksa.</b> Nama dan NIP diisi sendiri oleh pengguna. SMARTS hanya mengikatnya ke email akun dan tidak mencocokkannya dengan data kepegawaian. Tercantumnya nama di dokumen atau halaman QR bukan bukti kewenangan seseorang.',
   '<b>Tabel dan alat ukur.</b> SMARTS tidak memeriksa keabsahan tabel kalibrasi, masa berlaku tera, maupun ketelitian pita ukur dan termometer. Pastikan semuanya sah dan layak dipakai.',
@@ -54,7 +55,7 @@ export const DISCLAIMER = [
   '<b>QR dan kode cek</b> menampilkan isi dokumen yang tercatat saat diterbitkan, agar bisa dibandingkan dengan kertasnya. Bila datanya diubah lalu dicetak ulang, terbit kode baru dan kode lama ditandai tidak berlaku setelah perangkat penerbit online. QR dan kode cek bukan tanda tangan elektronik, bukan pengesahan DJBC, bukan pengganti cap atau stempel, dan bukan bukti bahwa isi dokumen benar. Dokumen baru resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang.',
   '<b>Ketersediaan dan kehilangan data.</b> Layanan dapat terganggu dan data di perangkat dapat hilang. Sinkronkan dan cadangkan data secara berkala, dan siapkan cara hitung manual.',
   '<b>Bukan nasihat hukum.</b> Rujukan peraturan dan penjelasan di SMARTS disusun pengembang untuk membantu memahami. Isinya bukan nasihat hukum, bukan pendapat resmi DJBC, dan bukan keputusan atau penetapan siapa pun, baik pejabat bea dan cukai maupun pengembang.',
-  '<b>Batas tanggung jawab.</b> SMARTS adalah alat bantu yang disediakan gratis, dan hasilnya bisa berbeda karena pembulatan atau logika perhitungan yang ternyata kurang tepat. Sejauh diizinkan hukum yang berlaku, pengembang tidak bertanggung jawab atas kerugian, sanksi, atau sengketa yang timbul dari perbedaan hasil tersebut, kesalahan data, salah pakai, gangguan layanan, atau perubahan peraturan. Batas ini tidak berlaku untuk kesengajaan, kelalaian berat, atau tanggung jawab yang menurut hukum tidak boleh dikecualikan.',
+  '<b>Batas tanggung jawab.</b> SMARTS adalah alat bantu yang disediakan gratis, dan hasilnya bisa berbeda karena cara pembulatan atau karena logika perhitungan yang ternyata kurang tepat. Sejauh diizinkan hukum yang berlaku, pengembang tidak bertanggung jawab atas kerugian, sanksi, atau sengketa yang timbul dari perbedaan hasil tersebut, kesalahan data, salah pakai, gangguan layanan, atau perubahan peraturan. Batas ini tidak berlaku untuk kesengajaan, kelalaian berat, atau tanggung jawab yang menurut hukum tidak boleh dikecualikan.',
 ];
 
 const daftar = (butir) => `<div class="kebijakan"><p class="tiny muted">Berlaku sejak ${BERLAKU}</p><ol>${butir.map((t) => `<li>${t}</li>`).join('')}</ol><p class="small">Kontak pengembang: ${EMAIL_PENGEMBANG}</p></div>`;

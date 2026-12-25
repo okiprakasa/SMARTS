@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.10.6', tgl: '2026-12-25', poin: [
+    "Disclaimer kini menjelaskan bahwa hasil bisa sedikit berbeda dari hitungan manual, aplikasi lain, atau laporan surveyor karena aturan pembulatannya berbeda, beserta tempat memeriksa dan mengaturnya. Karena isinya berubah, persetujuan diminta sekali lagi saat aplikasi dibuka. Data Anda tidak berubah.",
+  ] },
   { v: '4.10.5', tgl: '2026-12-25', poin: [
     "SMARTS kini singkatan dari Sounding, Measurement And Reporting for Tanks & Ships. Singkatan ini tampil di halaman masuk, menu Setelan bagian Info, dan keterangan saat tautan SMARTS dibagikan.",
   ] },

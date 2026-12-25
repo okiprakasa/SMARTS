@@ -871,6 +871,30 @@ await uji('Pop-up: fokus masuk, layar di belakang tidak terjangkau, fokus kembal
   await pg.keyboard.press('Enter');
 });
 
+await uji('Bagikan SMARTS: QR, lembar bagikan HP, pintasan aplikasi, dan salin tautan memakai alamat yang benar', async () => {
+  const a = await pg.evaluate(async () => {
+    const { alamatPengguna } = await import('/js/alamat.js');
+    const isi = await (await fetch('/alamat.json')).json();
+    navigator.share = async (d) => { window.__bagi = d; };
+    window.__app.go('setelan');
+    return { kini: alamatPengguna(isi, Date.parse('2027-01-01')), nanti: alamatPengguna(isi, Date.parse('2028-01-01')), kosong: alamatPengguna(null), sini: new URL('./', document.baseURI).href };
+  });
+  pastikan(a.kini === 'https://smarts.run/' && a.nanti === 'https://smarts-run.web.app/' && a.kosong === a.kini, `alamat yang dibagikan keliru: ${JSON.stringify(a)}`);
+  await pg.locator('#segSetelan [data-g="info"]').click();
+  await pg.locator('#btnBagikan').click();
+  const l = lembar(pg);
+  await l.getByRole('heading', { name: 'Bagikan SMARTS' }).waitFor();
+  await l.locator('#bgQr svg').waitFor();
+  const tautan = await l.locator('[data-ke]').evaluateAll((x) => x.map((e) => decodeURIComponent(e.href)));
+  pastikan(tautan.length === 6 && tautan.every((t) => t.includes(a.sini)), `pintasan tanpa alamat: ${tautan}`);
+  await l.locator('#bgSemua').click();
+  const d = await pg.evaluate(() => window.__bagi);
+  pastikan(d?.url === a.sini && d.text.startsWith('SMARTS'), `isi lembar bagikan keliru: ${JSON.stringify(d)}`);
+  await foto(pg, 'bagikan');
+  await l.locator('[data-close]').first().click();
+  await pg.evaluate(() => { delete navigator.share; });
+});
+
 await uji('Pindah alamat: aturannya mengikuti tanggal dan hanya ke alamat SMARTS, ajakannya muncul sekali sehari', async () => {
   const h = await pg.evaluate(async () => {
     const { aturanPindah, dasarTautan } = await import('/js/alamat.js');

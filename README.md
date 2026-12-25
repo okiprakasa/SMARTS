@@ -198,6 +198,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Keluar akun | app.js `keluarAkun`, `isianBelumDisimpan` (peringatan isian Draft Survey), `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
 | Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
 | Setelan, Info, Periksa Pembaruan | fitur-setelan.js `renderSetelan`, `htmlProfil`; app.js `pasangCekUpdate`, `versiSW` (nomor versi baru), `daftarSW` |
+| Bagikan SMARTS (QR, lembar bagikan HP, WhatsApp dll.) | fitur-info.js `bukaBagikan`, `TUJUAN_BAGIKAN`; alamat yang dibagikan: alamat.js `alamatBagikan` |
 | Riwayat Pembaruan, Masukan & Lapor Bug | fitur-info.js `bukaRiwayat`, `bukaMasukan` |
 | PIN, sidik jari (setelannya diingat per akun saat keluar: app.js `ingatKunci`, `pulihkanKunci`), ganti/reset password, Perangkat & Sesi | fitur-akun.js `formPin`, `aturBiometrik`, `formGantiPassword`, `formResetPassword`, `formPerangkat` |
 | Jenis akun Pegawai / Umum | app.js `umum()` (bagian yang disembunyikan), `urutTab`; fitur-masuk.js `KARTU_JENIS`, `cekJenis`; penegaknya `pegawai()` di firestore.rules; sync.js `emailDinas`, `mulai` |

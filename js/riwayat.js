@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.11.0', tgl: '2026-12-25', poin: [
+    "Tombol baru Bagikan SMARTS di Setelan › Info. Kirim aplikasi ini ke rekan lewat WhatsApp, Telegram, Facebook, X, LINE, Email, atau aplikasi lain di HP.",
+    "Rekan yang ada di dekat Anda cukup memindai kode QR di layar. Tautannya juga bisa disalin.",
+  ] },
   { v: '4.10.9', tgl: '2026-12-25', poin: [
     "Info: tahun hak cipta di dekat nama pengembang kini mengikuti tahun berjalan secara otomatis, misalnya menjadi © 2026–2027 mulai tahun depan.",
   ] },

@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.11.0': [
+    "New Share SMARTS button in Settings › Info. Send this app to colleagues via WhatsApp, Telegram, Facebook, X, LINE, Email, or another app on the phone.",
+    "Colleagues near you can simply scan the QR code on the screen. The link can also be copied.",
+  ],
   '4.10.9': [
     "Info: the copyright year next to the developer's name now follows the current year automatically, for example © 2026–2027 from next year.",
   ],

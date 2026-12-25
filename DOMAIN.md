@@ -33,7 +33,7 @@ Ketiganya membuka aplikasi dan akun yang sama. Data di perangkat, pemasangan, da
 ### Tahap 1: mulai 24 September 2027
 
 1. Pastikan ajakan pindah muncul saat membuka `smarts.run`.
-2. Hentikan pengguna baru memakai `smarts.run`: ganti tautannya di README, teks bantuan, dan bahan promosi menjadi `smarts-run.web.app`.
+2. Hentikan pengguna baru memakai `smarts.run`: ganti tautannya di README, teks bantuan, dan bahan promosi menjadi `smarts-run.web.app`. Tombol **Bagikan SMARTS** di aplikasi berganti sendiri menurut tanggal di `alamat.json`.
 3. Bila pengguna alamat GitHub pernah diajak ke `smarts.run`, arahkan ajakannya ke `smarts-run.web.app` di `alamat.json`.
 4. Kirim pengumuman ini:
 

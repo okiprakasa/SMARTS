@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.10.9';
+export const APP_VERSION = '4.11.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -74,6 +74,7 @@ export const bukaPetunjukPasang = bukaDari('periksa', 'bukaPetunjukPasang');
 export function renderDraft() { return fitur('draft').then((m) => { if (S.tab === 'draft' && !S.view) m.renderDraft(); }); }
 export function bukaRekap(...a) { return fitur('rekap').then((m) => m.bukaRekap(...a)); }
 export const bukaRiwayat = bukaDari('info', 'bukaRiwayat');
+export const bukaBagikan = bukaDari('info', 'bukaBagikan');
 
 // ------------------------------------------------------------------ ikon
 const svg = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
@@ -1746,7 +1747,7 @@ export async function salinKode(kode, tombol) {
   toast(ok ? `Kode cek ${kode} disalin` : 'Kode tidak dapat disalin di browser ini.', ok ? 'ok' : 'err');
 }
 /** Salin teks ke clipboard; cadangan execCommand untuk browser lama / browser di dalam aplikasi. */
-async function salinTeks(teks) {
+export async function salinTeks(teks) {
   try { await navigator.clipboard.writeText(teks); return true; } catch { /* coba cara lama */ }
   const ta = document.createElement('textarea');
   ta.value = teks; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';

@@ -10,7 +10,7 @@ import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import { lupakanSalah } from './pin.js';
 import {
-  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_KUNCI_AKUN, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
+  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_KUNCI_AKUN, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaBagikan, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
 } from './app.js';
 import { aturBiometrik, formGantiPassword, formPerangkat } from './fitur-akun.js';
 
@@ -126,6 +126,7 @@ const TUJUAN = [
   ['Pembulatan', 'Setelan › Aplikasi', 'desimal bulat tinggi suhu faktor', ['aplikasi', 'segDT']],
   ['Cadangan Data', 'Setelan › Aplikasi', 'backup pulihkan restore', ['aplikasi', 'btnBackup'], true],
   ['Pasang Aplikasi', 'Setelan › Aplikasi', 'install unduh layar utama offline', ['aplikasi', 'kartuPasang']],
+  ['Bagikan SMARTS', 'Setelan › Info', 'share sebar kirim teman rekan whatsapp telegram qr tautan link aplikasi', () => bukaBagikan()],
   ['Masukan & Lapor Bug', 'Setelan › Info', 'saran kritik masalah kontak', ['info', 'btnMasukan']],
   ['Riwayat Pembaruan', 'Setelan › Info', 'versi baru update', ['info', 'btnRiwayat']],
   ['Peraturan Rujukan', 'Setelan › Info', 'per pmk hukum dasar', ['info', 'btnPeraturan']],
@@ -302,6 +303,7 @@ export function renderSetelan() {
       <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>© ${tahunHakCipta()} Oki Matra Prakasa</b></div>
     </div>
 
+    <button class="card pd-link" id="btnBagikan"><i class="ik k-sounding">${I.share}</i><span><b>Bagikan SMARTS</b><br><span class="small muted">Kirim ke rekan lewat WhatsApp, Telegram, QR, atau aplikasi lain</span></span>${I.chevron}</button>
     ${htmlCekKeaslian('Ketik kode di samping QR pada laporan atau berita acara')}
     <button class="card pd-link" id="btnMasukan"><i class="ik k-barang">${I.pesan}</i><span><b>Masukan &amp; Lapor Bug</b><br><span class="small muted">Kirim saran, pertanyaan, atau laporan masalah ke pengembang</span></span>${I.chevron}</button>
     <button class="card pd-link" id="btnRiwayat"><i class="ik k-alat">${I.riwayat}</i><span><b>Riwayat Pembaruan</b><br><span class="small muted">Apa saja yang baru dan diperbaiki di setiap versi</span></span>${I.chevron}</button>
@@ -327,6 +329,7 @@ export function renderSetelan() {
   };
   pasangCari();
   if (sedangCari) $('#cariSetelan').focus({ preventScroll: true });
+  $('#btnBagikan').onclick = () => bukaBagikan();
   $('#btnMasukan').onclick = () => bukaMasukan();
   $('#btnRiwayat').onclick = () => bukaRiwayat();
   $('#btnHapusAkun')?.addEventListener('click', () => formHapusAkun());

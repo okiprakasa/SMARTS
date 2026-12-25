@@ -1785,3 +1785,11 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 .ujung-daftar { height: 1px; }
 .ds-arti { display: grid; gap: 6px; margin: 0; padding-left: 18px; }
 
+
+/* Bagikan SMARTS */
+.bagi-qr { width: 168px; margin: 0 auto; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+.bagi-qr svg { display: block; width: 100%; }
+.bagi-alamat { margin: 10px 0 0; text-align: center; font-size: 18px; font-weight: 700; color: var(--primary); overflow-wrap: anywhere; user-select: all; }
+.bagi-ket { margin: 4px 0 14px; text-align: center; }
+.bagi-app { margin-top: 10px; }
+.bagi-app .btn { flex-direction: column; gap: 4px; min-width: 0; padding: 10px 4px; font-size: 13px; }

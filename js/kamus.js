@@ -2930,4 +2930,11 @@ export const KAMUS = [
   ["Cadangan dipulihkan di alamat baru lewat Setelan › Aplikasi.", "Restore the backup at the new address in Settings › App.", "可在新网址的“设置 › 应用”中恢复备份。"],
   ["Silakan masuk atau mendaftar di alamat baru. Akun lama tetap berlaku.", "Please sign in or register at the new address. Existing accounts still work.", "请在新网址登录或注册。原有账户仍然有效。"],
   ["Buka alamat baru", "Open new address", "打开新网址"],
+  ["Bagikan SMARTS", "Share SMARTS", "分享 SMARTS"],
+  ["Kirim ke rekan lewat WhatsApp, Telegram, QR, atau aplikasi lain", "Send to colleagues via WhatsApp, Telegram, QR, or another app", "通过 WhatsApp、Telegram、二维码或其他应用发送给同事"],
+  ["SMARTS: hitung sounding tangki dan draft survey kapal. Gratis dan bisa dipakai offline.", "SMARTS: calculate tank soundings and ship draft surveys. Free and works offline.", "SMARTS：计算液舱测深和船舶水尺计重。免费，可离线使用。"],
+  ["Kode QR alamat SMARTS", "QR code of the SMARTS address", "SMARTS 网址二维码"],
+  ["Rekan di dekat Anda bisa memindai kode ini dengan kamera HP.", "Colleagues near you can scan this code with their phone camera.", "身边的同事可以用手机相机扫描此码。"],
+  ["Salin tautan", "Copy link", "复制链接"],
+  ["Tautan disalin", "Link copied", "链接已复制"],
 ];

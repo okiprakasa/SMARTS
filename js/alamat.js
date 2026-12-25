@@ -23,13 +23,29 @@ export function aturanPindah(isi, host, kini = Date.now()) {
   return { ke: a.ke, akhir: Date.parse(a.akhir) ? a.akhir : '' };
 }
 
-/** Periksa ke server; saat luring atau gagal memakai salinan terakhir. */
-export async function cekPindah() {
-  const host = location.hostname;
-  if (!situsResmi() || location.protocol !== 'https:' || location.origin === new URL(ALAMAT_TETAP).origin) return null;
+const aturanTersimpan = () => { try { return JSON.parse(localStorage.getItem(KUNCI_ATURAN)); } catch { return null; } };
+/** Ambil aturan terbaru dari server; saat luring atau gagal, salinan terakhir tetap dipakai. */
+async function ambilAturan() {
   try {
     const res = await fetch(`${ALAMAT_TETAP}alamat.json`, { cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout?.(8000) });
     if (res.ok) localStorage.setItem(KUNCI_ATURAN, JSON.stringify(await res.json()));
   } catch { /* pakai salinan terakhir */ }
-  try { return aturanPindah(JSON.parse(localStorage.getItem(KUNCI_ATURAN)), host); } catch { return null; }
+}
+
+/** Alamat untuk pengguna baru: ALAMAT_UTAMA, lalu berganti sendiri begitu ajakan pindah dari sana dimulai (alamat.json). */
+export const alamatPengguna = (isi, kini) => aturanPindah(isi, new URL(ALAMAT_UTAMA).hostname, kini)?.ke || ALAMAT_UTAMA;
+/** Alamat yang dibagikan ke orang lain. Di luar situs resmi (localhost, server kantor): alamat aplikasi ini. */
+export const alamatBagikan = () => (situsResmi() ? alamatPengguna(aturanTersimpan()) : new URL('./', document.baseURI).href);
+/** Sama, setelah aturannya diperiksa ke server. */
+export async function segarkanAlamatBagikan() {
+  if (situsResmi() && location.protocol === 'https:') await ambilAturan();
+  return alamatBagikan();
+}
+
+/** Aturan pindah untuk alamat yang sedang dibuka, diperiksa ke server lebih dulu. */
+export async function cekPindah() {
+  const host = location.hostname;
+  if (!situsResmi() || location.protocol !== 'https:' || location.origin === new URL(ALAMAT_TETAP).origin) return null;
+  await ambilAturan();
+  return aturanPindah(aturanTersimpan(), host);
 }

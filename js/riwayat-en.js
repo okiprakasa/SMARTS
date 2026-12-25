@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.10.8': [
+    "When you switch tanks in the Sounding Calculator, calibration table values from the previous tank are no longer silently reused. Auto-filled values are replaced from the new tank's table, or cleared if it has none.",
+    "Table values you typed yourself are not deleted when you switch tanks, but are flagged so you can read the table again.",
+  ],
   '4.10.7': [
     "The bottom of the sign-in page is tidier: the developer's name and app version now share one line, while the reCAPTCHA notice sits on its own line in smaller text.",
   ],

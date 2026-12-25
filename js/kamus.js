@@ -1457,6 +1457,8 @@ export const KAMUS = [
   ["Berbeda dengan tabel tersimpan ({0} L). Periksa lagi.", "Differs from the saved table ({0} L). Check again.", "与已保存的表不同（{0} L），请再次检查。"],
   ["Masih angka baris {0} m. Baca lagi tabelnya.", "Still the value from row {0} m. Read the table again.", "仍是 {0} m 行的数值，请重新查表。"],
   ["Masih angka sisa {0} mm. Baca lagi tabelnya.", "Still the value for {0} mm. Read the table again.", "仍是 {0} mm 的数值，请重新查表。"],
+  ["Masih angka tangki sebelumnya ({0}). Baca lagi tabelnya.", "Still the value from the previous tank ({0}). Read the table again.", "仍是之前储罐（{0}）的数值，请重新查表。"],
+  ["Angka tabel masih dari tangki sebelumnya ({0}). Baca lagi tabelnya.", "The table values are still from the previous tank ({0}). Read the table again.", "表中数值仍来自之前的储罐（{0}），请重新查表。"],
   ["Sudah sesuai", "It is correct", "数值正确"],
   ["Periksa angka tabel ›", "Check the table values ›", "请检查表中数值 ›"],
   ["Angka tabel kalibrasi masih dari baris {0} m, padahal tinggi cairan sekarang di baris {1} m. Baca lagi tabelnya.", "The calibration table values are still from row {0} m, but the liquid level is now at row {1} m. Read the table again.", "罐容表数值仍来自 {0} m 行，但液位现在位于 {1} m 行，请重新查表。"],

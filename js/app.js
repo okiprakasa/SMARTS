@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.10.7';
+export const APP_VERSION = '4.10.8';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -1351,12 +1351,38 @@ function tulisBanding(c, r, inp) {
 const KOLOM_TABEL = ['v1', 'v2', 'vFraksi'];
 /** Catat baris tabel yang sedang ditunjuk sebagai asal angka di kolom k, supaya ketahuan bila tinggi cairannya pindah baris. */
 function catatBaris(c, k, tb = lastCalc?.tabel) {
-  const { [k]: _, ...lain } = c.baris || {};
-  c.baris = tb && String(c[k] ?? '').trim() ? { ...lain, [k]: barisKolom(tb)[k] } : lain;
+  c.baris = gantiBaris(c.baris, k, String(c[k] ?? '').trim() ? barisKolom(tb)[k] : undefined);
+}
+/** Salinan catatan baris dengan asal kolom k diganti; catatan tangki asalnya dihapus. */
+function gantiBaris(baris, k, mm) {
+  const { [k]: _, tangki, ...lain } = baris || {};
+  const { [k]: __, ...sisa } = tangki || {};
+  return { ...lain, ...(mm === undefined ? {} : { [k]: mm }), ...(Object.keys(sisa).length ? { tangki: sisa } : {}) };
+}
+/**
+ * Tangki diganti ke id: angka yang terisi dari tabel tangki sebelumnya dikosongkan. Angka ketikan dibiarkan, tetapi tangki asalnya
+ * dicatat supaya ditandai. Yang diketik sebelum ada tangki terpilih dianggap milik tangki yang baru dipilih.
+ * Pilihan dikosongkan (id ''): isian masih milik tangki tadi, jadi hanya dicatat.
+ */
+function lepasTabelTangki(c, id) {
+  if (id === c.tangkiId) return;
+  const tadi = c.tangkiId && { id: c.tangkiId, nomor: byId(S.tangki, c.tangkiId)?.nomor || c.noTangki };
+  const otomatis = {};
+  for (const k of KOLOM_TABEL) {
+    const asal = String(c[k] ?? '').trim() && (c.baris?.tangki?.[k] || (tadi && { ...tadi, ...(c.otomatis?.[k] ? { oto: true } : {}) }));
+    if (!asal) continue;
+    const mm = c.baris?.[k];
+    if (asal.id === id) { c.baris = gantiBaris(c.baris, k, mm); if (asal.oto) otomatis[k] = true; } // kembali ke tangki asalnya
+    else if (id && asal.oto) { c[k] = ''; c.baris = gantiBaris(c.baris, k); } else c.baris = { ...c.baris, tangki: { ...c.baris?.tangki, [k]: asal } };
+  }
+  c.otomatis = otomatis;
 }
 /** Angka yang asal barisnya belum tercatat (isian lama, data contoh, atau diketik sebelum tinggi cairan) dianggap dari baris sekarang. */
-export function lengkapiBaris(c) { for (const k of KOLOM_TABEL) if (c.baris?.[k] === undefined) catatBaris(c, k); }
-/** Kolom yang angkanya masih dari baris lama; yang nilainya sama dengan tabel tersimpan tangki tidak ditandai. */
+export function lengkapiBaris(c) {
+  const kini = barisKolom(lastCalc?.tabel);
+  for (const k of KOLOM_TABEL) if (c.baris?.[k] === undefined && kini[k] !== undefined && String(c[k] ?? '').trim()) c.baris = { ...c.baris, [k]: kini[k] };
+}
+/** Kolom yang angkanya masih dari baris atau tangki lama; yang nilainya sama dengan tabel tersimpan tangki tidak ditandai. */
 function tandaBaris(c, tb) {
   const lama = kolomBarisLama(c, tb);
   const t = lama.length && !c.contoh && byId(S.tangki, c.tangkiId);
@@ -1397,8 +1423,8 @@ function isiDariTangki(id, { baru = false } = {}) {
   const t = byId(S.tangki, id);
   // tinggi acuan dan air di dasar milik tangki sebelumnya; tangki yang baru dibuat dari isian ini tetap memakainya
   if (id !== S.calc.tangkiId && !(baru && !S.calc.tangkiId)) Object.assign(S.calc, { ullageAcuan: '', airBebas: '' });
+  lepasTabelTangki(S.calc, id);
   S.calc.tangkiId = id;
-  S.calc.otomatis = {};
   if (t) {
     Object.assign(S.calc, {
       suhuKalibrasi: t.suhuKalibrasi ?? '', tinggiMeja: t.tinggiMeja ?? '', muai: t.muai ?? '',
@@ -1409,7 +1435,7 @@ function isiDariTangki(id, { baru = false } = {}) {
     saveDraft();
     renderHitung();
     toast(`Data tangki ${t.nomor} dimuat`, 'ok');
-  }
+  } else { saveDraft(); renderHitung(); } // tinggi acuan dan air bebas sudah dikosongkan: layar harus ikut
 }
 
 export let lastCalc = null;
@@ -1436,14 +1462,14 @@ function tulisBacaan(c, inp, r) {
   const tk = !c.contoh && byId(S.tangki, c.tangkiId);
   const tb = r.tabel;
   const simpan = tk && tb ? { v1: bacaTabel(tk.tabel).get(Math.round(tb.cmMm / 10)), v2: bacaTabel(tk.tabel).get(Math.round(tb.cmMm / 10) + 1), vFraksi: bacaTabel(tk.fraksi).get(tb.sisaMm) } : {};
-  const lama = new Map(tandaBaris(c, tb).map((x) => [x.k, x.lama]));
+  const lama = new Map(tandaBaris(c, tb).map((x) => [x.k, x]));
   for (const k of KOLOM_TABEL) {
     const liter = isNum(inp[k]) && inp[k] >= 1000 ? `${fmt(inp[k], 1, true)} liter` : '';
     if (c.otomatis?.[k]) tulis(k, `Dari tabel Tangki ${tk.nomor}${liter ? ` · ${liter}` : ''}`);
     else if (isNum(simpan[k]) && isNum(inp[k]) && Math.abs(simpan[k] - inp[k]) > 0.0005) tulis(k, `Berbeda dengan tabel tersimpan (${fmt(simpan[k], 3, true)} L). Periksa lagi.`, true);
     else if (lama.has(k)) {
       tulis(k, '', true);
-      document.getElementById(`hint-${k}`).innerHTML = `<span>${k === 'vFraksi' ? `Masih angka sisa ${teksBaris(k, lama.get(k))} mm. Baca lagi tabelnya.` : `Masih angka baris ${teksBaris(k, lama.get(k))} m. Baca lagi tabelnya.`}</span> <button type="button" class="btn sm ghost">Sudah sesuai</button>`;
+      document.getElementById(`hint-${k}`).innerHTML = `<span>${lama.get(k).tangki ? `Masih angka tangki sebelumnya (${esc(lama.get(k).tangki)}). Baca lagi tabelnya.` : k === 'vFraksi' ? `Masih angka sisa ${teksBaris(k, lama.get(k).lama)} mm. Baca lagi tabelnya.` : `Masih angka baris ${teksBaris(k, lama.get(k).lama)} m. Baca lagi tabelnya.`}</span> <button type="button" class="btn sm ghost">Sudah sesuai</button>`;
     } else tulis(k, liter);
   }
 
@@ -1472,7 +1498,8 @@ function updateCalc() {
   for (const [k, l] of [['airBebas', 'Volume air bebas'], ...(c.cairan === 'minyak' ? [['bsw', 'BSW']] : [])]) if (String(c[k] ?? '').trim() && !isNum(parseNum(c[k]))) { r.ok = false; r.err.push(`${l} bukan angka`); }
   lastCalc = r;
   const lama = tandaBaris(c, r.tabel);
-  const lamaCm = lama.find((x) => x.k !== 'vFraksi'); const lamaMm = lama.find((x) => x.k === 'vFraksi');
+  const lamaTk = lama.find((x) => x.tangki); const lamaCm = lama.find((x) => x.k !== 'vFraksi' && !x.tangki); const lamaMm = lama.find((x) => x.k === 'vFraksi' && !x.tangki);
+  if (lamaTk) r.warn.unshift(`Angka tabel masih dari tangki sebelumnya (${lamaTk.tangki}). Baca lagi tabelnya.`);
   if (lamaMm) r.warn.unshift(`Angka tabel fraksi masih untuk ${teksBaris('vFraksi', lamaMm.lama)} mm, padahal sisanya sekarang ${teksBaris('vFraksi', lamaMm.kini)} mm. Baca lagi tabelnya.`);
   if (lamaCm) r.warn.unshift(`Angka tabel kalibrasi masih dari baris ${teksBaris(lamaCm.k, lamaCm.lama)} m, padahal tinggi cairan sekarang di baris ${teksBaris(lamaCm.k, lamaCm.kini)} m. Baca lagi tabelnya.`);
   const kapal = c.objek === 'kapal';
@@ -2131,7 +2158,7 @@ export function rencanaSounding(s, otomatis = false) {
         if (mau[key] === undefined) { if (pindah) bisa = false; continue; }
         if (angkaSama(raw[key], mau[key])) continue;
         raw[key] = angkaIsian(mau[key]);
-        if (raw.baris) raw.baris = { ...raw.baris, [key]: barisKolom(r0.tabel)[key] };
+        if (raw.baris) raw.baris = gantiBaris(raw.baris, key, barisKolom(r0.tabel)[key]);
       }
     } else if (r0.tabel && s.hasil?.tabel && s.hasil.tabel.cmMm !== r0.tabel.cmMm) bisa = false;
     if (!bisa) {

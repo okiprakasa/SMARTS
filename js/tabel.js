@@ -64,14 +64,15 @@ export function tebakSatuan(teks) {
 /** Baris yang ditunjuk tinggi cairan untuk tiap kolom angka (mm): baris cm untuk V1 dan V2, sisa mm untuk fraksi. */
 export const barisKolom = (tb) => (tb ? { v1: tb.cmMm, v2: tb.nextCmMm, vFraksi: tb.sisaMm } : {});
 /**
- * Kolom yang angkanya diketik untuk baris lain daripada yang ditunjuk tinggi cairan sekarang: [{ k, lama, kini }] (mm).
- * c.baris mencatat baris saat angkanya diketik; tanpa catatan itu kolomnya tidak ditandai.
+ * Kolom yang angkanya diketik untuk baris atau tangki lain daripada yang sekarang: [{ k, lama, kini, tangki }] (mm; tangki = nomor tangki asal).
+ * c.baris mencatat baris saat angkanya diketik, dan c.baris.tangki asal angka yang tertinggal saat tangki diganti;
+ * tanpa catatan itu kolomnya tidak ditandai.
  */
 export function kolomBarisLama(c, tb) {
   const kini = barisKolom(tb);
   return (c.metode === 'fraksi' ? (tb?.sisaMm === 0 ? ['v1'] : ['v1', 'vFraksi']) : ['v1', 'v2'])
-    .filter((k) => tb && isNum(parseNum(c[k])) && isNum(c.baris?.[k]) && c.baris[k] !== kini[k])
-    .map((k) => ({ k, lama: c.baris[k], kini: kini[k] }));
+    .map((k) => ({ k, lama: c.baris?.[k], kini: kini[k], tangki: (c.tangkiId && c.baris?.tangki?.[k]?.nomor) || '' }))
+    .filter((x) => isNum(parseNum(c[x.k])) && (x.tangki || (tb && isNum(x.lama) && x.lama !== x.kini)));
 }
 /**
  * Baris yang dipakai satu sounding: { cm: {cm: liter}, fraksi: {mm: liter} }. tb = infoTabel; input dalam angka.
@@ -81,7 +82,7 @@ export function barisDariSounding(tb, metode, v1, v2, vf, asal) {
   const cm = {}; const fraksi = {};
   if (!tb) return { cm, fraksi };
   const k = Math.round(tb.cmMm / 10); const kini = barisKolom(tb);
-  const cocok = (kolom) => (asal?.[kolom] ?? kini[kolom]) === kini[kolom]; // angka dari baris lain tidak dicatat ke baris ini
+  const cocok = (kolom) => !asal?.tangki?.[kolom] && (asal?.[kolom] ?? kini[kolom]) === kini[kolom]; // angka dari baris atau tangki lain tidak dicatat ke baris ini
   if (cocok('v1') && isNum(v1) && v1 > 0) cm[k] = v1;
   if (cocok('v2') && metode !== 'fraksi' && isNum(v2) && v2 > 0) cm[k + 1] = v2;
   if (cocok('vFraksi') && metode === 'fraksi' && isNum(vf) && vf > 0 && Number.isInteger(tb.sisaMm) && tb.sisaMm > 0) fraksi[tb.sisaMm] = vf;

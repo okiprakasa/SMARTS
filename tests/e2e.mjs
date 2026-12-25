@@ -1198,6 +1198,67 @@ await uji('Angka tabel dari baris lama: ditandai saat tinggi cairan pindah baris
   }
 });
 
+await uji('Angka tabel dari tangki lama: yang terisi otomatis diganti, yang diketik ditandai, yang diketik sebelum memilih tangki dibiarkan', async () => {
+  const isi = async (o) => { for (const [k, v] of Object.entries(o)) await pg.fill(`[id="f-${k}"]`, v); };
+  const pilih = (id) => pg.selectOption('#selTangki', id && `gt${id}`);
+  const lihat = () => pg.evaluate(() => ['v1', 'v2'].map((k) => `${document.getElementById(`f-${k}`).value}${document.querySelector(`#hint-${k} button`) ? '!' : ''}`).join(' '));
+  const harus = async (mau, ket) => { const t = await lihat(); pastikan(t === mau, `${ket}: "${t}", seharusnya "${mau}"`); };
+  const mulai = () => pg.evaluate(async () => { const { S, go } = window.__app; const { newCalc } = await import('/js/app.js'); S.editId = null; S.calc = newCalc(); await go('data'); await go('hitung'); });
+  // A dan C punya tabel tersimpan, B dan D tidak; nomor B memuat tanda HTML
+  await pg.evaluate(async () => {
+    const { db, loadAll, S } = window.__app;
+    for (const [n, x] of Object.entries({ A: { tabel: '1254:3595150;1255:3598084' }, B: { nomor: 'GT<i>B' }, C: { tabel: '1254:1111000;1255:1112000' }, D: {} })) await db.put('tangki', { id: `gt${n}`, nomor: `GT-${n}`, perusahaanId: S.perusahaan[0].id, lokasi: 'Uji', suhuKalibrasi: '40', tinggiMeja: '200', muai: '0,0000348', metode: 'interpolasi', ...x });
+    await loadAll();
+  });
+  const bacaan = { 't.0': '12346', 's.0': '50', density: '0,9046' };
+  try {
+    await mulai();
+    await pilih('A'); await isi(bacaan);
+    await harus('3595150 3598084', 'terisi dari tabel A');
+    await pilih('B');
+    await harus(' ', 'B tanpa tabel');
+    pastikan(await pg.locator('#btnSimpan').isDisabled(), 'hasil tangki lama masih bisa disimpan');
+    await pilih('A');
+    await harus('3595150 3598084', 'kembali ke A');
+    await pilih('C');
+    await harus('1111000 1112000', 'terisi dari tabel C');
+    await pg.locator('.lain-lipat summary').click();
+    await isi({ airBebas: '500' });
+    await pilih('');
+    await harus('1111000 1112000', 'pilihan dikosongkan');
+    const air = await pg.evaluate(() => [document.getElementById('f-airBebas').value, window.__app.S.calc.airBebas]);
+    pastikan(air[0] === air[1], `air bebas di layar "${air[0]}", yang dihitung "${air[1]}"`);
+    await pilih('B');
+    await harus(' ', 'C, kosong, lalu B');
+    // diketik saat B terpilih, lalu pindah ke D
+    await isi({ v1: '2000100', v2: '2002000' });
+    await pilih('D');
+    await harus('2000100! 2002000!', 'ketikan B di D');
+    pastikan((await pg.locator('#hint-v1').innerText()).includes('tangki sebelumnya (GT<i>B)'), 'tangki asal tidak disebut apa adanya');
+    pastikan(/masih dari tangki sebelumnya/.test(await pg.locator('#alerts').innerText()) && /Periksa angka tabel/.test(await pg.locator('#rSub').innerText()), 'hasil tidak menandai');
+    await foto(pg, 'tangki-lama');
+    const catat = () => pg.evaluate(async () => { const { barisDariSounding } = await import('/js/tabel.js'); const { lastCalc } = await import('/js/app.js'); return Object.keys(barisDariSounding(lastCalc.tabel, 'interpolasi', 1, 2, NaN, window.__app.S.calc.baris).cm).join(); });
+    pastikan(await catat() === '', 'angka tangki lama akan masuk tabel tangki baru');
+    await pilih('B');
+    await harus('2000100 2002000', 'kembali ke B');
+    await pilih(''); await pilih('D');
+    await harus('2000100! 2002000!', 'B, kosong, lalu D');
+    await isi({ v1: '2500100' });
+    await harus('2500100 2002000!', 'V1 dibaca ulang');
+    await pg.locator('#hint-v2 button').click();
+    await harus('2500100 2002000', 'dinyatakan sesuai');
+    pastikan(await catat() === '1254,1255', 'angka yang sudah sesuai tidak dicatat');
+    // diketik sebelum ada tangki terpilih: milik tangki yang baru dipilih
+    await mulai();
+    await isi({ ...bacaan, suhuKalibrasi: '40', tinggiMeja: '200', muai: '0,0000348', v1: '2000100', v2: '2002000' });
+    await pilih('D');
+    await harus('2000100 2002000', 'diketik sebelum memilih tangki');
+  } finally {
+    await pg.evaluate(async () => { const { db, loadAll } = window.__app; for (const n of 'ABCD') await db.del('tangki', `gt${n}`); await loadAll(); });
+    await mulai();
+  }
+});
+
 await uji('Salinan data: ikut Data Master sendiri bila belum dicetak, yang sudah dicetak dan angkanya tidak diubah diam-diam', async () => {
   const hasil = await pg.evaluate(async () => {
     const { S, db, loadAll } = window.__app;

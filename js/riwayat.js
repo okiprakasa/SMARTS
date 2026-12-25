@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.10.8', tgl: '2026-12-25', poin: [
+    "Saat tangki diganti di Kalkulator Sounding, angka tabel kalibrasi dari tangki sebelumnya tidak lagi terpakai diam-diam. Yang terisi otomatis diganti dengan tabel tangki yang baru, atau dikosongkan bila tabelnya belum ada.",
+    "Angka tabel yang Anda ketik sendiri tidak dihapus saat tangki diganti, tetapi diberi tanda agar dibaca ulang.",
+  ] },
   { v: '4.10.7', tgl: '2026-12-25', poin: [
     "Bagian bawah halaman masuk lebih rapi: nama pengembang dan versi aplikasi kini satu baris, sedangkan keterangan reCAPTCHA di baris sendiri dengan huruf lebih kecil.",
   ] },

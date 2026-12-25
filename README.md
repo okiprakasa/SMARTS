@@ -194,7 +194,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`, `pasangPeraturan` = kotak cari): cek tautan & status sebelum mengubahnya; salinan PDF di `peraturan/` |
 | Pilih kantor, bilah A–Z | app.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
 | Density & keterangan kolom rawan | app.js `calcInput`, `tulisBacaan`; bantuan.js `koreksiDensity` |
-| Tanda angka tabel masih dari baris lama (tinggi cairan berganti sesudah angkanya diketik) | app.js `catatBaris`, `lengkapiBaris`, `tandaBaris`, ditulis di `tulisBacaan` dan `updateCalc`; tabel.js `barisKolom`, `kolomBarisLama`, `barisDariSounding` |
+| Tanda angka tabel masih dari baris lama atau tangki lama (tinggi cairan atau tangki berganti sesudah angkanya diketik) | app.js `catatBaris`, `lengkapiBaris`, `lepasTabelTangki`, `tandaBaris`, ditulis di `tulisBacaan` dan `updateCalc`; tabel.js `barisKolom`, `kolomBarisLama`, `barisDariSounding` |
 | Keluar akun | app.js `keluarAkun`, `isianBelumDisimpan` (peringatan isian Draft Survey), `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
 | Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
 | Setelan, Info, Periksa Pembaruan | fitur-setelan.js `renderSetelan`, `htmlProfil`; app.js `pasangCekUpdate`, `versiSW` (nomor versi baru), `daftarSW` |

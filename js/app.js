@@ -4,7 +4,7 @@ import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, gabungKantor, namaUnit } fro
 import { svgTangki, ketTangki, pasangPutar, htmlTabelKalibrasi, panelTabel, catatanViz, catatanVizKapal, catatanVizUllage } from './viz.js';
 import { pasangPembacaAngka } from './angka.js';
 import { kena, pasangSorot, polaCari } from './sorot.js';
-import { bacaTabel } from './tabel.js';
+import { bacaTabel, barisKolom, kolomBarisLama } from './tabel.js';
 import { bukaIstilah, htmlTerkait, tandaiIstilah } from './istilah.js';
 import { htmlAbjad, pasangAbjad } from './abjad.js';
 import { aturPil, pasangKembali, sinkronKembali, pasangGeser, transisi } from './gerak.js';
@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.10.3';
+export const APP_VERSION = '4.10.4';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -996,10 +996,13 @@ export function renderHitung() {
     if (a === 't' && !S.editId && !S.calc.t.some((x) => String(x).trim())) S.calc.waktu = nowLocalIso();
     if (b !== undefined) S.calc[a][+b] = e.target.value; else S.calc[a] = e.target.value;
     if (S.calc.otomatis?.[a]) delete S.calc.otomatis[a]; // diketik sendiri: tidak lagi mengikuti tabel tersimpan
+    if (KOLOM_TABEL.includes(a)) catatBaris(S.calc, a);
     e.target.classList.toggle('invalid', e.target.value.trim() !== '' && !isNum(parseNum(e.target.value)));
     saveDraft();
     updateCalc();
   };
+  // angka tabel yang diketik sebelum barisnya diketahui: dicatat setelah semua terisi, bukan di tengah ketikan
+  main().onchange = (e) => { if (e.target.dataset.k && lastCalc?.ok) { lengkapiBaris(S.calc); saveDraft(); } };
   main().onkeydown = (e) => {
     if (e.key === 'Enter' && e.target.dataset.k) {
       e.preventDefault();
@@ -1063,7 +1066,7 @@ export function renderHitung() {
     const o = e.target.closest('button[data-o]')?.dataset.o;
     if (!o || o === S.calc.objek) return;
     // tabel, nomor, dan lokasi tangki darat tidak berlaku untuk kapal (dan sebaliknya); bacaan tinggi & suhu tetap
-    Object.assign(S.calc, { objek: o, tangkiId: '', noTangki: '', lokasi: '', v1: '', v2: '', vFraksi: '', ullageAcuan: '', airBebas: '', otomatis: {} });
+    Object.assign(S.calc, { objek: o, tangkiId: '', noTangki: '', lokasi: '', v1: '', v2: '', vFraksi: '', ullageAcuan: '', airBebas: '', otomatis: {}, baris: {} });
     saveDraft(); renderHitung();
   };
   for (const [id, k] of [['#segUkur', 'ukur'], ['#segCairan', 'cairan'], ['#segUdara', 'udara']]) {
@@ -1111,7 +1114,8 @@ export function renderHitung() {
   $('#btnLaporKeliru').onclick = () => bukaMasukan('bug');
   $('#btnBulat').onclick = () => aturBulat(!S.bulatBuka);
   $('#btnSimpan').onclick = bukaSimpanSounding;
-  $('#rMain').onclick = () => { const l = kolomBerikut(); if (l) keKolom(l.k); };
+  $('#rMain').onclick = () => { const k = kolomBerikut()?.k || tandaBaris(S.calc, lastCalc?.tabel)[0]?.k; if (k) keKolom(k); };
+  for (const k of KOLOM_TABEL) document.getElementById(`hint-${k}`).onclick = (e) => { if (e.target.closest('button')) { catatBaris(S.calc, k); saveDraft(); updateCalc(); } };
   $$('[data-bantu]', main()).forEach((b) => { b.onclick = () => bukaBantuan(b.dataset.bantu); });
   $('#btnContoh')?.addEventListener('click', isiContoh);
   tandaiIstilah(main(), '.viz-cap');
@@ -1143,12 +1147,13 @@ export function renderHitung() {
   renderPengingat();
   $('#btnBatalEdit')?.addEventListener('click', async () => {
     const asli = { ...newCalc(), ...(editing.raw || {}) };
-    const berubah = Object.keys(editing.raw || {}).some((k) => JSON.stringify(asli[k]) !== JSON.stringify(S.calc[k]));
+    const berubah = Object.keys(editing.raw || {}).some((k) => k !== 'baris' && JSON.stringify(asli[k]) !== JSON.stringify(S.calc[k]));
     if (berubah && !(await confirmBox('Buang perubahan ini?', { ok: 'Buang', batal: 'Lanjut mengedit', danger: true, title: 'Batal Mengedit', ikon: I.edit, akibat: [['aman', 'Data yang sudah tersimpan tetap seperti semula']] }))) return;
     S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung();
     window.scrollTo({ top: 0 });
   });
   updateCalc();
+  lengkapiBaris(S.calc);
 }
 
 /**
@@ -1343,6 +1348,23 @@ function tulisBanding(c, r, inp) {
   out.innerHTML = `<div class="db-rentang"><span>Umumnya ${esc(j.nama)} pada ${fmtRaw(round(r.suhuRata, 2))} °C</span><b class="num" data-tetap>${fmt(g.min, 4)} – ${fmt(g.max, 4)}</b></div>
     ${ada ? `<p>${pas ? `${I.check}<span>Density yang dipakai (${fmt(d, 4)}) dalam rentang wajar.</span>` : `${I.info}<span>Density yang dipakai (${fmt(d, 4)}) di luar rentang wajar. Tidak selalu salah, tapi periksa lagi suhu ukurnya dan angkanya.</span>`}</p>` : ''}`;
 }
+const KOLOM_TABEL = ['v1', 'v2', 'vFraksi'];
+/** Catat baris tabel yang sedang ditunjuk sebagai asal angka di kolom k, supaya ketahuan bila tinggi cairannya pindah baris. */
+function catatBaris(c, k, tb = lastCalc?.tabel) {
+  const { [k]: _, ...lain } = c.baris || {};
+  c.baris = tb && String(c[k] ?? '').trim() ? { ...lain, [k]: barisKolom(tb)[k] } : lain;
+}
+/** Angka yang asal barisnya belum tercatat (isian lama, data contoh, atau diketik sebelum tinggi cairan) dianggap dari baris sekarang. */
+export function lengkapiBaris(c) { for (const k of KOLOM_TABEL) if (c.baris?.[k] === undefined) catatBaris(c, k); }
+/** Kolom yang angkanya masih dari baris lama; yang nilainya sama dengan tabel tersimpan tangki tidak ditandai. */
+function tandaBaris(c, tb) {
+  const lama = kolomBarisLama(c, tb);
+  const t = lama.length && !c.contoh && byId(S.tangki, c.tangkiId);
+  if (!t) return lama;
+  const cm = bacaTabel(t.tabel); const f = bacaTabel(t.fraksi);
+  return lama.filter(({ k, kini }) => !angkaSama(k === 'vFraksi' ? f.get(kini) : cm.get(Math.round(kini / 10)), c[k]));
+}
+const teksBaris = (k, mm) => (k === 'vFraksi' ? fmtRaw(mm) : fmt(mm / 1000, 2));
 /** Angka untuk kolom isian (koma desimal, tanpa pemisah ribuan). */
 const angkaIsian = (v) => String(+v.toFixed(3)).replace('.', ',');
 /**
@@ -1367,6 +1389,7 @@ function isiDariTabel(c, tb) {
       if (inp && document.activeElement !== inp) { inp.value = baru; inp.classList.remove('invalid'); }
     }
     if (baru) c.otomatis[key] = true; else delete c.otomatis[key];
+    if (baru) catatBaris(c, key, tb);
   }
   return ubah;
 }
@@ -1413,11 +1436,15 @@ function tulisBacaan(c, inp, r) {
   const tk = !c.contoh && byId(S.tangki, c.tangkiId);
   const tb = r.tabel;
   const simpan = tk && tb ? { v1: bacaTabel(tk.tabel).get(Math.round(tb.cmMm / 10)), v2: bacaTabel(tk.tabel).get(Math.round(tb.cmMm / 10) + 1), vFraksi: bacaTabel(tk.fraksi).get(tb.sisaMm) } : {};
-  for (const k of ['v1', 'v2', 'vFraksi']) {
+  const lama = new Map(tandaBaris(c, tb).map((x) => [x.k, x.lama]));
+  for (const k of KOLOM_TABEL) {
     const liter = isNum(inp[k]) && inp[k] >= 1000 ? `${fmt(inp[k], 1, true)} liter` : '';
     if (c.otomatis?.[k]) tulis(k, `Dari tabel Tangki ${tk.nomor}${liter ? ` · ${liter}` : ''}`);
     else if (isNum(simpan[k]) && isNum(inp[k]) && Math.abs(simpan[k] - inp[k]) > 0.0005) tulis(k, `Berbeda dengan tabel tersimpan (${fmt(simpan[k], 3, true)} L). Periksa lagi.`, true);
-    else tulis(k, liter);
+    else if (lama.has(k)) {
+      tulis(k, '', true);
+      document.getElementById(`hint-${k}`).innerHTML = `<span>${k === 'vFraksi' ? `Masih angka sisa ${teksBaris(k, lama.get(k))} mm. Baca lagi tabelnya.` : `Masih angka baris ${teksBaris(k, lama.get(k))} m. Baca lagi tabelnya.`}</span> <button type="button" class="btn sm ghost">Sudah sesuai</button>`;
+    } else tulis(k, liter);
   }
 
   if (c.cairan === 'minyak') { tulisRingkasLangkah(c, r, inp); return; } // kolom density umum tidak dipakai
@@ -1444,6 +1471,10 @@ function updateCalc() {
   if (trimKeliru(c)) { r.ok = false; r.err.push('Koreksi trim/list bukan angka'); }
   for (const [k, l] of [['airBebas', 'Volume air bebas'], ...(c.cairan === 'minyak' ? [['bsw', 'BSW']] : [])]) if (String(c[k] ?? '').trim() && !isNum(parseNum(c[k]))) { r.ok = false; r.err.push(`${l} bukan angka`); }
   lastCalc = r;
+  const lama = tandaBaris(c, r.tabel);
+  const lamaCm = lama.find((x) => x.k !== 'vFraksi'); const lamaMm = lama.find((x) => x.k === 'vFraksi');
+  if (lamaMm) r.warn.unshift(`Angka tabel fraksi masih untuk ${teksBaris('vFraksi', lamaMm.lama)} mm, padahal sisanya sekarang ${teksBaris('vFraksi', lamaMm.kini)} mm. Baca lagi tabelnya.`);
+  if (lamaCm) r.warn.unshift(`Angka tabel kalibrasi masih dari baris ${teksBaris(lamaCm.k, lamaCm.lama)} m, padahal tinggi cairan sekarang di baris ${teksBaris(lamaCm.k, lamaCm.kini)} m. Baca lagi tabelnya.`);
   const kapal = c.objek === 'kapal';
   for (const [k, v, u] of [...c.t.map((x, i) => [['Simplo', 'Duplo', 'Triplo'][i], x, 'mm']), kapal ? ['Koreksi trim/list', c.koreksiTrim, 'mm'] : ['Tinggi meja ukur', c.tinggiMeja, 'mm'], ['Tabel kalibrasi', c.v1, 'L'],
     ...(c.metode === 'fraksi' ? [['Tabel fraksi', c.vFraksi, 'L']] : [['Tabel kalibrasi berikutnya', c.v2, 'L']]), ['Volume air bebas', c.airBebas, 'L'], ...(c.ukur === 'ullage' ? [['Tinggi acuan', c.ullageAcuan, 'mm']] : [])]) {
@@ -1529,7 +1560,7 @@ function updateCalc() {
 
   const salah = isNum(r.kgm) && r.err.length > 0; // ada data yang tidak masuk akal: jangan tampilkan angka
   $('#rVal').textContent = salah ? '– KGM' : isNum(r.kgm) ? `${fmt(r.kgm, 0)} KGM` : '0 KGM';
-  $('#rSub').textContent = salah ? 'Perbaiki data bertanda merah' : isNum(r.massaMT) ? `${fmt(r.massaMT, 3)} MT · ${fmt(r.volumeKL, 3)} KL` : `Berikutnya: ${kolomBerikut()?.label || 'lengkapi data'} ›`;
+  $('#rSub').textContent = salah ? 'Perbaiki data bertanda merah' : lama.length && isNum(r.massaMT) ? 'Periksa angka tabel ›' : isNum(r.massaMT) ? `${fmt(r.massaMT, 3)} MT · ${fmt(r.volumeKL, 3)} KL` : `Berikutnya: ${kolomBerikut()?.label || 'lengkapi data'} ›`;
   $('#btnSimpan').disabled = !(r.ok && r.massaMT >= 0);
 }
 
@@ -2068,7 +2099,7 @@ function bedaSounding(a, b, label = '') {
 }
 /** Isi sounding yang dibandingkan (tanpa status QR, waktu simpan, dsb.). */
 const ABAI_SINKRON = new Set(['verifikasi', 'verifikasiLama', 'updatedAt', 'createdAt', 'emailPetugas']);
-const isiSounding = (s) => JSON.stringify(Object.entries(s || {}).filter(([k]) => !ABAI_SINKRON.has(k) && !k.startsWith('_'))); // _ubah dsb.: catatan internal penyimpanan
+const isiSounding = (s) => JSON.stringify(Object.entries(s || {}).filter(([k]) => !ABAI_SINKRON.has(k) && !k.startsWith('_')), (k, v) => (k === 'baris' ? undefined : v)); // _ubah dsb.: catatan internal penyimpanan; raw.baris: catatan asal angka tabel
 
 /**
  * Rencana sinkron sounding: { baru (null bila sudah sesuai), beda, catatan }.
@@ -2098,7 +2129,9 @@ export function rencanaSounding(s, otomatis = false) {
       for (const key of kunciVolume(raw.metode)) {
         if (mau[key] === null) continue; // fraksi 0 mm: tidak dibaca
         if (mau[key] === undefined) { if (pindah) bisa = false; continue; }
-        if (!angkaSama(raw[key], mau[key])) raw[key] = angkaIsian(mau[key]);
+        if (angkaSama(raw[key], mau[key])) continue;
+        raw[key] = angkaIsian(mau[key]);
+        if (raw.baris) raw.baris = { ...raw.baris, [key]: barisKolom(r0.tabel)[key] };
       }
     } else if (r0.tabel && s.hasil?.tabel && s.hasil.tabel.cmMm !== r0.tabel.cmMm) bisa = false;
     if (!bisa) {

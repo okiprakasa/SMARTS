@@ -5,7 +5,7 @@ import { jsonLaporan } from './tautan.js';
 import { db } from './db.js';
 import { barisDariSounding, pelajari } from './tabel.js';
 import { cariPasangan } from './bantuan.js';
-import { $, $$, I, ISI_KAPAL, MAKS_CATATAN, S, ambilForm, bukaLapForm, byId, calcInput, cetakSounding, dataSounding, formMaster, go, infoPJ, lastCalc, loadAll, newCalc, opsiPenggunaJasa, opt, profil, renderHitung, saveDraft, segCuaca, segZona, sekali, selesaiContoh, sheet, sinkronBa, snapKantor, snapPegawai, tandaiBilaBerubah, toast, umum } from './app.js';
+import { $, $$, I, ISI_KAPAL, MAKS_CATATAN, S, ambilForm, bukaLapForm, byId, calcInput, cetakSounding, dataSounding, formMaster, go, infoPJ, lastCalc, lengkapiBaris, loadAll, newCalc, opsiPenggunaJasa, opt, profil, renderHitung, saveDraft, segCuaca, segZona, sekali, selesaiContoh, sheet, sinkronBa, snapKantor, snapPegawai, tandaiBilaBerubah, toast, umum } from './app.js';
 
 export function bukaSimpanSounding() {
   if (umum()) return;
@@ -106,6 +106,7 @@ export function bukaSimpanSounding() {
 async function simpanSounding(simpanTangki) {
   const c = S.calc;
   if (c.contoh) return false; // data latihan tidak pernah disimpan
+  lengkapiBaris(c);
   const r = hitung(calcInput(c), S.settings.opts);
   const noTangki = c.noTangki.trim().toUpperCase();
   const peg = byId(S.pegawai, c.pegawaiId);
@@ -153,8 +154,8 @@ async function simpanSounding(simpanTangki) {
   if (prev?.verifikasiLama) rec.verifikasiLama = prev.verifikasiLama;
   await tandaiBilaBerubah(rec, jsonLaporan(dataSounding(rec)), 'Data sounding diubah oleh petugas');
   await db.put('sounding', rec);
-  // baris tabel kalibrasi yang dipakai sounding ini dicatat ke tangkinya (baris yang sudah ada tidak ditimpa)
-  const baris = barisDariSounding(r.tabel, c.metode, parseNum(c.v1), parseNum(c.v2), parseNum(c.vFraksi));
+  // baris tabel kalibrasi yang dipakai sounding ini dicatat ke tangkinya (baris yang sudah ada tidak ditimpa, angka dari baris lain dilewati)
+  const baris = barisDariSounding(r.tabel, c.metode, parseNum(c.v1), parseNum(c.v2), parseNum(c.vFraksi), c.baris);
   const tk = byId(S.tangki, c.tangkiId);
   if (tk) { const baru = pelajari(tk, baris); if (baru) await db.put('tangki', baru); }
   if (simpanTangki && !kapal && !S.tangki.some((t) => t.nomor === noTangki && t.perusahaanId === pr?.id)) {

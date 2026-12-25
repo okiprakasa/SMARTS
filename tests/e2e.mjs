@@ -1119,6 +1119,85 @@ await uji('Isian tidak terbawa keliru: sesudah menyimpan minyak bumi, menyalin, 
   for (const s of ['#segUkur [data-v=tinggi]', '#segCairan [data-v=umum]']) await pg.locator(s).click();
 });
 
+await uji('Angka tabel dari baris lama: ditandai saat tinggi cairan pindah baris, tidak saat mengetik atau bila barisnya sama', async () => {
+  const isi = async (o) => { for (const [k, v] of Object.entries(o)) await pg.fill(`[id="f-${k}"]`, v); };
+  const tanda = () => pg.evaluate(() => ['v1', 'v2', 'vFraksi'].filter((k) => { const h = document.getElementById(`hint-${k}`); return h.offsetParent && h.querySelector('button'); }).join());
+  const harus = async (mau, ket) => { const t = await tanda(); pastikan(t === mau, `${ket}: tanda di "${t}", seharusnya "${mau}"`); };
+  const mulai = () => pg.evaluate(async () => { const { S, go } = window.__app; const { newCalc } = await import('/js/app.js'); S.editId = null; S.calc = newCalc(); await go('data'); await go('hitung'); });
+  const tangki = () => pg.evaluate(() => window.__app.S.tangki.find((t) => t.id === 'ujiBrs'));
+  const dasar = { 's.0': '50', suhuKalibrasi: '40', tinggiMeja: '200', muai: '0,0000348' };
+  await pg.evaluate(async () => { const { db, loadAll, S } = window.__app; await db.put('tangki', { id: 'ujiBrs', nomor: 'UJI-BRS', perusahaanId: S.perusahaan[0].id, lokasi: 'Uji', suhuKalibrasi: '40', tinggiMeja: '200', muai: '0,0000348', metode: 'interpolasi' }); await loadAll(); });
+  try {
+    // angka diketik lebih dulu, tinggi menyusul huruf demi huruf: tidak ada tanda di tengah ketikan
+    await mulai();
+    await isi({ v1: '3595150', v2: '3598084', density: '0,9046', ...dasar });
+    for (const h of '12346') { await pg.locator('[id="f-t.0"]').press(h); await harus('', `mengetik ${h}`); }
+    await pg.locator('[id="f-t.0"]').press('Tab');
+    await isi({ 't.0': '12349' });
+    await harus('', 'baris yang sama');
+    await isi({ 't.0': '9250' });
+    await harus('v1,v2', 'pindah baris');
+    pastikan(/baris 12,54 m/.test(await pg.locator('#hint-v1').innerText()) && /baris 12,55 m/.test(await pg.locator('#hint-v2').innerText()), 'baris asal tidak disebut');
+    pastikan(/dari baris 12,54 m, padahal tinggi cairan sekarang di baris 9,45 m/.test(await pg.locator('#alerts').innerText()), 'peringatan hasil tidak ada');
+    pastikan(/Periksa angka tabel/.test(await pg.locator('#rSub').innerText()), 'bilah hasil tidak menandai');
+    await foto(pg, 'baris-lama');
+    await isi({ 't.0': '12346' });
+    await harus('', 'tinggi dikembalikan');
+    await isi({ 't.0': '9250', v1: '2700100' });
+    await harus('v2', 'V1 sudah dibaca ulang');
+    await pg.locator('#rMain').click();
+    pastikan(await pg.evaluate(() => document.activeElement.id) === 'f-v2', 'bilah hasil tidak menuju kolom yang ditandai');
+    await pg.locator('#hint-v2 button').click();
+    await harus('', 'dinyatakan sesuai');
+    pastikan(/MT/.test(await pg.locator('#rSub').innerText()), 'bilah hasil masih menandai');
+    // fraksi: sisa mm punya baris sendiri
+    await pg.locator('#segMetode [data-m=fraksi]').click();
+    await isi({ 't.0': '9254', vFraksi: '1200' });
+    await harus('', 'fraksi baru diisi');
+    await isi({ 't.0': '9257' });
+    await harus('vFraksi', 'sisa mm berganti');
+    // disimpan dengan tanda: diperingatkan, dan angkanya tidak masuk tabel tangki pada baris yang baru
+    await mulai();
+    await pg.selectOption('#selTangki', 'ujiBrs'); // sekaligus memilih pengguna jasanya
+    await isi({ ...dasar, 't.0': '12346', v1: '3595150', v2: '3598084', density: '0,9046' });
+    await isi({ 't.0': '9250' });
+    await pg.locator('#btnSimpan:not([disabled])').click();
+    pastikan(/Angka tabel kalibrasi masih dari baris/.test(await lembar(pg).innerText()), 'lembar simpan tidak memperingatkan');
+    await lembar(pg).locator('#btnDoSave').click();
+    await pg.waitForFunction(() => window.__app.S.sounding.some((s) => s.noTangki === 'UJI-BRS') && !window.__app.S.calc.t[0]);
+    pastikan(!(await tangki()).tabel, `angka baris lama masuk tabel tangki: ${(await tangki()).tabel}`);
+    await pg.evaluate(() => { document.querySelectorAll('#sheet-root [data-close]').forEach((x) => x.click()); });
+    // sounding tersimpan tanpa catatan baris (versi lama): tidak ditandai sampai tingginya diganti, dan Batal tidak bertanya
+    const id = await pg.evaluate(async () => { const { db, loadAll, S } = window.__app; const s = structuredClone(S.sounding.find((x) => x.noTangki === 'UJI-BRS')); delete s.raw.baris; await db.put('sounding', s); await loadAll(); S.dataTab = 'sounding'; S.q = ''; await window.__app.go('data'); return s.id; });
+    await pg.locator(`#list [data-id="${id}"] [data-a=editS], #list [data-a=editS][data-id="${id}"]`).first().click();
+    await pg.locator('.mode-bar.edit').waitFor();
+    await harus('', 'sounding lama dibuka');
+    await isi({ 't.0': '9350' });
+    await harus('v1,v2', 'sounding lama diganti tingginya');
+    await isi({ 't.0': '9250' });
+    await pg.locator('#btnBatalEdit').click();
+    await pg.locator('.mode-bar.edit').waitFor({ state: 'detached' });
+    // catatan baris bukan perubahan isi: Laporan BA yang menyimpan salinan lamanya tidak dianggap berbeda
+    const bedaBa = await pg.evaluate(async (x) => {
+      const { rencanaBa } = await import('/js/app.js'); const { S } = window.__app; const s = S.sounding.find((y) => y.id === x); const salin = structuredClone(s);
+      s.raw = { ...s.raw, baris: { v1: 9450, v2: 9460 } };
+      try { return rencanaBa({ id: 'x', pairs: [{ awalId: x, awal: salin, akhir: null, hasilMT: salin.hasil.massaMT }], totalMT: salin.hasil.massaMT }).beda; } finally { delete s.raw.baris; }
+    }, id);
+    pastikan(!bedaBa.length, `catatan baris dianggap perubahan: ${JSON.stringify(bedaBa)}`);
+    // terisi dari tabel tangki: ikut pindah sendiri tanpa tanda
+    await pg.evaluate(async () => { const { db, loadAll, S } = window.__app; const t = S.tangki.find((x) => x.id === 'ujiBrs'); await db.put('tangki', { ...t, tabel: '945:2700100;946:2703000;1254:3595150;1255:3598084' }); await loadAll(); });
+    await mulai();
+    await pg.selectOption('#selTangki', 'ujiBrs');
+    await isi({ ...dasar, 't.0': '12346', density: '0,9046' });
+    await isi({ 't.0': '9250' });
+    pastikan(await pg.locator('#f-v1').inputValue() === '2700100', 'tabel tangki tidak ikut pindah');
+    await harus('', 'terisi dari tabel tangki');
+  } finally {
+    await pg.evaluate(async () => { document.querySelectorAll('#sheet-root [data-close]').forEach((x) => x.click()); const { db, loadAll, S } = window.__app; for (const s of S.sounding.filter((x) => x.noTangki === 'UJI-BRS')) await db.del('sounding', s.id); await db.del('tangki', 'ujiBrs'); await loadAll(); });
+    await mulai();
+  }
+});
+
 await uji('Salinan data: ikut Data Master sendiri bila belum dicetak, yang sudah dicetak dan angkanya tidak diubah diam-diam', async () => {
   const hasil = await pg.evaluate(async () => {
     const { S, db, loadAll } = window.__app;

@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.10.4', tgl: '2026-12-25', poin: [
+    "Kalkulator Sounding memberi tanda bila tinggi cairan diganti tetapi angka tabel kalibrasinya masih dari baris yang lama. Baca lagi tabelnya, atau ketuk Sudah sesuai bila angkanya memang benar.",
+    "Angka yang masih bertanda tidak ikut dicatat ke tabel tangki, supaya tidak terpakai lagi di sounding berikutnya.",
+  ] },
   { v: '4.10.3', tgl: '2026-12-25', poin: [
     "Tautan SMARTS yang dibagikan, misalnya lewat WhatsApp, kini disiapkan dengan gambar, keterangan singkat, dan nama pengembang.",
     "Halaman masuk: nama pengembang kini tampil di bagian bawah.",

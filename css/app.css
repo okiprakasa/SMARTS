@@ -1116,6 +1116,7 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 .grid.sejajar { align-items: start; }
 .hint.baca { font-variant-numeric: tabular-nums; line-height: 1.35; }
 .hint.baca:empty { display: none; }
+.hint.baca .btn { display: flex; margin-top: 6px; }
 .field .hint.awas { color: var(--warn); font-weight: 600; }
 :root[data-theme="dark"] .field .hint.awas { color: #f0b155; }
 

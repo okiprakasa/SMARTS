@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.10.3': [
+    "Shared SMARTS links, for example on WhatsApp, now come with a picture, a short description and the developer's name.",
+    "Sign-in page: the developer's name now appears at the bottom.",
+  ],
   '4.10.2': [
     "Settings: when signing out, an unsaved Draft Survey entry is now clearly described and can be opened right away with the Open Entry button. Empty forms no longer trigger a warning.",
   ],

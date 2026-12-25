@@ -1605,6 +1605,8 @@ main:has(.pd-ajak) .ajak-lengkap { display: none; }
 :is(#kcBio, #pnBio):active .ic { background: color-mix(in srgb, var(--primary) 24%, transparent); }
 .login-kaki { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; }
 .login-kaki .info-recaptcha { margin: 0; }
+.login-oleh { flex-basis: 100%; font-size: 13px; }
+.login-oleh b { color: var(--text); }
 
 /* Simulasi tangki di Panduan bagian 1 */
 

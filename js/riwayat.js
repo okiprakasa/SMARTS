@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.10.3', tgl: '2026-12-25', poin: [
+    "Tautan SMARTS yang dibagikan, misalnya lewat WhatsApp, kini disiapkan dengan gambar, keterangan singkat, dan nama pengembang.",
+    "Halaman masuk: nama pengembang kini tampil di bagian bawah.",
+  ] },
   { v: '4.10.2', tgl: '2026-12-25', poin: [
     "Setelan: saat keluar dari akun, isian Draft Survey yang belum disimpan kini disebut dengan jelas dan bisa langsung dibuka lewat tombol Buka Isian. Formulir yang kosong tidak lagi diperingatkan.",
   ] },

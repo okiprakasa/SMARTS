@@ -1,4 +1,4 @@
-// SMARTS (Survey & Measurement App for Reports, Tanks & Ships) PWA — antarmuka utama.
+// SMARTS (Sounding, Measurement And Reporting for Tanks & Ships) PWA — antarmuka utama.
 import { db, mintaPersisten, STORES, setPencatat, waktuUbah } from './db.js';
 import { KANTOR_AWAL, DEFAULT_SETTINGS, SEED_VERSI, gabungKantor, namaUnit } from './seed.js';
 import { svgTangki, ketTangki, pasangPutar, htmlTabelKalibrasi, panelTabel, catatanViz, catatanVizKapal, catatanVizUllage } from './viz.js';
@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.10.4';
+export const APP_VERSION = '4.10.5';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah

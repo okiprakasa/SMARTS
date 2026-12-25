@@ -1,6 +1,6 @@
 <p align="center"><img src="icons/smarts-s-192.png" width="96" alt="Logo SMARTS"></p>
 <h1 align="center">SMARTS</h1>
-<p align="center"><b>Survey &amp; Measurement App for Reports, Tanks &amp; Ships</b><br>
+<p align="center"><b>Sounding, Measurement And Reporting for Tanks &amp; Ships</b><br>
 Hitung barang curah dari sounding tangki dan draft survey kapal, langsung jadi laporan.</p>
 <p align="center"><a href="https://okiprakasa.github.io/SMARTS/"><b>Buka SMARTS</b></a> · <a href="#mulai-memakai">Mulai memakai</a> · <a href="#untuk-pengembang">Untuk pengembang</a></p>
 

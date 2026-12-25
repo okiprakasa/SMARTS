@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.10.5': [
+    "SMARTS now stands for Sounding, Measurement And Reporting for Tanks & Ships. It appears on the sign-in page, under Info in Settings, and in the description when a SMARTS link is shared.",
+  ],
   '4.10.4': [
     "The Sounding Calculator now flags calibration table values that still belong to the old row after the liquid level changes. Read the table again, or tap It is correct if the value is right.",
     "Flagged values are not saved to the tank table, so they are not reused in the next sounding.",

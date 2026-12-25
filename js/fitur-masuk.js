@@ -222,9 +222,9 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
   sembunyikanNavigasi();
   let daftar = mode === 'daftar';
   // bahasa di bilah atas: tombol berbingkai (ikon bola dunia, kode bahasa, panah) agar jelas bisa diketuk
-  setTopbar('Survey & Measurement App for Reports, Tanks & Ships', '', `<label class="pilih-bahasa" title="Bahasa / Language">${I.globe}<span id="kodeBahasa">${KODE_BAHASA[bahasa()]}</span><span class="panah" aria-hidden="true">▾</span>
+  setTopbar('Sounding, Measurement And Reporting for Tanks & Ships', '', `<label class="pilih-bahasa" title="Bahasa / Language">${I.globe}<span id="kodeBahasa">${KODE_BAHASA[bahasa()]}</span><span class="panah" aria-hidden="true">▾</span>
     <select id="pilihBahasa" aria-label="Bahasa / Language">${BAHASA.map(([v, l]) => `<option value="${v}" lang="${v}"${bahasa() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`, { tema: false });
-  $('#title').innerHTML = 'Survey &amp; Measurement App<br>for Reports, Tanks &amp; Ships'; // dua baris tetap, tidak patah sembarang
+  $('#title').innerHTML = 'Sounding, Measurement And<br>Reporting for Tanks &amp; Ships'; // dua baris tetap, tidak patah sembarang
   main().innerHTML = `
     <div class="welcome"><img src="icons/logo.svg" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
       <div class="login-fitur"><span>${I.awanCek}Tersimpan di cloud</span><span>${I.luring}Bisa dipakai offline</span></div></div>

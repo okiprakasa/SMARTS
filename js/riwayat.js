@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.10.5', tgl: '2026-12-25', poin: [
+    "SMARTS kini singkatan dari Sounding, Measurement And Reporting for Tanks & Ships. Singkatan ini tampil di halaman masuk, menu Setelan bagian Info, dan keterangan saat tautan SMARTS dibagikan.",
+  ] },
   { v: '4.10.4', tgl: '2026-12-25', poin: [
     "Kalkulator Sounding memberi tanda bila tinggi cairan diganti tetapi angka tabel kalibrasinya masih dari baris yang lama. Baca lagi tabelnya, atau ketuk Sudah sesuai bila angkanya memang benar.",
     "Angka yang masih bertanda tidak ikut dicatat ke tabel tangki, supaya tidak terpakai lagi di sounding berikutnya.",

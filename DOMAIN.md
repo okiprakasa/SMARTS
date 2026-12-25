@@ -18,6 +18,8 @@ Cara tercepat: buka Claude Code di proyek ini, lalu ketik salah satu perintah be
 
 Ketiganya membuka aplikasi dan akun yang sama. Data di perangkat, pemasangan, dan sidik jari terpisah untuk setiap alamat, jadi pindah alamat berarti memasang ulang dan masuk lagi.
 
+`okimatra.smarts.run` dan `matraka.smarts.run` hanya mengarahkan ke `https://smarts.run` (302), tidak membuka aplikasi sendiri. Pengaturannya di Porkbun › `smarts.run` › **URL Forwarding**, dan ikut mati bila domainnya dilepas. Jangan dipakai di QR atau dokumen.
+
 ## Jadwal bila tidak diperpanjang
 
 | Waktu | Yang terjadi | Yang Anda lakukan |

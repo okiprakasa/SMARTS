@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.10.9': [
+    "Info: the copyright year next to the developer's name now follows the current year automatically, for example © 2026–2027 from next year.",
+  ],
   '4.10.8': [
     "When you switch tanks in the Sounding Calculator, calibration table values from the previous tank are no longer silently reused. Auto-filled values are replaced from the new tank's table, or cleared if it has none.",
     "Table values you typed yourself are not deleted when you switch tanks, but are flagged so you can read the table again.",

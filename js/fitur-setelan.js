@@ -162,6 +162,9 @@ function pasangCari() {
 /** Satu baris yang bisa diketuk di kartu Setelan: ikon, label, panah. */
 const barisSet = (id, ikon, label) => `<button type="button" class="baris-tombol" id="${id}"><i>${I[ikon]}</i><span>${label}</span>${I.chevron}</button>`;
 
+/** Tahun hak cipta di Info: "2026", lalu "2026–2027" dan seterusnya mengikuti tahun di perangkat. */
+const tahunHakCipta = (kini = new Date().getFullYear()) => (kini > 2026 ? `2026–${kini}` : '2026');
+
 export function renderSetelan() {
   const sedangCari = document.activeElement?.id === 'cariSetelan';
   setTopbar('Setelan', `Versi ${APP_VERSION} `);
@@ -296,7 +299,7 @@ export function renderSetelan() {
       <div class="tentang-baris"><span class="tentang-versi">Versi ${APP_VERSION}</span><button type="button" id="btnCekUpdate">${I.reset} <span>Periksa Pembaruan</span></button></div>
       <p class="tiny muted" id="updStatus" role="status"></p>
       <p class="tentang-ket">Alat bantu hitung sounding barang curah dan penyusun Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh Barang.</p>
-      <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>© 2026 Oki Matra Prakasa</b></div>
+      <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>© ${tahunHakCipta()} Oki Matra Prakasa</b></div>
     </div>
 
     ${htmlCekKeaslian('Ketik kode di samping QR pada laporan atau berita acara')}

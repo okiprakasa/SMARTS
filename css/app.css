@@ -1604,9 +1604,10 @@ main:has(.pd-ajak) .ajak-lengkap { display: none; }
 #kcBio, #pnBio { flex-direction: column; gap: 6px; min-height: 0; padding: 4px; background: none; box-shadow: none; color: var(--primary); font-size: 14px; }
 :is(#kcBio, #pnBio) .ic { box-sizing: content-box; width: 36px; height: 36px; padding: 16px; border-radius: 50%; background: var(--primary-soft); }
 :is(#kcBio, #pnBio):active .ic { background: color-mix(in srgb, var(--primary) 24%, transparent); }
-.login-kaki { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; }
-.login-kaki .info-recaptcha { margin: 0; }
-.login-oleh { flex-basis: 100%; font-size: 13px; }
+.login-kaki .info-recaptcha { margin: 4px 0 0; font-size: 12px; }
+.login-oleh { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 5px; font-size: 13px; }
+.login-versi::before { content: '· '; }
+@media (max-width: 345px) { .login-versi::before { content: none; } } /* versi turun ke baris sendiri */
 .login-oleh b { color: var(--text); }
 
 /* Simulasi tangki di Panduan bagian 1 */

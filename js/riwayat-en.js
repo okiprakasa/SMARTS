@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.10.7': [
+    "The bottom of the sign-in page is tidier: the developer's name and app version now share one line, while the reCAPTCHA notice sits on its own line in smaller text.",
+  ],
   '4.10.6': [
     "The Disclaimer now explains that results may differ slightly from manual calculations, other apps or surveyor reports because the rounding rules differ, and where to check and set them. Because the text changed, you are asked to agree once more when you open the app. Your data is unchanged.",
   ],

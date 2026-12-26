@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.20.0', tgl: '2026-12-26', poin: [
+    "Halaman Masuk dan Daftar berwajah baru: formulir langsung di atas, dengan gambar kapal dan tangki yang bergerak pelan. Ajakan mencoba menjadi tautan kecil \"Mau lihat-lihat dulu? Coba tanpa daftar\".",
+    "Persetujuan ketentuan cukup dicentang sekali saat mendaftar, di atas tombol Daftar. Layar Persetujuan hanya muncul bila akun dibuat tanpa lewat halaman Daftar.",
+    "Keterangan yang menyebut menu lain kini bisa diketuk dan langsung menuju tombolnya, misalnya \"ganti password\" di Perangkat & Sesi. Beberapa jawaban di Panduan juga punya tombol Buka di Setelan.",
+    "Layar kode pemulihan menjelaskan kapan kodenya diminta: setelah membuat password baru karena lupa.",
+    "Saat akun lama dikunci, setelan selalu ikut terkunci di server.",
+  ] },
   { v: '4.19.1', tgl: '2026-12-26', poin: [
     "Panduan › Istilah: tautan umum ke situs Peta Produk Sawit dihapus karena situs itu hanya membahas sawit. Tautannya tetap ada di dalam istilah yang memang dibahas di sana, misalnya CPO dan olein.",
   ] },

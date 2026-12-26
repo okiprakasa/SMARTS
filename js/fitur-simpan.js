@@ -5,7 +5,7 @@ import { jsonLaporan } from './tautan.js';
 import { db } from './db.js';
 import { barisDariSounding, pelajari } from './tabel.js';
 import { cariPasangan } from './bantuan.js';
-import { $, $$, I, ISI_KAPAL, MAKS_CATATAN, S, ambilForm, bukaLapForm, byId, calcInput, cetakSounding, dataSounding, formMaster, go, infoPJ, lastCalc, lengkapiBaris, loadAll, newCalc, opsiPenggunaJasa, opt, profil, renderHitung, saveDraft, segCuaca, segZona, sekali, selesaiContoh, sheet, sinkronBa, snapKantor, snapPegawai, tandaiBilaBerubah, toast, umum } from './app.js';
+import { $, $$, I, ISI_KAPAL, MAKS_CATATAN, S, ambilForm, bukaLapForm, byId, calcInput, cetakSounding, dataSounding, formMaster, go, infoPJ, lastCalc, lengkapiBaris, loadAll, newCalc, opsiPenggunaJasa, opt, profil, renderHitung, saveDraft, segCuaca, segZona, sekali, selesaiContoh, sheet, sinkronBa, snapKantor, snapPegawai, tandaiBilaBerubah, toast, umum, ke } from './app.js';
 
 export function bukaSimpanSounding() {
   if (umum()) return;
@@ -203,7 +203,7 @@ function langkahSetelahSimpan(rec) {
         : rec.input.objek === 'kapal' ? '<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li><li>Lanjutkan ke tangki kapal berikutnya. Nama kapal, isi tangki, dan lokasinya sudah terisi.</li></ol><p class="small muted" style="margin:8px 0 0">Sounding tangki kapal tidak dipakai di Laporan BA.</p>'
         : `<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li>
           <li>Setelah pemuatan selesai, ukur lagi tangki ini sebagai <b>sounding akhir</b>. Data tangkinya sudah terisi di menu Sounding.</li><li>Buat Laporan BA dari pasangan sounding awal dan akhir.</li></ol>`}
-      <p class="tiny muted" style="margin:12px 0 0">Petunjuk ini bisa dimatikan di Setelan › Aplikasi › Kemudahan.</p>`,
+      <p class="tiny muted" style="margin:12px 0 0"${ke('Kemudahan')}>Petunjuk ini bisa dimatikan di <b>Setelan › Aplikasi › Kemudahan</b>.</p>`,
     foot: `<button class="btn ghost" id="lsPdf">${I.pdf} Laporan Hitung</button>${awal ? `<button class="btn" id="lsBa">${I.docPlus} Buat BA</button>` : '<button class="btn" data-close>Lanjut</button>'}`,
     onMount: (el, close) => {
       $('#lsPdf', el).onclick = () => { close(); cetakSounding(rec.id); };

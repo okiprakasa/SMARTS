@@ -127,6 +127,7 @@ const TUJUAN = [
   ['Rekap Bulanan', 'Laporan', 'jumlah bulan rekapitulasi', () => { bukaData('laporan'); $('#btnRekap')?.click(); }, true],
   ['Ekspor ke Excel', 'Setelan › Aplikasi', 'unduh xlsx tabel', ['aplikasi', 'btnCsv'], true],
   ['Istilah', 'Panduan', 'kamus arti interpolasi fraksi density muai', () => { S.panduanTab = 'istilah'; go('panduan'); }],
+  ['Panduan', 'Panduan', 'cara pakai contoh laporan', () => { S.panduanTab = 'panduan'; go('panduan'); }],
   ['Latihan', 'Panduan', 'kuis soal belajar', () => { S.panduanTab = 'latihan'; go('panduan'); }],
   ['PIN', 'Setelan › Akun', 'ganti lupa kunci sidik jari laporan ba', ['akun', 'btnPin'], true],
   ['Ganti password', 'Setelan › Akun', 'sandi kata kunci', ['akun', 'btnGantiPw']],
@@ -137,6 +138,7 @@ const TUJUAN = [
   ['Tema', 'Setelan › Aplikasi', 'gelap terang tampilan warna', ['aplikasi', 'segTheme']],
   ['Bahasa', 'Setelan › Aplikasi', 'language english mandarin', ['aplikasi', 'segBahasa']],
   ['Pembulatan', 'Setelan › Aplikasi', 'desimal bulat tinggi suhu faktor', ['aplikasi', 'segDT']],
+  ['Kemudahan', 'Setelan › Aplikasi', 'petunjuk bantuan salin kode', ['aplikasi', 'judulMudah']],
   ['Cadangan Data', 'Setelan › Aplikasi', 'backup pulihkan restore', ['aplikasi', 'btnBackup'], true],
   ['Pasang Aplikasi', 'Setelan › Aplikasi', 'install unduh layar utama offline', ['aplikasi', 'kartuPasang']],
   ['Bagikan SMARTS', 'Setelan › Info', 'share sebar kirim teman rekan whatsapp telegram qr tautan link aplikasi', () => bukaBagikan()],
@@ -165,12 +167,25 @@ function pasangCari() {
     if (typeof tuju === 'function') { S.qSetelan = ''; tuju(); return; }
     inp.value = ''; S.qSetelan = ''; hasil.innerHTML = '';
     if (S.setelanTab !== tuju[0]) $(`#segSetelan [data-g=${tuju[0]}]`).click();
-    const el = $(`#${tuju[1]}`);
-    el.scrollIntoView({ block: 'center' });
-    (el.matches('button') ? el : $('button', el))?.focus({ preventScroll: true });
-    el.classList.add('sorot-cari');
-    setTimeout(() => el.classList.remove('sorot-cari'), 1800);
+    sorotTujuan(tuju[1]);
   };
+}
+function sorotTujuan(id) {
+  const el = $(`#${id}`);
+  if (!el) return; // mis. akun Google tanpa password
+  el.scrollIntoView({ block: 'center' });
+  (el.matches('button') ? el : $('button', el))?.focus({ preventScroll: true });
+  el.classList.add('sorot-cari');
+  setTimeout(() => el.classList.remove('sorot-cari'), 1800);
+}
+/** Dari keterangan di layar lain (app.js `ke`, atau atribut data-tuju): buka menunya, lalu sorot tombolnya. */
+export async function menuju(nama) {
+  const tuju = TUJUAN.find(([n]) => n === nama)[3];
+  if (typeof tuju === 'function') { tuju(); return; }
+  S.setelanTab = tuju[0];
+  S.qSetelan = '';
+  await go('setelan');
+  if (S.tab === 'setelan') sorotTujuan(tuju[1]);
 }
 
 /** Satu baris yang bisa diketuk di kartu Setelan: ikon, label, panah. */
@@ -251,7 +266,7 @@ export function renderSetelan() {
     </div>
 
     <div class="card${kp}">
-      <div class="card-title"><h2>Kemudahan</h2></div>
+      <div class="card-title" id="judulMudah"><h2>Kemudahan</h2></div>
       <div class="baris-set rapat">
         ${saklar('swPemandu', 'jalan', 'Petunjuk setelah menyimpan', 'Saran langkah berikutnya muncul setiap sounding disimpan.', st.pemandu)}
         ${saklar('swSalinKode', 'copy', 'Ketuk kode cek untuk menyalin', 'Berlaku di semua kartu di menu Laporan.', st.salinKode)}

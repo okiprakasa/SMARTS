@@ -157,7 +157,7 @@ export function renderKodeAwal(lanjut, kode = sync.lihatKodeAwal()) {
     <div class="welcome"><div class="bio-ikon" aria-hidden="true">${I.kunci}</div><h2>Simpan Kode Pemulihan</h2>
       <p>Data kerja Anda dikunci di perangkat ini sebelum dikirim. Yang tersimpan di server tidak bisa dibaca orang lain, termasuk pengembang SMARTS.</p></div>
     <div class="card auth grid">${htmlKode(kode)}
-      <p class="small" style="margin:0">Kode ini dipakai <b>bila password lupa</b>. Bila password dan kode sama-sama hilang, data tidak bisa dibuka lagi.</p>
+      <p class="small" style="margin:0">Kode ini hanya diminta <b>setelah Anda membuat password baru karena lupa</b>, untuk membuka data Anda. Bila password dan kode sama-sama hilang, data tidak bisa dibuka lagi.</p>
       <button type="button" class="btn block" id="kpLanjut" disabled>Sudah Saya Simpan</button>
       <button type="button" class="btn ghost sm block" id="kpNanti">Nanti saja</button></div>`;
   const btn = $('#kpLanjut');
@@ -207,7 +207,7 @@ export function formKunciLama({ potret = false } = {}) {
     body: `<div id="klMsg" role="alert"></div><form id="fKunciLama" class="grid" novalidate>
       <p class="small" style="margin:0">Data kerja Anda akan dikunci dengan password akun, sehingga yang tersimpan di server tidak bisa dibaca orang lain, termasuk pengembang SMARTS. Cara pakainya tetap sama. Salinan lama di cadangan server terhapus sendiri paling lama 14 hari.</p>
       <p class="kl-judul">1. Simpan kode pemulihan</p>${htmlKode(kode)}
-      <p class="small muted" style="margin:0">Kode ini dipakai <b>bila password lupa</b>. Bila password dan kode sama-sama hilang, data tidak bisa dibuka lagi.</p>
+      <p class="small muted" style="margin:0">Kode ini hanya diminta <b>setelah Anda membuat password baru karena lupa</b>, untuk membuka data Anda. Bila password dan kode sama-sama hilang, data tidak bisa dibuka lagi.</p>
       <p class="kl-judul">2. Masukkan password akun</p>
       <input type="email" autocomplete="username" value="${esc(S.akun?.email || '')}" readonly hidden>${isianPassword('klPw', 'Password Akun', 'current-password')}
       <p class="small muted" style="margin:0">Punya HP atau laptop lain dengan akun ini? Buka SMARTS di sana dulu sampai tertulis <b>Tersinkron</b>. Setelah dikunci, perangkat itu keluar dan perlu masuk lagi.</p></form>`,

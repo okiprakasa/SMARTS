@@ -2,7 +2,7 @@
 import { esc, fmtRaw, isNum, parseNum, round } from './util.js';
 import { kunciKapal } from './draft.js';
 import { bacaTabelTrim, kunciTangki, pilihTrim, tebakSatuan } from './tabel.js';
-import { $, $$, S, byId, confirmBox, opt, saveSettings, sheet, toast, umum } from './app.js';
+import { $, $$, S, byId, confirmBox, opt, saveSettings, sheet, toast, umum, ke } from './app.js';
 
 /** Nilai di antara dua kolom tabel (interpolasi linier). Kolom kedua boleh kosong bila x tepat pada kolom pertama. */
 export function sela(x, x1, y1, x2, y2) {
@@ -31,7 +31,7 @@ const kolom = (k, label, unit) => `<div class="field"><label for="tr-${k}">${lab
 /** Bagian tabel tersimpan; akun Umum dan data contoh tidak menyimpan apa pun. */
 function htmlSimpanan() {
   if (umum() || S.calc.contoh) return '';
-  if (!S.kapal.length) return '<p class="hint tr-simpan">Agar tabel koreksinya tersimpan, tambahkan dulu kapalnya di Laporan › Data Master › Kapal.</p>';
+  if (!S.kapal.length) return `<p class="hint tr-simpan"${ke('Data Kapal')}>Agar tabel koreksinya tersimpan, tambahkan dulu kapalnya di <b>Laporan › Data Master › Kapal</b>.</p>`;
   return `<section class="tr-simpan"><div class="grid g2">
       <div class="field"><label for="trKapal">Kapal</label><select class="input" id="trKapal"><option value="">— Pilih kapal —</option>${S.kapal.map((k) => opt(k.id, k.nama, simpanan.kapalId)).join('')}</select></div>
       <div class="field"><label for="trTangki">Nomor tangki</label><input class="input" id="trTangki" list="dlTrim" autocomplete="off" autocapitalize="characters" value="${esc(simpanan.tangki)}" placeholder="Cth: WBT 1P"><datalist id="dlTrim"></datalist></div></div>

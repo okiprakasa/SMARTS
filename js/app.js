@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.19.1';
+export const APP_VERSION = '4.20.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -44,6 +44,20 @@ function gaya(nama) {
     laptopCss.before(l);
   }));
 }
+/**
+ * Keterangan yang menyebut menu lain bisa diketuk dan langsung menuju ke sana: atribut untuk paragrafnya (kata yang ditebalkan tampil
+ * sebagai tautan). nama = nama di TUJUAN fitur-setelan.js. Penandanya di paragraf, bukan di <b>, supaya kamus tetap cocok.
+ */
+export const ke = (nama) => ` data-tuju="${nama}" role="link" tabindex="0"`;
+export async function bukaTujuan(nama) {
+  try {
+    const m = await fitur('setelan');
+    lembarTerbuka().reverse().forEach((x) => $('[data-close]', x)?.click());
+    await m.menuju(nama);
+  } catch (e) { console.warn('tujuan', e); toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'); }
+}
+document.addEventListener('click', (e) => { const x = e.target.closest?.('[data-tuju]'); if (x) bukaTujuan(x.dataset.tuju); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches?.('[data-tuju][role=link]')) bukaTujuan(e.target.dataset.tuju); });
 /** Lembar yang dibuka dari tombol: bila modulnya gagal dimuat, beri tahu. */
 const bukaDari = (modul, nama) => (...a) => fitur(modul).then((m) => m[nama](...a)).catch((e) => { console.warn(modul, e); toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'); });
 export function renderDitolak(...a) { const g = ++S.giliranGo; return fitur('masuk').then((m) => { if (g === S.giliranGo) m.renderDitolak(...a); }); }
@@ -404,7 +418,17 @@ function bukaPilihKantor(tombol) {
   });
 }
 
-export function setTopbar(title, sub, actions = '', { tema = true } = {}) {
+/** Warna bilah status HP. Halaman Masuk berkepala terang (polos), layar lain kembali ke warna semula di index.html. */
+let kepalaPolos = false;
+function warnaBilah() {
+  $$('meta[name=theme-color]').forEach((m) => {
+    m.dataset.asal ||= m.content;
+    m.content = !kepalaPolos ? m.dataset.asal : document.documentElement.dataset.theme === 'dark' ? '#0b1424' : '#ffffff';
+  });
+}
+export function setTopbar(title, sub, actions = '', { tema = true, polos = false } = {}) {
+  kepalaPolos = polos;
+  warnaBilah();
   $('#title').textContent = title;
   $('#subtitle').textContent = sub;
   // tombol tema di semua halaman: cepat ke terang (silau matahari di atas tangki) atau gelap (sounding malam)
@@ -437,6 +461,7 @@ export function applyTheme() {
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   tombolTema();
+  warnaBilah();
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
@@ -976,7 +1001,7 @@ export function renderHitung() {
     <div class="card k-dokumen rincian-bulat">
       <div class="card-title kepala-lipat"><h2><i class="ik">${I.table}</i><button type="button" id="btnBulat" aria-expanded="${!!S.bulatBuka}">Rincian Pembulatan</button></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div id="bulatWrap" class="${S.bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="rincianBulat"></div>
-        <p class="tiny muted" style="margin:10px 2px 0">Pilihan pembulatan diubah di Setelan › Aplikasi › Pembulatan. Contoh tiap pilihan juga ada di sana.</p></div>
+        <p class="tiny muted" style="margin:10px 2px 0"${ke('Pembulatan')}>Pilihan pembulatan diubah di <b>Setelan › Aplikasi › Pembulatan</b>. Contoh tiap pilihan juga ada di sana.</p></div>
     </div>
     ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}
     </div></div>`;
@@ -1900,7 +1925,7 @@ function renderList() {
     const list = S.sounding.filter((s) => dalamTgl(s.waktu, batas) && (!q || cocokCari(q, ['Tangki', tr('Tangki'), s.noTangki, s.namaKapal, s.isiTangki, s.input.metode, s.perusahaan?.nama, s.lokasi, s.pegawai?.nama, s.penggunaJasa?.nama, waktuPendek(s.waktu, s.tz), tglPanjang(s.waktu), cariMassa(s.hasil.massaMT), cariKode(s.verifikasi)])));
     if (!list.length) {
       if (S.sounding.length) return tulisTakKetemu(el, tersaring);
-      el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>Belum ada data sounding.<br>Hitung dan simpan dari menu <b>Sounding</b>.</p></div>`;
+      el.innerHTML = `<div class="empty">${EMPTY_ICON}<p${ke('Kalkulator Sounding')}>Belum ada data sounding.<br>Hitung dan simpan dari menu <b>Sounding</b>.</p></div>`;
       sisipContoh(el);
       return;
     }
@@ -3042,7 +3067,7 @@ export function pasangGantiPw(el, email, selesai) {
       localStorage.removeItem(KUNCI_WAJIB);
       selesai();
       toast(!h.lain ? 'Password diganti, tetapi perangkat lain belum dikeluarkan. Ulangi lewat Setelan › Perangkat & sesi.'
-        : h.sesi ? 'Password diganti. Perangkat lain sudah dikeluarkan.' : 'Password berhasil diganti. Bila nanti diminta masuk lagi, pakai password baru.', h.lain ? 'ok' : 'err');
+        : h.sesi ? 'Password diganti. Perangkat lain sudah dikeluarkan.' : 'Password berhasil diganti. Bila nanti diminta masuk lagi, pakai password baru.', h.lain ? 'ok' : 'err', h.lain ? undefined : { label: 'Buka', fn: () => bukaTujuan('Perangkat & sesi') });
     } catch (err) {
       // lembar sudah ditutup saat proses berjalan: hasilnya tetap harus terlihat
       if (el.isConnected) pesan(esc(sync.pesanGalat(err))); else toast(sync.pesanGalat(err), 'err');
@@ -3173,21 +3198,30 @@ export function tandaiSetujuDaftar(email = '') {
   S.setujuDaftar = { email: email.toLowerCase(), v: VERSI_KEBIJAKAN, t: Date.now() };
   if (email) localStorage.setItem(KUNCI_SETUJU_DAFTAR, JSON.stringify(S.setujuDaftar));
 }
+/** Email ini sudah mencentang persetujuan di perangkat ini saat mendaftar? */
+export const sudahCentangDaftar = (email) => { const x = S.setujuDaftar || bacaJson(KUNCI_SETUJU_DAFTAR); return !!x && (!x.email || x.email === String(email).toLowerCase()); };
 export const batalSetujuDaftar = () => { S.setujuDaftar = null; localStorage.removeItem(KUNCI_SETUJU_DAFTAR); };
-/** Lengkapi salinan di perangkat: dari pendaftaran barusan, dari versi aplikasi sebelumnya, lalu dari catatan di akun. */
+/**
+ * Lengkapi salinan di perangkat: dari pendaftaran barusan, dari versi aplikasi sebelumnya, lalu dari catatan di akun.
+ * Resolve false bila catatan di akun tidak terbaca (offline, sinyal lemah): belum pasti, jadi jangan diminta lagi; diperiksa saat dibuka berikutnya.
+ */
 async function cariSetuju() {
   const daftar = S.setujuDaftar || bacaJson(KUNCI_SETUJU_DAFTAR);
   if (daftar && S.akun?.email && (!daftar.email || daftar.email === S.akun.email.toLowerCase())) {
     simpanSetuju({ v: daftar.v, t: daftar.t, kirim: true });
     batalSetujuDaftar();
   }
-  if (sudahSetuju()) return;
+  if (sudahSetuju()) return true;
   // sampai v4.11.0: 'uid:versi' yang sudah tercatat di akun
   const [uidLama, vLama] = (localStorage.getItem('setujuKebijakanTercatat') || '').split(':');
   if (vLama && uidLama === uidSetuju() && !setujuTerakhir()) simpanSetuju({ v: vLama, t: Number(localStorage.getItem('setujuKebijakanPada')) || 0 });
-  if (sudahSetuju()) return;
-  const x = await sync.bacaPersetujuan().catch((e) => { console.warn('persetujuan', e); return null; });
+  if (sudahSetuju()) return true;
+  // persetujuan lama yang tercatat di perangkat sudah pasti perlu diperbarui, juga saat offline
+  if (S.akun?.uid && !(navigator.onLine && sync.statusSinkron().aktif)) return !!setujuTerakhir();
+  let x = null;
+  try { x = await sync.bacaPersetujuan(); } catch (e) { console.warn('persetujuan', e); return !!setujuTerakhir(); }
   if (x && x.v > (setujuTerakhir()?.v || '')) simpanSetuju({ v: x.v, t: x.t });
+  return true;
 }
 /** Bukti persetujuan di akun (UU 27/2022 Pasal 24): versi kebijakan & waktunya. Gagal = dicoba lagi saat aplikasi dibuka. */
 function catatSetuju() {
@@ -3198,7 +3232,7 @@ function catatSetuju() {
 }
 /** Perubahan kecil diberitahukan sekali, tanpa meminta persetujuan. */
 function kabarKebijakan() {
-  if ((setujuTerakhir()?.v || '') >= VERSI_KEBIJAKAN || localStorage.getItem(KUNCI_KABAR_KEBIJAKAN) === VERSI_KEBIJAKAN) return;
+  if (!setujuTerakhir() || (setujuTerakhir()?.v || '') >= VERSI_KEBIJAKAN || localStorage.getItem(KUNCI_KABAR_KEBIJAKAN) === VERSI_KEBIJAKAN) return;
   localStorage.setItem(KUNCI_KABAR_KEBIJAKAN, VERSI_KEBIJAKAN);
   toast(KABAR_KEBIJAKAN.teks, '', { label: 'Lihat', fn: () => bukaKebijakan(KABAR_KEBIJAKAN.jenis) });
 }
@@ -3273,7 +3307,8 @@ async function terimaSetelan(remote, u, dariServer) {
     S.settings = { ...S.settings, ...remote, counters, opts: { ...DEFAULT_SETTINGS.opts, ...(remote.opts || {}) }, _ubahSinkron: u };
     await db.kvSet('settings', S.settings);
     terapkanRemote();
-  } else if (dariServer && lokalU > u && S.settings.profilId) {
+  } else if (dariServer && lokalU > u && S.settings.profilId && S.setelanUlang !== lokalU) {
+    S.setelanUlang = lokalU; // sekali per sambungan: server yang menolak atau belum melihatnya tidak dikirimi terus-menerus
     sync.kirimSetelan(S.settings);
   }
 }
@@ -3287,7 +3322,7 @@ async function terimaPin(remote, dariServer) {
     S.pinBa = remote;
     lupakanSalah();
     terapkanRemote();
-  } else if (dariServer && lokal && lokal.u > (remote?.u || 0)) sync.kirimPin(lokal);
+  } else if (dariServer && lokal && lokal.u > (remote?.u || 0) && S.pinUlang !== lokal.u) { S.pinUlang = lokal.u; sync.kirimPin(lokal); }
 }
 
 /** Identitas (nama & NIP) dari akun. Yang di server selalu menang; yang belum sampai ke server dikirim. */
@@ -3528,7 +3563,7 @@ async function mulaiSinkron() {
   await dengarkanServer();
   return true;
 }
-const dengarkanServer = () => sync.mulai(S.akun.uid, { terapkan: terapkanRemote, setelan: terimaSetelan, pin: terimaPin, identitas: terimaIdentitas, dicabut: dikeluarkan, kunciBeda: async () => { await sync.tandaiTerkunci(); location.reload(); }, galat: galatSinkron, status: updateStatusSinkron });
+const dengarkanServer = () => { S.setelanUlang = S.pinUlang = 0; return sync.mulai(S.akun.uid, { terapkan: terapkanRemote, setelan: terimaSetelan, pin: terimaPin, identitas: terimaIdentitas, dicabut: dikeluarkan, kunciBeda: async () => { await sync.tandaiTerkunci(); location.reload(); }, galat: galatSinkron, status: updateStatusSinkron }); };
 /** Buka aplikasi setelah data awal siap. Tidak berbuat apa-apa bila sudah terbuka. */
 async function bukaAkun() {
   if (S.akunSiap) return;
@@ -3685,9 +3720,9 @@ function tawarkanKunci() {
 }
 
 export async function lanjutApp() {
-  if (!sudahSetuju()) await cariSetuju();
+  const pasti = sudahSetuju() || await cariSetuju();
   if (S.sedangKeluar) return;
-  if (!sudahSetuju()) { renderSetujuUlang(); return; }
+  if (pasti && !sudahSetuju()) { renderSetujuUlang(); return; }
   catatSetuju();
   if (sync.lihatKodeAwal()) { (await fitur('kunci')).renderKodeAwal(() => lanjutApp()); return; }
   S.bioBisa = await biometrik.tersedia();
@@ -3700,7 +3735,7 @@ export async function lanjutApp() {
   mintaPersisten();
   setTimeout(kirimGalat, 8000); // galat dari sesi sebelumnya, setelah sinkronisasi awal
   const pesanToast = sessionStorage.getItem('pesanToast');
-  if (pesanToast) { sessionStorage.removeItem('pesanToast'); toast(pesanToast, 'err'); }
+  if (pesanToast) { sessionStorage.removeItem('pesanToast'); toast(pesanToast, 'err', pesanToast.includes('Setelan › Akun') ? { label: 'Buka', fn: () => bukaTujuan('Kode pemulihan') } : undefined); }
   // beri waktu sinkronisasi awal dulu: yang masih tertunda sesudahnya baru diingatkan
   setTimeout(munculkanPengingat, navigator.onLine ? 12000 : 2500);
   setTimeout(ingatkanKode, 6000);

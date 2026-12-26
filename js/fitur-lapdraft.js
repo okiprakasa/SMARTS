@@ -5,7 +5,7 @@ import { esc, fmt, isNum, kgm, parseNum, tglPanjang, uid, waktuPendek } from './
 import { KAPAL, hasil, hasilSurvei, janggal, jsonDraft, konstantaLalu, kunciKapal, sah, sahSurvei, waktuDraft } from './draft.js';
 import {
   $, I, S, ambilForm, barisCocok, batalkanDokumen, byId, catatanDraft, cocokCari, confirmBox, dalamTgl, fitur, go, htmlKode, infoSaring, kantorProfil, kartuBertahap, laptop, lencanaTgl, muatDraft, opt, profil, renderPengingat, salinKode, sekali,
-  sheet, siapkanVerifikasi, tabel, tampilkanPdf, tandaiBilaBerubah, toast, tulisTakKetemu, umum,
+  sheet, siapkanVerifikasi, tabel, tampilkanPdf, tandaiBilaBerubah, toast, tulisTakKetemu, umum, ke,
 } from './app.js';
 
 const ARAH = { muat: 'Muat', bongkar: 'Bongkar' };
@@ -45,7 +45,7 @@ function kartuLaporan(d) {
     : umum() ? '' : `<button class="btn sm secondary" data-a="editD" data-id="${id}">${I.edit} Periksa Laporan</button>`}
       ${ikonKecil('delD', id, 'Hapus', I.trash, 'danger')}</div></div>`;
 }
-const kosong = (jenis) => `<div class="empty">${I.kapal}<p>${jenis === 'survei' ? 'Belum ada hasil survei.<br>Hitung dan simpan dari menu <b>Draft Survey</b>.' : 'Belum ada laporan draft survey.<br>Laporan dibuat dari dua survei kapal yang sama: awal dan akhir.'}</p><button type="button" class="btn sm secondary" data-a="contohD">${I.pdf} Lihat Contoh Laporan</button></div>`;
+const kosong = (jenis) => `<div class="empty">${I.kapal}<p${jenis === 'survei' ? ke('Kalkulator Draft Survey') : ''}>${jenis === 'survei' ? 'Belum ada hasil survei.<br>Hitung dan simpan dari menu <b>Draft Survey</b>.' : 'Belum ada laporan draft survey.<br>Laporan dibuat dari dua survei kapal yang sama: awal dan akhir.'}</p><button type="button" class="btn sm secondary" data-a="contohD">${I.pdf} Lihat Contoh Laporan</button></div>`;
 
 /** Isi #list di menu Laporan. jenis: 'survei' atau 'draft' (laporannya). */
 export function daftar(el, jenis, batas, tersaring) {

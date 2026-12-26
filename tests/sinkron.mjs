@@ -17,7 +17,7 @@ const ganti = (s, a, b) => { if (!s.includes(a)) throw new Error(`uji perlu dise
 /** Berkas aplikasi apa adanya; hanya alamat servernya yang dialihkan ke emulator. */
 const UBAH = {
   '/js/firebase-config.js': () => `export const FIREBASE_CONFIG = { apiKey: 'palsu', authDomain: 'localhost', projectId: '${PROYEK}', appId: '1:1:web:1' };`,
-  '/js/sync.js': (s) => ganti(ganti(s, '  fb = { auth, fs, A, F };', `  A.connectAuthEmulator(auth, 'http://${AU}', { disableWarnings: true }); { const [h, p] = '${FS}'.split(':'); F.connectFirestoreEmulator(fs, h, +p); }\n  fb = { auth, fs, A, F };`), 'https://firestore.googleapis.com', `http://${FS}`),
+  '/js/sync.js': (s) => ganti(ganti(s, '  fb = { auth, fs, A, F };', `  A.connectAuthEmulator(auth, 'http://${AU}', { disableWarnings: true }); { const [h, p] = '${FS}'.split(':'); F.connectFirestoreEmulator(fs, h, +p); }\n  // jendela Google diganti kredensial tiruan emulator: { sub, email, email_verified } dari localStorage ujiGoogle\n  fb = { auth, fs, F, A: { ...A, signInWithPopup: (x) => A.signInWithCredential(x, A.GoogleAuthProvider.credential(localStorage.getItem('ujiGoogle'))) } };`), 'https://firestore.googleapis.com', `http://${FS}`),
   '/js/alamat.js': (s) => ganti(s, "'okiprakasa.github.io'", "'localhost'"), // App Check aktif, modulnya diganti tiruan di bawah
   '/js/lihat.js': (s) => ganti(s, 'https://firestore.googleapis.com', `http://${FS}`),
   '/index.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS} http://${AU} https://asia-southeast2-${PROYEK}.cloudfunctions.net`),
@@ -427,6 +427,8 @@ await uji('persetujuan: perubahan kecil cukup diberitahukan sekali, perubahan be
   await buka('2026-01-01', { setujuDaftar: JSON.stringify({ email: DINAS, v: VERSI_KEBIJAKAN, t: 2 }) });
   await b.locator('#f-density').waitFor();
   await sampai(async () => await versi() === VERSI_KEBIJAKAN, 'centang saat daftar tidak tercatat di akun');
+  // tunggu perangkat menerima jawaban server; bila dimuat ulang sebelum itu, kiriman yang sama diulang dan menimpa versi lama yang ditulis di bawah
+  await sampai(() => b.evaluate(() => { const x = JSON.parse(localStorage.getItem('setujuAkun')); return !!x && !x.kirim; }), 'catatan persetujuan di perangkat masih menunggu server');
   await buka('2026-01-01', { setujuDaftar: JSON.stringify({ email: 'orang.lain@kemenkeu.go.id', v: VERSI_KEBIJAKAN, t: 2 }) });
   await b.getByText('Yang berubah').waitFor();
   await setujui(b);
@@ -437,6 +439,68 @@ await uji('persetujuan: perubahan kecil cukup diberitahukan sekali, perubahan be
 // ------------------------------------------------------------------ kunci data (akun sendiri, supaya tidak bergantung pada uji di atas)
 const KUNCI = 'uji.kunci@kemenkeu.go.id'; const BARU = 'Baru#Uji2027';
 const uidK = await buatAkun(KUNCI);
+await uji('pendaftar baru tidak melihat layar Persetujuan: centangnya di tab Daftar atau di layar kode', async () => {
+  const p = await perangkat();
+  await p.context().route('https://*.cloudfunctions.net/**', (rt) => rt.fulfill({ status: 500, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, body: '{"error":{"status":"INTERNAL","message":"uji"}}' }));
+  const email = 'daftar.palsu@example.com';
+  await p.goto(DASAR + '/');
+  await p.locator('#segAuth [data-m=daftar]').click();
+  await p.locator('.jenis-akun [value=umum]').check({ force: true });
+  await p.locator('#aEmail').fill(email); await p.locator('#aPw').fill(SANDI); await p.locator('#cbSetuju').check();
+  await p.locator('#btnAuth').click();
+  await p.locator('#vKode').waitFor();
+  pastikan(!(await p.locator('#cbSetuju').count()), 'layar kode meminta centang lagi padahal sudah dicentang');
+  // keluar sebelum memasukkan kode, lalu masuk lagi: centangnya diminta di layar kode, bukan di layar tersendiri
+  await p.evaluate(async () => { const m = await import('/js/app.js'); m.keluarAkun({ tanpaTanya: true }); }).catch(() => {});
+  await p.locator('#aEmail').waitFor();
+  await masuk(p, email);
+  await p.locator('#vKode').fill('123456');
+  await p.getByText('Centang dulu kotak persetujuan').waitFor();
+  await p.locator('#cbSetuju').check();
+  pastikan(await p.evaluate((e) => JSON.parse(localStorage.getItem('setujuDaftar'))?.email === e, email), 'centang di layar kode tidak dicatat');
+  await p.context().close();
+});
+
+await uji('Google: lewat tab Daftar tanpa layar Persetujuan, lewat tab Masuk akun baru diminta sekali', async () => {
+  const p = await perangkat();
+  const google = (sub) => p.evaluate((x) => localStorage.setItem('ujiGoogle', JSON.stringify({ sub: x, email: `${x}.palsu@example.com`, email_verified: true })), sub);
+  const keluar = async () => { await p.evaluate(async () => { const m = await import('/js/app.js'); m.keluarAkun({ tanpaTanya: true }); }).catch(() => {}); await p.locator('#aEmail').waitFor(); await p.waitForTimeout(1500); };
+  await p.goto(DASAR + '/');
+  await google('gdaftar');
+  await p.waitForTimeout(1500); // SDK dimuat setelah formulir tampil
+  await p.locator('#segAuth [data-m=daftar]').click();
+  await p.locator('.jenis-akun [value=umum]').check({ force: true });
+  await p.locator('#cbSetuju').check();
+  await p.locator('#btnGoogle').click();
+  await p.locator('#f-density').waitFor();
+  await keluar();
+  await google('gmasuk');
+  await p.locator('#btnGoogle').click();
+  await setujui(p);
+  await p.locator('#f-density').waitFor();
+  await keluar();
+  await p.locator('#btnGoogle').click();
+  await p.locator('#f-density').waitFor(); // sudah tercatat
+  await p.context().close();
+});
+
+await uji('catatan persetujuan tidak terbaca: aplikasi tetap terbuka tanpa meminta persetujuan lagi', async () => {
+  await u.evaluate(() => localStorage.removeItem('setujuAkun'));
+  await u.route('**/js/sync.js', async (rt) => { const r = await rt.fetch(); const t = await r.text(); await rt.fulfill({ response: r, body: t.replace('export async function bacaPersetujuan() {', "export async function bacaPersetujuan() { throw new Error('uji');") }); });
+  await u.reload();
+  await u.locator('#f-density').waitFor();
+  await u.unroute('**/js/sync.js');
+});
+
+await uji('keterangan "ganti password" di Perangkat & Sesi membuka tombolnya', async () => {
+  await a.locator('#tabbar button[data-tab=setelan]').click();
+  await a.locator('#segSetelan [data-g=akun]').click();
+  await a.locator('#btnPerangkat').click();
+  await lembar(a).locator('[data-tuju] b').click();
+  await a.locator('#btnGantiPw.sorot-cari').waitFor();
+  pastikan(!(await a.locator('#sheet-root > .sheet-backdrop:not(.tertutup)').count()), 'lembar Perangkat & Sesi masih terbuka');
+});
+
 const c = await perangkat();
 let d = await perangkat();
 let kodeK = '';
@@ -626,6 +690,8 @@ await uji('akun lama dikunci: semua isi di server terkunci, waktu ubahnya tetap,
   await tambah(c, 'offline1', 'PT Dari Offline');
   const sebelum = await waktuUbah();
   await d.evaluate(() => { document.querySelector('#sheet-root [data-close]')?.click(); });
+  // penguncian ditolak selama masih ada kiriman yang belum dijawab server
+  await sampai(() => d.evaluate(async () => !(await import('/js/sync.js')).statusSinkron().tertunda), 'data awal masih dikirim');
   await d.evaluate(() => import('/js/fitur-kunci.js').then((m) => m.formKunciLama()));
   await lembar(d).locator('#klPw').fill('Salah#12345');
   pastikan(await d.locator('#klKunci').isDisabled(), 'bisa mengunci sebelum kode disimpan');
@@ -685,6 +751,7 @@ await uji('akun lama dikunci: identitas yang ditolak server tidak menahan isi la
   await pasangAturan(aturan);
   await d.evaluate(async () => (await import('/js/app.js')).keluarAkun({ tanpaTanya: true })).catch(() => {});
   await d.locator('#aEmail').waitFor();
+  await new Promise((r) => setTimeout(r, 1100)); // waktu login dicatat per detik: login kedua harus di detik yang berbeda
   await masuk(d, E);
   await d.locator('#f-density').waitFor();
   await sampai(async () => await sisa() === '', `identitas tidak terkunci setelah masuk lagi: ${await sisa()}`);

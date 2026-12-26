@@ -10,7 +10,7 @@ import { bentukBarang, bentukOtomatis, bukaContohBarang } from './contoh-barang.
 import {
   bilahMode,
   sekali,
-  $, $$, I, JENIS_DOK, S, ambilForm, bacaDrafLap, bedaDataMaster, buangDrafLap, bukaBantuan, bukaPanduan, byId, cariSounding, catatNomor, cetakLaporan, confirmBox, dataSounding, duaBaris, formMaster, gambarUlangDaftar, go, infoPJ, jenisDok, kantorProfil, lanjutkanDrafLap, loadAll, main, mintaPin, modePusat, namaPJ, nomorBerikut, nomorTertunda, opsiPenggunaJasa, opt, prosesServer, rencanaBa, rencanaSounding, renderData, samaNama, segZona, setTopbar, sheet, snapKantor, snapPegawai, soundingBerubah, soundingSegar, tahunDari, tandaiBilaBerubah, terkunci, toast, tombolBantu, tulisDrafLap, tzDefault, umum,
+  $, $$, I, JENIS_DOK, S, ambilForm, bacaDrafLap, bedaDataMaster, buangDrafLap, bukaBantuan, bukaPanduan, byId, cariSounding, catatNomor, cetakLaporan, confirmBox, dataSounding, duaBaris, formMaster, gambarUlangDaftar, go, infoPJ, jenisDok, kantorProfil, lanjutkanDrafLap, loadAll, main, mintaPin, modePusat, namaPJ, nomorBerikut, nomorTertunda, opsiPenggunaJasa, opt, prosesServer, rencanaBa, rencanaSounding, renderData, samaNama, segZona, setTopbar, sheet, snapKantor, snapPegawai, soundingBerubah, soundingSegar, tahunDari, tandaiBilaBerubah, terkunci, toast, tombolBantu, tulisDrafLap, tzDefault, umum, ke,
 } from './app.js';
 
 // hanya selama form BA masih terbuka (setelah Simpan/Batal/Kembali tidak menulis lagi)
@@ -161,7 +161,7 @@ export function renderLapForm() {
         <input class="input panjang" value="${esc(L[name] || '')}" placeholder="Terbit saat disimpan" readonly tabindex="-1" aria-readonly="true" style="opacity:.8">
         <span class="tiny muted">${L[name] ? 'Nomor dari register pusat kantor; tidak dapat diubah.' : 'Nomor urut diambil dari register pusat kantor saat laporan disimpan. Bila offline, nomor terbit otomatis setelah online.'}</span>${tombolBantu('baNomor')}</div>`);
   main().innerHTML = `${L.id ? bilahMode('edit', 'Mengedit Laporan BA', L.noBaPfp || '') : ''}
-    ${!S.sounding.length && !L.id ? `<div class="alert warn" style="margin:0 0 12px">Belum ada data sounding. Simpan sounding awal &amp; akhir dari menu Sounding terlebih dahulu.</div>` : ''}
+    ${!S.sounding.length && !L.id ? `<div class="alert warn" style="margin:0 0 12px"${ke('Kalkulator Sounding')}><span>Belum ada data sounding. Simpan sounding awal &amp; akhir dari menu <b>Sounding</b> terlebih dahulu.</span></div>` : ''}
     <div class="card">
       <div class="card-title"><h2><span class="step">1</span>Hasil Sounding per Tangki</h2>${tombolBantu('baSounding')}</div>
       <div id="pairs"></div>

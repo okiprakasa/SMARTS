@@ -5,7 +5,7 @@ import { hitung, hasilPasangan, totalHasil } from './calc.js';
 import { dasarTautan } from './alamat.js';
 import { CONTOH } from './bantuan.js';
 import { esc, fmt, kgm, parseNum } from './util.js';
-import { $, I, S, fitur, kantorProfil, lencanaTgl, saveSettings, sheet, snapKantor, tampilkanPdf, toast, ukurSounding } from './app.js';
+import { $, I, S, fitur, kantorProfil, lencanaTgl, saveSettings, sheet, snapKantor, tampilkanPdf, toast, ukurSounding, bukaTujuan, ke } from './app.js';
 
 const PETUGAS = { nama: 'Andi Contoh', nip: '000000000000000000', gol: 'III/a', pangkat: 'Penata Muda', jabatan: 'Pemeriksa Bea dan Cukai Ahli Pertama' };
 const PETUGAS2 = { nama: 'Rina Contoh', nip: '000000000000000001', gol: 'II/c', pangkat: 'Pengatur', jabatan: 'Pemeriksa Bea dan Cukai Terampil' };
@@ -112,7 +112,7 @@ function pasangTombol(el, d) {
 /** Contoh sudah disembunyikan, tetapi daftarnya masih kosong: jalan pintas ke lembar contoh. */
 export function pasangTombolContoh(slot, jenis) {
   slot.className = 'contoh-buka';
-  slot.innerHTML = `<button type="button" class="btn secondary">${I.doc} Lihat Contoh Laporan Jadi</button><p class="tiny muted">Contoh ini juga ada di menu <b>Panduan</b>.</p>`;
+  slot.innerHTML = `<button type="button" class="btn secondary">${I.doc} Lihat Contoh Laporan Jadi</button><p class="tiny muted"${ke('Panduan')}>Contoh ini juga ada di menu <b>Panduan</b>.</p>`;
   $('button', slot).onclick = () => bukaContohLaporan(jenis);
 }
 
@@ -120,13 +120,13 @@ export function pasangTombolContoh(slot, jenis) {
 export function pasangContoh(slot, jenis) {
   const d = dataContoh();
   slot.className = 'contoh-blok';
-  slot.innerHTML = `<div class="contoh-kepala"><div><b>Contoh laporan jadi</b><p>Datanya fiktif dan hilang sendiri setelah ada data asli. Sesudah itu, contoh tetap ada di menu <b>Panduan</b>.</p></div>
+  slot.innerHTML = `<div class="contoh-kepala"><div><b>Contoh laporan jadi</b><p${ke('Panduan')}>Datanya fiktif dan hilang sendiri setelah ada data asli. Sesudah itu, contoh tetap ada di menu <b>Panduan</b>.</p></div>
       <button type="button" class="btn sm ghost" data-tutup-contoh>Sembunyikan</button></div>
     ${daftar(d, jenis)}${jenis === 'sounding' ? CATATAN_KAPAL : ''}`;
   $('[data-tutup-contoh]', slot).onclick = () => {
     pasangTombolContoh(slot, jenis);
     saveSettings({ contohTutup: true });
-    toast('Contoh disembunyikan. Masih ada di menu Panduan.');
+    toast('Contoh disembunyikan. Masih ada di menu Panduan.', '', { label: 'Buka', fn: () => bukaTujuan('Panduan') });
   };
   pasangTombol(slot, d);
 }

@@ -539,8 +539,12 @@ async function kunciSisa(maju = () => {}) {
     }
   };
   for (let putaran = 0; putaran < 3; putaran++) {
-    const snaps = await Promise.all(['meta', ...STORES].map((x) => batasWaktu(F.getDocsFromServer(F.collection(fs, 'users', uid, x)), 30000)));
-    const sisa = snaps.flatMap((s) => s.docs).filter((d) => terbaca(d) && (d.ref.parent.id !== 'meta' || META_TERKUNCI.includes(d.id)));
+    // meta dibaca lewat transaksi: jawaban biasa bisa tertahan ingatan SDK yang mengira dokumennya belum ada, lalu isinya tertinggal terbaca
+    const [meta, ...snaps] = await Promise.all([
+      batasWaktu(F.runTransaction(fs, (tx) => Promise.all(META_TERKUNCI.map((x) => tx.get(refMeta(uid, x))))), 30000),
+      ...STORES.map((x) => batasWaktu(F.getDocsFromServer(F.collection(fs, 'users', uid, x)), 30000)),
+    ]);
+    const sisa = [...meta.filter((d) => d.exists()), ...snaps.flatMap((s) => s.docs)].filter(terbaca);
     if (!sisa.length) return true;
     const docs = sisa.filter((d) => !gagal.has(d.ref.path));
     if (!docs.length) return false;

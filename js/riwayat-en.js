@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.20.0': [
+    "The Sign In and Sign Up pages have a new look: the form comes first, with a gently moving picture of a ship and tanks. The invitation to try is now a small link, \"Just looking around? Try without signing up\".",
+    "The terms only need to be accepted once when signing up, above the Sign Up button. The Consent screen only appears if the account was created without the Sign Up page.",
+    "Notes that mention another menu can now be tapped and go straight to the button, such as \"change the password\" in Devices & Sessions. Some answers in the Guide also have an Open in Settings button.",
+    "The recovery code screen explains when the code is requested: after creating a new password because the old one was forgotten.",
+    "When an older account is locked, its settings are now always locked on the server too.",
+  ],
   '4.19.1': [
     "Guide › Terms: the general link to the Palm Product Map website is removed because that site only covers palm products. The link remains inside the terms it does cover, such as CPO and olein.",
   ],

@@ -6,7 +6,7 @@ import { PANJANG_PIN, cekPinBaru, periksaPin } from './pin.js';
 import * as sync from './sync.js';
 import { cekPassword } from './sandi.js';
 import {
-  $, CATATAN_GANTI, I, KUNCI_WAJIB, S, confirmBox, draftLokal, hanyaAngka, htmlGantiPw, htmlPwBaru, isianPassword, isianPin, keluarAkun, lembarTanya, mintaPin, pasangGantiPw, pasangMata, pasangSyarat, pesanLembar, saklar, sheet, simpanPin, toast, umum,
+  $, CATATAN_GANTI, I, KUNCI_WAJIB, S, confirmBox, draftLokal, hanyaAngka, htmlGantiPw, htmlPwBaru, isianPassword, isianPin, keluarAkun, lembarTanya, mintaPin, pasangGantiPw, pasangMata, pasangSyarat, pesanLembar, saklar, sheet, simpanPin, toast, umum, ke,
 } from './app.js';
 import { PETUNJUK_KODE, hitungMundurUlang, isianKode, pasangIsianKode } from './fitur-masuk.js';
 
@@ -117,7 +117,7 @@ export function formPerangkat() {
         ${pakaiPw ? isianPassword('psPw', 'Password Akun', 'current-password') : '<p class="small muted" style="margin:0">Untuk konfirmasi, Anda akan diminta memilih akun Google yang sama.</p>'}
         ${saklar('psIni', '', 'Keluar juga dari perangkat ini', '', true, ' lepas')}
       </form>
-      <p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Bila password mungkin diketahui orang lain, <b>ganti password</b> juga.</p>
+      <p class="tiny muted" style="margin:10px 2px 0"${pakaiPw ? ke('Ganti password') : ''}>Butuh internet. Bila password mungkin diketahui orang lain, <b>ganti password</b> juga.</p>
       <details class="catatan"><summary>Apa yang terjadi di perangkat lain?</summary><p>Perangkat itu keluar dan datanya terhapus begitu tersambung internet. Perubahan yang belum terkirim disimpan terkunci sampai akun ini masuk lagi di sana.</p></details>`,
     foot: '<button type="button" class="btn ghost" data-close>Tutup</button><button class="btn danger" type="submit" form="fPerangkat" id="psKirim">Keluar dari semua</button>',
     onMount: (el, close) => {

@@ -9,7 +9,7 @@ import { bukaContohBarang } from './contoh-barang.js';
 import { tampakRibuan } from './bantuan.js';
 import { bacaTabelKapal, balikLcf, kunciKapal, tidakCocokTpc } from './draft.js';
 import {
-  $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, sekali, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast,
+  $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, sekali, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast, ke,
 } from './app.js';
 
 export const MASTER = {
@@ -17,7 +17,7 @@ export const MASTER = {
     label: 'Petugas BC', single: 'Petugas',
     fields: () => [
       { k: 'nama', l: 'Nama Lengkap', req: true, ph: 'Cth: Adam Malik', kunci: milikAkun },
-      { k: 'nip', l: 'NIP (18 digit)', req: true, mode: 'numeric', ph: '199001012010011001', kunci: milikAkun,
+      { k: 'nip', l: 'NIP (18 digit)', req: true, mode: 'numeric', ph: '199001012010011001', kunci: milikAkun, ke: 'Masukan & Lapor Bug',
         hint: (r) => (milikAkun(r) ? 'Nama dan NIP terikat ke akun dan tidak bisa diubah. Salah ketik? Hubungi pengembang lewat Setelan › Info › Masukan & Lapor Bug.' : '') },
       { k: 'gol', l: 'Golongan', type: 'select', options: GOLONGAN.map((g) => [g, `${g} — ${pangkatDari(g)}`]), req: true },
       { k: 'jabatan', l: 'Jabatan', req: true, list: JABATAN_SARAN, ph: 'Cth: Pemeriksa Bea dan Cukai Ahli Pertama' },
@@ -313,7 +313,7 @@ export function formMaster(type, row, onSaved, awal = null) {
   const val = (k) => draf?.[k] ?? row?.[k] ?? awal?.[k] ?? '';
   const htmlHint = (fd) => {
     const h = typeof fd.hint === 'function' ? fd.hint(row) : fd.hint;
-    return h ? `<span class="hint">${esc(h)}</span>` : '';
+    return h ? `<span class="hint"${fd.ke ? ke(esc(fd.ke)) : ''}>${esc(h)}</span>` : '';
   };
   const body = `<form id="fMaster" class="grid" autocomplete="off">${fields.map((fd) => {
     let input;

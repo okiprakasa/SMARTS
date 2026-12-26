@@ -189,7 +189,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB, penyamaan salinan data (otomatis bila belum dicetak: `segarkanSalinan`; ditanya dulu bila sudah) | fitur-ba.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan`, `sinkronBa`, `sinkronSounding` |
 | Nomor BA | fitur-ba.js `penomoranBaru`; app.js `nomorBerikut`, `catatNomor`; kode kantor di seed.js |
 | PDF & nama file PDF | reports.js `pdfLaporanHitung` (mencoba 4 tingkat kerapatan sampai muat **satu halaman**), `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
-| Pratinjau tautan (WhatsApp), nama pembuat | index.html `og:title`, `og:description`, `og:image` (gambar icons/pratinjau.jpg, 1200 × 630; beri nama baru bila diganti karena WhatsApp menyimpannya); halaman masuk: fitur-masuk.js `renderLogin` (`login-oleh`); Setelan: fitur-setelan.js `tentang-oleh` |
+| Pratinjau tautan (WhatsApp), nama pembuat | index.html `og:title`, `og:description`, `og:image` (gambar icons/pratinjau.jpg, 1200 × 630; beri nama baru bila diganti karena WhatsApp menyimpannya); nama pembuat di Setelan: fitur-setelan.js `tentang-oleh` |
 | Alamat web, ajakan pindah alamat, dasar tautan QR | alamat.json (jadwalnya); alamat.js `ALAMAT_TETAP`, `SITUS`, `aturanPindah`, `dasarTautan`; app.js `ajakPindah`; lembarnya fitur-periksa.js `bukaAjakanPindah`. Domain baru juga didaftarkan di Firebase, API key, dan reCAPTCHA (FIREBASE.md) |
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi`; NIP/NPWP disamarkan tautan.js `samarkan` sebelum terbit, sidik tetap dari data lengkap |
 | Panduan (isi dan gambar alur) | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js: topik dan urutannya di `GRUP`, `bukaBagian` membuka satu bagian, gambar alur `ALUR`, `balok`, alur perbaikan `htmlPerbaikan`, simulasi tangki `htmlSimulasi` |
@@ -215,9 +215,11 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Jenis akun Pegawai / Umum | app.js `umum()` (bagian yang disembunyikan), `urutTab`; fitur-masuk.js `KARTU_JENIS`, `cekJenis`; penegaknya `pegawai()` di firestore.rules; sync.js `emailDinas`, `mulai` |
 | Mode coba tanpa akun (tombol di halaman Masuk, layar pembuka, bilah di atas isi, kartu ajakan) | fitur-coba.js `mulaiCoba`, `renderCoba`, `buka`; app.js `KUNCI_COBA`, `buangSisaCoba` (isian percobaan dibuang sebelum akun masuk), `cekBisaCoba` (tidak ditawarkan bila perangkat menyimpan data akun); `S.coba` membuat `umum()` bernilai benar; kartu di Setelan: fitur-setelan.js `htmlProfil`; kartu ajakan daftar: app.js `renderHitung`, fitur-draft.js; gaya `.bilah-coba`, `.ajak-pegawai` |
 | Gambar kapal yang bisa dimuati (mode coba; Panduan, Apa itu draft survey?) | kapal-muat.js; gaya `.km` di data.css |
+| Pemandangan laut di halaman Masuk dan Daftar (kapal, tangki, ombak) | gambar-masuk.js; gaya `.gm` dan `.login-*` di app.css, susunan laptop di laptop.css; warna bilah status HP: app.js `warnaBilah` |
 | Login Google (khusus Umum) | sync.js `masukGoogle` (menolak email dinas), `konfirmasiAkun`; fitur-masuk.js `mulaiGoogle`, `saranGoogle`; butuh `apis.google.com` & `frame-src` di CSP index.html |
 | Verifikasi email & lupa password (kode) | fitur-masuk.js `renderVerifikasi`; fitur-akun.js `formResetPassword`; server functions/index.js |
-| Login, persetujuan, onboarding, disclaimer | fitur-masuk.js `renderLogin`, `htmlFormAuth`, `renderSetujuUlang`, `renderOnboarding`; app.js `bukaKebijakan`, `cariSetuju`, `catatSetuju`, `kabarKebijakan`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah; `VERSI_WAJIB` hanya bila perlu disetujui ulang) |
+| Kata yang bisa diketuk menuju menu lain (mis. "ganti password" di Perangkat & Sesi) | app.js `ke`, `bukaTujuan`; tujuannya di fitur-setelan.js `TUJUAN`, `menuju`; tombol "Buka di Setelan ›" memakai atribut `data-tuju` (panduan.js, asisten.js); gaya `[data-tuju]`, `.ke-tombol` |
+| Login, persetujuan, onboarding, disclaimer | fitur-masuk.js `renderLogin` (`login-coba`, `login-kaki`), `htmlFormAuth`, `renderSetujuUlang`, `renderOnboarding`; app.js `bukaKebijakan`, `cariSetuju`, `catatSetuju`, `kabarKebijakan`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah; `VERSI_WAJIB` hanya bila perlu disetujui ulang) |
 | Halaman web Kebijakan Privasi & cara hapus akun (umum, tanpa akun; tautan di Setelan › Info) | privasi.html (langkah serta daftar yang dihapus dan yang tetap ada; samakan bila `hapusAkun` di sync.js atau `bersihkanEmailDinas` di functions berubah), privasi.js; kebijakannya dari kebijakan.js |
 | Identitas akun (nama & NIP terkunci) | identitas.js; app.js `terapkanIdentitas`, `kunciIdentitas`, `terimaIdentitas`, `tanyaIdentitas`, `milikAkun`; server `meta/identitas` |
 | Sinkronisasi & data tertunda | sync.js (versi terbaru menang menurut `_ubah`; waktunya selalu dari `waktuUbah` di db.js, bukan `Date.now()` langsung); app.js `prosesServer`, `dataTertunda`, `renderSinkronBar` |
@@ -270,6 +272,7 @@ js/util.js            pembulatan, format angka/tanggal, NIP/NPWP, terbilang
 js/reports.js         tata letak 3 dokumen PDF
 js/draft.js           rumus dan pengaman draft survey
 js/ilustrasi-draft.js gambar kapal, cara membaca angka draft, letaknya di lambung, contoh tabel hidrostatik dan tabel tangki kapal
+js/gambar-masuk.js    pemandangan laut di halaman Masuk dan Daftar, dan gambar kapalnya
 js/kapal-muat.js      kapal yang bisa dimuati: makin berat, makin dalam (Panduan dan mode coba)
 js/alat-draft.js      lembar bantu Draft Survey: pencatat ombak, jumlah sounding tangki kapal, dan dasar perhitungan
 js/simulasi-draft.js  simulasi tinggi air di angka draft: digeser sendiri atau berombak

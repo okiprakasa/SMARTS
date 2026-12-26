@@ -137,7 +137,7 @@ const KB = [
     a: 'Dokumen dicetak saat offline atau belum login, jadi QR hanya berisi data tanpa pendaftaran di server. <b>Cetak ulang saat online</b> agar mendapat QR verifikasi. Bila data sounding tidak berubah, cetak ulang memakai kode yang sama.' },
   { t: 'Cetak, unduh, atau kirim PDF', k: ['cetak', 'print', 'pdf', 'unduh', 'download', 'bagikan', 'kirim', 'whatsapp', 'share'],
     a: 'Di tab <b>Laporan</b>, ketuk tombol PDF pada sounding (Laporan Hitung), laporan BA, atau laporan draft survey. Muncul pilihan <b>Buka</b> (dari situ bisa dicetak), <b>Bagikan</b> (WhatsApp, Email, Drive…), dan <b>Unduh</b>.' },
-  { t: 'PIN', k: ['pin', 'pin ba', 'ganti pin', 'ubah pin', 'lupa pin', 'buat pin', 'reset pin'],
+  { t: 'PIN', ke: 'PIN', pegawai: true, k: ['pin', 'pin ba', 'ganti pin', 'ubah pin', 'lupa pin', 'buat pin', 'reset pin'],
     a: 'PIN 6 angka diminta saat <b>membuat, mengubah, dan menghapus laporan BA</b>; mencetak tidak perlu PIN. Laporan draft survey tidak memakai PIN. Akun baru membuat PIN setelah login pertama. PIN berlaku di semua perangkat dengan akun yang sama. Ganti di <b>Setelan › PIN</b>. Lupa PIN: ketuk <b>Lupa PIN?</b> lalu masukkan password akun (butuh internet). Salah 5 kali: terkunci 5 menit.' },
   { t: 'Mengubah atau menghapus data', k: ['edit', 'ubah', 'hapus', 'perbaiki', 'perbaikan', 'koreksi data', 'salah input', 'duplikat'],
     a: 'Di tab <b>Laporan</b>, setiap sounding, survei, dan laporan punya tombol ubah dan hapus. Bila dokumennya sudah punya QR, QR lama otomatis berstatus <b>diubah</b> (atau <b>dibatalkan</b> bila dihapus) dan cetak ulang menerbitkan kode baru. Nomor BA tidak berubah saat laporan diedit.', s: 'perbaikan' },
@@ -145,13 +145,13 @@ const KB = [
     a: 'Tidak lagi. Isian Kalkulator, Laporan BA, dan form Data Master tersimpan otomatis sebagai <b>draf</b>. Kembali ke halaman yang sama untuk melanjutkan; di daftar Laporan muncul pilihan <b>Lanjutkan</b> atau <b>Buang</b>. Tombol <b>Batal</b> membuang draf.' },
   { t: 'Bisa dipakai offline? Sinkron antar HP?', k: ['offline', 'tanpa internet', 'sinkron', 'sync', 'cloud', 'hp lain', 'beberapa perangkat'],
     a: 'Ya. Semua data disimpan di HP sehingga aplikasi bisa dipakai <b>tanpa sinyal</b>. Saat online dan login, perubahan dikirim ke cloud dan muncul di perangkat lain dengan akun yang sama. Yang butuh internet: login pertama kali dan pendaftaran QR verifikasi.' },
-  { t: 'Login, lupa/ganti password, email verifikasi', k: ['login', 'masuk', 'password', 'kata sandi', 'lupa', 'ganti password', 'ubah password', 'daftar', 'akun', 'email verifikasi', 'kode verifikasi', 'gmail', 'google', 'kemenkeu', 'email dinas', 'umum', 'pegawai', 'jenis akun'],
+  { t: 'Login, lupa/ganti password, email verifikasi', ke: 'Ganti password', k: ['login', 'masuk', 'password', 'kata sandi', 'lupa', 'ganti password', 'ubah password', 'daftar', 'akun', 'email verifikasi', 'kode verifikasi', 'gmail', 'google', 'kemenkeu', 'email dinas', 'umum', 'pegawai', 'jenis akun'],
     a: 'Saat mendaftar pilih <b>Pegawai</b> (wajib email dinas @kemenkeu.go.id, semua fitur terbuka) atau <b>Umum</b> (email apa saja, tanpa NIP, hanya Kalkulator, Panduan, dan Latihan). Akun Umum juga bisa daftar dan masuk <b>dengan Google</b>, tanpa kode. Bila memakai email dan password, setelah daftar masukkan <b>kode 6 angka</b> yang dikirim ke email itu (pengirim smarts.noreply@gmail.com; cek juga folder Spam dan tab Lainnya/Other). Lupa password: di layar Masuk, isi email lalu ketuk <b>Lupa password?</b>, kemudian buat password baru dengan kode dari email. Ganti password: <b>Setelan › Akun &amp; Sinkronisasi › Ganti password</b> (butuh internet). Password minimal 8 karakter dengan <b>huruf besar, huruf kecil, angka, dan simbol</b>.' },
-  { t: 'Keluar dari semua perangkat, HP hilang', k: ['logout', 'keluar', 'semua perangkat', 'semua device', 'hp hilang', 'dicuri', 'perangkat', 'sesi', 'device'],
+  { t: 'Keluar dari semua perangkat, HP hilang', ke: 'Perangkat & sesi', k: ['logout', 'keluar', 'semua perangkat', 'semua device', 'hp hilang', 'dicuri', 'perangkat', 'sesi', 'device'],
     a: 'Buka <b>Setelan › Akun &amp; Sinkronisasi › Perangkat &amp; sesi</b>, isi password akun, lalu ketuk <b>Keluar dari semua</b>. Matikan pilihan <b>Keluar juga dari perangkat ini</b> bila hanya ingin mengeluarkan perangkat lain. Perangkat yang offline keluar saat tersambung internet. Bila HP hilang, ganti password juga.' },
   { t: 'Kunci aplikasi', k: ['kunci aplikasi', 'terkunci', 'kunci layar', 'aplikasi terkunci'],
     a: 'Di <b>Setelan › PIN</b>, pilih <b>1, 5, atau 15 menit</b> pada Kunci aplikasi. Bila aplikasi ditinggalkan lebih lama dari itu, PIN diminta untuk membukanya. Berlaku per perangkat.' },
-  { t: 'Memasang aplikasi di HP', k: ['install', 'pasang', 'instal', 'layar utama', 'home screen', 'iphone', 'android', 'unduh aplikasi'],
+  { t: 'Memasang aplikasi di HP', ke: 'Pasang Aplikasi', k: ['install', 'pasang', 'instal', 'layar utama', 'home screen', 'iphone', 'android', 'unduh aplikasi'],
     a: 'Buka <b>Setelan › Aplikasi › Pasang Aplikasi</b>, juga bila ajakan di Kalkulator sudah telanjur ditutup. Cara lewat browser:<br><b>Android (Chrome)</b>: menu ⋮ › <b>Instal aplikasi</b> / Tambahkan ke layar utama.<br><b>iPhone (Safari)</b>: tombol Bagikan › <b>Tambahkan ke Layar Utama</b>.<br>Alamat: <b>okiprakasa.github.io/SMARTS</b> (huruf besar).' },
   { t: 'Tampilan kecil / harus di-zoom', k: ['kecil', 'zoom', 'tidak penuh', 'mengecil', 'situs desktop', 'desktop site', 'tampilan', 'geser'],
     a: 'Biasanya karena Chrome memakai <b>Situs desktop</b>. Buka Chrome › menu ⋮ › hilangkan centang <b>Situs desktop</b>, lalu buka ulang aplikasi. SMARTS juga mencoba menyesuaikan otomatis.' },
@@ -159,7 +159,7 @@ const KB = [
     a: 'Di <b>Setelan › Cadangan Data</b>: <b>Cadangkan</b> membuat file yang bisa dikunci dengan password, <b>Pulihkan</b> memasukkannya kembali, dan <b>Ekspor ke Excel</b> membuat file .xlsx dari data dan tanggal yang Anda pilih. Bila login, data juga tersimpan di cloud.' },
   { t: 'Menambah pegawai, perusahaan, tangki', k: ['master', 'pegawai', 'petugas', 'perusahaan', 'pengguna jasa', 'tambah data', 'saksi', 'kantor'],
     a: 'Buka tab <b>Laporan</b> › <b>Data Master</b>, pilih jenis data (Petugas BC, Tangki, Kapal, Perusahaan, Pengguna Jasa), lalu tekan tombol <b>Tambah</b> di bawah. Data kantor sudah tetap dan diperbarui lewat pembaruan aplikasi. Profil Anda ada di <b>Setelan › Akun</b>; nama dan NIP-nya terikat ke akun dan tidak bisa diubah.' },
-  { t: 'Peraturan rujukan format BA', k: ['peraturan', 'dasar hukum', 'per 11', 'per-11', 'per 24', 'per-24', 'pmk', 'lampiran', 'format ba'],
+  { t: 'Peraturan rujukan format BA', ke: 'Peraturan Rujukan', k: ['peraturan', 'dasar hukum', 'per 11', 'per-11', 'per 24', 'per-24', 'pmk', 'lampiran', 'format ba'],
     a: '• <b>BA Pemeriksaan Fisik sebelum PEB dalam bentuk curah</b>: PER-11/BC/2023 (perubahan PER-08/BC/2020) Lampiran II huruf D.<br>• <b>BA Pengambilan Contoh Barang</b> dan <b>tata cara sampling</b>: PER-24/BC/2024, format BA di Lampiran angka 3.7, sampling minyak nabati di Lampiran huruf D.<br>• Ekspor kelapa sawit: PMK 22/PMK.04/2019. Ekspor umum: PMK 155/PMK.04/2022 dan PER-9/BC/2023.<br>Naskahnya ada di <b>Setelan › Info › Peraturan Rujukan</b>.' },
   { t: 'Jenis Barang di BA', k: ['jenis barang', 'nama barang', 'produk', 'identifikasi'],
     a: 'Format BAP curah di lampiran tidak memuat baris Jenis Barang, tetapi PER-08/BC/2020 Pasal 13 (diubah dengan PER-11/BC/2023) menyebut hasil pemeriksaan meliputi jumlah dan identifikasi barang. Baris ini bisa dinyalakan/dimatikan di <b>Setelan › Aplikasi › Format Laporan</b>.' },
@@ -381,7 +381,7 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
         return;
       }
       const e = hasil[0].e;
-      tambah('bot', `<b>${esc(e.t)}</b><br><span>${e.a}</span>${e.s ? `<br><a href="#pd-${e.s}" class="ast-link" data-buka="${e.s}">Baca selengkapnya di Panduan ›</a>` : ''}`);
+      tambah('bot', `<b>${esc(e.t)}</b><br><span>${e.a}</span>${e.s ? `<br><a href="#pd-${e.s}" class="ast-link" data-buka="${e.s}">Baca selengkapnya di Panduan ›</a>` : ''}${e.ke ? `<br><button type="button" class="ke-tombol" data-tuju="${esc(e.ke)}"${e.pegawai ? ' data-pegawai' : ''}>Buka di Setelan ›</button>` : ''}`);
       kePertanyaan(tanya);
       const lain = hasil.slice(1, 4).map((x) => KBN.indexOf(x.e));
       saran.innerHTML = isiSaran(lain.length ? lain : SARAN_AWAL.filter((i) => KBN[i] !== e));

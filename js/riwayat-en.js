@@ -1,109 +1,112 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
-  '4.21.3': [
+  '5.6.4': [
+    "SMARTS is now numbered version 5 because many screens have changed. Updates since 4.15.0 are renumbered in this list; for example, 4.15.0 is now 5.0.0 and 4.21.3 is now 5.6.3. Your data, account, and the calculation methods are unchanged.",
+  ],
+  '5.6.3': [
     "Guide › Tutorial videos: the draft survey videos (phone and laptop) now show the LBP line and how to check the LCF position on the ship picture. The introduction videos match the new Sign In and Glossary pages.",
   ],
-  '4.21.2': [
+  '5.6.2': [
     "Sign in and Sign up page on phones and tablets: the SMARTS name is now larger and clearer, and the Sign in/Sign up tabs use an underline, so they no longer look like the Sign in button.",
   ],
-  '4.21.1': [
+  '5.6.1': [
     "The welcome text for new accounts is shorter and now mentions draft surveys.",
   ],
-  '4.21.0': [
+  '5.6.0': [
     "Draft Survey Calculator, Step 1: LBP is now marked on the ship drawing, from AP to FP, and its figure follows what you type.",
     "Draft Survey Calculator, Step 3: the From midship and From AP options now have drawings. A yellow triangle shows where the LCF is and moves with the figure, so a wrong plus or minus is easier to spot.",
     "Tap the ? next to LCF to see what it means, with a drawing of the ship rocking on its tipping point.",
   ],
-  '4.20.9': [
+  '5.5.9': [
     "The app description in Settings › Info now also mentions draft surveys and the Draft Survey Report.",
   ],
-  '4.20.8': [
+  '5.5.8': [
     "SMARTS Assistant: the answer on installing the app now gives the address smarts.run.",
   ],
-  '4.20.7': [
+  '5.5.7': [
     "The Check Document Code page is shorter: a small picture shows where the code is, next to the QR on the document.",
   ],
-  '4.20.6': [
+  '5.5.6': [
     "Guide › Terms is now less crowded: the group boxes and icons are smaller so more terms are visible right away, the random term button is now inside the search box, and the list changes smoothly when you choose a group.",
   ],
-  '4.20.5': [
+  '5.5.5': [
     "The Check Document Code page now lists every document whose code can be checked: Calculation Report, Draft Survey Report, Physical Inspection BA, and Sampling BA.",
   ],
-  '4.20.4': [
+  '5.5.4': [
     "If signing out is interrupted by an error, removing the data from the device now continues automatically.",
     "The \"Could not sign out\" message no longer appears after you have signed in successfully.",
   ],
-  '4.20.3': [
+  '5.5.3': [
     "The \"Confirm Your Identity\" question no longer reappears when the account's identity is already saved on the server.",
   ],
-  '4.20.2': [
+  '5.5.2': [
     "Guide: all links to the Palm Product Map website are removed, both inside the palm terms and on the Advanced practice card. The terms and practice questions in the app are unchanged.",
   ],
-  '4.20.1': [
+  '5.5.1': [
     "Guide › Tutorial videos: all six videos for phone and laptop were re-recorded with the current SMARTS screens, including the new Sign In and Sign Up page.",
     "The introduction video now shows how to try the app without signing up and how to save the recovery code. The draft survey video shows how to record waves and see the formula behind each figure.",
   ],
-  '4.20.0': [
+  '5.5.0': [
     "The Sign In and Sign Up pages have a new look: the form comes first, with a gently moving picture of a ship and tanks. The invitation to try is now a small link, \"Just looking around? Try without signing up\".",
     "The terms only need to be accepted once when signing up, above the Sign Up button. The Consent screen only appears if the account was created without the Sign Up page.",
     "Notes that mention another menu can now be tapped and go straight to the button, such as \"change the password\" in Devices & Sessions. Some answers in the Guide also have an Open in Settings button.",
     "The recovery code screen explains when the code is requested: after creating a new password because the old one was forgotten.",
     "When an older account is locked, its settings are now always locked on the server too.",
   ],
-  '4.19.1': [
+  '5.4.1': [
     "Guide › Terms: the general link to the Palm Product Map website is removed because that site only covers palm products. The link remains inside the terms it does cover, such as CPO and olein.",
   ],
-  '4.19.0': [
+  '5.4.0': [
     "Guide: moving demonstrations for measuring the liquid level, taking samples, and measuring water density, plus sliders for interpolation, trim, hull bending, and a tilted ship tank.",
     "Guide: sample hydrostatic tables in six ship booklet styles. Tap a column title to see what it means and whether it is used.",
     "Guide: new sections on Measuring water density, Time-saving features, and Account, data lock, and backup. The SMARTS Assistant can answer questions on these too.",
     "Terms: 57 more, 243 in total, mainly on sounding, draft survey, and ship booklet column names. There are now nine groups.",
     "Quiz: there are now eight short games. New ones: reading drafts in calm water and in waves, reading a hydrometer, and finding figures in a ship booklet. Read the Tape adds ullage and bottom water, and Sampling Points now has six situations.",
   ],
-  '4.18.0': [
+  '5.3.0': [
     "New recovery codes for Employee accounts are now 8 Indonesian words, so they are easier to write down and type again.",
     "While you type the code, word suggestions appear and misspelled words are marked right away.",
     "Older recovery codes still work. To switch to 8 words, open Settings › Account › Recovery code.",
   ],
-  '4.17.6': [
+  '5.2.6': [
     "Sign in and Try SMARTS pages: the text at the bottom is shorter and tidier. Terms, Privacy, and Disclaimer are on one line.",
     "The calculation details and rounding details cards can now be opened by tapping the arrow, and the empty space below their titles is gone.",
   ],
-  '4.17.5': [
+  '5.2.5': [
     "A backup file that someone else has altered can no longer insert fake text or buttons into the Draft Survey and Master Data lists.",
   ],
-  '4.17.4': [
+  '5.2.4': [
     "The sign-up card in the Sounding and Draft Survey calculators during the trial now uses more general wording and no longer names one agency.",
   ],
-  '4.17.3': [
+  '5.2.3': [
     "The invitation for Ministry of Finance employees to sign up while trying SMARTS without an account is now also in Draft Survey.",
   ],
-  '4.17.2': [
+  '5.2.2': [
     "When trying SMARTS without signing up, a card below the Sounding Calculator entries invites Ministry of Finance employees to sign up, so they can save calculations and create BA reports.",
   ],
-  '4.17.1': [
+  '5.2.1': [
     "The Try SMARTS page no longer leaves a long empty space at the bottom.",
     "The Try SMARTS page now has a back button at the top left that returns to the Sign In page. The phone's Back button works there too.",
     "The \"not an official app\" note on the Sign In page, trial page, Check Document Code page and report footers no longer names a single agency, because anyone can use SMARTS, including surveyors.",
     "The Indonesian descriptions of RBDPO and RBDPKO now clearly say the oil has been refined, so it is not mistaken for unprocessed oil.",
   ],
-  '4.17.0': [
+  '5.2.0': [
     "Draft Survey Calculator: tap a row in Calculation Details to see its formula, the figures used, and where they come from.",
     "The Basis of calculation button in the Draft Survey Calculator shows every figure, split into those from the ship's book and those read on site.",
     "Calculation Details now shows the effect of a misreading: height off by 1 mm, temperature off by 1 °C, or draft off by 1 cm.",
   ],
-  '4.16.1': [
+  '5.1.1': [
     "Practice: on phones with a short screen, the Read the Tape answers now sit beside the tape, so the bottom menu no longer covers them.",
     "The screen no longer jumps back to the top when you scroll right after switching menus.",
     "The \"waterline\" label in the draft mark simulation is larger, and the sign-in page states that SMARTS is not an official DJBC application.",
   ],
-  '4.16.0': [
+  '5.1.0': [
     "Calibration tables with many columns, such as one column per trim, now ask you to choose the volume column first. Skipped rows and rows with odd volumes are shown before saving. CSV files can also be opened directly.",
     "A ship tank's trim correction table only needs to be saved once. In Trim and Heel Correction, choose the ship and tank number, and the correction is filled in for the trim and liquid height.",
     "Reports › Master Data › Tank: a Copy button for similar tanks, plus fields for capacity and gauge hatch location. The Sounding Calculator shows how full the tank is and warns when the contents exceed its capacity.",
   ],
-  '4.15.0': [
+  '5.0.0': [
     "Draft Survey: type LCF exactly as in the ship's book. Choose From midship or From AP in Step 3; the choice is remembered for that ship.",
     "Draft Survey: in waves, tap the wave button on a draft field, then tap the highest and lowest water figures. The average is calculated automatically.",
     "Draft Survey: ballast, fresh water, fuel and other weights can be copied from the previous survey. Copied fields stay marked until you change them.",

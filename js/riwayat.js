@@ -5,109 +5,112 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
-  { v: '4.21.3', tgl: '2026-12-26', poin: [
+  { v: '5.6.4', tgl: '2026-12-26', poin: [
+    "Nomor versi SMARTS kini 5 karena banyak tampilan berubah. Pembaruan sejak 4.15.0 ikut diberi nomor baru di daftar ini, misalnya 4.15.0 menjadi 5.0.0 dan 4.21.3 menjadi 5.6.3. Data, akun, dan cara menghitung tidak berubah.",
+  ] },
+  { v: '5.6.3', tgl: '2026-12-26', poin: [
     "Panduan › Video tutorial: video draft survey (HP dan laptop) kini memperlihatkan garis LBP dan cara mengecek letak LCF di gambar kapal. Video Kenalan mengikuti halaman Masuk dan Istilah yang baru.",
   ] },
-  { v: '4.21.2', tgl: '2026-12-26', poin: [
+  { v: '5.6.2', tgl: '2026-12-26', poin: [
     "Halaman Masuk dan Daftar di HP dan tablet: nama SMARTS kini lebih besar dan jelas, dan pilihan Masuk/Daftar memakai garis bawah sehingga tidak lagi mirip tombol Masuk.",
   ] },
-  { v: '4.21.1', tgl: '2026-12-26', poin: [
+  { v: '5.6.1', tgl: '2026-12-26', poin: [
     "Kalimat sambutan untuk akun baru lebih singkat dan kini menyebut draft survey.",
   ] },
-  { v: '4.21.0', tgl: '2026-12-26', poin: [
+  { v: '5.6.0', tgl: '2026-12-26', poin: [
     "Kalkulator Draft Survey, Langkah 1: LBP kini ditandai di gambar kapal, dari AP sampai FP, dan angkanya mengikuti yang diketik.",
     "Kalkulator Draft Survey, Langkah 3: pilihan Dari tengah kapal dan Dari AP kini bergambar. Segitiga kuning menunjukkan letak LCF dan bergeser mengikuti angkanya, jadi salah plus atau minus lebih cepat terlihat.",
     "Ketuk tanda ? di sebelah LCF untuk melihat artinya dengan gambar kapal yang mengayun di titik tumpunya.",
   ] },
-  { v: '4.20.9', tgl: '2026-12-26', poin: [
+  { v: '5.5.9', tgl: '2026-12-26', poin: [
     "Keterangan aplikasi di Setelan › Info kini juga menyebut draft survey dan Laporan Draft Survey.",
   ] },
-  { v: '4.20.8', tgl: '2026-12-26', poin: [
+  { v: '5.5.8', tgl: '2026-12-26', poin: [
     "Asisten SMARTS: jawaban cara memasang aplikasi kini menyebut alamat smarts.run.",
   ] },
-  { v: '4.20.7', tgl: '2026-12-26', poin: [
+  { v: '5.5.7', tgl: '2026-12-26', poin: [
     "Halaman Cek Kode Dokumen lebih ringkas: gambar kecil menunjukkan letak kode di samping QR pada dokumen.",
   ] },
-  { v: '4.20.6', tgl: '2026-12-26', poin: [
+  { v: '5.5.6', tgl: '2026-12-26', poin: [
     "Panduan › Istilah kini lebih lega: kotak kelompok dan ikonnya diperkecil sehingga lebih banyak istilah langsung terlihat, tombol istilah acak pindah ke dalam kotak cari, dan daftar berganti dengan halus saat kelompok dipilih.",
   ] },
-  { v: '4.20.5', tgl: '2026-12-26', poin: [
+  { v: '5.5.5', tgl: '2026-12-26', poin: [
     "Halaman Cek Kode Dokumen kini menyebut lengkap dokumen yang kodenya bisa dicek: Laporan Hitung, Laporan Draft Survey, BA Pemeriksaan Fisik, dan BA Pengambilan Contoh.",
   ] },
-  { v: '4.20.4', tgl: '2026-12-26', poin: [
+  { v: '5.5.4', tgl: '2026-12-26', poin: [
     "Bila proses Keluar sempat gagal, penghapusan data di perangkat kini dilanjutkan otomatis.",
     "Pesan \"Belum berhasil keluar\" tidak lagi muncul setelah Anda berhasil masuk.",
   ] },
-  { v: '4.20.3', tgl: '2026-12-26', poin: [
+  { v: '5.5.3', tgl: '2026-12-26', poin: [
     "Pertanyaan \"Pastikan Identitas Anda\" tidak muncul lagi bila identitas akun sudah tersimpan di server.",
   ] },
-  { v: '4.20.2', tgl: '2026-12-26', poin: [
+  { v: '5.5.2', tgl: '2026-12-26', poin: [
     "Panduan: semua tautan ke situs Peta Produk Sawit dihapus, yaitu di dalam istilah sawit dan kartu Latihan lanjutan. Isi istilah dan soal latihan di aplikasi tidak berubah.",
   ] },
-  { v: '4.20.1', tgl: '2026-12-26', poin: [
+  { v: '5.5.1', tgl: '2026-12-26', poin: [
     "Panduan › Video tutorial: keenam video untuk HP dan laptop direkam ulang dengan tampilan SMARTS yang sekarang, termasuk halaman Masuk dan Daftar yang baru.",
     "Video Kenalan kini menunjukkan cara mencoba tanpa daftar dan menyimpan kode pemulihan. Video draft survey menunjukkan cara mencatat ombak dan melihat rumus di balik tiap angka.",
   ] },
-  { v: '4.20.0', tgl: '2026-12-26', poin: [
+  { v: '5.5.0', tgl: '2026-12-26', poin: [
     "Halaman Masuk dan Daftar berwajah baru: formulir langsung di atas, dengan gambar kapal dan tangki yang bergerak pelan. Ajakan mencoba menjadi tautan kecil \"Mau lihat-lihat dulu? Coba tanpa daftar\".",
     "Persetujuan ketentuan cukup dicentang sekali saat mendaftar, di atas tombol Daftar. Layar Persetujuan hanya muncul bila akun dibuat tanpa lewat halaman Daftar.",
     "Keterangan yang menyebut menu lain kini bisa diketuk dan langsung menuju tombolnya, misalnya \"ganti password\" di Perangkat & Sesi. Beberapa jawaban di Panduan juga punya tombol Buka di Setelan.",
     "Layar kode pemulihan menjelaskan kapan kodenya diminta: setelah membuat password baru karena lupa.",
     "Saat akun lama dikunci, setelan selalu ikut terkunci di server.",
   ] },
-  { v: '4.19.1', tgl: '2026-12-26', poin: [
+  { v: '5.4.1', tgl: '2026-12-26', poin: [
     "Panduan › Istilah: tautan umum ke situs Peta Produk Sawit dihapus karena situs itu hanya membahas sawit. Tautannya tetap ada di dalam istilah yang memang dibahas di sana, misalnya CPO dan olein.",
   ] },
-  { v: '4.19.0', tgl: '2026-12-26', poin: [
+  { v: '5.4.0', tgl: '2026-12-26', poin: [
     "Panduan: peragaan bergerak untuk mengukur tinggi cairan, mengambil contoh, dan mengukur density air, serta simulasi geser untuk interpolasi, trim, lengkungan kapal, dan tangki kapal yang miring.",
     "Panduan: contoh tabel hidrostatik dari enam gaya buku kapal. Ketuk judul kolomnya untuk tahu artinya dan apakah kolom itu dipakai.",
     "Panduan: bagian baru Mengukur density air, Fitur yang menghemat waktu, serta Akun, kunci data, dan cadangan. Asisten SMARTS juga bisa menjawab soal ini.",
     "Istilah bertambah 57 menjadi 243, terutama sounding, draft survey, dan nama kolom buku kapal. Kelompoknya kini sembilan.",
     "Latihan: permainan singkat kini delapan. Yang baru: baca draft di air tenang dan saat berombak, baca hidrometer, dan mencari angka di buku kapal. Baca Pita ditambah soal ullage dan air di dasar tangki, dan Titik Sampling kini punya enam keadaan.",
   ] },
-  { v: '4.18.0', tgl: '2026-12-26', poin: [
+  { v: '5.3.0', tgl: '2026-12-26', poin: [
     "Kode pemulihan akun Pegawai yang baru dibuat sekarang berupa 8 kata Indonesia, sehingga lebih mudah dicatat dan diketik ulang.",
     "Saat kode diketik, muncul saran kata, dan kata yang salah eja langsung ditandai.",
     "Kode pemulihan lama tetap berlaku. Untuk menggantinya dengan 8 kata, buka Setelan › Akun › Kode pemulihan.",
   ] },
-  { v: '4.17.6', tgl: '2026-12-26', poin: [
+  { v: '5.2.6', tgl: '2026-12-26', poin: [
     "Halaman Masuk dan Coba SMARTS: tulisan di bagian bawah lebih singkat dan rapi. Ketentuan, Privasi, dan Disclaimer ada dalam satu baris.",
     "Kartu Rincian Perhitungan dan Rincian Pembulatan sekarang bisa dibuka dengan mengetuk panahnya, dan ruang kosong di bawah judulnya dihilangkan.",
   ] },
-  { v: '4.17.5', tgl: '2026-12-26', poin: [
+  { v: '5.2.5', tgl: '2026-12-26', poin: [
     "File cadangan yang isinya diubah orang lain tidak bisa lagi menyisipkan tulisan atau tombol palsu ke daftar Draft Survey dan Data Master.",
   ] },
-  { v: '4.17.4', tgl: '2026-12-26', poin: [
+  { v: '5.2.4', tgl: '2026-12-26', poin: [
     "Ajakan mendaftar di Kalkulator Sounding dan Draft Survey saat mode coba kini memakai kalimat yang lebih umum, tidak lagi menyebut satu instansi.",
   ] },
-  { v: '4.17.3', tgl: '2026-12-26', poin: [
+  { v: '5.2.3', tgl: '2026-12-26', poin: [
     "Ajakan mendaftar untuk pegawai Kemenkeu saat mencoba SMARTS tanpa daftar kini juga ada di Draft Survey.",
   ] },
-  { v: '4.17.2', tgl: '2026-12-26', poin: [
+  { v: '5.2.2', tgl: '2026-12-26', poin: [
     "Saat mencoba SMARTS tanpa daftar, di bawah isian Kalkulator Sounding ada ajakan mendaftar untuk pegawai Kemenkeu, supaya hitungan bisa disimpan dan laporan BA bisa dibuat.",
   ] },
-  { v: '4.17.1', tgl: '2026-12-26', poin: [
+  { v: '5.2.1', tgl: '2026-12-26', poin: [
     "Halaman Coba SMARTS tidak lagi menyisakan ruang kosong yang panjang di bawah.",
     "Di halaman Coba SMARTS ada tombol kembali ke halaman Masuk di kiri atas. Tombol Kembali HP juga berfungsi di sana.",
     "Keterangan di halaman Masuk, halaman coba, Cek Kode Dokumen, dan kaki laporan tidak lagi menyebut satu instansi, karena SMARTS bisa dipakai siapa saja, termasuk surveyor.",
     "Istilah RBDPO dan RBDPKO kini dijelaskan sebagai minyak yang sudah dimurnikan, supaya tidak tertukar dengan minyak yang masih asli.",
   ] },
-  { v: '4.17.0', tgl: '2026-12-26', poin: [
+  { v: '5.2.0', tgl: '2026-12-26', poin: [
     "Kalkulator Draft Survey: ketuk baris di Rincian Perhitungan untuk melihat rumusnya, angka yang dipakai, dan asal angkanya.",
     "Tombol Dasar perhitungan di Kalkulator Draft Survey menampilkan semua angka, dipisah antara yang dari buku kapal dan yang dibaca di lapangan.",
     "Rincian Perhitungan sekarang menyebut pengaruh salah baca: tinggi meleset 1 mm, suhu meleset 1 °C, atau draft meleset 1 cm.",
   ] },
-  { v: '4.16.1', tgl: '2026-12-26', poin: [
+  { v: '5.1.1', tgl: '2026-12-26', poin: [
     "Latihan: di HP berlayar pendek, pilihan jawaban Baca Pita kini di samping pitanya, jadi tidak lagi tertutup menu bawah.",
     "Layar tidak lagi melompat ke atas bila digulir tepat setelah pindah menu.",
     "Tulisan \"permukaan air\" di simulasi angka draft lebih besar, dan halaman Masuk menyebut bahwa SMARTS bukan aplikasi resmi DJBC.",
   ] },
-  { v: '4.16.0', tgl: '2026-12-26', poin: [
+  { v: '5.1.0', tgl: '2026-12-26', poin: [
     "Tabel kalibrasi dengan banyak kolom, misalnya satu kolom per trim, sekarang meminta Anda memilih kolom volumenya dulu. Baris yang dilewati dan yang volumenya janggal ditunjukkan sebelum disimpan. Berkas CSV juga bisa dibuka langsung.",
     "Tabel koreksi trim tangki kapal cukup disimpan sekali. Di Koreksi Trim dan Heel, pilih kapal dan nomor tangkinya, lalu koreksinya terisi sendiri sesuai trim dan tinggi cairan.",
     "Laporan › Data Master › Tangki: tombol Salin untuk tangki sejenis, serta kolom kapasitas dan letak lubang ukur. Kalkulator Sounding menampilkan persen isi tangki dan memperingatkan bila isinya melebihi kapasitas.",
   ] },
-  { v: '4.15.0', tgl: '2026-12-26', poin: [
+  { v: '5.0.0', tgl: '2026-12-26', poin: [
     "Draft Survey: LCF bisa diketik apa adanya dari buku kapal. Pilih Dari tengah kapal atau Dari AP di Langkah 3, dan pilihannya diingat untuk kapal itu.",
     "Draft Survey: saat berombak, ketuk tombol bergambar ombak di kolom draft, lalu ketuk angka air tertinggi dan terendah. Rata-ratanya dihitung otomatis.",
     "Draft Survey: berat ballast, air tawar, bahan bakar, dan lainnya bisa disalin dari survei sebelumnya. Kolom yang disalin diberi tanda sampai angkanya diubah.",

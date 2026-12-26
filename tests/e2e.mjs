@@ -58,6 +58,14 @@ async function uji(nama, fn) {
   console.log(hasil.at(-1));
 }
 const pastikan = (kondisi, pesan) => { if (!kondisi) throw new Error(pesan); };
+/** Ketuk tepat di lambang panah kartu lipat, seperti jari: lewat koordinat, bukan lewat tombolnya. */
+async function ketukPanah(pg, tombol) {
+  const panah = pg.locator(`.kepala-lipat:has(${tombol}) .lk-panah`);
+  await panah.scrollIntoViewIfNeeded();
+  await panah.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const k = await panah.boundingBox();
+  await pg.mouse.click(k.x + k.width / 2, k.y + k.height / 2);
+}
 
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true });
 /** Halaman HP baru; galat JavaScript di halaman langsung menggagalkan uji. */
@@ -646,6 +654,13 @@ await uji('Mode edit dan data contoh: bilah penanda tetap terlihat saat digulir,
   pastikan(!(await pg.locator('#btnSimpan').isVisible()), 'tombol Simpan tampil di data contoh');
   pastikan(/Tinggi meleset 1 mm\s*± \d+ KGM/.test(await pg.locator('#peka').innerText()) && (await pg.locator('#peka').innerText()).includes('Suhu meleset 1 °C'), `uji peka tidak tampil: ${await pg.locator('#peka').innerText()}`);
   pastikan(await pg.locator('#detail').innerText().then((t) => t.includes('Cairan 12.346 mm + meja 200 mm') && t.includes('× 0,9046')), 'Rincian Perhitungan tidak memuat angka asalnya');
+  for (const [tombol, isi] of [['#btnDetail', '#detailWrap'], ['#btnBulat', '#bulatWrap']]) {
+    const semula = await pg.locator(isi).isVisible();
+    await ketukPanah(pg, tombol);
+    pastikan(await pg.locator(isi).isVisible() !== semula, `ketukan di panah ${tombol} tidak membuka atau menutup kartunya`);
+    await ketukPanah(pg, tombol);
+    pastikan(await pg.locator(isi).isVisible() === semula, `ketukan kedua di panah ${tombol} tidak mengembalikan kartunya`);
+  }
   await foto(pg, 'mode-contoh');
   await pg.setViewportSize({ width: 340, height: 844 });
   await pg.waitForTimeout(300);
@@ -1652,7 +1667,8 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   await pg.locator('#dsBulat').click();
   pastikan((await pg.locator('#dsRincianBulat').innerText()).includes('39.914,341'), 'rincian pembulatan tidak lengkap');
   await foto(pg, 'draft-terisi', true);
-  await pg.locator('#dsBulat').click();
+  await ketukPanah(pg, '#dsBulat');
+  pastikan(!await pg.locator('#dsBulatWrap').isVisible(), 'ketukan di panah tidak menutup Rincian Pembulatan');
   // pengaman: bacaan terpuntir, salah kolom, dan lebih ringan daripada kapal kosong
   const coba = async (o, kata, layar) => { await isi(o); await pg.locator('#ds-awal-lain').focus(); await pg.locator('#ds-awal-ballast').focus(); const c = (await catatan()).join(' '); pastikan(c.includes(kata), `pengaman "${kata}" tidak muncul: ${c}`); pastikan(!/38\.914|MT:/.test(await hasil()), 'hasil janggal tetap tampil'); if (layar) await foto(pg, layar, true); await isi(awal); };
   await coba({ haluanKi: '7,9', haluanKa: '8,1', tengahKi: '9,1', tengahKa: '8,9', buritanKi: '9,9', buritanKa: '10,1' }, 'Arah miringnya tidak sama', 'draft-patah');

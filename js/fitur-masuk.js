@@ -88,8 +88,8 @@ export function renderOnboarding() {
 
 const tautanKebijakan = (jenis, teks) => `<button type="button" data-kebijakan="${jenis}">${teks}</button>`;
 export const htmlSetuju = (centang) => `<label class="setuju"><input type="checkbox" id="cbSetuju" ${centang ? 'checked' : ''}><span>Saya berusia minimal 18 tahun, serta sudah membaca dan menyetujui ${tautanKebijakan('ketentuan', 'Ketentuan Penggunaan')}, ${tautanKebijakan('privasi', 'Kebijakan Privasi')}, dan ${tautanKebijakan('disclaimer', 'Disclaimer')}.</span></label>`;
-/** Di halaman Masuk tanpa centang: persetujuannya sudah tercatat di akun, atau diminta setelah masuk (renderSetujuUlang). */
-const htmlIngatSetuju = () => `<p class="setuju setuju-info"><span>Pemakaian SMARTS mengikuti ${tautanKebijakan('ketentuan', 'Ketentuan')}, ${tautanKebijakan('privasi', 'Kebijakan Privasi')}, dan ${tautanKebijakan('disclaimer', 'Disclaimer')} yang sudah Anda setujui.</span></p>`;
+/** Di halaman Masuk cukup tautannya: persetujuannya sudah tercatat di akun, atau diminta setelah masuk (renderSetujuUlang). */
+const htmlKebijakan = () => `<div class="login-kebijakan">${[['ketentuan', 'Ketentuan'], ['privasi', 'Privasi'], ['disclaimer', 'Disclaimer']].map(([k, j]) => tautanKebijakan(k, j)).join('<i aria-hidden="true">·</i>')}</div>`;
 
 export const pasangKebijakan = () => $$('[data-kebijakan]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); bukaKebijakan(b.dataset.kebijakan); }; });
 
@@ -182,7 +182,7 @@ export const htmlFormAuth = (daftar, centang = false) => `<form id="fAuth" class
       </form>
       <div id="opsiGoogle"${daftar && jenisDaftar === 'pegawai' ? ' hidden' : ''}><div class="atau"><span>${daftar ? 'atau' : 'atau, khusus akun Umum'}</span></div>
         <button type="button" class="btn ghost block btn-google" id="btnGoogle">${LOGO_GOOGLE}<span>${daftar ? 'Daftar dengan Google' : 'Masuk dengan Google'}</span></button></div>
-      ${daftar ? htmlSetuju(centang) : htmlIngatSetuju()}`;
+      ${daftar ? htmlSetuju(centang) : ''}`;
 
 /** Isian kode 6 angka dari email (angka terlihat, diisi otomatis dari SMS/email bila didukung). */
 export const isianKode = (id) => `<div class="field"><label for="${id}">Kode verifikasi</label>
@@ -250,8 +250,9 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
   // satu kartu dua kolom agar halaman muat satu layar; Pasang hilang bila tak bisa dipasang
   pasangHandlerInstall($('.login-cek'), () => { if (!bisaPasang()) $('.login-cek [data-inst]')?.remove(); });
   main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">
-      <div class="login-resmi">SMARTS dikembangkan mandiri, bukan aplikasi resmi.</div>
-      <div class="login-oleh"><span><span>Dikembangkan oleh</span> <b data-tetap>Oki Matra Prakasa</b></span><span class="login-versi">Versi ${APP_VERSION}</span></div>${htmlRecaptcha()}</footer>`);
+      ${htmlKebijakan()}
+      <div class="login-resmi">Aplikasi mandiri, bukan aplikasi resmi</div>
+      <div class="login-oleh"><b data-tetap>Oki Matra Prakasa</b><span class="login-versi">Versi ${APP_VERSION}</span></div>${htmlRecaptcha()}</footer>`);
   $('#btnCoba')?.addEventListener('click', async (e) => {
     const b = e.currentTarget;
     b.disabled = true;

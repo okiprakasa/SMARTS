@@ -37,7 +37,7 @@ function renderCoba() {
       <section class="card coba-kapal"><h2>Makin berat, makin dalam</h2>${htmlKapalMuat()}</section>
       <div class="coba-pilih"><h3>Mau coba apa?</h3>${PILIHAN.map(([k, w, ik, j, ket]) => `<button type="button" class="card pd-link" data-coba="${k}"><i class="ik ${w}">${ik}</i><span><b>${j}</b><br><span class="small muted">${ket}</span></span>${I.chevron}</button>`).join('')}
         <div class="coba-akun"><button type="button" class="btn ghost" data-coba="masuk">Masuk</button><button type="button" class="btn" data-coba="daftar">Daftar</button></div>
-        <p class="tiny muted">SMARTS dikembangkan mandiri dan bukan aplikasi resmi instansi mana pun. <button type="button" class="tautan" data-coba="disclaimer">Baca Disclaimer</button></p></div></div>`;
+        <p class="coba-resmi muted"><span>Aplikasi mandiri, bukan aplikasi resmi</span><i aria-hidden="true">·</i><button type="button" class="tautan" data-coba="disclaimer">Disclaimer</button></p></div></div>`;
   pasangKapalMuat(main());
   window.scrollTo({ top: 0, behavior: 'instant' });
   animasiMasuk();

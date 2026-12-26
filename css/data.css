@@ -475,6 +475,9 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .coba-pilih .tiny { margin: 0; text-align: center; }
 .coba .tautan { min-height: 32px; padding: 0 2px; border: 0; background: none; font: inherit; color: var(--primary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 :root[data-theme="dark"] .coba .tautan { color: #9cc0ee; }
+.coba .coba-resmi { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 6px; margin: 4px 0 0; font-size: 12.5px; }
+.coba-resmi i { font-style: normal; }
+.coba .coba-resmi .tautan { min-height: 36px; font-weight: 600; text-decoration: none; }
 @media (min-width: 900px) {
   main:has(.coba), body:has(.coba) .topbar-inner { max-width: 1040px; }
   .coba { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; }

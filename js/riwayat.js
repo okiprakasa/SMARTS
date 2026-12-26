@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.17.6', tgl: '2026-12-26', poin: [
+    "Halaman Masuk dan Coba SMARTS: tulisan di bagian bawah lebih singkat dan rapi. Ketentuan, Privasi, dan Disclaimer ada dalam satu baris.",
+    "Kartu Rincian Perhitungan dan Rincian Pembulatan sekarang bisa dibuka dengan mengetuk panahnya, dan ruang kosong di bawah judulnya dihilangkan.",
+  ] },
   { v: '4.17.5', tgl: '2026-12-26', poin: [
     "File cadangan yang isinya diubah orang lain tidak bisa lagi menyisipkan tulisan atau tombol palsu ke daftar Draft Survey dan Data Master.",
   ] },

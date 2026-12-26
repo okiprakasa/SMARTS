@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.17.6': [
+    "Sign in and Try SMARTS pages: the text at the bottom is shorter and tidier. Terms, Privacy, and Disclaimer are on one line.",
+    "The calculation details and rounding details cards can now be opened by tapping the arrow, and the empty space below their titles is gone.",
+  ],
   '4.17.5': [
     "A backup file that someone else has altered can no longer insert fake text or buttons into the Draft Survey and Master Data lists.",
   ],

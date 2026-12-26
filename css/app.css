@@ -549,7 +549,11 @@ main:has(#fAuth) > * { width: 100%; flex: none; }
 .login-kaki { max-width: 440px; margin: auto auto 0; padding-top: 10px; text-align: center; font-size: 12px; line-height: 1.4; color: var(--muted); }
 .setuju { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); cursor: pointer; }
 .setuju input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
-.setuju-info { justify-content: center; text-align: center; font-size: 12px; cursor: default; }
+.login-kebijakan { display: flex; justify-content: center; align-items: center; gap: 6px; }
+.login-kebijakan i { font-style: normal; }
+.login-kebijakan button { min-height: 36px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--primary); cursor: pointer; }
+:root[data-theme="dark"] .login-kebijakan button { color: #9cc0ee; }
+main:has(#cbSetuju) .login-kebijakan { display: none; } /* Daftar: tautannya sudah ada di centang persetujuan */
 .setuju-ubah { font-size: 14px; line-height: 1.45; }
 .setuju-ubah ul { margin: 4px 0 0; padding-left: 20px; }
 .setuju-ubah li + li { margin-top: 4px; }
@@ -1618,10 +1622,11 @@ main:has(.pd-ajak) .ajak-lengkap { display: none; }
 :is(#kcBio, #pnBio) .ic { box-sizing: content-box; width: 36px; height: 36px; padding: 16px; border-radius: 50%; background: var(--primary-soft); }
 :is(#kcBio, #pnBio):active .ic { background: color-mix(in srgb, var(--primary) 24%, transparent); }
 .login-kaki .info-recaptcha { margin: 4px 0 0; font-size: 12px; }
+.login-kaki .info-recaptcha a { color: inherit; }
 .login-oleh { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 5px; font-size: 13px; }
 .login-versi::before { content: '· '; }
 @media (max-width: 345px) { .login-versi::before { content: none; } } /* versi turun ke baris sendiri */
-.login-oleh b { color: var(--text); }
+.login-oleh b { font-weight: 600; color: var(--text); }
 .login-resmi { font-size: 13px; }
 
 /* Simulasi tangki di Panduan bagian 1 */
@@ -1739,7 +1744,10 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 /* kartu rincian: seluruh kepala kartu bisa diketuk, tandanya sama dengan Langkah 1–4 */
 .kepala-lipat { position: relative; }
 .kepala-lipat button { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.kepala-lipat button::after { content: ''; position: absolute; inset: -10px -8px; border-radius: 12px; }
+.kepala-lipat button::after { content: ''; position: absolute; inset: -14px; border-radius: 16px; }
+.kepala-lipat .lk-panah { pointer-events: none; } /* panah diputar (transform) sehingga berada di atas area ketuk tombolnya */
+.kepala-lipat:has([aria-expanded="false"]) { margin-bottom: 0; }
+.kepala-lipat:has([aria-expanded="false"]) ~ #alerts:not(:empty) { margin-top: 12px; }
 .kepala-lipat button:focus-visible { outline: none; }
 .kepala-lipat button:focus-visible::after { outline: 2px solid var(--primary); }
 .kepala-lipat:has([aria-expanded="false"]) .lk-panah { transform: rotate(90deg); }

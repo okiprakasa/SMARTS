@@ -387,9 +387,9 @@ async function verifikasi(kode) {
 }
 
 function formKode(nilai = '') {
-  return `<section class="card kode-kartu"><i class="kode-ik" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7.500 2.800v5.700c0 4.500-3.100 7.900-7.500 9.500-4.400-1.600-7.500-5-7.500-9.500V5.800z"/><path d="M8.800 12l2.300 2.300 4.200-4.400"/></svg></i>
+  return `<section class="card kode-kartu"><div class="kode-contoh" aria-hidden="true" data-tetap><span class="kc-garis"><i></i><i></i><i></i></span><b>XXXXX-XXXXX</b><svg viewBox="0 0 21 21"><path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM9 0h2v2H9zM12 1h1v3h-1zM9 4h2v1H9zM10 6h3v2h-3zM0 9h3v1H0zM4 8h2v3H4zM8 9h2v3H8zM12 10h3v1h-3zM17 8h2v3h-2zM20 9h1v3h-1zM1 12h2v1H1zM9 14h3v1H9zM14 13h2v2h-2zM18 13h3v2h-3zM8 17h2v3H8zM12 16h2v2h-2zM15 17h3v1h-3zM19 16h2v2h-2zM12 19h2v2h-2zM16 19h1v2h-1zM18 19h3v1h-3z" fill="currentColor" fill-rule="evenodd"/></svg></div>
     <h2>Masukkan kode dokumen</h2>
-    <p class="small muted">10 huruf dan angka di samping QR pada Laporan Hitung, Laporan Draft Survey, BA Pemeriksaan Fisik, atau BA Pengambilan Contoh.</p>
+    <p class="small muted">10 huruf dan angka di samping QR pada laporan atau BA.</p>
     <form id="fKode">
       <div class="kode-isian"><input id="inKode" class="input" placeholder="XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" value="${esc(nilai)}" aria-label="Kode dokumen" aria-describedby="pesanKode">
       ${navigator.clipboard?.readText ? `<button type="button" id="btnTempel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/></svg> <span>Tempel</span></button>` : ''}</div>

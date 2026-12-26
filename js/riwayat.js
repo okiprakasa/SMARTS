@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.20.7', tgl: '2026-12-26', poin: [
+    "Halaman Cek Kode Dokumen lebih ringkas: gambar kecil menunjukkan letak kode di samping QR pada dokumen.",
+  ] },
   { v: '4.20.6', tgl: '2026-12-26', poin: [
     "Panduan › Istilah kini lebih lega: kotak kelompok dan ikonnya diperkecil sehingga lebih banyak istilah langsung terlihat, tombol istilah acak pindah ke dalam kotak cari, dan daftar berganti dengan halus saat kelompok dipilih.",
   ] },

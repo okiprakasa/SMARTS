@@ -25,8 +25,14 @@
 .lihat-kartu .bc-blok + .bc-blok { margin-top: 10px; padding-top: 10px; }
 .lihat-legal > h2 { margin: 22px 2px 8px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 .kode-kartu { margin-top: 12px; padding: 22px 18px 18px; text-align: center; }
-.kode-kartu .kode-ik { display: grid; place-items: center; width: 60px; height: 60px; margin: 0 auto 10px; border-radius: 20px; background: var(--primary-soft); color: var(--primary); }
-.kode-ik .ic { width: 32px; height: 32px; }
+/* Contoh pojok atas dokumen: kode di kiri QR, sama dengan qrPojok di reports.js */
+.kode-contoh { display: flex; align-items: center; justify-content: flex-end; gap: 10px; max-width: 280px; margin: 0 auto 14px; padding: 12px; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; background: linear-gradient(var(--input), var(--card)); color: var(--text); }
+.kc-garis { flex: 1; display: grid; gap: 6px; min-width: 0; }
+.kc-garis i { height: 5px; border-radius: 3px; background: var(--line); }
+.kc-garis i:nth-child(2) { width: 75%; }
+.kc-garis i:nth-child(3) { width: 50%; }
+.kode-contoh b { padding: 5px 8px; border-radius: 9px; background: var(--primary-soft); color: var(--primary); font-size: 14px; letter-spacing: .02em; }
+.kode-contoh svg { flex: none; width: 52px; height: 52px; }
 .kode-kartu h2 { font-size: 19px; }
 .kode-kartu > p { margin: 4px auto 0; max-width: 34ch; line-height: 1.45; }
 #fKode { display: grid; gap: 10px; margin: 16px 0 10px; }

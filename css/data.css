@@ -457,10 +457,15 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 @media (prefers-reduced-motion: reduce) { .km-kapal, .km-tinggi, .km-dasar, .km-isi { transition: none; } .km-air { animation: none; } }
 
 /* kunci data dan kode pemulihan (fitur-kunci.js) */
-.kode-pulih { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.kode-pulih span { padding: 12px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 700 20px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; text-align: center; -webkit-user-select: all; user-select: all; }
+.kode-pulih { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; counter-reset: kata; }
+.kode-pulih span { display: flex; align-items: baseline; gap: 8px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 17px; font-weight: 700; line-height: 1.3; counter-increment: kata; -webkit-user-select: text; user-select: text; }
+.kode-pulih span::before { content: counter(kata); min-width: 1ch; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--muted); }
+.kode-urut { margin: 0; }
+.kode-saran { display: flex; flex-wrap: wrap; gap: 8px; }
+.kode-saran:not(:empty) { margin-top: 8px; }
+.kode-asing { margin: 6px 0 0; font-size: 14px; color: var(--danger); }
+.kode-asing:empty { display: none; }
 .kode-tombol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.kode-isian { font-family: ui-monospace, Menlo, Consolas, monospace; }
 .kl-judul { margin: 6px 0 0; font-weight: 700; }
 #fKunci .catatan p { margin: 10px 0 8px; }
 .set-terkunci { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; line-height: 1.4; color: var(--muted); }

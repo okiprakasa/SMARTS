@@ -204,7 +204,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Density & keterangan kolom rawan | app.js `calcInput`, `tulisBacaan`; bantuan.js `koreksiDensity` |
 | Tanda angka tabel masih dari baris lama atau tangki lama (tinggi cairan atau tangki berganti sesudah angkanya diketik) | app.js `catatBaris`, `lengkapiBaris`, `lepasTabelTangki`, `tandaBaris`, ditulis di `tulisBacaan` dan `updateCalc`; tabel.js `barisKolom`, `kolomBarisLama`, `barisDariSounding` |
 | Kunci data akun lama | fitur-kunci.js `formKunciLama`; sync.js `bisaDikunci`, `kunciAkunLama`, `kunciSisa`, `cekSisa`; ditawarkan app.js `tawarkanKunci` dan fitur-setelan.js `btnKunciData`; aturan `terkunci`, `bolehTerbaca` di firestore.rules |
-| Kunci data & kode pemulihan (akun Pegawai) | kunci.js (bungkus, isi rekaman, file cadangan); sync.js `siapkanKunci`, `buatKunci`, `siapkanBungkusBaru`, `tulisIsi`, `isiBaca`, `kosongkanAkun`; fitur-kunci.js `renderKunci`, `renderKodeAwal`, `formKodeBaru`; app.js `mulaiSinkron`, `ingatkanKode`; aturan `meta/kunci` di firestore.rules; batasnya di KEAMANAN.md |
+| Kunci data & kode pemulihan (akun Pegawai) | kunci.js (bungkus, `kodeBaru`, `bantuKode`, isi rekaman, file cadangan), daftar katanya kata-pulih.js; sync.js `siapkanKunci`, `buatKunci`, `siapkanBungkusBaru`, `tulisIsi`, `isiBaca`, `kosongkanAkun`; fitur-kunci.js `renderKunci`, `renderKodeAwal`, `formKodeBaru`; app.js `mulaiSinkron`, `ingatkanKode`; aturan `meta/kunci` di firestore.rules; batasnya di KEAMANAN.md |
 | Keluar akun | app.js `keluarAkun`, `isianBelumDisimpan` (peringatan isian Draft Survey), `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
 | Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
 | Setelan, Info, Periksa Pembaruan | fitur-setelan.js `renderSetelan`, `htmlProfil`; app.js `pasangCekUpdate`, `versiSW` (nomor versi baru), `daftarSW` |
@@ -304,6 +304,7 @@ js/sync.js            login Firebase & sinkronisasi Firestore
 js/sandi.js           syarat password akun
 js/awal.js            skrip awal halaman (anti-bingkai, tema, pengaman splash)
 js/kunci.js           kunci data akun, kode pemulihan, dan file cadangan berpassword
+js/kata-pulih.js      2.048 kata untuk kode pemulihan; kata yang sudah tayang tidak boleh dibuang
 js/fitur-kunci.js     layar kunci data, kode pemulihan, dan password file cadangan (dimuat saat dibutuhkan)
 js/pin.js             PIN untuk membuat, mengubah, dan menghapus laporan BA
 js/bahasa.js          terjemahan tampilan (teks di kode tetap Indonesia)

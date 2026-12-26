@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.18.0': [
+    "New recovery codes for Employee accounts are now 8 Indonesian words, so they are easier to write down and type again.",
+    "While you type the code, word suggestions appear and misspelled words are marked right away.",
+    "Older recovery codes still work. To switch to 8 words, open Settings › Account › Recovery code.",
+  ],
   '4.17.6': [
     "Sign in and Try SMARTS pages: the text at the bottom is shorter and tidier. Terms, Privacy, and Disclaimer are on one line.",
     "The calculation details and rounding details cards can now be opened by tapping the arrow, and the empty space below their titles is gone.",

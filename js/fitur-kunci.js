@@ -4,7 +4,7 @@ import {
   $, I, S, confirmBox, isianPassword, keluarAkun, lembarTanya, main, mintaPin, pasangMata, pesanLembar, renderSetelan, salinTeks, sembunyikanNavigasi, setTopbar, sheet, toast,
 } from './app.js';
 import { STORES, db } from './db.js';
-import { bukaBerkas, kunciBerkas } from './kunci.js';
+import { bantuKode, bukaBerkas, kunciBerkas } from './kunci.js';
 import * as sync from './sync.js';
 import { esc, todayIso } from './util.js';
 
@@ -24,8 +24,9 @@ export function renderKunci(st, lanjut) {
       <p>${pakaiKode ? 'Data akun ini terkunci dengan password sebelumnya. Masukkan kode pemulihan untuk membukanya.' : 'Password akun dipakai untuk mengunci dan membuka data Anda.'}</p></div>
     <form class="card auth grid" id="fKunci" novalidate><div id="kcMsg" role="alert"></div>
       ${pakaiKode ? `<div class="field"><label for="kcKode">Kode Pemulihan</label>
-        <input class="input kode-isian" id="kcKode" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ABCD-EFGH-…" aria-describedby="kcKet" data-tetap>
-        <span class="hint" id="kcKet">24 huruf dan angka. Password lama juga bisa dipakai di sini.</span></div>`
+        <input class="input" id="kcKode" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="kapal melati sungai …" aria-describedby="kcKet" data-tetap>
+        <div class="kode-saran" id="kcSaran" data-tetap></div><p class="kode-asing" id="kcAsing" role="status"></p>
+        <span class="hint" id="kcKet">8 kata Indonesia, dipisah spasi. Kode lama (24 huruf dan angka) atau password lama juga bisa dipakai di sini.</span></div>`
     : `<input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>${isianPassword('kcPw', 'Password Akun', 'current-password')}`}
       <button class="btn block" type="submit" id="kcBuka">${pakaiKode ? 'Buka Data' : 'Lanjut'}</button>
       ${pakaiKode ? `<details class="catatan"><summary>Tidak punya kodenya?</summary>
@@ -55,12 +56,13 @@ export function renderKunci(st, lanjut) {
       if (!pakaiKode) {
         await sync.cekPasswordAkun(teks, { salah: 'Password akun salah.' });
         sync.ingatSandi(teks);
-      } else if (!(await sync.bukaKunci(teks))) throw new Error('Kode tidak cocok. Periksa lagi setiap hurufnya.');
+      } else if (!(await sync.bukaKunci(teks))) throw new Error('Kode tidak cocok. Periksa lagi ejaan dan urutannya.');
       await lanjut();
     });
   };
   $('#kcKeluar').onclick = keluar;
   if (!pakaiKode) return;
+  pasangBantuKode(isian);
   $('#kcUlang').onclick = () => jalankan(lanjut);
   $('#kcKosong').onclick = async () => {
     if (!(await confirmBox('Hapus data di server dan mulai dari kosong?', { ok: 'Hapus dan Mulai', danger: true, title: 'Mulai dari Kosong', ikon: I.trash,
@@ -73,6 +75,22 @@ export function renderKunci(st, lanjut) {
       await sync.kosongkanAkun();
       await lanjut();
     });
+  };
+}
+/** Saran kata selagi kode diketik, dan tanda pada kata yang salah eja. */
+function pasangBantuKode(isian) {
+  const tulis = () => {
+    const { saran, asing } = bantuKode(isian.value);
+    $('#kcSaran').innerHTML = saran.map((x) => `<button type="button" class="chip" data-kata="${x}">${x}</button>`).join('');
+    $('#kcAsing').innerHTML = asing.length ? `<span>Tidak ada di daftar kata:</span> <b data-tetap>${esc(asing.join(', '))}</b>` : '';
+  };
+  isian.oninput = tulis;
+  $('#kcSaran').onclick = (e) => {
+    const b = e.target.closest('[data-kata]');
+    if (!b) return;
+    isian.value = isian.value.replace(/[a-z]+$/i, `${b.dataset.kata} `);
+    isian.focus();
+    tulis();
   };
 }
 /** Sinkronisasi belum berjalan di layar ini, jadi isi perangkat yang belum terkirim tidak terhitung: tanyakan dulu. */
@@ -111,7 +129,8 @@ function tanyaSandiAkun() {
 }
 
 // ------------------------------------------------------------------ kode pemulihan
-const htmlKode = (kode) => `<div class="kode-pulih" data-tetap translate="no" aria-label="${kode}">${kode.split('-').map((x) => `<span>${x}</span>`).join('')}</div>
+const htmlKode = (kode) => `<div class="kode-pulih" data-tetap translate="no" aria-label="${kode}">${kode.split(' ').map((x) => `<span>${x}</span>`).join('')}</div>
+  <p class="small muted kode-urut">Simpan 8 kata ini lengkap dengan urutannya.</p>
   <div class="kode-tombol"><button type="button" class="btn secondary" data-kode="file">${I.download} Unduh</button><button type="button" class="btn secondary" data-kode="salin">${I.copy} Salin</button></div>`;
 function simpanFileKode(kode) {
   const teks = `KODE PEMULIHAN SMARTS\n\nAkun : ${S.akun?.email || ''}\nKode : ${kode}\nDibuat: ${todayIso()}\n\nKode ini membuka data Anda bila password lupa.\nSimpan di tempat aman dan jangan diberikan kepada siapa pun, termasuk pengembang SMARTS.\n`;

@@ -1,4 +1,5 @@
 // Uji js/kunci.js (kunci data, kode pemulihan, cadangan berpassword) tanpa browser. Jalankan: node tests/kunci.mjs
+import { KATA } from '../js/kata-pulih.js';
 import * as K from '../js/kunci.js';
 
 let gagal = 0;
@@ -14,13 +15,32 @@ await uji('password membuka kunci yang sama, password lain ditolak', async () =>
   pastikan((await K.bukaDenganSandi(dok, SANDI))?.mentah === k.mentah, 'password benar tidak membuka');
   pastikan(await K.bukaDenganSandi(dok, SANDI + 'x') === null, 'password salah membuka');
 });
-await uji('kode pemulihan: huruf kecil, spasi, dan tanpa tanda hubung diterima; satu huruf salah ditolak', async () => {
-  pastikan(/^([A-HJ-NP-Z2-9]{4}-){5}[A-HJ-NP-Z2-9]{4}$/.test(kode), `bentuk kode: ${kode}`);
-  for (const t of [kode, kode.toLowerCase(), kode.replaceAll('-', ' '), kode.replaceAll('-', '')]) pastikan(K.sepertiKode(t) && (await K.bukaDenganKode(dok, t))?.mentah === k.mentah, `ditolak: ${t}`);
-  const salah = (kode[0] === 'A' ? 'B' : 'A') + kode.slice(1);
-  pastikan(await K.bukaDenganKode(dok, salah) === null, 'kode salah membuka');
-  pastikan(!K.sepertiKode(SANDI), 'password dikira kode');
+await uji('kode pemulihan: 8 kata; huruf besar, spasi ganda, dan tanda hubung diterima; salah kata atau urutan ditolak', async () => {
+  const kata = kode.split(' ');
+  pastikan(kata.length === 8 && kata.every((x) => KATA.includes(x)), `bentuk kode: ${kode}`);
+  pastikan(dok.r.i === K.PUTARAN_SANDI, `putaran kode: ${dok.r.i}`);
+  for (const t of [kode, kode.toUpperCase(), ` ${kata.join('  ')}\n`, kata.join('-'), kata.join(', ')]) pastikan(K.sepertiKode(t) && (await K.bukaDenganKode(dok, t))?.mentah === k.mentah, `ditolak: ${t}`);
+  const lain = KATA.find((x) => x !== kata[0]);
+  pastikan(await K.bukaDenganKode(dok, [lain, ...kata.slice(1)].join(' ')) === null, 'kata salah membuka');
+  const beda = kata.findIndex((x) => x !== kata[0]);
+  const tukar = [...kata]; [tukar[0], tukar[beda]] = [tukar[beda], tukar[0]];
+  pastikan(await K.bukaDenganKode(dok, tukar.join(' ')) === null, 'urutan tertukar membuka');
+  pastikan(!K.sepertiKode(SANDI) && !K.sepertiKode(kata.slice(1).join(' ')), 'bukan kode dikira kode');
   pastikan(new Set(Array.from({ length: 200 }, K.kodeBaru)).size === 200, 'kode berulang');
+});
+await uji('kode pemulihan lama (24 huruf, 10.000 putaran) tetap membuka kunci', async () => {
+  const lama = 'K7QM-2XRD-9PLA-VN4C-TB6W-HE3Y';
+  const d = { ...dok, r: await K.bungkus(k, lama.replaceAll('-', ''), 10000) }; // seperti yang dibuat v4.13.0–v4.17.6
+  for (const t of [lama, lama.toLowerCase(), lama.replaceAll('-', ' '), lama.replaceAll('-', '')]) pastikan(K.sepertiKode(t) && (await K.bukaDenganKode(d, t))?.mentah === k.mentah, `ditolak: ${t}`);
+  pastikan(await K.bukaDenganKode(d, 'A' + lama.slice(1)) === null, 'kode salah membuka');
+});
+await uji('daftar kata: tepat 2.048, tidak ganda, 4-8 huruf kecil; saran dan tanda salah eja benar', async () => {
+  pastikan(KATA.length === 2048 && new Set(KATA).size === 2048, `jumlah kata: ${KATA.length}`);
+  pastikan(KATA.every((x) => /^[a-z]{4,8}$/.test(x)), `bentuk kata: ${KATA.filter((x) => !/^[a-z]{4,8}$/.test(x))}`);
+  const s = K.bantuKode('kapal mel');
+  pastikan(s.saran.includes('melati') && s.saran.length <= 4 && !s.asing.length, `saran: ${JSON.stringify(s)}`);
+  pastikan(K.bantuKode('kapal melatu ').asing.join() === 'melatu', 'salah eja tidak ditandai');
+  for (const t of ['', 'Sandi#Uji2026', 'rahasiaku sekali ', 'K7QM-2XRD']) pastikan(!K.bantuKode(t).asing.length, `password atau kode lama ditandai: ${t}`);
 });
 await uji('selama ganti password, password lama dan baru sama-sama membuka', async () => {
   const dua = { ...dok, p: [...dok.p, await K.bungkus(k, 'Baru#Uji2027')] };

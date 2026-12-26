@@ -111,7 +111,7 @@ async function simpanKode(pg) {
   await pg.locator('.kode-pulih').waitFor();
   pastikan(await pg.locator('#kpLanjut').isDisabled(), 'bisa lanjut sebelum kode disimpan');
   const [unduh] = await Promise.all([pg.waitForEvent('download'), pg.locator('[data-kode=file]').click()]);
-  const kodeFile = (await readFile(await unduh.path(), 'utf8')).match(/Kode : (\S+)/)[1];
+  const kodeFile = (await readFile(await unduh.path(), 'utf8')).match(/Kode : (.+)/)[1];
   pastikan(kodeFile === await pg.locator('.kode-pulih').getAttribute('aria-label'), 'kode di file berbeda dengan di layar');
   await pg.locator('#kpLanjut').click();
   return kodeFile;
@@ -468,10 +468,15 @@ await uji('kunci data: password lupa, HP baru dibuka dengan kode pemulihan; HP l
   await keluarkan(); // seperti cekKodeReset di functions
   await c.locator('#aEmail').waitFor();
   await masuk(d, KUNCI, BARU);
-  await d.locator('#kcKode').fill('AAAA-AAAA-AAAA-AAAA-AAAA-AAAA');
+  await d.locator('#kcKode').fill('kapal kapal kapal kapal kapal kapal kapal kapal');
   await d.locator('#kcBuka').click();
   await d.getByText('Kode tidak cocok').waitFor();
-  await d.locator('#kcKode').fill(kodeK.toLowerCase().replaceAll('-', ' '));
+  await d.locator('#kcKode').fill('kapal mel');
+  await d.locator('[data-kata=melati]').click();
+  pastikan(await d.locator('#kcKode').inputValue() === 'kapal melati ', `saran kata: ${await d.locator('#kcKode').inputValue()}`);
+  await d.locator('#kcKode').fill('kapal melatu ');
+  pastikan((await d.locator('#kcAsing').innerText()).includes('melatu'), 'salah eja tidak ditandai');
+  await d.locator('#kcKode').fill(` ${kodeK.toUpperCase().replaceAll(' ', '  ')} `);
   await d.locator('#kcBuka').click();
   await d.locator('#f-density').waitFor();
   pastikan(await nama(d) === 'PT Terkunci Uji', `isi HP baru: ${await nama(d)}`);

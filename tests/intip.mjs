@@ -99,7 +99,7 @@ try {
       const nama = [menu, ...langkah, lebar, tema, bahasa].join(' · ');
       try {
         if (menu === 'setuju') await pg.evaluate(() => { localStorage.setItem('setujuAkun', JSON.stringify({ uid: '', v: '2026-01-01', t: 1 })); return window.__app.lanjutApp(); });
-        else if (menu === 'kode') await pg.evaluate(async () => (await import('/js/fitur-kunci.js')).renderKodeAwal(() => {}, 'K7QM-2XRD-9PLA-VN4C-TB6W-HE3Y'));
+        else if (menu === 'kode') await pg.evaluate(async () => (await import('/js/fitur-kunci.js')).renderKodeAwal(() => {}, 'kapal melati jendela sungai kurcaci rembulan pelatih kebaya'));
         else if (menu === 'kunci') await pg.evaluate(async () => { (await import('/js/sync.js')).ingatSandi('x'); (await import('/js/fitur-kunci.js')).renderKunci('terkunci', () => {}); });
         else if (menu === 'kuncilama') await pg.evaluate(async () => (await import('/js/fitur-kunci.js')).formKunciLama({ potret: true }));
         else if (menu === 'coba') await pg.evaluate(async () => { window.__app.S.bisaCoba = true; await (await import('/js/fitur-coba.js')).mulaiCoba(); localStorage.removeItem('modeCoba'); }); // tandanya dilepas supaya isian contoh untuk layar berikutnya tidak dibuang

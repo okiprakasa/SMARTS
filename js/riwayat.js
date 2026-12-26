@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.18.0', tgl: '2026-12-26', poin: [
+    "Kode pemulihan akun Pegawai yang baru dibuat sekarang berupa 8 kata Indonesia, sehingga lebih mudah dicatat dan diketik ulang.",
+    "Saat kode diketik, muncul saran kata, dan kata yang salah eja langsung ditandai.",
+    "Kode pemulihan lama tetap berlaku. Untuk menggantinya dengan 8 kata, buka Setelan › Akun › Kode pemulihan.",
+  ] },
   { v: '4.17.6', tgl: '2026-12-26', poin: [
     "Halaman Masuk dan Coba SMARTS: tulisan di bagian bawah lebih singkat dan rapi. Ketentuan, Privasi, dan Disclaimer ada dalam satu baris.",
     "Kartu Rincian Perhitungan dan Rincian Pembulatan sekarang bisa dibuka dengan mengetuk panahnya, dan ruang kosong di bawah judulnya dihilangkan.",

@@ -7,11 +7,13 @@
 //                            (E2 bila dimampatkan), sehingga isi yang dipindah ke rekaman lain atau diputar mundur di server ditolak.
 // Berkas ini tidak menyentuh layar, server, atau penyimpanan; dipakai sync.js dan fitur-kunci.js, diuji tests/kunci.mjs.
 
+import { KATA } from './kata-pulih.js';
+
 export const PUTARAN_SANDI = 600000;
-const PUTARAN_KODE = 10000; // kode pemulihan acak 120 bit: tidak bisa ditebak, jadi tidak perlu diperlambat
 const MAKS_PUTARAN = 5000000; // isi dari server/berkas: jangan sampai membuat perangkat macet
-const HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 huruf tanpa I, O, 0, 1
-export const PANJANG_KODE = 24;
+export const JUMLAH_KATA = 8; // 88 bit, dan membukanya diperlambat seperti password
+const HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // kode lama (sebelum v4.18.0): 24 dari 32 huruf tanpa I, O, 0, 1
+const PANJANG_KODE = 24;
 
 const acak = (n) => crypto.getRandomValues(new Uint8Array(n));
 const utf8 = (s) => new TextEncoder().encode(s);
@@ -51,7 +53,7 @@ export async function bungkus(k, sandi, putaran = PUTARAN_SANDI) {
   const g = acak(16);
   return { g: keB64(g), i: putaran, c: await kunciKan(await dariSandi(sandi, g, putaran), dariB64(k.mentah), AAD_BUNGKUS(k.id)) };
 }
-export const bungkusKode = (k, kode) => bungkus(k, rapikanKode(kode), PUTARAN_KODE);
+export const bungkusKode = (k, kode) => bungkus(k, rapikanKode(kode));
 /** Buka bungkus. Resolve kunci siap pakai, atau null bila password/kodenya salah. */
 export async function bukaBungkus(id, b, sandi) {
   if (!b) return null;
@@ -67,11 +69,25 @@ export async function bukaDenganSandi(dok, sandi) {
 export const bukaDenganKode = (dok, kode) => bukaBungkus(dok.id, dok.r, rapikanKode(kode));
 
 // ------------------------------------------------------------------ kode pemulihan
-/** 24 huruf/angka acak, ditulis per 4: "K7QM-2XRD-…". */
-export const kodeBaru = () => [...acak(PANJANG_KODE)].map((x, i) => (i && i % 4 === 0 ? '-' : '') + HURUF[x % 32]).join('');
-/** Tanda hubung, spasi, dan huruf kecil tidak berpengaruh. */
-export const rapikanKode = (t) => String(t).toUpperCase().replace(/[^A-Z0-9]/g, '');
-export const sepertiKode = (t) => { const r = rapikanKode(t); return r.length === PANJANG_KODE && [...r].every((h) => HURUF.includes(h)); };
+const ADA = new Set(KATA);
+/** 8 kata Indonesia acak: "kapal melati sungai …". Sisa bagi 2.048 dari 16 bit acak merata, jadi semua kata berpeluang sama. */
+export const kodeBaru = () => [...crypto.getRandomValues(new Uint16Array(JUMLAH_KATA))].map((x) => KATA[x % KATA.length]).join(' ');
+const pecahKata = (t) => String(t).toLowerCase().split(/[^a-z]+/).filter(Boolean);
+const kodeKata = (t) => { const k = pecahKata(t); return k.length === JUMLAH_KATA && k.every((x) => ADA.has(x)) ? k.join(' ') : ''; };
+/** Huruf besar, spasi, dan tanda baca tidak berpengaruh. Kode lama "K7QM-2XRD-…" tetap berlaku. */
+export const rapikanKode = (t) => kodeKata(t) || String(t).toUpperCase().replace(/[^A-Z0-9]/g, '');
+export const sepertiKode = (t) => { if (kodeKata(t)) return true; const r = rapikanKode(t); return r.length === PANJANG_KODE && [...r].every((h) => HURUF.includes(h)); };
+/**
+ * Bantuan saat kode diketik: { saran: kata yang cocok dengan awalan kata terakhir, asing: kata selesai yang tidak ada di daftar }.
+ * Kolomnya juga menerima password lama, jadi kata asing baru ditandai bila sudah ada kata lain yang dikenal.
+ */
+export function bantuKode(t) {
+  if (/[^A-Za-z\s,.-]/.test(t)) return { saran: [], asing: [] };
+  const kata = pecahKata(t);
+  const akhir = /[a-z]$/i.test(t) ? kata.pop() : '';
+  const asing = kata.some((x) => ADA.has(x)) ? kata.filter((x) => !ADA.has(x)) : [];
+  return { saran: akhir.length > 1 && !ADA.has(akhir) ? KATA.filter((x) => x.startsWith(akhir)).slice(0, 4) : [], asing };
+}
 
 // ------------------------------------------------------------------ isi rekaman
 export const terkunci = (j) => typeof j === 'string' && /^E[12]\./.test(j);

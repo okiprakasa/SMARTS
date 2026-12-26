@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.8.0': [
+    "Install App on Android: a sheet with a progress bar stays open until the app is really installed. If the browser does not report back, you are told how to check.",
+    "Install App in Brave, Firefox, and similar browsers: it now explains from the start that Chrome works better, with a button to open it in Chrome.",
+    "Draft Survey and Sounding: a View Finished Sample Reports button below the results, also for Public accounts.",
+    "Help in the Calculator: a Workflow up to the report option. In Draft Survey, the opening hint now matches your account type.",
+  ],
   '5.7.2': [
     "On laptops, the scroll bar beside the Sounding and Draft Survey results column no longer appears when everything already fits on the screen.",
   ],

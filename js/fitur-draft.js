@@ -10,7 +10,7 @@ import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, balikLcf, hasil
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
 import { KET_JARAK, aturLcf, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgJarakSarat, svgKapal3d, svgLcf } from './ilustrasi-draft.js';
 import {
-  $, $$, I, kelasTampilan, tampilkanGambar, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturTampilan, bilahMode, bukaBantu, bukaButuhBantuan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, ingatBantu, kantorProfil, laptop, main, muatDraft, opt, profil,
+  $, $$, I, kelasTampilan, tampilkanGambar, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturTampilan, bilahMode, bukaBantu, bukaButuhBantuan, bukaContohLaporan, bukaPanduan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, htmlTombolContoh, ingatBantu, kantorProfil, laptop, main, muatDraft, opt, profil,
   renderInstallBanner, renderPengingat, saveSettings, segZona, sekali, setTopbar, sheet, tempatHasil, toast, tzDefault, umum,
 } from './app.js';
 
@@ -136,7 +136,7 @@ export function renderDraft() {
     <div id="installSlot"></div><div id="ingatSlot"></div>
     ${htmlAlat([!(D.contoh || lama) && ['dsContoh', I.flask, 'Contoh', 'Coba Data Contoh'], ['dsPeriksa', I.check, 'Periksa', 'Daftar Periksa'], ['dsLipat', I.lipat, 'Lipat'], ['dsBantu', I.help, 'Bantuan'], ['dsKosong', I.reset, 'Kosongkan', 'Kosongkan form']])}
     <div class="kalk ds"><div class="kalk-isi">
-    <p class="petunjuk ds-mulai">Isi untuk <b>satu kali baca</b> dulu, misalnya sebelum muat. Sesudah muat, isi lagi sebagai survei kedua. Laporannya dibuat dari dua survei itu.</p>
+    <div class="petunjuk ds-mulai"><p>${umum() ? 'Isi Langkah 1 sampai 4, hasilnya langsung tampil. Menyimpan dan membuat laporan perlu akun Pegawai.' : 'Isi untuk <b>satu kali baca</b> dulu, misalnya sebelum muat. Sesudah muat, isi lagi sebagai survei kedua. Laporannya dibuat dari dua survei itu.'}</p><button type="button" class="link-btn" id="dsAlur">Lihat alur sampai laporan</button></div>
     ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
       <h3>Letak angka draft</h3><p class="small muted petunjuk">Angka draft di haluan dan buritan hampir selalu dicat bergeser dari titik ukurnya (FP dan AP). Isi jaraknya, lalu pilih letaknya. Tanda plus atau minus dibuat otomatis.</p>
       <figure class="il"><div id="dsGambarJarak"></div>${KET_JARAK}</figure>
@@ -165,6 +165,7 @@ export function renderDraft() {
       <button type="button" class="btn sm ghost hidden" id="dsDasar">${I.table} <span>Dasar perhitungan</span></button></div>
     <div class="card k-alat"><div class="card-title kepala-lipat"><h2><i class="ik">${I.table}</i><button type="button" id="dsBulat" aria-expanded="${bulatBuka}">Rincian Pembulatan</button></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div id="dsBulatWrap" class="${bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="dsRincianBulat"></div></div></div>
+    ${htmlTombolContoh()}
     ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}
     </div></div>`;
   main().classList.add('with-result');
@@ -220,6 +221,8 @@ function pasang(lama) {
   pasangSimAir();
   gambarJarak();
   $$('details[data-bantu]', main()).forEach((b) => { b.ontoggle = () => ingatBantu(b.id, b.open); });
+  $('#btnContohJadi').onclick = () => bukaContohLaporan('draft');
+  $('#dsAlur').onclick = () => bukaPanduan('alur-draft');
   $('#dsBulat').onclick = () => aturBulat(!bulatBuka);
   $('#dsMain').onclick = tunjuk;
   const dasar = (x = {}) => bukaDasar({ ...x, k: angka(D.awal), kapal: angka(D.kapal), r: hasilSurvei(D), tabel: tabelKapal(), bukuAp: byId(S.kapal, D.kapalId)?.lcfAsal === 'ap', lcfAp: dariAp() ? parseNum(D.lcfAp) : NaN });

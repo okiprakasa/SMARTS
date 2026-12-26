@@ -1,7 +1,7 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Lembar kecil: Daftar Periksa, bantuan Kalkulator, rincian data yang belum sinkron, dan petunjuk pasang aplikasi.
 import { PERIKSA, PERIKSA_DRAFT } from './bantuan.js';
 import { esc, tglPanjang } from './util.js';
-import { $, $$, I, KUNCI_PERIKSA, KET_TAMPILAN, PILIHAN_TAMPILAN, S, adaDialogPasang, aktifkanNotif, aturTampilan, bukaPanduan, dataTertunda, fitur, htmlLangkahPasang, isInApp, laptop, mintaPasang, pasangHandlerInstall, sheet, sinkronkanSekarang, tampilanKalk, umum } from './app.js';
+import { browserLain, tautanChrome, $, $$, I, KUNCI_PERIKSA, KET_TAMPILAN, PILIHAN_TAMPILAN, S, adaDialogPasang, aktifkanNotif, aturTampilan, bukaPanduan, dataTertunda, fitur, htmlLangkahPasang, isInApp, laptop, mintaPasang, pasangHandlerInstall, sheet, sinkronkanSekarang, tampilanKalk, umum } from './app.js';
 
 /** jenis: 'draft' untuk draft survey, selain itu sounding. Centangnya disimpan terpisah. */
 export function bukaPeriksa(jenis) {
@@ -35,6 +35,7 @@ export function bukaButuhBantuan(jenis) {
   const pilihan = [
     ['keliru', I.warn, 'Kesalahan yang sering terjadi', ds ? 'Hal kecil yang membuat berat muatan salah' : 'Hal kecil yang membuat hasil salah atau membahayakan petugas'],
     ['panduan', I.book, 'Baca Panduan', ds ? 'Apa itu draft survey, urutan kerja, dan rumusnya' : 'Dasar sounding, rumus, dan cara memakai aplikasi'],
+    ['alur', I.peta, 'Alur kerja sampai laporan', 'Urutan dari mengukur sampai laporan jadi'],
   ].filter(Boolean);
   sheet({
     title: 'Butuh bantuan?',
@@ -46,7 +47,7 @@ export function bukaButuhBantuan(jenis) {
         const k = e.target.closest('[data-b]')?.dataset.b;
         if (!k) return;
         close();
-        bukaPanduan(k === 'keliru' ? (ds ? 'dskeliru' : 'keliru') : ds ? 'dsapa' : undefined);
+        bukaPanduan(k === 'alur' ? (ds ? 'alur-draft' : 'alur-sounding') : k === 'keliru' ? (ds ? 'dskeliru' : 'keliru') : ds ? 'dsapa' : undefined);
       };
     },
   });
@@ -126,4 +127,64 @@ export function bukaPetunjukPasang(terpasang = false) {
       siap();
     },
   });
+}
+
+const hero = (judul, ket) => `<div class="lk-hero"><img src="icons/logo.svg" alt=""><div><b>${judul}</b><span>${ket}</span></div></div>`;
+const salinTautan = '<button type="button" class="btn ghost block" style="margin-top:12px" data-inst="salin">Salin alamat</button>';
+
+/** Android di luar Chrome: dijelaskan sebelum memasang. Pengguna tetap boleh memasang dari browser yang dipakainya. */
+export function bukaBukanChrome(sesudah = () => {}) {
+  const nama = browserLain === 'browser ini' ? '' : browserLain;
+  sheet({
+    title: 'Pasang Aplikasi',
+    body: `${hero('Lebih baik lewat Chrome', nama ? `Anda sedang memakai ${nama}.` : 'Anda sedang memakai browser selain Chrome.')}
+      <p style="margin:0 0 8px">Di browser selain Chrome, pemasangan bisa gagal atau selesai tanpa kabar.</p>
+      <ol class="lk-pasang"><li><span class="lk-no">1</span><div>Ketuk <b>Buka di Chrome</b>.</div></li><li><span class="lk-no">2</span><div>Di Chrome, ketuk <b>Pasang</b>.</div></li></ol>
+      <p class="small muted" style="margin:8px 0 0">Chrome tidak terbuka? Salin alamatnya, lalu tempel di Chrome.</p>${salinTautan}`,
+    foot: `<button type="button" class="btn ghost" data-inst="buka" data-sini>Pasang di Sini</button><a class="btn" href="${esc(tautanChrome())}">Buka di Chrome</a>`,
+    onMount: (el, close) => {
+      pasangHandlerInstall(el, () => { close(); sesudah(); });
+    },
+  });
+}
+
+/**
+ * Kemajuan pemasangan di Android. Browser tidak memberi tahu persentasenya, jadi bilahnya melambat mendekati ujung dan baru
+ * penuh setelah aplikasinya benar-benar ditemukan (`selesai`). `periksaSendiri`: browser tidak kunjung mengabari.
+ */
+export function bukaKemajuanPasang() {
+  const { el, close } = sheet({
+    title: 'Memasang Aplikasi',
+    body: `<div class="ps" data-ps="jalan"><div class="ps-logo"><img src="icons/logo.svg" alt=""><i aria-hidden="true">${I.centang}</i></div>
+      <div role="status"><h3 id="psJudul">SMARTS sedang dipasang</h3><p id="psKet">Biasanya kurang dari satu menit. Jangan tutup browser dulu.</p></div>
+      <div class="ps-bilah" role="progressbar" aria-label="Memasang Aplikasi"><i></i></div>
+      <ol class="ps-tahap"><li>Disetujui</li><li>Dipasang</li><li>Selesai</li></ol>
+      <div id="psLanjut"></div></div>`,
+    foot: '<button type="button" class="btn ghost block" id="psTutup" data-close>Sembunyikan</button>',
+    // ketukan di luar lembar tidak menutupnya, supaya kabarnya tidak hilang tanpa sengaja
+    onMount: (x) => x.addEventListener('click', (e) => { if (e.target === x) e.stopImmediatePropagation(); }, true),
+  });
+  const ubah = (keadaan, judul, ket) => {
+    $('.ps', el).dataset.ps = keadaan;
+    $('#psJudul', el).textContent = judul;
+    $('#psKet', el).textContent = ket;
+    $('#psLanjut', el).innerHTML = '';
+  };
+  return {
+    close,
+    terbuka: () => el.isConnected,
+    selesai() {
+      ubah('selesai', 'SMARTS sudah terpasang', 'Buka dari ikon SMARTS di layar utama atau daftar aplikasi.');
+      $('.sheet-head h2', el).textContent = 'Pemasangan Selesai';
+      const b = $('#psTutup', el);
+      b.textContent = 'Mengerti';
+      b.classList.remove('ghost');
+    },
+    periksaSendiri() {
+      ubah('periksa', 'Periksa layar utama Anda', 'Browser ini belum mengabari hasilnya. Bila ikon SMARTS sudah ada, pemasangan selesai.');
+      $('.sheet-head h2', el).textContent = 'Periksa Pemasangan';
+      $('#psTutup', el).textContent = 'Tutup';
+      $('#psLanjut', el).innerHTML = `<p class="small muted">${browserLain ? 'Ikonnya tidak ada? Pasang lewat Chrome.' : 'Ikonnya tidak ada? Tunggu sebentar, lalu coba pasang lagi dari Setelan › Aplikasi.'}</p>${browserLain ? `<a class="btn secondary block" href="${esc(tautanChrome())}">Buka di Chrome</a>` : ''}`;
+    },
+  };
 }

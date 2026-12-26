@@ -23,7 +23,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.7.2';
+export const APP_VERSION = '5.8.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -78,6 +78,8 @@ export function renderPanduan(...a) { return fitur('panduan').then((m) => { if (
 export function bukaPanduan(...a) { return fitur('panduan').then((m) => m.bukaPanduan(...a)); }
 export function renderSetelan(...a) { return fitur('setelan').then((m) => { if (S.tab === 'setelan') m.renderSetelan(...a); }); }
 export function bukaMasukan(...a) { return fitur('info').then((m) => m.bukaMasukan(...a)); }
+/** Di bawah rincian kedua kalkulator: laporan jadinya seperti apa, sebelum ada yang diisi. */
+export const htmlTombolContoh = () => `<button type="button" class="btn sm ghost contoh-jadi" id="btnContohJadi">${I.doc} Lihat Contoh Laporan Jadi</button>`;
 export function bukaContohLaporan(...a) { return fitur('contoh').then((m) => m.bukaContohLaporan(...a)); }
 export function bukaEkspor(...a) { return fitur('ekspor').then((m) => m.bukaEkspor(...a)); }
 export const bukaSimpanSounding = bukaDari('simpan', 'bukaSimpanSounding');
@@ -1018,6 +1020,7 @@ export function renderHitung() {
       <div id="bulatWrap" class="${S.bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="rincianBulat"></div>
         <p class="tiny muted" style="margin:10px 2px 0"${ke('Pembulatan')}>Pilihan pembulatan diubah di <b>Setelan › Aplikasi › Pembulatan</b>. Contoh tiap pilihan juga ada di sana.</p></div>
     </div>
+    ${htmlTombolContoh()}
     ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}
     </div></div>`;
 
@@ -1159,6 +1162,7 @@ export function renderHitung() {
   $('#koefLipat').addEventListener('toggle', (e) => { if (e.target.open !== bukaIkut('koef')) S.bukaManual.koef = e.target.open; });
   // Rincian Pembulatan: tertutup sampai dibuka sendiri
   $('#btnLaporKeliru').onclick = () => bukaMasukan('bug');
+  $('#btnContohJadi').onclick = () => bukaContohLaporan();
   $('#btnBulat').onclick = () => aturBulat(!S.bulatBuka);
   $('#btnSimpan').onclick = bukaSimpanSounding;
   $('#rMain').onclick = () => { const k = kolomBerikut()?.k || tandaBaris(S.calc, lastCalc?.tabel)[0]?.k; if (k) keKolom(k); };
@@ -2719,6 +2723,25 @@ const ikonTambah = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect
 const ikonTitik = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>';
 const lk = (ic) => `<span class="lk-ic">${ic}</span>`;
 
+/**
+ * Browser Android yang belum tentu bisa memasang atau mengabari hasilnya: namanya, atau '' bila tidak perlu dialihkan.
+ * Chrome, Edge, dan Samsung Internet punya dialog pemasangan dan getInstalledRelatedApps sendiri, jadi dilewati.
+ */
+export const browserLain = (() => {
+  if (!isAndroid || isInApp) return '';
+  const merek = (navigator.userAgentData?.brands || []).map((b) => b.brand).join('|');
+  if (/SamsungBrowser|EdgA?\//i.test(UA)) return '';
+  if (navigator.brave || /Brave/i.test(merek)) return 'Brave';
+  for (const [pola, nama] of [[/OPR\/|OPT\//i, 'Opera'], [/Firefox|FxiOS/i, 'Firefox'], [/DuckDuckGo/i, 'DuckDuckGo'], [/Vivaldi/i, 'Vivaldi'], [/UCBrowser/i, 'UC Browser'], [/MiuiBrowser/i, 'Mi Browser']]) if (pola.test(UA)) return nama;
+  if (merek && !/Google Chrome/i.test(merek) && !/HeadlessChrome/i.test(merek)) return 'browser ini';
+  return '';
+})();
+/** Tautan yang membuka halaman ini di Chrome Android. Bila Chrome tidak ada, browser yang sekarang tetap di halaman ini. */
+export function tautanChrome() {
+  const u = new URL(location.pathname, location.origin);
+  return `intent://${u.host}${u.pathname}#Intent;scheme=${u.protocol.slice(0, -1)};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.href)};end`;
+}
+
 /** Bisa ditawarkan pemasangan di perangkat ini? */
 export const bisaPasang = () => !isStandalone() && !S.memasang && !!(S.installEvt || isIOS || isAndroid || isInApp);
 
@@ -2740,7 +2763,7 @@ export function htmlLangkahPasang() {
     ];
   } else if (isAndroid) {
     langkah = [
-      `Ketuk menu ${lk(ikonTitik)} di kanan atas Chrome.`,
+      browserLain ? `Buka menu browser ini, biasanya ${lk(ikonTitik)} atau <b>☰</b>.` : `Ketuk menu ${lk(ikonTitik)} ${/SamsungBrowser|EdgA?\//i.test(UA) ? 'browser ini' : 'di kanan atas Chrome'}.`,
       `Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.`,
       `Ketuk <b>Instal</b>.`,
     ];
@@ -2757,7 +2780,7 @@ export function htmlLangkahPasang() {
 function htmlChipPasang(denganTutup) {
   return `<div class="inst-chip-wrap"><button class="inst-chip" data-inst="buka">
       <img class="inst-chip-logo" src="icons/logo.svg" alt="">
-      <span class="inst-chip-tx"><b>Pasang di layar utama</b><small>Bisa dipakai tanpa internet</small></span>
+      <span class="inst-chip-tx"><b>Pasang di layar utama</b><small>${browserLain ? 'Paling lancar lewat Chrome' : 'Bisa dipakai tanpa internet'}</small></span>
       <span class="inst-chip-cta">${adaDialogPasang() ? 'Pasang' : 'Caranya'}</span>
     </button>${denganTutup ? `<button class="inst-chip-x" data-inst="tutup" aria-label="Sembunyikan">${I.x}</button>` : ''}</div>`;
 }
@@ -2800,10 +2823,18 @@ async function pantauPemasangan(selesai = false) {
   if (mulai) renderInstallBanner();
   if (!isAndroid) { if (selesai) toast('Aplikasi terpasang di layar utama', 'ok'); return; }
   if (!mulai) return;
-  toast('Aplikasi sedang dipasang. Tunggu sampai ikon SMARTS muncul di layar utama.');
-  for (let n = 0; n < 45; n++) {
+  const lembar = await fitur('periksa').then((m) => m.bukaKemajuanPasang()).catch(() => null);
+  const kabari = (hasil) => {
+    if (lembar?.terbuka()) lembar[hasil]();
+    else if (hasil === 'selesai') toast('Aplikasi terpasang di layar utama', 'ok');
+  };
+  if (!lembar) toast('Aplikasi sedang dipasang. Tunggu sampai ikon SMARTS muncul di layar utama.');
+  // browser yang tidak pernah mengabari: jangan dibiarkan menunggu tanpa ujung; pemeriksaannya tetap berjalan
+  const sabar = navigator.getInstalledRelatedApps && !browserLain ? 30 : 10;
+  for (let n = 1; n <= 45; n++) {
     await new Promise((r) => setTimeout(r, 2000));
-    if (await sudahTerpasang()) { toast('Aplikasi terpasang di layar utama', 'ok'); return; }
+    if (await sudahTerpasang()) { kabari('selesai'); return; }
+    if (n === sabar) kabari('periksaSendiri');
   }
 }
 /** Buka dialog pemasangan bawaan browser. false = dialognya tidak bisa dibuka. */
@@ -2826,6 +2857,7 @@ export function pasangHandlerInstall(root, sesudah) {
       const a = b.dataset.inst;
       if (a === 'buka') {
         if (b.getAttribute('aria-busy') === 'true') return;
+        if (browserLain && !('sini' in b.dataset)) { (await fitur('periksa')).bukaBukanChrome(sesudah); return; }
         b.setAttribute('aria-busy', 'true');
         const info = setTimeout(() => toast('Menyiapkan pemasangan…'), 400);
         const terpasang = !S.installEvt && await Promise.race([sudahTerpasang(), new Promise((r) => setTimeout(r, 1000, false))]);

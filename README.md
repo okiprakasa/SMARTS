@@ -149,6 +149,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 
 | Yang ingin diubah | Letaknya |
 |---|---|
+| Pasang aplikasi (ajakan, langkah per perangkat, browser selain Chrome, lembar kemajuan sampai selesai) | app.js `htmlChipPasang`, `htmlLangkahPasang`, `browserLain`, `tautanChrome`, `pantauPemasangan`; lembarnya fitur-periksa.js `bukaPetunjukPasang`, `bukaBukanChrome`, `bukaKemajuanPasang`; gaya `.ps` di css/data.css |
 | Bahasa dan tema awal akun baru (Indonesia, terang; sekali per akun di tiap perangkat) | app.js `pasangBawaan`, dipanggil `masukAkun` |
 | Kalkulator | app.js `renderHitung`, `updateCalc`; lembar simpan di fitur-simpan.js `bukaSimpanSounding`, `simpanSounding`; rumus di calc.js |
 | Tangki kapal (ballast, bahan bakar, muatan) | `input.objek === 'kapal'` + `koreksiTrim`; app.js `htmlDataTangki`, `tulisBacaan`; calc.js; reports.js; tautan.js (unsur ke-15 QR). Tidak ikut Laporan BA: dilewati fitur-ba.js `opsiSounding`, fitur-master.js `barisSoundingTangki`, bantuan.js `cariPasangan` |
@@ -168,7 +169,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Data kapal dan tabel hidrostatiknya | Data Master `kapal` (tersimpan di setelan, sync.js `KUNCI_SETELAN_SINKRON`); fitur-master.js; draft.js `bacaTabelKapal`, `interpolasiTabel`, peringatan displacement tidak cocok dengan TPC `tidakCocokTpc` |
 | Bagian menu Laporan (Sounding, Draft Survey, Data Master) | app.js `BAGIAN`, `renderSubData`; dua baris: `#segData`, `#segSub` |
 | Gaya (CSS) | css/app.css dimuat di awal; css/data.css (lembar dan layar fitur-*.js), css/panduan.css, dan css/lihat.css (Cek Kode) dimuat saat dibutuhkan lewat app.js `gaya`, `GAYA`. Kelas yang juga dipakai layar awal taruh di app.css |
-| Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh`, `pasangContoh` (daftar kosong), `bukaContohLaporan` (Panduan); PDF bertanda lewat opsi `contoh` di reports.js |
+| Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh`, `pasangContoh` (daftar kosong), `bukaContohLaporan` (Panduan, dan tombol di bawah hasil kedua kalkulator: app.js `htmlTombolContoh`); PDF bertanda lewat opsi `contoh` di reports.js |
 | Menu bawah HP: ikon dan nama menu | index.html `#tabbar`; gaya `.tabbar` dan `.nav-teks` di css/app.css; huruf nama menu font/jakarta-600.woff2 (hanya huruf Latin, lisensi font/OFL.txt) |
 | Tombol tambah di Laporan dan Data Master (Sounding Baru, Buat Laporan BA, Tambah …) | app.js `pasangFab`; gaya `.fab` di css/app.css (HP: baris di atas menu bawah, hilang saat digulir ke bawah lewat kelas `turun`) dan css/laptop.css (kanan atas) |
 | Tampilan Kalkulator: lengkap, ringkas (bawaan pengguna baru, HP saja), polos (tanpa petunjuk dan gambar) | app.js `aturTampilan`, `kelasTampilan`; pilihannya di fitur-periksa.js `bukaButuhBantuan` dan Setelan; `S.settings.kalkRingkas`, `kalkPolos` → kelas `main.ringkas`, `main.polos`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`), gambar baru `k3`, agar ikut tersembunyi; tombol `.bantu` yang harus selalu tampil diberi kelas `tetap` |

@@ -165,6 +165,22 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   pastikan(await pg.locator('.kalk-hasil .ajak-pegawai [data-coba=daftar]').count() === 1, 'kartu ajakan daftar tidak tampil di Draft Survey mode coba');
   await foto(pg, 'coba-draft');
   await pg.evaluate(() => window.scrollTo(0, 0));
+  // tanpa akun Pegawai: tidak menjanjikan laporan, tetapi contoh dan alurnya bisa dilihat
+  await pg.locator('#dsContohSelesai').click();
+  pastikan((await pg.locator('.ds-mulai').textContent()).includes('perlu akun Pegawai'), 'petunjuk Draft Survey menjanjikan laporan untuk akun Umum');
+  await pg.locator('#btnContohJadi').click();
+  await pg.waitForFunction(() => { const r = document.querySelector('#coDraft')?.getBoundingClientRect(); return r && r.top < innerHeight; });
+  await foto(pg, 'coba-contoh');
+  await pg.locator('#coDraft [data-contoh=draft]').click();
+  await pg.locator('#sheet-root .sheet-backdrop').nth(1).waitFor();
+  while (await pg.locator('#sheet-root .sheet-backdrop').count()) { await pg.locator('#sheet-root .sheet-backdrop').last().locator('[data-close]').first().click(); }
+  await pg.locator('#dsBantu').click();
+  await pg.locator('#sheet-root [data-b=alur]').click();
+  await terlihat('#pd-alur-draft');
+  await foto(pg, 'coba-alur');
+  await pg.locator('#tabbar [data-tab=draft]').click();
+  await pg.locator('#dsContoh').waitFor();
+  await pg.evaluate(() => window.scrollTo(0, 0));
   await pg.locator('[data-coba=pilihan]').click();
   await pg.locator('[data-coba=simulasi]').click();
   await terlihat('#pd-dssarat [data-sim-air]');
@@ -312,15 +328,48 @@ await uji('Pasang Aplikasi: menunggu izin browser, membuka dialog lagi setelah b
   await lembar(p2).locator('[data-close]').first().click();
   // Android: 'appinstalled' datang sebelum aplikasinya ada di perangkat, kadang dua kali
   await p2.evaluate(() => { window.terpasang = []; window.dispatchEvent(new Event('appinstalled')); window.dispatchEvent(new Event('appinstalled')); });
-  const pesan = (t) => p2.locator('#toast-root .toast', { hasText: t });
-  await pesan('Aplikasi sedang dipasang').waitFor();
+  const potret = async (h, nama) => { if (process.env.SIMPAN_LAYAR) { await h.waitForTimeout(900); await h.screenshot({ path: `${process.env.SIMPAN_LAYAR}/${nama}.png` }); } };
+  await lembar(p2).getByText('SMARTS sedang dipasang').waitFor();
+  pastikan(await p2.locator('#sheet-root .ps').count() === 1, 'lembar kemajuan terbuka lebih dari sekali');
+  await p2.mouse.click(195, 20); // ketukan di luar lembar tidak menutupnya
+  await potret(p2, 'kemajuan');
   await p2.waitForTimeout(2500);
-  pastikan(await pesan('Aplikasi terpasang').count() === 0, 'dikatakan terpasang padahal belum');
+  pastikan(await lembar(p2).getByText('SMARTS sudah terpasang').count() === 0, 'dikatakan terpasang padahal belum');
   await p2.evaluate(() => { window.terpasang = [{ platform: 'webapp' }]; });
-  await pesan('Aplikasi terpasang').waitFor();
-  await p2.waitForTimeout(2500);
-  pastikan(await pesan('Aplikasi terpasang').count() <= 1, 'pesan terpasang muncul lebih dari sekali');
+  await lembar(p2).getByText('SMARTS sudah terpasang').waitFor();
+  await potret(p2, 'selesai');
+  await lembar(p2).getByText('Mengerti').click();
+  pastikan(await p2.locator('#sheet-root .sheet').count() === 0, 'lembar selesai tidak bisa ditutup');
   await hp.close();
+
+  // Brave di Android: dijelaskan sebelum memasang, dan tidak menunggu tanpa ujung bila browsernya tidak mengabari
+  const br = await browser.newContext({ viewport: { width: 360, height: 740 }, locale: 'id-ID', userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' });
+  const p3 = await br.newPage();
+  await p3.addInitScript(() => {
+    navigator.brave = {};
+    window.jumlahDialog = 0;
+    navigator.getInstalledRelatedApps = async () => [];
+    window.addEventListener('beforeinstallprompt', (e) => { if (e.isTrusted) e.stopImmediatePropagation(); });
+    window.kirimIzin = () => {
+      const e = new Event('beforeinstallprompt', { cancelable: true });
+      e.prompt = async () => { window.jumlahDialog++; };
+      e.userChoice = Promise.resolve({ outcome: 'accepted' });
+      window.dispatchEvent(e);
+    };
+  });
+  await p3.goto(DASAR + '/');
+  await p3.evaluate(() => window.kirimIzin());
+  await p3.locator('.login-cek [data-inst=buka]').click();
+  await lembar(p3).getByText('Lebih baik lewat Chrome').waitFor();
+  pastikan((await lembar(p3).getByText('Buka di Chrome', { exact: true }).last().getAttribute('href')).startsWith('intent://'), 'tombol Buka di Chrome tidak menuju Chrome');
+  await potret(p3, 'brave');
+  await lembar(p3).getByText('Pasang di Sini').click();
+  await p3.waitForFunction(() => window.jumlahDialog === 1);
+  await lembar(p3).getByText('SMARTS sedang dipasang').waitFor();
+  await lembar(p3).getByText('Periksa layar utama Anda').waitFor({ timeout: 25000 });
+  pastikan(await p3.locator('#sheet-root .sheet').count() === 1, 'lembar bertumpuk di Brave');
+  await potret(p3, 'periksa');
+  await br.close();
 });
 
 await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki kapal, dan konstanta lama', async () => {

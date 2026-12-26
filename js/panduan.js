@@ -29,8 +29,11 @@ const GRUP = [
 export function bukaBagian(id, gulir = {}) {
   const el = document.getElementById(`pd-${id}`);
   if (!el) return;
-  for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  const induk = [];
+  for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) induk.push(d);
+  induk.forEach((d) => { d.classList.add('langsung'); d.open = true; });
   el.scrollIntoView({ block: 'start', ...gulir });
+  requestAnimationFrame(() => requestAnimationFrame(() => induk.forEach((d) => d.classList.remove('langsung'))));
 }
 
 export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
@@ -431,7 +434,7 @@ const ALUR = [
   },
 ];
 const htmlAlur = () => `<p>SMARTS punya <b>dua alur kerja</b>. Pilih menurut barangnya.</p>
-    ${ALUR.map((a) => `<h4 class="pd-sub">${a.judul}</h4><p class="small muted">${a.ket}</p>
+    ${ALUR.map((a, i) => `<h4 class="pd-sub" id="${i ? 'pd-alur-draft' : 'pd-alur-sounding'}">${a.judul}</h4><p class="small muted">${a.ket}</p>
     <ol class="alur">${a.langkah.map(([g, j, k]) => `<li><svg viewBox="0 0 96 92" aria-hidden="true">${bayang}${GAMBAR[g]}</svg><b>${j}</b><span>${k}</span></li>`).join('')}</ol>
     <div class="alur-rumus"><span>${a.rumus[0]}</span><i>−</i><span>${a.rumus[1]}</span><i>=</i><b>${a.rumus[2]}</b></div>
     <p class="tiny muted" style="margin:10px 2px 0">${a.catatan}</p>`).join('')}

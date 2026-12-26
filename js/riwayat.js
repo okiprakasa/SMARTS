@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.8.0', tgl: '2026-12-27', poin: [
+    "Pasang Aplikasi di Android: selama memasang, tampil lembar dengan bilah kemajuan sampai aplikasinya benar-benar terpasang. Bila browsernya tidak mengabari, Anda diberi tahu cara memeriksanya.",
+    "Pasang Aplikasi di Brave, Firefox, dan sejenisnya: sejak awal dijelaskan bahwa Chrome lebih lancar, dengan tombol untuk membukanya di Chrome.",
+    "Draft Survey dan Sounding: tombol Lihat Contoh Laporan Jadi di bawah hasil hitungan, juga untuk akun Umum.",
+    "Bantuan di Kalkulator: pilihan Alur kerja sampai laporan. Di Draft Survey, petunjuk pembukanya sekarang sesuai jenis akun.",
+  ] },
   { v: '5.7.2', tgl: '2026-12-27', poin: [
     "Di laptop, baris gulir di samping kolom hasil Sounding dan Draft Survey tidak lagi muncul bila isinya sudah muat di layar.",
   ] },

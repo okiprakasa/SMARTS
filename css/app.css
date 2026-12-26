@@ -1606,6 +1606,7 @@ details.help .banding-bulat td { font-size: 14px; }
   :root { interpolate-size: allow-keywords; }
   details::details-content { block-size: 0; overflow-y: clip; opacity: 0;
     transition: block-size .3s cubic-bezier(.2, .8, .2, 1), opacity .24s ease, content-visibility .3s allow-discrete; }
+  details.langsung::details-content { transition: none; } /* dibuka lewat tautan: isinya harus sudah terbentang sebelum digulir */
   details[open]::details-content { block-size: auto; opacity: 1; }
 }
 details > summary { transition: color .15s ease; }

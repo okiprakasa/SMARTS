@@ -1,11 +1,11 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Contoh laporan jadi untuk akun Pegawai.
+// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Contoh laporan jadi (akun Umum hanya melihat).
 // Semua datanya fiktif dan hanya dibuat di memori: tidak masuk database, server, cadangan, ekspor, nomor BA, maupun pilihan sounding.
 // PDF-nya bertanda CONTOH di setiap halaman, dan QR-nya mengarah ke keterangan "Ini dokumen contoh" (lihat.js).
 import { hitung, hasilPasangan, totalHasil } from './calc.js';
 import { dasarTautan } from './alamat.js';
 import { CONTOH } from './bantuan.js';
 import { esc, fmt, kgm, parseNum } from './util.js';
-import { $, I, S, fitur, kantorProfil, lencanaTgl, saveSettings, sheet, snapKantor, tampilkanPdf, toast, ukurSounding, bukaTujuan, ke } from './app.js';
+import { $, I, S, fitur, kantorProfil, lencanaTgl, saveSettings, sheet, snapKantor, tampilkanPdf, toast, ukurSounding, bukaTujuan, ke, umum } from './app.js';
 
 const PETUGAS = { nama: 'Andi Contoh', nip: '000000000000000000', gol: 'III/a', pangkat: 'Penata Muda', jabatan: 'Pemeriksa Bea dan Cukai Ahli Pertama' };
 const PETUGAS2 = { nama: 'Rina Contoh', nip: '000000000000000001', gol: 'II/c', pangkat: 'Pengatur', jabatan: 'Pemeriksa Bea dan Cukai Terampil' };
@@ -140,14 +140,15 @@ export async function bukaContohLaporan(jenis) {
   const survei = contohDraft();
   sheet({
     title: 'Contoh Laporan Jadi',
-    body: `<p class="small muted" style="margin:0 0 12px">Semua data di sini fiktif dan tidak tersimpan. PDF-nya bertanda CONTOH di setiap halaman.</p>
+    body: `<p class="small muted" style="margin:0 0 12px">Semua data di sini fiktif dan tidak tersimpan. PDF-nya bertanda CONTOH di setiap halaman.</p>${umum() ? '<p class="small muted" style="margin:0 0 12px">Membuat laporan perlu akun Pegawai.</p>' : ''}
       <div class="contoh-lompat"><button type="button" class="chip" data-ke="coHitung">${I.tank} Laporan Hitung (${d.sounding.length})</button><button type="button" class="chip" data-ke="coBa">${I.doc} Laporan BA (${d.laporan.length})</button><button type="button" class="chip" data-ke="coDraft">${I.kapal} Draft Survey (1)</button></div>
       <section class="contoh-bagian" id="coHitung">${kepalaBagian(I.tank, 'Laporan Hitung', 'Hasil sounding satu tangki')}${daftar(d, 'sounding')}${CATATAN_KAPAL}</section>
       <section class="contoh-bagian ba" id="coBa">${kepalaBagian(I.doc, 'Laporan BA', 'Berita acara dari pasangan sounding awal dan akhir')}${daftar(d, 'laporan')}</section>
       <section class="contoh-bagian draft" id="coDraft">${kepalaBagian(I.kapal, 'Laporan Draft Survey', 'Berat curah padat dari survei awal dan akhir')}${kartuDraft(survei, hasil(survei).muatan)}</section>`,
     onMount: (el) => {
       pasangTombol($('.sheet-body', el), d);
-      if (jenis === 'laporan') $('#coBa', el).scrollIntoView({ block: 'start' });
+      const ke = { laporan: '#coBa', draft: '#coDraft' }[jenis];
+      if (ke) $(ke, el).scrollIntoView({ block: 'start' });
       $('.contoh-lompat', el).onclick = (e) => {
         const b = e.target.closest('[data-ke]');
         if (b) $(`#${b.dataset.ke}`, el).scrollIntoView({ block: 'start', behavior: 'smooth' });

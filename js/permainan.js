@@ -61,7 +61,8 @@ const T = {
   bahasHidro: ['Angka di batangnya bertambah ke bawah. Dari {0}, turun {1} garis, jadi {2}.', 'The figures increase downwards. From {0}, go down {1} ticks, so {2}.', '杆上数字向下递增。从 {0} 往下 {1} 格，即 {2}。'],
   tanyaBuku: ['Ketuk {0} pada draft {1}.', 'Tap the {0} at draft {1}.', '点按吃水 {1} 处的{0}。'],
   salahBaris: ['Kolomnya benar, tetapi barisnya bukan draft {0}.', 'Right column, but the row is not draft {0}.', '栏正确，但不是吃水 {0} 这一行。'],
-  salahKolom: ['Itu kolom {0}.', 'That is the {0} column.', '那是{0}栏。'],
+  salahKolom: ['Itu kolom {0}.', 'That is the {0} column.', '那是{0}栏。'], judulLain: ['Di tabel ini {0} ditulis {1}.', 'This table writes {0} as {1}.', '此表中{0}写作 {1}。'],
+  geserBuku: ['Geser tabel ke samping untuk melihat kolom lainnya.', 'Swipe the table sideways to see the other columns.', '左右滑动表格可查看其他栏。'],
   tanyaUrut: ['Ketuk langkahnya sesuai urutan.', 'Tap the steps in order.', '按顺序点按步骤。'], belum: ['Bukan itu berikutnya. Coba lagi.', 'That is not the next one. Try again.', '下一步不是这个，再试一次。'],
   tanyaTebak: ['Istilah apa ini?', 'Which term is this?', '这是哪个术语？'], keliru: ['Keliru: {0}', 'Mistakes: {0}', '错误：{0}'],
 };
@@ -215,12 +216,15 @@ export function mainkan(el, k, kembali) {
       const draft = (n) => `${isiSel(x, n, 0)}${x.kol[0][1] === 'm' ? ' m' : ''}`;
       kerangka(`<p class="lat-tanya">${t('tanyaBuku', namaKolom(isi), draft(r))}</p><p class="small muted mn-cara">${x.nama[b()]}</p>
         <div class="tabel-geser"><table class="il-tabel mn-buku"><thead><tr>${x.kol.map(([j, s]) => `<th scope="col">${esc(j)}<small>${s}</small></th>`).join('')}</tr></thead>
-        <tbody>${x.baris.map((_, n) => `<tr>${x.kol.map((__, m) => (m ? `<td><button type="button" data-s="${n},${m}">${esc(isiSel(x, n, m))}</button></td>` : `<th scope="row">${esc(isiSel(x, n, 0))}</th>`)).join('')}</tr>`).join('')}</tbody></table></div><p class="mn-kabar" role="status"></p>`, `${i + 1} / ${urutan.length}`);
+        <tbody>${x.baris.map((_, n) => `<tr>${x.kol.map((__, m) => (m ? `<td><button type="button" data-s="${n},${m}">${esc(isiSel(x, n, m))}</button></td>` : `<th scope="row">${esc(isiSel(x, n, 0))}</th>`)).join('')}</tr>`).join('')}</tbody></table></div><p class="small muted mn-geser" hidden>${t('geserBuku')}</p><p class="mn-kabar" role="status"></p>`, `${i + 1} / ${urutan.length}`);
+      const geser = el.querySelector('.tabel-geser'); el.querySelector('.mn-geser').hidden = geser.scrollWidth <= geser.clientWidth + 1;
       el.querySelector('.mn-buku').onclick = (e) => {
         const z = e.target.closest('[data-s]');
         if (!z || z.disabled) return;
         const [n, m] = z.dataset.s.split(',').map(Number);
-        if (n !== r || m !== c) { salah++; goyang(z); kabar(m === c ? t('salahBaris', draft(r)) : t('salahKolom', namaKolom(x.kol[m][2]))); return; }
+        if (n !== r || m !== c) { salah++; goyang(z); kabar(m === c ? t('salahBaris', draft(r)) : t('salahKolom', namaKolom(x.kol[m][2])));
+          if (m !== c) el.querySelector('.mn-kabar').insertAdjacentHTML('beforeend', `<span class="mn-arti"><b>${esc(namaKolom(isi))}</b>: ${artiKolom(isi)}${x.kol[c][0] === namaKolom(isi) ? '' : ` ${esc(t('judulLain', namaKolom(isi), x.kol[c][0]))}`}</span>`); // apa yang dicari, dan judulnya di tabel ini
+          return; }
         kabar('');
         el.querySelectorAll('[data-s]').forEach((q) => { q.disabled = true; });
         z.className = 'benar';

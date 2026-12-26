@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.7.1', tgl: '2026-12-27', poin: [
+    "Latihan Buku Kapal: ada ajakan menggeser tabel bila kolomnya tidak muat di layar. Saat salah kolom, arti kolom yang dicari ikut dijelaskan, termasuk bila tabel itu memakai nama lain seperti MCT untuk MTC.",
+    "Latihan Draft Survey, penjelasan di tabel: garis merah dan tulisan drafnya tidak lagi menutupi angka. Letak yang masih ditanyakan tidak ikut terbaca, dan angka TPC serta LCF sekarang selalu sama dengan jawabannya.",
+    "Istilah: LBP serta FP dan AP pindah ke kelompok Draft Survey. Kepanjangan HFO, MFO, MDO, MGO, dan F.S.M. ditambahkan.",
+    "Tampilan Polos tidak lagi memuat kartu \"Baru pertama kali?\".",
+    "Di laptop, tombol \"?\" di samping Suhu Cairan tidak lagi tertutup kolom isian pada Bahasa Inggris.",
+  ] },
   { v: '5.7.0', tgl: '2026-12-27', poin: [
     "Tampilan Polos untuk yang sudah terbiasa: di Sounding dan Draft Survey hanya isian, hasil, dan peringatan yang tampil, tanpa gambar dan petunjuk. Pilih lewat Bantuan di atas kalkulator, atau di Setelan › Aplikasi.",
     "Di laptop, menu samping bisa dikecilkan menjadi ikon saja lewat tombol di dekat logo atau Alt+0. Pilihannya diingat.",

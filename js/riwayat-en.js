@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.7.1': [
+    "Ship Booklet practice: a note invites you to swipe the table when its columns do not fit the screen. When you tap the wrong column, the meaning of the column you need is explained, including when that table uses another name, such as MCT for MTC.",
+    "Draft Survey practice, explanation in the table: the red line and its draft label no longer cover the figures. The position you are still asked for is no longer given away, and the TPC and LCF figures now always match the answer.",
+    "Terms: LBP, FP and AP moved to the Draft Survey group. The full names of HFO, MFO, MDO, MGO and F.S.M. were added.",
+    "The Plain view no longer shows the \"First time here?\" card.",
+    "On laptops, the \"?\" button next to Liquid Temperature is no longer covered by the input field in English.",
+  ],
   '5.7.0': [
     "Plain view for experienced users: Sounding and Draft Survey show only the fields, results and warnings, without pictures or hints. Choose it under Help above the calculator, or in Settings › App.",
     "On a laptop, the side menu can be collapsed to icons with the button next to the logo or Alt+0. Your choice is remembered.",

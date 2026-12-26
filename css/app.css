@@ -1687,7 +1687,7 @@ details:is(.help, .rb-lipat, .tb-tempel, .catatan)[open] > summary::after { marg
 /* Kalkulator ringkas: jalan menuju petunjuk lengkap */
 .tutup-lengkap { margin: 0; }
 /* Tampilan polos: hanya isian, hasil, dan peringatan. Judul kotak bantuan tetap ada dan bisa dibuka satu per satu. */
-main:not(.polos) .saat-polos, main.polos .ajak-lengkap { display: none; }
+main:not(.polos) .saat-polos, main.polos :is(.ajak-lengkap, .pd-ajak) { display: none; }
 main.polos .kalk :is(.k3-tangki, #dsKapal3d, .k3:not(:has(#dsKet > .miring)), #dsKet > :not(.miring), .langkah > .ds-kondisi > figure.il) { display: none; }
 /* "Kapal miring ke kanan …" tetap tampil tanpa gambarnya, hanya bila miring: tanda bacaan kiri dan kanan tertukar */
 main.polos .kalk .k3 { cursor: auto; background: var(--input); }

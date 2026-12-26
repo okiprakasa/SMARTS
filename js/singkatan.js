@@ -9,11 +9,12 @@ const DAFTAR = {
   MT: 'Metric Ton', KL: 'Kiloliter', KGM: 'Kilogram', UTI: 'Ullage, Temperature, Interface', ATG: 'Automatic Tank Gauge', PV: 'Pressure / Vacuum',
   // kapal dan draft survey
   FP: 'Forward Perpendicular', AP: 'After Perpendicular', LBP: 'Length Between Perpendiculars', LOA: 'Length Over All', DWT: 'Deadweight Tonnage', TPC: 'Tonnes Per Centimetre', TPI: 'Tons Per Inch',
-  MTC: 'Moment to Change Trim 1 cm', MCT: 'Moment to Change Trim', MTI: 'Moment to Change Trim 1 Inch', MCTI: 'Moment to Change Trim 1 Inch',
+  MTC: 'Moment to Change Trim 1 cm', MCT: 'Moment to Change Trim', MCTC: 'Moment to Change Trim 1 cm', MTI: 'Moment to Change Trim 1 Inch', MCTI: 'Moment to Change Trim 1 Inch',
   LCF: 'Longitudinal Centre of Flotation', LCB: 'Longitudinal Centre of Buoyancy', VCB: 'Vertical Centre of Buoyancy', KB: 'Keel to Centre of Buoyancy', LCG: 'Longitudinal Centre of Gravity', VCG: 'Vertical Centre of Gravity',
-  KG: 'Keel to Centre of Gravity', KM: 'Keel to Metacentre', KMT: 'Keel to Transverse Metacentre', KML: 'Keel to Longitudinal Metacentre', GM: 'Centre of Gravity to Metacentre', FSC: 'Free Surface Correction', FWA: 'Fresh Water Allowance',
+  KG: 'Keel to Centre of Gravity', KM: 'Keel to Metacentre', KMT: 'Keel to Transverse Metacentre', KML: 'Keel to Longitudinal Metacentre', GM: 'Centre of Gravity to Metacentre', FSC: 'Free Surface Correction', 'F.S.M.': 'Free Surface Moment', FWA: 'Fresh Water Allowance',
   WPA: 'Waterplane Area', WSA: 'Wetted Surface Area', CB: 'Block Coefficient', CM: 'Midship Coefficient', CP: 'Prismatic Coefficient', CW: 'Waterplane Coefficient', 'S.W.': 'Salt Water', 'F.W.': 'Fresh Water',
   FPT: 'Fore Peak Tank', APT: 'After Peak Tank', DBT: 'Double Bottom Tank', TST: 'Topside Tank', WBT: 'Water Ballast Tank', FWT: 'Fresh Water Tank', FOT: 'Fuel Oil Tank', DOT: 'Diesel Oil Tank', LOT: 'Lubricating Oil Tank',
+  HFO: 'Heavy Fuel Oil', MFO: 'Marine Fuel Oil', MDO: 'Marine Diesel Oil', MGO: 'Marine Gas Oil',
   GT: 'Gross Tonnage', NT: 'Net Tonnage', IMO: 'International Maritime Organization', OBQ: 'On Board Quantity', ROB: 'Remaining On Board', VEF: 'Vessel Experience Factor',
   // barang dan mutu
   CPO: 'Crude Palm Oil', CPKO: 'Crude Palm Kernel Oil', RBD: 'Refined, Bleached, Deodorised', RBDPO: 'Refined, Bleached, Deodorised Palm Oil', RBDPKO: 'Refined, Bleached, Deodorised Palm Kernel Oil', PFAD: 'Palm Fatty Acid Distillate',

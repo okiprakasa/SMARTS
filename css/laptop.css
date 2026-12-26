@@ -158,6 +158,9 @@
   & .lap .input-unit .unit { right: 8px; }
   & .lap-judul { align-self: start; min-height: 42px; margin-top: 24px; padding: 0; border: 0; }
   & .lap-judul > button { margin-left: 0; }
+  &:lang(en) .lap-kol { grid-template-columns: 126px repeat(3, minmax(0, 1fr)) 112px; } /* "Liquid Temperature" dan tombol "?"-nya muat */
+  &:lang(en) .lap .lap-judul { gap: 3px; font-size: 13px; }
+  &:lang(en) .lap .lap-judul > .ic { width: 16px; height: 16px; }
   & .lap .avg-chip.v { min-height: 42px; margin-top: 24px; padding: 3px 10px; background: var(--primary-soft); color: var(--primary); justify-content: center; }
   & .lap .avg-chip.v span { font-size: 11px; line-height: 1.2; }
   & .lap .avg-chip.v b { font-size: 16px; line-height: 1.2; }

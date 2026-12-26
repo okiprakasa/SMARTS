@@ -254,6 +254,9 @@
 .mn-cair button.ok { border-color: #fff; background: #1a7f4e; color: #fff; }
 .mn-cair button.mn-salah { background: #ffd7d3; }
 .mn-kabar { min-height: 22px; margin: 10px 0; font-size: 15px; line-height: 1.45; text-align: center; color: var(--danger); }
+.mn-arti { display: block; margin-top: 6px; color: var(--text); text-align: left; }
+.mn-geser { margin: 6px 0 0; }
+.mn-geser[hidden] { display: none; }
 .mn-kabar.ok { color: var(--ok); font-weight: 600; }
 .mn-salah { animation: mnGoyang .3s ease; }
 .mn-urut button.mn-salah { border-color: var(--danger); }
@@ -432,7 +435,7 @@
 .ad-garis path { stroke: var(--text); stroke-width: 1; }
 .il svg .ad-garis text { fill: var(--text); font: 600 12.5px/1 Arial, sans-serif; text-anchor: end; }
 .ad-garis.besar path { stroke-width: 2; }
-.il svg .ad-garis.besar text { fill: var(--text); font-weight: 800; }
+.il svg .ad-garis.besar text { font-weight: 800; }
 .il svg .ad-ket { fill: var(--muted); font: 500 11.5px/1 Arial, sans-serif; text-anchor: middle; }
 @keyframes ad-muncul { from { opacity: 0; transform: translateX(-10px); } }
 .mn-meter { fill: none; stroke: #e08a00; stroke-width: 2; stroke-dasharray: 5 4; }
@@ -454,9 +457,10 @@
 .at-tutup { display: block; min-height: 44px; margin: 0 auto -6px; padding: 6px 12px; border: 0; background: none; color: var(--primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
 .at-tombol span { font-size: 13px; color: var(--muted); }
 .at-air { position: absolute; z-index: 1; left: 0; top: 0; height: 0; border-top: 2.5px solid var(--danger); transition: transform .8s cubic-bezier(.4, 0, .2, 1); pointer-events: none; }
-.at-air span { position: absolute; left: 21%; top: -11px; padding: 2px 7px; border-radius: 9px; background: var(--danger); color: var(--card); font-size: 12px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
-@media (max-width: 700px) { .at-air span { display: none; } } /* menutupi angka displacement; nilainya sudah tertulis di panel */
+.at-air span { position: absolute; left: 21%; top: -11px; transform: translateY(var(--geser, 0)); padding: 2px 7px; border-radius: 9px; background: var(--danger); color: var(--card); font-size: 12px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
 .il-tabel .at-apit td { background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.pkt .il-tabel .at-atas td { padding-bottom: 14px; } /* celah untuk garis dan tulisan drafnya */
+.pkt .il-tabel .at-bawah td { padding-top: 14px; }
 .il-tabel .at-apit td:first-child { font-weight: 800; }
 .il-tabel .at-apit td.at-sel { background: color-mix(in srgb, var(--accent) 46%, var(--card)); font-weight: 800; }
 .at-mistar { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin: 10px 0; font-variant-numeric: tabular-nums; }

@@ -394,7 +394,7 @@ const D = {
   net: T('Displacement bersih', 'Net displacement', '净排水量'), kon: T('Konstanta kapal', "Ship's constant", '船舶常数'),
 };
 /** Angka tabel kapal pada draft s, disisipkan lurus di antara dua baris; NaN bila di luar kutipan. */
-const sisip = (brs, s, k) => { const i = brs.findIndex((x) => x.s >= s - 1e-9); if (i < 1) return i === 0 && Math.abs(brs[0].s - s) < 1e-9 ? brs[0][k] : NaN; const [a, b] = [brs[i - 1], brs[i]]; return a[k] + ((b[k] - a[k]) * (s - a.s)) / (b.s - a.s); };
+const sisip = (brs, s, k) => { const i = brs.findIndex((x) => x.s >= s - 1e-9); if (i < 1) return i === 0 && Math.abs(brs[0].s - s) < 1e-9 ? brs[0][k] : NaN; const [a, b] = [brs[i - 1], brs[i]]; return round(a[k] + ((b[k] - a[k]) * (s - a.s)) / (b.s - a.s), 9); }; // 9 desimal: sisa pecahan biner tidak menggeser pembulatan
 
 function buatDraft(k, u) {
   const p = penyusun(); const K = KAPAL[k.kapal]; const lbp = u.des(K.L[0], K.L[1], 1); const satu = k.arah === 'satu'; const bongkar = k.arah === 'bongkar';
@@ -473,7 +473,7 @@ function buatDraft(k, u) {
     };
   };
   const alurMtc = (o, qm) => ({ jenis: 'mtc', qm, brs: o.brs, kol: [['mtc', k.kol[3], 1, 3]] }); // penjelasan bergerak di tabel: alur-tabel.js
-  const alurBaca = (o, qm) => ({ jenis: 'baca', qm, brs: o.brs, kol: [['disp', k.kol[1], 0, 1], ['tpc', k.kol[2], 2, 2], ['baca', k.kol[4], 2, 4]] });
+  const alurBaca = (o, qm) => ({ jenis: 'baca', qm, brs: o.brs, kol: [['disp', k.kol[1], 0, 1], ['tpc', k.kol[2], 2, 2, 2], ['baca', k.kol[4], 2, 4]] });
   const fa = F('a', A); const gambarHidro = (o) => { const br = (x) => [fmt(x.s, 2), n0(x.disp), fmt(x.tpc, 2), fmt(x.mtc, 1), fmt(x.baca, 2)]; const s = ['m', 't', 't/cm', 't·m/cm', 'm'];
     return tabel(T(`Kutipan tabel hidrostatik kapal, density ${fmt(k.rt, 3)}`, `Extract of the ship hydrostatic table, density ${fmt(k.rt, 3)}`, `船舶静水力表摘录，密度 ${fmt(k.rt, 3)}`), k.kol.map((n, i) => [n, s[i]]), [...o.tabel.bawah.map(br), null, ...o.tabel.kini.map(br), null, ...o.tabel.atas.map(br)],
       k.lcf === 'ap' ? T('LCF diukur dari AP ke arah depan.', 'LCF is measured forward from AP.', 'LCF 从 AP 向前量起。') : k.lcf === 'balik' ? T('LCF: plus (F) di depan tengah kapal, minus (A) di belakangnya.', 'LCF: plus (F) forward of midship, minus (A) aft of it.', 'LCF：正（F）在船中之前，负（A）在其后。')

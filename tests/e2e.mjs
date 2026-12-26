@@ -627,7 +627,7 @@ await uji('Lipat semua ikut melipat rincian perhitungan dan pembulatan', async (
 
 await uji('Tampilan polos: gambar dan petunjuk hilang, isian, hasil, dan peringatan tetap, pilihannya diingat', async () => {
   const lihat = () => pg.evaluate(() => { const ya = (e) => e.checkVisibility({ visibilityProperty: true });
-    return { isian: [...document.querySelectorAll('main .kalk :is(input, select, textarea, .seg button)')].filter((e) => ya(e) && !e.closest('.petunjuk, .hint, .k3')).map((e) => e.id || e.name || e.textContent.trim()).join('|'),
+    return { isian: [...document.querySelectorAll('main .kalk :is(input, select, textarea, .seg button)')].filter((e) => ya(e) && !e.closest('.petunjuk, .hint, .k3, [data-sim-air]')).map((e) => e.id || e.name || e.textContent.trim()).join('|'),
       awas: [...document.querySelectorAll('main .kalk .alert.warn, main .kalk .alert.danger')].filter((e) => ya(e) && !e.closest('.petunjuk, details[data-bantu]')).length,
       gambar: [...document.querySelectorAll('main .kalk :is(.k3 svg, .viz)')].filter(ya).length, petunjuk: [...document.querySelectorAll('main .kalk :is(.petunjuk, .hint)')].filter(ya).length, tinggi: document.querySelector('main').offsetHeight }; });
   const pilih = async (t) => { await pg.locator('.kalk-alat .alat-kecil button', { hasText: 'Bantuan' }).click(); await lembar(pg).locator(`[data-tampil=${t}]`).click(); await pg.waitForFunction((x) => document.querySelector('main').classList.contains('polos') === (x === 'polos') && !document.querySelector('#sheet-root .sheet-backdrop:not(.tertutup)'), t); await pg.waitForTimeout(300); };
@@ -1056,7 +1056,13 @@ await uji('Latihan draft: nilai tanda meter tertulis, garis per cm setelah petun
         if (!th.alur) continue;
         const L = langkahAlur(th.alur, true);
         if (L.some((l) => /NaN|undefined|Infinity/.test(l.isi))) salah.push(`${k}-${benih}: NaN`);
-        if (th.alur.jenis === 'baca') { baca++; continue; }
+        if (th.alur.jenis === 'baca') { // angka tiap kolom = kunci, dan letak yang masih ditanyakan tidak ikut tertulis
+          baca++; const hasil = [...L.at(-1).isi.matchAll(/= <b>([^<]+)<\/b><\/p>/g)].map((x) => Number(x[1].replace(/\./g, '').replace(',', '.')));
+          const kunci = ['a_disp', 'a_tpc', 'a_lcfB' in p.v ? 'a_lcfB' : 'a_lcf'].map((x) => p.v[x]);
+          if (hasil.join() !== kunci.join()) salah.push(`${k}-${benih}: ${hasil} bukan ${kunci}`);
+          if (langkahAlur(th.alur, false).some((l) => /= <b>|maju \d/.test(l.isi))) salah.push(`${k}-${benih}: letaknya terbaca sebelum dijawab`);
+          continue;
+        }
         mtc++; const f = th.isi.find((x) => /dm$/.test(x.id)); const v = angka(/= <b>([^<]+)<\/b><\/p>$/.exec(L.at(-1).isi)[1]);
         if (Math.abs(v - p.v[f.id]) > 0.051) salah.push(`${k}-${benih}: ${v} bukan ${p.v[f.id]}`);
       }
@@ -2017,6 +2023,13 @@ await uji('Permainan Latihan: kedelapannya bisa dimainkan sampai nilai, soal ber
         const pil = q('.mn-pil'); const gambar = q('.mn-pita, .mn-draft');
         if (pil && gambar && pil.getBoundingClientRect().bottom > q('#tabbar').getBoundingClientRect().top) cacat.push(`soal ${n + 1}: pilihan sampai ${Math.round(pil.getBoundingClientRect().bottom)} px`);
         if (document.documentElement.scrollWidth > innerWidth) cacat.push(`soal ${n + 1}: meluber ke samping`);
+        const buku = q('.mn-buku'); // tabel kapal: ajakan menggeser hanya bila ada kolom di luar layar, dan salah kolom dijelaskan
+        if (buku) {
+          const g = buku.parentElement; if (q('.mn-geser').hidden === (g.scrollWidth > g.clientWidth + 1)) cacat.push(`soal ${n + 1}: ajakan menggeser tidak sesuai`);
+          const dicari = q('.lat-tanya').textContent.split(' ')[1]; const lain = [...buku.querySelectorAll('tbody tr:first-child button')];
+          let jelas = false; let ketuk = 0; for (const b of lain) { if (q('[data-lanjut]')) break; b.click(); ketuk++; jelas ||= !!q('.mn-arti')?.textContent.startsWith(dicari); }
+          if (!jelas && ketuk > 1) cacat.push(`soal ${n + 1}: salah kolom tidak dijelaskan`);
+        }
         for (let k = 0; k < 40 && !q('[data-lanjut]') && !q('.lat-cincin'); k++) for (const b of document.querySelectorAll('.mn-pil button, .mn-cair button, .mn-buku button, .mn-urut button')) if (!b.disabled && !q('[data-lanjut]')) b.click();
         if (!q('[data-lanjut]') && !q('.lat-cincin')) { cacat.push(`soal ${n + 1}: tidak bisa diselesaikan`); break; }
         q('[data-lanjut]')?.click(); scrollTo(0, 0);

@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.20.2': [
+    "Guide: all links to the Palm Product Map website are removed, both inside the palm terms and on the Advanced practice card. The terms and practice questions in the app are unchanged.",
+  ],
   '4.20.1': [
     "Guide › Tutorial videos: all six videos for phone and laptop were re-recorded with the current SMARTS screens, including the new Sign In and Sign Up page.",
     "The introduction video now shows how to try the app without signing up and how to save the recovery code. The draft survey video shows how to record waves and see the formula behind each figure.",

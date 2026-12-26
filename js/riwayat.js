@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.20.2', tgl: '2026-12-26', poin: [
+    "Panduan: semua tautan ke situs Peta Produk Sawit dihapus, yaitu di dalam istilah sawit dan kartu Latihan lanjutan. Isi istilah dan soal latihan di aplikasi tidak berubah.",
+  ] },
   { v: '4.20.1', tgl: '2026-12-26', poin: [
     "Panduan › Video tutorial: keenam video untuk HP dan laptop direkam ulang dengan tampilan SMARTS yang sekarang, termasuk halaman Masuk dan Daftar yang baru.",
     "Video Kenalan kini menunjukkan cara mencoba tanpa daftar dan menyimpan kode pemulihan. Video draft survey menunjukkan cara mencatat ombak dan melihat rumus di balik tiap angka.",

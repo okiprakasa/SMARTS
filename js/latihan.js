@@ -3,8 +3,7 @@
 // Soal pengetahuan ada di soal.js; semua soal draft survey ada di soal-draft.js. Angka soal hitungan dibuat acak di sini dan rumusnya sama dengan Kalkulator (calc.js).
 import { esc, fmt, round, parseNum, isNum } from './util.js';
 import { hitung } from './calc.js';
-import { isiIstilah, panahKeluar } from './istilah.js';
-import { SITUS_CPO } from './isi-istilah.js';
+import { isiIstilah } from './istilah.js';
 import { SOAL } from './soal.js';
 import { HITUNGAN_DRAFT, SOAL_DRAFT, SOAL_HITUNG_DRAFT } from './soal-draft.js';
 import { bhs } from './latihan-bahasa.js';
@@ -290,8 +289,7 @@ export function pasangLatihan(el) {
         <span class="lat-mode-isi"><b>${n}</b><span class="small muted">${ket}</span></span>${bacaSkor(k) ? `<span class="lat-terbaik"><small>Terbaik</small><b>${bacaSkor(k)}</b></span>` : ''}</button>`).join('')}</div>
       ${htmlMenuPaket()}
       <h3 class="mn-judul">Permainan singkat</h3>
-      <div class="mn-menu" data-tetap>${PERMAINAN.map(([k, n, ket, ik]) => `<button type="button" class="card m-main" data-main="${k}"><span class="ik"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ik}</svg></span><b>${n[bhsKe()]}</b><span class="small muted">${ket[bhsKe()]}</span>${skorMain(k) ? `<em>${skorMain(k)}</em>` : ''}</button>`).join('')}</div>
-      <a class="card pd-link" href="${SITUS_CPO}#latihan" target="_blank" rel="noopener">${panahKeluar}<span><b>Latihan lanjutan</b><br><span class="small muted">Soal klasifikasi dan proses di situs Peta Produk Sawit (perlu internet)</span></span></a>`;
+      <div class="mn-menu" data-tetap>${PERMAINAN.map(([k, n, ket, ik]) => `<button type="button" class="card m-main" data-main="${k}"><span class="ik"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ik}</svg></span><b>${n[bhsKe()]}</b><span class="small muted">${ket[bhsKe()]}</span>${skorMain(k) ? `<em>${skorMain(k)}</em>` : ''}</button>`).join('')}</div>`;
     el.querySelector('.lat-mode').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b) mulai(b.dataset.mode); };
     el.querySelector('#menuPaket').onclick = (e) => { const b = e.target.closest('[data-paket]'); if (b) { bukaPaket(el, b.dataset.paket, awal); window.scrollTo({ top: 0 }); } };
     el.querySelector('.mn-menu').onclick = (e) => {

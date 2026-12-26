@@ -1,7 +1,7 @@
 // Tampilan Panduan › Istilah: kelompok berwarna, daftar per abjad, dan pop-up bertingkat. Isinya di isi-istilah.js.
 import { cuplikan, kena, polaCari } from './sorot.js';
 import { esc } from './util.js';
-import { SITUS_CPO, KATEGORI, ISTILAH } from './isi-istilah.js';
+import { KATEGORI, ISTILAH } from './isi-istilah.js';
 import { htmlAbjad, pasangAbjad } from './abjad.js';
 import { bahasa, saatBahasa } from './bahasa.js';
 
@@ -15,15 +15,14 @@ async function muatAsing(b) {
 }
 saatBahasa(muatAsing);
 if (bahasa() !== 'id') await muatAsing(bahasa());
-/** [kelompok, nama, singkat, arti, guna, halaman situs] dalam bahasa aktif; id & {id|tulisan} sama di semua bahasa. */
-export const ist = (id) => { const x = ISTILAH[id]; const a = x && ASING[bahasa()]?.[1][id]; return a ? [x[0], ...a, x[5]] : x; };
+/** [kelompok, nama, singkat, arti, guna] dalam bahasa aktif; id & {id|tulisan} sama di semua bahasa. */
+export const ist = (id) => { const x = ISTILAH[id]; const a = x && ASING[bahasa()]?.[1][id]; return a ? [x[0], ...a] : x; };
 const namaKat = (k) => ASING[bahasa()]?.[0][k] ?? KATEGORI.find(([x]) => x === k)[1];
 /** Kelompok menurut abjad nama yang tampil, jadi urutannya mengikuti bahasa. */
 const katUrut = () => [...KATEGORI].sort((a, c) => namaKat(a[0]).localeCompare(namaKat(c[0]), { en: 'en', zh: 'zh' }[bahasa()] || 'id'));
 /** Teks pop-up istilah: pop-upnya data-tetap (tidak lewat kamus.js), jadi diterjemahkan di sini. */
 const L = {
   lapangan: ['Di lapangan', 'In the field', '现场要点'], terkait: ['Terkait', 'Related', '相关'],
-  situs: ['Selengkapnya di situs Peta Produk Sawit', 'More on the Palm Product Map site', '更多内容见棕榈产品图谱网站'],
   tingkat: ['Tingkat', 'Level', '层级'], salin: ['Salin', 'Copy', '复制'], jejak: ['Istilah yang sedang dibuka', 'Open terms', '已打开的术语'],
   disalin: ['Teks disalin', 'Text copied', '已复制'], gagal: ['Teks tidak dapat disalin di browser ini.', 'The text cannot be copied in this browser.', '此浏览器无法复制文字。'],
   cari: ['Cari istilah…', 'Search terms…', '搜索术语…'], acak: ['Buka istilah acak', 'Open a random term', '随机打开一个术语'],
@@ -33,7 +32,6 @@ const t = (k) => L[k][{ en: 1, zh: 2 }[bahasa()] || 0];
 
 export const isiIstilah = (s) => s.replace(/\{(\w+)\|([^}]+)\}/g, (_, id, teks) => `<button type="button" class="ist" data-ist="${id}">${teks}</button>`);
 const polos = (s) => s.replace(/\{\w+\|([^}]+)\}/g, '$1');
-export const panahKeluar = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6.5A2.5 2.5 0 0 0 4 7.5v10A2.5 2.5 0 0 0 6.5 20h10a2.5 2.5 0 0 0 2.5-2.5V15M13.5 4H20v6.5M20 4l-9 9"/></svg>';
 
 const ikonKat = (k) => `<span class="ik"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${KATEGORI.find(([x]) => x === k)[2]}</svg></span>`;
 const panah = '<svg class="ic panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -147,7 +145,7 @@ export function bukaIstilah(id, alat) {
   tumpukan = tumpukan.filter((t) => t.el.isConnected);
   const ada = tumpukan.findIndex((t) => t.id === id);
   if (ada >= 0) { tumpukan.splice(ada + 1).reverse().forEach((t) => t.close()); return; }
-  const [kat, nama, singkat, arti, guna, hal] = x;
+  const [kat, nama, singkat, arti, guna] = x;
   const berlapis = lembarIstilah().length > 0;
   const lain = terkait(id);
   const jejak = tumpukan.map((x, i) => `<button type="button" data-tingkat="${i}"><i>L${i + 1}</i>${esc(ist(x.id)[1])}</button><span aria-hidden="true">›</span>`).join('');
@@ -156,8 +154,7 @@ export function bukaIstilah(id, alat) {
     body: `${jejak ? `<nav class="ist-jejak" data-tetap aria-label="${t('jejak')}">${jejak}<b><i>L${tumpukan.length + 1}</i>${esc(nama)}</b></nav>` : ''}
       <div class="ist-isi k-${kat}" data-tetap><div class="ist-kepala">${ikonKat(kat)}<div><span class="ist-label">${esc(namaKat(kat))}</span><p class="ist-singkat">${esc(singkat)}</p></div></div><p>${isiIstilah(arti)}</p>
         <div class="ist-guna"><b>${t('lapangan')}</b><p>${isiIstilah(guna)}</p></div>
-        ${lain.length ? `<span class="ist-label">${t('terkait')}</span><div class="ist-chip">${lain.map((k) => `<button type="button" data-ist="${k}">${esc(ist(k)[1])}</button>`).join('')}</div>` : ''}</div>
-      ${hal ? `<a class="ist-situs" href="${SITUS_CPO}#${hal}" target="_blank" rel="noopener" data-tetap>${panahKeluar}<span>${t('situs')}</span></a>` : ''}`,
+        ${lain.length ? `<span class="ist-label">${t('terkait')}</span><div class="ist-chip">${lain.map((k) => `<button type="button" data-ist="${k}">${esc(ist(k)[1])}</button>`).join('')}</div>` : ''}</div>`,
     foot: berlapis ? '<button class="btn ghost" data-close>Kembali</button><button class="btn" data-tutup-semua>Tutup semua</button>' : '<button class="btn" data-close>Tutup</button>',
     onMount: (el) => {
       el.classList.add('sheet-istilah');

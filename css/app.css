@@ -1031,8 +1031,7 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 .ist-guna { padding: 12px 14px; border-radius: 12px; background: var(--primary-soft); }
 .ist-guna b { font-size: 14px; }
 .ist-guna p { margin: 2px 0 0; font-size: 15px; }
-.ist-situs { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px 0; font-size: 14px; font-weight: 600; color: var(--primary); text-decoration: none; }
-.ist-situs .ic, .pd-link > .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pd-link > .ic { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sheet-istilah .sheet-head h2 { flex: 1; min-width: 0; }
 .sheet-istilah .sheet-head { gap: 8px; }
 .ist-tingkat { flex: none; padding: 3px 9px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); }

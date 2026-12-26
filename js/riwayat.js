@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.21.1', tgl: '2026-12-26', poin: [
+    "Kalimat sambutan untuk akun baru lebih singkat dan kini menyebut draft survey.",
+  ] },
   { v: '4.21.0', tgl: '2026-12-26', poin: [
     "Kalkulator Draft Survey, Langkah 1: LBP kini ditandai di gambar kapal, dari AP sampai FP, dan angkanya mengikuti yang diketik.",
     "Kalkulator Draft Survey, Langkah 3: pilihan Dari tengah kapal dan Dari AP kini bergambar. Segitiga kuning menunjukkan letak LCF dan bergeser mengikuti angkanya, jadi salah plus atau minus lebih cepat terlihat.",

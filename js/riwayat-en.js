@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.21.1': [
+    "The welcome text for new accounts is shorter and now mentions draft surveys.",
+  ],
   '4.21.0': [
     "Draft Survey Calculator, Step 1: LBP is now marked on the ship drawing, from AP to FP, and its figure follows what you type.",
     "Draft Survey Calculator, Step 3: the From midship and From AP options now have drawings. A yellow triangle shows where the LCF is and moves with the figure, so a wrong plus or minus is easier to spot.",

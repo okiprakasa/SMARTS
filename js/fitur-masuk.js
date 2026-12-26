@@ -21,7 +21,7 @@ export function renderOnboarding() {
   setTopbar('Selamat datang', '');
   main().innerHTML = `
     <div class="welcome"><img src="icons/logo.svg" alt="">${sync.aktif() && S.pinBa ? '<span class="langkah-ke">Langkah 2 dari 2</span>' : ''}<h2>Selamat Datang</h2>
-      <p>Hitung muatan barang curah dari hasil sounding tangki dan terbitkan Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh, juga tanpa internet.</p></div>
+      <p>Hitung muatan barang curah dari sounding tangki atau draft survey, lalu terbitkan laporan dan BA-nya, juga tanpa internet.</p></div>
     <div class="card" style="margin-top:16px">
       <div class="card-title"><h2>Data Petugas (Profil Anda)</h2></div>
       <form id="fOn" class="grid" autocomplete="off">

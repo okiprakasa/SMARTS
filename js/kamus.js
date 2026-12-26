@@ -553,7 +553,7 @@ export const KAMUS = [
   ["Hapus Semua", "Delete All", "全部删除"],
   ["Selamat datang", "Welcome", "欢迎"],
   ["Selamat Datang", "Welcome", "欢迎"],
-  ["Hitung muatan barang curah dari hasil sounding tangki dan terbitkan Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh, juga tanpa internet.", "Calculate bulk cargo from tank soundings and issue the Calculation Report, Physical Inspection BA and Sampling BA, even without internet.", "根据储罐检尺计算散装货物，并出具计算报告、实物查验 BA 和取样 BA，无需联网也可使用。"],
+  ["Hitung muatan barang curah dari sounding tangki atau draft survey, lalu terbitkan laporan dan BA-nya, juga tanpa internet.", "Calculate bulk cargo from tank soundings or draft surveys, then issue the reports and BAs, even without internet.", "根据储罐检尺或水尺计重计算散装货物，并出具报告和 BA，无需联网也可使用。"],
   ["Data Petugas (Profil Anda)", "Officer Data (Your Profile)", "关员数据（您的资料）"],
   ["Nama Lengkap *", "Full Name *", "姓名 *"],
   ["NIP (18 digit) *", "NIP (18 digits) *", "NIP（18 位）*"],

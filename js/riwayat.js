@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.20.6', tgl: '2026-12-26', poin: [
+    "Panduan › Istilah kini lebih lega: kotak kelompok dan ikonnya diperkecil sehingga lebih banyak istilah langsung terlihat, tombol istilah acak pindah ke dalam kotak cari, dan daftar berganti dengan halus saat kelompok dipilih.",
+  ] },
   { v: '4.20.5', tgl: '2026-12-26', poin: [
     "Halaman Cek Kode Dokumen kini menyebut lengkap dokumen yang kodenya bisa dicek: Laporan Hitung, Laporan Draft Survey, BA Pemeriksaan Fisik, dan BA Pengambilan Contoh.",
   ] },

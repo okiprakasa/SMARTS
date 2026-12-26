@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.20.6': [
+    "Guide › Terms is now less crowded: the group boxes and icons are smaller so more terms are visible right away, the random term button is now inside the search box, and the list changes smoothly when you choose a group.",
+  ],
   '4.20.5': [
     "The Check Document Code page now lists every document whose code can be checked: Calculation Report, Draft Survey Report, Physical Inspection BA, and Sampling BA.",
   ],

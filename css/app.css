@@ -1069,22 +1069,26 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 /* Setelan › Info: Cek Kode Dokumen sedikit menonjol (kartu biasa, ikon terisi), menu lain dibedakan warna ikonnya */
 
 /* Istilah: pencarian, kelompok, daftar */
-.ist-cari { display: flex; gap: 8px; margin-bottom: 12px; }
+.ist-cari { position: relative; margin-bottom: 12px; }
 .ist-cocok { display: block; margin-top: 2px; font-style: italic; }
-.ist-cari .search { flex: 1; min-width: 0; margin: 0; }
-.ist-acak { display: grid; place-items: center; flex: none; width: 50px; border: 0; border-radius: 12px; background: var(--primary-soft); color: var(--primary); cursor: pointer; }
+.ist-cari .search { margin: 0; padding-right: 52px; }
+.ist-acak { position: absolute; top: 2px; right: 3px; bottom: 2px; display: grid; place-items: center; width: 44px; border: 0; border-radius: 12px; background: none; color: var(--primary); cursor: pointer; }
 .ist-acak .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ist-acak:active .ic { transform: rotate(18deg) scale(.9); }
-.ist-kat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+.ist-kat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
 :root.min-1024 .ist-kat { grid-template-columns: repeat(9, 1fr); }
-.ist-kat button { display: grid; justify-items: center; gap: 6px; padding: 11px 2px 10px; border: 1.5px solid transparent; border-radius: 14px; background: var(--card); color: var(--text); box-shadow: var(--shadow); font: inherit; cursor: pointer; transition: opacity .2s, border-color .2s, transform .12s; }
+.ist-kat button { display: grid; justify-items: center; gap: 3px; padding: 7px 2px 6px; border: 1.5px solid transparent; border-radius: 12px; background: var(--card); color: var(--text); box-shadow: var(--shadow); font: inherit; cursor: pointer; transition: opacity .2s, border-color .2s, transform .12s; }
 .ist-kat button:active { transform: scale(.96); }
-.ist-kat b { font-size: clamp(12.5px, 3.6vw, 14px); font-weight: 600; }
+.ist-kat .ik { width: 24px; height: 24px; border-radius: 8px; background: none; transition: background .2s, color .2s; }
+.ist-kat .ik .ic { width: 21px; height: 21px; }
+.ist-kat b { font-size: clamp(12.5px, 3.6vw, 14px); font-weight: 600; line-height: 1.25; }
 .ist-kat .active { border-color: var(--w); }
 .ist-kat .active .ik { background: var(--w); color: var(--card); }
 .ist-kat.disaring button:not(.active) { opacity: .6; }
 .ist-baris { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 9px 10px 9px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); text-align: left; font: inherit; cursor: pointer; transition: background-color .15s; }
 .ist-baris:last-of-type { border-bottom: 0; }
+.ist-baris .ik { width: 32px; height: 32px; border-radius: 10px; }
+.ist-baris .ik .ic { width: 18px; height: 18px; }
 .ist-baris:active { background: color-mix(in srgb, var(--w) 10%, transparent); }
 .ist-baris .isi { flex: 1; min-width: 0; }
 .ist-baris b { display: block; font-size: 16px; line-height: 1.3; }
@@ -1412,6 +1416,9 @@ main { touch-action: pan-y pinch-zoom; }
 .abj-rel button.active { color: var(--primary); font-weight: 800; transform: scale(1.18); }
 .abj-sorot { top: auto; bottom: 4px; width: 12px; height: 3px; margin-left: -6px; border-radius: 2px; }
 :root.maks-330 .abj-sorot { width: 10px; margin-left: -5px; }
+/* Istilah: bilah hurufnya tanpa kotak; daftar memudar masuk saat kelompoknya diganti */
+#daftarIst .abj-rel { padding: 0 2px; background: none; box-shadow: none; }
+#daftarIst.ganti { animation: fade .22s ease-out; }
 /* judul huruf tidak ikut menempel: bilah di atas sudah menandai huruf yang sedang dilihat, dan kartu tidak lagi tertutup */
 .abj-kel h2, .abj:not(:has(.abj-pita)) .abj-kel h2 { position: static; gap: 10px; padding: 18px 6px 8px; background: none; }
 .abj-kel:first-child h2 { padding-top: 10px; }

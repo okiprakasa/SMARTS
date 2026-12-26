@@ -230,7 +230,7 @@ export function pasangIstilah(root) {
     el.innerHTML = `<div class="abj-baris" data-tetap>${cocok.sort((a, b) => nilai(b) - nilai(a)).map((x) => baris(x, alasan(x))).join('')}</div>`;
   };
   root.querySelector('#qIst').oninput = (e) => { st.q = e.target.value; tulis(); };
-  root.querySelector('#katIst').onclick = (e) => { const b = e.target.closest('button'); if (b) { st.kat = st.kat === b.dataset.k ? '' : b.dataset.k; tulis(); } };
+  root.querySelector('#katIst').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; st.kat = st.kat === b.dataset.k ? '' : b.dataset.k; tulis(); el.classList.remove('ganti'); void el.offsetWidth; el.classList.add('ganti'); };
   root.querySelector('#acakIst').onclick = () => { // memakai jalur ketukan yang sama dengan istilah biasa
     const pilihan = semua.filter(([, x]) => !st.kat || x[0] === st.kat);
     const b = document.createElement('button');

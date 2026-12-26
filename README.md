@@ -149,6 +149,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 
 | Yang ingin diubah | Letaknya |
 |---|---|
+| Bahasa dan tema awal akun baru (Indonesia, terang; sekali per akun di tiap perangkat) | app.js `pasangBawaan`, dipanggil `masukAkun` |
 | Kalkulator | app.js `renderHitung`, `updateCalc`; lembar simpan di fitur-simpan.js `bukaSimpanSounding`, `simpanSounding`; rumus di calc.js |
 | Tangki kapal (ballast, bahan bakar, muatan) | `input.objek === 'kapal'` + `koreksiTrim`; app.js `htmlDataTangki`, `tulisBacaan`; calc.js; reports.js; tautan.js (unsur ke-15 QR). Tidak ikut Laporan BA: dilewati fitur-ba.js `opsiSounding`, fitur-master.js `barisSoundingTangki`, bantuan.js `cariPasangan` |
 | Bacaan duplo-triplo dan suhu tengah-bawah (selalu tampil, boleh kosong) | app.js `renderHitung`; kolom berikutnya `kolomBerikut`; bacaan disisihkan saat berpindah tinggi/ullage `bacaanUkur` |

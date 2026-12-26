@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.6.10': [
+    "New accounts always start in Indonesian with the light theme. Both can still be changed in Settings.",
+  ],
   '5.6.9': [
     "Sounding: the \"First time here?\" card is shorter, so the input fields come into view sooner. Close it with ✕.",
     "Tabs in Settings, Reports, and Guide now share one style, on phones and laptops.",

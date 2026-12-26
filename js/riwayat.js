@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.6.10', tgl: '2026-12-26', poin: [
+    "Akun baru selalu mulai dengan Bahasa Indonesia dan tampilan terang. Keduanya tetap bisa diganti di Setelan.",
+  ] },
   { v: '5.6.9', tgl: '2026-12-26', poin: [
     "Sounding: kartu \"Baru pertama kali?\" lebih pendek, jadi kolom isian lebih cepat terlihat. Tutup dengan tanda ✕.",
     "Tab di Setelan, Laporan, dan Panduan kini bergaya sama, di HP dan di laptop.",

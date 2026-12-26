@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.6.9';
+export const APP_VERSION = '5.6.10';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -3521,6 +3521,17 @@ export function lanjutAkun(user) {
   else masukAkun(user);
 }
 
+const KUNCI_BAWAAN = 'bawaanAkun'; // uid yang tampilan awalnya sudah dipasang di perangkat ini
+/** Akun baru selalu mulai dengan Bahasa Indonesia dan tema terang, apa pun pilihan sebelumnya di perangkat ini. Sekali saja: pilihan sesudahnya tidak diubah lagi. */
+async function pasangBawaan(user) {
+  if (localStorage.getItem(KUNCI_BAWAAN) === user.uid) return;
+  const { creationTime, lastSignInTime } = user.metadata || {}; // keduanya jam server
+  if (!(Date.parse(lastSignInTime) - Date.parse(creationTime) < 7 * 864e5)) return; // akun lama yang masuk di perangkat baru
+  await saveSettings({ theme: 'light' });
+  applyTheme();
+  await gantiBahasa('id');
+  localStorage.setItem(KUNCI_BAWAAN, user.uid);
+}
 async function masukAkun(user) {
   if (S.akunSiap && S.akun?.uid === user.uid) return;
   renderMemuat('Menyinkronkan data…');
@@ -3530,6 +3541,7 @@ async function masukAkun(user) {
   if (prev && prev !== user.uid) { await hapusDataLokal(); await sync.lupakanKunci(); }
   else if (!prev && sync.emailDinas(user.email)) await adopsiDataLokal();
   if (prev !== user.uid && sync.emailDinas(user.email)) await pulihkanKunci(user.uid);
+  if (prev !== user.uid) await pasangBawaan(user);
   await db.kvSet('akunUid', user.uid);
   await db.kvDel(KV_TERKUNCI);
   await db.kvDel(KV_PESAN_SESI);

@@ -487,7 +487,7 @@ await uji('pendaftar baru tidak melihat layar Persetujuan: centangnya di tab Daf
   await p.context().close();
 });
 
-await uji('Google: lewat tab Daftar tanpa layar Persetujuan, lewat tab Masuk akun baru diminta sekali', async () => {
+await uji('Google: lewat tab Daftar tanpa layar Persetujuan, lewat tab Masuk akun baru diminta sekali; akun baru mulai berbahasa Indonesia dan terang', async () => {
   const p = await perangkat();
   const google = (sub) => p.evaluate((x) => localStorage.setItem('ujiGoogle', JSON.stringify({ sub: x, email: `${x}.palsu@example.com`, email_verified: true })), sub);
   const keluar = async () => { await p.evaluate(async () => { const m = await import('/js/app.js'); m.keluarAkun({ tanpaTanya: true }); }).catch(() => {}); await p.locator('#aEmail').waitFor(); await p.waitForTimeout(1500); };
@@ -499,14 +499,22 @@ await uji('Google: lewat tab Daftar tanpa layar Persetujuan, lewat tab Masuk aku
   await p.locator('#cbSetuju').check();
   await p.locator('#btnGoogle').click();
   await p.locator('#f-density').waitFor();
+  const pilih = () => p.evaluate(async () => { const m = await import('/js/app.js'); await m.saveSettings({ theme: 'dark' }); m.applyTheme(); await m.gantiBahasa('en'); });
+  const tampilan = () => p.evaluate(() => [document.documentElement.lang, localStorage.getItem('bahasa'), document.documentElement.dataset.theme].join());
   await keluar();
+  // pilihan yang tertinggal di perangkat tidak terbawa ke akun baru
+  await pilih();
   await google('gmasuk');
   await p.locator('#btnGoogle').click();
   await setujui(p);
   await p.locator('#f-density').waitFor();
+  pastikan(await tampilan() === 'id,id,light', `akun baru: ${await tampilan()}`);
+  // pilihan pemilik akun sesudahnya tidak dikembalikan lagi
+  await pilih();
   await keluar();
   await p.locator('#btnGoogle').click();
   await p.locator('#f-density').waitFor(); // sudah tercatat
+  pastikan(await tampilan() === 'en,en,dark', `masuk lagi: ${await tampilan()}`);
   await p.context().close();
 });
 

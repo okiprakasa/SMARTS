@@ -317,6 +317,7 @@ js/firebase-config.js konfigurasi Firebase (null = tanpa login)
 firestore.rules       aturan keamanan Firestore
 FIREBASE.md           langkah menyiapkan Firebase
 tests/index.html      uji otomatis perhitungan
+tests/uji-rumus.js    uji rumus tambahan yang dijalankan tests/index.html: batas tiap peringatan dan 800 hitungan acak dengan pecahan BigInt
 tests/*.mjs           uji modul, dokumen, riwayat, dan alur utama di Chrome (lihat Pengujian); alat rilis.mjs, siapkan-tayang.mjs (berkas untuk Firebase Hosting), intip.mjs, ukur.mjs, skor.mjs
 agen/                 putaran perbaikan: ukuran mutu dan batas, langkah kerja, daftar temuan, skor mutu tiap versi (tidak ikut tayang)
 functions/            Cloud Functions (kode verifikasi email, reset password, Masukan, laporan galat); uji di functions/uji.js

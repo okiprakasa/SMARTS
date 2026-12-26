@@ -46,6 +46,7 @@
     import { periksaTandaTangan, namaCara } from '../js/biometrik.js';
     import { RIWAYAT } from '../js/riwayat.js';
     import { arahBulat, angkaMentah, htmlRincianBulat, htmlRincianDraft } from '../js/pembulatan.js';
+    import { ujiRumus } from './uji-rumus.js';
 
     const out = document.getElementById('out');
     let pass = 0, fail = 0;
@@ -54,6 +55,8 @@
       ok ? pass++ : fail++;
       out.insertAdjacentHTML('beforeend', `<li class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${name}${ok ? '' : ` — dapat <code>${JSON.stringify(got)}</code>, harus <code>${JSON.stringify(exp)}</code>`}</li>`);
     };
+
+    ujiRumus(eq);
 
     // --- PIN
     {

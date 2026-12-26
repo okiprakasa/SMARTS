@@ -389,6 +389,25 @@ await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki 
   await lembar(pg).locator('#tkPakai').click();
   pastikan(await nilai('ballast') === '185,25' && await nilai('bahanBakar') === '310,125' && !await pg.locator('.ds-tanda[data-tanda]:visible').count(), 'jumlah tangki tidak masuk');
   await pg.locator('#ds-awal-ballast').fill('14800'); await pg.locator('#ds-awal-bahanBakar').fill(''); await pg.locator('#dsSalin').click();
+  // U5 dan U14: ketuk angka untuk rumus dan asal isiannya; ketukan pertama setelah mengetik tidak hilang
+  const rumus = async (k) => { await pg.locator(`#dsRinci [data-rumus=${k}] .ds-rumus`).click(); await lembar(pg).locator('.ds-dasar').waitFor(); const x = await lembar(pg).innerText(); return x; };
+  const tutupLembar = async () => { await lembar(pg).locator('.sheet-foot [data-close]').click(); await lembar(pg).waitFor({ state: 'detached' }); };
+  await pg.locator('#ds-awal-lain').fill('12');
+  const isiRumus = await rumus('koreksi1');
+  pastikan(isiRumus.includes('trim × LCF × TPC × 100 ÷ LBP') && isiRumus.includes('97,75 m') && isiRumus.includes('-2,75 m') && !isiRumus.includes('Air ballast'), `rumus koreksi trim 1 keliru: ${isiRumus}`);
+  pastikan(await lembar(pg).locator('.rb').count() === 2 && await lembar(pg).locator('.ds-apit tbody tr').count() === 2, 'tahap atau baris tabel kapal tidak tampil');
+  pastikan(/LCF dari AP[\s\S]*24\.000\s+51,5\s+98\s[\s\S]*29\.200\s+52,2\s+97,5\b/.test(await lembar(pg).locator('.ds-apit').innerText()), 'baris tabel tidak sama dengan buku kapal yang memakai AP');
+  await foto(pg, 'alat-rumus'); await tutupLembar();
+  pastikan((await rumus('pengurang')).includes('14.800 + 150 + 900 + 12 = 15.862 MT'), 'rumus pengurang keliru'); await tutupLembar();
+  await pg.locator('#dsRinci [data-rumus=bersih] td.num').click(); // angkanya juga bisa diketuk
+  pastikan((await lembar(pg).innerText()).includes('displacement terkoreksi − semua pengurang'), 'angka hasil tidak bisa diketuk'); await tutupLembar();
+  await pg.locator('#dsDasar').click();
+  const semua = await lembar(pg).innerText();
+  pastikan(['Dari buku kapal', 'Dibaca di lapangan', 'Lightship', 'Haluan kiri', 'Air ballast', '5,5000 m'].every((x) => semua.includes(x)), `dasar perhitungan tidak lengkap: ${semua}`); await foto(pg, 'alat-dasar', true); await tutupLembar();
+  pastikan((await pg.locator('#dsPeka').innerText()).includes('± 51,850 MT'), `uji peka draft keliru: ${await pg.locator('#dsPeka').innerText()}`);
+  await pg.locator('#ds-awal-disp').fill('2700');
+  pastikan(!await pg.locator('#dsRinci [data-rumus]').count() && !await pg.locator('#dsDasar').isVisible() && !await pg.locator('#dsPeka').innerText(), 'rumus tampil pada angka yang tidak mungkin');
+  await pg.locator('#dsDariTabel').click(); await pg.locator('#ds-awal-lain').fill('');
   await pg.locator('#btnSimpan').click();
   pastikan((await lembar(pg).innerText()).includes('Masih sama dengan survei sebelumnya: Bahan bakar.'), 'salinan tidak disebut sebelum menyimpan');
   await foto(pg, 'alat-simpan');
@@ -603,6 +622,7 @@ await uji('Mode edit dan data contoh: bilah penanda tetap terlihat saat digulir,
   await pg.locator('.mode-bar.contoh').waitFor();
   await menempel('contoh');
   pastikan(!(await pg.locator('#btnSimpan').isVisible()), 'tombol Simpan tampil di data contoh');
+  pastikan(/Tinggi meleset 1 mm\s*± \d+ KGM/.test(await pg.locator('#peka').innerText()) && (await pg.locator('#peka').innerText()).includes('Suhu meleset 1 °C'), `uji peka tidak tampil: ${await pg.locator('#peka').innerText()}`);
   pastikan(await pg.locator('#detail').innerText().then((t) => t.includes('Cairan 12.346 mm + meja 200 mm') && t.includes('× 0,9046')), 'Rincian Perhitungan tidak memuat angka asalnya');
   await foto(pg, 'mode-contoh');
   await pg.setViewportSize({ width: 340, height: 844 });

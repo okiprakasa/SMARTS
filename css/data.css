@@ -500,3 +500,19 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 #trStatus p { margin: 8px 2px; }
 #trStatus p.tb-awas { margin: 8px 0; }
 #trBaca .tb-awas { display: block; }
+
+/* uji peka (Hitung dan Draft Survey) dan dasar perhitungan draft survey (bukaDasar di alat-draft.js) */
+.detail.peka { margin-top: 10px; border-top: 1px solid var(--line); }
+.detail.peka:empty { display: none; }
+.detail.peka tr:last-child td { border-bottom: 0; }
+.detail.peka td:last-child { white-space: nowrap; padding-left: 10px; }
+#dsDasar { margin-top: 8px; }
+#dsRinci tr[data-rumus] { cursor: pointer; }
+#dsRinci tr[data-rumus] td { padding-block: 9px; vertical-align: middle; }
+#dsRinci th:last-child { font-weight: 400; white-space: nowrap; }
+.ds-rumus { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ds-rumus svg { flex: none; width: 17px; height: 17px; color: var(--primary); }
+.ds-dasar h3 { margin: 16px 0 4px; font-size: 15px; }
+.ds-dasar p { margin: 0 0 4px; }
+.ds-dasar .rb-daftar + p { margin-top: 8px; }
+.ds-dasar .ds-apit :is(th, td, th:first-child) { padding-left: 8px; text-align: right; }

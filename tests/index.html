@@ -16,7 +16,7 @@
   <ol id="out"></ol>
   <script type="module">
     import { round, fmt, parseNum, terbilang, pangkatDari, cekNip, formatNpwp, cekNpwp, nipSpasi, samarNip, samarNpwp, samarNitku, batasTgl } from '../js/util.js';
-    import { hitung, infoTabel, hasilPasangan, totalHasil } from '../js/calc.js';
+    import { hitung, infoTabel, hasilPasangan, totalHasil, ujiPeka } from '../js/calc.js';
     import { qrEncode } from '../js/qr.js';
     import { cekPassword, syaratSandi } from '../js/sandi.js';
     import { namaPerangkat } from '../js/sync.js';
@@ -26,7 +26,7 @@
     import { KANTOR_AWAL, gabungKantor, namaUnit } from '../js/seed.js';
     import { namaBa, namaFile } from '../js/reports.js';
     import { bacaTabelTrim, bacaTempel, pilihTrim, tebakSatuan } from '../js/tabel.js';
-    import { balikLcf, bacaTabelKapal, hasilSurvei, jumlahTangki, kolomTangki, konstantaLalu, rataOmbak, tangkiKapal, hitungKondisi, hitungDraft, hitungSarat, interpolasiTabel, kunciKapal, patah, tidakCocokTpc } from '../js/draft.js';
+    import { balikLcf, bacaTabelKapal, barisApit, pekaDraft, hasilSurvei, jumlahTangki, kolomTangki, konstantaLalu, rataOmbak, tangkiKapal, hitungKondisi, hitungDraft, hitungSarat, interpolasiTabel, kunciKapal, patah, tidakCocokTpc } from '../js/draft.js';
     import { jsonBa, dariJsonBa, dariJsonLaporan, jsonLaporan, samarkan, samarkanJson } from '../js/tautan.js';
     import { TERKAIT, KATA_PANDUAN, tandaiIstilah } from '../js/istilah.js';
     import { ISTILAH, KATEGORI } from '../js/isi-istilah.js';
@@ -497,6 +497,19 @@
         const h = htmlRincianBulat(inp, hitung(inp, o), o);
         eq('pembulatan: rincian berakhir di hasil KGM', h.includes('3.254.871 KGM'), true);
         eq('pembulatan: rincian 10 tahap', (h.match(/class="rb"/g) || []).length, 10);
+        // Paket C: uji peka. 1 mm = 293,4 L × 1,00034 × 0,9046 = 265,5 KGM; 1 °C mengubah faktor 1,00034 → 1,00037
+        const kgm = (x) => hitung({ ...inp, ...x }, o).kgm;
+        eq('uji peka: sama dengan hitungan yang isiannya digeser', ujiPeka(inp, o), { tinggi: kgm({ tinggi: [12346, 12347, 12348] }) - kgm({}), suhu: kgm({ suhu: [51, 51, 50] }) - kgm({}) });
+        eq('uji peka: angka 1 mm dan 1 °C', [Math.round(ujiPeka(inp, o).tinggi / 10), Math.round(ujiPeka(inp, o).suhu / 10)], [27, 10]);
+        const di = (mm, x = {}) => ({ ...inp, tinggi: [mm], ...x });
+        eq('uji peka: di ujung baris tabel digeser ke bawah', ujiPeka(di(12349), o).tinggi, kgm(di(12349)) - kgm(di(12348)));
+        const ul = { ...inp, tinggi: [2654], ullageAcuan: 15000 };
+        eq('uji peka: ullage bergeser berlawanan arah', [ujiPeka(ul, o).tinggi, ujiPeka({ ...ul, tinggi: [2651] }, o).tinggi > 0], [ujiPeka(di(12346), o).tinggi, true]);
+        const fr = { ...inp, metode: 'fraksi', vFraksi: 1760 };
+        const tabelFr = new Map([[5, 1467], [6, 1760], [7, 2054]]);
+        eq('uji peka: fraksi hanya bila angkanya ada di tabel tangki', [ujiPeka(fr, o).tinggi, ujiPeka(fr, o, { fraksi: new Map([[6, 1700], [7, 2054]]) }).tinggi, ujiPeka(fr, o, { fraksi: tabelFr }).tinggi], [NaN, NaN, kgm({ metode: 'fraksi', tinggi: [12347], vFraksi: 2054 }) - kgm({ metode: 'fraksi', vFraksi: 1760 })]);
+        eq('uji peka: density dari suhu lain ikut berubah', ujiPeka(inp, o, { rhoPada: (x) => koreksiDensity(0.92, 27.4, x, 0.00069) }).suhu > 2000, true);
+        eq('uji peka: minyak bumi tanpa suhu, isian belum lengkap tanpa angka', [ujiPeka({ ...inp, vcf: 0.9745 }, o).suhu, ujiPeka({ ...inp, v2: NaN }, o)], [NaN, { tinggi: NaN, suhu: NaN }]);
       }
       // tangki kapal: tinggi rata-rata + koreksi trim/list, tanpa meja ukur dan tanpa faktor muai
       {
@@ -563,6 +576,12 @@
         eq('draft: nama kapal disamakan', kunciKapal('MV. Bahari  Jaya'), kunciKapal('mv bahari jaya'));
         const rb = htmlRincianDraft(k, kapal, hitungKondisi(k, kapal));
         eq('draft: rincian pembulatan berakhir di displacement bersih', [rb.includes('38.914,341 MT'), rb.includes('9,0000 m')], [true, true]);
+        // Paket C
+        // 40160 × 1,02/1,025 = 39964,098, dikurangi 39914,341
+        eq('draft: draft meleset 1 cm = TPC yang dikoreksi density', pekaDraft(k, kapal, h), 49.757);
+        const satu = htmlRincianDraft(k, kapal, h, ['pengurang']);
+        eq('draft: rumus satu angka saja', [(satu.match(/class="rb"/g) || []).length, satu.includes('1.000 + 0 + 0 + 0 = 1.000 MT'), (rb.match(/class="rb"/g) || []).length], [1, true, 12]);
+        eq('draft: baris tabel yang mengapit', [4.5, 5, 4, 3.9, 6.1].map((x) => barisApit(bacaTabelKapal('4 16000 48 430 -4\n5 21000 49 440 -3,5\n6 26000 50 452 -3').baris, x).map((b) => b.s)), [[4, 5], [5], [4], [], []]);
         // Paket B: tempel tabel dan tabel koreksi trim
         {
           const t = (x, s, k) => { const r = bacaTempel(x, s, k); return [[...r.baris], r.lewat, r.perluPilih]; };

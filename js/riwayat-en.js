@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.17.0': [
+    "Draft Survey Calculator: tap a row in Calculation Details to see its formula, the figures used, and where they come from.",
+    "The Basis of calculation button in the Draft Survey Calculator shows every figure, split into those from the ship's book and those read on site.",
+    "Calculation Details now shows the effect of a misreading: height off by 1 mm, temperature off by 1 °C, or draft off by 1 cm.",
+  ],
   '4.16.1': [
     "Practice: on phones with a short screen, the Read the Tape answers now sit beside the tape, so the bottom menu no longer covers them.",
     "The screen no longer jumps back to the top when you scroll right after switching menus.",

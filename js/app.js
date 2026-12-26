@@ -16,13 +16,13 @@ import * as sync from './sync.js';
 import { CONTOH, BANTUAN, koreksiDensity, tampakRibuan } from './bantuan.js';
 import { PANJANG_PIN, buatPin, cekPinBaru, periksaPin, lupakanSalah } from './pin.js';
 import { cekPassword, syaratSandi } from './sandi.js';
-import { hitung, hasilPasangan, tahapLain, totalHasil } from './calc.js';
+import { hitung, hasilPasangan, tahapLain, totalHasil, ujiPeka } from './calc.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.16.1';
+export const APP_VERSION = '4.17.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -965,7 +965,7 @@ export function renderHitung() {
 
     <div class="card k-mutu">
       <div class="card-title kepala-lipat"><h2><i class="ik">${I.doc}</i><button type="button" id="btnDetail" aria-expanded="${bukaIkut('detail')}">Rincian Perhitungan</button></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
-      <div id="detailWrap" class="${bukaIkut('detail') ? '' : 'hidden'}"><table class="detail" id="detail"></table></div>
+      <div id="detailWrap" class="${bukaIkut('detail') ? '' : 'hidden'}"><table class="detail" id="detail"></table><table class="detail peka" id="peka"></table></div>
       <div id="alerts"></div>
     </div>
 
@@ -1582,6 +1582,11 @@ function updateCalc() {
     row('Massa', isNum(r.massaMT) ? `${n(r.massaMT)} MT` : '–', asal(isNum(r.massaMT), lain.massa, 'Volume × density')),
     `<tr class="total"><td>Hasil akhir</td><td>${isNum(r.kgm) ? `${fmt(r.kgm, 0)} KGM` : '–'}</td></tr>`,
   ].join('');
+
+  const lab = c.densAsal === 'lab' && c.cairan !== 'minyak';
+  const peka = r.ok ? ujiPeka(inp, S.settings.opts, { rhoPada: lab && ((x) => koreksiDensity(parseNum(c.rhoLab), parseNum(c.suhuLab), x, parseNum(c.koefDens))), fraksi: fraksi && !c.contoh ? bacaTabel(byId(S.tangki, c.tangkiId)?.fraksi) : null }) : {};
+  const meleset = [['Tinggi meleset 1 mm', peka.tinggi], ['Suhu meleset 1 °C', peka.suhu, lab ? '' : 'Density dianggap tetap']].filter(([, v]) => v > 0);
+  $('#peka').innerHTML = meleset.map(([l, v, ket]) => row(l, `<span data-tetap>± ${fmt(v, 0)} KGM</span>`, ket)).join('');
 
   const anyInput = [...c.t, ...c.s, c.v1, c.density, c.rhoLab].some((v) => String(v).trim());
   let al = '';

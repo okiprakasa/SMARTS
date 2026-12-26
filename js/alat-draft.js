@@ -1,7 +1,8 @@
-// Dimuat bersama fitur-draft.js: dua lembar bantu pengisian Draft Survey, yaitu pencatat ombak satu titik draft dan jumlah sounding tangki kapal.
-// Hitungannya di draft.js (rataOmbak, tangkiKapal, jumlahTangki); lembar ini hanya mengembalikan hasilnya ke kalkulator.
-import { esc, fmt, isNum, parseNum, round, waktuPendek } from './util.js';
-import { PENGURANG, jumlahTangki, rataOmbak } from './draft.js';
+// Dimuat bersama fitur-draft.js: lembar bantu Draft Survey, yaitu pencatat ombak satu titik draft, jumlah sounding tangki kapal, dan dasar perhitungan.
+// Hitungannya di draft.js (rataOmbak, tangkiKapal, jumlahTangki, barisApit) dan rumusnya di pembulatan.js; lembar ini tidak menghitung sendiri.
+import { esc, fmt, fmtRaw, isNum, parseNum, round, waktuPendek } from './util.js';
+import { BACAAN, HIDRO, KAPAL, PENGURANG, balikLcf, barisApit, interpolasiTabel, jumlahTangki, rataOmbak } from './draft.js';
+import { htmlRincianDraft } from './pembulatan.js';
 import { $, $$, I, opt, sheet, toast } from './app.js';
 
 const SISI = [['atas', 'Air tertinggi'], ['bawah', 'Air terendah']];
@@ -107,5 +108,44 @@ export function bukaTangki({ nama, tangki, kini, pakai }) {
       $('#tkPakai', el).onclick = () => { const j = hitung(); close(); pakai(j); };
       tulis();
     },
+  });
+}
+
+const TRIM = ['haluanKi', 'haluanKa', 'buritanKi', 'buritanKa']; const JARAK = ['jarakH', 'jarakB'];
+/** Tiap baris Rincian Perhitungan: tahap di htmlRincianDraft, dan isian yang dipakai tahap itu. */
+const DASAR = {
+  koreksi1: [['trim', 'koreksi1'], ['lbp', 'tpc', 'lcf', ...JARAK, ...TRIM]],
+  koreksi2: [['trim', 'koreksi2'], ['lbp', 'dmtc', ...JARAK, ...TRIM]],
+  dispAir: [['dispTrim', 'dispAir'], ['disp', 'rhoTabel', 'rho']],
+  pengurang: [['pengurang'], PENGURANG.map(([x]) => x)],
+  bersih: [['bersih'], []],
+  isi: [['isi'], ['lightship']],
+};
+/**
+ * Dasar perhitungan: rumus satu angka hasil beserta isian yang dipakainya, atau semua isian bila kunci kosong.
+ * Isian dipisah menurut asalnya: buku kapal, dan yang dibaca di lapangan. k, kapal = angka; r = hasilSurvei; tabel = tabel kapal tersimpan;
+ * lcfAp = LCF seperti yang diketik bila diukur dari AP; bukuAp = tabel di buku kapalnya mengukur LCF dari AP, jadi barisnya ditulis seperti di buku.
+ */
+export function bukaDasar({ kunci = '', judul = 'Dasar Perhitungan', k, kapal, r, tabel, lcfAp = NaN, bukuAp = false }) {
+  const [tahap, pakai] = DASAR[kunci] || [null, null];
+  const nilai = { ...k, ...kapal, rhoTabel: r.rhoTabel };
+  const baris = ([x, l, u]) => {
+    const v = nilai[x]; const kosong = !isNum(v);
+    if ((pakai && !pakai.includes(x)) || (kosong && x === 'lightship') || (pakai && JARAK.includes(x) && !v)) return '';
+    return `<tr><td>${l}${x === 'lcf' && isNum(lcfAp) ? `<span class="formula"><span>Di buku, dari AP</span>: <span data-tetap>${fmtRaw(lcfAp)} m</span></span>` : ''}</td><td class="num" data-tetap>${kosong ? 0 : fmtRaw(v)} ${u}</td></tr>`;
+  };
+  const kelompok = (j, isi, ket = '') => { const b = isi.map(baris).join(''); return b ? `<h3>${j}</h3>${ket}<table class="detail ds-rinci">${b}</table>` : ''; };
+  const buku = HIDRO.filter(([x]) => x !== 'rho'); const qm = r.sarat.qm;
+  const diTabel = !pakai || buku.some(([x]) => pakai.includes(x));
+  // baris tabel hanya disebut bila angkanya memang berasal dari sana
+  const dari = interpolasiTabel(tabel, qm);
+  const apit = diTabel && dari && ['disp', 'tpc', 'lcf'].every((x) => Math.abs(dari[x] - k[x]) < 1e-6) ? barisApit(tabel, qm) : [];
+  sheet({
+    title: judul,
+    body: `<div class="ds-dasar">${tahap ? `${htmlRincianDraft(k, kapal, r, tahap)}<p class="small muted">Semua tahapnya ada di Rincian Pembulatan.</p>` : ''}
+      ${kelompok('Dari buku kapal', [...KAPAL, ...buku], diTabel ? `<p class="small muted"><span>Tabelnya dibaca pada draft rata-rata</span> <b data-tetap>${fmt(qm, 4)} m</b></p>` : '')}
+      ${apit.length ? `<p class="small muted">Baris tabel kapal yang dipakai</p><div class="tabel-geser"><table class="detail ds-rinci ds-apit"><thead><tr><th>Draft</th><th>Displacement</th><th>TPC</th><th>${bukuAp ? 'LCF dari AP' : 'LCF'}</th></tr></thead><tbody>${apit.map((b) => `<tr>${[b.s, b.disp, b.tpc, bukuAp ? balikLcf(b.lcf, kapal.lbp) : b.lcf].map((v) => `<td class="num" data-tetap>${fmtRaw(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+      ${kelompok('Dibaca di lapangan', [...BACAAN.map(([x, l]) => [x, l, 'm']), HIDRO.find(([x]) => x === 'rho'), ...PENGURANG.map(([x, l]) => [x, l, 'MT'])])}</div>`,
+    foot: '<button class="btn ghost" data-close>Tutup</button>',
   });
 }

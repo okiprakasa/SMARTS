@@ -6,8 +6,8 @@ import { esc, fmt, isNum, nowLocalIso, parseNum, round, uid, waktuPendek } from 
 import { pasangPembacaAngka } from './angka.js';
 import { transisi } from './gerak.js';
 import { PENGANTAR_BULAT, htmlRincianDraft } from './pembulatan.js';
-import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, balikLcf, hasilSurvei, hitungSarat, interpolasiTabel, keliru, kunciKapal, rataOmbak, ribuan, sahSurvei, tangkiKapal, tidakCocokTpc } from './draft.js';
-import { bukaOmbak, bukaTangki } from './alat-draft.js';
+import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, balikLcf, hasilSurvei, hitungSarat, interpolasiTabel, keliru, kunciKapal, pekaDraft, rataOmbak, ribuan, sahSurvei, tangkiKapal, tidakCocokTpc } from './draft.js';
+import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
 import { KET_JARAK, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgJarakSarat, svgKapal3d } from './ilustrasi-draft.js';
 import {
   $, $$, I, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturRingkas, bilahMode, bukaBantu, bukaButuhBantuan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, ingatBantu, kantorProfil, laptop, main, muatDraft, opt, profil,
@@ -43,6 +43,7 @@ let aktif = ''; // bacaan yang sedang diketik, ditandai di gambar
 let bulatBuka = false; // kartu Rincian Pembulatan
 let tampil = new Set(); // catatan yang sudah ditampilkan
 const tutup = new Set(); // langkah yang diciutkan
+const rinciKini = { teks: '' }; // isi Rincian Perhitungan yang sedang tampil
 const bacaSisa = () => { try { const d = JSON.parse(localStorage.getItem(KUNCI_DRAF_SURVEI)); return d?.tunggal && d.kapal && d.awal ? { ...baru(), ...d } : null; } catch { return null; } };
 const titip = () => { if (!D.contoh) try { localStorage.setItem(KUNCI_DRAF_SURVEI, JSON.stringify(D)); } catch { /* penuh */ } };
 const buangSisa = () => localStorage.removeItem(KUNCI_DRAF_SURVEI);
@@ -157,7 +158,8 @@ export function renderDraft() {
     </div><div class="kalk-hasil">
     <div class="batas-otomatis"><i aria-hidden="true">${I.otomatis}</i><div><b>Dihitung otomatis</b><span>Hasil dari Langkah 1–4. Bagian ini tidak perlu diisi.</span></div></div>
     <div class="card k-mutu"><div class="card-title"><h2><i class="ik">${I.doc}</i><span>Rincian Perhitungan</span></h2></div>
-      <div id="dsPesan"></div><table class="detail ds-rinci" id="dsRinci"></table></div>
+      <div id="dsPesan"></div><table class="detail ds-rinci" id="dsRinci"></table><table class="detail ds-rinci peka" id="dsPeka"></table>
+      <button type="button" class="btn sm ghost hidden" id="dsDasar">${I.table} <span>Dasar perhitungan</span></button></div>
     <div class="card k-alat"><div class="card-title kepala-lipat"><h2><i class="ik">${I.table}</i><button type="button" id="dsBulat" aria-expanded="${bulatBuka}">Rincian Pembulatan</button></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div id="dsBulatWrap" class="${bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="dsRincianBulat"></div></div></div>
     ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}
@@ -216,6 +218,9 @@ function pasang(lama) {
   $$('details[data-bantu]', main()).forEach((b) => { b.ontoggle = () => ingatBantu(b.id, b.open); });
   $('#dsBulat').onclick = () => aturBulat(!bulatBuka);
   $('#dsMain').onclick = tunjuk;
+  const dasar = (x = {}) => bukaDasar({ ...x, k: angka(D.awal), kapal: angka(D.kapal), r: hasilSurvei(D), tabel: tabelKapal(), bukuAp: byId(S.kapal, D.kapalId)?.lcfAsal === 'ap', lcfAp: dariAp() ? parseNum(D.lcfAp) : NaN });
+  $('#dsRinci').onclick = (e) => { const b = e.target.closest('tr[data-rumus]'); if (b) dasar({ kunci: b.dataset.rumus, judul: $('button', b).dataset.judul }); };
+  $('#dsDasar').onclick = () => dasar();
   $('#dsPeriksa').onclick = () => bukaPeriksa('draft');
   $('#dsBantu').onclick = () => bukaButuhBantuan('draft');
   $('#dsLipat').onclick = () => { const buka = tutup.size === 4; transisi(() => { for (let n = 1; n <= 4; n++) aturLangkah(n, buka, false); aturBulat(buka); tulisLipat(); }); };
@@ -324,9 +329,15 @@ function tulis(lengkap = false) {
   const pesan = [...ribuan(D).map((x) => (Array.isArray(x) ? x[1] : x)), ...(keliru(D) ? ['Ada isian yang bukan angka'] : []), ...(b ? [] : r.err)];
   $('#dsPesan').innerHTML = pesan.map((x) => `<div class="alert warn">${I.warn}<span>${esc(x)}</span></div>`).join('');
   const v = (x) => (isNum(x) && !r.tolak.length ? fmt(x, 3) : '–');
-  const baris = (l, x, kuat) => `<tr${kuat ? ' class="kuat"' : ''}><td>${l}</td><td class="num" data-tetap>${v(x)}</td></tr>`;
-  $('#dsRinci').innerHTML = `<thead><tr><th><span>Satuan</span> <span data-tetap>MT</span></th><th></th></tr></thead><tbody>${baris('Koreksi trim 1', r.koreksi1)}${baris('Koreksi trim 2', r.koreksi2)}${baris('Displacement terkoreksi', r.dispAir)}${baris('Pengurang', r.pengurang)}${baris('Displacement bersih', r.bersih, true)}
-    ${isNum(r.isi) ? `${baris('Lightship', parseNum(D.kapal.lightship))}${baris('Muatan + konstanta', r.isi, true)}` : ''}</tbody>`;
+  const ada = isNum(r.bersih) && !r.tolak.length;
+  const baris = (l, x, kunci, kuat) => `<tr${kuat ? ' class="kuat"' : ''}${ada && kunci ? ` data-rumus="${kunci}"` : ''}><td>${ada && kunci ? `<button type="button" class="ds-rumus" data-judul="${l}" title="Lihat rumus"><span>${l}</span>${I.info}</button>` : l}</td><td class="num" data-tetap>${v(x)}</td></tr>`;
+  const rinci = `<thead><tr><th><span>Satuan</span> <span data-tetap>MT</span></th><th>${ada ? 'Ketuk untuk rumus' : ''}</th></tr></thead><tbody>${baris('Koreksi trim 1', r.koreksi1, 'koreksi1')}${baris('Koreksi trim 2', r.koreksi2, 'koreksi2')}${baris('Displacement terkoreksi', r.dispAir, 'dispAir')}${baris('Pengurang', r.pengurang, 'pengurang')}${baris('Displacement bersih', r.bersih, 'bersih', true)}
+    ${isNum(r.isi) ? `${baris('Lightship', parseNum(D.kapal.lightship))}${baris('Muatan + konstanta', r.isi, 'isi', true)}` : ''}</tbody>`;
+  // hanya ditulis bila berubah: ketukan pertama juga melepas kolom isian, dan tombol yang ditulis ulang di tengah ketukan tidak menerima ketukannya
+  if (rinci !== rinciKini.teks || !$('#dsRinci').firstChild) { rinciKini.teks = rinci; $('#dsRinci').innerHTML = rinci; }
+  const peka = siap ? pekaDraft(k, angka(D.kapal), r) : NaN;
+  $('#dsPeka').innerHTML = isNum(peka) ? `<tbody><tr><td>Draft rata-rata meleset 1 cm<span class="formula">Dihitung dari TPC</span></td><td class="num" data-tetap>± ${fmt(peka, 3)} MT</td></tr></tbody>` : '';
+  $('#dsDasar').classList.toggle('hidden', !ada);
 }
 function isiTabel(x) {
   for (const [k] of TABEL) if (isNum(x?.[k])) {

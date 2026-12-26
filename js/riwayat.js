@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.17.0', tgl: '2026-12-26', poin: [
+    "Kalkulator Draft Survey: ketuk baris di Rincian Perhitungan untuk melihat rumusnya, angka yang dipakai, dan asal angkanya.",
+    "Tombol Dasar perhitungan di Kalkulator Draft Survey menampilkan semua angka, dipisah antara yang dari buku kapal dan yang dibaca di lapangan.",
+    "Rincian Perhitungan sekarang menyebut pengaruh salah baca: tinggi meleset 1 mm, suhu meleset 1 °C, atau draft meleset 1 cm.",
+  ] },
   { v: '4.16.1', tgl: '2026-12-26', poin: [
     "Latihan: di HP berlayar pendek, pilihan jawaban Baca Pita kini di samping pitanya, jadi tidak lagi tertutup menu bawah.",
     "Layar tidak lagi melompat ke atas bila digulir tepat setelah pindah menu.",

@@ -205,6 +205,29 @@ export function hitung(i, opts = {}) {
 }
 
 /**
+ * Uji peka: perubahan berat (KGM) bila tinggi meleset 1 mm atau suhu meleset 1 °C. Dihitung ulang dengan hitung(), satu isian diubah.
+ * NaN bila tidak bisa diketahui dari isian yang ada: tinggi yang digeser keluar dari baris tabelnya, atau VCF yang harus dibaca lagi di tabel.
+ * rhoPada(suhu) = density dari suhu lain, yang ikut berubah bersama suhu; fraksi = Map tabel fraksi tangki (mm → liter).
+ */
+export function ujiPeka(i, opts, { rhoPada = null, fraksi = null } = {}) {
+  const r = hitung(i, opts);
+  if (!r.ok) return { tinggi: NaN, suhu: NaN };
+  const beda = (ubah) => { const h = hitung({ ...i, ...ubah }, opts); return h.ok && h.tabel.cmMm === r.tabel.cmMm ? Math.abs(h.kgm - r.kgm) : NaN; };
+  const geser = (mm) => {
+    const x = { tinggi: i.tinggi.map((v) => v + ('ullageAcuan' in i ? -mm : mm)) };
+    if (i.metode === 'fraksi') { // sisa mm-nya lain, jadi volumenya dibaca lagi di tabel fraksi tangki itu
+      const { sisaMm } = r.tabel;
+      if (sisaMm && fraksi?.get(sisaMm) !== i.vFraksi) return NaN;
+      x.vFraksi = fraksi?.get(sisaMm + mm);
+    }
+    return beda(x);
+  };
+  const naik = geser(1);
+  const suhu = i.suhu.map((v) => v + 1);
+  return { tinggi: isNum(naik) ? naik : geser(-1), suhu: 'vcf' in i ? NaN : beda({ suhu, ...(rhoPada && { density: rhoPada(hitung({ ...i, suhu }, opts).suhuRata) }) }) };
+}
+
+/**
  * Salah ketik/baca tabel: pada tangki tegak, tambahan volume per cm kira-kira sama dengan V1 ÷ tinggi.
  * Hanya peringatan, longgar (di luar 0,5–2 kali), dan dilewati di bawah 1 m karena dasar tangki tidak rata.
  */

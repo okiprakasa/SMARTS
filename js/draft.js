@@ -221,6 +221,14 @@ export function interpolasiTabel(baris, qm) {
   if (!isNum(qm) || !isNum(di(qm, 'disp'))) return null;
   return { disp: round(di(qm, 'disp'), 1), tpc: round(di(qm, 'tpc'), 2), lcf: round(di(qm, 'lcf'), 3), dmtc: round(di(qm + 0.5, 'mtc') - di(qm - 0.5, 'mtc'), 2) };
 }
+/** Dua baris tabel kapal yang mengapit draft qm (satu baris bila tepat); kosong bila di luar tabel. */
+export function barisApit(baris, qm) {
+  const i = baris.findIndex((x) => x.s >= qm - 1e-9);
+  if (i < 0) return [];
+  return Math.abs(baris[i].s - qm) < 1e-9 ? [baris[i]] : i ? [baris[i - 1], baris[i]] : [];
+}
+/** Uji peka: perubahan displacement bersih (MT) bila draft rata-rata meleset 1 cm, yaitu displacement tabelnya bergeser sebesar TPC. */
+export const pekaDraft = (k, kapal, r) => { const h = hitungKondisi({ ...k, disp: k.disp + k.tpc }, kapal); return isNum(h.bersih) && isNum(r.bersih) ? round(Math.abs(h.bersih - r.bersih), 3) : NaN; };
 /** LCF dari AP ⇄ dari tengah kapal (rumusnya sama untuk kedua arah). Yang dipakai rumus dan yang tersimpan di `awal.lcf` selalu dari tengah kapal. */
 export const balikLcf = (v, lbp) => (lbp > 0 ? round(lbp / 2 - v, 4) : NaN);
 

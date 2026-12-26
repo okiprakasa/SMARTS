@@ -536,7 +536,7 @@ a { color: var(--primary); }
 #app:has(#fAuth) .topbar-inner { max-width: 480px; padding: 10px 20px; }
 #app:has(#fAuth) .wordmark { color: var(--primary); }
 #app:has(#fAuth) :is(.pilih-bahasa, .net-st:not(.off)) { border: 1.5px solid var(--line); background: var(--card); color: var(--text); }
-#app:has(#fAuth) .pilih-bahasa { min-height: 44px; padding: 0 12px; }
+#app:has(#fAuth) .pilih-bahasa { min-height: 44px; padding: 0 10px; }
 #app:has(#fAuth) .pilih-bahasa:focus-within { outline-color: var(--primary); }
 #app:has(#fAuth) .net-st { height: 44px; border-radius: 22px; }
 #app:has(#fAuth) .net-st.ok .ic { color: var(--ok); }
@@ -550,6 +550,13 @@ main:has(#fAuth) { flex: 1; display: flex; flex-direction: column; width: 100%; 
 #app .login-isi .seg button.active { background: var(--primary); color: var(--card); }
 #app .login-isi .seg.berpil button.active { background: none; }
 #app .login-isi .seg.berpil::before { background: var(--primary); }
+/* HP dan tablet: tab bergaris bawah, supaya tombol biru penuh hanya satu (tombol kirim). Garisnya ikut bergeser */
+:root:not(.min-1024) .login-isi { padding-top: 0; }
+:root:not(.min-1024) .login-isi .seg { margin-bottom: 8px; padding: 0; border: 0; border-bottom: 1.5px solid var(--line); border-radius: 0; background: none; }
+:root:not(.min-1024) #app .login-isi .seg button { margin-bottom: -1.5px; border-bottom: 3px solid transparent; border-radius: 0; }
+:root:not(.min-1024) #app .login-isi .seg button.active { background: none; box-shadow: none; color: var(--primary); font-weight: 700; }
+:root:not(.min-1024) #app .login-isi .seg:not(.berpil) button.active { border-bottom-color: var(--primary); }
+:root:not(.min-1024) #app .login-isi .seg.berpil::before { top: auto; bottom: -1.5px; height: 3px; border-radius: 3px 3px 0 0; box-shadow: none; transform: translateX(var(--pil-x)); }
 .login-isi :is(.input, .btn-google) { background-color: var(--card); }
 .login-isi #fAuth { gap: 10px; margin-top: 12px; }
 .login-isi .setuju { margin: 2px 0; }
@@ -616,8 +623,13 @@ main:has(#cbSetuju) .gm-turun { transform: none; } /* Daftar: palka terisi, kapa
 :root.tinggi-700 .login-fitur { display: none; } /* layar sangat pendek: formulir & tautan didahulukan */
 :root.maks-330 #app:has(#fAuth) .topbar-inner { padding: 10px 12px; }
 #app:has(#fAuth) .brand h1 { white-space: normal; font-size: 16px; line-height: 1.2; }
-:root:not(.min-1024) #app:has(#fAuth) .brand h1 { white-space: nowrap; font-size: 14px; }
-:root.maks-420:not(.min-1024) #app:has(#fAuth) .brand h1 { font-size: clamp(10.5px, 3.3vw, 14px); line-height: 1.3; white-space: nowrap; }
+/* HP dan tablet: nama SMARTS paling menonjol, kepanjangannya kecil dan abu-abu */
+:root:not(.min-1024) #app:has(#fAuth) .topbar-inner { padding-top: 6px; padding-bottom: 6px; }
+:root:not(.min-1024) #app:has(#fAuth) .brand { gap: 12px; }
+:root:not(.min-1024) #app:has(#fAuth) .brand-icon { width: 48px; height: 48px; }
+:root:not(.min-1024) #app:has(#fAuth) .wordmark { font-size: 23px; letter-spacing: .05em; }
+:root:not(.min-1024) #app:has(#fAuth) .brand h1 { margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.3; white-space: nowrap; }
+:root.maks-420:not(.min-1024) #app:has(#fAuth) .brand h1 { font-size: clamp(10.5px, 3.3vw, 12px); }
 :root.maks-420 #app:has(#fAuth) .net-st.ok { display: none; } /* tempatnya untuk nama aplikasi; tanda offline tetap tampil */
 /* pilihan bahasa di bilah atas: tombol berbingkai (bola dunia, kode, panah), select asli transparan di atasnya */
 .pilih-bahasa { position: relative; display: flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 9px 0 8px; border: 1.5px solid rgba(255, 255, 255, .6); border-radius: 999px; background: rgba(255, 255, 255, .12); color: #fff; font-size: 14px; font-weight: 700; white-space: nowrap; cursor: pointer; }

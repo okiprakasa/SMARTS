@@ -1,6 +1,7 @@
 // Memotret layar SMARTS tanpa akun, untuk dilihat sendiri. Beberapa layar digabung menjadi satu gambar.
 //   node tests/intip.mjs hitung setelan                      dua menu di HP 360 px, tema terang
 //   node tests/intip.mjs "setelan>Info>Riwayat Pembaruan"    buka menu, lalu ketuk tulisan itu berurutan
+//   node tests/intip.mjs "hitung>Simplo:=12345>Atas:=50"     ketik di kolom itu (nama kolom, contoh isian, atau pemilih CSS, lalu := dan isinya)
 //   node tests/intip.mjs data --lebar=360,1366 --tema=terang,gelap --bahasa=id,en,zh
 // Sebelum masuk: masuk, daftar, setuju, kode (kode pemulihan akun baru), kunci (buka data dengan kode), kuncilama (kunci akun lama), coba (tanpa akun). Menu: hitung, draft (Draft Survey), data (Laporan), panduan, setelan. Setelah ">" boleh tulisan di layar atau pemilih CSS (#btnSimpan).
 // --teks   tampilkan tulisan di layar, tanpa gambar (jauh lebih hemat bila tampilannya tidak perlu dilihat)
@@ -8,7 +9,7 @@
 // --ke=folder  tempat menyimpan gambar (bawaan: folder sementara baru)
 import { chromium } from 'playwright-core';
 import http from 'node:http';
-import { mkdtempSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
@@ -67,24 +68,42 @@ async function masuk(pg) {
   await pg.locator('#sheet-root [data-ok]').last().click();
   await pg.locator('#btnSimpan').waitFor();
 }
-/** Ketuk tulisan atau pemilih CSS; lembar yang sedang terbuka didahulukan, lalu yang tulisannya sama persis. */
+/** Ketuk tulisan atau pemilih CSS; lembar yang sedang terbuka didahulukan, lalu yang tulisannya sama persis di seluruh layar, baru yang memuatnya. */
 async function ketuk(pg, apa) {
   const lembar = pg.locator('#sheet-root .sheet-backdrop:not(.tertutup)').last();
-  const tempat = [...(await lembar.count() ? [lembar] : []), pg.locator('main'), pg.locator('body')];
-  for (const t of tempat) {
-    const calon = /^[#.[]/.test(apa) ? [t.locator(apa)] : [t.getByRole('button', { name: apa, exact: true }), t.getByText(apa, { exact: true }), t.getByText(apa)];
-    for (const c of calon) {
-      const satu = c.filter({ visible: true }).first();
-      if (await satu.count()) { await satu.click({ timeout: 5000 }); await pg.waitForTimeout(700); return; }
-    }
+  const css = /^[#.[]/.test(apa);
+  const persis = (t) => css ? [t.locator(apa)] : [t.getByRole('button', { name: apa, exact: true }), t.getByText(apa, { exact: true })];
+  const sebagian = (t) => css ? [] : [t.getByText(apa)];
+  const main = pg.locator('main'), body = pg.locator('body');
+  const calon = [...(await lembar.count() ? [...persis(lembar), ...sebagian(lembar)] : []), ...persis(main), ...persis(body), ...sebagian(main), ...sebagian(body)];
+  for (const c of calon) {
+    const satu = c.filter({ visible: true }).first();
+    if (await satu.count()) { await satu.click({ timeout: 5000 }); await pg.waitForTimeout(700); return; }
   }
   throw new Error(`"${apa}" tidak ditemukan di layar`);
+}
+/** Isi satu kolom; dicari dengan urutan tempat yang sama seperti ketuk(), menurut nama kolomnya lalu contoh isiannya. */
+async function ketik(pg, apa, nilai) {
+  const lembar = pg.locator('#sheet-root .sheet-backdrop:not(.tertutup)').last();
+  for (const t of [...(await lembar.count() ? [lembar] : []), pg.locator('main')]) {
+    const calon = /^[#.[]/.test(apa) ? [t.locator(apa)] : [t.getByLabel(apa, { exact: true }), t.getByLabel(apa), t.getByPlaceholder(apa)];
+    for (const c of calon) {
+      const satu = c.and(pg.locator('input, textarea, select')).filter({ visible: true }).first();
+      if (!await satu.count()) continue;
+      if (await satu.evaluate((x) => x.tagName === 'SELECT')) await satu.selectOption({ label: nilai }, { timeout: 5000 });
+      else await satu.fill(nilai, { timeout: 5000 });
+      await pg.waitForTimeout(300);
+      return;
+    }
+  }
+  throw new Error(`Kolom "${apa}" tidak ditemukan di layar`);
 }
 
 const foto = [];
 let gagal = false;
+let awalNomor = 0; // folder --ke yang sudah berisi: nomornya dilanjutkan supaya gambar lama tidak tertimpa
 try {
-  if (!teks) { ke ? mkdirSync(ke, { recursive: true }) : ke = mkdtempSync(join(tmpdir(), 'smarts-layar-')); }
+  if (!teks) { ke ? mkdirSync(ke, { recursive: true }) : ke = mkdtempSync(join(tmpdir(), 'smarts-layar-')); awalNomor = Math.max(0, ...readdirSync(ke).map((f) => parseInt(f, 10) || 0)); }
   for (const bahasa of pilihan.bahasa) for (const tema of pilihan.tema) for (const lebar of pilihan.lebar) {
     const ctx = await browser.newContext({ viewport: { width: +lebar, height: +lebar < 768 ? 740 : 768 }, colorScheme: tema === 'gelap' ? 'dark' : 'light', locale: 'id-ID', timezoneId: 'Asia/Jakarta', serviceWorkers: 'block' });
     const pg = await ctx.newPage();
@@ -105,13 +124,13 @@ try {
         else if (menu === 'coba') await pg.evaluate(async () => { window.__app.S.bisaCoba = true; await (await import('/js/fitur-coba.js')).mulaiCoba(); localStorage.removeItem('modeCoba'); }); // tandanya dilepas supaya isian contoh untuk layar berikutnya tidak dibuang
         else await pg.evaluate(([m, awal]) => { window.__app.S.bisaCoba = awal; return (awal ? window.__app.renderLogin(m) : window.__app.go(m)); }, [menu, AWAL.includes(menu)]);
         await pg.waitForTimeout(900);
-        for (const l of langkah) await ketuk(pg, l);
+        for (const l of langkah) { const [, kolom, nilai] = /^(.+?):=(.*)$/s.exec(l) || []; await (kolom ? ketik(pg, kolom.trim(), nilai.trim()) : ketuk(pg, l)); }
       } catch (e) { gagal = true; console.log(`✗ ${nama}: ${e.message.split('\n')[0]}`); }
       if (teks) {
         const isi = await pg.evaluate(() => ([...document.querySelectorAll('#sheet-root .sheet-backdrop:not(.tertutup)')].at(-1) || document.querySelector('main')).innerText);
         console.log(`== ${nama}\n${isi.replace(/\s*\n\s*/g, '\n').trim().slice(0, 4000)}`);
       } else {
-        const jalur = join(ke, `${String(foto.length + 1).padStart(2, '0')}-${[menu, ...langkah, lebar, tema, bahasa].join('-').replace(/[^\p{L}\p{N}-]+/gu, '_').slice(0, 90)}.png`);
+        const jalur = join(ke, `${String(awalNomor + foto.length + 1).padStart(2, '0')}-${[menu, ...langkah, lebar, tema, bahasa].join('-').replace(/[^\p{L}\p{N}-]+/gu, '_').slice(0, 90)}.png`);
         await pg.screenshot({ path: jalur, fullPage: penuh });
         foto.push({ nama, jalur, lebar: +lebar });
       }

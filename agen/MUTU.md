@@ -25,7 +25,7 @@ Hasil wawancara 22 Desember 2026. Bila jawabannya berubah, perbarui bagian ini.
 
 **Keberanian:** boleh merancang ulang beberapa layar sekaligus, dengan contoh gambar yang disetujui pemilik sebelum dikerjakan.
 
-**Rilis:** setiap PR yang disetujui langsung tayang.
+**Rilis:** setiap PR yang disetujui langsung tayang. Perubahan kecil golongan A dan B tidak perlu ditanyakan; syaratnya di "Siapa yang memutuskan", `PUTARAN.md`.
 
 **Bukti dari pengguna:** pertanyaan langsung ke petugas, menu Masukan, penilaian pemilik, dan nanti survei singkat di aplikasi.
 
@@ -65,7 +65,7 @@ Setiap perubahan menyebut masalah pengguna yang diselesaikan. Bila letak tombol 
 
 Tanpa persetujuan pemilik di percakapan, putaran perbaikan **tidak mengubah**:
 
-- rumus, pembulatan, dan angka tabel (`calc.js`, `pembulatan.js`, `tabel.js`, dan sejenisnya);
+- rumus, pembulatan, dan angka tabel (`calc.js`, `pembulatan.js`, `tabel.js`, dan sejenisnya), kecuali perubahan golongan B yang terbukti tidak mengubah hasil;
 - `firestore.rules`, `functions/`, konfigurasi Firebase, App Check, dan kebijakan CSP;
 - `DB_VER` dan susunan data tersimpan (versi lama tidak bisa dibuka lagi);
 - isi peraturan, ketentuan, kebijakan privasi, dan format laporan resmi (PDF, QR, nomor BA);

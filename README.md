@@ -127,7 +127,7 @@ node tests/uji.mjs
 - `functions/uji.js` dan `functions/uji-appcheck.js` (`npm --prefix functions test`): Cloud Functions menolak permintaan yang salah sebelum menyentuh database atau email, dan sakelar App Check bekerja.
 - `node tests/ukur.mjs`: bukan uji, hanya melaporkan angka mutu (waktu buka, ukuran unduhan, sasaran ketuk, keseragaman gaya) untuk `agen/MUTU.md`.
 - `node tests/skor.mjs ukur --ke=mentah.json`: bukan uji, mengukur mutu untuk skor per aspek (`/nilai-smarts`). `laporan` menghitung ulang `agen/SKOR.md` setelah bobot di `agen/skor/rubrik.json` diubah.
-- `node tests/intip.mjs hitung "setelan>Info"`: bukan uji, memotret layar yang disebut, termasuk `masuk`, `daftar`, `setuju`, dan `coba` tanpa akun (pilihan `--lebar`, `--tema`, `--bahasa`, `--teks`, `--penuh`) dan menggabungkannya menjadi satu gambar.
+- `node tests/intip.mjs hitung "setelan>Info"`: bukan uji, memotret layar yang disebut, termasuk `masuk`, `daftar`, `setuju`, dan `coba` tanpa akun (pilihan `--lebar`, `--tema`, `--bahasa`, `--teks`, `--penuh`; `Simplo:=12345` mengisi kolom) dan menggabungkannya menjadi satu gambar.
 
 `tests/index.html` juga bisa dibuka langsung di browser melalui server lokal.
 

@@ -75,7 +75,7 @@ async function ujiServer(browser) {
   }
 }
 
-const tugas = [jalan('modul', node('cek-modul.mjs')), jalan('panduan', node('cek-panduan.mjs')), jalan('riwayat', node('cek-riwayat.mjs'))];
+const tugas = [jalan('modul', node('cek-modul.mjs')), jalan('panduan', node('cek-panduan.mjs')), jalan('riwayat', node('cek-riwayat.mjs')), jalan('kunci', node('kunci.mjs'))];
 if (!cepat) for (const b of ['awal', 'utama']) tugas.push(jalan(`e2e-${b}`, node('e2e.mjs'), { BAGIAN: b, HANYA: hanya }));
 if (denganServer) tugas.push(ujiServer([...tugas]));
 await Promise.all(tugas);

@@ -69,7 +69,9 @@ export function renderOnboarding() {
   $('#fileOn').onchange = async (e) => {
     try {
       if (!e.target.files[0]) return;
-      const { json } = await fitur('setelan').then((m) => m.bacaCadangan(e.target.files[0]));
+      const cad = await fitur('setelan').then((m) => m.bacaCadangan(e.target.files[0]));
+      if (!cad) { e.target.value = ''; return; }
+      const { json } = cad;
       await db.importAll(json, { replace: true });
       await pulihkanTambahan(json, true);
       S.settings = { ...DEFAULT_SETTINGS, ...(await db.kvGet('settings')), onboarded: true };

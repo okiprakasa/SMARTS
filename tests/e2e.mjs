@@ -823,7 +823,8 @@ await uji('Peraturan Rujukan: kotak cari', async () => {
 await uji('Hapus Akun: tombol cadangan dan email acuan', async () => {
   await pg.evaluate(async () => { const { S } = await import('/js/app.js'); const m = await import('/js/fitur-setelan.js'); const lama = S.akun; S.akun = { uid: 'u', email: 'uji.coba@kemenkeu.go.id' }; m.formHapusAkun(); S.akun = lama; });
   const s = lembar(pg);
-  const [f] = await Promise.all([pg.waitForEvent('download'), s.locator('#haCadangan').click()]);
+  await s.locator('#haCadangan').click();
+  const [f] = await Promise.all([pg.waitForEvent('download'), pg.locator('#cdTanpa').click()]);
   pastikan(JSON.parse(await readFile(await f.path(), 'utf8')).data.sounding.length === 3, 'cadangan tidak lengkap');
   await s.getByText('File cadangan sudah dibuat').waitFor();
   pastikan(await s.locator('#haKirim').isDisabled(), 'tombol hapus aktif sebelum email diketik');
@@ -1039,6 +1040,29 @@ await uji('Pulihkan cadangan: Batal tidak mengubah data, Gabungkan tidak menimpa
   await pilih('[data-cara=ganti]');
   await pg.waitForFunction(async () => (await (await import('/js/db.js')).db.all('tangki')).some((x) => x.nomor === 'LAMA'));
   pastikan((await baca()).s === awal.s, 'sounding hilang setelah ganti semua');
+});
+
+await uji('Cadangan berpassword: isinya tidak terbaca, password salah ditolak, password benar memulihkan', async () => {
+  await pg.locator('#tabbar button[data-tab=setelan]').click();
+  await pg.evaluate(async () => { await (await import('/js/db.js')).db.put('tangki', { id: 'tkunci', nomor: 'RAHASIA-9' }); import('/js/fitur-setelan.js').then((m) => m.unduhCadangan()); });
+  await pg.locator('#cdPw').fill('pendek');
+  await pg.locator('#cdSimpan').click();
+  await pg.getByText('Password file minimal 8 karakter.', { exact: true }).waitFor();
+  await pg.locator('#cdPw').fill('Cadangan1');
+  await pg.locator('#cdUlang').fill('Cadangan1');
+  const [f] = await Promise.all([pg.waitForEvent('download'), pg.locator('#cdSimpan').click()]);
+  const buffer = await readFile(await f.path());
+  pastikan(!buffer.toString().includes('RAHASIA-9') && JSON.parse(buffer).terkunci, 'isi cadangan terbaca');
+  await pg.evaluate(async () => (await import('/js/db.js')).db.del('tangki', 'tkunci'));
+  await pg.waitForFunction(() => !document.querySelector('#sheet-root .sheet-backdrop'));
+  await pg.setInputFiles('#fileRestore', { name: 'c.json', mimeType: 'application/json', buffer });
+  await pg.locator('#bcPw').fill('Cadangan2');
+  await pg.locator('#bcBuka').click();
+  await pg.getByText('Password file salah').waitFor();
+  await pg.locator('#bcPw').fill('Cadangan1');
+  await pg.locator('#bcBuka').click();
+  await lembar(pg).locator('[data-cara=gabung]').click();
+  await pg.waitForFunction(async () => (await (await import('/js/db.js')).db.all('tangki')).some((x) => x.nomor === 'RAHASIA-9'));
 });
 
 await uji('Galat tak terduga: pengguna diberi tahu dan tercatat tanpa isi pesannya', async () => {

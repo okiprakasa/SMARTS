@@ -1,0 +1,246 @@
+// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Layar untuk kunci data akun Pegawai dan cadangan berpassword.
+// Cara kerjanya di kunci.js; kapan data dikunci dan alur ke server di sync.js (siapkanKunci).
+import {
+  $, I, S, confirmBox, isianPassword, keluarAkun, lembarTanya, main, mintaPin, pasangMata, pesanLembar, renderSetelan, salinTeks, sembunyikanNavigasi, setTopbar, sheet, toast,
+} from './app.js';
+import { STORES, db } from './db.js';
+import { bukaBerkas, kunciBerkas } from './kunci.js';
+import * as sync from './sync.js';
+import { esc, todayIso } from './util.js';
+
+/**
+ * Akun ini terkunci dan kuncinya belum ada di perangkat ini. Password diminta dulu; bila password sudah di-reset sehingga tidak membukanya,
+ * barulah kode pemulihan. `lanjut` mengulang siapkanKunci() lalu meneruskan masuk.
+ */
+export function renderKunci(st, lanjut) {
+  S.giliranGo++; // layar penuh baru: batalkan layar dari modul yang masih dimuat
+  sembunyikanNavigasi();
+  if (st === 'gagal') { renderBelumTersambung(lanjut); return; }
+  const pakaiKode = st === 'terkunci' && sync.adaSandi();
+  const email = S.akun?.email || '';
+  setTopbar('Kunci data', '');
+  main().innerHTML = `
+    <div class="welcome"><img src="icons/logo.svg" alt=""><h2>${pakaiKode ? 'Buka Data Anda' : 'Masukkan Password'}</h2>
+      <p>${pakaiKode ? 'Data akun ini terkunci dengan password sebelumnya. Masukkan kode pemulihan untuk membukanya.' : 'Password akun dipakai untuk mengunci dan membuka data Anda.'}</p></div>
+    <form class="card auth grid" id="fKunci" novalidate><div id="kcMsg" role="alert"></div>
+      ${pakaiKode ? `<div class="field"><label for="kcKode">Kode Pemulihan</label>
+        <input class="input kode-isian" id="kcKode" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="ABCD-EFGH-…" aria-describedby="kcKet" data-tetap>
+        <span class="hint" id="kcKet">24 huruf dan angka. Password lama juga bisa dipakai di sini.</span></div>`
+    : `<input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>${isianPassword('kcPw', 'Password Akun', 'current-password')}`}
+      <button class="btn block" type="submit" id="kcBuka">${pakaiKode ? 'Buka Data' : 'Lanjut'}</button>
+      ${pakaiKode ? `<details class="catatan"><summary>Tidak punya kodenya?</summary>
+        <p><b>Masih ada HP atau laptop lama?</b> Masuk di sana dengan password baru. Datanya terbuka sendiri, lalu ketuk Coba lagi di sini.</p>
+        <button type="button" class="btn secondary sm block" id="kcUlang">Coba lagi</button>
+        <p><b>Tidak ada sama sekali?</b> Data di server tidak bisa dibuka siapa pun, termasuk pengembang. Akunnya masih bisa dipakai lagi dari awal.</p>
+        <button type="button" class="btn danger-ghost sm block" id="kcKosong">Mulai dari Kosong</button></details>` : ''}
+      <button type="button" class="btn ghost sm block" id="kcKeluar">Keluar / ganti akun</button></form>`;
+  const f = $('#fKunci');
+  const pesan = pesanLembar($('#kcMsg'));
+  const btn = $('#kcBuka');
+  const isian = $(pakaiKode ? '#kcKode' : '#kcPw');
+  const sibuk = (ya) => { btn.disabled = ya; btn.textContent = ya ? 'Memproses…' : pakaiKode ? 'Buka Data' : 'Lanjut'; };
+  const jalankan = async (fn) => {
+    if (btn.disabled) return;
+    if (!navigator.onLine) { pesan('Butuh koneksi internet.'); return; }
+    pesan(''); sibuk(true);
+    try { await fn(); } catch (e) { if (f.isConnected) { pesan(esc(sync.pesanGalat(e))); sibuk(false); } else toast(sync.pesanGalat(e), 'err'); }
+  };
+  pasangMata(f);
+  isian.focus({ preventScroll: true });
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    const teks = isian.value;
+    if (!teks.trim()) { pesan(pakaiKode ? 'Kode pemulihan wajib diisi.' : 'Password akun wajib diisi.'); isian.focus(); return; }
+    jalankan(async () => {
+      if (!pakaiKode) {
+        await sync.cekPasswordAkun(teks, { salah: 'Password akun salah.' });
+        sync.ingatSandi(teks);
+      } else if (!(await sync.bukaKunci(teks))) throw new Error('Kode tidak cocok. Periksa lagi setiap hurufnya.');
+      await lanjut();
+    });
+  };
+  $('#kcKeluar').onclick = keluar;
+  if (!pakaiKode) return;
+  $('#kcUlang').onclick = () => jalankan(lanjut);
+  $('#kcKosong').onclick = async () => {
+    if (!(await confirmBox('Hapus data di server dan mulai dari kosong?', { ok: 'Hapus dan Mulai', danger: true, title: 'Mulai dari Kosong', ikon: I.trash,
+      akibat: [['bahaya', 'Sounding, draft survey, laporan, dan Data Master di server <b>HILANG</b> dan tidak bisa dikembalikan.'], ['info', 'Email dan password akun tetap sama. PIN, nama, dan NIP diisi lagi.']] }))) return;
+    const pw = await tanyaSandiAkun();
+    if (!pw) return;
+    jalankan(async () => {
+      await sync.cekPasswordAkun(pw, { salah: 'Password akun salah.', coba: 3 });
+      sync.ingatSandi(pw);
+      await sync.kosongkanAkun();
+      await lanjut();
+    });
+  };
+}
+/** Sinkronisasi belum berjalan di layar ini, jadi isi perangkat yang belum terkirim tidak terhitung: tanyakan dulu. */
+async function keluar() {
+  let ada = false;
+  for (const s of STORES) if (s !== 'kantor' && (await db.all(s)).length) { ada = true; break; }
+  if (ada && !(await confirmBox('Keluar dari akun ini?', { ok: 'Keluar', danger: true, title: 'Keluar', ikon: I.keluar, akibat: [['bahaya', 'Data di perangkat ini yang belum terkirim ke server akan <b>HILANG</b>.']] }))) return;
+  keluarAkun({ tanpaTanya: true });
+}
+function renderBelumTersambung(lanjut) {
+  setTopbar('Masuk', '');
+  main().innerHTML = `<div class="welcome"><img src="icons/logo.svg" alt=""><h2>Belum Tersambung</h2>
+      <p>Data akun belum bisa diperiksa. Pastikan internet tersambung, lalu coba lagi.</p></div>
+    <div class="card grid"><button type="button" class="btn block" id="kcUlang">Coba lagi</button>
+      <button type="button" class="btn ghost sm block" id="kcKeluar">Keluar / ganti akun</button></div>`;
+  $('#kcUlang').onclick = (e) => { e.currentTarget.disabled = true; lanjut(); };
+  $('#kcKeluar').onclick = keluar;
+}
+/** Password akun untuk konfirmasi. Resolve null bila dibatalkan. */
+function tanyaSandiAkun() {
+  let pw = null;
+  return lembarTanya({
+    title: 'Konfirmasi',
+    body: `<div id="tsMsg" role="alert"></div><form id="fTanyaSandi" class="grid" novalidate><input type="email" autocomplete="username" value="${esc(S.akun?.email || '')}" readonly hidden>${isianPassword('tsPw', 'Password Akun', 'current-password')}</form>`,
+    foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn danger" type="submit" form="fTanyaSandi">Lanjut</button>',
+  }, (el, selesai) => {
+    pasangMata(el);
+    $('#tsPw', el).focus();
+    $('#fTanyaSandi', el).onsubmit = (e) => {
+      e.preventDefault();
+      pw = $('#tsPw', el).value;
+      if (!pw) { pesanLembar($('#tsMsg', el))('Password akun wajib diisi.'); return; }
+      selesai();
+    };
+  }).then((ok) => (ok ? pw : null));
+}
+
+// ------------------------------------------------------------------ kode pemulihan
+const htmlKode = (kode) => `<div class="kode-pulih" data-tetap translate="no" aria-label="${kode}">${kode.split('-').map((x) => `<span>${x}</span>`).join('')}</div>
+  <div class="kode-tombol"><button type="button" class="btn secondary" data-kode="file">${I.download} Unduh</button><button type="button" class="btn secondary" data-kode="salin">${I.copy} Salin</button></div>`;
+function simpanFileKode(kode) {
+  const teks = `KODE PEMULIHAN SMARTS\n\nAkun : ${S.akun?.email || ''}\nKode : ${kode}\nDibuat: ${todayIso()}\n\nKode ini membuka data Anda bila password lupa.\nSimpan di tempat aman dan jangan diberikan kepada siapa pun, termasuk pengembang SMARTS.\n`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([teks], { type: 'text/plain' }));
+  a.download = 'kode-pemulihan-smarts.txt';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+/** Tombol simpan/salin; `sudah` dipanggil setelah salah satunya dipakai. */
+function pasangKode(el, kode, sudah) {
+  el.querySelector('[data-kode=file]').onclick = () => { simpanFileKode(kode); toast('File kode diunduh', 'ok'); sudah(); };
+  el.querySelector('[data-kode=salin]').onclick = async () => {
+    if (await salinTeks(kode)) { toast('Kode disalin. Tempel di tempat yang aman.', 'ok'); sudah(); } else toast('Kode tidak bisa disalin. Catat atau simpan sebagai file.', 'err');
+  };
+}
+
+/** Sekali setelah kunci akun baru dibuat, sebelum membuat PIN. */
+export function renderKodeAwal(lanjut, kode = sync.lihatKodeAwal()) {
+  S.giliranGo++;
+  sembunyikanNavigasi();
+  setTopbar('Kode pemulihan', '');
+  main().innerHTML = `
+    <div class="welcome"><div class="bio-ikon" aria-hidden="true">${I.kunci}</div><h2>Simpan Kode Pemulihan</h2>
+      <p>Data kerja Anda dikunci di perangkat ini sebelum dikirim. Yang tersimpan di server tidak bisa dibaca orang lain, termasuk pengembang SMARTS.</p></div>
+    <div class="card auth grid">${htmlKode(kode)}
+      <p class="small" style="margin:0">Kode ini dipakai <b>bila password lupa</b>. Bila password dan kode sama-sama hilang, data tidak bisa dibuka lagi.</p>
+      <button type="button" class="btn block" id="kpLanjut" disabled>Sudah Saya Simpan</button>
+      <button type="button" class="btn ghost sm block" id="kpNanti">Nanti saja</button></div>`;
+  const btn = $('#kpLanjut');
+  pasangKode(main(), kode, () => { btn.disabled = false; });
+  const selesai = () => { sync.lupakanKodeAwal(); lanjut(); };
+  btn.onclick = async () => {
+    btn.disabled = true; btn.textContent = 'Memproses…';
+    // gagal dicatat di server: kodenya tetap berlaku, hanya pengingatnya yang masih muncul
+    try { await sync.pasangKodePemulihan(kode); } catch (e) { console.warn('kode pemulihan', e); }
+    selesai();
+  };
+  $('#kpNanti').onclick = selesai;
+}
+
+/** Kode baru dari Setelan. Kode lama baru berhenti berlaku setelah yang baru disimpan pengguna. */
+export async function formKodeBaru() {
+  if (S.pinBa && !(await mintaPin('membuat kode pemulihan'))) return;
+  const kode = sync.kodePemulihanBaru();
+  sheet({
+    title: 'Kode Pemulihan Baru',
+    body: `<div id="kbMsg" role="alert"></div><div class="grid">${htmlKode(kode)}
+      <p class="small" style="margin:0">Simpan kodenya dulu, lalu ketuk Pakai Kode Ini. Setelah itu kode sebelumnya tidak berlaku lagi.</p></div>`,
+    foot: '<button type="button" class="btn ghost" data-close>Batal</button><button type="button" class="btn" id="kbPakai" disabled>Pakai Kode Ini</button>',
+    onMount: (el, close) => {
+      const btn = $('#kbPakai', el);
+      const pesan = pesanLembar($('#kbMsg', el));
+      pasangKode(el, kode, () => { btn.disabled = false; });
+      btn.onclick = async () => {
+        btn.disabled = true; btn.textContent = 'Memproses…';
+        try {
+          await sync.pasangKodePemulihan(kode);
+          toast('Kode pemulihan baru berlaku', 'ok');
+          close();
+          if (S.tab === 'setelan' && !S.view) renderSetelan();
+        } catch (e) { pesan(esc(sync.pesanGalat(e))); btn.disabled = false; btn.textContent = 'Pakai Kode Ini'; }
+      };
+    },
+  });
+}
+
+// ------------------------------------------------------------------ cadangan berpassword
+const MIN_CADANGAN = 8;
+/** Tanya password untuk file cadangan. Resolve isi file (terkunci, atau apa adanya bila pengguna memilih tanpa password), atau null bila dibatalkan. */
+export async function kunciCadangan(data) {
+  let hasil = null;
+  const ok = await lembarTanya({
+    title: 'Cadangkan Data',
+    body: `<div id="cdMsg" role="alert"></div>
+      <p class="small muted" style="margin:0 0 12px">File ini memuat nama, NIP, dan NPWP. Dengan password, isinya tidak bisa dibaca orang lain walau filenya terkirim ke mana-mana.</p>
+      <form id="fCadang" class="grid" novalidate>
+        ${isianPassword('cdPw', 'Password File', 'new-password')}${isianPassword('cdUlang', 'Ulangi Password File', 'new-password')}
+        <p class="tiny muted" style="margin:0">Minimal 8 karakter. Catat password ini: tanpa password, filenya tidak bisa dipulihkan.</p>
+      </form>
+      <button type="button" class="btn ghost sm block" id="cdTanpa" style="margin-top:10px">Simpan tanpa password</button>`,
+    foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fCadang" id="cdSimpan">Cadangkan</button>',
+  }, (el, selesai) => {
+    const q = (id) => $('#' + id, el);
+    const pesan = pesanLembar(q('cdMsg'));
+    pasangMata(el);
+    q('cdPw').focus();
+    q('cdTanpa').onclick = () => { hasil = data; selesai(); };
+    q('fCadang').onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = q('cdSimpan');
+      if (btn.disabled) return;
+      const pw = q('cdPw').value;
+      if (pw.length < MIN_CADANGAN) { pesan('Password file minimal 8 karakter.'); q('cdPw').focus(); return; }
+      if (pw !== q('cdUlang').value) { pesan('Ulangi password file tidak sama.'); q('cdUlang').focus(); return; }
+      pesan('');
+      btn.disabled = true; btn.textContent = 'Memproses…';
+      try { hasil = await kunciBerkas(data, pw); selesai(); } catch (err) { pesan(esc(err?.message || String(err))); btn.disabled = false; btn.textContent = 'Cadangkan'; }
+    };
+  });
+  return ok ? hasil : null;
+}
+/** Buka file cadangan berpassword. Resolve isinya, atau null bila dibatalkan. */
+export async function bukaCadangan(json) {
+  let hasil = null;
+  const ok = await lembarTanya({
+    title: 'File Berpassword',
+    body: `<div id="bcMsg" role="alert"></div><form id="fBukaCad" class="grid" novalidate>
+      <p class="small muted" style="margin:0">Masukkan password yang dibuat saat mencadangkan. Ini bukan password akun.</p>
+      ${isianPassword('bcPw', 'Password File', 'off')}</form>`,
+    foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fBukaCad" id="bcBuka">Buka</button>',
+  }, (el, selesai) => {
+    const q = (id) => $('#' + id, el);
+    const pesan = pesanLembar(q('bcMsg'));
+    pasangMata(el);
+    q('bcPw').focus();
+    q('fBukaCad').onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = q('bcBuka');
+      if (btn.disabled) return;
+      if (!q('bcPw').value) { pesan('Password file wajib diisi.'); q('bcPw').focus(); return; }
+      pesan('');
+      btn.disabled = true; btn.textContent = 'Memproses…';
+      hasil = await bukaBerkas(json, q('bcPw').value);
+      if (hasil) { selesai(); return; }
+      pesan('Password file salah, atau filenya rusak.');
+      btn.disabled = false; btn.textContent = 'Buka';
+      q('bcPw').select();
+    };
+  });
+  return ok ? hasil : null;
+}

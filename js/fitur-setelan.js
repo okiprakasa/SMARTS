@@ -9,7 +9,7 @@ import { aturPil, transisi } from './gerak.js';
 import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import { lupakanSalah } from './pin.js';
-import {
+import { fitur,
   $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KV_IDENTITAS, KV_KUNCI_AKUN, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaBagikan, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
 } from './app.js';
 import { aturBiometrik, formGantiPassword, formPerangkat } from './fitur-akun.js';
@@ -35,9 +35,10 @@ export async function buatCadangan() {
   return data;
 }
 
-/** Bagikan (HP) atau unduh file cadangan. false = lembar bagikan ditutup tanpa menyimpan. */
+/** Bagikan (HP) atau unduh file cadangan, dikunci password bila pengguna mau. false = dibatalkan sebelum tersimpan. */
 export async function unduhCadangan() {
-  const data = await buatCadangan();
+  const data = await (await fitur('kunci')).kunciCadangan(await buatCadangan());
+  if (!data) return false;
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
   const name = `cadangan-smarts-${todayIso()}.json`;
   const file = new File([blob], name, { type: 'application/json' });
@@ -50,10 +51,12 @@ export async function unduhCadangan() {
   return true;
 }
 
-/** Baca file cadangan pilihan pengguna; isinya diperiksa sebelum ada data yang disentuh. */
+/** Baca file cadangan pilihan pengguna; isinya diperiksa sebelum ada data yang disentuh. Resolve null bila password filenya dibatalkan. */
 export async function bacaCadangan(file) {
   let json;
   try { json = JSON.parse(await file.text()); } catch { throw new Error('File tidak bisa dibaca. Pilih file cadangan SMARTS (.json).'); }
+  if (json?.app === 'sounding-calculator-pwa' && json.terkunci) json = await (await fitur('kunci')).bukaCadangan(json);
+  if (!json) return null;
   return { json, ...periksaCadangan(json) };
 }
 /** Tanya cara memulihkan. Resolve 'gabung', 'ganti', atau null bila dibatalkan. */
@@ -127,6 +130,7 @@ const TUJUAN = [
   ['Latihan', 'Panduan', 'kuis soal belajar', () => { S.panduanTab = 'latihan'; go('panduan'); }],
   ['PIN', 'Setelan › Akun', 'ganti lupa kunci sidik jari laporan ba', ['akun', 'btnPin'], true],
   ['Ganti password', 'Setelan › Akun', 'sandi kata kunci', ['akun', 'btnGantiPw']],
+  ['Kode pemulihan', 'Setelan › Akun', 'lupa password kunci enkripsi data', ['akun', 'btnKode']],
   ['Perangkat & sesi', 'Setelan › Akun', 'keluar hp lain login', ['akun', 'btnPerangkat']],
   ['Hapus akun', 'Setelan › Akun', 'tutup akun permanen', ['akun', 'btnHapusAkun']],
   ['Tema', 'Setelan › Aplikasi', 'gelap terang tampilan warna', ['aplikasi', 'segTheme']],
@@ -178,6 +182,7 @@ export function renderSetelan() {
   const sedangCari = document.activeElement?.id === 'cariSetelan';
   setTopbar('Setelan', `Versi ${APP_VERSION} `);
   const st = S.settings;
+  const kunci = sync.infoKunci();
   S.setelanTab ||= 'akun';
   const p = profil();
   const k = kantorProfil();
@@ -204,8 +209,10 @@ export function renderSetelan() {
       <div class="card-title"><h2>Akun &amp; Sinkronisasi</h2>${S.akun?.email ? '<span id="syncStatus" class="sync-st" role="status"></span>' : ''}</div>
       ${S.akun?.email ? `${profil() && milikAkun(profil()) || umum() ? '' : `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>`}
         <p id="syncRinci" class="small muted sync-rinci hidden"></p>
+        ${kunci.aktif ? `<p class="set-terkunci">${I.gembok}<span>Data kerja di server terkunci dengan password Anda.</span></p>` : ''}
         <div class="baris-set">
           ${umum() && !sync.punyaPassword() ? '' : barisSet('btnGantiPw', 'kunci', 'Ganti password')}
+          ${kunci.aktif ? barisSet('btnKode', 'perisai', `Kode pemulihan${kunci.kodeTersimpan ? '' : ' <em class="belum">Belum disimpan</em>'}`) : ''}
           ${barisSet('btnPerangkat', 'phone', 'Perangkat &amp; sesi')}
           ${umum() ? '' : htmlNotif()}
         </div>`
@@ -378,6 +385,7 @@ export function renderSetelan() {
     if (!file) return;
     try {
       const cad = await bacaCadangan(file);
+      if (!cad) { e.target.value = ''; return; }
       const { json } = cad;
       const cara = await tanyaPulihkan(cad);
       if (!cara) { e.target.value = ''; return; }
@@ -403,6 +411,7 @@ export function renderSetelan() {
   }
   $('#swBio')?.addEventListener('change', (e) => aturBiometrik(e.target));
   $('#btnGantiPw')?.addEventListener('click', () => formGantiPassword());
+  $('#btnKode')?.addEventListener('click', () => fitur('kunci').then((m) => m.formKodeBaru()));
   $('#btnPerangkat')?.addEventListener('click', () => formPerangkat());
   $('#btnKeluar')?.addEventListener('click', () => keluarAkun({ bisaBuka: true }));
   $('#btnNotif')?.addEventListener('click', async () => { await aktifkanNotif(); renderSetelan(); });
@@ -489,6 +498,7 @@ export function formHapusAkun() {
           close();
           await sync.hapusAkun();
           await hapusDataLokal();
+          await sync.lupakanKunci();
           await db.kvDel(KV_KUNCI_AKUN);
           await db.kvDel('akunUid');
           await db.kvDel(KV_UMUM);

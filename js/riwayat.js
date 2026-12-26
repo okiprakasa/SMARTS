@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.13.0', tgl: '2026-12-26', poin: [
+    "Akun Pegawai baru bisa mendapat kode pemulihan. Pada akun yang memilikinya, sounding, laporan, dan Data Master dikunci di HP sebelum dikirim, sehingga isinya tidak bisa dibaca di server. Kodenya bisa dibuat ulang di Setelan › Akun › Kode pemulihan.",
+    "File cadangan bisa dikunci dengan password. Saat dipulihkan, password itu diminta lagi. Cadangan lama tetap bisa dipulihkan seperti biasa.",
+  ] },
   { v: '4.12.0', tgl: '2026-12-26', poin: [
     "Pengunjung baru bisa mencoba SMARTS tanpa daftar. Ketuk \"Baru di sini? Coba tanpa daftar\" di halaman Masuk untuk membuka kalkulator dengan data contoh, simulasi, dan permainan. Isiannya tidak disimpan dan tidak masuk ke akun mana pun.",
     "Gambar kapal yang bisa dimuati: tambah muatannya dan lihat kapalnya turun. Ada di mode coba dan di Panduan, bagian Apa itu draft survey?",

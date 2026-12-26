@@ -196,6 +196,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Pilih kantor, bilah A–Z | app.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
 | Density & keterangan kolom rawan | app.js `calcInput`, `tulisBacaan`; bantuan.js `koreksiDensity` |
 | Tanda angka tabel masih dari baris lama atau tangki lama (tinggi cairan atau tangki berganti sesudah angkanya diketik) | app.js `catatBaris`, `lengkapiBaris`, `lepasTabelTangki`, `tandaBaris`, ditulis di `tulisBacaan` dan `updateCalc`; tabel.js `barisKolom`, `kolomBarisLama`, `barisDariSounding` |
+| Kunci data & kode pemulihan (akun Pegawai baru) | kunci.js (bungkus, isi rekaman, file cadangan); sync.js `siapkanKunci`, `buatKunci`, `siapkanBungkusBaru`, `tulisIsi`, `isiBaca`, `kosongkanAkun`; fitur-kunci.js `renderKunci`, `renderKodeAwal`, `formKodeBaru`; app.js `mulaiSinkron`, `ingatkanKode`; aturan `meta/kunci` di firestore.rules; batasnya di KEAMANAN.md |
 | Keluar akun | app.js `keluarAkun`, `isianBelumDisimpan` (peringatan isian Draft Survey), `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
 | Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
 | Setelan, Info, Periksa Pembaruan | fitur-setelan.js `renderSetelan`, `htmlProfil`; app.js `pasangCekUpdate`, `versiSW` (nomor versi baru), `daftarSW` |
@@ -214,7 +215,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Nama & kode kantor | seed.js `KANTOR_AWAL`, `namaUnit` (pola: daerah · jenis kantor) |
 | Pop-up, pesan singkat | app.js `sheet`, `confirmBox`, `toast`; fokus & `inert` di `aturInert` |
 | Hapus akun | fitur-setelan.js `formHapusAkun` |
-| Cadangan & pemulihan | db.js `exportAll`, `periksaCadangan`, `importAll` (satu transaksi); fitur-setelan.js `buatCadangan`, `unduhCadangan`, `tanyaPulihkan` |
+| Cadangan & pemulihan | db.js `exportAll`, `periksaCadangan`, `importAll` (satu transaksi); fitur-setelan.js `buatCadangan`, `unduhCadangan`, `tanyaPulihkan`; password file: fitur-kunci.js `kunciCadangan`, `bukaCadangan` |
 | Galat tak terduga | app.js `tangkapGalat`, `galatTerakhir`, `kirimGalat`; server `laporGalat` (functions/index.js); ikut di `infoTeknis` (fitur-info.js) |
 | Transisi, geser menu, tombol Kembali | gerak.js; app.js `animasiMasuk`, `pilihSeg`, `lembarPergi` |
 
@@ -293,6 +294,8 @@ js/riwayat.js         riwayat pembaruan per versi (wajib ditambah setiap rilis)
 js/sync.js            login Firebase & sinkronisasi Firestore
 js/sandi.js           syarat password akun
 js/awal.js            skrip awal halaman (anti-bingkai, tema, pengaman splash)
+js/kunci.js           kunci data akun, kode pemulihan, dan file cadangan berpassword
+js/fitur-kunci.js     layar kunci data, kode pemulihan, dan password file cadangan (dimuat saat dibutuhkan)
 js/pin.js             PIN untuk membuat, mengubah, dan menghapus laporan BA
 js/bahasa.js          terjemahan tampilan (teks di kode tetap Indonesia)
 js/kamus.js           kamus Indonesia – Inggris – Mandarin; teks baru di layar ditambahkan di sini

@@ -138,6 +138,12 @@ Akun Umum boleh daftar dan masuk dengan Google; akun Pegawai tetap email dinas d
   Alamat reCAPTCHA dan App Check juga diizinkan di keduanya. Bila menambah layanan lain, alamatnya harus ditambahkan di sana.
 - Setiap akses Firestore sekarang membaca `meta/sesi` (dihitung 1 baca per permintaan dari kuota 50.000/hari).
 
+## Kunci data (sejak v4.13.0)
+
+- `users/{uid}/meta/kunci`: kunci data akun yang terbungkus password dan kode pemulihan (`j`), id kuncinya (`k`). Isi `j` semua koleksi akun itu berbentuk `E1.…` dan tidak bisa dibaca dari Console. Cara kerja dan batasnya: [KEAMANAN.md](KEAMANAN.md).
+- **Baru aktif setelah `firestore.rules` versi ini di-Publish**. Sebelum itu akun baru tetap berjalan tanpa penguncian.
+- **Jangan menghapus `meta/kunci` dari Console**: data akun itu tidak akan bisa dibuka di perangkat baru. Memperbaiki identitas (di bawah) tetap aman.
+
 ## Identitas akun (sejak v3.3.0)
 
 - `users/{uid}/meta/identitas`: nama & NIP pemilik akun, ditulis sekali saat profil pertama dibuat (pengguna lama: setelah

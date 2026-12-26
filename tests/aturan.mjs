@@ -43,6 +43,12 @@ const kasus = [
   }],
   ['meta kecil tidak bisa diisi data besar', async () => { await tidak(setDoc(doc(ani, 'users/ani/meta/pin'), { j: 'x'.repeat(5000), u: 1 })); await ya(setDoc(doc(ani, 'users/ani/meta/setelan'), { j: 'x'.repeat(5000), u: 1 })); }],
   ['kolom asing dan koleksi asing ditolak', async () => { await tidak(setDoc(doc(ani, 'users/ani/sounding/s2'), { ...isi(), admin: true })); await tidak(setDoc(doc(ani, 'users/ani/lain/s2'), isi())); }],
+  ['kunci data: hanya Pegawai pemilik, id kunci tidak bisa diganti, hapus hanya sesaat setelah memasukkan password', async () => {
+    const isi = (k, lain = {}) => ({ j: '{}', u: 1, k: k.repeat(16), ...lain });
+    const r = doc(ani, 'users/ani/meta/kunci');
+    await tidak(setDoc(r, { j: '{}', u: 1 })); await tidak(setDoc(r, isi('a', { x: 1 }))); await tidak(setDoc(r, isi('a', { j: 'x'.repeat(4000) })));
+    await ya(setDoc(r, isi('a'))); await ya(setDoc(r, isi('a', { j: '{"p":[]}', u: 2 }))); await tidak(setDoc(r, isi('b')));
+  }],
   ['identitas sekali tulis', async () => { const r = doc(ani, 'users/ani/meta/identitas'); await ya(setDoc(r, { j: '{}', u: 1 })); await tidak(setDoc(r, { j: '{"a":1}', u: 2 })); }],
   ['sesi yang dikeluarkan langsung ditolak', async () => {
     await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'users/budi/meta/sesi'), { u: kini + 100 }));

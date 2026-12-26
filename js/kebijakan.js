@@ -6,7 +6,7 @@
 // Setiap butir diterjemahkan lewat kamus.js (salin teks butir apa adanya ke kamus bila diubah).
 // Isinya harus sesuai kenyataan: bila data yang disimpan atau dibagikan berubah, perbarui PRIVASI.
 
-export const VERSI_KEBIJAKAN = '2026-12-26.1'; // tanggal.urutan (1 sampai 9), dibandingkan sebagai teks
+export const VERSI_KEBIJAKAN = '2026-12-26.2'; // tanggal.urutan (1 sampai 9), dibandingkan sebagai teks
 /** Persetujuan atas versi ini atau yang lebih baru masih berlaku. */
 export const VERSI_WAJIB = '2026-12-25.1';
 /** 1 sampai 3 hal yang berubah, tampil saat persetujuan diminta lagi. */
@@ -16,7 +16,7 @@ export const RINGKASAN_WAJIB = [
   'Batas tanggung jawab pengembang diperjelas.',
 ];
 /** Pemberitahuan sekali untuk perubahan kecil, dan dokumen yang dibuka tombol Lihat. */
-export const KABAR_KEBIJAKAN = { teks: 'Ketentuan Penggunaan diperbarui: persetujuan cukup sekali per akun, tidak setiap masuk.', jenis: 'ketentuan' };
+export const KABAR_KEBIJAKAN = { teks: 'Kebijakan Privasi diperbarui: penjelasan tentang data yang dikunci sebelum dikirim ke server.', jenis: 'privasi' };
 const BERLAKU = '26 Desember 2026';
 export const EMAIL_PENGEMBANG = 'smarts.noreply@gmail.com';
 /** Tujuan Masukan & Lapor Bug (kotak masuk aplikasi; dibaca pengembang). */
@@ -44,7 +44,8 @@ export const PRIVASI = [
   '<b>Password, PIN, dan biometrik.</b> Password dikelola Firebase Authentication milik Google dan tidak dapat dilihat pengembang. Bila masuk dengan Google, yang diterima hanya data dasar akun Google Anda, termasuk nama dan email. PIN disimpan sebagai sidik kriptografis, bukan angka aslinya. Sidik jari dan wajah diperiksa HP Anda dan tidak pernah dikirim ke SMARTS.',
   '<b>Tempat penyimpanan.</b> Data disimpan di perangkat Anda dan di Google Firebase sebagai penyedia layanan. Sebagian pemrosesan oleh Google dapat berlangsung di luar Indonesia dengan perlindungan menurut ketentuan Google dan UU 27/2022 Pasal 56.',
   '<b>Pemeriksaan keaslian (reCAPTCHA).</b> Untuk mencegah bot dan penyalahgunaan server, SMARTS memakai Firebase App Check dan reCAPTCHA Enterprise milik Google. Saat aplikasi atau halaman Cek Kode dipakai online, Google dapat memproses alamat IP, data perangkat dan browser, cookie, serta cara halaman dipakai untuk menilai apakah pemakainya bot. SMARTS hanya menerima hasil pemeriksaannya. Pemrosesan itu mengikuti Kebijakan Privasi dan Ketentuan Layanan Google.',
-  '<b>Siapa yang dapat mengakses.</b> Pengguna lain tidak dapat membuka data akun Anda. Sebagai pengelola server, pengembang secara teknis dapat mengaksesnya, tetapi hanya untuk pemeliharaan, keamanan, memenuhi permintaan Anda, atau kewajiban hukum.',
+  '<b>Penguncian data.</b> Pada akun yang memiliki kode pemulihan, sounding, draft survey, laporan, Data Master, nama, NIP, sidik PIN, dan setelan dikunci di perangkat Anda sebelum dikirim. Kuncinya hanya terbuka dengan password atau kode pemulihan Anda, sehingga pengembang tidak dapat membaca data itu di server dan tidak dapat memulihkannya bila keduanya hilang. Yang tidak ikut dikunci: email akun, daftar dan waktu pemakaian perangkat, catatan persetujuan, register nomor BA, isi verifikasi QR, serta Masukan &amp; Lapor Bug.',
+  '<b>Siapa yang dapat mengakses.</b> Pengguna lain tidak dapat membuka data akun Anda. Sebagai pengelola server, pengembang secara teknis dapat mengakses data yang tidak dikunci, tetapi hanya untuk pemeliharaan, keamanan, memenuhi permintaan Anda, atau kewajiban hukum.',
   '<b>Verifikasi QR bersifat terbuka.</b> Saat dokumen terbit dengan QR, isi ringkasnya disimpan di server verifikasi, termasuk nama petugas, nama saksi, nama perusahaan, NIP dan NPWP yang disamarkan sebagian, email penerbit, dan waktu terbit. Dokumen yang terbit sebelum versi 3.19.0 masih tersimpan dengan NIP dan NPWP lengkap; halaman Cek Kode menyamarkannya saat ditampilkan. Siapa pun yang memegang QR atau kodenya dapat membukanya tanpa akun. Bagikan dokumen hanya kepada yang berhak.',
   '<b>Tidak dijual.</b> SMARTS tidak memakai iklan atau pelacak iklan dan tidak menjual data. Data hanya diberikan kepada pihak lain bila diwajibkan oleh hukum, atau bila Anda sendiri yang membagikannya.',
   '<b>Lama penyimpanan.</b> Data akun disimpan sampai Anda menghapusnya. Server dicadangkan secara berkala untuk pemulihan bila rusak, sehingga data yang sudah dihapus masih dapat tersimpan di cadangan itu paling lama 14 hari, lalu terhapus otomatis. Setelah akun dihapus, catatan verifikasi QR dan register nomor BA tetap disimpan selama layanan verifikasi berjalan, agar dokumen yang sudah terbit tetap bisa dicek dan nomornya tidak terpakai ganda. Masukan dan laporan bug yang pernah Anda kirim juga tetap ada, karena diterima pengembang sebagai email. Catatan teknis untuk keamanan dan pembatasan penyalahgunaan, yaitu waktu sesi, jumlah kiriman per hari yang ditandai kode acak akun, dan sidik alamat IP, tetap disimpan tanpa nama dan email.',

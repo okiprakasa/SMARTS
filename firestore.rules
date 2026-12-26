@@ -34,7 +34,7 @@ service cloud.firestore {
     }
 
     // Dokumen meta terbatas pada nama yang dipakai aplikasi, agar akun (terutama Umum) tidak bisa dijadikan tempat menimbun data.
-    // meta/sesi dan meta/identitas punya aturan sendiri di bawah.
+    // meta/sesi, meta/identitas, dan meta/kunci punya aturan sendiri di bawah.
     function idSah(koleksi, id) {
       return koleksi == 'meta'
         ? id.matches('^(setelan|pin|persetujuan|(perangkat|cabut)_[0-9a-f]{16})$')
@@ -51,7 +51,7 @@ service cloud.firestore {
         && request.resource.data.u is number
         && (request.resource.data.get('j', null) == null || (request.resource.data.j is string
           && request.resource.data.j.size() < (koleksi == 'meta' && id != 'setelan' ? 4000 : 900000)));
-      allow delete: if diizinkan() && request.auth.uid == uid && (koleksi == 'meta' || pegawai()) && !(koleksi == 'meta' && id in ['sesi', 'identitas']);
+      allow delete: if diizinkan() && request.auth.uid == uid && (koleksi == 'meta' || pegawai()) && !(koleksi == 'meta' && id in ['sesi', 'identitas', 'kunci']);
     }
 
     // Identitas pemilik akun (nama & NIP): ditulis sekali, tidak bisa diubah. Hanya terhapus bersama akunnya
@@ -62,6 +62,20 @@ service cloud.firestore {
         && request.resource.data.u is number
         && request.resource.data.j is string && request.resource.data.j.size() < 2000;
       allow update: if false;
+      allow delete: if diizinkan() && request.auth.uid == uid
+        && request.time.toMillis() - request.auth.token.auth_time * 1000 < 300000;
+    }
+
+    // Kunci data (js/kunci.js): kunci acak yang sudah terbungkus password dan kode pemulihan, tidak bisa dibuka dari server.
+    // Bungkusnya boleh diganti (ganti password, kode baru), tetapi id kuncinya tidak: data yang sudah terkunci bergantung padanya.
+    // Dihapus hanya bersama isinya, oleh sesi yang baru saja memasukkan password.
+    match /users/{uid}/meta/kunci {
+      allow create, update: if pegawai() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['j', 'u', 'k'])
+        && request.resource.data.u is number
+        && request.resource.data.j is string && request.resource.data.j.size() < 4000
+        && request.resource.data.k is string && request.resource.data.k.matches('^[0-9a-f]{16}$')
+        && (resource == null || request.resource.data.k == resource.data.k);
       allow delete: if diizinkan() && request.auth.uid == uid
         && request.time.toMillis() - request.auth.token.auth_time * 1000 < 300000;
     }

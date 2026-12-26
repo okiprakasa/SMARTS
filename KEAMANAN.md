@@ -20,6 +20,17 @@ Ringkasan apa yang dilindungi, di mana pemeriksaannya dilakukan, dan batasannya.
 | Nomor BA | Nomor hanya naik satu per satu, tercatat penerbitnya, tidak bisa dihapus atau dipakai ulang | `firestore.rules` |
 | Halaman | CSP ketat (skrip hanya dari situs sendiri, SDK Firebase, login Google, & reCAPTCHA), tidak bisa dibingkai situs lain, `referrer` dibatasi | `index.html`, `lihat.html`, `js/awal.js` |
 
+## Kunci data (js/kunci.js, akun Pegawai baru)
+
+- Setiap akun punya satu kunci acak AES-256. Isi rekaman, setelan, sidik PIN, dan identitas dikunci (AES-GCM) di perangkat sebelum dikirim; server hanya menerima `E1.…`/`E2.…`. Isinya terikat ke akun, letak, dan waktu ubahnya, jadi tidak bisa dipindah atau diputar mundur tanpa ketahuan.
+- Kuncinya disimpan di `users/{uid}/meta/kunci` dalam keadaan terbungkus dua kali: dengan password akun (PBKDF2-SHA256 600.000 putaran) dan dengan kode pemulihan acak 120 bit. Mengganti password atau kode hanya mengganti bungkusnya.
+- **Lupa password**: buka dengan kode pemulihan, atau masuk dulu di perangkat lama (kuncinya masih tersimpan di sana walau sudah dikeluarkan) sehingga dibungkus ulang dengan password baru. Password, kode, dan semua perangkat hilang = data di server tidak bisa dibuka siapa pun; pengguna memilih **Mulai dari Kosong**.
+- **Tidak dikunci**: email, `meta/sesi`, `meta/perangkat_*`, `meta/persetujuan`, `h` dan `u` setiap rekaman, jumlah rekaman, register nomor BA, verifikasi QR, masukan, dan galat.
+- **Batasnya, jangan dilebih-lebihkan**: pengembang menerbitkan kode aplikasinya, dan password baru pada "Lupa password" lewat fungsi `cekKodeReset`. Jadi yang dijamin adalah isi database (kebocoran, cadangan, orang yang membuka Console), bukan perlindungan dari versi aplikasi yang sengaja diubah. Kekuatan password juga berpengaruh, karena bungkusnya ada di database.
+- Data di perangkat tidak dikunci; tetap pakai kunci layar HP.
+- **Akun lama** (sudah punya data sebelum fitur ini) tetap seperti semula. Akun baru ikut seperti itu selama blok `meta/kunci` di `firestore.rules` belum dipasang.
+- File cadangan bisa dikunci dengan password sendiri (cara yang sama, `terkunci` di dalam JSON).
+
 ## PIN dan sidik jari
 
 Keduanya adalah **kunci tambahan di perangkat**, bukan cara masuk akun:

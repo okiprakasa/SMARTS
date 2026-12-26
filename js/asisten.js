@@ -140,7 +140,7 @@ const KB = [
   { t: 'Tampilan kecil / harus di-zoom', k: ['kecil', 'zoom', 'tidak penuh', 'mengecil', 'situs desktop', 'desktop site', 'tampilan', 'geser'],
     a: 'Biasanya karena Chrome memakai <b>Situs desktop</b>. Buka Chrome › menu ⋮ › hilangkan centang <b>Situs desktop</b>, lalu buka ulang aplikasi. SMARTS juga mencoba menyesuaikan otomatis.' },
   { t: 'Cadangan data', k: ['cadangan', 'backup', 'pulihkan', 'restore', 'pindah hp', 'csv', 'excel', 'ekspor'],
-    a: 'Di <b>Setelan › Cadangan Data</b>: <b>Cadangkan</b> membuat file JSON, <b>Pulihkan</b> memasukkannya kembali, dan <b>Ekspor ke Excel</b> membuat file .xlsx dari data dan tanggal yang Anda pilih. Bila login, data juga tersimpan di cloud.' },
+    a: 'Di <b>Setelan › Cadangan Data</b>: <b>Cadangkan</b> membuat file yang bisa dikunci dengan password, <b>Pulihkan</b> memasukkannya kembali, dan <b>Ekspor ke Excel</b> membuat file .xlsx dari data dan tanggal yang Anda pilih. Bila login, data juga tersimpan di cloud.' },
   { t: 'Menambah pegawai, perusahaan, tangki', k: ['master', 'pegawai', 'petugas', 'perusahaan', 'pengguna jasa', 'tambah data', 'saksi', 'kantor'],
     a: 'Buka tab <b>Laporan</b> › <b>Data Master</b>, pilih jenis data (Petugas BC, Tangki, Kapal, Perusahaan, Pengguna Jasa), lalu tekan tombol <b>Tambah</b> di bawah. Data kantor sudah tetap dan diperbarui lewat pembaruan aplikasi. Profil Anda ada di <b>Setelan › Akun</b>; nama dan NIP-nya terikat ke akun dan tidak bisa diubah.' },
   { t: 'Peraturan rujukan format BA', k: ['peraturan', 'dasar hukum', 'per 11', 'per-11', 'per 24', 'per-24', 'pmk', 'lampiran', 'format ba'],

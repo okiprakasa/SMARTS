@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.13.0': [
+    "New Employee accounts can receive a recovery code. On accounts that have one, soundings, reports and Master Data are locked on the phone before being sent, so they cannot be read on the server. You can create a new code in Settings › Account › Recovery code.",
+    "Backup files can be locked with a password, which is asked for again when restoring. Older backups can still be restored as usual.",
+  ],
   '4.12.0': [
     "New visitors can try SMARTS without signing up. Tap \"New here? Try without signing up\" on the Sign in page to open the calculator with sample data, the simulation, and the games. Entries are not saved and never go into any account.",
     "A ship you can load: add cargo and watch it sink lower. Find it in trial mode and in the Guide, under What is a draft survey?",

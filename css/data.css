@@ -304,6 +304,7 @@
 .sa .il { position: relative; margin: 0; }
 .sa .il svg { max-height: 280px; }
 .sa .il svg .il-cat { font-size: 25px; }
+.il svg .sa-tenang .il-ket:not(.nilai) { font-size: 15px; } /* paling sedikit 12 px di layar 360 px */
 .sa-muka { fill: none; stroke: #2f8fe8; stroke-width: 2.4; stroke-linejoin: round; }
 .sa.berombak .sa-tenang { display: none; }
 .sa-tarik { position: absolute; left: 0; right: 0; height: 76px; transform: translateY(-50%); cursor: ns-resize; touch-action: none; }

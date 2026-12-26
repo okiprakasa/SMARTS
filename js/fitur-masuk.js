@@ -250,6 +250,7 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
   // satu kartu dua kolom agar halaman muat satu layar; Pasang hilang bila tak bisa dipasang
   pasangHandlerInstall($('.login-cek'), () => { if (!bisaPasang()) $('.login-cek [data-inst]')?.remove(); });
   main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">
+      <div class="login-resmi">SMARTS bukan aplikasi resmi DJBC.</div>
       <div class="login-oleh"><span><span>Dikembangkan oleh</span> <b data-tetap>Oki Matra Prakasa</b></span><span class="login-versi">Versi ${APP_VERSION}</span></div>${htmlRecaptcha()}</footer>`);
   $('#btnCoba')?.addEventListener('click', async (e) => {
     const b = e.currentTarget;

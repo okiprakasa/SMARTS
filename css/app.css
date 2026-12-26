@@ -1621,6 +1621,7 @@ main:has(.pd-ajak) .ajak-lengkap { display: none; }
 .login-versi::before { content: '· '; }
 @media (max-width: 345px) { .login-versi::before { content: none; } } /* versi turun ke baris sendiri */
 .login-oleh b { color: var(--text); }
+.login-resmi { font-size: 13px; }
 
 /* Simulasi tangki di Panduan bagian 1 */
 

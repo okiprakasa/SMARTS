@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.16.1': [
+    "Practice: on phones with a short screen, the Read the Tape answers now sit beside the tape, so the bottom menu no longer covers them.",
+    "The screen no longer jumps back to the top when you scroll right after switching menus.",
+    "The \"waterline\" label in the draft mark simulation is larger, and the sign-in page states that SMARTS is not an official DJBC application.",
+  ],
   '4.16.0': [
     "Calibration tables with many columns, such as one column per trim, now ask you to choose the volume column first. Skipped rows and rows with odd volumes are shown before saving. CSV files can also be opened directly.",
     "A ship tank's trim correction table only needs to be saved once. In Trim and Heel Correction, choose the ship and tank number, and the correction is filled in for the trim and liquid height.",

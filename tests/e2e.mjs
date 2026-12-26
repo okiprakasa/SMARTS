@@ -1807,6 +1807,19 @@ await uji('Angka di kolom Sounding dan Draft Survey tidak terpotong di semua leb
   pastikan(!potong.length, `angka terpotong: ${potong.join('; ')}`);
 });
 
+await uji('HP pendek: pilihan Baca Pita tidak tertutup menu bawah, dan gulir sesudah pindah menu tidak ditarik kembali', async () => {
+  await pg.setViewportSize({ width: 360, height: 640 });
+  await pg.evaluate(() => { window.__app.S.panduanTab = 'latihan'; return window.__app.go('panduan'); });
+  await pg.locator('.mn-menu button').first().click();
+  await pg.locator('.mn-pil').waitFor();
+  const [bawah, menu] = await pg.evaluate(() => ['.mn-pil', '#tabbar'].map((q) => document.querySelector(q).getBoundingClientRect()).map((r, i) => (i ? r.top : r.bottom)));
+  pastikan(bawah <= menu, `pilihan jawaban sampai ${bawah} px, menu bawah mulai ${menu} px`);
+  await pg.evaluate(() => { window.__app.S.panduanTab = 'panduan'; return window.__app.go('hitung'); });
+  const letak = await pg.evaluate(async () => { scrollTo({ top: 300, behavior: 'instant' }); const awal = scrollY; await new Promise((ok) => setTimeout(ok, 900)); return [awal, scrollY]; });
+  pastikan(letak[0] > 0 && letak[0] === letak[1], `gulir tertarik dari ${letak[0]} ke ${letak[1]}`);
+  await pg.setViewportSize({ width: 390, height: 844 });
+});
+
 await uji('Simulasi angka draft: air digeser, berombak dicatat lima kali, lalu dirata-rata', async () => {
   await pg.evaluate(() => { localStorage.removeItem('dsSaratTutup'); return window.__app.go('draft'); });
   const sa = pg.locator('[data-sim-air]');

@@ -71,6 +71,7 @@ export function sinkronKembali() {
 /** kedalaman(): jumlah lapis di atas halaman Hitung. mundur(): tutup satu lapis; false bila tidak bisa ditutup. */
 export function pasangKembali(opsi) {
   atur = opsi;
+  history.scrollRestoration = 'manual'; // go() yang mengatur letak gulir; pemulihan browser datang terlambat dan menarik layar yang sudah digulir
   addEventListener('beforeunload', () => clearTimeout(jeda)); // history.go() di tengah muat ulang membatalkan muat ulangnya
   addEventListener('popstate', () => {
     if (menunggu) { clearTimeout(menunggu); menunggu = 0; samakan(); return; }

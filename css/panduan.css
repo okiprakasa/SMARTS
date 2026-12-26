@@ -235,7 +235,13 @@
 .mn-menu em { position: absolute; top: 12px; right: 12px; padding: 2px 9px; border-radius: 999px; background: color-mix(in srgb, var(--w) 13%, transparent); color: var(--w); font-style: normal; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .lat.m-main .lat-atas { margin-bottom: 12px; }
 .mn-ket { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.mn-pita { display: block; width: 100%; max-width: 250px; margin: 0 auto; }
+.mn-pita { display: block; width: 100%; max-width: 167px; margin: 0 auto; }
+/* HP pendek: pilihan jawaban di samping pita supaya tidak tertutup menu bawah */
+:root.tinggi-840:not(.min-600) .mn-soal:has(.mn-pita) { display: grid; grid-template: "pita tanya" auto "pita pil" 1fr "ket ket" auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
+:root.tinggi-840:not(.min-600) .mn-soal .mn-pita { grid-area: pita; }
+:root.tinggi-840:not(.min-600) .mn-soal:has(.mn-pita) .lat-tanya { grid-area: tanya; }
+:root.tinggi-840:not(.min-600) .mn-soal:has(.mn-pita) .mn-pil { grid-area: pil; grid-template-columns: 1fr; align-content: start; }
+:root.tinggi-840:not(.min-600) .mn-soal .mn-catatan { grid-area: ket; margin-bottom: 0; }
 .mn-catatan { margin: 6px 0 12px; text-align: center; }
 .mn-cara { margin: -4px 0 12px; }
 .mn-petunjuk { margin: 4px 0 14px; padding: 20px 14px; border-radius: 14px; background: color-mix(in srgb, var(--w) 10%, transparent); font-size: 18px; font-weight: 700; line-height: 1.4; text-align: center; }

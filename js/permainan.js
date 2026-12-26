@@ -66,7 +66,7 @@ export function svgPita(mm, bawah) {
     garis += `<path d="M70 ${y(v)}h${p}" stroke-width="${v % 10 === 0 ? 2 : 1}"/>`;
     if (v % 10 === 0) garis += `<text x="122" y="${y(v) + 5}">${fmt(v, 0)}</text>`;
   }
-  return `<svg class="mn-pita" viewBox="0 0 240 288" aria-hidden="true"><defs><clipPath id="mnKlip"><rect x="66" y="2" width="108" height="284" rx="6"/></clipPath></defs>
+  return `<svg class="mn-pita" viewBox="40 0 160 288" aria-hidden="true"><defs><clipPath id="mnKlip"><rect x="66" y="2" width="108" height="284" rx="6"/></clipPath></defs>
     <g clip-path="url(#mnKlip)"><rect x="66" y="2" width="108" height="284" fill="#f3f5f8"/><rect x="66" y="${y(mm)}" width="108" height="284" fill="#d99a2b"/></g>
     <g stroke="#26364a" fill="#26364a" font-size="15" font-weight="700">${garis.replaceAll('<text', '<text stroke="none"')}</g>
     <path d="M60 ${y(mm)}H20M180 ${y(mm)}H220" stroke="#d8432f" stroke-width="2" stroke-dasharray="4 3"/></svg>`;
@@ -118,7 +118,7 @@ export function mainkan(el, k, kembali) {
     const ronde = (i) => {
       if (i >= n) { selesai(Math.round((benar / n) * 100), `${t('benar')}: ${benar} / ${n}`); return; }
       const s = soal();
-      kerangka(`${s.gambar}<p class="lat-tanya">${tanya}</p><div class="lat-pil mn-pil">${s.pil.map(([x], j) => `<button type="button" data-p="${j}">${esc(x)}</button>`).join('')}</div>`, `${i + 1} / ${n}`);
+      kerangka(`<div class="mn-soal">${s.gambar}<p class="lat-tanya">${tanya}</p><div class="lat-pil mn-pil">${s.pil.map(([x], j) => `<button type="button" data-p="${j}">${esc(x)}</button>`).join('')}</div></div>`, `${i + 1} / ${n}`);
       el.querySelector('.mn-pil').onclick = (e) => {
         const x = e.target.closest('[data-p]');
         if (!x || x.disabled) return;

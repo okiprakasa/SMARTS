@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.6.9', tgl: '2026-12-26', poin: [
+    "Sounding: kartu \"Baru pertama kali?\" lebih pendek, jadi kolom isian lebih cepat terlihat. Tutup dengan tanda ✕.",
+    "Tab di Setelan, Laporan, dan Panduan kini bergaya sama, di HP dan di laptop.",
+    "Tautan \"Tampilkan petunjuk\" di Draft Survey dan tautan Kebijakan Privasi di Setelan › Info lebih mudah diketuk.",
+  ] },
   { v: '5.6.8', tgl: '2026-12-26', poin: [
     "PIN baru disimpan dengan pengaman yang lebih kuat. PIN lama tetap berlaku; ganti PIN di Setelan agar ikut lebih kuat.",
     "Sounding: pesan setelah menutup Data contoh kini berbunyi \"Contoh selesai\", supaya tidak tertukar dengan Latihan di Panduan.",

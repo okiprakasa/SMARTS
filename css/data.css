@@ -34,7 +34,7 @@
 .pk { display: flex; gap: 12px; align-items: center; min-height: 46px; padding: 6px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
 .pk input { flex: none; width: 22px; height: 22px; accent-color: var(--primary); }
 .pk input:checked + span { color: var(--muted); }
-.set-tab { margin-bottom: 12px; background: var(--card); }
+.set-tab { margin-bottom: 12px; }
 .set-tab button { flex: 1; }
 .tentang-logo { width: 64px; height: 64px; }
 .tentang-nama { font-weight: 800; letter-spacing: .2em; font-size: 22px; color: var(--primary); margin-top: 6px; }
@@ -75,7 +75,6 @@
 .profil-info > div + div { border-top: 1px solid var(--line); }
 .profil-info dt { flex: none; font-size: 13px; color: var(--muted); }
 .profil-info dd { margin: 0; min-width: 0; text-align: right; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-:root .set-tab.berpil::before { background: var(--primary-soft); box-shadow: none; }
 .tentang-baris { display: inline-flex; align-items: stretch; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; font-size: 14px; font-weight: 600; line-height: 1.2; }
 .tentang-baris > * { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; }
 .tentang-baris .tentang-versi { border-radius: 0; background: none; color: var(--muted); font: inherit; font-variant-numeric: tabular-nums; }

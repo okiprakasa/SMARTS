@@ -500,7 +500,11 @@ a { color: var(--primary); }
 .pd-ajak { display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(135deg, var(--primary-soft), var(--card)); }
 .pd-ajak-ic { width: 40px; height: 40px; border-radius: 11px; background: var(--accent); color: #3d2600; display: grid; place-items: center; flex: none; }
 .pd-ajak-ic .ic { width: 22px; height: 22px; }
-.pd-ajak-btn { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.pd-ajak-btn { display: flex; gap: 0 18px; margin-top: 2px; flex-wrap: wrap; }
+:root.maks-420 .pd-ajak-btn { margin-left: -50px; margin-right: -40px; }
+.pd-ajak-btn button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.pd-ajak-tutup { flex: none; display: grid; place-items: center; width: 40px; height: 40px; margin: -8px -8px 0 auto; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.pd-ajak-tutup svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .pd-link { width: 100%; text-decoration: none; display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; color: var(--text); cursor: pointer; border: none; }
 .pd-link > .ic:first-child { width: 26px; height: 26px; color: var(--primary); }
 .pd-link > span { flex: 1; }
@@ -1677,7 +1681,7 @@ details:is(.help, .rb-lipat, .tb-tempel, .catatan)[open] > summary::after { marg
 /* Kalkulator ringkas: jalan menuju petunjuk lengkap */
 .tutup-lengkap { margin: 0; }
 :root.min-1024 .tutup-lengkap { display: none; }
-:is(.ajak-lengkap, .tutup-lengkap) button { padding: 6px 2px; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+:is(.ajak-lengkap, .tutup-lengkap) button { min-height: 40px; padding: 6px 2px; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 main:has(.pd-ajak) .ajak-lengkap { display: none; }
 
 /* Contoh laporan (data fiktif) */

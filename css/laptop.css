@@ -164,10 +164,8 @@
 
 /* ---------------------------------------------------------------- Laporan */
 :root.min-1024:has(#tabbar:not(.hidden)) {
-  & .seg-data { gap: 24px; margin-bottom: 16px; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
-  & .seg-data::before { display: none; }
-  & .seg-data button { flex: none; padding: 6px 2px 10px; border-radius: 0; margin-bottom: -1px; border-bottom: 3px solid transparent; }
-  & .seg-data button.active { border-color: var(--emas); }
+  & .seg-data { width: fit-content; min-width: 420px; margin-bottom: 16px; }
+  & .seg-data button { padding: 8px 14px; }
 
   & #isiData:has(#list) { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 8px; }
   & #isiData:has(#list) > * { flex: 0 0 100%; min-width: 0; margin: 0 !important; }

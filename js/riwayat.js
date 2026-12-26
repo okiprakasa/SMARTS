@@ -5,6 +5,14 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.7.0', tgl: '2026-12-27', poin: [
+    "Tampilan Polos untuk yang sudah terbiasa: di Sounding dan Draft Survey hanya isian, hasil, dan peringatan yang tampil, tanpa gambar dan petunjuk. Pilih lewat Bantuan di atas kalkulator, atau di Setelan › Aplikasi.",
+    "Di laptop, menu samping bisa dikecilkan menjadi ikon saja lewat tombol di dekat logo atau Alt+0. Pilihannya diingat.",
+    "Latihan Draft Survey, Baca angka draft: nilai tanda meter terdekat sekarang tertulis di gambar. Ketuk Petunjuk untuk melihat garis tiap 1 cm di sekitar permukaan air.",
+    "Latihan Draft Survey, Selisih MTC: ketuk Petunjuk untuk melihat langkah demi langkah di tabel, baris mana yang dipakai dan alasannya. Pembahasannya juga menyebut barisnya.",
+    "Kepanjangan singkatan seperti BSW, VCF, dan TPC ditulis di Istilah dan di penjelasan tombol \"?\".",
+    "Tombol layar penuh video tutorial di HP Android sekarang ada di dalam videonya.",
+  ] },
   { v: '5.6.11', tgl: '2026-12-27', poin: [
     "Video tutorial di Panduan sekarang punya tombol \"Tonton di YouTube\", untuk keenam video (HP dan laptop). Cocok bila ingin membagikan videonya ke rekan.",
   ] },

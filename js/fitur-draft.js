@@ -306,7 +306,7 @@ function tulis(lengkap = false) {
   $('#dsTrim').textContent = s ? m(s.trim) : '–';
   gambar(r);
   const miring = r.patah?.length ? [] : ketMiring(k);
-  $('#dsKet').innerHTML = `${miring.map((x) => `<span>${x}</span>`).join('')}<small>${miring.length ? 'Kemiringan dilebihkan agar terlihat. Geser gambar untuk memutar.' : 'Gambar mengikuti bacaan yang diisi. Geser untuk memutar.'}</small>`;
+  $('#dsKet').innerHTML = `${miring.map((x, i) => `<span${!i && x.startsWith('▼') ? ' class="miring"' : ''}>${x}</span>`).join('')}<small>${miring.length ? 'Kemiringan dilebihkan agar terlihat. Geser gambar untuk memutar.' : 'Gambar mengikuti bacaan yang diisi. Geser untuk memutar.'}</small>`;
   const qm = s?.qm;
   const kunci = isNum(qm) ? fmt(qm, 2) : '-';
   if ($('#dsContohTabel').dataset.qm !== kunci) { $('#dsContohTabel').dataset.qm = kunci; $('#dsContohTabel').innerHTML = htmlTabelHidro(qm); }

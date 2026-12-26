@@ -629,25 +629,37 @@ await uji('Tampilan polos: gambar dan petunjuk hilang, isian, hasil, dan peringa
   const lihat = () => pg.evaluate(() => { const ya = (e) => e.checkVisibility({ visibilityProperty: true });
     return { isian: [...document.querySelectorAll('main .kalk :is(input, select, textarea, .seg button)')].filter((e) => ya(e) && !e.closest('.petunjuk, .hint, .k3')).map((e) => e.id || e.name || e.textContent.trim()).join('|'),
       awas: [...document.querySelectorAll('main .kalk .alert.warn, main .kalk .alert.danger')].filter((e) => ya(e) && !e.closest('.petunjuk, details[data-bantu]')).length,
-      gambar: [...document.querySelectorAll('main .kalk :is(.k3, .viz)')].filter(ya).length, petunjuk: [...document.querySelectorAll('main .kalk :is(.petunjuk, .hint)')].filter(ya).length, tinggi: document.querySelector('main').offsetHeight }; });
-  const pilih = async (t) => { await pg.locator('#btnHelp').click(); await lembar(pg).locator(`[data-tampil=${t}]`).click(); await pg.waitForFunction((x) => document.querySelector('main').classList.contains('polos') === (x === 'polos') && !document.querySelector('#sheet-root .sheet-backdrop:not(.tertutup)'), t); await pg.waitForTimeout(300); };
+      gambar: [...document.querySelectorAll('main .kalk :is(.k3 svg, .viz)')].filter(ya).length, petunjuk: [...document.querySelectorAll('main .kalk :is(.petunjuk, .hint)')].filter(ya).length, tinggi: document.querySelector('main').offsetHeight }; });
+  const pilih = async (t) => { await pg.locator('.kalk-alat .alat-kecil button', { hasText: 'Bantuan' }).click(); await lembar(pg).locator(`[data-tampil=${t}]`).click(); await pg.waitForFunction((x) => document.querySelector('main').classList.contains('polos') === (x === 'polos') && !document.querySelector('#sheet-root .sheet-backdrop:not(.tertutup)'), t); await pg.waitForTimeout(300); };
   for (const menu of ['hitung', 'draft']) {
     await pg.locator(`#tabbar button[data-tab=${menu}]`).click();
-    await pg.locator('main .kalk').waitFor();
+    await pg.locator(menu === 'hitung' ? '#f-t\\.0' : '#ds-kapal-lbp').waitFor();
     if (menu === 'hitung') await pg.locator('#f-t\\.0').fill('1234');
     const lengkap = await lihat();
     pastikan(lengkap.gambar > 0 && lengkap.petunjuk > 0, `${menu}: tampilan lengkap tidak memuat gambar atau petunjuk`);
     await pilih('polos');
+    await pg.waitForFunction(() => [...document.querySelectorAll('main .kalk .viz')].every((e) => !e.checkVisibility()), null, { timeout: 3000 }).catch(() => {}); // kotaknya menutup dengan animasi
     const polos = await lihat();
     pastikan(polos.gambar === 0 && polos.petunjuk === 0, `${menu}: masih ada ${polos.gambar} gambar dan ${polos.petunjuk} petunjuk`);
     pastikan(polos.isian === lengkap.isian, `${menu}: isian berubah\n${lengkap.isian}\n${polos.isian}`);
     pastikan(polos.awas === lengkap.awas, `${menu}: peringatan ${lengkap.awas} menjadi ${polos.awas}`);
     pastikan(polos.tinggi < lengkap.tinggi * 0.8, `${menu}: tidak lebih pendek (${lengkap.tinggi} menjadi ${polos.tinggi})`);
+    if (menu === 'draft') { // kemiringan kapal tetap disebut, tanpa gambar dan keterangannya
+      pastikan(!(await pg.locator('#dsKet').isVisible()), 'kotak kosong bekas gambar kapal masih tampil');
+      const baca = async (ki, ka) => { for (const x of ['haluan', 'tengah', 'buritan']) { await pg.locator(`#ds-awal-${x}Ki`).fill(ki); await pg.locator(`#ds-awal-${x}Ka`).fill(ka); } };
+      await baca('5,00', '5,00');
+      pastikan(!(await pg.locator('#dsKet').isVisible()), 'kapal yang rata tidak perlu kalimat');
+      await baca('5,00', '5,05');
+      await pg.locator('#dsKet > .miring').waitFor();
+      pastikan(/miring ke kanan/i.test(await pg.locator('#dsKet').innerText()) && await pg.locator('#dsKet > :visible').count() === 1 && !(await pg.locator('#dsKapal3d').isVisible()), 'kalimat kapal miring tidak tampil sendirian');
+    }
     await foto(pg, `polos-${menu}`, true);
+    if (menu === 'draft') for (const x of ['haluan', 'tengah', 'buritan']) for (const s of ['Ki', 'Ka']) await pg.locator(`#ds-awal-${x}${s}`).fill('');
     if (menu === 'hitung') { // diingat sesudah dimuat ulang, dan sama dengan pilihan di Setelan
       pastikan(await pg.locator('#f-t\\.0').inputValue() === '1234', 'isian hilang saat tampilan diganti');
       await pg.reload();
-      await pg.locator('main.polos #btnSimpan').waitFor();
+      await pg.locator('#btnSimpan').waitFor();
+      await pg.waitForFunction(() => document.querySelector('main.polos'));
       await pg.locator('#tabbar button[data-tab=setelan]').click();
       await pg.waitForFunction(() => document.querySelector('#segTampilan .active')?.dataset.v === 'polos');
       await pg.locator('#tabbar button[data-tab=hitung]').click();
@@ -1077,7 +1089,7 @@ await uji('Latihan draft: nilai tanda meter tertulis, garis per cm setelah petun
     for (let j = 0; j < 3; j++) { // dijawab salah sampai pembahasannya terbuka
       if (await pg.locator('.pkt-buka').count()) break; // sudah selesai, benar atau salah
       for (const f of await pg.locator('#pkForm input.input:not([readonly])').all()) await f.fill('1');
-      for (const f of await pg.locator('#pkForm [data-f]').all()) { if (await f.locator('[data-p]').count()) await f.locator('[data-p]').first().click(); const u = await f.locator('[data-u]').count(); for (let a = 0; a < u; a++) if (await f.locator(`[data-u="${a}"]`).isEnabled()) await f.locator(`[data-u="${a}"]`).click(); }
+      for (const f of await pg.locator('#pkForm [data-f]').all()) { if (await f.locator('[data-p]:enabled').count()) await f.locator('[data-p]').first().click(); const u = await f.locator('[data-u]').count(); for (let a = 0; a < u; a++) if (await f.locator(`[data-u="${a}"]`).isEnabled()) await f.locator(`[data-u="${a}"]`).click(); }
       await lanjut();
     }
     await lanjut();

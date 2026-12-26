@@ -1,6 +1,14 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.7.0': [
+    "Plain view for experienced users: Sounding and Draft Survey show only the fields, results and warnings, without pictures or hints. Choose it under Help above the calculator, or in Settings › App.",
+    "On a laptop, the side menu can be collapsed to icons with the button next to the logo or Alt+0. Your choice is remembered.",
+    "Draft Survey practice, reading draft marks: the value of the nearest metre mark is now written on the picture. Tap Hint to see a line for every 1 cm around the waterline.",
+    "Draft Survey practice, MTC difference: tap Hint to see step by step in the table which rows are used and why. The explanation also names the rows.",
+    "The full form of abbreviations such as BSW, VCF and TPC is shown in Terms and in the \"?\" explanations.",
+    "On Android phones, the full screen button for tutorial videos is now inside the video.",
+  ],
   '5.6.11': [
     "The tutorial videos in the Guide now have a \"Watch on YouTube\" button, for all six videos (phone and laptop). Handy for sharing the video with a colleague.",
   ],

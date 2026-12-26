@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.20.1': [
+    "Guide › Tutorial videos: all six videos for phone and laptop were re-recorded with the current SMARTS screens, including the new Sign In and Sign Up page.",
+    "The introduction video now shows how to try the app without signing up and how to save the recovery code. The draft survey video shows how to record waves and see the formula behind each figure.",
+  ],
   '4.20.0': [
     "The Sign In and Sign Up pages have a new look: the form comes first, with a gently moving picture of a ship and tanks. The invitation to try is now a small link, \"Just looking around? Try without signing up\".",
     "The terms only need to be accepted once when signing up, above the Sign Up button. The Consent screen only appears if the account was created without the Sign Up page.",

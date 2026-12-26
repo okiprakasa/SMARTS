@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.20.1', tgl: '2026-12-26', poin: [
+    "Panduan › Video tutorial: keenam video untuk HP dan laptop direkam ulang dengan tampilan SMARTS yang sekarang, termasuk halaman Masuk dan Daftar yang baru.",
+    "Video Kenalan kini menunjukkan cara mencoba tanpa daftar dan menyimpan kode pemulihan. Video draft survey menunjukkan cara mencatat ombak dan melihat rumus di balik tiap angka.",
+  ] },
   { v: '4.20.0', tgl: '2026-12-26', poin: [
     "Halaman Masuk dan Daftar berwajah baru: formulir langsung di atas, dengan gambar kapal dan tangki yang bergerak pelan. Ajakan mencoba menjadi tautan kecil \"Mau lihat-lihat dulu? Coba tanpa daftar\".",
     "Persetujuan ketentuan cukup dicentang sekali saat mendaftar, di atas tombol Daftar. Layar Persetujuan hanya muncul bila akun dibuat tanpa lewat halaman Daftar.",

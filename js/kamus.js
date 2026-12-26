@@ -3171,4 +3171,5 @@ export const KAMUS = [
   ["Semua tahapnya ada di Rincian Pembulatan.", "All steps are in Rounding Details.", "所有步骤见“舍入明细”。"],
   ["air ballast + air tawar + bahan bakar + lainnya", "ballast water + fresh water + fuel + other", "压载水 + 淡水 + 燃油 + 其他"],
   ["LCF dari AP", "LCF from AP", "LCF（自 AP 起）"],
+  ["<b>Pegawai Kemenkeu?</b> Daftar dengan email dinas untuk menyimpan hitungan dan membuat laporan BA.", "<b>Ministry of Finance employee?</b> Sign up with your official email to save calculations and create BA reports.", "<b>财政部员工？</b>使用公务邮箱注册，即可保存计算并创建 BA 报告。"],
 ];

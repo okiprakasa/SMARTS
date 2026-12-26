@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.17.2', tgl: '2026-12-26', poin: [
+    "Saat mencoba SMARTS tanpa daftar, di bawah isian Kalkulator Sounding ada ajakan mendaftar untuk pegawai Kemenkeu, supaya hitungan bisa disimpan dan laporan BA bisa dibuat.",
+  ] },
   { v: '4.17.1', tgl: '2026-12-26', poin: [
     "Halaman Coba SMARTS tidak lagi menyisakan ruang kosong yang panjang di bawah.",
     "Di halaman Coba SMARTS ada tombol kembali ke halaman Masuk di kiri atas. Tombol Kembali HP juga berfungsi di sana.",

@@ -485,6 +485,9 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .bilah-coba b { display: block; }
 .bilah-coba span { font-size: 13px; color: var(--muted); }
 .bilah-coba .btn { flex: none; }
+.ajak-pegawai { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.ajak-pegawai p { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.4; }
+.ajak-pegawai .btn { flex: none; }
 
 /* tempel tabel: berkas CSV, pilihan kolom volume, dan pemeriksaan sebelum disimpan */
 .tb-berkas, .tr-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }

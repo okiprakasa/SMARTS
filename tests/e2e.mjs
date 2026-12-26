@@ -148,6 +148,7 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   pastikan(/\d/.test(await pg.locator('.resultbar .r-value').innerText()), 'data contoh belum menghasilkan angka');
   pastikan(!(await pg.locator('#btnSimpan').isVisible()), 'tombol Simpan tampil di mode coba');
   pastikan(!(await pg.locator('#tabbar [data-tab=data]').isVisible()), 'menu Laporan tampil di mode coba');
+  pastikan(await pg.locator('.kalk-hasil .ajak-pegawai [data-coba=daftar]').count() === 1, 'kartu ajakan daftar tidak tampil di mode coba');
   await foto(pg, 'coba-sounding');
   const terlihat = (p) => pg.waitForFunction((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r && r.top >= 60 && r.top < innerHeight * 0.6; }, p);
   await pg.locator('#tabbar [data-tab=draft]').click();

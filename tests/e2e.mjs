@@ -2453,6 +2453,11 @@ await uji('Laptop: menu samping, tabel, panel rincian, dan pintasan keyboard', a
   await pg.reload();
   await pg.locator('#btnSimpan').waitFor();
   pastikan(await pg.locator('.kalk-hasil .resultbar').count() === 1, 'kotak hasil tidak di kolom kanan');
+  // isinya muat di layar: tidak boleh ada baris gulir
+  await pg.setViewportSize({ width: 1366, height: 1100 });
+  const lebihTinggi = await pg.evaluate(() => { const k = document.querySelector('.kalk-hasil'); return k.scrollHeight - k.clientHeight; });
+  pastikan(lebihTinggi <= 0, `kolom hasil masih bergulir ${lebihTinggi} px padahal isinya muat`);
+  await pg.setViewportSize({ width: 1366, height: 768 });
   const nav = await pg.locator('#tabbar').boundingBox();
   pastikan(nav.x === 0 && nav.height > 700, 'menu tidak di samping');
   // menu kecil: ikon saja, isi halaman melebar, namanya muncul saat disorot, dan diingat

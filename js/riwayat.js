@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.7.2', tgl: '2026-12-27', poin: [
+    "Di laptop, baris gulir di samping kolom hasil Sounding dan Draft Survey tidak lagi muncul bila isinya sudah muat di layar.",
+  ] },
   { v: '5.7.1', tgl: '2026-12-27', poin: [
     "Latihan Buku Kapal: ada ajakan menggeser tabel bila kolomnya tidak muat di layar. Saat salah kolom, arti kolom yang dicari ikut dijelaskan, termasuk bila tabel itu memakai nama lain seperti MCT untuk MTC.",
     "Latihan Draft Survey, penjelasan di tabel: garis merah dan tulisan drafnya tidak lagi menutupi angka. Letak yang masih ditanyakan tidak ikut terbaca, dan angka TPC serta LCF sekarang selalu sama dengan jawabannya.",

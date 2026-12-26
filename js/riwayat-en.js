@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.7.2': [
+    "On laptops, the scroll bar beside the Sounding and Draft Survey results column no longer appears when everything already fits on the screen.",
+  ],
   '5.7.1': [
     "Ship Booklet practice: a note invites you to swipe the table when its columns do not fit the screen. When you tap the wrong column, the meaning of the column you need is explained, including when that table uses another name, such as MCT for MTC.",
     "Draft Survey practice, explanation in the table: the red line and its draft label no longer cover the figures. The position you are still asked for is no longer given away, and the TPC and LCF figures now always match the answer.",

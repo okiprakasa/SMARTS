@@ -501,6 +501,24 @@ await uji('keterangan "ganti password" di Perangkat & Sesi membuka tombolnya', a
   pastikan(!(await a.locator('#sheet-root > .sheet-backdrop:not(.tertutup)').count()), 'lembar Perangkat & Sesi masih terbuka');
 });
 
+await uji('identitas dihapus admin: ditanyakan lagi, dan jawaban keliru dari pendengar tidak membuatnya ditanyakan', async () => {
+  const jalur = `http://${FS}/v1/projects/${PROYEK}/databases/(default)/documents/users/${uid}/meta/identitas`;
+  const judul = b.getByRole('heading', { name: 'Pastikan Identitas Anda' });
+  // pendengar menyebut identitas kosong padahal dokumennya ada di server
+  await b.route('**/js/sync.js', async (rt) => { const r = await rt.fetch(); const t = await r.text(); const x = 'await h.identitas(isi, !snap.metadata.fromCache)'; pastikan(t.includes(x), 'uji perlu disesuaikan'); await rt.fulfill({ response: r, body: t.replace(x, 'await h.identitas(null, !snap.metadata.fromCache)') }); });
+  await b.reload();
+  await b.locator('#f-density').waitFor();
+  await b.waitForTimeout(4000); // pertanyaannya bisa tertunda 3 detik
+  pastikan(!(await judul.count()), 'ditanyakan padahal identitasnya ada');
+  await b.unroute('**/js/sync.js');
+  await b.reload();
+  await b.locator('#f-density').waitFor();
+  const isi = await admin(jalur);
+  await admin(jalur, { method: 'DELETE' });
+  await judul.waitFor();
+  await admin(jalur, { method: 'PATCH', body: JSON.stringify({ fields: isi.fields }) });
+});
+
 const c = await perangkat();
 let d = await perangkat();
 let kodeK = '';

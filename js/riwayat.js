@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.20.3', tgl: '2026-12-26', poin: [
+    "Pertanyaan \"Pastikan Identitas Anda\" tidak muncul lagi bila identitas akun sudah tersimpan di server.",
+  ] },
   { v: '4.20.2', tgl: '2026-12-26', poin: [
     "Panduan: semua tautan ke situs Peta Produk Sawit dihapus, yaitu di dalam istilah sawit dan kartu Latihan lanjutan. Isi istilah dan soal latihan di aplikasi tidak berubah.",
   ] },

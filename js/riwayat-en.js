@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.20.3': [
+    "The \"Confirm Your Identity\" question no longer reappears when the account's identity is already saved on the server.",
+  ],
   '4.20.2': [
     "Guide: all links to the Palm Product Map website are removed, both inside the palm terms and on the Advanced practice card. The terms and practice questions in the app are unchanged.",
   ],

@@ -940,6 +940,11 @@ export async function daftarkanIdentitas(ident) {
     return ident;
   }));
 }
+/** Identitas akun ini masih ada di server? Dibaca lewat transaksi karena jawaban biasa bisa tertahan ingatan SDK. Melempar galat bila server tidak menjawab. */
+export async function adaIdentitas() {
+  const { uid } = wajibOnline();
+  return batasWaktu(fb.F.runTransaction(fb.fs, async (tx) => (await tx.get(refMeta(uid, 'identitas'))).exists()));
+}
 /** Persetujuan kebijakan yang tercatat di akun: { v, t }, atau null bila belum ada atau perangkat offline. */
 export async function bacaPersetujuan() {
   if (!uidAktif || !fb || !navigator.onLine) return null;

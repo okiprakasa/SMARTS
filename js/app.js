@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.20.2';
+export const APP_VERSION = '4.20.3';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -3334,6 +3334,7 @@ async function terimaIdentitas(remote, dariServer) {
     await db.kvSet(KV_IDENTITAS, { ...remote, terkirim: true });
     terapkanRemote();
   } else if (dariServer && lokal?.terkirim) { // dihapus admin untuk perbaikan: tanyakan ulang
+    if (await sync.adaIdentitas().catch(() => true)) return; // jawaban pendengar bisa keliru: pastikan dulu, supaya tidak ditanya tanpa perlu
     await db.kvDel(KV_IDENTITAS);
     S.identitas = null;
     tanyaIdentitas();

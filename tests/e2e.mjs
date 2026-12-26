@@ -1994,6 +1994,120 @@ await uji('Data Master: hapus menyebut datanya dan akibatnya dalam tiga bahasa, 
   }
 });
 
+await uji('Tangki: salin, tabel banyak kolom dan CSV, persen isi, dan tabel koreksi trim kapal', async () => {
+  const S = (f, x) => pg.evaluate(f, x);
+  const semula = await S(() => structuredClone(window.__app.S.calc));
+  const isiCalc = (o) => S(async (x) => { const { S, go } = window.__app; const { newCalc } = await import('/js/app.js'); S.calc = newCalc(x); await go('panduan'); await go('hitung'); }, o);
+  const tangki = (nomor) => S((n) => window.__app.S.tangki.find((x) => x.nomor === n), nomor);
+  try {
+    await S(async () => {
+      const { S, db, go, loadAll } = window.__app;
+      const { putMaster } = await import('/js/fitur-master.js');
+      await db.put('perusahaan', { id: 'pbP', nama: 'PT Paket B', npwp: '0012345678901000', alamat: 'Jl. B' });
+      await db.put('tangki', { id: 'pbT', nomor: 'PB-1', perusahaanId: 'pbP', suhuKalibrasi: '28', tinggiMeja: '0', muai: '0,0000348', metode: 'interpolasi', tabel: '90:4000', kapasitas: '6000', letakUkur: 'Dekat tangga' });
+      await putMaster('kapal', { id: 'pbK', nama: 'MT Paket B', lbp: '180', lcfAsal: 'tengah' });
+      await loadAll();
+      localStorage.setItem('drafMaster:tangki:baru', JSON.stringify({ nomor: 'LAMA', tinggiMeja: '999' }));
+      S.masterTab = 'tangki'; S.dataTab = 'master';
+      return go('data');
+    });
+    // salin: isian lama tidak menang, nomor kosong, tabel tidak ikut
+    await pg.locator('#mList [data-a=salin][data-id=pbT]').click();
+    const f = (k) => lembar(pg).locator(`[name=${k}]`);
+    pastikan(await f('nomor').inputValue() === '' && await f('tinggiMeja').inputValue() === '0' && await f('letakUkur').inputValue() === 'Dekat tangga', 'isian salinan tangki keliru');
+    await f('nomor').fill('PB-2');
+    await f('kapasitas').fill('6.000');
+    await lembar(pg).locator('#btnMSave').click();
+    pastikan(!await tangki('PB-2'), 'kapasitas bertitik ribuan diterima');
+    await f('kapasitas').fill('6000');
+    await lembar(pg).locator('#btnMSave').click();
+    await pg.waitForFunction(() => window.__app.S.tangki.some((x) => x.nomor === 'PB-2'));
+    const t2 = await tangki('PB-2');
+    pastikan(!t2.tabel && t2.id !== 'pbT' && t2.perusahaanId === 'pbP', 'tabel kalibrasi ikut tersalin');
+    // tiga kolom: tidak bisa ditambahkan sebelum kolomnya dipilih
+    await pg.locator(`#mList [data-a=tabel][data-id="${t2.id}"]`).click();
+    await lembar(pg).locator('#tbTempel summary').click();
+    const tambah = lembar(pg).locator('#tbTambah');
+    await lembar(pg).locator('#tbTeks').fill('100 5000 5100');
+    pastikan(await tambah.isDisabled(), 'tabel tiga kolom bisa disimpan sebelum dipilih');
+    await lembar(pg).locator('.tb-kolom label').first().click();
+    await tambah.click();
+    await pg.waitForFunction((id) => window.__app.S.tangki.find((x) => x.id === id).tabel === '100:5000', t2.id);
+    // CSV: koma desimal, titik koma, dan baris janggal ditunjukkan sebelum disimpan
+    await lembar(pg).locator('#tbTempel:not([open])').waitFor(); // menutup sendiri sesudah tersimpan
+    await lembar(pg).locator('#tbTempel summary').click();
+    await lembar(pg).locator('#tbFile').setInputFiles({ name: 'tabel.csv', mimeType: 'text/csv', buffer: Buffer.from('Tinggi (cm);Volume (liter)\r\n101;5.010,5\r\n102;4.900,5\r\n') });
+    await lembar(pg).locator('#tbBaca .tb-awas').waitFor();
+    pastikan((await tangki('PB-2')).tabel === '100:5000', 'berkas CSV tersimpan sebelum diperiksa');
+    await lembar(pg).locator('#tbTeks').fill('101;5.010,5\n102;5.020,5');
+    pastikan(await lembar(pg).locator('#tbBaca .tb-awas').count() === 0, 'baris yang benar ditandai janggal');
+    await tambah.click();
+    await pg.waitForFunction((id) => window.__app.S.tangki.find((x) => x.id === id).tabel === '100:5000;101:5010.5;102:5020.5', t2.id);
+    await lembar(pg).locator('[data-close]').last().click();
+    // kalkulator: letak lubang ukur, persen isi, dan peringatan di atas 100%
+    await isiCalc({ tangkiId: t2.id, noTangki: 'PB-2', suhuKalibrasi: '28', tinggiMeja: '0', muai: '0,0000348', t: ['1000', '1000', '1000'], s: ['28', '28', '28'], density: '0,9' });
+    pastikan((await pg.locator('main').innerText()).includes('Dekat tangga'), 'letak lubang ukur tidak tampil');
+    pastikan((await pg.locator('#detail').textContent()).includes('83,3%') && (await pg.locator('#isiTangki').innerText()).includes('83,3%'), 'persen isi tidak tampil');
+    pastikan(!(await pg.locator('#alerts').textContent()).includes('melebihi kapasitas'), 'isi wajar diperingatkan');
+    await pg.fill('#f-v1', '6100'); await pg.fill('#f-v2', '6200');
+    pastikan((await pg.locator('#alerts').textContent()).includes('melebihi kapasitas'), 'isi di atas kapasitas tidak diperingatkan');
+    // tabel koreksi trim: disimpan sekali, lalu kolomnya terisi sendiri
+    await isiCalc({ objek: 'kapal', namaKapal: 'MT Paket B', t: ['1500', '1500', '1500'] });
+    await pg.locator('#btnTrimTabel').click();
+    const tr = (k) => lembar(pg).locator(`[data-tr=${k}]`);
+    for (const [k, v] of Object.entries({ depan: '5', belakang: '6,5', t1: '', k1: '', t2: '', k2: '' })) await tr(k).fill(v);
+    pastikan(await lembar(pg).locator('#trKapal').inputValue() === 'pbK', 'kapal tidak terpilih sendiri');
+    await lembar(pg).locator('#trTempel summary').click();
+    await lembar(pg).locator('#trTeks').fill('Tinggi 0 1 2\n100 0 -10 -20\n200 0 -12 -24');
+    pastikan(await lembar(pg).locator('#trSimpanTabel').isDisabled(), 'tabel trim tersimpan tanpa nomor tangki');
+    await lembar(pg).locator('#trTangki').fill('wbt 1p'); await lembar(pg).locator('#trTangki').blur();
+    await lembar(pg).locator('#trSimpanTabel').click();
+    await pg.waitForFunction(() => window.__app.S.kapal.find((x) => x.id === 'pbK').trimTangki?.['WBT 1P']);
+    await lembar(pg).locator('#trTempel:not([open])').waitFor(); // menutup sendiri sesudah tersimpan
+    pastikan(await tr('k1').inputValue() === '-11' && await tr('k2').inputValue() === '-22', 'kolom koreksi tidak terisi dari tabel');
+    await tr('belakang').fill('8');
+    pastikan(await tr('k1').inputValue() === '' && await lembar(pg).locator('#trPakai').isDisabled(), 'trim di luar tabel ditebak');
+    await tr('belakang').fill('6,5');
+    await tr('k1').fill('-13'); await tr('depan').fill('5,1');
+    pastikan(await tr('k1').inputValue() === '-13', 'angka ketikan ditimpa tabel');
+    await lembar(pg).locator('[data-a=isi]').click(); await tr('depan').fill('5');
+    await lembar(pg).locator('#trPakai').click();
+    pastikan(await pg.locator('#f-koreksiTrim').inputValue() === '-17', 'koreksi dari tabel tidak terpakai');
+    // diketik dulu, baru memilih tangki yang punya tabel: ketikannya tetap
+    await isiCalc({ objek: 'kapal', namaKapal: 'MT Paket B', t: ['1500', '1500', '1500'] });
+    await pg.locator('#btnTrimTabel').click();
+    await tr('t1').fill('1'); await tr('k1').fill('-9');
+    await lembar(pg).locator('#trTangki').fill('WBT 1P'); await lembar(pg).locator('#trTangki').blur();
+    await lembar(pg).locator('[data-a=isi]').waitFor();
+    pastikan(await tr('k1').inputValue() === '-9', 'ketikan ditimpa saat tangki dipilih');
+    await lembar(pg).locator('[data-a=isi]').click();
+    pastikan(await tr('k1').inputValue() === '-11', 'Isi dari tabel tidak bekerja');
+    await lembar(pg).locator('[data-close]').first().click();
+    // tangki berikutnya: nomor dan angka dari tabel tadi tidak terbawa
+    await isiCalc({ objek: 'kapal', namaKapal: 'MT Paket B', t: ['1200', '1200', '1200'] });
+    await pg.locator('#btnTrimTabel').click();
+    pastikan(await lembar(pg).locator('#trTangki').inputValue() === '' && await tr('k1').inputValue() === '', 'koreksi tangki sebelumnya terbawa');
+    await lembar(pg).locator('[data-close]').first().click();
+    // mengubah kapal di Data Master tidak menghapus tabel trimnya
+    await S(async () => { const { S, go } = window.__app; S.masterTab = 'kapal'; S.dataTab = 'master'; await go('data'); });
+    await pg.locator('#mList [data-a=edit][data-id=pbK]').click();
+    await f('lightship').fill('9000');
+    await lembar(pg).locator('#btnMSave').click();
+    await pg.waitForFunction(() => window.__app.S.kapal.find((x) => x.id === 'pbK').lightship === '9000');
+    pastikan(await S(() => !!window.__app.S.kapal.find((x) => x.id === 'pbK').trimTangki['WBT 1P']), 'tabel trim hilang saat kapal diubah');
+  } finally {
+    await S(async (calc) => {
+      const { S, db, go, loadAll } = window.__app;
+      const { delMaster } = await import('/js/fitur-master.js');
+      for (const t of S.tangki.filter((x) => x.perusahaanId === 'pbP')) await db.del('tangki', t.id);
+      await db.del('perusahaan', 'pbP'); await delMaster('kapal', 'pbK');
+      await loadAll();
+      S.calc = calc; S.masterTab = 'pegawai'; S.dataTab = 'sounding';
+      return go('hitung');
+    }, semula);
+  }
+});
+
 await uji('Pemantau gulir tidak menumpuk: tombol mengambang dan bilah A–Z tetap mengikuti gulir', async () => {
   const sisa = await pg.evaluate(async () => {
     const { htmlAbjad, pasangAbjad } = await import('/js/abjad.js');

@@ -3,6 +3,8 @@ import { esc, fmt, parseNum, isNum } from './util.js';
 import { bacaTabel, tulisTabel, ringkasTabel, barisJanggal, bacaTempel, tebakSatuan } from './tabel.js';
 
 const SATUAN = [['cm', 'cm'], ['m', 'meter'], ['mm', 'mm']];
+const SEBAB = [['bukan', 'baris judul atau bukan angka'], ['cm', 'baris bukan kelipatan 1 cm'], ['minus', 'baris volumenya minus']];
+const BESAR = 3e6; // huruf; tabel satu tangki jauh di bawah ini
 const tinggiM = (cm) => `${fmt(cm / 100, 2)} m`;
 
 /**
@@ -18,9 +20,11 @@ export function bukaTabelTangki(t, alat) {
     body: `<div id="tbRingkas"></div>
       <details class="tb-tempel" id="tbTempel"><summary>Tempel dari Excel</summary>
         <p class="tiny muted">Salin dua kolom dari Excel atau dokumen tabel: <b>tinggi</b> dan <b>volume (liter)</b>, lalu tempel di sini. Baris judul dilewati otomatis.</p>
+        <div class="tb-berkas"><label class="btn sm secondary" for="tbFile">Buka berkas CSV</label><input type="file" id="tbFile" class="hidden" accept=".csv,.txt,text/csv,text/plain"><button type="button" class="btn sm ghost" id="tbContoh">Unduh contoh kosong</button></div>
         <textarea class="input" id="tbTeks" rows="4" placeholder="1234	5678901&#10;1235	5683120"></textarea>
         <div class="tb-satuan"><span class="small muted">Kolom tinggi dalam</span><div class="seg" id="tbSatuan">${SATUAN.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === satuan ? 'active' : ''}">${l}</button>`).join('')}</div></div>
-        <p class="small" id="tbBaca"></p>
+        <div id="tbKolom"></div>
+        <div class="small" id="tbBaca" aria-live="polite"></div>
         <button type="button" class="btn block" id="tbTambah" disabled>Tambahkan ke tabel</button></details>
       <div id="tbAmbil"></div>
       <h4 class="tb-judul">Tabel fraksi <small class="muted">opsional, liter per mm</small></h4>
@@ -75,15 +79,47 @@ export function bukaTabelTangki(t, alat) {
       };
 
       // tempel
+      let pilih = null; // nomor kolom volume bila tempelannya punya lebih dari satu kolom angka
       const baca = () => {
         const teks = $('#tbTeks').value;
-        const { baris, lewat } = bacaTempel(teks, satuan);
+        const { baris, lewat, sebab, kolom, perluPilih, ribuan } = bacaTempel(teks, satuan, pilih);
+        $('#tbKolom').innerHTML = kolom.length > 1 ? `<fieldset class="tb-kolom"><legend class="small"><b>Pilih kolom volumenya</b></legend>
+          <p class="tiny muted">Tabel ini punya ${kolom.length} kolom angka selain tinggi. Untuk tabel per trim, pilih kolom trim 0.</p>
+          <div class="ds-saat">${kolom.map((k) => `<label><input type="radio" name="tbKolom" value="${k.i}" ${k.i === pilih ? 'checked' : ''}><span>${k.judul ? `<b data-tetap>${esc(k.judul)}</b>` : `<b>Kolom ${k.i + 1}</b>`}<small class="num" data-tetap>${k.contoh.map(esc).join('<br>')}</small></span></label>`).join('')}</div></fieldset>` : '';
+        if (perluPilih) {
+          $('#tbBaca').innerHTML = '<p>Pilih dulu kolom volumenya agar baris bisa ditambahkan.</p>';
+          $('#tbTambah').disabled = true;
+          return new Map();
+        }
         const ada = [...baris.keys()].filter((x) => tabel().has(x)).length;
-        $('#tbBaca').innerHTML = teks.trim() ? `<b>${baris.size}</b> baris terbaca${baris.size ? ` (${tinggiM(Math.min(...baris.keys()))} – ${tinggiM(Math.max(...baris.keys()))})` : ''}${ada ? `, ${ada} mengganti baris lama` : ''}${lewat ? ` · ${lewat} baris dilewati` : ''}` : '';
+        // diperiksa bersama baris yang sudah tersimpan, sebelum ikut disimpan
+        const janggal = [...barisJanggal(new Map([...tabel(), ...baris]))].filter((x) => baris.has(x)).sort((a, b) => a - b);
+        $('#tbBaca').innerHTML = !teks.trim() ? '' : `<p><b>${baris.size} baris terbaca</b>${baris.size ? ` <span data-tetap>(${tinggiM(Math.min(...baris.keys()))} – ${tinggiM(Math.max(...baris.keys()))})</span>` : ''}${ada ? ` · <span>${ada} mengganti baris lama</span>` : ''}</p>
+          ${lewat ? `<p>${lewat} baris dilewati:</p><ul class="tb-lewat muted">${SEBAB.filter(([k]) => sebab[k]).map(([k, l]) => `<li>${sebab[k]} ${l}</li>`).join('')}</ul>` : ''}
+          ${janggal.length ? `<div class="tb-awas"><p>${janggal.length} baris volumenya tidak naik dari baris sebelumnya. Periksa sebelum ditambahkan:</p><p class="num" data-tetap>${janggal.slice(0, 5).map((x) => `${tinggiM(x)} = ${fmt(baris.get(x), 3, true)} L`).join('<br>')}${janggal.length > 5 ? '<br>…' : ''}</p></div>` : ''}
+          ${ribuan ? `<p class="tb-awas">Volume "${esc(ribuan)}" terbaca ${fmt(parseNum(ribuan), 3, true)} liter. Bila itu pemisah ribuan, hapus dulu pemisahnya di Excel.</p>` : ''}`;
         $('#tbTambah').disabled = !baris.size;
         return baris;
       };
+      $('#tbKolom').onchange = (e) => { pilih = +e.target.value; baca(); $('#tbKolom input:checked')?.focus(); };
+      $('#tbContoh').onclick = () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['\ufeffTinggi (cm);Volume (liter)\r\n'], { type: 'text/csv' }));
+        a.download = 'contoh-tabel-tangki.csv'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+      };
+      $('#tbFile').onchange = async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const teks = f.size > BESAR ? '' : await f.text().catch(() => '');
+        e.target.value = ''; // berkas yang sama bisa dipilih lagi
+        if (/^PK/.test(teks) || /\.xlsx?$/i.test(f.name)) { toast('Berkas Excel belum bisa dibaca. Di Excel, simpan dulu sebagai CSV.', 'err'); return; }
+        if (!teks.trim() || teks.includes('\0')) { toast('Berkas tidak bisa dibaca. Pilih berkas CSV berisi tinggi dan volume.', 'err'); return; }
+        $('#tbTeks').value = teks;
+        $('#tbTeks').dispatchEvent(new Event('input'));
+      };
       $('#tbTeks').addEventListener('input', () => {
+        pilih = null; // isinya berganti: kolom volumenya bisa lain
         const tebak = tebakSatuan($('#tbTeks').value);
         if (tebak !== satuan) { satuan = tebak; el.querySelectorAll('#tbSatuan button').forEach((b) => b.classList.toggle('active', b.dataset.v === satuan)); }
         baca();
@@ -97,6 +133,7 @@ export function bukaTabelTangki(t, alat) {
       };
       $('#tbTambah').onclick = async () => {
         const baris = baca();
+        if (!baris.size) return;
         const m = new Map(tabel());
         for (const [x, v] of baris) m.set(x, v);
         await ganti(m, fraksi());

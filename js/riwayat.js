@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.16.0', tgl: '2026-12-26', poin: [
+    "Tabel kalibrasi dengan banyak kolom, misalnya satu kolom per trim, sekarang meminta Anda memilih kolom volumenya dulu. Baris yang dilewati dan yang volumenya janggal ditunjukkan sebelum disimpan. Berkas CSV juga bisa dibuka langsung.",
+    "Tabel koreksi trim tangki kapal cukup disimpan sekali. Di Koreksi Trim dan Heel, pilih kapal dan nomor tangkinya, lalu koreksinya terisi sendiri sesuai trim dan tinggi cairan.",
+    "Laporan › Data Master › Tangki: tombol Salin untuk tangki sejenis, serta kolom kapasitas dan letak lubang ukur. Kalkulator Sounding menampilkan persen isi tangki dan memperingatkan bila isinya melebihi kapasitas.",
+  ] },
   { v: '4.15.0', tgl: '2026-12-26', poin: [
     "Draft Survey: LCF bisa diketik apa adanya dari buku kapal. Pilih Dari tengah kapal atau Dari AP di Langkah 3, dan pilihannya diingat untuk kapal itu.",
     "Draft Survey: saat berombak, ketuk tombol bergambar ombak di kolom draft, lalu ketuk angka air tertinggi dan terendah. Rata-ratanya dihitung otomatis.",

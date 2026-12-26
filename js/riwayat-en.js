@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.16.0': [
+    "Calibration tables with many columns, such as one column per trim, now ask you to choose the volume column first. Skipped rows and rows with odd volumes are shown before saving. CSV files can also be opened directly.",
+    "A ship tank's trim correction table only needs to be saved once. In Trim and Heel Correction, choose the ship and tank number, and the correction is filled in for the trim and liquid height.",
+    "Reports › Master Data › Tank: a Copy button for similar tanks, plus fields for capacity and gauge hatch location. The Sounding Calculator shows how full the tank is and warns when the contents exceed its capacity.",
+  ],
   '4.15.0': [
     "Draft Survey: type LCF exactly as in the ship's book. Choose From midship or From AP in Step 3; the choice is remembered for that ship.",
     "Draft Survey: in waves, tap the wave button on a draft field, then tap the highest and lowest water figures. The average is calculated automatically.",

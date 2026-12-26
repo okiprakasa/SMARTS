@@ -25,6 +25,7 @@
     import { KAMUS } from '../js/kamus.js';
     import { KANTOR_AWAL, gabungKantor, namaUnit } from '../js/seed.js';
     import { namaBa, namaFile } from '../js/reports.js';
+    import { bacaTabelTrim, bacaTempel, pilihTrim, tebakSatuan } from '../js/tabel.js';
     import { balikLcf, bacaTabelKapal, hasilSurvei, jumlahTangki, kolomTangki, konstantaLalu, rataOmbak, tangkiKapal, hitungKondisi, hitungDraft, hitungSarat, interpolasiTabel, kunciKapal, patah, tidakCocokTpc } from '../js/draft.js';
     import { jsonBa, dariJsonBa, dariJsonLaporan, jsonLaporan, samarkan, samarkanJson } from '../js/tautan.js';
     import { TERKAIT, KATA_PANDUAN, tandaiIstilah } from '../js/istilah.js';
@@ -562,6 +563,26 @@
         eq('draft: nama kapal disamakan', kunciKapal('MV. Bahari  Jaya'), kunciKapal('mv bahari jaya'));
         const rb = htmlRincianDraft(k, kapal, hitungKondisi(k, kapal));
         eq('draft: rincian pembulatan berakhir di displacement bersih', [rb.includes('38.914,341 MT'), rb.includes('9,0000 m')], [true, true]);
+        // Paket B: tempel tabel dan tabel koreksi trim
+        {
+          const t = (x, s, k) => { const r = bacaTempel(x, s, k); return [[...r.baris], r.lewat, r.perluPilih]; };
+          eq('tempel: dua kolom langsung terbaca, judul dilewati', t('Tinggi Volume\n1234\t5678901\n1235\t5683120'), [[[1234, 5678901], [1235, 5683120]], 1, false]);
+          eq('tempel: tiga kolom menunggu dipilih', [t('100 5000 5100'), t('100 5000 5100', 'cm', 1), t('100 5000 5100', 'cm', 2)], [[[], 0, true], [[[100, 5000]], 0, false], [[[100, 5100]], 0, false]]);
+          eq('tempel: CSV titik koma dan koma desimal', t('Tinggi (m);Volume\r\n1,00;5.000,5\r\n1,01;5.010,25\r\n', 'm'), [[[100, 5000.5], [101, 5010.25]], 1, false]);
+          eq('tempel: CSV koma hanya bila judulnya dipisah koma', [t('Tinggi,Volume\n100,5000'), t('12,34\n12,35')], [[[[100, 5000]], 1, false], [[], 2, false]]);
+          eq('tempel: sel kosong tidak menggeser kolom', t('100\t\t5100\n101\t5010\t5110', 'cm', 1), [[[101, 5010]], 1, false]);
+          eq('tempel: judul di kolom A yang kosong tidak menggeser tinggi', [t('TABEL TANGKI 1\t\t\n\t100\t5000\n\t101\t5010'), t('TABEL TANGKI 1;;\n;100;5000')], [[[[100, 5000], [101, 5010]], 1, false], [[[100, 5000]], 1, false]]);
+          const en = bacaTempel('Height,Volume\n100,"5,000"\n101,"5,678,901"');
+          eq('tempel: ribuan berkoma dari Excel Inggris', [[...en.baris][1], en.ribuan], [[101, 5678901], '5,000']);
+          eq('tempel: sebab dilewati', bacaTempel('T V\n100 5\n100,5 6\n101 -2').sebab, { bukan: 1, cm: 1, minus: 1 });
+          eq('tempel: tebakan satuan tetap', [tebakSatuan('1,23;5\n1,24;6'), tebakSatuan('1000 5\n2000 6\n4000 7'), tebakSatuan('123 5')], ['m', 'mm', 'cm']);
+          const { tabel } = bacaTabelTrim('Tinggi 2 0 -1\n200 -12 0 6\n100 -10 0 5');
+          eq('trim: tabel diurutkan dan dijadikan mm', tabel, { trim: [-1, 0, 2], baris: [[1000, 5, 0, -10], [2000, 6, 0, -12]] });
+          eq('trim: dua kolom pada tinggi di antara dua baris', pilihTrim(tabel, 1500, 1).kolom, [[0, 0], [2, -11]]);
+          eq('trim: tepat di baris dan kolom terakhir', pilihTrim(tabel, 2000, 2).kolom, [[2, -12]]);
+          eq('trim: di luar tabel tidak ditebak', [pilihTrim(tabel, 1500, 2.1), pilihTrim(tabel, 999, 1), pilihTrim(tabel, NaN, 1)], [{ luar: 'trim' }, { luar: 'tinggi' }, { luar: 'tinggi' }]);
+          eq('trim: tabel meragukan ditolak', ['T 0 1\n1 0\n2 0 1', 'T 0 0\n1 1 1\n2 1 1', 'T 0 1\n1 1 1\n1 1 1', '100 5000\n101 5010\n102 5020'].map((x) => bacaTabelTrim(x).tabel), [null, null, null, null]);
+        }
         // Paket A: LCF dari AP, ombak, sounding tangki, konstanta lama
         eq('draft: LCF dari AP menjadi dari tengah kapal, dan sebaliknya', [balikLcf(91.545, 190), balikLcf(3.455, 190), balikLcf(90, NaN)], [3.455, 91.545, NaN]);
         {

@@ -6,6 +6,7 @@ import { bukaTabelTangki } from './tabel-ui.js';
 import { aturPil } from './gerak.js';
 import { tr } from './bahasa.js';
 import { bukaContohBarang } from './contoh-barang.js';
+import { tampakRibuan } from './bantuan.js';
 import { bacaTabelKapal, balikLcf, kunciKapal, tidakCocokTpc } from './draft.js';
 import {
   $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, sekali, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast,
@@ -63,10 +64,17 @@ export const MASTER = {
       { k: 'tinggiMeja', l: 'Tinggi Meja (mm)', mode: 'decimal', req: true, num: true },
       { k: 'muai', l: 'Koefisien Muai (/°C)', mode: 'decimal', req: true, num: true, ph: '0,0000348' },
       { k: 'metode', l: 'Metode Tabel', type: 'select', options: [['interpolasi', 'Interpolasi'], ['fraksi', 'Fraksi']] },
+      { k: 'kapasitas', l: 'Kapasitas (liter)', mode: 'decimal', ph: 'Cth: 5000000', hint: 'Opsional. Dipakai untuk menampilkan persen isi tangki di Kalkulator.' },
+      { k: 'letakUkur', l: 'Letak Lubang Ukur', ph: 'Cth: atap sisi timur, dekat tangga', hint: 'Opsional. Muncul di Kalkulator saat tangki ini dipilih.' },
     ],
     title: (r) => `Tangki ${esc(r.nomor)}`,
     sub: (r) => `${esc(byId(S.perusahaan, r.perusahaanId)?.nama || '-')}<br>Suhu kal. ${esc(r.suhuKalibrasi)} °C · Meja ${esc(r.tinggiMeja)} mm · Muai ${esc(r.muai)}`,
-    clean: (v) => ({ ...v, nomor: v.nomor.toUpperCase() }),
+    validate: (v) => {
+      if (!v.kapasitas?.trim()) return '';
+      if (tampakRibuan(v.kapasitas)) return `Kapasitas terbaca ${fmtRaw(parseNum(v.kapasitas))} liter. Ketik tanpa titik ribuan.`;
+      return parseNum(v.kapasitas) > 0 ? '' : 'Kapasitas harus berupa angka lebih dari 0.';
+    },
+    clean: (v) => ({ ...v, nomor: v.nomor.toUpperCase(), kapasitas: (v.kapasitas || '').trim(), letakUkur: (v.letakUkur || '').trim() }),
   },
 };
 
@@ -165,6 +173,8 @@ export function barisSoundingTangki(t) {
   return { cm, fraksi };
 }
 
+const nTrim = (k) => Object.keys(k.trimTangki || {}).length;
+
 export function kartuMaster(t, r) {
   const saya = t === 'pegawai' && r.id === profil()?.id;
   const per = (id) => esc(byId(S.perusahaan, id)?.nama || '-');
@@ -180,10 +190,12 @@ export function kartuMaster(t, r) {
       : infoMk(I.flask, 'Tanpa density pembanding', 'redup')]],
     kapal: () => { const n = bacaTabelKapal(r.tabel).baris.length; return [ik(I.kapal), esc(r.nama), `${S.survei.filter((x) => kunciKapal(x.namaKapal) === kunciKapal(r.nama)).length} survei`, [
       `<span class="mk-angka"><span>${I.tinggi}<b class="num">${esc(r.lbp)} m</b><small>LBP</small></span><span>${I.kapal}<b class="num">${r.lightship ? `${esc(fmtRaw(parseNum(r.lightship)))} MT` : '–'}</b><small>Lightship</small></span><span>${I.flask}<b class="num">${esc(r.rhoTabel || '1,025')}</b><small>Density tabel</small></span></span>`,
-      infoMk(I.table, n ? `Tabel hidrostatik ${n} baris` : 'Tabel hidrostatik belum diisi', n ? '' : 'redup')]]; },
+      infoMk(I.table, n ? `Tabel hidrostatik ${n} baris` : 'Tabel hidrostatik belum diisi', n ? '' : 'redup'), infoMk(I.tank, nTrim(r) ? `Tabel koreksi trim ${nTrim(r)} tangki` : '')]]; },
     tangki: () => [ik(I.tank), `Tangki ${esc(r.nomor)}`, per(r.perusahaanId), [infoMk(I.peta, esc(r.lokasi || '')),
       `<span class="mk-angka"><span>${I.suhu}<b class="num">${koma(r.suhuKalibrasi)} °C</b><small>Suhu kalibrasi</small></span><span>${I.tinggi}<b class="num">${koma(r.tinggiMeja)} mm</b><small>Tinggi meja</small></span><span>${I.table}<b class="num">${koma(r.muai)}</b><small>Muai /°C</small></span></span>`,
-      infoMk(I.table, r.metode === 'fraksi' ? 'Metode Fraksi' : 'Metode Interpolasi')]],
+      infoMk(I.table, r.metode === 'fraksi' ? 'Metode Fraksi' : 'Metode Interpolasi'),
+      infoMk(I.tank, isNum(parseNum(r.kapasitas)) ? `Kapasitas <b class="num">${fmtRaw(parseNum(r.kapasitas))}</b> liter` : ''),
+      r.letakUkur ? infoMk(I.peta, `<span>Lubang ukur</span>: <span data-tetap>${esc(r.letakUkur)}</span>`) : '']],
   }[t]();
   const [ava, nama, ket, info] = k;
   return `<div class="item mk mk-${t}${saya ? ' mk-saya' : ''}" data-id="${r.id}">
@@ -191,7 +203,7 @@ export function kartuMaster(t, r) {
     <div class="mk-info">${info.join('')}</div>
     <div class="item-actions">
       <button class="btn sm secondary" data-a="edit" data-id="${r.id}">${I.edit} Ubah</button>
-      ${t === 'tangki' ? tombolTabel(r) : ''}
+      ${t === 'tangki' ? `${tombolTabel(r)}<button class="btn sm ghost" data-a="salin" data-id="${r.id}">${I.copy} Salin</button>` : ''}
       ${saya ? '<span class="tiny muted mk-kunci">Profil tidak bisa dihapus</span>' : `<button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="Hapus">${I.trash}</button>`}
     </div></div>`;
 }
@@ -213,6 +225,7 @@ function akibatHapus(t, r) {
   return [
     baris + fraksi && ['bahaya', `${fmt(baris + fraksi, 0)} baris tabel kalibrasinya ikut <b>TERHAPUS</b>`],
     t === 'kapal' && r.tabel && ['bahaya', 'Tabel hidrostatiknya ikut <b>TERHAPUS</b>'],
+    t === 'kapal' && nTrim(r) > 0 && ['bahaya', `Tabel koreksi trim ${nTrim(r)} tangkinya ikut <b>TERHAPUS</b>`],
     tangki && ['bahaya', `${tangki} tangki di Data Master tidak lagi punya nama perusahaan`],
     ['aman', 'Hasil dan laporan yang sudah tersimpan tidak berubah karena menyimpan salinannya'],
   ].filter(Boolean);
@@ -257,6 +270,11 @@ export function renderMaster() {
     if (!b) return;
     const r = byId(list, b.dataset.id);
     if (b.dataset.a === 'edit') formMaster(t, r);
+    if (b.dataset.a === 'salin') {
+      localStorage.removeItem('drafMaster:tangki:baru'); // draf tangki baru yang lama akan mengalahkan isian salinan ini
+      const { perusahaanId, lokasi, suhuKalibrasi, tinggiMeja, muai, metode, kapasitas, letakUkur } = r; // nomor dan tabel kalibrasi milik tangki asalnya
+      formMaster('tangki', null, undefined, { perusahaanId, lokasi, suhuKalibrasi, tinggiMeja, muai, metode, kapasitas, letakUkur });
+    }
     if (b.dataset.a === 'tabel') {
       bukaTabelTangki(r, {
         sheet, toast, konfirmasi: confirmBox, dariSounding: barisSoundingTangki(r),

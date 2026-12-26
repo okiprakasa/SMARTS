@@ -484,3 +484,18 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .bilah-coba b { display: block; }
 .bilah-coba span { font-size: 13px; color: var(--muted); }
 .bilah-coba .btn { flex: none; }
+
+/* tempel tabel: berkas CSV, pilihan kolom volume, dan pemeriksaan sebelum disimpan */
+.tb-berkas, .tr-aksi { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.tb-kolom { margin: 12px 0; padding: 0; border: 0; min-width: 0; }
+.tb-kolom p { margin: 4px 0 8px; }
+.tb-kolom .ds-saat { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); max-height: 260px; overflow-y: auto; }
+.tb-kolom .ds-saat b { overflow-wrap: anywhere; }
+#tbBaca > * { margin: 6px 0; }
+#tbBaca .tb-awas, .tr-simpan .tb-awas { border-radius: 10px; }
+#tbBaca .tb-awas p { margin: 0; }
+.tb-lewat { padding-left: 18px; }
+.tr-simpan { margin: 12px 0; }
+#trStatus p { margin: 8px 2px; }
+#trStatus p.tb-awas { margin: 8px 0; }
+#trBaca .tb-awas { display: block; }

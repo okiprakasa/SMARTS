@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.15.0';
+export const APP_VERSION = '4.16.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -831,9 +831,10 @@ function htmlDataTangki(c, tangkiOpts) {
         <button type="button" class="btn sm ghost" id="btnTanda" style="justify-self:start">± Ubah tanda plus/minus</button>
         <button type="button" class="btn sm secondary" id="btnTrimTabel" style="justify-self:start">${I.table} Hitung dari tabel kapal</button></div>`;
   }
+  const dipilih = byId(S.tangki, c.tangkiId);
   const pilih = umum() || c.contoh ? '' : `<div class="field" style="margin-bottom:12px"><label for="selTangki">Isi dari tangki tersimpan</label>
         <div class="pilih-tambah">${S.tangki.length ? `<select id="selTangki" class="input"><option value="">— Pilih tangki (opsional) —</option>${tangkiOpts}</select>` : '<span class="hint">Belum ada tangki tersimpan.</span>'}
-          <button type="button" class="btn sm ghost" id="btnTangkiBaru">${I.plus} Tangki baru</button></div></div>`;
+          <button type="button" class="btn sm ghost" id="btnTangkiBaru">${I.plus} Tangki baru</button></div>${dipilih?.letakUkur ? `<p class="small" style="margin:6px 2px 0"><span>Letak lubang ukur</span>: <b data-tetap>${esc(dipilih.letakUkur)}</b></p>` : ''}<p class="small hidden" id="isiTangki" style="margin:6px 2px 0"><span>Persen isi tangki</span>: <b class="num" data-tetap></b></p></div>`;
   return `${seg}${pilih}
       <div class="grid g2 sejajar">
         ${numField('Suhu Kalibrasi', 'suhuKalibrasi', c.suhuKalibrasi, '°C', { ph: CONTOH.suhuKalibrasi, baca: true })}
@@ -1087,7 +1088,7 @@ export function renderHitung() {
       saveDraft(); renderHitung(); $(`${id} .active`)?.focus({ preventScroll: true });
     });
   }
-  $('#btnTrimTabel')?.addEventListener('click', () => fitur('trim').then((m) => m.bukaTrim((mm) => {
+  $('#btnTrimTabel')?.addEventListener('click', () => fitur('trim').then((m) => m.bukaTrim(lastCalc?.tinggiRata, (mm) => {
     S.calc.koreksiTrim = $('#f-koreksiTrim').value = fmtRaw(mm); saveDraft(); updateCalc();
   })).catch(() => toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err')));
   // papan angka HP sering tanpa tombol minus
@@ -1509,6 +1510,11 @@ function updateCalc() {
     ...(c.metode === 'fraksi' ? [['Tabel fraksi', c.vFraksi, 'L']] : [['Tabel kalibrasi berikutnya', c.v2, 'L']]), ['Volume air bebas', c.airBebas, 'L'], ...(c.ukur === 'ullage' ? [['Tinggi acuan', c.ullageAcuan, 'mm']] : [])]) {
     if (tampakRibuan(v)) r.warn.unshift(`${k} "${String(v).trim()}" terbaca ${fmtRaw(parseNum(v))} ${u}. Bila titiknya pemisah ribuan, ketik ${String(v).trim().replace('.', '')} tanpa titik.`);
   }
+  // persen isi hanya keterangan: tidak ikut dihitung, disimpan, atau dicetak
+  const kapasitas = kapal || c.contoh ? NaN : parseNum(byId(S.tangki, c.tangkiId)?.kapasitas);
+  const persenIsi = kapasitas > 0 && r.vApp >= 0 ? (r.vApp / kapasitas) * 100 : NaN;
+  if ($('#isiTangki')) { $('#isiTangki').classList.toggle('hidden', !isNum(persenIsi)); $('#isiTangki b').textContent = `${fmt(persenIsi, 1)}%`; }
+  if (persenIsi > 100) r.warn.unshift(`Isi tangki melebihi kapasitasnya (${fmtRaw(kapasitas)} liter). Periksa tinggi cairan dan angka tabelnya.`);
   const fraksi = c.metode === 'fraksi';
   const mh = $('#metodeHint');
   if (mh.dataset.m !== c.metode) { // ditulis ulang hanya saat metode berganti, agar istilah yang bisa diketuk tidak hilang saat mengetik
@@ -1567,6 +1573,7 @@ function updateCalc() {
       : kapal ? `Cairan ${fmtRaw(r.tinggiRata)} mm, koreksi trim/list ${fmtRaw(vz.koreksi)} mm` : `Cairan ${fmtRaw(r.tinggiRata)} mm + meja ${fmtRaw(inp.tinggiMeja)} mm`),
     row('Volume app', isNum(r.vApp) ? L(r.vApp) : '–', fraksi ? asal(isNum(r.vApp), `${L(inp.v1)} + ${L(r.vFraksi ?? 0)}`, 'V tabel + V fraksi')
       : asal(isNum(r.vApp) && isNum(r.fraksiInterpolasi), `${fmtRaw(inp.v1)} + ${fmtRaw(r.fraksiInterpolasi)} × (${fmtRaw(inp.v2)} − ${fmtRaw(inp.v1)})`, 'interpolasi')),
+    ...(isNum(persenIsi) ? [row('Persen isi tangki', `${fmt(persenIsi, 1)}%`, `<span data-tetap>${L(r.vApp)} ÷ ${L(kapasitas)}</span>`)] : []),
     ...baris(lain.air),
     ...(kapal ? [] : [row('Faktor koreksi tangki', f, asal(isNum(r.faktorKoreksi), `1 + (${fmtRaw(r.suhuRata)} − ${fmtRaw(inp.suhuKalibrasi)}) × ${fmtRaw(inp.muai)}`, '1 + (suhu cairan − suhu kalibrasi) × koefisien muai')),
       row('Volume obs', isNum(r.vObs) ? L(r.vObs) : '–', asal(isNum(r.vObs), `${L(r.vBersih ?? r.vApp)} × ${f}`, 'V app × faktor koreksi'))]),

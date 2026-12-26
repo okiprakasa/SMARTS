@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.17.3', tgl: '2026-12-26', poin: [
+    "Ajakan mendaftar untuk pegawai Kemenkeu saat mencoba SMARTS tanpa daftar kini juga ada di Draft Survey.",
+  ] },
   { v: '4.17.2', tgl: '2026-12-26', poin: [
     "Saat mencoba SMARTS tanpa daftar, di bawah isian Kalkulator Sounding ada ajakan mendaftar untuk pegawai Kemenkeu, supaya hitungan bisa disimpan dan laporan BA bisa dibuat.",
   ] },

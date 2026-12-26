@@ -154,6 +154,7 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   await pg.locator('#tabbar [data-tab=draft]').click();
   await pg.locator('#dsContoh').click();
   await pg.locator('#dsContohSelesai').waitFor();
+  pastikan(await pg.locator('.kalk-hasil .ajak-pegawai [data-coba=daftar]').count() === 1, 'kartu ajakan daftar tidak tampil di Draft Survey mode coba');
   await foto(pg, 'coba-draft');
   await pg.evaluate(() => window.scrollTo(0, 0));
   await pg.locator('[data-coba=pilihan]').click();

@@ -1889,6 +1889,37 @@ await uji('HP pendek: pilihan Baca Pita tidak tertutup menu bawah, dan gulir ses
   await pg.setViewportSize({ width: 390, height: 844 });
 });
 
+await uji('Permainan Latihan: kedelapannya bisa dimainkan sampai nilai, soal bergambar muat di HP pendek', async () => {
+  await pg.setViewportSize({ width: 360, height: 640 });
+  await pg.evaluate(() => { window.__app.S.panduanTab = 'latihan'; return window.__app.go('panduan'); });
+  await pg.locator('.mn-menu button').first().waitFor();
+  const jumlah = await pg.locator('.mn-menu button').count();
+  pastikan(jumlah === 8, `ada ${jumlah} permainan`);
+  for (let i = 0; i < jumlah; i++) {
+    await pg.locator('.mn-menu button').nth(i).click();
+    await pg.locator('.m-main').waitFor();
+    // Tiap putaran: ketuk semua pilihan yang masih aktif sampai tombol lanjut muncul, seperti pemakai yang mencoba-coba.
+    const masalah = await pg.evaluate(async () => {
+      const q = (x) => document.querySelector(x); const cacat = [];
+      scrollTo(0, 0);
+      for (let n = 0; n < 12 && !q('.lat-cincin'); n++) {
+        const pil = q('.mn-pil'); const gambar = q('.mn-pita, .mn-draft');
+        if (pil && gambar && pil.getBoundingClientRect().bottom > q('#tabbar').getBoundingClientRect().top) cacat.push(`soal ${n + 1}: pilihan sampai ${Math.round(pil.getBoundingClientRect().bottom)} px`);
+        if (document.documentElement.scrollWidth > innerWidth) cacat.push(`soal ${n + 1}: meluber ke samping`);
+        for (let k = 0; k < 40 && !q('[data-lanjut]') && !q('.lat-cincin'); k++) for (const b of document.querySelectorAll('.mn-pil button, .mn-cair button, .mn-buku button, .mn-urut button')) if (!b.disabled && !q('[data-lanjut]')) b.click();
+        if (!q('[data-lanjut]') && !q('.lat-cincin')) { cacat.push(`soal ${n + 1}: tidak bisa diselesaikan`); break; }
+        q('[data-lanjut]')?.click(); scrollTo(0, 0);
+      }
+      if (!q('.lat-cincin')) cacat.push('nilai tidak muncul');
+      return cacat;
+    });
+    pastikan(!masalah.length, `permainan ke-${i + 1}: ${masalah.join('; ')}`);
+    await pg.locator('.m-main [data-menu], .lat-awal [data-menu]').first().click();
+  }
+  await pg.evaluate(() => { window.__app.S.panduanTab = 'panduan'; return window.__app.go('hitung'); });
+  await pg.setViewportSize({ width: 390, height: 844 });
+});
+
 await uji('Simulasi angka draft: air digeser, berombak dicatat lima kali, lalu dirata-rata', async () => {
   await pg.evaluate(() => { localStorage.removeItem('dsSaratTutup'); return window.__app.go('draft'); });
   const sa = pg.locator('[data-sim-air]');

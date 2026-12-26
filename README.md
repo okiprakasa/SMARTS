@@ -194,10 +194,11 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi`; NIP/NPWP disamarkan tautan.js `samarkan` sebelum terbit, sidik tetap dari data lengkap |
 | Panduan (isi dan gambar alur) | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js: topik dan urutannya di `GRUP`, `bukaBagian` membuka satu bagian, gambar alur `ALUR`, `balok`, alur perbaikan `htmlPerbaikan`, simulasi tangki `htmlSimulasi` |
 | Asisten SMARTS (tanya-jawab di Panduan) | asisten.js `KB`, `SINONIM`, `dekat` |
-| Istilah | isi di isi-istilah.js (`ISTILAH`, `KATEGORI`; istilah draft survey dan kapal di kelompok `kapal`, mutu digabung ke `barang`); id dan tautannya harus sama di isi-istilah-en.js dan isi-istilah-zh.js. Tampilan di istilah.js: `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan |
+| Istilah | isi di isi-istilah.js (`ISTILAH`, `KATEGORI`: 9 kelompok, antara lain `draft` Draft Survey, `buku` kolom buku kapal, `kapal` bagian kapal; mutu digabung ke `barang`); id dan tautannya harus sama di isi-istilah-en.js dan isi-istilah-zh.js. Tampilan di istilah.js: `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan |
 | Latihan: soal dan hitungan sounding | latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`); soal.js (`SOAL`); terjemahannya latihan-bahasa.js, **urutannya sama** dengan `SOAL` |
 | Latihan: draft survey (pilihan Draft Survey dan Campuran) | soal-draft.js `SOAL_DRAFT`, `SOAL_HITUNG_DRAFT`, `HITUNGAN_DRAFT`, `KALIMAT_DRAFT`; tiga bahasa di berkas itu, jawaban hitungan selalu positif |
-| Latihan: permainan | permainan.js `PERMAINAN`, `mainkan`; tiga bahasa di berkas itu |
+| Latihan: permainan | permainan.js `PERMAINAN`, `mainkan`; soal draft, ombak, dan hidrometer di main-draft.js; titik sampling di main-titik.js `TITIK`; tabel Buku Kapal dari buku-kapal.js. Tiga bahasa di berkas masing-masing |
+| Panduan: peragaan bergerak dan simulasi geser | simulasi-panduan.js `LANGKAH` (`htmlLangkah`), `GESER` (`htmlGeser`); contoh tabel hidrostatik beberapa gaya buku-kapal.js `BUKU`, `KOLOM`; gaya `.sp`, `.gs`, `.bk` di panduan.css |
 | Latihan: Paket lengkap (kasus sounding dan draft survey dari awal sampai akhir) | soal di paket-soal.js (`KASUS_SOUNDING`, `KASUS_DRAFT` dengan opsi `lengkung`, `lapis`, `sebagian`; `buatPaket`); tampilan dan penilaian di paket.js (`bukaPaket`, `nilaiUjian`); tiga bahasa di kedua berkas itu |
 | Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`, `pasangPeraturan` = kotak cari): cek tautan & status sebelum mengubahnya; salinan PDF di `peraturan/` |
 | Pilih kantor, bilah A–Z | app.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
@@ -282,6 +283,8 @@ js/viz.js             tangki 3D dan contoh tabel kalibrasi di kalkulator, isi ta
 js/sorot.js           pola kata pencarian dan penandaannya di hasil
 js/bantuan.js         data contoh (mode latihan), penjelasan kolom, daftar periksa, koreksi density
 js/panduan.js         halaman panduan/tutorial
+js/simulasi-panduan.js peragaan bergerak dan simulasi geser di Panduan
+js/buku-kapal.js      contoh tabel hidrostatik berbagai gaya buku kapal
 js/video.js           video tutorial di Panduan (berkasnya di video/)
 js/istilah.js         tampilan istilah: kelompok, daftar A–Z, pop-up bertingkat
 js/isi-istilah.js     isi istilah
@@ -290,6 +293,8 @@ js/latihan.js         latihan: campuran, pengetahuan, hitungan, draft survey
 js/soal.js            bank soal pengetahuan sounding
 js/soal-draft.js      bank soal dan hitungan draft survey (tiga bahasa)
 js/permainan.js       permainan singkat di Latihan
+js/main-draft.js      soal permainan baca draft, draft berombak, dan hidrometer
+js/main-titik.js      soal permainan titik sampling
 js/paket.js           Paket lengkap di Latihan: daftar kasus, mode Belajar dan Ujian, penilaian
 js/paket-soal.js      pembuat soal Paket lengkap; tambah kasus = tambah baris di `KASUS_SOUNDING` / `KASUS_DRAFT`
 js/peraturan.js       peraturan rujukan beserta tautan naskahnya

@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.19.0': [
+    "Guide: moving demonstrations for measuring the liquid level, taking samples, and measuring water density, plus sliders for interpolation, trim, hull bending, and a tilted ship tank.",
+    "Guide: sample hydrostatic tables in six ship booklet styles. Tap a column title to see what it means and whether it is used.",
+    "Guide: new sections on Measuring water density, Time-saving features, and Account, data lock, and backup. The SMARTS Assistant can answer questions on these too.",
+    "Terms: 57 more, 243 in total, mainly on sounding, draft survey, and ship booklet column names. There are now nine groups.",
+    "Quiz: there are now eight short games. New ones: reading drafts in calm water and in waves, reading a hydrometer, and finding figures in a ship booklet. Read the Tape adds ullage and bottom water, and Sampling Points now has six situations.",
+  ],
   '4.18.0': [
     "New recovery codes for Employee accounts are now 8 Indonesian words, so they are easier to write down and type again.",
     "While you type the code, word suggestions appear and misspelled words are marked right away.",

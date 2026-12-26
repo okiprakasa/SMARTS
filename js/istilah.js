@@ -53,6 +53,7 @@ export const KATA_PANDUAN = {
   'draft survey': 'draftsurvey', 'draft kapal': 'draft', 'quarter mean': 'quartermean', 'tabel hidrostatik': 'hidrostatik', 'buku stabilitas': 'stabilitas', displacement: 'displacement', deadweight: 'deadweight',
   lightship: 'lightship', LBP: 'lbp', TPC: 'tpc', LCF: 'lcf', MTC: 'mtc', 'koreksi trim': 'koreksitrim', 'density air': 'densityair', hidrometer: 'hidrometer', ballast: 'ballast', 'curah padat': 'curahpadat', palka: 'palka',
   VCF: 'vcf', BSW: 'bsw', 'air bebas': 'airbebas', LCB: 'lcb', 'skala deadweight': 'skaladwt', 'draft moulded': 'draftmoulded', 'pipa sounding': 'pipaduga', 'Koreksi Trim / List': 'koreksitangki', heel: 'koreksitangki', TPI: 'satuaninggris', WPA: 'koefisienbentuk',
+  'displacement bersih': 'dispbersih', 'pelat dasar': 'pelatlunas', 'mualim I': 'mualim', konstanta: 'konstanta', 'tengah kapal': 'midship', ombak: 'ombak', 'gelas ukur': 'hidrometer', KB: 'lcb', KMT: 'metasentrum',
 };
 /** Kata yang sama dalam terjemahan Panduan (kamus.js). */
 const KATA_EN = {

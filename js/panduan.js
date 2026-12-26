@@ -7,6 +7,8 @@ import { aturPil } from './gerak.js';
 import { htmlAsisten } from './asisten.js';
 import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 import { htmlVideo, pasangVideo } from './video.js';
+import { htmlGeser, htmlLangkah, pasangSimulasiPanduan } from './simulasi-panduan.js';
+import { htmlBuku, pasangBuku } from './buku-kapal.js';
 
 const CONTOH_SARAT = { haluanKi: 3.10, haluanKa: 3.30, tengahKi: 3.85, tengahKa: 4.05, buritanKi: 4.60, buritanKa: 4.80 };
 const CONTOH_TANGKI = { tinggiRata: 12346, meja: 200, terkoreksi: 12546, suhu: [50, 50, 49] };
@@ -17,9 +19,9 @@ const sec = (id, judul, isi) =>
 const gb = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 /** Topik Panduan: [judul, isinya, ikon, warna, bagian]. Dua tingkat agar yang tampil pertama hanya empat pilihan. */
 const GRUP = [
-  ['Memakai SMARTS', 'Alur kerja sounding dan draft survey, cara pakai, perbaikan data, pertanyaan umum', gb('<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M10.5 18h3M9.800 10.500l1.700 1.700 3-3.200"/>'), 'k-sounding', ['alur', 'pakai', 'perbaikan', 'faq']],
+  ['Memakai SMARTS', 'Alur kerja, cara pakai, fitur yang menghemat waktu, akun, pertanyaan umum', gb('<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M10.5 18h3M9.800 10.500l1.700 1.700 3-3.200"/>'), 'k-sounding', ['alur', 'pakai', 'hemat', 'perbaikan', 'akun', 'faq']],
   ['Sounding di lapangan', 'Dasar sounding, langkah kerja, contoh barang, kesalahan umum', gb('<ellipse cx="12" cy="6" rx="7" ry="2.500"/><path d="M5 6v12c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500V6M12 3v11M10.500 14h3L12 16.500z"/>'), 'k-barang', ['apa', 'lapangan', 'sampling', 'keliru']],
-  ['Draft survey di kapal', 'Langkah kerja, membaca draft dan tabel, rumus, konstanta', gb('<path d="M4 14.500h16l-2 4.500H6zM7 14.500V9h7l3 5.500M9 9V5.500h3V9"/>'), 'k-sampling', ['dsapa', 'dslangkah', 'dssarat', 'dsjarak', 'dstabel', 'dsmacam', 'dstangki', 'dsrumus', 'dskonstanta', 'dskeliru']],
+  ['Draft survey di kapal', 'Langkah kerja, membaca draft, density air, tabel, rumus, konstanta', gb('<path d="M4 14.500h16l-2 4.500H6zM7 14.500V9h7l3 5.500M9 9V5.500h3V9"/>'), 'k-sampling', ['dsapa', 'dslangkah', 'dssarat', 'dsjarak', 'dsdensity', 'dstabel', 'dsmacam', 'dstangki', 'dsrumus', 'dskonstanta', 'dskeliru']],
   ['Rumus dan peraturan', 'Metode tabel, contoh perhitungan, peraturan rujukan', gb('<path d="M4.500 6.500h6M7.500 3.500v6M13.500 6.500h6M5.300 14.300l4.400 4.400M9.700 14.300l-4.400 4.400M13.500 16.500h6"/><path d="M16.500 13.500h.01M16.500 19.500h.01"/>'), 'k-alat', ['metode', 'contoh', 'hukum']],
 ];
 
@@ -52,9 +54,11 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <div class="k3"><div id="pdKapal">${svgKapal3d(CONTOH_SARAT, { lbp: 180 })}</div><p class="k3-ket"><small>Contoh: kapal miring ke kanan dan buritannya lebih dalam. Geser untuk memutar.</small></p></div>
     <ul><li>Baca sedekat mungkin dengan permukaan air, dari perahu bila perlu.</li><li>Bila berombak, catat air tertinggi dan terendah di beberapa ombak, lalu ambil tengahnya. Coba di simulasi di atas. Di kalkulator, ketuk tombol bergambar ombak di kolom draftnya.</li><li>Kapal hanya bisa miring ke satu sisi. Bila haluan dan buritan lebih dalam di kanan tetapi tengahnya lebih dalam di kiri, ada bacaan yang salah.</li></ul>`),
   dsjarak: sec('dsjarak', 'Jarak angka draft ke FP dan AP', `<p>Rumus memakai draft di titik ukur depan (FP), tengah kapal, dan titik ukur belakang (AP). Angka draft sering dicat sedikit bergeser dari titik itu, jadi bacaannya dikoreksi dengan jaraknya.</p>${htmlJarakSarat()}`),
+  dsdensity: sec('dsdensity', 'Mengukur density air', `<p>Density air menentukan berat akhir. Air tawar di sungai lebih ringan dari air laut, jadi kapal yang sama terbenam lebih dalam.</p>${htmlLangkah('hidro')}
+    <ul><li>Ambil air di samping kapal, bersamaan dengan membaca draft. Jauhkan dari pipa buangan kapal.</li><li>Bila air tawar dan air laut mungkin bercampur, ambil di beberapa kedalaman dan beberapa tempat, lalu rata-ratakan.</li><li>Baca segera setelah air diambil, sebelum suhunya berubah.</li><li>Isi angkanya di Langkah 4 <b>Draft Survey</b>, bukan 1,025 sebagai perkiraan.</li></ul>${htmlGeser('apung')}`),
   dstabel: sec('dstabel', 'Membaca tabel hidrostatik', `<p>Tabel ini ada di buku stabilitas kapal. Angkanya dibaca pada <b>quarter mean</b>, bukan pada draft rata-rata biasa.</p>${htmlTabelHidro()}
     <ul><li>Bila quarter mean ada di antara dua baris, ketuk <b>Draft ada di antara dua baris?</b>. Angkanya dihitung sendiri.</li><li>Tabel yang sering dipakai bisa disimpan di <b>Data Master › Kapal</b>, lalu terisi dengan satu ketukan.</li></ul>`),
-  dsmacam: sec('dsmacam', 'Macam-macam tabel hidrostatik', `<p>Isi dan nama kolom tabel hidrostatik berbeda di setiap galangan. Yang dicari tetap sama: <b>draft, displacement, TPC, MTC, dan LCF</b>. Kolom lain boleh dilewati.</p>
+  dsmacam: sec('dsmacam', 'Macam-macam tabel hidrostatik', `<p>Isi dan nama kolom tabel hidrostatik berbeda di setiap galangan. Yang dicari tetap sama: <b>draft, displacement, TPC, MTC, dan LCF</b>. Kolom lain boleh dilewati.</p>${htmlBuku()}
     <h4 class="pd-sub">Nama kolom di buku kapal</h4>
     <div class="pd-terms">
       <div><b><span data-tetap>Displacement</span></b><span>Pakai DISP(E), DIS.(A), atau extreme. Jangan pakai DISP(M), DIS.(N), moulded, atau deadweight.</span></div>
@@ -76,7 +80,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li><b>Untuk air tawar.</b> Tabel tongkang sungai kadang memakai density 1,000. Isi angka itu di kolom Density tabel.</li>
       <li><b>Satuan Inggris.</b> Draft × 0,3048 (kaki ke meter), displacement × 1,016 (long ton ke MT), dan TPC = TPI × 0,4.</li>
       <li><b>Skala deadweight.</b> Berupa gambar mistar. Pakai untuk memeriksa kewajaran saja.</li></ul>`),
-  dstangki: sec('dstangki', 'Membaca tabel tangki kapal', `<p>Ballast, air tawar, dan bahan bakar diukur dengan sounding di tiap tangki kapal, lalu dibaca di tabel tangkinya. Tabel kapal biasanya punya beberapa kolom trim.</p>
+  dstangki: sec('dstangki', 'Membaca tabel tangki kapal', `<p>Ballast, air tawar, dan bahan bakar diukur dengan sounding di tiap tangki kapal, lalu dibaca di tabel tangkinya. Tabel kapal biasanya punya beberapa kolom trim.</p>${htmlGeser('tangki')}
     ${htmlTabelTangkiKapal()}
     <ol><li>Cocokkan nama tangkinya. P berarti kiri, S kanan, dan C tengah.</li>
       <li>Periksa arti tanda trim. Di tabel contoh, minus berarti buritan lebih dalam, <b>kebalikan dari SMARTS</b>.</li>
@@ -101,7 +105,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <li><b>Displacement terkoreksi</b> = (displacement tabel + koreksi trim 1 + koreksi trim 2) × density air ÷ density tabel</li>
     <li><b>Displacement bersih</b> = displacement terkoreksi − ballast, air tawar, bahan bakar, dan lainnya</li>
     <li><b>Berat muatan</b> = selisih displacement bersih awal dan akhir</li></ol>
-    <p class="small muted">Trim = draft buritan − draft haluan. LCF plus bila ke arah buritan.</p>`),
+    <p class="small muted">Trim = draft buritan − draft haluan. LCF plus bila ke arah buritan.</p>${htmlGeser('lengkung')}${htmlGeser('trim')}`),
   dskonstanta: sec('dskonstanta', 'Konstanta kapal, wajarnya berapa?', `<p><b>Konstanta</b> = displacement bersih kapal kosong − lightship. Isinya berat yang tidak tercatat: perlengkapan, cat, lumpur di tangki, dan sisa muatan.</p>
     <ul><li>Umumnya <b>positif dan kecil</b>, puluhan sampai beberapa ratus MT.</li><li><b>Minus</b> berarti ada angka yang keliru: ballast atau bahan bakar kebesaran, displacement salah baris, atau lightship bukan milik kapal itu.</li><li><b>Terlalu besar</b> berarti mungkin masih ada muatan, atau ada ballast yang belum dicatat.</li></ul>
     <p>Aplikasi menolak hasil yang tidak mungkin dan menunjukkan angka mana yang perlu diperiksa.</p>`),
@@ -112,7 +116,8 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <li>Tanda trim di tabel tangki terbalik. Sebagian buku memakai minus untuk trim ke buritan.</li>
     <li>Mengisi MTC, padahal yang diminta selisih dua MTC.</li>
     <li>Membaca kolom deadweight, padahal yang diminta displacement.</li>
-    <li>Isi ballast berubah selama kegiatan, tetapi tidak dicatat ulang.</li></ul>`),
+    <li>Isi ballast berubah selama kegiatan, tetapi tidak dicatat ulang.</li>
+    <li>Memakai berat hasil salin dari survei sebelumnya tanpa mengeceknya lagi.</li></ul>`),
 
   perbaikan: sec('perbaikan', 'Alur perbaikan data', htmlPerbaikan()),
 
@@ -135,7 +140,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     </div>
     ${htmlSimulasi()}`),
 
-  lapangan: sec('lapangan', 'Langkah sounding di lapangan', `
+  lapangan: sec('lapangan', 'Langkah sounding di lapangan', `${htmlLangkah('pita')}
     <ol class="pd-steps">
       <li><b>Siapkan</b> sounding tape (pita ukur), termometer, botol contoh, alat tulis, dan APD. Pastikan tabel kalibrasi tangki yang benar tersedia.</li>
       <li><b>Pastikan cairan sudah diam</b>: pompa mati, valve tertutup, dan permukaannya tidak bergelombang.</li>
@@ -150,6 +155,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       (minyak dan lemak dari tumbuhan dan hewan, termasuk CPO dan turunannya; acuan ISO 5555:2001 dengan modifikasi).
       Contoh barang harus <b>mewakili keseluruhan barang</b> (lot) yang akan diuji.</p>
 
+    ${htmlLangkah('contoh')}
     <div class="pd-terms">
       <div><b>Empat hal yang perlu diperhatikan</b><span>K3 (alat keselamatan), keterwakilan barang secara menyeluruh, kecukupan jumlah contoh untuk uji laboratorium, serta cuaca dan kondisi lingkungan yang memungkinkan (PER-24/BC/2024 Pasal 3).</span></div>
       <div><b>Jumlah minimal</b><span>250 mL untuk cairan; 250 gram untuk semi padat dan padatan.</span></div>
@@ -254,7 +260,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div class="pd-box"><b>Fraksi</b><p>Tabel punya lampiran volume per mm (tabel fraksi). Volume = baris cm + nilai fraksi sisa mm:</p>
         <code>V = V(cm) + V fraksi(mm)</code></div>
     </div>
-    <h4 class="pd-sub">Membaca tabel, metode interpolasi</h4>${htmlTabelKalibrasi('interpolasi', true)}
+    <h4 class="pd-sub">Membaca tabel, metode interpolasi</h4>${htmlGeser('interpolasi')}${htmlTabelKalibrasi('interpolasi', true)}
     <h4 class="pd-sub">Membaca tabel, metode fraksi</h4>${htmlTabelKalibrasi('fraksi', true)}`),
 
   contoh: sec('contoh', 'Rumus &amp; contoh perhitungan sounding', `
@@ -287,6 +293,33 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div><b>Density yang dipakai</b><span>Density harus pada <b>suhu cairan saat sounding</b> (PER-11: density cairan pelaksanaan sounding, MT/KL). Bila laboratorium memberi density pada suhu acuan (mis. 15 °C), koreksi dulu ke suhu sounding; untuk minyak nabati koreksinya sekitar 0,00068 kg/L per °C. Bila kontrak memakai berat di udara (<i>in air</i>), pakai density in air (sekitar 0,0011 kg/L lebih kecil dari density in vacuo).</span></div>
       <div><b>Koefisien muai tangki</b><span>Isi sesuai yang tercantum di tabel kalibrasi tangki (umumnya 0,0000348 per °C), karena tabel itulah dokumen tera resminya. Standar API MPMS 12.1.1 memakai 2α (sekitar 0,000023 untuk baja), jadi hasilnya bisa sedikit berbeda dari laporan surveyor yang memakai API.</span></div>
     </div>`),
+
+  hemat: sec('hemat', 'Fitur yang menghemat waktu', `
+    <h4 class="pd-sub">Di Kalkulator Sounding</h4>
+    <div class="pd-terms">
+      <div><b>Tabel kalibrasi tersimpan</b><span>Di <b>Laporan › Data Master › Tangki</b>, tempel tabelnya dari Excel atau buka berkas CSV. Bila kolom volumenya banyak, pilih dulu kolom yang dipakai.</span></div>
+      <div><b>Salin tangki</b><span>Tangki sejenis cukup disalin dengan tombol <b>Salin</b>, lalu ubah nomornya.</span></div>
+      <div><b>Persen isi tangki</b><span>Isi kapasitas tangkinya di Data Master. SMARTS memperingatkan bila hasil hitung melebihi kapasitas itu.</span></div>
+      <div><b>Koreksi trim tangki kapal</b><span>Tabel koreksinya cukup disimpan sekali per tangki. Sesudah itu koreksinya terisi sendiri sesuai trim dan tinggi cairan.</span></div>
+    </div>
+    <h4 class="pd-sub">Di Kalkulator Draft Survey</h4>
+    <div class="pd-terms">
+      <div><b>Draft saat berombak</b><span>Ketuk tombol bergambar ombak di kolom draft, lalu ketuk angka air tertinggi dan terendah. Rata-ratanya dihitung sendiri.</span></div>
+      <div><b>LCF dari AP atau tengah kapal</b><span>Pilih cara bukunya, lalu ketik angkanya apa adanya. Pilihannya diingat untuk kapal itu.</span></div>
+      <div><b>Berat selain muatan</b><span>Salin dari survei sebelumnya, atau jumlahkan dari sounding tangki kapal yang sudah tersimpan. Angka yang disalin tetap perlu dicek ulang.</span></div>
+      <div><b>Perbandingan konstanta</b><span>Saat laporan dibuat, konstanta kapal dibandingkan dengan laporan sebelumnya. Bila bedanya besar, ada peringatan.</span></div>
+    </div>
+    <h4 class="pd-sub">Memeriksa hasilnya</h4>
+    <ul><li>Buka <b>Rincian Perhitungan</b> untuk melihat urutan hitungnya dan pengaruh salah baca, misalnya bila tinggi meleset 1 mm atau draft meleset 1 cm.</li><li>Di Draft Survey, ketuk satu barisnya untuk melihat rumus dan asal angkanya. Tombol <b>Dasar perhitungan</b> menampilkan semua angka sekaligus.</li></ul>`),
+
+  akun: sec('akun', 'Akun, kunci data, dan cadangan', `
+    <div class="pd-terms">
+      <div><b>Mencoba tanpa daftar</b><span>Di halaman Masuk, ketuk <b>Coba tanpa daftar</b>. Kalkulator, simulasi, dan permainan bisa dipakai, tetapi isiannya tidak disimpan.</span></div>
+      <div><b>Data terkunci di server</b><span>Untuk akun Pegawai. Sounding, laporan, dan Data Master dikunci di HP sebelum dikirim, jadi isinya tidak bisa dibaca di server. Akun lama menyalakannya di <b>Setelan › Akun › Kunci data</b>.</span></div>
+      <div><b>Kode pemulihan, 8 kata</b><span>Dipakai untuk membuka data bila password lupa. Catat di tempat aman dan jangan dibagikan. Kode bentuk lama tetap berlaku.</span></div>
+      <div><b>File cadangan</b><span>Buat di <b>Setelan › Cadangan Data</b>. File ini bisa dikunci dengan password, yang diminta lagi saat dipulihkan.</span></div>
+    </div>
+    <p>Password dan kode pemulihan sama-sama hilang? Data yang terkunci di server tidak bisa dibuka oleh siapa pun, termasuk pembuat aplikasi.</p>`),
 
   faq: sec('faq', 'Pertanyaan umum', `
     <div class="pd-faq">
@@ -340,9 +373,9 @@ const EMAS = ['#ffd98a', '#e0a02c', '#b87b14'];
 /** Lembar dokumen miring di atas alasnya. */
 const lembar = (x, y, warna) => balok(x, y, 26, 20, 3, warna);
 /** Kapal dari samping. turun = seberapa dalam lambungnya terbenam, isi = ada muatan di palkanya. */
-const kapal = (turun, isi = false) => `<g transform="translate(0 ${turun})">${isi ? '<path d="M34 37q8-13 16 0zM50 37q8-13 16 0z" fill="#4a4f57"/><path d="M34 37q8-13 11-6-5 1-7 6zM50 37q8-13 11-6-5 1-7 6z" fill="#7b828c"/>' : ''}
+const kapal = (turun, isi = false) => `<g class="pa-apung"><g transform="translate(0 ${turun})">${isi ? '<path d="M34 37q8-13 16 0zM50 37q8-13 16 0z" fill="#4a4f57"/><path d="M34 37q8-13 11-6-5 1-7 6zM50 37q8-13 11-6-5 1-7 6z" fill="#7b828c"/>' : ''}
     <path d="M12 38V20h14v18z" fill="#f4f8fc" stroke="#9fb3c9"/><path d="M26 38V20l5 3v15z" fill="#aebfd4"/><path d="M15 24h8M15 29h8" stroke="#2f6fb5" stroke-width="2.500"/><path d="M15 20v-7h6v7z" fill="#e0a02c"/>
-    <path d="M6 36H92L82 68q-1 3-5 3H18q-5 0-6-4z" fill="url(#paLambung)"/><path d="M6 36H92l-1.300 4H7z" fill="#7fb2ea"/></g>
+    <path d="M6 36H92L82 68q-1 3-5 3H18q-5 0-6-4z" fill="url(#paLambung)"/><path d="M6 36H92l-1.300 4H7z" fill="#7fb2ea"/></g></g>
     <path d="M2 62q11-5 23 0t23 0 23 0 23 0V80q-46 12-92 0z" fill="#5fa3e0" opacity=".72"/><path d="M2 62q11-5 23 0t23 0 23 0 23 0" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.500"/>`;
 const bayang = '<ellipse cx="48" cy="82" rx="34" ry="8" fill="currentColor" opacity=".08"/>';
 const GAMBAR = {
@@ -350,7 +383,7 @@ const GAMBAR = {
       <linearGradient id="paCair"><stop offset="0" stop-color="#d98f12"/><stop offset=".35" stop-color="#ffcf6b"/><stop offset="1" stop-color="#b87710"/></linearGradient></defs>
     ${silinder(48, 26, 76, 28, 8, 'paTangki')}${silinder(48, 48, 75, 25, 7, 'paCair')}<ellipse cx="48" cy="48" rx="25" ry="7" fill="#ffe1a0"/>
     <ellipse cx="48" cy="26" rx="28" ry="8" fill="#f4f8fc" stroke="#9fb3c9"/><ellipse cx="48" cy="26" rx="6" ry="2" fill="#5c7086"/>
-    <path d="M48 8V72" stroke="#d8432f" stroke-width="2.4"/><path d="M44 70h8l-4 7z" fill="#7c2417"/><circle cx="48" cy="8" r="4" fill="#d8432f"/>`,
+    <g class="pa-turun"><path d="M48 8V72" stroke="#d8432f" stroke-width="2.4"/><path d="M44 70h8l-4 7z" fill="#7c2417"/><circle cx="48" cy="8" r="4" fill="#d8432f"/></g>`,
   hitung: `${balok(44, 82, 24, 26, 6, PUTIH)}${balok(44, 74, 21, 23, 2, BIRU)}
     <g fill="#fff" opacity=".95"><path d="M46 57l8-4 4 2-8 4zM36 62l8-4 4 2-8 4zM46 66l8-4 4 2-8 4zM36 53l8-4 4 2-8 4z"/></g>
     ${balok(70, 34, 8, 8, 14, EMAS)}${balok(52, 32, 8, 8, 8, HIJAU)}`,
@@ -544,6 +577,8 @@ export function pasangPanduan(root = document) {
   pasangSimulasi(root);
   pasangSimAir(root);
   pasangKapalMuat(root);
+  pasangSimulasiPanduan(root);
+  pasangBuku(root);
   pasangVideo(root);
   for (const [id, gambar] of [['#pdKapal', (x) => svgKapal3d(CONTOH_SARAT, { lbp: 180, putar: x })]]) {
     const el = root.querySelector(id);

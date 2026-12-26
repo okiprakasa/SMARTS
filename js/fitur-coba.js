@@ -11,7 +11,7 @@ const IK_MAIN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d=
 const PILIHAN = [
   ['hitung', 'k-sounding', I.tank, 'Hitung isi tangki', 'Data contoh sudah terisi, hasilnya langsung tampil'],
   ['simulasi', 'k-sampling', I.tinggi, 'Baca angka di lambung kapal', 'Geser airnya naik turun, atau coba saat berombak'],
-  ['main', 'k-barang', IK_MAIN, 'Main sebentar', 'Empat permainan singkat, dari baca pita sampai tebak istilah'],
+  ['main', 'k-barang', IK_MAIN, 'Main sebentar', 'Delapan permainan singkat, dari baca pita sampai baca draft kapal'],
 ];
 
 export async function mulaiCoba() {

@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.20.8', tgl: '2026-12-26', poin: [
+    "Asisten SMARTS: jawaban cara memasang aplikasi kini menyebut alamat smarts.run.",
+  ] },
   { v: '4.20.7', tgl: '2026-12-26', poin: [
     "Halaman Cek Kode Dokumen lebih ringkas: gambar kecil menunjukkan letak kode di samping QR pada dokumen.",
   ] },

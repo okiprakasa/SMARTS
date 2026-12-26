@@ -152,7 +152,7 @@ const KB = [
   { t: 'Kunci aplikasi', k: ['kunci aplikasi', 'terkunci', 'kunci layar', 'aplikasi terkunci'],
     a: 'Di <b>Setelan › PIN</b>, pilih <b>1, 5, atau 15 menit</b> pada Kunci aplikasi. Bila aplikasi ditinggalkan lebih lama dari itu, PIN diminta untuk membukanya. Berlaku per perangkat.' },
   { t: 'Memasang aplikasi di HP', ke: 'Pasang Aplikasi', k: ['install', 'pasang', 'instal', 'layar utama', 'home screen', 'iphone', 'android', 'unduh aplikasi'],
-    a: 'Buka <b>Setelan › Aplikasi › Pasang Aplikasi</b>, juga bila ajakan di Kalkulator sudah telanjur ditutup. Cara lewat browser:<br><b>Android (Chrome)</b>: menu ⋮ › <b>Instal aplikasi</b> / Tambahkan ke layar utama.<br><b>iPhone (Safari)</b>: tombol Bagikan › <b>Tambahkan ke Layar Utama</b>.<br>Alamat: <b>okiprakasa.github.io/SMARTS</b> (huruf besar).' },
+    a: 'Buka <b>Setelan › Aplikasi › Pasang Aplikasi</b>, juga bila ajakan di Kalkulator sudah telanjur ditutup. Cara lewat browser:<br><b>Android (Chrome)</b>: menu ⋮ › <b>Instal aplikasi</b> / Tambahkan ke layar utama.<br><b>iPhone (Safari)</b>: tombol Bagikan › <b>Tambahkan ke Layar Utama</b>.<br>Alamat: <b>smarts.run</b>.' },
   { t: 'Tampilan kecil / harus di-zoom', k: ['kecil', 'zoom', 'tidak penuh', 'mengecil', 'situs desktop', 'desktop site', 'tampilan', 'geser'],
     a: 'Biasanya karena Chrome memakai <b>Situs desktop</b>. Buka Chrome › menu ⋮ › hilangkan centang <b>Situs desktop</b>, lalu buka ulang aplikasi. SMARTS juga mencoba menyesuaikan otomatis.' },
   { t: 'Cadangan data', k: ['cadangan', 'backup', 'pulihkan', 'restore', 'pindah hp', 'csv', 'excel', 'ekspor'],

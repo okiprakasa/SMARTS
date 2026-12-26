@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.17.3';
+export const APP_VERSION = '4.17.4';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -966,7 +966,7 @@ export function renderHitung() {
 
     </div><div class="kalk-hasil">
     <div class="batas-otomatis"><i aria-hidden="true">${I.otomatis}</i><div><b>Dihitung otomatis</b><span>Hasil dari Langkah 1–4. Bagian ini tidak perlu diisi.</span></div></div>
-    ${S.coba ? `<div class="card ajak-pegawai"><p><b>Pegawai Kemenkeu?</b> Daftar dengan email dinas untuk menyimpan hitungan dan membuat laporan BA.</p><button type="button" class="btn sm" data-coba="daftar">Daftar</button></div>` : ''}
+    ${S.coba ? `<div class="card ajak-pegawai"><p><b>Ingin menyimpan hitungan?</b> Dengan akun Pegawai, hitungan tersimpan dan laporan BA bisa dibuat.</p><button type="button" class="btn sm" data-coba="daftar">Daftar</button></div>` : ''}
     <div class="card k-mutu">
       <div class="card-title kepala-lipat"><h2><i class="ik">${I.doc}</i><button type="button" id="btnDetail" aria-expanded="${bukaIkut('detail')}">Rincian Perhitungan</button></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div id="detailWrap" class="${bukaIkut('detail') ? '' : 'hidden'}"><table class="detail" id="detail"></table><table class="detail peka" id="peka"></table></div>

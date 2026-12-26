@@ -157,7 +157,7 @@ export function renderDraft() {
     ${umum() && S.draft.length ? `<button type="button" class="btn sm ghost" id="dsLama">${I.doc} Survei lama di perangkat ini</button>` : ''}
     </div><div class="kalk-hasil">
     <div class="batas-otomatis"><i aria-hidden="true">${I.otomatis}</i><div><b>Dihitung otomatis</b><span>Hasil dari Langkah 1–4. Bagian ini tidak perlu diisi.</span></div></div>
-    ${S.coba ? `<div class="card ajak-pegawai"><p><b>Pegawai Kemenkeu?</b> Daftar dengan email dinas untuk menyimpan survei dan membuat Laporan Draft Survey.</p><button type="button" class="btn sm" data-coba="daftar">Daftar</button></div>` : ''}
+    ${S.coba ? `<div class="card ajak-pegawai"><p><b>Ingin menyimpan survei?</b> Dengan akun Pegawai, survei tersimpan dan Laporan Draft Survey bisa dibuat.</p><button type="button" class="btn sm" data-coba="daftar">Daftar</button></div>` : ''}
     <div class="card k-mutu"><div class="card-title"><h2><i class="ik">${I.doc}</i><span>Rincian Perhitungan</span></h2></div>
       <div id="dsPesan"></div><table class="detail ds-rinci" id="dsRinci"></table><table class="detail ds-rinci peka" id="dsPeka"></table>
       <button type="button" class="btn sm ghost hidden" id="dsDasar">${I.table} <span>Dasar perhitungan</span></button></div>

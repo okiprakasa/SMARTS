@@ -3171,6 +3171,6 @@ export const KAMUS = [
   ["Semua tahapnya ada di Rincian Pembulatan.", "All steps are in Rounding Details.", "所有步骤见“舍入明细”。"],
   ["air ballast + air tawar + bahan bakar + lainnya", "ballast water + fresh water + fuel + other", "压载水 + 淡水 + 燃油 + 其他"],
   ["LCF dari AP", "LCF from AP", "LCF（自 AP 起）"],
-  ["<b>Pegawai Kemenkeu?</b> Daftar dengan email dinas untuk menyimpan hitungan dan membuat laporan BA.", "<b>Ministry of Finance employee?</b> Sign up with your official email to save calculations and create BA reports.", "<b>财政部员工？</b>使用公务邮箱注册，即可保存计算并创建 BA 报告。"],
-  ["<b>Pegawai Kemenkeu?</b> Daftar dengan email dinas untuk menyimpan survei dan membuat Laporan Draft Survey.", "<b>Ministry of Finance employee?</b> Sign up with your official email to save surveys and create Draft Survey Reports.", "<b>财政部员工？</b>使用公务邮箱注册，即可保存水尺计重并创建水尺计重报告。"],
+  ["<b>Ingin menyimpan hitungan?</b> Dengan akun Pegawai, hitungan tersimpan dan laporan BA bisa dibuat.", "<b>Want to save your calculations?</b> With an Employee account, calculations are saved and BA reports can be created.", "<b>想保存计算结果？</b>使用员工账户即可保存计算并创建 BA 报告。"],
+  ["<b>Ingin menyimpan survei?</b> Dengan akun Pegawai, survei tersimpan dan Laporan Draft Survey bisa dibuat.", "<b>Want to save your surveys?</b> With an Employee account, surveys are saved and Draft Survey Reports can be created.", "<b>想保存水尺计重？</b>使用员工账户即可保存水尺计重并创建水尺计重报告。"],
 ];

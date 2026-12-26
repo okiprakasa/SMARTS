@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.17.4', tgl: '2026-12-26', poin: [
+    "Ajakan mendaftar di Kalkulator Sounding dan Draft Survey saat mode coba kini memakai kalimat yang lebih umum, tidak lagi menyebut satu instansi.",
+  ] },
   { v: '4.17.3', tgl: '2026-12-26', poin: [
     "Ajakan mendaftar untuk pegawai Kemenkeu saat mencoba SMARTS tanpa daftar kini juga ada di Draft Survey.",
   ] },

@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.20.4', tgl: '2026-12-26', poin: [
+    "Bila proses Keluar sempat gagal, penghapusan data di perangkat kini dilanjutkan otomatis.",
+    "Pesan \"Belum berhasil keluar\" tidak lagi muncul setelah Anda berhasil masuk.",
+  ] },
   { v: '4.20.3', tgl: '2026-12-26', poin: [
     "Pertanyaan \"Pastikan Identitas Anda\" tidak muncul lagi bila identitas akun sudah tersimpan di server.",
   ] },

@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.20.3';
+export const APP_VERSION = '4.20.4';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -3598,14 +3598,15 @@ export async function keluarAkun({ tanpaTanya = false, bisaBuka = false } = {}) 
     if (jawab !== true) return;
   }
   if (!tanpaTanya && !(await confirmBox('Keluar dari akun? Demi keamanan, data di perangkat ini akan dihapus. Data Anda tetap aman di cloud dan muncul kembali saat masuk lagi.', { ok: 'Keluar', title: 'Keluar', ikon: I.keluar }))) return;
-  S.sedangKeluar = true; // jangan memuat ulang (pantauAkun) sebelum data perangkat selesai dihapus
+  S.sedangKeluar = true; // jangan memuat ulang (pantauAkun, pembaruan aplikasi) sebelum data perangkat selesai dihapus
   renderMemuat('Mengeluarkan akun…'); // langsung terlihat: mengirim perubahan terakhir bisa butuh beberapa detik
   try {
     await selesaikanKeluar(); // dibatalkan pun dimuat ulang: kembali ke layar semula (termasuk layar PIN)
   } catch (e) {
     console.warn('keluar', e);
-    localStorage.removeItem(KUNCI_KELUAR);
-    sessionStorage.setItem('pesanToast', 'Belum berhasil keluar. Coba lagi.');
+    catatGalat(e);
+    // KUNCI_KELUAR dibiarkan. Setelah dimuat ulang (bootAkun): akun masih masuk = pesan ini tampil, sudah keluar = penghapusan dilanjutkan
+    try { sessionStorage.setItem('pesanToast', 'Belum berhasil keluar. Coba lagi.'); } catch { /* penyimpanan penuh: tetap dimuat ulang */ }
   }
   location.reload();
 }
@@ -3676,12 +3677,15 @@ async function bootAkun() {
   }
   sync.pantauAkun(async (user) => {
     if (S.sedangKeluar) return;
+    if (!user) sessionStorage.removeItem('pesanToast'); // untuk akun yang tadi masuk: jangan terbawa ke login berikutnya
     if (user) localStorage.setItem(KUNCI_ADA_SESI, '1'); else localStorage.removeItem(KUNCI_ADA_SESI);
     if (S.coba) { if (user) location.reload(); return; } // tidak menutup mode coba, kecuali ada akun yang masuk dari tab lain
     const loginAwal = S.loginAwal;
     S.loginAwal = false;
-    if (localStorage.getItem(KUNCI_KELUAR)) { // halaman dimuat ulang saat proses Keluar berjalan
-      if (user) localStorage.removeItem(KUNCI_KELUAR); else await bersihkanPerangkat();
+    if (localStorage.getItem(KUNCI_KELUAR)) { // proses Keluar terputus atau gagal di tengah jalan
+      if (user) localStorage.removeItem(KUNCI_KELUAR);
+      // gagal lagi: halaman Masuk tetap tampil, tandanya tetap ada, dan diulang saat aplikasi dibuka lagi
+      else try { await bersihkanPerangkat(); } catch (e) { console.warn('bersihkan perangkat', e); catatGalat(e); }
     }
     if (!user) {
       const berakhir = !!(await db.kvGet('akunUid')); // pernah masuk & tidak lewat tombol Keluar (mis. password diganti)
@@ -3843,7 +3847,8 @@ function daftarSW() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (reloaded) { reloaded = false; return; }
     reloaded = true;
-    location.reload();
+    const muat = () => { if (S.sedangKeluar) setTimeout(muat, 500); else location.reload(); }; // Keluar tidak boleh terputus di tengah jalan
+    muat();
   });
 }
 
@@ -3874,17 +3879,21 @@ async function kirimGalat() {
   } catch { /* tidak boleh mengganggu pengguna */ } finally { galatDikirim = false; }
 }
 let galatTampil = 0;
-function tangkapGalat(e) {
-  if (!e || e.name === 'AbortError' || /ResizeObserver loop/.test(e.message || '')) return;
-  const letak = /([\w-]+\.js):(\d+):\d+/.exec(e.stack || '');
-  const jenis = String(e.name || 'Error').replace(/[^\w]/g, '').slice(0, 40);
+/** Catat dan kirim tanpa memberi tahu pengguna. Hasilnya true bila galat Firebase. */
+function catatGalat(e) {
+  const letak = /([\w-]+\.js):(\d+):\d+/.exec(e?.stack || '');
+  const jenis = String(e?.name || 'Error').replace(/[^\w]/g, '').slice(0, 40);
   const g = { t: Date.now(), v: APP_VERSION, j: jenis, l: letak ? `${letak[1]}:${letak[2]}` : '' };
-  const firebase = typeof e.code === 'string'; // galat Firebase di belakang layar sudah punya penanganannya sendiri
+  const firebase = typeof e?.code === 'string'; // galat Firebase di belakang layar sudah punya penanganannya sendiri
   // s = tidak perlu dikirim: sudah terkirim hari ini, atau galat jaringan Firebase
   if (firebase || galatTerakhir().some((x) => x.s && samaGalat(x, g) && g.t - x.t < 864e5)) g.s = 1;
   simpanGalat([g, ...galatTerakhir()].slice(0, 5));
   kirimGalat();
-  if (firebase) return;
+  return firebase;
+}
+function tangkapGalat(e) {
+  if (!e || e.name === 'AbortError' || /ResizeObserver loop/.test(e.message || '')) return;
+  if (catatGalat(e)) return;
   if (Date.now() - galatTampil < 30000) return;
   galatTampil = Date.now();
   if (e.name === 'QuotaExceededError') { toast('Penyimpanan perangkat penuh, data terakhir belum tersimpan. Kosongkan ruang lalu simpan lagi.', 'err'); return; }

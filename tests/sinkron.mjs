@@ -403,6 +403,32 @@ await uji('keluar lalu masuk lagi: sidik jari dan Kunci otomatis kembali untuk a
   pastikan(await b.locator('#kunci').count() === 0, 'langsung terkunci padahal baru memasukkan password');
 });
 
+await uji('keluar yang gagal: penghapusan dilanjutkan, pesannya tidak terbawa ke login berikutnya', async () => {
+  const pesan = b.getByText('Belum berhasil keluar');
+  const sisa = () => b.evaluate(async () => { const { db } = await import('/js/db.js'); return { n: (await db.all('sounding')).length, uid: await db.kvGet('akunUid'), tanda: localStorage.getItem('sedangKeluar'), galat: JSON.parse(localStorage.getItem('galatTerakhir') || '[]').some((g) => g.j === 'UjiHapus') }; });
+  pastikan((await sisa()).n > 0, 'uji perlu disesuaikan: tidak ada sounding di perangkat');
+  // akun sudah keluar dari server, lalu penghapusan data gagal
+  await b.evaluate(async () => {
+    const m = await import('/js/app.js');
+    IDBObjectStore.prototype.clear = () => { throw Object.assign(new Error('uji'), { name: 'UjiHapus', code: 'uji' }); }; // code: dicatat di perangkat saja, tidak dikirim ke server
+    m.keluarAkun({ tanpaTanya: true });
+  }).catch(() => {});
+  await b.locator('#aEmail').waitFor();
+  const x = await sisa();
+  pastikan(!x.n && !x.uid && !x.tanda, `penghapusan tidak dilanjutkan: ${JSON.stringify(x)}`);
+  pastikan(x.galat, 'penyebabnya tidak tercatat');
+  await b.evaluate(() => sessionStorage.setItem('pesanToast', 'Belum berhasil keluar. Coba lagi.')); // sisa dari versi sebelumnya
+  await masuk(b, DINAS);
+  await b.locator('#f-density').waitFor();
+  await b.waitForTimeout(500);
+  pastikan(!(await pesan.count()), 'pesan gagal keluar muncul setelah login');
+  // gagal sebelum akunnya keluar: masih masuk, dan langsung diberi tahu
+  await b.evaluate(() => { localStorage.setItem('sedangKeluar', '1'); sessionStorage.setItem('pesanToast', 'Belum berhasil keluar. Coba lagi.'); });
+  await b.reload();
+  await pesan.waitFor();
+  pastikan((await sisa()).n > 0 && !(await sisa()).tanda, 'data ikut terhapus padahal akunnya masih masuk');
+});
+
 await uji('persetujuan: perubahan kecil cukup diberitahukan sekali, perubahan berarti diminta lagi, centang saat daftar tidak ditanyakan ulang', async () => {
   const jalur = `http://${FS}/v1/projects/${PROYEK}/databases/(default)/documents/users/${uid}/meta/persetujuan`;
   const versi = async () => JSON.parse((await admin(jalur)).fields.j.stringValue).v;

@@ -56,7 +56,7 @@ export function pasangAlur(root, alur, { jawab = false, buka = false } = {}) {
     panel.innerHTML = `<div class="at-tombol"><button type="button" class="btn sm ghost" data-at="-1" ${i ? '' : 'disabled'}>${t('mundur')}</button><span>${t('langkah', i + 1, L.length)}</span><button type="button" class="btn sm" data-at="1">${t(i + 1 < L.length ? 'maju' : 'ulang')}</button></div><div class="at-isi" role="status">${x.isi}</div><button type="button" class="at-tutup" data-at="0">${t('tutup')}</button>`;
     letakkan();
   };
-  tombol.onclick = () => { panel.hidden = false; i = 0; tulis(); fig.scrollIntoView({ block: 'center', behavior: 'smooth' }); panel.querySelector('[data-at="1"]').focus({ preventScroll: true }); };
+  tombol.onclick = () => { panel.hidden = false; i = 0; tulis(); fig.scrollIntoView({ block: 'start', behavior: 'smooth' }); panel.querySelector('[data-at="1"]').focus({ preventScroll: true }); };
   panel.onclick = (e) => { const b = e.target.closest('[data-at]'); if (!b) return; if (b.dataset.at === '0') { panel.hidden = true; tulis(); tombol.focus({ preventScroll: true }); return; } i = b.dataset.at === '1' ? (i + 1) % L.length : Math.max(0, i - 1); tulis(); panel.querySelector(`[data-at="${b.dataset.at}"]`)?.focus({ preventScroll: true }); };
   new ResizeObserver(letakkan).observe(fig);
   panel.hidden = !buka; tulis();

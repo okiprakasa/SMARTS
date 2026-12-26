@@ -625,6 +625,40 @@ await uji('Lipat semua ikut melipat rincian perhitungan dan pembulatan', async (
   await foto(pg, 'terbuka', true);
 });
 
+await uji('Tampilan polos: gambar dan petunjuk hilang, isian, hasil, dan peringatan tetap, pilihannya diingat', async () => {
+  const lihat = () => pg.evaluate(() => { const ya = (e) => e.checkVisibility({ visibilityProperty: true });
+    return { isian: [...document.querySelectorAll('main .kalk :is(input, select, textarea, .seg button)')].filter((e) => ya(e) && !e.closest('.petunjuk, .hint, .k3')).map((e) => e.id || e.name || e.textContent.trim()).join('|'),
+      awas: [...document.querySelectorAll('main .kalk .alert.warn, main .kalk .alert.danger')].filter((e) => ya(e) && !e.closest('.petunjuk, details[data-bantu]')).length,
+      gambar: [...document.querySelectorAll('main .kalk :is(.k3, .viz)')].filter(ya).length, petunjuk: [...document.querySelectorAll('main .kalk :is(.petunjuk, .hint)')].filter(ya).length, tinggi: document.querySelector('main').offsetHeight }; });
+  const pilih = async (t) => { await pg.locator('#btnHelp').click(); await lembar(pg).locator(`[data-tampil=${t}]`).click(); await pg.waitForFunction((x) => document.querySelector('main').classList.contains('polos') === (x === 'polos') && !document.querySelector('#sheet-root .sheet-backdrop:not(.tertutup)'), t); await pg.waitForTimeout(300); };
+  for (const menu of ['hitung', 'draft']) {
+    await pg.locator(`#tabbar button[data-tab=${menu}]`).click();
+    await pg.locator('main .kalk').waitFor();
+    if (menu === 'hitung') await pg.locator('#f-t\\.0').fill('1234');
+    const lengkap = await lihat();
+    pastikan(lengkap.gambar > 0 && lengkap.petunjuk > 0, `${menu}: tampilan lengkap tidak memuat gambar atau petunjuk`);
+    await pilih('polos');
+    const polos = await lihat();
+    pastikan(polos.gambar === 0 && polos.petunjuk === 0, `${menu}: masih ada ${polos.gambar} gambar dan ${polos.petunjuk} petunjuk`);
+    pastikan(polos.isian === lengkap.isian, `${menu}: isian berubah\n${lengkap.isian}\n${polos.isian}`);
+    pastikan(polos.awas === lengkap.awas, `${menu}: peringatan ${lengkap.awas} menjadi ${polos.awas}`);
+    pastikan(polos.tinggi < lengkap.tinggi * 0.8, `${menu}: tidak lebih pendek (${lengkap.tinggi} menjadi ${polos.tinggi})`);
+    await foto(pg, `polos-${menu}`, true);
+    if (menu === 'hitung') { // diingat sesudah dimuat ulang, dan sama dengan pilihan di Setelan
+      pastikan(await pg.locator('#f-t\\.0').inputValue() === '1234', 'isian hilang saat tampilan diganti');
+      await pg.reload();
+      await pg.locator('main.polos #btnSimpan').waitFor();
+      await pg.locator('#tabbar button[data-tab=setelan]').click();
+      await pg.waitForFunction(() => document.querySelector('#segTampilan .active')?.dataset.v === 'polos');
+      await pg.locator('#tabbar button[data-tab=hitung]').click();
+    }
+    await pg.locator('main.polos [data-gambar]').click();
+    await pg.waitForFunction(() => !document.querySelector('main.polos') && !document.querySelector('main.ringkas'));
+  }
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+  await pg.locator('#f-t\\.0').fill('');
+});
+
 await uji('Mode edit dan data contoh: bilah penanda tetap terlihat saat digulir, Batal bertanya bila ada perubahan', async () => {
   const menempel = async (nama) => {
     await pg.waitForTimeout(500); // animasi pindah menu selesai
@@ -990,6 +1024,67 @@ await uji('Paket lengkap: Belajar dengan pembahasan, lanjut setelah pindah menu,
   }
   await pg.locator('.lat-cincin').waitFor();
   await pg.locator('#latGanti').click();
+  await pg.locator('#menuPaket').waitFor();
+  await pg.locator('#segPanduan [data-t=panduan]').click();
+});
+
+await uji('Latihan draft: nilai tanda meter tertulis, garis per cm setelah petunjuk, dan penjelasan di tabel cocok dengan jawabannya', async () => {
+  await pg.locator('#tabbar button[data-tab=panduan]').click();
+  await pg.locator('#segPanduan [data-t=latihan]').click();
+  await pg.locator('[data-paket=draft]').click();
+  await pg.locator('[data-kasus]').first().waitFor();
+  // semua kasus, beberapa soal: hasil langkah terakhir di tabel = kunci jawaban
+  const beda = await pg.evaluate(async () => {
+    const [{ buatPaket }, { langkahAlur }, { svgAngkaDraft, meterDekat }] = await Promise.all([import('/js/paket-soal.js'), import('/js/alur-tabel.js'), import('/js/angka-draft.js')]);
+    const salah = []; let mtc = 0; let baca = 0; const angka = (x) => Number(x.replace(/[^\d,]/g, '').replace(',', '.'));
+    const kasus = [...document.querySelectorAll('[data-kasus]')].map((e) => e.dataset.kasus);
+    for (const k of kasus) for (let benih = 1; benih <= 12; benih++) {
+      const p = buatPaket(k, benih);
+      for (const th of p.tahap) {
+        if (!th.alur) continue;
+        const L = langkahAlur(th.alur, true);
+        if (L.some((l) => /NaN|undefined|Infinity/.test(l.isi))) salah.push(`${k}-${benih}: NaN`);
+        if (th.alur.jenis === 'baca') { baca++; continue; }
+        mtc++; const f = th.isi.find((x) => /dm$/.test(x.id)); const v = angka(/= <b>([^<]+)<\/b><\/p>$/.exec(L.at(-1).isi)[1]);
+        if (Math.abs(v - p.v[f.id]) > 0.051) salah.push(`${k}-${benih}: ${v} bukan ${p.v[f.id]}`);
+      }
+    }
+    for (let cm = 101; cm < 1800; cm++) { // tanda meter terdekat selalu utuh di gambar
+      const y = Number(/ad-meter" d="M84 ([\d.-]+)H/.exec(svgAngkaDraft(cm, true))?.[1]);
+      if (!(y > 5 && y < 250) || Math.abs(meterDekat(cm) - cm) > 50) salah.push(`gambar ${cm} cm`);
+    }
+    return { salah: salah.slice(0, 5), mtc, baca };
+  });
+  pastikan(!beda.salah.length && beda.mtc > 20 && beda.baca > 20, JSON.stringify(beda));
+  // di layar: garis bantu belum ada, lalu muncul setelah Petunjuk
+  await pg.locator('#pkMode [data-m=belajar]').click();
+  await pg.locator('[data-kasus]').first().click();
+  const n = await pg.locator('.pkt .lat-titik button').count();
+  const lanjut = () => pg.locator('#pkForm button[type=submit]').evaluate((b) => b.click());
+  let gambar = false; let tabel = false;
+  for (let i = 0; i < n && !(gambar && tabel); i++) {
+    const adaDraft = await pg.locator('.pkt-draft').count(); const adaTabel = await pg.locator('#pkForm, .pkt').first().evaluate(() => !!document.querySelector('.pkt .il-tabel'));
+    if (adaDraft) pastikan(await pg.locator('.pkt-draft .ad-nilai').count() === 1 && await pg.locator('.ad-garis').count() === 0, 'nilai tanda meter tidak ada, atau garis cm muncul sebelum petunjuk');
+    if (adaTabel) pastikan(await pg.locator('.at').count() === 0, 'penjelasan tabel muncul sebelum petunjuk');
+    if (await pg.locator('#pkPetunjuk').count()) await pg.locator('#pkPetunjuk').click();
+    if (adaDraft) { pastikan(await pg.locator('.ad-garis').count() === 13, 'garis per cm tidak muncul setelah petunjuk'); await foto(pg, 'latihan-angka-draft', true); gambar = true; }
+    if (await pg.locator('.at').count()) {
+      if (await pg.locator('.at-buka').isVisible()) await pg.locator('.at-buka').click();
+      const kali = +/(\d+)\D*$/.exec(await pg.locator('.at-tombol span').innerText())[1];
+      for (let j = 1; j < kali; j++) { await pg.locator('.at [data-at="1"]').click(); pastikan(await pg.locator('.at-apit').count() >= 2, `langkah ${j + 1}: baris pengapit tidak disorot`); }
+      if (kali === 6) { pastikan(await pg.locator('.at-apit').count() === 4 && await pg.locator('.at-sel').count() === 4, 'langkah terakhir tidak menyorot empat angka MTC'); await foto(pg, 'latihan-mtc', true); tabel = true; }
+    }
+    for (let j = 0; j < 3; j++) { // dijawab salah sampai pembahasannya terbuka
+      if (await pg.locator('.pkt-buka').count()) break; // sudah selesai, benar atau salah
+      for (const f of await pg.locator('#pkForm input.input:not([readonly])').all()) await f.fill('1');
+      for (const f of await pg.locator('#pkForm [data-f]').all()) { if (await f.locator('[data-p]').count()) await f.locator('[data-p]').first().click(); const u = await f.locator('[data-u]').count(); for (let a = 0; a < u; a++) if (await f.locator(`[data-u="${a}"]`).isEnabled()) await f.locator(`[data-u="${a}"]`).click(); }
+      await lanjut();
+    }
+    await lanjut();
+  }
+  pastikan(gambar && tabel, `tidak semua gambar ditemukan: draft ${gambar}, tabel ${tabel}`);
+  await pg.locator('#pkDaftar').click();
+  await pg.locator('#pkMenu').click();
   await pg.locator('#menuPaket').waitFor();
   await pg.locator('#segPanduan [data-t=panduan]').click();
 });
@@ -2335,6 +2430,24 @@ await uji('Laptop: menu samping, tabel, panel rincian, dan pintasan keyboard', a
   pastikan(await pg.locator('.kalk-hasil .resultbar').count() === 1, 'kotak hasil tidak di kolom kanan');
   const nav = await pg.locator('#tabbar').boundingBox();
   pastikan(nav.x === 0 && nav.height > 700, 'menu tidak di samping');
+  // menu kecil: ikon saja, isi halaman melebar, namanya muncul saat disorot, dan diingat
+  const kiri = () => pg.evaluate(() => Math.round(document.querySelector('main').getBoundingClientRect().left));
+  const lebarNav = async () => { await pg.waitForTimeout(300); return Math.round((await pg.locator('#tabbar').boundingBox()).width); };
+  const [navLebar, kiriLebar] = [await lebarNav(), await kiri()];
+  await pg.locator('#navLipat').click();
+  const navKecil = await lebarNav();
+  pastikan(navKecil < navLebar / 2 && await kiri() < kiriLebar, `menu tidak mengecil: ${navLebar} menjadi ${navKecil}`);
+  pastikan(await pg.locator('#navLipat').getAttribute('aria-expanded') === 'false', 'tombol menu tidak menyebut keadaannya');
+  await pg.mouse.move(700, 400);
+  pastikan(!(await pg.locator('#tabbar [data-tab=draft] .nav-teks').isVisible()), 'nama menu tetap tampil di menu kecil');
+  await pg.locator('#tabbar [data-tab=draft]').hover();
+  pastikan(await pg.locator('#tabbar [data-tab=draft] .nav-teks').isVisible(), 'nama menu tidak muncul saat disorot');
+  await foto(pg, 'menu-kecil');
+  await pg.reload();
+  await pg.locator('#btnSimpan').waitFor();
+  pastikan(await lebarNav() === navKecil, 'menu kecil tidak diingat');
+  await pg.keyboard.press('Alt+0');
+  pastikan(await lebarNav() === navLebar, 'Alt+0 tidak melebarkan menu');
   await pg.keyboard.press('Alt+3');
   await pg.locator('#segData [data-g=sounding]').click();
   await pg.locator('#segSub [data-t=sounding]').click();

@@ -5,15 +5,15 @@ import { bahasa } from './bahasa.js';
 
 const U = {
   air: ['permukaan air', 'waterline', '水面'], zoom: ['tiap garis 1 cm', 'each line 1 cm', '每格 1 cm'],
-  ket: ['Tanda {0} berarti {1} m. Angka 2 di atasnya berarti {2} m, dan angka 8 di bawahnya berarti {3} m. Nilainya selalu di tepi bawah angka.',
-    'The {0} mark means {1} m. The 2 above it means {2} m, and the 8 below it means {3} m. The value is always at the bottom edge of the figure.',
-    '标志 {0} 表示 {1} m。其上方的 2 表示 {2} m，其下方的 8 表示 {3} m。数值始终以数字下缘为准。'],
+  // hanya menyebut angka yang tampak: di sisi permukaan air
+  atas: ['Tanda {0} berarti {1} m, dan angka 2 di atasnya berarti {2} m. Nilainya selalu di tepi bawah angka.', 'The {0} mark means {1} m, and the 2 above it means {2} m. The value is always at the bottom edge of the figure.', '标志 {0} 表示 {1} m，其上方的 2 表示 {2} m。数值始终以数字下缘为准。'],
+  bawah: ['Tanda {0} berarti {1} m, dan angka 8 di bawahnya berarti {2} m. Nilainya selalu di tepi bawah angka.', 'The {0} mark means {1} m, and the 8 below it means {2} m. The value is always at the bottom edge of the figure.', '标志 {0} 表示 {1} m，其下方的 8 表示 {2} m。数值始终以数字下缘为准。'],
 };
 const t = (k, ...isi) => isi.reduce((s, x, i) => s.replace(`{${i}}`, x), U[k][{ en: 1, zh: 2 }[bahasa()] || 0]);
 const m = (cm) => fmt(cm / 100, 2);
 /** Tanda meter (…M) yang paling dekat dengan permukaan air. */
 export const meterDekat = (cm) => Math.max(1, Math.round(cm / 100)) * 100;
-export const ketAngkaDraft = (cm) => { const M = meterDekat(cm); return t('ket', `${M / 100}M`, m(M), m(M + 20), m(M - 20)); };
+export const ketAngkaDraft = (cm) => { const M = meterDekat(cm); return t(cm < M ? 'bawah' : 'atas', `${M / 100}M`, m(M), m(cm < M ? M - 20 : M + 20)); };
 
 const TINGGI = 250;
 export function svgAngkaDraft(cm, bantu = false) {
@@ -23,8 +23,8 @@ export function svgAngkaDraft(cm, bantu = false) {
   for (let v = Math.ceil(bawah / 20) * 20; v < atas; v += 20) if (v > 0) angka += `<text class="il-cat" style="font-size:${(skala * 14).toFixed(1)}px" x="140" y="${y(v)}">${v % 100 ? (v % 100) / 10 : `${v / 100}M`}</text>`;
   const naik = M > cm; // tulisan meter dan "permukaan air" saling menjauh
   const meter = `<path class="ad-meter" d="M84 ${y(M)}H196"/><text class="ad-nilai" x="78" y="${y(M) + (naik ? -5 : 15)}">${m(M)} m</text><path class="ad-meter" d="M10 ${y(M)}H84"/>`;
-  return `<svg viewBox="0 0 340 ${TINGGI}" role="img" aria-label="${ketAngkaDraft(cm)}"><path class="il-lambung" d="M84 0H196V${TINGGI}H84Z"/>${angka}${meter}
-    <path class="il-air" d="M0 ${y(cm)}H${bantu ? 196 : 340}V${TINGGI}H0Z"/><path class="sa-muka" d="M0 ${y(cm)}H${bantu ? 196 : 340}"/>${bantu ? kaca(cm, y) : `<text class="il-ket" x="204" y="${y(cm) - 7}">${t('air')}</text>`}</svg>`;
+  return `<svg viewBox="0 0 340 ${TINGGI}" role="img" aria-label="${ketAngkaDraft(cm)}"><path class="il-lambung" d="M84 0H196V${TINGGI}H84Z"/>${angka}
+    <path class="il-air" d="M0 ${y(cm)}H${bantu ? 196 : 340}V${TINGGI}H0Z"/>${meter}<path class="sa-muka" d="M0 ${y(cm)}H${bantu ? 196 : 340}"/>${bantu ? kaca(cm, y) : `<text class="il-ket" x="204" y="${y(cm) - 7}">${t('air')}</text>`}</svg>`;
 }
 /** Kaca pembesar: 10 cm yang memuat permukaan air (dari tepi ke tepi angka), ditambah 1 cm di atas dan di bawahnya. */
 function kaca(cm, y) {

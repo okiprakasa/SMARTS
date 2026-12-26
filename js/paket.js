@@ -182,7 +182,7 @@ export function bukaPaket(el, jenis, kembali) {
     };
     $('.lat-titik').onclick = (e) => { const x = e.target.closest('[data-ke]'); if (x && !x.disabled) ke(+x.dataset.ke); };
     $('#pkSebelum')?.addEventListener('click', () => ke(sesi.i - 1));
-    $('#pkPetunjuk')?.addEventListener('click', () => { kini.petunjuk = true; gambar(); });
+    $('#pkPetunjuk')?.addEventListener('click', () => { kini.petunjuk = true; gambar(); (el.querySelector('.pkt-draft') || (el.querySelector('.at-panel:not([hidden])') && el.querySelector('.pkt .il')))?.scrollIntoView({ block: 'start', behavior: 'smooth' }); }); // gambarnya di atas formulir: digulir ke sana
     $('.pkt-lembar')?.addEventListener('toggle', (e) => { kini.lembar = e.target.open; });
     const form = $('#pkForm'); const kabar = $('.pkt-kabar'); const cari = (x) => isian.find((f) => f.id === x.closest('[data-f]').dataset.f);
     form.oninput = (e) => { if (e.target.matches('.input')) { sesi.isi[cari(e.target).id] = e.target.value; e.target.classList.remove('invalid'); } };

@@ -1057,6 +1057,7 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 /* kepanjangan singkatan: singkatan.js */
 .singkatan { margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; background: var(--primary-soft); font-size: 15px; line-height: 1.4; }
 .singkatan > div { display: flex; gap: 10px; padding: 3px 0; }
+.singkatan:has(div + div) dt { min-width: 60px; }
 .singkatan dt { flex: none; min-width: 44px; font-weight: 800; color: var(--primary); }
 .singkatan dd { margin: 0; }
 .ist-isi .ist-singkat { margin-bottom: 8px; color: var(--muted); font-size: 15px; }

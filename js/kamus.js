@@ -1297,7 +1297,7 @@ export const KAMUS = [
   ["Hapus akun", "Delete account", "删除账户"],
   ["Hapus Akun", "Delete Account", "删除账户"],
   ["Hapus akun saya", "Delete my account", "删除我的账户"],
-  ["Alat bantu hitung sounding barang curah dan penyusun Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh Barang.", "A tool for calculating bulk cargo sounding and preparing the Calculation Report, Physical Inspection Report, and Sampling Report.", "散装货物检尺计算及编制计算报告、实物检查笔录和取样笔录的辅助工具。"],
+  ["Alat bantu hitung sounding dan draft survey barang curah, serta penyusun Laporan Hitung, Laporan Draft Survey, BA Pemeriksaan Fisik, dan BA Pengambilan Contoh.", "A tool for calculating bulk cargo soundings and draft surveys, and for preparing the Calculation Report, Draft Survey Report, Physical Inspection BA, and Sampling BA.", "散装货物检尺与水尺计重计算工具，并可编制计算报告、水尺计重报告、实物查验 BA 和取样 BA。"],
   ["Dikembangkan oleh", "Developed by", "开发者"],
   ["Masukan & Lapor Bug", "Feedback & Bug Report", "意见反馈与问题报告"],
   ["Kirim saran, pertanyaan, atau laporan masalah ke pengembang", "Send suggestions, questions, or problem reports to the developer", "向开发者发送建议、问题或故障报告"],

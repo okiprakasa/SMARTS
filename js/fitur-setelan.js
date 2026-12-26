@@ -331,7 +331,7 @@ export function renderSetelan() {
       <p class="tentang-sub">Sounding, Measurement And Reporting for Tanks &amp; Ships</p>
       <div class="tentang-baris"><span class="tentang-versi">Versi ${APP_VERSION}</span><button type="button" id="btnCekUpdate">${I.reset} <span>Periksa Pembaruan</span></button></div>
       <p class="tiny muted" id="updStatus" role="status"></p>
-      <p class="tentang-ket">Alat bantu hitung sounding barang curah dan penyusun Laporan Hitung, BA Pemeriksaan Fisik, serta BA Pengambilan Contoh Barang.</p>
+      <p class="tentang-ket">Alat bantu hitung sounding dan draft survey barang curah, serta penyusun Laporan Hitung, Laporan Draft Survey, BA Pemeriksaan Fisik, dan BA Pengambilan Contoh.</p>
       <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>© ${tahunHakCipta()} Oki Matra Prakasa</b></div>
     </div>
 

@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.20.9': [
+    "The app description in Settings › Info now also mentions draft surveys and the Draft Survey Report.",
+  ],
   '4.20.8': [
     "SMARTS Assistant: the answer on installing the app now gives the address smarts.run.",
   ],

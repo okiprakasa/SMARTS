@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.20.9', tgl: '2026-12-26', poin: [
+    "Keterangan aplikasi di Setelan › Info kini juga menyebut draft survey dan Laporan Draft Survey.",
+  ] },
   { v: '4.20.8', tgl: '2026-12-26', poin: [
     "Asisten SMARTS: jawaban cara memasang aplikasi kini menyebut alamat smarts.run.",
   ] },

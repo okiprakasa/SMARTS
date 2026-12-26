@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.6.11', tgl: '2026-12-27', poin: [
+    "Video tutorial di Panduan sekarang punya tombol \"Tonton di YouTube\", untuk keenam video (HP dan laptop). Cocok bila ingin membagikan videonya ke rekan.",
+  ] },
   { v: '5.6.10', tgl: '2026-12-26', poin: [
     "Akun baru selalu mulai dengan Bahasa Indonesia dan tampilan terang. Keduanya tetap bisa diganti di Setelan.",
   ] },

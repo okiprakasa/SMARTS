@@ -50,7 +50,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
   dssarat: sec('dssarat', 'Membaca draft kapal', `<p><b>Draft</b> adalah dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air. Angkanya dicat di lambung, di enam tempat: depan (haluan), tengah, dan belakang (buritan), masing-masing sisi kiri dan kanan.</p>${htmlBacaSarat()}
     <p>Cara mengenali depan dan belakang: haluan runcing, sedangkan buritan biasanya tempat anjungan, cerobong, dan baling-baling. Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p>
     <div class="k3"><div id="pdKapal">${svgKapal3d(CONTOH_SARAT, { lbp: 180 })}</div><p class="k3-ket"><small>Contoh: kapal miring ke kanan dan buritannya lebih dalam. Geser untuk memutar.</small></p></div>
-    <ul><li>Baca sedekat mungkin dengan permukaan air, dari perahu bila perlu.</li><li>Bila berombak, catat air tertinggi dan terendah di beberapa ombak, lalu ambil tengahnya. Coba di simulasi di atas.</li><li>Kapal hanya bisa miring ke satu sisi. Bila haluan dan buritan lebih dalam di kanan tetapi tengahnya lebih dalam di kiri, ada bacaan yang salah.</li></ul>`),
+    <ul><li>Baca sedekat mungkin dengan permukaan air, dari perahu bila perlu.</li><li>Bila berombak, catat air tertinggi dan terendah di beberapa ombak, lalu ambil tengahnya. Coba di simulasi di atas. Di kalkulator, ketuk tombol bergambar ombak di kolom draftnya.</li><li>Kapal hanya bisa miring ke satu sisi. Bila haluan dan buritan lebih dalam di kanan tetapi tengahnya lebih dalam di kiri, ada bacaan yang salah.</li></ul>`),
   dsjarak: sec('dsjarak', 'Jarak angka draft ke FP dan AP', `<p>Rumus memakai draft di titik ukur depan (FP), tengah kapal, dan titik ukur belakang (AP). Angka draft sering dicat sedikit bergeser dari titik itu, jadi bacaannya dikoreksi dengan jaraknya.</p>${htmlJarakSarat()}`),
   dstabel: sec('dstabel', 'Membaca tabel hidrostatik', `<p>Tabel ini ada di buku stabilitas kapal. Angkanya dibaca pada <b>quarter mean</b>, bukan pada draft rata-rata biasa.</p>${htmlTabelHidro()}
     <ul><li>Bila quarter mean ada di antara dua baris, ketuk <b>Draft ada di antara dua baris?</b>. Angkanya dihitung sendiri.</li><li>Tabel yang sering dipakai bisa disimpan di <b>Data Master › Kapal</b>, lalu terisi dengan satu ketukan.</li></ul>`),
@@ -67,7 +67,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <p>Di SMARTS, LCF diukur dari tengah kapal: plus ke buritan, minus ke haluan. Buku kapal bisa memakai cara lain.</p>
     <ul><li>Dari tengah kapal, plus ke buritan: salin apa adanya.</li>
       <li>Dari tengah kapal, plus ke haluan: balik tandanya. LCF +13,2 ditulis −13,2.</li>
-      <li>Dari AP: LBP ÷ 2 − LCF. Untuk LBP 180 dan LCF 92, hasilnya −2.</li></ul>
+      <li>Dari AP: pilih <b>Dari AP</b> di Langkah 3 dan ketik angkanya apa adanya. SMARTS menghitung LBP ÷ 2 − LCF. Untuk LBP 180 dan LCF 92, hasilnya −2.</li></ul>
     <p><b>Tidak ada keterangan tandanya?</b> Lihat baris draft terkecil. Pada kapal curah, LCF di baris itu umumnya ada di depan tengah kapal. Pastikan lagi ke mualim I.</p>
     <h4 class="pd-sub">Bentuk tabel yang perlu diperhatikan</h4>
     <ul><li><b>Terbagi dua bagian.</b> Displacement dan LCF di halaman depan, TPC dan MTC di halaman lanjutannya. Pastikan baris draft-nya sama.</li>

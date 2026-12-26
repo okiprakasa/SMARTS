@@ -293,6 +293,134 @@ await uji('Pasang Aplikasi: menunggu izin browser, membuka dialog lagi setelah b
   await hp.close();
 });
 
+await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki kapal, dan konstanta lama', async () => {
+  const { ctx, pg } = await halaman({ tanpaAkun: true }); // halaman sendiri, jadi bisa dijalankan terpisah dengan --hanya
+  await pg.goto(DASAR);
+  await pg.locator('main input[type=checkbox]').check();
+  await pg.click('#btnSetuju');
+  for (const [k, v] of Object.entries({ nama: 'andi uji coba', nip: '199001012010011001', jabatan: 'Pemeriksa Bea dan Cukai' })) await pg.fill(`[name=${k}]`, v);
+  await pg.selectOption('[name=gol]', 'III/c');
+  await pg.getByRole('button', { name: 'Pilih kantor Anda' }).click();
+  await pg.locator('#sheet-root .kt-baris').first().click();
+  await pg.getByRole('button', { name: 'Mulai Menggunakan' }).click();
+  await pg.locator('#sheet-root [data-ok]').last().click();
+  await pg.locator('#btnSimpan').waitFor();
+  const simpanan = () => pg.evaluate(() => JSON.parse(localStorage.getItem('drafSurvei')));
+  const nilai = (k) => pg.locator(`#ds-awal-${k}`).inputValue();
+  const hasil = () => pg.locator('.resultbar').innerText();
+  await pg.evaluate(async () => {
+    const { db, loadAll, go } = window.__app; const { saveSettings } = await import('/js/app.js');
+    localStorage.removeItem('drafSurvei');
+    const kapal = { lbp: '190', lightship: '10500', rhoTabel: '1,025', jarakH: '0', jarakB: '0' };
+    const kosong = { haluanKi: '5', haluanKa: '5', tengahKi: '5,5', tengahKa: '5,5', buritanKi: '6', buritanKa: '6', disp: '27000', tpc: '52', lcf: '-3', dmtc: '9', rho: '1,025', airTawar: '200', bahanBakar: '900', lain: '' };
+    const penuh = { ...kosong, haluanKi: '12', haluanKa: '12', tengahKi: '12,1', tengahKa: '12,1', buritanKi: '12,2', buritanKa: '12,2', disp: '63500', tpc: '56,8', lcf: '3', ballast: '100' };
+    const survei = (id, kondisi, waktu, awal) => ({ id, tunggal: true, kondisi, namaKapal: 'MV Uji Alat', arah: 'muat', tz: 'WIB', kapal, awal: { ...awal, waktu }, akhir: { waktu: '' }, dibuat: 1 });
+    const [a, b, c, d] = [survei('ua1', 'awal', '2026-02-01T08:00', { ...kosong, ballast: '15000' }), survei('ua2', 'akhir', '2026-02-02T08:00', penuh), survei('ua3', 'awal', '2026-03-01T08:00', { ...kosong, ballast: '14700' }), survei('ua4', 'akhir', '2026-03-02T08:00', penuh)];
+    for (const x of [a, b, c, d]) await db.put('draft', x);
+    await db.put('draft', { ...a, id: 'ual', tunggal: undefined, akhir: b.awal, awalId: 'ua1', akhirId: 'ua2' });
+    const hari = new Date(); const tgl = (n) => { const x = new Date(hari - n * 864e5); return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; };
+    const s = (id, noTangki, isiTangki, waktu, massaMT, namaKapal = 'MV Uji Alat') => ({ id, noTangki, isiTangki, waktu, tz: 'WIB', namaKapal, input: { objek: 'kapal', metode: 'tabel' }, hasil: { massaMT }, raw: {}, dibuat: 1 });
+    for (const x of [s('ut1', 'WBT 1P', 'Air Ballast', `${tgl(0)}T00:01`, 100.5), s('ut2', 'WBT 1P', 'Air Ballast', `${tgl(0)}T00:02`, 90.25), s('ut3', 'WBT 1S', 'Air Ballast', `${tgl(0)}T00:02`, 95), s('ut4', 'WBT 2P', 'Air Ballast', `${tgl(3)}T08:00`, 50), s('ut5', 'FOT 1', 'Bahan Bakar', `${tgl(0)}T00:03`, 310.125), s('ut6', 'COT 1', 'Muatan', `${tgl(0)}T00:03`, 5000), s('ut7', 'WBT 9', 'Air Ballast', `${tgl(0)}T00:03`, 999, 'MV Lain')]) await db.put('sounding', x);
+    await saveSettings({ kapal: [...window.__app.S.settings.kapal || [], { id: 'uak', nama: 'MV Uji Alat', ...kapal, lcfAsal: 'ap', tabel: '5 24000 51,5 640 98\n6 29200 52,2 655 97,5\n7 34450 52,9 670 97' }] });
+    await loadAll(); go('draft');
+  });
+  // U3: LCF diketik dari AP, yang tersimpan dari tengah kapal
+  const kosongkan = async () => { await pg.locator('#dsKosong').click(); await lembar(pg).locator('[data-ok]').click(); await lembar(pg).waitFor({ state: 'detached' }); };
+  await pg.locator('#ds-kapal-lbp').waitFor();
+  await kosongkan();
+  await pg.locator('#ds-awal-lcf').fill('91,545');
+  await pg.locator('.ds-asal label:has([value=ap])').click();
+  pastikan((await pg.locator('#dsLcfHasil').innerText()).includes('Isi LBP') && !(await simpanan()).awal.lcf, 'LBP kosong tidak diberi petunjuk');
+  await pg.locator('#ds-kapal-lbp').fill('190');
+  pastikan((await simpanan()).awal.lcf === '3,455' && await nilai('lcf') === '91,545' && (await pg.locator('#dsLcfHasil').innerText()).includes('3,455 m'), 'LCF dari AP salah diubah');
+  await pg.locator('#ds-kapal-lbp').fill('192');
+  pastikan((await simpanan()).awal.lcf === '4,455', 'LBP diganti tetapi LCF tidak dihitung ulang');
+  await pg.locator('.ds-asal label:has([value=tengah])').click();
+  pastikan((await simpanan()).awal.lcf === '91,545' && !(await simpanan()).lcfAsal && !await pg.locator('#dsLcfHasil').isVisible(), 'kembali ke tengah kapal tidak bersih');
+  await kosongkan();
+  await pg.locator('#dsKapal').selectOption('uak');
+  pastikan(await pg.locator('.ds-asal [value=ap]').isChecked(), 'pilihan LCF kapal tidak diingat');
+  for (const [k, v] of Object.entries({ haluanKi: '5', haluanKa: '5', tengahKi: '5,5', tengahKa: '5,5', buritanKi: '6', buritanKa: '6' })) await pg.locator(`#ds-awal-${k}`).fill(v);
+  await pg.locator('#dsDariTabel').click();
+  pastikan(await nilai('lcf') === '97,75' && (await simpanan()).awal.lcf === '-2,75', `tabel dari AP salah dibaca: ${await nilai('lcf')} ${(await simpanan()).awal.lcf}`);
+  await pg.locator('#dsLcfHasil').scrollIntoViewIfNeeded(); await foto(pg, 'alat-lcf');
+  // U1: tidak ada angka yang bergeser; tengah kedua rata-rata; bacaan tersimpan; ketikan sendiri melepasnya
+  await pg.locator('#ds-awal-tengahKi').fill('6,00');
+  await pg.locator('[data-ombak=tengahKi]').click();
+  const angka = (s, v) => lembar(pg).locator(`.om-angka[data-s=${s}] [data-cm="${v}"]`);
+  await angka('atas', 610).scrollIntoViewIfNeeded(); await angka('bawah', 592).scrollIntoViewIfNeeded();
+  const letak = async () => JSON.stringify([await angka('atas', 610).boundingBox(), await angka('bawah', 592).boundingBox()]);
+  await pg.waitForTimeout(400);
+  const mula = await letak();
+  pastikan(await lembar(pg).locator('#omPakai').isDisabled(), 'tombol pakai aktif tanpa bacaan');
+  await angka('atas', 610).click();
+  pastikan(await lembar(pg).locator('#omPakai').isDisabled(), 'tombol pakai aktif dengan satu sisi saja');
+  await angka('bawah', 592).click(); await angka('bawah', 592).click(); await angka('atas', 610).click(); await angka('atas', 610).click();
+  pastikan(await letak() === mula, 'angka bergeser saat diketuk');
+  await lembar(pg).locator('.om-keping[data-s=atas] .chip').last().click(); await lembar(pg).locator('.om-keping[data-s=atas] .chip').last().click(); await lembar(pg).locator('.om-keping[data-s=bawah] .chip').last().click();
+  for (const [s, v] of [['atas', 614], ['bawah', 590], ['bawah', 594]]) await angka(s, v).click();
+  pastikan((await lembar(pg).locator('[data-rata=draft]').innerText()) === '6,020 m', 'rata-rata ombak salah');
+  await foto(pg, 'alat-ombak');
+  await lembar(pg).locator('.sheet-foot [data-close]').click();
+  pastikan(await nilai('tengahKi') === '6,00' && (await simpanan()).ombak.tengahKi.bawah.length === 3, 'bacaan hilang saat lembar ditutup');
+  await pg.locator('[data-ombak=tengahKi]').click();
+  pastikan(await lembar(pg).locator('.om-keping .chip').count() === 5, 'bacaan tidak dipulihkan');
+  await lembar(pg).locator('#omPakai').click();
+  pastikan(await nilai('tengahKi') === '6,02' && await pg.locator('[data-ombak=tengahKi].aktif').count() === 1, 'hasil ombak tidak masuk');
+  await pg.locator('#ds-awal-tengahKi').fill('5,5');
+  pastikan(!(await simpanan()).ombak && !await pg.locator('.ds-ombak.aktif').count(), 'catatan ombak tidak dilepas');
+  await pg.locator('#ds-awal-tengahKa').fill('');
+  await pg.locator('[data-ombak=tengahKa]').click();
+  await foto(pg, 'alat-ombak-kosong');
+  await lembar(pg).locator('#omPusat').fill('5,5'); await lembar(pg).locator('#omTanya button').click();
+  await angka('atas', 555).click(); await angka('bawah', 545).click(); await lembar(pg).locator('#omPakai').click();
+  pastikan(await nilai('tengahKa') === '5,5', 'pencatat tanpa angka awal tidak jalan');
+  // U8: hanya kolom kosong yang diisi, tandanya hilang bila diubah
+  await pg.locator('#ds-awal-rho').fill('1,025');
+  await pg.locator('#ds-awal-airTawar').fill('150');
+  await pg.locator('#dsSalin').click();
+  pastikan(await nilai('airTawar') === '150' && await nilai('bahanBakar') === '900' && await nilai('ballast') === '100' && await pg.locator('.ds-tanda[data-tanda]:visible').count() === 2, 'salinan berat keliru');
+  await pg.locator('#ds-awal-bahanBakar').scrollIntoViewIfNeeded(); await foto(pg, 'alat-salin');
+  // U4: satu bacaan per tangki, tanggal lain dan muatan tidak ikut, kapal lain tidak tampil
+  await pg.locator('#dsTangki').click();
+  const t = await lembar(pg).innerText();
+  pastikan(!t.includes('WBT 9') && t.includes('Tanggal lain') && t.includes('185,250 MT') && t.includes('310,125 MT') && await lembar(pg).locator('.tk-baris').count() === 5, `daftar tangki keliru: ${t}`);
+  await foto(pg, 'alat-tangki');
+  await lembar(pg).locator('#tkPakai').click();
+  pastikan(await nilai('ballast') === '185,25' && await nilai('bahanBakar') === '310,125' && !await pg.locator('.ds-tanda[data-tanda]:visible').count(), 'jumlah tangki tidak masuk');
+  await pg.locator('#ds-awal-ballast').fill('14800'); await pg.locator('#ds-awal-bahanBakar').fill(''); await pg.locator('#dsSalin').click();
+  await pg.locator('#btnSimpan').click();
+  pastikan((await lembar(pg).innerText()).includes('Masih sama dengan survei sebelumnya: Bahan bakar.'), 'salinan tidak disebut sebelum menyimpan');
+  await foto(pg, 'alat-simpan');
+  await lembar(pg).locator('[name=waktu]').fill('2026-04-01T08:00');
+  await lembar(pg).locator('#ssSimpan').click(); await lembar(pg).locator('#lsLihat').waitFor();
+  const rec = await pg.evaluate(() => window.__app.S.survei.find((x) => x.awal.waktu === '2026-04-01T08:00'));
+  pastikan(rec.lcfAsal === 'ap' && rec.lcfAp === '97,75' && rec.awal.lcf === '-2,75' && rec.ombak?.tengahKa && !rec.salin && !('lcfAp' in rec.kapal), `survei tersimpan keliru: ${JSON.stringify(rec)}`);
+  await lembar(pg).locator('[data-close]').first().click();
+  pastikan(await pg.locator('.ds-asal [value=ap]').isChecked() && await nilai('lcf') === '', 'survei berikutnya tidak mengingat asal LCF');
+  await pg.locator('#ds-kapal-lbp').fill('191');
+  pastikan((await simpanan()).kapal.lbp === '191', 'LBP yang diubah sebelum LCF diisi tidak tersimpan');
+  // hanya data kapal: diganti tanpa bertanya; ada catatan ombak yang belum dipakai: ditanyakan dulu
+  const buka = (id) => pg.evaluate(async (x) => { const { S } = window.__app; (await import('/js/fitur-draft.js')).bukaDiForm(S.survei.find((d) => d.id === x)); }, id);
+  await buka('ua1'); await pg.locator('#dsBatal').waitFor(); await pg.locator('#dsBatal').click();
+  await pg.locator('[data-ombak=haluanKi]').click(); await lembar(pg).locator('#omPusat').fill('5'); await lembar(pg).locator('#omTanya button').click();
+  await angka('atas', 505).click(); await lembar(pg).locator('.sheet-foot [data-close]').click();
+  await buka('ua1'); await lembar(pg).getByText('Isian draft survey yang belum disimpan akan diganti.').waitFor();
+  await lembar(pg).locator('[data-ok]').click(); await pg.locator('#dsBatal').click();
+  // U2: konstanta 300 MT lebih besar dari laporan Februari
+  await pg.evaluate(async () => { const { S, go } = window.__app; Object.assign(S, { dataTab: 'survei', q: '' }); go('data'); const { db, loadAll } = window.__app; await db.del('draft', S.survei.find((x) => x.awal.waktu === '2026-04-01T08:00').id); await loadAll(); (await import('/js/fitur-lapdraft.js')).bukaLaporanBaru(); });
+  await lembar(pg).locator('#ld-kapal').selectOption({ label: 'MV Uji Alat' });
+  await lembar(pg).locator('#ld-awal').selectOption('ua3'); await lembar(pg).locator('#ld-akhir').selectOption('ua4');
+  const k = await lembar(pg).locator('#ldHasil').innerText();
+  pastikan(k.includes('Laporan sebelumnya') && k.includes('Konstanta berbeda 300 MT') && !await lembar(pg).locator('#ldSimpan').isDisabled(), `peringatan konstanta tidak tampil: ${k}`);
+  await foto(pg, 'alat-konstanta');
+  await lembar(pg).locator('#ld-awal').selectOption('ua1'); await lembar(pg).locator('#ld-akhir').selectOption('ua2');
+  pastikan(!(await lembar(pg).locator('#ldHasil').innerText()).includes('Laporan sebelumnya'), 'laporan dibandingkan dengan survei kosongnya sendiri');
+  await lembar(pg).locator('.sheet-foot [data-close]').click();
+  pastikan(!pg.galat.length, pg.galat.join('; '));
+  await ctx.close();
+});
+
 // ------------------------------------------------------------------ 3–4. alur utama tanpa akun
 bagian = 'utama';
 const { ctx: ctxUtama, pg } = await halaman({ tanpaAkun: true });

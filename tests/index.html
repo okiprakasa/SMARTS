@@ -25,7 +25,7 @@
     import { KAMUS } from '../js/kamus.js';
     import { KANTOR_AWAL, gabungKantor, namaUnit } from '../js/seed.js';
     import { namaBa, namaFile } from '../js/reports.js';
-    import { bacaTabelKapal, hitungKondisi, hitungDraft, hitungSarat, interpolasiTabel, kunciKapal, patah, tidakCocokTpc } from '../js/draft.js';
+    import { balikLcf, bacaTabelKapal, hasilSurvei, jumlahTangki, kolomTangki, konstantaLalu, rataOmbak, tangkiKapal, hitungKondisi, hitungDraft, hitungSarat, interpolasiTabel, kunciKapal, patah, tidakCocokTpc } from '../js/draft.js';
     import { jsonBa, dariJsonBa, dariJsonLaporan, jsonLaporan, samarkan, samarkanJson } from '../js/tautan.js';
     import { TERKAIT, KATA_PANDUAN, tandaiIstilah } from '../js/istilah.js';
     import { ISTILAH, KATEGORI } from '../js/isi-istilah.js';
@@ -562,6 +562,35 @@
         eq('draft: nama kapal disamakan', kunciKapal('MV. Bahari  Jaya'), kunciKapal('mv bahari jaya'));
         const rb = htmlRincianDraft(k, kapal, hitungKondisi(k, kapal));
         eq('draft: rincian pembulatan berakhir di displacement bersih', [rb.includes('38.914,341 MT'), rb.includes('9,0000 m')], [true, true]);
+        // Paket A: LCF dari AP, ombak, sounding tangki, konstanta lama
+        eq('draft: LCF dari AP menjadi dari tengah kapal, dan sebaliknya', [balikLcf(91.545, 190), balikLcf(3.455, 190), balikLcf(90, NaN)], [3.455, 91.545, NaN]);
+        {
+          const d = { kapal: { lbp: '190', lightship: '10500', rhoTabel: '1,025' }, awal: { haluanKi: '12,55', haluanKa: '12,51', tengahKi: '12,67', tengahKa: '12,63', buritanKi: '12,79', buritanKa: '12,75', disp: '67300', tpc: '56,84', lcf: '3,455', dmtc: '12,5', rho: '1,025' }, akhir: {} };
+          const ap = hasilSurvei({ ...d, lcfAsal: 'ap', lcfAp: '91,545' });
+          eq('draft: pilihan AP menghasilkan displacement yang sama persis', [ap.ok, ap.tolak.length, ap.bersih], [true, 0, hasilSurvei(d).bersih]);
+          eq('draft: pilihan AP yang keliru ditolak dengan angka yang diketik', hasilSurvei({ ...d, awal: { ...d.awal, lcf: '91,545' }, lcfAsal: 'ap', lcfAp: '3,455' }).tolak.map((t) => [t.l, t.p.startsWith('LCF 3,455 m dari AP')]), [[3, true]]);
+        }
+        eq('draft: ombak = tengah kedua rata-rata, bukan rata-rata semua bacaan', [rataOmbak({ atas: [6.1, 6.14], bawah: [5.92, 5.9, 5.94] }).draft, rataOmbak({ atas: [6.1], bawah: [] }).draft, rataOmbak().draft], [6.02, NaN, NaN]);
+        eq('draft: kolom tujuan dari isi tangki', ['Air Ballast', 'Air tawar', 'Bahan bakar', 'MFO', 'Minyak lumas', 'Muatan', 'CPO', ''].map(kolomTangki), ['ballast', 'airTawar', 'bahanBakar', 'bahanBakar', 'lain', '', '', '']);
+        {
+          const t = (noTangki, isiTangki, waktu, massaMT, namaKapal = 'MV. Uji') => ({ noTangki, isiTangki, waktu, namaKapal, input: { objek: 'kapal' }, hasil: { massaMT } });
+          const semua = [t('WBT 1P', 'Air Ballast', '2026-01-10T07:00', 100.5), t('wbt-1p', 'Ballast', '2026-01-10T09:00', 90.25), t('WBT 2P', 'Air Ballast', '2026-01-09T09:00', 50), t('FOT 1', 'Bahan Bakar', '2026-01-10T08:00', 30.1), t('FOT 2', 'Bahan Bakar', '2026-01-10T08:00', undefined),
+            t('WBT 9', 'Air Ballast', '2026-01-10T08:00', 999, 'MV Lain'), { ...t('R1', '', '2026-01-10T08:00', 777), input: { objek: 'darat' } }];
+          const x = tangkiKapal(semua, 'mv uji', '2026-01-10T10:00');
+          eq('draft: satu sounding terbaru per tangki, kapal lain tidak ikut', x.map((y) => [y.no, y.mt, y.sama]), [['FOT 1', 30.1, true], ['FOT 2', NaN, true], ['WBT 2P', 50, false], ['wbt-1p', 90.25, true]]);
+          eq('draft: tanpa nama kapal tidak ada tangki', tangkiKapal(semua, '', '2026-01-10T10:00').length, 0);
+          eq('draft: survei lama memakai sounding yang waktunya paling dekat', tangkiKapal(semua, 'MV Uji', '2026-01-10T06:30').find((y) => /1p/i.test(y.no)).mt, 100.5);
+          eq('draft: jumlah per kolom, tangki tanpa berat tidak dihitung', jumlahTangki(x), { bahanBakar: 30.1, ballast: 140.25 });
+        }
+        {
+          const teks = (o) => Object.fromEntries(Object.entries(o).map(([a, b]) => [a, String(b).replace('.', ',')]));
+          const lap = (id, tgl, ballast, lightship = 8000, x = {}) => ({ id, arah: 'muat', namaKapal: 'MV Uji', awalId: `${id}a`, akhirId: `${id}b`, kapal: teks({ ...kapal, lightship }), awal: { ...teks({ ...k, disp: 25000, tpc: 36, ballast, haluanKi: 6, haluanKa: 6, tengahKi: 6.5, tengahKa: 6.5, buritanKi: 7, buritanKa: 7 }), waktu: `${tgl}T08:00` }, akhir: { ...teks({ ...k, disp: 34500, tpc: 38 }), waktu: `${tgl}T20:00` }, ...x });
+          const kini = lap('c', '2026-03-01', 16500);
+          eq('draft: laporan uji konstanta memang sah', konstantaLalu(kini, [lap('b', '2026-02-01', 16500)])?.beda, 0);
+          eq('draft: konstanta dibandingkan dengan laporan terakhir sebelum ini', [konstantaLalu(kini, [kini, lap('a', '2026-01-01', 16400), lap('b', '2026-02-01', 16450), lap('z', '2026-04-01', 16300)])].map((y) => [y.waktu, y.beda, y.jauh]), [['2026-02-01T20:00', -50, false]]);
+          eq('draft: beda di atas 0,5% displacement diperingatkan', [16380, 16370].map((b) => konstantaLalu(kini, [lap('b', '2026-02-01', b)]).jauh), [false, true]);
+          eq('draft: diri sendiri, kapal lain, lightship lain, survei kosong yang sama, laporan tidak sah, dan laporan yang lebih baru tidak dibandingkan', [[kini], [lap('b', '2026-02-01', 16500, 8000, { namaKapal: 'MV Lain' })], [lap('b', '2026-02-01', 16400, 8100)], [lap('b', '2026-02-01', 16500, 8000, { awalId: 'ca' })], [lap('b', '2026-02-01', 'x')], [lap('z', '2026-04-01', 16300)]].map((l) => konstantaLalu(kini, l)), [null, null, null, null, null, null]);
+        }
         eq('draft: arah terbalik ditolak', hitungDraft({ arah: 'muat', kapal, awal: k, akhir: ringan }).ok, false);
       }
       eq('riwayat: entri teratas = versi aplikasi (sw.js)', RIWAYAT[0].v, vSw);

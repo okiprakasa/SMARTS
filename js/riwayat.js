@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.15.0', tgl: '2026-12-26', poin: [
+    "Draft Survey: LCF bisa diketik apa adanya dari buku kapal. Pilih Dari tengah kapal atau Dari AP di Langkah 3, dan pilihannya diingat untuk kapal itu.",
+    "Draft Survey: saat berombak, ketuk tombol bergambar ombak di kolom draft, lalu ketuk angka air tertinggi dan terendah. Rata-ratanya dihitung otomatis.",
+    "Draft Survey: berat ballast, air tawar, bahan bakar, dan lainnya bisa disalin dari survei sebelumnya. Kolom yang disalin diberi tanda sampai angkanya diubah.",
+    "Draft Survey: sounding tangki kapal yang sudah tersimpan bisa langsung dijumlahkan ke kolom ballast, air tawar, bahan bakar, atau lainnya.",
+    "Buat Laporan Draft Survey: konstanta kapal dibandingkan dengan laporan sebelumnya, dan ada peringatan bila bedanya besar.",
+  ] },
   { v: '4.14.0', tgl: '2026-12-26', poin: [
     "Akun Pegawai yang sudah lama dipakai kini bisa mengunci datanya di server lewat Setelan › Akun › Kunci data. Simpan kode pemulihan, masukkan password akun, lalu ketuk Kunci Sekarang. Isi dan cara pakainya tetap sama.",
     "Perubahan Data Master dan setelan yang belum terkirim tidak lagi hilang saat akun dikeluarkan dari perangkat lain.",

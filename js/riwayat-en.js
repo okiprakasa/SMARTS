@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.15.0': [
+    "Draft Survey: type LCF exactly as in the ship's book. Choose From midship or From AP in Step 3; the choice is remembered for that ship.",
+    "Draft Survey: in waves, tap the wave button on a draft field, then tap the highest and lowest water figures. The average is calculated automatically.",
+    "Draft Survey: ballast, fresh water, fuel and other weights can be copied from the previous survey. Copied fields stay marked until you change them.",
+    "Draft Survey: saved ship tank soundings can be added up straight into the ballast, fresh water, fuel or other field.",
+    "Create Draft Survey Report: the ship's constant is compared with the previous report, with a warning if the difference is large.",
+  ],
   '4.14.0': [
     "Existing Employee accounts can now lock their data on the server in Settings › Account › Data key. Save the recovery code, enter your account password, then tap Lock Now. The content and how you use it stay the same.",
     "Unsent changes to Master Data and settings are no longer lost when the account is signed out from another device.",

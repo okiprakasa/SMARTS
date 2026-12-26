@@ -155,6 +155,8 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Ullage, air bebas, minyak bumi (density 15 °C, VCF, BSW) | isian `ukur`, `cairan` di app.js `newCalc`, `calcInput`, `renderHitung`; rumus calc.js `lengkapiHasil`; tampilan rumus `isianLain`, `tahapLain` (dipakai PDF, Cek Kode, Hitung); tautan.js (unsur ke-16 QR). Kunci input hanya ditulis bila dipakai |
 | Koreksi trim dan heel dari tabel kapal | fitur-trim.js `koreksiKapal`, `bukaTrim`; hasilnya mengisi isian calc.js `koreksiTrim` |
 | Draft survey (curah padat): kalkulator satu survei | rumus, pengaman isian (`periksaKondisi`, `patah`, `janggal`), isi kode cek: draft.js; kalkulator dan lembar simpan fitur-draft.js `renderDraft`, `bukaDiForm`, `surveiKedua`; gambar kapal, contoh tabel: ilustrasi-draft.js; letak angka draft (jarak ke FP/AP, arah plus/minus): `kolomJarak`, `gambarJarak` di fitur-draft.js dan `svgJarakSarat`, `htmlCariJarak` di ilustrasi-draft.js; simulasi air tenang/berombak di angka draft: simulasi-draft.js; Rincian Pembulatan pembulatan.js `htmlRincianDraft`; akun Umum tanpa Simpan |
+| Draft survey: bantuan mengisi (catat ombak, LCF dari AP, salin berat, sounding tangki kapal) | lembar `bukaOmbak`, `bukaTangki` di alat-draft.js; hitungan `rataOmbak`, `tangkiKapal`, `kolomTangki`, `jumlahTangki`, `balikLcf` di draft.js; sambungannya `isiLcf`, `catatOmbak`, `lepasSalin`, `tandai`, `surveiLalu` di fitur-draft.js. `lcfAsal`, `lcfAp`, `ombak`, `salin` disimpan di luar `awal` dan `kapal`, jadi tidak ikut ke laporan dan QR |
+| Draft survey: konstanta dibandingkan dengan laporan sebelumnya | draft.js `konstantaLalu`; tampil di fitur-lapdraft.js `bukaForm` |
 | Draft survey: hasil survei dan laporan (dua survei kapal yang sama) | fitur-lapdraft.js `daftar`, `bukaLaporanBaru`, `segarkanLaporan`, `cetakDraft`; PDF reports-draft.js; tabel laptop fitur-tabel.js; rekap fitur-rekap.js `rekapDraft`; ekspor fitur-ekspor.js; halaman QR lihat.js `tampilkanDraft` |
 | Draft survey: penyimpanan | koleksi `draft`: laporan, dan survei tunggal bertanda `tunggal: true`; dipisah menjadi `S.draft` dan `S.survei` di app.js `muatDraft`; bentuk lama dipecah `pecahDraftLama`; akun Umum atau aturan server lama hanya di perangkat: app.js `draftLokal`, sync.js `draftDitolak` |
 | Data kapal dan tabel hidrostatiknya | Data Master `kapal` (tersimpan di setelan, sync.js `KUNCI_SETELAN_SINKRON`); fitur-master.js; draft.js `bacaTabelKapal`, `interpolasiTabel`, peringatan displacement tidak cocok dengan TPC `tidakCocokTpc` |
@@ -263,6 +265,7 @@ js/reports.js         tata letak 3 dokumen PDF
 js/draft.js           rumus dan pengaman draft survey
 js/ilustrasi-draft.js gambar kapal, cara membaca angka draft, letaknya di lambung, contoh tabel hidrostatik dan tabel tangki kapal
 js/kapal-muat.js      kapal yang bisa dimuati: makin berat, makin dalam (Panduan dan mode coba)
+js/alat-draft.js      lembar bantu Draft Survey: pencatat ombak dan jumlah sounding tangki kapal
 js/simulasi-draft.js  simulasi tinggi air di angka draft: digeser sendiri atau berombak
 js/reports-draft.js   tata letak PDF Laporan Draft Survey
 js/pdf.js             penulis PDF minimal (tanpa pustaka luar)

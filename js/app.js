@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.14.0';
+export const APP_VERSION = '4.15.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -747,9 +747,10 @@ function isianBelumDisimpan(sisa, semua) {
   const teks = (v) => String(v ?? '').trim();
   const sama = (a, b) => [...new Set([...Object.keys(a || {}), ...Object.keys(b || {})])].every((k) => teks(a?.[k]) === teks(b?.[k]));
   const asli = semua.find((d) => d.id === sisa.id);
-  if (asli) return !(sama(asli.kapal, sisa.kapal) && sama(asli.awal, sisa.awal) && sama(asli.akhir, sisa.akhir)
+  const ombak = (d) => JSON.stringify(d.ombak || {}); // bacaan ombak yang belum dipakai juga hasil kerja petugas
+  if (asli) return !(sama(asli.kapal, sisa.kapal) && ombak(asli) === ombak(sisa) && sama(asli.awal, sisa.awal) && sama(asli.akhir, sisa.akhir)
     && ['namaKapal', 'barang', 'perusahaan', 'lokasi', 'wakil', 'catatan', 'kondisi', 'tz'].every((k) => teks(asli[k]) === teks(sisa[k])));
-  if ([sisa.awal, sisa.akhir].some((g) => Object.values(g || {}).some(teks))) return true;
+  if (ombak(sisa) !== '{}' || [sisa.awal, sisa.akhir].some((g) => Object.values(g || {}).some(teks))) return true;
   // hanya data kapal: ditanyakan bila diketik sendiri, tidak bila sama dengan kapal atau survei yang sudah tersimpan
   const kapal = Object.entries(sisa.kapal).filter(([k, v]) => teks(v) && !(k === 'rhoTabel' && teks(v) === '1,025'));
   return kapal.length > 0 && ![...(S.kapal || []), ...semua.map((d) => d.kapal)].some((x) => x && kapal.every(([k, v]) => teks(x[k]) === teks(v)));

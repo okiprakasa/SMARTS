@@ -2,7 +2,7 @@
 // (kapalnya harus sama), dan cetak PDF-nya. Laporan menyimpan salinan kedua survei, jadi tidak berubah bila surveinya dihapus.
 import { db } from './db.js';
 import { esc, fmt, isNum, kgm, parseNum, tglPanjang, uid, waktuPendek } from './util.js';
-import { KAPAL, hasil, hasilSurvei, janggal, jsonDraft, kunciKapal, sah, sahSurvei, waktuDraft } from './draft.js';
+import { KAPAL, hasil, hasilSurvei, janggal, jsonDraft, konstantaLalu, kunciKapal, sah, sahSurvei, waktuDraft } from './draft.js';
 import {
   $, I, S, ambilForm, barisCocok, batalkanDokumen, byId, catatanDraft, cocokCari, confirmBox, dalamTgl, fitur, go, htmlKode, infoSaring, kantorProfil, kartuBertahap, laptop, lencanaTgl, muatDraft, opt, profil, renderPengingat, salinKode, sekali,
   sheet, siapkanVerifikasi, tabel, tampilkanPdf, tandaiBilaBerubah, toast, tulisTakKetemu, umum,
@@ -176,8 +176,9 @@ function bukaForm({ laporan = null, survei = null }) {
         const rec = susun(L, a, b, { arah }); const r = hasil(rec);
         const salah = macet.length ? macet : [...r.err, ...janggal(r).map((x) => (Array.isArray(x) ? `<b>${KONDISI[x[0].toLowerCase()]}</b>: <span>${esc(x[1])}</span>` : `<span>${esc(x)}</span>`))];
         const ok = !salah.length && sah(rec, r);
-        $('#ldHasil', el).innerHTML = `${ok ? `<div class="ds-hasil"><small>Berat muatan</small><b data-tetap>${kgm(r.muatan)} KGM</b>${isNum(r.konstanta) ? `<span><span>Konstanta kapal</span>: <span data-tetap>${mt(r.konstanta)}</span></span>` : ''}</div>` : ''}
-          ${salah.map((x) => `<div class="alert err">${I.warn}<span>${x}</span></div>`).join('')}${ok ? r.warn.map((x) => `<div class="alert warn">${I.warn}<span>${esc(x)}</span></div>`).join('') : ''}`;
+        const lalu = ok ? konstantaLalu(rec, S.draft, r) : null;
+        $('#ldHasil', el).innerHTML = `${ok ? `<div class="ds-hasil"><small>Berat muatan</small><b data-tetap>${kgm(r.muatan)} KGM</b>${isNum(r.konstanta) ? `<span><span>Konstanta kapal</span>: <span data-tetap>${mt(r.konstanta)}</span></span>` : ''}${lalu ? `<span><span>Laporan sebelumnya</span> <span data-tetap>(${waktuPendek(lalu.waktu, lalu.tz)}): ${mt(lalu.konstanta)}</span></span>` : ''}</div>` : ''}
+          ${salah.map((x) => `<div class="alert err">${I.warn}<span>${x}</span></div>`).join('')}${ok ? [...r.warn, ...(lalu?.jauh ? [`Konstanta berbeda ${fmt(Math.abs(lalu.beda), 0)} MT dari laporan sebelumnya. Untuk kapal yang sama, konstanta biasanya tidak banyak berubah. Periksa ballast, bahan bakar, dan sisa muatan.`] : [])].map((x) => `<div class="alert warn">${I.warn}<span>${esc(x)}</span></div>`).join('') : ''}`;
         $('#ldSimpan', el).disabled = !ok;
         return rec;
       };

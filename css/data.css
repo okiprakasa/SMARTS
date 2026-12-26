@@ -376,6 +376,43 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .ds-saat input:checked + span { border-color: var(--primary); background: var(--primary-soft); }
 .ds-saat input:checked + span b { color: var(--primary); }
 .ds-saat input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ds-kurang { align-items: start; } /* tanda salinan di satu kolom tidak menggeser kolom sebelahnya */
+.ds-asal label { display: grid; }
+.ds-asal label > span { padding: 9px 8px; font-size: 14px; text-align: center; }
+.ds .ds-kondisi .ds-tanda { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.ds-tanda b { color: var(--text); font-variant-numeric: tabular-nums; }
+.ds-tanda[data-tanda] { color: var(--warn); font-weight: 600; }
+/* tombol pencatat ombak di pojok kanan atas tiap kolom draft */
+.ada-ombak { position: relative; }
+.ada-ombak > label { min-height: 40px; padding-right: 42px; align-content: flex-start; }
+.ds-ombak { position: absolute; top: -2px; right: 0; width: 40px; height: 40px; color: var(--primary); }
+.ds-ombak.aktif { background: var(--primary); color: var(--card); }
+/* pencatat ombak: semua tinggi tetap, supaya angka tidak bergeser saat diketuk */
+.om-dua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.om-kolom h4 { margin: 0 0 6px; font-size: 14px; text-align: center; }
+.om-angka { position: relative; height: clamp(176px, 34vh, 308px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line); border-radius: 12px; background: var(--input); }
+.om-angka button { position: relative; display: block; width: 100%; height: 44px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 18px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.om-angka .puluh { font-weight: 700; }
+.om-angka button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.om-angka .ada { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.om-angka [data-n]::after { content: "×" attr(data-n); position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; }
+.om-keping { display: flex; align-items: center; gap: 6px; height: 48px; margin: 4px 0 8px; overflow-x: auto; scrollbar-width: none; }
+.om-keping::-webkit-scrollbar { display: none; }
+.om-keping .chip { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 10px; font-variant-numeric: tabular-nums; }
+.om-keping .chip svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.om-saran { min-height: 60px; margin: 0; line-height: 20px; color: var(--muted); }
+.om-salah { color: var(--danger); }
+.tk-isi { margin: 0 0 16px; }
+.tk-isi .field { margin: 0 0 4px; }
+.tk-baris { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.tk-baris input { flex: none; width: 22px; height: 22px; accent-color: var(--primary); }
+.tk-baris > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tk-baris small { display: block; color: var(--muted); font-size: 13px; }
+.tk-baris em { margin-left: 6px; color: var(--warn); font-style: normal; font-weight: 600; }
+.tk-baris > .num { font-size: 15px; white-space: nowrap; }
+.tk-isi.lewat .tk-baris > .num { color: var(--muted); font-weight: 400; }
+.tk-jumlah > span + span { margin-top: 4px; }
+.tk-jumlah b { color: var(--primary); }
 .ds-kond { padding: 2px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-weight: 700; }
 .ds-kond.akhir { background: color-mix(in srgb, var(--ok) 14%, var(--card)); color: var(--ok); }
 :root[data-theme="dark"] .ds-kond.akhir { color: #6fd6a3; }

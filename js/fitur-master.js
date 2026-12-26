@@ -6,7 +6,7 @@ import { bukaTabelTangki } from './tabel-ui.js';
 import { aturPil } from './gerak.js';
 import { tr } from './bahasa.js';
 import { bukaContohBarang } from './contoh-barang.js';
-import { bacaTabelKapal, kunciKapal, tidakCocokTpc } from './draft.js';
+import { bacaTabelKapal, balikLcf, kunciKapal, tidakCocokTpc } from './draft.js';
 import {
   $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, sekali, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast,
 } from './app.js';
@@ -105,15 +105,21 @@ MASTER.kapal = {
     { k: 'jarakH', l: 'Jarak angka draft haluan (m)', ph: '1,20', hint: 'Dari garis FP. Minus bila letaknya di depan FP.' },
     { k: 'jarakT', l: 'Jarak angka draft tengah (m)', ph: '0,50', hint: 'Dari midship. Minus bila letaknya di depan midship.' },
     { k: 'jarakB', l: 'Jarak angka draft buritan (m)', ph: '6,80', hint: 'Dari garis AP. Minus bila letaknya di belakang AP.' },
-    { k: 'tabel', l: 'Tabel hidrostatik', type: 'textarea', ph: '3,50  16120  47,9  431,2  -4,2\n4,00  18540  48,3  436,0  -4,0', hint: 'Opsional. Satu baris per draft: draft, displacement, TPC, MTC, LCF. Bisa disalin dari Excel. LCF diukur dari tengah kapal, minus bila ke arah haluan.' },
+    { k: 'lcfAsal', l: 'LCF di buku kapal diukur', type: 'select', req: true, options: [['tengah', 'Dari tengah kapal'], ['ap', 'Dari AP']] },
+    { k: 'tabel', l: 'Tabel hidrostatik', type: 'textarea', ph: '3,50  16120  47,9  431,2  -4,2\n4,00  18540  48,3  436,0  -4,0', hint: 'Opsional. Satu baris per draft: draft, displacement, TPC, MTC, LCF. Bisa disalin dari Excel. LCF disalin apa adanya; bila diukur dari tengah kapal, minus berarti ke arah haluan.' },
   ],
   validate: (v) => {
-    const bukan = MASTER.kapal.fields().filter((f) => !['nama', 'tabel'].includes(f.k) && String(v[f.k] || '').trim() && !isNum(parseNum(v[f.k])));
+    const bukan = MASTER.kapal.fields().filter((f) => !['nama', 'lcfAsal', 'tabel'].includes(f.k) && String(v[f.k] || '').trim() && !isNum(parseNum(v[f.k])));
     if (bukan.length) return `${bukan.map((f) => f.l).join(', ')} harus berupa angka`;
     const L = parseNum(v.lbp); const rho = parseNum(v.rhoTabel);
     if (L < 20 || L > 400) return 'LBP umumnya 20 sampai 400 m. Periksa koma dan satuannya.';
     if (isNum(rho) && (rho < 0.98 || rho > 1.05)) return 'Density tabel umumnya 1,025. Bila tertulis 1025 kg/m³, isi 1,025.';
-    return bacaTabelKapal(v.tabel).err;
+    const { baris, err } = bacaTabelKapal(v.tabel);
+    if (err) return err;
+    // pilihannya terbalik: hampir semua LCF jatuh jauh dari tengah kapal
+    const jauh = (x) => Math.abs(v.lcfAsal === 'ap' ? balikLcf(x.lcf, L) : x.lcf) > L * 0.12;
+    if (baris.filter(jauh).length > baris.length / 2) return `LCF di tabel sepertinya diukur ${v.lcfAsal === 'ap' ? 'dari tengah kapal' : 'dari AP'}. Periksa pilihan LCF dan angkanya.`;
+    return '';
   },
   clean: (v) => ({ ...v, nama: v.nama.trim().replace(/\s+/g, ' '), rhoTabel: (v.rhoTabel || '').trim() || '1,025', tabel: (v.tabel || '').trim() }),
 };

@@ -99,7 +99,9 @@ function periksaKondisi(k, kapal, r) {
     if (kTpc >= 0.05 && isNum(k.dmtc) && k.dmtc > (7 * k.tpc * k.tpc * 6.5 / L) * 0.35) tolak(3, `Selisih MTC ${fmtRaw(k.dmtc)} terlalu besar. Yang diisi bukan MTC-nya, melainkan selisih dua MTC: pada draft + 50 cm dikurangi pada draft − 50 cm.`);
   }
   if (panjangOk && isNum(k.lcf)) {
-    if (k.lcf > L * 0.3 && k.lcf < L * 0.7) tolak(3, `LCF ${fmtRaw(k.lcf)} m sepertinya diukur dari garis AP. Yang dipakai di sini diukur dari tengah kapal: isi ${fmtRaw(round(L / 2 - k.lcf, 3))}.`);
+    if (isNum(kapal.lcfAp)) { // yang diketik angka dari AP: sebut angka itu, bukan hasil ubahannya
+      if (Math.abs(k.lcf) > L * 0.12) tolak(3, `LCF ${fmtRaw(kapal.lcfAp)} m dari AP tidak cocok dengan LBP ${fmtRaw(L)} m. Dari AP, angkanya umumnya sekitar ${n(L / 2, 0)} m. Bila buku kapal mengukurnya dari tengah kapal, ganti pilihannya.`);
+    } else if (k.lcf > L * 0.3 && k.lcf < L * 0.7) tolak(3, `LCF ${fmtRaw(k.lcf)} m sepertinya diukur dari garis AP. Pilih "Dari AP", atau isi ukuran dari tengah kapal: ${fmtRaw(round(L / 2 - k.lcf, 3))}.`);
     else if (Math.abs(k.lcf) > L * 0.12) tolak(3, `LCF ${fmtRaw(k.lcf)} m terlalu jauh dari tengah kapal. Periksa koma dan titik acuannya di tabel.`);
   }
   const ls = kapal.lightship;
@@ -169,8 +171,9 @@ export const janggal = (r) => [...r.tolak, ...[['Awal', r.awal], ['Akhir', r.akh
 
 // ------------------------------------------------------------ satu survei (satu kali baca) dan data tetap kapal
 // Tersimpan di koleksi 'draft' bersama laporannya, dengan tunggal: true. Isiannya di `awal`; `akhir` kosong agar bentuknya sama dengan laporan.
+// Di luar `awal` dan `kapal`, supaya tidak ikut ke laporan dan kode QR: lcfAsal 'ap' + lcfAp (angka yang diketik), ombak, salin.
 /** Hasil satu survei. */
-export const hasilSurvei = (d) => hitungKondisi(angka(d.awal), angka(d.kapal));
+export const hasilSurvei = (d) => hitungKondisi(angka(d.awal), { ...angka(d.kapal), lcfAp: d.lcfAsal === 'ap' ? parseNum(d.lcfAp) : NaN });
 export const sahSurvei = (d, r = hasilSurvei(d)) => r.ok && !r.tolak.length && !keliru(d) && !ribuan(d).length;
 /** "MV. Bahari  Jaya" dan "mv bahari jaya" adalah kapal yang sama. */
 export const kunciKapal = (nama) => String(nama || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -217,6 +220,64 @@ export function interpolasiTabel(baris, qm) {
   };
   if (!isNum(qm) || !isNum(di(qm, 'disp'))) return null;
   return { disp: round(di(qm, 'disp'), 1), tpc: round(di(qm, 'tpc'), 2), lcf: round(di(qm, 'lcf'), 3), dmtc: round(di(qm + 0.5, 'mtc') - di(qm - 0.5, 'mtc'), 2) };
+}
+/** LCF dari AP ⇄ dari tengah kapal (rumusnya sama untuk kedua arah). Yang dipakai rumus dan yang tersimpan di `awal.lcf` selalu dari tengah kapal. */
+export const balikLcf = (v, lbp) => (lbp > 0 ? round(lbp / 2 - v, 4) : NaN);
+
+/** Bacaan ombak satu titik draft: tengah antara rata-rata air tertinggi dan terendah, jadi jumlah bacaan yang berbeda tidak menggesernya. */
+export function rataOmbak(o) {
+  const rata = (x) => (x?.length ? x.reduce((a, v) => a + v, 0) / x.length : NaN);
+  const atas = rata(o?.atas); const bawah = rata(o?.bawah);
+  return { atas, bawah, draft: round((atas + bawah) / 2, 3) };
+}
+
+// ------------------------------------------------------------ sounding tangki kapal → pengurang
+/** Kolom tujuan dari isi tangki yang diketik bebas; '' = tidak dikenal atau muatan, jadi petugas yang memilih. */
+export function kolomTangki(isi) {
+  const t = kunciKapal(isi);
+  if (/ballast|balast|\bbalas\b/.test(t)) return 'ballast';
+  if (/tawar|fresh|minum|potable/.test(t)) return 'airTawar';
+  if (/lumas|\blub|slop|\bgot\b|bilge|sludge|limbah/.test(t)) return 'lain';
+  return /bahan bakar|solar|fuel|diesel|\b(hfo|mfo|lsfo|mgo|mdo|hsd|bbm)\b/.test(t) ? 'bahanBakar' : '';
+}
+/**
+ * Satu sounding per tangki kapal ini, yang waktunya paling dekat dengan surveinya (survei baru: yang terbaru). Tangki yang disounding dua kali
+ * tidak terjumlah dua kali. mt NaN = soundingnya tidak punya berat.
+ */
+export function tangkiKapal(sounding, nama, waktu) {
+  const kapal = kunciKapal(nama); const m = new Map();
+  if (!kapal) return [];
+  const jarak = (s) => { const x = Math.abs(Date.parse(s.waktu) - Date.parse(waktu)); return isNum(x) ? x : Infinity; };
+  for (const s of sounding) {
+    if (s.input?.objek !== 'kapal' || kunciKapal(s.namaKapal) !== kapal) continue;
+    const kolom = kolomTangki(s.isiTangki);
+    const id = JSON.stringify([kunciKapal(s.noTangki) || s.noTangki, kolom || kunciKapal(s.isiTangki)]);
+    const x = { no: s.noTangki, isi: s.isiTangki || '', kolom, waktu: s.waktu, tz: s.tz, mt: isNum(s.hasil?.massaMT) ? s.hasil.massaMT : NaN, sama: String(s.waktu).slice(0, 10) === String(waktu).slice(0, 10), jarak: jarak(s) };
+    const lama = m.get(id);
+    if (!lama || x.jarak < lama.jarak || (x.jarak === lama.jarak && x.waktu > lama.waktu)) m.set(id, x);
+  }
+  return [...m.values()].sort((a, b) => String(a.no).localeCompare(String(b.no), 'id', { numeric: true }));
+}
+/** Jumlah per kolom tujuan. Tangki tanpa berat atau tanpa kolom tujuan tidak dihitung. */
+export function jumlahTangki(tangki) {
+  const j = {};
+  for (const { kolom, mt } of tangki) if (kolom && isNum(mt)) j[kolom] = round((j[kolom] || 0) + mt, 3);
+  return j;
+}
+
+/**
+ * Konstanta di laporan sah sebelumnya untuk kapal yang sama; null bila tidak ada. Lightship yang berbeda dan laporan dari survei kosong yang sama tidak dibandingkan.
+ * jauh = bedanya lebih dari 0,5% displacement survei kosong (ketelitian draft survey yang lazim), hanya untuk peringatan.
+ */
+export function konstantaLalu(d, laporan, r = hasil(d)) {
+  if (!isNum(r.konstanta)) return null;
+  const idKosong = (x) => (x.arah === 'bongkar' ? x.akhirId : x.awalId);
+  const x = laporan.filter((y) => y.id !== d.id && waktuDraft(y) <= waktuDraft(d) && kunciKapal(y.namaKapal) === kunciKapal(d.namaKapal) && parseNum(y.kapal?.lightship) === parseNum(d.kapal.lightship)
+    && !(idKosong(d) && idKosong(y) === idKosong(d)) && sah(y) && isNum(hasil(y).konstanta)).sort((a, b) => waktuDraft(a).localeCompare(waktuDraft(b))).at(-1);
+  if (!x) return null;
+  const { konstanta } = hasil(x); const beda = round(r.konstanta - konstanta, 3);
+  const kosong = d.arah === 'bongkar' ? r.akhir : r.awal;
+  return { waktu: waktuDraft(x), tz: x.tz, konstanta, beda, jauh: Math.abs(beda) > kosong.dispAir * 0.005 };
 }
 /** Waktu yang mewakili survei di daftar, saringan, dan rekap: kondisi akhir, atau awal bila akhirnya belum diisi. */
 export const waktuDraft = (d) => d.akhir.waktu || d.awal.waktu || '';

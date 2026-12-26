@@ -30,10 +30,10 @@ const kepala = (d, isi) => `<div class="tunda-tanda" hidden>${I.awan}<span>Belum
       <div class="item-value">${isi}</div></div>`;
 const ikonKecil = (a, id, nama, ikon, kelas = '') => `<button class="icon-btn ${kelas}" data-a="${a}" data-id="${id}" title="${nama}" aria-label="${nama}">${ikon}</button>`;
 
-function kartuSurvei(d) {
+export function kartuSurvei(d) {
   const r = hasilSurvei(d); const ok = sahSurvei(d, r); const id = esc(d.id);
   return `<div class="item ds-item" data-id="${id}">${kepala(d, ok ? `<span data-tetap>${mt(r.bersih)}</span><small>Displacement bersih</small>` : lencana(r.tolak.length))}
-    <div class="it-ukur"><span class="ds-kond ${d.kondisi}">${KONDISI[d.kondisi] || 'Awal'}</span>${r.sarat ? `<span>${I.tinggi}<span>Quarter mean</span> <b data-tetap>${fmt(r.sarat.qm, 2)} m</b></span>` : ''}${d.lokasi ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>` : ''}</div>${barisCocok([['Petugas', d.petugas?.nama]])}
+    <div class="it-ukur"><span class="ds-kond ${esc(d.kondisi)}">${KONDISI[d.kondisi] || 'Awal'}</span>${r.sarat ? `<span>${I.tinggi}<span>Quarter mean</span> <b data-tetap>${fmt(r.sarat.qm, 2)} m</b></span>` : ''}${d.lokasi ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>` : ''}</div>${barisCocok([['Petugas', d.petugas?.nama]])}
     <div class="item-actions">${ok ? `<button class="btn sm secondary" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button>${ikonKecil('editV', id, 'Edit', I.edit)}` : `<button class="btn sm secondary" data-a="editV" data-id="${id}">${I.edit} Lanjutkan Mengisi</button>`}
       ${ikonKecil('delV', id, 'Hapus', I.trash, 'danger')}</div></div>`;
 }

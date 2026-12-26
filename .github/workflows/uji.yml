@@ -115,9 +115,14 @@ jobs:
       url: ${{ steps.pages.outputs.page_url || steps.pages2.outputs.page_url || steps.pages3.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # riwayat lengkap untuk pemeriksa rahasia
 
       - name: Sisihkan berkas yang tidak dipakai situs
         run: rm -rf tests functions agen
+
+      - name: Tidak ada kunci rahasia di berkas yang akan tayang maupun di riwayat
+        run: node alat/cek-rahasia.mjs && rm -rf alat
 
       - uses: actions/upload-pages-artifact@v5
         with:

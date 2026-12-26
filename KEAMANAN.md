@@ -79,3 +79,7 @@ Karena itu PIN dan sidik jari hanya mencegah perubahan BA yang tidak sengaja ata
 ## Uji otomatis
 
 `tests/aturan.mjs` menguji `firestore.rules` di emulator (siapa boleh membaca dan menulis apa) dan `functions/uji-reset.js` menguji lupa password, `functions/uji-batas.js` menguji batas kirim kode dan laporan galat. `tests/sinkron.mjs` memasukkan akun palsu di dua perangkat lewat emulator: PIN, sinkronisasi, QR, akun Umum, dan keluar. Semuanya, bersama `tests/cek-modul.mjs`, `tests/cek-riwayat.mjs`, dan `tests/e2e.mjs`, dijalankan GitHub Actions (`.github/workflows/uji.yml`) di setiap push ke `main`.
+
+## Pencegah kunci bocor
+
+`alat/cek-rahasia.mjs` mencari kunci rahasia di berkas dan seluruh riwayat git, tanpa pernah menampilkan isinya. Dijalankan oleh hook `.githooks/pre-commit` (commit ditolak), `.github/workflows/keamanan.yml` di setiap push, dan sebelum situs tayang di GitHub Pages maupun Firebase Hosting. Kunci web di `js/firebase-config.js` dilaporkan sebagai "perlu ditinjau"; itu wajar selama pembatasannya di atas tetap berlaku. Kunci lama yang sudah dicabut dicatat di `alat/cek-rahasia.abaikan`.

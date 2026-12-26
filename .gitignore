@@ -4,3 +4,13 @@ node_modules
 firebase.uji-*.json
 .tayang
 .firebase
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+*adminsdk*.json
+*service-account*.json

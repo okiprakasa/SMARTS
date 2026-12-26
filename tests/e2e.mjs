@@ -1212,6 +1212,17 @@ await uji('Pulihkan cadangan: Batal tidak mengubah data, Gabungkan tidak menimpa
   pastikan((await baca()).s === awal.s, 'sounding hilang setelah ganti semua');
 });
 
+await uji('Kartu dari file cadangan yang diutak-atik: teks bertag tidak menjadi bagian halaman', async () => {
+  const n = await pg.evaluate(async () => {
+    const jahat = 'x"><b class="susup">'; const el = document.createElement('div');
+    const survei = { id: jahat, kondisi: jahat, tunggal: true, kapal: {}, awal: {}, akhir: {} };
+    el.innerHTML = (await import('/js/fitur-master.js')).kartuMaster('kapal', { id: jahat, nama: jahat, lbp: jahat, rhoTabel: jahat })
+      + (await import('/js/fitur-lapdraft.js')).kartuSurvei(survei);
+    return [el.querySelectorAll('.susup').length, el.querySelectorAll('.item').length];
+  });
+  pastikan(n[0] === 0 && n[1] === 2, `sisipan ${n[0]}, kartu ${n[1]}`);
+});
+
 await uji('Cadangan berpassword: isinya tidak terbaca, password salah ditolak, password benar memulihkan', async () => {
   await pg.locator('#tabbar button[data-tab=setelan]').click();
   await pg.evaluate(async () => { await (await import('/js/db.js')).db.put('tangki', { id: 'tkunci', nomor: 'RAHASIA-9' }); import('/js/fitur-setelan.js').then((m) => m.unduhCadangan()); });

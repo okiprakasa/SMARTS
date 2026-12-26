@@ -159,7 +159,7 @@ export const infoMk = (ikon, isi, kelas = '') => (isi ? `<span class="mk-i ${kel
 
 export function tombolTabel(r) {
   const n = ringkasTabel(r);
-  return `<button class="btn sm ghost mk-tabel" data-a="tabel" data-id="${r.id}">${I.table} Tabel kalibrasi${n.baris || n.fraksi ? ` <span class="badge">${n.baris + n.fraksi}</span>` : ''}</button>`;
+  return `<button class="btn sm ghost mk-tabel" data-a="tabel" data-id="${esc(r.id)}">${I.table} Tabel kalibrasi${n.baris || n.fraksi ? ` <span class="badge">${n.baris + n.fraksi}</span>` : ''}</button>`;
 }
 
 export function barisSoundingTangki(t) {
@@ -198,13 +198,13 @@ export function kartuMaster(t, r) {
       r.letakUkur ? infoMk(I.peta, `<span>Lubang ukur</span>: <span data-tetap>${esc(r.letakUkur)}</span>`) : '']],
   }[t]();
   const [ava, nama, ket, info] = k;
-  return `<div class="item mk mk-${t}${saya ? ' mk-saya' : ''}" data-id="${r.id}">
+  return `<div class="item mk mk-${t}${saya ? ' mk-saya' : ''}" data-id="${esc(r.id)}">
     <div class="mk-kepala">${ava}<div class="mk-nama"><b>${nama}</b><span>${ket}</span></div>${saya ? `<span class="mk-lencana">${I.check}Profil saya</span>` : ''}</div>
     <div class="mk-info">${info.join('')}</div>
     <div class="item-actions">
-      <button class="btn sm secondary" data-a="edit" data-id="${r.id}">${I.edit} Ubah</button>
-      ${t === 'tangki' ? `${tombolTabel(r)}<button class="btn sm ghost" data-a="salin" data-id="${r.id}">${I.copy} Salin</button>` : ''}
-      ${saya ? '<span class="tiny muted mk-kunci">Profil tidak bisa dihapus</span>' : `<button class="icon-btn danger" data-a="del" data-id="${r.id}" aria-label="Hapus">${I.trash}</button>`}
+      <button class="btn sm secondary" data-a="edit" data-id="${esc(r.id)}">${I.edit} Ubah</button>
+      ${t === 'tangki' ? `${tombolTabel(r)}<button class="btn sm ghost" data-a="salin" data-id="${esc(r.id)}">${I.copy} Salin</button>` : ''}
+      ${saya ? '<span class="tiny muted mk-kunci">Profil tidak bisa dihapus</span>' : `<button class="icon-btn danger" data-a="del" data-id="${esc(r.id)}" aria-label="Hapus">${I.trash}</button>`}
     </div></div>`;
 }
 

@@ -321,6 +321,7 @@ tests/uji-rumus.js    uji rumus tambahan yang dijalankan tests/index.html: batas
 tests/*.mjs           uji modul, dokumen, riwayat, dan alur utama di Chrome (lihat Pengujian); alat rilis.mjs, siapkan-tayang.mjs (berkas untuk Firebase Hosting), intip.mjs, ukur.mjs, skor.mjs
 agen/                 putaran perbaikan: ukuran mutu dan batas, langkah kerja, daftar temuan, skor mutu tiap versi (tidak ikut tayang)
 functions/            Cloud Functions (kode verifikasi email, reset password, Masukan, laporan galat); uji di functions/uji.js
+alat/cek-rahasia.mjs  pencari kunci rahasia di berkas dan riwayat git; dijalankan hook .githooks/pre-commit, keamanan.yml, dan sebelum tayang
 KEAMANAN.md           model keamanan dan batasannya
 DOMAIN.md             domain smarts.run: jadwal, cara melepas atau memperpanjang
 OPERASIONAL.md        pencadangan server, kembali ke versi lama, pemantauan galat, admin cadangan

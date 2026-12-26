@@ -54,6 +54,17 @@ Urutan periksa: hasil hitung salah, isian lama terbawa, data hilang, gagal saat 
 - Agen `penata-tampilan` hanya untuk merombak satu layar atas permintaan pengguna (sebutkan cara kerja `rombak`). Pilihan yang disetujui dilanjutkan ke agen yang sama.
 - Soal selera (ikon, warna, letak menu): tunjukkan 2 pilihan gambar dan tunggu jawaban sebelum merilis. Ini pengecualian dari "push tanpa bertanya". Pengguna sudah menyebut pilihannya dengan jelas: langsung kerjakan.
 
+## Keamanan
+
+- Rahasia hanya di Secret Manager (Cloud Functions). Jangan menaruhnya di kode, `js/`, log, uji, dokumen, atau commit, dan jangan menampilkannya di chat. Tanpa build, semua isi `js/` terbaca pengunjung.
+- API berbayar hanya dipanggil dari server, dengan login, kuota, dan batas panjang masukan.
+- Koleksi Firestore baru: tutup dulu, buka seperlunya, lalu uji sebagai pengguna lain di `tests/aturan.mjs`.
+- Data dari pengguna, server, atau file cadangan selalu lewat `esc()` sebelum masuk ke HTML, termasuk `id` dan nama kelas.
+- Tidak ada data kantor atau data pribadi di repo, termasuk di data contoh dan tangkapan layar.
+- Di awal sesi, pastikan `git config core.hooksPath` berisi `.githooks` (bila kosong, isi dengan `git config core.hooksPath .githooks`). Jangan memakai `--no-verify`.
+- Sebelum tayang: `node alat/cek-rahasia.mjs`. Jangan tayang bila ada RAHASIA atau BELUM LENGKAP.
+- Fitur yang hanya bisa jalan dengan membuka rahasia di browser: berhenti dan tanya.
+
 ## Uji dan rilis
 
 - Uji semua: `node tests/uji.mjs` (berjalan bersamaan, hanya menampilkan yang gagal). Selagi mengerjakan: `--cepat` tanpa browser, atau `--hanya "Login"` untuk satu uji yang berdiri sendiri.

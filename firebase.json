@@ -4,7 +4,7 @@
   "hosting": {
     "site": "smarts-run",
     "public": ".tayang",
-    "predeploy": ["node tests/siapkan-tayang.mjs"],
+    "predeploy": ["node tests/siapkan-tayang.mjs", "node alat/cek-rahasia.mjs"],
     "headers": [
       { "source": "**", "headers": [
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'self'" },

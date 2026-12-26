@@ -87,7 +87,7 @@ const kasus = [
     await tidak(nomor(ani, 1, 'ani', 'ani@kemenkeu.go.id', { tanpaTerbit: true })); await ya(nomor(ani, 1)); await tidak(nomor(ani, 3)); await ya(nomor(budi, 2, 'budi', 'budi@kemenkeu.go.id'));
     await tidak(deleteDoc(doc(ani, 'nomorBa/2026_X/terbit/1'))); await tidak(nomor(umum, 3, 'umum', 'umum@gmail.com'));
   }],
-  ['koleksi server tertutup untuk aplikasi', async () => { for (const k of ['kodeDinas/ani', 'kodeReset/x', 'emailDinasTerpakai/x', 'kirimDinasHarian/x', 'masukanHarian/x']) { await tidak(getDoc(doc(ani, k))); await tidak(setDoc(doc(ani, k), { a: 1 })); } await tidak(setDoc(doc(ani, 'statusDinas/ani'), { email: 'x' })); }],
+  ['koleksi server tertutup untuk aplikasi', async () => { for (const k of ['kodeDinas/ani', 'kodeReset/x', 'emailDinasTerpakai/x', 'kirimDinasHarian/x', 'kirimIpHarian/x', 'masukanHarian/x', 'galat/x', 'galatHarian/x']) { await tidak(getDoc(doc(ani, k))); await tidak(setDoc(doc(ani, k), { a: 1 })); } await tidak(setDoc(doc(ani, 'statusDinas/ani'), { email: 'x' })); }],
 ];
 let gagal = 0;
 await env.clearFirestore();

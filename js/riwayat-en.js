@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.17.5': [
+    "A backup file that someone else has altered can no longer insert fake text or buttons into the Draft Survey and Master Data lists.",
+  ],
   '4.17.4': [
     "The sign-up card in the Sounding and Draft Survey calculators during the trial now uses more general wording and no longer names one agency.",
   ],

@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.17.5', tgl: '2026-12-26', poin: [
+    "File cadangan yang isinya diubah orang lain tidak bisa lagi menyisipkan tulisan atau tombol palsu ke daftar Draft Survey dan Data Master.",
+  ] },
   { v: '4.17.4', tgl: '2026-12-26', poin: [
     "Ajakan mendaftar di Kalkulator Sounding dan Draft Survey saat mode coba kini memakai kalimat yang lebih umum, tidak lagi menyebut satu instansi.",
   ] },

@@ -195,5 +195,103 @@
     "b": "Data contoh, tiga video per versi HP dan laptop, panduan bertopik, istilah, latihan, dan paket kasus lengkap"
    }
   }
+ },
+ {
+  "versi": "v5.6.6",
+  "tanggal": "2026-12-26",
+  "dinilai": "2026-12-26",
+  "rubrik": 1,
+  "ukur": {
+   "unduh": 400,
+   "buka": 2.5,
+   "bukaUlang": 0.3,
+   "pindah": 31,
+   "banyak": 69,
+   "ukuranHuruf": 29,
+   "warna": 212,
+   "berkasTerbesar": 250,
+   "fungsiPanjang": 1.2,
+   "barisPanjang": 4.7,
+   "pengaman": 66.7,
+   "audit": 0,
+   "acuan": 100,
+   "salahIsi": 96.2,
+   "bantuan": 100,
+   "lebarLaptop": 84,
+   "cakupanRumus": 99.7,
+   "offline": 100,
+   "isianPertama": 24,
+   "isianKedua": 10,
+   "ketuk": 94.7,
+   "kalimat": 96.1,
+   "kontras": 99.9,
+   "terpotong": 0,
+   "terjemah": 100,
+   "galat": 0,
+   "uji": 100,
+   "aturan": 100
+  },
+  "amati": {
+   "M1": {
+    "n": 1,
+    "b": "Kartu \"Baru pertama kali?\" di atas dengan tiga pilihan, Data Lapangan langsung terbuka, bilah hasil menulis \"Berikutnya: tinggi simplo\""
+   },
+   "M2": {
+    "n": 0.5,
+    "b": "Laporan (Sounding Baru), Panduan, dan Setelan rapi. Di Sounding untuk pengguna baru, \"Tampilkan Petunjuk\" masih biru pekat sedangkan Simpan pucat karena belum aktif, jadi yang menonjol bukan tindakan utamanya"
+   },
+   "M3": {
+    "n": 1,
+    "b": "Sounding: \"Berikutnya: tinggi simplo\", Draft Survey: \"Isi dulu: LBP\". Mengetuk bilah di Sounding menggulir dan menyorot kolom Simplo"
+   },
+   "M4": {
+    "n": 1,
+    "b": "Ketukan sesudah menu: rekap 2 (Laporan BA, Rekap), bahasa 2 (Aplikasi, English), cadangkan 2, tabel tangki 3 (Data Master, Tangki, Tabel kalibrasi), periksa pembaruan 2 (Info, Periksa Pembaruan)"
+   },
+   "M5": {
+    "n": 1,
+    "b": "Hapus di Data Master kini menyebut datanya, jumlah baris tabel yang ikut terhapus, dan bahwa laporan tersimpan tidak berubah (akibatHapus di fitur-master.js). Hapus semua data, sounding, BA, dan keluar akun juga menyebut akibatnya"
+   },
+   "M6": {
+    "n": 1,
+    "b": "Kotak \"Cari menu atau setelan\" di atas halaman Setelan, isinya termasuk Rekap Bulanan dan Cadangan Data"
+   },
+   "T1": {
+    "n": 1,
+    "b": "Tombol tambah di Laporan dan Data Master kini baris tetap di atas menu bawah, tidak lagi mengambang di atas kartu, dan hilang saat digulir ke bawah. Tidak ada pesan yang menutupi isi di lima menu"
+   },
+   "T2": {
+    "n": 0.5,
+    "b": "Jarak dan sudut kartu seragam di lima menu, tetapi tab aktif di Setelan masih berlatar biru muda sedangkan di Laporan dan Panduan putih; di 1366 px tab Laporan bergaris bawah, jadi ada tiga gaya tab"
+   },
+   "T3": {
+    "n": 1,
+    "b": "Lima menu, Istilah, dan Latihan di mode gelap terbaca dan tidak ada bagian yang tertinggal warna terang; 99,9% teks memenuhi kontras AA"
+   },
+   "T4": {
+    "n": 1,
+    "b": "Di 1366 px ada menu samping bernama dengan pintasan, isian di kiri dan hasil di kanan. Laporan berupa tabel dengan panel rincian bila ada data (uji \"Laptop: menu samping, tabel, panel rincian\" lolos)"
+   },
+   "T5": {
+    "n": 1,
+    "b": "Dengan data contoh, 3.254.871 KGM menjadi angka terbesar di bilah hasil HP dan di panel kanan laptop, dan tetap terlihat saat digulir"
+   },
+   "B1": {
+    "n": 1,
+    "b": "Dari 42 pesan di calc.js dan draft.js, tinggal 2 yang samar (\"Hasil perhitungan negatif\" dan \"Displacement bersih tidak lebih dari 0\", keduanya hanya \"Periksa lagi datanya\"). 13 pesan \"tidak boleh negatif\" kini menyebut cara memperbaikinya"
+   },
+   "B2": {
+    "n": 0.5,
+    "b": "Judul halaman Laporan sudah sama dengan nama menunya. Sisanya: mode \"Data contoh\" ditutup dengan pesan \"Latihan selesai\" (app.js:1326), padahal Latihan adalah nama tab lain di Panduan"
+   },
+   "B3": {
+    "n": 1,
+    "b": "Tombol ? pada Tinggi Cairan dan Koefisien Muai dibuka: arti, asal angka, dan kesalahan umum dalam kalimat pendek. Penjelasan LCF di Draft Survey selalu tampil walau petunjuk disembunyikan"
+   },
+   "B4": {
+    "n": 1,
+    "b": "Data contoh, tiga video per versi HP dan laptop, panduan bertopik, Istilah berkelompok, Latihan empat jenis dan paket lengkap, serta contoh laporan jadi"
+   }
+  }
  }
 ]

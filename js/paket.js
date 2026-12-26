@@ -5,6 +5,8 @@ import { esc, fmt, isNum, parseNum } from './util.js';
 import { bahasa } from './bahasa.js';
 import { isiIstilah } from './istilah.js';
 import { svgPita } from './permainan.js';
+import { ketAngkaDraft, svgAngkaDraft } from './angka-draft.js';
+import { htmlAlur, pasangAlur } from './alur-tabel.js';
 import { KET_JARAK, svgJarakSarat } from './ilustrasi-draft.js';
 import { KASUS, VERSI_PAKET, buatPaket, cariKasus } from './paket-soal.js';
 
@@ -30,7 +32,7 @@ const U = {
   benarDari: ['{0} dari {1} isian benar', '{0} of {1} answers correct', '{1} 处中答对 {0} 处'], waktu: ['Waktu pengerjaan {0}', 'Time taken {0}', '用时 {0}'], baruTerbaik: ['Nilai terbaik baru.', 'New best score.', '新的最高分。'],
   ulang: ['Kasus ini, angka baru', 'Same case, new numbers', '同一案例，新数字'], cobaUjian: ['Coba sebagai ujian', 'Try it as an exam', '以考试方式尝试'], perlu: ['Perlu dipelajari lagi', 'Study these again', '需要再学习'], sempurna: ['Semua bagian sudah benar.', 'Every part is correct.', '所有部分均正确。'],
   ikut: ['Caranya benar, tetapi memakai angka keliru dari bagian sebelumnya. Tetap dihitung benar. Seharusnya {0}.', 'The method is right but it uses a wrong figure from an earlier part. It still counts as correct. It should be {0}.', '方法正确，但使用了前面部分的错误数字，仍算正确。应为 {0}。'], anda: ['Jawaban Anda', 'Your answer', '您的答案'],
-  ketPita: ['Bagian berwarna kuning terkena cairan.', 'The yellow part was in the liquid.', '黄色部分浸过液体。'], air: ['permukaan air', 'waterline', '水面'], ketDraft: ['Angka draft haluan kiri. 3M berarti 3,00 m, lalu 2 berarti 3,20 m.', 'Bow port draft marks. 3M means 3,00 m, then 2 means 3,20 m.', '船首左舷水尺。3M 表示 3,00 m，其后的 2 表示 3,20 m。'],
+  ketPita: ['Bagian berwarna kuning terkena cairan.', 'The yellow part was in the liquid.', '黄色部分浸过液体。'], ketDraft: ['Angka draft haluan kiri.', 'Bow port draft marks.', '船首左舷水尺。'],
 };
 const t = (k, ...isi) => isi.reduce((s, x, i) => s.replace(`{${i}}`, x), U[k][b()]);
 const tx = (x) => (Array.isArray(x) ? x[b()] : x);
@@ -69,22 +71,17 @@ export function nilaiUjian(paket, isi) {
 
 const tulis = (f, x) => `${fmt(x, f.des, f.des > (f.minta ?? f.des))}${f.sat ? ` ${f.sat}` : ''}`; // desimal yang tidak diminta tidak ditulis bila nol
 const teksKunci = (f, v) => (f.jenis === 'angka' ? tulis(f, v[f.id]) : f.jenis === 'pilih' ? tx(f.pil[f.benar]) : f.langkah.map((x, i) => `${i + 1}. ${tx(x)}`).join(' '));
-const bahasan = (th, v) => `<ol class="lat-langkah pkt-bahas">${th.isi.filter((f) => !f.sembunyi).map((f) => `<li${f.jenis === 'urut' ? ' class="pkt-tanpa"' : ''}>${f.jenis === 'angka' ? `${esc(tx(f.l))}<br><span>${esc(f.cara(v)).replace(/→$/, '')}${/→$/.test(f.cara(v)) ? ' → ' : ' = '}<b>${esc(rapat(tulis(f, v[f.id])))}</b></span>`
+const bahasan = (th, v) => `<ol class="lat-langkah pkt-bahas">${th.isi.filter((f) => !f.sembunyi).map((f) => `<li${f.jenis === 'urut' ? ' class="pkt-tanpa"' : ''}>${f.jenis === 'angka' ? `${esc(tx(f.l))}<br>${f.asal?.(v) ? `<small>${esc(tx(f.asal(v)))}</small><br>` : ''}<span>${esc(f.cara(v)).replace(/→$/, '')}${/→$/.test(f.cara(v)) ? ' → ' : ' = '}<b>${esc(rapat(tulis(f, v[f.id])))}</b></span>`
   : f.jenis === 'pilih' ? `${esc(tx(f.l))}<br><b>${esc(tx(f.pil[f.benar]))}</b><br>${isiIstilah(tx(f.sebab))}` : f.langkah.map((x, i) => `${i + 1}. ${esc(tx(x))}`).join('<br>')}</li>`).join('')}</ol>`;
 const jam = (d) => `${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}`;
 
 // ------------------------------------------------------------------ gambar
-/** Angka draft di lambung dan permukaan air pada cm. Tepi bawah angka = nilainya; tinggi satu angka 10 cm. */
-function svgAngkaDraft(cm) {
-  const bawah = cm - 28 - (cm % 11); const y = (v) => 214 - (v - bawah) * 3; let angka = '';
-  for (let v = Math.ceil(bawah / 20) * 20; v <= bawah + 74; v += 20) if (v > 0) angka += `<text class="il-cat" style="font-size:42px" x="120" y="${y(v)}">${v % 100 ? (v % 100) / 10 : `${v / 100}M`}</text>`;
-  return `<figure class="il pkt-draft"><svg viewBox="0 0 340 222" role="img" aria-label="${t('ketDraft')}"><path class="il-lambung" d="M60 0H190V222H60Z"/>${angka}<path class="il-air" d="M0 ${y(cm)}H340V222H0Z"/><path class="sa-muka" d="M0 ${y(cm)}H340"/><text class="il-ket" x="200" y="${y(cm) - 7}">${t('air')}</text></svg><figcaption>${t('ketDraft')}</figcaption></figure>`;
-}
-const gambarTahap = (th, ujian) => {
+/** bantu = petunjuk sudah diminta atau jawabannya sudah diperiksa: gambar diberi garis bantu, tabel diberi penjelasan bergerak. */
+const gambarTahap = (th, ujian, bantu) => {
   if (th.pita) return `<div data-tetap>${svgPita(th.pita, Math.floor((th.pita - 14 - (th.pita % 30)) / 10) * 10)}<p class="tiny muted mn-catatan">${t('ketPita')}</p></div>`;
-  if (th.draft) return `<div data-tetap>${svgAngkaDraft(th.draft)}</div>`;
+  if (th.draft) return `<div data-tetap><figure class="il pkt-draft">${svgAngkaDraft(th.draft, bantu)}<figcaption>${t('ketDraft')} ${ketAngkaDraft(th.draft)}</figcaption></figure></div>`;
   if (th.jarak) { const [h, m, p] = th.jarak.map((n) => ({ n: ujian && n ? NaN : Math.abs(n), minus: n < 0 })); return `<figure class="il">${svgJarakSarat({ jarakH: h, jarakT: m, jarakB: p })}${KET_JARAK}</figure>`; } // Ujian: tanda plus dan minusnya dicari sendiri
-  return th.gambar ? `<div data-tetap>${th.gambar(b())}</div>` : '';
+  return th.gambar ? `<div data-tetap>${th.gambar(b())}${th.alur && bantu ? htmlAlur() : ''}</div>` : '';
 };
 const IK = { kiri: '<path d="M15 6l-6 6 6 6"/>', baru: '<path d="M20 12a8 8 0 1 1-2.500-5.800M20 4v4.500h-4.500"/>',
   sounding: '<ellipse cx="12" cy="5.500" rx="7" ry="2.500"/><path d="M5 5.500v13c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500v-13M5 13c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500"/>', draft: '<path d="M3 13h18l-2.500 6h-13zM7 13V8h7v5M9.500 8V5M3 21.500c1.500 0 1.500-1 3-1s1.500 1 3 1 1.500-1 3-1 1.500 1 3 1 1.500-1 3-1 1.500 1 3 1"/>' };
@@ -148,6 +145,7 @@ export function bukaPaket(el, jenis, kembali) {
     if (kini.hasil) { hasil(); return; }
     const { sesi, paket, mode } = kini; const ujian = mode === 'ujian'; const n = paket.tahap.length; const th = paket.tahap[sesi.i];
     const isian = th.isi.filter((f) => !f.diam); const coba = ujian ? 0 : sesi.coba[sesi.i] || 0; const selesai = coba === 2;
+    const bantu = !ujian && !!(kini.petunjuk || coba);
     const status = (f) => (coba ? { ok: selesai ? sesi.skor[f.id] > 0 : f.id in sesi.skor, kunci: selesai || f.id in sesi.skor, jwb: selesai } : {});
     const salah = coba === 1 ? isian.filter((f) => !(f.id in sesi.skor)).length : 0;
     const terjauh = ujian ? n - 1 : sesi.coba.filter((x) => x === 2).length;
@@ -159,7 +157,7 @@ export function bukaPaket(el, jenis, kembali) {
         return `<button type="button" data-ke="${k}" class="${k === sesi.i ? 'kini' : ''} ${c}" ${k <= terjauh ? '' : 'disabled'} aria-label="${t('keBagian', k + 1)}: ${esc(tx(x.j))}"></button>`; }).join('')}</div>
       <div class="pkt-kepala"><span class="lat-jenis">${esc(tx(paket.kasus.n))}</span>${ujian ? `<span class="pkt-jam" role="timer">${jam(sesi.detik)}</span>` : ''}</div>
       <h3 class="pkt-judul">${esc(tx(th.j))}</h3>${th.cerita ? `<p class="pkt-cerita">${esc(tx(th.cerita))}</p>` : ''}</div>
-      ${gambarTahap(th, ujian)}
+      ${gambarTahap(th, ujian, bantu)}
       <form id="pkForm" autocomplete="off" data-tetap novalidate>${th.data.length || (!ujian && th.pakai?.length) ? `<dl class="lat-data">${th.data.map(([k, v]) => `<div><dt>${esc(tx(k))}</dt><dd>${esc(rapat(tx(v)))}</dd></div>`).join('')}${ujian ? '' : (th.pakai || []).map((id) => { const f = paket.tahap.flatMap((x) => x.isi).find((x) => x.id === id); return `<div class="pakai"><dt>${esc(tx(f.l))} <small>${dua ? U.dari[paket.kasus.id[0] + id[0]][b()] : t('langkahLalu')}</small></dt><dd>${esc(rapat(tulis(f, paket.v[id])))}</dd></div>`; }).join('')}</dl>` : ''}
         ${isian.map((f) => htmlIsian(f, status(f))).join('')}
         ${!ujian && !selesai && (kini.petunjuk || coba) ? `<div class="lat-petunjuk"><b>${t('petunjuk')}</b><br>${isiIstilah(tx(th.bantu))}</div>` : ''}
@@ -168,6 +166,7 @@ export function bukaPaket(el, jenis, kembali) {
         <div class="lat-tombol">${ujian ? (sesi.i ? `<button type="button" class="btn ghost" id="pkSebelum">${t('sebelum')}</button>` : '') : !selesai && !coba && !kini.petunjuk ? `<button type="button" class="btn ghost" id="pkPetunjuk">${t('petunjuk')}</button>` : ''}
           <button class="btn" type="submit">${ujian ? t(sesi.i + 1 < n ? 'berikut' : 'kumpul') : selesai ? t(sesi.i + 1 < n ? 'berikut' : 'lihat') : t('periksa')}</button></div></form>
       ${lembar()}</div>`;
+    if (th.alur && bantu) pasangAlur(el, th.alur, { jawab: selesai, buka: th.alur.jenis === 'mtc' });
     pasang({ ujian, n, isian, selesai });
   };
 

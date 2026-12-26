@@ -498,7 +498,7 @@ await uji('Setujui ketentuan dan isi profil petugas', async () => {
   await foto(pg, 'ringkas');
   await pg.locator('#btnHelp').click();
   await foto(pg, 'bantuan');
-  await lembar(pg).locator('[data-b=petunjuk]').click();
+  await lembar(pg).locator('[data-tampil=lengkap]').click();
   await pg.waitForFunction(() => !document.querySelector('main.ringkas'));
   await pg.locator('#btnPanduanTutup').click();
   await pg.locator('#btnSimpan').waitFor();

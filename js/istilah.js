@@ -1,6 +1,7 @@
 // Tampilan Panduan › Istilah: kelompok berwarna, daftar per abjad, dan pop-up bertingkat. Isinya di isi-istilah.js.
 import { cuplikan, kena, polaCari } from './sorot.js';
 import { esc } from './util.js';
+import { htmlSingkatan } from './singkatan.js';
 import { KATEGORI, ISTILAH } from './isi-istilah.js';
 import { htmlAbjad, pasangAbjad } from './abjad.js';
 import { bahasa, saatBahasa } from './bahasa.js';
@@ -160,7 +161,7 @@ export function bukaIstilah(id, alat) {
   const h = sheet({
     title: nama,
     body: `${jejak ? `<nav class="ist-jejak" data-tetap aria-label="${t('jejak')}">${jejak}<b><i>L${tumpukan.length + 1}</i>${esc(nama)}</b></nav>` : ''}
-      ${GAMBAR[id]?.() || ''}<div class="ist-isi k-${kat}" data-tetap><div class="ist-kepala">${ikonKat(kat)}<div><span class="ist-label">${esc(namaKat(kat))}</span><p class="ist-singkat">${esc(singkat)}</p></div></div><p>${isiIstilah(arti)}</p>
+      ${GAMBAR[id]?.() || ''}<div class="ist-isi k-${kat}" data-tetap><div class="ist-kepala">${ikonKat(kat)}<div><span class="ist-label">${esc(namaKat(kat))}</span><p class="ist-singkat">${esc(singkat)}</p></div></div>${htmlSingkatan(`${ISTILAH[id][1]} ${ISTILAH[id][2]} ${ISTILAH[id][3].replace(/\{[^}]+\}/g, ' ')}`, singkat)}<p>${isiIstilah(arti)}</p>
         <div class="ist-guna"><b>${t('lapangan')}</b><p>${isiIstilah(guna)}</p></div>
         ${lain.length ? `<span class="ist-label">${t('terkait')}</span><div class="ist-chip">${lain.map((k) => `<button type="button" data-ist="${k}">${esc(ist(k)[1])}</button>`).join('')}</div>` : ''}</div>`,
     foot: berlapis ? '<button class="btn ghost" data-close>Kembali</button><button class="btn" data-tutup-semua>Tutup semua</button>' : '<button class="btn" data-close>Tutup</button>',

@@ -18,11 +18,10 @@ const PUTAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.200v1
 
 const PERBESAR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 /**
- * Android: layar penuh buatan sendiri. Layar penuh bawaan Chrome selalu menampilkan pesan "To exit full screen…" yang tidak bisa diatur situs.
+ * Android: layar penuh buatan sendiri. Tombolnya di pojok kanan atas video; ikon bawaannya disembunyikan di panduan.css. Layar penuh bawaan Chrome selalu menampilkan pesan "To exit full screen…" yang tidak bisa diatur situs.
  * iPhone dan laptop tetap memakai tombol bawaannya, begitu juga browser lama tanpa popover.
  */
 const layarSendiri = () => document.documentElement.classList.contains('android') && 'showPopover' in HTMLElement.prototype;
-const TOMBOL_PENUH = `${PERBESAR}<span>Layar penuh</span>`;
 
 /** Versi yang ditampilkan: mengikuti perangkatnya sampai pengguna memilih sendiri. */
 let pilihan = null;
@@ -53,7 +52,7 @@ export function bukaVideo(id) {
   const sendiri = layarSendiri();
   sheet({
     title: v.judul,
-    body: `<div class="pd-layar"><video class="pd-putar" controls${sendiri ? ' controlslist="nofullscreen"' : ''} playsinline preload="metadata" poster="img/video-${v.id}.jpg" src="video/${v.id}.mp4" width="1280" height="720"></video>${sendiri ? `<button type="button" class="pd-penuh">${TOMBOL_PENUH}</button>` : ''}</div>
+    body: `<div class="pd-layar"><video class="pd-putar" controls${sendiri ? ' controlslist="nofullscreen"' : ''} playsinline preload="metadata" poster="img/video-${v.id}.jpg" src="video/${v.id}.mp4" width="1280" height="720"></video>${sendiri ? `<button type="button" class="pd-penuh" aria-label="Layar penuh" title="Layar penuh">${PERBESAR}</button>` : ''}</div>
       <div class="alert err" role="alert" hidden>Video belum bisa diputar. Periksa internet, lalu buka lagi.</div>
       <p class="small muted">${laptop() ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas. Tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik.' : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>
       ${v.yt ? `<p><a class="btn secondary block" href="${esc(v.yt)}" target="_blank" rel="noopener noreferrer">Tonton di YouTube</a></p>` : ''}
@@ -66,8 +65,8 @@ export function bukaVideo(id) {
       const aturPenuh = (ya) => {
         if (ya) { wadah.popover = 'manual'; wadah.showPopover(); } else wadah.removeAttribute('popover');
         wadah.classList.toggle('penuh', ya);
-        bPenuh.innerHTML = ya ? I.x : TOMBOL_PENUH;
-        if (ya) bPenuh.setAttribute('aria-label', 'Keluar dari layar penuh'); else bPenuh.removeAttribute('aria-label');
+        bPenuh.innerHTML = ya ? I.x : PERBESAR;
+        for (const a of ['aria-label', 'title']) bPenuh.setAttribute(a, ya ? 'Keluar dari layar penuh' : 'Layar penuh');
         sinkronKembali(); // tombol Kembali HP keluar dari layar penuh dulu, baru menutup lembarnya
       };
       bPenuh?.addEventListener('click', () => aturPenuh(!wadah.classList.contains('penuh')));

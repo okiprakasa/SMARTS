@@ -303,15 +303,16 @@
 .pd-putar { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: #012a5c; margin-bottom: 12px; }
 /* layar penuh buatan sendiri (Android). HP tegak: videonya diputar 90° agar tetap selebar layar */
 .pd-layar { position: relative; }
-.pd-penuh { width: 100%; min-height: 44px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--primary-soft); color: var(--primary); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-.pd-penuh svg { width: 18px; height: 18px; }
+.pd-penuh { position: absolute; z-index: 1; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(1, 16, 42, .78); color: #fff; cursor: pointer; }
+.pd-penuh svg { width: 22px; height: 22px; }
+.pd-putar[controlslist~="nofullscreen"]::-webkit-media-controls-fullscreen-button { display: none; } /* ikon bawaan yang mati, agar tidak membingungkan */
 .pd-layar.penuh { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; overflow: hidden; container-type: size; }
 .pd-layar.penuh .pd-putar { position: absolute; top: 50%; left: 50%; width: 100cqw; height: 100cqh; max-width: none; aspect-ratio: auto; margin: 0; border-radius: 0; background: #000; object-fit: contain; transform: translate(-50%, -50%); }
-.pd-layar.penuh .pd-penuh { position: absolute; min-height: 0; margin: 0; background: rgba(1, 16, 42, .78); color: #fff; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); width: 48px; height: 48px; padding: 0; border-radius: 50%; }
+.pd-layar.penuh .pd-penuh { top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); width: 48px; height: 48px; }
 .pd-layar.penuh .pd-penuh svg { width: 24px; height: 24px; }
 @container (orientation: portrait) {
   .pd-layar.penuh .pd-putar { width: 100cqh; height: 100cqw; transform: translate(-50%, -50%) rotate(90deg); }
-  .pd-layar.penuh .pd-penuh { position: absolute; min-height: 0; margin: 0; background: rgba(1, 16, 42, .78); color: #fff; top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .pd-layar.penuh .pd-penuh { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 }
 .pd-layar ~ .alert[hidden] { display: none; }
 .pd-bab { list-style: none; margin: 10px 0 0; padding: 0; }
@@ -419,4 +420,51 @@
 .pa-turun { animation: paTurun 4s ease-in-out infinite; }
 .pa-apung { animation: paApung 3.600s ease-in-out infinite; }
 @keyframes paTurun { 0%, 100% { transform: none; } 50% { transform: translateY(-9px); } }
-@keyframes paApung { 0%, 100% { transform: none; } 50% { transform: translateY(2.500px) rotate(.6deg); } }
+@keyframes paApung { 0%, 100% { transform: none; } 50% { transform: translateY(2.5px) rotate(.6deg); } }
+
+/* Gambar angka draft di Latihan: nilai tanda meter, dan kaca pembesar per 1 cm (angka-draft.js) */
+.ad-meter { fill: none; stroke: #ffb52e; stroke-width: 2; stroke-dasharray: 5 4; }
+.il svg .ad-nilai { fill: var(--text); font: 800 15px/1 Arial, sans-serif; text-anchor: end; }
+.ad-corong { fill: var(--primary); opacity: .13; }
+.ad-kecil { fill: none; stroke: #fff; stroke-width: 1; }
+.ad-kaca { fill: var(--card); stroke: var(--primary); stroke-width: 1.5; }
+.ad-garis { animation: ad-muncul .3s both; }
+.ad-garis path { stroke: var(--text); stroke-width: 1; }
+.il svg .ad-garis text { fill: var(--muted); font: 600 12.5px/1 Arial, sans-serif; text-anchor: end; }
+.ad-garis.besar path { stroke-width: 2; }
+.il svg .ad-garis.besar text { fill: var(--text); font-weight: 800; }
+.il svg .ad-ket { fill: var(--muted); font: 500 11.5px/1 Arial, sans-serif; text-anchor: middle; }
+@keyframes ad-muncul { from { opacity: 0; transform: translateX(-10px); } }
+.mn-meter { fill: none; stroke: #e08a00; stroke-width: 2; stroke-dasharray: 5 4; }
+.mn-draft text.mn-nilai { fill: #12284a; }
+.lat-bahas .pkt-draft { margin: 10px 0 0; }
+
+/* Penjelasan bergerak di tabel hidrostatik (alur-tabel.js) */
+.pkt .il .tabel-geser { position: relative; }
+.at { margin: 8px 0 14px; }
+.at-buka { width: 100%; }
+.at-buka[hidden], .at-air span[hidden] { display: none; }
+.at-panel { margin-top: 8px; padding: 12px; border-radius: 12px; background: var(--primary-soft); }
+.at-panel[hidden] { display: none; }
+.at-isi { min-height: 96px; font-size: 15px; line-height: 1.5; }
+.at-isi p { margin: 0 0 8px; }
+.at-tombol { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.at-tutup { display: block; min-height: 40px; margin: 0 auto -6px; padding: 6px 12px; border: 0; background: none; color: var(--primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.at-tombol span { font-size: 13px; color: var(--muted); }
+.at-air { position: absolute; z-index: 1; left: 0; top: 0; height: 0; border-top: 2.5px solid var(--danger); transition: transform .8s cubic-bezier(.4, 0, .2, 1); pointer-events: none; }
+.at-air span { position: absolute; left: 21%; top: -11px; padding: 2px 7px; border-radius: 9px; background: var(--danger); color: var(--card); font-size: 12px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.il-tabel .at-apit td { background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+.il-tabel .at-apit td:first-child { font-weight: 800; }
+.il-tabel .at-apit td.at-sel { background: color-mix(in srgb, var(--accent) 46%, var(--card)); font-weight: 800; }
+.at-mistar { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; margin: 10px 0; font-variant-numeric: tabular-nums; }
+.at-mistar small, .at-mistar p, .at-garis { grid-column: 1 / -1; }
+.at-mistar small { font-weight: 700; color: var(--muted); }
+.at-mistar span:nth-of-type(2) { text-align: right; }
+.at-mistar p { margin: 2px 0 0; }
+.at-garis { position: relative; height: 8px; margin: 5px 0; border-radius: 4px; background: var(--line); }
+.at-garis::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--f) * 100%); border-radius: 4px; background: var(--accent); animation: at-isi .9s ease-out; }
+.at-garis i { position: absolute; top: 50%; left: calc(var(--f) * 100%); width: 16px; height: 16px; margin: -8px; border: 3px solid var(--card); border-radius: 50%; background: var(--danger); animation: at-titik .9s ease-out; }
+@keyframes at-isi { from { width: 0; } }
+@keyframes at-titik { from { left: 0; } }
+.pkt-bahas small { color: var(--muted); font-size: 14px; }
+@media (prefers-reduced-motion: reduce) { .ad-garis, .at-garis::before, .at-garis i { animation: none; } .at-air { transition: none; } }

@@ -1054,6 +1054,11 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 .ist-jejak { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; margin: 0 0 10px; font-size: 14px; color: var(--muted); }
 .ist-jejak button { border: 0; background: none; padding: 4px 0; font: inherit; color: var(--primary); cursor: pointer; }
 .ist-isi p { margin: 0 0 12px; line-height: 1.55; }
+/* kepanjangan singkatan: singkatan.js */
+.singkatan { margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; background: var(--primary-soft); font-size: 15px; line-height: 1.4; }
+.singkatan > div { display: flex; gap: 10px; padding: 3px 0; }
+.singkatan dt { flex: none; min-width: 44px; font-weight: 800; color: var(--primary); }
+.singkatan dd { margin: 0; }
 .ist-isi .ist-singkat { margin-bottom: 8px; color: var(--muted); font-size: 15px; }
 .ist-gambar { display: block; width: 100%; max-height: 210px; margin-bottom: 14px; border-radius: 12px; background: var(--input); }
 .ist-gambar text { fill: var(--text); font-size: 14px; font-weight: 600; text-anchor: middle; }
@@ -1680,8 +1685,12 @@ details:is(.help, .rb-lipat, .tb-tempel, .catatan)[open] > summary::after { marg
 
 /* Kalkulator ringkas: jalan menuju petunjuk lengkap */
 .tutup-lengkap { margin: 0; }
+/* Tampilan polos: hanya isian, hasil, dan peringatan. Judul kotak bantuan tetap ada dan bisa dibuka satu per satu. */
+main:not(.polos) .saat-polos, main.polos .ajak-lengkap { display: none; }
+main.polos .kalk :is(.k3, .langkah > .ds-kondisi > figure.il) { display: none; }
+.pilih-tampilan { margin-bottom: 14px; }
 :root.min-1024 .tutup-lengkap { display: none; }
-:is(.ajak-lengkap, .tutup-lengkap) button { min-height: 40px; padding: 6px 2px; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+:is(.ajak-lengkap, .tutup-lengkap, .saat-polos) button { min-height: 40px; padding: 6px 2px; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 main:has(.pd-ajak) .ajak-lengkap { display: none; }
 
 /* Contoh laporan (data fiktif) */

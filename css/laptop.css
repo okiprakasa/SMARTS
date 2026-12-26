@@ -63,11 +63,43 @@
   & .fab .btn { position: fixed; z-index: 32; top: 14px; right: 28px; width: auto; min-height: 44px; margin: 0; padding: 0 16px; gap: 8px; border-radius: 12px; box-shadow: none; animation: none; pointer-events: auto; }
 }
 
+/* menu samping: tombol kecilkan, dan bentuk kecilnya (ikon saja) */
+:root.min-1024.menu-kecil { --nav-l: 72px; }
+:root.min-1024:has(#tabbar:not(.hidden)) {
+  & #app, & .tabbar { transition: padding-left .18s ease, width .18s ease; }
+  & .tabbar button[data-tab] { gap: 9px; padding-right: 8px; }
+  & .nav-teks { gap: 6px; white-space: nowrap; }
+  & .tabbar #navLipat { position: absolute; top: 18px; right: 10px; flex: none; display: grid; place-items: center; width: 36px; max-width: none; height: 36px; padding: 0; border-radius: 10px; color: var(--muted); }
+  & .tabbar #navLipat:hover { background: var(--bg); color: var(--text); }
+}
+:root.min-1024.menu-kecil:has(#tabbar:not(.hidden)) {
+  & .brand .brand-icon { left: 18px; }
+  & .brand .wordmark { display: none; }
+  & .tabbar { padding-top: 112px; }
+  & .tabbar #navLipat { top: 62px; right: 18px; }
+  & #navLipat svg path { d: path("M9.5 4.5v15M14 9.5l2.5 2.5-2.5 2.5"); }
+  & .tabbar button[data-tab] { position: relative; justify-content: center; padding: 0; }
+  /* nama menu muncul di samping ikon saat disorot atau dipilih dengan keyboard */
+  & .nav-teks { position: absolute; left: calc(100% + 14px); top: 50%; flex: none; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); box-shadow: var(--shadow); transform: translateY(-50%); opacity: 0; visibility: hidden; pointer-events: none; }
+  & .tabbar button:is(:hover, :focus-visible) .nav-teks { opacity: 1; visibility: visible; }
+  & .topbar-kanan { left: 0; width: var(--nav-l); flex-direction: column; justify-content: center; gap: 4px; }
+  & .topbar-kanan #topbar-actions { margin: 0; }
+  & .net-st { padding: 0; width: 40px; height: 40px; justify-content: center; font-size: 0; gap: 0; }
+  & .net-st .ic { width: 20px; height: 20px; }
+  & #navProfil { justify-content: center; padding: 8px 0 0; }
+  & #navProfil span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { :root.min-1024 :is(#app, .tabbar) { transition: none !important; } }
+
+/* tampilan polos di laptop: jalan kembali tetap terlihat, di bawah judul */
+:root.min-1024 main.polos .kalk-alat .saat-polos { position: absolute; right: 0; top: 41px; margin: 0; white-space: nowrap; font-size: 12px; line-height: 16px; }
+:root.min-1024 main.polos .kalk-alat .saat-polos button { min-height: 0; padding: 0 2px; }
+
 /* ---------------------------------------------------------------- Hitung */
 :root.min-1024:has(#tabbar:not(.hidden)) {
   & .kalk-alat { position: fixed; z-index: 32; top: 14px; right: 28px; display: flex; gap: 8px; }
   & .kalk-alat .atur-ringkas { margin: 0; }
-  & .kalk-alat .atur-ringkas > p, & :is(#btnLipat, #dsLipat) { display: none; } /* semua isian sudah terlihat */
+  & .kalk-alat .atur-ringkas > p:not(.saat-polos), & :is(#btnLipat, #dsLipat) { display: none; } /* semua isian sudah terlihat */
   & .kalk-alat .alat-kecil { display: flex; gap: 8px; border: 0; border-radius: 0; background: none; overflow: visible; }
   & .kalk-alat .alat-kecil button { flex-direction: row; gap: 7px; min-height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); font-size: 14px; }
   & .kalk-alat .ic { width: 18px; height: 18px; }

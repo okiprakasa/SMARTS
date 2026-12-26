@@ -10,7 +10,7 @@ import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, balikLcf, hasil
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
 import { KET_JARAK, aturLcf, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgJarakSarat, svgKapal3d, svgLcf } from './ilustrasi-draft.js';
 import {
-  $, $$, I, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturRingkas, bilahMode, bukaBantu, bukaButuhBantuan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, ingatBantu, kantorProfil, laptop, main, muatDraft, opt, profil,
+  $, $$, I, kelasTampilan, tampilkanGambar, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturTampilan, bilahMode, bukaBantu, bukaButuhBantuan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, ingatBantu, kantorProfil, laptop, main, muatDraft, opt, profil,
   renderInstallBanner, renderPengingat, saveSettings, segZona, sekali, setTopbar, sheet, tempatHasil, toast, tzDefault, umum,
 } from './app.js';
 
@@ -142,7 +142,7 @@ export function renderDraft() {
       <figure class="il"><div id="dsGambarJarak"></div>${KET_JARAK}</figure>
       <div class="grid ds-tiga">${JARAK.map(kolomJarak).join('')}</div><p class="small ds-ket-jarak" id="dsKetJarak"><span class="petunjuk">${TANPA_JARAK}</span><span class="saat-ringkas">${JARAK_KOSONG}</span></p>
       <details class="help" id="dsJarak" data-bantu ${bukaBantu('dsJarak') ? 'open' : ''}><summary>Di mana FP, AP, dan jaraknya dicari?</summary>${htmlCariJarak()}</details>
-      <details class="help petunjuk"><summary>Arti istilahnya</summary><ul class="small ds-arti"><li><b>Haluan</b>: bagian depan kapal. <b>Buritan</b>: bagian belakang kapal.</li><li><b>Draft</b>: dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air.</li><li><b>Quarter mean</b>: draft rata-rata kapal. Draft tengah dihitung enam kali karena badan kapal bisa sedikit melengkung.</li><li><b>Trim</b>: selisih draft buritan dan haluan.</li><li><b>Displacement</b>: berat kapal beserta seluruh isinya.</li><li><b>LBP</b>: panjang kapal antara titik ukur depan (FP) dan belakang (AP).</li><li><b>TPC</b>: berat muatan yang membuat kapal turun 1 cm.</li><li><b>LCF</b>: titik tumpu kapal saat haluan atau buritannya naik turun, diukur dari tengah kapal.</li><li><b>MTC</b>: gaya putar yang mengubah trim 1 cm.</li><li><b>Lightship</b>: berat kapal kosong. <b>Konstanta</b>: berat lain yang tidak tercatat, seperti perlengkapan dan endapan.</li></ul></details>`)}
+      <details class="help petunjuk"><summary>Arti istilahnya</summary><ul class="small ds-arti"><li><b>Haluan</b>: bagian depan kapal. <b>Buritan</b>: bagian belakang kapal.</li><li><b>Draft</b>: dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air.</li><li><b>Quarter mean</b>: draft rata-rata kapal. Draft tengah dihitung enam kali karena badan kapal bisa sedikit melengkung.</li><li><b>Trim</b>: selisih draft buritan dan haluan.</li><li><b>Displacement</b>: berat kapal beserta seluruh isinya.</li><li><b>LBP</b> (Length Between Perpendiculars): panjang kapal antara titik ukur depan (FP) dan belakang (AP).</li><li><b>TPC</b> (Tonnes Per Centimetre): berat muatan yang membuat kapal turun 1 cm.</li><li><b>LCF</b> (Longitudinal Centre of Flotation): titik tumpu kapal saat haluan atau buritannya naik turun, diukur dari tengah kapal.</li><li><b>MTC</b> (Moment to Change Trim 1 cm): gaya putar yang mengubah trim 1 cm.</li><li><b>Lightship</b>: berat kapal kosong. <b>Konstanta</b>: berat lain yang tidak tercatat, seperti perlengkapan dan endapan.</li></ul></details>`)}
     ${langkah(2, I.tinggi, 'k-sounding', 'Bacaan Draft', `<p class="ds-arti-sarat petunjuk"><b>Draft</b> adalah dalamnya badan kapal yang terbenam. Baca angka di lambung tepat di permukaan air, di enam tempat: depan, tengah, dan belakang, masing-masing sisi kiri dan kanan.</p>
       <details class="help" id="dsSarat" data-bantu ${bukaBantu('dsSarat') ? 'open' : ''}><summary>Cara membaca angka draft</summary>${htmlBacaSarat()}<p class="small muted">Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p></details>
       <div class="k3"><div id="dsKapal3d"></div><p class="k3-ket" id="dsKet"></p></div>
@@ -168,7 +168,7 @@ export function renderDraft() {
     ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}
     </div></div>`;
   main().classList.add('with-result');
-  main().classList.toggle('ringkas', !!S.settings.kalkRingkas && !laptop());
+  kelasTampilan();
   $$('.resultbar').forEach((e) => e.remove());
   const bar = document.createElement('div');
   bar.className = 'resultbar';
@@ -257,8 +257,9 @@ function pasang(lama) {
     titip(); tandai(); tulis(true); toast('Berat disalin. Ubah yang sudah berbeda.', 'ok');
   });
   $('#dsLama')?.addEventListener('click', () => fitur('lapdraft').then((x) => x.bukaTersimpan()));
-  $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturRingkas(false); });
-  $$('[data-sembunyi]', main()).forEach((b) => { b.onclick = () => aturRingkas(true); });
+  $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturTampilan('lengkap'); });
+  $$('[data-sembunyi]', main()).forEach((b) => { b.onclick = () => aturTampilan('ringkas'); });
+  $$('[data-gambar]', main()).forEach((b) => { b.onclick = tampilkanGambar; });
   $('#btnSimpan').onclick = simpan;
 }
 /** Ke isian yang masih kosong, atau ke langkah yang angkanya tidak mungkin. */

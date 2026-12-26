@@ -13,6 +13,7 @@ import { buatIdentitas, perbaikanProfil } from './identitas.js';
 import * as biometrik from './biometrik.js';
 import { BAHASA, bahasa, setBahasa, siapkanBahasa, tr } from './bahasa.js';
 import * as sync from './sync.js';
+import { htmlSingkatan } from './singkatan.js';
 import { CONTOH, BANTUAN, koreksiDensity, tampakRibuan } from './bantuan.js';
 import { PANJANG_PIN, buatPin, cekPinBaru, periksaPin, lupakanSalah } from './pin.js';
 import { cekPassword, syaratSandi } from './sandi.js';
@@ -482,12 +483,21 @@ addEventListener('resize', () => { // jendela dilebarkan/disempitkan: isian yang
   laptopTadi = laptop();
   if (KALKULATOR.includes(S.tab) && $('.kalk')) {
     tempatHasil();
-    main().classList.toggle('ringkas', !!S.settings.kalkRingkas && !laptop());
+    kelasTampilan();
     aturBukaIkut();
   }
   if (S.tab === 'data' && !S.view && $('#list')) renderList();
   aturPil();
 });
+/** Menu samping laptop: lebar, atau kecil (ikon saja). Diingat per perangkat. */
+const menuKecil = () => localStorage.getItem('menuKecil') === '1';
+function aturMenu(kecil = menuKecil()) {
+  document.documentElement.classList.toggle('menu-kecil', kecil);
+  const b = $('#navLipat'); const nama = tr(kecil ? 'Lebarkan menu' : 'Kecilkan menu');
+  b.setAttribute('aria-expanded', !kecil); b.setAttribute('aria-label', nama); b.title = `${nama} (${MAC ? '⌥' : 'Alt+'}0)`;
+}
+function lipatMenu() { const kecil = !menuKecil(); try { localStorage.setItem('menuKecil', kecil ? '1' : '0'); } catch { /* penuh */ } aturMenu(kecil); aturPil(); }
+$('#navLipat').onclick = lipatMenu;
 /** Nama pemilik akun di bawah menu samping, dan pintasan tiap menu. */
 function tulisNav() {
   const p = profil();
@@ -495,14 +505,17 @@ function tulisNav() {
   $('#navProfil').innerHTML = p?.nama ? `<i data-tetap>${esc(inisial)}</i><span data-tetap><b>${esc(p.nama)}</b><small>${esc(p.jabatan || '')}</small></span>` : '';
   $('#navProfil').hidden = !p?.nama;
   urutTab().forEach((t, i) => { $(`#tabbar [data-tab=${t}] .nav-teks`).dataset.pintas = `${MAC ? '⌥' : 'Alt '}${i + 1}`; });
+  aturMenu();
 }
 $('#navProfil').onclick = () => go('setelan');
-// Pintasan keyboard: Alt+1–5 pindah menu, Ctrl/Cmd+S menyimpan sounding, "/" ke kotak cari
+// Pintasan keyboard: Alt+1–5 pindah menu, Alt+0 mengecilkan menu samping, Ctrl/Cmd+S menyimpan sounding, "/" ke kotak cari
 document.addEventListener('keydown', (e) => {
   if (!laptop() || terkunci() || $('#tabbar').classList.contains('hidden') || lembarTerbuka().length) return;
   if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && /^Digit[1-5]$/.test(e.code)) {
     const t = urutTab()[+e.code.slice(5) - 1];
     if (t) { e.preventDefault(); if (t !== S.tab || S.view) go(t); }
+  } else if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'Digit0') {
+    e.preventDefault(); if (!e.repeat) lipatMenu();
   } else if ((MAC ? e.metaKey : e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's' && $('#btnSimpan')) {
     e.preventDefault(); // tanpa ini browser menyimpan halamannya
     if (!e.repeat && $('#btnSimpan').offsetParent && !$('#btnSimpan').disabled) $('#btnSimpan').click();
@@ -530,7 +543,7 @@ export function go(tab, { keepView = false, arah } = {}) {
   $('#tabbar').classList.toggle('umum', umum());
   $('#tabbar').style.setProperty('--tab', urutTab().indexOf(tab));
   tulisNav();
-  main().classList.remove('with-result', 'ringkas');
+  main().classList.remove('with-result', 'ringkas', 'polos');
   $$('.fab, .resultbar').forEach((e) => e.remove());
   const giliran = ++S.giliranGo;
   const lanjut = () => {
@@ -794,6 +807,7 @@ export const htmlAlat = (tombol) => `<div class="kalk-alat"><div class="atur-rin
       <p class="petunjuk">Di semua kotak angka, <b>koma</b> untuk desimal dan <b>titik</b> untuk ribuan. Contoh: <b>12.345,67</b></p>
       <p class="saat-ringkas ajak-lengkap"><span>Bingung mengisinya?</span> <button type="button" data-petunjuk>Tampilkan petunjuk</button></p>
       <p class="petunjuk tutup-lengkap"><button type="button" data-sembunyi>Sembunyikan petunjuk</button></p>
+      <p class="saat-polos"><span>Tampilan polos: hanya isian.</span> <button type="button" data-gambar>Tampilkan gambar</button></p>
     </div></div>`;
 export const KUNCI_DRAF_SURVEI = 'drafSurvei';
 export function newCalc(keep = {}) {
@@ -935,7 +949,7 @@ export function renderHitung() {
 
     <div class="card k-barang langkah" data-l="3">
       <div class="card-title lk-kepala"><h2><i class="ik">${I.tinggi}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="true"><small>Langkah 3 dari 4</small><span>Data Tabel Kalibrasi</span><em class="lk-ringkas" id="lkRingkas3" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
-      <details class="viz-lipat" id="vizLipat" ${localStorage.getItem('vizBuka') === '0' ? '' : 'open'}><summary>${I.tinggi}<span>Baris mana yang dibaca di tabel?</span><b class="num" id="vizRingkas" data-tetap></b></summary>
+      <details class="viz-lipat" id="vizLipat" ${vizTerbuka() ? 'open' : ''}><summary>${I.tinggi}<span>Baris mana yang dibaca di tabel?</span><b class="num" id="vizRingkas" data-tetap></b></summary>
       <div class="viz" id="viz"><div id="vizTabel"></div><div><b class="viz-anda">Untuk isian Anda</b><div class="viz-side" id="vizSide"></div></div></div>
       <p class="viz-cap petunjuk">${kapal ? catatanVizKapal : ullage ? catatanVizUllage : catatanViz}</p></details>
       <div class="metode-blok">
@@ -1007,7 +1021,7 @@ export function renderHitung() {
     </div></div>`;
 
   main().classList.add('with-result');
-  main().classList.toggle('ringkas', !!S.settings.kalkRingkas && !laptop());
+  kelasTampilan();
   $$('.resultbar').forEach((e) => e.remove());
   const bar = document.createElement('div');
   bar.className = 'resultbar';
@@ -1058,7 +1072,7 @@ export function renderHitung() {
     h.addEventListener('click', ketukKepala);
     h.addEventListener('keydown', (e) => { if (e.target.matches('.judul-langkah') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ketukKepala(e); } });
   });
-  $('#vizLipat').addEventListener('toggle', (e) => localStorage.setItem('vizBuka', e.target.open ? '1' : '0'));
+  $('#vizLipat').addEventListener('toggle', (e) => { if (S.settings.kalkPolos) S.bukaManual.viz = e.target.open; else localStorage.setItem('vizBuka', e.target.open ? '1' : '0'); });
   // semua langkah terbuka (petugas biasa menggulir ke atas untuk mengecek isian tadi);
   // langkah yang diciutkan sendiri tetap ciut selama masih sounding yang sama
   if (S.langkahJejak !== S.editId || !S.langkahTutup) S.langkahTutup = new Set();
@@ -1164,8 +1178,9 @@ export function renderHitung() {
       aturBulat(buka);
     });
   };
-  $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturRingkas(false); });
-  $$('[data-sembunyi]', main()).forEach((b) => { b.onclick = () => aturRingkas(true); });
+  $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturTampilan('lengkap'); });
+  $$('[data-sembunyi]', main()).forEach((b) => { b.onclick = () => aturTampilan('ringkas'); });
+  $$('[data-gambar]', main()).forEach((b) => { b.onclick = tampilkanGambar; });
   $('#btnReset').onclick = async () => {
     if (S.calc.contoh) { selesaiContoh(); return; }
     if (await confirmBox('Kosongkan semua isian kalkulator?', { ok: 'Kosongkan', title: 'Kosongkan Kalkulator', ikon: I.reset })) {
@@ -1214,17 +1229,31 @@ export function htmlContohBulat(o) {
     ${PENGANTAR_BULAT}${htmlRincianBulat(inp, kini, o)}`;
 }
 
-export function aturRingkas(ya) {
-  S.settings.kalkRingkas = ya;
+/** Tampilan Kalkulator: lengkap, ringkas (tanpa petunjuk, HP saja), atau polos (tanpa petunjuk dan gambar, HP dan laptop). */
+export const tampilanKalk = () => (S.settings.kalkPolos ? 'polos' : S.settings.kalkRingkas && !laptop() ? 'ringkas' : 'lengkap');
+export const PILIHAN_TAMPILAN = () => [['lengkap', 'Lengkap'], !laptop() && ['ringkas', 'Ringkas'], ['polos', 'Polos']].filter(Boolean);
+export const KET_TAMPILAN = () => (laptop() ? 'Lengkap: dengan gambar dan petunjuk. Polos: hanya isian dan hasil.' : 'Lengkap: dengan gambar dan petunjuk. Ringkas: tanpa petunjuk. Polos: hanya isian dan hasil.');
+export function kelasTampilan() {
+  const t = tampilanKalk();
+  main().classList.toggle('ringkas', t !== 'lengkap'); // polos = ringkas tanpa gambar
+  main().classList.toggle('polos', t === 'polos');
+}
+export function aturTampilan(t) {
+  S.settings.kalkPolos = t === 'polos';
+  if (t !== 'polos' && !laptop()) S.settings.kalkRingkas = t === 'ringkas';
   S.bukaManual = {}; // sakelar diubah: kotak yang ikut ringkas kembali mengikuti sakelar
-  transisi(() => { main().classList.toggle('ringkas', ya); aturBukaIkut(); });
-  saveSettings({ kalkRingkas: ya });
+  if (KALKULATOR.includes(S.tab) && !S.view) transisi(() => { kelasTampilan(); aturBukaIkut(); });
+  return saveSettings({ kalkPolos: S.settings.kalkPolos, kalkRingkas: S.settings.kalkRingkas });
 }
 
+/** Keluar dari tampilan polos, kembali ke pilihan sebelumnya. */
+export const tampilkanGambar = () => aturTampilan(S.settings.kalkRingkas && !laptop() ? 'ringkas' : 'lengkap');
 /** Kotak yang ikut Tampilan ringkas: terbuka bila ringkas mati, kecuali dibuka/ditutup sendiri (S.bukaManual). */
 const bukaIkut = (k) => S.bukaManual?.[k] ?? petunjukTampil();
 /** Kotak bantuan di Draft Survey (details[data-bantu]): tertutup saat petunjuk disembunyikan; selain itu terbuka sampai ditutup sendiri, dan pilihannya diingat perangkat. */
-const petunjukTampil = () => laptop() || !S.settings.kalkRingkas;
+const petunjukTampil = () => tampilanKalk() === 'lengkap';
+/** "Baris mana yang dibaca di tabel?": di tampilan polos tertutup sampai dibuka sendiri; barisnya tetap tertulis di judulnya. */
+const vizTerbuka = () => (S.settings.kalkPolos ? !!S.bukaManual?.viz : localStorage.getItem('vizBuka') !== '0');
 export const bukaBantu = (id) => (petunjukTampil() ? !localStorage.getItem(`${id}Tutup`) : !!S.bukaManual?.[id]);
 export function ingatBantu(id, buka) {
   if (!petunjukTampil()) S.bukaManual[id] = buka;
@@ -1232,6 +1261,7 @@ export function ingatBantu(id, buka) {
 }
 function aturBukaIkut() {
   $$('details[data-bantu]', main()).forEach((b) => { b.open = bukaBantu(b.id); });
+  const v = $('#vizLipat'); if (v && v.open !== vizTerbuka()) v.open = vizTerbuka();
   const d = bukaIkut('detail');
   $('#detailWrap')?.classList.toggle('hidden', !d);
   const b = $('#btnDetail');
@@ -1330,7 +1360,7 @@ export function bukaBantuan(k) {
   const b = BANTUAN[k];
   sheet({
     title: b.j,
-    body: `<div class="bantu-isi"><p>${b.apa}</p><h4>${b.h || 'Dari mana angkanya?'}</h4><p>${b.cari}</p>
+    body: `${htmlSingkatan([b.j, b.apa, b.cari, b.awas].join(' '))}<div class="bantu-isi"><p>${b.apa}</p><h4>${b.h || 'Dari mana angkanya?'}</h4><p>${b.cari}</p>
       ${b.awas ? `<div class="alert warn">${I.warn}<span>${b.awas}</span></div>` : ''}</div>
       ${htmlTerkait(k) && `<h4 class="terkait-judul">Istilah terkait</h4>${htmlTerkait(k)}`}`,
     foot: '<button class="btn" data-close>Mengerti</button>',
@@ -2839,7 +2869,7 @@ export function renderInstallBanner() {
 export function sembunyikanNavigasi() {
   $('#tabbar').classList.add('hidden');
   $$('.fab, .resultbar').forEach((e) => e.remove());
-  main().classList.remove('with-result', 'ringkas');
+  main().classList.remove('with-result', 'ringkas', 'polos');
 }
 
 export function renderMemuat(teks) {
@@ -3292,7 +3322,7 @@ export async function hapusDataLokal() {
   await db.kvDel('tunda');
   await db.kvDel('tundaNotif');
   hapusSemuaDraf();
-  S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat, kalkRingkas: S.settings.kalkRingkas, contohTutup: S.settings.contohTutup };
+  S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat, kalkRingkas: S.settings.kalkRingkas, kalkPolos: S.settings.kalkPolos, contohTutup: S.settings.contohTutup };
   await db.kvSet('settings', S.settings);
   await db.isiLokal('kantor', KANTOR_AWAL);
   await loadAll();

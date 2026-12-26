@@ -5,6 +5,7 @@ import { esc, fmt } from './util.js';
 import { bahasa } from './bahasa.js';
 import { ISTILAH } from './isi-istilah.js';
 import { ist, isiIstilah } from './istilah.js';
+import { svgAngkaDraft } from './angka-draft.js';
 import { BUKU, artiKolom, isiSel, namaKolom } from './buku-kapal.js';
 import { jalankanOmbak, soalDraftKaki, soalDraftMeter, soalHidro, soalOmbak, tulisDraft } from './main-draft.js';
 import { SEBAB, TITIK } from './main-titik.js';
@@ -168,7 +169,7 @@ export function mainkan(el, k, kembali) {
         const ok = s.pil[+x.dataset.p][1];
         if (ok) benar++;
         el.querySelectorAll('[data-p]').forEach((z, j) => { z.disabled = true; z.className = s.pil[j][1] ? 'benar' : z === x ? 'salah' : 'redup'; });
-        el.querySelector('.lat').insertAdjacentHTML('beforeend', `<div class="lat-bahas ${ok ? 'ok' : 'no'}" role="status"><b>${t(ok ? 'benar' : 'salah')}</b><p>${s.bahas}</p></div>`);
+        el.querySelector('.lat').insertAdjacentHTML('beforeend', `<div class="lat-bahas ${ok ? 'ok' : 'no'}" role="status"><b>${t(ok ? 'benar' : 'salah')}</b><p>${s.bahas}</p>${s.rinci || ''}</div>`);
         tombolLanjut(() => ronde(i + 1));
       };
     };
@@ -191,7 +192,7 @@ export function mainkan(el, k, kembali) {
     pilihan(5, t('tanyaDraft'), (i) => {
       if (i === kaki) { const s = soalDraftKaki(); return { gambar: s.gambar + catatan('ketKaki'), pil: s.pil, bahas: t('bahasKaki', s.kaki, s.sisa, s.teks) }; }
       const s = soalDraftMeter();
-      return { gambar: s.gambar + catatan('ketMeter'), pil: s.pil, bahas: t('bahasMeter', s.dasar % 100 ? (s.dasar % 100) / 10 : `${s.dasar / 100}M`, s.cm - s.dasar, tulisDraft(s.cm)) };
+      return { gambar: s.gambar + catatan('ketMeter'), pil: s.pil, bahas: t('bahasMeter', s.dasar % 100 ? (s.dasar % 100) / 10 : `${s.dasar / 100}M`, s.cm - s.dasar, tulisDraft(s.cm)), rinci: `<figure class="il pkt-draft">${svgAngkaDraft(s.cm, true)}</figure>` };
     });
   } else if (k === 'ombak') {
     pilihan(4, t('tanyaDraft'), () => {

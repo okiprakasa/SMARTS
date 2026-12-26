@@ -171,7 +171,10 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh`, `pasangContoh` (daftar kosong), `bukaContohLaporan` (Panduan); PDF bertanda lewat opsi `contoh` di reports.js |
 | Menu bawah HP: ikon dan nama menu | index.html `#tabbar`; gaya `.tabbar` dan `.nav-teks` di css/app.css; huruf nama menu font/jakarta-600.woff2 (hanya huruf Latin, lisensi font/OFL.txt) |
 | Tombol tambah di Laporan dan Data Master (Sounding Baru, Buat Laporan BA, Tambah …) | app.js `pasangFab`; gaya `.fab` di css/app.css (HP: baris di atas menu bawah, hilang saat digulir ke bawah lewat kelas `turun`) dan css/laptop.css (kanan atas) |
-| Tampilan ringkas Kalkulator (bawaan pengguna baru) | app.js `aturRingkas`; fitur-periksa.js `bukaButuhBantuan`; `S.settings.kalkRingkas` → kelas `main.ringkas`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`) agar ikut tersembunyi; tombol `.bantu` yang harus selalu tampil diberi kelas `tetap` |
+| Tampilan Kalkulator: lengkap, ringkas (bawaan pengguna baru, HP saja), polos (tanpa petunjuk dan gambar) | app.js `aturTampilan`, `kelasTampilan`; pilihannya di fitur-periksa.js `bukaButuhBantuan` dan Setelan; `S.settings.kalkRingkas`, `kalkPolos` → kelas `main.ringkas`, `main.polos`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`), gambar baru `k3`, agar ikut tersembunyi; tombol `.bantu` yang harus selalu tampil diberi kelas `tetap` |
+| Menu samping laptop dikecilkan (tombol di dekat logo, Alt+0) | app.js `aturMenu`, `lipatMenu`; css/laptop.css kelas `menu-kecil`; diingat di localStorage `menuKecil` |
+| Kepanjangan singkatan di Istilah dan tombol "?" | singkatan.js: daftar singkatan, dikenali sendiri dari teksnya (`cariSingkatan`, `htmlSingkatan`) |
+| Latihan: gambar angka draft (tanda meter, kaca pembesar per cm) dan penjelasan bergerak di tabel hidrostatik | angka-draft.js `svgAngkaDraft`; alur-tabel.js `langkahAlur`, `pasangAlur`, datanya `alur` di paket-soal.js |
 | Kartu & daftar Sounding / Laporan BA | app.js `kartuBertahap` (40 kartu sekali gambar), `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
 | Tampilan laptop: menu samping, dua kolom, pintasan keyboard | css/laptop.css; app.js `laptop`, `tempatHasil`, `tulisNav`. Elemen khusus laptop berkelas `khusus-laptop`. Isian sebaris mulai lebar 1360 (kelas `min-1360`, js/lebar.js); di bawahnya dua kolom agar angkanya tidak terpotong |
 | Tampilan laptop: tabel Laporan dan panel rincian | fitur-tabel.js `tulisTabel`, `KOLOM` |
@@ -290,6 +293,9 @@ js/panduan.js         halaman panduan/tutorial
 js/simulasi-panduan.js peragaan bergerak dan simulasi geser di Panduan
 js/buku-kapal.js      contoh tabel hidrostatik berbagai gaya buku kapal
 js/video.js           video tutorial di Panduan (berkasnya di video/)
+js/singkatan.js       kepanjangan singkatan
+js/angka-draft.js     gambar angka draft di Latihan
+js/alur-tabel.js      penjelasan bergerak di tabel hidrostatik Latihan
 js/istilah.js         tampilan istilah: kelompok, daftar A–Z, pop-up bertingkat
 js/isi-istilah.js     isi istilah
 js/abjad.js           daftar per huruf dengan bilah A–Z (istilah, pemilih kantor)

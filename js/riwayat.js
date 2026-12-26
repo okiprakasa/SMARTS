@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.21.3', tgl: '2026-12-26', poin: [
+    "Panduan › Video tutorial: video draft survey (HP dan laptop) kini memperlihatkan garis LBP dan cara mengecek letak LCF di gambar kapal. Video Kenalan mengikuti halaman Masuk dan Istilah yang baru.",
+  ] },
   { v: '4.21.2', tgl: '2026-12-26', poin: [
     "Halaman Masuk dan Daftar di HP dan tablet: nama SMARTS kini lebih besar dan jelas, dan pilihan Masuk/Daftar memakai garis bawah sehingga tidak lagi mirip tombol Masuk.",
   ] },

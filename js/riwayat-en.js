@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.21.3': [
+    "Guide › Tutorial videos: the draft survey videos (phone and laptop) now show the LBP line and how to check the LCF position on the ship picture. The introduction videos match the new Sign In and Glossary pages.",
+  ],
   '4.21.2': [
     "Sign in and Sign up page on phones and tablets: the SMARTS name is now larger and clearer, and the Sign in/Sign up tabs use an underline, so they no longer look like the Sign in button.",
   ],

@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.11.1': [
+    "You accept the Terms, Privacy Policy and Disclaimer only once, when you sign up. The sign-in page no longer asks you to tick a box, even on a new phone or browser.",
+    "Your consent is requested again only when there is a material change, with a summary of what changed. Minor changes are shown once as a notice.",
+    "The consent sentence at sign-up is clearer and states the minimum age of 18.",
+  ],
   '4.11.0': [
     "New Share SMARTS button in Settings › Info. Send this app to colleagues via WhatsApp, Telegram, Facebook, X, LINE, Email, or another app on the phone.",
     "Colleagues near you can simply scan the QR code on the screen. The link can also be copied.",

@@ -1,18 +1,30 @@
 // Ketentuan Penggunaan, Kebijakan Privasi & Disclaimer: dibuka dari halaman login dan Setelan › Info.
-// Bila isinya berubah berarti, naikkan VERSI_KEBIJAKAN dan BERLAKU: persetujuan diminta lagi di halaman login dan
-// saat aplikasi dibuka oleh pengguna yang masih masuk (app.js renderSetujuUlang).
+// Persetujuan dicentang sekali saat daftar dan dicatat di akun. Setiap kali isinya berubah, naikkan VERSI_KEBIJAKAN dan BERLAKU, lalu:
+// - perubahan kecil (kalimat diperjelas): cukup ganti KABAR_KEBIJAKAN, diberitahukan sekali tanpa meminta persetujuan;
+// - perubahan berarti (data baru yang dikumpulkan, pihak baru yang menerima data, tanggung jawab pengguna bertambah):
+//   samakan VERSI_WAJIB dengan VERSI_KEBIJAKAN dan ganti RINGKASAN_WAJIB; persetujuan diminta lagi saat aplikasi dibuka.
 // Setiap butir diterjemahkan lewat kamus.js (salin teks butir apa adanya ke kamus bila diubah).
 // Isinya harus sesuai kenyataan: bila data yang disimpan atau dibagikan berubah, perbarui PRIVASI.
 
-export const VERSI_KEBIJAKAN = '2026-12-25.1';
-const BERLAKU = '25 Desember 2026';
+export const VERSI_KEBIJAKAN = '2026-12-26.1'; // tanggal.urutan (1 sampai 9), dibandingkan sebagai teks
+/** Persetujuan atas versi ini atau yang lebih baru masih berlaku. */
+export const VERSI_WAJIB = '2026-12-25.1';
+/** 1 sampai 3 hal yang berubah, tampil saat persetujuan diminta lagi. */
+export const RINGKASAN_WAJIB = [
+  'Disclaimer menjelaskan bahwa hasil bisa berbeda karena aturan pembulatan.',
+  'Kebijakan Privasi menyebut sidik alamat IP yang dicatat saat meminta kode lewat email, dan data yang tetap tersimpan setelah akun dihapus.',
+  'Batas tanggung jawab pengembang diperjelas.',
+];
+/** Pemberitahuan sekali untuk perubahan kecil, dan dokumen yang dibuka tombol Lihat. */
+export const KABAR_KEBIJAKAN = { teks: 'Ketentuan Penggunaan diperbarui: persetujuan cukup sekali per akun, tidak setiap masuk.', jenis: 'ketentuan' };
+const BERLAKU = '26 Desember 2026';
 export const EMAIL_PENGEMBANG = 'smarts.noreply@gmail.com';
 /** Tujuan Masukan & Lapor Bug (kotak masuk aplikasi; dibaca pengembang). */
 export const EMAIL_MASUKAN = 'smarts.noreply@gmail.com';
 
 export const KETENTUAN = [
   '<b>Bukan aplikasi resmi.</b> SMARTS adalah alat bantu yang dikembangkan secara pribadi oleh Oki Matra Prakasa. SMARTS bukan aplikasi resmi Direktorat Jenderal Bea dan Cukai (DJBC), tidak mewakili DJBC, dan tidak menggantikan sistem resminya.',
-  '<b>Persetujuan.</b> Dengan mencentang kotak persetujuan, Anda menyatakan sudah membaca dan menyetujui Ketentuan, Kebijakan Privasi, dan Disclaimer. Bila tidak setuju, jangan gunakan SMARTS. Pengguna harus berusia minimal 18 tahun.',
+  '<b>Persetujuan.</b> Dengan mencentang kotak persetujuan saat mendaftar atau saat diminta lagi, Anda menyatakan sudah membaca dan menyetujui Ketentuan, Kebijakan Privasi, dan Disclaimer. Persetujuan dicatat di akun, sehingga tidak diminta setiap kali masuk. Bila tidak setuju, jangan gunakan SMARTS. Pengguna harus berusia minimal 18 tahun.',
   '<b>Identitas akun.</b> Akun Umum tidak mengisi nama dan NIP. Akun Pegawai: isi nama dan NIP Anda sendiri dengan benar. Keduanya terikat ke email akun sejak pertama didaftarkan dan tidak bisa diubah sendiri. Memakai identitas orang lain dilarang. Salah ketik dapat diperbaiki dengan menghubungi pengembang.',
   '<b>Keamanan akun.</b> Akun hanya untuk Anda sendiri. Jaga kerahasiaan password dan PIN. Anda bertanggung jawab atas pemakaian akun Anda. Segera ganti password bila akun diduga dipakai orang lain.',
   '<b>Kewenangan atas data.</b> Masukkan hanya data yang berhak Anda olah, termasuk data petugas lain, saksi, dan perusahaan. Ikuti peraturan perundang-undangan tentang kerahasiaan, keterbukaan informasi, dan pelindungan data pribadi, serta aturan instansi atau kantor Anda sepanjang tidak bertentangan dengannya. Jangan memasukkan informasi yang dikecualikan atau berklasifikasi rahasia.',
@@ -21,7 +33,7 @@ export const KETENTUAN = [
   '<b>Layanan.</b> SMARTS disediakan gratis dan apa adanya, tanpa jaminan selalu tersedia atau bebas error. Fitur atau layanan dapat berubah atau dihentikan sewaktu-waktu. Karena itu, buat cadangan data secara berkala di Setelan.',
   '<b>Penghentian akses.</b> Akses dapat dibatasi atau dihentikan bila ada pelanggaran atau risiko keamanan. Anda dapat berhenti kapan saja dan menghapus akun di Setelan › Akun › Hapus akun.',
   '<b>Hak cipta.</b> Hak cipta SMARTS ada pada pengembang, sedangkan data yang Anda masukkan tetap milik Anda atau pihak yang berhak. Nama, logo, dan format dokumen instansi adalah milik instansi masing-masing dan bukan tanda afiliasi atau dukungan. Format Berita Acara mengacu pada PER-11/BC/2023 dan PER-24/BC/2024 dengan penyesuaian tata letak, sehingga tidak dijamin sama persis. Laporan Hitung adalah rancangan SMARTS sendiri. Cocokkan dengan peraturan yang berlaku sebelum dipakai.',
-  '<b>Perubahan ketentuan.</b> Bila ada perubahan yang berarti, aplikasi menampilkannya dan meminta persetujuan Anda lagi. Perubahan tidak berlaku surut.',
+  '<b>Perubahan ketentuan.</b> Bila ada perubahan yang berarti, aplikasi menampilkan ringkasannya dan meminta persetujuan Anda lagi. Perubahan kecil cukup diberitahukan. Perubahan tidak berlaku surut.',
   '<b>Hukum yang berlaku.</b> Ketentuan ini tunduk pada hukum Republik Indonesia. Perselisihan diselesaikan lebih dulu lewat musyawarah, lalu melalui pengadilan yang berwenang bila tidak tercapai. Bila satu butir tidak sah, butir lain tetap berlaku. Bila terjemahan berbeda, yang berlaku adalah teks bahasa Indonesia.',
 ];
 

@@ -2,7 +2,7 @@
 //   node tests/intip.mjs hitung setelan                      dua menu di HP 360 px, tema terang
 //   node tests/intip.mjs "setelan>Info>Riwayat Pembaruan"    buka menu, lalu ketuk tulisan itu berurutan
 //   node tests/intip.mjs data --lebar=360,1366 --tema=terang,gelap --bahasa=id,en,zh
-// Menu: hitung, draft (Draft Survey), data (Laporan), panduan, setelan. Setelah ">" boleh tulisan di layar atau pemilih CSS (#btnSimpan).
+// Sebelum masuk: masuk, daftar, setuju. Menu: hitung, draft (Draft Survey), data (Laporan), panduan, setelan. Setelah ">" boleh tulisan di layar atau pemilih CSS (#btnSimpan).
 // --teks   tampilkan tulisan di layar, tanpa gambar (jauh lebih hemat bila tampilannya tidak perlu dilihat)
 // --penuh  potret seluruh panjang halaman
 // --ke=folder  tempat menyimpan gambar (bawaan: folder sementara baru)
@@ -15,7 +15,8 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const MENU = ['hitung', 'draft', 'data', 'panduan', 'setelan'];
+const AWAL = ['masuk', 'daftar', 'setuju'];
+const MENU = [...AWAL, 'hitung', 'draft', 'data', 'panduan', 'setelan'];
 const berhenti = (pesan) => { console.error(pesan); process.exit(2); };
 const pilihan = { lebar: ['360'], tema: ['terang'], bahasa: ['id'] };
 const layar = [];
@@ -97,7 +98,8 @@ try {
       await pg.locator('#btnSimpan').waitFor();
       const nama = [menu, ...langkah, lebar, tema, bahasa].join(' · ');
       try {
-        await pg.evaluate((m) => window.__app.go(m), menu);
+        if (menu === 'setuju') await pg.evaluate(() => { localStorage.setItem('setujuAkun', JSON.stringify({ uid: '', v: '2026-01-01', t: 1 })); return window.__app.lanjutApp(); });
+        else await pg.evaluate(([m, awal]) => (awal ? window.__app.renderLogin(m) : window.__app.go(m)), [menu, AWAL.includes(menu)]);
         await pg.waitForTimeout(900);
         for (const l of langkah) await ketuk(pg, l);
       } catch (e) { gagal = true; console.log(`✗ ${nama}: ${e.message.split('\n')[0]}`); }

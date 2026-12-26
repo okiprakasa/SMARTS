@@ -6,9 +6,10 @@ import { htmlRecaptcha } from './appcheck.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import { BAHASA, bahasa } from './bahasa.js';
 import { cekPassword } from './sandi.js';
+import { RINGKASAN_WAJIB } from './kebijakan.js';
 import { aturPil } from './gerak.js';
 import {
-  $, $$, APP_VERSION, I, JABATAN_SARAN, KODE_BAHASA, KUNCI_SETUJU, KUNCI_WAJIB, KV_PESAN_SESI, KV_WAJIB_PIN, S, ambilForm, applyTheme, bisaPasang, bukaKebijakan, confirmBox, fitur, formResetPassword, gantiBahasa, go, htmlPilihKantor, htmlSyarat, isIOS, isInApp, isStandalone, kalkAwal, keluarAkun, kunciIdentitas, kurangiGerak, lanjutAkun, lanjutApp, loadAll, main, opt, pasangHandlerInstall, pasangMata, pasangSyarat, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, saveSettings, sembunyikanNavigasi, setTopbar, sheet, slotInstall, sudahSetuju, tandaiSetuju, tanyaIdentitas, toast, tzDefault,
+  $, $$, APP_VERSION, I, JABATAN_SARAN, KODE_BAHASA, KUNCI_WAJIB, KV_PESAN_SESI, KV_WAJIB_PIN, S, ambilForm, applyTheme, batalSetujuDaftar, bisaPasang, bukaKebijakan, confirmBox, fitur, formResetPassword, gantiBahasa, go, htmlPilihKantor, htmlSyarat, isIOS, isInApp, isStandalone, kalkAwal, keluarAkun, kunciIdentitas, kurangiGerak, lanjutAkun, lanjutApp, loadAll, main, opt, pasangHandlerInstall, pasangMata, pasangSyarat, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, saveSettings, sembunyikanNavigasi, setTopbar, setujuTerakhir, sheet, slotInstall, tandaiSetuju, tandaiSetujuDaftar, tanyaIdentitas, toast, tzDefault,
 } from './app.js';
 
 // ------------------------------------------------------------------ hapus akun
@@ -83,18 +84,23 @@ export function renderOnboarding() {
   };
 }
 
-export const htmlSetuju = (centang) => `<label class="setuju"><input type="checkbox" id="cbSetuju" ${centang ? 'checked' : ''}><span>Saya menyetujui <button type="button" data-kebijakan="ketentuan">Ketentuan</button>, <button type="button" data-kebijakan="privasi">Privasi</button> &amp; <button type="button" data-kebijakan="disclaimer">Disclaimer</button></span></label>`;
+const tautanKebijakan = (jenis, teks) => `<button type="button" data-kebijakan="${jenis}">${teks}</button>`;
+export const htmlSetuju = (centang) => `<label class="setuju"><input type="checkbox" id="cbSetuju" ${centang ? 'checked' : ''}><span>Saya berusia minimal 18 tahun, serta sudah membaca dan menyetujui ${tautanKebijakan('ketentuan', 'Ketentuan Penggunaan')}, ${tautanKebijakan('privasi', 'Kebijakan Privasi')}, dan ${tautanKebijakan('disclaimer', 'Disclaimer')}.</span></label>`;
+/** Di halaman Masuk tanpa centang: persetujuannya sudah tercatat di akun, atau diminta setelah masuk (renderSetujuUlang). */
+const htmlIngatSetuju = () => `<p class="setuju setuju-info"><span>Pemakaian SMARTS mengikuti ${tautanKebijakan('ketentuan', 'Ketentuan')}, ${tautanKebijakan('privasi', 'Kebijakan Privasi')}, dan ${tautanKebijakan('disclaimer', 'Disclaimer')} yang sudah Anda setujui.</span></p>`;
 
 export const pasangKebijakan = () => $$('[data-kebijakan]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); bukaKebijakan(b.dataset.kebijakan); }; });
 
-/** Yang masih masuk sejak sebelum kebijakan berubah tidak melewati halaman login, jadi persetujuannya diminta di sini. */
+/** Setelah masuk: akun yang belum pernah menyetujui (mis. akun Google baru), atau kebijakannya berubah berarti sejak disetujui. */
 export function renderSetujuUlang() {
   sembunyikanNavigasi();
   setTopbar('Ketentuan & Kebijakan', '');
+  const pernah = !!setujuTerakhir();
   main().innerHTML = `
-    <div class="welcome"><img src="icons/logo.svg" alt=""><h2>Ketentuan Diperbarui</h2>
-      <p>Ketentuan Penggunaan, Kebijakan Privasi, dan Disclaimer diperbarui. Baca dan setujui untuk melanjutkan. Data Anda tidak berubah.</p></div>
-    <div class="card auth grid" style="margin-top:16px">${htmlSetuju(false)}
+    <div class="welcome"><img src="icons/logo.svg" alt=""><h2>${pernah ? 'Ketentuan Diperbarui' : 'Persetujuan'}</h2>
+      <p>${pernah ? 'Ketentuan Penggunaan, Kebijakan Privasi, dan Disclaimer diperbarui. Baca dan setujui untuk melanjutkan. Data Anda tidak berubah.'
+    : 'Baca dan setujui tiga dokumen di bawah ini untuk mulai memakai SMARTS. Cukup sekali untuk setiap akun.'}</p></div>
+    <div class="card auth grid" style="margin-top:16px">${pernah ? `<div class="setuju-ubah"><b>Yang berubah</b><ul>${RINGKASAN_WAJIB.map((t) => `<li>${t}</li>`).join('')}</ul></div>` : ''}${htmlSetuju(false)}
       <button class="btn block" id="btnSetuju" disabled>Lanjutkan</button>
       ${S.akun?.email ? '<button type="button" class="btn ghost sm block" id="btnTolak">Keluar / ganti akun</button>' : ''}</div>`;
   pasangKebijakan();
@@ -165,7 +171,7 @@ export function saranGoogle(jenis, lanjut, gagal = false) {
 }
 
 /** Bagian yang berbeda antara Masuk dan Daftar; kepala, label, dan tautan di sekitarnya tidak ikut berubah. */
-export const htmlFormAuth = (daftar) => `<form id="fAuth" class="grid" novalidate>
+export const htmlFormAuth = (daftar, centang = false) => `<form id="fAuth" class="grid" novalidate>
         ${daftar ? htmlJenis() : ''}
         <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@email.com">${daftar ? '' : '<span class="hint jenis-ingat">Akun Pegawai memakai email @kemenkeu.go.id.</span>'}</div>
         <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password" autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Buat password' : 'Password'}">
@@ -173,7 +179,8 @@ export const htmlFormAuth = (daftar) => `<form id="fAuth" class="grid" novalidat
         <button class="btn block" type="submit" id="btnAuth">${daftar ? 'Daftar' : 'Masuk'}</button>
       </form>
       <div id="opsiGoogle"${daftar && jenisDaftar === 'pegawai' ? ' hidden' : ''}><div class="atau"><span>${daftar ? 'atau' : 'atau, khusus akun Umum'}</span></div>
-        <button type="button" class="btn ghost block btn-google" id="btnGoogle">${LOGO_GOOGLE}<span>${daftar ? 'Daftar dengan Google' : 'Masuk dengan Google'}</span></button></div>`;
+        <button type="button" class="btn ghost block btn-google" id="btnGoogle">${LOGO_GOOGLE}<span>${daftar ? 'Daftar dengan Google' : 'Masuk dengan Google'}</span></button></div>
+      ${daftar ? htmlSetuju(centang) : htmlIngatSetuju()}`;
 
 /** Isian kode 6 angka dari email (angka terlihat, diisi otomatis dari SMS/email bila didukung). */
 export const isianKode = (id) => `<div class="field"><label for="${id}">Kode verifikasi</label>
@@ -233,7 +240,6 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
       ${pesan ? `<div class="alert ${sesi ? 'info' : 'err'}">${sesi ? I.info : I.warn}<span>${esc(pesan)}</span><button type="button" class="alert-x" data-tutup-alert="${sesi ? 'sesi' : ''}" aria-label="Tutup">${I.x}</button></div>` : ''}
       <div id="authMsg"></div>
       <div id="isiAuth">${htmlFormAuth(daftar)}</div>
-      ${htmlSetuju(sudahSetuju())}
     </div>
     <nav class="card login-cek" aria-label="Lainnya">
       <a class="pd-link" href="lihat.html">${I.perisai}<b>Cek Kode Dokumen</b></a>${bisaPasang()
@@ -247,13 +253,10 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     const v = e.target.value;
     await gantiBahasa(v, () => { $('#kodeBahasa').textContent = KODE_BAHASA[v]; }); // isian email & password tidak hilang
   };
-  pasangKebijakan();
   const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span><button type="button" class="alert-x" data-tutup-alert aria-label="Tutup">${I.x}</button></div>` : ''; };
-  $('#cbSetuju').onchange = (e) => {
-    if (e.target.checked) { tandaiSetuju(); pesanForm(''); $('.setuju').classList.remove('kurang'); } else localStorage.removeItem(KUNCI_SETUJU);
-  };
+  let centang = false; // diingat selama berpindah antara Masuk dan Daftar
   const setuju = () => {
-    if ($('#cbSetuju').checked) return true;
+    if (!daftar || centang) return true;
     pesanForm('Centang dulu kotak persetujuan di bawah formulir.');
     $('.setuju').classList.remove('kurang'); void $('.setuju').offsetWidth; $('.setuju').classList.add('kurang');
     return false;
@@ -263,6 +266,7 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     const b = e.target.closest('button[data-m]');
     if (!b || (b.dataset.m === 'daftar') === daftar) return;
     daftar = b.dataset.m === 'daftar';
+    S.setujuDaftar = null; // sisa jendela Google yang tidak kembali: tidak boleh berlaku untuk akun lain yang lalu masuk
     pilihSeg($('#segAuth'), b);
     const isian = { email: $('#aEmail').value, pw: $('#aPw').value };
     pesanForm('');
@@ -272,7 +276,7 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     const tinggiLama = kotak.offsetHeight;
     const tombolLama = letak($('#btnAuth'));
     gerakAuth.splice(0).forEach((a) => a.cancel()); // diketuk lagi sebelum selesai: lanjut dari keadaan sekarang
-    kotak.innerHTML = htmlFormAuth(daftar);
+    kotak.innerHTML = htmlFormAuth(daftar, centang);
     $('#aEmail').value = isian.email; $('#aPw').value = isian.pw; // yang sudah diketik tidak hilang
     pasangFormAuth();
     if (kurangiGerak.matches || !kotak.animate) return;
@@ -290,12 +294,14 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     if (b.disabled || !setuju()) return;
     pesanForm('');
     localStorage.removeItem(KUNCI_WAJIB);
+    if (daftar) tandaiSetujuDaftar(); else batalSetujuDaftar();
     try {
       const proses = sync.masukGoogle(); // dipanggil langsung dari ketukan agar jendela Google tidak diblokir
       b.disabled = true;
       await proses;
     } catch (err) {
       b.disabled = false;
+      batalSetujuDaftar();
       if (sync.dibatalkan(err)) return;
       pesanForm(esc(sync.pesanGalat(err)));
       if (risikoGoogle()) saranGoogle(risikoGoogle(), mulaiGoogle, true);
@@ -305,6 +311,8 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     const f = $('#fAuth');
     pasangMata(main());
     pasangSyarat(main());
+    pasangKebijakan();
+    $('#cbSetuju')?.addEventListener('change', (e) => { centang = e.target.checked; if (centang) { pesanForm(''); $('.setuju').classList.remove('kurang'); } });
     const aturJenis = () => {
       f.email.placeholder = !daftar ? 'nama@email.com' : jenisDaftar === 'pegawai' ? 'nama@kemenkeu.go.id' : 'nama@gmail.com';
       $('#opsiGoogle').hidden = daftar && jenisDaftar === 'pegawai'; // Google hanya untuk akun Umum
@@ -341,10 +349,11 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
       if (cekPassword(pw, email)) localStorage.setItem(KUNCI_WAJIB, '1'); else localStorage.removeItem(KUNCI_WAJIB);
       try {
         await sync.muat(); // formulir bisa tampil sebelum SDK selesai dimuat
-        if (daftar) { S.kodeDikirim = Date.now(); await sync.daftar(email, pw); } else await sync.masuk(email, pw);
+        if (daftar) { S.kodeDikirim = Date.now(); tandaiSetujuDaftar(email); await sync.daftar(email, pw); } else await sync.masuk(email, pw);
         // lanjutan ditangani pantauAkun()
       } catch (err) {
         localStorage.removeItem(KUNCI_WAJIB);
+        if (daftar) batalSetujuDaftar();
         pesanForm(esc(sync.pesanGalat(err)));
         btn.disabled = false; btn.textContent = daftar ? 'Daftar' : 'Masuk';
       }

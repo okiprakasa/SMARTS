@@ -619,6 +619,13 @@ export async function daftarkanIdentitas(ident) {
     return ident;
   }));
 }
+/** Persetujuan kebijakan yang tercatat di akun: { v, t }, atau null bila belum ada atau perangkat offline. */
+export async function bacaPersetujuan() {
+  if (!uidAktif || !fb || !navigator.onLine) return null;
+  const j = (await batasWaktu(fb.F.getDocFromServer(refMeta(uidAktif, 'persetujuan')), 8000)).data()?.j;
+  const x = j ? JSON.parse(j) : null;
+  return typeof x?.v === 'string' ? x : null;
+}
 /** Catat persetujuan kebijakan di akun. Resolve true bila server sudah menyimpannya. */
 export async function catatPersetujuan(v, t) {
   if (!uidAktif || !fb || !navigator.onLine) return false;

@@ -126,7 +126,7 @@ node tests/uji.mjs
 - `functions/uji.js` dan `functions/uji-appcheck.js` (`npm --prefix functions test`): Cloud Functions menolak permintaan yang salah sebelum menyentuh database atau email, dan sakelar App Check bekerja.
 - `node tests/ukur.mjs`: bukan uji, hanya melaporkan angka mutu (waktu buka, ukuran unduhan, sasaran ketuk, keseragaman gaya) untuk `agen/MUTU.md`.
 - `node tests/skor.mjs ukur --ke=mentah.json`: bukan uji, mengukur mutu untuk skor per aspek (`/nilai-smarts`). `laporan` menghitung ulang `agen/SKOR.md` setelah bobot di `agen/skor/rubrik.json` diubah.
-- `node tests/intip.mjs hitung "setelan>Info"`: bukan uji, memotret layar yang disebut (pilihan `--lebar`, `--tema`, `--bahasa`, `--teks`, `--penuh`) dan menggabungkannya menjadi satu gambar.
+- `node tests/intip.mjs hitung "setelan>Info"`: bukan uji, memotret layar yang disebut, termasuk `masuk`, `daftar`, dan `setuju` tanpa akun (pilihan `--lebar`, `--tema`, `--bahasa`, `--teks`, `--penuh`) dan menggabungkannya menjadi satu gambar.
 
 `tests/index.html` juga bisa dibuka langsung di browser melalui server lokal.
 
@@ -204,7 +204,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Jenis akun Pegawai / Umum | app.js `umum()` (bagian yang disembunyikan), `urutTab`; fitur-masuk.js `KARTU_JENIS`, `cekJenis`; penegaknya `pegawai()` di firestore.rules; sync.js `emailDinas`, `mulai` |
 | Login Google (khusus Umum) | sync.js `masukGoogle` (menolak email dinas), `konfirmasiAkun`; fitur-masuk.js `mulaiGoogle`, `saranGoogle`; butuh `apis.google.com` & `frame-src` di CSP index.html |
 | Verifikasi email & lupa password (kode) | fitur-masuk.js `renderVerifikasi`; fitur-akun.js `formResetPassword`; server functions/index.js |
-| Login, persetujuan, onboarding, disclaimer | fitur-masuk.js `renderLogin`, `htmlFormAuth`, `renderSetujuUlang`, `renderOnboarding`; app.js `bukaKebijakan`, `catatSetuju`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah agar disetujui ulang) |
+| Login, persetujuan, onboarding, disclaimer | fitur-masuk.js `renderLogin`, `htmlFormAuth`, `renderSetujuUlang`, `renderOnboarding`; app.js `bukaKebijakan`, `cariSetuju`, `catatSetuju`, `kabarKebijakan`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah; `VERSI_WAJIB` hanya bila perlu disetujui ulang) |
 | Halaman web Kebijakan Privasi & cara hapus akun (umum, tanpa akun; tautan di Setelan › Info) | privasi.html (langkah serta daftar yang dihapus dan yang tetap ada; samakan bila `hapusAkun` di sync.js atau `bersihkanEmailDinas` di functions berubah), privasi.js; kebijakannya dari kebijakan.js |
 | Identitas akun (nama & NIP terkunci) | identitas.js; app.js `terapkanIdentitas`, `kunciIdentitas`, `terimaIdentitas`, `tanyaIdentitas`, `milikAkun`; server `meta/identitas` |
 | Sinkronisasi & data tertunda | sync.js (versi terbaru menang menurut `_ubah`; waktunya selalu dari `waktuUbah` di db.js, bukan `Date.now()` langsung); app.js `prosesServer`, `dataTertunda`, `renderSinkronBar` |

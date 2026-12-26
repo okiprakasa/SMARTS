@@ -104,7 +104,18 @@ await uji('Login: akun Pegawai wajib email @kemenkeu.go.id', async () => {
   await pg.locator('main input[type=email]').fill('uji.coba@gmail.com');
   await pg.locator('main input[type=password]').nth(0).fill('Sandi#Uji2026');
   pastikan(await pg.locator('main input[type=password]').count() === 1, 'password masih diminta dua kali');
-  await pg.locator('main input[type=checkbox]').last().check();
+  await pg.locator('main form button[type=submit]').click();
+  await pg.getByText('Akun Pegawai harus memakai email @kemenkeu.go.id').waitFor();
+  await pg.locator('main input[type=email]').fill('uji.coba@kemenkeu.go.id');
+  await pg.locator('main form button[type=submit]').click();
+  await pg.getByText('Centang dulu kotak persetujuan').waitFor();
+  await pg.locator('#cbSetuju').check();
+  await pg.evaluate(() => { window.__app.S.setujuDaftar = { email: '', v: '9', t: 1 }; }); // jendela Google yang tidak pernah kembali
+  await pg.locator('#segAuth [data-m=masuk]').click();
+  pastikan(await pg.evaluate(() => window.__app.S.setujuDaftar) === null, 'centang Daftar terbawa ke akun lain lewat Masuk');
+  await pg.locator('#segAuth [data-m=daftar]').click();
+  pastikan(await pg.locator('#cbSetuju').isChecked(), 'centang hilang setelah berpindah Masuk dan Daftar');
+  await pg.locator('main input[type=email]').fill('uji.coba@gmail.com');
   await pg.locator('main form button[type=submit]').click();
   await pg.getByText('Akun Pegawai harus memakai email @kemenkeu.go.id').waitFor();
   pastikan(!pg.galat.length, 'galat halaman: ' + pg.galat.join('; '));
@@ -120,7 +131,7 @@ await uji('Login: formulir tampil sebelum SDK Firebase selesai, isian tidak hila
   await pg.goto(DASAR + '/');
   await pg.locator('#aEmail').fill('uji.coba@gmail.com');
   await pg.locator('#aPw').fill('Sandi#Uji2026');
-  await pg.locator('#cbSetuju').check();
+  pastikan(!(await pg.locator('#cbSetuju').count()), 'halaman Masuk masih meminta centang persetujuan');
   await pg.locator('#btnAuth').click();
   lepas();
   await pg.getByText('Email atau password salah').waitFor();

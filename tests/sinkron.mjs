@@ -71,9 +71,9 @@ async function masuk(pg, email, sandi = SANDI) {
   await pg.goto(DASAR + '/');
   await pg.locator('#aEmail').fill(email);
   await pg.locator('#aPw').fill(sandi);
-  await pg.locator('#cbSetuju').check();
   await pg.locator('#btnAuth').click();
 }
+async function setujui(pg) { await pg.locator('#btnSetuju').waitFor(); await pg.locator('#cbSetuju').check(); await pg.locator('#btnSetuju').click(); }
 let gagal = 0; let n = 0;
 async function uji(nama, fn) {
   n++;
@@ -93,6 +93,9 @@ await uji('password salah ditolak', async () => { await masuk(a, DINAS, 'Salah#1
 
 await uji('perangkat A: masuk, buat PIN, isi profil', async () => {
   await masuk(a, DINAS);
+  await setujui(a);
+  await a.locator('#wpBaru').waitFor();
+  await sampai(async () => (await isiKoleksi(`users/${uid}/meta`)).some((d) => d.name.endsWith('/persetujuan')), 'persetujuan tidak tercatat di akun');
   await a.locator('#wpBaru').fill(PIN);
   await a.locator('#wpUlang').fill(PIN);
   await a.locator('#wpSimpan').click();
@@ -236,6 +239,7 @@ await uji('Kunci otomatis: PIN dibatalkan = pilihan tidak bergeser, PIN benar = 
 
 await uji('akun Umum: bisa menghitung, tidak punya menu Data', async () => {
   await masuk(u, UMUM);
+  await setujui(u);
   await u.locator('#f-density').waitFor();
   pastikan(!(await u.locator('#tabbar button[data-tab=data]').isVisible().catch(() => false)), 'menu Data tampil di akun Umum');
 });
@@ -356,6 +360,8 @@ await uji('keluar lalu masuk lagi: sidik jari dan Kunci otomatis kembali untuk a
   sama(await kunci(), '', 0, 'setelah keluar');
   await buatAkun('uji.lain@kemenkeu.go.id');
   await masuk(b, 'uji.lain@kemenkeu.go.id');
+  await b.getByText('Cukup sekali untuk setiap akun').waitFor(); // persetujuan akun sebelumnya di perangkat ini tidak berlaku untuk akun lain
+  await setujui(b);
   await b.locator('#wpBaru').waitFor();
   sama(await kunci(), '', 0, 'akun lain');
   await b.evaluate(async () => { const m = await import('/js/app.js'); m.keluarAkun({ tanpaTanya: true }); }).catch(() => {});
@@ -364,6 +370,37 @@ await uji('keluar lalu masuk lagi: sidik jari dan Kunci otomatis kembali untuk a
   await b.locator('#f-density').waitFor();
   sama(await kunci(), 'uji', 15, 'akun yang sama');
   pastikan(await b.locator('#kunci').count() === 0, 'langsung terkunci padahal baru memasukkan password');
+});
+
+await uji('persetujuan: perubahan kecil cukup diberitahukan sekali, perubahan berarti diminta lagi, centang saat daftar tidak ditanyakan ulang', async () => {
+  const jalur = `http://${FS}/v1/projects/${PROYEK}/databases/(default)/documents/users/${uid}/meta/persetujuan`;
+  const versi = async () => JSON.parse((await admin(jalur)).fields.j.stringValue).v;
+  const { VERSI_KEBIJAKAN, VERSI_WAJIB } = await b.evaluate(async () => { const m = await import('/js/kebijakan.js'); return { VERSI_KEBIJAKAN: m.VERSI_KEBIJAKAN, VERSI_WAJIB: m.VERSI_WAJIB }; });
+  /** Muat ulang B dengan persetujuan versi v di akun, dan isi penyimpanan perangkat sesuai lokal. */
+  const buka = async (v, lokal = {}) => {
+    await admin(jalur, { method: 'PATCH', body: JSON.stringify({ fields: { j: { stringValue: JSON.stringify({ v, t: 1 }) }, u: { integerValue: '1' } } }) });
+    await b.evaluate((x) => { ['setujuAkun', 'setujuDaftar', 'setujuKebijakanTercatat'].forEach((k) => localStorage.removeItem(k)); Object.entries(x).forEach(([k, i]) => localStorage.setItem(k, i)); }, lokal);
+    await b.reload();
+  };
+  const kabar = b.getByText('persetujuan cukup sekali per akun');
+  pastikan(VERSI_WAJIB < VERSI_KEBIJAKAN, 'uji perlu disesuaikan: tidak ada perubahan kecil');
+  await buka(VERSI_WAJIB);
+  await b.locator('#f-density').waitFor();
+  await kabar.waitFor();
+  await buka(VERSI_WAJIB);
+  await b.locator('#f-density').waitFor();
+  await b.waitForTimeout(500);
+  pastikan(!(await kabar.count()), 'pemberitahuan muncul lagi');
+  await buka('2026-01-01', { setujuKebijakanTercatat: `${uid}:${VERSI_WAJIB}` }); // pengguna v4.11.0 yang masih masuk
+  await b.locator('#f-density').waitFor();
+  await buka('2026-01-01', { setujuDaftar: JSON.stringify({ email: DINAS, v: VERSI_KEBIJAKAN, t: 2 }) });
+  await b.locator('#f-density').waitFor();
+  await sampai(async () => await versi() === VERSI_KEBIJAKAN, 'centang saat daftar tidak tercatat di akun');
+  await buka('2026-01-01', { setujuDaftar: JSON.stringify({ email: 'orang.lain@kemenkeu.go.id', v: VERSI_KEBIJAKAN, t: 2 }) });
+  await b.getByText('Yang berubah').waitFor();
+  await setujui(b);
+  await b.locator('#f-density').waitFor();
+  await sampai(async () => await versi() === VERSI_KEBIJAKAN, 'persetujuan ulang tidak tercatat di akun');
 });
 
 await uji('tidak ada galat JavaScript dan server asli tidak dihubungi', async () => {

@@ -546,8 +546,12 @@ main:has(#fAuth) > * { width: 100%; flex: none; }
 #fAuth { margin-top: 8px; }
 /* dasar layar: persetujuan kebijakan dan versi */
 .login-kaki { max-width: 440px; margin: auto auto 0; padding-top: 10px; text-align: center; font-size: 12px; line-height: 1.4; color: var(--muted); }
-.setuju { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); cursor: pointer; }
+.setuju { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); cursor: pointer; }
 .setuju input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--primary); }
+.setuju-info { justify-content: center; text-align: center; font-size: 12px; cursor: default; }
+.setuju-ubah { font-size: 14px; line-height: 1.45; }
+.setuju-ubah ul { margin: 4px 0 0; padding-left: 20px; }
+.setuju-ubah li + li { margin-top: 4px; }
 .setuju.kurang { color: var(--danger); animation: goyang .36s ease; }
 @keyframes goyang { 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
 .setuju button { border: 0; background: none; padding: 0; font: inherit; color: var(--primary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }

@@ -8,7 +8,7 @@ import { bacaTabel, barisKolom, kolomBarisLama } from './tabel.js';
 import { bukaIstilah, htmlTerkait, tandaiIstilah } from './istilah.js';
 import { htmlAbjad, pasangAbjad } from './abjad.js';
 import { aturPil, pasangKembali, sinkronKembali, pasangGeser, transisi } from './gerak.js';
-import { htmlKetentuan, htmlPrivasi, htmlDisclaimer, VERSI_KEBIJAKAN } from './kebijakan.js';
+import { htmlKetentuan, htmlPrivasi, htmlDisclaimer, KABAR_KEBIJAKAN, VERSI_KEBIJAKAN, VERSI_WAJIB } from './kebijakan.js';
 import { buatIdentitas, perbaikanProfil } from './identitas.js';
 import * as biometrik from './biometrik.js';
 import { BAHASA, bahasa, setBahasa, siapkanBahasa, tr } from './bahasa.js';
@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.11.0';
+export const APP_VERSION = '4.11.1';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -3137,16 +3137,53 @@ export function bukaKebijakan(jenis) {
   const [title, isi] = { ketentuan: ['Ketentuan Penggunaan', htmlKetentuan], privasi: ['Kebijakan Privasi', htmlPrivasi], disclaimer: ['Disclaimer', htmlDisclaimer] }[jenis];
   sheet({ title, body: isi(), foot: '<button class="btn block" data-close>Tutup</button>' });
 }
-/** Persetujuan dicentang sekali di tiap perangkat; diminta lagi bila isi kebijakan berubah (VERSI_KEBIJAKAN). */
-export const KUNCI_SETUJU = 'setujuKebijakan';
-export const sudahSetuju = () => localStorage.getItem(KUNCI_SETUJU) === VERSI_KEBIJAKAN;
-export const tandaiSetuju = () => { localStorage.setItem(KUNCI_SETUJU, VERSI_KEBIJAKAN); localStorage.setItem(`${KUNCI_SETUJU}Pada`, Date.now()); };
-/** Bukti persetujuan di akun (UU 27/2022 Pasal 24): versi kebijakan & waktunya, sekali per akun dan versi. */
+/**
+ * Persetujuan dicentang sekali per akun (saat daftar) dan dicatat di akun; diminta lagi hanya bila perubahannya berarti (VERSI_WAJIB).
+ * Salinan di perangkat { uid, v: versi, t: waktu, kirim: belum sampai di server } milik satu akun, jadi tidak berlaku untuk akun lain.
+ */
+const KUNCI_SETUJU = 'setujuAkun';
+const KUNCI_SETUJU_DAFTAR = 'setujuDaftar'; // { email, v, t }: dicentang saat daftar, menunggu email diverifikasi
+const KUNCI_KABAR_KEBIJAKAN = 'kabarKebijakan';
+const bacaJson = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const uidSetuju = () => S.akun?.uid || ''; // '' = aplikasi dijalankan tanpa server
+const simpanSetuju = (x) => localStorage.setItem(KUNCI_SETUJU, JSON.stringify({ uid: uidSetuju(), ...x }));
+/** Persetujuan terakhir akun ini yang diketahui perangkat, atau null. */
+export const setujuTerakhir = () => { const x = bacaJson(KUNCI_SETUJU); return x?.uid === uidSetuju() && x.v ? x : null; };
+const sudahSetuju = () => (setujuTerakhir()?.v || '') >= VERSI_WAJIB;
+export const tandaiSetuju = () => simpanSetuju({ v: VERSI_KEBIJAKAN, t: Date.now(), kirim: true });
+/** Centang di formulir Daftar. Akun Google: emailnya belum diketahui, jadi cukup diingat selama halaman terbuka. */
+export function tandaiSetujuDaftar(email = '') {
+  S.setujuDaftar = { email: email.toLowerCase(), v: VERSI_KEBIJAKAN, t: Date.now() };
+  if (email) localStorage.setItem(KUNCI_SETUJU_DAFTAR, JSON.stringify(S.setujuDaftar));
+}
+export const batalSetujuDaftar = () => { S.setujuDaftar = null; localStorage.removeItem(KUNCI_SETUJU_DAFTAR); };
+/** Lengkapi salinan di perangkat: dari pendaftaran barusan, dari versi aplikasi sebelumnya, lalu dari catatan di akun. */
+async function cariSetuju() {
+  const daftar = S.setujuDaftar || bacaJson(KUNCI_SETUJU_DAFTAR);
+  if (daftar && S.akun?.email && (!daftar.email || daftar.email === S.akun.email.toLowerCase())) {
+    simpanSetuju({ v: daftar.v, t: daftar.t, kirim: true });
+    batalSetujuDaftar();
+  }
+  if (sudahSetuju()) return;
+  // sampai v4.11.0: 'uid:versi' yang sudah tercatat di akun
+  const [uidLama, vLama] = (localStorage.getItem('setujuKebijakanTercatat') || '').split(':');
+  if (vLama && uidLama === uidSetuju() && !setujuTerakhir()) simpanSetuju({ v: vLama, t: Number(localStorage.getItem('setujuKebijakanPada')) || 0 });
+  if (sudahSetuju()) return;
+  const x = await sync.bacaPersetujuan().catch((e) => { console.warn('persetujuan', e); return null; });
+  if (x && x.v > (setujuTerakhir()?.v || '')) simpanSetuju({ v: x.v, t: x.t });
+}
+/** Bukti persetujuan di akun (UU 27/2022 Pasal 24): versi kebijakan & waktunya. Gagal = dicoba lagi saat aplikasi dibuka. */
 function catatSetuju() {
-  const kunci = `${S.akun?.uid}:${VERSI_KEBIJAKAN}`;
-  if (!S.akun?.email || localStorage.getItem(`${KUNCI_SETUJU}Tercatat`) === kunci) return;
-  sync.catatPersetujuan(VERSI_KEBIJAKAN, Number(localStorage.getItem(`${KUNCI_SETUJU}Pada`)) || Date.now())
-    .then((ok) => { if (ok) localStorage.setItem(`${KUNCI_SETUJU}Tercatat`, kunci); }).catch((e) => console.warn('persetujuan', e));
+  const x = setujuTerakhir();
+  if (!S.akun?.email || !x?.kirim) return;
+  sync.catatPersetujuan(x.v, x.t)
+    .then((ok) => { if (ok && setujuTerakhir()?.t === x.t) simpanSetuju({ v: x.v, t: x.t }); }).catch((e) => console.warn('persetujuan', e));
+}
+/** Perubahan kecil diberitahukan sekali, tanpa meminta persetujuan. */
+function kabarKebijakan() {
+  if ((setujuTerakhir()?.v || '') >= VERSI_KEBIJAKAN || localStorage.getItem(KUNCI_KABAR_KEBIJAKAN) === VERSI_KEBIJAKAN) return;
+  localStorage.setItem(KUNCI_KABAR_KEBIJAKAN, VERSI_KEBIJAKAN);
+  toast(KABAR_KEBIJAKAN.teks, '', { label: 'Lihat', fn: () => bukaKebijakan(KABAR_KEBIJAKAN.jenis) });
 }
 /** Rekaman lokal dari sebelum login diberi _ubah agar ikut terkirim ke akun (kecuali kantor bawaan). */
 async function adopsiDataLokal() {
@@ -3506,6 +3543,7 @@ async function bersihkanPerangkat() {
   await db.kvDel(KV_PESAN_SESI);
   localStorage.removeItem(KUNCI_WAJIB);
   localStorage.removeItem(KUNCI_KELUAR);
+  batalSetujuDaftar(); // memuat email
 }
 
 const KUNCI_ADA_SESI = 'adaSesi'; // perangkat ini punya akun yang sedang masuk (termasuk yang emailnya belum diverifikasi)
@@ -3558,6 +3596,8 @@ async function bootAkun() {
 }
 
 export async function lanjutApp() {
+  if (!sudahSetuju()) await cariSetuju();
+  if (S.sedangKeluar) return;
   if (!sudahSetuju()) { renderSetujuUlang(); return; }
   catatSetuju();
   S.bioBisa = await biometrik.tersedia();
@@ -3573,6 +3613,7 @@ export async function lanjutApp() {
   if (pesanToast) { sessionStorage.removeItem('pesanToast'); toast(pesanToast, 'err'); }
   // beri waktu sinkronisasi awal dulu: yang masih tertunda sesudahnya baru diingatkan
   setTimeout(munculkanPengingat, navigator.onLine ? 12000 : 2500);
+  kabarKebijakan();
 }
 
 // ================================================================== BOOT

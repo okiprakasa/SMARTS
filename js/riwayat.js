@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.11.1', tgl: '2026-12-26', poin: [
+    "Persetujuan Ketentuan, Kebijakan Privasi, dan Disclaimer cukup sekali saat mendaftar. Halaman Masuk tidak lagi meminta centang, juga di HP atau browser baru.",
+    "Persetujuan baru diminta lagi bila ada perubahan yang berarti, lengkap dengan ringkasan yang berubah. Perubahan kecil cukup diberitahukan sekali.",
+    "Kalimat persetujuan saat mendaftar lebih jelas dan menyebut syarat usia minimal 18 tahun.",
+  ] },
   { v: '4.11.0', tgl: '2026-12-25', poin: [
     "Tombol baru Bagikan SMARTS di Setelan › Info. Kirim aplikasi ini ke rekan lewat WhatsApp, Telegram, Facebook, X, LINE, Email, atau aplikasi lain di HP.",
     "Rekan yang ada di dekat Anda cukup memindai kode QR di layar. Tautannya juga bisa disalin.",

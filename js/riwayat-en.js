@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.6.5': [
+    "Guide › Tutorial videos: the introduction videos (phone and laptop) now match SMARTS version 5.",
+  ],
   '5.6.4': [
     "SMARTS is now numbered version 5 because many screens have changed. Updates since 4.15.0 are renumbered in this list; for example, 4.15.0 is now 5.0.0 and 4.21.3 is now 5.6.3. Your data, account, and the calculation methods are unchanged.",
   ],

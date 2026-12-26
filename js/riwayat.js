@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.6.5', tgl: '2026-12-26', poin: [
+    "Panduan › Video tutorial: video Kenalan (HP dan laptop) kini mengikuti SMARTS versi 5.",
+  ] },
   { v: '5.6.4', tgl: '2026-12-26', poin: [
     "Nomor versi SMARTS kini 5 karena banyak tampilan berubah. Pembaruan sejak 4.15.0 ikut diberi nomor baru di daftar ini, misalnya 4.15.0 menjadi 5.0.0 dan 4.21.3 menjadi 5.6.3. Data, akun, dan cara menghitung tidak berubah.",
   ] },

@@ -143,7 +143,7 @@ function susun(d, { verifikasi, rapat, contoh }) {
   y = kolomTtd(xK, 'Disusun oleh,', d.petugas?.nip ? 'Pemeriksa Bea dan Cukai' : 'Petugas', d.petugas?.nama, d.petugas?.nip ? `NIP ${nipSpasi(d.petugas.nip)}` : '');
 
   doc.line(KIRI, doc.H - 42, KANAN, doc.H - 42, 0.5, GARIS);
-  ['Dihitung dengan SMARTS dari data yang diisi petugas. SMARTS bukan aplikasi resmi DJBC; QR dan kode cek bukan pengesahan DJBC.',
+  ['Dihitung dengan SMARTS dari data yang diisi petugas. SMARTS bukan aplikasi resmi instansi mana pun; QR dan kode cek bukan pengesahan.',
     verifikasi ? `Cocokkan isinya lewat QR di kanan atas, atau buka ${verifikasi.situs} lalu masukkan kode ${verifikasi.kodeTampil}.`
       : contoh ? 'Contoh laporan dengan data fiktif.' : 'Dicetak tanpa kode cek. Dokumen berlaku setelah diperiksa dan ditandatangani pihak yang tercantum di atas.',
   ].forEach((t, n) => doc.text(t, doc.W / 2, doc.H - 31 + n * 10, { size: 7, align: 'center', warna: REDUP }));

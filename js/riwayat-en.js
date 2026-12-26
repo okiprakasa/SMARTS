@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.17.1': [
+    "The Try SMARTS page no longer leaves a long empty space at the bottom.",
+    "The Try SMARTS page now has a back button at the top left that returns to the Sign In page. The phone's Back button works there too.",
+    "The \"not an official app\" note on the Sign In page, trial page, Check Document Code page and report footers no longer names a single agency, because anyone can use SMARTS, including surveyors.",
+    "The Indonesian descriptions of RBDPO and RBDPKO now clearly say the oil has been refined, so it is not mistaken for unprocessed oil.",
+  ],
   '4.17.0': [
     "Draft Survey Calculator: tap a row in Calculation Details to see its formula, the figures used, and where they come from.",
     "The Basis of calculation button in the Draft Survey Calculator shows every figure, split into those from the ship's book and those read on site.",

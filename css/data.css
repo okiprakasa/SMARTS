@@ -472,7 +472,7 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .coba-kapal .km { margin: 0; }
 .coba-pilih h3 { margin: 16px 2px 8px; font-size: 17px; }
 .coba-akun { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin: 14px 0 10px; }
-.coba-pilih .tiny { text-align: center; }
+.coba-pilih .tiny { margin: 0; text-align: center; }
 .coba .tautan { min-height: 32px; padding: 0 2px; border: 0; background: none; font: inherit; color: var(--primary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 :root[data-theme="dark"] .coba .tautan { color: #9cc0ee; }
 @media (min-width: 900px) {

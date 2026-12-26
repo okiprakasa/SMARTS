@@ -8,8 +8,8 @@ Hitung barang curah dari sounding tangki dan draft survey kapal, langsung jadi l
 |:---:|:---:|:---:|:---:|
 | <img src=".github/layar/sounding.png" width="200" alt="Kalkulator Sounding dengan data contoh dan hasilnya dalam KGM"> | <img src=".github/layar/draft-survey.png" width="200" alt="Kalkulator Draft Survey dengan isian data kapal"> | <img src=".github/layar/laporan.png" width="200" alt="Daftar hasil sounding dan contoh laporan jadi"> | <img src=".github/layar/panduan.png" width="200" alt="Panduan dengan video tutorial"> |
 
-> **Bukan aplikasi resmi.** SMARTS adalah alat bantu yang dikembangkan secara pribadi oleh Oki Matra Prakasa, bukan aplikasi resmi
-> Direktorat Jenderal Bea dan Cukai (DJBC). Periksa kembali data, hasil hitung, dan isi dokumen sebelum ditandatangani.
+> **Bukan aplikasi resmi.** SMARTS adalah alat bantu yang dikembangkan mandiri oleh Oki Matra Prakasa dan bukan aplikasi resmi
+> instansi mana pun. Periksa kembali data, hasil hitung, dan isi dokumen sebelum ditandatangani.
 
 ## Yang bisa dikerjakan
 

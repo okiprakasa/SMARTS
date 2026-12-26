@@ -101,6 +101,7 @@ main {
   padding: 12px 12px calc(var(--nav-h) + var(--safe-b) + 24px);
   outline: none;
 }
+:where(#app:has(#tabbar.hidden)) main { padding-bottom: calc(var(--safe-b) + 16px); } /* layar tanpa menu bawah: tidak perlu menyisakan tempatnya */
 main.with-result { padding-bottom: calc(var(--nav-h) + var(--safe-b) + 84px); }
 
 .tabbar {

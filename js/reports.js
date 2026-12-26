@@ -323,7 +323,7 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
     doc.text('Dicetak saat offline, jadi belum tercatat di server SMARTS.', KIRI + QR_BAWAH + 2, yq + QR_BAWAH / 2 + 7, { size: 8, warna: REDUP });
   }
   doc.line(KIRI, doc.H - 42, KANAN, doc.H - 42, 0.5, GARIS);
-  const catatan = ['Dihitung dengan SMARTS dari data yang diisi petugas. SMARTS bukan aplikasi resmi DJBC; QR dan kode cek bukan pengesahan DJBC.',
+  const catatan = ['Dihitung dengan SMARTS dari data yang diisi petugas. SMARTS bukan aplikasi resmi instansi mana pun; QR dan kode cek bukan pengesahan.',
     verifikasi ? `Cocokkan isinya lewat QR di kanan atas, atau buka ${verifikasi.situs} lalu masukkan kode ${verifikasi.kodeTampil}.`
       : 'Dokumen berlaku setelah diperiksa dan ditandatangani pihak yang tercantum di atas.'];
   catatan.forEach((t, n) => doc.text(t, doc.W / 2, doc.H - 31 + n * 10, { size: 7, align: 'center', warna: REDUP }));

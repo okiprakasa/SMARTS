@@ -180,6 +180,26 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   pastikan(!(await pg.locator('#bilahCoba').count()), 'bilah mode coba masih tampil');
   pastikan(await pg.evaluate(() => !window.__app.S.coba && !Object.values(localStorage).some((v) => v.includes('7.777')) && !window.__app.S.calc.t.join('')), 'isian mode coba masih tersimpan');
   await pg.locator('#btnCoba').waitFor();
+  // tombol kembali di layar pembuka menuju halaman Masuk; Kembali HP: menu, layar pembuka, lalu halaman Masuk
+  await pg.locator('#btnCoba').click();
+  await km.waitFor();
+  await pg.locator('.brand > #btnBack').click();
+  await pg.locator('#fAuth').waitFor();
+  await pg.waitForFunction(() => !history.state?.smarts);
+  await pg.locator('#btnCoba').click();
+  await km.waitFor();
+  await pg.locator('[data-coba=simulasi]').click();
+  await terlihat('#pd-dssarat [data-sim-air]');
+  await pg.waitForFunction(() => history.state?.smarts === 3);
+  await pg.evaluate(() => history.back());
+  await pg.locator('#tabbar [data-tab=hitung].active').waitFor();
+  await pg.evaluate(() => history.back());
+  await km.waitFor();
+  pastikan(!(await pg.locator('#bilahCoba').count()), 'bilah mode coba tampil di layar pembuka');
+  await pg.evaluate(() => history.back());
+  await pg.locator('#fAuth').waitFor();
+  pastikan(await pg.evaluate(() => !window.__app.S.coba && !history.state?.smarts), 'Kembali HP tidak keluar dari mode coba');
+  await pg.locator('#btnCoba').waitFor();
   // akun masuk di tab lain (tandanya dilepas): tab ini berhenti mencoba
   await pg.locator('#btnCoba').click();
   await km.waitFor();

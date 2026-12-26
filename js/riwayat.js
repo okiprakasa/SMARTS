@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.17.1', tgl: '2026-12-26', poin: [
+    "Halaman Coba SMARTS tidak lagi menyisakan ruang kosong yang panjang di bawah.",
+    "Di halaman Coba SMARTS ada tombol kembali ke halaman Masuk di kiri atas. Tombol Kembali HP juga berfungsi di sana.",
+    "Keterangan di halaman Masuk, halaman coba, Cek Kode Dokumen, dan kaki laporan tidak lagi menyebut satu instansi, karena SMARTS bisa dipakai siapa saja, termasuk surveyor.",
+    "Istilah RBDPO dan RBDPKO kini dijelaskan sebagai minyak yang sudah dimurnikan, supaya tidak tertukar dengan minyak yang masih asli.",
+  ] },
   { v: '4.17.0', tgl: '2026-12-26', poin: [
     "Kalkulator Draft Survey: ketuk baris di Rincian Perhitungan untuk melihat rumusnya, angka yang dipakai, dan asal angkanya.",
     "Tombol Dasar perhitungan di Kalkulator Draft Survey menampilkan semua angka, dipisah antara yang dari buku kapal dan yang dibaca di lapangan.",

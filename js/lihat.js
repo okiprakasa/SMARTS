@@ -249,7 +249,7 @@ function tampilkanDraft(d, M, status = '') {
     ${kondisi('awal', 'Kondisi Awal', 'k-barang')}
     ${kondisi('akhir', 'Kondisi Akhir', 'k-sampling')}
     ${kartu('Hasil Perhitungan', jumlah('Berat muatan', d.mt, d.arah === 'bongkar' ? `${fmt(r.awal.bersih, 3)} − ${fmt(r.akhir.bersih, 3)}` : `${fmt(r.akhir.bersih, 3)} − ${fmt(r.awal.bersih, 3)}`), 'hasil', 'k-barang')}
-    ${kartu('Pemeriksa Bea dan Cukai', petak([['Nama', d.petugas.nama], ['NIP', d.petugas.nip ? nipSpasi(d.petugas.nip) : '']]), 'lencana', 'k-mutu')}
+    ${kartu(d.petugas.nip ? 'Pemeriksa Bea dan Cukai' : 'Petugas', petak([['Nama', d.petugas.nama], ['NIP', d.petugas.nip ? nipSpasi(d.petugas.nip) : '']]), 'lencana', 'k-mutu')}
     ${d.wakil ? kartu('Nakhoda/Wakil Kapal', petak([['Nama', d.wakil]]), 'orang', 'k-dokumen') : ''}`;
 }
 
@@ -262,8 +262,8 @@ const ikon = { ok: '✓', no: '✕', info: 'i', warn: '!' };
 const catatanCek = ({ cocok = false, banding = true, samar = true } = {}) => `<section class="cek-arti" aria-label="Arti hasil cek">
   ${cocok ? '<div><i class="ya" aria-hidden="true">✓</i><p><b>Seharusnya isinya seperti di bawah ini</b><span>Data ini disimpan server saat dokumen dicetak dari SMARTS dan tidak bisa diubah.</span></p></div>' : ''}
   ${banding ? '<div><i class="aksi" aria-hidden="true">=</i><p><b>Cocokkan dengan dokumen fisik</b><span>Angka dan namanya harus sama. Bila ada yang berbeda, jangan dipakai dulu dan tanyakan ke penerbitnya.</span></p></div>' : ''}
-  <div><i aria-hidden="true">!</i><p><b>Bukan pengesahan</b><span>Dokumen baru resmi bila ditandatangani pejabat Bea dan Cukai atau pejabat yang berwenang. QR bukan pengganti tanda tangan, cap, maupun stempel.</span></p></div>
-  <p class="cek-kaki">${samar ? '<span>Sebagian angka NIP dan NPWP ditutup (*) karena halaman ini bisa dibuka siapa saja.</span> ' : ''}<span>SMARTS bukan aplikasi resmi DJBC.</span></p></section>`;
+  <div><i aria-hidden="true">!</i><p><b>Bukan pengesahan</b><span>Dokumen baru resmi bila ditandatangani pejabat yang berwenang. QR bukan pengganti tanda tangan, cap, maupun stempel.</span></p></div>
+  <p class="cek-kaki">${samar ? '<span>Sebagian angka NIP dan NPWP ditutup (*) karena halaman ini bisa dibuka siapa saja.</span> ' : ''}<span>SMARTS dikembangkan mandiri dan bukan aplikasi resmi instansi mana pun.</span></p></section>`;
 const kotak = (jenis, judul, teks) => `<section class="verif verif-${jenis}" role="status">
   <div class="verif-ikon" aria-hidden="true">${ikon[jenis] || '!'}</div>
   <div><div class="verif-judul">${judul}</div><div class="verif-teks">${teks}</div></div></section>`;

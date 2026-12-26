@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.6.6', tgl: '2026-12-26', poin: [
+    "Kalkulator Draft Survey, Langkah 3: tanda ? di sebelah LCF kini selalu tampil, juga saat petunjuk disembunyikan.",
+  ] },
   { v: '5.6.5', tgl: '2026-12-26', poin: [
     "Panduan › Video tutorial: video Kenalan (HP dan laptop) kini mengikuti SMARTS versi 5.",
   ] },

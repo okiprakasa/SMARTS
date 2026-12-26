@@ -1500,7 +1500,7 @@ main { touch-action: pan-y pinch-zoom; }
 .atur-ringkas p { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .atur-ringkas p b { color: var(--text); }
 .baca-angka:empty { display: none; }
-main.ringkas :is(.petunjuk, .bantu, .judul-langkah small, .hint:not(.awas)) { display: none; }
+main.ringkas :is(.petunjuk, .bantu:not(.tetap), .judul-langkah small, .hint:not(.awas)) { display: none; }
 main:not(.ringkas) .saat-ringkas { display: none; }
 main.ringkas .baca-angka:not(:has(.ba-ragu, .ba-salah, .ba-saran)) { display: none; }
 main.ringkas .card { gap: 10px; } :root main.ringkas .card { padding-top: 12px; padding-bottom: 12px; }

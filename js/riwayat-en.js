@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.6.6': [
+    "Draft Survey Calculator, Step 3: the ? next to LCF is now always shown, even when hints are hidden.",
+  ],
   '5.6.5': [
     "Guide › Tutorial videos: the introduction videos (phone and laptop) now match SMARTS version 5.",
   ],

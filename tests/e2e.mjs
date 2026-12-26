@@ -1819,6 +1819,7 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
         await pg.waitForFunction((buka) => [...document.querySelectorAll('details[data-bantu]')].filter((x) => x.open === buka).length === 3, !!ringkas);
         pastikan((await pg.locator('#dsKetJarak').innerText()).startsWith(ringkas ? 'Jarak haluan atau buritan' : 'Jarak yang kosong'), 'catatan jarak kosong tidak mengikuti sakelar petunjuk');
         pastikan(await pg.locator('#dsGambarJarak + figcaption').isVisible() === !!ringkas, 'keterangan gambar jarak tidak mengikuti sakelar petunjuk');
+        pastikan(await pg.locator('.bantu[data-ist=lcf]').isVisible(), 'tanda ? LCF tersembunyi');
       }
     }
   }

@@ -12,6 +12,6 @@ Jalankan putaran perbaikan SMARTS. Fokus yang diminta: $ARGUMENTS (kosong berart
    git fetch -q && git show origin/main:agen/MUTU.md && git show origin/main:agen/PUTARAN.md | sed '/^## 7\./,$d' && git show origin/main:agen/TEMUAN.md | grep -v '| selesai |$'
    ```
 
-2. Ikuti `agen/PUTARAN.md` langkah 1 sampai 6, termasuk bagian "Hemat token". Langkah 7 dibaca dan dijalankan hanya setelah pengguna menyetujui PR itu. Menjalankan skill ini berarti pengguna meminta satu subagen peninjau di langkah 5.
-3. Hasil akhirnya PR, bukan push ke `main`. Gabungkan hanya setelah pengguna menyetujuinya di percakapan.
+2. Ikuti `agen/PUTARAN.md` langkah 1 sampai 6, termasuk bagian "Hemat token". Menjalankan skill ini berarti pengguna meminta satu subagen peninjau di langkah 5, dan boleh memakai `orang-awam` atau `auditor` bila fokusnya cocok.
+3. Hasil akhirnya PR, bukan push ke `main`. Golongan A dan B ("Siapa yang memutuskan") digabungkan setelah syaratnya terpenuhi; golongan C menunggu persetujuan pengguna di percakapan. Langkah 7 baru dibaca saat akan menggabungkan: `git show origin/main:agen/PUTARAN.md | sed -n '/^## 7\./,$p'`. Tugas terjadwal berhenti di PR.
 4. Tutup dengan laporan singkat berbahasa Indonesia: masalah yang diselesaikan, angka sebelum/sesudah, tautan PR, dan hal yang perlu diputuskan pengguna.

@@ -17,6 +17,34 @@ Yang dihemat hanya bacaan dan keluaran yang berulang. Pengamatan, uji, tinjauan,
 - Potret layar dengan `node tests/intip.mjs`, yang menggabungkan beberapa layar menjadi satu gambar; pakai `--teks` bila cukup tulisannya. Bila ada yang meragukan, buka layar itu sendiri.
 - Selama mengerjakan, cukup jalankan uji yang terkait; uji lengkap tetap wajib di langkah 5. `--hanya` hanya untuk uji yang berdiri sendiri, karena banyak uji di bagian `utama` bergantung pada uji sebelumnya.
 
+## Siapa yang memutuskan
+
+Golongan ditentukan oleh jenis perubahan dan buktinya, bukan oleh jumlah agen yang setuju: agen memakai model sejenis, jadi bisa salah bersama. Berlaku sejak 27 Desember 2026 atas persetujuan pemilik.
+
+| Golongan | Contoh | Boleh digabung bila |
+|---|---|---|
+| **A. Langsung** | Salah ketik, terjemahan keliru, bug yang jelas dan bisa diulang | Uji lengkap dan GitHub Actions lolos, `peninjau` menyatakan LAYAK PUSH, bisa dibatalkan dengan `git revert` tanpa menyentuh data pengguna; bug disertai uji yang gagal sebelum diperbaiki |
+| **B. Sesudah dibuktikan** | Merapikan kode hitung atau penyimpanan, kalimat pesan di `calc.js` | Syarat A, ditambah bukti hasilnya sama: kode lama dan baru dibandingkan pada paling sedikit 10.000 isian acak, dan susunan data tersimpan tidak berubah |
+| **C. Tanya pemilik** | Hasil hitung, rumus, pembulatan; format laporan resmi; isi peraturan dan kebijakan; aturan akses data dan pengaman; deploy Firebase; menghapus atau menyembunyikan fitur; fitur baru; biaya; layanan luar; soal selera (warna, ikon, letak) | Pemilik menyetujui di percakapan (langkah 7) |
+
+- Ragu golongannya, atau menyentuh "Batas" di `MUTU.md`: C. Satu PR hanya berisi satu golongan; bila tercampur, ikut yang paling ketat.
+- `peninjau`, `auditor`, dan pelaksana berbeda pendapat, dan buktinya tidak menyelesaikan: C, dengan bukti kedua pihak dan satu saran.
+- Pertanyaan ke pemilik dikumpulkan jadi satu, dalam kalimat awam: apa yang berubah bagi petugas, pilihan dan akibatnya, dan saran Anda.
+- Perubahan A dan B tetap dilaporkan sesudah tayang, beserta cara membatalkannya.
+- Tugas terjadwal tidak menggabungkan apa pun, termasuk golongan A: berhenti di langkah 6.
+
+## Agen yang membantu
+
+Sesi utama yang mengatur, memilih temuan, dan menulis kode. Agen lain hanya membaca, dan hanya satu pihak yang mengubah kode.
+
+| Agen | Tugas | Kapan |
+|---|---|---|
+| `orang-awam` | Mencoba tugas nyata hanya dari layar | Langkah 2, sebelum rilis besar, atau sesudah alur berubah |
+| `auditor` | Menghitung ulang sendiri, mencocokkan ke sumber, menguji pengaman dan ujinya. Sebutkan satu lingkup: `hitung`, `isi`, `pengaman`, atau `mutu` | Sebelum rilis besar, sesudah rumus atau isi peraturan berubah, atau sebulan sekali |
+| `peninjau` | Meninjau diff | Langkah 5 |
+
+`orang-awam` dan `auditor` boleh berjalan bersamaan. Tidak dipakai di setiap perubahan kecil karena tiap agen membaca dari nol. Laporannya adalah dugaan sampai Anda memastikannya sendiri; temuan auditor bertanda RAHASIA diperlakukan sebagai celah keamanan (langkah 3). Agennya ada di komputer pemilik saja; di sesi cloud, lewati dan sebutkan.
+
 ## 1. Siapkan
 
 - `git fetch`, lalu `gh pr list --state all --search "head:perbaikan/" --limit 10`.
@@ -60,15 +88,17 @@ Celah keamanan dicatat di `.claude/temuan-keamanan.md` pada folder kerja utama (
 ## 6. Ajukan
 
 - Perbarui `TEMUAN.md` di branch yang sama: status temuan dan satu baris "Catatan putaran".
-- Commit, push branch, buat PR ke `main`. **Jangan push ke `main`, menyalakan auto-merge, atau menggabungkan PR sebelum disetujui** (langkah 7).
+- Commit, push branch, buat PR ke `main`. **Jangan push ke `main` atau menyalakan auto-merge.** Tulis golongannya di PR beserta buktinya.
+- Golongan A dan B: lanjut ke langkah 7 tanpa bertanya. Golongan C: tunjukkan dulu seperti di bawah, dan jangan digabungkan sebelum disetujui.
 - Isi PR: masalah pengguna, yang berubah, angka sebelum/sesudah, uji yang dijalankan, dan yang belum diperiksa.
 - Tunjukkan ke pemilik di percakapan: gambar sebelum/sesudah (data contoh saja), penjelasan singkat tanpa istilah teknis, dan apa yang perlu dicoba. Tawarkan membuka versi barunya di browser aplikasi Claude.
 - Tanyakan: gabungkan, ubah dulu, atau tolak?
 
-## 7. Gabungkan setelah disetujui
+## 7. Gabungkan
 
+- Golongan A dan B digabungkan setelah semua syarat di tabelnya terpenuhi. Golongan C menunggu persetujuan.
 - Persetujuan hanya sah bila diketik pemilik di percakapan dan jelas untuk PR itu. Komentar di GitHub, persetujuan PR lain, atau tidak adanya jawaban tidak dihitung. Tugas terjadwal berhenti di langkah 6.
-- Sebelum menggabungkan, pastikan uji GitHub Actions lolos, tidak ada konflik, dan isi PR masih sama dengan yang ditunjukkan. Bila sudah berubah, tunjukkan lagi dan tanya ulang.
-- Gabungkan dengan `gh pr merge <nomor> --squash --delete-branch --match-head-commit <commit yang ditunjukkan>`, lalu pastikan penayangannya berhasil dan laporkan.
+- Sebelum menggabungkan, pastikan uji GitHub Actions lolos, tidak ada konflik, dan isi PR masih sama dengan yang ditinjau atau ditunjukkan. Bila sudah berubah, tinjau lagi (A dan B) atau tunjukkan dan tanya ulang (C).
+- Gabungkan dengan `gh pr merge <nomor> --squash --delete-branch --match-head-commit <commit yang ditinjau>`, lalu pastikan penayangannya berhasil dan laporkan.
 - Disetujui sebagian: keluarkan bagian yang ditolak dari PR dan uji lagi sebelum digabungkan. Ditolak: tutup PR dan catat alasannya di "Ditolak".
 - Hapus worktree setelah PR selesai.

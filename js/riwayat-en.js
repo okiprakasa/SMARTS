@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.6.11': [
+    "The tutorial videos in the Guide now have a \"Watch on YouTube\" button, for all six videos (phone and laptop). Handy for sharing the video with a colleague.",
+  ],
   '5.6.10': [
     "New accounts always start in Indonesian with the light theme. Both can still be changed in Settings.",
   ],

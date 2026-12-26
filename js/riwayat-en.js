@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.12.0': [
+    "New visitors can try SMARTS without signing up. Tap \"New here? Try without signing up\" on the Sign in page to open the calculator with sample data, the simulation, and the games. Entries are not saved and never go into any account.",
+    "A ship you can load: add cargo and watch it sink lower. Find it in trial mode and in the Guide, under What is a draft survey?",
+  ],
   '4.11.1': [
     "You accept the Terms, Privacy Policy and Disclaimer only once, when you sign up. The sign-in page no longer asks you to tick a box, even on a new phone or browser.",
     "Your consent is requested again only when there is a material change, with a summary of what changed. Minor changes are shown once as a notice.",

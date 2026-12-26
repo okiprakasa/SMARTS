@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.11.1';
+export const APP_VERSION = '4.12.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -169,7 +169,7 @@ export const main = () => $('#main');
 export const byId = (list, id) => list.find((x) => x.id === id);
 
 /** Akun Umum (email selain @kemenkeu.go.id): hanya kalkulator & panduan, tanpa data & laporan. Server menegakkan hal yang sama (firestore.rules). */
-export const umum = () => !!S.akun?.umum;
+export const umum = () => !!(S.coba || S.akun?.umum); // S.coba: mode coba tanpa akun (fitur-coba.js)
 export const KV_UMUM = 'akunUmum'; // jenis akun terakhir, untuk membuka aplikasi saat offline
 
 export async function loadAll() {
@@ -3185,12 +3185,12 @@ function kabarKebijakan() {
   localStorage.setItem(KUNCI_KABAR_KEBIJAKAN, VERSI_KEBIJAKAN);
   toast(KABAR_KEBIJAKAN.teks, '', { label: 'Lihat', fn: () => bukaKebijakan(KABAR_KEBIJAKAN.jenis) });
 }
+const samaSeed = (r) => {
+  const a = KANTOR_AWAL.find((x) => x.id === r.id);
+  return a && Object.keys(a).every((k) => a[k] === r[k]);
+};
 /** Rekaman lokal dari sebelum login diberi _ubah agar ikut terkirim ke akun (kecuali kantor bawaan). */
 async function adopsiDataLokal() {
-  const samaSeed = (r) => {
-    const a = KANTOR_AWAL.find((x) => x.id === r.id);
-    return a && Object.keys(a).every((k) => a[k] === r[k]);
-  };
   for (const s of STORES) {
     for (const r of await db.all(s)) {
       if (r._ubah) continue;
@@ -3468,6 +3468,8 @@ async function masukAkun(user) {
   if (S.akunSiap && S.akun?.uid === user.uid) return;
   renderMemuat('Menyinkronkan data…');
   const prev = await db.kvGet('akunUid');
+  if (!prev) await buangSisaCoba(); // sebelum adopsiDataLokal: isian percobaan bukan data akun ini
+  localStorage.removeItem(KUNCI_COBA);
   if (prev && prev !== user.uid) await hapusDataLokal();
   else if (!prev && sync.emailDinas(user.email)) await adopsiDataLokal();
   if (prev !== user.uid && sync.emailDinas(user.email)) await pulihkanKunci(user.uid);
@@ -3546,12 +3548,29 @@ async function bersihkanPerangkat() {
   batalSetujuDaftar(); // memuat email
 }
 
+/** Isian di perangkat ini berasal dari mode coba (fitur-coba.js), bukan milik akun mana pun. */
+export const KUNCI_COBA = 'modeCoba';
+/** Buang isian mode coba. Tandanya baru dilepas saat ada akun yang masuk, karena tab lain bisa masih mencoba. */
+async function buangSisaCoba() {
+  if (!localStorage.getItem(KUNCI_COBA) || await db.kvGet('akunUid')) return;
+  await hapusDataLokal();
+  S.calc = newCalc();
+  S.editId = null;
+}
+/** Mode coba hanya ditawarkan bila perangkat ini tidak menyimpan data siapa pun. */
+const cekBisaCoba = async () => !(await db.kvGet('akunUid')) && !S.survei?.length && STORES.every((s) => (s === 'kantor' ? S.kantor.every(samaSeed) : !S[s]?.length))
+  && ![CALC_KEY, KUNCI_DRAF_SURVEI].some((k) => localStorage.getItem(k));
+
 const KUNCI_ADA_SESI = 'adaSesi'; // perangkat ini punya akun yang sedang masuk (termasuk yang emailnya belum diverifikasi)
 async function bootAkun() {
+  await buangSisaCoba();
+  S.bisaCoba = await cekBisaCoba();
+  const mode = sessionStorage.getItem('modeLogin') === 'daftar' ? 'daftar' : 'masuk'; // dari tombol Daftar di mode coba
+  sessionStorage.removeItem('modeLogin');
   // Pengunjung baru langsung melihat formulir login; SDK Firebase dimuat di belakangnya (tombolnya menunggu sync.muat()).
   S.loginAwal = navigator.onLine && !(await db.kvGet('akunUid')) && ![KUNCI_ADA_SESI, KUNCI_KELUAR].some((k) => localStorage.getItem(k)) && !sessionStorage.getItem('pesanLogin');
   if (S.loginAwal) {
-    await renderLogin('masuk');
+    await renderLogin(mode);
     tutupSplash();
     // SDK (±250 KB) baru diunduh setelah formulir tergambar, agar tidak berebut jaringan dengannya
     await new Promise((ok) => { requestAnimationFrame(() => setTimeout(ok, 50)); setTimeout(ok, 500); });
@@ -3568,12 +3587,14 @@ async function bootAkun() {
       toast('Offline: memakai data di perangkat. Sinkronisasi berjalan setelah aplikasi dibuka saat online.');
       return;
     }
+    if (S.coba) return; // sedang mencoba tanpa akun
     renderLogin('masuk', 'Butuh koneksi internet untuk masuk pertama kali.');
     return;
   }
   sync.pantauAkun(async (user) => {
     if (S.sedangKeluar) return;
     if (user) localStorage.setItem(KUNCI_ADA_SESI, '1'); else localStorage.removeItem(KUNCI_ADA_SESI);
+    if (S.coba) { if (user) location.reload(); return; } // tidak menutup mode coba, kecuali ada akun yang masuk dari tab lain
     const loginAwal = S.loginAwal;
     S.loginAwal = false;
     if (localStorage.getItem(KUNCI_KELUAR)) { // halaman dimuat ulang saat proses Keluar berjalan
@@ -3587,7 +3608,7 @@ async function bootAkun() {
       const pesan = sessionStorage.getItem('pesanLogin');
       sessionStorage.removeItem('pesanLogin');
       const sesi = !pesan && berakhir && !(await db.kvGet(KV_PESAN_SESI));
-      renderLogin('masuk', pesan || (sesi ? 'Sesi Anda sudah berakhir. Silakan masuk lagi.' : ''), { sesi });
+      renderLogin(mode, pesan || (sesi ? 'Sesi Anda sudah berakhir. Silakan masuk lagi.' : ''), { sesi });
       return;
     }
     if (!user.emailVerified) { renderVerifikasi(user); return; }

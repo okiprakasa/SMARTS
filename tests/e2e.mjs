@@ -122,6 +122,87 @@ await uji('Login: akun Pegawai wajib email @kemenkeu.go.id', async () => {
   await ctx.close();
 });
 
+await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan permainan, lalu isiannya tidak terbawa ke halaman Masuk atau akun', async () => {
+  const { ctx, pg } = await halaman();
+  let lepas;
+  const tahan = new Promise((ok) => { lepas = ok; });
+  await ctx.route('https://www.gstatic.com/firebasejs/**', async (rt) => { await tahan; await rt.continue(); });
+  await pg.goto(DASAR + '/');
+  await pg.locator('#btnCoba').waitFor();
+  pastikan(await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'halaman Masuk tidak lagi muat satu layar');
+  await foto(pg, 'coba-masuk');
+  await pg.locator('#btnCoba').click();
+  const km = pg.locator('.coba [data-kapal-muat]');
+  await km.waitFor();
+  await foto(pg, 'coba-awal');
+  for (let i = 0; i < 5; i++) await km.locator('[data-muat="1"]').click();
+  pastikan(/20\.000 MT/.test(await km.innerText()) && /8,00 m/.test(await km.innerText()), `angka kapal penuh salah: ${await km.innerText()}`);
+  pastikan(await km.locator('[data-muat="1"]').isDisabled(), 'kapal penuh masih bisa ditambah');
+  await foto(pg, 'coba-penuh');
+  // SDK selesai dimuat dan tidak ada akun: mode coba tidak boleh tertutup
+  lepas();
+  await pg.waitForTimeout(4000);
+  pastikan(await km.isVisible() && !(await pg.locator('#fAuth').count()), 'mode coba tertutup setelah SDK selesai dimuat');
+  await pg.locator('[data-coba=hitung]').click();
+  await pg.locator('.mode-bar.contoh').waitFor();
+  pastikan(/\d/.test(await pg.locator('.resultbar .r-value').innerText()), 'data contoh belum menghasilkan angka');
+  pastikan(!(await pg.locator('#btnSimpan').isVisible()), 'tombol Simpan tampil di mode coba');
+  pastikan(!(await pg.locator('#tabbar [data-tab=data]').isVisible()), 'menu Laporan tampil di mode coba');
+  await foto(pg, 'coba-sounding');
+  const terlihat = (p) => pg.waitForFunction((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r && r.top >= 60 && r.top < innerHeight * 0.6; }, p);
+  await pg.locator('#tabbar [data-tab=draft]').click();
+  await pg.locator('#dsContoh').click();
+  await pg.locator('#dsContohSelesai').waitFor();
+  await foto(pg, 'coba-draft');
+  await pg.evaluate(() => window.scrollTo(0, 0));
+  await pg.locator('[data-coba=pilihan]').click();
+  await pg.locator('[data-coba=simulasi]').click();
+  await terlihat('#pd-dssarat [data-sim-air]');
+  await foto(pg, 'coba-simulasi');
+  await pg.evaluate(() => window.scrollTo(0, 0));
+  await pg.locator('[data-coba=pilihan]').click();
+  await pg.locator('[data-coba=main]').click();
+  await terlihat('.mn-judul');
+  await foto(pg, 'coba-main');
+  await pg.evaluate(() => window.__app.go('setelan'));
+  await pg.locator('main [data-coba=masuk]').waitFor();
+  pastikan(!(await pg.locator('#syncStatus, #btnKeluar, #btnHapusAkun').count()), 'setelan akun tampil di mode coba');
+  await foto(pg, 'coba-setelan');
+  // isian sendiri (bukan contoh) tersimpan sementara, lalu dibuang saat pindah ke Daftar
+  await pg.locator('#tabbar [data-tab=hitung]').click();
+  await pg.locator('#btnContohSelesai').click();
+  await pg.locator('[data-k="t.0"], #f-t\\.0, [name="t.0"]').first().fill('7.777');
+  await pg.waitForTimeout(500);
+  pastikan(await pg.evaluate(() => Object.values(localStorage).some((v) => v.includes('7.777'))), 'uji tidak menguji apa pun: isian tidak tercatat');
+  await pg.evaluate(() => window.scrollTo(0, 0));
+  await pg.locator('#bilahCoba [data-coba=daftar]').click();
+  await pg.locator('.jenis-akun').waitFor();
+  pastikan(!(await pg.locator('#bilahCoba').count()), 'bilah mode coba masih tampil');
+  pastikan(await pg.evaluate(() => !window.__app.S.coba && !Object.values(localStorage).some((v) => v.includes('7.777')) && !window.__app.S.calc.t.join('')), 'isian mode coba masih tersimpan');
+  await pg.locator('#btnCoba').waitFor();
+  // akun masuk di tab lain (tandanya dilepas): tab ini berhenti mencoba
+  await pg.locator('#btnCoba').click();
+  await km.waitFor();
+  const lain = await ctx.newPage();
+  await lain.goto(DASAR + '/manifest.webmanifest');
+  await lain.evaluate(() => localStorage.removeItem('modeCoba'));
+  await lain.close();
+  await pg.locator('#fAuth').waitFor();
+  // kantor buatan sendiri dari masa sebelum ada akun: tidak ditawarkan, supaya tidak ikut dibuang
+  await pg.evaluate(() => { const { db, S } = window.__app; return db.putLokal('kantor', { ...S.kantor[0], id: 'k-uji' }); });
+  await pg.reload();
+  await pg.locator('#fAuth').waitFor();
+  pastikan(!(await pg.locator('#btnCoba').count()), 'mode coba ditawarkan padahal ada kantor buatan sendiri');
+  // perangkat yang masih menyimpan data akun (sesi berakhir): tidak ditawarkan, dan datanya tidak ikut dibuang
+  await pg.evaluate(async () => { await window.__app.db.kvSet('akunUid', 'uid-uji'); await window.__app.db.putLokal('perusahaan', { id: 'p-uji', nama: 'PT Uji' }); });
+  await pg.reload();
+  await pg.locator('#fAuth').waitFor();
+  pastikan(!(await pg.locator('#btnCoba').count()), 'mode coba ditawarkan padahal ada data akun');
+  pastikan((await pg.evaluate(() => window.__app.db.all('perusahaan'))).length === 1, 'data akun terhapus');
+  pastikan(!pg.galat.length, 'galat halaman: ' + pg.galat.join('; '));
+  await ctx.close();
+});
+
 await uji('Login: formulir tampil sebelum SDK Firebase selesai, isian tidak hilang, dan mengirim menunggu SDK', async () => {
   const { ctx, pg } = await halaman();
   let lepas;

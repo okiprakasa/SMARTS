@@ -79,6 +79,14 @@ export function tanyaPulihkan({ json, jumlah }) {
 }
 
 export function htmlProfil(p, k) {
+  if (S.coba) return `<div class="card profil">
+    <div class="profil-kepala">
+      <div class="profil-avatar" aria-hidden="true">${I.flask}</div>
+      <div class="profil-nama"><span class="profil-label">Tanpa Akun</span><b>Mode Coba</b><span>Kalkulator, Panduan, dan Latihan</span></div>
+    </div>
+    <p class="small muted" style="margin:10px 2px 12px">Isian tidak disimpan dan hilang setelah halaman ini ditutup. Menyimpan data dan membuat laporan membutuhkan akun Pegawai.</p>
+    <div class="grid g2"><button type="button" class="btn ghost" data-coba="masuk">Masuk</button><button type="button" class="btn" data-coba="daftar">Daftar</button></div>
+  </div>`;
   if (umum()) return `<div class="card profil">
     <div class="profil-kepala">
       <div class="profil-avatar" aria-hidden="true">${esc(inisial(S.akun.email || 'Umum'))}</div>
@@ -192,7 +200,7 @@ export function renderSetelan() {
     <div class="set-grup${grup === 'akun' ? '' : ' hidden'}" data-grup="akun">
     ${htmlProfil(p, k)}
 
-    ${sync.aktif() ? `<div class="card">
+    ${sync.aktif() && !S.coba ? `<div class="card">
       <div class="card-title"><h2>Akun &amp; Sinkronisasi</h2>${S.akun?.email ? '<span id="syncStatus" class="sync-st" role="status"></span>' : ''}</div>
       ${S.akun?.email ? `${profil() && milikAkun(profil()) || umum() ? '' : `<dl class="kv-mini"><dt>Email</dt><dd>${esc(S.akun.email)}</dd></dl>`}
         <p id="syncRinci" class="small muted sync-rinci hidden"></p>

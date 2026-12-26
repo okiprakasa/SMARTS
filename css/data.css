@@ -392,3 +392,47 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .subseg .active::after { transform: none; }
 .subseg small { padding: 1px 7px; border-radius: 999px; background: var(--input); font-size: 12px; }
 .subseg button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 6px; }
+
+/* kapal yang bisa dimuati (kapal-muat.js): Panduan dan mode coba */
+.km { min-width: 0; margin: 4px 0 14px; }
+.km svg { display: block; width: 100%; height: auto; border-radius: 14px; background: linear-gradient(var(--primary-soft), color-mix(in srgb, #6cb2f7 22%, var(--card))); }
+.km-surya { fill: var(--accent); }
+.km-kapal, .km-tinggi, .km-dasar { transition: transform .7s cubic-bezier(.3, 1.35, .5, 1); }
+.km-lambung { fill: #24508a; }
+.km-bawah { fill: #a93b3b; }
+.km-anjungan { fill: #f4f7fb; stroke: #8fa3bf; stroke-width: 1.5; }
+.km-kaca { fill: #24508a; }
+.km-palka { fill: #16345c; }
+.km-isi { fill: var(--accent); opacity: 0; transform: translateY(-46px); transition: transform .45s cubic-bezier(.5, 0, .8, .6), opacity .15s; }
+.km-isi.ada { opacity: 1; transform: none; }
+.km svg .km-angka { fill: #fff; font: 800 13px/1 Arial, sans-serif; text-anchor: middle; }
+.km-air { fill: #3f97e8; opacity: .5; animation: km-ombak 3.6s linear infinite; }
+@keyframes km-ombak { to { transform: translateX(40px); } }
+.km-ukur path { fill: none; stroke: var(--text); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.km-nilai { display: flex; gap: 8px; margin-top: 10px; }
+.km-nilai > span { flex: 1; padding: 7px 6px; border-radius: 10px; background: var(--input); text-align: center; }
+.km-nilai small { display: block; color: var(--muted); font-size: 13px; }
+.km-nilai b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.km-nilai .jadi { background: var(--primary-soft); }
+.km-tombol { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin-top: 8px; }
+.km-ket { min-height: 2.9em; margin: 8px 2px 0; line-height: 1.45; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .km-kapal, .km-tinggi, .km-dasar, .km-isi { transition: none; } .km-air { animation: none; } }
+
+/* mode coba (fitur-coba.js): layar pembuka, dan bilah di atas isi semua menu */
+.coba-kapal h2 { margin: 0 0 8px; font-size: 20px; }
+.coba-kapal .km { margin: 0; }
+.coba-pilih h3 { margin: 16px 2px 8px; font-size: 17px; }
+.coba-akun { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; margin: 14px 0 10px; }
+.coba-pilih .tiny { text-align: center; }
+.coba .tautan { min-height: 32px; padding: 0 2px; border: 0; background: none; font: inherit; color: var(--primary); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+:root[data-theme="dark"] .coba .tautan { color: #9cc0ee; }
+@media (min-width: 900px) {
+  main:has(.coba), body:has(.coba) .topbar-inner { max-width: 1040px; }
+  .coba { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+  .coba-pilih h3 { margin-top: 0; }
+}
+.bilah-coba { display: flex; align-items: center; gap: 8px; max-width: 760px; margin: 0 auto; padding: 8px 12px; }
+.bilah-coba p { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.25; }
+.bilah-coba b { display: block; }
+.bilah-coba span { font-size: 13px; color: var(--muted); }
+.bilah-coba .btn { flex: none; }

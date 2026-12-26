@@ -51,6 +51,7 @@
   & #navProfil small { font-size: 12px; font-weight: 400; color: var(--muted); }
 
   & main { max-width: 1800px; margin: 0; padding: 4px 28px 32px; min-height: calc(100vh - 72px); }
+  & .bilah-coba { max-width: none; margin: 0; padding: 8px 28px; }
   & .mode-bar { top: 72px; margin: 0 0 14px; border-radius: 12px; }
   & .abj { --abj-atas: 72px; }
   & #toast-root { left: var(--nav-l); }

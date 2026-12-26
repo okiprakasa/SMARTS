@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.12.0', tgl: '2026-12-26', poin: [
+    "Pengunjung baru bisa mencoba SMARTS tanpa daftar. Ketuk \"Baru di sini? Coba tanpa daftar\" di halaman Masuk untuk membuka kalkulator dengan data contoh, simulasi, dan permainan. Isiannya tidak disimpan dan tidak masuk ke akun mana pun.",
+    "Gambar kapal yang bisa dimuati: tambah muatannya dan lihat kapalnya turun. Ada di mode coba dan di Panduan, bagian Apa itu draft survey?",
+  ] },
   { v: '4.11.1', tgl: '2026-12-26', poin: [
     "Persetujuan Ketentuan, Kebijakan Privasi, dan Disclaimer cukup sekali saat mendaftar. Halaman Masuk tidak lagi meminta centang, juga di HP atau browser baru.",
     "Persetujuan baru diminta lagi bila ada perubahan yang berarti, lengkap dengan ringkasan yang berubah. Perubahan kecil cukup diberitahukan sekali.",

@@ -2,7 +2,7 @@
 //   node tests/intip.mjs hitung setelan                      dua menu di HP 360 px, tema terang
 //   node tests/intip.mjs "setelan>Info>Riwayat Pembaruan"    buka menu, lalu ketuk tulisan itu berurutan
 //   node tests/intip.mjs data --lebar=360,1366 --tema=terang,gelap --bahasa=id,en,zh
-// Sebelum masuk: masuk, daftar, setuju. Menu: hitung, draft (Draft Survey), data (Laporan), panduan, setelan. Setelah ">" boleh tulisan di layar atau pemilih CSS (#btnSimpan).
+// Sebelum masuk: masuk, daftar, setuju, coba (tanpa akun). Menu: hitung, draft (Draft Survey), data (Laporan), panduan, setelan. Setelah ">" boleh tulisan di layar atau pemilih CSS (#btnSimpan).
 // --teks   tampilkan tulisan di layar, tanpa gambar (jauh lebih hemat bila tampilannya tidak perlu dilihat)
 // --penuh  potret seluruh panjang halaman
 // --ke=folder  tempat menyimpan gambar (bawaan: folder sementara baru)
@@ -15,7 +15,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const AWAL = ['masuk', 'daftar', 'setuju'];
+const AWAL = ['masuk', 'daftar', 'setuju', 'coba'];
 const MENU = [...AWAL, 'hitung', 'draft', 'data', 'panduan', 'setelan'];
 const berhenti = (pesan) => { console.error(pesan); process.exit(2); };
 const pilihan = { lebar: ['360'], tema: ['terang'], bahasa: ['id'] };
@@ -99,7 +99,8 @@ try {
       const nama = [menu, ...langkah, lebar, tema, bahasa].join(' · ');
       try {
         if (menu === 'setuju') await pg.evaluate(() => { localStorage.setItem('setujuAkun', JSON.stringify({ uid: '', v: '2026-01-01', t: 1 })); return window.__app.lanjutApp(); });
-        else await pg.evaluate(([m, awal]) => (awal ? window.__app.renderLogin(m) : window.__app.go(m)), [menu, AWAL.includes(menu)]);
+        else if (menu === 'coba') await pg.evaluate(async () => { window.__app.S.bisaCoba = true; await (await import('/js/fitur-coba.js')).mulaiCoba(); localStorage.removeItem('modeCoba'); }); // tandanya dilepas supaya isian contoh untuk layar berikutnya tidak dibuang
+        else await pg.evaluate(([m, awal]) => { window.__app.S.bisaCoba = awal; return (awal ? window.__app.renderLogin(m) : window.__app.go(m)); }, [menu, AWAL.includes(menu)]);
         await pg.waitForTimeout(900);
         for (const l of langkah) await ketuk(pg, l);
       } catch (e) { gagal = true; console.log(`✗ ${nama}: ${e.message.split('\n')[0]}`); }
@@ -111,6 +112,7 @@ try {
         await pg.screenshot({ path: jalur, fullPage: penuh });
         foto.push({ nama, jalur, lebar: +lebar });
       }
+      if (menu === 'coba') { await pg.evaluate(() => document.querySelector('#btnContohSelesai')?.click()); await pg.waitForTimeout(400); } // data contoh tidak terbawa ke layar berikutnya
     }
     await ctx.close();
   }

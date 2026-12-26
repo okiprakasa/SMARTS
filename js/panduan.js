@@ -2,6 +2,7 @@
 import { fmt } from './util.js';
 import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, htmlTabelTangkiKapal, pasangPutar, pasangSimAir, svgKapal3d } from './ilustrasi-draft.js';
 import { htmlTabelKalibrasi, svgTangki } from './viz.js';
+import { htmlKapalMuat, pasangKapalMuat } from './kapal-muat.js';
 import { aturPil } from './gerak.js';
 import { htmlAsisten } from './asisten.js';
 import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
@@ -33,7 +34,7 @@ export function bukaBagian(id, gulir = {}) {
 export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
   const bagian = {
   alur: sec('alur', 'Alur kerja SMARTS', htmlAlur()),
-  dsapa: sec('dsapa', 'Apa itu draft survey?', `<p>Draft survey menghitung berat muatan dari <b>draft kapal</b>, yaitu bagian lambung yang terbenam. Kapal yang dimuati akan turun, dan selisih beratnya adalah berat muatan.</p>
+  dsapa: sec('dsapa', 'Apa itu draft survey?', `<p>Draft survey menghitung berat muatan dari <b>draft kapal</b>, yaitu bagian lambung yang terbenam. Kapal yang dimuati akan turun, dan selisih beratnya adalah berat muatan.</p>${htmlKapalMuat()}
     <p>Dipakai untuk <b>curah padat</b> di palka, seperti batu bara, pupuk, atau bungkil. Untuk cairan di dalam tangki, pakai sounding.</p>
     <p>Survei dilakukan <b>dua kali</b> pada kapal yang sama: sebelum dan sesudah kegiatan. Jaraknya boleh beberapa hari.</p>`),
   dslangkah: sec('dslangkah', 'Langkah draft survey', `<ol>
@@ -542,6 +543,7 @@ export function pasangPanduan(root = document) {
   pasangPeraturan(root);
   pasangSimulasi(root);
   pasangSimAir(root);
+  pasangKapalMuat(root);
   pasangVideo(root);
   for (const [id, gambar] of [['#pdKapal', (x) => svgKapal3d(CONTOH_SARAT, { lbp: 180, putar: x })]]) {
     const el = root.querySelector(id);

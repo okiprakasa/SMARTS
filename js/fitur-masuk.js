@@ -234,7 +234,8 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
   $('#title').innerHTML = 'Sounding, Measurement And<br>Reporting for Tanks &amp; Ships'; // dua baris tetap, tidak patah sembarang
   main().innerHTML = `
     <div class="welcome"><img src="icons/logo.svg" alt=""><h2>${daftar ? 'Buat Akun' : 'Masuk'}</h2>
-      <div class="login-fitur"><span>${I.awanCek}Tersimpan di cloud</span><span>${I.luring}Bisa dipakai offline</span></div></div>
+      ${S.bisaCoba ? `<button type="button" class="login-coba" id="btnCoba">${I.kapal}<span><b>Baru di sini?</b> <span>Coba tanpa daftar</span></span>${I.chevron}</button>`
+    : `<div class="login-fitur"><span>${I.awanCek}Tersimpan di cloud</span><span>${I.luring}Bisa dipakai offline</span></div>`}</div>
     <div class="card auth">
       <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
       ${pesan ? `<div class="alert ${sesi ? 'info' : 'err'}">${sesi ? I.info : I.warn}<span>${esc(pesan)}</span><button type="button" class="alert-x" data-tutup-alert="${sesi ? 'sesi' : ''}" aria-label="Tutup">${I.x}</button></div>` : ''}
@@ -248,6 +249,11 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
   pasangHandlerInstall($('.login-cek'), () => { if (!bisaPasang()) $('.login-cek [data-inst]')?.remove(); });
   main().insertAdjacentHTML('beforeend', `<footer class="login-kaki">
       <div class="login-oleh"><span><span>Dikembangkan oleh</span> <b data-tetap>Oki Matra Prakasa</b></span><span class="login-versi">Versi ${APP_VERSION}</span></div>${htmlRecaptcha()}</footer>`);
+  $('#btnCoba')?.addEventListener('click', async (e) => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    try { await (await fitur('coba')).mulaiCoba(); } catch (err) { console.warn('coba', err); b.disabled = false; toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'); }
+  });
   pramuatBahasa($('#pilihBahasa'));
   $('#pilihBahasa').onchange = async (e) => {
     const v = e.target.value;

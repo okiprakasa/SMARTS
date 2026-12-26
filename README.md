@@ -37,6 +37,7 @@ Hitung barang curah dari sounding tangki dan draft survey kapal, langsung jadi l
 |---|---|---|
 | **Pegawai** | @kemenkeu.go.id | Semua fitur, termasuk menyimpan, membuat laporan, dan QR |
 | **Umum** | email lain, atau masuk dengan Google | Kalkulator, Panduan, Latihan, dan Setelan |
+| **Tanpa akun** | ketuk **Coba tanpa daftar** di halaman Masuk | Sama dengan Umum, tetapi isian tidak disimpan |
 
 **Data Anda** tersimpan di perangkat dan di akun Anda sendiri; pengguna lain tidak bisa membukanya. Salinan tambahan: **Setelan → Cadangkan**.
 Versi baru dipasang lewat **Setelan → Info → Periksa Pembaruan**. Baca juga [Kebijakan Privasi dan cara hapus akun](https://okiprakasa.github.io/SMARTS/privasi.html).
@@ -126,7 +127,7 @@ node tests/uji.mjs
 - `functions/uji.js` dan `functions/uji-appcheck.js` (`npm --prefix functions test`): Cloud Functions menolak permintaan yang salah sebelum menyentuh database atau email, dan sakelar App Check bekerja.
 - `node tests/ukur.mjs`: bukan uji, hanya melaporkan angka mutu (waktu buka, ukuran unduhan, sasaran ketuk, keseragaman gaya) untuk `agen/MUTU.md`.
 - `node tests/skor.mjs ukur --ke=mentah.json`: bukan uji, mengukur mutu untuk skor per aspek (`/nilai-smarts`). `laporan` menghitung ulang `agen/SKOR.md` setelah bobot di `agen/skor/rubrik.json` diubah.
-- `node tests/intip.mjs hitung "setelan>Info"`: bukan uji, memotret layar yang disebut, termasuk `masuk`, `daftar`, dan `setuju` tanpa akun (pilihan `--lebar`, `--tema`, `--bahasa`, `--teks`, `--penuh`) dan menggabungkannya menjadi satu gambar.
+- `node tests/intip.mjs hitung "setelan>Info"`: bukan uji, memotret layar yang disebut, termasuk `masuk`, `daftar`, `setuju`, dan `coba` tanpa akun (pilihan `--lebar`, `--tema`, `--bahasa`, `--teks`, `--penuh`) dan menggabungkannya menjadi satu gambar.
 
 `tests/index.html` juga bisa dibuka langsung di browser melalui server lokal.
 
@@ -202,6 +203,8 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Riwayat Pembaruan, Masukan & Lapor Bug | fitur-info.js `bukaRiwayat`, `bukaMasukan` |
 | PIN, sidik jari (setelannya diingat per akun saat keluar: app.js `ingatKunci`, `pulihkanKunci`), ganti/reset password, Perangkat & Sesi | fitur-akun.js `formPin`, `aturBiometrik`, `formGantiPassword`, `formResetPassword`, `formPerangkat` |
 | Jenis akun Pegawai / Umum | app.js `umum()` (bagian yang disembunyikan), `urutTab`; fitur-masuk.js `KARTU_JENIS`, `cekJenis`; penegaknya `pegawai()` di firestore.rules; sync.js `emailDinas`, `mulai` |
+| Mode coba tanpa akun (tombol di halaman Masuk, layar pembuka, bilah di atas isi) | fitur-coba.js `mulaiCoba`, `renderCoba`, `buka`; app.js `KUNCI_COBA`, `buangSisaCoba` (isian percobaan dibuang sebelum akun masuk), `cekBisaCoba` (tidak ditawarkan bila perangkat menyimpan data akun); `S.coba` membuat `umum()` bernilai benar; kartu di Setelan: fitur-setelan.js `htmlProfil`; gaya `.bilah-coba` |
+| Gambar kapal yang bisa dimuati (mode coba; Panduan, Apa itu draft survey?) | kapal-muat.js; gaya `.km` di data.css |
 | Login Google (khusus Umum) | sync.js `masukGoogle` (menolak email dinas), `konfirmasiAkun`; fitur-masuk.js `mulaiGoogle`, `saranGoogle`; butuh `apis.google.com` & `frame-src` di CSP index.html |
 | Verifikasi email & lupa password (kode) | fitur-masuk.js `renderVerifikasi`; fitur-akun.js `formResetPassword`; server functions/index.js |
 | Login, persetujuan, onboarding, disclaimer | fitur-masuk.js `renderLogin`, `htmlFormAuth`, `renderSetujuUlang`, `renderOnboarding`; app.js `bukaKebijakan`, `cariSetuju`, `catatSetuju`, `kabarKebijakan`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah; `VERSI_WAJIB` hanya bila perlu disetujui ulang) |
@@ -248,7 +251,7 @@ sw.js                 service worker (cache offline)
 css/app.css           tampilan (terang/gelap)
 css/laptop.css        tampilan laptop, 1024px ke atas
 js/app.js             antarmuka inti: kalkulator, daftar data, PDF, navigasi, pemuat fitur
-js/fitur-*.js         fitur yang dimuat saat dibuka: masuk (login/onboarding), akun, setelan, info, panduan, master, ba, rekap, ekspor, contoh, tabel, draft (kalkulator), lapdraft (survei dan laporan)
+js/fitur-*.js         fitur yang dimuat saat dibuka: masuk (login/onboarding), coba (tanpa akun), akun, setelan, info, panduan, master, ba, rekap, ekspor, contoh, tabel, draft (kalkulator), lapdraft (survei dan laporan)
 js/calc.js            perhitungan sounding
 js/angka.js           pembaca angka di bawah kolom isian (titik ribuan dan koma desimal)
 js/tabel.js           tabel kalibrasi tangki: baca, tulis, tempel, dan periksa barisnya
@@ -257,6 +260,7 @@ js/util.js            pembulatan, format angka/tanggal, NIP/NPWP, terbilang
 js/reports.js         tata letak 3 dokumen PDF
 js/draft.js           rumus dan pengaman draft survey
 js/ilustrasi-draft.js gambar kapal, cara membaca angka draft, letaknya di lambung, contoh tabel hidrostatik dan tabel tangki kapal
+js/kapal-muat.js      kapal yang bisa dimuati: makin berat, makin dalam (Panduan dan mode coba)
 js/simulasi-draft.js  simulasi tinggi air di angka draft: digeser sendiri atau berombak
 js/reports-draft.js   tata letak PDF Laporan Draft Survey
 js/pdf.js             penulis PDF minimal (tanpa pustaka luar)

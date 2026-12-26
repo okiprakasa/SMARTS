@@ -576,6 +576,12 @@ main:has(#fAuth) .auth { margin-top: 10px; }
 .login-fitur span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px 4px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .login-fitur .ic { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-theme="dark"] .login-fitur span { color: #9cc0ee; }
+/* ajakan mencoba tanpa akun: menempati baris dua label di atas, jadi halaman tetap muat satu layar */
+.login-coba { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 440px; min-height: 46px; margin: 0 auto; padding: 5px 12px; border: 1.5px solid var(--accent); border-radius: 14px; background: color-mix(in srgb, var(--accent) 16%, var(--card)); color: var(--text); font: inherit; font-size: 14px; line-height: 1.25; text-align: left; cursor: pointer; }
+.login-coba > span { flex: 1; min-width: 0; }
+.login-coba b { font-size: 15px; }
+.login-coba .ic:first-child { width: 24px; height: 24px; }
+.login-coba:active { background: color-mix(in srgb, var(--accent) 30%, var(--card)); }
 main:has(#fAuth) .inst-bawah { margin: 8px auto 0; }
 /* layar pendek (kelas dari lebar.js, tetap benar saat "Situs desktop" aktif): hiasan & keterangan dikurangi, isian tetap */
 #fAuth:has(#aPw:placeholder-shown) .syarat { display: none; } /* syarat password muncul begitu mulai mengetik */
@@ -584,6 +590,8 @@ main:has(#fAuth) .inst-bawah { margin: 8px auto 0; }
 :root.tinggi-840 #segAuth button { padding-top: 7px; padding-bottom: 7px; min-height: 0; }
 :root.tinggi-840 #fAuth { gap: 8px; margin-top: 8px !important; }
 :root.tinggi-840 .login-cek .pd-link { min-height: 46px; }
+:root.tinggi-840 .login-coba { min-height: 44px; padding: 2px 12px; }
+:root.tinggi-840 main:has(.login-coba) .auth { margin-top: 6px; }
 :root.tinggi-840 main:has(#fAuth) .inst-bawah { display: none; }
 :root.tinggi-700 main:has(#fAuth) { padding-top: 8px; padding-bottom: calc(var(--safe-b) + 2px); }
 :root.tinggi-700 .login-fitur { display: none; } /* layar sangat pendek: formulir & tautan didahulukan */

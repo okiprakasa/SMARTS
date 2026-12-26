@@ -266,7 +266,7 @@
 .pd-grup .acc > summary::after { right: 5px; }
 .pd-grup .acc[open] > summary { color: var(--primary); }
 .pd-grup .acc-body { padding: 0 0 16px; }
-.pd-grup, .pd-grup .acc { scroll-margin-top: 76px; }
+.pd-grup, .pd-grup .acc, .sa, .mn-judul { scroll-margin-top: 76px; }
 .per-cari { margin-bottom: 12px; }
 .per-daftar .per[hidden] + .per { margin-top: 0; }
 .per-kosong { padding: 16px; text-align: center; }

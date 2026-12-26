@@ -179,6 +179,44 @@ export async function formKodeBaru() {
   });
 }
 
+/** Akun lama: kunci data yang sudah ada di server (sync.js kunciAkunLama). */
+export function formKunciLama({ potret = false } = {}) {
+  if (!potret && !sync.bisaDikunci()) { toast('Data akun ini belum bisa dikunci. Pastikan internet tersambung.', 'err'); return; }
+  const kode = sync.kodePemulihanBaru();
+  sheet({
+    title: 'Kunci Data Anda',
+    body: `<div id="klMsg" role="alert"></div><form id="fKunciLama" class="grid" novalidate>
+      <p class="small" style="margin:0">Data kerja Anda akan dikunci dengan password akun, sehingga yang tersimpan di server tidak bisa dibaca orang lain, termasuk pengembang SMARTS. Cara pakainya tetap sama. Salinan lama di cadangan server terhapus sendiri paling lama 14 hari.</p>
+      <p class="kl-judul">1. Simpan kode pemulihan</p>${htmlKode(kode)}
+      <p class="small muted" style="margin:0">Kode ini dipakai <b>bila password lupa</b>. Bila password dan kode sama-sama hilang, data tidak bisa dibuka lagi.</p>
+      <p class="kl-judul">2. Masukkan password akun</p>
+      <input type="email" autocomplete="username" value="${esc(S.akun?.email || '')}" readonly hidden>${isianPassword('klPw', 'Password Akun', 'current-password')}
+      <p class="small muted" style="margin:0">Punya HP atau laptop lain dengan akun ini? Buka SMARTS di sana dulu sampai tertulis <b>Tersinkron</b>. Setelah dikunci, perangkat itu keluar dan perlu masuk lagi.</p></form>`,
+    foot: '<button type="button" class="btn ghost" data-close>Nanti saja</button><button type="submit" form="fKunciLama" class="btn" id="klKunci" disabled>Kunci Sekarang</button>',
+    onMount: (el, close) => {
+      const btn = $('#klKunci', el); const isian = $('#klPw', el);
+      const pesan = pesanLembar($('#klMsg', el));
+      pasangMata(el);
+      pasangKode(el, kode, () => { btn.disabled = false; });
+      $('#fKunciLama', el).onsubmit = async (e) => {
+        e.preventDefault();
+        if (btn.disabled) { if (btn.textContent === 'Kunci Sekarang') pesan('Simpan kode pemulihannya dulu.'); return; }
+        if (!isian.value) { pesan('Password akun wajib diisi.'); isian.focus(); return; }
+        if (!navigator.onLine) { pesan('Butuh koneksi internet.'); return; }
+        pesan('');
+        btn.disabled = true; btn.textContent = 'Memproses…';
+        try {
+          const hasil = await sync.kunciAkunLama(isian.value, kode, (n, dari) => { btn.textContent = `Mengunci ${n} dari ${dari}…`; });
+          if (hasil === 'sudah') { sessionStorage.setItem('pesanToast', 'Akun ini sudah dikunci sebelumnya. Kode yang baru saja disimpan tidak berlaku; buat kode baru di Setelan › Akun.'); location.reload(); return; }
+          toast(hasil === 'selesai' ? 'Data Anda di server sudah terkunci' : 'Kunci sudah aktif. Sisa datanya dikunci otomatis saat aplikasi dibuka atau setelah masuk lagi.', 'ok');
+          close();
+          if (S.tab === 'setelan' && !S.view) renderSetelan();
+        } catch (err) { pesan(esc(sync.pesanGalat(err))); btn.disabled = false; btn.textContent = 'Kunci Sekarang'; }
+      };
+    },
+  });
+}
+
 // ------------------------------------------------------------------ cadangan berpassword
 const MIN_CADANGAN = 8;
 /** Tanya password untuk file cadangan. Resolve isi file (terkunci, atau apa adanya bila pengguna memilih tanpa password), atau null bila dibatalkan. */

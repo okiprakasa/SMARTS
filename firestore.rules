@@ -41,6 +41,15 @@ service cloud.firestore {
         : id.size() <= 128;
     }
 
+    // Isi yang sudah dikunci aplikasi (js/kunci.js). Akun yang punya meta/kunci hanya menerima isi terkunci, supaya aplikasi versi lama
+    // tidak menimpanya dengan isi yang terbaca atau setelan kosong. Catatan persetujuan dan perangkat memang tidak dikunci.
+    function terkunci(j) {
+      return j.size() > 24 && j[0:3] in ['E1.', 'E2.'];
+    }
+    function bolehTerbaca(uid) {
+      return !exists(/databases/$(database)/documents/users/$(uid)/meta/kunci);
+    }
+
     // Data setiap pengguna hanya dapat dibaca & diubah oleh pemiliknya sendiri.
     match /users/{uid}/{koleksi}/{id} {
       allow read: if diizinkan() && request.auth.uid == uid && (koleksi == 'meta' || pegawai());
@@ -50,7 +59,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['j', 'u', 'h'])
         && request.resource.data.u is number
         && (request.resource.data.get('j', null) == null || (request.resource.data.j is string
-          && request.resource.data.j.size() < (koleksi == 'meta' && id != 'setelan' ? 4000 : 900000)));
+          && request.resource.data.j.size() < (koleksi == 'meta' && id != 'setelan' ? 4000 : 900000)
+          && (terkunci(request.resource.data.j) || (koleksi == 'meta' && !(id in ['setelan', 'pin'])) || bolehTerbaca(uid))));
       allow delete: if diizinkan() && request.auth.uid == uid && (koleksi == 'meta' || pegawai()) && !(koleksi == 'meta' && id in ['sesi', 'identitas', 'kunci']);
     }
 
@@ -60,8 +70,15 @@ service cloud.firestore {
       allow create: if pegawai() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['j', 'u'])
         && request.resource.data.u is number
-        && request.resource.data.j is string && request.resource.data.j.size() < 2000;
-      allow update: if false;
+        && request.resource.data.j is string && request.resource.data.j.size() < 2000
+        && (terkunci(request.resource.data.j) || bolehTerbaca(uid));
+      // satu-satunya perubahan: isi yang tadinya terbaca diganti isi terkunci saat akun lama dikunci
+      allow update: if pegawai() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['j', 'u'])
+        && request.resource.data.u == resource.data.u
+        && request.resource.data.j is string && request.resource.data.j.size() < 2000
+        && terkunci(request.resource.data.j) && !terkunci(resource.data.j) && !bolehTerbaca(uid)
+        && request.time.toMillis() - request.auth.token.auth_time * 1000 < 300000;
       allow delete: if diizinkan() && request.auth.uid == uid
         && request.time.toMillis() - request.auth.token.auth_time * 1000 < 300000;
     }

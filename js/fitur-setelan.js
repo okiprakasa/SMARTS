@@ -130,6 +130,7 @@ const TUJUAN = [
   ['Latihan', 'Panduan', 'kuis soal belajar', () => { S.panduanTab = 'latihan'; go('panduan'); }],
   ['PIN', 'Setelan › Akun', 'ganti lupa kunci sidik jari laporan ba', ['akun', 'btnPin'], true],
   ['Ganti password', 'Setelan › Akun', 'sandi kata kunci', ['akun', 'btnGantiPw']],
+  ['Kunci data', 'Setelan › Akun', 'enkripsi server belum dikunci', ['akun', 'btnKunciData']],
   ['Kode pemulihan', 'Setelan › Akun', 'lupa password kunci enkripsi data', ['akun', 'btnKode']],
   ['Perangkat & sesi', 'Setelan › Akun', 'keluar hp lain login', ['akun', 'btnPerangkat']],
   ['Hapus akun', 'Setelan › Akun', 'tutup akun permanen', ['akun', 'btnHapusAkun']],
@@ -212,6 +213,7 @@ export function renderSetelan() {
         ${kunci.aktif ? `<p class="set-terkunci">${I.gembok}<span>Data kerja di server terkunci dengan password Anda.</span></p>` : ''}
         <div class="baris-set">
           ${umum() && !sync.punyaPassword() ? '' : barisSet('btnGantiPw', 'kunci', 'Ganti password')}
+          ${!kunci.aktif && sync.bisaDikunci() ? barisSet('btnKunciData', 'perisai', 'Kunci data <em class="belum">Belum dikunci</em>') : ''}
           ${kunci.aktif ? barisSet('btnKode', 'perisai', `Kode pemulihan${kunci.kodeTersimpan ? '' : ' <em class="belum">Belum disimpan</em>'}`) : ''}
           ${barisSet('btnPerangkat', 'phone', 'Perangkat &amp; sesi')}
           ${umum() ? '' : htmlNotif()}
@@ -411,6 +413,7 @@ export function renderSetelan() {
   }
   $('#swBio')?.addEventListener('change', (e) => aturBiometrik(e.target));
   $('#btnGantiPw')?.addEventListener('click', () => formGantiPassword());
+  $('#btnKunciData')?.addEventListener('click', () => fitur('kunci').then((m) => m.formKunciLama()));
   $('#btnKode')?.addEventListener('click', () => fitur('kunci').then((m) => m.formKodeBaru()));
   $('#btnPerangkat')?.addEventListener('click', () => formPerangkat());
   $('#btnKeluar')?.addEventListener('click', () => keluarAkun({ bisaBuka: true }));

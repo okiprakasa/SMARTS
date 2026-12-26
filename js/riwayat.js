@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.14.0', tgl: '2026-12-26', poin: [
+    "Akun Pegawai yang sudah lama dipakai kini bisa mengunci datanya di server lewat Setelan › Akun › Kunci data. Simpan kode pemulihan, masukkan password akun, lalu ketuk Kunci Sekarang. Isi dan cara pakainya tetap sama.",
+    "Perubahan Data Master dan setelan yang belum terkirim tidak lagi hilang saat akun dikeluarkan dari perangkat lain.",
+  ] },
   { v: '4.13.0', tgl: '2026-12-26', poin: [
     "Akun Pegawai baru bisa mendapat kode pemulihan. Pada akun yang memilikinya, sounding, laporan, dan Data Master dikunci di HP sebelum dikirim, sehingga isinya tidak bisa dibaca di server. Kodenya bisa dibuat ulang di Setelan › Akun › Kode pemulihan.",
     "File cadangan bisa dikunci dengan password. Saat dipulihkan, password itu diminta lagi. Cadangan lama tetap bisa dipulihkan seperti biasa.",

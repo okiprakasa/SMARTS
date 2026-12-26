@@ -14,6 +14,9 @@ const kini = Math.floor(Date.now() / 1000);
 const akun = (uid, email, lain = {}) => env.authenticatedContext(uid, { email, email_verified: true, auth_time: kini, ...lain }).firestore();
 const ani = akun('ani', 'ani@kemenkeu.go.id');
 const budi = akun('budi', 'budi@kemenkeu.go.id');
+const citra = akun('citra', 'citra@kemenkeu.go.id');
+const dodi = akun('dodi', 'dodi@kemenkeu.go.id');
+const E1 = `E1.${'a'.repeat(16)}.${'A'.repeat(40)}`;
 const umum = akun('umum', 'umum@gmail.com');
 const belum = akun('ani', 'ani@kemenkeu.go.id', { email_verified: false });
 const tamu = env.unauthenticatedContext().firestore();
@@ -45,9 +48,23 @@ const kasus = [
   ['kolom asing dan koleksi asing ditolak', async () => { await tidak(setDoc(doc(ani, 'users/ani/sounding/s2'), { ...isi(), admin: true })); await tidak(setDoc(doc(ani, 'users/ani/lain/s2'), isi())); }],
   ['kunci data: hanya Pegawai pemilik, id kunci tidak bisa diganti, hapus hanya sesaat setelah memasukkan password', async () => {
     const isi = (k, lain = {}) => ({ j: '{}', u: 1, k: k.repeat(16), ...lain });
-    const r = doc(ani, 'users/ani/meta/kunci');
+    const r = doc(citra, 'users/citra/meta/kunci');
     await tidak(setDoc(r, { j: '{}', u: 1 })); await tidak(setDoc(r, isi('a', { x: 1 }))); await tidak(setDoc(r, isi('a', { j: 'x'.repeat(4000) })));
     await ya(setDoc(r, isi('a'))); await ya(setDoc(r, isi('a', { j: '{"p":[]}', u: 2 }))); await tidak(setDoc(r, isi('b')));
+  }],
+  ['akun terkunci menolak isi yang terbaca, kecuali catatan persetujuan dan perangkat', async () => {
+    const d = (x) => doc(citra, `users/citra/${x}`);
+    for (const x of ['sounding/s1', 'laporan/l1', 'meta/setelan', 'meta/pin']) { await tidak(setDoc(d(x), { j: '{"nama":"terbaca sekali di server"}', u: 1 })); await ya(setDoc(d(x), { j: E1, u: 1 })); }
+    await tidak(setDoc(d('sounding/s1'), { j: 'E1.', u: 2 })); await ya(setDoc(d('sounding/s1'), { j: null, u: 2, h: true }));
+    await tidak(setDoc(d('meta/identitas'), { j: '{}', u: 1 })); await ya(setDoc(d('meta/persetujuan'), { j: '{}', u: 1 }));
+  }],
+  ['akun lama yang dikunci: identitas boleh berganti dari terbaca ke terkunci sekali, tanpa mengubah waktunya', async () => {
+    const r = doc(dodi, 'users/dodi/meta/identitas');
+    await ya(setDoc(r, { j: '{"nama":"Dodi"}', u: 1 })); await tidak(setDoc(r, { j: E1, u: 1 })); // belum punya kunci
+    await ya(setDoc(doc(dodi, 'users/dodi/meta/kunci'), { j: '{}', u: 1, k: 'a'.repeat(16) }));
+    await tidak(setDoc(r, { j: E1, u: 2 })); await tidak(setDoc(r, { j: '{"nama":"Lain"}', u: 1 }));
+    await tidak(setDoc(doc(akun('dodi', 'dodi@kemenkeu.go.id', { auth_time: kini - 600 }), 'users/dodi/meta/identitas'), { j: E1, u: 1 }));
+    await ya(setDoc(r, { j: E1, u: 1 })); await tidak(setDoc(r, { j: E1 + 'A', u: 1 }));
   }],
   ['identitas sekali tulis', async () => { const r = doc(ani, 'users/ani/meta/identitas'); await ya(setDoc(r, { j: '{}', u: 1 })); await tidak(setDoc(r, { j: '{"a":1}', u: 2 })); }],
   ['sesi yang dikeluarkan langsung ditolak', async () => {

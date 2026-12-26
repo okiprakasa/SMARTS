@@ -387,7 +387,8 @@ export async function sesiDicabut(batas) {
 }
 
 // ------------------------------------------------------------------ kunci data (kunci.js)
-// Berlaku untuk akun Pegawai yang di server masih kosong saat pertama masuk. Akun yang sudah punya data tetap seperti semula ('polos').
+// Akun Pegawai yang di server masih kosong langsung dikunci saat pertama masuk. Akun yang sudah punya data tetap seperti semula ('polos')
+// sampai pemiliknya menguncinya sendiri lewat kunciAkunLama().
 const KV_KUNCI = 'kunciData';   // { uid, id, mentah }: hanya di perangkat, tidak ikut cadangan
 const KV_DICEK = 'kunciDicek';  // { uid, s: 'polos' | 'kunci' | 'baru' }: hasil pemeriksaan terakhir ke server; 'baru' = belum pasti, wajib diperiksa ke server
 let kunci = null;       // { uid, id, mentah, kunci } akun yang sedang masuk
@@ -473,7 +474,7 @@ export async function siapkanKunci({ lama = false } = {}) {
   const seadanya = (e) => (kunci ? 'siap' : lalu === 'kunci' ? 'terkunci' : lalu === 'polos' || e?.code === 'permission-denied' ? 'polos' : 'gagal');
   if (!sandiIngat && (kunci || lalu === 'polos')) return seadanya();
   // sudah berisi data sebelum ada penguncian: pasti akun lama, tidak perlu menunggu server
-  if (!lalu && !kunci && lama && (await db.all('pegawai')).length) { await db.kvSet(KV_DICEK, { uid, s: 'polos' }); return 'polos'; }
+  if (!lalu && !kunci && lama && !sandiIngat && (await db.all('pegawai')).length) { await db.kvSet(KV_DICEK, { uid, s: 'polos' }); return 'polos'; }
   // ditandai dulu: bila halaman dimuat ulang di tengah jalan, isi perangkat tidak boleh dikira milik akun lama
   if (!lalu) await db.kvSet(KV_DICEK, { uid, s: 'baru' });
   if (!navigator.onLine) return seadanya();
@@ -504,6 +505,106 @@ export async function siapkanKunci({ lama = false } = {}) {
   }
   if (!kunci) await db.kvSet(KV_DICEK, { uid, s: 'kunci' });
   return kunci ? 'siap' : 'terkunci';
+}
+// ---- akun lama: kunci data yang sudah terlanjur tersimpan terbaca di server
+const META_TERKUNCI = ['setelan', 'pin', 'identitas'];
+let sedangMengunci = false;
+/** Akun Pegawai ini belum dikunci dan bisa dikunci sekarang? */
+export const bisaDikunci = () => !kunci && !!uidAktif && !modeLokal && emailDinas(pengguna()?.email) && punyaPassword();
+const terbaca = (d) => { const { j } = d.data(); return typeof j === 'string' && !K.terkunci(j); };
+/** Identitas hanya boleh diganti sesaat setelah memasukkan password; yang ditolak dicoba lagi setelah login berikutnya, bukan setiap dibuka. */
+const KUNCI_IDENTITAS_DITOLAK = 'identitasDitolak';
+const identitasMenunggu = async () => localStorage.getItem(KUNCI_IDENTITAS_DITOLAK) === String(await waktuLogin(fb.auth.currentUser));
+/**
+ * Ganti setiap isi yang masih terbaca di server dengan isi terkunci. Waktu ubahnya tetap, jadi bagi perangkat lain tidak ada yang berubah.
+ * Setiap isi dicoba dibuka lagi sebelum menggantikan aslinya; yang berubah di tengah jalan diulang, dan yang ditolak tidak menahan isi lain.
+ * Resolve true hanya bila tidak ada lagi yang terbaca.
+ */
+async function kunciSisa(maju = () => {}) {
+  const { F, fs } = fb;
+  const u = wajibOnline(); const { uid } = u;
+  const k = kunci;
+  const gagal = new Set();
+  const tulis = async (kelompok) => {
+    try {
+      await batasWaktu(F.runTransaction(fs, async (tx) => {
+        const kini = await Promise.all(kelompok.map((x) => tx.get(x.ref)));
+        kelompok.forEach((x, n) => { const r = kini[n].data(); if (r && r.j === x.isi.j && r.u === x.isi.u) tx.set(x.ref, { ...r, j: x.j }); });
+      }), 60000);
+    } catch (e) {
+      if (!['permission-denied', 'invalid-argument'].includes(e?.code)) throw e; // jaringan: dilanjutkan lain waktu
+      if (kelompok.length === 1) { console.warn('tidak bisa dikunci', kelompok[0].ref.path, e); gagal.add(kelompok[0].ref.path); return; }
+      const t = kelompok.length >> 1;
+      await tulis(kelompok.slice(0, t)); await tulis(kelompok.slice(t));
+    }
+  };
+  for (let putaran = 0; putaran < 3; putaran++) {
+    const snaps = await Promise.all(['meta', ...STORES].map((x) => batasWaktu(F.getDocsFromServer(F.collection(fs, 'users', uid, x)), 30000)));
+    const sisa = snaps.flatMap((s) => s.docs).filter((d) => terbaca(d) && (d.ref.parent.id !== 'meta' || META_TERKUNCI.includes(d.id)));
+    if (!sisa.length) return true;
+    const docs = sisa.filter((d) => !gagal.has(d.ref.path));
+    if (!docs.length) return false;
+    let selesai = 0;
+    maju(0, docs.length);
+    let kelompok = []; let besar = 0;
+    const kirimkan = async () => { if (!kelompok.length) return; await tulis(kelompok); selesai += kelompok.length; maju(selesai, docs.length); kelompok = []; besar = 0; };
+    // identitas lebih dulu dan sendirian: syaratnya password baru saja dimasukkan
+    for (const d of docs.sort((a, b) => (b.id === 'identitas') - (a.id === 'identitas'))) {
+      const isi = d.data();
+      const aad = K.aadRekaman(uid, `${d.ref.parent.id}/${d.id}`, isi.u);
+      const j = await K.kunciTeks(k, isi.j, aad);
+      if (await K.bukaTeks(k, j, aad) !== isi.j) throw new Error('Isi terkunci tidak kembali utuh');
+      kelompok.push({ ref: d.ref, isi, j });
+      besar += j.length;
+      if (kelompok.length >= 50 || besar >= 2000000 || d.id === 'identitas') await kirimkan();
+      if (d.id === 'identitas' && gagal.has(d.ref.path)) localStorage.setItem(KUNCI_IDENTITAS_DITOLAK, String(await waktuLogin(u)));
+    }
+    await kirimkan();
+  }
+  return false;
+}
+let jadwalSisa = 0; let kaliSisa = 0;
+/** Ada isi terbaca di akun terkunci (penguncian terputus, atau kiriman versi lama): lanjutkan di belakang layar, paling banyak 3 kali per pembukaan. */
+async function cekSisa(snap, docs) {
+  if (docs.length === 1 && docs[0].id === 'identitas' && await identitasMenunggu()) return;
+  if (!kunci || sedangMengunci || jadwalSisa || kaliSisa >= 3 || snap.metadata.fromCache || !docs.some((d) => d.exists() && !d.metadata.hasPendingWrites && terbaca(d))) return;
+  jadwalSisa = setTimeout(async () => {
+    kaliSisa++;
+    try { if (kunci && navigator.onLine) await kunciSisa(); } catch (e) { console.warn('kunci sisa', e); }
+    jadwalSisa = 0;
+  }, 3000);
+}
+/**
+ * Kunci akun lama dengan password dan kode pemulihan yang sudah disimpan pengguna. Perangkat lain dikeluarkan dulu: versi lama di sana tidak mengenal isi terkunci.
+ * Resolve 'selesai', 'sebagian' (kuncinya berlaku, sisanya dilanjutkan sendiri), atau 'sudah' (terkunci dari perangkat lain; muat ulang).
+ */
+export async function kunciAkunLama(pw, kode, maju) {
+  const { uid } = wajibOnline();
+  if (kunci) return 'selesai';
+  if (tertunda) throw new Error('Masih ada data yang sedang dikirim. Tunggu sebentar, lalu coba lagi.');
+  await cekPasswordAkun(pw, { salah: 'Password akun salah.', coba: 3 });
+  const k = await K.kunciBaru();
+  const dok = { id: k.id, p: [await K.bungkus(k, pw)], r: await K.bungkusKode(k, kode), s: true };
+  if (!(await K.bukaDenganSandi(dok, pw)) || !(await K.bukaDenganKode(dok, kode))) throw new Error('Kunci data tidak bisa dibuat di perangkat ini.');
+  sedangMengunci = true;
+  try {
+    await keluarkanPerangkatLain();
+    let jadi;
+    try {
+      jadi = await batasWaktu(fb.F.runTransaction(fb.fs, async (tx) => {
+        if ((await tx.get(refKunci(uid))).exists()) return false;
+        tx.set(refKunci(uid), isiDokKunci(dok));
+        return true;
+      }));
+    } catch (e) { // jawaban server bisa hilang padahal sudah tersimpan
+      if ((await bacaKunci())?.id !== k.id) throw e;
+      jadi = true;
+    }
+    if (!jadi) { await tandaiTerkunci(); return 'sudah'; }
+    await pasangKunci(uid, k);
+    kodeTersimpan = true;
+    try { return await kunciSisa(maju) ? 'selesai' : 'sebagian'; } catch (e) { console.warn('kunci akun lama', e); return 'sebagian'; }
+  } finally { sedangMengunci = false; }
 }
 /** Buka dengan kode pemulihan atau password lama. Resolve false bila tidak cocok. */
 export async function bukaKunci(teks) {
@@ -684,33 +785,42 @@ export async function batalkanNomor({ seri, n, alasan = '' }) {
 // Disimpan di perangkat (bukan hanya hitungan di memori) agar umur data yang tertunda tetap diketahui setelah
 // aplikasi ditutup. { 'store/id': [waktu pertama tertunda, _ubah terakhir] }; sounding, draft survey & laporan.
 const KUNCI_CATATAN = 'belumTerkirim';
-const bacaCatatan = () => { try { return JSON.parse(localStorage.getItem(KUNCI_CATATAN)) || {}; } catch { return {}; } };
-const tulisCatatan = (c) => { try { localStorage.setItem(KUNCI_CATATAN, JSON.stringify(c)); } catch { /* penuh */ } };
+// Data Master, setelan, dan PIN: tidak ditampilkan sebagai pengingat, tetapi perangkat yang dikeluarkan tidak boleh menghapusnya (adaBelumTerkirim)
+const KUNCI_CATATAN_LAIN = 'belumTerkirimLain';
+const bacaCatatan = (kunciLs = KUNCI_CATATAN) => { try { return JSON.parse(localStorage.getItem(kunciLs)) || {}; } catch { return {}; } };
+const tulisCatatan = (c, kunciLs = KUNCI_CATATAN) => { try { localStorage.setItem(kunciLs, JSON.stringify(c)); } catch { /* penuh */ } };
 /** Dipanggil setiap rekaman disimpan; ubah = 0 berarti rekaman dihapus (tidak perlu diingatkan lagi). */
 export function catatPerubahan(store, id, ubah) {
-  if (!['sounding', 'draft', 'laporan'].includes(store)) return;
-  const c = bacaCatatan();
+  const tempat = ['sounding', 'draft', 'laporan'].includes(store) ? KUNCI_CATATAN : KUNCI_CATATAN_LAIN;
+  const c = bacaCatatan(tempat);
   const k = `${store}/${id}`;
   if (ubah) c[k] = [c[k]?.[0] || Date.now(), ubah]; else delete c[k];
-  tulisCatatan(c);
+  tulisCatatan(c, tempat);
 }
 /** Server sudah menyimpan versi `u` (atau yang lebih baru) dari rekaman-rekaman ini. */
 function hapusCatatan(daftar) {
-  const c = bacaCatatan();
+  const ada = hapusDari(KUNCI_CATATAN, daftar);
+  return hapusDari(KUNCI_CATATAN_LAIN, daftar) || ada;
+}
+function hapusDari(tempat, daftar) {
+  const c = bacaCatatan(tempat);
   let berubah = false;
   for (const [store, id, u] of daftar) {
     const k = `${store}/${id}`;
     if (c[k] && c[k][1] <= u) { delete c[k]; berubah = true; }
   }
-  if (berubah) tulisCatatan(c);
+  if (berubah) tulisCatatan(c, tempat);
   return berubah;
 }
-export const kosongkanCatatan = () => { localStorage.removeItem(KUNCI_DRAFT_DITOLAK); localStorage.removeItem(KUNCI_CATATAN); localStorage.removeItem(KUNCI_HAPUS); };
+export const kosongkanCatatan = () => { localStorage.removeItem(KUNCI_DRAFT_DITOLAK); localStorage.removeItem(KUNCI_CATATAN); localStorage.removeItem(KUNCI_CATATAN_LAIN); localStorage.removeItem(KUNCI_HAPUS); };
 /** Rekaman yang belum sampai ke server: [{ store, id, t: waktu pertama tertunda }]. */
 export const belumTerkirim = () => Object.entries(bacaCatatan()).map(([k, [t]]) => {
   const i = k.indexOf('/');
   return { store: k.slice(0, i), id: k.slice(i + 1), t };
 });
+
+/** Masih ada perubahan apa pun, termasuk Data Master, setelan, dan PIN, yang belum diterima server? */
+export const adaBelumTerkirim = () => tertunda > 0 || [KUNCI_CATATAN, KUNCI_CATATAN_LAIN].some((x) => Object.keys(bacaCatatan(x)).length);
 
 // Aturan Firestore yang terpasang belum mengenal koleksi draft (firestore.rules belum di-deploy): membaca boleh, menulis ditolak.
 // Draft survey tetap di perangkat, koleksi lain berjalan biasa. Dikirim lagi setiap kali sinkronisasi dimulai (rekonsiliasi di mulai()).
@@ -769,16 +879,23 @@ const kirimHapus = (store, id, u) => {
   if (kunci) antrean.then(() => { if (bacaHapus()[letak] === u) ubahHapus(letak, 0); }); // sudah masuk cache Firestore
 };
 
+/** Kirim setelan atau PIN; dicatat dulu sampai server menerimanya. */
+function kirimMeta(ref, id, isi, u) {
+  catatPerubahan('meta', id, u);
+  const p = tulisIsi(ref, `meta/${id}`, JSON.stringify(isi), u);
+  p.then(() => hapusCatatan([['meta', id, u]]), () => {});
+  lacak(p);
+}
 export function kirimSetelan(settings) {
   if (!uidAktif || !fb) return;
   const bagi = Object.fromEntries(KUNCI_SETELAN_SINKRON.map((k) => [k, settings[k] ?? null]));
-  lacak(tulisIsi(refSetelan(), 'meta/setelan', JSON.stringify(bagi), settings._ubahSinkron || Date.now()));
+  kirimMeta(refSetelan(), 'setelan', bagi, settings._ubahSinkron || Date.now());
 }
 
 const refPin = () => fb.F.doc(fb.fs, 'users', uidAktif, 'meta', 'pin');
 export function kirimPin(rec) {
   if (!uidAktif || !fb) return;
-  lacak(tulisIsi(refPin(), 'meta/pin', JSON.stringify(rec), rec.u));
+  kirimMeta(refPin(), 'pin', rec, rec.u);
 }
 
 /**
@@ -875,13 +992,11 @@ export function mulai(uid, h) {
     let sudahRekonsiliasi = false;
     const un = fb.F.onSnapshot(fb.F.collection(fb.fs, 'users', uid, store), { includeMetadataChanges: true }, jaga(h, async (snap) => {
       let berubah = false;
-      const polos = []; // dikirim versi aplikasi lama tanpa dikunci: dikunci ulang di bawah
       const remoteU = new Map();
       for (const d of snap.docs) remoteU.set(d.id, d.data().u || 0);
       for (const ch of snap.docChanges()) {
         if (ch.type === 'removed') continue;
         const r = ch.doc.data();
-        if (kunci && !r.h && r.j && !K.terkunci(r.j) && !snap.metadata.fromCache && !ch.doc.metadata.hasPendingWrites) polos.push([ch.doc.id, r.u || 0]);
         if (bacaHapus()[`${store}/${ch.doc.id}`] >= (r.u || 0)) continue; // sudah dihapus di sini, tandanya dikirim di bawah
         const lokal = await db.get(store, ch.doc.id);
         if (lokal && (lokal._ubah || 0) >= (r.u || 0)) continue;
@@ -914,10 +1029,7 @@ export function mulai(uid, h) {
           if ((rec._ubah || 0) > 0 && (rec._ubah || 0) > (remoteU.get(rec.id) ?? -1)) kirim(store, rec);
         }
       }
-      for (const [id, u] of polos) {
-        const rec = await db.get(store, id);
-        if (rec?._ubah === u) kirim(store, rec);
-      }
+      cekSisa(snap, snap.docs);
       if (berubah) h.terapkan();
     }), (e) => { h.galat?.(e); satuSelesai(); });
     lepas.push(un);
@@ -929,6 +1041,8 @@ export function mulai(uid, h) {
     // dariServer=false: data dari cache offline (jangan dipakai untuk menimpa cloud)
     const isi = await isiBaca(uid, 'meta/setelan', r);
     if (isi !== undefined) await h.setelan(isi, r?.u || 0, !snap.metadata.fromCache);
+    if (r && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites) hapusCatatan([['meta', 'setelan', r.u || 0]]);
+    cekSisa(snap, pegawai ? [snap] : []);
     if (pertamaSet) { pertamaSet = false; satuSelesai(); }
   }), (e) => { h.galat?.(e); satuSelesai(); }));
 
@@ -937,6 +1051,8 @@ export function mulai(uid, h) {
     const r = snap.data();
     const isi = await isiBaca(uid, 'meta/pin', r);
     if (isi !== undefined) await h.pin(isi, !snap.metadata.fromCache);
+    if (r && !snap.metadata.fromCache && !snap.metadata.hasPendingWrites) hapusCatatan([['meta', 'pin', r.u || 0]]);
+    cekSisa(snap, [snap]);
     if (pertamaPin) { pertamaPin = false; satuSelesai(); }
   }), (e) => { h.galat?.(e); satuSelesai(); }));
 
@@ -945,12 +1061,13 @@ export function mulai(uid, h) {
     const r = snap.data();
     const isi = await isiBaca(uid, 'meta/identitas', r);
     if (isi !== undefined) await h.identitas(isi, !snap.metadata.fromCache);
+    cekSisa(snap, [snap]);
     if (pertamaIdent) { pertamaIdent = false; satuSelesai(); }
   }), (e) => { h.galat?.(e); satuSelesai(); }));
 
   // akun ini dikunci dari perangkat lain, atau kuncinya diganti baru (mulai dari kosong)
   if (pegawai) lepas.push(fb.F.onSnapshot(refKunci(uid), { includeMetadataChanges: true }, jaga(h, async (snap) => {
-    if (!snap.exists() || snap.metadata.fromCache) return;
+    if (!snap.exists() || snap.metadata.fromCache || sedangMengunci) return;
     const dok = dokKunci(snap.data());
     kodeTersimpan = dok.s;
     if (dok.id !== kunci?.id) h.kunciBeda?.();

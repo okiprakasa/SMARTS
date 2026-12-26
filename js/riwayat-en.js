@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.14.0': [
+    "Existing Employee accounts can now lock their data on the server in Settings › Account › Data key. Save the recovery code, enter your account password, then tap Lock Now. The content and how you use it stay the same.",
+    "Unsent changes to Master Data and settings are no longer lost when the account is signed out from another device.",
+  ],
   '4.13.0': [
     "New Employee accounts can receive a recovery code. On accounts that have one, soundings, reports and Master Data are locked on the phone before being sent, so they cannot be read on the server. You can create a new code in Settings › Account › Recovery code.",
     "Backup files can be locked with a password, which is asked for again when restoring. Older backups can still be restored as usual.",

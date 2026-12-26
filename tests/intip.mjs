@@ -2,7 +2,7 @@
 //   node tests/intip.mjs hitung setelan                      dua menu di HP 360 px, tema terang
 //   node tests/intip.mjs "setelan>Info>Riwayat Pembaruan"    buka menu, lalu ketuk tulisan itu berurutan
 //   node tests/intip.mjs data --lebar=360,1366 --tema=terang,gelap --bahasa=id,en,zh
-// Sebelum masuk: masuk, daftar, setuju, kode (kode pemulihan akun baru), kunci (buka data dengan kode), coba (tanpa akun). Menu: hitung, draft (Draft Survey), data (Laporan), panduan, setelan. Setelah ">" boleh tulisan di layar atau pemilih CSS (#btnSimpan).
+// Sebelum masuk: masuk, daftar, setuju, kode (kode pemulihan akun baru), kunci (buka data dengan kode), kuncilama (kunci akun lama), coba (tanpa akun). Menu: hitung, draft (Draft Survey), data (Laporan), panduan, setelan. Setelah ">" boleh tulisan di layar atau pemilih CSS (#btnSimpan).
 // --teks   tampilkan tulisan di layar, tanpa gambar (jauh lebih hemat bila tampilannya tidak perlu dilihat)
 // --penuh  potret seluruh panjang halaman
 // --ke=folder  tempat menyimpan gambar (bawaan: folder sementara baru)
@@ -15,7 +15,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const AWAL = ['masuk', 'daftar', 'setuju', 'kode', 'kunci', 'coba'];
+const AWAL = ['masuk', 'daftar', 'setuju', 'kode', 'kunci', 'kuncilama', 'coba'];
 const MENU = [...AWAL, 'hitung', 'draft', 'data', 'panduan', 'setelan'];
 const berhenti = (pesan) => { console.error(pesan); process.exit(2); };
 const pilihan = { lebar: ['360'], tema: ['terang'], bahasa: ['id'] };
@@ -101,6 +101,7 @@ try {
         if (menu === 'setuju') await pg.evaluate(() => { localStorage.setItem('setujuAkun', JSON.stringify({ uid: '', v: '2026-01-01', t: 1 })); return window.__app.lanjutApp(); });
         else if (menu === 'kode') await pg.evaluate(async () => (await import('/js/fitur-kunci.js')).renderKodeAwal(() => {}, 'K7QM-2XRD-9PLA-VN4C-TB6W-HE3Y'));
         else if (menu === 'kunci') await pg.evaluate(async () => { (await import('/js/sync.js')).ingatSandi('x'); (await import('/js/fitur-kunci.js')).renderKunci('terkunci', () => {}); });
+        else if (menu === 'kuncilama') await pg.evaluate(async () => (await import('/js/fitur-kunci.js')).formKunciLama({ potret: true }));
         else if (menu === 'coba') await pg.evaluate(async () => { window.__app.S.bisaCoba = true; await (await import('/js/fitur-coba.js')).mulaiCoba(); localStorage.removeItem('modeCoba'); }); // tandanya dilepas supaya isian contoh untuk layar berikutnya tidak dibuang
         else await pg.evaluate(([m, awal]) => { window.__app.S.bisaCoba = awal; return (awal ? window.__app.renderLogin(m) : window.__app.go(m)); }, [menu, AWAL.includes(menu)]);
         await pg.waitForTimeout(900);

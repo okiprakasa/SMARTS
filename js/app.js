@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '4.13.0';
+export const APP_VERSION = '4.14.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -3067,7 +3067,7 @@ async function dikeluarkan() {
   renderMemuat('Akun dikeluarkan dari perangkat lain…');
   $('#sheet-root').replaceChildren();
   await db.kvSet(KV_TERKUNCI, true);
-  const simpan = sync.statusSinkron().tertunda > 0 || sync.belumTerkirim().length > 0;
+  const simpan = sync.adaBelumTerkirim();
   await sync.keluar({ paksa: true });
   if (!simpan) { await hapusDataLokal(); await db.kvDel('akunUid'); await db.kvDel(KV_TERKUNCI); }
   sessionStorage.setItem('pesanLogin', `Anda dikeluarkan dari perangkat lain atau password telah diganti. Silakan masuk lagi.${simpan ? ' Perubahan yang belum terkirim masih tersimpan dan akan dikirim setelah akun yang sama masuk.' : ''}`);
@@ -3655,6 +3655,17 @@ function ingatkanKode() {
   toast('Kode pemulihan belum disimpan. Tanpa kode, data tidak bisa dibuka bila password lupa.', '', { label: 'Buat Kode', fn: () => fitur('kunci').then((m) => m.formKodeBaru()) });
 }
 
+const KUNCI_TAWAR_KUNCI = 'kunciDitawarkan';
+/** Akun lama yang datanya belum dikunci: lembarnya dibuka sekali, sesudah itu cukup pemberitahuan 2 minggu sekali. */
+function tawarkanKunci() {
+  if (!sync.bisaDikunci() || !navigator.onLine || S.tanpaServer || S.view || terkunci() || $('#sheet-root').children.length || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName)) return;
+  const lalu = Number(localStorage.getItem(KUNCI_TAWAR_KUNCI)) || 0;
+  if (Date.now() - lalu < 14 * 86400000) return;
+  localStorage.setItem(KUNCI_TAWAR_KUNCI, String(Date.now()));
+  const buka = () => fitur('kunci').then((m) => m.formKunciLama());
+  if (lalu) toast('Data kerja Anda di server belum dikunci.', '', { label: 'Kunci Data', fn: buka }); else buka();
+}
+
 export async function lanjutApp() {
   if (!sudahSetuju()) await cariSetuju();
   if (S.sedangKeluar) return;
@@ -3675,6 +3686,7 @@ export async function lanjutApp() {
   // beri waktu sinkronisasi awal dulu: yang masih tertunda sesudahnya baru diingatkan
   setTimeout(munculkanPengingat, navigator.onLine ? 12000 : 2500);
   setTimeout(ingatkanKode, 6000);
+  setTimeout(tawarkanKunci, 6000);
   kabarKebijakan();
 }
 

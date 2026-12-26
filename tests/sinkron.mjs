@@ -87,10 +87,10 @@ async function masuk(pg, email, sandi = SANDI) {
 async function setujui(pg) { await pg.locator('#btnSetuju').waitFor(); await pg.locator('#cbSetuju').check(); await pg.locator('#btnSetuju').click(); }
 const setujuiBilaDiminta = async (pg) => { await pg.locator('#btnSetuju, .kode-pulih').first().waitFor(); if (await pg.locator('#btnSetuju').count()) await setujui(pg); };
 let gagal = 0; let n = 0;
-/** BAGIAN=utama atau kunci menjalankan sebagian saja; keduanya memakai akun sendiri sehingga bisa berjalan bersamaan di emulator berbeda. */
+/** BAGIAN=utama, kunci, atau lama menjalankan sebagian saja; masing-masing memakai akun sendiri sehingga bisa berjalan bersamaan di emulator berbeda. */
 const { BAGIAN } = process.env;
 async function uji(nama, fn) {
-  if (BAGIAN && !nama.startsWith('tidak ada galat') && (BAGIAN === 'kunci') !== /^(kunci data|akun lama)/.test(nama)) return;
+  if (BAGIAN && !nama.startsWith('tidak ada galat') && BAGIAN !== (/^kunci data/.test(nama) ? 'kunci' : /^akun lama/.test(nama) ? 'lama' : 'utama')) return;
   n++;
   try { await fn(); console.log(`  ✓ ${nama}`); } catch (e) {
     gagal++;
@@ -595,6 +595,94 @@ await uji('akun lama yang sudah punya data tetap seperti semula, dan akun baru t
     await tambah(d, 'pa1', 'PT Aturan');
     await sampai(async () => JSON.stringify(await isiKoleksi(`users/${baru}/perusahaan`)).includes('PT Aturan'), 'akun baru tidak tersinkron dengan aturan lama');
   } finally { await pasangAturan(aturan); }
+});
+
+const PINDAH = 'uji.pindah@kemenkeu.go.id';
+const uidP = await buatAkun(PINDAH);
+let kodeP = '';
+const semuaIsi = async () => (await Promise.all(['pegawai', 'perusahaan', 'sounding', 'laporan', 'draft', 'kantor', 'tangki', 'penggunaJasa', 'meta'].map((k) => isiKoleksi(`users/${uidP}/${k}`)))).flat();
+const waktuUbah = async () => Object.fromEntries((await isiKoleksi(`users/${uidP}/perusahaan`)).map((x) => [x.name.split('/').pop(), x.fields.u.integerValue]));
+const MASIH_TERBACA = (x) => x.fields.j?.stringValue && !K.terkunci(x.fields.j.stringValue) && !/\/(perangkat_\w+|persetujuan|kunci)$/.test(x.name);
+
+await uji('akun lama dikunci: semua isi di server terkunci, waktu ubahnya tetap, kode dan password membukanya', async () => {
+  await pasangAturan(aturan.replace('match /users/{uid}/meta/kunci', 'match /users/{uid}/meta/belumada'));
+  await hpBaru();
+  await masuk(d, PINDAH);
+  await setujui(d);
+  await isiAwal(d, 'dewi uji pindah', '199303032015032003');
+  await pasangAturan(aturan);
+  await d.evaluate(async () => { const { db } = await import('/js/db.js'); for (let i = 0; i < 130; i++) await db.put('perusahaan', { id: `pp${i}`, nama: `PT Pindah ${i}`, npwp: '0987654321098765' }); await db.del('perusahaan', 'pp129'); });
+  await sampai(async () => (await isiKoleksi(`users/${uidP}/perusahaan?pageSize=300`)).length === 130, 'data awal tidak sampai');
+  // perangkat kedua masuk selagi akunnya belum dikunci, lalu offline dan punya perubahan sendiri
+  await masuk(c, PINDAH);
+  await setujuiBilaDiminta(c);
+  await c.locator('#f-density').waitFor();
+  await c.context().setOffline(true);
+  await tambah(c, 'offline1', 'PT Dari Offline');
+  const sebelum = await waktuUbah();
+  await d.evaluate(() => { document.querySelector('#sheet-root [data-close]')?.click(); });
+  await d.evaluate(() => import('/js/fitur-kunci.js').then((m) => m.formKunciLama()));
+  await lembar(d).locator('#klPw').fill('Salah#12345');
+  pastikan(await d.locator('#klKunci').isDisabled(), 'bisa mengunci sebelum kode disimpan');
+  kodeP = await lembar(d).locator('.kode-pulih').getAttribute('aria-label');
+  await Promise.all([d.waitForEvent('download'), lembar(d).locator('[data-kode=file]').click()]);
+  await d.locator('#klKunci').click();
+  await d.getByText('Password akun salah').waitFor();
+  pastikan(!(await isiKoleksi(`users/${uidP}/meta`)).some((x) => x.name.endsWith('/kunci')), 'kunci dibuat dengan password salah');
+  await d.locator('#klPw').fill(SANDI);
+  await d.locator('#klKunci').click();
+  await d.getByText('Data Anda di server sudah terkunci').waitFor();
+  const isi = await semuaIsi();
+  pastikan(isi.some((x) => x.name.endsWith('/meta/identitas')) && isi.some((x) => x.name.endsWith('/meta/pin')) && isi.some((x) => x.name.endsWith('/meta/setelan')), 'dokumen meta hilang');
+  pastikan(!isi.filter(MASIH_TERBACA).length, `masih terbaca: ${isi.filter(MASIH_TERBACA).map((x) => x.name.split('/').slice(-2).join('/'))}`);
+  for (const x of ['pindah', '19930303', '0987654321']) pastikan(!JSON.stringify(isi).replaceAll(PINDAH, '').toLowerCase().includes(x), `terbaca di server: ${x}`);
+  pastikan(JSON.stringify(await waktuUbah()) === JSON.stringify(sebelum), 'waktu ubah berganti');
+  const { j, k } = isi.find((x) => x.name.endsWith('/kunci')).fields; const dok = { id: k.stringValue, ...JSON.parse(j.stringValue) };
+  pastikan(await K.bukaDenganSandi(dok, SANDI) && await K.bukaDenganKode(dok, kodeP) && dok.s, 'password atau kode tidak membuka');
+});
+
+await uji('akun lama dikunci: perangkat lain yang offline masuk lagi, perubahannya tidak hilang dan terkirim terkunci', async () => {
+  if (process.env.LACAK) c.on('console', (m) => console.log('   c>', m.text().slice(0, 160)));
+  await c.context().setOffline(false);
+  await c.locator('#aEmail').waitFor({ timeout: 40000 });
+  if (process.env.LACAK) console.log('   setelah keluar', (await nama(c)).split(',').length, await c.evaluate(() => sessionStorage.getItem('pesanLogin')), await c.locator('main').innerText());
+  await masuk(c, PINDAH);
+  await c.locator('#f-density').waitFor();
+  const diC = (await nama(c)).split(',');
+  pastikan(diC.length === 130 && diC.includes('PT Dari Offline'), `data di perangkat kedua: ${diC.length}, ${diC.includes('PT Dari Offline') ? 'dengan' : 'tanpa'} perubahan offline`);
+  await sampai(async () => String(await isiTerbuka(`users/${uidP}/perusahaan?pageSize=300`, c)).includes('PT Dari Offline'), 'perubahan offline tidak terkirim');
+  await sampai(async () => (await nama(d)).includes('PT Dari Offline'), 'perubahan offline tidak sampai ke perangkat pertama');
+  pastikan(!(await semuaIsi()).filter(MASIH_TERBACA).length, 'ada isi terbaca setelah perangkat kedua masuk');
+  pastikan(await c.evaluate(async () => (await (await import('/js/db.js')).db.kvGet('identitasAkun'))?.nama ?? 'x') !== '', 'identitas kosong');
+});
+
+await uji('akun lama dikunci: isi yang masih tertinggal terbaca dikunci sendiri saat aplikasi dibuka', async () => {
+  await admin(`http://${FS}/v1/projects/${PROYEK}/databases/(default)/documents/users/${uidP}/perusahaan/tertinggal`, { method: 'PATCH', body: JSON.stringify({ fields: { j: { stringValue: JSON.stringify({ id: 'tertinggal', nama: 'PT Tertinggal', _ubah: 5 }) }, u: { integerValue: '5' }, h: { booleanValue: false } } }) });
+  await d.reload();
+  await sampai(async () => (await nama(d)).includes('PT Tertinggal'), 'isi tertinggal tidak diterima');
+  await sampai(async () => !(await semuaIsi()).filter(MASIH_TERBACA).length, 'isi tertinggal tidak dikunci');
+});
+
+await uji('akun lama dikunci: identitas yang ditolak server tidak menahan isi lain, dan terkunci setelah masuk lagi', async () => {
+  const E = 'uji.tolak@kemenkeu.go.id'; const uidE = await buatAkun(E);
+  await pasangAturan(aturan.replace('match /users/{uid}/meta/kunci', 'match /users/{uid}/meta/belumada'));
+  await hpBaru();
+  await masuk(d, E);
+  await setujui(d);
+  await isiAwal(d, 'eka uji tolak', '199404042016041004');
+  await tambah(d, 'pe1', 'PT Eka');
+  await sampai(async () => (await isiKoleksi(`users/${uidE}/perusahaan`)).length === 1, 'data awal tidak sampai');
+  const sisa = async () => (await Promise.all(['pegawai', 'perusahaan', 'meta'].map((k) => isiKoleksi(`users/${uidE}/${k}`)))).flat().filter(MASIH_TERBACA).map((x) => x.name.split('/').slice(-2).join('/')).join();
+  await pasangAturan(aturan.replace('allow update: if pegawai() && request.auth.uid == uid\n        && request.resource.data.keys().hasOnly([\'j\', \'u\'])', 'allow update: if false'));
+  const hasil = await d.evaluate(async ([x, k]) => { const asli = Date.now; Date.now = () => asli() + 3600e3; try { return await (await import('/js/sync.js')).kunciAkunLama(x, k); } finally { Date.now = asli; } }, [SANDI, K.kodeBaru()]);
+  pastikan(hasil === 'sebagian', `hasil: ${hasil}`);
+  pastikan(await sisa() === 'meta/identitas', `sisa terbaca: ${await sisa()}`);
+  await pasangAturan(aturan);
+  await d.evaluate(async () => (await import('/js/app.js')).keluarAkun({ tanpaTanya: true })).catch(() => {});
+  await d.locator('#aEmail').waitFor();
+  await masuk(d, E);
+  await d.locator('#f-density').waitFor();
+  await sampai(async () => await sisa() === '', `identitas tidak terkunci setelah masuk lagi: ${await sisa()}`);
 });
 
 await uji('tidak ada galat JavaScript dan server asli tidak dihubungi', async () => {

@@ -423,6 +423,7 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .kode-pulih span { padding: 12px 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: 700 20px/1.2 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; text-align: center; -webkit-user-select: all; user-select: all; }
 .kode-tombol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .kode-isian { font-family: ui-monospace, Menlo, Consolas, monospace; }
+.kl-judul { margin: 6px 0 0; font-weight: 700; }
 #fKunci .catatan p { margin: 10px 0 8px; }
 .set-terkunci { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 14px; line-height: 1.4; color: var(--muted); }
 .set-terkunci .ic { flex: none; width: 18px; height: 18px; color: var(--primary); }

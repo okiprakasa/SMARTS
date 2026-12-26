@@ -141,7 +141,7 @@ Akun Umum boleh daftar dan masuk dengan Google; akun Pegawai tetap email dinas d
 ## Kunci data (sejak v4.13.0)
 
 - `users/{uid}/meta/kunci`: kunci data akun yang terbungkus password dan kode pemulihan (`j`), id kuncinya (`k`). Isi `j` semua koleksi akun itu berbentuk `E1.…` dan tidak bisa dibaca dari Console. Cara kerja dan batasnya: [KEAMANAN.md](KEAMANAN.md).
-- **Baru aktif setelah `firestore.rules` versi ini di-Publish**. Sebelum itu akun baru tetap berjalan tanpa penguncian.
+- Aturannya terpasang sejak 26 Desember 2026. **Penguncian akun lama (v4.14.0) butuh `firestore.rules` versi 4.14.0 atau lebih baru**: pasang aturannya dulu, baru aplikasinya.
 - **Jangan menghapus `meta/kunci` dari Console**: data akun itu tidak akan bisa dibuka di perangkat baru. Memperbaiki identitas (di bawah) tetap aman.
 
 ## Identitas akun (sejak v3.3.0)

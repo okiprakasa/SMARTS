@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.6.7': [
+    "Sign In and Sign Up pages: more space between the tabs and the form, and the field outlines and example text are easier to see in bright sunlight.",
+  ],
   '5.6.6': [
     "Draft Survey Calculator, Step 3: the ? next to LCF is now always shown, even when hints are hidden.",
   ],

@@ -558,11 +558,16 @@ main:has(#fAuth) { flex: 1; display: flex; flex-direction: column; width: 100%; 
 :root:not(.min-1024) #app .login-isi .seg:not(.berpil) button.active { border-bottom-color: var(--primary); }
 :root:not(.min-1024) #app .login-isi .seg.berpil::before { top: auto; bottom: -1.5px; height: 3px; border-radius: 3px 3px 0 0; box-shadow: none; transform: translateX(var(--pil-x)); }
 .login-isi :is(.input, .btn-google) { background-color: var(--card); }
-.login-isi #fAuth { gap: 10px; margin-top: 12px; }
+/* garis dan contoh isian lebih tegas supaya terbaca di terik matahari; garis saat dipilih atau salah tetap memakai warnanya sendiri */
+.login-isi :is(.input:not(:focus, .invalid), .btn-google) { border-color: color-mix(in srgb, var(--muted) 70%, transparent); }
+.login-isi .input::placeholder { opacity: .65; }
+/* jarak tab ke formulir lebih besar daripada jarak antarkolom. Daftar isinya lebih banyak, jadi antarkolomnya tetap rapat */
+.login-isi #fAuth { gap: 14px; margin-top: 20px; }
+.login-isi #fAuth:has(#cbSetuju) { gap: 10px; }
 .login-isi .setuju { margin: 2px 0; }
 .login-isi .setuju input { width: 22px; height: 22px; }
 .login-isi .pw-eye { width: 44px; height: 44px; right: 2px; }
-.login-isi .lupa-pw { top: -13px; min-height: 44px; }
+.login-isi .lupa-pw { top: -12px; min-height: 44px; }
 /* ajakan mencoba tanpa akun: tautan tenang di bawah formulir */
 .login-coba { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 5px; width: 100%; min-height: 44px; margin-top: 4px; line-height: 1.3; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; cursor: pointer; }
 .login-coba b { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
@@ -586,6 +591,7 @@ main:has(#fAuth) { flex: 1; display: flex; flex-direction: column; width: 100%; 
 .login-kebijakan button { min-height: 44px; padding: 0 6px; border: 0; background: none; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 main:has(#cbSetuju) .login-kebijakan { display: none; } /* Daftar: tautannya sudah ada di centang persetujuan */
 main:has(#cbSetuju) .login-resmi { margin-top: 4px; }
+main:has(#cbSetuju) .login-coba { margin-top: 0; }
 .login-resmi { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 5px; }
 .login-versi::before { content: '· '; }
 :root.maks-350 .login-versi::before { content: none; } /* versi turun ke baris sendiri */
@@ -620,6 +626,8 @@ main:has(#cbSetuju) .gm-turun { transform: none; } /* Daftar: palka terisi, kapa
 /* layar pendek (kelas dari lebar.js, tetap benar saat "Situs desktop" aktif) */
 :root.tinggi-840 .login-cek .pd-link, :root.tinggi-840 .login-kebijakan button { min-height: 44px; }
 :root.tinggi-840 .login-coba { margin-top: 0; }
+:root.tinggi-840:not(.min-1024) .login-laut { flex-basis: 58px; min-height: 58px; }
+:root.tinggi-840 .login-isi .setuju { margin: 0; }
 :root.tinggi-700 .login-fitur { display: none; } /* layar sangat pendek: formulir & tautan didahulukan */
 :root.maks-330 #app:has(#fAuth) .topbar-inner { padding: 10px 12px; }
 #app:has(#fAuth) .brand h1 { white-space: normal; font-size: 16px; line-height: 1.2; }
@@ -659,7 +667,10 @@ main:has(#cbSetuju) .gm-turun { transform: none; } /* Daftar: palka terisi, kapa
 :root[data-theme="dark"] .login-fitur span { color: #9cc0ee; }
 /* layar pendek (kelas dari lebar.js, tetap benar saat "Situs desktop" aktif): hiasan & keterangan dikurangi, isian tetap */
 #fAuth:has(#aPw:placeholder-shown) .syarat { display: none; } /* syarat password muncul begitu mulai mengetik */
-:root.tinggi-840 #fAuth { gap: 8px; margin-top: 8px !important; }
+:root.tinggi-840 .login-isi #fAuth { gap: 12px; margin-top: 18px; }
+:root.tinggi-840 .login-isi #fAuth:has(#cbSetuju) { gap: 8px; margin-top: 16px; }
+:root.tinggi-700 .login-isi #fAuth { gap: 8px; margin-top: 14px; }
+:root.tinggi-700 .login-isi #fAuth:has(#cbSetuju) { margin-top: 14px; }
 /* halaman Buat PIN: satu layar tanpa gulir (menu bawah tidak tampil, jadi ruangnya tidak perlu disisakan) */
 main:has(#fWajibPin) { padding-bottom: calc(var(--safe-b) + 8px); min-height: 0 !important; }
 main:has(#fWajibPin) .welcome { padding: 4px 10px 0; }

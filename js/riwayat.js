@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.6.7', tgl: '2026-12-26', poin: [
+    "Halaman Masuk dan Daftar: jarak antara tab dan isian lebih lega, serta garis kotak isian dan contoh isiannya lebih jelas di bawah terik matahari.",
+  ] },
   { v: '5.6.6', tgl: '2026-12-26', poin: [
     "Kalkulator Draft Survey, Langkah 3: tanda ? di sebelah LCF kini selalu tampil, juga saat petunjuk disembunyikan.",
   ] },

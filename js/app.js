@@ -22,7 +22,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.6.7';
+export const APP_VERSION = '5.6.8';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -1315,7 +1315,7 @@ function isiContoh() {
   S.calc = { ...newCalc({ metode: c.metode }), ...CONTOH, t: [...CONTOH.t], s: [...CONTOH.s], contoh: true, asli: adaIsi ? c : null };
   saveDraft();
   renderHitung();
-  if (adaIsi) toast('Data contoh terisi. Isian Anda kembali setelah latihan selesai.', 'ok'); // selebihnya sudah dijelaskan bilah ungu
+  if (adaIsi) toast('Data contoh terisi. Isian Anda kembali setelah contoh selesai.', 'ok'); // selebihnya sudah dijelaskan bilah ungu
 }
 export function selesaiContoh() {
   const { asli } = S.calc;
@@ -1323,7 +1323,7 @@ export function selesaiContoh() {
   saveDraft();
   renderHitung();
   window.scrollTo({ top: 0 });
-  toast(asli ? 'Latihan selesai. Isian Anda sebelumnya dikembalikan.' : 'Latihan selesai. Silakan isi data sebenarnya.', 'ok');
+  toast(asli ? 'Contoh selesai. Isian Anda sebelumnya dikembalikan.' : 'Contoh selesai. Silakan isi data sebenarnya.', 'ok');
 }
 
 export function bukaBantuan(k) {

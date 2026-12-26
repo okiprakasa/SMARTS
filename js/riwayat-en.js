@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.6.8': [
+    "New PINs are stored with stronger protection. Existing PINs still work; change your PIN in Settings to get the stronger protection too.",
+    "Sounding: the message after closing Sample data now says \"Sample closed\", so it is not confused with Practice in the Guide.",
+  ],
   '5.6.7': [
     "Sign In and Sign Up pages: more space between the tabs and the form, and the field outlines and example text are easier to see in bright sunlight.",
   ],

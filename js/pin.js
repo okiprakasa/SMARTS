@@ -1,7 +1,7 @@
 // PIN: diminta saat membuat, mengubah, dan menghapus laporan BA (mencetak tidak perlu PIN).
 // Yang disimpan hanya sidik PBKDF2 + garam acak, tidak pernah PIN aslinya: { g, h, i: putaran, u: waktu ubah }.
 export const PANJANG_PIN = 6;
-const PUTARAN = 200000;
+const PUTARAN = 600000; // PIN lama tetap memakai jumlah putaran di catatannya (i)
 
 const keHex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const dariHex = (s) => new Uint8Array(s.match(/../g).map((x) => parseInt(x, 16)));

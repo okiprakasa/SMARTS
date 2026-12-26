@@ -36,7 +36,7 @@ Ringkasan apa yang dilindungi, di mana pemeriksaannya dilakukan, dan batasannya.
 
 Keduanya adalah **kunci tambahan di perangkat**, bukan cara masuk akun:
 
-- PIN disimpan sebagai sidik PBKDF2-SHA256 (200.000 putaran, garam acak 16 bita), tidak pernah PIN aslinya. Salah 5 kali berarti terkunci 5 menit.
+- PIN disimpan sebagai sidik PBKDF2-SHA256 (600.000 putaran, garam acak 16 bita), tidak pernah PIN aslinya. PIN yang dibuat sebelum v5.6.8 tetap 200.000 putaran sampai diganti pemiliknya. Salah 5 kali berarti terkunci 5 menit.
 - Sidik jari/Face ID memakai WebAuthn dengan autentikator bawaan HP (`userVerification: required`). Aplikasi memeriksa tantangan, origin, bit pengguna terverifikasi, dan tanda tangan dengan kunci publiknya. Data biometrik tidak pernah sampai ke aplikasi.
 - Saat keluar akun, kunci publik biometrik dan lama Kunci otomatis diingat di perangkat bersama uid akunnya, lalu dipasang lagi hanya bila akun yang sama masuk dengan password. Hapus akun ikut menghapusnya.
 

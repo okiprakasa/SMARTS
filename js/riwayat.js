@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.6.8', tgl: '2026-12-26', poin: [
+    "PIN baru disimpan dengan pengaman yang lebih kuat. PIN lama tetap berlaku; ganti PIN di Setelan agar ikut lebih kuat.",
+    "Sounding: pesan setelah menutup Data contoh kini berbunyi \"Contoh selesai\", supaya tidak tertukar dengan Latihan di Panduan.",
+  ] },
   { v: '5.6.7', tgl: '2026-12-26', poin: [
     "Halaman Masuk dan Daftar: jarak antara tab dan isian lebih lega, serta garis kotak isian dan contoh isiannya lebih jelas di bawah terik matahari.",
   ] },

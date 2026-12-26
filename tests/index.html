@@ -63,6 +63,9 @@
       const p = await buatPin('482915');
       eq('PIN benar cocok', await cocokPin('482915', p), true);
       eq('PIN salah ditolak', await cocokPin('482916', p), false);
+      eq('PIN baru 600.000 putaran', p.i, 600000);
+      const lama = { g: '00112233445566778899aabbccddeeff', h: '2907f42c5903e64c25eb50a6efd046956b962051e49d8265199c9c4701d5c36c', i: 200000, u: 1 }; // dibuat sebelum v5.6.8
+      eq('PIN lama (200.000 putaran) tetap cocok', [await cocokPin('482915', lama), await cocokPin('482916', lama)], [true, false]);
       eq('PIN asli tidak tersimpan', JSON.stringify(p).includes('482915'), false);
       eq('PIN baru wajar', cekPinBaru('482915'), '');
       eq('PIN lemah/kurang ditolak', ['111111', '123456', '987654', '48291', '48291a'].every((x) => cekPinBaru(x) !== ''), true);

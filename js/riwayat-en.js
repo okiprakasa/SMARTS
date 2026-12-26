@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '4.20.5': [
+    "The Check Document Code page now lists every document whose code can be checked: Calculation Report, Draft Survey Report, Physical Inspection BA, and Sampling BA.",
+  ],
   '4.20.4': [
     "If signing out is interrupted by an error, removing the data from the device now continues automatically.",
     "The \"Could not sign out\" message no longer appears after you have signed in successfully.",

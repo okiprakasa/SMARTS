@@ -389,7 +389,7 @@ async function verifikasi(kode) {
 function formKode(nilai = '') {
   return `<section class="card kode-kartu"><i class="kode-ik" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7.500 2.800v5.700c0 4.500-3.100 7.900-7.500 9.500-4.400-1.600-7.500-5-7.500-9.500V5.800z"/><path d="M8.800 12l2.300 2.300 4.200-4.400"/></svg></i>
     <h2>Masukkan kode dokumen</h2>
-    <p class="small muted">10 huruf dan angka di samping QR pada Laporan Hitung, Draft Survey, atau Berita Acara.</p>
+    <p class="small muted">10 huruf dan angka di samping QR pada Laporan Hitung, Laporan Draft Survey, BA Pemeriksaan Fisik, atau BA Pengambilan Contoh.</p>
     <form id="fKode">
       <div class="kode-isian"><input id="inKode" class="input" placeholder="XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" value="${esc(nilai)}" aria-label="Kode dokumen" aria-describedby="pesanKode">
       ${navigator.clipboard?.readText ? `<button type="button" id="btnTempel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/></svg> <span>Tempel</span></button>` : ''}</div>

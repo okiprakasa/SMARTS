@@ -2408,7 +2408,7 @@ export const KAMUS = [
   ["Cetak PDF-nya atau buat Cadangan Data dulu.", "Print the PDF or make a Data Backup first.", "请先打印 PDF 或创建数据备份。"],
   ["Menurut waktu survei akhir.", "Based on the final survey time.", "按终次测量时间统计。"],
   ["Muat dan bongkar dijumlahkan terpisah.", "Loading and discharging are totalled separately.", "装货与卸货分别合计。"],
-  ["10 huruf dan angka di samping QR pada Laporan Hitung, Draft Survey, atau Berita Acara.", "10 letters and digits next to the QR on the Calculation Report, Draft Survey, or Berita Acara.", "计算报告、水尺计重报告或 Berita Acara 上二维码旁的 10 位字母和数字。"],
+  ["10 huruf dan angka di samping QR pada Laporan Hitung, Laporan Draft Survey, BA Pemeriksaan Fisik, atau BA Pengambilan Contoh.", "10 letters and digits next to the QR on the Calculation Report, Draft Survey Report, Physical Inspection BA, or Sampling BA.", "计算报告、水尺计重报告、实物查验 BA 或取样 BA 上二维码旁的 10 位字母和数字。"],
   ["Draft survey di kapal", "Draft survey on ships", "船舶水尺计重"],
   ["Apa itu draft survey?", "What is a draft survey?", "什么是水尺计重？"],
   ["Langkah draft survey", "Draft survey steps", "水尺计重步骤"],

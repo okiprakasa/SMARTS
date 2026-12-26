@@ -137,6 +137,14 @@ function lembarIstilah() {
   for (let el = document.querySelector('#sheet-root')?.lastElementChild; el?.matches('.sheet-istilah, .sheet-bantu'); el = el.previousElementSibling) hasil.push(el);
   return hasil;
 }
+/** Gambar di atas arti istilah. LCF: kapal mengayun sekali di titik tumpunya. */
+const GAMBAR = {
+  lcf: () => {
+    const [plus, minus, tengah] = { en: ['+ stern', '− bow', 'midship'], zh: ['+ 船尾', '− 船首', '船中'] }[bahasa()] || ['+ buritan', '− haluan', 'tengah kapal'];
+    return `<svg class="ist-gambar" viewBox="0 0 340 150" aria-hidden="true" data-tetap><path class="ig-air" d="M0 74H340V150H0z"/><g class="ig-ayun"><path class="ig-kapal" d="M34 44H70V22H92V44H312L292 104H48Q38 104 36 94Z"/><text class="ig-putih" x="104" y="80">${plus}</text><text class="ig-putih" x="238" y="80">${minus}</text></g>
+      <path class="ig-tegak" d="M172 10V128"/><path class="ig-ukur" d="M172 122H222"/><path class="ig-tumpu" d="M222 105l-12 21h24z"/><text x="172" y="144">${tengah}</text><text class="ig-tebal" x="258" y="124">LCF</text></svg>`;
+  },
+};
 /** Buka arti sebuah istilah. Bila istilahnya sudah terbuka di tingkat bawah, kembali ke sana (tidak berputar-putar). */
 export function bukaIstilah(id, alat) {
   const { sheet, toast, salin, ikon } = alat;
@@ -152,7 +160,7 @@ export function bukaIstilah(id, alat) {
   const h = sheet({
     title: nama,
     body: `${jejak ? `<nav class="ist-jejak" data-tetap aria-label="${t('jejak')}">${jejak}<b><i>L${tumpukan.length + 1}</i>${esc(nama)}</b></nav>` : ''}
-      <div class="ist-isi k-${kat}" data-tetap><div class="ist-kepala">${ikonKat(kat)}<div><span class="ist-label">${esc(namaKat(kat))}</span><p class="ist-singkat">${esc(singkat)}</p></div></div><p>${isiIstilah(arti)}</p>
+      ${GAMBAR[id]?.() || ''}<div class="ist-isi k-${kat}" data-tetap><div class="ist-kepala">${ikonKat(kat)}<div><span class="ist-label">${esc(namaKat(kat))}</span><p class="ist-singkat">${esc(singkat)}</p></div></div><p>${isiIstilah(arti)}</p>
         <div class="ist-guna"><b>${t('lapangan')}</b><p>${isiIstilah(guna)}</p></div>
         ${lain.length ? `<span class="ist-label">${t('terkait')}</span><div class="ist-chip">${lain.map((k) => `<button type="button" data-ist="${k}">${esc(ist(k)[1])}</button>`).join('')}</div>` : ''}</div>`,
     foot: berlapis ? '<button class="btn ghost" data-close>Kembali</button><button class="btn" data-tutup-semua>Tutup semua</button>' : '<button class="btn" data-close>Tutup</button>',

@@ -363,6 +363,8 @@ await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki 
   pastikan((await pg.locator('#dsLcfHasil').innerText()).includes('Isi LBP') && !(await simpanan()).awal.lcf, 'LBP kosong tidak diberi petunjuk');
   await pg.locator('#ds-kapal-lbp').fill('190');
   pastikan((await simpanan()).awal.lcf === '3,455' && await nilai('lcf') === '91,545' && (await pg.locator('#dsLcfHasil').innerText()).includes('3,455 m'), 'LCF dari AP salah diubah');
+  const segitiga = () => pg.locator('.ds-asal .lcf-tumpu').evaluateAll((s) => s.map((x) => +/translateX\((-?[\d.]+)px/.exec(x.style.transform)[1])); // 72 = tengah kapal, kiri = buritan
+  pastikan((await segitiga()).every((x) => x < 72), 'LCF plus harus digambar ke arah buritan');
   await pg.locator('#ds-kapal-lbp').fill('192');
   pastikan((await simpanan()).awal.lcf === '4,455', 'LBP diganti tetapi LCF tidak dihitung ulang');
   await pg.locator('.ds-asal label:has([value=tengah])').click();
@@ -373,6 +375,7 @@ await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki 
   for (const [k, v] of Object.entries({ haluanKi: '5', haluanKa: '5', tengahKi: '5,5', tengahKa: '5,5', buritanKi: '6', buritanKa: '6' })) await pg.locator(`#ds-awal-${k}`).fill(v);
   await pg.locator('#dsDariTabel').click();
   pastikan(await nilai('lcf') === '97,75' && (await simpanan()).awal.lcf === '-2,75', `tabel dari AP salah dibaca: ${await nilai('lcf')} ${(await simpanan()).awal.lcf}`);
+  pastikan((await segitiga()).every((x) => x > 72), 'LCF minus harus digambar ke arah haluan');
   await pg.locator('#dsLcfHasil').scrollIntoViewIfNeeded(); await foto(pg, 'alat-lcf');
   // U1: tidak ada angka yang bergeser; tengah kedua rata-rata; bacaan tersimpan; ketikan sendiri melepasnya
   await pg.locator('#ds-awal-tengahKi').fill('6,00');

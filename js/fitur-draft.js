@@ -8,7 +8,7 @@ import { transisi } from './gerak.js';
 import { PENGANTAR_BULAT, htmlRincianDraft } from './pembulatan.js';
 import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, balikLcf, hasilSurvei, hitungSarat, interpolasiTabel, keliru, kunciKapal, pekaDraft, rataOmbak, ribuan, sahSurvei, tangkiKapal, tidakCocokTpc } from './draft.js';
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
-import { KET_JARAK, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgJarakSarat, svgKapal3d } from './ilustrasi-draft.js';
+import { KET_JARAK, aturLcf, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgJarakSarat, svgKapal3d, svgLcf } from './ilustrasi-draft.js';
 import {
   $, $$, I, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturRingkas, bilahMode, bukaBantu, bukaButuhBantuan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, ingatBantu, kantorProfil, laptop, main, muatDraft, opt, profil,
   renderInstallBanner, renderPengingat, saveSettings, segZona, sekali, setTopbar, sheet, tempatHasil, toast, tzDefault, umum,
@@ -53,7 +53,7 @@ const isiDari = (x) => JSON.stringify([x.kapal, x.awal, x.ombak || {}, x.lcfAsal
 const tambahan = (k, label) => (SARAT.includes(k) ? `<button type="button" class="icon-btn ds-ombak" data-ombak="${k}" aria-label="Catat ombak: ${label}" title="Catat ombak">${OMBAK}</button>`
   : PENGURANG.some(([x]) => x === k) ? `<p class="ds-tanda" data-tanda="${k}" hidden></p>` : '');
 const kolom = (grup, k, label, unit, ph = '', nomor = 0) => `<div class="field${SARAT.includes(k) ? ' ada-ombak' : ''}"><label for="ds-${grup}-${k}"><span>${nomor ? nomorIsian(nomor) : ''}${label}</span>${ARTI[k] ? `<small>${ARTI[k]}</small>` : ''}</label><div class="input-unit">
-  <input class="input num" id="ds-${grup}-${k}" data-g="${grup}" data-k="${k}" inputmode="${k === 'lcf' ? 'text' : 'decimal'}" autocomplete="off" enterkeyhint="next" value="${esc((k === 'lcf' ? teksLcf() : D[grup][k]) || '')}" placeholder="${ph}"><span class="unit">${unit}</span></div>${tambahan(k, label)}</div>`;
+  <input class="input num" id="ds-${grup}-${k}" data-g="${grup}" data-k="${k}" inputmode="${k === 'lcf' ? 'text' : 'decimal'}" autocomplete="off" enterkeyhint="next"${k === 'lcf' ? ' aria-describedby="dsLcfKet"' : ''} value="${esc((k === 'lcf' ? teksLcf() : D[grup][k]) || '')}" placeholder="${ph}"><span class="unit">${unit}</span></div>${tambahan(k, label)}</div>`;
 const langkah = (n, ikon, warna, judul, isi) => `<div class="card ${warna} langkah${tutup.has(n) ? ' tutup' : ''}" data-l="${n}">
   <div class="card-title lk-kepala"><h2><i class="ik">${ikon}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="${!tutup.has(n)}"><small>Langkah ${n} dari 4</small><span>${judul}</span><em class="lk-ringkas" data-ringkas="${n}" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div><div class="ds-kondisi">${isi}<div class="ds-catat" data-catat="${n}" aria-live="polite"></div></div></div>`;
 /** Jarak angka draft: angkanya diketik tanpa tanda, arahnya dipilih. Tersimpan sebagai angka bertanda seperti di rumus. */
@@ -62,9 +62,9 @@ const kolomJarak = ([k, label, ...sisi], n) => {
   return `<div class="field ds-jarak"><label for="ds-j-${k}"><span>${nomorIsian(n + 1)}${label}</span></label><div class="input-unit"><input class="input num" id="ds-j-${k}" data-j="${k}" inputmode="decimal" autocomplete="off" value="${esc(v.replace(/^-/, ''))}" placeholder="0"><span class="unit">m</span></div>
     <div class="ds-saat" role="radiogroup" aria-label="${label}">${sisi.map(([t, l], i) => `<label><input type="radio" name="ds-a-${k}" data-arah="${k}" value="${t}" ${neg === (t === '-') ? 'checked' : ''}><span>${i ? '' : '<i aria-hidden="true" data-tetap>←</i>'}<b>${l}</b>${i ? '<i aria-hidden="true" data-tetap>→</i>' : ''}</span></label>`).join('')}</div></div>`;
 };
-/** Gambar letak angka draft mengikuti jarak dan arah yang sedang dipilih. */
+/** Gambar letak angka draft mengikuti LBP, jarak, dan arah yang sedang diisi. */
 function gambarJarak() {
-  $('#dsGambarJarak').innerHTML = svgJarakSarat(Object.fromEntries(JARAK.map(([k]) => [k, { n: parseNum($(`[data-j=${k}]`).value), minus: $(`[data-arah=${k}]:checked`).value === '-' }])));
+  $('#dsGambarJarak').innerHTML = svgJarakSarat({ lbp: parseNum(D.kapal.lbp), ...Object.fromEntries(JARAK.map(([k]) => [k, { n: parseNum($(`[data-j=${k}]`).value), minus: $(`[data-arah=${k}]:checked`).value === '-' }])) });
   $('#dsKetJarak').classList.toggle('hidden', !tanpaJarak());
 }
 
@@ -93,9 +93,11 @@ function isiLcf(teks, ap = dariAp()) {
 }
 function tampilLcf() {
   const v = parseNum(D.lcfAp);
+  aturLcf($('.ds-asal'), parseNum(D.awal.lcf));
   $('#dsLcfHasil').hidden = !dariAp() || !isNum(v);
   $('#dsLcfHasil').innerHTML = parseNum(D.kapal.lbp) > 0 ? `<span>LCF dari tengah kapal</span>: <b data-tetap>${esc(D.awal.lcf)} m</b>` : 'Isi LBP di Langkah 1 dulu, supaya bisa diubah.';
   $('#dsLcfKet').innerHTML = dariAp() ? 'Ketik LCF seperti di buku kapal. Ukurannya diubah otomatis menjadi dari tengah kapal.' : 'LCF diisi plus bila letaknya di belakang tengah kapal, minus bila di depannya. Cek di buku kapal dari mana LCF diukur.';
+  $('#dsLcfKet').classList.toggle('hidden', !dariAp()); // plus dan minusnya sudah ada di gambar; kalimatnya tetap dibacakan pembaca layar (aria-describedby)
   $('#ds-awal-lcf').placeholder = dariAp() ? '94,0' : '-4,0';
 }
 
@@ -148,7 +150,7 @@ export function renderDraft() {
       <div class="ds-dua"><div class="avg-chip v"><span>Quarter mean<small>draft rata-rata</small></span><b id="dsQm" data-tetap>–</b></div><div class="avg-chip v"><span>Trim<small>belakang − depan</small></span><b id="dsTrim" data-tetap>–</b></div></div>`)}
     ${langkah(3, I.table, 'k-barang', 'Tabel Hidrostatik', `<details class="help" id="dsTabel" data-bantu ${bukaBantu('dsTabel') ? 'open' : ''}><summary>Bagian mana yang dibaca di tabel?</summary><div id="dsContohTabel"></div></details>
       <div class="ds-isi-tabel"><button type="button" class="btn sm secondary hidden" id="dsDariTabel">${I.table} <span>Isi dari tabel kapal</span></button><button type="button" class="btn sm ghost" id="dsDuaBaris">${I.otomatis} <span>Draft ada di antara dua baris?</span></button></div>
-      <div class="field"><span class="label" id="dsAsalLabel">LCF di buku kapal diukur</span><div class="ds-saat ds-asal" role="radiogroup" aria-labelledby="dsAsalLabel">${ASAL_LCF.map(([v, l]) => `<label><input type="radio" name="dsLcfAsal" value="${v}" ${dariAp() === (v === 'ap') ? 'checked' : ''}><span><b>${l}</b></span></label>`).join('')}</div></div>
+      <div class="field ada-bantu"><span class="label lcf-label"><svg viewBox="0 0 16 13" aria-hidden="true"><path class="lcf-tumpu" d="M8 1L1 12h14z"/></svg><span id="dsAsalLabel">LCF di buku kapal diukur</span></span><button type="button" class="bantu" data-ist="lcf" aria-label="Penjelasan LCF">?</button><div class="ds-saat ds-asal" role="radiogroup" aria-labelledby="dsAsalLabel">${ASAL_LCF.map(([v, l]) => `<label><input type="radio" name="dsLcfAsal" value="${v}" ${dariAp() === (v === 'ap') ? 'checked' : ''}><span><b>${l}</b>${svgLcf(v === 'ap')}</span></label>`).join('')}</div></div>
       <div class="grid g2 ds-tabel dua">${TABEL.map(([k, l, u, ph], i) => kolom('awal', k, l, u, ph, i + 1)).join('')}</div>
       <p class="ds-tanda" id="dsLcfHasil" hidden></p><p class="small muted petunjuk" id="dsLcfKet"></p>`)}
     ${langkah(4, I.kotak, 'k-sampling', 'Air dan Berat Selain Muatan', `<div class="grid g2">${kolom('awal', 'rho', 'Density air', 't/m³', '1,020')}</div><p class="small muted petunjuk">Ambil air di samping kapal saat membaca draft, lalu ukur dengan hidrometer. Di bawah ini, isi berat di kapal yang bukan muatan. Angkanya dari sounding tangki kapal, dan nanti dikurangkan.</p>
@@ -197,6 +199,7 @@ function pasang(lama) {
       if (k === 'lcf') isiLcf(e.target.value); else D[g][k] = e.target.value;
       if (k === 'lbp' && dariAp()) isiLcf(teksLcf());
       if (k === 'lcf' || k === 'lbp') tampilLcf();
+      if (k === 'lbp') gambarJarak();
       if (g === 'awal') { if (SARAT.includes(k)) catatOmbak(k); lepasSalin(k); tandai(); } // diketik sendiri: bukan lagi hasil catatan ombak atau salinan
       e.target.classList.toggle('invalid', !!e.target.value.trim() && !isNum(parseNum(e.target.value)));
     } else return;

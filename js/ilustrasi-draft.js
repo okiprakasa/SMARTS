@@ -131,6 +131,7 @@ export const htmlBacaSarat = () => `<figure class="il"><svg viewBox="0 0 340 164
 /**
  * Letak angka draft terhadap FP, tengah kapal, dan AP. v = { jarakH, jarakT, jarakB }: { n: jarak (boleh kosong), minus } dengan tanda seperti di rumus:
  * plus = haluan di belakang FP, tengah di belakang tengah kapal, buritan di depan AP. Buritan digambar di kiri, haluan di kanan.
+ * v.lbp (boleh kosong) ditulis di garis ukur AP sampai FP.
  */
 export const svgJarakSarat = (v) => {
   const satu = (no, k, tegak, geserPlus, geserMinus, nama, xNama) => {
@@ -146,9 +147,27 @@ export const svgJarakSarat = (v) => {
   const tegak = (x, l) => `<path class="il-tegak" d="M${x} 14V122"/><text x="${x}" y="11"${l === 'Tengah' ? '' : ' data-tetap'}>${l}</text>`;
   return `<svg viewBox="0 0 360 160" role="img" aria-label="Jarak angka draft ke titik ukur kapal"><path class="il-kemudi" d="M29 68h11v19H29z"/><path class="il-lambung" d="M12 40h28V22h30v18h282l-34 21q-4 16-18 25H52q-6-14-24-18z"/><path class="il-air" d="M0 60H360V94H0z"/>
     <path class="il-plimsoll" d="M169 60h14M171 60a5 5 0 1 0 10 0a5 5 0 1 0-10 0"/>${tegak(34, 'AP')}${tegak(176, 'Tengah')}${tegak(318, 'FP')}
-    ${satu(3, 'jarakB', 34, 46, -14, 'Buritan (belakang)', 58)}${satu(2, 'jarakT', 176, -30, 30, 'Tengah', 176)}${satu(1, 'jarakH', 318, -46, 16, 'Haluan (depan)', 300)}</svg>`;
+    ${satu(3, 'jarakB', 34, 46, -14, 'Buritan (belakang)', 58)}${satu(2, 'jarakT', 176, -30, 30, 'Tengah', 176)}${satu(1, 'jarakH', 318, -46, 16, 'Haluan (depan)', 300)}${garisLbp(v.lbp)}</svg>`;
+};
+const garisLbp = (n) => {
+  const ada = n > 0; const w = ada ? 56 : 19; // setengah lebar tulisannya
+  return `<path class="il-ukur" d="M38 19H${247 - w}M${247 + w} 19H314"/><path class="il-panah" d="M35 19l9-5v10zM317 19l-9-5v10z"/><text class="il-lbp" x="247" y="24" data-tetap>LBP${ada ? ` ${fmt(n, 2)} m` : ''}</text>`;
 };
 export const KET_JARAK = '<figcaption>Garis putus-putus = titik ukur kapal (AP, tengah, FP). Garis merah = tempat angka draft dicat. Isi jarak di antara keduanya.</figcaption>';
+/** Kapal kecil di tombol pilihan LCF: garis ukur dari tengah kapal (atau dari AP) sampai segitiga LCF. Segitiganya digeser aturLcf. */
+export const svgLcf = (ap) => `<svg class="lcf" viewBox="0 0 144 41" aria-hidden="true"><path class="il-air" d="M0 15H144V41H0z"/><path class="il-lambung" d="M1 8h10V1h11v7h121l-12 18H13Q5 26 3 20z"/>
+  ${ap ? '<text x="72" y="21">+ ke depan</text>' : '<text x="37" y="21">+ belakang</text><text x="102" y="21">− depan</text>'}
+  <path class="il-tegak" d="M${ap ? 10 : 72} 0V40"/><rect class="lcf-garis" x="0" y="35" width="1" height="3"/><path class="lcf-tumpu" d="M0 26.500l-8 13h16z"/></svg>`;
+/** Geser segitiga LCF; n = LCF dari tengah kapal (plus ke buritan = ke kiri). Tidak berskala. Belum ada angkanya: contoh yang samar, seperti angka contoh di kolomnya. */
+export function aturLcf(wadah, n) {
+  const v = isNum(n) ? n : -4; const x = 72 - (v ? Math.max(-46, Math.min(46, Math.sign(v) * (12 + Math.abs(v) * 4))) : 0);
+  wadah.querySelectorAll('.lcf').forEach((s, i) => {
+    const dari = i ? 10 : 72;
+    s.classList.toggle('contoh', !isNum(n));
+    s.querySelector('.lcf-tumpu').style.transform = `translateX(${x}px)`;
+    s.querySelector('.lcf-garis').style.transform = `translateX(${dari}px) scaleX(${x - dari})`;
+  });
+}
 /** Cara mengenali titik ukur, dan contoh barisnya di buku stabilitas. */
 export const htmlCariJarak = () => `<ul class="small ds-arti"><li><b>FP</b>: garis tegak di ujung depan kapal, tepat di garis air saat muatan penuh.</li><li><b>AP</b>: garis tegak di poros daun kemudi, di belakang kapal.</li><li><b>Tengah (midship)</b>: tepat di antara FP dan AP. Di lambung biasanya dekat lingkaran bergaris (tanda Plimsoll).</li></ul>
   <p class="small muted">FP dan AP tidak dicat di lambung, jadi jaraknya tidak bisa dikira-kira dari dermaga. Ambil dari buku stabilitas atau gambar kapal, atau tanyakan ke mualim.</p>

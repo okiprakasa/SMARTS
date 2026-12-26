@@ -336,6 +336,8 @@
 .il-tegak { stroke: var(--text); stroke-width: 1.2; stroke-dasharray: 4 3; }
 .il-angka { fill: none; stroke: #e5383b; stroke-width: 2; }
 .il-ukur { stroke: var(--text); stroke-width: 1.6; }
+.il-panah { fill: var(--text); }
+.il svg .il-lbp { fill: var(--text); font-size: 15px; font-weight: 700; }
 .il-kemudi { fill: var(--muted); }
 .il-plimsoll { fill: none; stroke: #fff; stroke-width: 1.5; }
 .il svg .il-jarak { fill: var(--text); font-size: 13px; font-weight: 700; }
@@ -379,7 +381,17 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .ds-saat input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-kurang { align-items: start; } /* tanda salinan di satu kolom tidak menggeser kolom sebelahnya */
 .ds-asal label { display: grid; }
-.ds-asal label > span { padding: 9px 8px; font-size: 14px; text-align: center; }
+.ds-asal label > span { padding: 6px 2px 4px; font-size: 14px; text-align: center; }
+.ds .ada-bantu > .bantu { top: -19px; right: -12px; width: 44px; height: 44px; padding-top: 12px; } /* bidang ketuknya ke atas, tidak menindih tombol di bawahnya */
+.ds .ada-bantu > .bantu::before { inset: 17px 11px 5px; }
+.lcf { display: block; width: 100%; max-width: 190px; margin: 3px auto 0; border-radius: 8px; }
+.lcf text { fill: #fff; font-size: 12px; font-weight: 700; text-anchor: middle; }
+.lcf-tumpu { fill: var(--accent); stroke: var(--text); stroke-width: 1.2; }
+.lcf-garis { fill: var(--text); }
+.field > .lcf-label { justify-content: flex-start; align-items: center; } /* segitiga di label = segitiga di gambar */
+.lcf-label svg { flex: none; width: 16px; height: 13px; }
+.lcf :is(.lcf-tumpu, .lcf-garis) { transition: transform .25s ease-out, opacity .25s; }
+.lcf.contoh :is(.lcf-tumpu, .lcf-garis) { opacity: .45; }
 .ds .ds-kondisi .ds-tanda { font-size: 13px; line-height: 1.35; color: var(--muted); }
 .ds-tanda b { color: var(--text); font-variant-numeric: tabular-nums; }
 .ds-tanda[data-tanda] { color: var(--warn); font-weight: 600; }

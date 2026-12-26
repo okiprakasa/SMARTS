@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.9.0': [
+    "Guide: a new video, \"Learn draft survey from zero\" (23 minutes, with Indonesian narration). It explains what each main formula is for, where it comes from, and why it looks the way it does, with one sample ship worked through from start to cargo weight.",
+    "The video appears under both Phone and Laptop, and you can tap its chapters to jump to the part you need.",
+  ],
   '5.8.0': [
     "Install App on Android: a sheet with a progress bar stays open until the app is really installed. If the browser does not report back, you are told how to check.",
     "Install App in Brave, Firefox, and similar browsers: it now explains from the start that Chrome works better, with a button to open it in Chrome.",

@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.9.0', tgl: '2026-12-27', poin: [
+    "Panduan: ada video baru \"Belajar draft survey dari nol\" (23 menit, dengan narasi suara). Isinya menjelaskan untuk apa setiap rumus utama, dari mana asalnya, dan mengapa bentuknya begitu, lengkap dengan satu kapal contoh yang dihitung dari awal sampai berat muatannya.",
+    "Video itu tampil di pilihan HP dan Laptop, dan daftar babnya bisa diketuk untuk langsung ke bagian yang dicari.",
+  ] },
   { v: '5.8.0', tgl: '2026-12-27', poin: [
     "Pasang Aplikasi di Android: selama memasang, tampil lembar dengan bilah kemajuan sampai aplikasinya benar-benar terpasang. Bila browsernya tidak mengabari, Anda diberi tahu cara memeriksanya.",
     "Pasang Aplikasi di Brave, Firefox, dan sejenisnya: sejak awal dijelaskan bahwa Chrome lebih lancar, dengan tombol untuk membukanya di Chrome.",

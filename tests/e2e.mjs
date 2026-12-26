@@ -1261,13 +1261,13 @@ await uji('Video di Android: layar penuh sendiri tanpa pesan Chrome, keluar lewa
   } finally { await hp.close(); }
 });
 
-await uji('Video tutorial di Panduan: tiga video per versi HP dan laptop, bab melompat ke waktunya, berhenti saat ditutup', async () => {
+await uji('Video tutorial di Panduan: tiga video per versi HP dan laptop ditambah video belajar, bab melompat ke waktunya, berhenti saat ditutup', async () => {
   await pg.locator('#tabbar button[data-tab=panduan]').click();
   await pg.locator('.pd-video [data-video]').first().waitFor();
   const tampil = () => pg.locator('.pd-video [data-video]').evaluateAll((l) => l.map((b) => b.dataset.video).join());
-  pastikan(await tampil() === (await pg.evaluate(() => document.documentElement.classList.contains('min-1024')) ? 'umum-web,sounding-web,draft-web' : 'umum,sounding,draft'), 'versi video tidak mengikuti perangkat');
+  pastikan(await tampil() === (await pg.evaluate(() => document.documentElement.classList.contains('min-1024')) ? 'umum-web,sounding-web,draft-web,belajar' : 'umum,sounding,draft,belajar'), 'versi video tidak mengikuti perangkat');
   const daftar = await pg.evaluate(() => import('/js/video.js').then((m) => m.VIDEO.map(({ id, dtk, bab }) => ({ id, dtk, bab }))));
-  pastikan(daftar.length === 6, 'jumlah video bukan enam');
+  pastikan(daftar.length === 7, 'jumlah video bukan tujuh');
   for (const v of daftar) {
     await pg.locator(`.pd-video [data-versi=${v.id.endsWith('-web') ? 'laptop' : 'hp'}]`).click();
     pastikan(await pg.evaluate((id) => { const i = document.querySelector(`[data-video=${id}] img`); i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }, v.id), `sampul ${v.id} tidak tampil`);

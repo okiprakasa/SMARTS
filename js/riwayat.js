@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '4.19.1', tgl: '2026-12-26', poin: [
+    "Panduan › Istilah: tautan umum ke situs Peta Produk Sawit dihapus karena situs itu hanya membahas sawit. Tautannya tetap ada di dalam istilah yang memang dibahas di sana, misalnya CPO dan olein.",
+  ] },
   { v: '4.19.0', tgl: '2026-12-26', poin: [
     "Panduan: peragaan bergerak untuk mengukur tinggi cairan, mengambil contoh, dan mengukur density air, serta simulasi geser untuk interpolasi, trim, lengkungan kapal, dan tangki kapal yang miring.",
     "Panduan: contoh tabel hidrostatik dari enam gaya buku kapal. Ketuk judul kolomnya untuk tahu artinya dan apakah kolom itu dipakai.",

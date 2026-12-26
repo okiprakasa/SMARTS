@@ -1393,7 +1393,6 @@ export const KAMUS = [
   ["Dokumen", "Documents", "文件"],
   ["Situs Peta Produk Sawit", "Palm Product Map website", "棕榈产品地图网站"],
   ["Selengkapnya di situs Peta Produk Sawit", "More on the Palm Product Map website", "在棕榈产品地图网站查看更多"],
-  ["Lebih lengkap di situs Peta Produk Sawit", "More on the Palm Product Map website", "更多内容见棕榈产品地图网站"],
   ["Tutup semua", "Close all", "全部关闭"],
   ["Latihan Soal", "Practice Quiz", "练习题"],
   ["{0} soal acak tentang sounding, pengambilan contoh, dan mengenali barang, termasuk hitungan singkat. Pembahasan muncul setelah setiap jawaban.", "{0} random questions (in Indonesian) on sounding, sampling and recognizing goods, including short calculations. An explanation appears after each answer.", "{0} 道随机题（印尼语），涉及检尺、取样和识别货物，包括简短计算。每次作答后显示讲解。"],

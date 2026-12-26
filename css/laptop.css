@@ -237,15 +237,13 @@
 :root.min-1024:not(.min-1200) .kalk-alat .alat-kecil span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 :root.min-1024:not(.min-1200) #subtitle { display: none !important; }
 
-/* Latihan: jenis soal empat kolom seperti Permainan singkat, Paket lengkap dua kolom. Istilah: tautan situs pindah ke bawah daftar */
+/* Latihan: jenis soal empat kolom seperti Permainan singkat, Paket lengkap dua kolom. */
 :root.min-1024:has(#tabbar:not(.hidden)) {
   & .lat-mode:not(.pkt-daftar) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   & #menuPaket { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   & .lat-mode:not(.pkt-daftar, #menuPaket) > button { position: relative; flex-direction: column; align-items: flex-start; gap: 8px; }
   & .lat-mode:not(.pkt-daftar, #menuPaket) .lat-mode-isi { flex: none; }
   & .lat-mode:not(.pkt-daftar, #menuPaket) .lat-terbaik { position: absolute; top: 12px; right: 14px; }
-  & .ist-situs.atas { display: none; }
-  & .ist-situs.bawah { margin: 14px 4px 6px; }
 }
 
 /* Panduan: topik di kiri; Asisten menjadi panel tetap di kanan, dari sejajar pilihan Panduan/Istilah/Latihan sampai dasar jendela.

@@ -4,6 +4,7 @@ import { fmt, fmtRaw } from '../js/util.js';
 import { hasilPasangan, hitung, infoTabel, isianLain, tahapLain, totalHasil } from '../js/calc.js';
 import { balikLcf, bacaTabelKapal, hasil, hasilSurvei, hitungDraft, hitungKondisi, hitungSarat, interpolasiTabel, janggal, jsonDraft, jumlahTangki, keliru, konstantaLalu, patah, rataOmbak, ribuan, sah, sahSurvei, tangkiKapal, tidakCocokTpc, waktuDraft } from '../js/draft.js';
 import { bacaTabel, bacaTabelTrim, bacaTempel, barisDariSounding, barisJanggal, barisKolom, kolomBarisLama, kunciTangki, pelajari, pilihTrim, ringkasTabel, tebakSatuan, tulisTabel } from '../js/tabel.js';
+import { bacaMl, jumlahContohDari, rencanaContoh } from '../js/sampling.js';
 import { angkaMentah, htmlRincianBulat, htmlRincianDraft } from '../js/pembulatan.js';
 
 // ---- pecahan BigInt: [pembilang, penyebut], penyebut selalu plus
@@ -340,4 +341,29 @@ export function ujiRumus(catat) {
   eq('tempel: 40 ke atas bukan meter', [tebakSatuan('39,5 1\n39 2'), tebakSatuan('40,5 1\n39 2'), tebakSatuan('10 1\n11 2')], ['m', 'cm', 'cm']);
   eq('tempel: yang pemisah ribuannya meragukan', [bacaTempel('100 5.000').ribuan, bacaTempel('100 5000').ribuan, bacaTempel('100;"5,000"').ribuan, bacaTempel('100;5,000').ribuan], ['5.000', '', '5,000', '']);
   eq('tabel tangki: sisa 1 mm dan volume 1 L ikut dicatat', barisDariSounding(infoTabel(2001), 'fraksi', 1, 0, 1), { cm: { 200: 1 }, fraksi: { 1: 1 } });
+
+  // ------------------------------------------------------------ rencana pengambilan contoh (PER-24/BC/2024 huruf C dan D)
+  const rc = (x) => rencanaContoh({ tinggi: 12546, lab: 1000, arsip: 1000, ...x });
+  const pokok = (r) => [r.titik.map((t) => [t.kali, t.dalam]), r.n, r.per, r.total];
+  eq('contoh: homogen, 5 pengambilan', pokok(rc()), [[[1, 1255], [3, 6273], [1, 11291]], 5, 400, 2000]);
+  eq('contoh: volume dibulatkan ke atas ke 10 mL', [pokok(rc({ lab: 251, arsip: 0 })).slice(1), pokok(rc({ lab: 250, arsip: 0 })).slice(1)], [[5, 60, 300], [5, 50, 250]]);
+  const tak = rc({ homogen: false }); // 0, 300, ..., 12.300: 42 kali; 2.000 / 42 = 47,6
+  eq('contoh: tidak homogen dari permukaan', [tak.n, tak.titik[0].dalam, tak.titik[1].dalam, tak.titik.at(-1).dalam, tak.per, tak.total], [42, 0, 300, 12300, 50, 2100]);
+  const lain = rc({ homogen: false, kelompok: 'lain' }); // dari dasar: titik teratas 12.300 mm dari dasar, titik terakhir di dasar
+  eq('contoh: cairan lain diukur dari dasar', [lain.n, lain.titik[0].dalam, lain.titik[1].dalam, lain.titik.at(-1).dalam], [42, 246, 546, 12546]);
+  eq('contoh: batas jarak 30 cm', [299, 300, 301].map((tinggi) => rc({ tinggi, homogen: false }).n), [1, 2, 2]);
+  eq('contoh: tangki kosong', [0, -5, NaN].map((tinggi) => rc({ tinggi })), [null, null, null]);
+  eq('contoh: baca mL', ['1.000', '1,000', '1000', ' 1 000 ', '250', '0', '', '-5', 'x', '1.00', '1.0000', '250,5'].map(bacaMl), [1000, 1000, 1000, 1000, 250, 0, NaN, NaN, NaN, 100, 10000, NaN]);
+  const w = (wadahLab, lab, segelLab = '', waktu = '2026-12-24T09:40') => ({ wadahLab, lab, segelLab, waktu });
+  eq('contoh: jumlah untuk BA', [
+    jumlahContohDari([w('1 botol', 1000, 'A1')]),
+    jumlahContohDari([w('2 botol', 1000)]),
+    jumlahContohDari([w('1 botol', 1000, 'A1'), w('1 botol', 1000, 'A2')]),
+    jumlahContohDari([w('1 botol', 500, 'a1 '), w('1 botol', 500, 'A1')]),
+    jumlahContohDari([w('1 botol', 1000), w('1 jeriken', 5000)]),
+    jumlahContohDari([w('botol kaca', 250)]),
+    ...['250 ml botol', '1 botol (250 ml)', '2 botol @ 500 ml', '1 liter jeriken', '2 lodong', '3'].map((x) => jumlahContohDari([w(x, 600)])),
+    jumlahContohDari([w('1 botol', 1000, '', ''), null, undefined]),
+  ], ['1 botol @ 1.000 ml', '2 botol @ 500 ml', '2 botol @ 1.000 ml', '1 botol @ 1.000 ml', '1 botol @ 1.000 ml dan 1 jeriken @ 5.000 ml', '1 botol kaca @ 250 ml',
+    '1 botol @ 600 ml', '1 botol @ 600 ml', '2 botol @ 300 ml', '1 jeriken @ 600 ml', '2 lodong @ 300 ml', '3 wadah @ 200 ml', '']);
 }

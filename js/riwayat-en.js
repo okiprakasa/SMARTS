@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.17.0': [
+    "New Sample Sheet for taking goods samples. In Reports › Sounding › Sounding Result, tap the flask icon on a tank card. The depth and volume of each draw are already calculated according to PER-24/BC/2024, for homogeneous and non-homogeneous goods.",
+    "The Sample Sheet also records the sampling time, containers, seal numbers for the lab test and the officer's archive, and where the archive is stored.",
+    "In the BA report form, the Sample Sheet appears in the Sampling BA section and the Sample Quantity is filled in from it. The Sample Quantity field has moved to that section and can still be changed.",
+  ],
   '5.16.0': [
     "Tutorial videos in the Guide menu now open on YouTube.",
     "Tap Save on a tutorial video to watch it in the app without internet. You can delete the saved copy at any time.",

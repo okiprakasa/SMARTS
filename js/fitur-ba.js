@@ -6,6 +6,7 @@ import { jsonBa, jsonLaporan } from './tautan.js';
 import { db } from './db.js';
 import { tr } from './bahasa.js';
 import * as sync from './sync.js';
+import { bukaLembarContoh, htmlLembarBa, jumlahContohBa } from './fitur-lembar.js';
 import { bentukBarang, bentukOtomatis, bukaContohBarang } from './contoh-barang.js';
 import {
   bilahMode,
@@ -15,6 +16,9 @@ import {
 
 // hanya selama form BA masih terbuka (setelah Simpan/Batal/Kembali tidak menulis lagi)
 export const simpanDrafLap = debounce(() => { if (S.view === 'lap') tulisDrafLap(true); }, 300);
+
+/** Isian awal Jumlah Contoh Barang selama belum ada Lembar Contoh. */
+const JUMLAH_AWAL = '1 botol @ 1.000 ml';
 
 export async function bukaLapForm(r = null, pairs = null) {
   if (umum()) return;
@@ -37,7 +41,7 @@ export async function bukaLapForm(r = null, pairs = null) {
     S.lap.saksi2Id = r.saksi2?.id || '';
   } else {
     S.lap = {
-      pairs: pairs || [{ awalId: '', akhirId: '' }], produk: '', bentuk: '', sarkut: '', jumlahContoh: '1 botol @ 1.000 ml',
+      pairs: pairs || [{ awalId: '', akhirId: '' }], produk: '', bentuk: '', sarkut: '', jumlahContoh: JUMLAH_AWAL,
       waktuAju: nowLocalIso(), tzAju: tzDefault(), noBaPfp: modePusat() ? '' : nomorBerikut('pfp'), tglBaPfp: todayIso(),
       lokasiBa: k?.lokasiBa || '', noBaPcb: modePusat() ? '' : nomorBerikut('pcb'), tglBaPcb: todayIso(),
       form3d: k?.format3d ? k.format3d + year : '', petugas2Id: '', saksi2Id: '', _arsip: {},
@@ -106,6 +110,28 @@ export function renderPairs() {
   const hasil = L.pairs.map(hitungPair);
   $('#lapTotal').innerHTML = `<span>Jumlah Barang</span>${hasil.some((x) => x.valid) ? duaBaris(totalHasil(hasil.map((x) => x.hasilMT))) : '<b>–</b>'}`;
   kunciOrang2();
+  isiJumlahContoh();
+}
+
+/** Tulis baris Lembar Contoh, lalu isi Jumlah Contoh Barang darinya. Isian yang diketik sendiri dan laporan yang sudah tersimpan tidak ditimpa. */
+function isiJumlahContoh() {
+  const L = S.lap;
+  const slot = $('#lapLembar');
+  if (!slot) return;
+  slot.innerHTML = htmlLembarBa(L.pairs);
+  const kini = String(L.jumlahContoh || '').trim();
+  if (!L.id && (!kini || kini === (L._jumlahOto || JUMLAH_AWAL))) {
+    L._jumlahOto = L.jumlahContoh = jumlahContohBa(L.pairs) || JUMLAH_AWAL;
+    $('#fLap').elements.jumlahContoh.value = L.jumlahContoh;
+  }
+  tulisHintJumlah();
+}
+function tulisHintJumlah() {
+  const slot = $('#hintJumlah');
+  if (!slot) return;
+  const dari = jumlahContohBa(S.lap.pairs);
+  slot.innerHTML = !dari ? '' : dari === String(S.lap.jumlahContoh || '').trim() ? '<span class="hint">Terisi dari wadah uji lab di Lembar Contoh. Bisa diubah.</span>'
+    : `<span class="hint">Berbeda dengan Lembar Contoh. Ketuk untuk memakai isinya:</span><div class="saran"><button type="button" data-isi="jumlahContoh" data-nilai="${esc(dari)}" data-tetap>${esc(dari)}</button></div>`;
 }
 
 export function kunciOrang2() {
@@ -175,7 +201,6 @@ export function renderLapForm() {
           ${fSaran('Jenis Barang / Produk *', 'produk', L.produk, 'Cth: RBD Palm Olein', 'Ketik sendiri atau pilih. Bentuk fisiknya ikut terisi dan bisa diubah.', `<button type="button" class="saran-semua" id="btnContohBarang">${I.kotak} Contoh umum</button>`)}
           ${fSaran('Bentuk Fisik / Warna / Bau *', 'bentuk', L.bentuk, 'Cth: Cair, kuning jernih', 'Catat keadaan saat contoh diambil. Bila barang membeku di suhu ruang, sebutkan suhunya. Cth: Cair pada suhu ±55 °C, putih kekuningan, bau khas.')}
           ${fSaran('Nama Sarana Pengangkut *', 'sarkut', L.sarkut, 'Cth: MT. MESON V.01/11')}
-          ${f('Jumlah Contoh Barang (ml) *', 'jumlahContoh', L.jumlahContoh, 'placeholder="Cth: 1 botol @ 1.000 ml"', 'baContoh')}
           <div class="field ada-bantu"><label>Waktu Pengajuan Contoh *</label><input class="input" type="datetime-local" name="waktuAju" value="${esc(L.waktuAju)}">${tombolBantu('baWaktu')}</div>
           <div class="field"><span class="label">Zona Waktu</span>${segZona('tzAju', L.tzAju)}</div>
         </div>
@@ -192,6 +217,8 @@ export function renderLapForm() {
       <div class="card">
         <div class="card-title"><h2><span class="step">4</span>BA Pengambilan Contoh (BA‑PCB)</h2></div>
         <div class="grid">
+          <div class="field"><span class="label">Lembar Contoh <span class="badge gray">opsional</span></span><div id="lapLembar" class="lc-daftar-ba"></div></div>
+          ${f('Jumlah Contoh Barang (ml) *', 'jumlahContoh', L.jumlahContoh, 'placeholder="Cth: 1 botol @ 1.000 ml"', 'baContoh', '<div id="hintJumlah"></div>')}
           ${fNomor('noBaPcb')}
           <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPcb" value="${esc(L.tglBaPcb)}"></div>
           <div class="field ada-bantu"><span class="label">Dasar Dokumen *</span><div class="seg zona" role="radiogroup" aria-label="Dasar Dokumen">${Object.entries(JENIS_DOK)
@@ -257,7 +284,7 @@ export function renderLapForm() {
       simpanDrafLap();
     },
   });
-  $('#fLap').oninput = (e) => { if (e.target.name === 'produk') isiBentuk(); Object.assign(L, ambilForm($('#fLap'))); hitungForm3d(); simpanDrafLap(); };
+  $('#fLap').oninput = (e) => { if (e.target.name === 'produk') isiBentuk(); Object.assign(L, ambilForm($('#fLap'))); hitungForm3d(); if (e.target.name === 'jumlahContoh') tulisHintJumlah(); simpanDrafLap(); };
   $('#fLap').onchange = (e) => {
     if (e.target.name === 'jenisDok') gantiDasarDokumen(L, e.target.value);
     Object.assign(L, ambilForm($('#fLap'))); $('#infoSaksi2').textContent = infoPJ(L.saksi2Id); hitungForm3d();
@@ -265,12 +292,15 @@ export function renderLapForm() {
     simpanDrafLap();
   };
   $('#fLap').onclick = (e) => {
+    const lembar = e.target.closest('[data-lembar]');
+    if (lembar) { bukaLembarContoh(lembar.dataset.lembar, () => { if (S.view === 'lap' && $('#lapLembar')) { renderPairs(); simpanDrafLap(); } }); return; }
     const b = e.target.closest('[data-isi]');
     if (!b) return;
     const f = $('#fLap').elements;
     f[b.dataset.isi].value = b.dataset.nilai;
     if (b.dataset.isi === 'produk') isiBentuk();
     Object.assign(L, ambilForm($('#fLap')));
+    if (b.dataset.isi === 'jumlahContoh') { L._jumlahOto = b.dataset.nilai; tulisHintJumlah(); } // dari Lembar Contoh: ikut berubah bila lembarnya berubah
     simpanDrafLap();
   };
   // petugas/saksi baru langsung dari form: tersimpan di Data Master lalu terpilih di kolomnya

@@ -6,6 +6,7 @@
 // Sebelum masuk: masuk, daftar, setuju, kode (kode pemulihan akun baru), kunci (buka data dengan kode), kuncilama (kunci akun lama), reset (password baru; ketik kode 6 angka untuk langkah 2), coba (tanpa akun). Menu: hitung, draft (Draft Survey), data (Laporan), panduan, setelan. Setelah ">" boleh tulisan di layar atau pemilih CSS (#btnSimpan).
 // --teks   tampilkan tulisan di layar, tanpa gambar (jauh lebih hemat bila tampilannya tidak perlu dilihat)
 // --penuh  potret seluruh panjang halaman
+// --isi    isi dulu dengan data sounding contoh (fiktif), supaya daftar Laporan dan form Laporan BA tidak kosong
 // --ke=folder  tempat menyimpan gambar (bawaan: folder sementara baru)
 import { chromium } from 'playwright-core';
 import http from 'node:http';
@@ -21,11 +22,12 @@ const MENU = [...AWAL, 'hitung', 'draft', 'data', 'panduan', 'setelan'];
 const berhenti = (pesan) => { console.error(pesan); process.exit(2); };
 const pilihan = { lebar: ['360'], tema: ['terang'], bahasa: ['id'] };
 const layar = [];
-let teks = false, penuh = false, ke = '';
+let teks = false, penuh = false, isiData = false, ke = '';
 for (const a of process.argv.slice(2)) {
   const [, kunci, nilai] = /^--(\w+)(?:=(.+))?$/.exec(a) || [];
   if (kunci === 'teks') teks = true;
   else if (kunci === 'penuh') penuh = true;
+  else if (kunci === 'isi') isiData = true;
   else if (kunci === 'ke' && nilai) ke = resolve(nilai);
   else if (pilihan[kunci] && nilai) pilihan[kunci] = nilai.split(',');
   else if (a.startsWith('--')) berhenti(`Pilihan tidak dikenal: ${a}`);
@@ -111,6 +113,7 @@ try {
     pg.setDefaultTimeout(15000);
     pg.on('pageerror', (e) => { gagal = true; console.log(`GALAT JavaScript: ${e.message}`); });
     await masuk(pg);
+    if (isiData) await pg.evaluate(async () => { for (const [i, s] of (await import('/js/fitur-contoh.js')).dataContoh().sounding.entries()) await window.__app.db.put('sounding', { ...s, id: `contoh-${i}` }); });
     if (bahasa !== 'id') await pg.evaluate((b) => import('/js/bahasa.js').then((m) => m.setBahasa(b)), bahasa); // tersimpan, jadi tetap berlaku setelah dimuat ulang
     for (const [menu, ...langkah] of layar) {
       await pg.goto('about:blank'); // bukan muat ulang, supaya letak gulir sebelumnya tidak dipulihkan browser

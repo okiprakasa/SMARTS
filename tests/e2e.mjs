@@ -879,6 +879,76 @@ await uji('Cetak Laporan Hitung (PDF)', async () => {
   await unduhPdf(pg);
 });
 
+await uji('Lembar Contoh: rencana, catatan, bertahan saat sounding diubah, ikut terisi di Laporan BA', async () => {
+  const pagi = await pg.evaluate(() => window.__app.S.sounding.find((s) => s.noTangki === 'R17-A' && s.waktu.endsWith('T08:00'))?.id);
+  pastikan(pagi, 'sounding pukul 08.00 tidak ada');
+  const rekaman = () => pg.evaluate((id) => window.__app.db.get('sounding', id), pagi);
+  const buka = async () => { await pg.locator(`#list [data-a=contohS][data-id="${pagi}"]`).click(); await lembar(pg).locator('#fContoh').waitFor(); };
+  const awal = await rekaman();
+  await buka();
+  const h = awal.hasil.tinggiTerkoreksiMm;
+  const angka = (x) => Math.round(x).toLocaleString('id-ID');
+  const gambar = await lembar(pg).locator('.lc-tangki .bs').allTextContents();
+  pastikan(gambar.join() === [0.1, 0.5, 0.9].map((x) => `${angka(h * x)} mm`).join(), `kedalaman titik keliru: ${gambar}`);
+  await foto(pg, 'lembar-rencana');
+  // isian yang belum disimpan tidak hilang saat lembarnya tertutup
+  await lembar(pg).locator('#lc-lab').fill('500');
+  await lembar(pg).locator('[data-close]').first().click();
+  await buka();
+  pastikan(await lembar(pg).locator('#lc-lab').inputValue() === '500', 'isian Lembar Contoh hilang setelah ditutup');
+  pastikan(/1\.500 mL/.test(await lembar(pg).locator('.lc-total').innerText()), 'jumlah volume tidak mengikuti isian');
+  await lembar(pg).locator('#lcLanjut').click();
+  await lembar(pg).locator('#lcSimpan').click();
+  pastikan(await lembar(pg).locator('#fContoh').count() === 1 && !(await rekaman()).contoh, 'lembar tersimpan tanpa waktu pengambilan');
+  await lembar(pg).locator('[name=waktu]').fill('2026-12-20T09:40');
+  await lembar(pg).locator('[name=segelLab]').fill('cth-1');
+  await lembar(pg).locator('[name=segelArsip]').fill('CTH-1');
+  await lembar(pg).locator('#lcSimpan').click();
+  pastikan(await lembar(pg).locator('#fContoh').count() === 1 && !(await rekaman()).contoh, 'segel uji lab dan arsip yang sama diterima');
+  await lembar(pg).locator('[name=segelArsip]').fill('<b>CTH-2');
+  await foto(pg, 'lembar-catatan');
+  await lembar(pg).locator('#lcSimpan').click();
+  await pg.locator(`#list .lc-ada[data-id="${pagi}"]`).waitFor();
+  const isi = await rekaman();
+  pastikan(isi.contoh.lab === 500 && isi.contoh.arsip === 1000 && isi.contoh.segelLab === 'CTH-1', `isi lembar keliru: ${JSON.stringify(isi.contoh)}`);
+  const { contoh, _ubah, ...sisa } = isi; const { _ubah: u0, ...semula } = awal;
+  pastikan(JSON.stringify(sisa) === JSON.stringify(semula) && _ubah > u0, 'menyimpan lembar mengubah data sounding lainnya');
+  // mengubah sounding tidak menghapus lembarnya
+  await pg.locator(`#list [data-a=editS][data-id="${pagi}"]`).click();
+  await pg.locator('#btnSimpan:not([disabled])').click();
+  await lembar(pg).locator('#fCatatan').fill('Diperiksa ulang');
+  await lembar(pg).locator('#btnDoSave').click();
+  await pg.locator(`#list .lc-ada[data-id="${pagi}"]`).waitFor();
+  const ubah = await rekaman();
+  pastikan(ubah.catatan === 'Diperiksa ulang' && JSON.stringify(ubah.contoh) === JSON.stringify(contoh), 'Lembar Contoh hilang saat sounding diubah');
+  // form BA: terisi sendiri, tidak menimpa ketikan, dan kembali ke isian awal bila tangkinya dilepas
+  await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
+  await pg.locator('.fab').click();
+  const jumlah = pg.locator('#fLap [name=jumlahContoh]');
+  const pilih = pg.locator('select[data-p=awalId]').first();
+  await pilih.selectOption(pagi);
+  pastikan(await jumlah.inputValue() === '1 botol @ 500 ml', `Jumlah Contoh tidak terisi: ${await jumlah.inputValue()}`);
+  pastikan((await pg.locator('#lapLembar').innerText()).includes('Segel CTH-1, <B>CTH-2'), 'baris Lembar Contoh di BA keliru');
+  await foto(pg, 'ba-lembar');
+  await pilih.selectOption('');
+  pastikan(await jumlah.inputValue() === '1 botol @ 1.000 ml', 'jumlah dari tangki yang dilepas masih terbawa');
+  await jumlah.fill('3 botol @ 250 ml');
+  await pilih.selectOption(pagi);
+  pastikan(await jumlah.inputValue() === '3 botol @ 250 ml', 'jumlah yang diketik sendiri tertimpa');
+  await pg.locator('#hintJumlah [data-isi]').click();
+  pastikan(await jumlah.inputValue() === '1 botol @ 500 ml', 'saran jumlah dari Lembar Contoh tidak dipakai');
+  // hapus lembar langsung dari form BA
+  await pg.locator('#lapLembar [data-lembar]').click();
+  await lembar(pg).locator('#lcHapus').click();
+  await lembar(pg).locator('[data-ok]').click();
+  await pg.getByText('Belum diisi. Ketuk untuk melihat rencananya.').waitFor();
+  pastikan(!('contoh' in await rekaman()) && await jumlah.inputValue() === '1 botol @ 1.000 ml', 'Lembar Contoh yang dihapus masih terpakai');
+  await pg.locator('#btnLapBatal').click();
+  await lembar(pg).locator('[data-ok]').click();
+  await pg.locator('#segSub [data-t=sounding]').click();
+  await pg.locator('main [data-a=pdfS]').first().waitFor();
+});
+
 await uji('Buat Laporan BA dan cetak PDF', async () => {
   await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
   await pg.locator('.fab').click();
@@ -1712,7 +1782,8 @@ await uji('Isian tidak terbawa keliru: sesudah menyimpan minyak bumi, menyalin, 
   await pg.evaluate(() => { const { S, go } = window.__app; S.dataTab = 'sounding'; S.q = ''; return go('data'); });
   // kartu ringkas: tanpa tombol sinkron dan salin, satuannya KGM saja, kode cek tepat di bawah angkanya
   const krt = pg.locator(`#list .item[data-id="${id}"]`);
-  pastikan(await krt.locator('.item-actions button').count() === 3 && !/\bMT\b/.test(await krt.innerText()), 'kartu sounding tidak ringkas');
+  const tombol = await krt.locator('.item-actions button').evaluateAll((l) => l.map((x) => x.dataset.a).join());
+  pastikan(tombol === 'pdfS,contohS,editS,delS' && !/\bMT\b/.test(await krt.innerText()), 'kartu sounding tidak ringkas');
   await pg.evaluate(async (x) => { const { db, loadAll, S, go } = window.__app; await db.del('sounding', x); for (const n of ['A', 'B']) await db.del('tangki', `uji${n}`); await loadAll(); Object.assign(S.calc, { tangkiId: '', noTangki: '' }); await go('data'); await go('hitung'); }, id);
   for (const s of ['#segUkur [data-v=tinggi]', '#segCairan [data-v=umum]']) await pg.locator(s).click();
 });

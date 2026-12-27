@@ -193,6 +193,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Data Master (petugas, tangki, perusahaan, pengguna jasa) | fitur-master.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
 | Contoh jenis barang & bentuk fisik otomatis | contoh-barang.js `CONTOH_BARANG`, `bukaContohBarang`, `bentukBarang`, `bentukOtomatis` |
 | Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB, penyamaan salinan data (otomatis bila belum dicetak: `segarkanSalinan`; ditanya dulu bila sudah) | fitur-ba.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan`, `sinkronBa`, `sinkronSounding` |
+| Lembar Contoh (rencana dan catatan pengambilan contoh, PER-24/BC/2024) | fitur-lembar.js `bukaLembarContoh`; hitungannya sampling.js `rencanaContoh`, `jumlahContohDari`; disimpan di kolom `contoh` rekaman sounding (tanpa mengubah `updatedAt`, tidak ikut PDF dan QR; dilewati app.js `ABAI_SINKRON`); tombolnya di kartu sounding, panel laptop, dan fitur-simpan.js `langkahSetelahSimpan`; di form BA: `htmlLembarBa`, fitur-ba.js `isiJumlahContoh` |
 | Nomor BA | fitur-ba.js `penomoranBaru`; app.js `nomorBerikut`, `catatNomor`; kode kantor di seed.js |
 | PDF & nama file PDF | reports.js `pdfLaporanHitung` (mencoba 4 tingkat kerapatan sampai muat **satu halaman**), `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
 | Pratinjau tautan (WhatsApp), nama pembuat | index.html `og:title`, `og:description`, `og:image` (gambar icons/pratinjau.jpg, 1200 × 630; beri nama baru bila diganti karena WhatsApp menyimpannya); nama pembuat di Setelan: fitur-setelan.js `tentang-oleh` |
@@ -293,6 +294,8 @@ js/viz.js             tangki 3D dan contoh tabel kalibrasi di kalkulator, isi ta
 js/sorot.js           pola kata pencarian dan penandaannya di hasil
 js/bantuan.js         data contoh (mode latihan), penjelasan kolom, daftar periksa, koreksi density
 js/panduan.js         halaman panduan/tutorial
+js/sampling.js        rencana pengambilan contoh dan ringkasan wadahnya untuk BA
+js/fitur-lembar.js    Lembar Contoh dan barisnya di form Laporan BA (dimuat saat dibutuhkan)
 js/simulasi-panduan.js peragaan bergerak dan simulasi geser di Panduan
 js/buku-kapal.js      contoh tabel hidrostatik berbagai gaya buku kapal
 js/video.js           video tutorial di Panduan (berkasnya di video/)

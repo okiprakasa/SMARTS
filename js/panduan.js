@@ -1,5 +1,6 @@
 // Halaman Panduan: sounding, draft survey, dan cara memakai aplikasi.
 import { fmt } from './util.js';
+import { titikSampling } from './sampling.js';
 import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, htmlTabelTangkiKapal, pasangPutar, pasangSimAir, svgKapal3d } from './ilustrasi-draft.js';
 import { htmlTabelKalibrasi, svgTangki } from './viz.js';
 import { htmlKapalMuat, pasangKapalMuat } from './kapal-muat.js';
@@ -193,6 +194,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
         <div id="sampOut" class="pd-samp-out"></div>
       </div>
     </div>
+    <p class="small">Sounding tangkinya sudah tersimpan? Buka <b>Laporan › Sounding › Hasil Sounding</b>, lalu ketuk <b>Lembar Contoh</b> (ikon labu). Kedalaman dan volume tiap pengambilan sudah dihitung, dan catatannya ikut terisi di Laporan BA.</p>
     <p class="tiny muted">Catatan: teks PER-24 menulis titik <i>top</i> pada "sepersepuluh tinggi cairan dari dasar" dan <i>bottom</i> pada
       "9/10 tinggi cairan dari dasar". Agar sesuai label top/bottom dan acuan ISO 5555, SMARTS menghitung titik atas = 1/10 kedalaman
       di bawah permukaan dan titik bawah = 1/10 tinggi cairan dari dasar. Bila kantor/BLBC Anda menafsirkan lain, ikuti arahan tersebut.</p>
@@ -562,18 +564,6 @@ function pasangSimulasi(root) {
 }
 
 const fmtMm = (v) => Math.round(v).toLocaleString('id-ID');
-
-/** Hitung titik sampling dari tinggi cairan (mm, diukur dari dasar). */
-export function titikSampling(h) {
-  if (!(h > 0)) return null;
-  const n30 = Math.floor(h / 300) + 1;
-  return {
-    atas: { dariDasar: h * 0.9, dariPermukaan: h * 0.1 },
-    tengah: { dariDasar: h * 0.5, dariPermukaan: h * 0.5 },
-    bawah: { dariDasar: h * 0.1, dariPermukaan: h * 0.9 },
-    titik30: n30,
-  };
-}
 
 export function pasangPanduan(root = document) {
   pasangPeraturan(root);

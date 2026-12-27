@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.17.0', tgl: '2026-12-27', poin: [
+    "Lembar Contoh baru untuk pengambilan contoh barang. Di Laporan › Sounding › Hasil Sounding, ketuk ikon labu pada kartu tangki. Kedalaman tiap titik dan volumenya sudah dihitung menurut PER-24/BC/2024, untuk barang homogen maupun tidak homogen.",
+    "Lembar Contoh juga mencatat waktu pengambilan, wadah, nomor segel untuk uji lab dan arsip petugas, serta tempat simpan arsipnya.",
+    "Di form Laporan BA, Lembar Contoh tampil di bagian BA Pengambilan Contoh dan Jumlah Contoh Barang ikut terisi. Kolom Jumlah Contoh Barang pindah ke bagian itu dan tetap bisa diubah.",
+  ] },
   { v: '5.16.0', tgl: '2026-12-27', poin: [
     "Video tutorial di menu Panduan kini terbuka di YouTube.",
     "Ketuk Simpan pada video tutorial untuk menontonnya di aplikasi tanpa internet. Simpanannya bisa dihapus kapan saja.",

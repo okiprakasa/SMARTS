@@ -23,7 +23,7 @@ export const htmlPilihBahasa = () => `<div class="seg" id="segBahasa" role="grou
 // Sengaja TIDAK ikut: PIN (file cadangan bisa dibagikan; PIN 6 angka mudah ditebak dari sidiknya), sidik jari/Face ID
 // (terikat perangkat), identitas akun & antrean server (dipulihkan dari akun saat login).
 export const kunciLokalCadangan = () => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'installTutup',
-  ...Object.keys(localStorage).filter((k) => k.startsWith('drafMaster:') || k.startsWith('latihanTerbaik'))];
+  ...Object.keys(localStorage).filter((k) => /^draf(Master|Contoh):/.test(k) || k.startsWith('latihanTerbaik'))];
 
 export async function buatCadangan() {
   const data = await db.exportAll();

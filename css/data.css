@@ -593,3 +593,32 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 #psLanjut { width: 100%; }
 #psLanjut:empty { display: none; }
 #psLanjut .btn { margin-top: 10px; }
+
+/* Lembar Contoh (fitur-lembar.js) */
+.sheet-head h2:has(.lc-sub) { line-height: 1.3; }
+.lc-sub { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+.lc-tab { padding: 2px 16px 12px; }
+.lc-rencana { border: 1px solid var(--line); border-radius: 12px; background: var(--input); overflow: hidden; }
+.lc-tangki { display: block; width: 100%; max-width: 400px; margin: 0 auto; padding: 10px 6px 4px; color: var(--text); }
+.lc-tangki .bs { font-size: 19px; font-weight: 800; fill: var(--text); }
+.lc-tangki .kc { font-size: 13px; fill: var(--muted); }
+.lc-total { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; background: var(--primary); color: var(--card); font-size: 14px; }
+.lc-total b { font-size: 18px; white-space: nowrap; }
+.lc-kosong { margin: 0; padding: 16px 12px; text-align: center; }
+.lc-daftar summary { padding: 12px; font-size: 14px; font-weight: 700; color: var(--primary); cursor: pointer; }
+.lc-daftar ol { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px 10px; margin: 0; padding: 0 12px 12px 34px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.lc-daftar li::marker { color: var(--muted); font-size: 12px; }
+.lc-ket p { margin: 0 0 6px; }
+.lc-kotak { display: grid; gap: 10px; padding: 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--input); }
+.lc-kotak .input { background: var(--card); }
+.lc-judul { display: flex; align-items: center; gap: 10px; }
+.lc-judul span { display: block; }
+:is(.lc-judul, .lc-baris) > i { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); }
+:is(.lc-judul, .lc-baris) .ic { width: 20px; height: 20px; }
+.lc-baris { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--input); color: var(--text); font: inherit; font-size: 15px; text-align: left; }
+button.lc-baris { cursor: pointer; }
+.lc-baris > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.lc-baris small { display: block; font-size: 13px; color: var(--muted); }
+.lc-baris > i.ada { background: var(--ok-soft); color: var(--ok); }
+.lc-daftar-ba { display: grid; gap: 8px; }
+.icon-btn.lc-ada { background: var(--ok-soft); color: var(--ok); }

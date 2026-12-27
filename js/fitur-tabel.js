@@ -82,6 +82,7 @@ function panelSounding(s) {
       ['Volume', isNum(h.volumeKL) && `${fmt(h.volumeKL, 3)} KL`], ['Density', isNum(s.input.density) && fmtRaw(s.input.density)], ['Metode', s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi']])}
     ${kapal(s) ? '' : ba ? `<button type="button" class="btn" data-ba="${ba.id}">${I.doc} Lihat Laporan BA</button>` : `<button type="button" class="btn" data-buat="${s.id}">${I.docPlus} Buat Laporan BA</button>`}
     <button type="button" class="btn ${kapal(s) ? '' : 'secondary'}" data-a="pdfS" data-id="${s.id}">${I.pdf} ${s.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Hitung'}</button>
+    ${kapal(s) ? '' : `<button type="button" class="btn secondary" data-a="contohS" data-id="${s.id}">${s.contoh ? I.centang : I.flask} Lembar Contoh</button>`}
     ${kaki(s, 'S')}`;
 }
 function panelLaporan(r) {

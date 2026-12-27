@@ -23,7 +23,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.16.0';
+export const APP_VERSION = '5.17.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -67,6 +67,7 @@ export function renderVerifikasi(...a) { const g = ++S.giliranGo; return fitur('
 export function renderSetujuUlang(...a) { const g = ++S.giliranGo; return fitur('masuk').then((m) => { if (g === S.giliranGo) m.renderSetujuUlang(...a); }); }
 export function renderOnboarding(...a) { const g = ++S.giliranGo; return fitur('masuk').then((m) => { if (g === S.giliranGo) m.renderOnboarding(...a); }); }
 export function bukaLapForm(...a) { return fitur('ba').then((m) => m.bukaLapForm(...a)); }
+export const bukaLembarContoh = bukaDari('lembar', 'bukaLembarContoh');
 export function sinkronBa(...a) { return fitur('ba').then((m) => m.sinkronBa(...a)); }
 export function renderLapForm(...a) { return fitur('ba').then((m) => { if (S.tab === 'data' && S.view === 'lap') m.renderLapForm(...a); }); }
 export function sinkronSounding(...a) { return fitur('ba').then((m) => m.sinkronSounding(...a)); }
@@ -158,6 +159,7 @@ export const I = {
   laptop: svg('<rect x="4.500" y="5" width="15" height="10.500" rx="2"/><path d="M2.500 19h19"/>'),
   awanKirim: svg('<path d="M7 18.500a4.500 4.500 0 0 1-.6-9 6 6 0 0 1 11.400 1.600 3.800 3.800 0 0 1-.3 7.400"/><path d="M12 20.500v-7M9.300 16l2.700-2.700 2.700 2.700"/>'),
   angka: svg('<path d="M9.500 4L7.500 20M16.500 4l-2 16M4.500 9h15.500M4 15h15.500"/>'),
+  arsip: svg('<path d="M4 8h16v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19zM3 4h18v4H3zM10 12h4"/>'),
   flask: svg('<path d="M9 3h6M10 3v6.5L4.9 18a2 2 0 0 0 1.7 3h10.8a2 2 0 0 0 1.7-3L14 9.5V3M7.6 14.5h8.8"/>'),
 };
 
@@ -1971,6 +1973,7 @@ function renderList() {
         ${ukurSounding(s)}${barisCocok([['Lokasi', s.lokasi], ['Petugas', s.pegawai?.nama], ['Pengguna Jasa', s.penggunaJasa?.nama], ['Perusahaan', s.namaKapal && s.perusahaan?.nama], ['Metode', s.input.metode]])}
         <div class="item-actions">
           <button class="btn sm secondary" data-a="pdfS" data-id="${s.id}">${I.pdf} ${s.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Hitung'}</button>
+          ${s.input.objek === 'kapal' ? '' : `<button class="icon-btn${s.contoh ? ' lc-ada' : ''}" data-a="contohS" data-id="${s.id}" title="Lembar Contoh" aria-label="Lembar Contoh">${I.flask}</button>`}
           <button class="icon-btn" data-a="editS" data-id="${s.id}" title="Edit" aria-label="Edit">${I.edit}</button>
           <button class="icon-btn danger" data-a="delS" data-id="${s.id}" title="Hapus" aria-label="Hapus">${I.trash}</button>
         </div>
@@ -2013,6 +2016,7 @@ function renderList() {
       return;
     }
     if (act === 'pdfS') cetakSounding(id);
+    if (act === 'contohS') bukaLembarContoh(id);
     if (act === 'editS') {
       if (rencanaSounding(byId(S.sounding, id)).baru && !(await sinkronSounding(id))) return; // data di Data Master berubah: tawarkan dulu
       const s = byId(S.sounding, id);
@@ -2087,7 +2091,7 @@ export async function catatNomor(type, nomor) {
 // ------------------------------------------------------------------ form laporan
 /** Hapus semua draf isian (dipanggil saat data perangkat dihapus/keluar akun). */
 export function hapusSemuaDraf() {
-  Object.keys(localStorage).filter((k) => k === 'lapDraft' || k.startsWith('drafMaster:')).forEach((k) => localStorage.removeItem(k));
+  Object.keys(localStorage).filter((k) => k === 'lapDraft' || /^draf(Master|Contoh):/.test(k)).forEach((k) => localStorage.removeItem(k));
 }
 // Draf BA: isian yang belum disimpan disimpan di perangkat agar tidak hilang saat pindah halaman/menutup aplikasi.
 export const LAP_KEY = 'lapDraft';
@@ -2198,8 +2202,8 @@ function bedaSounding(a, b, label = '') {
   tambah(`s${a.id}`, 'Sounding', `${b.noTangki} · ${waktuPendek(b.waktu, b.tz)}`, isi);
   return label ? out.map((x) => (x.jenis === 'Sounding' ? { ...x, label } : x)) : out;
 }
-/** Isi sounding yang dibandingkan (tanpa status QR, waktu simpan, dsb.). */
-const ABAI_SINKRON = new Set(['verifikasi', 'verifikasiLama', 'updatedAt', 'createdAt', 'emailPetugas']);
+/** Isi sounding yang dibandingkan (tanpa Lembar Contoh, status QR, waktu simpan, dsb.). */
+const ABAI_SINKRON = new Set(['contoh', 'verifikasi', 'verifikasiLama', 'updatedAt', 'createdAt', 'emailPetugas']);
 const isiSounding = (s) => JSON.stringify(Object.entries(s || {}).filter(([k]) => !ABAI_SINKRON.has(k) && !k.startsWith('_')), (k, v) => (k === 'baris' ? undefined : v)); // _ubah dsb.: catatan internal penyimpanan; raw.baris: catatan asal angka tabel
 
 /**
@@ -2682,7 +2686,7 @@ export const pramuatBahasa = (el) => el?.addEventListener('pointerdown', (e) => 
 /** Ganti semua: isian lokal ikut diganti. Gabung: hanya mengisi yang belum ada di perangkat ini. */
 export async function pulihkanTambahan(json, ganti) {
   const lokal = json?.lokal && typeof json.lokal === 'object' ? json.lokal : {};
-  const boleh = (k) => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'installTutup'].includes(k) || /^latihanTerbaik(-[a-z]+)?$/.test(k) || /^drafMaster:\w+:[\w-]+$/.test(k);
+  const boleh = (k) => [CALC_KEY, LAP_KEY, KUNCI_PERIKSA, 'installTutup'].includes(k) || /^latihanTerbaik(-[a-z]+)?$/.test(k) || /^draf(Master:\w+|Contoh):[\w-]+$/.test(k);
   for (const [k, v] of Object.entries(lokal)) {
     if (!boleh(k) || typeof v !== 'string') continue;
     if (/^latihanTerbaik/.test(k)) { if (+v > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, v); continue; } // nilai terbaik: ambil yang tertinggi

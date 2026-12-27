@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.14.1', tgl: '2026-12-27', poin: [
+    "Video \"Belajar draft survey dari nol\" di menu Panduan kini punya tombol \"Tonton di YouTube\", lengkap dengan teks ucapannya di layar.",
+  ] },
   { v: '5.14.0', tgl: '2026-12-27', poin: [
     "Panduan: video \"Belajar draft survey dari nol\" hadir lagi, sekarang dengan suara narator asli (27 menit). Isinya menjelaskan untuk apa setiap rumus utama, dari mana asalnya, dan mengapa bentuknya begitu, dibagi 14 bab yang bisa dipilih.",
   ] },

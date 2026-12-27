@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.14.1': [
+    "The video \"Learn draft survey from zero\" in the Guide menu now has a \"Watch on YouTube\" button, with Indonesian captions.",
+  ],
   '5.14.0': [
     "Guide: the video \"Learn draft survey from zero\" is back, now with a real human narrator (27 minutes, in Indonesian). It explains what each main formula is for, where it comes from, and why it looks the way it does, in 14 chapters you can pick from.",
   ],

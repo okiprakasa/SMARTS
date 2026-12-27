@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.11.1', tgl: '2026-12-27', poin: [
+    "Draft Survey, Langkah 3: tombol ? ditambahkan di Displacement, TPC, dan Selisih MTC untuk melihat artinya.",
+    "Contoh jenis barang: minyak bumi, BBM, dan bahan kimia cair kini tertulis bau tidak diperiksa (bahan berbahaya), jadi kolom baunya tidak kosong di BA.",
+  ] },
   { v: '5.11.0', tgl: '2026-12-27', poin: [
     "Draft Survey, simulasi Berombak: pilih Titik tengah atau Dua pertiga untuk melihat titik mana yang diambil. Penjelasan panduan UK P&I Club juga diperbaiki: dua pertiga adalah cara yang biasa mereka sebut, sedangkan SMARTS memakai titik tengah.",
     "Kalkulator Sounding dan Draft Survey: istilah di teks penjelasan bisa diketuk untuk melihat artinya. P&I Club ditambahkan ke Istilah.",

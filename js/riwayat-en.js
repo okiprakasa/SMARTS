@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.11.1': [
+    "Draft Survey, Step 3: a ? button is added to Displacement, TPC and MTC difference to show their meaning.",
+    "Example goods types: petroleum, fuels and liquid chemicals now state, in Indonesian, that the odour was not checked (hazardous material), so the odour is not left blank in the BA.",
+  ],
   '5.11.0': [
     "Draft Survey, Waves simulation: choose Midpoint or Two thirds to see which point is taken. The note on the UK P&I Club guide is also corrected: two thirds is the method it calls usual, while SMARTS uses the midpoint.",
     "Sounding and Draft Survey calculators: terms in the explanations can be tapped to see their meaning. P&I Club is added to Terms.",

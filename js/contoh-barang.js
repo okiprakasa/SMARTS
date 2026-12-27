@@ -1,7 +1,7 @@
 // Contoh umum jenis barang (minyak sawit dan nabati lain, minyak bumi, kimia cair, curah padat) beserta bentuk fisik yang lazim.
 // Hanya contoh awal: pengguna bebas menambah, mengubah, atau mengetik nama lain. Density sengaja tidak dicantumkan
 // (kecuali tiga contoh di fitur-master.js), karena nilainya berbeda tiap barang dan harus dari hasil uji.
-// Bau minyak bumi dan bahan kimia sengaja tidak ditulis: sebagian beracun, jadi contohnya tidak boleh mendorong petugas menciumnya.
+// Minyak bumi dan bahan kimia ditulis "bau tidak diperiksa (bahan berbahaya)": sebagian beracun, jadi contohnya tidak boleh mendorong petugas menciumnya.
 import { esc } from './util.js';
 import { $, I, S, cocokCari, sheet } from './app.js';
 
@@ -44,29 +44,29 @@ export const CONTOH_BARANG = [
     ['Tallow', 'Padat/semi padat, putih kekuningan, bau lemak'],
   ]],
   ['Minyak Bumi dan BBM', [
-    ['Crude Oil (Minyak Mentah)', 'Cair sampai kental, cokelat sampai hitam'],
-    ['Kondensat', 'Cair encer, tidak berwarna sampai kuning kecokelatan'],
-    ['Naphtha', 'Cair encer, jernih tidak berwarna'],
-    ['Bensin (Gasoline)', 'Cair encer, jernih, warna menurut jenisnya'],
-    ['Avtur (Jet A-1)', 'Cair encer, jernih tidak berwarna sampai kuning pucat'],
-    ['Minyak Tanah (Kerosene)', 'Cair encer, jernih tidak berwarna sampai kuning pucat'],
-    ['Minyak Solar (Gas Oil)', 'Cair, kuning sampai kecokelatan'],
-    ['Marine Fuel Oil (MFO)', 'Cair kental, hitam'],
+    ['Crude Oil (Minyak Mentah)', 'Cair sampai kental, cokelat sampai hitam, bau tidak diperiksa (bahan berbahaya)'],
+    ['Kondensat', 'Cair encer, tidak berwarna sampai kuning kecokelatan, bau tidak diperiksa (bahan berbahaya)'],
+    ['Naphtha', 'Cair encer, jernih tidak berwarna, bau tidak diperiksa (bahan berbahaya)'],
+    ['Bensin (Gasoline)', 'Cair encer, jernih, warna menurut jenisnya, bau tidak diperiksa (bahan berbahaya)'],
+    ['Avtur (Jet A-1)', 'Cair encer, jernih tidak berwarna sampai kuning pucat, bau tidak diperiksa (bahan berbahaya)'],
+    ['Minyak Tanah (Kerosene)', 'Cair encer, jernih tidak berwarna sampai kuning pucat, bau tidak diperiksa (bahan berbahaya)'],
+    ['Minyak Solar (Gas Oil)', 'Cair, kuning sampai kecokelatan, bau tidak diperiksa (bahan berbahaya)'],
+    ['Marine Fuel Oil (MFO)', 'Cair kental, hitam, bau tidak diperiksa (bahan berbahaya)'],
     ['Base Oil', 'Cair kental, jernih sampai kuning kecokelatan'],
-    ['Aspal Cair (Bitumen)', 'Cair kental saat panas, padat saat dingin, hitam'],
+    ['Aspal Cair (Bitumen)', 'Cair kental saat panas, padat saat dingin, hitam, bau tidak diperiksa (bahan berbahaya)'],
   ]],
   ['Kimia Cair', [
-    ['Methanol', 'Cair encer, jernih tidak berwarna'],
-    ['Ethanol', 'Cair encer, jernih tidak berwarna'],
-    ['Acetic Acid', 'Cair, jernih tidak berwarna'],
-    ['Sulphuric Acid', 'Cair kental, tidak berwarna sampai kecokelatan'],
-    ['Phosphoric Acid', 'Cair kental, tidak berwarna sampai kehijauan atau kecokelatan'],
-    ['Caustic Soda Liquid', 'Cair agak kental, jernih tidak berwarna'],
-    ['Monoethylene Glycol (MEG)', 'Cair agak kental, jernih tidak berwarna'],
-    ['Benzene', 'Cair encer, tidak berwarna sampai kuning muda'],
-    ['Toluene', 'Cair encer, jernih tidak berwarna'],
-    ['Paraxylene', 'Cair encer, jernih tidak berwarna'],
-    ['Styrene Monomer', 'Cair encer, jernih tidak berwarna'],
+    ['Methanol', 'Cair encer, jernih tidak berwarna, bau tidak diperiksa (bahan berbahaya)'],
+    ['Ethanol', 'Cair encer, jernih tidak berwarna, bau tidak diperiksa (bahan berbahaya)'],
+    ['Acetic Acid', 'Cair, jernih tidak berwarna, bau tidak diperiksa (bahan berbahaya)'],
+    ['Sulphuric Acid', 'Cair kental, tidak berwarna sampai kecokelatan, bau tidak diperiksa (bahan berbahaya)'],
+    ['Phosphoric Acid', 'Cair kental, tidak berwarna sampai kehijauan atau kecokelatan, bau tidak diperiksa (bahan berbahaya)'],
+    ['Caustic Soda Liquid', 'Cair agak kental, jernih tidak berwarna, bau tidak diperiksa (bahan berbahaya)'],
+    ['Monoethylene Glycol (MEG)', 'Cair agak kental, jernih tidak berwarna, bau tidak diperiksa (bahan berbahaya)'],
+    ['Benzene', 'Cair encer, tidak berwarna sampai kuning muda, bau tidak diperiksa (bahan berbahaya)'],
+    ['Toluene', 'Cair encer, jernih tidak berwarna, bau tidak diperiksa (bahan berbahaya)'],
+    ['Paraxylene', 'Cair encer, jernih tidak berwarna, bau tidak diperiksa (bahan berbahaya)'],
+    ['Styrene Monomer', 'Cair encer, jernih tidak berwarna, bau tidak diperiksa (bahan berbahaya)'],
   ]],
   ['Pangan dan Cairan Lain', [
     ['Cane Molasses (Tetes Tebu)', 'Cair sangat kental, cokelat tua sampai hitam, bau manis'],

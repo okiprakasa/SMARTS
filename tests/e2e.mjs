@@ -2009,6 +2009,11 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   await lembar(pg).locator('#dbPakai').click();
   await lembar(pg).locator('#dbPakai').waitFor({ state: 'detached' });
   pastikan(await pg.locator('#ds-awal-disp').inputValue() === '40000' && await pg.locator('#ds-awal-lcf').inputValue() === '1,9', 'hitungan dari dua baris keliru');
+  if (await pg.locator('main.ringkas').count()) await pg.evaluate(() => document.querySelector('[data-petunjuk]').click());
+  await pg.locator('.ds-tabel .bantu[data-ist=tpc]').click();
+  await lembar(pg).getByText('Tonnes Per Centimetre').first().waitFor();
+  await lembar(pg).locator('.sheet-foot [data-close]').click();
+  pastikan(await pg.locator('.ds-tabel .bantu').count() === 3, 'tombol ? harus ada di Displacement, TPC, dan Selisih MTC');
   // petunjuk ditampilkan dan disembunyikan langsung dari tulisannya, di kedua kalkulator
   for (const t of ['draft', 'hitung', 'draft']) {
     await tab(t);

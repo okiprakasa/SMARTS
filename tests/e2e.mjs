@@ -370,6 +370,32 @@ await uji('Pasang Aplikasi: menunggu izin browser, membuka dialog lagi setelah b
   pastikan(await p3.locator('#sheet-root .sheet').count() === 1, 'lembar bertumpuk di Brave');
   await potret(p3, 'periksa');
   await br.close();
+
+  // Edge di Android: dialognya sendiri tetap dipakai, tetapi tidak menunggu selama Chrome dan akhirnya menawarkan Chrome
+  const ed = await browser.newContext({ viewport: { width: 360, height: 740 }, locale: 'id-ID', userAgent: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36 EdgA/140.0.0.0' });
+  const p4 = await ed.newPage();
+  await p4.addInitScript(() => { navigator.getInstalledRelatedApps = async () => []; });
+  await p4.goto(DASAR + '/');
+  await p4.locator('.login-cek [data-inst=buka]').waitFor();
+  await p4.evaluate(() => window.dispatchEvent(new Event('appinstalled')));
+  await lembar(p4).getByText('SMARTS sedang dipasang').waitFor();
+  await lembar(p4).getByText('Periksa layar utama Anda').waitFor({ timeout: 25000 });
+  pastikan((await lembar(p4).getByText('Buka di Chrome', { exact: true }).getAttribute('href')).startsWith('intent://'), 'Edge tidak menawarkan Chrome');
+  await potret(p4, 'edge');
+  await ed.close();
+
+  // iPhone: petunjuknya mengikuti browser yang dipakai
+  for (const [nama, tanda, teks] of [['safari', 'Version/18.0 Mobile/15E148 Safari/604.1', 'di bilah Safari'], ['chrome', 'CriOS/140.0.0.0 Mobile/15E148 Safari/604.1', 'di browser ini'], ['edge', 'Version/18.0 EdgiOS/140.0.0.0 Mobile/15E148 Safari/604.1', 'di browser ini']]) {
+    const ip = await browser.newContext({ viewport: { width: 390, height: 780 }, locale: 'id-ID', userAgent: `Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ${tanda}` });
+    const p5 = await ip.newPage();
+    await p5.addInitScript(() => { delete window.onbeforeinstallprompt; window.addEventListener('beforeinstallprompt', (e) => e.stopImmediatePropagation()); });
+    await p5.goto(DASAR + '/');
+    await p5.locator('.login-cek [data-inst=buka]').click();
+    await lembar(p5).getByText(teks).waitFor();
+    pastikan(await lembar(p5).getByText('Buka SMARTS di Safari').count() === (nama === 'safari' ? 0 : 1), `petunjuk iPhone di ${nama} keliru`);
+    await potret(p5, `iphone-${nama}`);
+    await ip.close();
+  }
 });
 
 await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki kapal, dan konstanta lama', async () => {

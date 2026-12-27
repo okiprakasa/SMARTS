@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.10.1': [
+    "Install App in Edge (Android): if the SMARTS icon is not detected yet, the steps to check it appear sooner, with an Open in Chrome button.",
+    "Install App on iPhone: the steps now match the browser you use, not only Safari.",
+  ],
   '5.10.0': [
     "New Display button above the Sounding and Draft Survey calculators: choose Full, Compact (on phones) or Plain, each with a short explanation. This choice used to be inside Help.",
   ],

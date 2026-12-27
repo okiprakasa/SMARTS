@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.10.1', tgl: '2026-12-27', poin: [
+    "Pasang Aplikasi di Edge (Android): bila ikon SMARTS belum terdeteksi, cara memeriksanya muncul lebih cepat, lengkap dengan tombol Buka di Chrome.",
+    "Pasang Aplikasi di iPhone: petunjuknya menyesuaikan browser yang dipakai, tidak hanya Safari.",
+  ] },
   { v: '5.10.0', tgl: '2026-12-27', poin: [
     "Tombol baru Tampilan di atas Kalkulator Sounding dan Draft Survey: pilih Lengkap, Ringkas (di HP), atau Polos, masing-masing dengan penjelasan singkat. Sebelumnya pilihan ini ada di dalam Bantuan.",
   ] },

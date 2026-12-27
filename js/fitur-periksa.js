@@ -1,7 +1,7 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Lembar kecil: Daftar Periksa, bantuan Kalkulator, rincian data yang belum sinkron, dan petunjuk pasang aplikasi.
 import { PERIKSA, PERIKSA_DRAFT } from './bantuan.js';
 import { esc, tglPanjang } from './util.js';
-import { browserLain, tautanChrome, $, $$, I, KUNCI_PERIKSA, PILIHAN_TAMPILAN, S, adaDialogPasang, aktifkanNotif, aturTampilan, bukaPanduan, dataTertunda, fitur, htmlLangkahPasang, isInApp, laptop, mintaPasang, pasangHandlerInstall, sheet, sinkronkanSekarang, tampilanKalk, umum } from './app.js';
+import { browserLain, diEdge, tautanChrome, $, $$, I, KUNCI_PERIKSA, PILIHAN_TAMPILAN, S, adaDialogPasang, aktifkanNotif, aturTampilan, bukaPanduan, dataTertunda, fitur, htmlLangkahPasang, isInApp, laptop, mintaPasang, pasangHandlerInstall, sheet, sinkronkanSekarang, tampilanKalk, umum } from './app.js';
 
 /** jenis: 'draft' untuk draft survey, selain itu sounding. Centangnya disimpan terpisah. */
 export function bukaPeriksa(jenis) {
@@ -192,10 +192,11 @@ export function bukaKemajuanPasang() {
       b.classList.remove('ghost');
     },
     periksaSendiri() {
+      const lewatChrome = browserLain || diEdge;
       ubah('periksa', 'Periksa layar utama Anda', 'Browser ini belum mengabari hasilnya. Bila ikon SMARTS sudah ada, pemasangan selesai.');
       $('.sheet-head h2', el).textContent = 'Periksa Pemasangan';
       $('#psTutup', el).textContent = 'Tutup';
-      $('#psLanjut', el).innerHTML = `<p class="small muted">${browserLain ? 'Ikonnya tidak ada? Pasang lewat Chrome.' : 'Ikonnya tidak ada? Tunggu sebentar, lalu coba pasang lagi dari Setelan › Aplikasi.'}</p>${browserLain ? `<a class="btn secondary block" href="${esc(tautanChrome())}">Buka di Chrome</a>` : ''}`;
+      $('#psLanjut', el).innerHTML = `<p class="small muted">${lewatChrome ? 'Ikonnya tidak ada? Pasang lewat Chrome.' : 'Ikonnya tidak ada? Tunggu sebentar, lalu coba pasang lagi dari Setelan › Aplikasi.'}</p>${lewatChrome ? `<a class="btn secondary block" href="${esc(tautanChrome())}">Buka di Chrome</a>` : ''}`;
     },
   };
 }

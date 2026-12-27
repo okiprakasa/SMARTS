@@ -23,7 +23,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.10.0';
+export const APP_VERSION = '5.10.1';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -2734,6 +2734,10 @@ export const browserLain = (() => {
   if (merek && !/Google Chrome/i.test(merek) && !/HeadlessChrome/i.test(merek)) return 'browser ini';
   return '';
 })();
+/** Edge di Android punya dialog sendiri, tetapi umumnya hanya membuat pintasan yang tidak ditemukan getInstalledRelatedApps. */
+export const diEdge = isAndroid && /EdgA?\//i.test(UA);
+/** iPhone/iPad di luar Safari: tombol Bagikan ada di tempat lain. */
+const iosBukanSafari = isIOS && (!!navigator.brave || /CriOS|EdgiOS|FxiOS|OPiOS|OPT\/|OPR\/|DuckDuckGo|Ddg\/|Brave/i.test(UA));
 /** Tautan yang membuka halaman ini di Chrome Android. Bila Chrome tidak ada, browser yang sekarang tetap di halaman ini. */
 export function tautanChrome() {
   const u = new URL(location.pathname, location.origin);
@@ -2755,8 +2759,8 @@ export function htmlLangkahPasang() {
     ];
   } else if (isIOS) {
     langkah = [
-      `Ketuk tombol <b>Bagikan</b> ${lk(ikonBagikan)} di bilah Safari (bawah layar di iPhone, atas di iPad).`,
-      `Gulir ke bawah, lalu pilih <b>Tambah ke Layar Utama</b> ${lk(ikonTambah)}.`,
+      `Ketuk tombol <b>Bagikan</b> ${lk(ikonBagikan)} ${iosBukanSafari ? 'di browser ini, biasanya di kolom alamat atau di dalam menunya.' : 'di bilah Safari (bawah layar di iPhone, atas di iPad).'}`,
+      `Gulir ke bawah, lalu pilih <b>Tambah ke Layar Utama</b> ${lk(ikonTambah)}.${iosBukanSafari ? ' <span>Pilihan itu tidak ada? Buka SMARTS di Safari.</span>' : ''}`,
       `Ketuk <b>Tambah</b> di kanan atas.`,
     ];
   } else if (isAndroid) {
@@ -2828,7 +2832,7 @@ async function pantauPemasangan(selesai = false) {
   };
   if (!lembar) toast('Aplikasi sedang dipasang. Tunggu sampai ikon SMARTS muncul di layar utama.');
   // browser yang tidak pernah mengabari: jangan dibiarkan menunggu tanpa ujung; pemeriksaannya tetap berjalan
-  const sabar = navigator.getInstalledRelatedApps && !browserLain ? 30 : 10;
+  const sabar = navigator.getInstalledRelatedApps && !browserLain && !diEdge ? 30 : 10;
   for (let n = 1; n <= 45; n++) {
     await new Promise((r) => setTimeout(r, 2000));
     if (await sudahTerpasang()) { kabari('selesai'); return; }

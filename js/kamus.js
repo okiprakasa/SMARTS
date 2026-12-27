@@ -3284,4 +3284,6 @@ export const KAMUS = [
   ["Alur kerja sampai laporan", "Workflow up to the report", "到报告为止的工作流程"],
   ["Urutan dari mengukur sampai laporan jadi", "The order from measuring to the finished report", "从测量到生成报告的顺序"],
   ["Membuat laporan perlu akun Pegawai.", "Making reports needs an Employee account.", "生成报告需要员工账户。"],
+  ["di browser ini, biasanya di kolom alamat atau di dalam menunya.", "button in this browser, usually in the address bar or inside its menu.", "按钮（通常在此浏览器的地址栏或菜单中）。"],
+  ["Pilihan itu tidak ada? Buka SMARTS di Safari.", "Option not there? Open SMARTS in Safari.", "没有该选项？请在 Safari 中打开 SMARTS。"],
 ];

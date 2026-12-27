@@ -4,7 +4,7 @@ import { db } from './db.js';
 import { esc, fmt, isNum, kgm, parseNum, tglPanjang, uid, waktuPendek } from './util.js';
 import { KAPAL, hasil, hasilSurvei, janggal, jsonDraft, jsonSurvei, konstantaLalu, kunciKapal, sah, sahSurvei, waktuDraft } from './draft.js';
 import {
-  $, I, S, ambilForm, barisCocok, batalkanDokumen, bukaContohLaporan, byId, catatanDraft, cocokCari, confirmBox, dalamTgl, fitur, go, htmlKode, infoSaring, kantorProfil, kartuBertahap, laptop, lencanaTgl, muatDraft, opt, profil, renderPengingat, salinKode, sekali,
+  $, I, S, ambilForm, barisCocok, batalkanDokumen, bukaContohLaporan, byId, cetakSekali, catatanDraft, cocokCari, confirmBox, dalamTgl, fitur, go, htmlKode, infoSaring, kantorProfil, kartuBertahap, laptop, lencanaTgl, muatDraft, opt, profil, renderPengingat, salinKode, sekali,
   sheet, siapkanVerifikasi, tabel, tampilkanPdf, tandaiBilaBerubah, toast, tulisTakKetemu, umum, ke,
 } from './app.js';
 
@@ -224,23 +224,19 @@ export async function segarkanLaporan(d) {
   toast(`${berubah.length} laporan ikut diperbarui`, 'ok');
 }
 
-export async function cetakDraft(d) {
+export const cetakDraft = (d) => cetakSekali(d.id, async () => {
   if (!sah(d)) { toast('Laporan ini perlu diperiksa dulu sebelum dicetak', 'err'); return; }
-  try {
-    const { namaFile } = await import('./reports.js');
-    const { pdfDraft } = await import('./reports-draft.js');
-    const verifikasi = d.contoh ? (await import('./contoh-draft.js')).qrContoh(d.id) : await siapkanVerifikasi(d, 'draft', jsonDraft(d), jsonDraft(d));
-    tampilkanPdf((await pdfDraft(d, { verifikasi, contoh: !!d.contoh })).output(), namaFile(d.contoh ? 'Contoh Draft Survey' : 'Draft Survey', d.namaKapal, d.contoh ? '' : verifikasi?.kodeTampil), `Laporan Draft Survey ${d.namaKapal}`);
-  } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); }
-}
+  const { namaFile } = await import('./reports.js');
+  const { pdfDraft } = await import('./reports-draft.js');
+  const verifikasi = d.contoh ? (await import('./contoh-draft.js')).qrContoh(d.id) : await siapkanVerifikasi(d, 'draft', jsonDraft(d), jsonDraft(d));
+  tampilkanPdf((await pdfDraft(d, { verifikasi, contoh: !!d.contoh })).output(), namaFile(d.contoh ? 'Contoh Draft Survey' : 'Draft Survey', d.namaKapal, d.contoh ? '' : verifikasi?.kodeTampil), `Laporan Draft Survey ${d.namaKapal}`);
+});
 /** Laporan Hasil Survei dari satu survei. */
-export async function cetakSurvei(d) {
+export const cetakSurvei = (d) => cetakSekali(d.id, async () => {
   if (!sahSurvei(d)) { toast('Survei ini perlu diperiksa dulu sebelum dicetak', 'err'); return; }
-  try {
-    const { namaFile } = await import('./reports.js');
-    const { pdfSurvei } = await import('./reports-draft.js');
-    const jenis = `Hasil Survei ${KONDISI[d.kondisi] || 'Awal'}`;
-    const verifikasi = d.contoh ? (await import('./contoh-draft.js')).qrContoh(d.id) : await siapkanVerifikasi(d, 'survei', jsonSurvei(d), jsonSurvei(d));
-    tampilkanPdf((await pdfSurvei(d, { verifikasi, contoh: !!d.contoh })).output(), namaFile(d.contoh ? `Contoh ${jenis}` : jenis, d.namaKapal, d.contoh ? '' : verifikasi?.kodeTampil), `${jenis} ${d.namaKapal}`);
-  } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); }
-}
+  const { namaFile } = await import('./reports.js');
+  const { pdfSurvei } = await import('./reports-draft.js');
+  const jenis = `Hasil Survei ${KONDISI[d.kondisi] || 'Awal'}`;
+  const verifikasi = d.contoh ? (await import('./contoh-draft.js')).qrContoh(d.id) : await siapkanVerifikasi(d, 'survei', jsonSurvei(d), jsonSurvei(d));
+  tampilkanPdf((await pdfSurvei(d, { verifikasi, contoh: !!d.contoh })).output(), namaFile(d.contoh ? `Contoh ${jenis}` : jenis, d.namaKapal, d.contoh ? '' : verifikasi?.kodeTampil), `${jenis} ${d.namaKapal}`);
+});

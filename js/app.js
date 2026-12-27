@@ -23,7 +23,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.15.1';
+export const APP_VERSION = '5.15.2';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -2570,35 +2570,39 @@ export async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = nul
 /** Data sounding untuk QR: email akun yang login dipakai untuk sounding lama yang belum menyimpan email petugas. */
 export const dataSounding = (s) => ({ ...s, emailPetugas: s.emailPetugas || S.akun?.email || '' });
 
-export async function cetakSounding(id) {
+const sedangCetak = new Set();
+/** Ketukan kedua saat laporan yang sama masih disiapkan diabaikan: tanpa ini terbit dua kode cek, dan yang pertama tidak tercatat. */
+export async function cetakSekali(kunci, kerja) {
+  if (sedangCetak.has(kunci)) return;
+  sedangCetak.add(kunci);
+  try { await kerja(); } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); } finally { sedangCetak.delete(kunci); }
+}
+
+export const cetakSounding = (id) => cetakSekali(id, async () => {
   const s = byId(S.sounding, id);
   if (!s) return;
-  try {
-    // email akun yang login dipakai untuk sounding lama yang belum menyimpan email petugas
-    const data = dataSounding(s);
-    const verifikasi = await siapkanVerifikasi(data, 'sounding', jsonLaporan(data, { bulat: true }), jsonLaporan(data));
-    const { pdfLaporanHitung, namaFile } = await import('./reports.js'); // pembuat PDF dimuat saat pertama mencetak
-    const doc = await pdfLaporanHitung(data, { verifikasi });
-    tampilkanPdf(doc.output(), namaFile('Laporan Hitung', `Tangki ${s.noTangki}`, verifikasi?.kodeTampil), `Laporan Hitung Tangki ${s.noTangki}`);
-  } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); }
-}
-export async function cetakLaporan(id) {
+  // email akun yang login dipakai untuk sounding lama yang belum menyimpan email petugas
+  const data = dataSounding(s);
+  const verifikasi = await siapkanVerifikasi(data, 'sounding', jsonLaporan(data, { bulat: true }), jsonLaporan(data));
+  const { pdfLaporanHitung, namaFile } = await import('./reports.js'); // pembuat PDF dimuat saat pertama mencetak
+  const doc = await pdfLaporanHitung(data, { verifikasi });
+  tampilkanPdf(doc.output(), namaFile('Laporan Hitung', `Tangki ${s.noTangki}`, verifikasi?.kodeTampil), `Laporan Hitung Tangki ${s.noTangki}`);
+});
+export const cetakLaporan = (id) => cetakSekali(id, async () => {
   let r = byId(S.laporan, id);
   if (!r) return;
-  try {
-    if (nomorTertunda(r)) { await prosesServer(); r = byId(S.laporan, id) || r; }
-    const tunda = nomorTertunda(r);
-    // nomor belum terbit: PDF tanpa nomor & tanpa QR (cetak ulang setelah online)
-    const verifikasi = tunda ? null : await siapkanVerifikasi(r, 'laporan', jsonBa(r, { lengkap: true, jenisDiBa: S.settings.jenisBarangDiBa, kodeHitung }), jsonBa(r), jsonBa(r, { lengkap: true }));
-    const TITIK = '....................................';
-    const cetak = tunda ? { ...r, noBaPfp: r.noBaPfp || TITIK, noBaPcb: r.noBaPcb || TITIK } : r;
-    if (tunda) toast(S.aturanLama ? 'Nomor BA belum terbit: aturan database di Firebase perlu diperbarui. PDF dibuat tanpa nomor dan QR.'
-      : 'Nomor BA belum terbit (perangkat offline). PDF dibuat tanpa nomor dan QR; cetak ulang setelah online.', 'err');
-    const { pdfLaporanBa, namaBa } = await import('./reports.js');
-    const doc = await pdfLaporanBa(cetak, { jenisBarangDiBa: S.settings.jenisBarangDiBa, verifikasi });
-    tampilkanPdf(doc.output(), namaBa(r.noBaPfp, verifikasi?.kodeTampil), `BA ${r.noBaPfp || '(menunggu nomor)'}`);
-  } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); }
-}
+  if (nomorTertunda(r)) { await prosesServer(); r = byId(S.laporan, id) || r; }
+  const tunda = nomorTertunda(r);
+  // nomor belum terbit: PDF tanpa nomor & tanpa QR (cetak ulang setelah online)
+  const verifikasi = tunda ? null : await siapkanVerifikasi(r, 'laporan', jsonBa(r, { lengkap: true, jenisDiBa: S.settings.jenisBarangDiBa, kodeHitung }), jsonBa(r), jsonBa(r, { lengkap: true }));
+  const TITIK = '....................................';
+  const cetak = tunda ? { ...r, noBaPfp: r.noBaPfp || TITIK, noBaPcb: r.noBaPcb || TITIK } : r;
+  if (tunda) toast(S.aturanLama ? 'Nomor BA belum terbit: aturan database di Firebase perlu diperbarui. PDF dibuat tanpa nomor dan QR.'
+    : 'Nomor BA belum terbit (perangkat offline). PDF dibuat tanpa nomor dan QR; cetak ulang setelah online.', 'err');
+  const { pdfLaporanBa, namaBa } = await import('./reports.js');
+  const doc = await pdfLaporanBa(cetak, { jenisBarangDiBa: S.settings.jenisBarangDiBa, verifikasi });
+  tampilkanPdf(doc.output(), namaBa(r.noBaPfp, verifikasi?.kodeTampil), `BA ${r.noBaPfp || '(menunggu nomor)'}`);
+});
 
 export function tampilkanPdf(bytes, filename, title) {
   const blob = new Blob([bytes], { type: 'application/pdf' });

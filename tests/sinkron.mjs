@@ -167,8 +167,12 @@ await uji('perangkat A: sounding tersimpan sampai ke server', async () => {
 await uji('QR: Laporan Hitung terbit dan Cek Kode tanpa akun menemukannya', async () => {
   if (await lembar(a).count()) await lembar(a).locator('[data-close]').first().click();
   await a.locator('#tabbar button[data-tab=data]').click();
-  await a.locator('main [data-a=pdfS]').first().click();
+  await a.locator('main [data-a=pdfS]').first().evaluate((b) => { b.click(); b.click(); }); // ketuk ganda: tetap satu kode dan satu lembar PDF
   await sampai(async () => { kode = (await isiKoleksi('verifikasi'))[0]?.name.split('/').pop() || ''; return kode; }, 'catatan verifikasi tidak terbit');
+  await lembar(a).getByText('PDF siap').waitFor();
+  await a.waitForTimeout(1500);
+  const jumlah = [(await isiKoleksi('verifikasi')).length, await a.locator('#sheet-root .sheet-backdrop:not(.tertutup)').count()].join();
+  pastikan(jumlah === '1,1', `ketuk ganda menerbitkan kode,lembar = ${jumlah}`);
   const nip = await a.evaluate(async () => (await (await import('/js/db.js')).db.all('sounding'))[0].pegawai.nip);
   const terbit = JSON.stringify(await isiKoleksi('verifikasi'));
   pastikan(/^\d{18}$/.test(nip) && !terbit.includes(nip) && terbit.includes('*'.repeat(14) + nip.slice(-4)), 'NIP lengkap tersimpan di data QR');

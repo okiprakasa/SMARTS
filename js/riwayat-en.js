@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.15.2': [
+    "Tapping the print button twice no longer issues two check codes or opens two PDF sheets. This applies to the Calculation Report, BA report, Draft Survey Report, and Survey Result Report.",
+  ],
   '5.15.1': [
     "The video \"Learn draft survey from zero\" in the Guide menu now opens directly on YouTube, to keep the app lighter.",
   ],

@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.15.2', tgl: '2026-12-27', poin: [
+    "Tombol cetak yang terketuk dua kali tidak lagi menerbitkan dua kode cek atau membuka dua lembar PDF. Berlaku untuk Laporan Hitung, Laporan BA, Laporan Draft Survey, dan Laporan Hasil Survei.",
+  ] },
   { v: '5.15.1', tgl: '2026-12-27', poin: [
     "Video \"Belajar draft survey dari nol\" di menu Panduan sekarang langsung terbuka di YouTube, supaya aplikasi lebih ringan.",
   ] },

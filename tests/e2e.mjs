@@ -171,6 +171,7 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   await pg.locator('#btnContohJadi').click();
   await pg.waitForFunction(() => { const r = document.querySelector('#coDraft')?.getBoundingClientRect(); return r && r.top < innerHeight; });
   await foto(pg, 'coba-contoh');
+  pastikan(await pg.locator('#coDraft [data-contoh=survei]').count() === 1, 'contoh hasil satu survei tidak ada');
   await pg.locator('#coDraft [data-contoh=draft]').click();
   await pg.locator('#sheet-root .sheet-backdrop').nth(1).waitFor();
   while (await pg.locator('#sheet-root .sheet-backdrop').count()) { await pg.locator('#sheet-root .sheet-backdrop').last().locator('[data-close]').first().click(); }
@@ -1932,6 +1933,9 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   pastikan(cad.includes('MV Uji Draft'), 'draft survey tidak ikut cadangan');
   // ubah survei: rekamannya diganti, dan laporannya ikut diperbarui
   await pg.locator('#segSub [data-t=survei]').click();
+  await pg.locator('#list [data-a=pdfV]').first().click();
+  const pdfV = (await unduhPdf(pg)).toString('latin1');
+  pastikan(pdfV.includes('LAPORAN HASIL SURVEI') && !pdfV.includes('LAPORAN HITUNG DRAFT SURVEY') && pdfV.split('/Type /Page ').length <= 2, 'cetak hasil satu survei keliru');
   await pg.locator('#list .item').nth(1).waitFor();
   await foto(pg, 'draft-survei');
   await pg.locator('#list [data-a=editV]').first().click();

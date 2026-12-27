@@ -77,6 +77,12 @@ const kodeKata = (t) => { const k = pecahKata(t); return k.length === JUMLAH_KAT
 /** Huruf besar, spasi, dan tanda baca tidak berpengaruh. Kode lama "K7QM-2XRD-…" tetap berlaku. */
 export const rapikanKode = (t) => kodeKata(t) || String(t).toUpperCase().replace(/[^A-Z0-9]/g, '');
 export const sepertiKode = (t) => { if (kodeKata(t)) return true; const r = rapikanKode(t); return r.length === PANJANG_KODE && [...r].every((h) => HURUF.includes(h)); };
+/** Kode pemulihan di dalam isi file yang dulu diunduh (baris "Kode : …"), atau file catatan yang berisi kodenya. '' bila tidak ada. */
+export function kodeDariTeks(t) {
+  const baris = String(t).split(/[\r\n]+/);
+  const berlabel = baris.map((b) => /^\s*kode\s*:(.*)/i.exec(b)?.[1]).filter(Boolean);
+  return [...berlabel, ...baris, t].find(sepertiKode)?.trim() || '';
+}
 /**
  * Bantuan saat kode diketik: { saran: kata yang cocok dengan awalan kata terakhir, asing: kata selesai yang tidak ada di daftar }.
  * Kolomnya juga menerima password lama, jadi kata asing baru ditandai bila sudah ada kata lain yang dikenal.

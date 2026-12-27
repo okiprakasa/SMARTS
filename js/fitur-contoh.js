@@ -83,6 +83,10 @@ const kartuDraft = (d, muatan) => `<div class="item item-contoh">
     ${label('Muat', 'Dua survei')}
     <div class="item-head ada-tgl">${lencanaTgl(d.akhir.waktu)}<div><div class="item-title" data-tetap>${esc(d.namaKapal)}</div><div class="it-pt" data-tetap>${esc(`${d.barang} · ${d.perusahaan}`)}</div></div>${nilai(muatan)}</div>
     ${tombol('draft', d.id)}</div>`;
+const kartuSurvei = (d, bersih) => `<div class="item item-contoh">
+    ${label('Survei Awal', 'Satu survei')}
+    <div class="item-head ada-tgl">${lencanaTgl(d.awal.waktu)}<div><div class="item-title" data-tetap>${esc(d.namaKapal)}</div><div class="it-pt" data-tetap>${esc(`${d.barang} · ${d.perusahaan}`)}</div></div><div class="item-value"><span data-tetap>${fmt(bersih, 3)} MT</span><small>Displacement bersih</small></div></div>
+    ${tombol('survei', d.id)}</div>`;
 
 const daftar = (d, jenis) => (jenis === 'laporan' ? d.laporan.map(kartuBa) : d.sounding.map(kartuSounding)).join('');
 const CATATAN_KAPAL = '<p class="tiny muted contoh-kaki">Hasil sounding tangki kapal dicetak sebagai Laporan Hitung. Laporan BA hanya memakai tangki darat.</p>';
@@ -94,6 +98,7 @@ function pasangTombol(el, d) {
     b.disabled = true;
     try {
       if (b.dataset.contoh === 'draft') { const m = await fitur('lapdraft'); await m.cetakDraft(m.contohDraft()); return; }
+      if (b.dataset.contoh === 'survei') { const m = await fitur('lapdraft'); await m.cetakSurvei(m.contohSurvei()); return; }
       const rec = d[b.dataset.contoh].find((x) => x.id === b.dataset.id);
       const { pdfLaporanHitung, pdfLaporanBa } = await import('./reports.js');
       const situs = new URL('lihat.html', dasarTautan()).href;
@@ -136,15 +141,15 @@ const kepalaBagian = (ikon, judul, ket) => `<div class="contoh-judul"><i aria-hi
 /** Semua contoh dalam satu lembar (dari Panduan atau daftar kosong). jenis 'laporan' langsung ke bagian Laporan BA. */
 export async function bukaContohLaporan(jenis) {
   const d = dataContoh();
-  const [{ contohDraft }, { hasil }] = await Promise.all([fitur('lapdraft'), import('./draft.js')]);
+  const [{ contohDraft, contohSurvei }, { hasil, hasilSurvei }] = await Promise.all([fitur('lapdraft'), import('./draft.js')]);
   const survei = contohDraft();
   sheet({
     title: 'Contoh Laporan Jadi',
     body: `<p class="small muted" style="margin:0 0 12px">Semua data di sini fiktif dan tidak tersimpan. PDF-nya bertanda CONTOH di setiap halaman.</p>${umum() ? '<p class="small muted" style="margin:0 0 12px">Membuat laporan perlu akun Pegawai.</p>' : ''}
-      <div class="contoh-lompat"><button type="button" class="chip" data-ke="coHitung">${I.tank} Laporan Hitung (${d.sounding.length})</button><button type="button" class="chip" data-ke="coBa">${I.doc} Laporan BA (${d.laporan.length})</button><button type="button" class="chip" data-ke="coDraft">${I.kapal} Draft Survey (1)</button></div>
+      <div class="contoh-lompat"><button type="button" class="chip" data-ke="coHitung">${I.tank} Laporan Hitung (${d.sounding.length})</button><button type="button" class="chip" data-ke="coBa">${I.doc} Laporan BA (${d.laporan.length})</button><button type="button" class="chip" data-ke="coDraft">${I.kapal} Draft Survey (2)</button></div>
       <section class="contoh-bagian" id="coHitung">${kepalaBagian(I.tank, 'Laporan Hitung', 'Hasil sounding satu tangki')}${daftar(d, 'sounding')}${CATATAN_KAPAL}</section>
       <section class="contoh-bagian ba" id="coBa">${kepalaBagian(I.doc, 'Laporan BA', 'Berita acara dari pasangan sounding awal dan akhir')}${daftar(d, 'laporan')}</section>
-      <section class="contoh-bagian draft" id="coDraft">${kepalaBagian(I.kapal, 'Laporan Draft Survey', 'Berat curah padat dari survei awal dan akhir')}${kartuDraft(survei, hasil(survei).muatan)}</section>`,
+      <section class="contoh-bagian draft" id="coDraft">${kepalaBagian(I.kapal, 'Laporan Draft Survey', 'Berat curah padat dari survei awal dan akhir')}${kartuDraft(survei, hasil(survei).muatan)}${kartuSurvei(contohSurvei(), hasilSurvei(contohSurvei()).bersih)}</section>`,
     onMount: (el) => {
       pasangTombol($('.sheet-body', el), d);
       const ke = { laporan: '#coBa', draft: '#coDraft' }[jenis];

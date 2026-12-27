@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.12.0': [
+    "Forgot password: the 6-digit email code is now checked first. The new password fields appear once the code is correct.",
+    "Unlock Your Data: tap Choose Code File to use the recovery code file you downloaded earlier, so you do not have to retype the 8 words.",
+    "Reports › Draft Survey › Survey Results: each survey can now be printed on its own as a Survey Result Report, with a ship drawing and the calculation steps.",
+    "The View Sample Report button in Survey Results now opens a sample Survey Result Report instead of the Draft Survey Report sample.",
+  ],
   '5.11.1': [
     "Draft Survey, Step 3: a ? button is added to Displacement, TPC and MTC difference to show their meaning.",
     "Example goods types: petroleum, fuels and liquid chemicals now state, in Indonesian, that the odour was not checked (hazardous material), so the odour is not left blank in the BA.",

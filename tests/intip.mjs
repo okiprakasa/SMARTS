@@ -3,7 +3,7 @@
 //   node tests/intip.mjs "setelan>Info>Riwayat Pembaruan"    buka menu, lalu ketuk tulisan itu berurutan
 //   node tests/intip.mjs "hitung>Simplo:=12345>Atas:=50"     ketik di kolom itu (nama kolom, contoh isian, atau pemilih CSS, lalu := dan isinya)
 //   node tests/intip.mjs data --lebar=360,1366 --tema=terang,gelap --bahasa=id,en,zh
-// Sebelum masuk: masuk, daftar, setuju, kode (kode pemulihan akun baru), kunci (buka data dengan kode), kuncilama (kunci akun lama), coba (tanpa akun). Menu: hitung, draft (Draft Survey), data (Laporan), panduan, setelan. Setelah ">" boleh tulisan di layar atau pemilih CSS (#btnSimpan).
+// Sebelum masuk: masuk, daftar, setuju, kode (kode pemulihan akun baru), kunci (buka data dengan kode), kuncilama (kunci akun lama), reset (password baru; ketik kode 6 angka untuk langkah 2), coba (tanpa akun). Menu: hitung, draft (Draft Survey), data (Laporan), panduan, setelan. Setelah ">" boleh tulisan di layar atau pemilih CSS (#btnSimpan).
 // --teks   tampilkan tulisan di layar, tanpa gambar (jauh lebih hemat bila tampilannya tidak perlu dilihat)
 // --penuh  potret seluruh panjang halaman
 // --ke=folder  tempat menyimpan gambar (bawaan: folder sementara baru)
@@ -16,7 +16,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const AWAL = ['masuk', 'daftar', 'setuju', 'kode', 'kunci', 'kuncilama', 'coba'];
+const AWAL = ['masuk', 'daftar', 'setuju', 'kode', 'kunci', 'kuncilama', 'reset', 'coba'];
 const MENU = [...AWAL, 'hitung', 'draft', 'data', 'panduan', 'setelan'];
 const berhenti = (pesan) => { console.error(pesan); process.exit(2); };
 const pilihan = { lebar: ['360'], tema: ['terang'], bahasa: ['id'] };
@@ -44,7 +44,8 @@ const server = http.createServer(async (q, r) => {
   if (p.includes('..')) { r.writeHead(400); r.end(); return; }
   try {
     // tanpa login: aplikasi langsung berjalan dan server asli tidak dihubungi
-    const b = p === '/js/firebase-config.js' ? 'export const FIREBASE_CONFIG = null;' : await readFile(join(AKAR, p));
+    let b = p === '/js/firebase-config.js' ? 'export const FIREBASE_CONFIG = null;' : await readFile(join(AKAR, p));
+    if (p === '/js/sync.js') b = b.toString().replace(/^export const (lupaPassword|cekKodeReset) = .*$/gm, 'export const $1 = async () => ({ ok: true });'); // layar reset tanpa server
     r.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' });
     r.end(b);
   } catch { r.writeHead(404); r.end(); }
@@ -121,6 +122,7 @@ try {
         else if (menu === 'kode') await pg.evaluate(async () => (await import('/js/fitur-kunci.js')).renderKodeAwal(() => {}, 'kapal melati jendela sungai kurcaci rembulan pelatih kebaya'));
         else if (menu === 'kunci') await pg.evaluate(async () => { (await import('/js/sync.js')).ingatSandi('x'); (await import('/js/fitur-kunci.js')).renderKunci('terkunci', () => {}); });
         else if (menu === 'kuncilama') await pg.evaluate(async () => (await import('/js/fitur-kunci.js')).formKunciLama({ potret: true }));
+        else if (menu === 'reset') await pg.evaluate(async () => (await import('/js/fitur-akun.js')).formResetPassword('andi@contoh.id'));
         else if (menu === 'coba') await pg.evaluate(async () => { window.__app.S.bisaCoba = true; await (await import('/js/fitur-coba.js')).mulaiCoba(); localStorage.removeItem('modeCoba'); }); // tandanya dilepas supaya isian contoh untuk layar berikutnya tidak dibuang
         else await pg.evaluate(([m, awal]) => { window.__app.S.bisaCoba = awal; return (awal ? window.__app.renderLogin(m) : window.__app.go(m)); }, [menu, AWAL.includes(menu)]);
         await pg.waitForTimeout(900);

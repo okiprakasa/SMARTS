@@ -30,8 +30,19 @@ const panggil = async (fn, data) => {
   assert.deepEqual(a3.v, { ok: false, sisa: 4 }); assert.deepEqual(t3.v, a3.v);
   const simpan = (await getFirestore().collection('kodeReset').get()).docs.map((d) => d.data().email).sort();
   assert.deepEqual(simpan, ['', ada], 'email tidak terdaftar tidak boleh disimpan');
+  // langkah 1 (hanyaCek): jatah salahnya sama, dan kode benar tidak mengubah atau menghabiskan apa pun
+  const cek = { kode: salah, hanyaCek: true };
+  const [a5, t5] = [await panggil(f.cekKodeReset, { email: ada, ...cek }), await panggil(f.cekKodeReset, { email: tidak, ...cek })];
+  assert.deepEqual(a5.v, { ok: false, sisa: 3 }); assert.deepEqual(t5.v, a5.v);
+  const sebelum = (await getAuth().getUserByEmail(ada)).toJSON();
+  assert.deepEqual((await panggil(f.cekKodeReset, { email: ada, kode, hanyaCek: true, password: 'Kuat#98765' })).v, { ok: true });
+  assert.deepEqual((await getAuth().getUserByEmail(ada)).toJSON(), sebelum, 'memeriksa kode tidak boleh mengubah akun');
+  assert.equal((await panggil(f.cekKodeReset, { email: ada, kode })).kode, 'invalid-argument', 'tanpa hanyaCek password tetap wajib');
   const a4 = await panggil(f.cekKodeReset, { email: ada, ...isi, kode });
   assert.equal(a4.v?.ok, true, JSON.stringify(a4));
+  assert.equal((await panggil(f.cekKodeReset, { email: ada, kode, hanyaCek: true })).kode, 'failed-precondition', 'kode hanya sekali pakai');
+  for (let i = 0; i < 3; i++) await panggil(f.cekKodeReset, { email: tidak, ...cek });
+  assert.equal((await panggil(f.cekKodeReset, { email: tidak, ...cek })).kode, 'resource-exhausted', 'tebakan lewat hanyaCek harus terbatas');
   console.log('  ✓ lupa password: email terdaftar dan tidak terdaftar dijawab sama; kode yang benar mengganti password');
   process.exit(0);
 })().catch((e) => { console.error('  ✗ lupa password:', e.message); process.exit(1); });

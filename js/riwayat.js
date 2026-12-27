@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.12.0', tgl: '2026-12-27', poin: [
+    "Lupa password: kode 6 angka dari email kini diperiksa dulu. Isian password baru muncul setelah kodenya benar.",
+    "Buka Data Anda: ketuk Pilih File Kode untuk memakai file kode pemulihan yang dulu diunduh, jadi 8 katanya tidak perlu diketik ulang.",
+    "Laporan › Draft Survey › Hasil Survei: setiap survei kini bisa dicetak sendiri sebagai Laporan Hasil Survei, lengkap dengan gambar kapal dan urutan hitungnya.",
+    "Tombol Lihat Contoh Laporan di Hasil Survei kini membuka contoh Laporan Hasil Survei, bukan lagi contoh Laporan Draft Survey.",
+  ] },
   { v: '5.11.1', tgl: '2026-12-27', poin: [
     "Draft Survey, Langkah 3: tombol ? ditambahkan di Displacement, TPC, dan Selisih MTC untuk melihat artinya.",
     "Contoh jenis barang: minyak bumi, BBM, dan bahan kimia cair kini tertulis bau tidak diperiksa (bahan berbahaya), jadi kolom baunya tidak kosong di BA.",

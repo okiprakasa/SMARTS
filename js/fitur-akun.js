@@ -173,23 +173,42 @@ export function formPerangkat() {
   });
 }
 
+/** Dua langkah: kode dari email diperiksa server dulu, baru password baru diketik. Server memeriksa kodenya lagi saat disimpan. */
 export function formResetPassword(email, selesai = () => {}) {
   sheet({
     title: 'Buat Password Baru',
     body: `<div id="rpMsg" role="alert"></div>
       <form id="fReset" class="grid" novalidate>
         <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
-        <div>${isianKode('rpKode')}${PETUNJUK_KODE}
+        <div id="rpLangkah1">${isianKode('rpKode')}${PETUNJUK_KODE}
           <button type="button" class="link-btn" id="rpUlang">Kirim ulang kode</button></div>
-        ${htmlPwBaru('rpBaru', 'rpUlangi')}
+        <div id="rpLangkah2" class="hidden">${htmlPwBaru('rpBaru', 'rpUlangi')}</div>
       </form>
-      <p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Setelah password diganti, semua perangkat lain dengan akun ini otomatis keluar.</p>`,
-    foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fReset" id="rpSimpan">Simpan</button>',
+      <p class="tiny muted hidden" id="rpKet" style="margin:10px 2px 0">Butuh internet. Setelah password diganti, semua perangkat lain dengan akun ini otomatis keluar.</p>`,
+    foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fReset" id="rpSimpan">Lanjut</button>',
     onMount: (el, close) => {
       const q = (id) => $('#' + id, el);
       const pesan = pesanLembar(q('rpMsg'));
       const salah = (id, t) => { pesan(esc(t)); q(id).focus(); };
       const btn = q('rpSimpan');
+      let buatPw = false; // langkah 2: kodenya sudah dinyatakan benar
+      const tombol = () => { btn.disabled = false; btn.textContent = buatPw ? 'Simpan' : 'Lanjut'; };
+      const langkah = (dua) => {
+        buatPw = dua;
+        q('rpLangkah1').classList.toggle('hidden', dua);
+        for (const id of ['rpLangkah2', 'rpKet']) q(id).classList.toggle('hidden', !dua);
+        tombol();
+      };
+      const kodeSalah = (h) => {
+        langkah(false);
+        q('rpKode').value = '';
+        salah('rpKode', h.sisa > 0 ? `Kode salah. Sisa ${h.sisa} kali percobaan.` : 'Kode salah terlalu sering. Minta kode baru.');
+      };
+      const gagal = (err) => {
+        if (!el.isConnected) { toast(sync.pesanGalat(err), 'err'); return; }
+        if (/Minta kode baru/.test(err?.message)) { langkah(false); q('rpKode').value = ''; } // kedaluwarsa, sudah dipakai, atau jatah habis
+        pesan(esc(sync.pesanGalat(err)));
+      };
       pasangMata(el);
       pasangSyarat(el);
       const kirimKode = async () => {
@@ -201,13 +220,29 @@ export function formResetPassword(email, selesai = () => {}) {
         } catch (err) { pesan(esc(sync.pesanGalat(err))); }
       };
       q('rpUlang').onclick = () => { q('rpKode').value = ''; kirimKode(); };
-      pasangIsianKode(q('rpKode'), () => q('rpBaru').focus());
+      const cekKode = async () => {
+        if (btn.disabled) return;
+        const kode = q('rpKode').value;
+        if (kode.length !== 6) { salah('rpKode', 'Masukkan 6 angka kode dari email.'); return; }
+        if (!navigator.onLine) { pesan('Butuh koneksi internet.'); return; }
+        pesan('');
+        btn.disabled = true; btn.textContent = 'Memeriksa…';
+        try {
+          const h = await sync.cekKodeReset(email, kode);
+          if (!el.isConnected || q('rpKode').value !== kode) return; // lembar ditutup, atau kodenya diganti selagi diperiksa
+          if (!h.ok) { kodeSalah(h); return; }
+          langkah(true);
+          pesan('Kode benar. Sekarang buat password barunya.', 'ok');
+          q('rpBaru').focus();
+        } catch (err) { gagal(err); } finally { tombol(); }
+      };
+      pasangIsianKode(q('rpKode'), cekKode);
       q('fReset').onsubmit = async (e) => {
         e.preventDefault();
+        if (!buatPw) { cekKode(); return; }
         if (btn.disabled) return;
         const kode = q('rpKode').value;
         const baru = q('rpBaru').value;
-        if (kode.length !== 6) return salah('rpKode', 'Masukkan 6 angka kode dari email.');
         const ep = cekPassword(baru, email);
         if (ep) return salah('rpBaru', ep);
         if (baru !== q('rpUlangi').value) return salah('rpUlangi', 'Ulangi password baru tidak sama.');
@@ -216,20 +251,14 @@ export function formResetPassword(email, selesai = () => {}) {
         btn.disabled = true; btn.textContent = 'Memproses…';
         try {
           const h = await sync.resetPassword(email, kode, baru);
-          if (!h.ok) {
-            q('rpKode').value = '';
-            salah('rpKode', h.sisa > 0 ? `Kode salah. Sisa ${h.sisa} kali percobaan.` : 'Kode salah terlalu sering. Minta kode baru.');
-            return;
-          }
+          if (!h.ok) { kodeSalah(h); return; }
           localStorage.removeItem(KUNCI_WAJIB);
           btn.textContent = 'Masuk…';
           await sync.masuk(email, baru);
           close();
           toast('Password baru tersimpan. Perangkat lain sudah dikeluarkan.', 'ok');
           selesai();
-        } catch (err) {
-          if (el.isConnected) pesan(esc(sync.pesanGalat(err))); else toast(sync.pesanGalat(err), 'err');
-        } finally { btn.disabled = false; btn.textContent = 'Simpan'; }
+        } catch (err) { gagal(err); } finally { tombol(); }
       };
       kirimKode();
       setTimeout(() => q('rpKode').focus(), 50);

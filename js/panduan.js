@@ -319,7 +319,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <div class="pd-terms">
       <div><b>Mencoba tanpa daftar</b><span>Di halaman Masuk, ketuk <b>Coba tanpa daftar</b>. Kalkulator, simulasi, dan permainan bisa dipakai, tetapi isiannya tidak disimpan.</span></div>
       <div><b>Data terkunci di server</b><span>Untuk akun Pegawai. Sounding, laporan, dan Data Master dikunci di HP sebelum dikirim, jadi isinya tidak bisa dibaca di server. Akun lama menyalakannya di <b>Setelan › Akun › Kunci data</b>.</span></div>
-      <div><b>Kode pemulihan, 8 kata</b><span>Dipakai untuk membuka data bila password lupa. Catat di tempat aman dan jangan dibagikan. Kode bentuk lama tetap berlaku.</span></div>
+      <div><b>Kode pemulihan, 8 kata</b><span>Dipakai untuk membuka data bila password lupa, dengan mengetiknya atau memilih file kode yang dulu diunduh. Simpan di tempat aman dan jangan dibagikan. Kode bentuk lama tetap berlaku.</span></div>
       <div><b>File cadangan</b><span>Buat di <b>Setelan › Cadangan Data</b>. File ini bisa dikunci dengan password, yang diminta lagi saat dipulihkan.</span></div>
     </div>
     <p>Password dan kode pemulihan sama-sama hilang? Data yang terkunci di server tidak bisa dibuka oleh siapa pun, termasuk pembuat aplikasi.</p>`),

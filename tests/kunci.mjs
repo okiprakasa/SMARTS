@@ -34,6 +34,13 @@ await uji('kode pemulihan lama (24 huruf, 10.000 putaran) tetap membuka kunci', 
   for (const t of [lama, lama.toLowerCase(), lama.replaceAll('-', ' '), lama.replaceAll('-', '')]) pastikan(K.sepertiKode(t) && (await K.bukaDenganKode(d, t))?.mentah === k.mentah, `ditolak: ${t}`);
   pastikan(await K.bukaDenganKode(d, 'A' + lama.slice(1)) === null, 'kode salah membuka');
 });
+await uji('kode dibaca dari file yang diunduh, dari catatan biasa, dan ditolak bila tidak ada', async () => {
+  const lama = 'K7QM-2XRD-9PLA-VN4C-TB6W-HE3Y';
+  const file = (x) => `KODE PEMULIHAN SMARTS\n\nAkun : uji@contoh.id\nKode : ${x}\nDibuat: 2026-12-27\n\nKode ini membuka data Anda bila password lupa.\n`;
+  for (const x of [kode, lama]) for (const t of [file(x), file(x).replaceAll('\n', '\r\n'), `\uFEFF${file(x)}`, x, `catatan\n${x}\n`]) pastikan(K.kodeDariTeks(t) === x, `tidak terbaca: ${JSON.stringify(t)} -> ${K.kodeDariTeks(t)}`);
+  pastikan(K.rapikanKode(K.kodeDariTeks(kode.replaceAll(' ', '\n'))) === kode, 'satu kata per baris tidak terbaca');
+  for (const t of ['', 'Kode : ', file('kapal melati'), '{"app":"sounding-calculator-pwa"}']) pastikan(K.kodeDariTeks(t) === '', `dikira kode: ${t}`);
+});
 await uji('daftar kata: tepat 2.048, tidak ganda, 4-8 huruf kecil; saran dan tanda salah eja benar', async () => {
   pastikan(KATA.length === 2048 && new Set(KATA).size === 2048, `jumlah kata: ${KATA.length}`);
   pastikan(KATA.every((x) => /^[a-z]{4,8}$/.test(x)), `bentuk kata: ${KATA.filter((x) => !/^[a-z]{4,8}$/.test(x))}`);

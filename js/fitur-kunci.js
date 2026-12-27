@@ -4,7 +4,7 @@ import {
   $, I, S, confirmBox, isianPassword, keluarAkun, lembarTanya, main, mintaPin, pasangMata, pesanLembar, renderSetelan, salinTeks, sembunyikanNavigasi, setTopbar, sheet, toast,
 } from './app.js';
 import { STORES, db } from './db.js';
-import { bantuKode, bukaBerkas, kunciBerkas } from './kunci.js';
+import { bantuKode, bukaBerkas, kodeDariTeks, kunciBerkas } from './kunci.js';
 import * as sync from './sync.js';
 import { esc, todayIso } from './util.js';
 
@@ -26,7 +26,10 @@ export function renderKunci(st, lanjut) {
       ${pakaiKode ? `<div class="field"><label for="kcKode">Kode Pemulihan</label>
         <input class="input" id="kcKode" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="kapal melati sungai …" aria-describedby="kcKet" data-tetap>
         <div class="kode-saran" id="kcSaran" data-tetap></div><p class="kode-asing" id="kcAsing" role="status"></p>
-        <span class="hint" id="kcKet">8 kata Indonesia, dipisah spasi. Kode lama (24 huruf dan angka) atau password lama juga bisa dipakai di sini.</span></div>`
+        <span class="hint" id="kcKet">8 kata Indonesia, dipisah spasi. Kode lama (24 huruf dan angka) atau password lama juga bisa dipakai di sini.</span></div>
+        <div><button type="button" class="btn secondary block" id="kcPilih">${I.upload} Pilih File Kode</button>
+        <input type="file" id="kcFile" accept=".txt,text/plain" class="hidden">
+        <p class="tiny muted" style="margin:6px 2px 0">File <b>kode-pemulihan-smarts.txt</b> yang dulu Anda unduh. File ini hanya dibaca di perangkat ini, tidak dikirim.</p></div>`
     : `<input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>${isianPassword('kcPw', 'Password Akun', 'current-password')}`}
       <button class="btn block" type="submit" id="kcBuka">${pakaiKode ? 'Buka Data' : 'Lanjut'}</button>
       ${pakaiKode ? `<details class="catatan"><summary>Tidak punya kodenya?</summary>
@@ -60,9 +63,21 @@ export function renderKunci(st, lanjut) {
       await lanjut();
     });
   };
+  const bukaFile = async (file) => {
+    const kode = file.size <= 20000 ? kodeDariTeks(await file.text().catch(() => '')) : '';
+    if (!kode) { pesan('Tidak ada kode pemulihan di file ini. Pilih file kode-pemulihan-smarts.txt.'); return; }
+    isian.value = kode;
+    isian.dispatchEvent(new Event('input'));
+    await jalankan(async () => {
+      if (!(await sync.bukaKunci(kode))) throw new Error('Kode di file ini tidak cocok. Mungkin milik akun lain, atau sudah diganti dengan kode yang lebih baru.');
+      await lanjut();
+    });
+  };
   $('#kcKeluar').onclick = keluar;
   if (!pakaiKode) return;
   pasangBantuKode(isian);
+  $('#kcPilih').onclick = () => $('#kcFile').click();
+  $('#kcFile').onchange = (e) => { const file = e.target.files[0]; e.target.value = ''; if (file) bukaFile(file); };
   $('#kcUlang').onclick = () => jalankan(lanjut);
   $('#kcKosong').onclick = async () => {
     if (!(await confirmBox('Hapus data di server dan mulai dari kosong?', { ok: 'Hapus dan Mulai', danger: true, title: 'Mulai dari Kosong', ikon: I.trash,

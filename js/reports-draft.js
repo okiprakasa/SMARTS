@@ -1,19 +1,62 @@
-// Laporan Draft Survey (PDF satu halaman), senada dengan Laporan Hitung di reports.js. Bahasanya selalu Indonesia seperti PDF lain.
+// Laporan Draft Survey dari dua survei (pdfDraft) dan Laporan Hasil Survei dari satu survei (pdfSurvei), masing-masing satu halaman. Senada dengan Laporan Hitung di reports.js. Bahasanya selalu Indonesia seperti PDF lain.
 // Dimuat saat mencetak (fitur-draft.js) dan di halaman Cek Kode (lihat.js).
 import { PdfDoc, wrap, textWidth } from './pdf.js';
-import { BACAAN, HIDRO, PENGURANG, angka, hasil } from './draft.js';
-import { fmt, fmtRaw, isNum, kgm, nipSpasi, singkatKantor, waktuPanjang } from './util.js';
+import { BACAAN, HIDRO, PENGURANG, angka, hasil, hasilSurvei } from './draft.js';
+import { fmt, fmtRaw, isNum, kgm, nipSpasi, round, singkatKantor, waktuPanjang } from './util.js';
 import { BIRU, EMAS, GARIS, KIRI, LEMBUT, PUTIH, REDUP, batasQrPojok, qrPojok, tandaiContoh } from './reports.js';
 
 /** Satu halaman: disusun longgar dulu, lalu makin rapat bila catatannya panjang. */
-export async function pdfDraft(d, { verifikasi = null, contoh = false } = {}) {
+function pasHalaman(tata, d, opsi) {
   let h;
   for (const rapat of [0, 1, 2, 3]) {
-    h = susun(d, { verifikasi, rapat, contoh });
+    h = tata(d, { ...opsi, rapat });
     if (h.muat) break;
   }
-  if (contoh) tandaiContoh(h.doc);
+  if (opsi.contoh) tandaiContoh(h.doc);
   return h.doc;
+}
+export const pdfDraft = async (d, { verifikasi = null, contoh = false } = {}) => pasHalaman(susun, d, { verifikasi, contoh });
+/** Satu survei saja. Tanpa kode cek, karena berat muatannya baru ada di Laporan Draft Survey. */
+export const pdfSurvei = async (d, { contoh = false } = {}) => pasHalaman(susunSurvei, d, { contoh });
+
+// ------------------------------------------------------------------ bagian yang sama di kedua laporan
+function alat(doc, uk, br) {
+  const judul = (t, x, y, lebar) => {
+    doc.text(t, x, y + 9, { size: 10, font: 'bold', warna: BIRU });
+    doc.line(x, y + 14, x + lebar, y + 14, 0.8, BIRU);
+  };
+  const daftar = (rows, x, lebar, y0, wLabel) => {
+    let yy = y0;
+    rows.forEach(([l, v], n) => {
+      const lines = wrap(v || '-', lebar - wLabel, uk);
+      doc.text(l, x, yy + br * 0.7, { size: uk - 0.5, warna: REDUP });
+      lines.forEach((ln, k) => doc.text(ln, x + wLabel, yy + br * 0.7 + k * (uk + 2), { size: uk }));
+      yy += br + (lines.length - 1) * (uk + 2);
+      if (n < rows.length - 1) doc.line(x, yy, x + lebar, yy, 0.4, GARIS);
+    });
+    return yy;
+  };
+  return { judul, daftar };
+}
+function teksJarak(kp) {
+  const jarak = [['haluan', kp.jarakH, 'di belakang FP', 'di depan FP'], ['tengah', kp.jarakT, 'di belakang tengah kapal', 'di depan tengah kapal'], ['buritan', kp.jarakB, 'di depan AP', 'di belakang AP']].filter(([, v]) => v);
+  if (jarak.length) return jarak.map(([l, v, plus, minus]) => `${l} ${fmtRaw(Math.abs(v))} m ${v > 0 ? plus : minus}`).join(', ');
+  return isNum(kp.jarakH) && isNum(kp.jarakB) ? 'Tepat di garis tegak lurus' : 'Tidak diisi';
+}
+/** Kolom tanda tangan wakil kapal (kiri) dan petugas (kanan). Hasil: batas bawahnya. */
+function tandaTangan(doc, d, xKanan, y, ttd) {
+  const kolom = (x, l1, peran, nama, bawah) => {
+    let yy = y + 9;
+    doc.text(l1, x, yy, { size: 9, warna: REDUP });
+    yy += 13; doc.text(peran, x, yy, { size: 10 });
+    yy += 40 + ttd;
+    doc.text(nama || '', x, yy, { size: 10, font: 'bold' });
+    doc.line(x, yy + 3.5, x + 190, yy + 3.5, 0.6);
+    if (bawah) doc.text(bawah, x, yy + 14.5, { size: 9 });
+    return yy + 17;
+  };
+  kolom(KIRI, 'Mengetahui,', 'Nakhoda/Wakil Pihak Kapal', d.wakil);
+  return kolom(xKanan, 'Disusun oleh,', d.petugas?.nip ? 'Pemeriksa Bea dan Cukai' : 'Petugas', d.petugas?.nama, d.petugas?.nip ? `NIP ${nipSpasi(d.petugas.nip)}` : '');
 }
 
 function susun(d, { verifikasi, rapat, contoh }) {
@@ -53,38 +96,23 @@ function susun(d, { verifikasi, rapat, contoh }) {
   });
   y += tHasil + sela;
 
-  const judul = (t, x, lebar) => {
-    doc.text(t, x, y + 9, { size: 10, font: 'bold', warna: BIRU });
-    doc.line(x, y + 14, x + lebar, y + 14, 0.8, BIRU);
-  };
-  const daftar = (rows, x, lebar, y0, wLabel) => {
-    let yy = y0;
-    rows.forEach(([l, v], n) => {
-      const lines = wrap(v || '-', lebar - wLabel, uk);
-      doc.text(l, x, yy + br * 0.7, { size: uk - 0.5, warna: REDUP });
-      lines.forEach((ln, k) => doc.text(ln, x + wLabel, yy + br * 0.7 + k * (uk + 2), { size: uk }));
-      yy += br + (lines.length - 1) * (uk + 2);
-      if (n < rows.length - 1) doc.line(x, yy, x + lebar, yy, 0.4, GARIS);
-    });
-    return yy;
-  };
+  const { judul, daftar } = alat(doc, uk, br);
 
   // ---- data umum (kiri) dan data kapal (kanan)
   const JARAK = 22;
   const wK = (LEBAR - JARAK) / 2;
   const xK = KIRI + wK + JARAK;
-  judul('Data Umum', KIRI, wK);
-  judul('Data Kapal', xK, wK);
+  judul('Data Umum', KIRI, y, wK);
+  judul('Data Kapal', xK, y, wK);
   const waktu = (k) => (k.waktu ? waktuPanjang(k.waktu, d.tz || '', false) : '');
   const yA = daftar([
     ['Barang', d.barang], ['Perusahaan', d.perusahaan], ['Kegiatan', d.arah === 'bongkar' ? 'Bongkar' : 'Muat'], ['Lokasi', d.lokasi],
     ['Survei Awal', waktu(d.awal)], ['Survei Akhir', waktu(d.akhir)],
   ], KIRI, wK, y + 17, 66);
-  const jarak = [['haluan', kp.jarakH, 'di belakang FP', 'di depan FP'], ['tengah', kp.jarakT, 'di belakang tengah kapal', 'di depan tengah kapal'], ['buritan', kp.jarakB, 'di depan AP', 'di belakang AP']].filter(([, v]) => v);
   const yB = daftar([
     ['Nama Kapal', d.namaKapal], ['LBP', `${fmtRaw(kp.lbp)} m`], ['Lightship', isNum(kp.lightship) ? `${fmtRaw(kp.lightship)} MT` : ''],
     ['Konstanta kapal', isNum(r.konstanta) ? `${fmt(r.konstanta, 3)} MT` : ''], ['Density tabel', `${fmtRaw(r.awal.rhoTabel)} t/m³`],
-    ['Jarak angka draft', jarak.length ? jarak.map(([l, v, plus, minus]) => `${l} ${fmtRaw(Math.abs(v))} m ${v > 0 ? plus : minus}`).join(', ') : isNum(kp.jarakH) && isNum(kp.jarakB) ? 'Tepat di garis tegak lurus' : 'Tidak diisi'],
+    ['Jarak angka draft', teksJarak(kp)],
   ], xK, wK, y + 17, 84);
   y = Math.max(yA, yB);
   if (d.catatan) { doc.line(KIRI, y, KANAN, y, 0.4, GARIS); y = daftar([['Catatan', d.catatan]], KIRI, LEBAR, y, 66); }
@@ -129,23 +157,141 @@ function susun(d, { verifikasi, rapat, contoh }) {
   const atas = Math.max(0, Math.min(16, lega * 0.35));
   const ttd = Math.max(0, Math.min(30, lega - atas));
   y += 12 + atas;
-  const kolomTtd = (x, l1, peran, nama, bawah) => {
-    let yy = y + 9;
-    doc.text(l1, x, yy, { size: 9, warna: REDUP });
-    yy += 13; doc.text(peran, x, yy, { size: 10 });
-    yy += 40 + ttd;
-    doc.text(nama || '', x, yy, { size: 10, font: 'bold' });
-    doc.line(x, yy + 3.5, x + 190, yy + 3.5, 0.6);
-    if (bawah) doc.text(bawah, x, yy + 14.5, { size: 9 });
-    return yy + 17;
-  };
-  kolomTtd(KIRI, 'Mengetahui,', 'Nakhoda/Wakil Pihak Kapal', d.wakil);
-  y = kolomTtd(xK, 'Disusun oleh,', d.petugas?.nip ? 'Pemeriksa Bea dan Cukai' : 'Petugas', d.petugas?.nama, d.petugas?.nip ? `NIP ${nipSpasi(d.petugas.nip)}` : '');
+  y = tandaTangan(doc, d, xK, y, ttd);
 
   doc.line(KIRI, doc.H - 42, KANAN, doc.H - 42, 0.5, GARIS);
   ['Dihitung dengan SMARTS dari data yang diisi petugas. SMARTS bukan aplikasi resmi instansi mana pun; QR dan kode cek bukan pengesahan.',
     verifikasi ? `Cocokkan isinya lewat QR di kanan atas, atau buka ${verifikasi.situs} lalu masukkan kode ${verifikasi.kodeTampil}.`
       : contoh ? 'Contoh laporan dengan data fiktif.' : 'Dicetak tanpa kode cek. Dokumen berlaku setelah diperiksa dan ditandatangani pihak yang tercantum di atas.',
+  ].forEach((t, n) => doc.text(t, doc.W / 2, doc.H - 31 + n * 10, { size: 7, align: 'center', warna: REDUP }));
+  return { doc, muat: y <= kaki + 2 };
+}
+
+// ------------------------------------------------------------------ satu survei
+const LAUT = [221, 234, 246]; const LAMBUNG = [62, 92, 138];
+/** Kapal dari samping, buritan di kiri seperti gambar di kalkulator. Hanya penunjuk letak, tidak menurut skala. xs: letak buritan, tengah, haluan. */
+function gambarKapal(doc, x, y, lebar, xs) {
+  const air = y + 31; const dasar = y + 50;
+  doc.kotak(x, air, lebar, 27, { isi: LAUT, r: 3 });
+  const [kiri, , kanan] = xs; const a = kiri - 34; const b = kanan + 30;
+  doc.kotak(a + 12, y, 30, 20, { isi: GARIS, r: 1.5 }); // anjungan
+  doc.kotak(a + 16, y + 4, 22, 4, { isi: BIRU });
+  for (let n = 0; n < 5; n++) doc.kotak(a + 62 + n * ((b - a - 108) / 5), y + 15, (b - a - 108) / 5 - 8, 5, { isi: GARIS, r: 1 }); // tutup palka
+  doc.bidang([[a, y + 20], [b + 14, y + 20], [b + 2, air], [b - 6, dasar], [a + 14, dasar], [a + 2, air + 6]], LAMBUNG);
+  doc.line(x, air, x + lebar, air, 0.9, BIRU);
+  for (const p of xs) { doc.line(p, y + 24, p, dasar, 1.4, PUTIH); doc.line(p - 4, air, p + 4, air, 1.8, EMAS); }
+  return y + 58;
+}
+
+function susunSurvei(d, { rapat, contoh }) {
+  const r = hasilSurvei(d); const kp = angka(d.kapal); const k = angka(d.awal);
+  const akhir = d.kondisi === 'akhir';
+  const doc = new PdfDoc({ title: `Laporan Hasil Survei ${d.namaKapal}`, author: d.petugas?.nama });
+  const KANAN = doc.W - KIRI; const LEBAR = KANAN - KIRI;
+  const uk = [9, 9, 8.5, 8][rapat]; const br = [14.5, 13, 11.8, 10.6][rapat]; const sela = [14, 10, 7, 5][rapat];
+  const { judul, daftar } = alat(doc, uk, br);
+  const bertanda = (v) => `${v > 0 ? '+' : ''}${fmt(v, 3)}`;
+
+  // ---- kop
+  const cap = akhir ? 'SURVEI AKHIR' : 'SURVEI AWAL';
+  const wCap = textWidth(cap, 9.5, 'bold') + 24;
+  doc.kotak(KANAN - wCap, 33, wCap, 21, { isi: akhir ? EMAS : BIRU, r: 10.5 });
+  doc.text(cap, KANAN - wCap / 2, 47, { size: 9.5, font: 'bold', align: 'center', warna: PUTIH });
+  doc.text('LAPORAN HASIL SURVEI', KIRI, 47, { size: 16, font: 'bold', warna: BIRU });
+  doc.text('Berat Kapal dari Satu Kali Draft Survey', KIRI, 62, { size: 10 });
+  if (d.kantor) wrap(singkatKantor(d.kantor), LEBAR, 8.5).slice(0, 2).forEach((ln, n) => doc.text(ln, KIRI, 75 + n * 10, { size: 8.5, warna: REDUP }));
+  doc.line(KIRI, 95, KANAN, 95, 2, BIRU);
+  doc.line(KIRI, 97.6, KIRI + 90, 97.6, 1.2, EMAS);
+
+  // ---- hasil
+  let y = 97 + sela;
+  doc.kotak(KIRI, y, LEBAR, 60, { isi: LEMBUT, garis: GARIS, r: 5 });
+  doc.kotak(KIRI, y + 8, 3.5, 44, { isi: BIRU });
+  doc.text('DISPLACEMENT BERSIH', KIRI + 16, y + 15, { size: 7.5, font: 'bold', warna: REDUP });
+  doc.text(`${fmt(r.bersih, 3)} MT`, KIRI + 16, y + 37, { size: 20, font: 'bold', warna: BIRU });
+  doc.text('Berat kapal dan isinya, tanpa ballast, air tawar, dan bahan bakar', KIRI + 16, y + 51, { size: 8, warna: REDUP });
+  const { trim, qm } = r.sarat;
+  const arahTrim = Math.abs(trim) < 0.005 ? 'rata' : trim > 0 ? 'buritan lebih dalam' : 'haluan lebih dalam';
+  [['Trim', `${fmt(Math.abs(trim), 3)} m`, arahTrim], ['Quarter mean', `${fmt(qm, 3)} m`, 'draft rata-rata']].forEach(([l, v, ket], n) => {
+    const xk = KANAN - 14 - n * 98;
+    doc.text(l, xk, y + 18, { size: 7.5, align: 'right', warna: REDUP });
+    doc.text(v, xk, y + 34, { size: 12, font: 'bold', align: 'right' });
+    doc.text(ket, xk, y + 47, { size: 7.5, align: 'right', warna: REDUP });
+  });
+  y += 60 + sela;
+
+  // ---- data survei dan data kapal
+  const wK = (LEBAR - 22) / 2; const xK = KIRI + wK + 22;
+  judul('Data Survei', KIRI, y, wK);
+  judul('Data Kapal', xK, y, wK);
+  const yA = daftar([['Waktu', k.waktu ? waktuPanjang(k.waktu, d.tz || '', false) : ''], ['Lokasi', d.lokasi], ['Barang', d.barang], ['Perusahaan', d.perusahaan], ['Density air', `${fmtRaw(k.rho)} t/m³`]], KIRI, wK, y + 17, 66);
+  const yB = daftar([['Nama Kapal', d.namaKapal], ['LBP', `${fmtRaw(kp.lbp)} m`], ['Lightship', isNum(kp.lightship) ? `${fmtRaw(kp.lightship)} MT` : ''], ['Density tabel', `${fmtRaw(r.rhoTabel)} t/m³`], ['Jarak angka draft', teksJarak(kp)]], xK, wK, y + 17, 84);
+  y = Math.max(yA, yB);
+  if (d.catatan) { doc.line(KIRI, y, KANAN, y, 0.4, GARIS); y = daftar([['Catatan', d.catatan]], KIRI, LEBAR, y, 66); }
+  y += sela;
+
+  // ---- 1. bacaan draft, tepat di bawah letaknya di gambar
+  judul('1. Draft yang dibaca di lambung', KIRI, y, LEBAR);
+  const wKartu = (LEBAR - 20) / 3;
+  const xs = [0, 1, 2].map((n) => KIRI + n * (wKartu + 10) + wKartu / 2);
+  y = gambarKapal(doc, KIRI, y + 20, LEBAR, xs) + 5;
+  [['Buritan (belakang)', k.buritanKi, k.buritanKa], ['Tengah', k.tengahKi, k.tengahKa], ['Haluan (depan)', k.haluanKi, k.haluanKa]].forEach(([l, ki, ka], n) => {
+    const x = xs[n] - wKartu / 2;
+    doc.kotak(x, y, wKartu, 38, { garis: GARIS, r: 4 });
+    doc.text(l, xs[n], y + 11, { size: 8, font: 'bold', align: 'center', warna: BIRU });
+    [['Kiri', ki, 0.18], ['Kanan', ka, 0.5], ['Rata-rata', (ki + ka) / 2, 0.82]].forEach(([t, v, letak], i) => {
+      doc.text(t, x + wKartu * letak, y + 21, { size: 7, align: 'center', warna: REDUP });
+      doc.text(`${fmt(v, 3)} m`, x + wKartu * letak, y + 32, { size: 9, font: i === 2 ? 'bold' : 'normal', align: 'center' });
+    });
+  });
+  y += 38 + sela;
+
+  // ---- 2. dari displacement tabel sampai bersih, angka asalnya ditulis di tiap baris
+  judul('2. Dari displacement sampai hasil bersih', KIRI, y, LEBAR);
+  const xAngka = KANAN - 8;
+  doc.text('MT', xAngka, y + 9, { size: 9, font: 'bold', align: 'right', warna: BIRU });
+  y += 15;
+  const baris = (l, asal, v, tebal = false) => {
+    if (tebal) doc.kotak(KIRI, y, LEBAR, br, { isi: LEMBUT });
+    const font = tebal ? 'bold' : 'normal';
+    doc.text(l, KIRI + 4, y + br * 0.7, { size: uk, font });
+    if (asal) doc.text(asal, KIRI + 168, y + br * 0.7, { size: uk - 1.2, warna: REDUP });
+    doc.text(v, xAngka, y + br * 0.7, { size: uk, font, align: 'right' });
+    y += br;
+    doc.line(KIRI, y, KANAN, y, 0.4, GARIS);
+  };
+  const tr = `trim ${fmt(trim, 4)}`;
+  baris('Displacement dari tabel kapal', `pada quarter mean ${fmt(qm, 4)} m`, fmt(k.disp, 3));
+  baris('Koreksi trim 1', `${tr} × LCF ${fmtRaw(k.lcf)} × TPC ${fmtRaw(k.tpc)} × 100 ÷ LBP ${fmtRaw(kp.lbp)}`, bertanda(r.koreksi1));
+  baris('Koreksi trim 2', `${tr}² × 50 × selisih MTC ${fmtRaw(k.dmtc)} ÷ LBP ${fmtRaw(kp.lbp)}`, bertanda(r.koreksi2));
+  baris('Koreksi density air', `${fmt(r.dispTrim, 3)} × ${fmtRaw(k.rho)} ÷ ${fmtRaw(r.rhoTabel)}, lalu diambil selisihnya`, bertanda(round(r.dispAir - r.dispTrim, 3)));
+  baris('Displacement terkoreksi', 'berat kapal dengan semua isinya', fmt(r.dispAir, 3), true);
+  for (const [x, l] of PENGURANG) baris(l === 'Lainnya' ? 'Pengurang lainnya' : l, 'dikurangkan', bertanda(-(k[x] || 0) || 0));
+  y += 4;
+  doc.kotak(KIRI, y, LEBAR, 21, { isi: BIRU, r: 3 });
+  doc.text('Displacement Bersih', KIRI + 14, y + 14, { size: 10, font: 'bold', warna: PUTIH });
+  doc.text(`${fmt(r.bersih, 3)} MT`, xAngka, y + 14, { size: 10.5, font: 'bold', align: 'right', warna: PUTIH });
+  y += 21 + sela;
+
+  // ---- arti angkanya
+  const arti = [
+    isNum(r.isi) ? `Dikurangi berat kapal kosong (lightship) ${fmtRaw(kp.lightship)} MT, sisanya ${fmt(r.isi, 3)} MT. Itu muatan yang ada di kapal ditambah konstanta.` : '',
+    'Berat yang dimuat atau dibongkar didapat dari dua survei: selisih displacement bersih survei awal dan akhir.',
+  ].filter(Boolean).flatMap((t) => wrap(t, LEBAR - 28, 8.5));
+  const tArti = 22 + arti.length * 11.5;
+  doc.kotak(KIRI, y, LEBAR, tArti, { isi: [253, 248, 236], garis: [236, 220, 180], r: 4 });
+  doc.text('Cara membaca hasil ini', KIRI + 14, y + 13, { size: 8.5, font: 'bold', warna: BIRU });
+  arti.forEach((ln, n) => doc.text(ln, KIRI + 14, y + 25.5 + n * 11.5, { size: 8.5 }));
+  y += tArti;
+
+  // ---- tanda tangan dan kaki
+  const kaki = doc.H - 48;
+  const lega = kaki - (y + 10) - 80;
+  const atas = Math.max(0, Math.min(12, lega * 0.35));
+  y = tandaTangan(doc, d, xK, y + 10 + atas, Math.max(0, Math.min(24, lega - atas)));
+  doc.line(KIRI, doc.H - 42, KANAN, doc.H - 42, 0.5, GARIS);
+  ['Dihitung dengan SMARTS dari data yang diisi petugas. SMARTS bukan aplikasi resmi instansi mana pun.',
+    contoh ? 'Contoh laporan dengan data fiktif.' : 'Hasil satu survei, dicetak tanpa kode cek. Berat muatannya dihitung di Laporan Draft Survey.',
   ].forEach((t, n) => doc.text(t, doc.W / 2, doc.H - 31 + n * 10, { size: 7, align: 'center', warna: REDUP }));
   return { doc, muat: y <= kaki + 2 };
 }

@@ -167,9 +167,11 @@ export async function cekKodeVerifikasi(kode) {
 }
 /** Minta kode untuk membuat password baru (tanpa login). Selalu berhasil walau email tidak terdaftar. */
 export const lupaPassword = (email) => panggil('kirimKodeReset', { email: email.trim().toLowerCase() }, { akun: null });
-/** Buat password baru dengan kode dari email. Hasil { ok: true } atau { ok: false, sisa }. Semua perangkat dikeluarkan. */
 /** Masukan & Lapor Bug lewat server (functions kirimMasukan), dengan foto opsional { nama, data: base64 }. */
 export const kirimMasukan = (d) => panggil('kirimMasukan', d);
+/** Periksa kode dari email sebelum password baru diketik. Hasil { ok: true } atau { ok: false, sisa }. Kodenya tetap berlaku. */
+export const cekKodeReset = (email, kode) => panggil('cekKodeReset', { email: email.trim().toLowerCase(), kode, hanyaCek: true }, { akun: null });
+/** Buat password baru dengan kode dari email; kodenya diperiksa lagi. Hasil sama dengan cekKodeReset. Semua perangkat dikeluarkan. */
 export const resetPassword = (email, kode, password) => panggil('cekKodeReset', { email: email.trim().toLowerCase(), kode, password }, { akun: null });
 /**
  * Server sudah menjawab, tetapi SDK gagal menyimpan sesi ke IndexedDB perangkat (mis. DB_TIMEOUT: penyimpanan HP lambat;

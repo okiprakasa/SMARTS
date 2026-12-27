@@ -324,6 +324,47 @@ await uji('tersambung lagi: perubahan dan penghapusan terkirim tanpa memuat ulan
   pastikan(await a.evaluate(async () => (await (await import('/js/db.js')).db.all('penggunaJasa')).length) === 0, 'data yang dihapus muncul lagi');
 });
 
+await uji('lupa password: kode salah berhenti di langkah 1, kode benar baru membuka isian password, kode kedaluwarsa kembali ke langkah 1', async () => {
+  const LUPA = 'lupa.palsu@example.com'; const BARU = 'Gudang#Baru77';
+  const localId = await buatAkun(LUPA);
+  const baru = await perangkat();
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+  const terkirim = []; let habis = true;
+  await baru.context().route(/\/(kirim|cek)KodeReset$/, async (rt) => { // meniru functions/index.js; aslinya diuji di functions/uji-reset.js
+    if (rt.request().method() === 'OPTIONS') return rt.fulfill({ status: 204, headers: cors });
+    const balas = (status, isi) => rt.fulfill({ status, headers: cors, contentType: 'application/json', body: JSON.stringify(isi) });
+    if (rt.request().url().endsWith('kirimKodeReset')) return balas(200, { result: { berlakuMenit: 15 } });
+    const d = rt.request().postDataJSON().data; terkirim.push(d);
+    if (d.kode !== '082046') return balas(200, { result: { ok: false, sisa: 4 } });
+    if (d.hanyaCek) return balas(200, { result: { ok: true } });
+    if (habis) { habis = false; return balas(504, { error: { status: 'DEADLINE_EXCEEDED', message: 'Kode sudah kedaluwarsa. Minta kode baru.' } }); }
+    await admin(`http://${AU}/identitytoolkit.googleapis.com/v1/projects/${PROYEK}/accounts:update`, { method: 'POST', body: JSON.stringify({ localId, password: d.password }) });
+    return balas(200, { result: { ok: true } });
+  });
+  await baru.goto(DASAR + '/');
+  await baru.locator('#aEmail').fill(LUPA);
+  await baru.locator('#btnLupa').click();
+  await baru.getByText('sudah dikirim ke email').waitFor();
+  pastikan(!await baru.locator('#rpBaru').isVisible(), 'isian password tampil sebelum kode diperiksa');
+  await baru.locator('#rpKode').fill('111111');
+  await baru.getByText('Kode salah. Sisa 4 kali').waitFor();
+  pastikan(!await baru.locator('#rpBaru').isVisible() && await baru.locator('#rpKode').inputValue() === '', 'kode salah tidak ditahan');
+  const simpan = async () => {
+    await baru.locator('#rpKode').fill('082046');
+    await baru.getByText('Kode benar').waitFor();
+    pastikan(!await baru.locator('#rpKode').isVisible() && await baru.locator('#rpSimpan').innerText() === 'Simpan', 'langkah 2 tidak lengkap');
+    await baru.locator('#rpBaru').fill(BARU); await baru.locator('#rpUlangi').fill(BARU);
+    await baru.locator('#rpSimpan').click();
+  };
+  await simpan();
+  await baru.getByText('Kode sudah kedaluwarsa').waitFor();
+  pastikan(await baru.locator('#rpKode').isVisible() && !await baru.locator('#rpBaru').isVisible(), 'kode kedaluwarsa tidak kembali ke langkah 1');
+  await simpan();
+  await baru.locator('#btnSetuju').waitFor();
+  pastikan(terkirim.every((x) => x.hanyaCek ? !('password' in x) : x.password === BARU) && terkirim.filter((x) => !x.hanyaCek).length === 2, `permintaan: ${terkirim.map((x) => Object.keys(x))}`);
+  await baru.context().close();
+});
+
 await uji('ditolak bukan karena App Check: layar Akses ditolak tetap tampil', async () => {
   await pasangAturan(TOLAK);
   await a.reload();
@@ -592,6 +633,11 @@ await uji('kunci data: password lupa, HP baru dibuka dengan kode pemulihan; HP l
   pastikan(await d.locator('#kcKode').inputValue() === 'kapal melati ', `saran kata: ${await d.locator('#kcKode').inputValue()}`);
   await d.locator('#kcKode').fill('kapal melatu ');
   pastikan((await d.locator('#kcAsing').innerText()).includes('melatu'), 'salah eja tidak ditandai');
+  const pilihFile = (isi) => d.locator('#kcFile').setInputFiles({ name: 'kode-pemulihan-smarts.txt', mimeType: 'text/plain', buffer: Buffer.from(isi) });
+  await pilihFile('catatan biasa');
+  await d.getByText('Tidak ada kode pemulihan di file ini').waitFor();
+  await pilihFile('Kode : kapal kapal kapal kapal kapal kapal kapal kapal\n');
+  await d.getByText('Kode di file ini tidak cocok').waitFor();
   await d.locator('#kcKode').fill(` ${kodeK.toUpperCase().replaceAll(' ', '  ')} `);
   await d.locator('#kcBuka').click();
   await d.locator('#f-density').waitFor();
@@ -599,6 +645,21 @@ await uji('kunci data: password lupa, HP baru dibuka dengan kode pemulihan; HP l
   await masuk(c, KUNCI, BARU);
   await c.locator('#f-density').waitFor();
   pastikan(await nama(c) === 'PT Terkunci Uji', `isi HP lama: ${await nama(c)}`);
+});
+
+await uji('kunci data: file kode yang diunduh langsung membuka data di HP baru', async () => {
+  const LAIN = 'Dermaga#Uji2028';
+  await gantiDariLuar(LAIN);
+  await keluarkan();
+  await c.locator('#aEmail').waitFor();
+  await hpBaru();
+  await masuk(d, KUNCI, LAIN);
+  await d.locator('#kcPilih').waitFor();
+  const isi = `KODE PEMULIHAN SMARTS\r\n\r\nAkun : ${KUNCI}\r\nKode : ${kodeK}\r\nDibuat: 2026-12-27\r\n`;
+  const [pemilih] = await Promise.all([d.waitForEvent('filechooser'), d.locator('#kcPilih').click()]);
+  await pemilih.setFiles({ name: 'kode-pemulihan-smarts.txt', mimeType: 'text/plain', buffer: Buffer.from(isi) });
+  await d.locator('#f-density').waitFor();
+  pastikan(await nama(d) === 'PT Terkunci Uji', `isi HP baru: ${await nama(d)}`);
 });
 
 await uji('kunci data: HP lama yang dikeluarkan membuka kunci untuk HP baru, tanpa kode', async () => {

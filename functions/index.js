@@ -265,15 +265,21 @@ exports.kirimKodeReset = aman({ secrets: [SANDI] }, async (req) => {
   });
 });
 
+/**
+ * hanyaCek: kodenya diperiksa dulu sebelum pengguna mengetik password baru. Kode salah dihitung di jatah yang sama, kode benar
+ * tidak dihapus dan tidak memberi izin apa pun: saat password disimpan, kodenya diperiksa lagi dari awal.
+ */
 exports.cekKodeReset = aman({}, async (req) => {
   const email = normalEmail(req.data?.email);
   const password = req.data?.password;
+  const hanyaCek = req.data?.hanyaCek === true;
   if (!emailSah(email)) throw new HttpsError('invalid-argument', 'Format email tidak valid.');
-  const ep = cekPassword(password, email);
+  const ep = hanyaCek ? '' : cekPassword(password, email);
   if (ep) throw new HttpsError('invalid-argument', ep);
   const refK = refReset(email);
   const h = await periksaKode(refK, 'reset', bersihKode(req.data?.kode));
   if (!h.ok) return h;
+  if (hanyaCek) return { ok: true };
   const akun = await cariAkun(email);
   if (!akun || akun.disabled) { await refK.delete(); throw new HttpsError('failed-precondition', 'Akun tidak ditemukan. Minta kode baru.'); }
   // kode terbukti diterima di email itu: password diganti, email ikut terverifikasi

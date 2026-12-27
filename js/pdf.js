@@ -146,6 +146,11 @@ export class PdfDoc {
     this.ops.push(`q ${isi ? rgb(isi, 'rg') : ''} ${garis ? rgb(garis, 'RG') : ''} ${n2(lw)} w ${p(X[1], Y[0])} m ${p(X[2], Y[0])} l ${p(X[3] - k, Y[0], X[3], Y[0] - k, X[3], Y[1])} c ${p(X[3], Y[2])} l ${p(X[3], Y[3] + k, X[3] - k, Y[3], X[2], Y[3])} c ${p(X[1], Y[3])} l ${p(X[0] + k, Y[3], X[0], Y[3] + k, X[0], Y[2])} c ${p(X[0], Y[1])} l ${p(X[0], Y[0] - k, X[0] + k, Y[0], X[1], Y[0])} c h ${op} Q`);
   }
 
+  /** Bidang bersudut banyak yang diisi warna. titik: [[x, y], …], y dari atas halaman. */
+  bidang(titik, isi) {
+    this.ops.push(`q ${rgb(isi, 'rg')} ${titik.map(([x, y], n) => `${n2(x)} ${n2(this.H - y)} ${n ? 'l' : 'm'}`).join(' ')} h f Q`);
+  }
+
   rect(x, y, w, h, { stroke = true, fill = false, lw = 0.5, gray = 0 } = {}) {
     const op = fill && stroke ? 'B' : fill ? 'f' : 'S';
     this.ops.push(`q ${gray} g ${n2(lw)} w ${n2(x)} ${n2(this.H - y - h)} ${n2(w)} ${n2(h)} re ${op} Q`);

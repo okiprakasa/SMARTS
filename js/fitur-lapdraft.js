@@ -22,6 +22,8 @@ export const contohDraft = () => ({
   akhir: { waktu: '2026-01-12T16:30', haluanKi: '10,42', haluanKa: '10,44', tengahKi: '10,50', tengahKa: '10,54', buritanKi: '10,70', buritanKa: '10,72', disp: '52400', tpc: '53,6', lcf: '2,3', dmtc: '14,2', rho: '1,022', ballast: '180', airTawar: '195', bahanBakar: '905', lain: '0' },
   petugas: { nama: 'Petugas Contoh', nip: '' }, kantor: '', dibuat: 0,
 });
+/** Contoh satu survei: survei awal dari laporan contoh di atas. */
+export const contohSurvei = () => ({ ...contohDraft(), tunggal: true, kondisi: 'awal', akhir: {} });
 
 // ------------------------------------------------------------------ kartu dan daftar
 const kepala = (d, isi) => `<div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
@@ -34,7 +36,7 @@ export function kartuSurvei(d) {
   const r = hasilSurvei(d); const ok = sahSurvei(d, r); const id = esc(d.id);
   return `<div class="item ds-item" data-id="${id}">${kepala(d, ok ? `<span data-tetap>${mt(r.bersih)}</span><small>Displacement bersih</small>` : lencana(r.tolak.length))}
     <div class="it-ukur"><span class="ds-kond ${esc(d.kondisi)}">${KONDISI[d.kondisi] || 'Awal'}</span>${r.sarat ? `<span>${I.tinggi}<span>Quarter mean</span> <b data-tetap>${fmt(r.sarat.qm, 2)} m</b></span>` : ''}${d.lokasi ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>` : ''}</div>${barisCocok([['Petugas', d.petugas?.nama]])}
-    <div class="item-actions">${ok ? `<button class="btn sm secondary" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button>${ikonKecil('editV', id, 'Edit', I.edit)}` : `<button class="btn sm secondary" data-a="editV" data-id="${id}">${I.edit} Lanjutkan Mengisi</button>`}
+    <div class="item-actions">${ok ? `<button class="btn sm secondary" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button>${ikonKecil('pdfV', id, 'Cetak Hasil Survei', I.pdf)}${ikonKecil('editV', id, 'Edit', I.edit)}` : `<button class="btn sm secondary" data-a="editV" data-id="${id}">${I.edit} Lanjutkan Mengisi</button>`}
       ${ikonKecil('delV', id, 'Hapus', I.trash, 'danger')}</div></div>`;
 }
 function kartuLaporan(d) {
@@ -45,7 +47,7 @@ function kartuLaporan(d) {
     : umum() ? '' : `<button class="btn sm secondary" data-a="editD" data-id="${id}">${I.edit} Periksa Laporan</button>`}
       ${ikonKecil('delD', id, 'Hapus', I.trash, 'danger')}</div></div>`;
 }
-const kosong = (jenis) => `<div class="empty">${I.kapal}<p${jenis === 'survei' ? ke('Kalkulator Draft Survey') : ''}>${jenis === 'survei' ? 'Belum ada hasil survei.<br>Hitung dan simpan dari menu <b>Draft Survey</b>.' : 'Belum ada laporan draft survey.<br>Laporan dibuat dari dua survei kapal yang sama: awal dan akhir.'}</p><button type="button" class="btn sm secondary" data-a="contohD">${I.pdf} Lihat Contoh Laporan</button></div>`;
+const kosong = (jenis) => `<div class="empty">${I.kapal}<p${jenis === 'survei' ? ke('Kalkulator Draft Survey') : ''}>${jenis === 'survei' ? 'Belum ada hasil survei.<br>Hitung dan simpan dari menu <b>Draft Survey</b>.' : 'Belum ada laporan draft survey.<br>Laporan dibuat dari dua survei kapal yang sama: awal dan akhir.'}</p><button type="button" class="btn sm secondary" data-a="${jenis === 'survei' ? 'contohV' : 'contohD'}">${I.pdf} Lihat Contoh Laporan</button></div>`;
 
 /** Isi #list di menu Laporan. jenis: 'survei' atau 'draft' (laporannya). */
 export function daftar(el, jenis, batas, tersaring) {
@@ -75,6 +77,8 @@ async function aksi(e, segarkan = () => go('data')) {
     case 'salinKode': salinKode(b.dataset.kode, b); break;
     case 'contohD': cetakDraft(contohDraft()); break;
     case 'pdfD': cetakDraft(d); break;
+    case 'contohV': cetakSurvei(contohSurvei()); break;
+    case 'pdfV': cetakSurvei(d); break;
     case 'editD': bukaForm({ laporan: d }); break;
     case 'editV': (await fitur('draft')).bukaDiForm(d); break;
     case 'lapV': laporanDari(d); break;
@@ -238,5 +242,15 @@ export async function cetakDraft(d) {
     const { pdfDraft } = await import('./reports-draft.js');
     const verifikasi = d.contoh ? null : await siapkanVerifikasi(d, 'draft', jsonDraft(d), jsonDraft(d));
     tampilkanPdf((await pdfDraft(d, { verifikasi, contoh: !!d.contoh })).output(), namaFile(d.contoh ? 'Contoh Draft Survey' : 'Draft Survey', d.namaKapal, verifikasi?.kodeTampil), `Laporan Draft Survey ${d.namaKapal}`);
+  } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); }
+}
+/** Laporan Hasil Survei dari satu survei, tanpa kode cek. */
+export async function cetakSurvei(d) {
+  if (!sahSurvei(d)) { toast('Survei ini perlu diperiksa dulu sebelum dicetak', 'err'); return; }
+  try {
+    const { namaFile } = await import('./reports.js');
+    const { pdfSurvei } = await import('./reports-draft.js');
+    const jenis = `Hasil Survei ${KONDISI[d.kondisi] || 'Awal'}`;
+    tampilkanPdf((await pdfSurvei(d, { contoh: !!d.contoh })).output(), namaFile(d.contoh ? `Contoh ${jenis}` : jenis, d.namaKapal), `${jenis} ${d.namaKapal}`);
   } catch (e) { console.error(e); toast('Gagal membuat PDF: ' + e.message, 'err'); }
 }

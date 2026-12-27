@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.13.0', tgl: '2026-12-27', poin: [
+    "Contoh Laporan Draft Survey dan Laporan Hasil Survei kini punya QR yang bisa dicoba dipindai. Halaman yang terbuka menampilkan isi laporannya, dengan pemberitahuan bahwa semua datanya fiktif.",
+    "Contoh laporan bertambah: empat Laporan Draft Survey dan tiga Laporan Hasil Survei dengan keadaan lapangan yang berbeda, misalnya muat, bongkar di air payau, dan tongkang. Lihat di Panduan › Contoh Laporan Jadi.",
+    "Laporan Hasil Survei yang Anda cetak kini juga punya QR dan kode cek, seperti laporan lainnya. Bila surveinya diubah setelah dicetak, muncul tanda untuk mencetak ulang.",
+  ] },
   { v: '5.12.0', tgl: '2026-12-27', poin: [
     "Lupa password: kode 6 angka dari email kini diperiksa dulu. Isian password baru muncul setelah kodenya benar.",
     "Buka Data Anda: ketuk Pilih File Kode untuk memakai file kode pemulihan yang dulu diunduh, jadi 8 katanya tidak perlu diketik ulang.",

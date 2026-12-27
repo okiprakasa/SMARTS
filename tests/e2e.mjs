@@ -171,8 +171,8 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   await pg.locator('#btnContohJadi').click();
   await pg.waitForFunction(() => { const r = document.querySelector('#coDraft')?.getBoundingClientRect(); return r && r.top < innerHeight; });
   await foto(pg, 'coba-contoh');
-  pastikan(await pg.locator('#coDraft [data-contoh=survei]').count() === 1, 'contoh hasil satu survei tidak ada');
-  await pg.locator('#coDraft [data-contoh=draft]').click();
+  pastikan(await pg.locator('#coSurvei [data-contoh=survei]').count() === 3, 'contoh hasil satu survei tidak lengkap');
+  await pg.locator('#coDraft [data-contoh=draft]').first().click();
   await pg.locator('#sheet-root .sheet-backdrop').nth(1).waitFor();
   while (await pg.locator('#sheet-root .sheet-backdrop').count()) { await pg.locator('#sheet-root .sheet-backdrop').last().locator('[data-close]').first().click(); }
   await pg.locator('#dsBantu').click();
@@ -2195,6 +2195,51 @@ await uji('Cek Kode: laporan draft survey tampil dari data server dan NIP disama
   pastikan(isi.includes('Kondisi Akhir') && isi.includes('Petugas Uji'), 'rincian tidak lengkap');
   pastikan(!isi.replace(/\s/g, '').includes('199001012015011001'), 'NIP tampil lengkap');
   await foto(p2, 'draft-cek', true);
+  pastikan(!p2.galat.length, p2.galat.join(' | '));
+  await c2.close();
+});
+
+await uji('Contoh draft survey: angkanya wajar, dan QR-nya membuka isi laporan dengan peringatan data fiktif', async () => {
+  const { ctx: c2, pg: p2 } = await halaman();
+  await c2.route('**/documents/verifikasi/**', (rt) => rt.abort());
+  await p2.goto(`${DASAR}/lihat.html?v=CONTOH`);
+  await p2.getByText('Ini dokumen contoh').waitFor();
+  const semua = await p2.evaluate(async () => {
+    const [C, D] = await Promise.all([import('/js/contoh-draft.js'), import('/js/draft.js')]);
+    return [...C.LAPORAN_CONTOH, ...C.SURVEI_CONTOH].map((d) => {
+      const r = d.tunggal ? D.hasilSurvei(d) : D.hasil(d);
+      return { id: d.id, nama: d.namaKapal, satu: !!d.tunggal, url: C.qrContoh(d.id).url, ok: d.tunggal ? D.sahSurvei(d, r) : D.sah(d, r), catatan: d.tunggal ? r.warn.length : r.warn.length + r.awal.warn.length + r.akhir.warn.length };
+    });
+  });
+  pastikan(semua.length === 7 && semua.every((x) => x.ok && !x.catatan), JSON.stringify(semua));
+  for (const x of semua) {
+    await p2.goto(x.url);
+    await p2.locator('.verif-warn', { hasText: 'semua data ini fiktif' }).waitFor();
+    await p2.locator('.lihat-hero', { hasText: x.nama }).waitFor();
+    await p2.locator('#btnPdf[href^="blob:"]').waitFor();
+    pastikan(!(await p2.locator('.verif-ok').count()), `${x.id}: contoh tampil seperti dokumen terdaftar`);
+    pastikan((await p2.locator('.lihat-label').innerText()).toLowerCase() === (x.satu ? 'displacement bersih' : 'berat muatan'), `${x.id}: judul hasil keliru`);
+    await p2.locator('#btnPdf').evaluate((a) => a.setAttribute('download', 'contoh.pdf')); // CSP halaman ini menolak fetch ke blob:, jadi berkasnya diunduh
+    const [unduhan] = await Promise.all([p2.waitForEvent('download'), p2.locator('#btnPdf').click()]);
+    const isi = (await readFile(await unduhan.path())).toString('latin1');
+    pastikan(isi.includes('CONTOH - DATA FIKTIF') && isi.split('/Type /Page ').length <= 2, `${x.id}: PDF contoh keliru`);
+    if (['bongkar', 'tongkang-akhir'].includes(x.id)) await foto(p2, `contoh-qr-${x.id}`, true);
+  }
+  pastikan(!p2.galat.length, p2.galat.join(' | '));
+  await c2.close();
+});
+
+await uji('Cek Kode: hasil satu survei tampil sebagai displacement, dan NIP disamarkan sebelum dikirim', async () => {
+  const { ctx: c2, pg: p2 } = await halaman();
+  const d = await pg.evaluate(async () => { const { jsonSurvei } = await import('/js/draft.js'); const { samarkanJson } = await import('/js/tautan.js'); return samarkanJson(jsonSurvei({ ...window.__app.S.survei.find((x) => x.namaKapal === 'MV Uji Draft'), petugas: { nama: 'Petugas Uji', nip: '199001012015011001' } })); });
+  pastikan(!d.includes('199001012015011001'), 'NIP lengkap akan terkirim ke server');
+  await c2.route('**/documents/verifikasi/**', (rt) => rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ fields: { d: { stringValue: d }, email: { stringValue: 'uji@contoh.test' }, dibuat: { timestampValue: '2026-01-01T00:00:00Z' } } }) }));
+  await p2.goto(`${DASAR}/lihat.html?v=ABCDE23456`);
+  await p2.locator('.lihat-hero', { hasText: 'MV Uji Draft' }).waitFor();
+  await p2.locator('#btnPdf[href^="blob:"]').waitFor();
+  const isi = await p2.locator('#isi').innerText();
+  pastikan(isi.includes('bukan berat muatan') && isi.includes('Kode terdaftar di SMARTS'), 'keterangan satu survei tidak lengkap');
+  await foto(p2, 'survei-cek', true);
   pastikan(!p2.galat.length, p2.galat.join(' | '));
   await c2.close();
 });

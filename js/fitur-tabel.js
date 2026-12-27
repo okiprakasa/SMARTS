@@ -106,9 +106,9 @@ function panelSurvei(d) {
   const r = hasilSurvei(d); const v = bersih(d); const id = esc(d.id);
   const mt = (x) => isNum(x) && `${fmt(x, 3)} MT`; const mm = (x) => isNum(x) && `${fmt(x, 3)} m`;
   return `<h2 data-tetap>${esc(d.namaKapal || '-')}</h2><p class="dt-sub"><small data-tetap>${esc(d.barang || '-')}</small><small>${esc(waktuPendek(waktuDraft(d), d.tz))}</small></p>
-    <p class="dt-massa"><small>Displacement bersih</small>${isNum(v) ? `<b data-tetap>${fmt(v, 3)} <em>MT</em></b>` : `<span>${belumSah(r)}</span>`}</p>
+    <p class="dt-massa"><small>Displacement bersih</small>${isNum(v) ? `<b data-tetap>${fmt(v, 3)} <em>MT</em></b>${htmlKode(d.verifikasi)}` : `<span>${belumSah(r)}</span>`}</p>
     ${fakta([['Kondisi', kondisi(d)], ['Lokasi', esc(d.lokasi || '')], ['Quarter mean', mm(r.sarat?.qm)], ['Trim', mm(r.sarat?.trim)], ['Muatan + konstanta', mt(r.isi)]])}
-    ${isNum(v) ? `<button type="button" class="btn" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button><button type="button" class="btn secondary" data-a="pdfV" data-id="${id}">${I.pdf} Cetak Hasil Survei</button>` : `<button type="button" class="btn" data-a="editV" data-id="${id}">${I.edit} Lanjutkan Mengisi</button>`}
+    ${isNum(v) ? `<button type="button" class="btn" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button><button type="button" class="btn secondary" data-a="pdfV" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Cetak Hasil Survei'}</button>` : `<button type="button" class="btn" data-a="editV" data-id="${id}">${I.edit} Lanjutkan Mengisi</button>`}
     ${kaki({ id }, 'V', isNum(v))}${catatanDraft()}`;
 }
 const PANEL = { sounding: panelSounding, survei: panelSurvei, draft: panelDraft, laporan: panelLaporan };

@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.13.0': [
+    "The sample Draft Survey Reports and Survey Result Reports now have a QR code you can try scanning. The page that opens shows the report contents, with a notice that all the data is fictional.",
+    "More sample reports: four Draft Survey Reports and three Survey Result Reports covering different field situations, such as loading, discharging in brackish water, and a barge. See Guide › Finished Sample Reports.",
+    "The Survey Result Reports you print now also have a QR code and check code, like the other reports. If the survey is changed after printing, a mark tells you to print it again.",
+  ],
   '5.12.0': [
     "Forgot password: the 6-digit email code is now checked first. The new password fields appear once the code is correct.",
     "Unlock Your Data: tap Choose Code File to use the recovery code file you downloaded earlier, so you do not have to retype the 8 words.",

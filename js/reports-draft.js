@@ -16,8 +16,8 @@ function pasHalaman(tata, d, opsi) {
   return h.doc;
 }
 export const pdfDraft = async (d, { verifikasi = null, contoh = false } = {}) => pasHalaman(susun, d, { verifikasi, contoh });
-/** Satu survei saja. Tanpa kode cek, karena berat muatannya baru ada di Laporan Draft Survey. */
-export const pdfSurvei = async (d, { contoh = false } = {}) => pasHalaman(susunSurvei, d, { contoh });
+/** Satu survei saja. Berat muatannya baru ada di Laporan Draft Survey. */
+export const pdfSurvei = async (d, { verifikasi = null, contoh = false } = {}) => pasHalaman(susunSurvei, d, { verifikasi, contoh });
 
 // ------------------------------------------------------------------ bagian yang sama di kedua laporan
 function alat(doc, uk, br) {
@@ -161,8 +161,9 @@ function susun(d, { verifikasi, rapat, contoh }) {
 
   doc.line(KIRI, doc.H - 42, KANAN, doc.H - 42, 0.5, GARIS);
   ['Dihitung dengan SMARTS dari data yang diisi petugas. SMARTS bukan aplikasi resmi instansi mana pun; QR dan kode cek bukan pengesahan.',
-    verifikasi ? `Cocokkan isinya lewat QR di kanan atas, atau buka ${verifikasi.situs} lalu masukkan kode ${verifikasi.kodeTampil}.`
-      : contoh ? 'Contoh laporan dengan data fiktif.' : 'Dicetak tanpa kode cek. Dokumen berlaku setelah diperiksa dan ditandatangani pihak yang tercantum di atas.',
+    contoh ? 'Contoh laporan dengan data fiktif. Pindai QR di kanan atas untuk mencoba pemeriksaannya.'
+      : verifikasi ? `Cocokkan isinya lewat QR di kanan atas, atau buka ${verifikasi.situs} lalu masukkan kode ${verifikasi.kodeTampil}.`
+      : 'Dicetak tanpa kode cek. Dokumen berlaku setelah diperiksa dan ditandatangani pihak yang tercantum di atas.',
   ].forEach((t, n) => doc.text(t, doc.W / 2, doc.H - 31 + n * 10, { size: 7, align: 'center', warna: REDUP }));
   return { doc, muat: y <= kaki + 2 };
 }
@@ -183,7 +184,7 @@ function gambarKapal(doc, x, y, lebar, xs) {
   return y + 58;
 }
 
-function susunSurvei(d, { rapat, contoh }) {
+function susunSurvei(d, { verifikasi, rapat, contoh }) {
   const r = hasilSurvei(d); const kp = angka(d.kapal); const k = angka(d.awal);
   const akhir = d.kondisi === 'akhir';
   const doc = new PdfDoc({ title: `Laporan Hasil Survei ${d.namaKapal}`, author: d.petugas?.nama });
@@ -193,13 +194,17 @@ function susunSurvei(d, { rapat, contoh }) {
   const bertanda = (v) => `${v > 0 ? '+' : ''}${fmt(v, 3)}`;
 
   // ---- kop
+  let batas = KANAN;
+  if (verifikasi) {
+    try { qrPojok(doc, verifikasi, KANAN, 24, 62); batas = batasQrPojok(verifikasi, KANAN) - 4; } catch (e) { console.warn('QR verifikasi', e); }
+  }
   const cap = akhir ? 'SURVEI AKHIR' : 'SURVEI AWAL';
-  const wCap = textWidth(cap, 9.5, 'bold') + 24;
-  doc.kotak(KANAN - wCap, 33, wCap, 21, { isi: akhir ? EMAS : BIRU, r: 10.5 });
-  doc.text(cap, KANAN - wCap / 2, 47, { size: 9.5, font: 'bold', align: 'center', warna: PUTIH });
-  doc.text('LAPORAN HASIL SURVEI', KIRI, 47, { size: 16, font: 'bold', warna: BIRU });
+  const wCap = textWidth(cap, 8.5, 'bold') + 20;
+  const xCap = KIRI + doc.text('LAPORAN HASIL SURVEI', KIRI, 47, { size: 16, font: 'bold', warna: BIRU }) + 12;
+  doc.kotak(xCap, 32.5, wCap, 18, { isi: akhir ? EMAS : BIRU, r: 9 });
+  doc.text(cap, xCap + wCap / 2, 44.5, { size: 8.5, font: 'bold', align: 'center', warna: PUTIH });
   doc.text('Berat Kapal dari Satu Kali Draft Survey', KIRI, 62, { size: 10 });
-  if (d.kantor) wrap(singkatKantor(d.kantor), LEBAR, 8.5).slice(0, 2).forEach((ln, n) => doc.text(ln, KIRI, 75 + n * 10, { size: 8.5, warna: REDUP }));
+  if (d.kantor) wrap(singkatKantor(d.kantor), batas - KIRI, 8.5).slice(0, 2).forEach((ln, n) => doc.text(ln, KIRI, 75 + n * 10, { size: 8.5, warna: REDUP }));
   doc.line(KIRI, 95, KANAN, 95, 2, BIRU);
   doc.line(KIRI, 97.6, KIRI + 90, 97.6, 1.2, EMAS);
 
@@ -290,8 +295,10 @@ function susunSurvei(d, { rapat, contoh }) {
   const atas = Math.max(0, Math.min(12, lega * 0.35));
   y = tandaTangan(doc, d, xK, y + 10 + atas, Math.max(0, Math.min(24, lega - atas)));
   doc.line(KIRI, doc.H - 42, KANAN, doc.H - 42, 0.5, GARIS);
-  ['Dihitung dengan SMARTS dari data yang diisi petugas. SMARTS bukan aplikasi resmi instansi mana pun.',
-    contoh ? 'Contoh laporan dengan data fiktif.' : 'Hasil satu survei, dicetak tanpa kode cek. Berat muatannya dihitung di Laporan Draft Survey.',
+  [`Dihitung dengan SMARTS dari data yang diisi petugas. SMARTS bukan aplikasi resmi instansi mana pun${verifikasi ? '; QR dan kode cek bukan pengesahan' : ''}.`,
+    contoh ? 'Contoh laporan dengan data fiktif. Pindai QR di kanan atas untuk mencoba pemeriksaannya.'
+      : verifikasi ? `Hasil satu survei. Cocokkan isinya lewat QR di kanan atas, atau buka ${verifikasi.situs} lalu masukkan kode ${verifikasi.kodeTampil}.`
+      : 'Hasil satu survei, dicetak tanpa kode cek. Berat muatannya dihitung di Laporan Draft Survey.',
   ].forEach((t, n) => doc.text(t, doc.W / 2, doc.H - 31 + n * 10, { size: 7, align: 'center', warna: REDUP }));
   return { doc, muat: y <= kaki + 2 };
 }

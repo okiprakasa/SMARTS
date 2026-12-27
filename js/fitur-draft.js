@@ -7,12 +7,12 @@ import { tandaiKalkulator } from './istilah.js';
 import { pasangPembacaAngka } from './angka.js';
 import { transisi } from './gerak.js';
 import { PENGANTAR_BULAT, htmlRincianDraft } from './pembulatan.js';
-import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, balikLcf, hasilSurvei, hitungSarat, interpolasiTabel, keliru, kunciKapal, pekaDraft, rataOmbak, ribuan, sahSurvei, tangkiKapal, tidakCocokTpc } from './draft.js';
+import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, balikLcf, hasilSurvei, hitungSarat, interpolasiTabel, jsonSurvei, keliru, kunciKapal, pekaDraft, rataOmbak, ribuan, sahSurvei, tangkiKapal, tidakCocokTpc } from './draft.js';
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
 import { KET_JARAK, aturLcf, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgJarakSarat, svgKapal3d, svgLcf } from './ilustrasi-draft.js';
 import {
   $, $$, I, kelasTampilan, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturTampilan, bilahMode, bukaBantu, bukaButuhBantuan, bukaContohLaporan, bukaPanduan, bukaPeriksa, bukaTampilan, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, htmlTombolContoh, ingatBantu, kantorProfil, laptop, main, muatDraft, opt, profil,
-  renderInstallBanner, renderPengingat, saveSettings, segZona, sekali, setTopbar, sheet, tempatHasil, toast, tzDefault, umum,
+  renderInstallBanner, renderPengingat, saveSettings, segZona, sekali, setTopbar, sheet, tandaiBilaBerubah, tempatHasil, toast, tzDefault, umum,
 } from './app.js';
 
 const baru = (isi = {}) => ({ id: uid(), tunggal: true, kondisi: 'awal', kapalId: '', namaKapal: '', barang: '', perusahaan: '', lokasi: '', wakil: '', catatan: '', arah: 'muat', tz: tzDefault(), kapal: { rhoTabel: '1,025' }, awal: { waktu: '' }, akhir: { waktu: '' }, dibuat: Date.now(), ...isi });
@@ -448,7 +448,9 @@ async function tulisSurvei(simpanKapal) {
   const p = profil();
   const { salin, ombak, ...isi } = structuredClone(D);
   const dipakai = Object.entries(ombak || {}).filter(([k]) => terpakai(k)); // catatan yang tidak dipakai tidak cocok dengan draftnya
-  const rec = { ...isi, ...(dipakai.length ? { ombak: Object.fromEntries(dipakai) } : {}), petugas: p ? { nama: p.nama, nip: p.nip } : null, kantor: (p && kantorProfil()?.kantor) || '' };
+  const lama = byId(S.survei, D.id); // kode cek bisa terbit setelah isiannya dibuka: yang dipakai selalu yang tersimpan
+  const rec = { ...isi, verifikasi: lama?.verifikasi, verifikasiLama: lama?.verifikasiLama, ...(dipakai.length ? { ombak: Object.fromEntries(dipakai) } : {}), petugas: p ? { nama: p.nama, nip: p.nip } : null, kantor: (p && kantorProfil()?.kantor) || '' };
+  await tandaiBilaBerubah(rec, jsonSurvei(rec), 'Data draft survey diubah oleh petugas');
   await db.put('draft', rec);
   await muatDraft();
   // data kapal dan keterangannya tetap terisi untuk survei berikutnya, biasanya kondisi akhir

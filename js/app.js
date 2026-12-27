@@ -23,7 +23,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.12.0';
+export const APP_VERSION = '5.13.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -2549,7 +2549,7 @@ export async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = nul
       toast('Mendaftarkan kode verifikasi dokumen…');
       kode = kodeAcak();
       if (!(await sync.terbitkanVerifikasi(kode, samarkanJson(d)))) {
-        toast(store === 'draft' ? 'Kode cek belum bisa didaftarkan (periksa internet). PDF dibuat tanpa QR; cetak ulang saat online.'
+        toast(['draft', 'survei'].includes(store) ? 'Kode cek belum bisa didaftarkan (periksa internet). PDF dibuat tanpa QR; cetak ulang saat online.'
           : 'Kode verifikasi belum bisa didaftarkan (periksa internet). QR berisi data tanpa verifikasi; cetak ulang saat online.', 'err');
         return null;
       }
@@ -2559,7 +2559,7 @@ export async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = nul
       if (rec) {
         const verifikasiLama = lama && lama !== kode ? [...(rec.verifikasiLama || []), lama] : rec.verifikasiLama;
         const baru = { ...rec, verifikasi: { kode, h, ...(hx ? { hx } : {}) }, ...(verifikasiLama ? { verifikasiLama } : {}) };
-        await db.put(store, baru);
+        await db.put(store === 'survei' ? 'draft' : store, baru); // satu koleksi, lihat muatDraft()
         await loadAll();
         gambarUlangDaftar(); // kode lama yang dicoret langsung berganti kode baru di kartu, tanpa memuat ulang aplikasi
       }

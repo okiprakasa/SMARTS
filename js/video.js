@@ -1,4 +1,4 @@
-// Video tutorial di Panduan. Berkasnya di folder video/ (tanpa narasi suara; versi HP 1080p, versi laptop 1440p berakhiran `-web`) dan diputar langsung dari server, tidak disimpan di HP.
+// Video tutorial di Panduan. Berkasnya di folder video/ (tanpa narasi suara, kecuali yang bertanda `suara`; versi HP 1080p, versi laptop 1440p berakhiran `-web`; `semua`: satu video untuk kedua versi) dan diputar langsung dari server, tidak disimpan di HP.
 // `yt`: tautan YouTube versi 1440p; tombolnya baru tampil setelah diisi. `bab`: [detik mulai, judul], judulnya diterjemahkan di kamus.js.
 import { esc } from './util.js';
 import { sheet, laptop, I } from './app.js';
@@ -11,6 +11,7 @@ export const VIDEO = [
   { id: 'umum-web', judul: 'Kenalan dengan SMARTS', dtk: 175, yt: 'https://youtu.be/Omi9Llh-pH8', bab: [[5, 'Buka lewat browser'], [40, 'Lima menu di samping kiri'], [50, 'Coba dengan data contoh'], [71, 'Draft survey untuk muatan curah'], [79, 'Semua hasil ada di Laporan'], [107, 'Panduan di dalam aplikasi'], [133, 'Atur sesuai kebutuhan']] },
   { id: 'sounding-web', judul: 'Sounding sampai jadi Laporan BA', dtk: 168, yt: 'https://youtu.be/t1lGg0aw7iI', bab: [[5, 'Siapkan dulu'], [13, 'Isi tinggi cairan'], [28, 'Isi data tangki'], [36, 'Lihat baris yang dibaca'], [52, 'Isi density, hasilnya keluar'], [67, 'Simpan sebagai sounding awal'], [91, 'Ukur lagi sesudah muat'], [109, 'Pasangan sounding terpilih'], [132, 'Simpan dengan PIN']] },
   { id: 'draft-web', judul: 'Draft survey sampai jadi laporan', dtk: 188, yt: 'https://youtu.be/sRMmFjCHOW0', bab: [[5, 'Survei dilakukan dua kali'], [14, 'Isi data kapal'], [32, 'Kenali angka draft'], [78, 'Baca tabel hidrostatik'], [103, 'Isi density air dan berat lain'], [113, 'Hasilnya langsung keluar'], [130, 'Simpan survei awal'], [141, 'Ulangi sesudah muat'], [161, 'Berat muatan sudah terhitung']] },
+  { id: 'belajar', semua: true, suara: true, judul: 'Belajar draft survey dari nol', dtk: 1635, yt: '', bab: [[0, 'Bagaimana menimbang kapal?'], [42, 'Kapal adalah timbangan'], [210, 'Membaca angka draft'], [316, 'Miring ke samping'], [379, 'Letak angka bergeser'], [546, 'Lambung melengkung'], [684, 'Kapal bukan kotak'], [852, 'Trim: koreksi 1'], [969, 'Trim: koreksi 2'], [1126, 'Air tidak selalu sama'], [1225, 'Isinya bukan hanya muatan'], [1314, 'Survei kedua dan berat muatan'], [1462, 'Yang sering menjebak di soal'], [1567, 'Semua dalam satu gambar']] },
 ];
 
 const jam = (d) => `${Math.floor(d / 60)}.${String(Math.floor(d % 60)).padStart(2, '0')}`;
@@ -30,7 +31,7 @@ let laju = 1; // tetap dipakai untuk video berikutnya sampai aplikasi ditutup
 /** Versi yang ditampilkan: mengikuti perangkatnya sampai pengguna memilih sendiri. */
 let pilihan = null;
 const versi = () => pilihan ?? (laptop() ? 'laptop' : 'hp');
-const kartu = () => VIDEO.filter((v) => v.id.endsWith('-web') === (versi() === 'laptop')).map((v) => `<button type="button" data-video="${v.id}"><span class="pd-video-sampul"><img src="img/video-${v.id}.jpg" alt="" width="640" height="360" loading="lazy" decoding="async"><i>${PUTAR}</i><small data-tetap>${jam(v.dtk)}</small></span><b>${v.judul}</b></button>`).join('');
+const kartu = () => VIDEO.filter((v) => v.semua || v.id.endsWith('-web') === (versi() === 'laptop')).map((v) => `<button type="button" data-video="${v.id}"><span class="pd-video-sampul"><img src="img/video-${v.id}.jpg" alt="" width="640" height="360" loading="lazy" decoding="async"><i>${PUTAR}</i><small data-tetap>${jam(v.dtk)}</small></span><b>${v.judul}</b></button>`).join('');
 
 export const htmlVideo = () => `<section class="pd-video" aria-labelledby="pdVideoJudul"><div class="pd-video-kop"><h3 id="pdVideoJudul">Video tutorial</h3>
     <div class="seg" role="group" aria-label="Versi video">${[['hp', 'HP'], ['laptop', 'Laptop']].map(([v, l]) => `<button type="button" data-versi="${v}" aria-pressed="${versi() === v}"${versi() === v ? ' class="active"' : ''}>${l}</button>`).join('')}</div></div>
@@ -59,7 +60,7 @@ export function bukaVideo(id) {
     body: `<div class="pd-layar"><video class="pd-putar" controls${sendiri ? ' controlslist="nofullscreen"' : ''} playsinline preload="metadata" poster="img/video-${v.id}.jpg" src="video/${v.id}.mp4" width="1280" height="720"></video>${sendiri ? `<button type="button" class="pd-penuh" aria-label="Layar penuh" title="Layar penuh">${PERBESAR}</button><button type="button" class="pd-laju" aria-label="Kecepatan video" title="Kecepatan video"><span data-tetap>1×</span></button>` : ''}</div>
       <div class="pd-kecepatan"><span class="small muted" id="pdLaju">Kecepatan</span><div class="seg" role="group" aria-labelledby="pdLaju">${LAJU.map((x) => `<button type="button" data-laju="${x}" data-tetap>${teksLaju(x)}</button>`).join('')}</div></div>
       <div class="alert err" role="alert" hidden>Video belum bisa diputar. Periksa internet, lalu buka lagi.</div>
-      <p class="small muted">${laptop() ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas. Tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik.' : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>
+      <p class="small muted">${v.suara ? (laptop() ? 'Ada narasi suara dan tulisannya. Hentikan sebentar untuk mencoba hitungannya. Tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik.' : 'Ada narasi suara dan tulisannya. Hentikan sebentar untuk mencoba hitungannya. Putar HP ke samping dan buka layar penuh agar lebih jelas.') : laptop() ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas. Tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik.' : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>
       ${v.yt ? `<p><a class="btn secondary block" href="${esc(v.yt)}" target="_blank" rel="noopener noreferrer">Tonton di YouTube</a></p>` : ''}
       <ol class="pd-bab">${v.bab.map(([d, j]) => `<li><button type="button" data-dtk="${d}"><span data-tetap>${jam(d)}</span><b>${j}</b></button></li>`).join('')}</ol>`,
     onMount(el) {

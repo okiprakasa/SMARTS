@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.14.0', tgl: '2026-12-27', poin: [
+    "Panduan: video \"Belajar draft survey dari nol\" hadir lagi, sekarang dengan suara narator asli (27 menit). Isinya menjelaskan untuk apa setiap rumus utama, dari mana asalnya, dan mengapa bentuknya begitu, dibagi 14 bab yang bisa dipilih.",
+  ] },
   { v: '5.13.0', tgl: '2026-12-27', poin: [
     "Contoh Laporan Draft Survey dan Laporan Hasil Survei kini punya QR yang bisa dicoba dipindai. Halaman yang terbuka menampilkan isi laporannya, dengan pemberitahuan bahwa semua datanya fiktif.",
     "Contoh laporan bertambah: empat Laporan Draft Survey dan tiga Laporan Hasil Survei dengan keadaan lapangan yang berbeda, misalnya muat, bongkar di air payau, dan tongkang. Lihat di Panduan › Contoh Laporan Jadi.",

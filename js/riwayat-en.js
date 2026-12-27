@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.14.0': [
+    "Guide: the video \"Learn draft survey from zero\" is back, now with a real human narrator (27 minutes, in Indonesian). It explains what each main formula is for, where it comes from, and why it looks the way it does, in 14 chapters you can pick from.",
+  ],
   '5.13.0': [
     "The sample Draft Survey Reports and Survey Result Reports now have a QR code you can try scanning. The page that opens shows the report contents, with a notice that all the data is fictional.",
     "More sample reports: four Draft Survey Reports and three Survey Result Reports covering different field situations, such as loading, discharging in brackish water, and a barge. See Guide › Finished Sample Reports.",

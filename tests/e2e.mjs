@@ -2066,10 +2066,11 @@ await uji('Permainan Latihan: kedelapannya bisa dimainkan sampai nilai, soal ber
     await pg.locator('.m-main').waitFor();
     // Tiap putaran: ketuk semua pilihan yang masih aktif sampai tombol lanjut muncul, seperti pemakai yang mencoba-coba.
     const masalah = await pg.evaluate(async () => {
-      const q = (x) => document.querySelector(x); const cacat = [];
+      const q = (x) => document.querySelector(x); const cacat = []; let lebar = 0; let kaki = 0;
       scrollTo(0, 0);
       for (let n = 0; n < 12 && !q('.lat-cincin'); n++) {
-        const pil = q('.mn-pil'); const gambar = q('.mn-pita, .mn-draft');
+        const pil = q('.mn-pil'); const gambar = q('.mn-pita, .mn-draft, .mn-lebar');
+        if (q('.mn-lebar')) { lebar++; if (q('.mn-lebar svg').getBoundingClientRect().width < q('.mn-soal').clientWidth * 0.95) cacat.push(`soal ${n + 1}: gambar draft tidak selebar kartu`); if (/′/.test(pil.textContent)) kaki++; }
         if (pil && gambar && pil.getBoundingClientRect().bottom > q('#tabbar').getBoundingClientRect().top) cacat.push(`soal ${n + 1}: pilihan sampai ${Math.round(pil.getBoundingClientRect().bottom)} px`);
         if (document.documentElement.scrollWidth > innerWidth) cacat.push(`soal ${n + 1}: meluber ke samping`);
         const buku = q('.mn-buku'); // tabel kapal: ajakan menggeser hanya bila ada kolom di luar layar, dan salah kolom dijelaskan
@@ -2084,6 +2085,7 @@ await uji('Permainan Latihan: kedelapannya bisa dimainkan sampai nilai, soal ber
         q('[data-lanjut]')?.click(); scrollTo(0, 0);
       }
       if (!q('.lat-cincin')) cacat.push('nilai tidak muncul');
+      if (lebar && (lebar !== 5 || kaki !== 1)) cacat.push(`gambar lebar di ${lebar} soal, ${kaki} di antaranya kaki`);
       return cacat;
     });
     pastikan(!masalah.length, `permainan ke-${i + 1}: ${masalah.join('; ')}`);

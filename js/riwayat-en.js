@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.9.1': [
+    "Read the Draft practice: the draft mark picture now fills the card, for both metre and feet marks, so the figures and the waterline are easier to read on a phone.",
+  ],
   '5.9.0': [
     "Guide: a new video, \"Learn draft survey from zero\" (23 minutes, with Indonesian narration). It explains what each main formula is for, where it comes from, and why it looks the way it does, with one sample ship worked through from start to cargo weight.",
     "The video appears under both Phone and Laptop, and you can tap its chapters to jump to the part you need.",

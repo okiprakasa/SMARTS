@@ -1703,7 +1703,6 @@ main:has(.pd-ajak) .ajak-lengkap { display: none; }
 
 /* Contoh laporan (data fiktif) */
 
-.empty:has(+ .contoh-blok) { padding: 16px 20px 24px; }
 
 /* v3.17.0 — Setelan: baris yang bisa diketuk, dan Hapus akun terpisah jauh di bawah tombol Keluar */
 

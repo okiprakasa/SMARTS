@@ -255,7 +255,6 @@ export const DEFAULT_SETTINGS = {
   panduanDilihat: false,
   kalkRingkas: true, // Kalkulator tanpa teks petunjuk (per perangkat); pengguna sebelum v3.16 tetap false, lihat boot()
   kalkPolos: false, // Kalkulator tanpa petunjuk dan tanpa gambar, untuk yang memakainya tiap hari (per perangkat)
-  contohTutup: false, // contoh laporan di daftar kosong disembunyikan (per perangkat)
   pemandu: true,
   tampilJumlah: false, // angka total di tab Laporan
   salinKode: true, // ketuk kode cek di kartu Laporan langsung tersalin

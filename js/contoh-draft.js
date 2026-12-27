@@ -37,6 +37,12 @@ export const LAPORAN_CONTOH = [
     awal: baca('2026-04-20T13:00', ['6,86', '6,90', '7,18', '7,22', '7,50', '7,54'], ['37400', '56,5', '-2,4', '12,6', '1,024'], ['1250', '280', '1310', '0']),
     akhir: baca('2026-04-22T05:45', ['10,78', '10,82', '10,88', '10,92', '10,98', '11,02'], ['58700', '59,3', '1,7', '16,3', '1,024'], ['260', '265', '1275', '0']),
   }),
+  laporan('lain', 'Kapal agak miring, ada air got yang ikut dikurangkan', {
+    namaKapal: 'MV Contoh Nusantara', barang: 'Pupuk urea', perusahaan: 'PT Contoh Pupuk', lokasi: 'Dermaga Contoh Barat', arah: 'bongkar', tz: 'WITA', catatan: 'Kapal miring ke kanan. Air got dicatat di Lainnya.',
+    kapal: { lbp: '170', lightship: '8200', rhoTabel: '1,025' },
+    awal: baca('2026-05-11T06:40', ['9,38', '9,46', '9,58', '9,70', '9,80', '9,88'], ['38900', '47,0', '1,2', '11,4', '1,023'], ['410', '265', '1120', '135']),
+    akhir: baca('2026-05-14T14:25', ['3,66', '3,72', '4,54', '4,62', '5,40', '5,46'], ['16150', '43,4', '-3,6', '8,3', '1,023'], ['6300', '215', '870', '120']),
+  }),
 ];
 const satu = (dari, kondisi, skema) => {
   const { arah, awal, akhir, ...d } = LAPORAN_CONTOH.find((x) => x.id === dari);

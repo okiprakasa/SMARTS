@@ -23,7 +23,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.14.1';
+export const APP_VERSION = '5.15.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -1870,13 +1870,11 @@ export function ukurSounding(s) {
 }
 const cariKode = (v) => (v?.kode ? [kodeTampil(v.kode), v.kode] : []);
 
-/** Belum ada data: contoh laporan jadi tampil di bawah keterangannya (js/fitur-contoh.js), sampai disembunyikan atau ada data asli.
- *  Setelah disembunyikan, tinggal tombol pembukanya. */
+/** Belum ada data: tombol ke contoh laporan jadi (js/fitur-contoh.js), sama di semua tab menu Laporan. */
 function sisipContoh(el) {
   if (umum() || S.q.trim()) return;
-  const slot = document.createElement('div');
-  el.append(slot);
-  fitur('contoh').then((m) => { if (slot.isConnected) (S.settings.contohTutup ? m.pasangTombolContoh : m.pasangContoh)(slot, S.dataTab); }).catch((e) => console.warn('contoh', e));
+  $('.empty', el).insertAdjacentHTML('beforeend', `<button type="button" class="btn sm secondary" id="btnContohKosong">${I.pdf} Lihat Contoh Laporan Jadi</button>`);
+  $('#btnContohKosong', el).onclick = () => bukaContohLaporan(S.dataTab);
 }
 // ------------------------------------------------------------------ saringan tanggal (Sounding & Laporan BA)
 export const SARING = [['semua', 'Semua'], ['hari', 'Hari ini'], ['pekan', '7 hari'], ['bulan', 'Bulan ini'], ['rentang', 'Tanggal']];
@@ -3357,7 +3355,7 @@ export async function hapusDataLokal() {
   await db.kvDel('tunda');
   await db.kvDel('tundaNotif');
   hapusSemuaDraf();
-  S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat, kalkRingkas: S.settings.kalkRingkas, kalkPolos: S.settings.kalkPolos, contohTutup: S.settings.contohTutup };
+  S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat, kalkRingkas: S.settings.kalkRingkas, kalkPolos: S.settings.kalkPolos };
   await db.kvSet('settings', S.settings);
   await db.isiLokal('kantor', KANTOR_AWAL);
   await loadAll();

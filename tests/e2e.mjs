@@ -583,18 +583,31 @@ await uji('Setujui ketentuan dan isi profil petugas', async () => {
 
 await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak masuk data', async () => {
   await pg.locator('#tabbar button[data-tab=data]').click();
-  await pg.locator('.item-contoh').nth(3).waitFor();
-  await foto(pg, 'contoh-sounding', true);
-  const simpan = async (nama) => {
+  await pg.locator('#btnContohKosong').click();
+  await lembar(pg).locator('#coHitung[open] .item-contoh').nth(7).waitFor();
+  await foto(pg, 'contoh-sounding');
+  // mengetuk kartu langsung membuka PDF di tab baru; lembar "PDF siap" tetap ada sebagai cadangan
+  const simpan = async (jenis, i, nama) => {
+    const [tab] = await Promise.all([pg.context().waitForEvent('page'), lembar(pg).locator(`[data-contoh=${jenis}]`).nth(i).click()]);
+    await tab.close();
     const b = await unduhPdf(pg);
     pastikan(b.toString('latin1').includes('CONTOH - DATA FIKTIF'), `${nama}: tanda CONTOH tidak ada`);
     if (process.env.SIMPAN_LAYAR) await writeFile(`${process.env.SIMPAN_LAYAR}/${nama}.pdf`, b);
   };
-  for (let i = 0; i < 4; i++) { await pg.locator('.item-contoh [data-contoh]').nth(i).click(); await simpan(`hitung-${i + 1}`); }
+  // satu contoh untuk tiap jenis isian: tangki darat dan kapal, interpolasi dan fraksi, ullage, air bebas, minyak bumi di udara dan di ruang hampa
+  const jenis = await pg.evaluate(async () => (await import('/js/fitur-contoh.js')).dataContoh().sounding.map((s) => [s.input.objek === 'kapal' ? 'kapal' : 'darat', s.input.metode, 'ullageAcuan' in s.input && 'ullage', 'airBebas' in s.input && 'air', 'bsw' in s.input && 'bsw', 'vcf' in s.input && (s.input.udara ? 'udara' : 'hampa')].filter(Boolean)));
+  for (const x of ['darat', 'kapal', 'interpolasi', 'fraksi', 'ullage', 'air', 'bsw', 'udara', 'hampa']) pastikan(jenis.some((j) => j.includes(x)), `contoh Laporan Hitung belum ada untuk: ${x}`);
+  for (let i = 0; i < jenis.length; i++) await simpan('sounding', i, `hitung-${i + 1}`);
+  await lembar(pg).locator('#coDraft summary').click();
+  pastikan(!(await lembar(pg).locator('#coHitung[open]').count()), 'jenis laporan yang lama tidak ikut tertutup');
+  await simpan('draft', 4, 'draft-5');
+  await lembar(pg).locator('[data-close]').first().click();
   await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
-  await pg.locator('.item-contoh [data-contoh=laporan]').nth(1).waitFor();
-  await foto(pg, 'contoh-ba', true);
-  for (let i = 0; i < 2; i++) { await pg.locator('.item-contoh [data-contoh]').nth(i).click(); await simpan(`ba-${i + 1}`); }
+  await pg.locator('#btnContohKosong').click();
+  await lembar(pg).locator('#coBa[open] [data-contoh=laporan]').nth(2).waitFor();
+  await foto(pg, 'contoh-ba');
+  for (let i = 0; i < 3; i++) await simpan('laporan', i, `ba-${i + 1}`);
+  await lembar(pg).locator('[data-close]').first().click();
   const n = await pg.evaluate(async () => { const { db } = await import('/js/db.js'); return (await db.all('sounding')).length + (await db.all('laporan')).length; });
   pastikan(n === 0, 'contoh ikut tersimpan ke database');
   const salah = await pg.evaluate(async () => {
@@ -605,15 +618,10 @@ await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak
   });
   pastikan(!salah.length, salah.join('; '));
   await pg.locator('#segSub [data-t=sounding]').click();
-  await pg.locator('[data-tutup-contoh]').click();
-  pastikan(await pg.locator('.item-contoh').count() === 0, 'contoh tidak bisa disembunyikan');
-  await foto(pg, 'contoh-tombol');
-  await pg.locator('.contoh-buka button').click();
-  await lembar(pg).locator('.item-contoh').nth(5).waitFor();
-  await lembar(pg).locator('[data-close]').first().click();
   await pg.locator('#tabbar button[data-tab=panduan]').click();
   await pg.locator('#btnContohLaporan').click();
-  await lembar(pg).locator('.item-contoh').nth(5).waitFor();
+  await lembar(pg).locator('#coSurvei summary').waitFor();
+  pastikan(!(await lembar(pg).locator('.contoh-bagian[open]').count()), 'dari Panduan, keempat jenis harusnya masih tertutup');
   await lembar(pg).locator('[data-close]').first().click();
   await pg.locator('#tabbar button[data-tab=hitung]').click();
 });
@@ -2211,7 +2219,7 @@ await uji('Contoh draft survey: angkanya wajar, dan QR-nya membuka isi laporan d
       return { id: d.id, nama: d.namaKapal, satu: !!d.tunggal, url: C.qrContoh(d.id).url, ok: d.tunggal ? D.sahSurvei(d, r) : D.sah(d, r), catatan: d.tunggal ? r.warn.length : r.warn.length + r.awal.warn.length + r.akhir.warn.length };
     });
   });
-  pastikan(semua.length === 7 && semua.every((x) => x.ok && !x.catatan), JSON.stringify(semua));
+  pastikan(semua.length === 8 && semua.every((x) => x.ok && !x.catatan), JSON.stringify(semua));
   for (const x of semua) {
     await p2.goto(x.url);
     await p2.locator('.verif-warn', { hasText: 'semua data ini fiktif' }).waitFor();

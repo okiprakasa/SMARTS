@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.15.0', tgl: '2026-12-27', poin: [
+    "Panduan › Contoh Laporan Jadi dirapikan: pilih dulu jenis laporannya, lalu ketuk contohnya. PDF-nya langsung dibuka, dan judul tiap contoh menyebut barang serta keadaannya.",
+    "Contoh laporan bertambah: minyak solar dan minyak mentah dengan air bebas, methanol dan muatan kapal yang diukur dari atas (ullage), Laporan BA minyak solar, serta draft survey kapal yang agak miring.",
+    "Di menu Laporan yang masih kosong, contoh laporan kini dibuka lewat satu tombol yang sama di semua tab.",
+  ] },
   { v: '5.14.1', tgl: '2026-12-27', poin: [
     "Video \"Belajar draft survey dari nol\" di menu Panduan kini punya tombol \"Tonton di YouTube\", lengkap dengan teks ucapannya di layar.",
   ] },

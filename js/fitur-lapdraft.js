@@ -36,7 +36,7 @@ function kartuLaporan(d) {
     : umum() ? '' : `<button class="btn sm secondary" data-a="editD" data-id="${id}">${I.edit} Periksa Laporan</button>`}
       ${ikonKecil('delD', id, 'Hapus', I.trash, 'danger')}</div></div>`;
 }
-const kosong = (jenis) => `<div class="empty">${I.kapal}<p${jenis === 'survei' ? ke('Kalkulator Draft Survey') : ''}>${jenis === 'survei' ? 'Belum ada hasil survei.<br>Hitung dan simpan dari menu <b>Draft Survey</b>.' : 'Belum ada laporan draft survey.<br>Laporan dibuat dari dua survei kapal yang sama: awal dan akhir.'}</p><button type="button" class="btn sm secondary" data-a="${jenis === 'survei' ? 'contohV' : 'contohD'}">${I.pdf} Lihat Contoh Laporan</button></div>`;
+const kosong = (jenis) => `<div class="empty">${I.kapal}<p${jenis === 'survei' ? ke('Kalkulator Draft Survey') : ''}>${jenis === 'survei' ? 'Belum ada hasil survei.<br>Hitung dan simpan dari menu <b>Draft Survey</b>.' : 'Belum ada laporan draft survey.<br>Laporan dibuat dari dua survei kapal yang sama: awal dan akhir.'}</p><button type="button" class="btn sm secondary" data-a="${jenis === 'survei' ? 'contohV' : 'contohD'}">${I.pdf} Lihat Contoh Laporan Jadi</button></div>`;
 
 /** Isi #list di menu Laporan. jenis: 'survei' atau 'draft' (laporannya). */
 export function daftar(el, jenis, batas, tersaring) {

@@ -350,10 +350,10 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
   };
   return `<div class="pd-topik">
   ${htmlVideo()}
+  ${contoh}
   ${GRUP.map(([judul, ket, ik, warna, isi]) => `<details class="pd-grup"><summary><i class="ik ${warna}">${ik}</i><span><b>${judul}</b><small>${ket}</small></span></summary>
     <div class="pd-grup-isi">${isi.map((k) => bagian[k]).join('')}</div></details>`).join('')}
-
-  ${contoh}</div>
+</div>
 
   ${htmlAsisten()}
   `;

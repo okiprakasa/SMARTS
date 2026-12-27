@@ -183,7 +183,8 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Tampilan laptop: Setelan | css/laptop.css; pilihan bagian di atas kolom kiri, kotak cari di atas kolom kanan. Dua kolom kartunya diseimbangkan browser, jadi urutan kartu di fitur-setelan.js menentukan pembagiannya |
 | Gambar tangki 3D dan contoh membaca tabel kalibrasi (Sounding) | viz.js `svgTangki` (darat dan kapal; mode tinggi cairan atau ullage lewat `d.ullage`), `htmlTabelKalibrasi`, `panelTabel`, `pasangPutar` (dipakai juga gambar kapal); dipasang di app.js `updateCalc`; gaya `.vz-`, `.il-`, `.k3` di app.css |
 | Tanda kuning di hasil pencarian | sorot.js: beri kotak carinya `data-sorot="pemilih hasilnya"` (`data-cara` untuk cara mencocokkan khusus); isian yang cocok tetapi tidak tampil di kartu: app.js `barisCocok` |
-| Video tutorial di Panduan | video.js (`VIDEO`: judul, durasi, bab, tautan YouTube di `yt`; `bukaVideo`; kecepatan `LAJU`; layar penuh sendiri di Android `aturPenuh`, `.pd-layar.penuh`, karena layar penuh Chrome selalu menampilkan pesannya sendiri); versi HP/Laptop mengikuti perangkat, id versi laptop berakhiran `-web`, `semua`: tampil di keduanya, `luar`: hanya tautan YouTube; berkas di `video/` (H.264, HP 1080p, laptop 1440p), sampul di `img/video-*.jpg` (hanya sampulnya yang masuk `ASSETS` sw.js); gaya `.pd-video`, `.pd-putar`, `.pd-bab` di panduan.css |
+| Video tutorial di Panduan | video.js (`VIDEO`: judul, durasi, bab, tautan `yt`, ukuran `mb`); kartunya membuka YouTube, versi HP/Laptop mengikuti perangkat (id laptop berakhiran `-web`, `semua`: di keduanya); berkas di `video/` (H.264, HP 1080p, laptop 1440p), sampul di `img/video-*.jpg`; gaya `.pd-video`, `.pd-simpan` di panduan.css |
+| Simpan video untuk offline dan pemutarnya | video-simpan.js (Cache Storage `smarts-video`, tidak ikut terhapus saat versi baru); pemutar video.js `bukaVideo` (kecepatan `LAJU`; layar penuh sendiri di Android `aturPenuh`, `.pd-layar.penuh`, karena layar penuh Chrome selalu menampilkan pesannya sendiri); gaya `.pd-putar`, `.pd-bab` di panduan.css |
 | Kotak cari di Panduan | fitur-panduan.js `htmlCari`, `pasangCari`; istilahnya dari istilah.js `cariKataIstilah` |
 | Kotak cari di Setelan | fitur-setelan.js `TUJUAN` (tambah baris bila ada menu baru), `pasangCari` |
 | Survei satu pertanyaan | app.js `perluSurvei`; fitur-info.js `tawarkanSurvei` |
@@ -295,6 +296,7 @@ js/panduan.js         halaman panduan/tutorial
 js/simulasi-panduan.js peragaan bergerak dan simulasi geser di Panduan
 js/buku-kapal.js      contoh tabel hidrostatik berbagai gaya buku kapal
 js/video.js           video tutorial di Panduan (berkasnya di video/)
+js/video-simpan.js    menyimpan video di perangkat untuk ditonton tanpa internet
 js/singkatan.js       kepanjangan singkatan
 js/angka-draft.js     gambar angka draft di Latihan
 js/alur-tabel.js      penjelasan bergerak di tabel hidrostatik Latihan

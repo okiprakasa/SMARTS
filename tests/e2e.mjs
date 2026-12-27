@@ -1278,7 +1278,9 @@ await uji('Video di Android: layar penuh sendiri tanpa pesan Chrome, keluar lewa
     await p.goto(`${DASAR}/index.html`);
     await p.waitForFunction(() => window.__app && !document.querySelector('#splash'), null, { timeout: 30000 }); // layar pertama selesai dulu, agar tidak menimpa Panduan
     await p.evaluate(() => __app.go('panduan'));
+    await p.locator('[data-simpan=sounding]').click();
     await p.locator('[data-video=sounding]').click();
+    await p.locator('#sheet-root video').waitFor();
     const penuh = () => p.evaluate(() => { const w = document.querySelector('#sheet-root .pd-layar'); const v = w.querySelector('video').getBoundingClientRect(); const x = w.querySelector('.pd-penuh').getBoundingClientRect(); return { ya: w.matches('.penuh:popover-open'), bawaan: !!document.fullscreenElement, pas: Math.abs(v.width - innerWidth) < 2 && Math.abs(v.height - innerHeight) < 2, x: x.top >= 0 && x.right <= innerWidth && x.bottom <= innerHeight }; });
     await p.evaluate(() => document.querySelector('#sheet-root video').pause()); // dijeda: tombol bawaannya terlihat di potret
     await foto(p, 'video-android');
@@ -1310,21 +1312,44 @@ await uji('Video di Android: layar penuh sendiri tanpa pesan Chrome, keluar lewa
   } finally { await hp.close(); }
 });
 
-await uji('Video tutorial di Panduan: tiga video per versi HP dan laptop ditambah tautan YouTube video belajar, bab melompat ke waktunya, berhenti saat ditutup', async () => {
+await uji('Video tutorial di Panduan: kartu membuka YouTube, disimpan untuk offline, bab melompat ke waktunya, berhenti saat ditutup', async () => {
   await pg.locator('#tabbar button[data-tab=panduan]').click();
-  await pg.locator('.pd-video [data-video]').first().waitFor();
-  const tampil = () => pg.locator('.pd-video [data-video]').evaluateAll((l) => l.map((b) => b.dataset.video).join());
-  pastikan(await tampil() === (await pg.evaluate(() => document.documentElement.classList.contains('min-1024')) ? 'umum-web,sounding-web,draft-web' : 'umum,sounding,draft'), 'versi video tidak mengikuti perangkat');
-  const daftar = await pg.evaluate(() => import('/js/video.js').then((m) => m.VIDEO.filter((v) => !v.luar).map(({ id, dtk, bab }) => ({ id, dtk, bab }))));
-  pastikan(daftar.length === 6, 'jumlah video bukan enam');
-  const luar = pg.locator('.pd-video a[data-luar=belajar]');
-  pastikan(await luar.getAttribute('href') === 'https://youtu.be/78W0jluwAZ0' && await luar.getAttribute('target') === '_blank', 'kartu video belajar tidak membuka YouTube');
-  pastikan(await luar.locator('img').evaluate((i) => { i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }), 'sampul video belajar tidak tampil');
+  await pg.locator('.pd-video [data-yt]').first().waitFor();
+  const tampil = () => pg.locator('.pd-video [data-yt]').evaluateAll((l) => l.map((b) => b.dataset.yt).join());
+  pastikan(await tampil() === (await pg.evaluate(() => document.documentElement.classList.contains('min-1024')) ? 'umum-web,sounding-web,draft-web,belajar' : 'umum,sounding,draft,belajar'), 'versi video tidak mengikuti perangkat');
+  const semua = await pg.evaluate(() => import('/js/video.js').then((m) => m.VIDEO.map(({ id, dtk, bab, yt, mb }) => ({ id, dtk, bab, yt, mb }))));
+  pastikan(semua.length === 7 && semua.every((v) => /^https:\/\/youtu\.be\/[\w-]{11}$/.test(v.yt)), 'ada video tanpa tautan YouTube');
+  const belajar = pg.locator('.pd-video [data-yt=belajar]');
+  pastikan(await belajar.getAttribute('target') === '_blank' && await belajar.locator('img').evaluate((i) => { i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }), 'kartu video belajar tidak lengkap');
+  pastikan(await pg.locator('[data-simpan=belajar]').count() === 0, 'video belajar tidak punya berkas, tetapi bisa disimpan');
+  const daftar = semua.filter((v) => v.mb);
+  pastikan(daftar.length === 6, 'jumlah video yang bisa disimpan bukan enam');
+  // unduhan yang dibatalkan atau terpotong tidak meninggalkan simpanan
+  const isiWadah = () => pg.evaluate(async () => (await (await caches.open('smarts-video')).keys()).length);
+  await pg.locator('.pd-video [data-versi=hp]').click();
+  let lanjut; const tahan = new Promise((ok) => { lanjut = ok; });
+  await pg.route('**/video/umum.mp4', async (rt) => { await tahan; await rt.abort().catch(() => {}); });
+  await pg.locator('[data-simpan=umum]').click();
+  await pg.locator('[data-batal=umum]').click();
+  await pg.locator('[data-simpan=umum]').waitFor();
+  lanjut();
+  await pg.unroute('**/video/umum.mp4');
+  await pg.route('**/video/umum.mp4', (rt) => rt.abort());
+  await pg.locator('[data-simpan=umum]').click();
+  await pg.locator('.toast', { hasText: 'Video belum tersimpan' }).waitFor();
+  await pg.unroute('**/video/umum.mp4');
+  pastikan(await isiWadah() === 0, 'unduhan yang gagal tetap tersimpan');
   for (const v of daftar) {
     await pg.locator(`.pd-video [data-versi=${v.id.endsWith('-web') ? 'laptop' : 'hp'}]`).click();
-    pastikan(await pg.evaluate((id) => { const i = document.querySelector(`[data-video=${id}] img`); i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }, v.id), `sampul ${v.id} tidak tampil`);
+    pastikan(await pg.evaluate((id) => { const i = document.querySelector(`[data-yt=${id}] img`); i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }, v.id), `sampul ${v.id} tidak tampil`);
+    pastikan(await pg.locator(`[data-yt=${v.id}]`).getAttribute('href') === v.yt, `kartu ${v.id} tidak membuka YouTube`);
+    await pg.locator(`[data-simpan=${v.id}]`).click();
+    await pg.locator(`[data-video=${v.id}]`).waitFor();
+    pastikan(Math.abs(await pg.evaluate(async (id) => (await (await (await caches.open('smarts-video')).match(`/video/${id}.mp4`)).blob()).size, v.id) / 1e6 - v.mb) <= 0.6, `ukuran ${v.id} di layar tidak sama dengan berkasnya`);
+    await pg.context().setOffline(true); // simpanannya harus bisa diputar tanpa internet
     await pg.locator(`[data-video=${v.id}]`).click();
-    const durasi = await lembar(pg).locator('video').evaluate((el) => new Promise((ok) => { if (el.readyState) ok(el.duration); else { el.onloadedmetadata = () => ok(el.duration); el.onerror = () => ok(0); } }));
+    await lembar(pg).locator('video').waitFor();
+    const durasi = await lembar(pg).locator('video').evaluate((el) => new Promise((ok) => { if (el.error) ok(0); else if (el.readyState) ok(el.duration); else { el.onloadedmetadata = () => ok(el.duration); el.onerror = () => ok(0); } }));
     pastikan(Math.abs(durasi - v.dtk) < 1.5, `durasi video ${v.id} ${durasi}, tercatat ${v.dtk}`);
     pastikan(v.bab.length > 4 && v.bab.every(([d], i) => d < v.dtk && (!i || d > v.bab[i - 1][0])), `bab video ${v.id} tidak berurutan`);
     await lembar(pg).locator('[data-dtk]').nth(2).click();
@@ -1344,7 +1369,27 @@ await uji('Video tutorial di Panduan: tiga video per versi HP dan laptop ditamba
     const el = await lembar(pg).locator('video').elementHandle();
     await lembar(pg).locator('[data-close]').first().click();
     pastikan(await el.evaluate((x) => x.paused), 'video tetap berjalan setelah lembar ditutup');
+    await pg.context().setOffline(false);
   }
+  // tanpa internet, kartu YouTube memberi tahu dan tidak membuka halaman galat
+  await pg.context().setOffline(true);
+  const banyak = pg.context().pages().length;
+  await belajar.click();
+  await pg.locator('.toast', { hasText: 'hanya ada di YouTube' }).waitFor();
+  pastikan(pg.context().pages().length === banyak, 'kartu YouTube tetap terbuka tanpa internet');
+  await pg.context().setOffline(false);
+  // simpanan bertahan sesudah Panduan dibuka ulang, bisa dihapus, dan yang dihapus sistem HP diberitahukan
+  await pg.evaluate(() => { window.__app.go('setelan'); window.__app.go('panduan'); });
+  await pg.locator('.pd-video [data-versi=hp]').click();
+  await foto(pg, 'video-tersimpan');
+  await pg.locator('[data-video=umum]').click();
+  await lembar(pg).locator('[data-hapus-video]').click();
+  await pg.locator('[data-simpan=umum]').waitFor();
+  pastikan(await isiWadah() === 5, 'simpanan tidak terhapus');
+  await pg.evaluate(() => caches.delete('smarts-video'));
+  await pg.locator('[data-video=draft]').click();
+  await pg.locator('.toast', { hasText: 'sudah tidak ada di perangkat' }).waitFor();
+  await pg.locator('[data-simpan=draft]').waitFor();
   await pg.locator('#tabbar button[data-tab=setelan]').click();
 });
 

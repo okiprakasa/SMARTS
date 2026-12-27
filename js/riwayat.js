@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.16.0', tgl: '2026-12-27', poin: [
+    "Video tutorial di menu Panduan kini terbuka di YouTube.",
+    "Ketuk Simpan pada video tutorial untuk menontonnya di aplikasi tanpa internet. Simpanannya bisa dihapus kapan saja.",
+  ] },
   { v: '5.15.2', tgl: '2026-12-27', poin: [
     "Tombol cetak yang terketuk dua kali tidak lagi menerbitkan dua kode cek atau membuka dua lembar PDF. Berlaku untuk Laporan Hitung, Laporan BA, Laporan Draft Survey, dan Laporan Hasil Survei.",
   ] },

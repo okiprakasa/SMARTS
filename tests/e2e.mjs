@@ -545,8 +545,9 @@ await uji('Setujui ketentuan dan isi profil petugas', async () => {
   pastikan(await pg.evaluate(() => window.__app.S.calc.tz) === 'WIB', 'zona waktu sounding pertama tidak mengikuti kantor (Aceh, WIB)');
   pastikan(!(await pg.locator('#detailWrap').isVisible()) && !(await pg.locator('#bulatWrap').isVisible()), 'rincian terbuka di tampilan ringkas');
   await foto(pg, 'ringkas');
-  await pg.locator('#btnHelp').click();
-  await foto(pg, 'bantuan');
+  await pg.locator('#btnTampil').click();
+  await foto(pg, 'tampilan');
+  pastikan(await lembar(pg).locator('[data-tampil][aria-pressed=true]').getAttribute('data-tampil') === 'ringkas', 'pilihan Ringkas tidak ditandai di lembar Tampilan');
   await lembar(pg).locator('[data-tampil=lengkap]').click();
   await pg.waitForFunction(() => !document.querySelector('main.ringkas'));
   await pg.locator('#btnPanduanTutup').click();
@@ -679,7 +680,7 @@ await uji('Tampilan polos: gambar dan petunjuk hilang, isian, hasil, dan peringa
     return { isian: [...document.querySelectorAll('main .kalk :is(input, select, textarea, .seg button)')].filter((e) => ya(e) && !e.closest('.petunjuk, .hint, .k3, [data-sim-air]')).map((e) => e.id || e.name || e.textContent.trim()).join('|'),
       awas: [...document.querySelectorAll('main .kalk .alert.warn, main .kalk .alert.danger')].filter((e) => ya(e) && !e.closest('.petunjuk, details[data-bantu]')).length,
       gambar: [...document.querySelectorAll('main .kalk :is(.k3 svg, .viz)')].filter(ya).length, petunjuk: [...document.querySelectorAll('main .kalk :is(.petunjuk, .hint)')].filter(ya).length, tinggi: document.querySelector('main').offsetHeight }; });
-  const pilih = async (t) => { await pg.locator('.kalk-alat .alat-kecil button', { hasText: 'Bantuan' }).click(); await lembar(pg).locator(`[data-tampil=${t}]`).click(); await pg.waitForFunction((x) => document.querySelector('main').classList.contains('polos') === (x === 'polos') && !document.querySelector('#sheet-root .sheet-backdrop:not(.tertutup)'), t); await pg.waitForTimeout(300); };
+  const pilih = async (t) => { await pg.locator('.kalk-alat .alat-kecil button', { hasText: 'Tampilan' }).click(); await lembar(pg).locator(`[data-tampil=${t}]`).click(); await pg.waitForFunction((x) => document.querySelector('main').classList.contains('polos') === (x === 'polos') && !document.querySelector('#sheet-root .sheet-backdrop:not(.tertutup)'), t); await pg.waitForTimeout(300); };
   for (const menu of ['hitung', 'draft']) {
     await pg.locator(`#tabbar button[data-tab=${menu}]`).click();
     await pg.locator(menu === 'hitung' ? '#f-t\\.0' : '#ds-kapal-lbp').waitFor();
@@ -713,7 +714,11 @@ await uji('Tampilan polos: gambar dan petunjuk hilang, isian, hasil, dan peringa
       await pg.waitForFunction(() => document.querySelector('#segTampilan .active')?.dataset.v === 'polos');
       await pg.locator('#tabbar button[data-tab=hitung]').click();
     }
-    await pg.locator('main.polos [data-gambar]').click();
+    await pg.locator('.kalk-alat .alat-kecil button', { hasText: 'Bantuan' }).click(); // Bantuan tidak lagi memuat pilihan tampilan
+    await lembar(pg).locator('.pilih-bantuan').waitFor();
+    pastikan(await lembar(pg).locator('[data-tampil]').count() === 0, `${menu}: pilihan tampilan masih di lembar Bantuan`);
+    await lembar(pg).locator('[data-close]').first().click();
+    await pilih('lengkap');
     await pg.waitForFunction(() => !document.querySelector('main.polos') && !document.querySelector('main.ringkas'));
   }
   await pg.locator('#tabbar button[data-tab=hitung]').click();
@@ -1985,7 +1990,7 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
       }
     }
   }
-  for (const b of ['#dsPeriksa', '#dsBantu']) { await pg.locator(b).click(); await lembar(pg).locator('[data-close]').first().waitFor(); await foto(pg, `draft-${b.slice(3)}`); await lembar(pg).locator('[data-close]').first().click(); }
+  for (const b of ['#dsPeriksa', '#dsTampil', '#dsBantu']) { await pg.locator(b).click(); await lembar(pg).locator('[data-close]').first().waitFor(); await foto(pg, `draft-${b.slice(3)}`); await lembar(pg).locator('[data-close]').first().click(); }
   // contoh angka di kotak isian: angkanya saja, di semua kalkulator dan formulir kapal
   const cth = () => pg.evaluate(() => [...document.querySelectorAll('[placeholder]')].map((x) => x.placeholder).filter((x) => /^(Cth|mis\.|E\.g\.)\W*-?[\d.,]+$/.test(x)));
   pastikan(!(await cth()).length, `contoh angka tidak seragam: ${await cth()}`);

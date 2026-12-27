@@ -220,7 +220,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     </ol>`),
 
   pakai: sec('pakai', 'Cara memakai aplikasi', `
-    <p><b>Baru pertama kali?</b> Kalkulator <b>Sounding</b> dan <b>Draft Survey</b> tampil ringkas; ketuk <b>Bantuan</b> untuk memunculkan petunjuknya. Ketuk <b>Contoh</b> untuk berlatih. Semua kolom terisi dan hasilnya langsung tampil; data latihan tidak disimpan.
+    <p><b>Baru pertama kali?</b> Kalkulator <b>Sounding</b> dan <b>Draft Survey</b> tampil ringkas; ketuk <b>Tampilan</b> untuk memunculkan petunjuknya. Ketuk <b>Contoh</b> untuk berlatih. Semua kolom terisi dan hasilnya langsung tampil; data latihan tidak disimpan.
       Ketuk <b>Periksa</b> sebelum naik ke tangki atau membaca draft kapal.</p>
     <h4 class="pd-sub">Persiapan, cukup sekali</h4>
     <ol class="pd-steps">

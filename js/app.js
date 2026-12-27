@@ -23,7 +23,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.9.1';
+export const APP_VERSION = '5.10.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -85,6 +85,7 @@ export function bukaEkspor(...a) { return fitur('ekspor').then((m) => m.bukaEksp
 export const bukaSimpanSounding = bukaDari('simpan', 'bukaSimpanSounding');
 export const bukaPeriksa = bukaDari('periksa', 'bukaPeriksa');
 export const bukaButuhBantuan = bukaDari('periksa', 'bukaButuhBantuan');
+export const bukaTampilan = bukaDari('periksa', 'bukaTampilan');
 export const bukaRincianTunda = bukaDari('periksa', 'bukaRincianTunda');
 const bukaAjakanPindah = bukaDari('periksa', 'bukaAjakanPindah');
 export const bukaPetunjukPasang = bukaDari('periksa', 'bukaPetunjukPasang');
@@ -810,7 +811,6 @@ export const htmlAlat = (tombol) => `<div class="kalk-alat"><div class="atur-rin
       <p class="petunjuk">Di semua kotak angka, <b>koma</b> untuk desimal dan <b>titik</b> untuk ribuan. Contoh: <b>12.345,67</b></p>
       <p class="saat-ringkas ajak-lengkap"><span>Bingung mengisinya?</span> <button type="button" data-petunjuk>Tampilkan petunjuk</button></p>
       <p class="petunjuk tutup-lengkap"><button type="button" data-sembunyi>Sembunyikan petunjuk</button></p>
-      <p class="saat-polos"><span>Tampilan polos: hanya isian.</span> <button type="button" data-gambar>Tampilkan gambar</button></p>
     </div></div>`;
 export const KUNCI_DRAF_SURVEI = 'drafSurvei';
 export function newCalc(keep = {}) {
@@ -918,7 +918,7 @@ export function renderHitung() {
     <div id="installSlot"></div><div id="ingatSlot"></div>
     ${!S.settings.panduanDilihat && !editing && !c.contoh ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted petunjuk">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span><span class="small muted saat-ringkas">Halaman ini dibuat ringkas. Tampilkan petunjuk bila ingin penjelasan di setiap kolom, atau coba dulu dengan data contoh.</span>
       <div class="pd-ajak-btn"><button type="button" class="saat-ringkas" data-petunjuk>Tampilkan Petunjuk</button><button type="button" id="btnPanduanAjak">Buka Panduan</button></div></div><button type="button" class="pd-ajak-tutup" id="btnPanduanTutup" aria-label="Nanti saja" title="Nanti saja">${I.x}</button></div>` : ''}
-    ${htmlAlat([!(c.contoh || editing) && ['btnContoh', I.flask, 'Contoh', 'Coba Data Contoh'], ['btnPeriksa', I.check, 'Periksa', 'Daftar Periksa'], ['btnLipat', I.lipat, 'Lipat'], ['btnHelp', I.help, 'Bantuan'], ['btnReset', I.reset, 'Kosongkan', 'Kosongkan form']])}
+    ${htmlAlat([!(c.contoh || editing) && ['btnContoh', I.flask, 'Contoh', 'Coba Data Contoh'], ['btnPeriksa', I.check, 'Periksa', 'Daftar Periksa'], ['btnLipat', I.lipat, 'Lipat'], ['btnTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator'], ['btnHelp', I.help, 'Bantuan'], ['btnReset', I.reset, 'Kosongkan', 'Kosongkan form']])}
     <div class="kalk"><div class="kalk-isi">
 
     <div class="card k-sounding langkah" data-l="1">
@@ -1185,13 +1185,13 @@ export function renderHitung() {
   };
   $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturTampilan('lengkap'); });
   $$('[data-sembunyi]', main()).forEach((b) => { b.onclick = () => aturTampilan('ringkas'); });
-  $$('[data-gambar]', main()).forEach((b) => { b.onclick = tampilkanGambar; });
   $('#btnReset').onclick = async () => {
     if (S.calc.contoh) { selesaiContoh(); return; }
     if (await confirmBox('Kosongkan semua isian kalkulator?', { ok: 'Kosongkan', title: 'Kosongkan Kalkulator', ikon: I.reset })) {
       S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung();
     }
   };
+  $('#btnTampil').onclick = () => bukaTampilan();
   $('#btnHelp').onclick = () => bukaButuhBantuan();
   $('#btnPanduanAjak')?.addEventListener('click', () => bukaPanduan());
   $('#btnPanduanTutup')?.addEventListener('click', async () => { await saveSettings({ panduanDilihat: true }); renderHitung(); });
@@ -1251,8 +1251,6 @@ export function aturTampilan(t) {
   return saveSettings({ kalkPolos: S.settings.kalkPolos, kalkRingkas: S.settings.kalkRingkas });
 }
 
-/** Keluar dari tampilan polos, kembali ke pilihan sebelumnya. */
-export const tampilkanGambar = () => aturTampilan(S.settings.kalkRingkas && !laptop() ? 'ringkas' : 'lengkap');
 /** Kotak yang ikut Tampilan ringkas: terbuka bila ringkas mati, kecuali dibuka/ditutup sendiri (S.bukaManual). */
 const bukaIkut = (k) => S.bukaManual?.[k] ?? petunjukTampil();
 /** Kotak bantuan di Draft Survey (details[data-bantu]): tertutup saat petunjuk disembunyikan; selain itu terbuka sampai ditutup sendiri, dan pilihannya diingat perangkat. */

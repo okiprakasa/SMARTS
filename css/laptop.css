@@ -91,16 +91,11 @@
 }
 @media (prefers-reduced-motion: reduce) { :root.min-1024 :is(#app, .tabbar) { transition: none !important; } }
 
-/* tampilan polos di laptop: jalan kembali tetap terlihat, di bawah judul */
-:root.min-1024 main.polos .kalk-alat .saat-polos { position: absolute; right: 0; top: 41px; margin: 0; white-space: nowrap; font-size: 13px; line-height: 18px; }
-:root.min-1024 main.polos .kalk-alat .saat-polos button { position: relative; min-height: 0; padding: 0 2px; font-size: inherit; }
-:root.min-1024 main.polos .kalk-alat .saat-polos button::after { content: ""; position: absolute; inset: -4px -8px -10px; } /* daerah kliknya lebih luas dari tulisannya */
-
 /* ---------------------------------------------------------------- Hitung */
 :root.min-1024:has(#tabbar:not(.hidden)) {
   & .kalk-alat { position: fixed; z-index: 32; top: 14px; right: 28px; display: flex; gap: 8px; }
   & .kalk-alat .atur-ringkas { margin: 0; }
-  & .kalk-alat .atur-ringkas > p:not(.saat-polos), & :is(#btnLipat, #dsLipat) { display: none; } /* semua isian sudah terlihat */
+  & .kalk-alat .atur-ringkas > p, & :is(#btnLipat, #dsLipat) { display: none; } /* semua isian sudah terlihat */
   & .kalk-alat .alat-kecil { display: flex; gap: 8px; border: 0; border-radius: 0; background: none; overflow: visible; }
   & .kalk-alat .alat-kecil button { flex-direction: row; gap: 7px; min-height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); font-size: 14px; }
   & .kalk-alat .ic { width: 18px; height: 18px; }

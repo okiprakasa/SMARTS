@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.10.0': [
+    "New Display button above the Sounding and Draft Survey calculators: choose Full, Compact (on phones) or Plain, each with a short explanation. This choice used to be inside Help.",
+  ],
   '5.9.1': [
     "Read the Draft practice: the draft mark picture now fills the card, for both metre and feet marks, so the figures and the waterline are easier to read on a phone.",
   ],

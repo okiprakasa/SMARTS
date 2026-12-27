@@ -10,7 +10,7 @@ import { BACAAN, KAPAL, PENGURANG, SARAT, angka, bacaTabelKapal, balikLcf, hasil
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
 import { KET_JARAK, aturLcf, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgJarakSarat, svgKapal3d, svgLcf } from './ilustrasi-draft.js';
 import {
-  $, $$, I, kelasTampilan, tampilkanGambar, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturTampilan, bilahMode, bukaBantu, bukaButuhBantuan, bukaContohLaporan, bukaPanduan, bukaPeriksa, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, htmlTombolContoh, ingatBantu, kantorProfil, laptop, main, muatDraft, opt, profil,
+  $, $$, I, kelasTampilan, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturTampilan, bilahMode, bukaBantu, bukaButuhBantuan, bukaContohLaporan, bukaPanduan, bukaPeriksa, bukaTampilan, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, htmlTombolContoh, ingatBantu, kantorProfil, laptop, main, muatDraft, opt, profil,
   renderInstallBanner, renderPengingat, saveSettings, segZona, sekali, setTopbar, sheet, tempatHasil, toast, tzDefault, umum,
 } from './app.js';
 
@@ -134,7 +134,7 @@ export function renderDraft() {
   main().innerHTML = `${lama ? bilahMode('edit', 'Mengedit survei', `${lama.namaKapal} · ${waktuPendek(lama.awal.waktu, lama.tz)}`, '<button type="button" id="dsBatal">Batal</button>')
     : D.contoh ? bilahMode('contoh', 'Data contoh', 'Bebas diubah, tidak bisa disimpan', '<button type="button" id="dsContohSelesai">Selesai</button>') : ''}
     <div id="installSlot"></div><div id="ingatSlot"></div>
-    ${htmlAlat([!(D.contoh || lama) && ['dsContoh', I.flask, 'Contoh', 'Coba Data Contoh'], ['dsPeriksa', I.check, 'Periksa', 'Daftar Periksa'], ['dsLipat', I.lipat, 'Lipat'], ['dsBantu', I.help, 'Bantuan'], ['dsKosong', I.reset, 'Kosongkan', 'Kosongkan form']])}
+    ${htmlAlat([!(D.contoh || lama) && ['dsContoh', I.flask, 'Contoh', 'Coba Data Contoh'], ['dsPeriksa', I.check, 'Periksa', 'Daftar Periksa'], ['dsLipat', I.lipat, 'Lipat'], ['dsTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator'], ['dsBantu', I.help, 'Bantuan'], ['dsKosong', I.reset, 'Kosongkan', 'Kosongkan form']])}
     <div class="kalk ds"><div class="kalk-isi">
     <div class="petunjuk ds-mulai"><p>${umum() ? 'Isi Langkah 1 sampai 4, hasilnya langsung tampil. Menyimpan dan membuat laporan perlu akun Pegawai.' : 'Isi untuk <b>satu kali baca</b> dulu, misalnya sebelum muat. Sesudah muat, isi lagi sebagai survei kedua. Laporannya dibuat dari dua survei itu.'}</p><button type="button" class="link-btn" id="dsAlur">Lihat alur sampai laporan</button></div>
     ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
@@ -229,6 +229,7 @@ function pasang(lama) {
   $('#dsRinci').onclick = (e) => { const b = e.target.closest('tr[data-rumus]'); if (b) dasar({ kunci: b.dataset.rumus, judul: $('button', b).dataset.judul }); };
   $('#dsDasar').onclick = () => dasar();
   $('#dsPeriksa').onclick = () => bukaPeriksa('draft');
+  $('#dsTampil').onclick = () => bukaTampilan();
   $('#dsBantu').onclick = () => bukaButuhBantuan('draft');
   $('#dsLipat').onclick = () => { const buka = tutup.size === 4; transisi(() => { for (let n = 1; n <= 4; n++) aturLangkah(n, buka, false); aturBulat(buka); tulisLipat(); }); };
   tulisLipat();
@@ -262,7 +263,6 @@ function pasang(lama) {
   $('#dsLama')?.addEventListener('click', () => fitur('lapdraft').then((x) => x.bukaTersimpan()));
   $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturTampilan('lengkap'); });
   $$('[data-sembunyi]', main()).forEach((b) => { b.onclick = () => aturTampilan('ringkas'); });
-  $$('[data-gambar]', main()).forEach((b) => { b.onclick = tampilkanGambar; });
   $('#btnSimpan').onclick = simpan;
 }
 /** Ke isian yang masih kosong, atau ke langkah yang angkanya tidak mungkin. */

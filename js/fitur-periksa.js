@@ -1,7 +1,7 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Lembar kecil: Daftar Periksa, bantuan Kalkulator, rincian data yang belum sinkron, dan petunjuk pasang aplikasi.
 import { PERIKSA, PERIKSA_DRAFT } from './bantuan.js';
 import { esc, tglPanjang } from './util.js';
-import { browserLain, tautanChrome, $, $$, I, KUNCI_PERIKSA, KET_TAMPILAN, PILIHAN_TAMPILAN, S, adaDialogPasang, aktifkanNotif, aturTampilan, bukaPanduan, dataTertunda, fitur, htmlLangkahPasang, isInApp, laptop, mintaPasang, pasangHandlerInstall, sheet, sinkronkanSekarang, tampilanKalk, umum } from './app.js';
+import { browserLain, tautanChrome, $, $$, I, KUNCI_PERIKSA, PILIHAN_TAMPILAN, S, adaDialogPasang, aktifkanNotif, aturTampilan, bukaPanduan, dataTertunda, fitur, htmlLangkahPasang, isInApp, laptop, mintaPasang, pasangHandlerInstall, sheet, sinkronkanSekarang, tampilanKalk, umum } from './app.js';
 
 /** jenis: 'draft' untuk draft survey, selain itu sounding. Centangnya disimpan terpisah. */
 export function bukaPeriksa(jenis) {
@@ -29,7 +29,20 @@ export function bukaPeriksa(jenis) {
   });
 }
 
-/** Tombol "?" di atas Kalkulator: petunjuk kolom, kesalahan yang sering terjadi, atau Panduan. Data contoh punya tombolnya sendiri di atas. */
+const ARTI_TAMPILAN = { lengkap: 'Dengan gambar dan petunjuk', ringkas: 'Dengan gambar, tanpa petunjuk', polos: 'Hanya isian dan hasil' };
+/** Tombol Tampilan di atas kedua Kalkulator. Pilihan yang sama ada di Setelan › Aplikasi. */
+export function bukaTampilan() {
+  const kini = tampilanKalk();
+  sheet({
+    title: 'Tampilan Kalkulator',
+    body: `<div class="pilih-bantuan pilih-tampilan">${PILIHAN_TAMPILAN().map(([k, l]) => `<button type="button" class="cb-baris" data-tampil="${k}" aria-pressed="${kini === k}"><i>${kini === k ? I.centang : ''}</i><span class="isi"><b>${l}</b><small>${ARTI_TAMPILAN[k]}</small></span></button>`).join('')}</div>`,
+    onMount: (el, close) => {
+      $('.pilih-tampilan', el).onclick = (e) => { const k = e.target.closest('[data-tampil]')?.dataset.tampil; if (k) { close(); aturTampilan(k); } };
+    },
+  });
+}
+
+/** Tombol "?" di atas Kalkulator: kesalahan yang sering terjadi, atau Panduan. Data contoh punya tombolnya sendiri di atas. */
 export function bukaButuhBantuan(jenis) {
   const ds = jenis === 'draft';
   const pilihan = [
@@ -39,10 +52,8 @@ export function bukaButuhBantuan(jenis) {
   ].filter(Boolean);
   sheet({
     title: 'Butuh bantuan?',
-    body: `<div class="field pilih-tampilan"><span class="label">Tampilan Kalkulator</span><div class="seg" role="group" aria-label="Tampilan Kalkulator">${PILIHAN_TAMPILAN().map(([k, l]) => `<button type="button" data-tampil="${k}" aria-pressed="${tampilanKalk() === k}"${tampilanKalk() === k ? ' class="active"' : ''}>${l}</button>`).join('')}</div><span class="hint">${KET_TAMPILAN()}</span></div>
-      <div class="pilih-bantuan">${pilihan.map(([k, ik, j, ket]) => `<button type="button" class="cb-baris" data-b="${k}"><i>${ik}</i><span class="isi"><b>${j}</b><small>${ket}</small></span></button>`).join('')}</div>`,
+    body: `<div class="pilih-bantuan">${pilihan.map(([k, ik, j, ket]) => `<button type="button" class="cb-baris" data-b="${k}"><i>${ik}</i><span class="isi"><b>${j}</b><small>${ket}</small></span></button>`).join('')}</div>`,
     onMount: (el, close) => {
-      $('.pilih-tampilan', el).onclick = (e) => { const k = e.target.closest('[data-tampil]')?.dataset.tampil; if (k) { close(); aturTampilan(k); } };
       $('.pilih-bantuan', el).onclick = (e) => {
         const k = e.target.closest('[data-b]')?.dataset.b;
         if (!k) return;

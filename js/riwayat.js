@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.10.0', tgl: '2026-12-27', poin: [
+    "Tombol baru Tampilan di atas Kalkulator Sounding dan Draft Survey: pilih Lengkap, Ringkas (di HP), atau Polos, masing-masing dengan penjelasan singkat. Sebelumnya pilihan ini ada di dalam Bantuan.",
+  ] },
   { v: '5.9.1', tgl: '2026-12-27', poin: [
     "Latihan Baca Draft: gambar angka draft sekarang selebar kartu, untuk angka meter dan kaki, sehingga angka dan garis air lebih mudah dibaca di HP.",
   ] },

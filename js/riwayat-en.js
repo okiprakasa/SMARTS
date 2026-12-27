@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.15.1': [
+    "The video \"Learn draft survey from zero\" in the Guide menu now opens directly on YouTube, to keep the app lighter.",
+  ],
   '5.15.0': [
     "Guide › Finished Sample Reports is tidier: choose the report type first, then tap a sample. Its PDF opens right away, and each sample title names the goods and the situation.",
     "More sample reports: diesel and crude oil with free water, methanol and ship cargo measured from the top (ullage), a BA report for diesel oil, and a draft survey of a slightly listing ship.",

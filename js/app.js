@@ -5,7 +5,7 @@ import { svgTangki, ketTangki, pasangPutar, htmlTabelKalibrasi, panelTabel, cata
 import { pasangPembacaAngka } from './angka.js';
 import { kena, pasangSorot, polaCari } from './sorot.js';
 import { bacaTabel, barisKolom, kolomBarisLama } from './tabel.js';
-import { bukaIstilah, htmlTerkait, tandaiIstilah } from './istilah.js';
+import { bukaIstilah, htmlTerkait, tandaiIstilah, tandaiKalkulator } from './istilah.js';
 import { htmlAbjad, pasangAbjad } from './abjad.js';
 import { aturPil, pasangKembali, sinkronKembali, pasangGeser, transisi } from './gerak.js';
 import { htmlKetentuan, htmlPrivasi, htmlDisclaimer, KABAR_KEBIJAKAN, VERSI_KEBIJAKAN, VERSI_WAJIB } from './kebijakan.js';
@@ -23,7 +23,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.10.1';
+export const APP_VERSION = '5.11.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -1169,7 +1169,7 @@ export function renderHitung() {
   for (const k of KOLOM_TABEL) document.getElementById(`hint-${k}`).onclick = (e) => { if (e.target.closest('button')) { catatBaris(S.calc, k); saveDraft(); updateCalc(); } };
   $$('[data-bantu]', main()).forEach((b) => { b.onclick = () => bukaBantuan(b.dataset.bantu); });
   $('#btnContoh')?.addEventListener('click', isiContoh);
-  tandaiIstilah(main(), '.viz-cap');
+  tandaiKalkulator(main());
   pasangPembacaAngka(main(), () => KALKULATOR.includes(S.tab) && !S.view);
   $('#btnContohSelesai')?.addEventListener('click', selesaiContoh);
   $('#btnPeriksa').onclick = () => bukaPeriksa();

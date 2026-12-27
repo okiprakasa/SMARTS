@@ -1,4 +1,4 @@
-// Video tutorial di Panduan. Berkasnya di folder video/ (tanpa narasi suara, kecuali yang bertanda `suara`; versi HP 1080p, versi laptop 1440p berakhiran `-web`; `semua`: satu video untuk kedua versi) dan diputar langsung dari server, tidak disimpan di HP.
+// Video tutorial di Panduan. Berkasnya di folder video/ (tanpa narasi suara; versi HP 1080p, versi laptop 1440p berakhiran `-web`) dan diputar langsung dari server, tidak disimpan di HP.
 // `yt`: tautan YouTube versi 1440p; tombolnya baru tampil setelah diisi. `bab`: [detik mulai, judul], judulnya diterjemahkan di kamus.js.
 import { esc } from './util.js';
 import { sheet, laptop, I } from './app.js';
@@ -11,7 +11,6 @@ export const VIDEO = [
   { id: 'umum-web', judul: 'Kenalan dengan SMARTS', dtk: 175, yt: 'https://youtu.be/Omi9Llh-pH8', bab: [[5, 'Buka lewat browser'], [40, 'Lima menu di samping kiri'], [50, 'Coba dengan data contoh'], [71, 'Draft survey untuk muatan curah'], [79, 'Semua hasil ada di Laporan'], [107, 'Panduan di dalam aplikasi'], [133, 'Atur sesuai kebutuhan']] },
   { id: 'sounding-web', judul: 'Sounding sampai jadi Laporan BA', dtk: 168, yt: 'https://youtu.be/t1lGg0aw7iI', bab: [[5, 'Siapkan dulu'], [13, 'Isi tinggi cairan'], [28, 'Isi data tangki'], [36, 'Lihat baris yang dibaca'], [52, 'Isi density, hasilnya keluar'], [67, 'Simpan sebagai sounding awal'], [91, 'Ukur lagi sesudah muat'], [109, 'Pasangan sounding terpilih'], [132, 'Simpan dengan PIN']] },
   { id: 'draft-web', judul: 'Draft survey sampai jadi laporan', dtk: 188, yt: 'https://youtu.be/sRMmFjCHOW0', bab: [[5, 'Survei dilakukan dua kali'], [14, 'Isi data kapal'], [32, 'Kenali angka draft'], [78, 'Baca tabel hidrostatik'], [103, 'Isi density air dan berat lain'], [113, 'Hasilnya langsung keluar'], [130, 'Simpan survei awal'], [141, 'Ulangi sesudah muat'], [161, 'Berat muatan sudah terhitung']] },
-  { id: 'belajar', semua: true, suara: true, judul: 'Belajar draft survey dari nol', dtk: 1417, yt: '', bab: [[0, 'Bagaimana menimbang kapal?'], [40, 'Kapal adalah timbangan'], [181, 'Membaca angka draft'], [268, 'Miring ke samping'], [318, 'Letak angka bergeser'], [457, 'Lambung melengkung'], [581, 'Kapal bukan kotak'], [729, 'Trim: koreksi 1'], [830, 'Trim: koreksi 2'], [966, 'Air tidak selalu sama'], [1051, 'Isinya bukan hanya muatan'], [1130, 'Survei kedua dan berat muatan'], [1261, 'Yang sering menjebak di soal'], [1354, 'Semua dalam satu gambar']] },
 ];
 
 const jam = (d) => `${Math.floor(d / 60)}.${String(Math.floor(d % 60)).padStart(2, '0')}`;
@@ -24,10 +23,14 @@ const PERBESAR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke
  */
 const layarSendiri = () => document.documentElement.classList.contains('android') && 'showPopover' in HTMLElement.prototype;
 
+const LAJU = [0.75, 1, 1.25, 1.5, 1.75, 2];
+const teksLaju = (x) => `${String(x).replace('.', ',')}×`;
+let laju = 1; // tetap dipakai untuk video berikutnya sampai aplikasi ditutup
+
 /** Versi yang ditampilkan: mengikuti perangkatnya sampai pengguna memilih sendiri. */
 let pilihan = null;
 const versi = () => pilihan ?? (laptop() ? 'laptop' : 'hp');
-const kartu = () => VIDEO.filter((v) => v.semua || v.id.endsWith('-web') === (versi() === 'laptop')).map((v) => `<button type="button" data-video="${v.id}"><span class="pd-video-sampul"><img src="img/video-${v.id}.jpg" alt="" width="640" height="360" loading="lazy" decoding="async"><i>${PUTAR}</i><small data-tetap>${jam(v.dtk)}</small></span><b>${v.judul}</b></button>`).join('');
+const kartu = () => VIDEO.filter((v) => v.id.endsWith('-web') === (versi() === 'laptop')).map((v) => `<button type="button" data-video="${v.id}"><span class="pd-video-sampul"><img src="img/video-${v.id}.jpg" alt="" width="640" height="360" loading="lazy" decoding="async"><i>${PUTAR}</i><small data-tetap>${jam(v.dtk)}</small></span><b>${v.judul}</b></button>`).join('');
 
 export const htmlVideo = () => `<section class="pd-video" aria-labelledby="pdVideoJudul"><div class="pd-video-kop"><h3 id="pdVideoJudul">Video tutorial</h3>
     <div class="seg" role="group" aria-label="Versi video">${[['hp', 'HP'], ['laptop', 'Laptop']].map(([v, l]) => `<button type="button" data-versi="${v}" aria-pressed="${versi() === v}"${versi() === v ? ' class="active"' : ''}>${l}</button>`).join('')}</div></div>
@@ -53,19 +56,33 @@ export function bukaVideo(id) {
   const sendiri = layarSendiri();
   sheet({
     title: v.judul,
-    body: `<div class="pd-layar"><video class="pd-putar" controls${sendiri ? ' controlslist="nofullscreen"' : ''} playsinline preload="metadata" poster="img/video-${v.id}.jpg" src="video/${v.id}.mp4" width="1280" height="720"></video>${sendiri ? `<button type="button" class="pd-penuh" aria-label="Layar penuh" title="Layar penuh">${PERBESAR}</button>` : ''}</div>
+    body: `<div class="pd-layar"><video class="pd-putar" controls${sendiri ? ' controlslist="nofullscreen"' : ''} playsinline preload="metadata" poster="img/video-${v.id}.jpg" src="video/${v.id}.mp4" width="1280" height="720"></video>${sendiri ? `<button type="button" class="pd-penuh" aria-label="Layar penuh" title="Layar penuh">${PERBESAR}</button><button type="button" class="pd-laju" aria-label="Kecepatan video" title="Kecepatan video"><span data-tetap>1×</span></button>` : ''}</div>
+      <div class="pd-kecepatan"><span class="small muted" id="pdLaju">Kecepatan</span><div class="seg" role="group" aria-labelledby="pdLaju">${LAJU.map((x) => `<button type="button" data-laju="${x}" data-tetap>${teksLaju(x)}</button>`).join('')}</div></div>
       <div class="alert err" role="alert" hidden>Video belum bisa diputar. Periksa internet, lalu buka lagi.</div>
-      <p class="small muted">${v.suara ? (laptop() ? 'Ada narasi suara dan tulisannya. Hentikan sebentar untuk mencoba hitungannya. Tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik.' : 'Ada narasi suara dan tulisannya. Hentikan sebentar untuk mencoba hitungannya. Putar HP ke samping dan buka layar penuh agar lebih jelas.') : laptop() ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas. Tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik.' : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>
+      <p class="small muted">${laptop() ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas. Tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik.' : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>
       ${v.yt ? `<p><a class="btn secondary block" href="${esc(v.yt)}" target="_blank" rel="noopener noreferrer">Tonton di YouTube</a></p>` : ''}
       <ol class="pd-bab">${v.bab.map(([d, j]) => `<li><button type="button" data-dtk="${d}"><span data-tetap>${jam(d)}</span><b>${j}</b></button></li>`).join('')}</ol>`,
     onMount(el) {
       const vid = el.querySelector('video');
       const wadah = el.querySelector('.pd-layar');
       const bPenuh = el.querySelector('.pd-penuh');
+      const bLaju = el.querySelector('.pd-laju');
+      const tulisLaju = () => {
+        laju = vid.playbackRate;
+        if (bLaju) bLaju.firstElementChild.textContent = teksLaju(laju);
+        for (const b of el.querySelectorAll('[data-laju]')) { const ya = +b.dataset.laju === laju; b.classList.toggle('active', ya); b.setAttribute('aria-pressed', ya); }
+      };
+      vid.defaultPlaybackRate = laju; vid.playbackRate = laju; tulisLaju();
+      bLaju?.addEventListener('click', () => { vid.playbackRate = LAJU.find((x) => x > vid.playbackRate) ?? LAJU[0]; tulisLaju(); });
+      el.querySelector('.pd-kecepatan').addEventListener('click', (e) => { const b = e.target.closest('[data-laju]'); if (b) { vid.playbackRate = +b.dataset.laju; tulisLaju(); } });
+      vid.addEventListener('ratechange', tulisLaju); // juga saat diubah lewat menu bawaan browser
       // popover: tampil di atas segalanya tanpa memindahkan videonya, jadi putarannya tidak terputus
       const aturPenuh = (ya) => {
         if (ya) { wadah.popover = 'manual'; wadah.showPopover(); } else wadah.removeAttribute('popover');
         wadah.classList.toggle('penuh', ya);
+        // menu titik tiga bawaan Chrome tidak ikut diputar bersama videonya, jadi keluar dari layar: isinya dikosongkan selama layar penuh, kecepatannya lewat .pd-laju
+        vid.setAttribute('controlslist', ya ? 'nofullscreen nodownload noplaybackrate noremoteplayback' : 'nofullscreen');
+        vid.disablePictureInPicture = ya; vid.disableRemotePlayback = ya;
         bPenuh.innerHTML = ya ? I.x : PERBESAR;
         for (const a of ['aria-label', 'title']) bPenuh.setAttribute(a, ya ? 'Keluar dari layar penuh' : 'Layar penuh');
         sinkronKembali(); // tombol Kembali HP keluar dari layar penuh dulu, baru menutup lembarnya

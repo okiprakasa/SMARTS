@@ -51,7 +51,7 @@ export const KATA_PANDUAN = {
   'draft survey': 'draftsurvey', 'draft kapal': 'draft', 'quarter mean': 'quartermean', 'tabel hidrostatik': 'hidrostatik', 'buku stabilitas': 'stabilitas', displacement: 'displacement', deadweight: 'deadweight',
   lightship: 'lightship', LBP: 'lbp', TPC: 'tpc', LCF: 'lcf', MTC: 'mtc', 'koreksi trim': 'koreksitrim', 'density air': 'densityair', hidrometer: 'hidrometer', ballast: 'ballast', 'curah padat': 'curahpadat', palka: 'palka',
   VCF: 'vcf', BSW: 'bsw', 'air bebas': 'airbebas', LCB: 'lcb', 'skala deadweight': 'skaladwt', 'draft moulded': 'draftmoulded', 'pipa sounding': 'pipaduga', 'Koreksi Trim / List': 'koreksitangki', heel: 'koreksitangki', TPI: 'satuaninggris', WPA: 'koefisienbentuk',
-  'displacement bersih': 'dispbersih', 'pelat dasar': 'pelatlunas', 'mualim I': 'mualim', konstanta: 'konstanta', 'tengah kapal': 'midship', ombak: 'ombak', 'gelas ukur': 'hidrometer', KB: 'lcb', KMT: 'metasentrum',
+  'displacement bersih': 'dispbersih', 'pelat dasar': 'pelatlunas', 'mualim I': 'mualim', konstanta: 'konstanta', 'tengah kapal': 'midship', ombak: 'ombak', FP: 'fpap', 'UK P&I Club': 'pandi', 'gelas ukur': 'hidrometer', KB: 'lcb', KMT: 'metasentrum',
 };
 /** Kata yang sama dalam terjemahan Panduan (kamus.js). */
 const KATA_EN = {
@@ -65,7 +65,7 @@ const KATA_EN = {
   stratification: 'stratifikasi', ullage: 'ullage', stearin: 'stearin', olein: 'olein',
   'draft survey': 'draftsurvey', 'quarter mean': 'quartermean', 'hydrostatic table': 'hidrostatik', 'stability booklet': 'stabilitas', displacement: 'displacement', deadweight: 'deadweight',
   lightship: 'lightship', LBP: 'lbp', TPC: 'tpc', LCF: 'lcf', MTC: 'mtc', 'trim correction': 'koreksitrim', 'water density': 'densityair', hydrometer: 'hidrometer', ballast: 'ballast', 'dry bulk': 'curahpadat', holds: 'palka',
-  VCF: 'vcf', BSW: 'bsw', 'free water': 'airbebas', LCB: 'lcb', 'deadweight scale': 'skaladwt', 'moulded draft': 'draftmoulded', 'sounding pipe': 'pipaduga', 'Trim / List Correction': 'koreksitangki', heel: 'koreksitangki', TPI: 'satuaninggris', WPA: 'koefisienbentuk',
+  VCF: 'vcf', BSW: 'bsw', 'free water': 'airbebas', LCB: 'lcb', 'deadweight scale': 'skaladwt', 'moulded draft': 'draftmoulded', 'sounding pipe': 'pipaduga', 'Trim / List Correction': 'koreksitangki', heel: 'koreksitangki', TPI: 'satuaninggris', WPA: 'koefisienbentuk', FP: 'fpap', 'UK P&I Club': 'pandi',
 };
 const KATA_ZH = {
   量油尺: 'pita', 尺锤: 'bandul', 量油口: 'lubangukur', 基准板: 'meja', 罐容表: 'tabel', 小数表: 'fraksi', 插值: 'interpolasi', 修正后高度: 'terkoreksi', 标定温度: 'suhukal',
@@ -74,7 +74,7 @@ const KATA_ZH = {
   存档: 'arsip', 封志: 'segel', MSDS: 'msds', CPO: 'cpo', 查验指令: 'instruksi', 'Form 3D': 'form3d', PEB: 'peb', PIB: 'pib', '实物查验 BA': 'bapfp', '取样 BA': 'bapcb',
   'BA-PFP': 'bapfp', 'BA-PCB': 'bapcb', 续页: 'lanjutan', BLBC: 'blbc', NITKU: 'nitku', 分层: 'stratifikasi', 空距: 'ullage', 空高: 'ullage',
   水尺计重: 'draftsurvey', 加权平均吃水: 'quartermean', 静水力表: 'hidrostatik', 稳性手册: 'stabilitas', 排水量: 'displacement', 载重量: 'deadweight', 空船重量: 'lightship', LBP: 'lbp', TPC: 'tpc', LCF: 'lcf', MTC: 'mtc',
-  纵倾修正: 'koreksitrim', 水密度: 'densityair', 密度计: 'hidrometer', 比重计: 'hidrometer', 压载水: 'ballast', 固体散货: 'curahpadat', 货舱: 'palka', VCF: 'vcf', BSW: 'bsw', 游离水: 'airbebas', LCB: 'lcb', 载重标尺: 'skaladwt', 型吃水: 'draftmoulded', 测深管: 'pipaduga', 横倾修正: 'koreksitangki', TPI: 'satuaninggris', WPA: 'koefisienbentuk',
+  FP: 'fpap', 'UK P&I Club': 'pandi', 纵倾修正: 'koreksitrim', 水密度: 'densityair', 密度计: 'hidrometer', 比重计: 'hidrometer', 压载水: 'ballast', 固体散货: 'curahpadat', 货舱: 'palka', VCF: 'vcf', BSW: 'bsw', 游离水: 'airbebas', LCB: 'lcb', 载重标尺: 'skaladwt', 型吃水: 'draftmoulded', 测深管: 'pipaduga', 横倾修正: 'koreksitangki', TPI: 'satuaninggris', WPA: 'koefisienbentuk',
 };
 const siapKata = {};
 /** Peta & pola kata untuk bahasa aktif. Kata Latin dibatasi huruf di kiri-kanannya; aksara Cina tidak berspasi, jadi tanpa batas. */
@@ -91,18 +91,21 @@ function kataBahasa() {
 }
 /**
  * Jadikan kemunculan pertama tiap istilah di setiap bagian (sel) bisa diketuk; pop-upnya dibuka lewat [data-ist].
+ * dalam = hanya teks di dalam pemilih ini, bukan seluruh bagian (kalkulator).
  * Bahasa lain: ditandai sesudah kamus.js selesai menerjemahkan, karena tombol di tengah kalimat membuat kalimatnya tidak dikenali kamus.
  */
-export function tandaiIstilah(root, sel = '.acc-body') {
-  if (bahasa() !== 'id') { setTimeout(() => { if (root.isConnected) tandai(root, sel); }, 0); return; }
-  tandai(root, sel);
+export function tandaiIstilah(root, sel = '.acc-body', dalam = '') {
+  if (bahasa() !== 'id') { setTimeout(() => { if (root.isConnected) tandai(root, sel, dalam); }, 0); return; }
+  tandai(root, sel, dalam);
 }
-function tandai(root, sel) {
+/** Kalkulator: istilah hanya ditandai di teks penjelasan, sekali per langkah. Label isian, judul, tombol, dan hasil sengaja tidak, supaya tidak salah ketuk saat mengisi angka. */
+export const tandaiKalkulator = (root) => tandaiIstilah(root, '.langkah', '.petunjuk, .help');
+function tandai(root, sel, dalam) {
   const { peta: petaKata, pola: polaKata } = kataBahasa();
   for (const bagian of [...(root.matches?.(sel) ? [root] : []), ...root.querySelectorAll(sel)]) {
     const sudah = new Set();
     const jalan = document.createTreeWalker(bagian, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.parentElement.closest('a, button, label, svg, code, h4, [data-tetap]:not(.bantu-isi), #sampOut') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+      acceptNode: (n) => (n.parentElement.closest(`a, button, label, svg, code, h4, [data-tetap]:not(.bantu-isi), #sampOut${dalam ? ', summary, th, .field, .sa-hitung, .dens-tanya' : ''}`) || (dalam && !n.parentElement.closest(dalam)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
     });
     const teks = [];
     while (jalan.nextNode()) teks.push(jalan.currentNode);

@@ -1271,11 +1271,19 @@ await uji('Video di Android: layar penuh sendiri tanpa pesan Chrome, keluar lewa
     await p.evaluate(() => __app.go('panduan'));
     await p.locator('[data-video=sounding]').click();
     const penuh = () => p.evaluate(() => { const w = document.querySelector('#sheet-root .pd-layar'); const v = w.querySelector('video').getBoundingClientRect(); const x = w.querySelector('.pd-penuh').getBoundingClientRect(); return { ya: w.matches('.penuh:popover-open'), bawaan: !!document.fullscreenElement, pas: Math.abs(v.width - innerWidth) < 2 && Math.abs(v.height - innerHeight) < 2, x: x.top >= 0 && x.right <= innerWidth && x.bottom <= innerHeight }; });
+    await p.evaluate(() => document.querySelector('#sheet-root video').pause()); // dijeda: tombol bawaannya terlihat di potret
     await foto(p, 'video-android');
+    await p.locator('[data-laju="1.75"]').click();
+    pastikan(await p.evaluate(() => document.querySelector('#sheet-root video').playbackRate) === 1.75 && await p.locator('[data-laju="1.75"].active').count() === 1, 'pilihan kecepatan tidak berlaku');
     for (const cara of ['tombol', 'kembali']) {
       await p.locator('.pd-penuh').click();
       let k = await penuh();
       pastikan(k.ya && !k.bawaan && k.pas && k.x, `layar penuh tegak: ${JSON.stringify(k)}`);
+      const menu = await p.evaluate(() => { const v = document.querySelector('#sheet-root video'); return [v.disablePictureInPicture, ...['nodownload', 'noplaybackrate'].map((x) => v.controlsList.contains(x))].every(Boolean); });
+      pastikan(menu, 'menu titik tiga bawaan masih berisi saat layar penuh');
+      const laju = await p.evaluate(() => document.querySelector('#sheet-root video').playbackRate);
+      await p.locator('.pd-laju').click();
+      pastikan(await p.evaluate(() => document.querySelector('#sheet-root video').playbackRate) !== laju, 'tombol kecepatan tidak mengubah kecepatan');
       await foto(p, 'video-penuh-tegak');
       await p.setViewportSize({ width: 844, height: 390 });
       k = await penuh();
@@ -1285,6 +1293,7 @@ await uji('Video di Android: layar penuh sendiri tanpa pesan Chrome, keluar lewa
       if (cara === 'tombol') await p.locator('.pd-penuh').click(); else await p.goBack();
       await p.waitForFunction(() => document.querySelector('#sheet-root .pd-layar') && !document.querySelector('.pd-layar.penuh'));
       await p.waitForTimeout(400); // langkah riwayat yang tersisa ikut dirapikan
+      pastikan(!(await p.locator('.pd-laju').isVisible()) && !(await p.evaluate(() => document.querySelector('#sheet-root video').controlsList.contains('noplaybackrate'))), 'menu bawaan tidak kembali sesudah layar penuh');
       pastikan(await p.locator('#sheet-root .pd-layar').count() === 1, `lembar video ikut tertutup lewat ${cara}`);
     }
     await p.goBack();
@@ -1292,13 +1301,13 @@ await uji('Video di Android: layar penuh sendiri tanpa pesan Chrome, keluar lewa
   } finally { await hp.close(); }
 });
 
-await uji('Video tutorial di Panduan: tiga video per versi HP dan laptop ditambah video belajar, bab melompat ke waktunya, berhenti saat ditutup', async () => {
+await uji('Video tutorial di Panduan: tiga video per versi HP dan laptop, bab melompat ke waktunya, berhenti saat ditutup', async () => {
   await pg.locator('#tabbar button[data-tab=panduan]').click();
   await pg.locator('.pd-video [data-video]').first().waitFor();
   const tampil = () => pg.locator('.pd-video [data-video]').evaluateAll((l) => l.map((b) => b.dataset.video).join());
-  pastikan(await tampil() === (await pg.evaluate(() => document.documentElement.classList.contains('min-1024')) ? 'umum-web,sounding-web,draft-web,belajar' : 'umum,sounding,draft,belajar'), 'versi video tidak mengikuti perangkat');
+  pastikan(await tampil() === (await pg.evaluate(() => document.documentElement.classList.contains('min-1024')) ? 'umum-web,sounding-web,draft-web' : 'umum,sounding,draft'), 'versi video tidak mengikuti perangkat');
   const daftar = await pg.evaluate(() => import('/js/video.js').then((m) => m.VIDEO.map(({ id, dtk, bab }) => ({ id, dtk, bab }))));
-  pastikan(daftar.length === 7, 'jumlah video bukan tujuh');
+  pastikan(daftar.length === 6, 'jumlah video bukan enam');
   for (const v of daftar) {
     await pg.locator(`.pd-video [data-versi=${v.id.endsWith('-web') ? 'laptop' : 'hp'}]`).click();
     pastikan(await pg.evaluate((id) => { const i = document.querySelector(`[data-video=${id}] img`); i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }, v.id), `sampul ${v.id} tidak tampil`);
@@ -2141,6 +2150,11 @@ await uji('Simulasi angka draft: air digeser, berombak dicatat lima kali, lalu d
   await sa.locator('[data-air=ombak]').click();
   await pg.waitForFunction(() => document.querySelector('.sa-tengah').textContent !== '–', null, { timeout: 25000 });
   pastikan(await teks('.sa-tengah') === '(3,82 + 3,62) ÷ 2 = 3,72 m' && await teks('.sa-dua') === '3,75 m', `hasil ombak salah: ${await teks('.sa-tengah')}`);
+  await sa.locator('[data-cara="3"]').click();
+  pastikan(await teks('.sa-tengah') === '3,62 + ⅔ × 0,20 = 3,75 m' && await sa.locator('.sa-ruas i.isi').count() === 2 && await sa.locator('.sa-ket-dua').isVisible(), `cara dua pertiga salah: ${await teks('.sa-tengah')}`);
+  await sa.locator('[data-cara="2"]').click();
+  pastikan(await teks('.sa-tengah') === '(3,82 + 3,62) ÷ 2 = 3,72 m', 'tidak kembali ke titik tengah');
+  pastikan(await pg.locator('.langkah :is(.petunjuk, .help) .ist').count() > 2 && !(await pg.locator('.langkah :is(label, summary, .lk-kepala, .field) .ist').count()), 'istilah harus bisa diketuk hanya di teks penjelasan');
   await sa.locator('[data-air=tenang]').click();
   await pg.evaluate(() => window.__app.go('hitung'));
   await pg.locator('#segUkur').waitFor();

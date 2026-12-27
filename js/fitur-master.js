@@ -9,7 +9,7 @@ import { bukaContohBarang } from './contoh-barang.js';
 import { tampakRibuan } from './bantuan.js';
 import { bacaTabelKapal, balikLcf, kunciKapal, tidakCocokTpc } from './draft.js';
 import {
-  $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, sekali, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast, ke,
+  $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, sekali, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast,
 } from './app.js';
 
 export const MASTER = {
@@ -18,7 +18,7 @@ export const MASTER = {
     fields: () => [
       { k: 'nama', l: 'Nama Lengkap', req: true, ph: 'Cth: Adam Malik', kunci: milikAkun },
       { k: 'nip', l: 'NIP (18 digit)', req: true, mode: 'numeric', ph: '199001012010011001', kunci: milikAkun, ke: 'Masukan & Lapor Bug',
-        hint: (r) => (milikAkun(r) ? 'Nama dan NIP terikat ke akun dan tidak bisa diubah. Salah ketik? Hubungi pengembang lewat Setelan › Info › Masukan & Lapor Bug.' : '') },
+        hint: (r) => (milikAkun(r) ? 'Nama dan NIP tidak bisa diubah. Salah ketik? Hubungi pengembang:' : '') },
       { k: 'gol', l: 'Golongan', type: 'select', options: GOLONGAN.map((g) => [g, `${g} — ${pangkatDari(g)}`]), req: true },
       { k: 'jabatan', l: 'Jabatan', req: true, list: JABATAN_SARAN, ph: 'Cth: Pemeriksa Bea dan Cukai Ahli Pertama' },
       { k: 'kantorId', l: 'Kantor', type: 'select', options: S.kantor.map((k) => [k.id, labelKantor(k)]), req: true },
@@ -313,7 +313,9 @@ export function formMaster(type, row, onSaved, awal = null) {
   const val = (k) => draf?.[k] ?? row?.[k] ?? awal?.[k] ?? '';
   const htmlHint = (fd) => {
     const h = typeof fd.hint === 'function' ? fd.hint(row) : fd.hint;
-    return h ? `<span class="hint"${fd.ke ? ke(esc(fd.ke)) : ''}>${esc(h)}</span>` : '';
+    if (!h) return '';
+    // fd.ke: hanya nama tujuannya yang bisa diketuk, bukan seluruh kalimat
+    return fd.ke ? `<span class="hint"><span>${esc(h)}</span> <button type="button" class="ke-tombol" data-tuju="${esc(fd.ke)}">${esc(fd.ke)}</button></span>` : `<span class="hint">${esc(h)}</span>`;
   };
   const body = `<form id="fMaster" class="grid" autocomplete="off">${fields.map((fd) => {
     let input;

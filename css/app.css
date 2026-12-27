@@ -1923,4 +1923,5 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 [data-tuju][role="link"] b, [data-tuju][role="link"]:not(:has(b)) { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .ke-tombol { min-height: 40px; padding: 0 2px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--primary); text-align: left; cursor: pointer; }
 :root[data-theme="dark"] :is([data-tuju][role="link"] b, [data-tuju][role="link"]:not(:has(b)), .ke-tombol) { color: #9cc0ee; }
+.hint .ke-tombol { min-height: 44px; margin-block: -13px; text-decoration: underline; text-underline-offset: 2px; }
 body:has(#tabbar.umum) .ke-tombol[data-pegawai] { display: none; }

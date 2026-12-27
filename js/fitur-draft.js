@@ -3,6 +3,7 @@
 // Satu survei tersimpan di koleksi 'draft' dengan tunggal: true (S.survei). Akun Umum hanya memakai kalkulatornya.
 import { db } from './db.js';
 import { esc, fmt, isNum, nowLocalIso, parseNum, round, uid, waktuPendek } from './util.js';
+import { tandaiKalkulator } from './istilah.js';
 import { pasangPembacaAngka } from './angka.js';
 import { transisi } from './gerak.js';
 import { PENGANTAR_BULAT, htmlRincianDraft } from './pembulatan.js';
@@ -219,6 +220,7 @@ function pasang(lama) {
   pasangPembacaAngka(main(), () => ['hitung', 'draft'].includes(S.tab) && !S.view);
   pasangPutar($('#dsKapal3d'), (x) => { putar = x; gambar(); }, putar);
   pasangSimAir();
+  tandaiKalkulator(main());
   gambarJarak();
   $$('details[data-bantu]', main()).forEach((b) => { b.ontoggle = () => ingatBantu(b.id, b.open); });
   $('#btnContohJadi').onclick = () => bukaContohLaporan('draft');

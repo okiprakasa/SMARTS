@@ -5,6 +5,14 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.11.0', tgl: '2026-12-27', poin: [
+    "Draft Survey, simulasi Berombak: pilih Titik tengah atau Dua pertiga untuk melihat titik mana yang diambil. Penjelasan panduan UK P&I Club juga diperbaiki: dua pertiga adalah cara yang biasa mereka sebut, sedangkan SMARTS memakai titik tengah.",
+    "Kalkulator Sounding dan Draft Survey: istilah di teks penjelasan bisa diketuk untuk melihat artinya. P&I Club ditambahkan ke Istilah.",
+    "Contoh jenis barang bertambah dari 20 menjadi 77: minyak nabati lain, minyak bumi dan BBM, kimia cair, pangan cair, dan curah padat.",
+    "Video di Panduan: ada pilihan kecepatan 0,75× sampai 2×. Di Android, menu titik tiga yang miring dan terpotong saat layar penuh diganti tombol kecepatan.",
+    "Video Belajar draft survey dari nol ditarik sementara untuk diperbaiki.",
+    "Ubah Petugas: keterangan nama dan NIP lebih pendek, dan hanya Masukan & Lapor Bug yang menjadi tautan.",
+  ] },
   { v: '5.10.1', tgl: '2026-12-27', poin: [
     "Pasang Aplikasi di Edge (Android): bila ikon SMARTS belum terdeteksi, cara memeriksanya muncul lebih cepat, lengkap dengan tombol Buka di Chrome.",
     "Pasang Aplikasi di iPhone: petunjuknya menyesuaikan browser yang dipakai, tidak hanya Safari.",

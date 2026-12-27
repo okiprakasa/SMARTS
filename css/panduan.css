@@ -316,6 +316,10 @@
 .pd-putar { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 12px; background: #012a5c; margin-bottom: 12px; }
 /* layar penuh buatan sendiri (Android). HP tegak: videonya diputar 90° agar tetap selebar layar */
 .pd-layar { position: relative; }
+.pd-kecepatan { margin: 0 0 12px; }
+.pd-kecepatan .seg { margin: 4px 0 0; }
+.pd-kecepatan .seg button { min-width: 0; min-height: 44px; padding-inline: 2px; font-variant-numeric: tabular-nums; }
+
 .pd-penuh { position: absolute; z-index: 1; top: 8px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(1, 16, 42, .78); color: #fff; cursor: pointer; }
 .pd-penuh svg { width: 22px; height: 22px; }
 .pd-putar[controlslist~="nofullscreen"]::-webkit-media-controls-fullscreen-button { display: none; } /* ikon bawaan yang mati, agar tidak membingungkan */
@@ -323,9 +327,12 @@
 .pd-layar.penuh .pd-putar { position: absolute; top: 50%; left: 50%; width: 100cqw; height: 100cqh; max-width: none; aspect-ratio: auto; margin: 0; border-radius: 0; background: #000; object-fit: contain; transform: translate(-50%, -50%); }
 .pd-layar.penuh .pd-penuh { top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px)); width: 48px; height: 48px; }
 .pd-layar.penuh .pd-penuh svg { width: 24px; height: 24px; }
+.pd-laju { display: none; position: absolute; z-index: 1; top: calc(12px + env(safe-area-inset-top, 0px)); right: calc(70px + env(safe-area-inset-right, 0px)); place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: rgba(1, 16, 42, .78); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.pd-layar.penuh .pd-laju { display: grid; }
 @container (orientation: portrait) {
   .pd-layar.penuh .pd-putar { width: 100cqh; height: 100cqw; transform: translate(-50%, -50%) rotate(90deg); }
   .pd-layar.penuh .pd-penuh { top: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+  .pd-layar.penuh .pd-laju { top: auto; right: calc(12px + env(safe-area-inset-right, 0px)); bottom: calc(70px + env(safe-area-inset-bottom, 0px)); transform: rotate(90deg); }
 }
 .pd-layar ~ .alert[hidden] { display: none; }
 .pd-bab { list-style: none; margin: 10px 0 0; padding: 0; }

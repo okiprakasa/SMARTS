@@ -313,7 +313,20 @@
 .sa-catat path { stroke-width: 1.5; }
 .sa path.atas { stroke: #f08c00; }
 .sa path.bawah { stroke: #7048e8; }
-.il svg .sa-hasil .il-ket.nilai { text-anchor: end; font-size: 13.5px; }
+.il svg .sa-hasil .il-ket { font-size: 15px; }
+.il svg .sa-hasil .il-ket.nilai { text-anchor: end; font-size: 15px; }
+.sa-hasil .il-tunjuk { fill: none; }
+.sa-hasil rect { fill: var(--card); stroke: var(--text); stroke-width: 1.2; }
+.sa-hasil rect.isi { fill: var(--accent); }
+.sa-cara { margin: 12px 0 10px; }
+.sa-cara > p { margin: 0 0 4px; }
+.sa-cara .seg { margin: 0 0 12px; }
+.sa-ruas div { display: flex; border: 1.5px solid var(--muted); border-radius: 8px; overflow: hidden; }
+.sa-ruas i { flex: 1; padding: 5px 0; text-align: center; font-size: 14px; font-style: normal; font-weight: 700; color: var(--muted); }
+.sa-ruas i + i { border-left: 1.5px dashed var(--muted); }
+.sa-ruas i.isi { background: var(--accent); color: #2c1b00; }
+.sa-ruas p { position: relative; display: flex; justify-content: space-between; margin: 4px 0 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sa-ruas p b { position: absolute; transform: translateX(-50%); }
 .sa-geser { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; margin: 6px 0 8px; font-size: 14px; font-weight: 600; }
 .sa-geser input { width: 100%; min-width: 0; height: 36px; margin: 0; accent-color: var(--primary); }
 .sa-hitung { display: flex; align-items: stretch; gap: 6px; margin: 0 0 8px; }

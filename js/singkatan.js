@@ -8,7 +8,7 @@ const DAFTAR = {
   CTSh: 'Correction for Temperature of the Shell', API: 'American Petroleum Institute', MPMS: 'Manual of Petroleum Measurement Standards', ASTM: 'American Society for Testing and Materials',
   MT: 'Metric Ton', KL: 'Kiloliter', KGM: 'Kilogram', UTI: 'Ullage, Temperature, Interface', ATG: 'Automatic Tank Gauge', PV: 'Pressure / Vacuum',
   // kapal dan draft survey
-  FP: 'Forward Perpendicular', AP: 'After Perpendicular', LBP: 'Length Between Perpendiculars', LOA: 'Length Over All', DWT: 'Deadweight Tonnage', TPC: 'Tonnes Per Centimetre', TPI: 'Tons Per Inch',
+  'P&I': 'Protection and Indemnity', FP: 'Forward Perpendicular', AP: 'After Perpendicular', LBP: 'Length Between Perpendiculars', LOA: 'Length Over All', DWT: 'Deadweight Tonnage', TPC: 'Tonnes Per Centimetre', TPI: 'Tons Per Inch',
   MTC: 'Moment to Change Trim 1 cm', MCT: 'Moment to Change Trim', MCTC: 'Moment to Change Trim 1 cm', MTI: 'Moment to Change Trim 1 Inch', MCTI: 'Moment to Change Trim 1 Inch',
   LCF: 'Longitudinal Centre of Flotation', LCB: 'Longitudinal Centre of Buoyancy', VCB: 'Vertical Centre of Buoyancy', KB: 'Keel to Centre of Buoyancy', LCG: 'Longitudinal Centre of Gravity', VCG: 'Vertical Centre of Gravity',
   KG: 'Keel to Centre of Gravity', KM: 'Keel to Metacentre', KMT: 'Keel to Transverse Metacentre', KML: 'Keel to Longitudinal Metacentre', GM: 'Centre of Gravity to Metacentre', FSC: 'Free Surface Correction', 'F.S.M.': 'Free Surface Moment', FWA: 'Fresh Water Allowance',

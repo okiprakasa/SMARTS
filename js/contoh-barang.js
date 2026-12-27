@@ -1,6 +1,7 @@
-// Contoh umum jenis barang (minyak sawit, inti sawit, dan turunannya) beserta bentuk fisik yang lazim.
+// Contoh umum jenis barang (minyak sawit dan nabati lain, minyak bumi, kimia cair, curah padat) beserta bentuk fisik yang lazim.
 // Hanya contoh awal: pengguna bebas menambah, mengubah, atau mengetik nama lain. Density sengaja tidak dicantumkan
 // (kecuali tiga contoh di fitur-master.js), karena nilainya berbeda tiap barang dan harus dari hasil uji.
+// Bau minyak bumi dan bahan kimia sengaja tidak ditulis: sebagian beracun, jadi contohnya tidak boleh mendorong petugas menciumnya.
 import { esc } from './util.js';
 import { $, I, S, cocokCari, sheet } from './app.js';
 
@@ -31,6 +32,73 @@ export const CONTOH_BARANG = [
     ['Crude Glycerine', 'Cair kental, kuning kecokelatan'],
     ['Refined Glycerine', 'Cair kental, jernih tidak berwarna, tidak berbau'],
   ]],
+  ['Minyak Nabati dan Hewani Lain', [
+    ['Crude Coconut Oil', 'Cair/semi padat, kuning muda sampai kecokelatan, bau kelapa'],
+    ['RBD Coconut Oil', 'Cair/padat, jernih sampai putih, hampir tidak berbau'],
+    ['Crude Soybean Oil', 'Cair, kuning kecokelatan, bau khas'],
+    ['Refined Soybean Oil', 'Cair, kuning muda jernih, hampir tidak berbau'],
+    ['Sunflower Oil', 'Cair, kuning muda jernih, bau ringan'],
+    ['Rapeseed/Canola Oil', 'Cair, kuning jernih, bau ringan'],
+    ['Corn Oil', 'Cair, kuning jernih, bau ringan'],
+    ['Fish Oil', 'Cair, kuning sampai cokelat kemerahan, bau amis'],
+    ['Tallow', 'Padat/semi padat, putih kekuningan, bau lemak'],
+  ]],
+  ['Minyak Bumi dan BBM', [
+    ['Crude Oil (Minyak Mentah)', 'Cair sampai kental, cokelat sampai hitam'],
+    ['Kondensat', 'Cair encer, tidak berwarna sampai kuning kecokelatan'],
+    ['Naphtha', 'Cair encer, jernih tidak berwarna'],
+    ['Bensin (Gasoline)', 'Cair encer, jernih, warna menurut jenisnya'],
+    ['Avtur (Jet A-1)', 'Cair encer, jernih tidak berwarna sampai kuning pucat'],
+    ['Minyak Tanah (Kerosene)', 'Cair encer, jernih tidak berwarna sampai kuning pucat'],
+    ['Minyak Solar (Gas Oil)', 'Cair, kuning sampai kecokelatan'],
+    ['Marine Fuel Oil (MFO)', 'Cair kental, hitam'],
+    ['Base Oil', 'Cair kental, jernih sampai kuning kecokelatan'],
+    ['Aspal Cair (Bitumen)', 'Cair kental saat panas, padat saat dingin, hitam'],
+  ]],
+  ['Kimia Cair', [
+    ['Methanol', 'Cair encer, jernih tidak berwarna'],
+    ['Ethanol', 'Cair encer, jernih tidak berwarna'],
+    ['Acetic Acid', 'Cair, jernih tidak berwarna'],
+    ['Sulphuric Acid', 'Cair kental, tidak berwarna sampai kecokelatan'],
+    ['Phosphoric Acid', 'Cair kental, tidak berwarna sampai kehijauan atau kecokelatan'],
+    ['Caustic Soda Liquid', 'Cair agak kental, jernih tidak berwarna'],
+    ['Monoethylene Glycol (MEG)', 'Cair agak kental, jernih tidak berwarna'],
+    ['Benzene', 'Cair encer, tidak berwarna sampai kuning muda'],
+    ['Toluene', 'Cair encer, jernih tidak berwarna'],
+    ['Paraxylene', 'Cair encer, jernih tidak berwarna'],
+    ['Styrene Monomer', 'Cair encer, jernih tidak berwarna'],
+  ]],
+  ['Pangan dan Cairan Lain', [
+    ['Cane Molasses (Tetes Tebu)', 'Cair sangat kental, cokelat tua sampai hitam, bau manis'],
+    ['Glucose Syrup', 'Cair sangat kental, jernih sampai kuning muda, hampir tidak berbau'],
+    ['Natural Rubber Latex', 'Cair seperti susu, putih'],
+  ]],
+  ['Curah Padat', [
+    ['Batu Bara', 'Padat, bongkahan dan butiran, hitam'],
+    ['Palm Kernel Shell (PKS)', 'Padat, pecahan keras tidak beraturan, cokelat tua'],
+    ['Palm Kernel Expeller (PKE)', 'Padat, serbuk kasar atau pelet, cokelat'],
+    ['Wood Pellet', 'Padat, pelet silinder kecil, cokelat muda, bau kayu'],
+    ['Wood Chips', 'Padat, serpihan kayu, krem sampai cokelat'],
+    ['Bijih Nikel (Nickel Ore)', 'Padat, tanah dan bongkahan basah, cokelat kemerahan sampai kehijauan'],
+    ['Bauksit', 'Padat, butiran dan bongkahan, cokelat kemerahan'],
+    ['Bijih Besi (Iron Ore)', 'Padat, butiran halus atau bongkahan, abu-abu tua sampai cokelat kemerahan'],
+    ['Konsentrat Tembaga', 'Padat, serbuk halus lembap, abu-abu tua kehijauan'],
+    ['Klinker Semen', 'Padat, butiran bulat keras, abu-abu'],
+    ['Pasir Silika', 'Padat, butiran halus, putih sampai krem'],
+    ['Urea Curah', 'Padat, butiran, putih'],
+    ['Kalium Klorida (MOP)', 'Padat, butiran atau kristal, putih sampai merah bata'],
+    ['Gandum', 'Padat, biji lonjong, cokelat keemasan'],
+    ['Kedelai', 'Padat, biji bulat, kuning'],
+    ['Bungkil Kedelai', 'Padat, serbuk kasar, kuning kecokelatan'],
+    ['Jagung', 'Padat, biji pipih, kuning'],
+    ['Gula Mentah (Raw Sugar)', 'Padat, kristal, kuning kecokelatan, bau tetes tebu'],
+    ['Garam Industri', 'Padat, kristal, putih'],
+    ['Belerang (Sulphur)', 'Padat, butiran atau serbuk, kuning'],
+    ['Batuan Fosfat', 'Padat, butiran atau serbuk, krem sampai abu-abu kecokelatan'],
+    ['Gipsum', 'Padat, butiran atau bongkahan, putih sampai abu-abu'],
+    ['Konsentrat Timbal', 'Padat, serbuk halus lembap, abu-abu tua'],
+    ['Konsentrat Seng', 'Padat, serbuk halus lembap, abu-abu tua sampai cokelat'],
+  ]],
 ];
 
 const kecil = (s) => String(s || '').trim().toLowerCase();
@@ -60,6 +128,7 @@ export function bukaContohBarang({ tambah = false, onPilih }) {
   sheet({
     title: tambah ? 'Tambah dari Contoh' : 'Pilih Jenis Barang',
     body: `<div class="alert info" style="margin:0 0 10px">${I.info}<span>Ini hanya contoh. Ubah seperlunya, dan sesuaikan bentuk fisiknya dengan barang yang diperiksa.</span></div>
+      <div class="alert warn" style="margin:0 0 10px">${I.warn}<span>Jangan mencium barang untuk mengisi baunya. Untuk bahan berbahaya, lihat lembar data keselamatan (SDS).</span></div>
       <input class="input search" id="cbCari" type="search" data-sorot="#cbIsi" aria-label="Cari jenis barang" placeholder="Cari jenis barang…">
       <div id="cbIsi"></div>`,
     foot: `<button class="btn${tambah ? '' : ' ghost'}" data-close>${tambah ? 'Selesai' : 'Tutup'}</button>`,

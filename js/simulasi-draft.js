@@ -30,9 +30,12 @@ export const htmlSimAir = () => {
     <div class="sa-isi-tenang"><div class="sa-hitung"><span><small>Tepi bawah angka <i data-tetap></i></small><b data-tetap></b></span><em>+</em><span><small>Air di atasnya</small><b data-tetap></b></span><em>=</em><span class="jadi"><small>Bacaan draft</small><b data-tetap></b></span></div></div>
     <div class="sa-isi-ombak" hidden><div class="sa-tombol"><button type="button" class="btn sm secondary" data-air="jeda">Jeda</button><button type="button" class="btn sm ghost" data-air="ulang">Ulangi</button></div>
       <div class="tabel-geser"><table class="il-tabel"><thead><tr><th scope="col">Ombak ke-</th>${PUNCAK.map((_, i) => `<th scope="col" data-tetap>${i + 1}</th>`).join('')}<th scope="col">Rata-rata</th></tr></thead><tbody>${baris('atas', 'Tertinggi')}${baris('bawah', 'Terendah')}</tbody></table></div>
-      <div class="sa-hitung"><span class="jadi"><small>Bacaan draft (tengahnya)</small><b class="sa-tengah" data-tetap>–</b></span></div>
+      <div class="sa-cara"><p class="small muted">Titik mana yang diambil?</p><div class="seg" role="group" aria-label="Titik mana yang diambil?"><button type="button" class="active" aria-pressed="true" data-cara="2">Titik tengah</button><button type="button" aria-pressed="false" data-cara="3">Dua pertiga</button></div>
+        <div class="sa-ruas" data-tetap aria-hidden="true"></div></div>
+      <div class="sa-hitung"><span class="jadi"><small class="sa-nama">Bacaan draft (tengahnya)</small><b class="sa-tengah" data-tetap>–</b></span></div>
+      <p class="small sa-ket-dua" hidden>Jarak dari air terendah ke tertinggi dibagi tiga, lalu diambil ujung bagian kedua. Tombol ombak di kolom draft memakai titik tengah. Bila yang disepakati dua pertiga, hitung sendiri lalu ketik hasilnya.</p>
       <p class="small muted">Saat berombak, jangan baca sekali saja. Catat air tertinggi dan terendah di beberapa ombak, lalu ambil tengah dari kedua rata-ratanya.</p>
-      <p class="small muted"><span>Panduan UK P&amp;I Club menyebut cara lain yang juga lazim: titik dua pertiga dari terendah ke tertinggi. Di contoh ini hasilnya</span> <b class="sa-dua" data-tetap>–</b>. <span>Sepakati caranya dengan pihak kapal, lalu pakai cara yang sama di survei awal dan akhir.</span></p></div></div>`;
+      <p class="small muted"><span>Menurut panduan UK P&amp;I Club, yang biasa dipakai adalah titik dua pertiga dari air terendah ke tertinggi. Di contoh ini hasilnya</span> <b class="sa-dua" data-tetap>–</b>. <span>Sebagian ahli memakai titik tengah, seperti hitungan SMARTS.</span> <span>Sepakati caranya dengan pihak kapal, lalu pakai cara yang sama di survei awal dan akhir.</span></p></div></div>`;
 };
 
 /** Pasang geseran dan gerak air pada semua simulasi di dalam root. Geraknya berhenti sendiri bila tidak terlihat atau halamannya diganti. */
@@ -44,7 +47,7 @@ function pasang(el) {
   el.dataset.siap = '1';
   const $ = (s) => el.querySelector(s);
   const [svg, geser, air, muka, tenang, catat, hasil, jeda] = ['svg', 'input', '.sa-air', '.sa-muka', '.sa-tenang', '.sa-catat', '.sa-hasil', '[data-air=jeda]'].map($);
-  const tarik = $('.sa-tarik'); let cm = AWAL; let ombak = false; let jalan = false; let t = 0; let lalu = 0; let dicatat = -1; let tampak = true; let bingkai = 0;
+  const tarik = $('.sa-tarik'); let cm = AWAL; let ombak = false; let jalan = false; let t = 0; let lalu = 0; let dicatat = -1; let tampak = true; let bingkai = 0; let bagi = 2; // bagi: 2 = titik tengah, 3 = titik dua pertiga
 
   const garisAir = () => {
     const p = []; // ombak merambat ke kanan: titik di sebelah kanan mengikuti titik angka sedikit terlambat
@@ -70,10 +73,17 @@ function pasang(el) {
     }
     catat.innerHTML = [[atas, 'atas'], [bawah, 'bawah']].map(([l, k]) => l.map((v) => `<path class="${k}" d="M96 ${y(v)}h24"/>`).join('')).join('');
     const [a, b] = penuh ? [rata(atas), rata(bawah)] : [];
-    $('.sa-tengah').textContent = penuh ? `(${m(a)} + ${m(b)}) ÷ 2 = ${m((a + b) / 2)} m` : '–';
+    const pilih = b + ((a - b) * (bagi - 1)) / bagi; const dua = bagi === 3;
+    $('.sa-cara').hidden = !penuh; $('.sa-ket-dua').hidden = !penuh || !dua;
+    $('.sa-nama').textContent = dua ? 'Bacaan draft (dua pertiga)' : 'Bacaan draft (tengahnya)';
+    $('.sa-tengah').textContent = !penuh ? '–' : dua ? `${m(b)} + ⅔ × ${m(a - b)} = ${m(pilih)} m` : `(${m(a)} + ${m(b)}) ÷ 2 = ${m(pilih)} m`;
+    // batang mendatar: jarak terendah–tertinggi dibagi sama besar; ujung bagian yang berwarna adalah bacaannya
+    $('.sa-ruas').innerHTML = penuh ? `<div>${Array.from({ length: bagi }, (_, i) => `<i${i < bagi - 1 ? ' class="isi"' : ''}>${i + 1}</i>`).join('')}</div><p><span>${m(b)}</span><b style="left:${((bagi - 1) / bagi) * 100}%">${m(pilih)}</b><span>${m(a)}</span></p>` : '';
     $('.sa-dua').textContent = penuh ? `${m(b + ((a - b) * 2) / 3)} m` : '–';
-    const baris = (v, teks, k) => `<path class="il-tunjuk ${k}" d="M120 ${y(v)}H206"/><text class="il-ket ${k}" x="212" y="${y(v) + 4}">${teks}</text><text class="il-ket nilai ${k}" x="334" y="${y(v) + 4}" data-tetap>${m(v)} m</text>`;
-    hasil.innerHTML = penuh ? baris(a, 'tertinggi', 'atas') + baris((a + b) / 2, 'tengahnya', 'kena') + baris(b, 'terendah', 'bawah') : '';
+    // tulisannya direnggangkan (geser), karena jarak garisnya lebih rapat daripada tinggi hurufnya
+    const baris = (v, teks, k, geser) => `<path class="il-tunjuk ${k}" d="M120 ${y(v)}H190L204 ${y(v) + geser}"/><text class="il-ket ${k}" x="208" y="${y(v) + geser + 5}">${teks}</text><text class="il-ket nilai ${k}" x="336" y="${y(v) + geser + 5}" data-tetap>${m(v)}</text>`;
+    const ruas = Array.from({ length: bagi }, (_, i) => `<rect class="${i < bagi - 1 ? 'isi' : ''}" x="138" width="12" y="${y(b + ((a - b) * (i + 1)) / bagi)}" height="${(y(b) - y(a)) / bagi}"/>`).join('');
+    hasil.innerHTML = penuh ? ruas + baris(a, 'tertinggi', 'atas', dua ? -12 : -6) + baris(pilih, dua ? 'dua pertiga' : 'tengahnya', 'kena', dua ? -2 : 0) + baris(b, 'terendah', 'bawah', 6) : '';
   };
   const gambar = () => { garisAir(); if (ombak) tulisCatatan(); else tulisTenang(); };
   const maju = (kini) => {
@@ -95,6 +105,12 @@ function pasang(el) {
   new IntersectionObserver((l) => { tampak = l[l.length - 1].isIntersecting; if (tampak && jalan) putar(true); }).observe(el);
   geser.oninput = () => ubah(+geser.value);
   el.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-cara]');
+    if (c) {
+      bagi = +c.dataset.cara; dicatat = -1; tulisCatatan();
+      el.querySelectorAll('[data-cara]').forEach((x) => { x.classList.toggle('active', x === c); x.setAttribute('aria-pressed', x === c); });
+      return;
+    }
     const b = e.target.closest('[data-air]'); if (!b) return;
     const k = b.dataset.air;
     if (k === 'jeda') { putar(!jalan); return; }

@@ -1,6 +1,14 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.11.0': [
+    "Draft Survey, Waves simulation: choose Midpoint or Two thirds to see which point is taken. The note on the UK P&I Club guide is also corrected: two thirds is the method it calls usual, while SMARTS uses the midpoint.",
+    "Sounding and Draft Survey calculators: terms in the explanations can be tapped to see their meaning. P&I Club is added to Terms.",
+    "Example goods types grow from 20 to 77: other vegetable oils, petroleum and fuels, liquid chemicals, liquid foods and dry bulk.",
+    "Videos in the Guide: speed can be set from 0.75× to 2×. On Android, the three-dot menu that appeared sideways and cut off in full screen is replaced by a speed button.",
+    "The video Learn draft survey from zero is withdrawn for now while it is improved.",
+    "Edit Officer: the note on name and NIP is shorter, and only Feedback & Bug Report is a link.",
+  ],
   '5.10.1': [
     "Install App in Edge (Android): if the SMARTS icon is not detected yet, the steps to check it appear sooner, with an Open in Chrome button.",
     "Install App on iPhone: the steps now match the browser you use, not only Safari.",

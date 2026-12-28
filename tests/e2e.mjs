@@ -86,6 +86,17 @@ async function halaman({ tanpaAkun = false } = {}) {
 }
 /** Tangkapan layar untuk dilihat sendiri (SIMPAN_LAYAR=folder). */
 const foto = async (p, nama, penuh = false) => { if (process.env.SIMPAN_LAYAR) { await p.waitForTimeout(600); await p.screenshot({ path: `${process.env.SIMPAN_LAYAR}/${nama}.png`, fullPage: penuh }); } };
+/** Data contoh ada di lembar Bantuan kalkulator; tombol: '#btnHelp' (Sounding) atau '#dsBantu' (Draft Survey). */
+const isiDataContoh = async (pg, tombol) => { await pg.locator(tombol).click(); await lembar(pg).locator('[data-b=contoh]').click(); };
+/** Lipat semua langkah ada di lembar Tampilan. Diketuk hanya bila tulisannya cocok dengan `hanya`; mengembalikan tulisannya ('Lipat …' atau 'Buka …'). */
+const lipatSemua = async (pg, hanya = /./) => {
+  await pg.locator('#btnTampil').click();
+  const b = lembar(pg).locator('#tpLipat');
+  const t = await b.innerText();
+  await (hanya.test(t) ? b : lembar(pg).locator('[data-close]').first()).click();
+  await pg.waitForFunction(() => !document.querySelector('#sheet-root .sheet-backdrop:not(.tertutup)'));
+  return t;
+};
 const lembar = (pg) => pg.locator('#sheet-root .sheet-backdrop:not(.tertutup)').last();
 async function unduhPdf(pg) {
   const [dl] = await Promise.all([pg.waitForEvent('download'), lembar(pg).locator('a[download]').click()]);
@@ -165,7 +176,7 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   await foto(pg, 'coba-sounding');
   const terlihat = (p) => pg.waitForFunction((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r && r.top >= 60 && r.top < innerHeight * 0.6; }, p);
   await pg.locator('#tabbar [data-tab=draft]').click();
-  await pg.locator('#dsContoh').click();
+  await isiDataContoh(pg, '#dsBantu');
   await pg.locator('#dsContohSelesai').waitFor();
   pastikan(await pg.locator('.kalk-hasil .ajak-pegawai [data-coba=daftar]').count() === 1, 'kartu ajakan daftar tidak tampil di Draft Survey mode coba');
   await foto(pg, 'coba-draft');
@@ -185,7 +196,7 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   await terlihat('#pd-alur-draft');
   await foto(pg, 'coba-alur');
   await pg.locator('#tabbar [data-tab=draft]').click();
-  await pg.locator('#dsContoh').waitFor();
+  await pg.locator('#dsBantu').waitFor();
   await pg.evaluate(() => window.scrollTo(0, 0));
   await pg.locator('[data-coba=pilihan]').click();
   await pg.locator('[data-coba=simulasi]').click();
@@ -573,7 +584,9 @@ await uji('Setujui ketentuan dan isi profil petugas', async () => {
   // pengguna baru: tampilan ringkas, dengan jalan menuju petunjuk dan data contoh
   await pg.locator('#btnSimpan').waitFor();
   pastikan(await pg.locator('main.ringkas').count() === 1, 'pengguna baru tidak memakai tampilan ringkas');
-  pastikan(await pg.locator('#btnContoh').isVisible(), 'Coba Data Contoh tersembunyi di tampilan ringkas');
+  await pg.locator('#btnHelp').click();
+  await lembar(pg).locator('[data-b=contoh]').waitFor();
+  await lembar(pg).locator('[data-close]').first().click();
   pastikan(await pg.evaluate(() => window.__app.S.calc.tz) === 'WIB', 'zona waktu sounding pertama tidak mengikuti kantor (Aceh, WIB)');
   pastikan(!(await pg.locator('#detailWrap').isVisible()) && !(await pg.locator('#bulatWrap').isVisible()), 'rincian terbuka di tampilan ringkas');
   await foto(pg, 'ringkas');
@@ -704,12 +717,11 @@ await uji('Saringan tanggal: rentang, jumlah data, dan kembali ke semua tanggal'
 await uji('Lipat semua ikut melipat rincian perhitungan dan pembulatan', async () => {
   await pg.locator('#tabbar button[data-tab=hitung]').click();
   const terbuka = () => pg.evaluate(() => [...document.querySelectorAll('.judul-langkah[aria-expanded=true]')].length + ['#detailWrap', '#bulatWrap'].filter((x) => document.querySelector(x).offsetParent).length);
-  const tombol = pg.locator('#btnLipat');
-  if ((await tombol.innerText()).includes('Buka')) await tombol.click();
-  await tombol.click();
+  await lipatSemua(pg, /^Buka/);
+  pastikan(/^Lipat/.test(await lipatSemua(pg)), 'pilihannya bukan Lipat padahal ada yang terbuka');
   await pg.waitForTimeout(400);
   pastikan(await terbuka() === 0, `masih ada ${await terbuka()} bagian terbuka`);
-  await tombol.click();
+  pastikan(/^Buka/.test(await lipatSemua(pg)), 'pilihannya bukan Buka padahal semua terlipat');
   await pg.waitForTimeout(400);
   pastikan(await terbuka() === 6, `baru ${await terbuka()} dari 6 bagian terbuka`);
   await foto(pg, 'terbuka', true);
@@ -768,7 +780,7 @@ await uji('Tampilan polos: gambar dan petunjuk hilang, isian, hasil, dan peringa
 await uji('Mode edit dan data contoh: bilah penanda tetap terlihat saat digulir, Batal bertanya bila ada perubahan', async () => {
   const menempel = async (nama) => {
     await pg.waitForTimeout(500); // animasi pindah menu selesai
-    if (await pg.locator('#btnLipat').innerText().then((t) => /buka/i.test(t))) await pg.locator('#btnLipat').click();
+    await lipatSemua(pg, /^Buka/);
     await pg.waitForTimeout(500);
     await pg.evaluate(() => window.scrollTo(0, 600));
     await pg.waitForTimeout(200);
@@ -791,7 +803,7 @@ await uji('Mode edit dan data contoh: bilah penanda tetap terlihat saat digulir,
   await lembar(pg).getByRole('button', { name: 'Buang', exact: true }).click();
   await pg.locator('.mode-bar').waitFor({ state: 'detached' });
   pastikan(await pg.evaluate(() => import('/js/app.js').then((m) => JSON.stringify(m.S.sounding))) === semula, 'data tersimpan berubah setelah Batal');
-  await pg.locator('#btnContoh').click();
+  await isiDataContoh(pg, '#btnHelp');
   await pg.locator('.mode-bar.contoh').waitFor();
   await menempel('contoh');
   pastikan(!(await pg.locator('#btnSimpan').isVisible()), 'tombol Simpan tampil di data contoh');
@@ -1864,7 +1876,7 @@ await uji('Terbaca: warna peringatan di mode terang dan gelap, judul dan tombol 
         }
         await pg.context().setOffline(false);
       }
-      await pg.locator('#dsContoh').click();
+      await isiDataContoh(pg, '#dsBantu');
       await pg.locator('.mode-bar.contoh').waitFor();
       await lebarkan(320);
       await periksa(`${bhs} data contoh 320 px`);
@@ -2405,7 +2417,7 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   await pg.locator('.dt-panel [data-a=pdfD]').waitFor();
   await foto(pg, 'draft-tabel');
   await tab('draft');
-  await pg.locator('#dsContoh').click();
+  await isiDataContoh(pg, '#dsBantu');
   await foto(pg, 'draft-laptop');
   await pg.setViewportSize({ width: 390, height: 844 });
   await foto(pg, 'draft-contoh', true);

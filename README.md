@@ -31,7 +31,7 @@ Hitung barang curah dari sounding tangki dan draft survey kapal, langsung jadi l
 3. Pasang supaya terbuka seperti aplikasi biasa:
    - **Android (Chrome)**: menu ⋮ → *Instal aplikasi*, atau tombol **Pasang** di menu Setelan.
    - **iPhone/iPad (Safari)**: tombol *Bagikan* → *Tambah ke Layar Utama*.
-4. Belum pernah menghitung? Ketuk **Contoh** di kalkulator, atau tonton video di menu **Panduan**.
+4. Belum pernah menghitung? Ketuk **Bantuan › Coba Data Contoh** di kalkulator, atau tonton video di menu **Panduan**.
 
 | Jenis akun | Email | Yang bisa dipakai |
 |---|---|---|
@@ -172,7 +172,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh` (satu contoh untuk tiap jenis isian); tombolnya di daftar kosong: app.js `sisipContoh`; draft survey: contoh-draft.js `LAPORAN_CONTOH`, `SURVEI_CONTOH`, QR-nya `qrContoh` dan lihat.js `tampilkanContoh`; lembarnya `bukaContohLaporan` (Panduan, dan tombol di bawah hasil kedua kalkulator: app.js `htmlTombolContoh`); PDF bertanda lewat opsi `contoh` di reports.js |
 | Menu bawah HP: ikon dan nama menu | index.html `#tabbar`; gaya `.tabbar` dan `.nav-teks` di css/app.css; huruf nama menu font/jakarta-600.woff2 (hanya huruf Latin, lisensi font/OFL.txt) |
 | Tombol tambah di Laporan dan Data Master (Sounding Baru, Buat Laporan BA, Tambah …) | app.js `pasangFab`; gaya `.fab` di css/app.css (HP: baris di atas menu bawah, hilang saat digulir ke bawah lewat kelas `turun`) dan css/laptop.css (kanan atas) |
-| Tampilan Kalkulator: lengkap, ringkas (bawaan pengguna baru, HP saja), polos (tanpa petunjuk dan gambar) | app.js `aturTampilan`, `kelasTampilan`; pilihannya di tombol Tampilan (fitur-periksa.js `bukaTampilan`) dan Setelan; `S.settings.kalkRingkas`, `kalkPolos` → kelas `main.ringkas`, `main.polos`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`), gambar baru `k3`, agar ikut tersembunyi; tombol `.bantu` yang harus selalu tampil diberi kelas `tetap` |
+| Tampilan Kalkulator: lengkap, ringkas (bawaan pengguna baru, HP saja), polos (tanpa petunjuk dan gambar) | app.js `aturTampilan`, `kelasTampilan`; pilihannya di tombol Tampilan (fitur-periksa.js `bukaTampilan`, juga Lipat semua langkah) dan Setelan; `S.settings.kalkRingkas`, `kalkPolos` → kelas `main.ringkas`, `main.polos`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`), gambar baru `k3`, agar ikut tersembunyi; tombol `.bantu` yang harus selalu tampil diberi kelas `tetap` |
 | Menu samping laptop dikecilkan (tombol di dekat logo, Alt+0) | app.js `aturMenu`, `lipatMenu`; css/laptop.css kelas `menu-kecil`; diingat di localStorage `menuKecil` |
 | Kepanjangan singkatan di Istilah dan tombol "?" | singkatan.js: daftar singkatan, dikenali sendiri dari teksnya (`cariSingkatan`, `htmlSingkatan`) |
 | Latihan: gambar angka draft (tanda meter, kaca pembesar per cm) dan penjelasan bergerak di tabel hidrostatik | angka-draft.js `svgAngkaDraft`; alur-tabel.js `langkahAlur`, `pasangAlur`, datanya `alur` di paket-soal.js |

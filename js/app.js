@@ -25,7 +25,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.19.0';
+export const APP_VERSION = '5.19.1';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -924,7 +924,7 @@ export function renderHitung() {
     <div id="installSlot"></div><div id="ingatSlot"></div>
     ${!S.settings.panduanDilihat && !editing && !c.contoh ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted petunjuk">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span><span class="small muted saat-ringkas">Halaman ini dibuat ringkas. Tampilkan petunjuk bila ingin penjelasan di setiap kolom, atau coba dulu dengan data contoh.</span>
       <div class="pd-ajak-btn"><button type="button" class="saat-ringkas" data-petunjuk>Tampilkan Petunjuk</button><button type="button" id="btnPanduanAjak">Buka Panduan</button></div></div><button type="button" class="pd-ajak-tutup" id="btnPanduanTutup" aria-label="Nanti saja" title="Nanti saja">${I.x}</button></div>` : ''}
-    ${htmlAlat([!(c.contoh || editing) && ['btnContoh', I.flask, 'Contoh', 'Coba Data Contoh'], ['btnPeriksa', I.check, 'Siapkan', 'Persiapan Lapangan'], ['btnLipat', I.lipat, 'Lipat'], ['btnTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator'], ['btnHelp', I.help, 'Bantuan'], ['btnReset', I.reset, 'Kosongkan', 'Kosongkan form']])}
+    ${htmlAlat([['btnPeriksa', I.check, 'Siapkan', 'Persiapan Lapangan'], ['btnTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator'], ['btnHelp', I.help, 'Bantuan'], ['btnReset', I.reset, 'Kosongkan', 'Kosongkan form']])}
     <div class="kalk"><div class="kalk-isi">
 
     <div class="card k-sounding langkah" data-l="1">
@@ -1174,13 +1174,12 @@ export function renderHitung() {
   $('#rMain').onclick = () => { const k = kolomBerikut()?.k || tandaBaris(S.calc, lastCalc?.tabel)[0]?.k; if (k) keKolom(k); };
   for (const k of KOLOM_TABEL) document.getElementById(`hint-${k}`).onclick = (e) => { if (e.target.closest('button')) { catatBaris(S.calc, k); saveDraft(); updateCalc(); } };
   $$('[data-bantu]', main()).forEach((b) => { b.onclick = () => bukaBantuan(b.dataset.bantu); });
-  $('#btnContoh')?.addEventListener('click', isiContoh);
   tandaiKalkulator(main());
   pasangPembacaAngka(main(), () => KALKULATOR.includes(S.tab) && !S.view);
   $('#btnContohSelesai')?.addEventListener('click', selesaiContoh);
   $('#btnPeriksa').onclick = () => bukaPeriksa();
-  // petunjuk disembunyikan lewat CSS (main.ringkas), jadi isian dan langkah yang diciutkan tidak berubah
-  $('#btnLipat').onclick = () => {
+  // satu pilihan dua arah untuk empat langkah dan dua kartu rincian: masih ada yang terbuka = lipat semua, selain itu = buka semua
+  const lipat = () => {
     const buka = !adaYangTerbuka();
     transisi(() => {
       for (let n = 1; n <= 4; n++) aturLangkah(n, buka, false);
@@ -1189,6 +1188,7 @@ export function renderHitung() {
       aturBulat(buka);
     });
   };
+  // petunjuk disembunyikan lewat CSS (main.ringkas), jadi isian dan langkah yang diciutkan tidak berubah
   $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturTampilan('lengkap'); });
   $$('[data-sembunyi]', main()).forEach((b) => { b.onclick = () => aturTampilan('ringkas'); });
   $('#btnReset').onclick = async () => {
@@ -1197,8 +1197,9 @@ export function renderHitung() {
       S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung();
     }
   };
-  $('#btnTampil').onclick = () => bukaTampilan();
-  $('#btnHelp').onclick = () => bukaButuhBantuan();
+  const aksi = { contoh: !(c.contoh || editing) && isiContoh, lipat, terbuka: adaYangTerbuka };
+  $('#btnTampil').onclick = () => bukaTampilan(aksi);
+  $('#btnHelp').onclick = () => bukaButuhBantuan('', aksi);
   $('#btnPanduanAjak')?.addEventListener('click', () => bukaPanduan());
   $('#btnPanduanTutup')?.addEventListener('click', async () => { await saveSettings({ panduanDilihat: true }); renderHitung(); });
   renderInstallBanner();
@@ -1228,7 +1229,7 @@ export function htmlContohBulat(o) {
   const non = hitung(inp, { ...o, desTinggi: 1, desSuhu: 0, desFaktor: null });
   const kini = hitung(inp, o);
   const baris = (judul, a, b) => `<tr><td>${judul}</td><td class="num" data-tetap>${a}</td><td class="num" data-tetap>${b}</td></tr>`;
-  return `<p>Data contoh: tinggi <b>12.345 · 12.346 · 12.348 mm</b>, suhu <b>50 · 50 · 49 °C</b>, data tangki, tabel, dan density seperti tombol <b>Contoh</b> di Kalkulator.</p>
+  return `<p>Data contoh: tinggi <b>12.345 · 12.346 · 12.348 mm</b>, suhu <b>50 · 50 · 49 °C</b>, data tangki, tabel, dan density seperti <b>Coba Data Contoh</b> di Kalkulator.</p>
     <div class="tabel-geser"><table class="detail banding-bulat"><thead><tr><th>Tahap</th><th>API</th><th>Non-API</th></tr></thead><tbody>
       ${baris('Tinggi cairan rata-rata', `${fmt(api.tinggiRata, 0)} mm`, `${fmt(non.tinggiRata, 1)} mm`)}
       ${baris('Suhu cairan rata-rata', `${fmt(api.suhuRata, 1)} °C`, `${fmt(non.suhuRata, 0)} °C`)}
@@ -1277,7 +1278,6 @@ function aturBukaIkut() {
   b?.setAttribute('aria-expanded', d);
   const k = $('#koefLipat');
   if (k && k.open !== bukaIkut('koef')) k.open = bukaIkut('koef');
-  tulisTombolLipat();
 }
 /** Rincian Pembulatan: tertutup sampai dibuka sendiri atau lewat tombol "Buka". */
 function aturBulat(buka) {
@@ -1285,7 +1285,6 @@ function aturBulat(buka) {
   $('#bulatWrap').classList.toggle('hidden', !buka);
   $('#btnBulat').setAttribute('aria-expanded', buka);
   if (buka) tulisRincianBulat();
-  tulisTombolLipat();
 }
 function tulisRincianBulat(r = lastCalc) {
   const box = $('#rincianBulat');
@@ -1301,12 +1300,6 @@ const langkahKolom = (k) => (/^[ts]\./.test(k) || k === 'ullageAcuan' ? 1 : ['su
 /** Semua langkah terbuka sejak awal; petugas boleh menciutkan langkah mana saja jadi satu baris ringkasan. */
 const langkahTerbuka = (n) => !S.langkahTutup?.has(n);
 const adaYangTerbuka = () => [1, 2, 3, 4].some(langkahTerbuka) || bukaIkut('detail') || !!S.bulatBuka;
-/** Satu tombol dua arah untuk empat langkah dan dua kartu rincian: masih ada yang terbuka = lipat semua, selain itu = buka semua. */
-function tulisTombolLipat() {
-  const b = $('#btnLipat');
-  const ket = adaYangTerbuka() ? 'Lipat' : 'Buka';
-  if (b && b.dataset.ket !== ket) { b.dataset.ket = ket; b.innerHTML = `${ket === 'Lipat' ? I.lipat : I.bentang}<span>${ket}</span>`; }
-}
 function aturLangkah(n, buka, animasi = true) {
   const el = $(`.langkah[data-l="${n}"]`, main());
   if (!el) return;
@@ -1315,7 +1308,6 @@ function aturLangkah(n, buka, animasi = true) {
   const tadi = !el.classList.contains('tutup');
   el.classList.toggle('tutup', !buka);
   $('.judul-langkah', el).setAttribute('aria-expanded', buka);
-  tulisTombolLipat();
   if (buka && !tadi && animasi) animasiMasuk(el, 1);
 }
 function keKolom(k) {
@@ -1348,7 +1340,7 @@ function kolomBerikut(semua = false) {
 }
 
 /** Mode latihan: isi semua kolom dengan contoh. Isian yang sedang dikerjakan dititipkan dan kembali saat latihan selesai. */
-function isiContoh() {
+export function isiContoh() {
   const c = S.calc;
   const adaIsi = [...c.t, ...c.s, c.suhuKalibrasi, c.tinggiMeja, c.muai, c.v1, c.v2, c.vFraksi, c.density, c.rhoLab, c.suhuLab, c.ullageAcuan, c.airBebas, c.vcf, c.bsw].some((v) => String(v).trim());
   S.calc = { ...newCalc({ metode: c.metode }), ...CONTOH, t: [...CONTOH.t], s: [...CONTOH.s], contoh: true, asli: adaIsi ? c : null };

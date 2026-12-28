@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.19.1': [
+    "The buttons above the Sounding and Draft Survey calculators are reduced from six to four: Prepare, Display, Help and Clear.",
+    "Sample data now opens from Help, then Try Sample Data.",
+    "Collapsing or expanding all steps on a phone is now under Display.",
+  ],
   '5.19.0': [
     "A sounding can be saved without a service user. The tank number, time, location and officer are enough; the service user can follow later.",
     "If it is still missing, the service user is chosen when making the BA Report, and is also saved to the opening and closing soundings.",

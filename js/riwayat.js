@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.19.1', tgl: '2026-12-28', poin: [
+    "Tombol di atas Kalkulator Sounding dan Draft Survey diringkas dari enam menjadi empat: Siapkan, Tampilan, Bantuan, dan Kosongkan.",
+    "Data contoh kini dibuka dari Bantuan, lalu Coba Data Contoh.",
+    "Melipat atau membuka semua langkah di HP kini ada di Tampilan.",
+  ] },
   { v: '5.19.0', tgl: '2026-12-28', poin: [
     "Sounding boleh disimpan tanpa pengguna jasa. Cukup nomor tangki, waktu, lokasi, dan petugas; pengguna jasa menyusul.",
     "Pengguna jasa dipilih saat membuat Laporan BA bila belum ada, lalu ikut tersimpan di sounding awal dan akhirnya.",

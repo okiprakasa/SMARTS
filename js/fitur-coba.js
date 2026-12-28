@@ -1,7 +1,7 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Mode coba: memakai SMARTS dari halaman Masuk tanpa akun.
 // Menunya sama dengan akun Umum (umum() bernilai benar). Isiannya ditandai KUNCI_COBA dan dibuang app.js (buangSisaCoba)
 // saat aplikasi dibuka lagi atau sebelum ada akun yang masuk, sehingga tidak pernah tercampur dengan data akun.
-import { $, I, KUNCI_COBA, S, animasiMasuk, bukaKebijakan, go, loadAll, main, newCalc, sembunyikanNavigasi, setTopbar, toast } from './app.js';
+import { $, I, KUNCI_COBA, S, animasiMasuk, bukaKebijakan, go, isiContoh, loadAll, main, newCalc, sembunyikanNavigasi, setTopbar, toast } from './app.js';
 import { db } from './db.js';
 import { htmlKapalMuat, pasangKapalMuat } from './kapal-muat.js';
 import { sinkronKembali } from './gerak.js';
@@ -60,7 +60,7 @@ function keluarCoba(mode) {
 
 async function buka(ke) {
   pasangBilah();
-  if (ke === 'hitung') { await go('hitung'); $('#btnContoh')?.click(); return; } // sudah berisi contoh: tombolnya tidak ada
+  if (ke === 'hitung') { await go('hitung'); if (!S.calc.contoh) isiContoh(); return; }
   S.panduanTab = ke === 'main' ? 'latihan' : 'panduan';
   await go('panduan');
   if (ke === 'main') {

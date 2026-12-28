@@ -31,22 +31,28 @@ export function bukaPeriksa(jenis) {
 }
 
 const ARTI_TAMPILAN = { lengkap: 'Dengan gambar dan petunjuk', ringkas: 'Dengan gambar, tanpa petunjuk', polos: 'Hanya isian dan hasil' };
-/** Tombol Tampilan di atas kedua Kalkulator. Pilihan yang sama ada di Setelan › Aplikasi. */
-export function bukaTampilan() {
+/**
+ * Tombol Tampilan di atas kedua Kalkulator. Pilihan yang sama ada di Setelan › Aplikasi.
+ * aksi (dari kalkulatornya): lipat() melipat atau membuka semua langkah, terbuka() = masih ada yang terbuka, contoh() mengisi data contoh (kosong saat mengedit).
+ */
+export function bukaTampilan(aksi) {
+  const buka = aksi?.terbuka();
   const kini = tampilanKalk();
   sheet({
     title: 'Tampilan Kalkulator',
-    body: `<div class="pilih-bantuan pilih-tampilan">${PILIHAN_TAMPILAN().map(([k, l]) => `<button type="button" class="cb-baris" data-tampil="${k}" aria-pressed="${kini === k}"><i>${kini === k ? I.centang : ''}</i><span class="isi"><b>${l}</b><small>${ARTI_TAMPILAN[k]}</small></span></button>`).join('')}</div>`,
+    body: `<div class="pilih-bantuan pilih-tampilan">${PILIHAN_TAMPILAN().map(([k, l]) => `<button type="button" class="cb-baris" data-tampil="${k}" aria-pressed="${kini === k}"><i>${kini === k ? I.centang : ''}</i><span class="isi"><b>${l}</b><small>${ARTI_TAMPILAN[k]}</small></span></button>`).join('')}</div>${aksi && !laptop() ? `<div class="pilih-bantuan" style="margin-top:12px"><button type="button" class="cb-baris" id="tpLipat"><i>${buka ? I.lipat : I.bentang}</i><span class="isi"><b>${buka ? 'Lipat semua langkah' : 'Buka semua langkah'}</b><small>${buka ? 'Tiap langkah menjadi satu baris ringkas' : 'Semua isian terlihat lagi'}</small></span></button></div>` : ''}`,
     onMount: (el, close) => {
+      $('#tpLipat', el)?.addEventListener('click', () => { close(); aksi.lipat(); });
       $('.pilih-tampilan', el).onclick = (e) => { const k = e.target.closest('[data-tampil]')?.dataset.tampil; if (k) { close(); aturTampilan(k); } };
     },
   });
 }
 
-/** Tombol "?" di atas Kalkulator: kesalahan yang sering terjadi, atau Panduan. Data contoh punya tombolnya sendiri di atas. */
-export function bukaButuhBantuan(jenis) {
+/** Tombol Bantuan di atas Kalkulator: data contoh, kesalahan yang sering terjadi, atau Panduan. aksi: lihat bukaTampilan. */
+export function bukaButuhBantuan(jenis, aksi) {
   const ds = jenis === 'draft';
   const pilihan = [
+    aksi?.contoh && ['contoh', I.flask, 'Coba Data Contoh', 'Kalkulator terisi angka contoh, bebas diubah'],
     ['keliru', I.warn, 'Kesalahan yang sering terjadi', ds ? 'Hal kecil yang membuat berat muatan salah' : 'Hal kecil yang membuat hasil salah atau membahayakan petugas'],
     ['panduan', I.book, 'Baca Panduan', ds ? 'Apa itu draft survey, urutan kerja, dan rumusnya' : 'Dasar sounding, rumus, dan cara memakai aplikasi'],
     ['alur', I.peta, 'Alur kerja sampai laporan', 'Urutan dari mengukur sampai laporan jadi'],
@@ -59,6 +65,7 @@ export function bukaButuhBantuan(jenis) {
         const k = e.target.closest('[data-b]')?.dataset.b;
         if (!k) return;
         close();
+        if (k === 'contoh') { aksi.contoh(); return; }
         bukaPanduan(k === 'alur' ? (ds ? 'alur-draft' : 'alur-sounding') : k === 'keliru' ? (ds ? 'dskeliru' : 'keliru') : ds ? 'dsapa' : undefined);
       };
     },

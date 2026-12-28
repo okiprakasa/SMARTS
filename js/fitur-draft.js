@@ -138,7 +138,7 @@ export function renderDraft() {
   main().innerHTML = `${lama ? bilahMode('edit', 'Mengedit survei', `${lama.namaKapal} · ${waktuPendek(lama.awal.waktu, lama.tz)}`, '<button type="button" id="dsBatal">Batal</button>')
     : D.contoh ? bilahMode('contoh', 'Data contoh', 'Bebas diubah, tidak bisa disimpan', '<button type="button" id="dsContohSelesai">Selesai</button>') : ''}
     <div id="installSlot"></div><div id="ingatSlot"></div>
-    ${htmlAlat([!(D.contoh || lama) && ['dsContoh', I.flask, 'Contoh', 'Coba Data Contoh'], ['dsPeriksa', I.check, 'Siapkan', 'Persiapan Lapangan'], ['dsLipat', I.lipat, 'Lipat'], ['dsTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator'], ['dsBantu', I.help, 'Bantuan'], ['dsKosong', I.reset, 'Kosongkan', 'Kosongkan form']])}
+    ${htmlAlat([['dsPeriksa', I.check, 'Siapkan', 'Persiapan Lapangan'], ['dsTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator'], ['dsBantu', I.help, 'Bantuan'], ['dsKosong', I.reset, 'Kosongkan', 'Kosongkan form']])}
     <div class="kalk ds"><div class="kalk-isi">
     <div class="petunjuk ds-mulai"><p>${umum() ? 'Isi Langkah 1 sampai 4, hasilnya langsung tampil. Menyimpan dan membuat laporan perlu akun Pegawai.' : 'Isi untuk <b>satu kali baca</b> dulu, misalnya sebelum muat. Sesudah muat, isi lagi sebagai survei kedua. Laporannya dibuat dari dua survei itu.'}</p><button type="button" class="link-btn" id="dsAlur">Lihat alur sampai laporan</button></div>
     ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
@@ -216,7 +216,7 @@ function pasang(lama) {
   kalk.addEventListener('focusout', () => { aktif = ''; if ($('#dsNilai')) tulis(true); }); // halaman bisa sudah diganti saat kolomnya masih aktif
   for (const el of $$('.langkah', main())) {
     const kepala = $('.lk-kepala', el);
-    const balik = () => { aturLangkah(+el.dataset.l, tutup.has(+el.dataset.l)); tulisLipat(); };
+    const balik = () => aturLangkah(+el.dataset.l, tutup.has(+el.dataset.l));
     kepala.onclick = balik;
     kepala.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); balik(); } };
   }
@@ -234,11 +234,10 @@ function pasang(lama) {
   $('#dsRinci').onclick = (e) => { const b = e.target.closest('tr[data-rumus]'); if (b) dasar({ kunci: b.dataset.rumus, judul: $('button', b).dataset.judul }); };
   $('#dsDasar').onclick = () => dasar();
   $('#dsPeriksa').onclick = () => bukaPeriksa('draft');
-  $('#dsTampil').onclick = () => bukaTampilan();
-  $('#dsBantu').onclick = () => bukaButuhBantuan('draft');
-  $('#dsLipat').onclick = () => { const buka = tutup.size === 4; transisi(() => { for (let n = 1; n <= 4; n++) aturLangkah(n, buka, false); aturBulat(buka); tulisLipat(); }); };
-  tulisLipat();
-  $('#dsContoh')?.addEventListener('click', () => ganti(contohSurvei()));
+  const lipat = () => { const buka = tutup.size === 4; transisi(() => { for (let n = 1; n <= 4; n++) aturLangkah(n, buka, false); aturBulat(buka); }); };
+  const aksi = { contoh: !(D.contoh || lama) && (() => ganti(contohSurvei())), lipat, terbuka: () => tutup.size < 4 };
+  $('#dsTampil').onclick = () => bukaTampilan(aksi);
+  $('#dsBantu').onclick = () => bukaButuhBantuan('draft', aksi);
   $('#dsContohSelesai')?.addEventListener('click', () => ganti(null));
   $('#dsKosong').onclick = async () => {
     if (D.contoh) { ganti(null); return; }
@@ -300,7 +299,6 @@ function aturBulat(buka) {
   $('#dsBulat').setAttribute('aria-expanded', buka);
   if (buka) $('#dsRincianBulat').innerHTML = htmlRincianDraft(angka(D.awal), angka(D.kapal), hasilSurvei(D));
 }
-const tulisLipat = () => { const semua = tutup.size === 4; $('#dsLipat').innerHTML = `${semua ? I.bentang : I.lipat}<span>${semua ? 'Buka' : 'Lipat'}</span>`; };
 
 function gambar(r = hasilSurvei(D)) {
   if (!$('#dsKapal3d')) return; // sudah pindah menu

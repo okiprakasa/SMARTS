@@ -3418,4 +3418,5 @@ export const KAMUS = [
   ["Isi 0 bila tabelnya dihitung dari meja ukur.", "Enter 0 if the table is counted from the datum plate.", "若罐容表从基准板起算，请填 0。"],
   ["<b>Tabel mulai dari meja ukur?</b> Tinggi meja tidak ditambahkan. Pada contoh ini yang dicari di tabel adalah 12,346 m, bukan 12,546 m, dan di Kalkulator tinggi mejanya diisi 0.", "<b>Does the table start at the datum plate?</b> The plate height is not added. In this example, look up 12,346 m in the table, not 12,546 m, and enter 0 as the datum plate height in the Calculator.", "<b>罐容表从基准板起算？</b>不加基准板高度。本例中应在表中查 12,346 m，而不是 12,546 m，计算器中的基准板高度填 0。"],
   ["0 mm (titik nol tabel sama)", "0 mm (same zero point as the table)", "0 mm（与罐容表零点相同）"],
+  ["Tabel mulai dari meja ukur, tinggi meja diisi 0", "Table starts at the datum plate, plate height set to 0", "罐容表从基准板起算，基准板高度填 0"],
 ];

@@ -602,7 +602,7 @@ await uji('Setujui ketentuan dan isi profil petugas', async () => {
 await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak masuk data', async () => {
   await pg.locator('#tabbar button[data-tab=data]').click();
   await pg.locator('#btnContohKosong').click();
-  await lembar(pg).locator('#coHitung[open] .item-contoh').nth(7).waitFor();
+  await lembar(pg).locator('#coHitung[open] .item-contoh').nth(8).waitFor();
   await foto(pg, 'contoh-sounding');
   // mengetuk kartu langsung membuka PDF di tab baru; lembar "PDF siap" tetap ada sebagai cadangan
   const simpan = async (jenis, i, nama) => {
@@ -613,8 +613,8 @@ await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak
     if (process.env.SIMPAN_LAYAR) await writeFile(`${process.env.SIMPAN_LAYAR}/${nama}.pdf`, b);
   };
   // satu contoh untuk tiap jenis isian: tangki darat dan kapal, interpolasi dan fraksi, ullage, air bebas, minyak bumi di udara dan di ruang hampa
-  const jenis = await pg.evaluate(async () => (await import('/js/fitur-contoh.js')).dataContoh().sounding.map((s) => [s.input.objek === 'kapal' ? 'kapal' : 'darat', s.input.metode, 'ullageAcuan' in s.input && 'ullage', 'airBebas' in s.input && 'air', 'bsw' in s.input && 'bsw', 'vcf' in s.input && (s.input.udara ? 'udara' : 'hampa')].filter(Boolean)));
-  for (const x of ['darat', 'kapal', 'interpolasi', 'fraksi', 'ullage', 'air', 'bsw', 'udara', 'hampa']) pastikan(jenis.some((j) => j.includes(x)), `contoh Laporan Hitung belum ada untuk: ${x}`);
+  const jenis = await pg.evaluate(async () => (await import('/js/fitur-contoh.js')).dataContoh().sounding.map((s) => [s.input.objek === 'kapal' ? 'kapal' : 'darat', s.input.metode, 'ullageAcuan' in s.input && 'ullage', 'airBebas' in s.input && 'air', 'bsw' in s.input && 'bsw', 'vcf' in s.input && (s.input.udara ? 'udara' : 'hampa'), s.input.tinggiMeja === 0 && 'meja 0'].filter(Boolean)));
+  for (const x of ['darat', 'kapal', 'interpolasi', 'fraksi', 'ullage', 'air', 'bsw', 'udara', 'hampa', 'meja 0']) pastikan(jenis.some((j) => j.includes(x)), `contoh Laporan Hitung belum ada untuk: ${x}`);
   for (let i = 0; i < jenis.length; i++) await simpan('sounding', i, `hitung-${i + 1}`);
   await lembar(pg).locator('#coDraft summary').click();
   pastikan(!(await lembar(pg).locator('#coHitung[open]').count()), 'jenis laporan yang lama tidak ikut tertutup');
@@ -622,9 +622,9 @@ await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak
   await lembar(pg).locator('[data-close]').first().click();
   await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
   await pg.locator('#btnContohKosong').click();
-  await lembar(pg).locator('#coBa[open] [data-contoh=laporan]').nth(2).waitFor();
+  await lembar(pg).locator('#coBa[open] [data-contoh=laporan]').nth(3).waitFor();
   await foto(pg, 'contoh-ba');
-  for (let i = 0; i < 3; i++) await simpan('laporan', i, `ba-${i + 1}`);
+  for (let i = 0; i < 4; i++) await simpan('laporan', i, `ba-${i + 1}`);
   await lembar(pg).locator('[data-close]').first().click();
   const n = await pg.evaluate(async () => { const { db } = await import('/js/db.js'); return (await db.all('sounding')).length + (await db.all('laporan')).length; });
   pastikan(n === 0, 'contoh ikut tersimpan ke database');

@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.19.3', tgl: '2026-12-28', poin: [
+    "Contoh Laporan Jadi bertambah: Laporan Hitung dan Laporan BA untuk tangki yang tabelnya mulai dari meja ukur, dengan tinggi meja diisi 0.",
+  ] },
   { v: '5.19.2', tgl: '2026-12-28', poin: [
     "Tabel kalibrasi yang angka 0-nya dimulai dari meja ukur kini dijelaskan di Kalkulator, Data Tangki, Panduan, dan tanya jawab: tinggi meja tidak ditambahkan lagi, cukup diisi 0.",
     "Latihan: kasus baru \"Tabel mulai dari meja ukur\" di Paket Sounding dan soal singkat tentang hal yang sama. Soal sounding yang memakai tinggi meja kini menyebut titik nol tabelnya.",

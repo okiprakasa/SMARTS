@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.19.3': [
+    "More Finished Sample Reports: a Calculation Report and a BA Report for a tank whose table starts at the datum plate, with the plate height set to 0.",
+  ],
   '5.19.2': [
     "Calibration tables whose 0 starts at the datum plate are now explained in the Calculator, Tank Data, Guide and Q&A: the datum plate height is not added again, just enter 0.",
     "Quiz: a new case \"Table starts at the datum plate\" in Sounding Cases, plus short questions on the same topic. Sounding questions that use the datum plate height now state the table zero point.",

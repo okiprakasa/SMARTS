@@ -5,8 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.22.1', tgl: '2026-12-28', poin: [
+    "Halaman smarts.run/kirim: pembaca draft dari video sekarang bernama DraftVision. Cara mengirim videonya tetap sama.",
+  ] },
   { v: '5.22.0', tgl: '2026-12-28', poin: [
-    "Halaman baru smarts.run/kirim: siapa pun dapat mengirim video draft survey langsung dari HP, tanpa akun, untuk membantu pengembangan DraftEye, pembaca draft dari video. DraftEye masih dikembangkan dan belum ada di SMARTS.",
+    "Halaman baru smarts.run/kirim: siapa pun dapat mengirim video draft survey langsung dari HP, tanpa akun, untuk membantu pengembangan DraftVision, pembaca draft dari video. DraftVision masih dikembangkan dan belum ada di SMARTS.",
     "Bila sinyal terputus saat mengirim, unggahan dilanjutkan dari bagian terakhir, tidak mulai dari awal.",
   ] },
   { v: '5.21.0', tgl: '2026-12-28', poin: [

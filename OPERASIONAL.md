@@ -138,11 +138,11 @@ Pertimbangkan lagi bila SMARTS dipakai banyak kantor. Admin cadangan bisa membuk
 
 Bila SMARTS akan dipakai luas, bahas dulu status aplikasi dan penempatan datanya dengan unit TI DJBC.
 
-## 5. Penerima video DraftEye (smarts.run/kirim)
+## 5. Penerima video DraftVision (smarts.run/kirim)
 
-Halaman `kirim.html` mengirim video langsung dari HP pengirim ke Google Drive pemilik. Perantaranya skrip Google Apps Script "Penerima Video DraftEye", yang menempel di lembar "Kiriman Video DraftEye" di Drive yang sama. Server SMARTS (Firebase) tidak dilewati.
+Halaman `kirim.html` mengirim video langsung dari HP pengirim ke Google Drive pemilik. Perantaranya skrip Google Apps Script "Penerima Video DraftVision", yang menempel di lembar "Kiriman Video DraftVision" di Drive yang sama. Server SMARTS (Firebase) tidak dilewati.
 
-- **Melihat kiriman**: buka lembar "Kiriman Video DraftEye". Tiap baris berisi kode, keadaan, izin tayang, catatan, dan tautan berkasnya. Berkasnya ada di folder "Kiriman Video DraftEye".
+- **Melihat kiriman**: buka lembar "Kiriman Video DraftVision". Tiap baris berisi kode, keadaan, izin tayang, catatan, dan tautan berkasnya. Berkasnya ada di folder "Kiriman Video DraftVision".
 - **Menutup penerimaan**: tab "Pengaturan", ganti BUKA menjadi TUTUP. Berlaku seketika, dan pengunjung melihat pesan bahwa kiriman sedang ditutup. Batas ukuran, jumlah per hari, dan sisa ruang Drive diatur di tab yang sama.
 - **Permintaan hapus**: cari kodenya (`DE-` dan enam huruf) di lembar, hapus berkasnya di Drive sampai dari Sampah, lalu hapus barisnya. Bila videonya sudah disalin ke komputer untuk pengujian, hapus juga salinannya.
 - **Baris "Belum selesai"**: pengirim menutup halaman sebelum videonya habis terkirim. Berkasnya tidak ada; barisnya boleh dihapus.

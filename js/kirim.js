@@ -1,4 +1,4 @@
-// Halaman smarts.run/kirim: siapa pun mengirim video draft survey untuk DraftEye, tanpa akun.
+// Halaman smarts.run/kirim: siapa pun mengirim video draft survey untuk DraftVision, tanpa akun.
 // 1. Penerima (Apps Script milik pengembang) memeriksa kiriman dan memberi satu alamat unggah sekali pakai di Google Drive.
 // 2. Videonya dikirim langsung ke alamat itu sepotong demi sepotong, sehingga putus sinyal cukup disambung lagi.
 // 3. Penerima mencocokkan berkasnya dan mencatatnya. Alamat PENERIMA memang terbuka; batas jumlah dan ukurannya dijaga di sana.
@@ -162,7 +162,7 @@ $('#lagi').onclick = () => { antre = []; gambar(); $('#terima').hidden = true; $
 $('#bagikan').onclick = async () => {
   const url = 'https://smarts.run/kirim';
   try {
-    if (navigator.share) await navigator.share({ title: 'Kirim Video Draft', text: 'Punya video draft survey? Bantu DraftEye belajar membaca draft kapal dari video HP.', url });
+    if (navigator.share) await navigator.share({ title: 'Kirim Video Draft', text: 'Punya video draft survey? Bantu DraftVision belajar membaca draft kapal dari video HP.', url });
     else { await navigator.clipboard.writeText(url); $('#bagikan').textContent = 'Tautan disalin'; }
   } catch { /* dibatalkan pengguna */ }
 };

@@ -2,14 +2,14 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <!-- Halaman umum tanpa akun: menerima kiriman video draft survey untuk mengembangkan DraftEye (smarts.run/kirim).
+  <!-- Halaman umum tanpa akun: menerima kiriman video draft survey untuk mengembangkan DraftVision (smarts.run/kirim).
        Videonya langsung ke Google Drive pengembang; penerimanya Apps Script (kirim.js). Tidak ada yang dihubungi sebelum tombol Kirim ditekan. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Kirim Video Draft untuk DraftEye</title>
-  <meta name="description" content="Punya video draft survey? Bantu DraftEye belajar membaca draft kapal dari video HP. Tanpa daftar, langsung dari HP.">
-  <meta property="og:title" content="Punya video draft survey? Bantu DraftEye belajar">
+  <title>Kirim Video Draft untuk DraftVision</title>
+  <meta name="description" content="Punya video draft survey? Bantu DraftVision belajar membaca draft kapal dari video HP. Tanpa daftar, langsung dari HP.">
+  <meta property="og:title" content="Punya video draft survey? Bantu DraftVision belajar">
   <meta property="og:description" content="Kirim langsung dari HP, tanpa daftar.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://smarts.run/kirim">
@@ -59,7 +59,7 @@
       <div class="kv-isi">
         <span class="kv-lencana">Masih dikembangkan</span>
         <h2>Punya video draft survey?</h2>
-        <p>DraftEye membaca draft kapal dari video HP dengan mengikuti garis airnya. Supaya makin baik, DraftEye perlu belajar dari lebih banyak video.</p>
+        <p>DraftVision membaca draft kapal dari video HP dengan mengikuti garis airnya. Supaya makin baik, DraftVision perlu belajar dari lebih banyak video.</p>
       </div>
     </section>
 
@@ -95,8 +95,8 @@
         <label for="kontak">Nama atau kontak (boleh dikosongkan)</label>
         <input class="input" id="kontak" maxlength="120" autocomplete="off" placeholder="bila boleh kami tanya lebih lanjut">
       </div>
-      <label class="setuju kv-setuju" id="lblSetuju"><input type="checkbox" id="setuju"><span>Video ini rekaman saya sendiri atau saya berhak membagikannya, dan boleh dipakai untuk mengembangkan serta menguji DraftEye.</span></label>
-      <label class="setuju kv-setuju"><input type="checkbox" id="tayang"><span>Tidak wajib: cuplikannya boleh ditampilkan di materi DraftEye, dengan nama kapal dan wajah disamarkan.</span></label>
+      <label class="setuju kv-setuju" id="lblSetuju"><input type="checkbox" id="setuju"><span>Video ini rekaman saya sendiri atau saya berhak membagikannya, dan boleh dipakai untuk mengembangkan serta menguji DraftVision.</span></label>
+      <label class="setuju kv-setuju"><input type="checkbox" id="tayang"><span>Tidak wajib: cuplikannya boleh ditampilkan di materi DraftVision, dengan nama kapal dan wajah disamarkan.</span></label>
       <p class="kv-pesan" id="pesan" role="alert" hidden></p>
       <button class="btn block" id="kirim" type="button" disabled>Kirim video</button>
       <p class="muted tiny kv-kuota">Memakai kuota internet sebesar ukuran videonya. Pakai Wi-Fi bila ada.</p>
@@ -115,12 +115,12 @@
       <h2>Ke mana video Anda pergi</h2>
       <ul class="kv-syarat">
         <li>Disimpan di Google Drive milik pengembang SMARTS, Oki Matra Prakasa. Orang lain tidak dapat membukanya.</li>
-        <li>Dipakai hanya untuk mengembangkan dan menguji DraftEye. Tidak dijual, dan tidak ditayangkan tanpa izin Anda di atas.</li>
+        <li>Dipakai hanya untuk mengembangkan dan menguji DraftVision. Tidak dijual, dan tidak ditayangkan tanpa izin Anda di atas.</li>
         <li>Berkas video dapat menyimpan lokasi dan waktu perekaman, dan gambarnya dapat memperlihatkan nama kapal atau orang. Jangan mengirim video yang dilarang dibagikan oleh kantor atau perusahaan Anda.</li>
         <li>Pengirimannya memakai layanan Google, yang dapat memproses alamat IP dan data perangkat menurut kebijakan Google.</li>
       </ul>
       <p>Ingin videonya dihapus? Kirim kodenya ke alamat email ini, kapan saja.</p>
-      <p><a class="surel" data-tetap href="mailto:smarts.noreply@gmail.com?subject=Hapus%20video%20DraftEye">smarts.noreply@gmail.com</a></p>
+      <p><a class="surel" data-tetap href="mailto:smarts.noreply@gmail.com?subject=Hapus%20video%20DraftVision">smarts.noreply@gmail.com</a></p>
     </section>
     <p class="muted tiny kv-kaki">SMARTS adalah aplikasi mandiri, bukan aplikasi resmi. <a href="./">Buka SMARTS</a></p>
   </main>

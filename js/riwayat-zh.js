@@ -1,8 +1,11 @@
 // 更新记录（中文），按版本编号（条目顺序与 riwayat.js 相同）。
 // 仅在以中文打开“更新记录”时载入。此处缺少的版本会显示印尼文。
 export const RIWAYAT_ZH = {
+  '5.22.1': [
+    "smarts.run/kirim 页面：从视频读取吃水的工具现名为 DraftVision。发送视频的方式不变。",
+  ],
   '5.22.0': [
-    "新页面 smarts.run/kirim：任何人都可以直接用手机发送水尺计量视频，无需账号，以帮助开发从视频读取吃水的 DraftEye。DraftEye 仍在开发中，SMARTS 里还没有此功能。",
+    "新页面 smarts.run/kirim：任何人都可以直接用手机发送水尺计量视频，无需账号，以帮助开发从视频读取吃水的 DraftVision。DraftVision 仍在开发中，SMARTS 里还没有此功能。",
     "发送时如果信号中断，会从最后一段继续上传，不会从头开始。",
   ],
   '5.21.0': [

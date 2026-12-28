@@ -1,8 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.22.1': [
+    "The smarts.run/kirim page: the tool that reads drafts from video is now called DraftVision. Sending a video works the same way as before.",
+  ],
   '5.22.0': [
-    "New page smarts.run/kirim: anyone can send a draft survey video straight from a phone, without an account, to help develop DraftEye, which reads drafts from video. DraftEye is still in development and is not yet in SMARTS.",
+    "New page smarts.run/kirim: anyone can send a draft survey video straight from a phone, without an account, to help develop DraftVision, which reads drafts from video. DraftVision is still in development and is not yet in SMARTS.",
     "If the connection drops while sending, the upload continues from the last part instead of starting over.",
   ],
   '5.21.0': [

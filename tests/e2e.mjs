@@ -3134,7 +3134,7 @@ await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putu
   p.on('request', (q) => { if (!/^(data|blob):/.test(q.url()) && !q.url().startsWith(DASAR)) luar.push(q.url()); });
   await ctx.route('https://script.google.com/**', (rt) => {
     const m = JSON.parse(rt.request().postData()); tanya.push(m);
-    rt.fulfill({ headers: cors, json: tutup ? { ok: false, sebab: 'tutup' } : m.aksi === 'mulai' ? { ok: true, kode: 'DE-UJI234', url: 'https://www.googleapis.com/upload/drive/v3/files?upload_id=uji' } : { ok: true } });
+    rt.fulfill({ headers: cors, json: tutup ? { ok: false, sebab: 'tutup' } : m.aksi === 'mulai' ? { ok: true, kode: 'DV-UJI234', url: 'https://www.googleapis.com/upload/drive/v3/files?upload_id=uji' } : { ok: true } });
   });
   await ctx.route('https://www.googleapis.com/**', (rt) => {
     const q = rt.request();
@@ -3173,7 +3173,7 @@ await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putu
   await p.locator('#kirim').click();
   await p.locator('#terima').waitFor();
   await foto(p, 'kirim-selesai', true);
-  pastikan(await p.locator('#kode').innerText() === 'DE-UJI234', 'kode kiriman tidak tampil');
+  pastikan(await p.locator('#kode').innerText() === 'DV-UJI234', 'kode kiriman tidak tampil');
   pastikan(sampai === isi && !putus, `terkirim ${sampai} dari ${isi} byte`);
   pastikan(potong.some((x) => x.startsWith('bytes */')), 'tidak bertanya posisi setelah putus');
   pastikan(tanya.map((m) => m.aksi).join() === 'mulai,selesai' && tanya[0].setuju === true && tanya[0].tayang === false && tanya[0].keadaan.join() === 'Malam' && tanya[0].ukuran === isi, `isi kiriman keliru: ${JSON.stringify(tanya)}`);

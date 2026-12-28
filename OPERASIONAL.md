@@ -144,7 +144,7 @@ Halaman `kirim.html` mengirim video langsung dari HP pengirim ke Google Drive pe
 
 - **Melihat kiriman**: buka lembar "Kiriman Video DraftVision". Tiap baris berisi kode, keadaan, izin tayang, catatan, dan tautan berkasnya. Berkasnya ada di folder "Kiriman Video DraftVision".
 - **Menutup penerimaan**: tab "Pengaturan", ganti BUKA menjadi TUTUP. Berlaku seketika, dan pengunjung melihat pesan bahwa kiriman sedang ditutup. Batas ukuran, jumlah per hari, dan sisa ruang Drive diatur di tab yang sama.
-- **Permintaan hapus**: cari kodenya (`DE-` dan enam huruf) di lembar, hapus berkasnya di Drive sampai dari Sampah, lalu hapus barisnya. Bila videonya sudah disalin ke komputer untuk pengujian, hapus juga salinannya.
+- **Permintaan hapus**: cari kodenya (`DV-` dan enam huruf) di lembar, hapus berkasnya di Drive sampai dari Sampah, lalu hapus barisnya. Bila videonya sudah disalin ke komputer untuk pengujian, hapus juga salinannya.
 - **Baris "Belum selesai"**: pengirim menutup halaman sebelum videonya habis terkirim. Berkasnya tidak ada; barisnya boleh dihapus.
 - **Mengubah skrip**: dari lembar itu, Ekstensi › Apps Script. Setelah disimpan, pilih Terapkan › Kelola penerapan › Edit › Versi baru, supaya alamatnya tetap sama. Penerapan baru menghasilkan alamat baru, dan `PENERIMA` di `js/kirim.js` harus ikut diganti.
 - **Izin skrip**: hanya berkas yang dibuatnya sendiri dan lembar itu. Mencabutnya lewat halaman keamanan akun Google mematikan penerimaan.

@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.23.3', tgl: '2026-12-29', poin: [
+    "Halaman kirim video DraftVision dan Kebijakan Privasi menjelaskan lebih lengkap untuk apa video Anda dipakai: pengembangan, pengujian, pendaftaran hak kekayaan intelektual, dan keperluan komersial DraftVision kelak. Hak atas video tidak berpindah, dan videonya tidak dijual.",
+  ] },
   { v: '5.23.2', tgl: '2026-12-29', poin: [
     "Di Draft Survey, gambar letak angka draft lebih mirip kapal sungguhan. Garis draft di depan FP dan di belakang AP kini penuh dari dasar kapal sampai atas, dan bergeser saat Belakang atau Depan dipilih.",
   ] },

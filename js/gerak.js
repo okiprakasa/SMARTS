@@ -19,6 +19,7 @@ export function transisi(ubah, { gaya = 'pudar', asal = null } = {}) {
   }
   let t;
   try { t = document.startViewTransition(ubah); } catch { delete root.dataset.vt; ubah(); return Promise.resolve(); }
+  t.ready.catch(() => {}); // animasinya dibatalkan browser (mis. jendela diubah ukurannya); layarnya tetap berganti
   t.finished.finally(() => { if (root.dataset.vt === gaya) delete root.dataset.vt; });
   return t.updateCallbackDone.catch(() => {});
 }

@@ -214,7 +214,7 @@
   & #list { order: 2; }
 
   & .dt { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; align-items: start; }
-  & .dt-kotak { min-width: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
+  & .dt-kotak { container: tabel / inline-size; min-width: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--card); overflow: hidden; }
   & .dt-gulir { overflow-x: auto; }
   & .dt table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
   & .dt :is(th, td) { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
@@ -239,6 +239,19 @@
   & .dt-st.ada { background: var(--ok-soft); color: #0f6b41; }
   &[data-theme="dark"] .dt-st.ada { color: #6fd6a3; }
   & .dt-st.belum { background: var(--emas-soft); color: var(--emas-teks); }
+  /* tabel sempit (menurut ruangnya sendiri, bukan lebar jendela): kolom yang juga ada di panel rincian tidak diulang */
+  @container tabel (max-width: 880px) { & .dt .kol-metode { display: none; } }
+  @container tabel (max-width: 720px) {
+    & .dt :is(.kol-tinggi, .kol-suhu, .kol-barang) { display: none; }
+    & .dt th { white-space: normal; }
+    & .dt th button { text-align: inherit; }
+  }
+  @container tabel (max-width: 620px) { & .dt .kol-sarat { display: none; } }
+  @container tabel (max-width: 500px) {
+    & .dt :is(th, td) { padding-inline: 5px; }
+    & .dt :is(th, td):first-child { padding-left: 12px; }
+    & .dt :is(th, td):last-child { padding-right: 10px; }
+  }
   & .dt-kaki { margin: 0; padding: 12px 16px; color: var(--muted); font-size: 13px; }
 
   & .dt-panel { position: sticky; top: 84px; display: grid; gap: 10px; margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 16px; box-shadow: none; }
@@ -260,11 +273,9 @@
   & .dt-dua .btn { flex: 1; }
 }
 :root.min-1200:has(#tabbar:not(.hidden)) .dt { grid-template-columns: minmax(0, 1fr) 316px; }
-/* jendela sempit: kolom yang juga ada di panel rincian tidak diulang di tabel */
 :root.min-1024:not(.min-1200):has(#tabbar:not(.hidden)) {
   & .dt { grid-template-columns: minmax(0, 1fr) 262px; }
-  & .dt :is(.kol-metode, .kol-tinggi, .kol-suhu, .kol-barang) { display: none; }
-  & .dt td small { max-width: 150px; }
+  & .dt td small { max-width: 130px; }
 }
 /* laptop sempit: Bantuan dan Kosongkan cukup ikonnya agar tidak menutupi judul (tulisannya tetap terbaca pembaca layar) */
 :root.min-1024:not(.min-1200) .kalk-alat .alat-kecil span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

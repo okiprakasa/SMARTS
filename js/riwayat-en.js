@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.22.3': [
+    "On laptops, the last column of the Reports table is no longer cut off. When space is tight, columns that are also in the detail panel (such as Method, Height, and Temperature) are left out of the table.",
+    "The \"Something went wrong\" message no longer appears when the window is resized while the language or theme is changing.",
+  ],
   '5.22.2': [
     "The first download when opening the app is slightly smaller, so the Sign-in page appears sooner on a weak signal.",
     "The code has been tidied so future improvements are easier and safer. The display, the calculations, and your data are unchanged.",

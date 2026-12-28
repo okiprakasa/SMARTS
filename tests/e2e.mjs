@@ -3043,6 +3043,14 @@ await uji('Laptop: menu samping, tabel, panel rincian, dan pintasan keyboard', a
   const pilih = await pg.locator('.dt-baris[aria-selected=true] b').first().innerText();
   pastikan((await pg.locator('.dt-panel h2').innerText()).includes(pilih), 'panel tidak mengikuti baris yang dipilih');
   pastikan(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'halaman meluber ke samping');
+  const ukuranSemula = pg.viewportSize();
+  for (const width of [1024, 1200, 1280, 1366]) { // kolom terakhir pernah terpotong di lebar ini
+    await pg.setViewportSize({ width, height: 768 });
+    await pg.waitForFunction((w) => innerWidth === w && document.documentElement.classList.contains('min-1200') === (w >= 1200), width);
+    const lebih = await pg.evaluate(() => { const k = document.querySelector('.dt-gulir'); return k.scrollWidth - k.clientWidth; });
+    pastikan(lebih <= 0, `tabel Laporan terpotong ${lebih} px di lebar ${width}`);
+  }
+  await pg.setViewportSize(ukuranSemula);
   await pg.locator('body').press('/');
   pastikan(await pg.evaluate(() => document.activeElement.id === 'q'), 'tombol / tidak ke kotak cari');
   await pg.keyboard.press('Alt+1');

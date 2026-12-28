@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.22.3', tgl: '2026-12-28', poin: [
+    "Di laptop, kolom terakhir tabel Laporan tidak lagi terpotong. Bila ruangnya sempit, kolom yang juga ada di panel rincian (seperti Metode, Tinggi, dan Suhu) tidak ditampilkan di tabel.",
+    "Pesan \"Terjadi gangguan\" tidak lagi muncul bila jendela diubah ukurannya saat bahasa atau tema sedang berganti.",
+  ] },
   { v: '5.22.2', tgl: '2026-12-28', poin: [
     "Unduhan saat pertama membuka aplikasi sedikit lebih kecil, sehingga halaman Masuk tampil lebih cepat di sinyal lemah.",
     "Susunan kode dirapikan agar perbaikan berikutnya lebih mudah dan aman. Tampilan, cara menghitung, dan data Anda tidak berubah.",

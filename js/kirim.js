@@ -46,6 +46,9 @@ function gambar() {
     ${a.persen === undefined ? '' : `<span class="bl" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(a.persen)}"><i style="width:${a.persen}%"></i></span>`}</li>`).join('');
   $('#kirim').disabled = sibuk || !antre.some((a) => !a.beres);
   $('main').classList.toggle('sibuk', sibuk);
+  $('main').classList.toggle('ada-video', antre.length > 0);
+  $('#lanjut').hidden = !antre.length || sibuk; $('#kakiKirim').hidden = !antre.length || sibuk;
+  $('#teksPilih').textContent = antre.length ? 'Tambah video' : 'Pilih video';
 }
 function pesan(teks, info = false) { const p = $('#pesan'); p.hidden = !teks; p.textContent = teks || ''; p.classList.toggle('info', info); }
 
@@ -67,6 +70,7 @@ function tambah(daftar) {
     if (salah) { pesan(SEBAB[salah]); continue; }
     if (antre.length >= BANYAK) { pesan('Paling banyak 10 video sekali kirim.'); break; }
     const a = { f }; antre.push(a);
+    if (antre.length === 1) requestAnimationFrame(() => scrollTo(0, 0)); // ajakannya diganti langkah berikutnya: mulai dari atas
     lama(f).then((d) => {
       if (!d || a.persen !== undefined || a.beres) return;
       const s = Math.round(d);
@@ -81,6 +85,10 @@ $('#berkas').onchange = (e) => { tambah([...e.target.files]); e.target.value = '
 $('#daftar').onclick = (e) => { const b = e.target.closest('.hps'); if (b && !sibuk) { antre.splice(+b.dataset.i, 1); gambar(); } };
 const kotak = $('.kv-pilih');
 for (const n of ['dragover', 'dragleave', 'drop']) kotak.addEventListener(n, (e) => { e.preventDefault(); kotak.classList.toggle('seret', n === 'dragover'); if (n === 'drop') tambah([...e.dataTransfer.files]); });
+
+const bukaKeMana = () => { $('#ke-mana').classList.add('langsung'); $('#ke-mana').open = true; };
+$('a[href="#ke-mana"]').addEventListener('click', bukaKeMana);
+if (location.hash === '#ke-mana') bukaKeMana();
 
 // ------------------------------------------------------------ mengirim
 /** Bertanya ke penerima. credentials 'omit': tanpa cookie Google, supaya HP dengan beberapa akun Google tidak ditolak. */

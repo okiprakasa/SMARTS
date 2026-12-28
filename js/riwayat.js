@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.23.4', tgl: '2026-12-29', poin: [
+    "Halaman <b>Kirim Video Draft</b> lebih singkat: cukup pilih videonya dulu, pertanyaan lain baru muncul sesudahnya.",
+    "Kalimat izin di halaman itu lebih mudah dipahami. Catatan dan kontak dilipat, dan boleh dikosongkan.",
+  ] },
   { v: '5.23.3', tgl: '2026-12-29', poin: [
     "Halaman kirim video DraftVision dan Kebijakan Privasi menjelaskan lebih lengkap untuk apa video Anda dipakai: pengembangan, pengujian, pendaftaran hak kekayaan intelektual, dan keperluan komersial DraftVision kelak. Hak atas video tidak berpindah, dan videonya tidak dijual.",
   ] },

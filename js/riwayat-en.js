@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.23.4': [
+    "The <b>Send a Draft Video</b> page is shorter: just choose your video first, and the other questions appear afterwards.",
+    "The permission text on that page is easier to understand. Notes and contact are folded away and optional.",
+  ],
   '5.23.3': [
     "The DraftVision video page and the Privacy Policy now explain more fully what your video is used for: development, testing, intellectual property registration, and future commercial use of DraftVision. The rights to the video are not transferred, and the video is not sold.",
   ],

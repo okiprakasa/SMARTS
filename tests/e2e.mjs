@@ -3176,10 +3176,10 @@ await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putu
     return rt.fulfill(sampai === +total ? { headers: cors, json: { id: 'x' } } : { status: 308, headers: { ...cors, ...(sampai ? { range: `bytes=0-${sampai - 1}` } : {}) } });
   });
   await p.goto(`${DASAR}/kirim.html`);
-  await p.locator('#keadaan .chip').first().waitFor();
+  await p.locator('.kv-pilih').waitFor();
   pastikan(!luar.length, `menghubungi server lain sebelum mengirim: ${luar}`);
   await foto(p, 'kirim', true);
-  pastikan(await p.locator('#kirim').isDisabled(), 'tombol kirim aktif sebelum ada video');
+  pastikan(await p.locator('#kirim').isHidden() && await p.locator('#setuju').isHidden(), 'langkah berikutnya tampil sebelum ada video');
   await p.setInputFiles('#berkas', [{ name: 'catatan.txt', mimeType: 'text/plain', buffer: Buffer.from('bukan video') }]);
   await p.getByText('Berkas ini bukan video yang dikenal').waitFor();
   const isi = 20 * 1024 * 1024 + 123;
@@ -3188,7 +3188,9 @@ await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putu
   await p.locator('#kirim').click();
   await p.getByText('Centang dulu pernyataan').waitFor();
   pastikan(!tanya.length, 'mengirim tanpa persetujuan');
+  await foto(p, 'kirim-terisi', true);
   await p.locator('#keadaan .chip', { hasText: 'Malam' }).click();
+  await p.locator('#tambahan > summary').click();
   await p.locator('#catatan').fill('uji');
   await p.locator('#setuju').check();
   pastikan(await p.locator('#pesan').isHidden(), 'peringatan masih tampil setelah dicentang');
@@ -3205,7 +3207,12 @@ await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putu
   pastikan(potong.some((x) => x.startsWith('bytes */')), 'tidak bertanya posisi setelah putus');
   pastikan(tanya.map((m) => m.aksi).join() === 'mulai,selesai' && tanya[0].setuju === true && tanya[0].tayang === false && tanya[0].keadaan.join() === 'Malam' && tanya[0].ukuran === isi, `isi kiriman keliru: ${JSON.stringify(tanya)}`);
   await p.locator('#lagi').click();
-  const teks = () => p.evaluate(() => [document.title, ...[...document.querySelectorAll('h1, h2, p, li, .btn, .chip, .label, .field > label, .setuju span, .kv-pilih b, .kv-pilih small, .kv-lencana')].filter((e) => !e.matches('[data-tetap]') && !e.querySelector('[data-tetap], svg') && e.offsetParent).map((e) => e.innerText.trim())].filter(Boolean));
+  pastikan(await p.locator('#lanjut').isHidden() && await p.locator('.kv-ajak').first().isVisible(), 'tidak kembali ke ajakan semula');
+  await p.setInputFiles('#berkas', [{ name: 'a.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(9, 7) }]);
+  await p.locator('a[href="#ke-mana"]').click();
+  await p.getByText('Disimpan di Google Drive milik').waitFor();
+  await p.locator('#berkas').evaluate(() => { for (const e of document.querySelectorAll('details')) e.open = true; });
+  const teks = () => p.evaluate(() => [document.title, ...[...document.querySelectorAll('h1, h2, p, li, .btn, .chip, .label, .field > label, .setuju span, .kv-pilih b, .kv-tanya > *, .kv-lencana, summary')].filter((e) => !e.matches('[data-tetap], .kv-daftar *') && !e.querySelector('[data-tetap], svg') && (e.offsetParent || e.closest('.kv-ajak'))).map((e) => e.textContent.trim())].filter(Boolean));
   const id = await teks();
   for (const b of ['en', 'zh']) {
     await p.locator('#pilihBahasa').selectOption(b);

@@ -41,7 +41,7 @@
     </div>
   </header>
   <main class="kirim">
-    <section class="card kv-pembuka">
+    <section class="card kv-pembuka" id="formKirim">
       <!-- Contoh bingkai yang baik: angka draft dan garis air sama-sama terlihat -->
       <svg class="kv-gambar" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Contoh bingkai rekaman: angka draft dan garis air sama-sama terlihat">
         <defs>
@@ -57,50 +57,48 @@
         <circle class="kv-rekam" cx="250" cy="26" r="5"/>
       </svg>
       <div class="kv-isi">
-        <span class="kv-lencana">Masih dikembangkan</span>
-        <h2>Punya video draft survey?</h2>
-        <p>DraftVision membaca draft kapal dari video HP dengan mengikuti garis airnya. Supaya makin baik, DraftVision perlu belajar dari lebih banyak video.</p>
+        <div class="kv-ajak">
+          <span class="kv-lencana">Masih dikembangkan</span>
+          <h2>Punya video draft survey?</h2>
+          <p>Bantu DraftVision belajar membaca draft kapal dari video HP.</p>
+        </div>
+        <label class="kv-pilih" for="berkas">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5l6-3.5v10l-6-3.5"/></svg>
+          <b id="teksPilih">Pilih video</b>
+        </label>
+        <input type="file" id="berkas" accept="video/*,.mkv,.avi,.3gp" multiple>
+        <p class="muted small kv-ajak kv-tanpa">Tanpa daftar dan tanpa akun.</p>
+        <ul class="kv-syarat kv-ajak">
+          <li>Minimal 60 detik</li>
+          <li>Angka draft dan garis air terlihat</li>
+          <li>Direkam dari tempat yang aman</li>
+        </ul>
+        <!-- Baru tampil sesudah ada video yang dipilih (kirim.js gambar) -->
+        <ul class="kv-daftar" id="daftar" hidden></ul>
+        <div id="lanjut" hidden>
+          <p class="kv-tanya" id="lblKeadaan"><b>Videonya seperti apa?</b> <span class="muted">Ketuk yang cocok</span></p>
+          <div class="chips" id="keadaan" role="group" aria-labelledby="lblKeadaan"></div>
+          <details class="help kv-tambahan" id="tambahan">
+            <summary>Catatan atau kontak (tidak wajib)</summary>
+            <div class="field">
+              <label for="catatan">Catatan</label>
+              <textarea class="input" id="catatan" maxlength="500" rows="2" placeholder="mis. draft yang terbaca 7,42 m, sore hari"></textarea>
+            </div>
+            <div class="field">
+              <label for="kontak">Nama atau kontak</label>
+              <input class="input" id="kontak" maxlength="120" autocomplete="off" placeholder="bila boleh kami tanya lebih lanjut">
+            </div>
+          </details>
+          <label class="setuju kv-setuju" id="lblSetuju"><input type="checkbox" id="setuju"><span>Saya berusia minimal 18 tahun dan berhak membagikan video ini. Videonya boleh disimpan dan dipakai untuk mengembangkan DraftVision, yang mungkin nanti dipatenkan atau berbayar. Hak atas videonya tidak berpindah, dan videonya tidak dijual.</span></label>
+          <label class="setuju kv-setuju"><input type="checkbox" id="tayang"><span>Tidak wajib: cuplikannya boleh ditampilkan sebagai contoh, dengan nama kapal dan wajah disamarkan.</span></label>
+          <p class="small kv-tautan"><a href="#ke-mana">Ke mana video Anda pergi</a><a href="privasi.html#kebijakan-privasi" target="_blank" rel="noopener">Kebijakan Privasi</a></p>
+        </div>
+        <p class="kv-pesan" id="pesan" role="alert" hidden></p>
+        <div id="kakiKirim" hidden>
+          <button class="btn block" id="kirim" type="button" disabled>Kirim video</button>
+          <p class="muted tiny kv-kuota">Memakai kuota internet sebesar ukuran videonya. Pakai Wi-Fi bila ada.</p>
+        </div>
       </div>
-    </section>
-
-    <section class="card">
-      <h2>Video seperti apa?</h2>
-      <ul class="kv-syarat">
-        <li><b>Minimal 60 detik</b>, supaya sedikitnya dua ombak utuh terekam. Tanpa zoom dan tanpa berpindah angka.</li>
-        <li><b>Angka draft dan garis air</b> sama-sama terlihat.</li>
-        <li><b>Semua keadaan berguna:</b> air tenang, ombak tinggi, malam, silau, atau cat yang baru basah.</li>
-        <li><b>Utamakan keselamatan.</b> Rekam hanya dari tempat yang aman.</li>
-      </ul>
-    </section>
-
-    <section class="card" id="formKirim">
-      <h2>Kirim di sini</h2>
-      <p class="muted small">Tanpa daftar dan tanpa akun. Paling banyak 10 video sekali kirim, masing-masing sampai 1 GB.</p>
-      <label class="kv-pilih" for="berkas">
-        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5l6-3.5v10l-6-3.5"/></svg>
-        <span><b>Pilih video</b><small>dari galeri atau kamera</small></span>
-      </label>
-      <input type="file" id="berkas" accept="video/*,.mkv,.avi,.3gp" multiple>
-      <ul class="kv-daftar" id="daftar" hidden></ul>
-
-      <div class="field">
-        <span class="label" id="lblKeadaan">Keadaannya (boleh dikosongkan)</span>
-        <div class="chips" id="keadaan" role="group" aria-labelledby="lblKeadaan"></div>
-      </div>
-      <div class="field">
-        <label for="catatan">Catatan (boleh dikosongkan)</label>
-        <textarea class="input" id="catatan" maxlength="500" rows="2" placeholder="mis. direkam dari kapal pandu, sore hari"></textarea>
-      </div>
-      <div class="field">
-        <label for="kontak">Nama atau kontak (boleh dikosongkan)</label>
-        <input class="input" id="kontak" maxlength="120" autocomplete="off" placeholder="bila boleh kami tanya lebih lanjut">
-      </div>
-      <label class="setuju kv-setuju" id="lblSetuju"><input type="checkbox" id="setuju"><span>Saya berusia minimal 18 tahun, berhak membagikan video ini, dan mengizinkannya disimpan serta dipakai untuk DraftVision: pengembangan, pengujian, pendaftaran hak kekayaan intelektual, dan keperluan komersialnya kelak.</span></label>
-      <label class="setuju kv-setuju"><input type="checkbox" id="tayang"><span>Tidak wajib: cuplikannya boleh ditampilkan di materi DraftVision, dengan nama kapal dan wajah disamarkan.</span></label>
-      <p class="small kv-tautan"><a href="#ke-mana">Ke mana video Anda pergi</a><a href="privasi.html#kebijakan-privasi" target="_blank" rel="noopener">Kebijakan Privasi</a></p>
-      <p class="kv-pesan" id="pesan" role="alert" hidden></p>
-      <button class="btn block" id="kirim" type="button" disabled>Kirim video</button>
-      <p class="muted tiny kv-kuota">Memakai kuota internet sebesar ukuran videonya. Pakai Wi-Fi bila ada.</p>
     </section>
 
     <section class="card kv-terima" id="terima" hidden tabindex="-1">
@@ -112,8 +110,22 @@
       <button class="btn ghost block" id="bagikan" type="button">Bagikan tautan ini</button>
     </section>
 
-    <section class="card" id="ke-mana">
-      <h2>Ke mana video Anda pergi</h2>
+    <details class="acc">
+      <summary>Cara merekam yang baik</summary>
+      <div class="acc-body">
+        <ul class="kv-syarat">
+          <li><b>Minimal 60 detik</b>, supaya sedikitnya dua ombak utuh terekam. Tanpa zoom dan tanpa berpindah angka.</li>
+          <li><b>Angka draft dan garis air</b> sama-sama terlihat.</li>
+          <li><b>Semua keadaan berguna:</b> air tenang, ombak tinggi, malam, silau, atau cat yang baru basah.</li>
+          <li><b>Utamakan keselamatan.</b> Rekam hanya dari tempat yang aman.</li>
+          <li>Paling banyak 10 video sekali kirim, masing-masing sampai 1 GB.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="acc" id="ke-mana">
+      <summary>Ke mana video Anda pergi</summary>
+      <div class="acc-body">
       <ul class="kv-syarat">
         <li>Disimpan di Google Drive milik pengembang SMARTS, Oki Matra Prakasa, dan dapat disalin ke komputernya untuk pengujian. Pengguna lain tidak dapat membukanya.</li>
         <li>Yang dicatat: video, nama berkas, ukuran, waktu kirim, keadaan, izin tayang, serta catatan dan kontak bila Anda mengisinya.</li>
@@ -127,7 +139,8 @@
       </ul>
       <p>Ingin videonya dihapus? Kirim kodenya ke alamat email ini, kapan saja.</p>
       <p><a class="surel" data-tetap href="mailto:smarts.noreply@gmail.com?subject=Hapus%20video%20DraftVision">smarts.noreply@gmail.com</a></p>
-    </section>
+      </div>
+    </details>
     <p class="muted tiny kv-kaki">SMARTS adalah aplikasi mandiri, bukan aplikasi resmi. <a href="./">Buka SMARTS</a></p>
   </main>
   <script type="module" src="js/kirim.js"></script>

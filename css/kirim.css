@@ -4,7 +4,7 @@ main.kirim { padding-bottom: calc(var(--safe-b) + 28px); }
 .kirim p { margin: 0 0 10px; line-height: 1.5; }
 .kirim .field { margin-top: 16px; }
 :root .card.kv-pembuka { padding: 0; overflow: hidden; }
-.kv-isi { padding: 14px 16px 6px; }
+.kv-isi { padding: 14px 16px 16px; }
 .kv-isi h2 { font-size: 24px; letter-spacing: -.01em; margin: 10px 0 6px; }
 .kv-lencana { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); font-size: 13px; font-weight: 700; }
 .kv-lencana::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: kv-kedip 1.8s ease-in-out infinite; }
@@ -24,13 +24,25 @@ main.kirim { padding-bottom: calc(var(--safe-b) + 28px); }
 .kv-syarat li + li { margin-top: 8px; }
 .kv-syarat li::before { content: ""; position: absolute; left: 4px; top: .42em; width: 11px; height: 6px; border: solid var(--ok); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
 #berkas { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
-.kv-pilih { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 96px; padding: 14px; border: 2px dashed color-mix(in srgb, var(--primary) 55%, transparent); border-radius: 14px; background: var(--primary-soft); color: var(--primary); cursor: pointer; transition: background .15s, border-color .15s; }
-.kv-pilih .ic { flex: none; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
-.kv-pilih b { display: block; font-size: 18px; }
-.kv-pilih small { font-size: 14px; color: var(--muted); }
-.kv-pilih.seret { border-style: solid; border-color: var(--primary); }
+.kv-pilih { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; margin-top: 14px; padding: 10px 14px; border: 2px solid var(--primary); border-radius: 14px; background: var(--primary); color: #fff; font-size: 19px; cursor: pointer; }
+:root[data-theme="dark"] .kv-pilih { color: #07111f; }
+.kv-pilih .ic { flex: none; width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
+.kv-tanpa { text-align: center; margin: 8px 0 14px !important; }
+/* Sesudah ada video: ajakan hilang, tombol pilih mengecil menjadi "Tambah video" di bawah daftarnya */
+.kirim.ada-video :is(.kv-ajak, .kv-gambar) { display: none; }
+.kirim.ada-video .kv-isi { display: flex; flex-direction: column; }
+.kirim.ada-video .kv-daftar { order: -2; margin-top: 0; }
+.kirim.ada-video .kv-pilih { order: -1; min-height: 46px; margin-top: 8px; border: 1.5px dashed color-mix(in srgb, var(--primary) 55%, transparent); background: none; color: var(--primary); font-size: 15px; }
+.kirim.ada-video .kv-pilih .ic { width: 22px; height: 22px; }
+.kirim .kv-tanya { margin: 16px 0 8px; font-size: 15px; }
+.kv-tambahan { margin-top: 6px; border-bottom: 1px solid var(--line); }
+.kv-tambahan .field { margin: 6px 0 14px; }
+.kv-tambahan > summary { min-height: 48px; font-size: 15px; }
+.kv-pilih.seret { outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent); outline-offset: 2px; }
 #berkas:focus-visible + .kv-daftar, .kirim:has(#berkas:focus-visible) .kv-pilih { outline: 2px solid var(--primary); outline-offset: 2px; }
 .kirim.sibuk .kv-pilih { display: none; }
+.kirim .acc { margin-bottom: 12px; }
+.kirim .acc-body { font-size: 15px; }
 .kv-daftar { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .kv-daftar li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--input); }
 .kv-daftar .nm { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -41,8 +53,8 @@ main.kirim { padding-bottom: calc(var(--safe-b) + 28px); }
 .kv-daftar .hps { grid-row: 1 / span 2; grid-column: 2; width: 44px; height: 44px; margin: -4px -6px -4px 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
 .kv-daftar .bl { grid-column: 1 / -1; height: 7px; margin-top: 6px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .kv-daftar .bl i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, var(--primary), #38c8ea); transition: width .25s linear; }
-.kirim .chips { gap: 8px; }
-.kirim .chip { min-height: 44px; padding: 8px 15px; font-size: 15px; }
+.kirim .chips { gap: 8px 6px; }
+.kirim .chip { min-height: 44px; padding: 8px 13px; font-size: 15px; }
 .kirim .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
 :root[data-theme="dark"] .kirim .chip[aria-pressed="true"] { color: #07111f; }
 .kv-tautan { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 10px 0 4px; }

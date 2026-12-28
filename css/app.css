@@ -1911,7 +1911,7 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 
 /* pilihan ullage dan minyak bumi di Hitung */
 .ukur-pilih { display: grid; gap: 10px; margin-bottom: 12px; }
-#segCairan { margin-bottom: 12px; }
+#segCairan, .seg-objek { margin-bottom: 12px; } /* jarak di bawah saklar sama di semua kartu langkah */
 .lain-lipat { margin-top: 12px; }
 .lain-lipat .field { margin-top: 8px; }
 

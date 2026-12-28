@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.22.4': [
+    "In the Sounding menu, the space below the Shore Tank and Ship Tank choice now matches the other cards on phones and is no longer too tight.",
+  ],
   '5.22.3': [
     "On laptops, the last column of the Reports table is no longer cut off. When space is tight, columns that are also in the detail panel (such as Method, Height, and Temperature) are left out of the table.",
     "The \"Something went wrong\" message no longer appears when the window is resized while the language or theme is changing.",

@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.22.4', tgl: '2026-12-28', poin: [
+    "Di menu Sounding, jarak di bawah pilihan Tangki Darat dan Tangki Kapal kini sama dengan kartu lainnya di HP, tidak lagi terlalu mepet.",
+  ] },
   { v: '5.22.3', tgl: '2026-12-28', poin: [
     "Di laptop, kolom terakhir tabel Laporan tidak lagi terpotong. Bila ruangnya sempit, kolom yang juga ada di panel rincian (seperti Metode, Tinggi, dan Suhu) tidak ditampilkan di tabel.",
     "Pesan \"Terjadi gangguan\" tidak lagi muncul bila jendela diubah ukurannya saat bahasa atau tema sedang berganti.",

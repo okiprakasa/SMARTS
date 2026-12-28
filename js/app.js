@@ -23,7 +23,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.17.1';
+export const APP_VERSION = '5.17.2';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -999,7 +999,7 @@ export function renderHitung() {
         <details class="help dens-koef" id="koefLipat" ${bukaIkut('koef') ? 'open' : ''}><summary>Perubahan density per °C</summary>
           <p class="dens-jelas">Cairan memuai saat panas, jadi density-nya turun bila suhu naik. Density dari suhu lain dikoreksi ke suhu cairan:</p>
           <p class="dens-rumus"><b>density suhu cairan = density lab − koefisien × (suhu cairan − suhu lab)</b></p>
-          ${numField('Koefisien', 'koefDens', c.koefDens, 'per °C', { ph: '0,00068', hint: 'Nilai umum minyak nabati. Ganti bila barangnya lain.' })}</details>
+          ${numField('Koefisien', 'koefDens', c.koefDens, 'per °C', { ph: '0,00068', hint: 'Rata-rata minyak nabati (ISO 6883), untuk beda suhu sampai 5 °C. Bila bedanya lebih besar, sebaiknya pakai density yang diuji dekat suhu cairan. Ganti angkanya bila barangnya lain.' })}</details>
         <div class="dens-alur" id="densAlur" aria-live="polite"></div>
       </div>
       ${!kapal && S.jenisBarang.some((j) => isNum(parseNum(j.densMin))) ? `<div class="dens-banding" id="densBanding">

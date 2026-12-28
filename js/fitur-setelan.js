@@ -336,7 +336,7 @@ export function renderSetelan() {
       <div class="tentang-baris"><span class="tentang-versi">Versi ${APP_VERSION}</span><button type="button" id="btnCekUpdate">${I.reset} <span>Periksa Pembaruan</span></button></div>
       <p class="tiny muted" id="updStatus" role="status"></p>
       <p class="tentang-ket">Alat bantu hitung sounding dan draft survey barang curah, serta penyusun Laporan Hitung, Laporan Draft Survey, BA Pemeriksaan Fisik, dan BA Pengambilan Contoh.</p>
-      <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>© ${tahunHakCipta()} Oki Matra Prakasa</b></div>
+      <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>Oki Matra Prakasa</b><b data-tetap>Felicitas Lady Faustina Dewi</b><small data-tetap>© ${tahunHakCipta()}</small></div>
     </div>
 
     <button class="card pd-link" id="btnBagikan"><i class="ik k-sounding">${I.share}</i><span><b>Bagikan SMARTS</b><br><span class="small muted">Kirim ke rekan lewat WhatsApp, Telegram, QR, atau aplikasi lain</span></span>${I.chevron}</button>

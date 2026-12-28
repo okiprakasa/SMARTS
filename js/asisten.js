@@ -164,7 +164,7 @@ const KB = [
   { t: 'Jenis Barang di BA', k: ['jenis barang', 'nama barang', 'produk', 'identifikasi'],
     a: 'Format BAP curah di lampiran tidak memuat baris Jenis Barang, tetapi PER-08/BC/2020 Pasal 13 (diubah dengan PER-11/BC/2023) menyebut hasil pemeriksaan meliputi jumlah dan identifikasi barang. Baris ini bisa dinyalakan/dimatikan di <b>Setelan › Aplikasi › Format Laporan</b>.' },
   { t: 'Kesalahan yang sering terjadi', k: ['kesalahan', 'kesalahan umum', 'sering salah', 'hasil salah', 'keliru', 'salah hitung', 'sepele', 'dihindari'], s: 'keliru',
-    a: 'Yang paling sering: bacaan pita meleset, tinggi meja ukur terlewat, tabel kalibrasi milik tangki lain, dan density 15 °C dipakai untuk cairan panas. Salah 1 cm pada tangki bergaris tengah 20 m saja sudah hampir 3 ton. Daftar lengkap beserta cara menghindarinya ada di Panduan.' },
+    a: 'Yang paling sering: bacaan pita meleset, tinggi meja ukur terlewat, tabel kalibrasi milik tangki lain, dan density 15 °C dipakai untuk cairan panas. Salah 1 cm pada tangki berdiameter 20 m saja sudah hampir 3 ton. Daftar lengkap beserta cara menghindarinya ada di Panduan.' },
   { t: 'Keselamatan kerja di atas tangki', k: ['keselamatan', 'kecelakaan', 'kecelakaan kerja', 'k3', 'apd', 'bahaya', 'gas', 'uap', 'petir', 'listrik statis', 'jatuh'], s: 'keliru',
     a: 'Berdiri membelakangi angin saat membuka lubang ukur, pegang pagar dengan kedua tangan, dan jangan naik saat hujan atau petir. <b>Jangan pernah masuk ke tangki</b> tanpa izin kerja ruang terbatas. Di area mudah terbakar, tinggalkan HP biasa dan catat bacaan di kertas. Ikuti prosedur K3 terminal.' },
   { t: 'Arti ikon awan di kanan atas', k: ['ikon awan', 'awan', 'ikon kanan atas', 'status koneksi', 'tanda online', 'tertahan', 'mengirim'],

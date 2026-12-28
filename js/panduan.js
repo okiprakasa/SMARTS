@@ -463,10 +463,10 @@ function svgSampling() {
   </svg>`;
 }
 
-/** Kejadian kecil yang akibatnya besar: [yang terjadi, akibatnya, yang benar]. Angkanya dihitung untuk tangki bergaris tengah 20 m berisi CPO (density sekitar 0,9). */
+/** Kejadian kecil yang akibatnya besar: [yang terjadi, akibatnya, yang benar]. Angkanya dihitung untuk tangki berdiameter 20 m berisi CPO (density sekitar 0,9). */
 const KELIRU = [
   ['Hasil hitung salah', 'ukur', [
-    ['Bacaan pita meleset 1 cm', 'Pada tangki bergaris tengah 20 m, selisihnya sekitar 3 KL atau hampir 3 ton.', 'Baca tiga kali di batas basah yang jelas. Ulangi bila selisihnya lebih dari 3 mm.'],
+    ['Bacaan pita meleset 1 cm', 'Pada tangki berdiameter 20 m, selisihnya sekitar 3 KL atau hampir 3 ton.', 'Baca tiga kali di batas basah yang jelas. Ulangi bila selisihnya lebih dari 3 mm.'],
     ['Bandul tidak sampai ke meja ukur', 'Bandul tertahan endapan atau pita miring, sehingga tinggi terbaca keliru.', 'Turunkan pita tegak lurus sampai terasa menyentuh pelat. Bandingkan dengan tinggi acuan (reference height) tangki.'],
     ['Tinggi meja ukur terlewat atau dihitung dua kali', 'Meja 200 mm pada tangki yang sama setara sekitar 56 ton.', 'Cek di dokumen tabel: tinggi dihitung dari meja ukur atau dari dasar tangki. Bila sudah dari meja ukur, isi 0.'],
     ['Tabel kalibrasi milik tangki lain', 'Tangki yang tampak kembar tetap punya tabel berbeda.', 'Cocokkan nomor tangki dan masa berlaku tabel sebelum naik.'],
@@ -490,7 +490,7 @@ const KELIRU = [
     ['Tetap naik saat hujan atau petir', 'Tangki adalah titik tinggi dari logam.', 'Tunda sampai aman, dan catat alasannya. Jangan naik sendirian.'],
   ]],
 ];
-const htmlKeliru = () => `<p class="small">Hal-hal berikut sering dianggap sepele. Contoh angkanya untuk tangki bergaris tengah 20 m berisi CPO.</p>
+const htmlKeliru = () => `<p class="small">Hal-hal berikut sering dianggap sepele. Contoh angkanya untuk tangki berdiameter 20 m berisi CPO.</p>
     ${KELIRU.map(([judul, kelas, isi]) => `<h4 class="pd-sub">${judul}</h4>
     <ul class="keliru ${kelas}">${isi.map(([apa, akibat, benar]) => `<li><b>${apa}</b><p>${akibat}</p><p class="benar">${benar}</p></li>`).join('')}</ul>`).join('')}
     <p class="tiny muted">Bagian keselamatan ini pengingat umum. Yang berlaku adalah prosedur K3 dan arahan petugas di terminal Anda.</p>`;
@@ -545,7 +545,7 @@ const htmlSimulasi = () => `<div class="simulasi" id="simTangki">
         </div>
       </div>
       <dl class="sim-hasil" aria-live="polite"><div><dt>Volume</dt><dd id="simV" data-tetap></dd></div><div><dt>Density</dt><dd id="simD" data-tetap></dd></div><div class="utama"><dt>Berat</dt><dd id="simB" data-tetap></dd></div></dl>
-      <p class="tiny muted" style="margin:8px 2px 0">Pada tinggi yang sama, cairan yang lebih panas lebih ringan karena density-nya turun. Angkanya contoh: tangki bergaris tengah 20 m berisi CPO.</p>
+      <p class="tiny muted" style="margin:8px 2px 0">Pada tinggi yang sama, cairan yang lebih panas lebih ringan karena density-nya turun. Angkanya contoh: tangki berdiameter 20 m berisi CPO.</p>
     </div>`;
 function pasangSimulasi(root) {
   const kotak = root.querySelector('#simTangki');

@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.17.2', tgl: '2026-12-28', poin: [
+    "Istilah meja ukur, ullage, simplo-duplo-triplo, volume per cm, dan berat di udara dijelaskan lebih lengkap, termasuk alasannya dan asal angkanya.",
+    "Angka 0,00068 untuk koreksi density kini disertai sumbernya, ISO 6883, dan batas pemakaiannya: beda suhu paling banyak 5 °C.",
+    "Kata yang kurang umum diganti: garis tengah menjadi diameter, diseka menjadi dilap.",
+    "Setelan › Info mencantumkan Felicitas Lady Faustina Dewi sebagai pengembang bersama Oki Matra Prakasa.",
+  ] },
   { v: '5.17.1', tgl: '2026-12-28', poin: [
     "Tinggi cairan yang tampaknya diketik dalam meter, misalnya 12,345, kini diberi peringatan di kolomnya. Berlaku untuk tinggi di bawah 100 mm atau berkoma, dan untuk ullage yang berkoma. Data tetap bisa disimpan bila angkanya memang benar.",
     "Pada metode interpolasi, V2 boleh dikosongkan bila tinggi cairan tepat di baris tabel (sisa 0 mm), karena V2 tidak dipakai. Ini membantu di baris terakhir tabel.",

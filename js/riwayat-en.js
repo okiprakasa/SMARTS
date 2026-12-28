@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.17.2': [
+    "The terms datum plate, ullage, simplo-duplo-triplo, volume per cm and weight in air are explained more fully, including the reasons and where the figures come from.",
+    "The 0,00068 figure for density correction now shows its source, ISO 6883, and its limit: a temperature difference of at most 5 °C.",
+    "Less common Indonesian words were replaced with everyday ones.",
+    "Settings › Info now lists Felicitas Lady Faustina Dewi as a developer together with Oki Matra Prakasa.",
+  ],
   '5.17.1': [
     "A liquid height that looks like it was typed in metres, such as 12,345, now shows a warning in its field. This applies to heights below 100 mm or with a decimal comma, and to ullage with a decimal comma. You can still save if the number is correct.",
     "With interpolation, V2 may be left empty when the liquid height falls exactly on a table row (0 mm remainder), because V2 is not used. This helps on the last row of the table.",

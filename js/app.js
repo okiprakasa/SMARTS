@@ -25,7 +25,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.18.0';
+export const APP_VERSION = '5.19.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -924,7 +924,7 @@ export function renderHitung() {
     <div id="installSlot"></div><div id="ingatSlot"></div>
     ${!S.settings.panduanDilihat && !editing && !c.contoh ? `<div class="card pd-ajak"><div class="pd-ajak-ic">${I.book}</div><div><b>Baru pertama kali?</b><br><span class="small muted petunjuk">Pelajari apa itu sounding dan cara mengisi aplikasi ini dalam 3 menit.</span><span class="small muted saat-ringkas">Halaman ini dibuat ringkas. Tampilkan petunjuk bila ingin penjelasan di setiap kolom, atau coba dulu dengan data contoh.</span>
       <div class="pd-ajak-btn"><button type="button" class="saat-ringkas" data-petunjuk>Tampilkan Petunjuk</button><button type="button" id="btnPanduanAjak">Buka Panduan</button></div></div><button type="button" class="pd-ajak-tutup" id="btnPanduanTutup" aria-label="Nanti saja" title="Nanti saja">${I.x}</button></div>` : ''}
-    ${htmlAlat([!(c.contoh || editing) && ['btnContoh', I.flask, 'Contoh', 'Coba Data Contoh'], ['btnPeriksa', I.check, 'Periksa', 'Daftar Periksa'], ['btnLipat', I.lipat, 'Lipat'], ['btnTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator'], ['btnHelp', I.help, 'Bantuan'], ['btnReset', I.reset, 'Kosongkan', 'Kosongkan form']])}
+    ${htmlAlat([!(c.contoh || editing) && ['btnContoh', I.flask, 'Contoh', 'Coba Data Contoh'], ['btnPeriksa', I.check, 'Siapkan', 'Persiapan Lapangan'], ['btnLipat', I.lipat, 'Lipat'], ['btnTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator'], ['btnHelp', I.help, 'Bantuan'], ['btnReset', I.reset, 'Kosongkan', 'Kosongkan form']])}
     <div class="kalk"><div class="kalk-isi">
 
     <div class="card k-sounding langkah" data-l="1">

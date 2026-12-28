@@ -315,7 +315,7 @@ export function renderSetelan() {
     <div class="card${kp}">
       <div class="card-title"><h2>Cadangan Data</h2></div>
       <p class="small muted" style="margin:0 0 10px">${S.akun?.email ? 'Data sudah tersimpan di cloud akun Anda. Cadangan berguna sebagai salinan tambahan.' : 'Data hanya tersimpan di perangkat ini. Buat cadangan secara berkala, atau untuk memindahkan data ke HP lain.'}</p>
-      <details class="catatan" style="margin:0 0 10px"><summary>Isi cadangan</summary><p>Sounding, draft survey, laporan BA, data master, setelan, isian yang belum disimpan, centang Daftar Periksa, dan nilai Latihan. PIN tidak ikut demi keamanan.</p></details>
+      <details class="catatan" style="margin:0 0 10px"><summary>Isi cadangan</summary><p>Sounding, draft survey, laporan BA, data master, setelan, isian yang belum disimpan, centang Persiapan Lapangan, dan nilai Latihan. PIN tidak ikut demi keamanan.</p></details>
       <div class="grid g2">
         <button class="btn secondary" id="btnBackup">${I.download} Cadangkan</button>
         <label class="btn ghost" for="fileRestore">${I.upload} Pulihkan</label>

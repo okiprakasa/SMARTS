@@ -223,7 +223,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
 
   pakai: sec('pakai', 'Cara memakai aplikasi', `
     <p><b>Baru pertama kali?</b> Kalkulator <b>Sounding</b> dan <b>Draft Survey</b> tampil ringkas; ketuk <b>Tampilan</b> untuk memunculkan petunjuknya. Ketuk <b>Contoh</b> untuk mencoba. Semua kolom terisi dan hasilnya langsung tampil; data contoh tidak disimpan.
-      Ketuk <b>Periksa</b> sebelum naik ke tangki atau membaca draft kapal.</p>
+      Ketuk <b>Siapkan</b> sebelum naik ke tangki atau membaca draft kapal.</p>
     <h4 class="pd-sub">Persiapan, cukup sekali</h4>
     <ol class="pd-steps">
       <li><b>Isi profil</b> (nama, NIP, golongan, kantor) saat pertama kali membuka aplikasi.</li>
@@ -234,7 +234,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <ol class="pd-steps">
       <li>Buka menu <b>Sounding</b>. Pilih metode tabel (Interpolasi/Fraksi), isi tinggi &amp; suhu, data tangki (atau pilih tangki tersimpan),
         lalu nilai dari tabel kalibrasi. Gambar tangki menunjukkan <b>baris tabel mana yang harus dibaca</b>. Hasil langsung muncul di bawah.</li>
-      <li>Ketuk <b>Simpan</b>, pilih pengguna jasa, nomor tangki, waktu, dan lokasi. Laporan Hitung (PDF) bisa langsung dibuka atau dibagikan.</li>
+      <li>Ketuk <b>Simpan</b>, isi nomor tangki, waktu, dan lokasi. Pengguna jasa boleh menyusul saat membuat Laporan BA. Laporan Hitung (PDF) bisa langsung dibuka atau dibagikan.</li>
       <li id="pd-ba">Setelah sounding awal dan akhir tersimpan, buka <b>Laporan › Sounding › Laporan BA</b>, lalu ketuk <b>Buat Laporan BA</b>. Pilih pasangan awal/akhir untuk setiap tangki
         (pilihan otomatis disaring per tangki). Gunakan <b>Kosong (0)</b> bila tangki kosong saat awal/akhir.</li>
       <li>Isi jenis barang, bentuk fisik, sarana pengangkut, data contoh, nomor &amp; tanggal BA, dan dasar dokumennya (Form 3D, PEB, atau PIB), lalu <b>Simpan</b>.</li>

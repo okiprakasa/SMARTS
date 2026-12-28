@@ -1,4 +1,4 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Lembar kecil: Daftar Periksa, bantuan Kalkulator, rincian data yang belum sinkron, dan petunjuk pasang aplikasi.
+// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Lembar kecil: Persiapan Lapangan (tombol Siapkan), bantuan Kalkulator, rincian data yang belum sinkron, dan petunjuk pasang aplikasi.
 import { PERIKSA, PERIKSA_DRAFT } from './bantuan.js';
 import { esc, tglPanjang } from './util.js';
 import { $, $$, I, KUNCI_PERIKSA, PILIHAN_TAMPILAN, S, aktifkanNotif, aturTampilan, bukaPanduan, dataTertunda, fitur, laptop, sheet, sinkronkanSekarang, tampilanKalk, umum } from './app.js';
@@ -12,7 +12,7 @@ export function bukaPeriksa(jenis) {
   try { cek = JSON.parse(localStorage.getItem(kunci)) || {}; } catch { /* abaikan */ }
   const total = isi.reduce((n, [, l]) => n + l.length, 0);
   sheet({
-    title: 'Daftar Periksa Lapangan',
+    title: 'Persiapan Lapangan',
     body: `<div class="pk-maju" aria-hidden="true"><i id="pkMaju"></i></div><p class="small muted" id="pkJml" style="margin:0 0 4px"></p>${isi.map(([judul, list]) => `<h4 class="pk-judul">${judul}</h4>
       ${list.map(([id, teks]) => `<label class="pk"><input type="checkbox" data-pk="${id}" ${cek[id] ? 'checked' : ''}><span>${teks}</span></label>`).join('')}`).join('')}`,
     foot: '<button class="btn ghost" id="pkUlang">Mulai ulang</button><button class="btn" data-close>Tutup</button>',

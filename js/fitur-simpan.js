@@ -5,7 +5,23 @@ import { jsonLaporan } from './tautan.js';
 import { db } from './db.js';
 import { barisDariSounding, pelajari } from './tabel.js';
 import { cariPasangan } from './bantuan.js';
+import { salinPJ } from './samakan.js';
 import { $, $$, I, ISI_KAPAL, MAKS_CATATAN, S, ambilForm, bukaLapForm, bukaLembarContoh, byId, calcInput, cetakSounding, dataSounding, formMaster, go, infoPJ, lastCalc, lengkapiBaris, loadAll, newCalc, opsiPenggunaJasa, opt, profil, renderHitung, saveDraft, segCuaca, segZona, sekali, selesaiContoh, sheet, sinkronBa, snapKantor, snapPegawai, tandaiBilaBerubah, toast, umum, ke } from './app.js';
+
+/** Tangki yang tersimpan tanpa perusahaan mendapat pemiliknya begitu pengguna jasa sounding-nya diketahui. */
+export async function lengkapiPemilikTangki(s) {
+  if (!s.perusahaan?.id || s.input?.objek === 'kapal') return;
+  const senomor = S.tangki.filter((t) => t.nomor === s.noTangki);
+  const t = byId(S.tangki, s.raw?.tangkiId) || (senomor.length === 1 ? senomor[0] : null);
+  if (!t || t.perusahaanId || t.nomor !== s.noTangki) return;
+  t.perusahaanId = s.perusahaan.id;
+  await db.put('tangki', { ...t });
+}
+
+/** Pengguna jasa di sounding yang diubah sudah dihapus dari Data Master: salinannya dipertahankan selama tidak dipilih yang baru. */
+const pjTerhapus = (s) => (s?.penggunaJasa?.nama && !byId(S.penggunaJasa, s.penggunaJasa.id) ? s.penggunaJasa.nama : '');
+/** Sounding yang sudah dipakai di Laporan BA tidak boleh kehilangan pengguna jasanya. */
+const dipakaiBa = (id) => !!id && S.laporan.some((r) => r.pairs.some((p) => p.awalId === id || p.akhirId === id));
 
 export function bukaSimpanSounding() {
   if (umum()) return;
@@ -28,11 +44,12 @@ export function bukaSimpanSounding() {
   const pegTiada = !!c.pegawaiId && !byId(S.pegawai, c.pegawaiId);
   const pegHilang = pegTiada ? (editRec?.pegawai?.nama || '') : '';
   if (pegTiada) c.pegawaiId = '';
-  const pjHilang = c.penggunaJasaId && !byId(S.penggunaJasa, c.penggunaJasaId) ? (editRec?.penggunaJasa?.nama || '') : '';
+  const pjHilang = pjTerhapus(editRec);
   if (c.penggunaJasaId && !byId(S.penggunaJasa, c.penggunaJasaId)) c.penggunaJasaId = '';
   if (!c.pegawaiId && !pegHilang) c.pegawaiId = profil()?.id || '';
   const pegOpts = `${pegHilang ? '<option value="">— Pilih —</option>' : ''}${S.pegawai.map((p) => opt(p.id, p.nama, c.pegawaiId)).join('')}`;
   const tanpaPJ = !S.penggunaJasa.length;
+  const pjWajib = dipakaiBa(S.editId) && !pjHilang;
   const kapal = c.objek === 'kapal';
   const tkPilih = byId(S.tangki, c.tangkiId);
   const fromTank = !!tkPilih;
@@ -55,8 +72,8 @@ export function bukaSimpanSounding() {
         <div class="field"><label>Waktu Sounding *</label><input class="input" type="datetime-local" name="waktu" value="${esc(c.waktu)}" required>
           <button type="button" class="btn sm ghost" id="btnSekarang" style="align-self:flex-start;margin-top:4px">Pakai waktu sekarang</button></div>
         <div class="field"><span class="label">Zona Waktu</span>${segZona('tz', c.tz)}</div>
-        <div class="field"><label>Pengguna Jasa / Saksi *</label>
-          ${tanpaPJ ? `<div class="alert warn" style="margin:0">Belum ada data pengguna jasa.</div>` : `<select class="input" name="penggunaJasaId" required><option value="">— Pilih —</option>${opsiPenggunaJasa(c.penggunaJasaId)}</select><span class="hint" id="infoPj">${esc(infoPJ(c.penggunaJasaId))}</span>`}
+        <div class="field"><label>${pjWajib ? 'Pengguna Jasa / Saksi *' : 'Pengguna Jasa / Saksi <small class="opsional">boleh menyusul</small>'}</label>
+          ${tanpaPJ ? '<span class="hint">Belum ada datanya. Boleh diisi nanti, saat membuat Laporan BA.</span>' : `<select class="input" name="penggunaJasaId"><option value="">— Pilih —</option>${opsiPenggunaJasa(c.penggunaJasaId)}</select><span class="hint" id="infoPj">${esc(infoPJ(c.penggunaJasaId))}</span>`}
           ${pjHilang ? `<span class="hint awas"><span>Pengguna jasa sebelumnya sudah dihapus dari Data Master:</span> <b data-tetap>${esc(pjHilang)}</b></span>` : ''}
           <button type="button" class="btn sm ghost" id="btnTambahPJ" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah pengguna jasa</button></div>
         <div class="field"><label>Lokasi Sounding *</label><input class="input" name="lokasi" value="${esc(c.lokasi)}" placeholder="${kapal ? 'Cth: Dermaga Pelabuhan Dumai' : 'Cth: Tangki Timbun PT Maju Jaya'}"></div>
@@ -111,7 +128,8 @@ async function simpanSounding(simpanTangki) {
   const noTangki = c.noTangki.trim().toUpperCase();
   const peg = byId(S.pegawai, c.pegawaiId);
   const pj = byId(S.penggunaJasa, c.penggunaJasaId);
-  const pr = byId(S.perusahaan, pj?.perusahaanId);
+  const lama = S.editId ? byId(S.sounding, S.editId) : null;
+  const saksi = pj ? salinPJ(pj) : pjTerhapus(lama) ? { penggunaJasa: lama.penggunaJasa, perusahaan: lama.perusahaan || {} } : { penggunaJasa: {}, perusahaan: {} };
   const kapal = c.objek === 'kapal';
   const namaKapal = kapal ? String(c.namaKapal || '').replace(/\s+/g, ' ').trim() : '';
   const miss = [];
@@ -119,7 +137,7 @@ async function simpanSounding(simpanTangki) {
   if (!noTangki) miss.push('Nomor tangki');
   if (kapal && !String(c.isiTangki || '').trim()) miss.push('Isi tangki');
   if (!c.waktu) miss.push('Waktu sounding');
-  if (!pj) miss.push('Pengguna jasa');
+  if (!saksi.penggunaJasa.nama && dipakaiBa(S.editId)) miss.push('Pengguna jasa');
   if (!c.lokasi.trim()) miss.push('Lokasi sounding');
   if (!peg) miss.push('Petugas');
   if (miss.length) { toast(`${miss.join(', ')} belum diisi`, 'err'); return false; }
@@ -146,8 +164,7 @@ async function simpanSounding(simpanTangki) {
     catatan: (c.catatan || '').replace(/\s+/g, ' ').trim(),
     pegawai: snapPegawai(peg),
     emailPetugas: S.akun?.email || prev?.emailPetugas || '',
-    penggunaJasa: { id: pj.id, nama: pj.nama, jabatan: pj.jabatan },
-    perusahaan: pr ? { id: pr.id, nama: pr.nama, npwp: pr.npwp, nitku: pr.nitku || '', alamat: pr.alamat } : {},
+    ...saksi,
     kantor: snapKantor(byId(S.kantor, peg.kantorId)),
   };
   if (prev?.contoh) rec.contoh = prev.contoh; // Lembar Contoh (fitur-lembar.js) tidak ikut hilang saat soundingnya diubah
@@ -159,15 +176,16 @@ async function simpanSounding(simpanTangki) {
   const baris = barisDariSounding(r.tabel, c.metode, parseNum(c.v1), parseNum(c.v2), parseNum(c.vFraksi), c.baris);
   const tk = byId(S.tangki, c.tangkiId);
   if (tk) { const baru = pelajari(tk, baris); if (baru) await db.put('tangki', baru); }
-  if (simpanTangki && !kapal && !S.tangki.some((t) => t.nomor === noTangki && t.perusahaanId === pr?.id)) {
+  if (simpanTangki && !kapal && !S.tangki.some((t) => t.nomor === noTangki && (!pj || !t.perusahaanId || t.perusahaanId === pj.perusahaanId))) {
     const t0 = {
-      id: uid(), nomor: noTangki, perusahaanId: pr?.id || '', lokasi: rec.lokasi,
+      id: uid(), nomor: noTangki, perusahaanId: pj?.perusahaanId || '', lokasi: rec.lokasi,
       suhuKalibrasi: c.suhuKalibrasi, tinggiMeja: c.tinggiMeja, muai: c.muai, metode: c.metode,
     };
     await db.put('tangki', pelajari({ ...t0, tabel: '', fraksi: '' }, baris) || t0);
     c.tangkiId = t0.id; // sounding berikutnya (mis. sounding akhir) langsung memakai tabel tangki ini
   }
   await loadAll();
+  await lengkapiPemilikTangki(rec);
   const wasEdit = !!S.editId;
   // pertahankan data tangki & pengguna jasa untuk sounding berikutnya (mis. sounding akhir)
   S.calc = newCalc({

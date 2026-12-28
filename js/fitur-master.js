@@ -166,6 +166,8 @@ export function barisSoundingTangki(t) {
   const cm = {}; const fraksi = {};
   for (const s of S.sounding) {
     if (s.input?.objek === 'kapal' || s.noTangki !== t.nomor || (t.perusahaanId && s.perusahaan?.id && s.perusahaan.id !== t.perusahaanId)) continue;
+    // sounding tanpa perusahaan bisa milik tangki lain yang bernomor sama: hanya dipakai bila memang diukur dengan tangki ini
+    if (!s.perusahaan?.id && s.raw?.tangkiId !== t.id && (t.perusahaanId || S.tangki.some((x) => x.id !== t.id && x.nomor === t.nomor))) continue;
     const b = barisDariSounding(s.hasil?.tabel, s.input?.metode, s.input?.v1, s.input?.v2, s.input?.vFraksi, s.raw?.baris);
     for (const [k, v] of Object.entries(b.cm)) cm[k] ??= v;
     for (const [k, v] of Object.entries(b.fraksi)) fraksi[k] ??= v;

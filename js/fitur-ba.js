@@ -13,7 +13,8 @@ import {
   sekali,
   $, $$, I, JENIS_DOK, S, ambilForm, bacaDrafLap, buangDrafLap, bukaBantuan, bukaPanduan, byId, cariSounding, catatNomor, cetakLaporan, confirmBox, dataSounding, duaBaris, formMaster, gambarUlangDaftar, go, infoPJ, jenisDok, kantorProfil, lanjutkanDrafLap, loadAll, main, mintaPin, modePusat, namaPJ, nomorBerikut, nomorTertunda, opsiPenggunaJasa, opt, prosesServer, renderData, samaNama, segZona, setTopbar, sheet, snapKantor, snapPegawai, tahunDari, tandaiBilaBerubah, terkunci, toast, tombolBantu, tulisDrafLap, tzDefault, umum, ke,
 } from './app.js';
-import { bedaDataMaster, rencanaBa, rencanaSounding, soundingBerubah, soundingSegar } from './samakan.js';
+import { lengkapiPemilikTangki } from './fitur-simpan.js';
+import { bedaDataMaster, rencanaBa, rencanaSounding, salinPJ, soundingBerubah, soundingSegar } from './samakan.js';
 
 // hanya selama form BA masih terbuka (setelah Simpan/Batal/Kembali tidak menulis lagi)
 export const simpanDrafLap = debounce(() => { if (S.view === 'lap') tulisDrafLap(true); }, 300);
@@ -65,7 +66,36 @@ export function opsiSounding(selId, filterFn) {
 export function orangPertama(L) {
   const p = L.pairs?.[0];
   const s = p ? (p.awalId && p.awalId !== '0' ? cariSounding(p.awalId) : null) || (p.akhirId && p.akhirId !== '0' ? cariSounding(p.akhirId) : null) : null;
-  return { peg: s?.pegawai || null, pj: s?.penggunaJasa || null };
+  return { peg: s?.pegawai || null, pj: s?.penggunaJasa?.nama ? s.penggunaJasa : salinanPJ(L, s)?.penggunaJasa || (s && byId(S.penggunaJasa, L.saksi1Id)) || null };
+}
+
+/** Pengguna jasa sounding menurut salinan di laporan, bila di soundingnya terhapus (mis. tertimpa salinan lama dari perangkat lain). */
+function salinanPJ(L, s) {
+  const a = s && L._arsip?.[s.id];
+  return a?.penggunaJasa?.nama ? { penggunaJasa: a.penggunaJasa, perusahaan: a.perusahaan || {} } : null;
+}
+
+/** Sounding di laporan ini yang disimpan tanpa pengguna jasa. */
+const soundingTanpaPJ = (L) => (L.pairs || []).flatMap((p) => [p.awalId, p.akhirId]).map((id) => (id && id !== '0' ? cariSounding(id) : null)).filter((s) => s && !s.penggunaJasa?.nama && !salinanPJ(L, s));
+
+/** Kolom Pengguna Jasa / Saksi: hanya muncul bila ada sounding yang belum memilikinya. */
+function tulisSaksi1() {
+  const L = S.lap;
+  const slot = $('#slotSaksi1');
+  if (!slot) return;
+  const kosong = soundingTanpaPJ(L);
+  if (!kosong.length) { slot.innerHTML = ''; return; }
+  // selama belum dipilih sendiri, ikuti pengguna jasa sounding lain di laporan ini
+  if (!L._saksi1Pilih || !byId(S.penggunaJasa, L.saksi1Id)) {
+    const lain = L.pairs.flatMap((p) => [p.awalId, p.akhirId]).map((id) => (id && id !== '0' ? cariSounding(id)?.penggunaJasa?.id : '')).find((id) => id && byId(S.penggunaJasa, id));
+    L.saksi1Id = lain || '';
+    L._saksi1Pilih = false;
+  }
+  slot.innerHTML = `<div class="field" style="margin-top:14px"><label for="selSaksi1">Pengguna Jasa / Saksi *</label>
+    <select class="input" id="selSaksi1"><option value="">— Pilih —</option>${opsiPenggunaJasa(L.saksi1Id)}</select><span class="hint" id="infoSaksi1">${esc(infoPJ(L.saksi1Id))}</span>
+    <span class="hint awas">Belum diisi di sounding tangki ini. Pilih di sini, lalu ikut tersimpan di sounding awal dan akhirnya.</span>
+    ${kosong.some((s) => s.verifikasi?.kode) ? '<span class="hint">Laporan Hitung yang sudah dicetak perlu dicetak ulang.</span>' : ''}
+    <button type="button" class="btn sm ghost" id="btnTambahSaksi1" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah pengguna jasa</button></div>`;
 }
 
 /** Dasar massa sounding. Massa minyak bumi (hampa atau udara) tidak sebanding dengan massa dari density suhu cairan. */
@@ -110,6 +140,7 @@ export function renderPairs() {
   }).join('');
   const hasil = L.pairs.map(hitungPair);
   $('#lapTotal').innerHTML = `<span>Jumlah Barang</span>${hasil.some((x) => x.valid) ? duaBaris(totalHasil(hasil.map((x) => x.hasilMT))) : '<b>–</b>'}`;
+  tulisSaksi1();
   kunciOrang2();
   isiJumlahContoh();
 }
@@ -194,6 +225,7 @@ export function renderLapForm() {
       <div id="pairs"></div>
       <button class="btn ghost block" id="btnAddPair">${I.plus} Tambah Tangki</button>
       <div class="total-box" id="lapTotal" style="margin-top:12px"></div>
+      <div id="slotSaksi1"></div>
     </div>
     <form id="fLap" autocomplete="off">
       <div class="card">
@@ -306,13 +338,19 @@ export function renderLapForm() {
   };
   // petugas/saksi baru langsung dari form: tersimpan di Data Master lalu terpilih di kolomnya
   const tambahOrang = (type, kolom) => formMaster(type, null, (row) => {
-    Object.assign(L, ambilForm($('#fLap')), { [kolom]: row.id });
+    Object.assign(L, ambilForm($('#fLap')), { [kolom]: row.id }, kolom === 'saksi1Id' ? { _saksi1Pilih: true } : {});
     tulisDrafLap(true);
     const y = scrollY;
     renderLapForm();
     scrollTo(0, y);
   });
   $('#btnTambahPeg2').onclick = () => tambahOrang('pegawai', 'petugas2Id');
+  $('#slotSaksi1').onchange = (e) => {
+    L.saksi1Id = e.target.value; L._saksi1Pilih = true;
+    $('#infoSaksi1').textContent = infoPJ(L.saksi1Id);
+    kunciOrang2(); simpanDrafLap();
+  };
+  $('#slotSaksi1').onclick = (e) => { if (e.target.closest('#btnTambahSaksi1')) tambahOrang('penggunaJasa', 'saksi1Id'); };
   $('#btnTambahSaksi2').onclick = () => tambahOrang('penggunaJasa', 'saksi2Id');
   tulisSegar();
   $('#btnLapSimpan').onclick = sekali(simpanLaporan);
@@ -501,6 +539,9 @@ export async function simpanLaporan() {
   const wajib = { produk: 'Jenis barang', bentuk: 'Bentuk fisik', sarkut: 'Nama sarana pengangkut', jumlahContoh: 'Jumlah contoh', waktuAju: 'Waktu pengajuan contoh', noBaPfp: 'Nomor BA-PFP', tglBaPfp: 'Tanggal BA-PFP', lokasiBa: 'Tempat penandatanganan', noBaPcb: 'Nomor BA-PCB', tglBaPcb: 'Tanggal BA-PCB', form3d: `Nomor ${JENIS_DOK[jenisDok(L)]}` };
   if (terkunci) { delete wajib.noBaPfp; delete wajib.noBaPcb; }
   const kosong = Object.entries(wajib).filter(([k]) => !String(L[k] || '').trim()).map(([, v]) => v);
+  const tanpaPJ = soundingTanpaPJ(L);
+  const pj1 = tanpaPJ.length ? byId(S.penggunaJasa, L.saksi1Id) : null;
+  if (tanpaPJ.length && !pj1) kosong.unshift('Pengguna jasa');
   if (kosong.length) err.push(`${kosong.join(', ')} belum diisi.`);
   if (!terkunci && (/X\//.test(L.noBaPfp) || /X\//.test(L.noBaPcb))) err.push('Nomor BA masih mengandung "X". Ganti dengan nomor urut.');
   {
@@ -527,6 +568,19 @@ export async function simpanLaporan() {
   if (dup) warn.push(`Nomor BA-PFP ${L.noBaPfp} sudah dipakai laporan lain.`);
   if (warn.length && !(await confirmBox(`${warn.join(' ')} Tetap simpan?`, { ok: 'Tetap Simpan' }))) return;
   if (!(await mintaPin(L.id ? 'menyimpan perubahan laporan BA' : 'membuat laporan BA'))) return;
+  // pengguna jasa yang menyusul ikut disimpan ke soundingnya, supaya Laporan Hitung dan BA sama
+  for (const p of pairs) {
+    for (const k of ['a', 'b']) {
+      if (!p[k] || p[k].penggunaJasa?.nama) continue;
+      const isi = salinanPJ(L, p[k]) || salinPJ(pj1);
+      p[k] = { ...p[k], ...isi, raw: { ...p[k].raw, penggunaJasaId: isi.penggunaJasa.id } };
+      if (!byId(S.sounding, p[k].id)) continue; // tinggal salinan di laporan
+      p[k].updatedAt = Date.now();
+      await tandaiBilaBerubah(p[k], jsonLaporan(dataSounding(p[k])), 'Data sounding diubah oleh petugas');
+      await db.put('sounding', p[k]);
+      await lengkapiPemilikTangki(p[k]);
+    }
+  }
   // petugas/saksi/perusahaan terbaru dari Data Master: sounding tangki ikut diperbarui agar Laporan Hitung sama dengan BA
   if (L._segarkan) {
     for (const p of pairs) {

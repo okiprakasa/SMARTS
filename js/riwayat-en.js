@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.19.0': [
+    "A sounding can be saved without a service user. The tank number, time, location and officer are enough; the service user can follow later.",
+    "If it is still missing, the service user is chosen when making the BA Report, and is also saved to the opening and closing soundings.",
+    "The Check button in Sounding and Draft Survey is now called Prepare, and its list is called Field Preparation.",
+  ],
   '5.18.0': [
     "Guide: tutorial videos now play right inside the app, with a list of chapters you can tap. The videos still come from YouTube.",
     "The Save for offline button moved into the video player, so the video list is tidier.",

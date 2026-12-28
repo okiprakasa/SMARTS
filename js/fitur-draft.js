@@ -138,7 +138,7 @@ export function renderDraft() {
   main().innerHTML = `${lama ? bilahMode('edit', 'Mengedit survei', `${lama.namaKapal} · ${waktuPendek(lama.awal.waktu, lama.tz)}`, '<button type="button" id="dsBatal">Batal</button>')
     : D.contoh ? bilahMode('contoh', 'Data contoh', 'Bebas diubah, tidak bisa disimpan', '<button type="button" id="dsContohSelesai">Selesai</button>') : ''}
     <div id="installSlot"></div><div id="ingatSlot"></div>
-    ${htmlAlat([!(D.contoh || lama) && ['dsContoh', I.flask, 'Contoh', 'Coba Data Contoh'], ['dsPeriksa', I.check, 'Periksa', 'Daftar Periksa'], ['dsLipat', I.lipat, 'Lipat'], ['dsTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator'], ['dsBantu', I.help, 'Bantuan'], ['dsKosong', I.reset, 'Kosongkan', 'Kosongkan form']])}
+    ${htmlAlat([!(D.contoh || lama) && ['dsContoh', I.flask, 'Contoh', 'Coba Data Contoh'], ['dsPeriksa', I.check, 'Siapkan', 'Persiapan Lapangan'], ['dsLipat', I.lipat, 'Lipat'], ['dsTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator'], ['dsBantu', I.help, 'Bantuan'], ['dsKosong', I.reset, 'Kosongkan', 'Kosongkan form']])}
     <div class="kalk ds"><div class="kalk-isi">
     <div class="petunjuk ds-mulai"><p>${umum() ? 'Isi Langkah 1 sampai 4, hasilnya langsung tampil. Menyimpan dan membuat laporan perlu akun Pegawai.' : 'Isi untuk <b>satu kali baca</b> dulu, misalnya sebelum muat. Sesudah muat, isi lagi sebagai survei kedua. Laporannya dibuat dari dua survei itu.'}</p><button type="button" class="link-btn" id="dsAlur">Lihat alur sampai laporan</button></div>
     ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>

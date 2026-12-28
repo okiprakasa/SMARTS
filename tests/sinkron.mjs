@@ -477,14 +477,14 @@ await uji('keluar yang gagal: penghapusan dilanjutkan, pesannya tidak terbawa ke
 await uji('persetujuan: perubahan kecil cukup diberitahukan sekali, perubahan berarti diminta lagi, centang saat daftar tidak ditanyakan ulang', async () => {
   const jalur = `http://${FS}/v1/projects/${PROYEK}/databases/(default)/documents/users/${uid}/meta/persetujuan`;
   const versi = async () => JSON.parse((await admin(jalur)).fields.j.stringValue).v;
-  const { VERSI_KEBIJAKAN, VERSI_WAJIB } = await b.evaluate(async () => { const m = await import('/js/kebijakan.js'); return { VERSI_KEBIJAKAN: m.VERSI_KEBIJAKAN, VERSI_WAJIB: m.VERSI_WAJIB }; });
+  const { VERSI_KEBIJAKAN, VERSI_WAJIB, KABAR } = await b.evaluate(async () => { const m = await import('/js/kebijakan.js'); return { VERSI_KEBIJAKAN: m.VERSI_KEBIJAKAN, VERSI_WAJIB: m.VERSI_WAJIB, KABAR: m.KABAR_KEBIJAKAN.teks }; });
   /** Muat ulang B dengan persetujuan versi v di akun, dan isi penyimpanan perangkat sesuai lokal. */
   const buka = async (v, lokal = {}) => {
     await admin(jalur, { method: 'PATCH', body: JSON.stringify({ fields: { j: { stringValue: JSON.stringify({ v, t: 1 }) }, u: { integerValue: '1' } } }) });
     await b.evaluate((x) => { ['setujuAkun', 'setujuDaftar', 'setujuKebijakanTercatat'].forEach((k) => localStorage.removeItem(k)); Object.entries(x).forEach(([k, i]) => localStorage.setItem(k, i)); }, lokal);
     await b.reload();
   };
-  const kabar = b.getByText('data yang dikunci sebelum dikirim ke server');
+  const kabar = b.getByText(KABAR);
   pastikan(VERSI_WAJIB < VERSI_KEBIJAKAN, 'uji perlu disesuaikan: tidak ada perubahan kecil');
   await buka(VERSI_WAJIB);
   await b.locator('#f-density').waitFor();

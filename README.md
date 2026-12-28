@@ -192,6 +192,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Ekspor ke Excel (pilih data dan tanggal) | fitur-ekspor.js `bukaEkspor`, `lembarEkspor`; penulis .xlsx di xlsx.js `unduhExcel` |
 | Data Master (petugas, tangki, perusahaan, pengguna jasa) | fitur-master.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
 | Contoh jenis barang & bentuk fisik otomatis | contoh-barang.js `CONTOH_BARANG`, `bukaContohBarang`, `bentukBarang`, `bentukOtomatis` |
+| Pengguna jasa/saksi 1 yang menyusul (sounding boleh disimpan tanpa itu, wajib di Laporan BA) | fitur-simpan.js `bukaSimpanSounding`, `dipakaiBa`; fitur-ba.js `soundingTanpaPJ`, `tulisSaksi1`, `simpanLaporan`; samakan.js `salinPJ` |
 | Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB, penyamaan salinan data (otomatis bila belum dicetak: `segarkanSalinan`; ditanya dulu bila sudah) | fitur-ba.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan`, `sinkronBa`, `sinkronSounding`; perbandingan dan rencananya samakan.js `rencanaSounding`, `rencanaBa`, `bedaDataMaster` |
 | Lembar Contoh (rencana dan catatan pengambilan contoh, PER-24/BC/2024) | fitur-lembar.js `bukaLembarContoh`; hitungannya sampling.js `rencanaContoh`, `jumlahContohDari`; disimpan di kolom `contoh` rekaman sounding (tanpa mengubah `updatedAt`, tidak ikut PDF dan QR; dilewati samakan.js `ABAI_SINKRON`); tombolnya di kartu sounding, panel laptop, dan fitur-simpan.js `langkahSetelahSimpan`; di form BA: `htmlLembarBa`, fitur-ba.js `isiJumlahContoh` |
 | Nomor BA | fitur-ba.js `penomoranBaru`; app.js `nomorBerikut`, `catatNomor`; kode kantor di seed.js |
@@ -214,7 +215,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Kunci data akun lama | fitur-kunci.js `formKunciLama`; sync.js `bisaDikunci`, `kunciAkunLama`, `kunciSisa`, `cekSisa`; ditawarkan app.js `tawarkanKunci` dan fitur-setelan.js `btnKunciData`; aturan `terkunci`, `bolehTerbaca` di firestore.rules |
 | Kunci data & kode pemulihan (akun Pegawai) | kunci.js (bungkus, `kodeBaru`, `bantuKode`, isi rekaman, file cadangan), daftar katanya kata-pulih.js; sync.js `siapkanKunci`, `buatKunci`, `siapkanBungkusBaru`, `tulisIsi`, `isiBaca`, `kosongkanAkun`; fitur-kunci.js `renderKunci`, `renderKodeAwal`, `formKodeBaru`; app.js `mulaiSinkron`, `ingatkanKode`; aturan `meta/kunci` di firestore.rules; batasnya di KEAMANAN.md |
 | Keluar akun | app.js `keluarAkun`, `isianBelumDisimpan` (peringatan isian Draft Survey), `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
-| Bantuan "?" & Daftar Periksa | bantuan.js `BANTUAN`, `PERIKSA` |
+| Bantuan "?" & Persiapan Lapangan (tombol Siapkan) | bantuan.js `BANTUAN`, `PERIKSA` |
 | Setelan, Info, Periksa Pembaruan | fitur-setelan.js `renderSetelan`, `htmlProfil`; app.js `pasangCekUpdate`, `versiSW` (nomor versi baru), `daftarSW` |
 | Bagikan SMARTS (QR, lembar bagikan HP, WhatsApp dll.) | fitur-info.js `bukaBagikan`, `TUJUAN_BAGIKAN`; alamat yang dibagikan: alamat.js `alamatBagikan` |
 | Riwayat Pembaruan, Masukan & Lapor Bug | fitur-info.js `bukaRiwayat`, `bukaMasukan` |

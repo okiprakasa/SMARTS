@@ -150,11 +150,16 @@ export function koreksiDensity(rho, suhuLab, suhuCairan, koef) {
 /** "12.345" dibaca sebagai 12,345 padahal biasanya maksudnya dua belas ribu lebih. */
 export const tampakRibuan = (s) => /^[1-9]\d{0,2}\.\d{3}$/.test(String(s ?? '').trim());
 
-/** Sounding awal untuk sounding yang baru disimpan: tangki & perusahaan sama, paling akhir sebelumnya, isi lebih banyak, belum dipakai di BA. */
+/** Perusahaan sama; bila salah satunya belum diisi, tangki dari Data Master-nya sama, atau lokasinya bila tangkinya diketik sendiri. */
+const lokasiSama = (a, b) => String(a.lokasi || '').trim().toLowerCase() === String(b.lokasi || '').trim().toLowerCase();
+const sepemilik = (a, b) => (a.perusahaan?.id && b.perusahaan?.id ? a.perusahaan.id === b.perusahaan.id
+  : a.raw?.tangkiId && b.raw?.tangkiId ? a.raw.tangkiId === b.raw.tangkiId : lokasiSama(a, b));
+
+/** Sounding awal untuk sounding yang baru disimpan: tangki & perusahaan sama (perusahaan boleh belum diisi), paling akhir sebelumnya, isi lebih banyak, belum dipakai di BA. */
 export function cariPasangan(rec, sounding, laporan) {
   if (rec.input?.objek === 'kapal') return null; // sounding kapal tidak dipakai di Laporan BA
   const dipakai = new Set(laporan.flatMap((r) => r.pairs.flatMap((p) => [p.awalId, p.akhirId])));
   return sounding.filter((s) => s.id !== rec.id && s.input?.objek !== 'kapal' && !dipakai.has(s.id) && s.noTangki === rec.noTangki
-    && s.perusahaan?.id === rec.perusahaan?.id && s.waktu < rec.waktu && s.hasil.massaMT > rec.hasil.massaMT)
+    && sepemilik(s, rec) && s.waktu < rec.waktu && s.hasil.massaMT > rec.hasil.massaMT)
     .sort((a, b) => b.waktu.localeCompare(a.waktu))[0] || null;
 }

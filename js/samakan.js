@@ -17,6 +17,11 @@ const segarPerusahaan = (lama) => {
   const p = lama?.id && byId(S.perusahaan, lama.id);
   return p ? { id: p.id, nama: p.nama, npwp: p.npwp, nitku: p.nitku || '', alamat: p.alamat } : lama;
 };
+/** Isian sounding untuk satu pengguna jasa dari Data Master, beserta perusahaannya. */
+export const salinPJ = (u) => {
+  const p = byId(S.perusahaan, u.perusahaanId);
+  return { penggunaJasa: { id: u.id, nama: u.nama, jabatan: u.jabatan }, perusahaan: p ? segarPerusahaan({ id: p.id }) : {} };
+};
 /** Salinan sounding dengan petugas, pengguna jasa, dan perusahaan dari Data Master (bila datanya masih ada). */
 export const soundingSegar = (s) => s && { ...s, pegawai: segarPegawai(s.pegawai), penggunaJasa: segarPJ(s.penggunaJasa), perusahaan: segarPerusahaan(s.perusahaan) };
 /** Kolom yang berbeda antara salinan lama dan data master: ["golongan", ...]. */
@@ -164,7 +169,9 @@ export function rencanaBa(r, otomatis = false) {
       const rs = sounding.has(kini.id) ? { baru: sounding.get(kini.id), catatan: [] } : rencanaSounding(kini, otomatis);
       if (rs.baru) sounding.set(kini.id, rs.baru);
       for (const c of rs.catatan) if (!catatan.includes(c)) catatan.push(c);
-      const target = rs.baru || kini;
+      let target = rs.baru || kini;
+      // pengguna jasa boleh menyusul di sounding, tetapi yang sudah tercantum di laporan tidak pernah terhapus
+      if (!target.penggunaJasa?.nama && salin.penggunaJasa?.nama) target = { ...target, penggunaJasa: salin.penggunaJasa, perusahaan: salin.perusahaan };
       if (isiSounding(target) === isiSounding(salin)) continue;
       const d = bedaSounding(salin, target, label);
       tambah(d.length ? d : [{ kunci: `s${salin.id}`, jenis: 'Sounding', nama: `${salin.noTangki} · ${waktuPendek(salin.waktu, salin.tz)}`, label, isi: [{ l: 'data lainnya', lama: '-', baru: '✓' }] }]);

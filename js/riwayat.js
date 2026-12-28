@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.19.0', tgl: '2026-12-28', poin: [
+    "Sounding boleh disimpan tanpa pengguna jasa. Cukup nomor tangki, waktu, lokasi, dan petugas; pengguna jasa menyusul.",
+    "Pengguna jasa dipilih saat membuat Laporan BA bila belum ada, lalu ikut tersimpan di sounding awal dan akhirnya.",
+    "Tombol Periksa di Sounding dan Draft Survey kini bernama Siapkan, dan daftarnya bernama Persiapan Lapangan.",
+  ] },
   { v: '5.18.0', tgl: '2026-12-28', poin: [
     "Panduan: video tutorial kini diputar langsung di dalam aplikasi, lengkap dengan daftar bab yang bisa diketuk. Videonya tetap berasal dari YouTube.",
     "Tombol Simpan untuk offline pindah ke dalam pemutar video, sehingga daftar videonya lebih ringkas.",

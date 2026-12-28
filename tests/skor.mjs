@@ -406,7 +406,7 @@ async function ukur() {
           for (const [k, v] of [['suhuKalibrasi', '40'], ['tinggiMeja', '200'], ['muai', '0,0000348'], ['v1', v1], ['v2', v2], ['density', '0,9046']]) await isi(pg.locator(`#f-${k}`), v);
           await tekan(pg.locator('#btnSimpan:not([disabled])'));
           await isi(lembar().locator('[name=noTangki]'), 'R17-A'); await isi(lembar().locator('[name=waktu]'), '2026-12-20T08:00');
-          if (!await lembar().locator('select[name=penggunaJasaId]').count()) {
+          if (await lembar().locator('.field', { has: pg.locator('#btnTambahPJ') }).locator('.opsional').count()) { /* sejak v5.19.0 boleh menyusul: tidak perlu diisi untuk menyimpan */ } else if (!await lembar().locator('select[name=penggunaJasaId]').count()) {
             await tekan(lembar().locator('#btnTambahPJ')); await isi(lembar().locator('[name=nama]'), 'Bagus Suhardja'); await isi(lembar().locator('[name=jabatan]'), 'Kepala Gudang');
             await tekan(lembar().locator('#btnAddPr')); await isi(lembar().locator('[name=nama]'), 'PT Maju Jaya Uji'); await isi(lembar().locator('[name=npwp]'), '0012345678901000'); await isi(lembar().locator('[name=alamat]'), 'Jl. Pelabuhan No. 1, Dumai');
             await tekan(lembar().locator('#btnMSave')); await pg.locator('#sheet-root [name=npwp]').waitFor({ state: 'detached' });

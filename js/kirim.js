@@ -70,7 +70,7 @@ function tambah(daftar) {
     lama(f).then((d) => {
       if (!d || a.persen !== undefined || a.beres) return;
       const s = Math.round(d);
-      a.st = s < 15 ? `${besar(f.size)} · ${s} detik. Tetap boleh dikirim, tetapi 15 sampai 20 detik lebih berguna.` : `${besar(f.size)} · ${s} detik`;
+      a.st = s < 60 ? `${besar(f.size)} · ${s} detik. Tetap boleh dikirim, tetapi 60 detik lebih berguna.` : `${besar(f.size)} · ${s} detik`;
       if (s < 15) a.kelas = 'awas';
       gambar();
     });

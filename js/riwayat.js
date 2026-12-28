@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.23.1', tgl: '2026-12-28', poin: [
+    "Halaman kirim video DraftVision (smarts.run/kirim): rekam minimal 60 detik, supaya sedikitnya dua ombak utuh ikut terekam. Video yang lebih pendek tetap boleh dikirim.",
+  ] },
   { v: '5.23.0', tgl: '2026-12-28', poin: [
     "Di bagian bawah Kalkulator Draft Survey ada kartu Kirim video. Punya video draft survey? Kirim untuk membantu pengembangan DraftVision, fitur baca draft dari video yang masih dikembangkan. Isian draft Anda tidak hilang.",
     "Kebijakan Privasi dan halaman Kirim Video Draft kini menjelaskan data yang dicatat, siapa yang mengolahnya, lama penyimpanan, dan cara menarik izin atau meminta videonya dihapus.",

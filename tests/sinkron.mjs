@@ -484,7 +484,11 @@ await uji('persetujuan: perubahan kecil cukup diberitahukan sekali, perubahan be
     await b.evaluate((x) => { ['setujuAkun', 'setujuDaftar', 'setujuKebijakanTercatat'].forEach((k) => localStorage.removeItem(k)); Object.entries(x).forEach(([k, i]) => localStorage.setItem(k, i)); }, lokal);
     await b.reload();
   };
+<<<<<<< Updated upstream
   const kabar = b.getByText(KABAR);
+=======
+  const kabar = b.getByText('video YouTube yang diputar di dalam aplikasi');
+>>>>>>> Stashed changes
   pastikan(VERSI_WAJIB < VERSI_KEBIJAKAN, 'uji perlu disesuaikan: tidak ada perubahan kecil');
   await buka(VERSI_WAJIB);
   await b.locator('#f-density').waitFor();

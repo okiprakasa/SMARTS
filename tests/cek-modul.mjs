@@ -64,5 +64,10 @@ const awal = new Set();
 const pramuat = [...readFileSync(join(AKAR, 'index.html'), 'utf8').matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => join(AKAR, m[1]));
 for (const f of awal) if (!pramuat.includes(f)) galat.push(`index.html: ${relative(AKAR, f)} belum ada di modulepreload`);
 for (const f of pramuat) if (!awal.has(f) && !f.endsWith('fitur-masuk.js')) galat.push(`index.html: modulepreload ${relative(AKAR, f)} tidak dipakai app.js`);
+// kata yang ditandai di teks (tandai-istilah.js) harus punya isi, karena isinya baru dimuat saat diketuk
+const daftarIsi = readFileSync(join(JS, 'isi-istilah.js'), 'utf8');
+const idKata = [...readFileSync(join(JS, 'tandai-istilah.js'), 'utf8').matchAll(/(?:'[^'\n]+'|[\p{L}\p{N}]+): '(\w+)'/gu)].map((m) => m[1]);
+if (idKata.length < 100) galat.push(`tandai-istilah.js: hanya ${idKata.length} kata terbaca, pemeriksaannya perlu disesuaikan`);
+for (const id of new Set(idKata)) if (!new RegExp(`^  '?${id}'?: \\[`, 'm').test(daftarIsi)) galat.push(`tandai-istilah.js: istilah ${id} tidak ada di isi-istilah.js`);
 if (galat.length) { console.error(galat.join('\n')); process.exit(1); }
 console.log(`OK: ${berkas.length} modul diperiksa, semua impor cocok dan terdaftar di sw.js`);

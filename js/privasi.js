@@ -5,7 +5,7 @@ import './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
 
 document.getElementById('isiPrivasi').innerHTML = htmlPrivasi();
 
-// Dibuka dari Setelan › Info: tampil dalam bingkai di atas aplikasi (app.js bukaLihat), jadi tombolnya menutup bingkai.
+// Dibuka dari Setelan › Info: tampil dalam bingkai di atas aplikasi (lembar.js bukaLihat), jadi tombolnya menutup bingkai.
 const dalam = (() => { try { return window.parent !== window && window.parent.location.origin === location.origin; } catch { return false; } })();
 if (dalam) {
   document.documentElement.classList.add('lihat-dalam');

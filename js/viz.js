@@ -61,22 +61,32 @@ export function svgTangki(d, putar = 0.5) {
   const depan = ruas.filter((r) => r.dekat); const belakang = ruas.filter((r) => !r.dekat);
   const sabuk = (h) => depan.map((r) => garis([T(r.a, h), T(r.b, h)], 'vz-ring')).join('');
   // sambungan pelat tegak berselang-seling, supaya putarannya terlihat
-  const tegak = d.kapal ? depan.flatMap((r) => [0.25, 0.5, 0.75].map((f) => { const p = [r.a[0] + (r.b[0] - r.a[0]) * f, r.a[1] + (r.b[1] - r.a[1]) * f]; return garis([T(p, 0), T(p, TINGGI)], 'vz-ring'); })).join('')
-    : ruas.map((r, i) => (r.dekat && i % 5 === 0 ? [0, 1, 2, 3].filter((n) => (n + i / 5) % 2 === 0).map((n) => garis([T(r.a, (n * TINGGI) / 4), T(r.a, ((n + 1) * TINGGI) / 4)], 'vz-ring')).join('') : '')).join('');
+  const tegak = d.kapal ? depan.flatMap((r) => [0.25, 0.5, 0.75].map((f) => {
+    const p = [r.a[0] + (r.b[0] - r.a[0]) * f, r.a[1] + (r.b[1] - r.a[1]) * f];
+    return garis([T(p, 0), T(p, TINGGI)], 'vz-ring');
+  })).join('')
+    : ruas.map((r, i) => (r.dekat && i % 5 === 0
+      ? [0, 1, 2, 3].filter((n) => (n + i / 5) % 2 === 0).map((n) => garis([T(r.a, (n * TINGGI) / 4), T(r.a, ((n + 1) * TINGGI) / 4)], 'vz-ring')).join('')
+      : '')).join('');
 
   // lubang ukur, pita ukur, dan titik suhu ikut berputar bersama tangkinya
   const P = (h) => T(lubang, h); const [px] = P(0);
   const titikSuhu = [0.85, 0.5, 0.15].map((f, i) => { const [x, y] = T(isi < 45 ? [termo[0] + (i - 1) * 27, termo[1]] : termo, isi * f); const v = d.suhu?.[i]; // dangkal: berjajar, tidak bertumpuk
-     return `<g class="vz-temp"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/><text x="${(x + 6).toFixed(1)}" y="${(y + 4).toFixed(1)}"${isNum(v) ? ' data-tetap' : ''}>${isNum(v) ? `${fmtRaw(v)}°` : ['atas', 'tengah', 'bawah'][i]}</text></g>`; }).join('');
+     return `<g class="vz-temp"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6"/><text x="${(x + 6).toFixed(1)}"
+       y="${(y + 4).toFixed(1)}"${isNum(v) ? ' data-tetap' : ''}>${isNum(v) ? `${fmtRaw(v)}°` : ['atas', 'tengah', 'bawah'][i]}</text></g>`; }).join('');
 
   const pucuk = T([0, 0], TINGGI + atap);
   const htmlAtap = d.kapal ? bidang(datar(denah, TINGGI), 'vz-atap', ' style="--t:70%"')
-    : ruas.map((r) => bidang([T(r.a, TINGGI), T(r.b, TINGGI), pucuk], 'vz-atap', ` style="--t:${r.t}%"`)).join('') + ruas.filter((_, i) => i % 5 === 0).map((r) => garis([T(r.a, TINGGI), pucuk], 'vz-ring')).join('');
+    : ruas.map((r) => bidang([T(r.a, TINGGI), T(r.b, TINGGI), pucuk], 'vz-atap', ` style="--t:${r.t}%"`)).join('')
+      + ruas.filter((_, i) => i % 5 === 0).map((r) => garis([T(r.a, TINGGI), pucuk], 'vz-ring')).join('');
   const pagar = (l) => l.map((r, i) => garis([T(r.a, TINGGI + 9), T(r.b, TINGGI + 9)], 'vz-pagar') + (i % 2 ? '' : garis([T(r.a, TINGGI), T(r.a, TINGGI + 9)], 'vz-pagar'))).join('');
   // tangga melingkar di luar dinding; bagian di balik tangki tidak digambar
   let tangga = '';
   if (!d.kapal) {
-    const L = 26; const di = (i, r, h) => { const s = -1.2 + (i / L) * 1.15; return { p: T([Math.sin(s) * r, Math.cos(s) * r], (i / L) * TINGGI + h), dekat: Math.sin(s) * sp + Math.cos(s) * cp > -0.12 }; };
+    const L = 26; const di = (i, r, h) => {
+      const s = -1.2 + (i / L) * 1.15;
+      return { p: T([Math.sin(s) * r, Math.cos(s) * r], (i / L) * TINGGI + h), dekat: Math.sin(s) * sp + Math.cos(s) * cp > -0.12 };
+    };
     for (let i = 0; i < L; i++) {
       const [a, b, c, e] = [di(i, 77, 0), di(i + 1, 77, 0), di(i, 86, 0), di(i + 1, 86, 0)];
       if (a.dekat && b.dekat) tangga += bidang([a.p, b.p, e.p, c.p], 'vz-anak') + garis([di(i, 86, 9).p, di(i + 1, 86, 9).p], 'vz-pagar') + (i % 3 ? '' : garis([c.p, di(i, 86, 9).p], 'vz-pagar'));
@@ -88,7 +98,9 @@ export function svgTangki(d, putar = 0.5) {
   const [yAtas, yMeja, yDasar] = [isi, meja, 0].map((h) => P(h)[1]);
   const bantu = (y, x2) => `<path class="vz-guide" d="M${(px + 6).toFixed(1)} ${y.toFixed(1)}H${x2}"/>`;
   const ukur = (x, y1, y2, k) => `<path class="vz-dim vz-dim-${k}" d="M${x} ${y1.toFixed(1)}V${y2.toFixed(1)}M${x - 4} ${y1.toFixed(1)}h8M${x - 4} ${y2.toFixed(1)}h8"/>`;
-  const label = (x, y, k, nama, nilai, jangkar = 'start') => `<text class="vz-lbl vz-lbl-${k}" x="${x}" y="${y.toFixed(1)}" text-anchor="${jangkar}">${nama}</text>${nilai ? `<text class="vz-lbl vz-angka vz-lbl-${k}" x="${x}" y="${(y + 14).toFixed(1)}" text-anchor="${jangkar}" data-tetap>${nilai}</text>` : ''}`;
+  const label = (x, y, k, nama, nilai, jangkar = 'start') => `<text class="vz-lbl vz-lbl-${k}" x="${x}" y="${y.toFixed(1)}" text-anchor="${jangkar}">${nama}</text>${nilai
+    ? `<text class="vz-lbl vz-angka vz-lbl-${k}" x="${x}" y="${(y + 14).toFixed(1)}" text-anchor="${jangkar}" data-tetap>${nilai}</text>`
+    : ''}`;
   const tengah = (yAtas + yMeja) / 2;
   /** Label dari atas ke bawah, digeser ke atas bila berdempetan. Yang kosong dilewati. */
   const susun = (daftar) => { let batas = Infinity; return daftar.filter(Boolean).reverse().map(([x, y, ...sisa]) => { batas = Math.min(y, batas - 28); return label(x, batas, ...sisa); }).join(''); };
@@ -99,10 +111,15 @@ export function svgTangki(d, putar = 0.5) {
   const lTrim = d.kapal && d.koreksi ? [224, tengah + 30, 'b', 'Koreksi trim', nilai(d.koreksi, 'mm')] : null;
   const vTerkoreksi = ada ? nilai(d.terkoreksi / 1000, 'm', 3) : '';
   const yAcuan = P(hAcuan)[1];
-  const garisUkur = u ? `${bantu(yAcuan, 222)}${bantu(yAtas, 322)}${bantu(yMeja, 222)}${meja ? bantu(yDasar, 322) : ''}<path class="vz-guide" d="M${(px - 6).toFixed(1)} ${yAcuan.toFixed(1)}H-10M${(px - 16).toFixed(1)} ${yMeja.toFixed(1)}H-10"/>
+  const garisUkur = u ? `${bantu(yAcuan, 222)}${bantu(yAtas, 322)}${bantu(yMeja, 222)}${meja ? bantu(yDasar, 322) : ''}<path class="vz-guide"
+    d="M${(px - 6).toFixed(1)} ${yAcuan.toFixed(1)}H-10M${(px - 16).toFixed(1)} ${yMeja.toFixed(1)}H-10"/>
   ${ukur(-4, yAcuan, yMeja, 'e')}${ukur(216, yAcuan, yAtas, 'a')}${ukur(216, yAtas, yMeja, 'd')}${meja ? ukur(216, yMeja, yDasar, 'b') : ''}${ukur(322, yAtas, yDasar, 'c')}
   ${label(-14, yAcuan - 20, 'e', 'Tinggi acuan', nilai(u.acuan, 'mm'))}
-  ${susun([[224, (yAcuan + yAtas) / 2 - 2, 'a', 'Ullage', nilai(u.rata, 'mm', des)], [224, tengah - 16, 'd', 'Tinggi cairan', nilai(d.tinggiRata, 'mm', des)], [224, tengah + 14, 'c', 'Tinggi terkoreksi', vTerkoreksi], lTrim && [224, tengah + 44, ...lTrim.slice(2)], lMeja])}`
+  ${susun([
+    [224, (yAcuan + yAtas) / 2 - 2, 'a', 'Ullage', nilai(u.rata, 'mm', des)],
+    [224, tengah - 16, 'd', 'Tinggi cairan', nilai(d.tinggiRata, 'mm', des)], [224, tengah + 14, 'c', 'Tinggi terkoreksi', vTerkoreksi],
+    lTrim && [224, tengah + 44, ...lTrim.slice(2)], lMeja,
+  ])}`
     : `${bantu(yAtas, 308)}${meja ? bantu(yMeja, 222) : ''}${bantu(yDasar, 308)}
   ${ukur(216, yAtas, yMeja, 'a')}${meja ? ukur(216, yMeja, yDasar, 'b') : ''}${ukur(304, yAtas, yDasar, 'c')}
   ${susun([[308, yAtas - 20, 'c', 'Tinggi terkoreksi', vTerkoreksi, 'end'], [224, tengah - 2, 'a', 'Bacaan', nilai(d.tinggiRata, 'mm', des)], lTrim, lMeja])}`;
@@ -116,7 +133,8 @@ export function svgTangki(d, putar = 0.5) {
   ${belakang.map((r) => dinding(r, 0, TINGGI, 'vz-dalam')).join('')}${bidang(datar(denah, 0), 'vz-lantai')}
   ${depan.map((r) => dinding(r, 0, isi, 'vz-cair')).join('')}${bidang(datar(denah, isi), 'vz-muka')}
   ${depan.map((r) => dinding(r, isi, TINGGI, 'vz-kaca')).join('')}${sabuk(0)}${[1, 2, 3].map((n) => sabuk((n * TINGGI) / 4)).join('')}${tegak}
-  ${d.kapal ? '' : `<rect class="vz-plate" x="${(px - 15).toFixed(1)}" y="${yMeja.toFixed(1)}" width="30" height="4" rx="1"/><path class="vz-leg" d="M${px - 11} ${yMeja + 4}V${yDasar}M${px + 11} ${yMeja + 4}V${yDasar}"/>`}
+  ${d.kapal ? '' : `<rect class="vz-plate" x="${(px - 15).toFixed(1)}" y="${yMeja.toFixed(1)}" width="30" height="4" rx="1"/><path class="vz-leg"
+    d="M${px - 11} ${yMeja + 4}V${yDasar}M${px + 11} ${yMeja + 4}V${yDasar}"/>`}
   ${titikSuhu}
   ${pagar(belakang)}${htmlAtap}${pagar(depan)}${tangga}
   ${alat}
@@ -126,7 +144,11 @@ export function svgTangki(d, putar = 0.5) {
 }
 
 /** Kalimat di bawah gambar tangki. */
-export const ketTangki = (d) => `<small>${isNum(d.terkoreksi) && d.terkoreksi > 0 ? 'Gambar sesuai isian Anda. Geser untuk memutar.' : d.ullage ? 'Gambar contoh. Isi tinggi acuan dan ullage, gambarnya ikut berubah. Geser untuk memutar.' : 'Gambar contoh. Isi tinggi cairan, gambarnya ikut berubah. Geser untuk memutar.'}</small>`;
+export const ketTangki = (d) => `<small>${isNum(d.terkoreksi) && d.terkoreksi > 0
+  ? 'Gambar sesuai isian Anda. Geser untuk memutar.'
+  : d.ullage
+  ? 'Gambar contoh. Isi tinggi acuan dan ullage, gambarnya ikut berubah. Geser untuk memutar.'
+  : 'Gambar contoh. Isi tinggi cairan, gambarnya ikut berubah. Geser untuk memutar.'}</small>`;
 
 // ------------------------------------------------------------------ contoh membaca tabel kalibrasi
 export const nomorIsian = (n) => `<i class="il-no" data-tetap>${n}</i>`;
@@ -140,15 +162,22 @@ export function htmlTabelKalibrasi(metode, rumus = false) {
   const fraksi = metode === 'fraksi'; const no = nomorIsian;
   const br = (kiri, kanan, n) => `<tr${n ? ' class="baca"' : ''}><td>${kiri}</td><td${n ? ' class="ambil"' : ''}>${kanan}${n ? no(n) : ''}</td></tr>`;
   const titik = '<tr class="lewat"><td>⋮</td><td></td></tr>';
-  const tabel = (judul, k1, s1, baris) => `<table class="il-tabel"><caption>${judul}</caption><thead><tr><th><span>${k1}</span><small data-tetap>${s1}</small></th><th><span>Volume</span><small data-tetap>L</small></th></tr></thead><tbody data-tetap>${titik}${baris}${titik}</tbody></table>`;
+  const tabel = (judul, k1, s1, baris) =>
+    `<table class="il-tabel"><caption>${judul}</caption><thead><tr><th><span>${k1}</span><small
+      data-tetap>${s1}</small></th><th><span>Volume</span><small data-tetap>L</small></th></tr></thead><tbody data-tetap>${titik}${baris}${titik}</tbody></table>`;
   const cm = tabel('Tabel kalibrasi', 'Tinggi', 'm', br('12,53', '3.592.216') + br('12,54', '3.595.150', 1) + br('12,55', '3.598.084', fraksi ? 0 : 2) + br('12,56', '3.601.018'));
   const mm = fraksi ? tabel('Tabel fraksi', 'Sisa', 'mm', br('5', '1.467') + br('6', '1.760', 2) + br('7', '2.054') + br('8', '2.347')) : '';
-  const hitung = rumus ? `<span class="il-hitung"><span>Yang dihitung SMARTS:</span> <b data-tetap>${fraksi ? '3.595.150 + 1.760 = 3.596.910 L' : '3.595.150 + 6/10 × (3.598.084 − 3.595.150) = 3.596.910,4 L'}</b></span>` : '';
+  const hitung = rumus ? `<span class="il-hitung"><span>Yang dihitung SMARTS:</span> <b data-tetap>${fraksi
+    ? '3.595.150 + 1.760 = 3.596.910 L'
+    : '3.595.150 + 6/10 × (3.598.084 − 3.595.150) = 3.596.910,4 L'}</b></span>` : '';
   return `<figure class="il il-kal"><figcaption class="il-atas">Contoh bila tinggi terkoreksi 12,546 m</figcaption>
-    <div class="il-pecah" aria-hidden="true"><b data-tetap>12,54<em>6</em> m</b><i>→</i><span><small>baris cm</small><b data-tetap>12,54 m</b></span><i>+</i><span class="sisa"><small>sisa mm</small><b data-tetap>6 mm</b></span></div>
+    <div class="il-pecah" aria-hidden="true"><b data-tetap>12,54<em>6</em> m</b><i>→</i><span><small>baris cm</small><b
+      data-tetap>12,54 m</b></span><i>+</i><span class="sisa"><small>sisa mm</small><b data-tetap>6 mm</b></span></div>
     <div class="il-dua${fraksi ? '' : ' satu'}">${cm}${mm}</div>
-    <figcaption>${fraksi ? `<span>${no(1)} Volume di baris 12,54 m. ${no(2)} Volume 6 mm dari tabel fraksi.</span><span class="il-hitung"><b>Anda cukup mengisi kedua volume itu dari tabel tangki Anda. SMARTS menjumlahkannya otomatis.</b></span>`
-    : `<span>${no(1)} V1 = baris 12,54 m. ${no(2)} V2 = baris berikutnya, 12,55 m.</span><span class="il-hitung"><b>Anda cukup mengisi V1 dan V2 dari tabel tangki Anda. Sisa mm dihitung otomatis oleh SMARTS.</b></span>`}${hitung}</figcaption></figure>`;
+    <figcaption>${fraksi ? `<span>${no(1)} Volume di baris 12,54 m. ${no(2)} Volume 6 mm dari tabel fraksi.</span><span
+      class="il-hitung"><b>Anda cukup mengisi kedua volume itu dari tabel tangki Anda. SMARTS menjumlahkannya otomatis.</b></span>`
+    : `<span>${no(1)} V1 = baris 12,54 m. ${no(2)} V2 = baris berikutnya, 12,55 m.</span><span
+      class="il-hitung"><b>Anda cukup mengisi V1 dan V2 dari tabel tangki Anda. Sisa mm dihitung otomatis oleh SMARTS.</b></span>`}${hitung}</figcaption></figure>`;
 }
 
 /**
@@ -169,14 +198,18 @@ export function panelTabel(d) {
     </div>`;
   if (!tb && d.ullage) return `${eq}<p class="vz-note">Isi <b>tinggi acuan</b> dan <b>ullage</b> untuk melihat baris tabel yang harus dibaca.</p>`;
   if (!tb) {
-    return d.kapal ? `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> untuk melihat baris tabel sounding kapal yang harus dibaca.</p>` : `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> dan <b>tinggi meja</b> untuk melihat baris tabel kalibrasi yang harus dibaca. Tabelnya mulai dari meja ukur? Isi tinggi meja 0.</p>`;
+    return d.kapal
+      ? `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> untuk melihat baris tabel sounding kapal yang harus dibaca.</p>`
+      : `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> dan <b>tinggi meja</b> untuk melihat baris tabel kalibrasi yang harus dibaca. Tabelnya mulai dari meja ukur? Isi tinggi meja 0.</p>`;
   }
   const rows = fraksi
     ? `<button type="button" class="vz-trow" data-go="v1"><span>Tabel cm · <b>${fmt(tb.cmM, 2)} m</b></span><span>${vol(d.v1)}</span></button>
        <div class="vz-plus">+</div>
        <button type="button" class="vz-trow" data-go="vFraksi" ${tb.sisaMm === 0 ? 'disabled' : ''}><span>Tabel fraksi · <b>${fmtRaw(tb.sisaMm)} mm</b></span><span>${tb.sisaMm === 0 ? '0 L' : vol(d.vf)}</span></button>`
     : `<button type="button" class="vz-trow" data-go="v1"><span>V1 · <b>${fmt(tb.cmM, 2)} m</b></span><span>${vol(d.v1)}</span></button>
-       <div class="vz-here" style="--pos:${Math.max(6, Math.min(94, tb.sisaMm * 10))}%"><span>▶ ${fmt(d.terkoreksi / 1000, 3)} m</span><small>${tb.sisaMm === 0 ? 'tepat di baris V1' : `${fmtRaw(tb.sisaMm)} mm di atas V1, dihitung otomatis`}</small></div>
+       <div class="vz-here" style="--pos:${Math.max(6, Math.min(94, tb.sisaMm * 10))}%"><span>▶ ${fmt(d.terkoreksi / 1000, 3)} m</span><small>${tb.sisaMm === 0
+         ? 'tepat di baris V1'
+         : `${fmtRaw(tb.sisaMm)} mm di atas V1, dihitung otomatis`}</small></div>
        <button type="button" class="vz-trow" data-go="v2"><span>V2 · <b>${fmt(tb.nextCmM, 2)} m</b></span><span>${tb.sisaMm === 0 && !isNum(d.v2) ? '<i>tidak perlu</i>' : vol(d.v2)}</span></button>`;
   return `${eq}
     <div class="vz-tab"><div class="vz-tab-h">Baca di tabel kalibrasi</div>${rows}</div>`;
@@ -184,9 +217,11 @@ export function panelTabel(d) {
 
 export const catatanViz = 'Pita ukur dibaca dari <b>meja ukur</b> (datum plate), sedangkan tabel kalibrasi umumnya dihitung dari <b>dasar tangki</b>; karena itu tinggi meja ditambahkan. Bila tabelnya dihitung dari meja ukur, tinggi meja tidak ditambahkan: isi 0. Suhu diukur di 3 titik: atas, tengah, bawah.';
 
-export const catatanVizUllage = 'Ullage diukur dari <b>titik acuan</b> di lubang ukur turun ke permukaan cairan. Tinggi acuan dikurangi ullage = tinggi cairan dari meja ukur, lalu tinggi meja ditambahkan karena tabel kalibrasi umumnya dihitung dari <b>dasar tangki</b>. Bila tabelnya dihitung dari meja ukur, tinggi meja tidak ditambahkan: isi 0.';
+export const catatanVizUllage =
+  'Ullage diukur dari <b>titik acuan</b> di lubang ukur turun ke permukaan cairan. Tinggi acuan dikurangi ullage = tinggi cairan dari meja ukur, lalu tinggi meja ditambahkan karena tabel kalibrasi umumnya dihitung dari <b>dasar tangki</b>. Bila tabelnya dihitung dari meja ukur, tinggi meja tidak ditambahkan: isi 0.';
 
-export const catatanVizKapal = 'Tabel kapal biasanya memuat volume dalam <b>m³</b>. Ubah dulu ke liter: 1 m³ = 1.000 L. Bila jarak antarbaris tabelnya bukan 1 cm, hitung dulu volume untuk baris cm yang diminta.';
+export const catatanVizKapal =
+  'Tabel kapal biasanya memuat volume dalam <b>m³</b>. Ubah dulu ke liter: 1 m³ = 1.000 L. Bila jarak antarbaris tabelnya bukan 1 cm, hitung dulu volume untuk baris cm yang diminta.';
 
 // ------------------------------------------------------------------ sounding awal & akhir (form Laporan BA)
 /** Tangki kecil: isi & semula = bagian tangki yang terisi (0–1); di antaranya digambar putus-putus sebagai barang yang keluar. */

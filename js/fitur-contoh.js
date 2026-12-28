@@ -1,4 +1,4 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Contoh laporan jadi (akun Umum hanya melihat).
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js). Contoh laporan jadi (akun Umum hanya melihat).
 // Semua datanya fiktif dan hanya dibuat di memori: tidak masuk database, server, cadangan, ekspor, nomor BA, maupun pilihan sounding.
 // PDF-nya bertanda CONTOH di setiap halaman, dan kodenya (contoh-kode.js) bisa dicoba di Cek Kode (lihat.js).
 import { LAPORAN_CONTOH, SURVEI_CONTOH, cariContoh } from './contoh-draft.js';
@@ -6,7 +6,12 @@ import { qrContoh } from './contoh-kode.js';
 import { dataContoh } from './contoh-sounding.js';
 import { hasil, hasilSurvei } from './draft.js';
 import { esc, fmt, kgm } from './util.js';
-import { $, $$, I, S, fitur, labelUkur, sheet, tampilkanPdf, toast, umum } from './app.js';
+import { I } from './ikon.js';
+import { $, $$, S, umum } from './inti.js';
+import { fitur } from './muat.js';
+import { sheet, toast } from './lembar.js';
+import { labelUkur } from './laporan.js';
+import { tampilkanPdf } from './dokumen.js';
 
 export { dataContoh }; // dipakai uji dan intip.mjs
 
@@ -21,11 +26,14 @@ const baris = (jenis, id, skema, rinci, isi) => `<div class="item-contoh"><div><
 const kartuSounding = (s) => baris('sounding', s.id, s.skema, [`Tangki ${esc(s.noTangki)}`, tetap(kapalKah(s) ? s.namaKapal : s.perusahaan.nama)], berat(s.hasil.massaMT));
 const kartuBa = (r) => baris('laporan', r.id, r.skema, [tetap(r.produk), `Tangki ${esc(r.pairs.map((p) => p.awal.noTangki).join(', '))}`], berat(r.totalMT));
 const kartuDraft = (d) => baris('draft', d.id, d.skema, [tetap(d.barang), tetap(d.namaKapal)], berat(hasil(d).muatan));
-const kartuSurvei = (d) => baris('survei', d.id, d.skema, [tetap(d.barang), tetap(d.namaKapal)], `<b class="contoh-berat"><span data-tetap>${fmt(hasilSurvei(d).bersih, 3)} MT</span> <small>Displacement bersih</small></b>`);
+const kartuSurvei = (d) =>
+  baris('survei', d.id, d.skema, [tetap(d.barang), tetap(d.namaKapal)], `<b class="contoh-berat"><span
+    data-tetap>${fmt(hasilSurvei(d).bersih, 3)} MT</span> <small>Displacement bersih</small></b>`);
 
 /** Gambar pembeda: satu tangki/kapal = sekali ukur; dua berdampingan, selisihnya kuning = dua kali ukur. Bergerak tiga kali lalu diam (data.css). */
 const tangki = (x, h, kelas = '') => `<g transform="translate(${x} 0)"><path class="air ${kelas}" d="M1 ${40 - h}h32v${h}H1z"/><path class="w" d="M1 6v34h32V6"/></g>`;
-const kapal = (x, d, kelas = '') => `<g transform="translate(${x} 0)"><path class="air" d="M0 26h36v16H0z"/><g class="${kelas}"><path class="kp" d="M2 ${16 + d}h32l-5 12H7zM8 ${10 + d}h7v6H8z"/></g></g>`;
+const kapal = (x, d, kelas = '') =>
+  `<g transform="translate(${x} 0)"><path class="air" d="M0 26h36v16H0z"/><g class="${kelas}"><path class="kp" d="M2 ${16 + d}h32l-5 12H7zM8 ${10 + d}h7v6H8z"/></g></g>`;
 const gambar = (isi) => `<svg viewBox="0 0 92 46" aria-hidden="true">${isi}</svg>`;
 const GAMBAR = {
   coHitung: gambar(tangki(29, 24)),
@@ -47,7 +55,12 @@ function pasangTombol(el, d) {
     if (!b || b.disabled) return;
     b.disabled = true;
     try {
-      if (['draft', 'survei'].includes(b.dataset.contoh)) { const m = await fitur('lapdraft'); await m[b.dataset.contoh === 'draft' ? 'cetakDraft' : 'cetakSurvei'](cariContoh(b.dataset.id)); langsungBuka(); return; }
+      if (['draft', 'survei'].includes(b.dataset.contoh)) {
+        const m = await fitur('lapdraft');
+        await m[b.dataset.contoh === 'draft' ? 'cetakDraft' : 'cetakSurvei'](cariContoh(b.dataset.id));
+        langsungBuka();
+        return;
+      }
       const rec = d[b.dataset.contoh].find((x) => x.id === b.dataset.id);
       const { pdfLaporanHitung, pdfLaporanBa } = await import('./reports.js');
       const opsi = { contoh: true, verifikasi: qrContoh(rec.id) };
@@ -76,13 +89,21 @@ export async function bukaContohLaporan(jenis) {
       ['coDraft', 'Laporan Berat Muatan', 'Ukur sekali lagi, lalu dihitung selisihnya', LAPORAN_CONTOH.map(kartuDraft), '']]],
   ];
   const awal = { sounding: 'coHitung', laporan: 'coBa', draft: 'coDraft', survei: 'coSurvei' }[jenis];
-  const kotak = ([id, judul, ket], i) => `<button type="button" class="contoh-jenis" data-jenis="${id}" aria-expanded="false" aria-controls="${id}">${labelUkur(i)}${GAMBAR[id]}<b>${judul}</b><small>${ket}</small></button>`;
+  const kotak = ([id, judul, ket], i) =>
+    `<button type="button" class="contoh-jenis" data-jenis="${id}" aria-expanded="false"
+      aria-controls="${id}">${labelUkur(i)}${GAMBAR[id]}<b>${judul}</b><small>${ket}</small></button>`;
   sheet({
     title: 'Contoh Laporan Jadi',
-    body: `<p class="small muted contoh-pembuka">Data fiktif, tidak tersimpan. Kode atau QR di PDF-nya bisa dicoba di Cek Kode Dokumen.</p>${umum() ? '<p class="small muted contoh-pembuka">Membuat laporan perlu akun Pegawai.</p>' : ''}
+    body: `<p class="small muted contoh-pembuka">Data fiktif, tidak tersimpan. Kode atau QR di PDF-nya bisa dicoba di Cek Kode Dokumen.</p>${umum()
+      ? '<p class="small muted contoh-pembuka">Membuat laporan perlu akun Pegawai.</p>'
+      : ''}
       ${kelompok.map(([barang, isi]) => `<div class="contoh-kelompok"><h3>${barang}</h3><div class="contoh-kisi">${isi.map(kotak).join('')}</div></div>`).join('')}
       <p class="small muted contoh-ketuk">Ketuk salah satu untuk melihat contohnya.</p>
-      ${kelompok.flatMap(([, isi]) => isi).map(([id, judul, , isi, kaki]) => `<section class="contoh-bagian" id="${id}" hidden><h3><span>${judul}</span><span class="badge">${isi.length} contoh</span></h3><div class="contoh-daftar">${isi.join('')}</div>${kaki}</section>`).join('')}`,
+      ${kelompok.flatMap(([, isi]) => isi)
+        .map(([id, judul, , isi, kaki]) =>
+          `<section class="contoh-bagian" id="${id}" hidden><h3><span>${judul}</span><span class="badge">${isi.length} contoh</span></h3><div
+            class="contoh-daftar">${isi.join('')}</div>${kaki}</section>`)
+        .join('')}`,
     onMount: (el) => {
       const badan = $('.sheet-body', el);
       pasangTombol(badan, d);

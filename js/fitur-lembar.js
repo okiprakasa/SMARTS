@@ -1,10 +1,15 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Lembar Contoh: rencana pengambilan dan catatan contoh barang satu tangki.
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js). Lembar Contoh: rencana pengambilan dan catatan contoh barang satu tangki.
 // Disimpan di rekaman sounding (kolom `contoh`), tidak ikut PDF, QR, dan sidik dokumen. Hitungannya di sampling.js.
 import { esc, fmt, isNum, nowLocalIso, waktuPendek } from './util.js';
 import { aturPil } from './gerak.js';
 import { db } from './db.js';
 import { bacaMl, jumlahContohDari, kunciSegel, MAKS_ML, rencanaContoh } from './sampling.js';
-import { $, $$, I, S, ambilForm, byId, cariSounding, confirmBox, loadAll, renderData, sekali, sheet, toast, umum } from './app.js';
+import { I } from './ikon.js';
+import { $, $$, byId, S, sekali, umum } from './inti.js';
+import { cariSounding, loadAll } from './data.js';
+import { confirmBox, sheet, toast } from './lembar.js';
+import { ambilForm } from './isian.js';
+import { renderData } from './laporan.js';
 
 const ribu = (n) => fmt(n, 0);
 const MIN_ML = 250;
@@ -12,17 +17,23 @@ const WARNA = ['#0353a4', '#1a8f5a', '#c62845'];
 const kunciDraf = (id) => `drafContoh:${id}`;
 const tinggiCairan = (s) => { const h = s.hasil || {}; return [h.tinggiTerkoreksiMm, h.tinggiTerkoreksiM * 1000, h.tinggiRata].find((x) => isNum(x) && x > 0) || 0; };
 /** Isian awal: minyak bumi (memakai VCF) masuk huruf C, selain itu dianggap minyak nabati/hewani. */
-const isianAwal = (s) => ({ kelompok: isNum(s.input?.vcf) ? 'lain' : 'minyak', keadaan: 'homogen', lab: '1.000', arsip: '1.000', waktu: '', wadahLab: '1 botol', segelLab: '', wadahArsip: '1 botol', segelArsip: '', simpanDi: '', catatan: '' });
+const isianAwal = (s) => ({
+  kelompok: isNum(s.input?.vcf) ? 'lain' : 'minyak', keadaan: 'homogen', lab: '1.000', arsip: '1.000', waktu: '', wadahLab: '1 botol', segelLab: '',
+  wadahArsip: '1 botol', segelArsip: '', simpanDi: '', catatan: '',
+});
 const keIsian = (c) => ({ ...c, keadaan: c.homogen ? 'homogen' : 'lapis', lab: ribu(c.lab), arsip: ribu(c.arsip) });
 
 /** Tangki dengan kedalaman tiap titik. Barang berlapis: garis tiap 30 cm, yang ditulis hanya titik teratas dan terbawah. */
 function svgRencana(r, tinggi, homogen) {
   const Y0 = 58, Y1 = 246;
   const y = (d) => Y0 + (Y1 - Y0) * Math.min(1, d / tinggi);
-  const tulis = (yy, angka, ket, w) => `<line x1="144" y1="${yy}" x2="154" y2="${yy}" stroke="${w}" stroke-width="2"/><text x="158" y="${yy + 3}" class="bs" data-tetap>${ribu(angka)} mm</text><text x="158" y="${yy + 19}" class="kc">${ket}</text>`;
+  const tulis = (yy, angka, ket, w) =>
+    `<line x1="144" y1="${yy}" x2="154" y2="${yy}" stroke="${w}" stroke-width="2"/><text x="158" y="${yy + 3}" class="bs"
+      data-tetap>${ribu(angka)} mm</text><text x="158" y="${yy + 19}" class="kc">${ket}</text>`;
   let isi;
   if (homogen) {
-    isi = r.titik.map((t, i) => `<ellipse cx="78" cy="${y(t.dalam)}" rx="66" ry="11" fill="${WARNA[i]}" opacity=".14"/>${Array.from({ length: t.kali }, (_, k) => `<circle cx="${78 + (k - (t.kali - 1) / 2) * 30}" cy="${y(t.dalam)}" r="8" fill="${WARNA[i]}"/>`).join('')}
+    isi = r.titik.map((t, i) => `<ellipse cx="78" cy="${y(t.dalam)}" rx="66" ry="11" fill="${WARNA[i]}" opacity=".14"/>${Array.from({ length: t.kali }, (_, k) =>
+      `<circle cx="${78 + (k - (t.kali - 1) / 2) * 30}" cy="${y(t.dalam)}" r="8" fill="${WARNA[i]}"/>`).join('')}
       ${tulis(y(t.dalam), t.dalam, `${t.nama} · ${t.kali} × ${ribu(r.per)} mL`, WARNA[i])}`).join('');
   } else {
     const k = Math.min(r.n, 24); // tangki tinggi: tidak semua titik digambar supaya tetap terbaca
@@ -32,9 +43,12 @@ function svgRencana(r, tinggi, homogen) {
       ${r.n > 2 ? `<text x="158" y="${(Y0 + Y1) / 2 + 6}" class="kc">Jarak tiap 300 mm</text>` : ''}
       ${tulis(Math.min(y(z.dalam), Y1 - 8), z.dalam, r.n > 1 ? 'Titik terbawah' : `1 × ${ribu(r.per)} mL`, WARNA[2])}`;
   }
-  return `<svg class="lc-tangki" viewBox="0 0 320 272" role="img" aria-label="Letak titik pengambilan contoh di tangki"><defs><linearGradient id="lcCair"><stop offset="0" stop-color="#e09a1f" stop-opacity=".62"/><stop offset=".35" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#c47f10" stop-opacity=".66"/></linearGradient></defs>
+  return `<svg class="lc-tangki" viewBox="0 0 320 272" role="img"
+    aria-label="Letak titik pengambilan contoh di tangki"><defs><linearGradient id="lcCair"><stop offset="0" stop-color="#e09a1f"
+      stop-opacity=".62"/><stop offset=".35" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#c47f10" stop-opacity=".66"/></linearGradient></defs>
     <path d="M12 ${Y0}V${Y1}A66 12 0 0 0 144 ${Y1}V${Y0}Z" fill="url(#lcCair)"/><ellipse cx="78" cy="${Y0}" rx="66" ry="12" fill="#ffe3a8" opacity=".9"/>
-    <path d="M10 24V${Y1}A68 13 0 0 0 146 ${Y1}V24" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/><ellipse cx="78" cy="24" rx="68" ry="12" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/>
+    <path d="M10 24V${Y1}A68 13 0 0 0 146 ${Y1}V24" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/><ellipse cx="78" cy="24"
+      rx="68" ry="12" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5"/>
     <text x="158" y="${Y0 - 6}" class="kc">Permukaan cairan</text><line x1="146" y1="${Y0}" x2="312" y2="${Y0}" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="3 3"/>${isi}</svg>`;
 }
 
@@ -44,7 +58,8 @@ const CARA = {
   lainhomogen: 'Kedalaman dihitung dari permukaan cairan. Volume tiap pengambilan harus sama, lalu campur semuanya.',
   lainlapis: 'Kedalaman dihitung dari permukaan cairan, dengan jarak 30 cm yang diukur dari dasar. Setelah itu, campur semuanya.',
 };
-const seg = (nama, label, pilihan, nilai) => `<div class="seg zona" role="radiogroup" aria-label="${label}">${pilihan.map(([v, l]) => `<label><input type="radio" name="${nama}" value="${v}" ${v === nilai ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`;
+const seg = (nama, label, pilihan, nilai) => `<div class="seg zona" role="radiogroup" aria-label="${label}">${pilihan.map(([v, l]) =>
+  `<label><input type="radio" name="${nama}" value="${v}" ${v === nilai ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`;
 
 /** Buka Lembar Contoh sebuah sounding. onSimpan dijalankan setelah lembar disimpan atau dihapus (dipakai form Laporan BA). */
 export function bukaLembarContoh(id, onSimpan = null) {
@@ -58,14 +73,21 @@ export function bukaLembarContoh(id, onSimpan = null) {
   try { const d = JSON.parse(localStorage.getItem(kunciDraf(id))); if (d && d.dasar === (lama?.diubah || 0)) draf = d.v; } catch { /* abaikan */ }
   const v = { ...isianAwal(s), ...(lama ? keIsian(lama) : {}), ...(draf || {}) };
   const isi = (label, nama, extra = '') => `<div class="field"><label>${label}</label><input class="input" name="${nama}" value="${esc(v[nama])}" ${extra}></div>`;
-  const ml = (label, nama) => `<div class="field"><label for="lc-${nama}">${label}</label><div class="input-unit"><input class="input" id="lc-${nama}" name="${nama}" inputmode="numeric" maxlength="9" value="${esc(v[nama])}"><span class="unit">mL</span></div></div>`;
-  const kotak = (ikon, judul, k, lagi) => `<div class="lc-kotak" id="lcKotak${k}"><div class="lc-judul"><i>${ikon}</i><div><b>${judul}</b><span class="small muted" data-tetap id="lcMl${k}"></span></div></div>
-    <div class="grid g2">${isi('Wadah', `wadah${k}`, 'maxlength="40" placeholder="Cth: 1 botol"')}${isi('Nomor Segel', `segel${k}`, 'maxlength="40" autocapitalize="characters" spellcheck="false"')}</div>${lagi}</div>`;
+  const ml = (label, nama) =>
+    `<div class="field"><label for="lc-${nama}">${label}</label><div class="input-unit"><input class="input" id="lc-${nama}" name="${nama}"
+      inputmode="numeric" maxlength="9" value="${esc(v[nama])}"><span class="unit">mL</span></div></div>`;
+  const kotak = (ikon, judul, k, lagi) => `<div class="lc-kotak"
+    id="lcKotak${k}"><div class="lc-judul"><i>${ikon}</i><div><b>${judul}</b><span class="small muted" data-tetap id="lcMl${k}"></span></div></div>
+    <div class="grid g2">${isi('Wadah', `wadah${k}`, 'maxlength="40" placeholder="Cth: 1 botol"')}${isi(
+      'Nomor Segel', `segel${k}`, 'maxlength="40" autocapitalize="characters" spellcheck="false"'
+    )}</div>${lagi}</div>`;
   sheet({
     title: 'Lembar Contoh',
     body: `<form id="fContoh" autocomplete="off">
       <div class="grid" data-lc="rencana">
-        <div class="field"><span class="label">Kelompok Barang</span>${seg('kelompok', 'Kelompok Barang', [['minyak', 'Minyak &amp; lemak'], ['lain', 'Cairan lain']], v.kelompok)}<span class="hint">Minyak bumi dan bahan kimia termasuk Cairan lain.</span></div>
+        <div class="field"><span class="label">Kelompok Barang</span>${seg(
+          'kelompok', 'Kelompok Barang', [['minyak', 'Minyak &amp; lemak'], ['lain', 'Cairan lain']], v.kelompok
+        )}<span class="hint">Minyak bumi dan bahan kimia termasuk Cairan lain.</span></div>
         <div class="field"><span class="label">Keadaan Barang</span>${seg('keadaan', 'Keadaan Barang', [['homogen', 'Homogen'], ['lapis', 'Tidak homogen']], v.keadaan)}</div>
         <div id="lcRencana" class="lc-rencana"></div>
         <div class="grid g2">${ml('Uji Lab', 'lab')}${ml('Arsip', 'arsip')}</div>
@@ -85,7 +107,10 @@ export function bukaLembarContoh(id, onSimpan = null) {
     onMount: (el, close) => {
       const f = $('#fContoh', el);
       $('.sheet-head h2', el).insertAdjacentHTML('beforeend', `<small class="lc-sub">Tangki ${esc(s.noTangki)} · tinggi terkoreksi ${ribu(tinggi)} mm</small>`);
-      $('.sheet-head', el).insertAdjacentHTML('afterend', '<div class="lc-tab"><div class="seg" id="segLembar" role="group" aria-label="Bagian Lembar Contoh"><button type="button" data-ke="rencana">Rencana</button><button type="button" data-ke="catatan">Catatan</button></div></div>');
+      $('.sheet-head', el).insertAdjacentHTML(
+        'afterend',
+        '<div class="lc-tab"><div class="seg" id="segLembar" role="group" aria-label="Bagian Lembar Contoh"><button type="button" data-ke="rencana">Rencana</button><button type="button" data-ke="catatan">Catatan</button></div></div>'
+      );
       if (draf) {
         $('.sheet-body', el).insertAdjacentHTML('afterbegin', `<div class="alert info draf-lanjut" style="margin:0 0 10px">${I.info}<span>Melanjutkan isian yang belum disimpan.</span>
           <button type="button" class="btn sm ghost" id="lcUlang">${I.reset} ${lama ? 'Kembalikan' : 'Kosongkan'}</button></div>`);
@@ -106,12 +131,18 @@ export function bukaLembarContoh(id, onSimpan = null) {
         const r = sah ? rencanaContoh({ tinggi, ...o }) : null;
         const buka = $('.lc-daftar', el)?.open;
         $('#lcRencana', el).innerHTML = r ? `${svgRencana(r, tinggi, o.homogen)}<div class="lc-total"><span>${r.n} pengambilan @ ${ribu(r.per)} mL</span><b data-tetap>${ribu(r.total)} mL</b></div>
-          ${o.homogen ? '' : `<details class="lc-daftar" ${buka ? 'open' : ''}><summary>Lihat semua kedalaman (mm)</summary><ol data-tetap>${r.titik.map((t) => `<li>${ribu(t.dalam)}</li>`).join('')}</ol></details>`}`
+          ${o.homogen ? '' : `<details class="lc-daftar" ${buka ? 'open' : ''}><summary>Lihat semua kedalaman (mm)</summary><ol data-tetap>${r.titik
+            .map((t) => `<li>${ribu(t.dalam)}</li>`)
+            .join('')}</ol></details>`}`
           : '<p class="lc-kosong small muted">Isi volume contoh untuk melihat rencananya.</p>';
         const minim = o.kelompok === 'lain' ? 'Minimal 250 mL. Pelumas, minyak lain, dan cairan beretil alkohol minimal 1.000 mL.' : 'Minimal 250 mL.';
         $('#lcKet', el).innerHTML = `${isNum(o.lab) && o.lab < MIN_ML ? `<div class="alert warn" style="margin:0 0 8px">${I.warn}<span>Volume untuk uji lab kurang dari 250 mL.</span></div>` : ''}
-          ${lama && Math.round(lama.tinggi) !== Math.round(tinggi) ? `<div class="alert warn" style="margin:0 0 8px">${I.warn}<span>Tinggi cairan berubah sejak lembar ini disimpan (sebelumnya ${ribu(lama.tinggi)} mm). Rencana ini memakai tinggi yang baru.</span></div>` : ''}
-          <p class="small muted">${CARA[o.kelompok + o.keadaan]}</p><p class="small muted">${minim}${o.kelompok === 'lain' ? ' Arsip tidak diwajibkan untuk kelompok ini. Isi 0 bila tidak diambil.' : ''}</p>
+          ${lama && Math.round(lama.tinggi) !== Math.round(tinggi)
+            ? `<div class="alert warn" style="margin:0 0 8px">${I.warn}<span>Tinggi cairan berubah sejak lembar ini disimpan (sebelumnya ${ribu(lama.tinggi)} mm). Rencana ini memakai tinggi yang baru.</span></div>`
+            : ''}
+          <p class="small muted">${CARA[o.kelompok + o.keadaan]}</p><p class="small muted">${minim}${o.kelompok === 'lain'
+            ? ' Arsip tidak diwajibkan untuk kelompok ini. Isi 0 bila tidak diambil.'
+            : ''}</p>
           ${r && r.total > r.diminta ? '<p class="small muted">Volume tiap pengambilan dibulatkan ke atas supaya jumlahnya cukup.</p>' : ''}
           ${o.kelompok === 'lain' ? '<p class="small muted">Rencana ini untuk tangki silinder tegak. Tangki mobil dan tangki mendatar memakai tabel volume di PER-24/BC/2024 huruf C.</p>' : ''}`;
         $('#lcMlLab', el).textContent = isNum(o.lab) ? `${ribu(o.lab)} mL` : '–';
@@ -143,7 +174,11 @@ export function bukaLembarContoh(id, onSimpan = null) {
       const terbaru = async () => { const r = await db.get('sounding', id); if (!r) toast('Data sounding ini sudah dihapus.', 'err'); return r; };
       $('#lcSimpan', el).onclick = sekali(async () => {
         const o = baca();
-        if (!isNum(o.lab) || !isNum(o.arsip) || o.lab <= 0 || o.lab + o.arsip > MAKS_ML) { ke('rencana'); toast(o.lab + o.arsip > MAKS_ML ? 'Volume contoh terlalu besar. Periksa lagi angkanya.' : 'Volume untuk uji lab belum diisi dengan benar', 'err'); return; }
+        if (!isNum(o.lab) || !isNum(o.arsip) || o.lab <= 0 || o.lab + o.arsip > MAKS_ML) {
+          ke('rencana');
+          toast(o.lab + o.arsip > MAKS_ML ? 'Volume contoh terlalu besar. Periksa lagi angkanya.' : 'Volume untuk uji lab belum diisi dengan benar', 'err');
+          return;
+        }
         const kurang = [!o.waktu && 'Waktu pengambilan', !o.wadahLab && 'Wadah uji lab'].filter(Boolean);
         if (kurang.length) { toast(`${kurang.join(', ')} belum diisi`, 'err'); return; }
         const segelLab = kunciSegel(o.segelLab); const segelArsip = o.arsip ? kunciSegel(o.segelArsip) : '';
@@ -186,7 +221,12 @@ export function htmlLembarBa(pairs) {
     const c = s.contoh;
     const r = c && rencanaContoh({ ...c, tinggi: c.tinggi });
     const segel = c ? [c.segelLab, c.segelArsip].filter(Boolean).join(', ') : '';
-    const isi = `<i class="${c ? 'ada' : ''}">${c ? I.centang : I.flask}</i><span><b>Tangki ${esc(s.noTangki)}</b>${c ? `<small>${r?.n || 0} pengambilan · ${esc(waktuPendek(c.waktu, s.tz))}</small>${segel ? `<small>Segel ${esc(segel)}</small>` : ''}` : '<small>Belum diisi. Ketuk untuk melihat rencananya.</small>'}</span>`;
-    return byId(S.sounding, s.id) ? `<button type="button" class="lc-baris" data-lembar="${esc(s.id)}">${isi}${I.chevron}</button>` : `<div class="lc-baris">${isi}</div>`; // salinan arsip: hanya dibaca
+    const isi = `<i class="${c ? 'ada' : ''}">${c ? I.centang : I.flask}</i><span><b>Tangki ${esc(s.noTangki)}</b>${c
+      ? `<small>${r?.n || 0} pengambilan · ${esc(waktuPendek(c.waktu, s.tz))}</small>${segel ? `<small>Segel ${esc(segel)}</small>` : ''}`
+      : '<small>Belum diisi. Ketuk untuk melihat rencananya.</small>'}</span>`;
+    // salinan arsip: hanya dibaca
+    return byId(S.sounding, s.id)
+      ? `<button type="button" class="lc-baris" data-lembar="${esc(s.id)}">${isi}${I.chevron}</button>`
+      : `<div class="lc-baris">${isi}</div>`;
   }).join('');
 }

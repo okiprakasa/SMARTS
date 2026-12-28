@@ -1,4 +1,4 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js) agar pembukaan awal lebih ringan.
 import * as sync from './sync.js';
 import { GOLONGAN, cekNip, esc, namaCase, nipSpasi, pangkatDari, titleCase, uid } from './util.js';
 import { db } from './db.js';
@@ -8,9 +8,20 @@ import { BAHASA, bahasa } from './bahasa.js';
 import { cekPassword } from './sandi.js';
 import { RINGKASAN_WAJIB } from './kebijakan.js';
 import { aturPil } from './gerak.js';
-import {
-  $, $$, APP_VERSION, I, JABATAN_SARAN, KODE_BAHASA, KUNCI_WAJIB, KV_PESAN_SESI, KV_WAJIB_PIN, S, ambilForm, applyTheme, batalSetujuDaftar, bukaKebijakan, confirmBox, fitur, formResetPassword, gantiBahasa, go, htmlPilihKantor, htmlSyarat, kalkAwal, keluarAkun, kunciIdentitas, kurangiGerak, lanjutAkun, lanjutApp, loadAll, main, opt, pasangMata, pasangSyarat, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, saveSettings, sembunyikanNavigasi, setTopbar, setujuTerakhir, sheet, tandaiSetuju, tandaiSetujuDaftar, tanyaIdentitas, toast, tzDefault, sudahCentangDaftar,
-} from './app.js';
+import { I } from './ikon.js';
+import { $, $$, kalkAwal, kurangiGerak, main, profil, S, tzDefault } from './inti.js';
+import { kunciIdentitas, loadAll, pulihkanTambahan, saveSettings } from './data.js';
+import { fitur, formResetPassword } from './muat.js';
+import { confirmBox, opt, sheet, toast } from './lembar.js';
+import { htmlPilihKantor } from './pilihan.js';
+import { applyTheme, gantiBahasa, go, KODE_BAHASA, pilihSeg, pramuatBahasa, sembunyikanNavigasi, setTopbar } from './layar.js';
+import { ambilForm } from './isian.js';
+import { JABATAN_SARAN } from './dokumen.js';
+import { htmlSyarat, KUNCI_WAJIB, KV_WAJIB_PIN, pasangMata, pasangSyarat } from './layar-pin.js';
+import { batalSetujuDaftar, bukaKebijakan, setujuTerakhir, sudahCentangDaftar, tandaiSetuju, tandaiSetujuDaftar } from './setuju.js';
+import { tanyaIdentitas } from './sambungan.js';
+import { keluarAkun, KV_PESAN_SESI, lanjutAkun, lanjutApp } from './sesi.js';
+import { APP_VERSION } from './app.js';
 import { bisaPasang, isInApp, isIOS, isStandalone, pasangHandlerInstall, slotInstall } from './pasang.js';
 
 // ------------------------------------------------------------------ hapus akun
@@ -27,7 +38,8 @@ export function renderOnboarding() {
       <div class="card-title"><h2>Data Petugas (Profil Anda)</h2></div>
       <form id="fOn" class="grid" autocomplete="off">
         <div class="field"><label>Nama Lengkap *</label><input class="input" name="nama" placeholder="Cth: Adam Malik" autocomplete="name"></div>
-        <div class="field"><label>NIP (18 digit) *</label><input class="input num" name="nip" inputmode="numeric" maxlength="21" placeholder="199001012010011001"><span class="err-text" id="nipErr"></span></div>
+        <div class="field"><label>NIP (18 digit) *</label><input class="input num" name="nip" inputmode="numeric" maxlength="21"
+          placeholder="199001012010011001"><span class="err-text" id="nipErr"></span></div>
         <div class="grid g2">
           <div class="field"><label>Golongan *</label><select class="input" name="gol">${GOLONGAN.map((g) => opt(g, g, 'III/a')).join('')}</select></div>
           <div class="field"><label>Pangkat</label><input class="input" id="pangkatOn" readonly value="${esc(pangkatDari('III/a'))}"></div>
@@ -55,7 +67,10 @@ export function renderOnboarding() {
     if (!v.jabatan) return toast('Jabatan wajib diisi', 'err');
     if (!v.kantorId) return toast('Kantor wajib dipilih', 'err');
     const nama = namaCase(v.nama);
-    if (!(await confirmBox(`${nama}, NIP ${nipSpasi(v.nip)}. Setelah disimpan, nama dan NIP terikat ke akun ini dan tidak bisa diubah. Sudah benar?`, { ok: 'Sudah benar', batal: 'Periksa lagi', title: 'Periksa Nama dan NIP' }))) return undefined;
+    if (!(await confirmBox(
+      `${nama}, NIP ${nipSpasi(v.nip)}. Setelah disimpan, nama dan NIP terikat ke akun ini dan tidak bisa diubah. Sudah benar?`,
+      { ok: 'Sudah benar', batal: 'Periksa lagi', title: 'Periksa Nama dan NIP' }
+    ))) return undefined;
     const rec = { id: uid(), nama, nip: v.nip, gol: v.gol, jabatan: titleCase(v.jabatan), kantorId: v.kantorId };
     await db.put('pegawai', rec);
     await saveSettings({ profilId: rec.id, onboarded: true });
@@ -88,9 +103,14 @@ export function renderOnboarding() {
 }
 
 const tautanKebijakan = (jenis, teks) => `<button type="button" data-kebijakan="${jenis}">${teks}</button>`;
-export const htmlSetuju = (centang) => `<label class="setuju"><input type="checkbox" id="cbSetuju" ${centang ? 'checked' : ''}><span>Saya berusia minimal 18 tahun, serta sudah membaca dan menyetujui ${tautanKebijakan('ketentuan', 'Ketentuan Penggunaan')}, ${tautanKebijakan('privasi', 'Kebijakan Privasi')}, dan ${tautanKebijakan('disclaimer', 'Disclaimer')}.</span></label>`;
+export const htmlSetuju = (centang) =>
+  `<label class="setuju"><input type="checkbox" id="cbSetuju" ${centang ? 'checked' : ''}><span>Saya berusia minimal 18 tahun, serta sudah membaca dan menyetujui ${tautanKebijakan(
+    'ketentuan', 'Ketentuan Penggunaan'
+  )}, ${tautanKebijakan('privasi', 'Kebijakan Privasi')}, dan ${tautanKebijakan('disclaimer', 'Disclaimer')}.</span></label>`;
 /** Di halaman Masuk cukup tautannya: persetujuannya sudah tercatat di akun, atau diminta setelah masuk (renderSetujuUlang). */
-const htmlKebijakan = () => `<div class="login-kebijakan">${[['ketentuan', 'Ketentuan'], ['privasi', 'Privasi'], ['disclaimer', 'Disclaimer']].map(([k, j]) => tautanKebijakan(k, j)).join('<i aria-hidden="true">·</i>')}</div>`;
+const htmlKebijakan = () => `<div class="login-kebijakan">${[['ketentuan', 'Ketentuan'], ['privasi', 'Privasi'], ['disclaimer', 'Disclaimer']]
+  .map(([k, j]) => tautanKebijakan(k, j))
+  .join('<i aria-hidden="true">·</i>')}</div>`;
 
 export const pasangKebijakan = () => $$('[data-kebijakan]').forEach((b) => { b.onclick = (e) => { e.preventDefault(); bukaKebijakan(b.dataset.kebijakan); }; });
 
@@ -103,7 +123,9 @@ export function renderSetujuUlang() {
     <div class="welcome"><img src="icons/logo.svg" alt=""><h2>${pernah ? 'Ketentuan Diperbarui' : 'Persetujuan'}</h2>
       <p>${pernah ? 'Ketentuan Penggunaan, Kebijakan Privasi, dan Disclaimer diperbarui. Baca dan setujui untuk melanjutkan. Data Anda tidak berubah.'
     : 'Baca dan setujui tiga dokumen di bawah ini untuk mulai memakai SMARTS. Cukup sekali untuk setiap akun.'}</p></div>
-    <div class="card auth grid" style="margin-top:16px">${pernah ? `<div class="setuju-ubah"><b>Yang berubah</b><ul>${RINGKASAN_WAJIB.map((t) => `<li>${t}</li>`).join('')}</ul></div>` : ''}${htmlSetuju(false)}
+    <div class="card auth grid" style="margin-top:16px">${pernah
+      ? `<div class="setuju-ubah"><b>Yang berubah</b><ul>${RINGKASAN_WAJIB.map((t) => `<li>${t}</li>`).join('')}</ul></div>`
+      : ''}${htmlSetuju(false)}
       <button class="btn block" id="btnSetuju" disabled>Lanjutkan</button>
       ${S.akun?.email ? '<button type="button" class="btn ghost sm block" id="btnTolak">Keluar / ganti akun</button>' : ''}</div>`;
   pasangKebijakan();
@@ -151,7 +173,9 @@ export function saranGoogle(jenis, lanjut, gagal = false) {
   const alamat = location.origin + location.pathname;
   sheet({
     title: ios ? 'Login Google di iPhone' : 'Buka di Chrome atau Safari',
-    body: ios ? `<p>${gagal ? 'Login Google tidak berhasil di aplikasi yang dipasang di layar utama iPhone.' : 'Di aplikasi yang dipasang di layar utama iPhone, login Google kadang tidak kembali ke aplikasi.'}</p>
+    body: ios ? `<p>${gagal
+      ? 'Login Google tidak berhasil di aplikasi yang dipasang di layar utama iPhone.'
+      : 'Di aplikasi yang dipasang di layar utama iPhone, login Google kadang tidak kembali ke aplikasi.'}</p>
       <p>${gagal ? 'Pilih salah satu:' : 'Bila itu terjadi, pilih salah satu:'}</p>
       <ol class="saran-google"><li><b>Masuk dengan email dan password</b> di halaman ini.</li>
         <li>Buka SMARTS di <b>Safari</b>, lalu login Google di sana. Data Anda tetap sama karena tersinkron.</li></ol>`
@@ -160,7 +184,9 @@ export function saranGoogle(jenis, lanjut, gagal = false) {
     foot: `<button type="button" class="btn ghost" data-saran="email">Pakai email &amp; password</button>
       ${ios && !gagal ? '<button type="button" class="btn" data-saran="google">Lanjut login Google</button>' : '<button type="button" class="btn" data-saran="salin">Salin alamat</button>'}`,
     onMount: (el, close) => {
-      if (ios && !gagal) $('.sheet-body', el).insertAdjacentHTML('beforeend', '<button type="button" class="btn ghost sm block" data-saran="salin" style="margin-top:12px">Salin alamat untuk Safari</button>');
+      if (ios && !gagal) $('.sheet-body', el).insertAdjacentHTML(
+        'beforeend', '<button type="button" class="btn ghost sm block" data-saran="salin" style="margin-top:12px">Salin alamat untuk Safari</button>'
+      );
       el.addEventListener('click', async (e) => {
         const a = e.target.closest('[data-saran]')?.dataset.saran;
         if (a === 'email') { close(); $('#aEmail')?.focus(); }
@@ -176,9 +202,15 @@ export function saranGoogle(jenis, lanjut, gagal = false) {
 /** Bagian yang berbeda antara Masuk dan Daftar; kepala, label, dan tautan di sekitarnya tidak ikut berubah. */
 export const htmlFormAuth = (daftar, centang = false) => `<form id="fAuth" class="grid" novalidate>
         ${daftar ? htmlJenis() : ''}
-        <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" placeholder="nama@email.com">${daftar ? '' : '<span class="hint jenis-ingat">Akun Pegawai memakai email @kemenkeu.go.id.</span>'}</div>
-        <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password" autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Buat password' : 'Password'}">
-          <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div>${daftar ? htmlSyarat('aPw') : '<button type="button" class="lupa-pw" id="btnLupa">Lupa password?</button>'}</div>
+        <div class="field"><label for="aEmail">Email</label><input class="input" id="aEmail" name="email" type="email" inputmode="email"
+          autocomplete="username" autocapitalize="none" placeholder="nama@email.com">${daftar
+          ? ''
+          : '<span class="hint jenis-ingat">Akun Pegawai memakai email @kemenkeu.go.id.</span>'}</div>
+        <div class="field"><label for="aPw">Password</label><div class="pw-wrap"><input class="input" id="aPw" name="pw" type="password"
+          autocomplete="${daftar ? 'new-password' : 'current-password'}" placeholder="${daftar ? 'Buat password' : 'Password'}">
+          <button type="button" class="pw-eye" data-eye="aPw" aria-label="Tampilkan password">${I.eye}</button></div>${daftar
+            ? htmlSyarat('aPw')
+            : '<button type="button" class="lupa-pw" id="btnLupa">Lupa password?</button>'}</div>
         ${daftar ? htmlSetuju(centang) : ''}
         <button class="btn block" type="submit" id="btnAuth">${daftar ? 'Daftar' : 'Masuk'}</button>
       </form>
@@ -232,14 +264,17 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
   sembunyikanNavigasi();
   let daftar = mode === 'daftar';
   // bahasa di bilah atas: tombol berbingkai (ikon bola dunia, kode bahasa, panah) agar jelas bisa diketuk
-  setTopbar('Sounding, Measurement And Reporting for Tanks & Ships', '', `<label class="pilih-bahasa" title="Bahasa / Language">${I.globe}<span id="kodeBahasa">${KODE_BAHASA[bahasa()]}</span><span class="panah" aria-hidden="true">▾</span>
-    <select id="pilihBahasa" aria-label="Bahasa / Language">${BAHASA.map(([v, l]) => `<option value="${v}" lang="${v}"${bahasa() === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>`, { tema: false, polos: true });
+  setTopbar('Sounding, Measurement And Reporting for Tanks & Ships', '', `<label class="pilih-bahasa"
+    title="Bahasa / Language">${I.globe}<span id="kodeBahasa">${KODE_BAHASA[bahasa()]}</span><span class="panah" aria-hidden="true">▾</span>
+    <select id="pilihBahasa" aria-label="Bahasa / Language">${BAHASA.map(([v, l]) => `<option value="${v}" lang="${v}"${bahasa() === v ? ' selected' : ''}>${l}</option>`)
+      .join('')}</select></label>`, { tema: false, polos: true });
   $('#title').innerHTML = 'Sounding, Measurement And<br>Reporting for Tanks &amp; Ships'; // dua baris tetap, tidak patah sembarang
   main().innerHTML = `
     <p class="login-slogan">Ukur tangki dan kapal, langsung jadi laporan.</p>
     <div class="login-isi"><div class="card auth">
       <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
-      ${pesan ? `<div class="alert ${sesi ? 'info' : 'err'}">${sesi ? I.info : I.warn}<span>${esc(pesan)}</span><button type="button" class="alert-x" data-tutup-alert="${sesi ? 'sesi' : ''}" aria-label="Tutup">${I.x}</button></div>` : ''}
+      ${pesan ? `<div class="alert ${sesi ? 'info' : 'err'}">${sesi ? I.info : I.warn}<span>${esc(pesan)}</span><button type="button" class="alert-x"
+        data-tutup-alert="${sesi ? 'sesi' : ''}" aria-label="Tutup">${I.x}</button></div>` : ''}
       <div id="authMsg"></div>
       <div id="isiAuth">${htmlFormAuth(daftar)}</div>
     </div>
@@ -251,7 +286,9 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
       ? `<button type="button" class="pd-link" data-inst="buka">${I.download}<b>Pasang Aplikasi</b></button>` : ''}</nav>
       ${htmlKebijakan()}
       <div class="login-resmi"><span>Aplikasi mandiri, bukan aplikasi resmi</span><span class="login-versi">Versi ${APP_VERSION}</span></div>
-      <div class="login-recaptcha"><span>Dilindungi reCAPTCHA:</span> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privasi Google</a> · <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Ketentuan Google</a></div></footer>`;
+      <div class="login-recaptcha"><span>Dilindungi reCAPTCHA:</span> <a href="https://policies.google.com/privacy" target="_blank"
+        rel="noopener noreferrer">Privasi Google</a> · <a href="https://policies.google.com/terms" target="_blank"
+          rel="noopener noreferrer">Ketentuan Google</a></div></footer>`;
   // Pasang hilang bila tak bisa dipasang
   pasangHandlerInstall($('.login-cek'), () => { if (!bisaPasang()) $('.login-cek [data-inst]')?.remove(); });
   $('#btnCoba')?.addEventListener('click', async (e) => {
@@ -264,7 +301,12 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     const v = e.target.value;
     await gantiBahasa(v, () => { $('#kodeBahasa').textContent = KODE_BAHASA[v]; }); // isian email & password tidak hilang
   };
-  const pesanForm = (t, jenis = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span><button type="button" class="alert-x" data-tutup-alert aria-label="Tutup">${I.x}</button></div>` : ''; };
+  const pesanForm = (t, jenis = 'err') => {
+    $('#authMsg').innerHTML = t
+      ? `<div class="alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span><button type="button" class="alert-x"
+        data-tutup-alert aria-label="Tutup">${I.x}</button></div>`
+      : '';
+  };
   let centang = false; // diingat selama berpindah antara Masuk dan Daftar
   const setuju = () => {
     if (!daftar || centang) return true;

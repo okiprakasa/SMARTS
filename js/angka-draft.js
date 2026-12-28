@@ -8,8 +8,16 @@ import { bahasa } from './bahasa.js';
 const U = {
   air: ['permukaan air', 'waterline', '水面'], zoom: ['tiap garis 1 cm', 'each line 1 cm', '每格 1 cm'],
   // hanya menyebut angka yang tampak: di sisi permukaan air
-  atas: ['Tanda {0} berarti {1} m, dan angka 2 di atasnya berarti {2} m. Nilainya selalu di tepi bawah angka.', 'The {0} mark means {1} m, and the 2 above it means {2} m. The value is always at the bottom edge of the figure.', '标志 {0} 表示 {1} m，其上方的 2 表示 {2} m。数值始终以数字下缘为准。'],
-  bawah: ['Tanda {0} berarti {1} m, dan angka 8 di bawahnya berarti {2} m. Nilainya selalu di tepi bawah angka.', 'The {0} mark means {1} m, and the 8 below it means {2} m. The value is always at the bottom edge of the figure.', '标志 {0} 表示 {1} m，其下方的 8 表示 {2} m。数值始终以数字下缘为准。'],
+  atas: [
+    'Tanda {0} berarti {1} m, dan angka 2 di atasnya berarti {2} m. Nilainya selalu di tepi bawah angka.',
+    'The {0} mark means {1} m, and the 2 above it means {2} m. The value is always at the bottom edge of the figure.',
+    '标志 {0} 表示 {1} m，其上方的 2 表示 {2} m。数值始终以数字下缘为准。',
+  ],
+  bawah: [
+    'Tanda {0} berarti {1} m, dan angka 8 di bawahnya berarti {2} m. Nilainya selalu di tepi bawah angka.',
+    'The {0} mark means {1} m, and the 8 below it means {2} m. The value is always at the bottom edge of the figure.',
+    '标志 {0} 表示 {1} m，其下方的 8 表示 {2} m。数值始终以数字下缘为准。',
+  ],
 };
 U.kaki = ['Tanda {0} berarti {1}. Nilainya selalu di tepi bawah angka.', 'The {0} mark means {1}. The value is always at the bottom edge of the figure.', '标志 {0} 表示 {1}。数值始终以数字下缘为准。'];
 const t = (k, ...isi) => isi.reduce((s, x, i) => s.replace(`{${i}}`, x), U[k][{ en: 1, zh: 2 }[bahasa()] || 0]);
@@ -42,7 +50,9 @@ export function svgAngkaDraft(cm, bantu = false) {
   for (let v = Math.ceil(bawah / 20) * 20; v < atas; v += 20) if (v > 0) angka += `<text class="il-cat" style="font-size:${(skala * 14).toFixed(1)}px" x="140" y="${y(v)}">${tulisAngka(v)}</text>`;
   const meter = `<path class="ad-meter" d="M84 ${y(M)}H196"/><text class="ad-nilai" x="78" y="${y(M) - 5}">${m(M)} m</text><path class="ad-meter" d="M10 ${y(M)}H84"/>`;
   return `<svg viewBox="0 0 340 ${TINGGI}" role="img" aria-label="${ketAngkaDraft(cm)}"><path class="il-lambung" d="M84 0H196V${TINGGI}H84Z"/>${angka}${tutup(y(cm))}
-    <path class="il-air" d="M0 ${y(cm)}H${bantu ? 196 : 340}V${TINGGI}H0Z"/>${meter}<path class="sa-muka" d="M0 ${y(cm)}H${bantu ? 196 : 340}"/>${bantu ? kaca(cm, y) : `<text class="il-ket" x="204" y="${y(cm) - 7}">${t('air')}</text>`}</svg>`;
+    <path class="il-air" d="M0 ${y(cm)}H${bantu ? 196 : 340}V${TINGGI}H0Z"/>${meter}<path class="sa-muka" d="M0 ${y(cm)}H${bantu ? 196 : 340}"/>${bantu
+      ? kaca(cm, y)
+      : `<text class="il-ket" x="204" y="${y(cm) - 7}">${t('air')}</text>`}</svg>`;
 }
 export const tulisKaki = (inci) => `${Math.floor(inci / 12)}′ ${String(inci % 12).padStart(2, '0')}″`;
 /** Angka kaki: tinggi angka 6 inci. Yang ditulis nilainya angka di atas air, supaya jawabannya tidak terbaca saat air tepat di tepi angka. */
@@ -51,7 +61,8 @@ export function svgAngkaKaki(inci) {
   const skala = TINGGI / (atas - bawah); const y = (v) => +(TINGGI - (v - bawah) * skala).toFixed(1); const M = (kaki + 1) * 12;
   const angka = [kaki, kaki + 1].map((f) => `<text class="il-cat" style="font-size:${(skala * 8.4).toFixed(1)}px" x="140" y="${y(f * 12)}">${f}</text>`).join('');
   return `<svg viewBox="0 0 340 ${TINGGI}" role="img" aria-label="${t('kaki', kaki + 1, tulisKaki(M))}"><path class="il-lambung" d="M84 0H196V${TINGGI}H84Z"/>${angka}${tutup(y(inci))}
-    <path class="il-air" d="M0 ${y(inci)}H340V${TINGGI}H0Z"/><path class="ad-meter" d="M10 ${y(M)}H196"/><text class="ad-nilai" x="78" y="${y(M) - 5}">${tulisKaki(M)}</text><path class="sa-muka" d="M0 ${y(inci)}H340"/><text class="il-ket" x="204" y="${y(inci) - 7}">${t('air')}</text></svg>`;
+    <path class="il-air" d="M0 ${y(inci)}H340V${TINGGI}H0Z"/><path class="ad-meter" d="M10 ${y(M)}H196"/><text class="ad-nilai" x="78"
+      y="${y(M) - 5}">${tulisKaki(M)}</text><path class="sa-muka" d="M0 ${y(inci)}H340"/><text class="il-ket" x="204" y="${y(inci) - 7}">${t('air')}</text></svg>`;
 }
 /** Kaca pembesar: 10 cm yang memuat permukaan air (dari tepi ke tepi angka), ditambah 1 cm di atas dan di bawahnya. */
 function kaca(cm, y) {

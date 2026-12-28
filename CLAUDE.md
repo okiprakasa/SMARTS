@@ -11,7 +11,7 @@ Teks layar dan jawaban ke pengguna berbahasa Indonesia yang sederhana.
 3. Untuk teks yang terlihat di layar: `grep -n "teksnya" js/*.js --exclude="kamus.js" --exclude="riwayat*" | cut -c1-200`.
 4. Selalu potong keluaran grep dengan `cut -c1-200`; banyak baris sangat panjang.
 
-Jangan dibaca utuh: `js/app.js`, `js/kamus.js`, `js/riwayat*.js`, `css/app.css`, `js/asisten.js`, `js/latihan-bahasa.js`, `js/isi-istilah*.js`, `tests/e2e.mjs`.
+Jangan dibaca utuh: `js/kamus.js`, `js/riwayat*.js`, `css/app.css`, `js/asisten.js`, `js/latihan-bahasa.js`, `js/isi-istilah*.js`, `tests/e2e.mjs`.
 Untuk menambah entri, cukup lihat `head -12 js/riwayat.js` dan `tail -4 js/kamus.js`.
 Jangan membuka `.claude/launch.json` untuk mencari cara uji; pakai perintah di bawah.
 
@@ -39,7 +39,7 @@ Sebelum `/rilis-smarts`, panggil agen `peninjau` satu kali bila salah satu ini b
 
 - `js/calc.js`, `js/tabel.js`, `js/pembulatan.js`, `js/draft.js`, `js/db.js`, `js/sync.js`;
 - `js/fitur-simpan.js`, `js/fitur-trim.js`, serta `round` dan `parseNum` di `js/util.js`;
-- `js/app.js`, hanya bagian isian dan data (`newCalc`, `calcInput`, `ambilForm`, `loadAll`, batal edit, ganti tangki atau pilihan);
+- `js/isian.js`, `js/data.js`, dan di `js/hitung.js` hanya bagian isian (`pasangIsian`, `pasangPilihan`, `pasangTangki`, `batalEdit`);
 - `sw.js`, bila yang berubah lebih dari `VERSION` dan `ASSETS`.
 
 Urutan periksa: hasil hitung salah, isian lama terbawa, data hilang, gagal saat luring.

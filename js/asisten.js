@@ -2,10 +2,12 @@
 // Setiap entri: t = judul pertanyaan, k = kata kunci (frasa diberi bobot lebih), a = jawaban (HTML), s = id bagian panduan terkait.
 
 import { bahasa, tr } from './bahasa.js';
-import { cariIstilah } from './istilah.js';
 
 const KB = [
-  { t: 'Cara memakai aplikasi ini, langkah demi langkah', k: ['step by step', 'langkah demi langkah', 'langkah langkah', 'cara pakai', 'cara memakai', 'cara menggunakan', 'cara penggunaan', 'pakai aplikasi', 'memakai aplikasi', 'menggunakan aplikasi', 'jelaskan aplikasi', 'aplikasi ini', 'tutorial', 'alur', 'mulai dari mana', 'fungsi aplikasi'], s: 'alur',
+  { t: 'Cara memakai aplikasi ini, langkah demi langkah', k: [
+    'step by step', 'langkah demi langkah', 'langkah langkah', 'cara pakai', 'cara memakai', 'cara menggunakan', 'cara penggunaan', 'pakai aplikasi',
+    'memakai aplikasi', 'menggunakan aplikasi', 'jelaskan aplikasi', 'aplikasi ini', 'tutorial', 'alur', 'mulai dari mana', 'fungsi aplikasi',
+  ], s: 'alur',
     a: '<p>SMARTS punya <b>dua alur kerja</b>. Pilih menurut barangnya.</p><p><b>Siapkan data dulu.</b> Di <b>Laporan › Data Master</b>, isi perusahaan, pengguna jasa, tangki, dan kapal. Cukup sekali, lalu tinggal dipilih.</p><p><b>Sounding: cairan di dalam tangki</b></p><ol class="ast-langkah"><li><b>Hitung.</b> Di menu <b>Sounding</b>, isi tinggi dan suhu cairan, pilih tangkinya, isi volume dari tabel kalibrasi, lalu density. Hasilnya langsung tampil di bawah.</li><li><b>Simpan</b> sebagai sounding awal.</li><li><b>Ukur lagi</b> setelah pemuatan selesai, lalu simpan sebagai sounding akhir.</li><li><b>Buat Laporan BA</b> dari pasangan sounding awal dan akhir.</li><li><b>Cetak</b> Laporan Hitung dan BA, periksa, lalu tanda tangani.</li></ol><p><b>Draft survey: curah padat di kapal</b></p><ol class="ast-langkah"><li><b>Hitung.</b> Di menu <b>Draft Survey</b>, isi data kapal, enam bacaan draft, angka tabel hidrostatik, density air, dan isi ballast.</li><li><b>Simpan</b> sebagai survei awal.</li><li><b>Baca lagi</b> setelah muat atau bongkar selesai, lalu simpan sebagai survei akhir.</li><li><b>Buat Laporan</b> dari kedua survei di <b>Laporan › Draft Survey</b>.</li><li><b>Cetak</b> Laporan Berat Muatan, periksa, lalu tanda tangani.</li></ol><span>Akun Umum cukup langkah 1: menghitung tanpa menyimpan. Belum yakin? Di menu Sounding atau Draft Survey, ketuk <b>Bantuan</b>, lalu <b>Coba Data Contoh</b> untuk berlatih.</span>' },
   { t: 'Beda akun Pegawai dan akun Umum', k: ['akun umum', 'akun pegawai', 'akun dinas', 'jenis akun', 'beda akun', 'tidak ada menu data', 'umum'],
     a: 'Akun <b>Pegawai</b> (email @kemenkeu.go.id) bisa menyimpan sounding dan draft survey, membuat Laporan Hitung, Laporan BA, dan Laporan Berat Muatan, serta memakai Data Master. Akun <b>Umum</b> memakai Kalkulator Sounding dan Draft Survey, Panduan, Istilah, dan Latihan. Isian terakhir di Kalkulator tetap tersimpan di perangkat, tetapi tidak menjadi data.' },
@@ -17,15 +19,21 @@ const KB = [
     a: 'Di menu <b>Sounding</b> langkah 3, buka <b>Ada air di dasar tangki?</b> lalu isi volumenya. Cari volume itu di tabel kalibrasi pada tinggi air yang terbaca dari pasta air.' },
   { t: 'Menghitung minyak bumi (VCF dan BSW)', k: ['minyak bumi', 'vcf', 'bsw', 'astm', 'solar', 'bensin', 'density 15', 'minyak mentah'], s: 'pakai',
     a: 'Di menu <b>Sounding</b> langkah 4, pilih <b>Minyak bumi</b>. Isi density 15 °C, VCF dari tabel ASTM 54 pada suhu cairan, dan BSW dari hasil lab. Pilih massa di ruang hampa atau di udara sesuai dokumennya.' },
-  { t: 'Menghitung draft survey (curah padat)', k: ['draft survey', 'curah padat', 'batu bara', 'pupuk', 'sarat kapal', 'quarter mean', 'displacement', 'laporan draft survey', 'laporan berat muatan'], s: 'dslangkah',
+  { t: 'Menghitung draft survey (curah padat)',
+    k: ['draft survey', 'curah padat', 'batu bara', 'pupuk', 'sarat kapal', 'quarter mean', 'displacement', 'laporan draft survey', 'laporan berat muatan'],
+    s: 'dslangkah',
     a: 'Buka menu <b>Draft Survey</b>. Isi data kapal, enam bacaan draft, angka tabel hidrostatik, lalu density air dan pengurangnya untuk <b>satu kali baca</b>. Ketuk <b>Simpan</b> dan isi nama kapalnya. Sesudah muat atau bongkar, isi lagi sebagai survei kedua. Laporannya dibuat di <b>Laporan</b> › <b>Draft Survey</b> dengan memilih survei awal dan akhir dari kapal yang sama. Akun Umum hanya memakai kalkulatornya.' },
   { t: 'Konstanta kapal minus atau hasil draft survey ditolak', k: ['konstanta', 'minus', 'tidak mungkin', 'ditolak', 'perlu diperiksa', 'lightship', 'patah', 'terpuntir'], s: 'dskonstanta',
     a: 'Konstanta kapal wajarnya positif dan kecil. Bila minus, displacement, lightship, atau pengurangnya tidak cocok. Aplikasi menolak angka yang tidak mungkin dan menuliskan penyebabnya di langkah yang perlu diperiksa. Yang paling sering: displacement salah baris, ballast kebesaran, MTC diisi padahal yang diminta selisihnya, atau bacaan kiri dan kanan tertukar.' },
   { t: 'Menyimpan data kapal dan tabel hidrostatik', k: ['data kapal', 'simpan kapal', 'tabel hidrostatik', 'lbp', 'tpc', 'lcf', 'mtc'], s: 'dstabel',
     a: 'Buka <b>Laporan</b> › <b>Data Master</b> › <b>Kapal</b>. Isi nama, LBP, dan lightship. Tabel hidrostatiknya bisa disalin dari Excel: draft, displacement, TPC, MTC, LCF. Sesudah itu pilih kapalnya di menu <b>Draft Survey</b>, lalu ketuk <b>Isi dari tabel kapal</b>.' },
-  { t: 'Tabel hidrostatik kapal berbeda bentuk atau nama kolomnya', k: ['macam tabel hidrostatik', 'nama kolom', 'moulded', 'extreme', 'lcb', 'kmt', 'tkm', 'tanda lcf', 'tpi', 'long ton', 'skala deadweight', 'loading manual'], s: 'dsmacam',
+  { t: 'Tabel hidrostatik kapal berbeda bentuk atau nama kolomnya',
+    k: ['macam tabel hidrostatik', 'nama kolom', 'moulded', 'extreme', 'lcb', 'kmt', 'tkm', 'tanda lcf', 'tpi', 'long ton', 'skala deadweight', 'loading manual'],
+    s: 'dsmacam',
     a: 'Yang dicari tetap lima angka: draft, displacement, TPC, MTC, dan LCF. Pakai kolom <b>DISP(E)</b> atau <b>DIS.(A)</b> untuk displacement, dan <b>LCF</b> atau <b>MF</b> untuk titik tumpu. Periksa tanda LCF: di SMARTS plus berarti ke buritan. Bila buku kapal memakai plus ke haluan, balik tandanya.' },
-  { t: 'Membaca tabel tangki kapal dengan kolom trim', k: ['tabel tangki kapal', 'tabel ballast', 'kolom trim', 'koreksi heel', 'heel', 'sounding pipe', 'pipa sounding', 'sounding table', 'capacity table'], s: 'dstangki',
+  { t: 'Membaca tabel tangki kapal dengan kolom trim',
+    k: ['tabel tangki kapal', 'tabel ballast', 'kolom trim', 'koreksi heel', 'heel', 'sounding pipe', 'pipa sounding', 'sounding table', 'capacity table'],
+    s: 'dstangki',
     a: 'Cari dua baris yang mengapit sounding dan dua kolom yang mengapit trim. Hitung dulu volume pada trim itu di kedua baris, lalu hitung volume pada soundingnya. Kalikan density air untuk mendapat berat. Perhatikan tandanya: sebagian buku memakai <b>minus untuk trim ke buritan</b>.' },
   { t: 'LCF di buku kapal diukur dari AP', k: ['lcf dari ap', 'dari ap', 'lcf ap', 'tanda lcf', 'lcf tengah kapal'], s: 'dsmacam',
     a: 'Di Langkah 3 <b>Draft Survey</b>, pilih <b>Dari AP</b> lalu ketik angkanya apa adanya. SMARTS mengubahnya ke ukuran dari tengah kapal. Pilihan itu diingat untuk kapal tersebut.' },
@@ -61,13 +69,18 @@ const KB = [
     a: '<b>Sounding</b> adalah pengukuran tinggi cairan di tangki timbun dengan sounding tape (pita ukur) yang diturunkan dari gauge hatch (lubang ukur) di atap sampai ke meja ukur. Tinggi itu diubah menjadi volume memakai <b>tabel kalibrasi</b>, dikoreksi suhu, lalu dikali <b>density</b> untuk mendapat berat (MT/KGM).' },
   { t: 'Latihan dengan data contoh', k: ['contoh data', 'data contoh', 'isi contoh', 'latihan', 'belajar', 'coba coba', 'pemula', 'pertama kali', 'petugas baru', 'mode latihan'], s: 'pakai',
     a: 'Di menu <b>Sounding</b> atau <b>Draft Survey</b>, ketuk <b>Bantuan</b>, lalu <b>Coba Data Contoh</b>. Semua kolom terisi dan hasilnya langsung tampil. Data contoh <b>tidak bisa disimpan</b>, jadi tidak tercampur dengan data asli. Ketuk <b>Selesai</b> untuk kembali; isian Anda sebelumnya dipulihkan.' },
-  { t: 'Latihan soal untuk ujian', k: ['ujian', 'sertifikasi', 'latihan soal', 'soal', 'kuis', 'paket lengkap', 'simulasi ujian', 'latihan ujian', 'latihan draft survey', 'latihan sounding'], s: 'pakai',
+  { t: 'Latihan soal untuk ujian',
+    k: ['ujian', 'sertifikasi', 'latihan soal', 'soal', 'kuis', 'paket lengkap', 'simulasi ujian', 'latihan ujian', 'latihan draft survey', 'latihan sounding'],
+    s: 'pakai',
     a: 'Buka <b>Panduan</b> › <b>Latihan</b>, lalu pilih <b>Paket Sounding</b> atau <b>Paket Draft Survey</b>. Ada 12 kasus sounding dan 15 kasus draft survey yang dikerjakan dari awal sampai akhir, misalnya tangki berbeda, letak angka draft berbeda, atau konstanta minus. Angkanya baru setiap kali dimulai. Untuk soal singkat, pilih <b>Draft Survey</b>, <b>Hitungan</b>, atau <b>Pengetahuan</b>. Mode <b>Belajar</b> memberi petunjuk dan pembahasan di setiap bagian. Mode <b>Ujian</b> tanpa petunjuk dan dinilai di akhir. Soalnya buatan SMARTS, bukan soal resmi ujian sertifikasi.' },
   { t: 'Melihat contoh laporan', k: ['contoh laporan', 'contoh ba', 'contoh pdf', 'laporan contoh', 'dummy', 'bentuk laporan', 'hasil laporan'],
     a: 'Buka <b>Panduan</b>, lalu ketuk <b>Contoh Laporan Jadi</b>. Ada Laporan Hitung tangki darat dan tangki kapal, termasuk ullage dan minyak bumi, Laporan BA, Laporan Berat Kapal (satu survei), serta Laporan Berat Muatan (dua survei). Ketuk jenisnya, lalu ketuk contohnya untuk membuka PDF. Semuanya data fiktif dan PDF-nya bertanda CONTOH. Akun Umum membukanya dari tombol di bawah hasil Kalkulator.' },
   { t: 'Daftar periksa lapangan', k: ['daftar periksa', 'checklist', 'ceklis', 'persiapan', 'peralatan', 'alat yang dibawa', 'sebelum sounding'], s: 'lapangan',
     a: 'Di menu <b>Sounding</b>, ketuk <b>Siapkan</b>: persiapan sebelum naik, pengukuran di atas tangki, dan langkah setelah turun. Menu <b>Draft Survey</b> punya daftarnya sendiri. Centangnya tersimpan di HP; ketuk <b>Mulai ulang</b> untuk pengukuran berikutnya.' },
-  { t: 'Tampilan ringkas Kalkulator', k: ['tampilan ringkas', 'tampilan polos', 'tampilan lengkap', 'tombol tampilan', 'lipat semua', 'tutup semua', 'buka semua', 'lipat', 'versi ringkas', 'ringkas', 'sembunyikan petunjuk', 'hilangkan petunjuk', 'tanpa panduan'],
+  { t: 'Tampilan ringkas Kalkulator', k: [
+    'tampilan ringkas', 'tampilan polos', 'tampilan lengkap', 'tombol tampilan', 'lipat semua', 'tutup semua', 'buka semua', 'lipat', 'versi ringkas',
+    'ringkas', 'sembunyikan petunjuk', 'hilangkan petunjuk', 'tanpa panduan',
+  ],
     a: 'Kalkulator dibuat ringkas sejak awal: teks petunjuk dan tombol <b>?</b> tiap kolom disembunyikan, sedangkan peringatan dan hasil tetap tampil. Untuk mengubahnya, ketuk <b>Tampilan</b> di atas kalkulator, lalu pilih <b>Lengkap</b>, <b>Ringkas</b> (hanya di HP), atau <b>Polos</b>. Polos juga menyembunyikan gambar, jadi yang tampil hanya isian, hasil, dan peringatan. Di HP, <b>Lipat semua langkah</b> di lembar yang sama melipat keempat langkah dan kartu rincian sekaligus.' },
   { t: 'Titik ribuan saat mengetik angka', k: ['titik ribuan', 'pemisah ribuan', 'ketik angka', 'koma atau titik', 'salah baca angka'],
     a: 'Ketik angka <b>tanpa titik ribuan</b>, misalnya <b>12345</b>. Koma dipakai untuk desimal. Satu titik seperti 12.345 terbaca sebagai 12,345, dan aplikasi memberi peringatan.' },
@@ -121,7 +134,9 @@ const KB = [
     a: 'Menurut petunjuk pengisian BAP (PER-11/BC/2023), jumlah contoh barang ditulis dalam <b>mililiter (ml)</b>, misalnya "1 botol @ 1.000 ml". Teks yang sama dipakai di BA-PCB: "Yang selanjutnya dikemas dalam …". PER-24/BC/2024 mensyaratkan contoh cairan <b>minimal 250 mL</b> untuk uji laboratorium.', s: 'sampling' },
   { t: 'Form 3D, PEB, atau PIB', k: ['form 3d', '3d', 'dokumen form', 'peb', 'pib', 'dasar dokumen'],
     a: 'Di bagian BA-PCB pilih <b>Dasar Dokumen</b>: Form 3D, PEB, atau PIB, lalu isi nomornya. Di PDF tercetak "atas PIB/PEB/dokumen form 3d nomor …" dan dua yang tidak dipakai dicoret. Umumnya Form 3D, karena pemeriksaan dilakukan sebelum PEB diajukan. Aplikasi mengingatkan bila nomor Form 3D tampak kurang dari 23 karakter.' },
-  { t: 'Cara sampling yang representatif', k: ['sampling', 'representatif', 'mewakili', 'ambil contoh', 'pengambilan contoh', 'ambil sampling', 'cara sampling', 'per 24', 'cpo', 'contoh barang'], s: 'sampling',
+  { t: 'Cara sampling yang representatif',
+    k: ['sampling', 'representatif', 'mewakili', 'ambil contoh', 'pengambilan contoh', 'ambil sampling', 'cara sampling', 'per 24', 'cpo', 'contoh barang'],
+    s: 'sampling',
     a: 'Menurut <b>PER-24/BC/2024</b> Lampiran huruf D (minyak &amp; lemak nabati): perhatikan K3, keterwakilan, kecukupan jumlah (min. 250 mL), dan cuaca. Homogenkan dulu bila berlapis. Untuk tangki: barang homogen diambil di <b>5 titik</b> (1 atas, 3 tengah, 1 bawah) berurutan atas → tengah → bawah dengan volume sama, lalu dicampur. Barang tidak homogen diambil setiap <b>30 cm</b> dari permukaan sampai dasar.' },
   { t: 'Titik pengambilan contoh di tangki', k: ['titik sampling', 'sampling point', 'atas tengah bawah', 'top middle bottom', 'kedalaman', 'berapa titik', '5 titik', 'lima titik'], s: 'sampling',
     a: 'Barang homogen: <b>atas</b> 1× (1/10 kedalaman di bawah permukaan), <b>tengah</b> 3× (setengah tinggi cairan), <b>bawah</b> 1× (1/10 tinggi cairan dari dasar). Di bagian <b>Pengambilan contoh barang</b> ada kalkulator: isi tinggi cairan, kedalaman tiap titik langsung dihitung (otomatis terisi dari tinggi terkoreksi di Kalkulator).' },
@@ -129,7 +144,9 @@ const KB = [
     a: 'Homogenkan dulu dengan pengadukan dan/atau pemanasan bila memungkinkan. Bila tetap berlapis, ambil contoh setiap <b>minimal 30 cm</b> dari permukaan sampai dasar, dan setiap <b>minimal 10 cm</b> pada lapisan yang berbeda. Volume tiap pengambilan sama, semuanya dicampur menjadi satu contoh.' },
   { t: 'Sampling dari pipa atau flexitank', k: ['pipa', 'pipa penyalur', 'pemompaan', 'flexitank', 'flexibag', 'isotank', 'tangki mobil', 'horizontal'], s: 'sampling',
     a: '<b>Pipa</b>: setelah flow rate dan tekanan stabil, ambil dengan jeda waktu dan volume yang sama, minimal 1 L (≤20 ton), 5 L (>20–50 ton), atau 10 L (>50–500 ton). <b>Flexitank</b>: saat pemuatan lewat pipa khusus 30 cm, minimal 5 L. <b>Tangki mobil/horizontal/isotank</b>: cara 5 titik atau tiap 30 cm seperti tangki vertikal.' },
-  { t: 'Setelah sampling: arsip, label, segel', k: ['label', 'label contoh', 'segel', 'tanda pengaman', 'arsip', 'dibagi dua', 'wadah', 'menyimpan contoh', 'simpan contoh', 'laboratorium', 'blbc'], s: 'sampling',
+  { t: 'Setelah sampling: arsip, label, segel',
+    k: ['label', 'label contoh', 'segel', 'tanda pengaman', 'arsip', 'dibagi dua', 'wadah', 'menyimpan contoh', 'simpan contoh', 'laboratorium', 'blbc'],
+    s: 'sampling',
     a: 'Contoh dari setiap tangki <b>dibagi dua</b>: satu untuk <b>arsip</b> petugas, satu lagi dicampur dengan tangki lain yang karakternya sama untuk uji lab. Masukkan ke wadah bersih, kering, tertutup rapat, beri <b>label</b> (no./tgl. permohonan, nama barang, bentuk/warna/bau, perusahaan, dokumen, pemohon) dan <b>segel</b>, simpan jauh dari cahaya dan perubahan suhu, lalu buat BA Pengambilan Contoh Barang.' },
   { t: 'Bagaimana QR verifikasi bekerja?', k: ['qr', 'qr code', 'kode qr', 'verifikasi', 'keaslian', 'asli', 'palsu', 'scan', 'pindai'],
     a: 'Saat dokumen dicetak (login & online), salinan datanya didaftarkan ke server dengan <b>kode acak</b>. Siapa pun yang memindai QR, <b>tanpa akun</b>, akan melihat <b>"Terdaftar di SMARTS, data cocok"</b> beserta isi dokumen dari server. Artinya dokumen dibuat dengan SMARTS dan isinya belum diubah; <b>bukan</b> pengesahan dan bukan pengganti cap atau stempel. Dokumen resmi bila ditandatangani pejabat yang berwenang. Kode yang tidak terdaftar tampil <b>"Dokumen TIDAK terdaftar"</b>. Kode juga tercetak di samping QR untuk diketik manual.' },
@@ -145,7 +162,10 @@ const KB = [
     a: 'Tidak lagi. Isian Kalkulator, Laporan BA, dan form Data Master tersimpan otomatis sebagai <b>draf</b>. Kembali ke halaman yang sama untuk melanjutkan; di daftar Laporan muncul pilihan <b>Lanjutkan</b> atau <b>Buang</b>. Tombol <b>Batal</b> membuang draf.' },
   { t: 'Bisa dipakai offline? Sinkron antar HP?', k: ['offline', 'tanpa internet', 'sinkron', 'sync', 'cloud', 'hp lain', 'beberapa perangkat'],
     a: 'Ya. Semua data disimpan di HP sehingga aplikasi bisa dipakai <b>tanpa sinyal</b>. Saat online dan login, perubahan dikirim ke cloud dan muncul di perangkat lain dengan akun yang sama. Yang butuh internet: login pertama kali dan pendaftaran QR verifikasi.' },
-  { t: 'Login, lupa/ganti password, email verifikasi', ke: 'Ganti password', k: ['login', 'masuk', 'password', 'kata sandi', 'lupa', 'ganti password', 'ubah password', 'daftar', 'akun', 'email verifikasi', 'kode verifikasi', 'gmail', 'google', 'kemenkeu', 'email dinas', 'umum', 'pegawai', 'jenis akun'],
+  { t: 'Login, lupa/ganti password, email verifikasi', ke: 'Ganti password', k: [
+    'login', 'masuk', 'password', 'kata sandi', 'lupa', 'ganti password', 'ubah password', 'daftar', 'akun', 'email verifikasi', 'kode verifikasi',
+    'gmail', 'google', 'kemenkeu', 'email dinas', 'umum', 'pegawai', 'jenis akun',
+  ],
     a: 'Saat mendaftar pilih <b>Pegawai</b> (wajib email dinas @kemenkeu.go.id, semua fitur terbuka) atau <b>Umum</b> (email apa saja, tanpa NIP, hanya Kalkulator, Panduan, dan Latihan). Akun Umum juga bisa daftar dan masuk <b>dengan Google</b>, tanpa kode. Bila memakai email dan password, setelah daftar masukkan <b>kode 6 angka</b> yang dikirim ke email itu (pengirim smarts.noreply@gmail.com; cek juga folder Spam dan tab Lainnya/Other). Lupa password: di layar Masuk, isi email lalu ketuk <b>Lupa password?</b>, kemudian buat password baru dengan kode dari email. Ganti password: <b>Setelan › Akun &amp; Sinkronisasi › Ganti password</b> (butuh internet). Password minimal 8 karakter dengan <b>huruf besar, huruf kecil, angka, dan simbol</b>.' },
   { t: 'Keluar dari semua perangkat, HP hilang', ke: 'Perangkat & sesi', k: ['logout', 'keluar', 'semua perangkat', 'semua device', 'hp hilang', 'dicuri', 'perangkat', 'sesi', 'device'],
     a: 'Buka <b>Setelan › Akun &amp; Sinkronisasi › Perangkat &amp; sesi</b>, isi password akun, lalu ketuk <b>Keluar dari semua</b>. Matikan pilihan <b>Keluar juga dari perangkat ini</b> bila hanya ingin mengeluarkan perangkat lain. Perangkat yang offline keluar saat tersambung internet. Bila HP hilang, ganti password juga.' },
@@ -258,12 +278,20 @@ const KATA = [
   ['Mode gelap', 'dark,dark mode,light,theme', '深色,浅色,主题'],
 ];
 
-const SARAN_AWAL = ['Cara memakai aplikasi ini, langkah demi langkah', 'Apa itu sounding?', 'Menghitung draft survey (curah padat)', 'Beda metode Interpolasi dan Fraksi', 'Membuat Laporan BA', 'Cara sampling yang representatif', 'Bagaimana QR verifikasi bekerja?']
+const SARAN_AWAL = [
+  'Cara memakai aplikasi ini, langkah demi langkah', 'Apa itu sounding?', 'Menghitung draft survey (curah padat)',
+  'Beda metode Interpolasi dan Fraksi', 'Membuat Laporan BA', 'Cara sampling yang representatif', 'Bagaimana QR verifikasi bekerja?',
+]
   .map((t) => KB.findIndex((e) => e.t === t)).filter((i) => i >= 0);
 
 // kata sehari-hari → bentuk baku, agar "gimana bikin BA" sama dengan "bagaimana buat BA"
-const SINONIM = { bikin: 'buat', membuat: 'buat', bikinin: 'buat', gimana: 'bagaimana', gmn: 'bagaimana', gk: 'tidak', gak: 'tidak', nggak: 'tidak', ga: 'tidak', tdk: 'tidak', kode: 'kode', qrcode: 'qr', instal: 'install', hp: 'hp', sandi: 'password', densitas: 'density', sampel: 'sampling', sample: 'sampling', sampelnya: 'sampling',
-  pake: 'pakai', make: 'pakai', gunain: 'menggunakan', gunakan: 'menggunakan', caranya: 'cara', aplikasinya: 'aplikasi', app: 'aplikasi', apps: 'aplikasi', apk: 'aplikasi', utk: 'untuk', yg: 'yang', dgn: 'dengan', nyimpen: 'menyimpan', simpen: 'simpan', ngitung: 'hitung', menghitung: 'hitung', ngapus: 'hapus', nyetak: 'cetak', print: 'cetak', mencetak: 'cetak', ngeprint: 'cetak', solar: 'bahan bakar', minyaknya: 'minyak' };
+const SINONIM = { bikin: 'buat', membuat: 'buat', bikinin: 'buat', gimana: 'bagaimana', gmn: 'bagaimana', gk: 'tidak', gak: 'tidak', nggak: 'tidak',
+  ga: 'tidak', tdk: 'tidak', kode: 'kode', qrcode: 'qr', instal: 'install', hp: 'hp', sandi: 'password', densitas: 'density', sampel: 'sampling',
+  sample: 'sampling', sampelnya: 'sampling',
+  pake: 'pakai', make: 'pakai', gunain: 'menggunakan', gunakan: 'menggunakan', caranya: 'cara', aplikasinya: 'aplikasi', app: 'aplikasi',
+  apps: 'aplikasi', apk: 'aplikasi', utk: 'untuk', yg: 'yang', dgn: 'dengan', nyimpen: 'menyimpan', simpen: 'simpan', ngitung: 'hitung',
+  menghitung: 'hitung', ngapus: 'hapus', nyetak: 'cetak', print: 'cetak', mencetak: 'cetak', ngeprint: 'cetak', solar: 'bahan bakar',
+  minyaknya: 'minyak' };
 const norm = (s) => ` ${String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ').trim()
   .split(' ').map((w) => SINONIM[w] || w).join(' ')} `;
 const KBN = KB.map((e) => {
@@ -295,7 +323,9 @@ export function cari(tanya) {
 }
 
 /** Tidak ada jawaban pasti: topik yang judul atau isinya memuat kata-kata pertanyaan, untuk ditawarkan. */
-const ABAI = new Set('yang untuk dengan dari pada atau dan ini itu apa apakah bagaimana kenapa mengapa saya anda bisa tidak cara jelaskan tolong mohon ada the how what can this that with for and please does'.split(' '));
+const ABAI = new Set(
+  'yang untuk dengan dari pada atau dan ini itu apa apakah bagaimana kenapa mengapa saya anda bisa tidak cara jelaskan tolong mohon ada the how what can this that with for and please does'.split(' ')
+);
 function dekat(tanya) {
   const kata = norm(tanya).trim().split(' ').filter((w) => w.length > 2 && !ABAI.has(w));
   if (!kata.length) return [];
@@ -316,7 +346,9 @@ export function htmlAsisten() {
     <div class="ast-head">
       <img src="icons/logo.svg" alt="" class="ast-ava">
       <div><b>Asisten SMARTS</b><div class="tiny muted">Tanya soal sounding, draft survey, dan aplikasi ini · bisa offline</div></div>
-      <button type="button" class="icon-btn ast-hapus" id="astHapus" aria-label="Bersihkan percakapan" title="Bersihkan percakapan" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M9 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path d="M6 6.5l.8 12.1A2.5 2.5 0 0 0 9.3 21h5.4a2.5 2.5 0 0 0 2.5-2.4L18 6.5"/></svg></button>
+      <button type="button" class="icon-btn ast-hapus" id="astHapus" aria-label="Bersihkan percakapan" title="Bersihkan percakapan"
+        hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M9 6.5V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5"/><path
+          d="M6 6.5l.8 12.1A2.5 2.5 0 0 0 9.3 21h5.4a2.5 2.5 0 0 0 2.5-2.4L18 6.5"/></svg></button>
     </div>
     <div class="ast-log" id="astLog" aria-live="polite">
       <div class="ast-msg bot">Halo! Ketik pertanyaan Anda, misalnya <i>"cara pakai aplikasi"</i> atau <i>"QR verifikasi"</i>, atau pilih topik di bawah.</div>
@@ -324,7 +356,8 @@ export function htmlAsisten() {
     <div class="ast-saran" id="astSaran">${isiSaran(SARAN_AWAL)}</div>
     <form class="ast-form" id="astForm" autocomplete="off">
       <input class="input" id="astIn" placeholder="Tulis pertanyaan…" enterkeyhint="send" aria-label="Pertanyaan untuk asisten">
-      <button class="btn" type="submit" aria-label="Kirim"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <button class="btn" type="submit" aria-label="Kirim"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     </form>
   </section>`;
 }
@@ -364,14 +397,17 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
     const mengetik = tambah('bot ketik', '<span></span><span></span><span></span>');
     kePertanyaan(tanya);
     const hasil = idx !== null ? [{ e: KBN[idx] }] : cari(teks);
-    setTimeout(() => {
+    setTimeout(async () => {
+      // istilah baru dimuat bila pertanyaannya tidak terjawab
+      const istilah = hasil.length ? [] : await import('./istilah.js').then((m) => m.cariIstilah(teks, 4), () => []);
       if (ini !== putaran) return;
       mengetik.remove();
       if (!hasil.length) {
-        const istilah = cariIstilah(teks, 4);
         const topik = dekat(teks);
         if (istilah.length) {
-          tambah('bot', `<span>Saya belum punya jawaban untuk itu, tetapi istilah ini mungkin yang Anda cari:</span><br><span class="ast-ist" data-tetap>${istilah.map((x) => `<button type="button" class="ist" data-ist="${x.id}">${esc(x.nama)}</button>`).join('')}</span>`);
+          tambah('bot', `<span>Saya belum punya jawaban untuk itu, tetapi istilah ini mungkin yang Anda cari:</span><br><span class="ast-ist"
+            data-tetap>${istilah.map((x) =>
+            `<button type="button" class="ist" data-ist="${x.id}">${esc(x.nama)}</button>`).join('')}</span>`);
         } else {
           tambah('bot', topik.length ? 'Saya belum menemukan jawaban yang pas. Mungkin salah satu topik di bawah ini yang Anda maksud?'
             : 'Maaf, saya belum menemukan jawabannya. Coba kata lain (mis. <i>density</i>, <i>nomor BA</i>, <i>offline</i>), pilih topik di bawah, atau baca bagian Panduan.');
@@ -381,7 +417,9 @@ export function pasangAsisten(root = document, bukaBagian = () => {}) {
         return;
       }
       const e = hasil[0].e;
-      tambah('bot', `<b>${esc(e.t)}</b><br><span>${e.a}</span>${e.s ? `<br><a href="#pd-${e.s}" class="ast-link" data-buka="${e.s}">Baca selengkapnya di Panduan ›</a>` : ''}${e.ke ? `<br><button type="button" class="ke-tombol" data-tuju="${esc(e.ke)}"${e.pegawai ? ' data-pegawai' : ''}>Buka di Setelan ›</button>` : ''}`);
+      tambah('bot', `<b>${esc(e.t)}</b><br><span>${e.a}</span>${e.s
+        ? `<br><a href="#pd-${e.s}" class="ast-link" data-buka="${e.s}">Baca selengkapnya di Panduan ›</a>`
+        : ''}${e.ke ? `<br><button type="button" class="ke-tombol" data-tuju="${esc(e.ke)}"${e.pegawai ? ' data-pegawai' : ''}>Buka di Setelan ›</button>` : ''}`);
       kePertanyaan(tanya);
       const lain = hasil.slice(1, 4).map((x) => KBN.indexOf(x.e));
       saran.innerHTML = isiSaran(lain.length ? lain : SARAN_AWAL.filter((i) => KBN[i] !== e));

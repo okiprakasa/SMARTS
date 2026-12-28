@@ -1,4 +1,5 @@
-// Laporan Berat Muatan dari dua survei (pdfDraft) dan Laporan Berat Kapal dari satu survei (pdfSurvei), masing-masing satu halaman. Senada dengan Laporan Hitung di reports.js. Bahasanya selalu Indonesia seperti PDF lain.
+// Laporan Berat Muatan dari dua survei (pdfDraft) dan Laporan Berat Kapal dari satu survei (pdfSurvei), masing-masing satu halaman. Senada dengan
+// Laporan Hitung di reports.js. Bahasanya selalu Indonesia seperti PDF lain.
 // Dimuat saat mencetak (fitur-draft.js) dan di halaman Cek Kode (lihat.js).
 import { PdfDoc, wrap, textWidth } from './pdf.js';
 import { BACAAN, HIDRO, PENGURANG, angka, hasil, hasilSurvei } from './draft.js';
@@ -39,7 +40,10 @@ function alat(doc, uk, br) {
   return { judul, daftar };
 }
 function teksJarak(kp) {
-  const jarak = [['haluan', kp.jarakH, 'di belakang FP', 'di depan FP'], ['tengah', kp.jarakT, 'di belakang tengah kapal', 'di depan tengah kapal'], ['buritan', kp.jarakB, 'di depan AP', 'di belakang AP']].filter(([, v]) => v);
+  const jarak = [
+    ['haluan', kp.jarakH, 'di belakang FP', 'di depan FP'], ['tengah', kp.jarakT, 'di belakang tengah kapal', 'di depan tengah kapal'],
+    ['buritan', kp.jarakB, 'di depan AP', 'di belakang AP'],
+  ].filter(([, v]) => v);
   if (jarak.length) return jarak.map(([l, v, plus, minus]) => `${l} ${fmtRaw(Math.abs(v))} m ${v > 0 ? plus : minus}`).join(', ');
   return isNum(kp.jarakH) && isNum(kp.jarakB) ? 'Tepat di garis tegak lurus' : 'Tidak diisi';
 }
@@ -229,8 +233,14 @@ function susunSurvei(d, { verifikasi, rapat, contoh }) {
   const wK = (LEBAR - 22) / 2; const xK = KIRI + wK + 22;
   judul('Data Survei', KIRI, y, wK);
   judul('Data Kapal', xK, y, wK);
-  const yA = daftar([['Waktu', k.waktu ? waktuPanjang(k.waktu, d.tz || '', false) : ''], ['Lokasi', d.lokasi], ['Barang', d.barang], ['Perusahaan', d.perusahaan], ['Density air', `${fmtRaw(k.rho)} t/m³`]], KIRI, wK, y + 17, 66);
-  const yB = daftar([['Nama Kapal', d.namaKapal], ['LBP', `${fmtRaw(kp.lbp)} m`], ['Lightship', isNum(kp.lightship) ? `${fmtRaw(kp.lightship)} MT` : ''], ['Density tabel', `${fmtRaw(r.rhoTabel)} t/m³`], ['Jarak angka draft', teksJarak(kp)]], xK, wK, y + 17, 84);
+  const yA = daftar([
+    ['Waktu', k.waktu ? waktuPanjang(k.waktu, d.tz || '', false) : ''], ['Lokasi', d.lokasi], ['Barang', d.barang], ['Perusahaan', d.perusahaan],
+    ['Density air', `${fmtRaw(k.rho)} t/m³`],
+  ], KIRI, wK, y + 17, 66);
+  const yB = daftar([
+    ['Nama Kapal', d.namaKapal], ['LBP', `${fmtRaw(kp.lbp)} m`], ['Lightship', isNum(kp.lightship) ? `${fmtRaw(kp.lightship)} MT` : ''],
+    ['Density tabel', `${fmtRaw(r.rhoTabel)} t/m³`], ['Jarak angka draft', teksJarak(kp)],
+  ], xK, wK, y + 17, 84);
   y = Math.max(yA, yB);
   if (d.catatan) { doc.line(KIRI, y, KANAN, y, 0.4, GARIS); y = daftar([['Catatan', d.catatan]], KIRI, LEBAR, y, 66); }
   y += sela;

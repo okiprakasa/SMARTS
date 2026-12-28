@@ -1,6 +1,10 @@
 // Memasang aplikasi di layar utama: mengenali perangkat dan browsernya, ajakan, langkah per perangkat, dan dialog bawaan browser.
-// Lembar petunjuk dan kemajuannya ada di fitur-periksa.js. Dimuat bersama app.js, jadi kode di luar fungsi tidak boleh memakai isi app.js.
-import { $, bukaPetunjukPasang, fitur, go, I, main, S, toast } from './app.js';
+// Lembar petunjuk dan kemajuannya ada di fitur-periksa.js. Dimuat di awal dan saling mengimpor dengan modul layar, jadi kode di luar fungsi tidak boleh memakai isinya.
+import { I } from './ikon.js';
+import { $, main, S } from './inti.js';
+import { bukaPetunjukPasang, fitur } from './muat.js';
+import { toast } from './lembar.js';
+import { go } from './layar.js';
 
 const UA = navigator.userAgent;
 const isAndroid = /android/i.test(UA);
@@ -10,7 +14,8 @@ document.documentElement.classList.toggle('android', isAndroid);
 // Browser di dalam aplikasi lain (WhatsApp, Instagram, Facebook, dll.) tidak bisa memasang PWA
 export const isInApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|MicroMessenger|TikTok|musical_ly|; wv\)|GSA\//i.test(UA);
 export const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const ikonBagikan = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+const ikonBagikan =
+  '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
 const ikonTambah = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
 const ikonTitik = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>';
 const lk = (ic) => `<span class="lk-ic">${ic}</span>`;
@@ -24,7 +29,10 @@ export const browserLain = (() => {
   const merek = (navigator.userAgentData?.brands || []).map((b) => b.brand).join('|');
   if (/SamsungBrowser|EdgA?\//i.test(UA)) return '';
   if (navigator.brave || /Brave/i.test(merek)) return 'Brave';
-  for (const [pola, nama] of [[/OPR\/|OPT\//i, 'Opera'], [/Firefox|FxiOS/i, 'Firefox'], [/DuckDuckGo/i, 'DuckDuckGo'], [/Vivaldi/i, 'Vivaldi'], [/UCBrowser/i, 'UC Browser'], [/MiuiBrowser/i, 'Mi Browser']]) if (pola.test(UA)) return nama;
+  for (const [pola, nama] of [
+    [/OPR\/|OPT\//i, 'Opera'], [/Firefox|FxiOS/i, 'Firefox'], [/DuckDuckGo/i, 'DuckDuckGo'], [/Vivaldi/i, 'Vivaldi'], [/UCBrowser/i, 'UC Browser'],
+    [/MiuiBrowser/i, 'Mi Browser'],
+  ]) if (pola.test(UA)) return nama;
   if (merek && !/Google Chrome/i.test(merek) && !/HeadlessChrome/i.test(merek)) return 'browser ini';
   return '';
 })();

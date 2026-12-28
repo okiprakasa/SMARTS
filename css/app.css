@@ -780,7 +780,7 @@ img, svg { -webkit-touch-callout: none; }
 .tabbar button.active svg { background: var(--primary-soft); }
 .tabbar button:active svg { transform: scale(.92); }
 
-/* isi baru masuk dari arah perpindahannya (kelas dipasang animasiMasuk di app.js) */
+/* isi baru masuk dari arah perpindahannya (kelas dipasang animasiMasuk di layar.js) */
 .masuk { animation: masuk .24s cubic-bezier(.2, .8, .2, 1); }
 .dari-kanan { animation: dari-kanan .3s cubic-bezier(.2, .8, .2, 1); }
 .dari-kiri { animation: dari-kiri .3s cubic-bezier(.2, .8, .2, 1); }
@@ -1930,7 +1930,7 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 .bagi-app { margin-top: 10px; }
 .bagi-app .btn { flex-direction: column; gap: 4px; min-width: 0; padding: 10px 4px; font-size: 13px; }
 
-/* Keterangan yang menyebut menu lain (app.js ke): bisa diketuk, langsung ke tombolnya */
+/* Keterangan yang menyebut menu lain (muat.js ke): bisa diketuk, langsung ke tombolnya */
 [data-tuju][role="link"] { cursor: pointer; }
 [data-tuju][role="link"] b, [data-tuju][role="link"]:not(:has(b)) { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .ke-tombol { min-height: 40px; padding: 0 2px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--primary); text-align: left; cursor: pointer; }

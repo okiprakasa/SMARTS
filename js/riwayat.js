@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.22.2', tgl: '2026-12-28', poin: [
+    "Unduhan saat pertama membuka aplikasi sedikit lebih kecil, sehingga halaman Masuk tampil lebih cepat di sinyal lemah.",
+    "Susunan kode dirapikan agar perbaikan berikutnya lebih mudah dan aman. Tampilan, cara menghitung, dan data Anda tidak berubah.",
+  ] },
   { v: '5.22.1', tgl: '2026-12-28', poin: [
     "Halaman smarts.run/kirim: pembaca draft dari video sekarang bernama DraftVision. Cara mengirim videonya tetap sama.",
   ] },

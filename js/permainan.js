@@ -4,7 +4,8 @@
 import { esc, fmt } from './util.js';
 import { bahasa } from './bahasa.js';
 import { ISTILAH } from './isi-istilah.js';
-import { ist, isiIstilah } from './istilah.js';
+import { ist } from './istilah.js';
+import { isiIstilah } from './tandai-istilah.js';
 import { svgAngkaDraft, tulisAngka, tulisKaki } from './angka-draft.js';
 import { BUKU, artiKolom, isiSel, namaKolom } from './buku-kapal.js';
 import { jalankanOmbak, soalDraftKaki, soalDraftMeter, soalHidro, soalOmbak, tulisDraft } from './main-draft.js';
@@ -41,23 +42,45 @@ const T = {
   lanjut: ['Lanjut', 'Next', '继续'], lagi: ['Main Lagi', 'Play Again', '再玩一次'], pilih: ['Pilih yang lain', 'Choose another', '选择其他'],
   benar: ['Benar', 'Correct', '正确'], salah: ['Belum tepat', 'Not quite', '不正确'], terbaik: ['Nilai terbaik baru.', 'New best score.', '新的最高分。'],
   tanyaPita: ['Berapa bacaan pitanya?', 'What does the tape read?', '量油尺读数是多少？'],
-  ketPita: ['Bagian berwarna kuning terkena cairan. Angka pada pita dalam milimeter, satu garis kecil 1 mm.', 'The yellow part was in the liquid. The figures on the tape are in millimetres; one small tick is 1 mm.', '黄色部分浸过液体。尺上数字的单位为毫米，一小格为 1 mm。'],
+  ketPita: [
+    'Bagian berwarna kuning terkena cairan. Angka pada pita dalam milimeter, satu garis kecil 1 mm.',
+    'The yellow part was in the liquid. The figures on the tape are in millimetres; one small tick is 1 mm.', '黄色部分浸过液体。尺上数字的单位为毫米，一小格为 1 mm。',
+  ],
   bahasPita: ['Batas basah ada {1} garis kecil di atas angka {0}, jadi {2} mm.', 'The wet mark is {1} mm above {0}, so {2} mm.', '湿痕在数字 {0} 上方 {1} 小格处，即 {2} mm。'],
   tanyaUllage: ['Pita ditahan di {0} mm pada titik acuan. Berapa ullage-nya?', 'The tape is held at {0} mm at the reference point. What is the ullage?', '量油尺在基准点处停在 {0} mm。空高是多少？'],
-  ketUllage: ['Gambar ini ujung bawah pitanya. Ullage = angka di titik acuan − bagian yang basah.', 'This is the lower end of the tape. Ullage = figure at the reference point − wetted length.', '图为尺的下端。空高 = 基准点读数 − 浸湿长度。'],
+  ketUllage: [
+    'Gambar ini ujung bawah pitanya. Ullage = angka di titik acuan − bagian yang basah.',
+    'This is the lower end of the tape. Ullage = figure at the reference point − wetted length.', '图为尺的下端。空高 = 基准点读数 − 浸湿长度。',
+  ],
   bahasUllage: ['Bagian yang basah {0} mm. Ullage = {1} − {0} = {2} mm.', 'The wetted length is {0} mm. Ullage = {1} − {0} = {2} mm.', '浸湿长度 {0} mm。空高 = {1} − {0} = {2} mm。'],
   tanyaAir: ['Pasta di bandul berubah warna. Berapa tinggi air di dasar tangki?', 'The paste on the bob has changed colour. How high is the water at the bottom?', '尺锤上的试水膏变色了。罐底水有多高？'],
   ketAir: ['Bagian merah terkena air. Bagian kuning hanya terkena minyak.', 'The red part touched water. The yellow part touched only oil.', '红色部分接触过水，黄色部分只接触过油。'],
-  bahasAir: ['Batas warnanya di {0} mm. Cari volumenya di tabel, lalu kurangkan dari isi tangki.', 'The colour change is at {0} mm. Look up its volume in the table and subtract it from the tank contents.', '变色处为 {0} mm。在罐容表中查出体积，再从罐内总量中扣除。'],
+  bahasAir: [
+    'Batas warnanya di {0} mm. Cari volumenya di tabel, lalu kurangkan dari isi tangki.',
+    'The colour change is at {0} mm. Look up its volume in the table and subtract it from the tank contents.', '变色处为 {0} mm。在罐容表中查出体积，再从罐内总量中扣除。',
+  ],
   tanyaDraft: ['Berapa bacaan draftnya?', 'What is the draft reading?', '吃水读数是多少？'],
   ketMeter: ['Tinggi satu angka 10 cm, dan nilainya ada di tepi bawah angka.', 'Each figure is 10 cm high and its value is at the lower edge.', '每个数字高 10 cm，数值以下缘为准。'],
   // {0} angka di lambung, {1} jaraknya ke air, {2} nilai tepi yang dipakai, {3} bacaannya
-  bacasebagian: ['Angka {0} tertutup air sebagian dan masih tampak {1}. Tepi atasnya {2}, jadi draftnya {3}.', 'Figure {0} is partly covered, with {1} still showing. Its top edge is {2}, so the draft is {3}.', '数字 {0} 部分被水淹没，仍露出 {1}。其上缘为 {2}，因此吃水为 {3}。'],
-  bacautuh: ['Angka utuh terendah di atas air {0}, tepi bawahnya {2}. Air ada {1} di bawahnya, jadi draftnya {3}.', 'The lowest full figure above the water is {0}, with its lower edge at {2}. The water is {1} below it, so the draft is {3}.', '水面上方最低的完整数字为 {0}，其下缘为 {2}。水面在其下方 {1}，因此吃水为 {3}。'],
+  bacasebagian: [
+    'Angka {0} tertutup air sebagian dan masih tampak {1}. Tepi atasnya {2}, jadi draftnya {3}.',
+    'Figure {0} is partly covered, with {1} still showing. Its top edge is {2}, so the draft is {3}.', '数字 {0} 部分被水淹没，仍露出 {1}。其上缘为 {2}，因此吃水为 {3}。',
+  ],
+  bacautuh: [
+    'Angka utuh terendah di atas air {0}, tepi bawahnya {2}. Air ada {1} di bawahnya, jadi draftnya {3}.',
+    'The lowest full figure above the water is {0}, with its lower edge at {2}. The water is {1} below it, so the draft is {3}.',
+    '水面上方最低的完整数字为 {0}，其下缘为 {2}。水面在其下方 {1}，因此吃水为 {3}。',
+  ],
   bacatepat: ['Air tepat di tepi bawah angka {0}, jadi draftnya {3}.', 'The water is exactly at the lower edge of {0}, so the draft is {3}.', '水面正好在数字 {0} 的下缘，因此吃水为 {3}。'],
   inci: ['{0} inci', '{0} in', '{0} 英寸'],
-  ketKaki: ['Angka dalam kaki. Tinggi satu angka 6 inci, jarak antarangka 1 kaki (12 inci).', 'Figures in feet. Each is 6 inches high, spaced 1 foot (12 inches) apart.', '数字单位为英尺。每个数字高 6 英寸，间隔 1 英尺（12 英寸）。'],
-  ketOmbak: ['Garis kecil menandai titik tertinggi dan terendah tiap ombak. Tunggu beberapa ombak sebelum menjawab.', 'The small lines mark the highest and lowest point of each wave. Wait for a few waves before answering.', '短线标出每个波浪的最高点和最低点。请等几个波浪再作答。'],
+  ketKaki: [
+    'Angka dalam kaki. Tinggi satu angka 6 inci, jarak antarangka 1 kaki (12 inci).',
+    'Figures in feet. Each is 6 inches high, spaced 1 foot (12 inches) apart.', '数字单位为英尺。每个数字高 6 英寸，间隔 1 英尺（12 英寸）。',
+  ],
+  ketOmbak: [
+    'Garis kecil menandai titik tertinggi dan terendah tiap ombak. Tunggu beberapa ombak sebelum menjawab.',
+    'The small lines mark the highest and lowest point of each wave. Wait for a few waves before answering.', '短线标出每个波浪的最高点和最低点。请等几个波浪再作答。',
+  ],
   bahasOmbak: ['Rata-rata tertinggi {0} dan terendah {1}. Tengahnya {2}.', 'Average highest {0} and lowest {1}. The middle is {2}.', '最高平均 {0}，最低平均 {1}，中间值为 {2}。'],
   tanyaHidro: ['Berapa density airnya?', 'What is the water density?', '水的密度是多少？'],
   ketHidro: ['Dibaca di batas permukaan air. Satu garis kecil 0,001.', 'Read at the water surface. One small tick is 0.001.', '在水面处读数。一小格为 0.001。'],
@@ -74,23 +97,30 @@ const t = (k, ...isi) => isi.reduce((s, x, i) => s.replaceAll(`{${i}}`, x), T[k]
 const URUT = [
   [['Sounding di lapangan', 'Sounding in the field', '现场检尺'],
     [['Siapkan alat dan APD', 'Prepare tools and PPE', '准备工具和防护装备'], ['Pastikan cairan sudah diam', 'Make sure the liquid is still', '确认液体已静止'],
-      ['Turunkan pita sampai bandul menyentuh meja ukur', 'Lower the tape until the bob touches the datum plate', '放下量油尺，直到尺锤触到基准板'], ['Baca batas basah pita, ulangi 3 kali', 'Read the wet mark, three times', '读取湿痕，重复 3 次'],
+      ['Turunkan pita sampai bandul menyentuh meja ukur', 'Lower the tape until the bob touches the datum plate', '放下量油尺，直到尺锤触到基准板'],
+      ['Baca batas basah pita, ulangi 3 kali', 'Read the wet mark, three times', '读取湿痕，重复 3 次'],
       ['Ukur suhu di 3 titik', 'Measure temperature at 3 points', '在 3 点测温'], ['Isi angkanya di Kalkulator', 'Enter the figures in the Calculator', '在计算器中填入数字']]],
   [['Pengambilan contoh', 'Sampling', '取样'],
-    [['Periksa dokumen dan instruksi pemeriksaan', 'Check the documents and inspection instruction', '核对单证和查验指令'], ['Siapkan wadah yang bersih dan kering', 'Prepare a clean, dry container', '准备洁净干燥的容器'],
+    [['Periksa dokumen dan instruksi pemeriksaan', 'Check the documents and inspection instruction', '核对单证和查验指令'],
+      ['Siapkan wadah yang bersih dan kering', 'Prepare a clean, dry container', '准备洁净干燥的容器'],
       ['Ambil contoh dari atas ke bawah', 'Take samples from top to bottom', '从上到下取样'], ['Campur semua pengambilan menjadi satu contoh', 'Mix them all into one sample', '全部混合成一个样品'],
       ['Tuang ke wadah, lalu tutup rapat', 'Pour into the container and close it tightly', '倒入容器并盖紧'], ['Pasang label dan segel', 'Attach the label and seal', '贴标签并加封']]],
   [['Mengukur density air', 'Measuring the water density', '测量水的密度'],
-    [['Bilas botol contoh dengan air setempat', 'Rinse the sampler with local water', '用当地的水冲洗取样瓶'], ['Ambil air di sisi laut dari beberapa kedalaman', 'Take water on the offshore side at several depths', '在外档不同深度取水'],
+    [['Bilas botol contoh dengan air setempat', 'Rinse the sampler with local water', '用当地的水冲洗取样瓶'],
+      ['Ambil air di sisi laut dari beberapa kedalaman', 'Take water on the offshore side at several depths', '在外档不同深度取水'],
       ['Tuang ke tabung ukur', 'Pour into the measuring jar', '倒入量筒'], ['Masukkan hidrometer yang bersih dan tunggu diam', 'Lower a clean hydrometer and wait until it is still', '放入洁净的密度计并等其静止'],
       ['Baca di batas permukaan air', 'Read at the water surface', '在水面处读数'], ['Isi rata-ratanya di Density air', 'Enter the average in Water density', '将平均值填入水密度']]],
   [['Dari sounding ke BA', 'From sounding to BA', '从检尺到 BA'],
-    [['Simpan sounding awal', 'Save the opening sounding', '保存期初检尺'], ['Tunggu pemuatan selesai', 'Wait until loading is finished', '等待装货完成'], ['Simpan sounding akhir', 'Save the closing sounding', '保存期末检尺'],
-      ['Buat Laporan BA dan pilih pasangannya', 'Create the BA Report and pick the pair', '创建 BA 报告并选择对应检尺'], ['Cetak, lalu periksa isinya', 'Print it and check the contents', '打印并核对内容'], ['Tanda tangani', 'Sign it', '签字']]],
+    [['Simpan sounding awal', 'Save the opening sounding', '保存期初检尺'], ['Tunggu pemuatan selesai', 'Wait until loading is finished', '等待装货完成'],
+      ['Simpan sounding akhir', 'Save the closing sounding', '保存期末检尺'],
+      ['Buat Laporan BA dan pilih pasangannya', 'Create the BA Report and pick the pair', '创建 BA 报告并选择对应检尺'],
+      ['Cetak, lalu periksa isinya', 'Print it and check the contents', '打印并核对内容'], ['Tanda tangani', 'Sign it', '签字']]],
   [['Draft survey saat kapal muat', 'Draft survey while loading', '装货时的水尺计重'],
-    [['Hentikan pompa ballast dan kegiatan lain', 'Stop the ballast pumps and other work', '停止压载泵和其他作业'], ['Lakukan survei awal: draft, density air, dan isi tangki', 'Do the initial survey: draft, water density and tanks', '初次测量：吃水、水密度和舱柜存量'],
+    [['Hentikan pompa ballast dan kegiatan lain', 'Stop the ballast pumps and other work', '停止压载泵和其他作业'],
+      ['Lakukan survei awal: draft, density air, dan isi tangki', 'Do the initial survey: draft, water density and tanks', '初次测量：吃水、水密度和舱柜存量'],
       ['Hitung konstanta, periksa kewajarannya', 'Calculate the constant and check that it is plausible', '计算常数并检查是否合理'], ['Tunggu pemuatan selesai', 'Wait until loading is finished', '等待装货完成'],
-      ['Lakukan survei akhir dengan cara yang sama', 'Do the final survey in the same way', '以相同方法进行终次测量'], ['Kurangkan displacement bersih awal dari yang akhir', 'Subtract the initial net displacement from the final one', '用终次净排水量减去初次净排水量']]],
+      ['Lakukan survei akhir dengan cara yang sama', 'Do the final survey in the same way', '以相同方法进行终次测量'],
+      ['Kurangkan displacement bersih awal dari yang akhir', 'Subtract the initial net displacement from the final one', '用终次净排水量减去初次净排水量']]],
 ];
 
 /** Potongan pita 60 mm di sekitar batas basah; angka naik ke atas karena nolnya di ujung bandul. */
@@ -139,13 +169,15 @@ const IK_MENU = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d=
 export function mainkan(el, k, kembali) {
   const [, nama] = PERMAINAN.find(([x]) => x === k);
   const kerangka = (isi, ket) => {
-    el.innerHTML = `<div class="card lat m-main" data-tetap><div class="lat-atas"><button type="button" class="lat-nav" data-menu>${IK_MENU}<span>${t('menu')}</span></button><span class="lat-no">${nama[b()]}</span><span class="mn-ket">${ket}</span></div>${isi}</div>`;
+    el.innerHTML = `<div class="card lat m-main" data-tetap><div class="lat-atas"><button type="button" class="lat-nav"
+      data-menu>${IK_MENU}<span>${t('menu')}</span></button><span class="lat-no">${nama[b()]}</span><span class="mn-ket">${ket}</span></div>${isi}</div>`;
     el.querySelector('[data-menu]').onclick = kembali;
   };
   const selesai = (nilai, ket) => {
     const lama = skorMain(k);
     if (nilai > lama) try { localStorage.setItem(kunciMain(k), nilai); } catch { /* penuh */ }
-    el.innerHTML = `<div class="card lat-awal" data-tetap><div class="lat-cincin" style="--n:${nilai}"><b>${nilai}</b></div><p>${esc(ket)}</p>${nilai > lama && lama ? `<p class="small muted">${t('terbaik')}</p>` : ''}
+    el.innerHTML = `<div class="card lat-awal" data-tetap><div class="lat-cincin"
+      style="--n:${nilai}"><b>${nilai}</b></div><p>${esc(ket)}</p>${nilai > lama && lama ? `<p class="small muted">${t('terbaik')}</p>` : ''}
       <div class="lat-tombol"><button class="btn ghost" data-menu>${t('pilih')}</button><button class="btn" data-lagi>${t('lagi')}</button></div></div>`;
     el.querySelector('[data-menu]').onclick = kembali;
     el.querySelector('[data-lagi]').onclick = () => mainkan(el, k, kembali);
@@ -165,7 +197,9 @@ export function mainkan(el, k, kembali) {
     const ronde = (i) => {
       if (i >= n) { selesai(Math.round((benar / n) * 100), `${t('benar')}: ${benar} / ${n}`); return; }
       const s = soal(i);
-      kerangka(`<div class="mn-soal">${s.gambar}<p class="lat-tanya">${s.tanya || tanya}</p><div class="lat-pil mn-pil">${s.pil.map(([x], j) => `<button type="button" data-p="${j}">${esc(x)}</button>`).join('')}</div></div>`, `${i + 1} / ${n}`);
+      kerangka(`<div class="mn-soal">${s.gambar}<p class="lat-tanya">${s.tanya || tanya}</p><div class="lat-pil mn-pil">${s.pil
+        .map(([x], j) => `<button type="button" data-p="${j}">${esc(x)}</button>`)
+        .join('')}</div></div>`, `${i + 1} / ${n}`);
       s.siap?.();
       el.querySelector('.mn-pil').onclick = (e) => {
         const x = e.target.closest('[data-p]');
@@ -187,21 +221,34 @@ export function mainkan(el, k, kembali) {
     pilihan(5, t('tanyaPita'), (i) => {
       const jenis = urutan[i]; const s = { tinggi: soalPita, ullage: soalUllage, air: soalAir }[jenis]();
       const pil = s.pil.map((v) => [mm(v), v === s.mm]);
-      if (jenis === 'ullage') return { tanya: t('tanyaUllage', fmt(s.acuan, 0)), gambar: `${svgPita(s.basah, s.bawah)}${catatan('ketUllage')}`, pil, bahas: t('bahasUllage', fmt(s.basah, 0), fmt(s.acuan, 0), fmt(s.mm, 0)) };
+      if (jenis === 'ullage') return {
+        tanya: t('tanyaUllage', fmt(s.acuan, 0)), gambar: `${svgPita(s.basah, s.bawah)}${catatan('ketUllage')}`, pil,
+        bahas: t('bahasUllage', fmt(s.basah, 0), fmt(s.acuan, 0), fmt(s.mm, 0)),
+      };
       if (jenis === 'air') return { tanya: t('tanyaAir'), gambar: `${svgPita(s.mm, 0, '#d8675b', '#f0c469')}${catatan('ketAir')}`, pil, bahas: t('bahasAir', s.mm) };
       return { gambar: `${svgPita(s.mm, s.bawah)}${catatan('ketPita')}`, pil, bahas: t('bahasPita', fmt(s.mm - (s.mm % 10), 0), s.mm % 10, fmt(s.mm, 0)) };
     });
   } else if (k === 'draft') {
     const kaki = 2 + acak(3); // satu dari lima soal memakai angka kaki
     pilihan(5, t('tanyaDraft'), (i) => {
-      if (i === kaki) { const s = soalDraftKaki(); return { gambar: s.gambar + catatan('ketKaki'), pil: s.pil, bahas: t(`baca${s.baca.cara}`, s.baca.angka / 12, t('inci', s.baca.turun), tulisKaki(s.baca.nilai), tulisKaki(s.inci)) }; }
+      if (i === kaki) { const s = soalDraftKaki(); return {
+        gambar: s.gambar + catatan('ketKaki'), pil: s.pil,
+        bahas: t(`baca${s.baca.cara}`, s.baca.angka / 12, t('inci', s.baca.turun), tulisKaki(s.baca.nilai), tulisKaki(s.inci)),
+      }; }
       const s = soalDraftMeter();
-      return { gambar: s.gambar + catatan('ketMeter'), pil: s.pil, bahas: t(`baca${s.baca.cara}`, tulisAngka(s.baca.angka), `${s.baca.turun} cm`, tulisDraft(s.baca.nilai), tulisDraft(s.cm)), rinci: `<figure class="il pkt-draft">${svgAngkaDraft(s.cm, true)}</figure>` };
+      return {
+        gambar: s.gambar + catatan('ketMeter'), pil: s.pil,
+        bahas: t(`baca${s.baca.cara}`, tulisAngka(s.baca.angka), `${s.baca.turun} cm`, tulisDraft(s.baca.nilai), tulisDraft(s.cm)),
+        rinci: `<figure class="il pkt-draft">${svgAngkaDraft(s.cm, true)}</figure>`,
+      };
     });
   } else if (k === 'ombak') {
     pilihan(4, t('tanyaDraft'), () => {
       const s = soalOmbak();
-      return { gambar: s.gambar + catatan('ketOmbak'), pil: s.pil, bahas: t('bahasOmbak', tulisDraft(s.tinggi), tulisDraft(s.rendah), tulisDraft(s.cm)), siap: () => jalankanOmbak(el.querySelector('.mn-draft'), s) };
+      return {
+        gambar: s.gambar + catatan('ketOmbak'), pil: s.pil, bahas: t('bahasOmbak', tulisDraft(s.tinggi), tulisDraft(s.rendah), tulisDraft(s.cm)),
+        siap: () => jalankanOmbak(el.querySelector('.mn-draft'), s),
+      };
     });
   } else if (k === 'hidro') {
     pilihan(5, t('tanyaHidro'), () => {
@@ -219,14 +266,23 @@ export function mainkan(el, k, kembali) {
       const draft = (n) => `${isiSel(x, n, 0)}${x.kol[0][1] === 'm' ? ' m' : ''}`;
       kerangka(`<p class="lat-tanya">${t('tanyaBuku', namaKolom(isi), draft(r))}</p><p class="small muted mn-cara">${x.nama[b()]}</p>
         <div class="tabel-geser"><table class="il-tabel mn-buku"><thead><tr>${x.kol.map(([j, s]) => `<th scope="col">${esc(j)}<small>${s}</small></th>`).join('')}</tr></thead>
-        <tbody>${x.baris.map((_, n) => `<tr>${x.kol.map((__, m) => (m ? `<td><button type="button" data-s="${n},${m}">${esc(isiSel(x, n, m))}</button></td>` : `<th scope="row">${esc(isiSel(x, n, 0))}</th>`)).join('')}</tr>`).join('')}</tbody></table></div><p class="small muted mn-geser" hidden>${t('geserBuku')}</p><p class="mn-kabar" role="status"></p>`, `${i + 1} / ${urutan.length}`);
+        <tbody>${x.baris
+          .map((_, n) => `<tr>${x.kol
+            .map((__, m) => (m ? `<td><button type="button" data-s="${n},${m}">${esc(isiSel(x, n, m))}</button></td>` : `<th scope="row">${esc(isiSel(x, n, 0))}</th>`))
+            .join('')}</tr>`)
+          .join('')}</tbody></table></div><p class="small muted mn-geser" hidden>${t('geserBuku')}</p><p class="mn-kabar"
+            role="status"></p>`, `${i + 1} / ${urutan.length}`);
       const geser = el.querySelector('.tabel-geser'); el.querySelector('.mn-geser').hidden = geser.scrollWidth <= geser.clientWidth + 1;
       el.querySelector('.mn-buku').onclick = (e) => {
         const z = e.target.closest('[data-s]');
         if (!z || z.disabled) return;
         const [n, m] = z.dataset.s.split(',').map(Number);
         if (n !== r || m !== c) { salah++; goyang(z); kabar(m === c ? t('salahBaris', draft(r)) : t('salahKolom', namaKolom(x.kol[m][2])));
-          if (m !== c) el.querySelector('.mn-kabar').insertAdjacentHTML('beforeend', `<span class="mn-arti"><b>${esc(namaKolom(isi))}</b>: ${artiKolom(isi)}${x.kol[c][0] === namaKolom(isi) ? '' : ` ${esc(t('judulLain', namaKolom(isi), x.kol[c][0]))}`}</span>`); // apa yang dicari, dan judulnya di tabel ini
+          // apa yang dicari, dan judulnya di tabel ini
+          if (m !== c) el.querySelector('.mn-kabar')
+            .insertAdjacentHTML('beforeend', `<span class="mn-arti"><b>${esc(namaKolom(isi))}</b>: ${artiKolom(isi)}${x.kol[c][0] === namaKolom(isi)
+              ? ''
+              : ` ${esc(t('judulLain', namaKolom(isi), x.kol[c][0]))}`}</span>`);
           return; }
         kabar('');
         el.querySelectorAll('[data-s]').forEach((q) => { q.disabled = true; });
@@ -249,7 +305,10 @@ export function mainkan(el, k, kembali) {
       if (i >= set.length) { selesai(Math.max(0, 100 - salah * 5), t('keliru', salah)); return; }
       const { wadah, tanya, titik, latar, selesai: akhir } = set[i];
       const benar = titik.filter((x) => x[2]).length; let tahap = 1; let kena = 0;
-      kerangka(`<p class="lat-tanya">${tanya[b()]}</p><div class="mn-tangki mn-w-${wadah}"><div class="mn-cair">${latar ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${latar}</svg>` : ''}${titik.map(([x, y, , , tulis], n) => `<button type="button" data-n="${n}" style="left:${x}%;top:${y}%" aria-label="${tulis ?? n + 1}">${tulis ?? ''}</button>`).join('')}</div></div>
+      kerangka(`<p class="lat-tanya">${tanya[b()]}</p><div class="mn-tangki mn-w-${wadah}"><div class="mn-cair">${latar
+        ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${latar}</svg>`
+        : ''}${titik.map(([x, y, , , tulis], n) =>
+          `<button type="button" data-n="${n}" style="left:${x}%;top:${y}%" aria-label="${tulis ?? n + 1}">${tulis ?? ''}</button>`).join('')}</div></div>
         <p class="mn-kabar" role="status"></p>`, `${i + 1} / ${set.length}`);
       el.querySelector('.mn-cair').onclick = (e) => {
         const x = e.target.closest('[data-n]');
@@ -273,7 +332,8 @@ export function mainkan(el, k, kembali) {
       let ke = 0;
       let urut = kocok(langkah.map((_, n) => n));
       if (urut.every((n, j) => n === j)) urut = urut.reverse();
-      kerangka(`<p class="lat-tanya">${judul[b()]}</p><p class="small muted mn-cara">${t('tanyaUrut')}</p><div class="lat-pil mn-urut">${urut.map((n) => `<button type="button" data-n="${n}"><span></span>${esc(langkah[n][b()])}</button>`).join('')}</div>
+      kerangka(`<p class="lat-tanya">${judul[b()]}</p><p class="small muted mn-cara">${t('tanyaUrut')}</p><div class="lat-pil mn-urut">${urut.map((n) =>
+        `<button type="button" data-n="${n}"><span></span>${esc(langkah[n][b()])}</button>`).join('')}</div>
         <p class="mn-kabar" role="status"></p>`, `${i + 1} / ${set.length}`);
       el.querySelector('.mn-urut').onclick = (e) => {
         const x = e.target.closest('[data-n]');

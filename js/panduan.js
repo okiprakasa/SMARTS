@@ -1,8 +1,9 @@
 // Halaman Panduan: sounding, draft survey, dan cara memakai aplikasi.
 import { fmt } from './util.js';
 import { titikSampling } from './sampling.js';
-import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, htmlTabelTangkiKapal, pasangPutar, pasangSimAir, svgKapal3d } from './ilustrasi-draft.js';
-import { htmlTabelKalibrasi, svgTangki } from './viz.js';
+import { htmlBacaSarat, htmlJarakSarat, htmlTabelHidro, htmlTabelTangkiKapal, svgKapal3d } from './ilustrasi-draft.js';
+import { htmlTabelKalibrasi, pasangPutar, svgTangki } from './viz.js';
+import { pasangSimAir } from './simulasi-draft.js';
 import { htmlKapalMuat, pasangKapalMuat } from './kapal-muat.js';
 import { aturPil } from './gerak.js';
 import { htmlAsisten } from './asisten.js';
@@ -20,10 +21,26 @@ const sec = (id, judul, isi) =>
 const gb = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
 /** Topik Panduan: [judul, isinya, ikon, warna, bagian]. Dua tingkat agar yang tampil pertama hanya empat pilihan. */
 const GRUP = [
-  ['Memakai SMARTS', 'Alur kerja, cara pakai, fitur yang menghemat waktu, akun, pertanyaan umum', gb('<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M10.5 18h3M9.800 10.500l1.700 1.700 3-3.200"/>'), 'k-sounding', ['alur', 'pakai', 'hemat', 'perbaikan', 'akun', 'faq']],
-  ['Sounding di lapangan', 'Dasar sounding, langkah kerja, contoh barang, kesalahan umum', gb('<ellipse cx="12" cy="6" rx="7" ry="2.500"/><path d="M5 6v12c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500V6M12 3v11M10.500 14h3L12 16.500z"/>'), 'k-barang', ['apa', 'lapangan', 'sampling', 'keliru']],
-  ['Draft survey di kapal', 'Langkah kerja, membaca draft, density air, tabel, rumus, konstanta', gb('<path d="M4 14.500h16l-2 4.500H6zM7 14.500V9h7l3 5.500M9 9V5.500h3V9"/>'), 'k-sampling', ['dsapa', 'dslangkah', 'dssarat', 'dsjarak', 'dsdensity', 'dstabel', 'dsmacam', 'dstangki', 'dsrumus', 'dskonstanta', 'dskeliru']],
-  ['Rumus dan peraturan', 'Metode tabel, contoh perhitungan, peraturan rujukan', gb('<path d="M4.500 6.500h6M7.500 3.500v6M13.500 6.500h6M5.300 14.300l4.400 4.400M9.700 14.300l-4.400 4.400M13.500 16.500h6"/><path d="M16.500 13.500h.01M16.500 19.500h.01"/>'), 'k-alat', ['metode', 'contoh', 'hukum']],
+  [
+    'Memakai SMARTS', 'Alur kerja, cara pakai, fitur yang menghemat waktu, akun, pertanyaan umum',
+    gb('<rect x="6.5" y="3" width="11" height="18" rx="2.5"/><path d="M10.5 18h3M9.800 10.500l1.700 1.700 3-3.200"/>'), 'k-sounding',
+    ['alur', 'pakai', 'hemat', 'perbaikan', 'akun', 'faq'],
+  ],
+  [
+    'Sounding di lapangan', 'Dasar sounding, langkah kerja, contoh barang, kesalahan umum',
+    gb('<ellipse cx="12" cy="6" rx="7" ry="2.500"/><path d="M5 6v12c0 1.400 3.100 2.500 7 2.500s7-1.100 7-2.500V6M12 3v11M10.500 14h3L12 16.500z"/>'),
+    'k-barang', ['apa', 'lapangan', 'sampling', 'keliru'],
+  ],
+  [
+    'Draft survey di kapal', 'Langkah kerja, membaca draft, density air, tabel, rumus, konstanta',
+    gb('<path d="M4 14.500h16l-2 4.500H6zM7 14.500V9h7l3 5.500M9 9V5.500h3V9"/>'), 'k-sampling',
+    ['dsapa', 'dslangkah', 'dssarat', 'dsjarak', 'dsdensity', 'dstabel', 'dsmacam', 'dstangki', 'dsrumus', 'dskonstanta', 'dskeliru'],
+  ],
+  [
+    'Rumus dan peraturan', 'Metode tabel, contoh perhitungan, peraturan rujukan',
+    gb('<path d="M4.500 6.500h6M7.500 3.500v6M13.500 6.500h6M5.300 14.300l4.400 4.400M9.700 14.300l-4.400 4.400M13.500 16.500h6"/><path d="M16.500 13.500h.01M16.500 19.500h.01"/>'),
+    'k-alat', ['metode', 'contoh', 'hukum'],
+  ],
 ];
 
 /** Buka satu bagian beserta topik yang memuatnya. */
@@ -55,7 +72,8 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <p class="small muted">Akun Umum hanya memakai kalkulatornya, tanpa menyimpan dan membuat laporan.</p>`),
   dssarat: sec('dssarat', 'Membaca draft kapal', `<p><b>Draft</b> adalah dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air. Angkanya dicat di lambung, di enam tempat: depan (haluan), tengah, dan belakang (buritan), masing-masing sisi kiri dan kanan.</p>${htmlBacaSarat()}
     <p>Cara mengenali depan dan belakang: haluan runcing, sedangkan buritan biasanya tempat anjungan, cerobong, dan baling-baling. Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p>
-    <div class="k3"><div id="pdKapal">${svgKapal3d(CONTOH_SARAT, { lbp: 180 })}</div><p class="k3-ket"><small>Contoh: kapal miring ke kanan dan buritannya lebih dalam. Geser untuk memutar.</small></p></div>
+    <div class="k3"><div id="pdKapal">${svgKapal3d(CONTOH_SARAT, { lbp: 180 })}</div><p
+      class="k3-ket"><small>Contoh: kapal miring ke kanan dan buritannya lebih dalam. Geser untuk memutar.</small></p></div>
     <ul><li>Baca sedekat mungkin dengan permukaan air, dari perahu bila perlu.</li><li>Bila berombak, catat air tertinggi dan terendah di beberapa ombak, lalu ambil tengahnya. Coba di simulasi di atas. Di kalkulator, ketuk tombol bergambar ombak di kolom draftnya.</li><li>Kapal hanya bisa miring ke satu sisi. Bila haluan dan buritan lebih dalam di kanan tetapi tengahnya lebih dalam di kiri, ada bacaan yang salah.</li></ul>`),
   dsjarak: sec('dsjarak', 'Jarak angka draft ke FP dan AP', `<p>Rumus memakai draft di titik ukur depan (FP), tengah kapal, dan titik ukur belakang (AP). Angka draft sering dicat sedikit bergeser dari titik itu, jadi bacaannya dikoreksi dengan jaraknya.</p>${htmlJarakSarat()}`),
   dsdensity: sec('dsdensity', 'Mengukur density air', `<p>Density air menentukan berat akhir. Air tawar di sungai lebih ringan dari air laut, jadi kapal yang sama terbenam lebih dalam.</p>${htmlLangkah('hidro')}
@@ -132,7 +150,8 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     lalu dibaca batas basahnya.</p>
     <p>Tinggi cairan diubah menjadi volume memakai <b>tabel kalibrasi tangki</b> (tabel tera). Volume itu dikoreksi karena dinding
     tangki memuai saat panas, lalu dikalikan <b>density</b> untuk mendapat berat (MT/KGM).</p>
-    <div class="seg" id="segPdUkur" role="group" aria-label="Yang diukur"><button type="button" class="active" aria-pressed="true" data-pd="tinggi">Tinggi cairan</button><button type="button" aria-pressed="false" data-pd="ullage">Ullage</button></div>
+    <div class="seg" id="segPdUkur" role="group" aria-label="Yang diukur"><button type="button" class="active" aria-pressed="true"
+      data-pd="tinggi">Tinggi cairan</button><button type="button" aria-pressed="false" data-pd="ullage">Ullage</button></div>
     <div class="k3 k3-tangki" style="margin-bottom:12px"><div id="pdTangki">${svgTangki(CONTOH_TANGKI)}</div><p class="k3-ket"><small>Contoh tangki. Geser untuk memutar.</small></p></div>
     <div class="pd-terms">
       <div><b>Simplo, duplo, triplo</b><span>Tiga kali pembacaan tinggi cairan; yang dipakai rata-ratanya.</span></div>
@@ -332,11 +351,16 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <p><b>Pakai Sounding atau Draft Survey?</b><br>Cairan di dalam tangki memakai <b>Sounding</b>. Curah padat di palka kapal, seperti batu bara atau pupuk, memakai <b>Draft Survey</b>.</p>
       <p><b>Apakah perlu internet?</b><br>Tidak. Setelah dipasang, semua fitur berjalan offline. Data tersimpan di HP Anda.</p>
       <p><b>Bagaimana memasang aplikasi?</b><br>Android (Chrome): buka Setelan › <b>Aplikasi</b>, lalu ketuk <b>Pasang</b>, atau pakai menu ⋮ › <i>Instal aplikasi</i>.
-        iPhone (Safari): tombol <b>Bagikan</b> › <i>Tambah ke Layar Utama</i>. Jika dibuka dari WhatsApp/Instagram, buka dulu di Chrome/Safari.</p><button type="button" class="ke-tombol" data-tuju="Pasang Aplikasi">Buka di Setelan ›</button>
-      <p><b>Ganti HP atau takut data hilang?</b><br>Setelan › <b>Cadangkan</b> untuk menyimpan file cadangan, lalu <b>Pulihkan</b> di HP baru.</p><button type="button" class="ke-tombol" data-tuju="Cadangan Data" data-pegawai>Buka di Setelan ›</button>
-      <p><b>Kapan PIN diminta?</b><br>Saat membuat, mengubah, dan menghapus laporan BA; mencetak tidak perlu PIN. Laporan berat muatan tidak memakai PIN. Ganti PIN atau buat ulang bila lupa di Setelan › <b>PIN</b>.</p><button type="button" class="ke-tombol" data-tuju="PIN" data-pegawai>Buka di Setelan ›</button>
-      <p><b>HP hilang atau pernah masuk di HP orang lain?</b><br>Setelan › <b>Perangkat &amp; sesi</b> › <b>Keluar dari semua</b>, lalu ganti password. Aktifkan juga <b>Kunci aplikasi</b> di Setelan agar aplikasi meminta PIN setelah ditinggalkan.</p><button type="button" class="ke-tombol" data-tuju="Perangkat & sesi">Buka di Setelan ›</button>
-      <p><b>Hasil berbeda dengan aplikasi lama?</b><br>Versi lama membulatkan suhu ke 1 °C dan membulatkan berulang kali. Suhu 1 °C masih bisa dipilih di Setelan › Pembulatan, tetapi bertanda Non-API.</p><button type="button" class="ke-tombol" data-tuju="Pembulatan">Buka di Setelan ›</button>
+        iPhone (Safari): tombol <b>Bagikan</b> › <i>Tambah ke Layar Utama</i>. Jika dibuka dari WhatsApp/Instagram, buka dulu di Chrome/Safari.</p><button type="button"
+          class="ke-tombol" data-tuju="Pasang Aplikasi">Buka di Setelan ›</button>
+      <p><b>Ganti HP atau takut data hilang?</b><br>Setelan › <b>Cadangkan</b> untuk menyimpan file cadangan, lalu <b>Pulihkan</b> di HP baru.</p><button type="button"
+        class="ke-tombol" data-tuju="Cadangan Data" data-pegawai>Buka di Setelan ›</button>
+      <p><b>Kapan PIN diminta?</b><br>Saat membuat, mengubah, dan menghapus laporan BA; mencetak tidak perlu PIN. Laporan berat muatan tidak memakai PIN. Ganti PIN atau buat ulang bila lupa di Setelan › <b>PIN</b>.</p><button type="button"
+        class="ke-tombol" data-tuju="PIN" data-pegawai>Buka di Setelan ›</button>
+      <p><b>HP hilang atau pernah masuk di HP orang lain?</b><br>Setelan › <b>Perangkat &amp; sesi</b> › <b>Keluar dari semua</b>, lalu ganti password. Aktifkan juga <b>Kunci aplikasi</b> di Setelan agar aplikasi meminta PIN setelah ditinggalkan.</p><button type="button"
+        class="ke-tombol" data-tuju="Perangkat & sesi">Buka di Setelan ›</button>
+      <p><b>Hasil berbeda dengan aplikasi lama?</b><br>Versi lama membulatkan suhu ke 1 °C dan membulatkan berulang kali. Suhu 1 °C masih bisa dipilih di Setelan › Pembulatan, tetapi bertanda Non-API.</p><button type="button"
+        class="ke-tombol" data-tuju="Pembulatan">Buka di Setelan ›</button>
       <p><b>Hasil BA negatif?</b><br>Sounding akhir lebih besar dari awal. Periksa apakah awal dan akhirnya tertukar.</p>
       <p><b>Dua survei draft tidak bisa dibuat laporan?</b><br>Nama kapal, data kapal, dan zona waktunya harus sama di kedua survei. Samakan lewat ikon pensil di kartu surveinya.</p>
       <p><b>Hasil draft survey bisa dipakai di Laporan BA?</b><br>Tidak. Laporan BA hanya memakai sounding tangki darat. Draft survey punya laporan sendiri, tanpa nomor BA.</p>
@@ -379,10 +403,14 @@ const EMAS = ['#ffd98a', '#e0a02c', '#b87b14'];
 /** Lembar dokumen miring di atas alasnya. */
 const lembar = (x, y, warna) => balok(x, y, 26, 20, 3, warna);
 /** Kapal dari samping. turun = seberapa dalam lambungnya terbenam, isi = ada muatan di palkanya. */
-const kapal = (turun, isi = false) => `<g class="pa-apung"><g transform="translate(0 ${turun})">${isi ? '<path d="M34 37q8-13 16 0zM50 37q8-13 16 0z" fill="#4a4f57"/><path d="M34 37q8-13 11-6-5 1-7 6zM50 37q8-13 11-6-5 1-7 6z" fill="#7b828c"/>' : ''}
-    <path d="M12 38V20h14v18z" fill="#f4f8fc" stroke="#9fb3c9"/><path d="M26 38V20l5 3v15z" fill="#aebfd4"/><path d="M15 24h8M15 29h8" stroke="#2f6fb5" stroke-width="2.500"/><path d="M15 20v-7h6v7z" fill="#e0a02c"/>
+const kapal = (turun, isi = false) => `<g class="pa-apung"><g transform="translate(0 ${turun})">${isi
+  ? '<path d="M34 37q8-13 16 0zM50 37q8-13 16 0z" fill="#4a4f57"/><path d="M34 37q8-13 11-6-5 1-7 6zM50 37q8-13 11-6-5 1-7 6z" fill="#7b828c"/>'
+  : ''}
+    <path d="M12 38V20h14v18z" fill="#f4f8fc" stroke="#9fb3c9"/><path d="M26 38V20l5 3v15z" fill="#aebfd4"/><path d="M15 24h8M15 29h8"
+      stroke="#2f6fb5" stroke-width="2.500"/><path d="M15 20v-7h6v7z" fill="#e0a02c"/>
     <path d="M6 36H92L82 68q-1 3-5 3H18q-5 0-6-4z" fill="url(#paLambung)"/><path d="M6 36H92l-1.300 4H7z" fill="#7fb2ea"/></g></g>
-    <path d="M2 62q11-5 23 0t23 0 23 0 23 0V80q-46 12-92 0z" fill="#5fa3e0" opacity=".72"/><path d="M2 62q11-5 23 0t23 0 23 0 23 0" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.500"/>`;
+    <path d="M2 62q11-5 23 0t23 0 23 0 23 0V80q-46 12-92 0z" fill="#5fa3e0" opacity=".72"/><path d="M2 62q11-5 23 0t23 0 23 0 23 0" fill="none"
+      stroke="#fff" stroke-opacity=".8" stroke-width="1.500"/>`;
 const bayang = '<ellipse cx="48" cy="82" rx="34" ry="8" fill="currentColor" opacity=".08"/>';
 const GAMBAR = {
   ukur: `<defs><linearGradient id="paTangki"><stop offset="0" stop-color="#8fa6c0"/><stop offset=".35" stop-color="#e8eff7"/><stop offset="1" stop-color="#7389a3"/></linearGradient>
@@ -396,10 +424,13 @@ const GAMBAR = {
   simpan: `${balok(48, 82, 28, 28, 9, BIRU)}${balok(48, 68, 28, 28, 9, HIJAU)}${balok(48, 54, 28, 28, 9, EMAS)}
     <path d="M38 31l7 4 13-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
   lagi: `${silinder(48, 26, 76, 28, 8, 'paTangki')}${silinder(48, 66, 75, 25, 7, 'paCair')}<ellipse cx="48" cy="66" rx="25" ry="7" fill="#ffe1a0"/>
-    <ellipse cx="48" cy="26" rx="28" ry="8" fill="#f4f8fc" stroke="#9fb3c9"/><path d="M48 36v18M41 48l7 8 7-8" fill="none" stroke="#1d4f8a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
+    <ellipse cx="48" cy="26" rx="28" ry="8" fill="#f4f8fc" stroke="#9fb3c9"/><path d="M48 36v18M41 48l7 8 7-8" fill="none" stroke="#1d4f8a"
+      stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
   ba: `${lembar(52, 84, BIRU)}${lembar(48, 74, PUTIH)}${lembar(44, 64, PUTIH)}
-    <g stroke="#2f6fb5" stroke-width="2" stroke-linecap="round"><path d="M27 48l14 7M31 45.500l14 7M36 43l14 7"/></g>${balok(68, 40, 7, 7, 14, EMAS)}<ellipse cx="68" cy="20" rx="7" ry="6" fill="#b87b14"/>`,
-  draft: `<defs><linearGradient id="paLambung" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3f7fc4"/><stop offset=".55" stop-color="#1d4f8a"/><stop offset=".56" stop-color="#d8432f"/><stop offset="1" stop-color="#8f2a1c"/></linearGradient></defs>
+    <g stroke="#2f6fb5" stroke-width="2" stroke-linecap="round"><path d="M27 48l14 7M31 45.500l14 7M36 43l14 7"/></g>${balok(68, 40, 7, 7, 14, EMAS)}<ellipse cx="68"
+      cy="20" rx="7" ry="6" fill="#b87b14"/>`,
+  draft: `<defs><linearGradient id="paLambung" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3f7fc4"/><stop offset=".55"
+    stop-color="#1d4f8a"/><stop offset=".56" stop-color="#d8432f"/><stop offset="1" stop-color="#8f2a1c"/></linearGradient></defs>
     ${kapal(0)}<circle cx="70" cy="50" r="13" fill="#fff" fill-opacity=".9" stroke="#e0a02c" stroke-width="3.500"/><path d="M79 60l8 9" stroke="#b87b14" stroke-width="5" stroke-linecap="round"/>
     <g stroke="#1d4f8a" stroke-width="2.200" stroke-linecap="round"><path d="M65 44h10M65 50h6M65 56h10"/></g>`,
   draftLagi: `${kapal(11, true)}<path d="M50 4v14M43 12l7 8 7-8" fill="none" stroke="#e0a02c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
@@ -445,12 +476,18 @@ const htmlAlur = () => `<p>SMARTS punya <b>dua alur kerja</b>. Pilih menurut bar
 
 /** Gambar tangki dengan 5 titik sampling (barang homogen): silinder tembus pandang agar kedalaman titiknya terlihat. */
 function svgSampling() {
-  const titik = (y, n, warna, teks) => `<ellipse cx="68" cy="${y}" rx="48" ry="9" fill="${warna}" opacity=".13"/><ellipse cx="68" cy="${y}" rx="48" ry="9" fill="none" stroke="${warna}" stroke-width="1" stroke-dasharray="3 3" opacity=".8"/>
-    ${Array.from({ length: n }, (_, i) => { const x = 68 + (i - (n - 1) / 2) * 24; return `<circle cx="${x}" cy="${y}" r="6" fill="${warna}"/><circle cx="${x - 1.8}" cy="${y - 2}" r="1.8" fill="#fff" opacity=".75"/>`; }).join('')}
+  const titik = (y, n, warna, teks) => `<ellipse cx="68" cy="${y}" rx="48" ry="9" fill="${warna}" opacity=".13"/><ellipse cx="68" cy="${y}" rx="48"
+    ry="9" fill="none" stroke="${warna}" stroke-width="1" stroke-dasharray="3 3" opacity=".8"/>
+    ${Array.from({ length: n }, (_, i) => {
+      const x = 68 + (i - (n - 1) / 2) * 24;
+      return `<circle cx="${x}" cy="${y}" r="6" fill="${warna}"/><circle cx="${x - 1.8}" cy="${y - 2}" r="1.8" fill="#fff" opacity=".75"/>`;
+    }).join('')}
     <line x1="116" y1="${y}" x2="128" y2="${y}" stroke="${warna}" stroke-width="1.5"/><text x="131" y="${y + 4}" font-size="11" fill="currentColor">${teks}</text>`;
   return `<svg viewBox="0 0 200 200" role="img" aria-label="Titik pengambilan contoh pada tangki">
-    <defs><linearGradient id="spCair"><stop offset="0" stop-color="#e09a1f" stop-opacity=".62"/><stop offset=".35" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#c47f10" stop-opacity=".66"/></linearGradient>
-      <linearGradient id="spKaca"><stop offset="0" stop-color="#7f97b2" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#7f97b2" stop-opacity=".5"/></linearGradient></defs>
+    <defs><linearGradient id="spCair"><stop offset="0" stop-color="#e09a1f" stop-opacity=".62"/><stop offset=".35" stop-color="#ffd98a"
+      stop-opacity=".5"/><stop offset="1" stop-color="#c47f10" stop-opacity=".66"/></linearGradient>
+      <linearGradient id="spKaca"><stop offset="0" stop-color="#7f97b2" stop-opacity=".45"/><stop offset=".3" stop-color="#fff"
+        stop-opacity=".15"/><stop offset="1" stop-color="#7f97b2" stop-opacity=".5"/></linearGradient></defs>
     <path d="M18 34V174A50 11 0 0 0 118 174V34Z" fill="url(#spKaca)"/>
     <path d="M20 62V173A48 10 0 0 0 116 173V62Z" fill="url(#spCair)"/><ellipse cx="68" cy="62" rx="48" ry="10" fill="#ffe3a8" opacity=".85"/>
     <path d="M18 34V174A50 11 0 0 0 118 174V34" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5"/>
@@ -468,13 +505,26 @@ function svgSampling() {
 const KELIRU = [
   ['Hasil hitung salah', 'ukur', [
     ['Bacaan pita meleset 1 cm', 'Pada tangki berdiameter 20 m, selisihnya sekitar 3 KL atau hampir 3 ton.', 'Baca tiga kali di batas basah yang jelas. Ulangi bila selisihnya lebih dari 3 mm.'],
-    ['Bandul tidak sampai ke meja ukur', 'Bandul tertahan endapan atau pita miring, sehingga tinggi terbaca keliru.', 'Turunkan pita tegak lurus sampai terasa menyentuh pelat. Bandingkan dengan tinggi acuan (reference height) tangki.'],
-    ['Tinggi meja ukur terlewat atau dihitung dua kali', 'Meja 200 mm pada tangki yang sama setara sekitar 56 ton.', 'Cek di dokumen tabel: tinggi dihitung dari meja ukur atau dari dasar tangki. Bila sudah dari meja ukur, isi 0.'],
+    [
+      'Bandul tidak sampai ke meja ukur', 'Bandul tertahan endapan atau pita miring, sehingga tinggi terbaca keliru.',
+      'Turunkan pita tegak lurus sampai terasa menyentuh pelat. Bandingkan dengan tinggi acuan (reference height) tangki.',
+    ],
+    [
+      'Tinggi meja ukur terlewat atau dihitung dua kali', 'Meja 200 mm pada tangki yang sama setara sekitar 56 ton.',
+      'Cek di dokumen tabel: tinggi dihitung dari meja ukur atau dari dasar tangki. Bila sudah dari meja ukur, isi 0.',
+    ],
     ['Tabel kalibrasi milik tangki lain', 'Tangki yang tampak kembar tetap punya tabel berbeda.', 'Cocokkan nomor tangki dan masa berlaku tabel sebelum naik.'],
-    ['Density 15 °C dipakai untuk cairan 50 °C', 'Berat CPO menjadi sekitar 2,6% terlalu besar, atau 26 ton untuk setiap 1.000 ton.', 'Pakai density pada suhu cairan, atau pilih <b>Suhu lain</b> di Langkah 4 agar dikoreksi otomatis.'],
+    [
+      'Density 15 °C dipakai untuk cairan 50 °C', 'Berat CPO menjadi sekitar 2,6% terlalu besar, atau 26 ton untuk setiap 1.000 ton.',
+      'Pakai density pada suhu cairan, atau pilih <b>Suhu lain</b> di Langkah 4 agar dikoreksi otomatis.',
+    ],
     ['Suhu diukur di satu titik saja', 'Cairan di dekat pemanas bisa jauh lebih panas daripada di atasnya.', 'Ukur di atas, tengah, dan bawah, lalu tunggu angkanya diam.'],
     ['Diukur saat cairan masih bergerak atau berbusa', 'Permukaan bergelombang membuat tiga bacaan sama-sama salah.', 'Pastikan pompa mati dan valve tertutup, lalu tunggu permukaannya tenang.'],
-    ['Isi pipa dan air di dasar tangki tidak diperiksa', 'Pipa yang kosong saat sounding awal lalu penuh saat sounding akhir ikut terhitung sebagai muatan.', 'Samakan keadaan pipa pada kedua sounding, dan catat bila ada air bebas di dasar.'],
+    [
+      'Isi pipa dan air di dasar tangki tidak diperiksa',
+      'Pipa yang kosong saat sounding awal lalu penuh saat sounding akhir ikut terhitung sebagai muatan.',
+      'Samakan keadaan pipa pada kedua sounding, dan catat bila ada air bebas di dasar.',
+    ],
   ]],
   ['Dokumen bermasalah', 'dok', [
     ['Angka dicatat dari ingatan', 'Satu digit tertukar baru ketahuan setelah kapal berangkat.', 'Tulis di tempat, lalu bacakan ulang di depan saksi.'],
@@ -483,10 +533,20 @@ const KELIRU = [
   ]],
   ['Kecelakaan kerja', 'aman', [
     ['Wajah tepat di atas lubang ukur saat dibuka', 'Uap dan gas yang terkumpul bisa membuat pusing atau pingsan di ketinggian.', 'Berdiri membelakangi angin, buka perlahan, lalu mundur sebentar.'],
-    ['Masuk ke tangki untuk mengambil alat yang jatuh', 'Tangki bisa kekurangan oksigen atau berisi gas beracun. Penolong yang menyusul tanpa alat sering ikut menjadi korban.', 'Jangan masuk tanpa izin kerja ruang terbatas. Panggil petugas K3.'],
+    [
+      'Masuk ke tangki untuk mengambil alat yang jatuh',
+      'Tangki bisa kekurangan oksigen atau berisi gas beracun. Penolong yang menyusul tanpa alat sering ikut menjadi korban.',
+      'Jangan masuk tanpa izin kerja ruang terbatas. Panggil petugas K3.',
+    ],
     ['HP atau senter biasa di area mudah terbakar', 'Peralatan yang tidak kedap ledakan bisa menjadi sumber percikan.', 'Catat di kertas, lalu isi SMARTS setelah turun.'],
-    ['Alat ukur diturunkan segera setelah pompa berhenti', 'Listrik statis pada cairan mudah terbakar belum hilang.', 'Tunggu selama waktu yang ditentukan terminal, dan pastikan alat ukur tersambung ke badan tangki.'],
-    ['Naik tangga sambil memegang alat', 'Tangga dan atap yang licin oleh minyak atau hujan mudah membuat jatuh.', 'Masukkan alat ke tas dan pegang pagar dengan kedua tangan. Jangan menginjak atap yang berkarat.'],
+    [
+      'Alat ukur diturunkan segera setelah pompa berhenti', 'Listrik statis pada cairan mudah terbakar belum hilang.',
+      'Tunggu selama waktu yang ditentukan terminal, dan pastikan alat ukur tersambung ke badan tangki.',
+    ],
+    [
+      'Naik tangga sambil memegang alat', 'Tangga dan atap yang licin oleh minyak atau hujan mudah membuat jatuh.',
+      'Masukkan alat ke tas dan pegang pagar dengan kedua tangan. Jangan menginjak atap yang berkarat.',
+    ],
     ['Cairan panas dianggap biasa', 'CPO umumnya dipanaskan sekitar 50 °C atau lebih. Percikannya bisa melukai mata dan kulit.', 'Pakai sarung tangan dan kacamata, terutama saat mengambil contoh.'],
     ['Tetap naik saat hujan atau petir', 'Tangki adalah titik tinggi dari logam.', 'Tunda sampai aman, dan catat alasannya. Jangan naik sendirian.'],
   ]],
@@ -535,7 +595,9 @@ const htmlSimulasi = () => `<div class="simulasi" id="simTangki">
       <h4 class="pd-sub">Coba sendiri</h4>
       <p class="small">Geser tinggi dan suhu cairan, lalu lihat pengaruhnya pada berat.</p>
       <div class="sim-isi">
-        <svg viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="simCair"><stop offset="0" stop-color="#d98f12"/><stop offset=".35" stop-color="#ffcf6b"/><stop offset="1" stop-color="#b87710"/></linearGradient><clipPath id="simKlip"><path d="M12 8V132A48 11 0 0 0 108 132V8Z"/></clipPath></defs>
+        <svg viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="simCair"><stop offset="0" stop-color="#d98f12"/><stop offset=".35"
+          stop-color="#ffcf6b"/><stop offset="1" stop-color="#b87710"/></linearGradient><clipPath id="simKlip"><path
+            d="M12 8V132A48 11 0 0 0 108 132V8Z"/></clipPath></defs>
           <path d="M12 20V132A48 11 0 0 0 108 132V20" fill="var(--card)" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/>
           <g clip-path="url(#simKlip)"><g id="simBadan"><path d="M14 0V132A46 10 0 0 0 106 132V0Z" fill="url(#simCair)"/><ellipse cx="60" cy="0" rx="46" ry="9" fill="#ffe1a0"/></g></g>
           <ellipse cx="60" cy="20" rx="48" ry="10" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1.5"/>
@@ -545,7 +607,8 @@ const htmlSimulasi = () => `<div class="simulasi" id="simTangki">
           <label for="simT">Suhu cairan<b id="simTv" data-tetap></b></label><input type="range" id="simT" min="25" max="70" step="1" value="50">
         </div>
       </div>
-      <dl class="sim-hasil" aria-live="polite"><div><dt>Volume</dt><dd id="simV" data-tetap></dd></div><div><dt>Density</dt><dd id="simD" data-tetap></dd></div><div class="utama"><dt>Berat</dt><dd id="simB" data-tetap></dd></div></dl>
+      <dl class="sim-hasil" aria-live="polite"><div><dt>Volume</dt><dd id="simV" data-tetap></dd></div><div><dt>Density</dt><dd id="simD"
+        data-tetap></dd></div><div class="utama"><dt>Berat</dt><dd id="simB" data-tetap></dd></div></dl>
       <p class="tiny muted" style="margin:8px 2px 0">Pada tinggi yang sama, cairan yang lebih panas lebih ringan karena density-nya turun. Angkanya contoh: tangki berdiameter 20 m berisi CPO.</p>
     </div>`;
 function pasangSimulasi(root) {

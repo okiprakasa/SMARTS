@@ -1,4 +1,4 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Lembar Simpan Sounding: isian, penyimpanan, dan langkah sesudahnya.
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js). Lembar Simpan Sounding: isian, penyimpanan, dan langkah sesudahnya.
 import { fmt, esc, nowLocalIso, uid, titleCase, parseNum, kgm, waktuPendek } from './util.js';
 import { hitung, hasilPasangan } from './calc.js';
 import { jsonLaporan } from './tautan.js';
@@ -6,7 +6,16 @@ import { db } from './db.js';
 import { barisDariSounding, pelajari } from './tabel.js';
 import { cariPasangan } from './bantuan.js';
 import { salinPJ } from './samakan.js';
-import { $, $$, I, ISI_KAPAL, MAKS_CATATAN, S, ambilForm, bukaLapForm, bukaLembarContoh, byId, calcInput, cetakSounding, dataSounding, formMaster, go, infoPJ, lastCalc, lengkapiBaris, loadAll, newCalc, opsiPenggunaJasa, opt, profil, renderHitung, saveDraft, segCuaca, segZona, sekali, selesaiContoh, sheet, sinkronBa, snapKantor, snapPegawai, tandaiBilaBerubah, toast, umum, ke } from './app.js';
+import { I } from './ikon.js';
+import { $, $$, byId, profil, S, sekali, umum } from './inti.js';
+import { loadAll } from './data.js';
+import { bukaLapForm, bukaLembarContoh, formMaster, ke, sinkronBa } from './muat.js';
+import { opt, sheet, toast } from './lembar.js';
+import { MAKS_CATATAN, segCuaca, segZona } from './pilihan.js';
+import { go } from './layar.js';
+import { ambilForm, calcInput, infoPJ, ISI_KAPAL, lastCalc, lengkapiBaris, newCalc, opsiPenggunaJasa, saveDraft, snapKantor, snapPegawai } from './isian.js';
+import { renderHitung, selesaiContoh } from './hitung.js';
+import { cetakSounding, dataSounding, tandaiBilaBerubah } from './dokumen.js';
 
 /** Tangki yang tersimpan tanpa perusahaan mendapat pemiliknya begitu pengguna jasa sounding-nya diketahui. */
 export async function lengkapiPemilikTangki(s) {
@@ -59,31 +68,44 @@ export function bukaSimpanSounding() {
     title: S.editId ? 'Perbarui Data Sounding' : 'Simpan Data Sounding',
     body: `
       <div class="alert ok" style="margin:0 0 14px"><span>Hasil: <b>${fmt(r.kgm, 0)} KGM</b> (${fmt(r.massaMT, 3)} MT)</span></div>
-      ${r.warn.length ? `<div class="alert warn" style="margin:0 0 14px">${I.warn}<div><b>Periksa dulu sebelum menyimpan</b><ul>${r.warn.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div></div>` : ''}
+      ${r.warn.length
+        ? `<div class="alert warn" style="margin:0 0 14px">${I.warn}<div><b>Periksa dulu sebelum menyimpan</b><ul>${r.warn
+          .map((w) => `<li>${esc(w)}</li>`)
+          .join('')}</ul></div></div>`
+        : ''}
       <form id="fSimpan" class="grid" autocomplete="off">
         ${kapal ? `<div class="field"><label>Nama Kapal *</label><input class="input" name="namaKapal" list="dlKapal" value="${esc(c.namaKapal || '')}" placeholder="Cth: MT Bahari Jaya" required>
             <datalist id="dlKapal">${saranKapal.map((n) => `<option value="${esc(n)}">`).join('')}</datalist></div>` : ''}
         <div class="field"><label>Nomor Tangki *</label>${kunciNomor
     ? `<input class="input terkunci" name="noTangki" value="${esc(c.noTangki)}" readonly tabindex="-1"><span class="hint">Dari Data Master. Ganti tangkinya di langkah 2 Kalkulator.</span>`
     : `<input class="input" name="noTangki" list="dlTangki" value="${esc(c.noTangki)}" placeholder="${kapal ? 'Cth: WBT 1P, FOT 2S' : 'Cth: R17-A'}" autocapitalize="characters" required>
-            <datalist id="dlTangki">${[...new Set([...(kapal ? [] : S.tangki.map((t) => t.nomor)), ...S.sounding.filter((s) => (s.input?.objek === 'kapal') === kapal).map((s) => s.noTangki)])].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`}</div>
+            <datalist id="dlTangki">${[
+              ...new Set([...(kapal ? [] : S.tangki.map((t) => t.nomor)), ...S.sounding.filter((s) => (s.input?.objek === 'kapal') === kapal).map((s) => s.noTangki)]),
+            ].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`}</div>
         ${kapal ? `<div class="field"><label>Isi Tangki *</label><input class="input" name="isiTangki" value="${esc(c.isiTangki || '')}" placeholder="Cth: Air ballast" required>
           <div class="chips" id="chipIsi">${ISI_KAPAL.map((x) => `<button type="button" class="chip">${x}</button>`).join('')}</div></div>` : ''}
         <div class="field"><label>Waktu Sounding *</label><input class="input" type="datetime-local" name="waktu" value="${esc(c.waktu)}" required>
           <button type="button" class="btn sm ghost" id="btnSekarang" style="align-self:flex-start;margin-top:4px">Pakai waktu sekarang</button></div>
         <div class="field"><span class="label">Zona Waktu</span>${segZona('tz', c.tz)}</div>
         <div class="field"><label>${pjWajib ? 'Pengguna Jasa / Saksi *' : 'Pengguna Jasa / Saksi <small class="opsional">boleh menyusul</small>'}</label>
-          ${tanpaPJ ? '<span class="hint">Belum ada datanya. Boleh diisi nanti, saat membuat Laporan BA.</span>' : `<select class="input" name="penggunaJasaId"><option value="">— Pilih —</option>${opsiPenggunaJasa(c.penggunaJasaId)}</select><span class="hint" id="infoPj">${esc(infoPJ(c.penggunaJasaId))}</span>`}
+          ${tanpaPJ
+            ? '<span class="hint">Belum ada datanya. Boleh diisi nanti, saat membuat Laporan BA.</span>'
+            : `<select class="input" name="penggunaJasaId"><option value="">— Pilih —</option>${opsiPenggunaJasa(c.penggunaJasaId)}</select><span class="hint"
+              id="infoPj">${esc(infoPJ(c.penggunaJasaId))}</span>`}
           ${pjHilang ? `<span class="hint awas"><span>Pengguna jasa sebelumnya sudah dihapus dari Data Master:</span> <b data-tetap>${esc(pjHilang)}</b></span>` : ''}
           <button type="button" class="btn sm ghost" id="btnTambahPJ" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah pengguna jasa</button></div>
-        <div class="field"><label>Lokasi Sounding *</label><input class="input" name="lokasi" value="${esc(c.lokasi)}" placeholder="${kapal ? 'Cth: Dermaga Pelabuhan Dumai' : 'Cth: Tangki Timbun PT Maju Jaya'}"></div>
+        <div class="field"><label>Lokasi Sounding *</label><input class="input" name="lokasi" value="${esc(c.lokasi)}"
+          placeholder="${kapal ? 'Cth: Dermaga Pelabuhan Dumai' : 'Cth: Tangki Timbun PT Maju Jaya'}"></div>
         <div class="field"><label>Petugas Sounding *</label><select class="input" name="pegawaiId" required>${pegOpts}</select>
           ${pegHilang ? `<span class="hint awas"><span>Petugas sebelumnya sudah dihapus dari Data Master:</span> <b data-tetap>${esc(pegHilang)}</b></span>` : ''}</div>
         <div class="field"><span class="label">Cuaca <small class="opsional">opsional</small></span>${segCuaca(c.cuaca)}</div>
         <div class="field"><label for="fCatatan">Catatan Lapangan <small class="opsional">opsional</small></label>
-          <textarea class="input" id="fCatatan" name="catatan" rows="2" maxlength="${MAKS_CATATAN}" placeholder="Cth: angin kencang, permukaan cairan diam, pompa mati saat diukur">${esc(c.catatan || '')}</textarea>
+          <textarea class="input" id="fCatatan" name="catatan" rows="2" maxlength="${MAKS_CATATAN}"
+            placeholder="Cth: angin kencang, permukaan cairan diam, pompa mati saat diukur">${esc(c.catatan || '')}</textarea>
           <span class="hint">Ikut tercetak di Laporan Hitung. Tulis yang memengaruhi pengukuran atau pengambilan contoh.</span></div>
-        ${fromTank || kapal ? '' : `<label class="switch"><span>Simpan data tangki ini untuk dipakai lagi<br><span class="tiny muted">Nomor, suhu kalibrasi, tinggi meja, koefisien muai</span></span><input type="checkbox" name="simpanTangki" ${S.editId ? '' : 'checked'}><span class="track"></span></label>`}
+        ${fromTank || kapal ? '' : `<label class="switch"><span>Simpan data tangki ini untuk dipakai lagi<br><span
+          class="tiny muted">Nomor, suhu kalibrasi, tinggi meja, koefisien muai</span></span><input type="checkbox"
+          name="simpanTangki" ${S.editId ? '' : 'checked'}><span class="track"></span></label>`}
       </form>`,
     foot: `<button class="btn ghost" data-close>Batal</button><button class="btn" id="btnDoSave">${I.save} Simpan</button>`,
     onMount: (el, close) => {
@@ -111,7 +133,10 @@ export function bukaSimpanSounding() {
       });
       $('#btnDoSave', el).onclick = sekali(async () => {
         const v = ambilForm(f);
-        Object.assign(S.calc, { ...(kapal ? { namaKapal: v.namaKapal, isiTangki: v.isiTangki } : {}), noTangki: v.noTangki, waktu: v.waktu, tz: v.tz, lokasi: v.lokasi, pegawaiId: v.pegawaiId, penggunaJasaId: v.penggunaJasaId || '', cuaca: v.cuaca || '', catatan: (v.catatan || '').slice(0, MAKS_CATATAN) });
+        Object.assign(S.calc, {
+          ...(kapal ? { namaKapal: v.namaKapal, isiTangki: v.isiTangki } : {}), noTangki: v.noTangki, waktu: v.waktu, tz: v.tz, lokasi: v.lokasi,
+          pegawaiId: v.pegawaiId, penggunaJasaId: v.penggunaJasaId || '', cuaca: v.cuaca || '', catatan: (v.catatan || '').slice(0, MAKS_CATATAN),
+        });
         saveDraft();
         const ok = await simpanSounding(v.simpanTangki === 'on');
         if (ok) close();
@@ -218,13 +243,20 @@ function langkahSetelahSimpan(rec) {
     title: 'Sounding Tersimpan',
     body: `<div class="alert ok" style="margin:0 0 12px"><span>Tangki <b>${esc(rec.noTangki)}</b>: <b>${kgm(rec.hasil.massaMT)} KGM</b></span></div>
       ${awal ? `<p style="margin:0 0 6px">Sounding sebelumnya pada tangki ini (${esc(waktuPendek(awal.waktu, awal.tz))}) berisi ${kgm(awal.hasil.massaMT)} KGM.</p>
-        <p style="margin:0">Bila itu <b>sounding awal</b> dan yang baru ini <b>sounding akhir</b>, barang yang keluar <b>${kgm(hasilPasangan(awal.hasil.massaMT, rec.hasil.massaMT))} KGM</b>. Anda bisa langsung membuat Laporan BA.</p>`
+        <p style="margin:0">Bila itu <b>sounding awal</b> dan yang baru ini <b>sounding akhir</b>, barang yang keluar <b>${kgm(hasilPasangan(
+          awal.hasil.massaMT, rec.hasil.massaMT
+        ))} KGM</b>. Anda bisa langsung membuat Laporan BA.</p>`
         : rec.input.objek === 'kapal' ? '<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li><li>Lanjutkan ke tangki kapal berikutnya. Nama kapal, isi tangki, dan lokasinya sudah terisi.</li></ol><p class="small muted" style="margin:8px 0 0">Sounding tangki kapal tidak dipakai di Laporan BA.</p>'
         : `<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li>
           <li>Setelah pemuatan selesai, ukur lagi tangki ini sebagai <b>sounding akhir</b>. Data tangkinya sudah terisi di menu Sounding.</li><li>Buat Laporan BA dari pasangan sounding awal dan akhir.</li></ol>`}
-      ${rec.input.objek === 'kapal' ? '' : `<button type="button" class="lc-baris" id="lsContoh" style="margin-top:12px"><i>${I.flask}</i><span><b>Lembar Contoh</b><small>Bila contoh barang diambil: kedalaman dan volumenya sudah dihitung.</small></span>${I.chevron}</button>`}
+      ${rec.input.objek === 'kapal'
+        ? ''
+        : `<button type="button" class="lc-baris" id="lsContoh"
+          style="margin-top:12px"><i>${I.flask}</i><span><b>Lembar Contoh</b><small>Bila contoh barang diambil: kedalaman dan volumenya sudah dihitung.</small></span>${I.chevron}</button>`}
       <p class="tiny muted" style="margin:12px 0 0"${ke('Kemudahan')}>Petunjuk ini bisa dimatikan di <b>Setelan › Aplikasi › Kemudahan</b>.</p>`,
-    foot: `<button class="btn ghost" id="lsPdf">${I.pdf} Laporan Hitung</button>${awal ? `<button class="btn" id="lsBa">${I.docPlus} Buat BA</button>` : '<button class="btn" data-close>Lanjut</button>'}`,
+    foot: `<button class="btn ghost" id="lsPdf">${I.pdf} Laporan Hitung</button>${awal
+      ? `<button class="btn" id="lsBa">${I.docPlus} Buat BA</button>`
+      : '<button class="btn" data-close>Lanjut</button>'}`,
     onMount: (el, close) => {
       $('#lsContoh', el)?.addEventListener('click', () => { close(); bukaLembarContoh(rec.id); });
       $('#lsPdf', el).onclick = () => { close(); cetakSounding(rec.id); };

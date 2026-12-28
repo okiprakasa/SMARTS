@@ -24,11 +24,17 @@ export function dataContoh() {
   const tz = 'WIB';
   const sounding = (id, input, lain) => {
     const { err, warn, ok, ...hasil } = hitung(input, opts);
-    return { id, input, hasil, opts, tz, kantor, pegawai: PETUGAS, penggunaJasa: SAKSI, perusahaan: PT, lokasi: `Tangki Timbun ${(lain.perusahaan || PT).nama}`, cuaca: 'Cerah', catatan: '', emailPetugas: '', ...lain };
+    return {
+      id, input, hasil, opts, tz, kantor, pegawai: PETUGAS, penggunaJasa: SAKSI, perusahaan: PT,
+      lokasi: `Tangki Timbun ${(lain.perusahaan || PT).nama}`, cuaca: 'Cerah', catatan: '', emailPetugas: '', ...lain,
+    };
   };
   const darat = { suhuKalibrasi: 40, tinggiMeja: 200, muai: 0.0000348, v2: NaN, vFraksi: NaN };
   const kapal = { objek: 'kapal', suhuKalibrasi: NaN, tinggiMeja: NaN, muai: NaN, v2: NaN, vFraksi: NaN };
-  const awal1 = sounding('c1', { ...darat, metode: 'interpolasi', tinggi: CONTOH.t.map(parseNum), suhu: CONTOH.s.map(parseNum), v1: parseNum(CONTOH.v1), v2: parseNum(CONTOH.v2), density: parseNum(CONTOH.density) },
+  const awal1 = sounding('c1', {
+    ...darat, metode: 'interpolasi', tinggi: CONTOH.t.map(parseNum), suhu: CONTOH.s.map(parseNum), v1: parseNum(CONTOH.v1), v2: parseNum(CONTOH.v2),
+    density: parseNum(CONTOH.density),
+  },
     { skema: 'Minyak sawit, volume dari dua baris tabel', noTangki: 'T-01', waktu: `${hari(2)}T08:30` });
   const akhir1 = sounding('c2', { ...darat, metode: 'interpolasi', tinggi: [6451, 6452, 6452], suhu: [48, 48, 47], v1: 1937120, v2: 1940032, density: 0.906 },
     { noTangki: 'T-01', waktu: `${hari(2)}T17:15` });
@@ -44,7 +50,10 @@ export function dataContoh() {
   const akhir5 = sounding('c14', { ...darat, metode: 'interpolasi', tinggiMeja: 0, tinggi: [1364, 1365, 1364], suhu: [58, 58, 57], v1: 273444, v2: 275455, density: 0.8819 },
     { noTangki: 'T-04', waktu: `${hari(2)}T16:30` });
   // diukur dari atas, dan minyak bumi: kunci ullageAcuan, airBebas, vcf, bsw, udara sama dengan calcInput
-  const methanol = sounding('c8', { ...darat, metode: 'interpolasi', suhuKalibrasi: 30, tinggiMeja: 150, ullageAcuan: 15200, tinggi: [6842, 6843, 6842], suhu: [28, 28, 28], v1: 1308490, v2: 1310029, density: 0.7842 },
+  const methanol = sounding('c8', {
+    ...darat, metode: 'interpolasi', suhuKalibrasi: 30, tinggiMeja: 150, ullageAcuan: 15200, tinggi: [6842, 6843, 6842], suhu: [28, 28, 28],
+    v1: 1308490, v2: 1310029, density: 0.7842,
+  },
     { skema: 'Methanol, diukur dari atas (ullage)', noTangki: 'T-07', perusahaan: PT_KIMIA, waktu: `${hari(2)}T13:20` });
   const solar = { ...darat, metode: 'interpolasi', suhuKalibrasi: 30, tinggiMeja: 180, density: 0.845, airBebas: 1850, bsw: 0.05, udara: true };
   const diMinyak = { perusahaan: PT_MINYAK, penggunaJasa: { nama: 'Dewi Contoh', jabatan: 'Kepala Terminal' } };
@@ -52,7 +61,10 @@ export function dataContoh() {
     { ...diMinyak, skema: 'Minyak solar, ada air bebas di dasar tangki', noTangki: 'TK-11', waktu: `${hari(1)}T08:05`, catatan: 'Air bebas diukur dengan pasta air' });
   const akhir4 = sounding('c10', { ...solar, tinggi: [3215, 3216, 3215], suhu: [31, 31, 31], v1: 1065002, v2: 1068144, vcf: 0.9866 },
     { ...diMinyak, noTangki: 'TK-11', waktu: `${hari(1)}T18:30`, catatan: 'Air bebas diukur dengan pasta air' });
-  const mentah = sounding('c11', { ...darat, metode: 'fraksi', suhuKalibrasi: 30, tinggiMeja: 215, ullageAcuan: 18250, tinggi: [5120, 5121, 5120], suhu: [31, 31, 30], v1: 16763578, vFraksi: 6283.2, airBebas: 24500, density: 0.86, vcf: 0.9869, bsw: 0.35, udara: false },
+  const mentah = sounding('c11', {
+    ...darat, metode: 'fraksi', suhuKalibrasi: 30, tinggiMeja: 215, ullageAcuan: 18250, tinggi: [5120, 5121, 5120], suhu: [31, 31, 30], v1: 16763578,
+    vFraksi: 6283.2, airBebas: 24500, density: 0.86, vcf: 0.9869, bsw: 0.35, udara: false,
+  },
     { ...diMinyak, skema: 'Minyak mentah, diukur dari atas (ullage), ada air bebas', noTangki: 'TK-21', waktu: `${hari(2)}T10:15`, cuaca: 'Berawan', catatan: 'Air bebas diukur dengan pasta air' });
   const diKapal = { namaKapal: 'MT Contoh Bahari', lokasi: 'Dermaga Pelabuhan Contoh', penggunaJasa: { nama: 'Capt. Budi Contoh', jabatan: 'Nakhoda' } };
   const ballast = sounding('c6', { ...kapal, metode: 'interpolasi', tinggi: [2345, 2346, 2345], suhu: [29, 29, 28], koreksiTrim: -12, v1: 215150, v2: 216084, density: 1.025 },
@@ -60,7 +72,10 @@ export function dataContoh() {
   const bahanBakar = sounding('c7', { ...kapal, metode: 'fraksi', tinggi: [1842, 1843, 1842], suhu: [45, 45, 45], koreksiTrim: 5, v1: 98420, vFraksi: 371.2, density: 0.965, vcf: 0.9787, udara: true },
     { ...diKapal, skema: 'Bahan bakar kapal, volumenya diubah ke 15 °C', noTangki: 'FOT 2S', isiTangki: 'Bahan Bakar', waktu: `${hari(3)}T10:35` });
 
-  const muatan = sounding('c12', { ...kapal, metode: 'interpolasi', ullageAcuan: 14850, tinggi: [3212, 3213, 3212], suhu: [46, 45, 45], koreksiTrim: -15, v1: 2509920, v2: 2512080, density: 0.965, vcf: 0.9785, bsw: 0.2, udara: true },
+  const muatan = sounding('c12', {
+    ...kapal, metode: 'interpolasi', ullageAcuan: 14850, tinggi: [3212, 3213, 3212], suhu: [46, 45, 45], koreksiTrim: -15, v1: 2509920, v2: 2512080,
+    density: 0.965, vcf: 0.9785, bsw: 0.2, udara: true,
+  },
     { ...diKapal, skema: 'Muatan minyak bakar, diukur dari atas (ullage)', noTangki: 'COT 3P', isiTangki: 'Muatan', perusahaan: PT_MINYAK, waktu: `${hari(3)}T11:20` });
 
   const ba = (id, no, lalu, pasangan, lain) => {
@@ -75,10 +90,24 @@ export function dataContoh() {
     sounding: [awal1, awal2, awal5, methanol, awal4, mentah, ballast, bahanBakar, muatan],
     pasangan: [akhir1, akhir2, awal3, akhir5, akhir4], // hanya ada di Laporan BA, tetapi Laporan Hitung-nya juga bisa dicek
     laporan: [
-      ba('b1', '01', 2, [[awal1, akhir1]], { skema: 'Satu tangki, awal dan akhir', produk: 'RBD Palm Olein', bentuk: 'Cair, kuning jernih, hampir tidak berbau', sarkut: 'MT Contoh Samudra V/01', jumlahContoh: '1 botol @ 1.000 ml', waktuAju: `${hari(2)}T17:45`, form3d: 'CONTOH-000001' }),
-      ba('b2', '02', 1, [[awal2, akhir2], [awal3, null]], { skema: 'Dua tangki, satu tanpa sounding akhir', produk: 'CPO', bentuk: 'Cair/semi padat, jingga kemerahan, bau khas', sarkut: 'MT Contoh Lautan V/02', jumlahContoh: '2 botol @ 1.000 ml', waktuAju: `${hari(1)}T16:20`, form3d: 'CONTOH-000002', jenisDok: 'peb', petugas2: PETUGAS2, saksi2: { nama: 'Sari Contoh', jabatan: 'Staf Ekspor', perusahaan: PT.nama } }),
-      ba('b3', '03', 1, [[awal4, akhir4]], { skema: 'Minyak bumi, massa di udara', produk: 'Minyak Solar (Gas Oil)', bentuk: 'Cair, kuning sampai kecokelatan, bau tidak diperiksa (bahan berbahaya)', sarkut: 'MT Contoh Selat V/03', jumlahContoh: '2 botol @ 1.000 ml', waktuAju: `${hari(1)}T19:00`, form3d: 'CONTOH-000003' }),
-      ba('b4', '04', 2, [[awal5, akhir5]], { skema: 'Tabel mulai dari meja ukur, tinggi meja diisi 0', produk: 'RBD Palm Stearin', bentuk: 'Cair, kuning, hampir tidak berbau', sarkut: 'MT Contoh Teluk V/04', jumlahContoh: '1 botol @ 1.000 ml', waktuAju: `${hari(2)}T17:10`, form3d: 'CONTOH-000004' }),
+      ba('b1', '01', 2, [[awal1, akhir1]], {
+        skema: 'Satu tangki, awal dan akhir', produk: 'RBD Palm Olein', bentuk: 'Cair, kuning jernih, hampir tidak berbau',
+        sarkut: 'MT Contoh Samudra V/01', jumlahContoh: '1 botol @ 1.000 ml', waktuAju: `${hari(2)}T17:45`, form3d: 'CONTOH-000001',
+      }),
+      ba('b2', '02', 1, [[awal2, akhir2], [awal3, null]], {
+        skema: 'Dua tangki, satu tanpa sounding akhir', produk: 'CPO', bentuk: 'Cair/semi padat, jingga kemerahan, bau khas',
+        sarkut: 'MT Contoh Lautan V/02', jumlahContoh: '2 botol @ 1.000 ml', waktuAju: `${hari(1)}T16:20`, form3d: 'CONTOH-000002', jenisDok: 'peb',
+        petugas2: PETUGAS2, saksi2: { nama: 'Sari Contoh', jabatan: 'Staf Ekspor', perusahaan: PT.nama },
+      }),
+      ba('b3', '03', 1, [[awal4, akhir4]], {
+        skema: 'Minyak bumi, massa di udara', produk: 'Minyak Solar (Gas Oil)',
+        bentuk: 'Cair, kuning sampai kecokelatan, bau tidak diperiksa (bahan berbahaya)', sarkut: 'MT Contoh Selat V/03',
+        jumlahContoh: '2 botol @ 1.000 ml', waktuAju: `${hari(1)}T19:00`, form3d: 'CONTOH-000003',
+      }),
+      ba('b4', '04', 2, [[awal5, akhir5]], {
+        skema: 'Tabel mulai dari meja ukur, tinggi meja diisi 0', produk: 'RBD Palm Stearin', bentuk: 'Cair, kuning, hampir tidak berbau',
+        sarkut: 'MT Contoh Teluk V/04', jumlahContoh: '1 botol @ 1.000 ml', waktuAju: `${hari(2)}T17:10`, form3d: 'CONTOH-000004',
+      }),
     ],
   };
 }

@@ -11,9 +11,15 @@ const y = (cm, bawah) => TINGGI - 14 - (cm - bawah) * SKALA;
 
 const lambung = (angka, isi) => `<svg class="mn-draft" viewBox="0 0 220 ${TINGGI}" aria-hidden="true"><rect class="mn-lambung" width="150" height="${TINGGI}"/>${angka}${isi}</svg>`;
 /** Angka metrik: setiap 20 cm, tinggi angkanya 10 cm, nilainya di tepi bawah. */
-const angkaMeter = (bawah) => { let s = ''; for (let v = Math.ceil(bawah / 20) * 20; v < bawah + 105; v += 20) s += `<text x="${X}" y="${y(v, bawah).toFixed(1)}" font-size="26.500">${tulisAngka(v)}</text>`; return s; };
+const angkaMeter = (bawah) => {
+  let s = '';
+  for (let v = Math.ceil(bawah / 20) * 20; v < bawah + 105; v += 20) s += `<text x="${X}" y="${y(v, bawah).toFixed(1)}" font-size="26.500">${tulisAngka(v)}</text>`;
+  return s;
+};
 /** Nilai tanda meter di samping lambung. */
-const nilaiMeter = (M, bawah) => `<path class="mn-meter" d="M118 ${y(M, bawah).toFixed(1)}H160"/><text class="mn-nilai" x="192" y="${(y(M, bawah) + 5).toFixed(1)}" font-size="14">${fmt(M / 100, 2)} m</text>`;
+const nilaiMeter = (M, bawah) =>
+  `<path class="mn-meter" d="M118 ${y(M, bawah).toFixed(1)}H160"/><text class="mn-nilai" x="192" y="${(y(M, bawah) + 5).toFixed(1)}"
+    font-size="14">${fmt(M / 100, 2)} m</text>`;
 
 const m = (cm) => `${fmt(cm / 100, 2)} m`;
 /** Air tenang memakai gambar selebar kartu; pilihannya di bawah gambar. */
@@ -42,7 +48,11 @@ export function soalOmbak() {
   const a = 9 + acak(8); const M = 100 * (4 + acak(9)); // a = tinggi puncak dari tengahnya; M = tanda meter patokan, tidak pernah terendam ombak
   const cm = M - a - 3 - acak(55); const bawah = Math.max(cm - 50, M - 94); // tanda meter utuh di atas, ombak terendah tetap tampak di bawah
   const pil = [cm, cm + a, cm - a, cm + (acak(2) ? 2 : -2) * a];
-  return { cm, a, bawah, tinggi: cm + a, rendah: cm - a, gambar: lambung(angkaMeter(bawah), '<path class="mn-lambung mn-tutup"/><path class="mn-air"/><path class="mn-muka"/><g class="mn-jejak"></g>' + nilaiMeter(M, bawah)), pil: kocok(pil).map((v) => [m(v), v === cm]) };
+  return {
+    cm, a, bawah, tinggi: cm + a, rendah: cm - a,
+    gambar: lambung(angkaMeter(bawah), '<path class="mn-lambung mn-tutup"/><path class="mn-air"/><path class="mn-muka"/><g class="mn-jejak"></g>' + nilaiMeter(M, bawah)),
+    pil: kocok(pil).map((v) => [m(v), v === cm]),
+  };
 }
 export const tulisDraft = m;
 /** Gerakkan airnya sampai gambarnya diganti. Titik tertinggi dan terendah tiap ombak meninggalkan garis. */
@@ -75,10 +85,17 @@ export function soalHidro() {
   const v = 998 + acak(29); const atas = v - 8 - acak(4); // angka paling atas yang tampak
   const h = (n) => 16 + (n - atas) * 10;
   let g = '';
-  for (let n = atas; n <= atas + 19; n++) { const l = n % 5 ? (22) : 40; g += `<path d="M82 ${h(n)}h${l}" stroke-width="${n % 5 ? 1.200 : 2.200}"/>`; if (n % 5 === 0) g += `<text x="128" y="${h(n) + 5}">${fmt(n / 1000, 3)}</text>`; }
+  for (let n = atas; n <= atas + 19; n++) {
+    const l = n % 5 ? (22) : 40;
+    g += `<path d="M82 ${h(n)}h${l}" stroke-width="${n % 5 ? 1.200 : 2.200}"/>`;
+    if (n % 5 === 0) g += `<text x="128" y="${h(n) + 5}">${fmt(n / 1000, 3)}</text>`;
+  }
   const dekat = Math.round(v / 5) * 5; const cermin = 2 * dekat - v; // salah arah: menghitung garis ke atas
   const lain = kocok([...new Set([cermin, v + 5, v - 5, v + 2, v - 3])].filter((x) => x !== v));
   const salah = [...(cermin !== v ? [cermin] : []), ...lain.filter((x) => x !== cermin)].slice(0, 3);
-  return { v, atas: Math.floor(v / 5) * 5, gambar: `<svg class="mn-draft mn-hidro" viewBox="0 0 220 ${TINGGI}" aria-hidden="true"><path class="mn-air" d="M0 ${h(v)}H220V${TINGGI}H0Z"/><path class="mn-batang" d="M78 -4H186V220H78Z"/><g stroke="#26364a" fill="#26364a" class="mn-skala">${g.replaceAll('<text', '<text stroke="none"')}</g>
+  return { v, atas: Math.floor(v / 5) * 5,
+    gambar: `<svg class="mn-draft mn-hidro" viewBox="0 0 220 ${TINGGI}" aria-hidden="true"><path class="mn-air"
+      d="M0 ${h(v)}H220V${TINGGI}H0Z"/><path class="mn-batang" d="M78 -4H186V220H78Z"/><g stroke="#26364a" fill="#26364a"
+        class="mn-skala">${g.replaceAll('<text', '<text stroke="none"')}</g>
     <path class="mn-air tipis" d="M0 ${h(v)}H220V${TINGGI}H0Z"/><path class="mn-muka" d="M0 ${h(v)}H220"/></svg>`, pil: kocok([v, ...salah]).map((x) => [fmt(x / 1000, 3), x === v]) };
 }

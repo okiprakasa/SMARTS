@@ -133,11 +133,12 @@ node tests/uji.mjs
 
 ## Peta kode
 
-> **Baca bagian ini dulu sebelum membuka kode.** Cari fungsinya dengan `grep -n "^function nama\|^async function nama" js/app.js`, lalu
-> baca bagian itu saja (`sed -n 'a,bp'`). Jangan membaca utuh `js/app.js` dan `js/kamus.js` (ribuan baris).
-> Fitur yang jarang dipakai ada di `js/fitur-*.js` dan dimuat saat dibuka pertama kali lewat `fitur(nama)` di app.js; app.js hanya
+> **Baca bagian ini dulu sebelum membuka kode.** Letaknya sudah disebut di tabel; cari barisnya dengan `grep -n "nama" js/berkas.js`, lalu
+> baca bagian itu saja (`sed -n 'a,bp'`). Jangan membaca utuh `js/kamus.js` dan `js/riwayat*.js` (ribuan baris).
+> Fitur yang jarang dipakai ada di `js/fitur-*.js` dan dimuat saat dibuka pertama kali lewat `fitur(nama)` di muat.js, yang hanya
 > menyimpan pembungkus tipis bernama sama (`export function renderSetelan(...a) { return fitur('setelan').then(...) }`).
-> Daftar semua bagian: `grep -nE "^// [-=]{5,}" js/app.js`.
+> Setiap berkas dibuka dengan satu kalimat isinya: `head -1 js/*.js | cut -c1-200`. `js/app.js` hanya menyalakan aplikasi;
+> kode baru ditaruh di modul yang isinya paling dekat, bukan di sana.
 
 Tanpa proses build dan tanpa pustaka luar (kecuali Firebase dari gstatic): modul ES biasa. CSP melarang skrip di dalam HTML.
 
@@ -150,44 +151,44 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Yang ingin diubah | Letaknya |
 |---|---|
 | Pasang aplikasi (ajakan, langkah per perangkat, browser selain Chrome, lembar kemajuan sampai selesai) | pasang.js `htmlChipPasang`, `htmlLangkahPasang`, `browserLain`, `tautanChrome`, `pantauPemasangan`; lembarnya fitur-periksa.js `bukaPetunjukPasang`, `bukaBukanChrome`, `bukaKemajuanPasang`; gaya `.ps` di css/data.css |
-| Bahasa dan tema awal akun baru (Indonesia, terang; sekali per akun di tiap perangkat) | app.js `pasangBawaan`, dipanggil `masukAkun` |
-| Kalkulator | app.js `renderHitung`, `updateCalc`; lembar simpan di fitur-simpan.js `bukaSimpanSounding`, `simpanSounding`; rumus di calc.js |
-| Tangki kapal (ballast, bahan bakar, muatan) | `input.objek === 'kapal'` + `koreksiTrim`; app.js `htmlDataTangki`, `tulisBacaan`; calc.js; reports.js; tautan.js (unsur ke-15 QR). Tidak ikut Laporan BA: dilewati fitur-ba.js `opsiSounding`, fitur-master.js `barisSoundingTangki`, bantuan.js `cariPasangan` |
-| Bacaan duplo-triplo dan suhu tengah-bawah (selalu tampil, boleh kosong) | app.js `renderHitung`; kolom berikutnya `kolomBerikut`; bacaan disisihkan saat berpindah tinggi/ullage `bacaanUkur` |
-| Ullage, air bebas, minyak bumi (density 15 °C, VCF, BSW) | isian `ukur`, `cairan` di app.js `newCalc`, `calcInput`, `renderHitung`; rumus calc.js `lengkapiHasil`; tampilan rumus `isianLain`, `tahapLain` (dipakai PDF, Cek Kode, Hitung); tautan.js (unsur ke-16 QR). Kunci input hanya ditulis bila dipakai |
+| Bahasa dan tema awal akun baru (Indonesia, terang; sekali per akun di tiap perangkat) | sesi.js `pasangBawaan`, dipanggil `masukAkun` |
+| Kalkulator | hitung.js `renderHitung`; hitung-hasil.js `updateCalc`; lembar simpan di fitur-simpan.js `bukaSimpanSounding`, `simpanSounding`; rumus di calc.js |
+| Tangki kapal (ballast, bahan bakar, muatan) | `input.objek === 'kapal'` + `koreksiTrim`; hitung-html.js `htmlDataTangki`; hitung-hasil.js `tulisBacaan`; calc.js; reports.js; tautan.js (unsur ke-15 QR). Tidak ikut Laporan BA: dilewati fitur-ba.js `opsiSounding`, fitur-master.js `barisSoundingTangki`, bantuan.js `cariPasangan` |
+| Bacaan duplo-triplo dan suhu tengah-bawah (selalu tampil, boleh kosong) | hitung.js `renderHitung`; kolom berikutnya `kolomBerikut`; bacaan disisihkan saat berpindah tinggi/ullage `bacaanUkur` |
+| Ullage, air bebas, minyak bumi (density 15 °C, VCF, BSW) | isian `ukur`, `cairan` di isian.js `newCalc`, `calcInput`; hitung.js `renderHitung`; rumus calc.js `lengkapiHasil`; tampilan rumus `isianLain`, `tahapLain` (dipakai PDF, Cek Kode, Hitung); tautan.js (unsur ke-16 QR). Kunci input hanya ditulis bila dipakai |
 | Koreksi trim dan heel dari tabel kapal | fitur-trim.js `koreksiKapal`, `bukaTrim`, susunannya `htmlIsi`; gambar kapal yang ikut miring `svgSamping`, `svgBelakang`, `miringkan`; garis di antara dua kolom `letakkan`; gaya `.tg-` di data.css; hasilnya mengisi isian calc.js `koreksiTrim` |
 | Tabel koreksi trim tersimpan per tangki kapal | rekaman kapal `trimTangki[nomor]` (ikut setelan); tabel.js `bacaTabelTrim`, `pilihTrim`, `kunciTangki`; tampilannya fitur-trim.js `htmlSimpanan`, `pasangSimpanan`. Di luar tabel tidak ditebak; angka ketikan tidak ditimpa (`simpanan.oto`) |
 | Tabel kalibrasi tangki: tempel dari Excel, berkas CSV, pilih kolom volume | tabel-ui.js `bukaTabelTangki`; pembacanya tabel.js `selTempel`, `bacaTempel`, `tebakSatuan`, `barisJanggal` |
-| Kapasitas, persen isi, letak lubang ukur, dan salin tangki | kolom `kapasitas`, `letakUkur` dan tombol `data-a="salin"` di fitur-master.js; tampil di app.js `updateCalc` (`persenIsi`) dan `htmlDataTangki`. Sengaja tidak masuk calc.js, `calcInput`, PDF, dan QR |
+| Kapasitas, persen isi, letak lubang ukur, dan salin tangki | kolom `kapasitas`, `letakUkur` dan tombol `data-a="salin"` di fitur-master.js; tampil di hitung-hasil.js `tulisPersenIsi`; hitung-html.js `htmlDataTangki`. Sengaja tidak masuk calc.js, `calcInput`, PDF, dan QR |
 | Draft survey (curah padat): kalkulator satu survei | rumus, pengaman isian (`periksaKondisi`, `patah`, `janggal`), isi kode cek: draft.js; kalkulator dan lembar simpan fitur-draft.js `renderDraft`, `bukaDiForm`, `surveiKedua`; gambar kapal: ilustrasi-draft.js; bacaan draft `htmlBacaan`; letak angka draft (jarak ke FP/AP, arah plus/minus): `kolomJarak`, `gambarJarak` di fitur-draft.js dan `svgJarakSarat`, `htmlCariJarak` di ilustrasi-draft.js; simulasi air tenang/berombak di angka draft: simulasi-draft.js; Rincian Pembulatan pembulatan.js `htmlRincianDraft`; akun Umum tanpa Simpan |
 | Draft survey: bantuan mengisi (catat ombak, LCF dari AP, salin berat, sounding tangki kapal) | lembar `bukaOmbak`, `bukaTangki` di alat-draft.js; hitungan `rataOmbak`, `tangkiKapal`, `kolomTangki`, `jumlahTangki`, `balikLcf` di draft.js; sambungannya `isiLcf`, `catatOmbak`, `lepasSalin`, `tandai`, `surveiLalu` di fitur-draft.js; gambar LCF di tombolnya `svgLcf`, `aturLcf` di ilustrasi-draft.js, di lembar Istilah `GAMBAR` di istilah.js. `lcfAsal`, `lcfAp`, `ombak`, `salin` disimpan di luar `awal` dan `kapal`, jadi tidak ikut ke laporan dan QR |
 | Draft survey: rumus tiap angka hasil dan Dasar Perhitungan (ketuk baris Rincian Perhitungan) | lembar `bukaDasar` dan daftar `DASAR` di alat-draft.js; rumusnya `htmlRincianDraft` (parameter `hanya`) di pembulatan.js; baris tabel kapal `barisApit` di draft.js; sambungannya `pasang` dan `tulis` di fitur-draft.js |
-| Uji peka (bila bacaan meleset 1 mm, 1 °C, atau draft 1 cm) | calc.js `ujiPeka`, tampil di app.js `updateCalc` (`#peka`); draft.js `pekaDraft`, tampil di fitur-draft.js `tulis` (`#dsPeka`). Tidak disimpan dan tidak dicetak |
+| Uji peka (bila bacaan meleset 1 mm, 1 °C, atau draft 1 cm) | calc.js `ujiPeka`, tampil di hitung-hasil.js `updateCalc` (`#peka`); draft.js `pekaDraft`, tampil di fitur-draft.js `tulis` (`#dsPeka`). Tidak disimpan dan tidak dicetak |
 | Draft survey: konstanta dibandingkan dengan laporan sebelumnya | draft.js `konstantaLalu`; tampil di fitur-lapdraft.js `bukaForm` |
 | Draft survey: hasil survei dan laporan (dua survei kapal yang sama) | fitur-lapdraft.js `daftar`, `bukaLaporanBaru`, `segarkanLaporan`, `cetakDraft`, `cetakSurvei` (satu survei); PDF reports-draft.js `pdfDraft`, `pdfSurvei`; tabel laptop fitur-tabel.js; rekap fitur-rekap.js `rekapDraft`; ekspor fitur-ekspor.js; halaman QR lihat.js `tampilkanDraft`, `tampilkanSurvei`; isi kode cek draft.js `jsonDraft`, `jsonSurvei` |
-| Draft survey: penyimpanan | koleksi `draft`: laporan, dan survei tunggal bertanda `tunggal: true`; dipisah menjadi `S.draft` dan `S.survei` di app.js `muatDraft`; bentuk lama dipecah `pecahDraftLama`; akun Umum atau aturan server lama hanya di perangkat: app.js `draftLokal`, sync.js `draftDitolak` |
+| Draft survey: penyimpanan | koleksi `draft`: laporan, dan survei tunggal bertanda `tunggal: true`; dipisah menjadi `S.draft` dan `S.survei` di data.js `muatDraft`; bentuk lama dipecah `pecahDraftLama`; akun Umum atau aturan server lama hanya di perangkat: data.js `draftLokal`, sync.js `draftDitolak` |
 | Data kapal dan tabel hidrostatiknya | Data Master `kapal` (tersimpan di setelan, sync.js `KUNCI_SETELAN_SINKRON`); fitur-master.js; draft.js `bacaTabelKapal`, `interpolasiTabel`, peringatan displacement tidak cocok dengan TPC `tidakCocokTpc` |
-| Bagian menu Laporan (Sounding, Draft Survey, Data Master) | app.js `BAGIAN`, `renderSubData`; dua baris: `#segData`, `#segSub` |
-| Gaya (CSS) | css/app.css dimuat di awal; css/data.css (lembar dan layar fitur-*.js), css/panduan.css, dan css/lihat.css (Cek Kode) dimuat saat dibutuhkan lewat app.js `gaya`, `GAYA`. Kelas yang juga dipakai layar awal taruh di app.css |
-| Contoh laporan (data fiktif, tidak disimpan) | contoh-sounding.js `dataContoh` (satu contoh untuk tiap jenis isian); kode ceknya contoh-kode.js `KODE_CONTOH`; lembar dan kartunya fitur-contoh.js; tombolnya di daftar kosong: app.js `sisipContoh`; draft survey: contoh-draft.js `LAPORAN_CONTOH`, `SURVEI_CONTOH`, Cek Kode-nya lihat.js `tampilkanContoh`; lembarnya `bukaContohLaporan` (Panduan, dan tombol di bawah hasil kedua kalkulator: app.js `htmlTombolContoh`); PDF bertanda lewat opsi `contoh` di reports.js |
+| Bagian menu Laporan (Sounding, Draft Survey, Data Master) | laporan.js `BAGIAN`, `renderSubData`; dua baris: `#segData`, `#segSub` |
+| Gaya (CSS) | css/app.css dimuat di awal; css/data.css (lembar dan layar fitur-*.js), css/panduan.css, dan css/lihat.css (Cek Kode) dimuat saat dibutuhkan lewat muat.js `gaya`, `GAYA`. Kelas yang juga dipakai layar awal taruh di app.css |
+| Contoh laporan (data fiktif, tidak disimpan) | contoh-sounding.js `dataContoh` (satu contoh untuk tiap jenis isian); kode ceknya contoh-kode.js `KODE_CONTOH`; lembar dan kartunya fitur-contoh.js; tombolnya di daftar kosong: laporan.js `sisipContoh`; draft survey: contoh-draft.js `LAPORAN_CONTOH`, `SURVEI_CONTOH`, Cek Kode-nya lihat.js `tampilkanContoh`; lembarnya `bukaContohLaporan` (Panduan, dan tombol di bawah hasil kedua kalkulator: muat.js `htmlTombolContoh`); PDF bertanda lewat opsi `contoh` di reports.js |
 | Menu bawah HP: ikon dan nama menu | index.html `#tabbar`; gaya `.tabbar` dan `.nav-teks` di css/app.css; huruf nama menu font/jakarta-600.woff2 (hanya huruf Latin, lisensi font/OFL.txt) |
-| Tombol tambah di Laporan dan Data Master (Sounding Baru, Buat Laporan BA, Tambah …) | app.js `pasangFab`; gaya `.fab` di css/app.css (HP: baris di atas menu bawah, hilang saat digulir ke bawah lewat kelas `turun`) dan css/laptop.css (kanan atas) |
-| Tampilan Kalkulator: lengkap, ringkas (bawaan pengguna baru, HP saja), polos (tanpa petunjuk dan gambar) | app.js `aturTampilan`, `kelasTampilan`; pilihannya di tombol Tampilan (fitur-periksa.js `bukaTampilan`, juga Lipat semua langkah) dan Setelan; `S.settings.kalkRingkas`, `kalkPolos` → kelas `main.ringkas`, `main.polos`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`), gambar baru `k3`, agar ikut tersembunyi; tombol `.bantu` yang harus selalu tampil diberi kelas `tetap` |
-| Menu samping laptop dikecilkan (tombol di dekat logo, Alt+0) | app.js `aturMenu`, `lipatMenu`; css/laptop.css kelas `menu-kecil`; diingat di localStorage `menuKecil` |
+| Tombol tambah di Laporan dan Data Master (Sounding Baru, Buat Laporan BA, Tambah …) | layar.js `pasangFab`; gaya `.fab` di css/app.css (HP: baris di atas menu bawah, hilang saat digulir ke bawah lewat kelas `turun`) dan css/laptop.css (kanan atas) |
+| Tampilan Kalkulator: lengkap, ringkas (bawaan pengguna baru, HP saja), polos (tanpa petunjuk dan gambar) | hitung-langkah.js `aturTampilan`, `kelasTampilan`; pilihannya di tombol Tampilan (fitur-periksa.js `bukaTampilan`, juga Lipat semua langkah) dan Setelan; `S.settings.kalkRingkas`, `kalkPolos` → kelas `main.ringkas`, `main.polos`; teks petunjuk baru di Kalkulator di hitung-html.js diberi kelas `petunjuk` (atau `hint`), gambar baru `k3`, agar ikut tersembunyi; tombol `.bantu` yang harus selalu tampil diberi kelas `tetap` |
+| Menu samping laptop dikecilkan (tombol di dekat logo, Alt+0) | layar.js `aturMenu`, `lipatMenu`; css/laptop.css kelas `menu-kecil`; diingat di localStorage `menuKecil` |
 | Kepanjangan singkatan di Istilah dan tombol "?" | singkatan.js: daftar singkatan, dikenali sendiri dari teksnya (`cariSingkatan`, `htmlSingkatan`) |
 | Latihan: gambar angka draft (tanda meter, kaca pembesar per cm) dan penjelasan bergerak di tabel hidrostatik | angka-draft.js `svgAngkaDraft`; alur-tabel.js `langkahAlur`, `pasangAlur`, datanya `alur` di paket-soal.js |
-| Kartu & daftar Sounding / Laporan BA | app.js `kartuBertahap` (40 kartu sekali gambar), `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
-| Tampilan laptop: menu samping, dua kolom, pintasan keyboard | css/laptop.css; app.js `laptop`, `tempatHasil`, `tulisNav`. Elemen khusus laptop berkelas `khusus-laptop`. Isian sebaris mulai lebar 1360 (kelas `min-1360`, js/lebar.js); di bawahnya dua kolom agar angkanya tidak terpotong |
+| Kartu & daftar Sounding / Laporan BA | laporan.js `kartuBertahap` (40 kartu sekali gambar), `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
+| Tampilan laptop: menu samping, dua kolom, pintasan keyboard | css/laptop.css; inti.js `laptop`; layar.js `tempatHasil`, `tulisNav`. Elemen khusus laptop berkelas `khusus-laptop`. Isian sebaris mulai lebar 1360 (kelas `min-1360`, js/lebar.js); di bawahnya dua kolom agar angkanya tidak terpotong |
 | Tampilan laptop: tabel Laporan dan panel rincian | fitur-tabel.js `tulisTabel`, `KOLOM` |
 | Tampilan laptop: Panduan, Istilah, Latihan | css/laptop.css, css/panduan.css. Asisten jadi panel tetap di kanan (`#isiPanduan` memakai `display: contents`); kotak cari sebaris dengan pilihan Panduan/Istilah/Latihan (`--seg`); menu Latihan empat kolom (`.lat-mode`) |
 | Tampilan laptop: Setelan | css/laptop.css; pilihan bagian di atas kolom kiri, kotak cari di atas kolom kanan. Dua kolom kartunya diseimbangkan browser, jadi urutan kartu di fitur-setelan.js menentukan pembagiannya |
-| Gambar tangki 3D dan contoh membaca tabel kalibrasi (Sounding) | viz.js `svgTangki` (darat dan kapal; mode tinggi cairan atau ullage lewat `d.ullage`), `htmlTabelKalibrasi`, `panelTabel`, `pasangPutar` (dipakai juga gambar kapal); dipasang di app.js `updateCalc`; gaya `.vz-`, `.il-`, `.k3` di app.css |
-| Tanda kuning di hasil pencarian | sorot.js: beri kotak carinya `data-sorot="pemilih hasilnya"` (`data-cara` untuk cara mencocokkan khusus); isian yang cocok tetapi tidak tampil di kartu: app.js `barisCocok` |
+| Gambar tangki 3D dan contoh membaca tabel kalibrasi (Sounding) | viz.js `svgTangki` (darat dan kapal; mode tinggi cairan atau ullage lewat `d.ullage`), `htmlTabelKalibrasi`, `panelTabel`, `pasangPutar` (dipakai juga gambar kapal); dipasang di hitung-hasil.js `updateCalc`; gaya `.vz-`, `.il-`, `.k3` di app.css |
+| Tanda kuning di hasil pencarian | sorot.js: beri kotak carinya `data-sorot="pemilih hasilnya"` (`data-cara` untuk cara mencocokkan khusus); isian yang cocok tetapi tidak tampil di kartu: laporan.js `barisCocok` |
 | Video tutorial di Panduan | video.js (`VIDEO`: judul, durasi, bab, tautan `yt`, ukuran `mb`); kartunya membuka pemutar YouTube di aplikasi (`bukaYoutube`, iframe youtube-nocookie.com, butuh `frame-src` di CSP index.html), versi HP/Laptop mengikuti perangkat (id laptop berakhiran `-web`, `semua`: di keduanya); berkas di `video/` (H.264, HP 1080p, laptop 1440p), sampul di `img/video-*.jpg`; gaya `.pd-video`, `.pd-yt` di panduan.css |
 | Simpan video untuk offline dan pemutarnya | video-simpan.js (Cache Storage `smarts-video`, tidak ikut terhapus saat versi baru); tombolnya di pemutar (video.js `tombolSimpan`); pemutar simpanan `bukaSimpanan` (kecepatan `LAJU`; layar penuh sendiri di Android `aturPenuh`, `.pd-layar.penuh`, karena layar penuh Chrome selalu menampilkan pesannya sendiri); gaya `.pd-putar`, `.pd-bab` di panduan.css |
 | Kotak cari di Panduan | fitur-panduan.js `htmlCari`, `pasangCari`; istilahnya dari istilah.js `cariKataIstilah` |
 | Kotak cari di Setelan | fitur-setelan.js `TUJUAN` (tambah baris bila ada menu baru), `pasangCari` |
-| Survei satu pertanyaan | app.js `perluSurvei`; fitur-info.js `tawarkanSurvei` |
+| Survei satu pertanyaan | laporan.js `perluSurvei`; fitur-info.js `tawarkanSurvei` |
 | Rekap bulanan per tangki / perusahaan (tombol di Sounding dan Laporan BA) + Excel | fitur-rekap.js `bukaRekap(jenis)`, `JENIS`; Laporan BA: `rekapBulanan`, menurut `tglBaPfp`; Sounding: `rekapSounding`, massa sengaja tidak dijumlahkan |
 | Ekspor ke Excel (pilih data dan tanggal) | fitur-ekspor.js `bukaEkspor`, `lembarEkspor`; penulis .xlsx di xlsx.js `unduhExcel` |
 | Data Master (petugas, tangki, perusahaan, pengguna jasa) | fitur-master.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
@@ -195,49 +196,49 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Pengguna jasa/saksi 1 yang menyusul (sounding boleh disimpan tanpa itu, wajib di Laporan BA) | fitur-simpan.js `bukaSimpanSounding`, `dipakaiBa`; fitur-ba.js `soundingTanpaPJ`, `tulisSaksi1`, `simpanLaporan`; samakan.js `salinPJ` |
 | Form Laporan BA, draf, dasar dokumen 3D/PEB/PIB, penyamaan salinan data (otomatis bila belum dicetak: `segarkanSalinan`; ditanya dulu bila sudah) | fitur-ba.js `bukaLapForm`, `renderLapForm`, `renderPairs`, `gantiDasarDokumen`, `simpanLaporan`, `sinkronBa`, `sinkronSounding`; perbandingan dan rencananya samakan.js `rencanaSounding`, `rencanaBa`, `bedaDataMaster` |
 | Lembar Contoh (rencana dan catatan pengambilan contoh, PER-24/BC/2024) | fitur-lembar.js `bukaLembarContoh`; hitungannya sampling.js `rencanaContoh`, `jumlahContohDari`; disimpan di kolom `contoh` rekaman sounding (tanpa mengubah `updatedAt`, tidak ikut PDF dan QR; dilewati samakan.js `ABAI_SINKRON`); tombolnya di kartu sounding, panel laptop, dan fitur-simpan.js `langkahSetelahSimpan`; di form BA: `htmlLembarBa`, fitur-ba.js `isiJumlahContoh` |
-| Nomor BA | fitur-ba.js `penomoranBaru`; app.js `nomorBerikut`, `catatNomor`; kode kantor di seed.js |
-| PDF & nama file PDF | reports.js `pdfLaporanHitung` (mencoba 4 tingkat kerapatan sampai muat **satu halaman**), `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat app.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
+| Nomor BA | fitur-ba.js `penomoranBaru`; dokumen.js `nomorBerikut`, `catatNomor`; kode kantor di seed.js |
+| PDF & nama file PDF | reports.js `pdfLaporanHitung` (mencoba 4 tingkat kerapatan sampai muat **satu halaman**), `pdfLaporanBa`, `namaBa`, `namaFile`; dibuka lewat dokumen.js `cetakSounding`, `cetakLaporan`, `tampilkanPdf` |
 | Pratinjau tautan (WhatsApp), nama pembuat | index.html `og:title`, `og:description`, `og:image` (gambar icons/pratinjau.jpg, 1200 × 630; beri nama baru bila diganti karena WhatsApp menyimpannya); nama pembuat di Setelan: fitur-setelan.js `tentang-oleh` |
-| Alamat web, ajakan pindah alamat, dasar tautan QR | alamat.json (jadwalnya); alamat.js `ALAMAT_TETAP`, `SITUS`, `aturanPindah`, `dasarTautan`; app.js `ajakPindah`; lembarnya fitur-periksa.js `bukaAjakanPindah`. Domain baru juga didaftarkan di Firebase, API key, dan reCAPTCHA (FIREBASE.md) |
-| Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, app.js `siapkanVerifikasi`; NIP/NPWP disamarkan tautan.js `samarkan` sebelum terbit, sidik tetap dari data lengkap |
+| Alamat web, ajakan pindah alamat, dasar tautan QR | alamat.json (jadwalnya); alamat.js `ALAMAT_TETAP`, `SITUS`, `aturanPindah`, `dasarTautan`; tunda.js `ajakPindah`; lembarnya fitur-periksa.js `bukaAjakanPindah`. Domain baru juga didaftarkan di Firebase, API key, dan reCAPTCHA (FIREBASE.md) |
+| Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, dokumen.js `siapkanVerifikasi`; NIP/NPWP disamarkan tautan.js `samarkan` sebelum terbit, sidik tetap dari data lengkap |
 | Panduan (isi dan gambar alur) | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js: topik dan urutannya di `GRUP`, `bukaBagian` membuka satu bagian, gambar alur `ALUR`, `balok`, alur perbaikan `htmlPerbaikan`, simulasi tangki `htmlSimulasi` |
 | Asisten SMARTS (tanya-jawab di Panduan) | asisten.js `KB`, `SINONIM`, `dekat` |
-| Istilah | isi di isi-istilah.js (`ISTILAH`, `KATEGORI`: 9 kelompok, antara lain `draft` Draft Survey, `buku` kolom buku kapal, `kapal` bagian kapal; mutu digabung ke `barang`); id dan tautannya harus sama di isi-istilah-en.js dan isi-istilah-zh.js. Tampilan di istilah.js: `TERKAIT`, `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan |
+| Istilah | isi di isi-istilah.js (`ISTILAH`, `KATEGORI`: 9 kelompok, antara lain `draft` Draft Survey, `buku` kolom buku kapal, `kapal` bagian kapal; mutu digabung ke `barang`); id dan tautannya harus sama di isi-istilah-en.js dan isi-istilah-zh.js. Tampilan di istilah.js: `TERKAIT`, tandai-istilah.js `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan |
 | Latihan: soal dan hitungan sounding | latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`); soal.js (`SOAL`); terjemahannya latihan-bahasa.js, **urutannya sama** dengan `SOAL` |
 | Latihan: draft survey (pilihan Draft Survey dan Campuran) | soal-draft.js `SOAL_DRAFT`, `SOAL_HITUNG_DRAFT`, `HITUNGAN_DRAFT`, `KALIMAT_DRAFT`; tiga bahasa di berkas itu, jawaban hitungan selalu positif |
 | Latihan: permainan | permainan.js `PERMAINAN`, `mainkan`; soal draft, ombak, dan hidrometer di main-draft.js; titik sampling di main-titik.js `TITIK`; tabel Buku Kapal dari buku-kapal.js. Tiga bahasa di berkas masing-masing |
 | Panduan: peragaan bergerak dan simulasi geser | simulasi-panduan.js `LANGKAH` (`htmlLangkah`), `GESER` (`htmlGeser`); contoh tabel hidrostatik beberapa gaya buku-kapal.js `BUKU`, `KOLOM`; gaya `.sp`, `.gs`, `.bk` di panduan.css |
 | Latihan: Paket lengkap (kasus sounding dan draft survey dari awal sampai akhir) | soal di paket-soal.js (`KASUS_SOUNDING`, `KASUS_DRAFT` dengan opsi `lengkung`, `lapis`, `sebagian`; `buatPaket`); tampilan dan penilaian di paket.js (`bukaPaket`, `nilaiUjian`); tiga bahasa di kedua berkas itu |
 | Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`, `pasangPeraturan` = kotak cari): cek tautan & status sebelum mengubahnya; salinan PDF di `peraturan/` |
-| Pilih kantor, bilah A–Z | app.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
-| Density & keterangan kolom rawan | app.js `calcInput`, `tulisBacaan`; bantuan.js `koreksiDensity` |
-| Tanda angka tabel masih dari baris lama atau tangki lama (tinggi cairan atau tangki berganti sesudah angkanya diketik) | app.js `catatBaris`, `lengkapiBaris`, `lepasTabelTangki`, `tandaBaris`, ditulis di `tulisBacaan` dan `updateCalc`; tabel.js `barisKolom`, `kolomBarisLama`, `barisDariSounding` |
-| Kunci data akun lama | fitur-kunci.js `formKunciLama`; sync.js `bisaDikunci`, `kunciAkunLama`, `kunciSisa`, `cekSisa`; ditawarkan app.js `tawarkanKunci` dan fitur-setelan.js `btnKunciData`; aturan `terkunci`, `bolehTerbaca` di firestore.rules |
-| Kunci data & kode pemulihan (akun Pegawai) | kunci.js (bungkus, `kodeBaru`, `bantuKode`, isi rekaman, file cadangan), daftar katanya kata-pulih.js; sync.js `siapkanKunci`, `buatKunci`, `siapkanBungkusBaru`, `tulisIsi`, `isiBaca`, `kosongkanAkun`; fitur-kunci.js `renderKunci`, `renderKodeAwal`, `formKodeBaru`; app.js `mulaiSinkron`, `ingatkanKode`; aturan `meta/kunci` di firestore.rules; batasnya di KEAMANAN.md |
-| Keluar akun | app.js `keluarAkun`, `isianBelumDisimpan` (peringatan isian Draft Survey), `bersihkanPerangkat`; sync.js `keluar`, `bersihkanCache` |
+| Pilih kantor, bilah A–Z | pilihan.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
+| Density & keterangan kolom rawan | isian.js `calcInput`; hitung-hasil.js `tulisBacaan`; bantuan.js `koreksiDensity` |
+| Tanda angka tabel masih dari baris lama atau tangki lama (tinggi cairan atau tangki berganti sesudah angkanya diketik) | isian.js `catatBaris`, `lengkapiBaris`, `lepasTabelTangki`, `tandaBaris`; ditulis hitung-hasil.js `tulisBacaan`, `peringatkanTabelLama`; tabel.js `barisKolom`, `kolomBarisLama`, `barisDariSounding` |
+| Kunci data akun lama | fitur-kunci.js `formKunciLama`; sync.js `bisaDikunci`, `kunciAkunLama`, `kunciSisa`, `cekSisa`; ditawarkan sesi.js `tawarkanKunci` dan fitur-setelan.js `btnKunciData`; aturan `terkunci`, `bolehTerbaca` di firestore.rules |
+| Kunci data & kode pemulihan (akun Pegawai) | kunci.js (bungkus, `kodeBaru`, `bantuKode`, isi rekaman, file cadangan), daftar katanya kata-pulih.js; sync.js `siapkanKunci`, `buatKunci`, `siapkanBungkusBaru`, `tulisIsi`, `isiBaca`, `kosongkanAkun`; fitur-kunci.js `renderKunci`, `renderKodeAwal`, `formKodeBaru`; sambungan.js `mulaiSinkron`; sesi.js `ingatkanKode`; aturan `meta/kunci` di firestore.rules; batasnya di KEAMANAN.md |
+| Keluar akun | sesi.js `keluarAkun`, `bersihkanPerangkat`; data.js `isianBelumDisimpan` (peringatan isian Draft Survey); sync.js `keluar`, `bersihkanCache` |
 | Bantuan "?" & Persiapan Lapangan (tombol Siapkan) | bantuan.js `BANTUAN`, `PERIKSA` |
-| Setelan, Info, Periksa Pembaruan | fitur-setelan.js `renderSetelan`, `htmlProfil`; app.js `pasangCekUpdate`, `versiSW` (nomor versi baru), `daftarSW` |
+| Setelan, Info, Periksa Pembaruan | fitur-setelan.js `renderSetelan`, `htmlProfil`; pembaruan.js `pasangCekUpdate`, `versiSW` (nomor versi baru), `daftarSW` |
 | Bagikan SMARTS (QR, lembar bagikan HP, WhatsApp dll.) | fitur-info.js `bukaBagikan`, `TUJUAN_BAGIKAN`; alamat yang dibagikan: alamat.js `alamatBagikan` |
 | Riwayat Pembaruan, Masukan & Lapor Bug | fitur-info.js `bukaRiwayat`, `bukaMasukan` |
-| PIN, sidik jari (setelannya diingat per akun saat keluar: app.js `ingatKunci`, `pulihkanKunci`), ganti/reset password, Perangkat & Sesi | fitur-akun.js `formPin`, `aturBiometrik`, `formGantiPassword`, `formResetPassword`, `formPerangkat` |
-| Jenis akun Pegawai / Umum | app.js `umum()` (bagian yang disembunyikan), `urutTab`; fitur-masuk.js `KARTU_JENIS`, `cekJenis`; penegaknya `pegawai()` di firestore.rules; sync.js `emailDinas`, `mulai` |
-| Mode coba tanpa akun (tombol di halaman Masuk, layar pembuka, bilah di atas isi, kartu ajakan) | fitur-coba.js `mulaiCoba`, `renderCoba`, `buka`; app.js `KUNCI_COBA`, `buangSisaCoba` (isian percobaan dibuang sebelum akun masuk), `cekBisaCoba` (tidak ditawarkan bila perangkat menyimpan data akun); `S.coba` membuat `umum()` bernilai benar; kartu di Setelan: fitur-setelan.js `htmlProfil`; kartu ajakan daftar: app.js `renderHitung`, fitur-draft.js; gaya `.bilah-coba`, `.ajak-pegawai` |
+| PIN, sidik jari (setelannya diingat per akun saat keluar: data.js `ingatKunci`, `pulihkanKunci`), ganti/reset password, Perangkat & Sesi | fitur-akun.js `formPin`, `aturBiometrik`, `formGantiPassword`, `formResetPassword`, `formPerangkat` |
+| Jenis akun Pegawai / Umum | inti.js `umum()` (bagian yang disembunyikan); layar.js `urutTab`; fitur-masuk.js `KARTU_JENIS`, `cekJenis`; penegaknya `pegawai()` di firestore.rules; sync.js `emailDinas`, `mulai` |
+| Mode coba tanpa akun (tombol di halaman Masuk, layar pembuka, bilah di atas isi, kartu ajakan) | fitur-coba.js `mulaiCoba`, `renderCoba`, `buka`; sesi.js `KUNCI_COBA`, `buangSisaCoba` (isian percobaan dibuang sebelum akun masuk), `cekBisaCoba` (tidak ditawarkan bila perangkat menyimpan data akun); `S.coba` membuat `umum()` bernilai benar; kartu di Setelan: fitur-setelan.js `htmlProfil`; kartu ajakan daftar: hitung-html.js `htmlHasil`, fitur-draft.js; gaya `.bilah-coba`, `.ajak-pegawai` |
 | Gambar kapal yang bisa dimuati (mode coba; Panduan, Apa itu draft survey?) | kapal-muat.js; gaya `.km` di data.css |
-| Pemandangan laut di halaman Masuk dan Daftar (kapal, tangki, ombak) | gambar-masuk.js; gaya `.gm` dan `.login-*` di app.css, susunan laptop di laptop.css; warna bilah status HP: app.js `warnaBilah` |
+| Pemandangan laut di halaman Masuk dan Daftar (kapal, tangki, ombak) | gambar-masuk.js; gaya `.gm` dan `.login-*` di app.css, susunan laptop di laptop.css; warna bilah status HP: layar.js `warnaBilah` |
 | Login Google (khusus Umum) | sync.js `masukGoogle` (menolak email dinas), `konfirmasiAkun`; fitur-masuk.js `mulaiGoogle`, `saranGoogle`; butuh `apis.google.com` & `frame-src` di CSP index.html |
 | Verifikasi email & lupa password (kode) | fitur-masuk.js `renderVerifikasi`; fitur-akun.js `formResetPassword`; server functions/index.js |
-| Kata yang bisa diketuk menuju menu lain (mis. "ganti password" di Perangkat & Sesi) | app.js `ke`, `bukaTujuan`; tujuannya di fitur-setelan.js `TUJUAN`, `menuju`; tombol "Buka di Setelan ›" memakai atribut `data-tuju` (panduan.js, asisten.js); gaya `[data-tuju]`, `.ke-tombol` |
-| Login, persetujuan, onboarding, disclaimer | fitur-masuk.js `renderLogin` (`login-coba`, `login-kaki`), `htmlFormAuth`, `renderSetujuUlang`, `renderOnboarding`; app.js `bukaKebijakan`, `cariSetuju`, `catatSetuju`, `kabarKebijakan`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah; `VERSI_WAJIB` hanya bila perlu disetujui ulang) |
+| Kata yang bisa diketuk menuju menu lain (mis. "ganti password" di Perangkat & Sesi) | muat.js `ke`, `bukaTujuan`; tujuannya di fitur-setelan.js `TUJUAN`, `menuju`; tombol "Buka di Setelan ›" memakai atribut `data-tuju` (panduan.js, asisten.js); gaya `[data-tuju]`, `.ke-tombol` |
+| Login, persetujuan, onboarding, disclaimer | fitur-masuk.js `renderLogin` (`login-coba`, `login-kaki`), `htmlFormAuth`, `renderSetujuUlang`, `renderOnboarding`; setuju.js `bukaKebijakan`, `cariSetuju`, `catatSetuju`, `kabarKebijakan`; teks di kebijakan.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah; `VERSI_WAJIB` hanya bila perlu disetujui ulang) |
 | Halaman web Kebijakan Privasi & cara hapus akun (umum, tanpa akun; tautan di Setelan › Info) | privasi.html (langkah serta daftar yang dihapus dan yang tetap ada; samakan bila `hapusAkun` di sync.js atau `bersihkanEmailDinas` di functions berubah), privasi.js; kebijakannya dari kebijakan.js |
 | Halaman kirim video draft untuk DraftVision (`smarts.run/kirim`, umum, tanpa akun) | kirim.html, css/kirim.css, js/kirim.js `kirimSatu` (unggah per potongan), `SEBAB` (pesan penolakan); alamat pendeknya di firebase.json; penerimanya Apps Script di Google Drive pemilik, lihat OPERASIONAL.md |
-| Identitas akun (nama & NIP terkunci) | identitas.js; app.js `terapkanIdentitas`, `kunciIdentitas`, `terimaIdentitas`, `tanyaIdentitas`, `milikAkun`; server `meta/identitas` |
-| Sinkronisasi & data tertunda | sync.js (versi terbaru menang menurut `_ubah`; waktunya selalu dari `waktuUbah` di db.js, bukan `Date.now()` langsung); app.js `prosesServer`, `dataTertunda`, `renderSinkronBar` |
+| Identitas akun (nama & NIP terkunci) | identitas.js; data.js `terapkanIdentitas`, `kunciIdentitas`; sambungan.js `terimaIdentitas`, `tanyaIdentitas`; inti.js `milikAkun`; server `meta/identitas` |
+| Sinkronisasi & data tertunda | sync.js (versi terbaru menang menurut `_ubah`; waktunya selalu dari `waktuUbah` di db.js, bukan `Date.now()` langsung); dokumen.js `prosesServer`; tunda.js `dataTertunda`, `renderSinkronBar` |
 | Nama & kode kantor | seed.js `KANTOR_AWAL`, `namaUnit` (pola: daerah · jenis kantor) |
-| Pop-up, pesan singkat | app.js `sheet`, `confirmBox`, `toast`; fokus & `inert` di `aturInert` |
+| Pop-up, pesan singkat | lembar.js `sheet`, `confirmBox`, `toast`; fokus & `inert` di `aturInert` |
 | Hapus akun | fitur-setelan.js `formHapusAkun` |
 | Cadangan & pemulihan | db.js `exportAll`, `periksaCadangan`, `importAll` (satu transaksi); fitur-setelan.js `buatCadangan`, `unduhCadangan`, `tanyaPulihkan`; password file: fitur-kunci.js `kunciCadangan`, `bukaCadangan` |
-| Galat tak terduga | app.js `tangkapGalat`, `galatTerakhir`, `kirimGalat`; server `laporGalat` (functions/index.js); ikut di `infoTeknis` (fitur-info.js) |
-| Transisi, geser menu, tombol Kembali | gerak.js; app.js `animasiMasuk`, `pilihSeg`, `lembarPergi` |
+| Galat tak terduga | galat.js `tangkapGalat`, `galatTerakhir`, `kirimGalat`; server `laporGalat` (functions/index.js); ikut di `infoTeknis` (fitur-info.js) |
+| Transisi, geser menu, tombol Kembali | gerak.js; layar.js `animasiMasuk`, `pilihSeg`; lembar.js `lembarPergi` |
 
 ### Aturan yang mudah terlewat
 
@@ -247,7 +248,8 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 - **Tombol Kembali**: kedalaman riwayat = jumlah pop-up + `S.view` + (menu bukan Hitung). Lapisan baru cukup memakai `sheet()` atau `S.view`; `sinkronKembali()` mengurus sisanya.
 - **Tinggi layar di CSS**: pakai `var(--tinggi-layar, 100vh)`, jangan `100vh` saja; pada "Situs desktop" satuan `vh` membesar ±2,6 kali dan menyisakan ruang kosong.
 - Berkas JS baru harus masuk `ASSETS` di `sw.js`; yang diimpor app.js juga masuk `modulepreload` di index.html (keduanya diperiksa `tests/cek-modul.mjs`).
-- **Label isian**: `<div class="field"><label>Judul</label><input>` disambungkan otomatis (`sambungLabel` di app.js). Untuk grup radio atau isian dalam pembungkus lain, beri `for`/`aria-label` sendiri.
+- `hitung*.js` dan `laporan.js` jangan diimpor langsung oleh modul yang dimuat di awal; pakai `renderHitung`, `renderData`, `gambarUlangDaftar` dari muat.js. Bila diimpor langsung, layar Masuk ikut menunggunya.
+- **Label isian**: `<div class="field"><label>Judul</label><input>` disambungkan otomatis (`sambungLabel` di layar.js). Untuk grup radio atau isian dalam pembungkus lain, beri `for`/`aria-label` sendiri.
 - **Mengganti gambar ikon aplikasi**: beri nama berkas baru di `icons/` dan di `manifest.webmanifest`, jangan menimpa isinya. Chrome mengenali ikon dari alamatnya; dengan nama yang sama, aplikasi yang sudah dipasang tetap memakai ikon lama.
 - Model keamanan dan batasannya ada di `KEAMANAN.md`.
 
@@ -271,7 +273,28 @@ manifest.webmanifest  manifest PWA
 sw.js                 service worker (cache offline)
 css/app.css           tampilan (terang/gelap)
 css/laptop.css        tampilan laptop, 1024px ke atas
-js/app.js             antarmuka inti: kalkulator, daftar data, PDF, navigasi, pemuat fitur
+js/app.js             menyalakan aplikasi dan nomor versinya; isinya di modul-modul di bawah ini
+js/inti.js            keadaan aplikasi (`S`) dan pembantu kecil yang dipakai semua layar
+js/ikon.js            ikon garis (SVG)
+js/data.js            membaca dan menulis data, setelan, dan identitas di perangkat
+js/muat.js            pemuat fitur-*.js dan gayanya, serta menu yang menyusul sesudah layar pertama (`MENU`: hitung.js, laporan.js)
+js/layar.js           kerangka layar: bilah atas, menu, tema, perpindahan layar, bahasa
+js/lembar.js          lembar bawah, pesan singkat, dan pertanyaan sebelum bertindak
+js/pilihan.js         pilihan di formulir: kantor, cuaca, zona waktu, pengganti `select`
+js/isian.js           isian kalkulator Sounding: bentuk awal, draf, masukan untuk calc.js
+js/hitung.js          menu Sounding: menggambar dan memasang tombolnya
+js/hitung-html.js     menu Sounding: HTML tiap langkah dan kotak hasil
+js/hitung-hasil.js    menu Sounding: hitung ulang, keterangan kolom, peringatan, rincian
+js/hitung-langkah.js  menu Sounding: langkah yang dilipat, tampilan ringkas, kolom berikutnya
+js/laporan.js         menu Laporan: pencarian, saringan, daftar Sounding dan Laporan BA
+js/dokumen.js         nomor BA, status QR dan antreannya, pencetakan PDF
+js/tunda.js           tanda dan pengingat data yang belum sinkron
+js/layar-pin.js       PIN, sidik jari, dan layar terkunci
+js/setuju.js          lembar dan catatan persetujuan ketentuan
+js/sambungan.js       sambungan ke server dan lencana Online
+js/sesi.js            masuk, membuka aplikasi, dan keluar akun
+js/pembaruan.js       service worker dan pemeriksaan versi baru
+js/galat.js           pencatatan galat tak terduga
 js/fitur-*.js         fitur yang dimuat saat dibuka: masuk (login/onboarding), coba (tanpa akun), akun, setelan, info, panduan, master, ba, rekap, ekspor, contoh, tabel, draft (kalkulator), lapdraft (survei dan laporan)
 js/calc.js            perhitungan sounding
 js/angka.js           pembaca angka di bawah kolom isian (titik ribuan dan koma desimal)
@@ -308,6 +331,7 @@ js/singkatan.js       kepanjangan singkatan
 js/angka-draft.js     gambar angka draft di Latihan
 js/alur-tabel.js      penjelasan bergerak di tabel hidrostatik Latihan
 js/istilah.js         tampilan istilah: kelompok, daftar A–Z, pop-up bertingkat
+js/tandai-istilah.js  kata di teks yang bisa diketuk; istilah.js dan isinya baru dimuat saat diketuk
 js/isi-istilah.js     isi istilah
 js/abjad.js           daftar per huruf dengan bilah A–Z (istilah, pemilih kantor)
 js/latihan.js         latihan: campuran, pengetahuan, hitungan, draft survey

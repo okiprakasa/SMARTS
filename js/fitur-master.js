@@ -1,4 +1,4 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js) agar pembukaan awal lebih ringan.
 import { GOLONGAN, cekNip, cekNpwp, debounce, esc, fmt, fmtRaw, formatNpwp, isNum, namaCase, nipSpasi, pangkatDari, parseNum, titleCase, uid } from './util.js';
 import { db } from './db.js';
 import { barisDariSounding, ringkasTabel } from './tabel.js';
@@ -8,9 +8,15 @@ import { tr } from './bahasa.js';
 import { bukaContohBarang } from './contoh-barang.js';
 import { tampakRibuan } from './bantuan.js';
 import { bacaTabelKapal, balikLcf, kunciKapal, tidakCocokTpc } from './draft.js';
-import {
-  $, $$, EMPTY_ICON, I, JABATAN_SARAN, S, ambilForm, animasiMasuk, byId, cocokCari, sekali, confirmBox, htmlPilihKantor, inisial, kantorProfil, labelKantor, loadAll, milikAkun, opt, pasangFab, profil, saveSettings, sheet, toast,
-} from './app.js';
+import { I } from './ikon.js';
+import { $, $$, byId, inisial, kantorProfil, milikAkun, profil, S, sekali } from './inti.js';
+import { loadAll, saveSettings } from './data.js';
+import { confirmBox, opt, sheet, toast } from './lembar.js';
+import { htmlPilihKantor, labelKantor } from './pilihan.js';
+import { animasiMasuk, pasangFab } from './layar.js';
+import { ambilForm } from './isian.js';
+import { cocokCari, EMPTY_ICON } from './laporan.js';
+import { JABATAN_SARAN } from './dokumen.js';
 
 export const MASTER = {
   pegawai: {
@@ -114,7 +120,10 @@ MASTER.kapal = {
     { k: 'jarakT', l: 'Jarak angka draft tengah (m)', ph: '0,50', hint: 'Dari midship. Minus bila letaknya di depan midship.' },
     { k: 'jarakB', l: 'Jarak angka draft buritan (m)', ph: '6,80', hint: 'Dari garis AP. Minus bila letaknya di belakang AP.' },
     { k: 'lcfAsal', l: 'LCF di buku kapal diukur', type: 'select', req: true, options: [['tengah', 'Dari tengah kapal'], ['ap', 'Dari AP']] },
-    { k: 'tabel', l: 'Tabel hidrostatik', type: 'textarea', ph: '3,50  16120  47,9  431,2  -4,2\n4,00  18540  48,3  436,0  -4,0', hint: 'Opsional. Satu baris per draft: draft, displacement, TPC, MTC, LCF. Bisa disalin dari Excel. LCF disalin apa adanya; bila diukur dari tengah kapal, minus berarti ke arah haluan.' },
+    {
+      k: 'tabel', l: 'Tabel hidrostatik', type: 'textarea', ph: '3,50  16120  47,9  431,2  -4,2\n4,00  18540  48,3  436,0  -4,0',
+      hint: 'Opsional. Satu baris per draft: draft, displacement, TPC, MTC, LCF. Bisa disalin dari Excel. LCF disalin apa adanya; bila diukur dari tengah kapal, minus berarti ke arah haluan.',
+    },
   ],
   validate: (v) => {
     const bukan = MASTER.kapal.fields().filter((f) => !['nama', 'lcfAsal', 'tabel'].includes(f.k) && String(v[f.k] || '').trim() && !isNum(parseNum(v[f.k])));
@@ -159,7 +168,8 @@ export const infoMk = (ikon, isi, kelas = '') => (isi ? `<span class="mk-i ${kel
 
 export function tombolTabel(r) {
   const n = ringkasTabel(r);
-  return `<button class="btn sm ghost mk-tabel" data-a="tabel" data-id="${esc(r.id)}">${I.table} Tabel kalibrasi${n.baris || n.fraksi ? ` <span class="badge">${n.baris + n.fraksi}</span>` : ''}</button>`;
+  return `<button class="btn sm ghost mk-tabel" data-a="tabel"
+    data-id="${esc(r.id)}">${I.table} Tabel kalibrasi${n.baris || n.fraksi ? ` <span class="badge">${n.baris + n.fraksi}</span>` : ''}</button>`;
 }
 
 export function barisSoundingTangki(t) {
@@ -184,17 +194,26 @@ export function kartuMaster(t, r) {
   const av = (nama) => `<span class="mk-av w${warnaNama(nama)}" aria-hidden="true">${esc(inisial(nama))}</span>`;
   const ik = (ikon) => `<span class="mk-av mk-ik" aria-hidden="true">${ikon}</span>`;
   const k = {
-    pegawai: () => [av(r.nama), esc(r.nama), esc(r.jabatan), [infoMk(I.kartuId, `NIP ${esc(nipSpasi(r.nip))}`, 'num'), infoMk(I.bintang, `${esc(pangkatDari(r.gol))} (${esc(r.gol)})`), infoMk(I.gedung, esc(labelKantor(byId(S.kantor, r.kantorId))))]],
-    perusahaan: () => [ik(I.gedung), esc(r.nama), `NPWP <span class="num">${esc(formatNpwp(r.npwp))}</span>`, [infoMk(I.peta, esc(r.alamat)), r.nitku ? infoMk(I.kartuId, `NITKU ${esc(r.nitku)}`, 'num') : '', infoMk(I.orang, `${S.penggunaJasa.filter((p) => p.perusahaanId === r.id).length} pengguna jasa`)]],
+    pegawai: () => [av(r.nama), esc(r.nama), esc(r.jabatan), [
+      infoMk(I.kartuId, `NIP ${esc(nipSpasi(r.nip))}`, 'num'), infoMk(I.bintang, `${esc(pangkatDari(r.gol))} (${esc(r.gol)})`),
+      infoMk(I.gedung, esc(labelKantor(byId(S.kantor, r.kantorId)))),
+    ]],
+    perusahaan: () => [ik(I.gedung), esc(r.nama), `NPWP <span class="num">${esc(formatNpwp(r.npwp))}</span>`, [
+      infoMk(I.peta, esc(r.alamat)), r.nitku ? infoMk(I.kartuId, `NITKU ${esc(r.nitku)}`, 'num') : '',
+      infoMk(I.orang, `${S.penggunaJasa.filter((p) => p.perusahaanId === r.id).length} pengguna jasa`),
+    ]],
     penggunaJasa: () => [av(r.nama), esc(r.nama), esc(r.jabatan), [infoMk(I.gedung, per(r.perusahaanId))]],
     jenisBarang: () => [ik(I.kotak), esc(r.nama), esc(r.bentuk || ''), [isNum(parseNum(r.densMin))
       ? infoMk(I.flask, `Density pembanding <b class="num">${fmt(parseNum(r.densMin), 4)} – ${fmt(parseNum(r.densMax), 4)}</b> MT/KL pada ${koma(parseNum(r.suhuRef))} °C`)
       : infoMk(I.flask, 'Tanpa density pembanding', 'redup')]],
     kapal: () => { const n = bacaTabelKapal(r.tabel).baris.length; return [ik(I.kapal), esc(r.nama), `${S.survei.filter((x) => kunciKapal(x.namaKapal) === kunciKapal(r.nama)).length} survei`, [
-      `<span class="mk-angka"><span>${I.tinggi}<b class="num">${esc(r.lbp)} m</b><small>LBP</small></span><span>${I.kapal}<b class="num">${r.lightship ? `${esc(fmtRaw(parseNum(r.lightship)))} MT` : '–'}</b><small>Lightship</small></span><span>${I.flask}<b class="num">${esc(r.rhoTabel || '1,025')}</b><small>Density tabel</small></span></span>`,
+      `<span class="mk-angka"><span>${I.tinggi}<b class="num">${esc(r.lbp)} m</b><small>LBP</small></span><span>${I.kapal}<b class="num">${r.lightship
+        ? `${esc(fmtRaw(parseNum(r.lightship)))} MT`
+        : '–'}</b><small>Lightship</small></span><span>${I.flask}<b class="num">${esc(r.rhoTabel || '1,025')}</b><small>Density tabel</small></span></span>`,
       infoMk(I.table, n ? `Tabel hidrostatik ${n} baris` : 'Tabel hidrostatik belum diisi', n ? '' : 'redup'), infoMk(I.tank, nTrim(r) ? `Tabel koreksi trim ${nTrim(r)} tangki` : '')]]; },
     tangki: () => [ik(I.tank), `Tangki ${esc(r.nomor)}`, per(r.perusahaanId), [infoMk(I.peta, esc(r.lokasi || '')),
-      `<span class="mk-angka"><span>${I.suhu}<b class="num">${koma(r.suhuKalibrasi)} °C</b><small>Suhu kalibrasi</small></span><span>${I.tinggi}<b class="num">${koma(r.tinggiMeja)} mm</b><small>Tinggi meja</small></span><span>${I.table}<b class="num">${koma(r.muai)}</b><small>Muai /°C</small></span></span>`,
+      `<span class="mk-angka"><span>${I.suhu}<b class="num">${koma(r.suhuKalibrasi)} °C</b><small>Suhu kalibrasi</small></span><span>${I.tinggi}<b
+        class="num">${koma(r.tinggiMeja)} mm</b><small>Tinggi meja</small></span><span>${I.table}<b class="num">${koma(r.muai)}</b><small>Muai /°C</small></span></span>`,
       infoMk(I.table, r.metode === 'fraksi' ? 'Metode Fraksi' : 'Metode Interpolasi'),
       infoMk(I.tank, isNum(parseNum(r.kapasitas)) ? `Kapasitas <b class="num">${fmtRaw(parseNum(r.kapasitas))}</b> liter` : ''),
       r.letakUkur ? infoMk(I.peta, `<span>Lubang ukur</span>: <span data-tetap>${esc(r.letakUkur)}</span>`) : '']],
@@ -241,11 +260,18 @@ export function renderMaster() {
   const list = S[t];
   $('#isiData').innerHTML = `
     <div class="subtab" id="segMaster" role="tablist" aria-label="Jenis data master">
-      ${MASTER_ORDER.map((k) => `<button type="button" role="tab" aria-selected="${k === t}" data-t="${k}" class="${k === t ? 'active' : ''}"><i>${MASTER_IKON[k]}</i><span>${MASTER[k].label}</span>${S.settings.tampilJumlah ? `<small data-tetap>${S[k].length}</small>` : ''}</button>`).join('')}
+      ${MASTER_ORDER.map((k) =>
+        `<button type="button" role="tab" aria-selected="${k === t}" data-t="${k}"
+          class="${k === t ? 'active' : ''}"><i>${MASTER_IKON[k]}</i><span>${MASTER[k].label}</span>${S.settings.tampilJumlah
+            ? `<small data-tetap>${S[k].length}</small>`
+            : ''}</button>`).join('')}
     </div>
     ${t === 'tangki' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data tetap tangki (suhu kalibrasi, tinggi meja, koefisien muai) agar tidak perlu diketik ulang.</p>' : ''}
     ${t === 'kapal' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data kapal dan tabel hidrostatiknya sekali, lalu tinggal dipilih di Kalkulator Draft Survey.</p>' : ''}
-    ${t === 'jenisBarang' ? `<div class="mk-contoh"><p class="small muted">Barang yang disimpan di sini muncul sebagai pilihan di Laporan BA, lengkap dengan bentuk fisiknya.</p><button type="button" class="btn sm ghost" id="btnContohJenis">${I.kotak} Tambah dari contoh</button></div>` : ''}
+    ${t === 'jenisBarang'
+      ? `<div class="mk-contoh"><p class="small muted">Barang yang disimpan di sini muncul sebagai pilihan di Laporan BA, lengkap dengan bentuk fisiknya.</p><button type="button"
+        class="btn sm ghost" id="btnContohJenis">${I.kotak} Tambah dari contoh</button></div>`
+      : ''}
     ${list.length >= 5 ? `<input class="input search" id="qM" type="search" data-sorot="#mList" placeholder="Cari ${m.label.toLowerCase()}…" value="${esc(S.qMaster)}">` : ''}
     <div id="mList">${list.length ? urutMaster(t, list).map((r) => kartuMaster(t, r)).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p></div>`}</div>`;
   $('#segMaster').onclick = (e) => {
@@ -286,7 +312,9 @@ export function renderMaster() {
     if (b.dataset.a === 'del') {
       const why = m.canDelete?.(r);
       if (why) { toast(why, 'err'); return; }
-      if (await confirmBox(`Hapus ${m.single.toLowerCase()} ini? Tidak bisa dikembalikan.`, { ok: 'Hapus', danger: true, title: `Hapus ${m.single}`, ikon: I.trash, objek: objekHapus(t, r), akibat: akibatHapus(t, r) })) {
+      if (await confirmBox(`Hapus ${m.single.toLowerCase()} ini? Tidak bisa dikembalikan.`, {
+        ok: 'Hapus', danger: true, title: `Hapus ${m.single}`, ikon: I.trash, objek: objekHapus(t, r), akibat: akibatHapus(t, r),
+      })) {
         await delMaster(t, r.id);
         await loadAll(); renderMaster(); toast('Data dihapus');
       }
@@ -376,7 +404,9 @@ export function formMaster(type, row, onSaved, awal = null) {
         if (msg) { toast(msg, 'err'); return; }
         if (type === 'kapal' && S.kapal.some((k) => k.id !== row?.id && kunciKapal(k.nama) === kunciKapal(v.nama))) { toast('Kapal dengan nama ini sudah tersimpan', 'err'); return; }
         const beda = type === 'kapal' ? tidakCocokTpc(bacaTabelKapal(v.tabel).baris) : [];
-        if (beda.length && !(await confirmBox('Tetap simpan? Displacement di tabel tidak cocok dengan TPC-nya. Periksa angkanya di buku kapal.', { ok: 'Tetap Simpan', batal: 'Periksa lagi', title: 'Periksa Tabel Kapal', ikon: I.warn, akibat: beda.map((x) => ['info', esc(x)]) }))) return;
+        if (beda.length && !(await confirmBox('Tetap simpan? Displacement di tabel tidak cocok dengan TPC-nya. Periksa angkanya di buku kapal.', {
+          ok: 'Tetap Simpan', batal: 'Periksa lagi', title: 'Periksa Tabel Kapal', ikon: I.warn, akibat: beda.map((x) => ['info', esc(x)]),
+        }))) return;
         const rec = { ...(row || {}), ...(m.clean ? m.clean(v, row) : v), id: row?.id || uid() };
         await putMaster(type, rec);
         localStorage.removeItem(drafKey);

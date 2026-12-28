@@ -61,4 +61,6 @@ export async function kepalaMandiri() {
 }
 
 /** Pemberitahuan yang diminta Google sebagai ganti lencana reCAPTCHA. */
-export const htmlRecaptcha = () => `<p class="tiny muted info-recaptcha">Dilindungi reCAPTCHA Google: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privasi</a> · <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Ketentuan</a></p>`;
+export const htmlRecaptcha = () =>
+  `<p class="tiny muted info-recaptcha">Dilindungi reCAPTCHA Google: <a href="https://policies.google.com/privacy" target="_blank"
+    rel="noopener noreferrer">Privasi</a> · <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Ketentuan</a></p>`;

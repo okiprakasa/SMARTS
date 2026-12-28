@@ -16,6 +16,7 @@ export const gambarMasuk = () => `<svg class="gm" viewBox="0 0 412 200" preserve
     <defs><linearGradient id="gmLaut" x2="0" y2="1"><stop class="gm-atas" offset="0"/><stop class="gm-dasar" offset="1"/></linearGradient></defs>
     <circle class="gm-surya" cx="352" cy="58" r="15"/><path class="gm-air jauh" d="${ombak(146)}"/>
     <path class="gm-dermaga" d="M300 132H1800V200H312Z"/><path class="gm-lantai" d="M298 130H1800V136H298Z"/>
-    <path class="gm-tangki" d="M322 130V96Q343 86 364 96V130ZM370 130V84Q395 73 420 84V130Z"/><path class="gm-isi" d="M323 114H363V130H323ZM371 104H419V130H371Z"/><path class="gm-pita" d="M332 97V130M382 85V130"/>
+    <path class="gm-tangki" d="M322 130V96Q343 86 364 96V130ZM370 130V84Q395 73 420 84V130Z"/><path class="gm-isi"
+      d="M323 114H363V130H323ZM371 104H419V130H371Z"/><path class="gm-pita" d="M332 97V130M382 85V130"/>
     <g transform="translate(14 176) scale(.86)"><g class="gm-turun"><g class="gm-apung">${KAPAL}</g></g></g>
     <path class="gm-air" fill="url(#gmLaut)" d="${ombak(150)}"/></svg>`;

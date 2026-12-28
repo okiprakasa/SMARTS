@@ -1,8 +1,11 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Koreksi trim dan heel tangki kapal dari tabel koreksi kapal.
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js). Koreksi trim dan heel tangki kapal dari tabel koreksi kapal.
 import { esc, fmtRaw, isNum, parseNum, round } from './util.js';
 import { kunciKapal } from './draft.js';
 import { bacaTabelTrim, kunciTangki, pilihTrim, tebakSatuan } from './tabel.js';
-import { $, $$, S, byId, confirmBox, opt, saveSettings, sheet, toast, umum, ke } from './app.js';
+import { $, $$, byId, S, umum } from './inti.js';
+import { saveSettings } from './data.js';
+import { ke } from './muat.js';
+import { confirmBox, opt, sheet, toast } from './lembar.js';
 
 /** Nilai di antara dua kolom tabel (interpolasi linier). Kolom kedua boleh kosong bila x tepat pada kolom pertama. */
 export function sela(x, x1, y1, x2, y2) {
@@ -25,19 +28,25 @@ let milik = null; // isian kalkulator pemilik nomor tangki di atas
 const KOLOM_TRIM = ['t1', 'k1', 't2', 'k2'];
 const BATAS_TABEL = 300000; // huruf, semua kapal: ikut setelan yang dikirim ke server sekaligus
 const angkaTeks = (v) => String(v).replace('.', ',');
-const pilihanSatuan = (id, daftar, v) => `<div class="seg" id="${id}">${daftar.map((x) => `<button type="button" data-v="${x}" class="${x === v ? 'active' : ''}">${x === 'm' ? 'meter' : x}</button>`).join('')}</div>`;
+const pilihanSatuan = (id, daftar, v) => `<div class="seg" id="${id}">${daftar.map((x) =>
+  `<button type="button" data-v="${x}" class="${x === v ? 'active' : ''}">${x === 'm' ? 'meter' : x}</button>`).join('')}</div>`;
 /** Gambar kapal di lembar ini tidak berskala: miringnya dilebihkan supaya terlihat, cairan di tangkinya tetap datar. */
 const adegan = (id, nama, alat, isi) => `<div class="tg-adegan"><svg viewBox="0 0 328 122" id="${id}" role="img" aria-label="${nama}">${isi}</svg>${alat}</div>`;
 const OMBAK = `<path class="tg-laut" d="M-280 72q10-5 20 0${'t20 0'.repeat(41)}V122H-280z"/>`; // lebih lebar dari gambarnya: di laptop tepinya tetap laut
 /** Tangki di dalam kapal: x, y, lebar, tinggi; pipa sounding di px. Titik merah = tinggi cairan yang terukur. */
-const isiTangki = (id, x, y, l, t, px) => `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${l}" height="${t}" rx="4"/></clipPath><rect class="tg-ruang" x="${x}" y="${y}" width="${l}" height="${t}" rx="4"/>
+const isiTangki = (id, x, y, l, t, px) => `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${l}" height="${t}"
+  rx="4"/></clipPath><rect class="tg-ruang" x="${x}" y="${y}" width="${l}" height="${t}" rx="4"/>
   <g clip-path="url(#${id})"><rect class="tg-cair" x="${x - l}" y="${y + t / 2}" width="${l * 3}" height="${t * 2}" style="transform-origin:${x + l / 2}px ${y + t / 2}px"/></g>
   <path class="tg-pipa" d="M${px} ${y - 14}V${y + t - 2}"/><circle class="tg-titik" cx="${px}" cy="${y + t / 2}" r="4"/>`;
 const svgSamping = () => adegan('trGambar', 'Kapal dari samping, miring mengikuti trim', '<p class="tg-lencana"><span>Trim</span> <b id="trTrim" data-tetap>–</b><span id="trArah"></span></p>',
   `<g class="tg-kapal" style="transform-origin:164px 72px"><path class="tg-rumah" d="M42 46V22h30v24zM52 22v-9h9v9z"/><path class="tg-badan" d="M16 46H312L294 74Q287 98 270 104H50Q42 90 24 84Z"/>
-  <path class="tg-angka" data-ujung="belakang" d="M36 54v24M32 54h8M32 62h8M32 70h8M32 78h8"/><path class="tg-angka" data-ujung="depan" d="M282 54v24M278 54h8M278 62h8M278 70h8M278 78h8"/></g>${OMBAK}<g class="tg-kapal" style="transform-origin:164px 72px">${isiTangki('tgT', 98, 56, 140, 40, 112)}</g>`);
+  <path class="tg-angka" data-ujung="belakang" d="M36 54v24M32 54h8M32 62h8M32 70h8M32 78h8"/><path class="tg-angka" data-ujung="depan"
+    d="M282 54v24M278 54h8M278 62h8M278 70h8M278 78h8"/></g>${OMBAK}<g class="tg-kapal"
+      style="transform-origin:164px 72px">${isiTangki('tgT', 98, 56, 140, 40, 112)}</g>`);
 const svgBelakang = () => adegan('trGambarHeel', 'Kapal dari belakang, miring mengikuti heel', '',
-  `<g class="tg-kapal" style="transform-origin:164px 72px"><path class="tg-rumah" d="M140 40V18h48v22zM158 18v-9h12v9z"/><path class="tg-badan" d="M94 40H234V90Q234 106 218 106H110Q94 106 94 90Z"/></g>${OMBAK}<g class="tg-kapal" style="transform-origin:164px 72px">${isiTangki('tgH', 108, 54, 112, 42, 120)}</g>`);
+  `<g class="tg-kapal" style="transform-origin:164px 72px"><path class="tg-rumah" d="M140 40V18h48v22zM158 18v-9h12v9z"/><path class="tg-badan"
+    d="M94 40H234V90Q234 106 218 106H110Q94 106 94 90Z"/></g>${OMBAK}<g class="tg-kapal"
+      style="transform-origin:164px 72px">${isiTangki('tgH', 108, 54, 112, 42, 120)}</g>`);
 /** Miringkan kapal di gambar: der = derajat di layar (plus = kanan turun), px = jarak pipa sounding di kiri tengah tangki. */
 function miringkan(svg, der, px) {
   svg.style.setProperty('--a', `${der}deg`);
@@ -59,15 +68,19 @@ function letakkan(el, x, x1, x2, hasil) {
   el.style.setProperty('--p', Math.max(-0.35, Math.min(1.35, p)));
   $('b', el).textContent = isNum(hasil) && p >= 0 && p <= 1 ? `${fmtRaw(round(hasil, 1))} mm` : '?';
 }
-const kolom = (k, label, unit) => `<div class="field"><label for="tr-${k}">${label}</label><div class="input-unit"><input class="input num" id="tr-${k}" data-tr="${k}" inputmode="text" autocomplete="off" value="${esc(isian[k] || '')}"><span class="unit">${unit}</span></div></div>`;
+const kolom = (k, label, unit) =>
+  `<div class="field"><label for="tr-${k}">${label}</label><div class="input-unit"><input class="input num" id="tr-${k}" data-tr="${k}"
+    inputmode="text" autocomplete="off" value="${esc(isian[k] || '')}"><span class="unit">${unit}</span></div></div>`;
 
 /** Bagian tabel tersimpan; akun Umum dan data contoh tidak menyimpan apa pun. */
 function htmlSimpanan() {
   if (umum() || S.calc.contoh) return '';
   if (!S.kapal.length) return `<p class="hint tr-simpan"${ke('Data Kapal')}>Agar tabel koreksinya tersimpan, tambahkan dulu kapalnya di <b>Laporan › Data Master › Kapal</b>.</p>`;
   return `<section class="tr-simpan"><div class="grid g2">
-      <div class="field"><label for="trKapal">Kapal</label><select class="input" id="trKapal"><option value="">— Pilih kapal —</option>${S.kapal.map((k) => opt(k.id, k.nama, simpanan.kapalId)).join('')}</select></div>
-      <div class="field"><label for="trTangki">Nomor tangki</label><input class="input" id="trTangki" list="dlTrim" autocomplete="off" autocapitalize="characters" value="${esc(simpanan.tangki)}" placeholder="Cth: WBT 1P"><datalist id="dlTrim"></datalist></div></div>
+      <div class="field"><label for="trKapal">Kapal</label><select class="input"
+        id="trKapal"><option value="">— Pilih kapal —</option>${S.kapal.map((k) => opt(k.id, k.nama, simpanan.kapalId)).join('')}</select></div>
+      <div class="field"><label for="trTangki">Nomor tangki</label><input class="input" id="trTangki" list="dlTrim" autocomplete="off"
+        autocapitalize="characters" value="${esc(simpanan.tangki)}" placeholder="Cth: WBT 1P"><datalist id="dlTrim"></datalist></div></div>
     <div class="small" id="trStatus" aria-live="polite"></div>
     <details class="tb-tempel" id="trTempel"><summary>Simpan tabel koreksi trim</summary>
       <p class="tiny muted">Salin dari Excel: baris pertama <b>angka trim (m)</b>, baris berikutnya <b>tinggi cairan</b> lalu koreksi untuk tiap trim. Cukup sekali per tangki.</p>
@@ -95,7 +108,8 @@ function pasangSimpanan(el, tinggi, hitung) {
     const hapus = '<button type="button" class="btn sm ghost danger-teks" data-a="hapus">Hapus tabel</button>';
     const ringkas = `<p><span>Tabel tersimpan</span>: <b data-tetap>${esc(kunci())}</b> · <span>${tb.baris.length} baris, trim ${angkaTeks(tb.trim[0])} sampai ${angkaTeks(tb.trim.at(-1))} m</span></p>`;
     if (!paksa && !simpanan.oto && (ketik || KOLOM_TRIM.some((k) => isian[k]))) {
-      st.innerHTML = `${ringkas}<p>Kolom di bawah berisi angka yang diketik sendiri.</p><div class="tr-aksi"><button type="button" class="btn sm secondary" data-a="isi">Isi dari tabel</button>${hapus}</div>`;
+      st.innerHTML = `${ringkas}<p>Kolom di bawah berisi angka yang diketik sendiri.</p><div class="tr-aksi"><button type="button"
+        class="btn sm secondary" data-a="isi">Isi dari tabel</button>${hapus}</div>`;
       return;
     }
     const t = round(parseNum(isian.belakang) - parseNum(isian.depan), 3);
@@ -131,7 +145,11 @@ function pasangSimpanan(el, tinggi, hitung) {
     const kurang = !kapal() || !kunci() ? 'Pilih kapal dan isi nomor tangkinya dulu.' : '';
     const m = (x) => fmtRaw(round(x[0] / 1000, 4));
     $('#trBaca', el).innerHTML = err ? `<span class="tb-awas">${esc(err)}</span>` : tabel
-      ? `<span>${tabel.baris.length} baris, trim ${angkaTeks(tabel.trim[0])} sampai ${angkaTeks(tabel.trim.at(-1))} m, tinggi ${m(tabel.baris[0])} sampai ${m(tabel.baris.at(-1))} m.</span> ${kurang ? `<span>${kurang}</span>` : tabelKini() ? '<span>Tabel lama tangki ini akan diganti.</span>' : ''}` : '';
+      ? `<span>${tabel.baris.length} baris, trim ${angkaTeks(tabel.trim[0])} sampai ${angkaTeks(tabel.trim.at(-1))} m, tinggi ${m(tabel.baris[0])} sampai ${m(tabel.baris.at(-1))} m.</span> ${kurang
+        ? `<span>${kurang}</span>`
+        : tabelKini()
+        ? '<span>Tabel lama tangki ini akan diganti.</span>'
+        : ''}` : '';
     $('#trSimpanTabel', el).disabled = !tabel || !!kurang;
     return tabel;
   };
@@ -146,7 +164,10 @@ function pasangSimpanan(el, tinggi, hitung) {
   };
   $('#trStatus', el).onclick = async (e) => {
     const a = e.target.closest('[data-a]')?.dataset.a;
-    if (a === 'hapus' && !await confirmBox('Hapus tabel koreksi trim ini?', { ok: 'Hapus', danger: true, title: 'Hapus Tabel Trim', objek: [`${kapal().nama} · ${kunci()}`], akibat: [['bahaya', 'Tabelnya harus ditempel ulang bila diperlukan lagi'], ['aman', 'Sounding yang sudah tersimpan tidak berubah']] })) return;
+    if (a === 'hapus' && !await confirmBox('Hapus tabel koreksi trim ini?', {
+      ok: 'Hapus', danger: true, title: 'Hapus Tabel Trim', objek: [`${kapal().nama} · ${kunci()}`],
+      akibat: [['bahaya', 'Tabelnya harus ditempel ulang bila diperlukan lagi'], ['aman', 'Sounding yang sudah tersimpan tidak berubah']],
+    })) return;
     if (a === 'hapus') await simpanTabel(null);
     if (a) { isi(a === 'isi'); baca(); hitung(); }
   };
@@ -200,7 +221,9 @@ export function bukaTrim(tinggi, pakai) {
         miringkan($('#trGambarHeel', el), derajat(v('heel'), 3, 2.5, 14), 44);
         letakkan($('#trSela', el), h.t, v('t1'), v('t2'), h.kt);
         letakkan($('#trSelaHeel', el), v('heel'), v('h1'), v('h2'), h.kh);
-        $('#trRinci', el).innerHTML = isNum(h.total) && isNum(v('heel')) && v('heel') !== 0 ? `<span>Trim</span> <span data-tetap>${fmtRaw(round(h.kt, 1))}</span> · <span>Heel</span> <span data-tetap>${fmtRaw(round(h.kh, 1))}</span>` : '';
+        $('#trRinci', el).innerHTML = isNum(h.total) && isNum(v('heel')) && v('heel') !== 0
+          ? `<span>Trim</span> <span data-tetap>${fmtRaw(round(h.kt, 1))}</span> · <span>Heel</span> <span data-tetap>${fmtRaw(round(h.kh, 1))}</span>`
+          : '';
         $('#trHasil', el).textContent = isNum(h.total) ? `${fmtRaw(h.total)} mm` : '–';
         const luar = (x, a, b) => [x, a, b].every(isNum) && x !== a && x !== b && (x - a) * (x - b) > 0;
         $('#trLuar', el).classList.toggle('hidden', !((h.t !== 0 && luar(h.t, v('t1'), v('t2'))) || (v('heel') && luar(v('heel'), v('h1'), v('h2')))));
@@ -215,7 +238,8 @@ export function bukaTrim(tinggi, pakai) {
         isiTabel?.(false, ketik);
         hitung();
       }; });
-      for (const i of $$('[data-tr=depan], [data-tr=belakang]', el)) for (const [e, nyala] of [['focus', true], ['blur', false]]) i.addEventListener(e, () => $(`[data-ujung=${i.dataset.tr}]`, el).classList.toggle('aktif', nyala));
+      for (const i of $$('[data-tr=depan], [data-tr=belakang]', el))
+        for (const [e, nyala] of [['focus', true], ['blur', false]]) i.addEventListener(e, () => $(`[data-ujung=${i.dataset.tr}]`, el).classList.toggle('aktif', nyala));
       $('#trPakai', el).onclick = () => { pakai(h.total); close(); };
       hitung();
     },

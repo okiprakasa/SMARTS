@@ -1,4 +1,4 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js) agar pembukaan awal lebih ringan.
 import { bahasa, tr } from './bahasa.js';
 import { esc, tglPanjang } from './util.js';
 import * as sync from './sync.js';
@@ -6,9 +6,13 @@ import { EMAIL_MASUKAN } from './kebijakan.js';
 import { aturPil } from './gerak.js';
 import { alamatBagikan, segarkanAlamatBagikan } from './alamat.js';
 import { qrEncode } from './qr.js';
-import {
-  $, $$, APP_VERSION, I, S, cocokCari, galatTerakhir, pesanLembar, pilihSeg, saklar, kunciSurvei, salinTeks, sheet, toast,
-} from './app.js';
+import { I } from './ikon.js';
+import { $, $$, S } from './inti.js';
+import { pesanLembar, saklar, salinTeks, sheet, toast } from './lembar.js';
+import { pilihSeg } from './layar.js';
+import { cocokCari, kunciSurvei } from './laporan.js';
+import { galatTerakhir } from './galat.js';
+import { APP_VERSION } from './app.js';
 import { isStandalone } from './pasang.js';
 
 // ------------------------------------------------------------------ bagikan aplikasi
@@ -17,11 +21,18 @@ const ikonApp = (p) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">$
 const u = encodeURIComponent;
 /** [nama, ikon, tautan dari alamat & pesan]. Aplikasi lain lewat lembar bagikan bawaan HP (navigator.share). */
 const TUJUAN_BAGIKAN = [
-  ['WhatsApp', '<path d="M4 20l1.200-4.100A8.300 8.300 0 1 1 8.200 19z"/><path d="M9 8.500c0 3.500 3 6.500 6.500 6.500l.8-1.700-2.100-1.100-1 .9a5 5 0 0 1-2.300-2.300l.9-1-1.100-2.100z"/>', (a, p) => `https://wa.me/?text=${u(`${p}\n${a}`)}`],
+  [
+    'WhatsApp',
+    '<path d="M4 20l1.200-4.100A8.300 8.300 0 1 1 8.200 19z"/><path d="M9 8.500c0 3.500 3 6.500 6.500 6.500l.8-1.700-2.100-1.100-1 .9a5 5 0 0 1-2.300-2.300l.9-1-1.100-2.100z"/>',
+    (a, p) => `https://wa.me/?text=${u(`${p}\n${a}`)}`,
+  ],
   ['Telegram', '<path d="M21 4L3 11.200l5.500 2.100L18 7l-7 7.700 6.200 4.800z"/><path d="M8.500 13.300V19l2.600-3"/>', (a, p) => `https://t.me/share/url?url=${u(a)}&text=${u(p)}`],
   ['Facebook', '<circle cx="12" cy="12" r="9"/><path d="M15 7.500h-1.200A1.800 1.800 0 0 0 12 9.300V21M9.500 12.800h5"/>', (a) => `https://www.facebook.com/sharer/sharer.php?u=${u(a)}`],
   ['X', '<path d="M4.500 4.500h3.700l11.300 15h-3.700zM19 4.500l-6.300 6.700M10.800 13.200L5 19.500"/>', (a, p) => `https://x.com/intent/post?text=${u(p)}&url=${u(a)}`],
-  ['LINE', '<path d="M12 4c5 0 9 3 9 6.900 0 3.400-4.500 7-9 9.600v-2.800c-5 0-9-2.900-9-6.800S7 4 12 4z"/><path d="M8 9v4h2M13 9v4M16 9v4"/>', (a) => `https://social-plugins.line.me/lineit/share?url=${u(a)}`],
+  [
+    'LINE', '<path d="M12 4c5 0 9 3 9 6.900 0 3.400-4.500 7-9 9.600v-2.800c-5 0-9-2.900-9-6.800S7 4 12 4z"/><path d="M8 9v4h2M13 9v4M16 9v4"/>',
+    (a) => `https://social-plugins.line.me/lineit/share?url=${u(a)}`,
+  ],
   ['Email', '<rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 6 7.500-6"/>', (a, p) => `mailto:?subject=${u('SMARTS')}&body=${u(`${p}\n\n${a}`)}`],
 ];
 /** Kode QR sebagai SVG hitam di atas putih, dengan tepi kosong 4 kotak supaya terbaca kamera juga di tema gelap. */
@@ -45,7 +56,8 @@ export function bukaBagikan() {
         ${bisaShare ? `<button type="button" class="btn" id="bgSemua">${I.share} Bagikan</button>` : ''}
         <button type="button" class="btn${bisaShare ? ' secondary' : ''}" id="bgSalin">${I.copy} Salin tautan</button>
       </div>
-      <div class="grid g3 bagi-app">${TUJUAN_BAGIKAN.map(([n, ik]) => `<a class="btn ghost" target="_blank" rel="noopener noreferrer" data-ke="${n}">${ikonApp(ik)}<span data-tetap>${n}</span></a>`).join('')}</div>`,
+      <div class="grid g3 bagi-app">${TUJUAN_BAGIKAN.map(([n, ik]) =>
+        `<a class="btn ghost" target="_blank" rel="noopener noreferrer" data-ke="${n}">${ikonApp(ik)}<span data-tetap>${n}</span></a>`).join('')}</div>`,
     onMount: (el) => {
       const q = (id) => $('#' + id, el);
       const tulis = () => {
@@ -80,7 +92,9 @@ export async function bukaRiwayat() {
   const TERBARU = 5; // versi lama jarang dibaca: baru tampil bila diminta atau dicari
   let semua = false;
   const satu = (r) => `<section class="rw${r === RIWAYAT[0] ? ' baru' : ''}">
-        <div class="rw-head"><b>${esc(tr('Versi {0}').replace('{0}', r.v))}</b>${r.v === APP_VERSION ? `<span class="badge">${esc(tr('Terpasang'))}</span>` : ''}<span class="tiny muted">${esc(tgl(r.tgl))}</span></div>
+        <div class="rw-head"><b>${esc(tr('Versi {0}').replace('{0}', r.v))}</b>${r.v === APP_VERSION
+          ? `<span class="badge">${esc(tr('Terpasang'))}</span>`
+          : ''}<span class="tiny muted">${esc(tgl(r.tgl))}</span></div>
         <ul>${poin(r).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
   sheet({
     title: 'Riwayat Pembaruan',
@@ -144,9 +158,11 @@ export function bukaMasukan(awal = 'saran') {
   sheet({
     title: 'Masukan & Lapor Bug',
     body: `<div id="mkMsg" role="alert"></div>
-      <div class="seg" id="segMasukan" role="group" aria-label="Jenis masukan">${JENIS_MASUKAN.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === jenis ? 'active' : ''}">${l}</button>`).join('')}</div>
+      <div class="seg" id="segMasukan" role="group" aria-label="Jenis masukan">${JENIS_MASUKAN.map(([v, l]) =>
+        `<button type="button" data-v="${v}" class="${v === jenis ? 'active' : ''}">${l}</button>`).join('')}</div>
       <div class="field" style="margin-top:12px"><label for="mkJudul">Judul singkat</label><input class="input" id="mkJudul" maxlength="120" placeholder="Cth: Tombol simpan tidak bisa diketuk"></div>
-      <div class="field" style="margin-top:10px"><label for="mkIsi">Deskripsi</label><textarea class="input" id="mkIsi" rows="6" maxlength="4000" placeholder="Ceritakan saran Anda, atau langkah sampai masalah muncul."></textarea></div>
+      <div class="field" style="margin-top:10px"><label for="mkIsi">Deskripsi</label><textarea class="input" id="mkIsi" rows="6" maxlength="4000"
+        placeholder="Ceritakan saran Anda, atau langkah sampai masalah muncul."></textarea></div>
       <div class="field" style="margin-top:10px"><span class="label">Foto atau tangkapan layar <small class="opsional">opsional, maks. 3</small></span>
         <div class="mk-foto" id="mkFoto"></div>
         <label class="btn sm ghost" for="mkFile" id="mkTambahFoto" style="align-self:flex-start">${I.plus} Lampirkan foto</label>
@@ -158,14 +174,18 @@ export function bukaMasukan(awal = 'saran') {
         <button type="button" class="btn ghost sm" id="mkSalin">${I.copy} Salin teks</button>
       </div>
       ${bisaServer ? '<p class="tiny muted" style="margin:10px 2px 0">Balasan dikirim ke email akun Anda.</p>' : ''}
-      <details class="catatan"><summary>Tidak bisa mengirim?</summary><p>${bisaServer ? '<b>Kirim</b> butuh internet. ' : ''}<b>Email</b> membuka aplikasi email dengan pesan siap kirim ke ${EMAIL_MASUKAN}; foto dilampirkan sendiri. Bila tetap tidak bisa, salin teksnya lalu kirim lewat aplikasi lain.</p></details>`,
+      <details class="catatan"><summary>Tidak bisa mengirim?</summary><p>${bisaServer
+        ? '<b>Kirim</b> butuh internet. '
+        : ''}<b>Email</b> membuka aplikasi email dengan pesan siap kirim ke ${EMAIL_MASUKAN}; foto dilampirkan sendiri. Bila tetap tidak bisa, salin teksnya lalu kirim lewat aplikasi lain.</p></details>`,
     onMount: (el, close) => {
       const q = (id) => $('#' + id, el);
       const pesan = pesanLembar(q('mkMsg'));
       aturPil();
       if (jenis === 'bug') q('mkIsi').placeholder = 'Langkah sampai masalah muncul, apa yang terjadi, dan apa yang seharusnya terjadi.';
       const tulisFoto = () => {
-        q('mkFoto').innerHTML = foto.map((f, i) => `<figure><img src="${f.url}" alt="Foto ${i + 1}"><button type="button" class="mk-hapus" data-hapus="${i}" aria-label="Hapus foto ${i + 1}">${I.x}</button></figure>`).join('');
+        q('mkFoto').innerHTML = foto.map((f, i) =>
+          `<figure><img src="${f.url}" alt="Foto ${i + 1}"><button type="button" class="mk-hapus" data-hapus="${i}"
+            aria-label="Hapus foto ${i + 1}">${I.x}</button></figure>`).join('');
         q('mkTambahFoto').classList.toggle('hidden', foto.length >= MAKS_FOTO_MASUKAN);
       };
       q('mkFoto').onclick = (e) => { const b = e.target.closest('[data-hapus]'); if (b) { foto.splice(+b.dataset.hapus, 1); tulisFoto(); } };
@@ -240,7 +260,9 @@ export function tawarkanSurvei(wadah) {
   const el = document.createElement('section');
   el.className = 'card survei';
   el.innerHTML = `<b>Seberapa mudah memakai SMARTS?</b><p class="small muted">Jawaban dan email akun Anda dikirim ke pengembang.</p>
-    <div class="survei-pilih">${['Sangat sulit', 'Sulit', 'Biasa', 'Mudah', 'Sangat mudah'].map((l, i) => `<button type="button" data-n="${i + 1}"><b data-tetap>${i + 1}</b><span>${l}</span></button>`).join('')}</div>
+    <div class="survei-pilih">${['Sangat sulit', 'Sulit', 'Biasa', 'Mudah', 'Sangat mudah']
+      .map((l, i) => `<button type="button" data-n="${i + 1}"><b data-tetap>${i + 1}</b><span>${l}</span></button>`)
+      .join('')}</div>
     <button type="button" class="btn ghost sm" data-nanti style="margin-top:10px">Tidak sekarang</button>`;
   wadah.append(el);
   const selesai = () => { el.remove(); localStorage.setItem(kunciSurvei(), String(Date.now())); };
@@ -250,7 +272,10 @@ export function tawarkanSurvei(wadah) {
     if (!b) return;
     $$('button', el).forEach((x) => { x.disabled = true; });
     try {
-      await sync.kirimMasukan({ jenis: 'saran', judul: `Survei kemudahan: ${b.dataset.n} dari 5`, isi: `Nilai kemudahan ${b.dataset.n} dari 5 (${b.querySelector('span').textContent}). Versi ${APP_VERSION}.`, info: '', foto: [] });
+      await sync.kirimMasukan({
+        jenis: 'saran', judul: `Survei kemudahan: ${b.dataset.n} dari 5`,
+        isi: `Nilai kemudahan ${b.dataset.n} dari 5 (${b.querySelector('span').textContent}). Versi ${APP_VERSION}.`, info: '', foto: [],
+      });
       selesai();
       toast('Terima kasih atas jawaban Anda', 'ok');
     } catch (err) {

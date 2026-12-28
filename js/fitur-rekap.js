@@ -1,10 +1,13 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Rekap bulanan Laporan BA dan Sounding per tangki atau per perusahaan (menu Laporan).
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js). Rekap bulanan Laporan BA dan Sounding per tangki atau per perusahaan (menu Laporan).
 // Rekap Laporan BA hanya bersumber dari Laporan BA, dikelompokkan menurut tanggal BA-PFP. Sounding yang belum dibuatkan BA tidak dihitung.
 import { totalHasil } from './calc.js';
 import { hasil, sah, waktuDraft } from './draft.js';
 import { bahasa } from './bahasa.js';
 import { esc, fmt, isNum, kgm, round, todayIso, waktuPendek } from './util.js';
-import { $, I, S, pilihSeg, sheet, toast } from './app.js';
+import { I } from './ikon.js';
+import { $, S } from './inti.js';
+import { sheet, toast } from './lembar.js';
+import { pilihSeg } from './layar.js';
 
 const MODE = { tangki: 'Per Tangki', perusahaan: 'Per Perusahaan' };
 const kunci = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -66,7 +69,10 @@ async function eksporRekap(bulan) {
     { nama: 'Per Perusahaan', kolom: ['Bulan BA-PFP', 'Perusahaan', 'Jumlah Tangki', 'Jumlah BA', 'Jumlah Barang (MT)', 'KGM'],
       baris: [...p.baris.map((b) => [nb, b.perusahaan, b.jumlahTangki, b.ba, b.mt, kg(b.mt)]), ['Total', '', '', p.ba, p.mt, kg(p.mt)]] },
     { nama: 'Rincian BA', kolom: ['Nomor BA-PFP', 'Tanggal BA-PFP', 'Perusahaan', 'Nomor Tangki', 'Jenis Barang', 'Hasil Sounding (MT)', 'KGM'],
-      baris: rincian.flatMap((r) => r.pairs.map((x) => { const s = x.awal || x.akhir; return [r.noBaPfp || 'Menunggu nomor', r.tglBaPfp, s?.perusahaan?.nama, s?.noTangki, r.produk, isNum(x.hasilMT) ? x.hasilMT : '', kg(x.hasilMT)]; })) },
+      baris: rincian.flatMap((r) => r.pairs.map((x) => {
+        const s = x.awal || x.akhir;
+        return [r.noBaPfp || 'Menunggu nomor', r.tglBaPfp, s?.perusahaan?.nama, s?.noTangki, r.produk, isNum(x.hasilMT) ? x.hasilMT : '', kg(x.hasilMT)];
+      })) },
   ], `SMARTS Rekap ${bulan}.xlsx`);
 }
 
@@ -101,9 +107,12 @@ function htmlRekapSounding(bulan, mode) {
   const jumlah = (b) => `<div class="tiny muted">${b.n} sounding</div>`;
   return `<div class="rekap-baris rekap-total"><div><b>Total</b></div><div class="item-value">${d.n} sounding<small>${d.jumlahTangki} tangki</small></div></div>
     ${d.baris.map((b) => (mode === 'tangki'
-      ? `<div class="rekap-baris"><div><b>Tangki ${esc(b.tangki)}</b><div class="tiny muted" data-tetap>${esc(b.pemilik)}</div>${jumlah(b)}<div class="tiny muted">Terakhir ${esc(waktuPendek(b.akhir.waktu, b.akhir.tz))}</div></div>${nilai(b.akhir.hasil?.massaMT)}</div>`
+      ? `<div class="rekap-baris"><div><b>Tangki ${esc(b.tangki)}</b><div class="tiny muted"
+        data-tetap>${esc(b.pemilik)}</div>${jumlah(b)}<div class="tiny muted">Terakhir ${esc(waktuPendek(b.akhir.waktu, b.akhir.tz))}</div></div>${nilai(b.akhir.hasil?.massaMT)}</div>`
       : `<div class="rekap-baris"><div><b data-tetap>${esc(b.pemilik)}</b></div><div class="item-value">${b.n} sounding<small>${b.jumlahTangki} tangki</small></div></div>`)).join('')}
-    <p class="tiny muted rekap-ket">${mode === 'tangki' ? 'Angka KGM adalah hasil sounding terakhir di bulan ini, bukan jumlah semua sounding. ' : ''}Jumlah barang yang dimuat atau dibongkar ada di Rekap Laporan BA.</p>`;
+    <p class="tiny muted rekap-ket">${mode === 'tangki'
+      ? 'Angka KGM adalah hasil sounding terakhir di bulan ini, bukan jumlah semua sounding. '
+      : ''}Jumlah barang yang dimuat atau dibongkar ada di Rekap Laporan BA.</p>`;
 }
 
 async function eksporRekapSounding(bulan) {
@@ -162,8 +171,14 @@ async function eksporRekapDraft(bulan) {
 // ------------------------------------------------------------------ lembar
 const JENIS = {
   laporan: { judul: 'Rekap Laporan BA', kosong: 'Belum ada laporan BA.', mode: MODE, bulan: () => bulanTersedia(S.laporan), html: htmlRekap, ekspor: eksporRekap },
-  sounding: { judul: 'Rekap Sounding', kosong: 'Belum ada data sounding.', mode: { tangki: 'Per Tangki', perusahaan: 'Per Perusahaan/Kapal' }, bulan: () => urutBulan(S.sounding.map(bulanS)), html: htmlRekapSounding, ekspor: eksporRekapSounding },
-  draft: { judul: 'Rekap Draft Survey', kosong: 'Belum ada laporan berat muatan.', mode: { kapal: 'Per Kapal', barang: 'Per Barang' }, bulan: () => urutBulan(S.draft.map(bulanD)), html: htmlRekapDraft, ekspor: eksporRekapDraft },
+  sounding: {
+    judul: 'Rekap Sounding', kosong: 'Belum ada data sounding.', mode: { tangki: 'Per Tangki', perusahaan: 'Per Perusahaan/Kapal' },
+    bulan: () => urutBulan(S.sounding.map(bulanS)), html: htmlRekapSounding, ekspor: eksporRekapSounding,
+  },
+  draft: {
+    judul: 'Rekap Draft Survey', kosong: 'Belum ada laporan berat muatan.', mode: { kapal: 'Per Kapal', barang: 'Per Barang' },
+    bulan: () => urutBulan(S.draft.map(bulanD)), html: htmlRekapDraft, ekspor: eksporRekapDraft,
+  },
 };
 
 /** jenis = 'laporan', 'sounding', atau 'draft'. */
@@ -176,8 +191,11 @@ export function bukaRekap(jenis = 'laporan') {
   let mode = Object.keys(J.mode)[0];
   sheet({
     title: J.judul,
-    body: `<div class="field"><label for="rekapBulan">Bulan</label><select class="input" id="rekapBulan" data-tetap>${daftar.map((b) => `<option value="${b}"${b === bulan ? ' selected' : ''}>${esc(namaBulan(b))}</option>`).join('')}</select></div>
-      <div class="seg" id="segRekap" role="tablist" aria-label="Kelompok rekap">${Object.entries(J.mode).map(([k, v]) => `<button type="button" role="tab" data-m="${k}" aria-selected="${k === mode}" class="${k === mode ? 'active' : ''}">${v}</button>`).join('')}</div>
+    body: `<div class="field"><label for="rekapBulan">Bulan</label><select class="input" id="rekapBulan" data-tetap>${daftar.map((b) =>
+      `<option value="${b}"${b === bulan ? ' selected' : ''}>${esc(namaBulan(b))}</option>`).join('')}</select></div>
+      <div class="seg" id="segRekap" role="tablist" aria-label="Kelompok rekap">${Object.entries(J.mode)
+        .map(([k, v]) => `<button type="button" role="tab" data-m="${k}" aria-selected="${k === mode}" class="${k === mode ? 'active' : ''}">${v}</button>`)
+        .join('')}</div>
       <div id="isiRekap"></div>`,
     foot: `<button class="btn secondary" id="btnRekapXlsx">${I.table} Ekspor ke Excel</button>`,
     onMount: (el) => {

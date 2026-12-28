@@ -262,7 +262,11 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
   const tahap = [
     ...lain.ullage,
     ['Tinggi terkoreksi', kapal ? `${fmtRaw(h.tinggiRata)} mm ${kt < 0 ? '−' : '+'} ${fmtRaw(Math.abs(kt))} mm` : `${fmtRaw(h.tinggiRata)} mm + ${fmtRaw(i.tinggiMeja)} mm`, m3(h.tinggiTerkoreksiM)],
-    ['Volume app', fraksi ? `${fmt(i.v1, 3, true)} + ${fmt(h.vFraksi, 3, true)}` : !isNum(i.v2) ? liter(i.v1) : `${fmt(i.v1, 3, true)} + ${fmtRaw(Number((h.tabel.sisaMm / 10).toPrecision(6)))} × (${fmt(i.v2, 3, true)} − ${fmt(i.v1, 3, true)})`, liter(h.vApp)],
+    ['Volume app', fraksi
+      ? `${fmt(i.v1, 3, true)} + ${fmt(h.vFraksi, 3, true)}`
+      : !isNum(i.v2)
+      ? liter(i.v1)
+      : `${fmt(i.v1, 3, true)} + ${fmtRaw(Number((h.tabel.sisaMm / 10).toPrecision(6)))} × (${fmt(i.v2, 3, true)} − ${fmt(i.v1, 3, true)})`, liter(h.vApp)],
     ...lain.air,
     ...(kapal ? [] : [
       ['Faktor koreksi tangki', `1 + (${fmtRaw(h.suhuRata)} − ${fmtRaw(i.suhuKalibrasi)}) × ${fmtRaw(i.muai)}${fkMentah}`, fmtRaw(fk)],

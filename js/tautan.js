@@ -198,7 +198,10 @@ function bongkar(a) {
       suhuKalibrasi: num(suhuKalibrasi), tinggiMeja: num(tinggiMeja), muai: num(muai),
       v1: num(v1), v2: num(v2), vFraksi: num(vFraksi), density: num(density),
       ...(Array.isArray(kapal) ? { objek: 'kapal', koreksiTrim: num(kapal[2]) } : {}),
-      ...(Array.isArray(lain) ? { ...(lain[0] === null ? {} : { ullageAcuan: num(lain[0]) }), ...(lain[1] === null ? {} : { airBebas: num(lain[1]) }), ...(lain[2] === null ? {} : { vcf: num(lain[2]), bsw: num(lain[3]), udara: !!lain[4] }) } : {}),
+      ...(Array.isArray(lain) ? {
+        ...(lain[0] === null ? {} : { ullageAcuan: num(lain[0]) }), ...(lain[1] === null ? {} : { airBebas: num(lain[1]) }),
+        ...(lain[2] === null ? {} : { vcf: num(lain[2]), bsw: num(lain[3]), udara: !!lain[4] }),
+      } : {}),
     },
     ...(Array.isArray(kapal) ? { namaKapal: kapal[0] || '', isiTangki: kapal[1] || '' } : {}),
     hasil: {

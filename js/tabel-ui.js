@@ -20,9 +20,11 @@ export function bukaTabelTangki(t, alat) {
     body: `<div id="tbRingkas"></div>
       <details class="tb-tempel" id="tbTempel"><summary>Tempel dari Excel</summary>
         <p class="tiny muted">Salin dua kolom dari Excel atau dokumen tabel: <b>tinggi</b> dan <b>volume (liter)</b>, lalu tempel di sini. Baris judul dilewati otomatis.</p>
-        <div class="tb-berkas"><label class="btn sm secondary" for="tbFile">Buka berkas CSV</label><input type="file" id="tbFile" class="hidden" accept=".csv,.txt,text/csv,text/plain"><button type="button" class="btn sm ghost" id="tbContoh">Unduh contoh kosong</button></div>
+        <div class="tb-berkas"><label class="btn sm secondary" for="tbFile">Buka berkas CSV</label><input type="file" id="tbFile" class="hidden"
+          accept=".csv,.txt,text/csv,text/plain"><button type="button" class="btn sm ghost" id="tbContoh">Unduh contoh kosong</button></div>
         <textarea class="input" id="tbTeks" rows="4" placeholder="1234	5678901&#10;1235	5683120"></textarea>
-        <div class="tb-satuan"><span class="small muted">Kolom tinggi dalam</span><div class="seg" id="tbSatuan">${SATUAN.map(([v, l]) => `<button type="button" data-v="${v}" class="${v === satuan ? 'active' : ''}">${l}</button>`).join('')}</div></div>
+        <div class="tb-satuan"><span class="small muted">Kolom tinggi dalam</span><div class="seg" id="tbSatuan">${SATUAN.map(([v, l]) =>
+          `<button type="button" data-v="${v}" class="${v === satuan ? 'active' : ''}">${l}</button>`).join('')}</div></div>
         <div id="tbKolom"></div>
         <div class="small" id="tbBaca" aria-live="polite"></div>
         <button type="button" class="btn block" id="tbTambah" disabled>Tambahkan ke tabel</button></details>
@@ -47,9 +49,12 @@ export function bukaTabelTangki(t, alat) {
       const gambar = () => {
         const r = ringkasTabel(rek);
         $('#tbRingkas').innerHTML = r.baris || r.fraksi
-          ? `<div class="tb-ringkas"><div><b class="num">${fmt(r.baris, 0)}</b><small>baris cm</small></div>${r.baris ? `<div><b class="num">${tinggiM(r.dari)} – ${tinggiM(r.sampai)}</b><small>rentang tinggi</small></div>` : ''}<div><b class="num">${r.fraksi}/9</b><small>fraksi mm</small></div></div>
+          ? `<div class="tb-ringkas"><div><b class="num">${fmt(r.baris, 0)}</b><small>baris cm</small></div>${r.baris
+            ? `<div><b class="num">${tinggiM(r.dari)} – ${tinggiM(r.sampai)}</b><small>rentang tinggi</small></div>`
+            : ''}<div><b class="num">${r.fraksi}/9</b><small>fraksi mm</small></div></div>
             <p class="tiny muted">Kalkulator mengisi V1, V2, dan fraksi sendiri bila barisnya ada. Baris dari sounding yang disimpan ikut tercatat di sini.</p>`
-          : `<div class="tb-kosong"><b>Tabel masih kosong</b><p class="small muted">Tidak perlu mengetik seluruh tabel. Setiap sounding tangki ini yang disimpan otomatis mencatat baris yang dipakai. Bisa juga tempel dari Excel.</p></div>`;
+          : `<div class="tb-kosong"><b>Tabel masih kosong</b><p
+            class="small muted">Tidak perlu mengetik seluruh tabel. Setiap sounding tangki ini yang disimpan otomatis mencatat baris yang dipakai. Bisa juga tempel dari Excel.</p></div>`;
         // baris dari sounding lama yang belum tercatat
         const m = tabel(); const f = fraksi();
         const baruCm = Object.entries(dariSounding.cm).filter(([k]) => !m.has(+k));
@@ -62,7 +67,10 @@ export function bukaTabelTangki(t, alat) {
           for (const [k, v] of baruF) f2.set(+k, v);
           ganti(m2, f2).then(() => toast(`${n} baris ditambahkan`, 'ok'));
         });
-        $('#tbFraksi').innerHTML = Array.from({ length: 9 }, (_, i) => i + 1).map((mm) => `<label><span>${mm} mm</span><input class="input num" inputmode="decimal" data-mm="${mm}" value="${isNum(f.get(mm)) ? String(f.get(mm)).replace('.', ',') : ''}" placeholder="–"></label>`).join('');
+        $('#tbFraksi').innerHTML = Array.from({ length: 9 }, (_, i) => i + 1)
+          .map((mm) => `<label><span>${mm} mm</span><input class="input num" inputmode="decimal" data-mm="${mm}"
+            value="${isNum(f.get(mm)) ? String(f.get(mm)).replace('.', ',') : ''}" placeholder="–"></label>`)
+          .join('');
         daftar();
       };
 
@@ -74,7 +82,9 @@ export function bukaTabelTangki(t, alat) {
         if (isNum(q)) { const cm = q < 40 ? Math.round(q * 100) : Math.round(q); k = k.filter((x) => Math.abs(x - cm) <= 5); }
         $('#tbDaftar').innerHTML = k.length
           ? `${janggal.size ? `<p class="tb-awas">${janggal.size} baris volumenya tidak naik dari baris sebelumnya. Kemungkinan salah ketik, periksa yang bertanda merah.</p>` : ''}
-            ${k.map((x) => `<div class="tb-baris${janggal.has(x) ? ' janggal' : ''}"><span class="num">${tinggiM(x)}</span><b class="num">${fmt(m.get(x), 3, true)} L</b><button type="button" class="icon-btn" data-hapus="${x}" aria-label="Hapus baris ${tinggiM(x)}">×</button></div>`).join('')}`
+            ${k.map((x) => `<div class="tb-baris${janggal.has(x) ? ' janggal' : ''}"><span class="num">${tinggiM(x)}</span><b
+              class="num">${fmt(m.get(x), 3, true)} L</b><button type="button"
+              class="icon-btn" data-hapus="${x}" aria-label="Hapus baris ${tinggiM(x)}">×</button></div>`).join('')}`
           : `<p class="small muted tb-nol">${m.size ? 'Tidak ada baris di sekitar tinggi itu.' : 'Belum ada baris.'}</p>`;
       };
 
@@ -85,7 +95,12 @@ export function bukaTabelTangki(t, alat) {
         const { baris, lewat, sebab, kolom, perluPilih, ribuan } = bacaTempel(teks, satuan, pilih);
         $('#tbKolom').innerHTML = kolom.length > 1 ? `<fieldset class="tb-kolom"><legend class="small"><b>Pilih kolom volumenya</b></legend>
           <p class="tiny muted">Tabel ini punya ${kolom.length} kolom angka selain tinggi. Untuk tabel per trim, pilih kolom trim 0.</p>
-          <div class="ds-saat">${kolom.map((k) => `<label><input type="radio" name="tbKolom" value="${k.i}" ${k.i === pilih ? 'checked' : ''}><span>${k.judul ? `<b data-tetap>${esc(k.judul)}</b>` : `<b>Kolom ${k.i + 1}</b>`}<small class="num" data-tetap>${k.contoh.map(esc).join('<br>')}</small></span></label>`).join('')}</div></fieldset>` : '';
+          <div class="ds-saat">${kolom.map((k) =>
+            `<label><input type="radio" name="tbKolom" value="${k.i}" ${k.i === pilih ? 'checked' : ''}><span>${k.judul
+              ? `<b data-tetap>${esc(k.judul)}</b>`
+              : `<b>Kolom ${k.i + 1}</b>`}<small class="num"
+              data-tetap>${k.contoh.map(esc).join('<br>')}</small></span></label>`)
+            .join('')}</div></fieldset>` : '';
         if (perluPilih) {
           $('#tbBaca').innerHTML = '<p>Pilih dulu kolom volumenya agar baris bisa ditambahkan.</p>';
           $('#tbTambah').disabled = true;
@@ -94,9 +109,14 @@ export function bukaTabelTangki(t, alat) {
         const ada = [...baris.keys()].filter((x) => tabel().has(x)).length;
         // diperiksa bersama baris yang sudah tersimpan, sebelum ikut disimpan
         const janggal = [...barisJanggal(new Map([...tabel(), ...baris]))].filter((x) => baris.has(x)).sort((a, b) => a - b);
-        $('#tbBaca').innerHTML = !teks.trim() ? '' : `<p><b>${baris.size} baris terbaca</b>${baris.size ? ` <span data-tetap>(${tinggiM(Math.min(...baris.keys()))} – ${tinggiM(Math.max(...baris.keys()))})</span>` : ''}${ada ? ` · <span>${ada} mengganti baris lama</span>` : ''}</p>
+        $('#tbBaca').innerHTML = !teks.trim() ? '' : `<p><b>${baris.size} baris terbaca</b>${baris.size
+          ? ` <span data-tetap>(${tinggiM(Math.min(...baris.keys()))} – ${tinggiM(Math.max(...baris.keys()))})</span>`
+          : ''}${ada ? ` · <span>${ada} mengganti baris lama</span>` : ''}</p>
           ${lewat ? `<p>${lewat} baris dilewati:</p><ul class="tb-lewat muted">${SEBAB.filter(([k]) => sebab[k]).map(([k, l]) => `<li>${sebab[k]} ${l}</li>`).join('')}</ul>` : ''}
-          ${janggal.length ? `<div class="tb-awas"><p>${janggal.length} baris volumenya tidak naik dari baris sebelumnya. Periksa sebelum ditambahkan:</p><p class="num" data-tetap>${janggal.slice(0, 5).map((x) => `${tinggiM(x)} = ${fmt(baris.get(x), 3, true)} L`).join('<br>')}${janggal.length > 5 ? '<br>…' : ''}</p></div>` : ''}
+          ${janggal.length ? `<div class="tb-awas"><p>${janggal.length} baris volumenya tidak naik dari baris sebelumnya. Periksa sebelum ditambahkan:</p><p class="num"
+            data-tetap>${janggal.slice(0, 5)
+            .map((x) => `${tinggiM(x)} = ${fmt(baris.get(x), 3, true)} L`)
+            .join('<br>')}${janggal.length > 5 ? '<br>…' : ''}</p></div>` : ''}
           ${ribuan ? `<p class="tb-awas">Volume "${esc(ribuan)}" terbaca ${fmt(parseNum(ribuan), 3, true)} liter. Bila itu pemisah ribuan, hapus dulu pemisahnya di Excel.</p>` : ''}`;
         $('#tbTambah').disabled = !baris.size;
         return baris;

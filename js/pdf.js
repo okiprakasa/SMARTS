@@ -143,7 +143,11 @@ export class PdfDoc {
     const k = r * 0.4477; // jarak titik kendali Bezier dari sudut
     const X = [x, x + r, x + w - r, x + w]; const Y = [this.H - y, this.H - y - r, this.H - y - h + r, this.H - y - h];
     const p = (...v) => v.map(n2).join(' ');
-    this.ops.push(`q ${isi ? rgb(isi, 'rg') : ''} ${garis ? rgb(garis, 'RG') : ''} ${n2(lw)} w ${p(X[1], Y[0])} m ${p(X[2], Y[0])} l ${p(X[3] - k, Y[0], X[3], Y[0] - k, X[3], Y[1])} c ${p(X[3], Y[2])} l ${p(X[3], Y[3] + k, X[3] - k, Y[3], X[2], Y[3])} c ${p(X[1], Y[3])} l ${p(X[0] + k, Y[3], X[0], Y[3] + k, X[0], Y[2])} c ${p(X[0], Y[1])} l ${p(X[0], Y[0] - k, X[0] + k, Y[0], X[1], Y[0])} c h ${op} Q`);
+    this.ops.push(`q ${isi ? rgb(isi, 'rg') : ''} ${garis ? rgb(garis, 'RG') : ''} ${n2(lw)} w ${p(X[1], Y[0])} m ${p(X[2], Y[0])} l ${p(
+      X[3] - k, Y[0], X[3], Y[0] - k, X[3], Y[1]
+    )} c ${p(X[3], Y[2])} l ${p(
+      X[3], Y[3] + k, X[3] - k, Y[3], X[2], Y[3]
+    )} c ${p(X[1], Y[3])} l ${p(X[0] + k, Y[3], X[0], Y[3] + k, X[0], Y[2])} c ${p(X[0], Y[1])} l ${p(X[0], Y[0] - k, X[0] + k, Y[0], X[1], Y[0])} c h ${op} Q`);
   }
 
   /** Bidang bersudut banyak yang diisi warna. titik: [[x, y], …], y dari atas halaman. */
@@ -219,7 +223,8 @@ export class PdfDoc {
     const d = new Date();
     const pad = (v) => String(v).padStart(2, '0');
     const date = `D:${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
-    const infoId = add(() => put(`<< /Title ${pdfStr(this.title)} /Author ${pdfStr(this.author)} /Creator (SMARTS - Sounding, Measurement And Reporting for Tanks & Ships) /CreationDate (${date}) >>`));
+    const infoId = add(() =>
+      put(`<< /Title ${pdfStr(this.title)} /Author ${pdfStr(this.author)} /Creator (SMARTS - Sounding, Measurement And Reporting for Tanks & Ships) /CreationDate (${date}) >>`));
     objs[catalogId - 1] = () => put(`<< /Type /Catalog /Pages ${pagesId} 0 R >>`);
     objs[pagesId - 1] = () => put(`<< /Type /Pages /Kids [${pageIds.map((i) => i + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`);
 

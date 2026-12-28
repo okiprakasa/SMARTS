@@ -3,7 +3,10 @@
 // (kecuali tiga contoh di fitur-master.js), karena nilainya berbeda tiap barang dan harus dari hasil uji.
 // Minyak bumi dan bahan kimia ditulis "bau tidak diperiksa (bahan berbahaya)": sebagian beracun, jadi contohnya tidak boleh mendorong petugas menciumnya.
 import { esc } from './util.js';
-import { $, I, S, cocokCari, sheet } from './app.js';
+import { I } from './ikon.js';
+import { $, S } from './inti.js';
+import { sheet } from './lembar.js';
+import { cocokCari } from './laporan.js';
 
 export const CONTOH_BARANG = [
   ['Minyak Sawit', [

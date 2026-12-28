@@ -3,18 +3,40 @@
 // Berkasnya di folder video/ (tanpa narasi suara; versi HP 1080p, versi laptop 1440p berakhiran `-web`). `semua`: satu video untuk kedua versi.
 // `bab`: [detik mulai, judul], judulnya diterjemahkan di kamus.js.
 import { esc } from './util.js';
-import { sheet, laptop, toast, I } from './app.js';
+import { I } from './ikon.js';
+import { laptop } from './inti.js';
+import { sheet, toast } from './lembar.js';
 import { sinkronKembali } from './gerak.js';
 import { bahasa } from './bahasa.js';
 import { bisaSimpan, tersimpan, unduhan, bacaSimpanan, simpanVideo, hapusVideo, putarSimpanan } from './video-simpan.js';
 
 export const VIDEO = [
-  { id: 'umum', judul: 'Kenalan dengan SMARTS', dtk: 176, mb: 18, yt: 'https://youtu.be/Z3rPndqJJ_M', bab: [[5, 'Buka lewat browser'], [40, 'Lima menu di bawah layar'], [52, 'Coba dengan data contoh'], [70, 'Draft survey untuk muatan curah'], [79, 'Semua hasil ada di Laporan'], [108, 'Panduan di dalam aplikasi'], [134, 'Atur sesuai kebutuhan']] },
-  { id: 'sounding', judul: 'Sounding sampai jadi Laporan BA', dtk: 169, mb: 18, yt: 'https://youtu.be/0r-LRHHYGnk', bab: [[5, 'Siapkan dulu'], [13, 'Isi tinggi cairan'], [28, 'Isi data tangki'], [36, 'Lihat baris yang dibaca'], [52, 'Isi density, hasilnya keluar'], [66, 'Simpan sebagai sounding awal'], [90, 'Ukur lagi sesudah muat'], [109, 'Pasangan sounding terpilih'], [132, 'Simpan dengan PIN']] },
-  { id: 'draft', judul: 'Draft survey sampai jadi laporan', dtk: 197, mb: 20, yt: 'https://youtu.be/kd0FTqivQyU', bab: [[5, 'Survei dilakukan dua kali'], [14, 'Isi data kapal'], [33, 'Kenali angka draft'], [82, 'Baca tabel hidrostatik'], [107, 'Isi density air dan berat lain'], [117, 'Hasilnya langsung keluar'], [135, 'Simpan survei awal'], [147, 'Ulangi sesudah muat'], [169, 'Berat muatan sudah terhitung']] },
-  { id: 'umum-web', judul: 'Kenalan dengan SMARTS', dtk: 175, mb: 21, yt: 'https://youtu.be/Omi9Llh-pH8', bab: [[5, 'Buka lewat browser'], [40, 'Lima menu di samping kiri'], [50, 'Coba dengan data contoh'], [71, 'Draft survey untuk muatan curah'], [79, 'Semua hasil ada di Laporan'], [107, 'Panduan di dalam aplikasi'], [133, 'Atur sesuai kebutuhan']] },
-  { id: 'sounding-web', judul: 'Sounding sampai jadi Laporan BA', dtk: 168, mb: 24, yt: 'https://youtu.be/t1lGg0aw7iI', bab: [[5, 'Siapkan dulu'], [13, 'Isi tinggi cairan'], [28, 'Isi data tangki'], [36, 'Lihat baris yang dibaca'], [52, 'Isi density, hasilnya keluar'], [67, 'Simpan sebagai sounding awal'], [91, 'Ukur lagi sesudah muat'], [109, 'Pasangan sounding terpilih'], [132, 'Simpan dengan PIN']] },
-  { id: 'draft-web', judul: 'Draft survey sampai jadi laporan', dtk: 188, mb: 25, yt: 'https://youtu.be/sRMmFjCHOW0', bab: [[5, 'Survei dilakukan dua kali'], [14, 'Isi data kapal'], [32, 'Kenali angka draft'], [78, 'Baca tabel hidrostatik'], [103, 'Isi density air dan berat lain'], [113, 'Hasilnya langsung keluar'], [130, 'Simpan survei awal'], [141, 'Ulangi sesudah muat'], [161, 'Berat muatan sudah terhitung']] },
+  { id: 'umum', judul: 'Kenalan dengan SMARTS', dtk: 176, mb: 18, yt: 'https://youtu.be/Z3rPndqJJ_M', bab: [
+    [5, 'Buka lewat browser'], [40, 'Lima menu di bawah layar'], [52, 'Coba dengan data contoh'], [70, 'Draft survey untuk muatan curah'],
+    [79, 'Semua hasil ada di Laporan'], [108, 'Panduan di dalam aplikasi'], [134, 'Atur sesuai kebutuhan'],
+  ] },
+  { id: 'sounding', judul: 'Sounding sampai jadi Laporan BA', dtk: 169, mb: 18, yt: 'https://youtu.be/0r-LRHHYGnk', bab: [
+    [5, 'Siapkan dulu'], [13, 'Isi tinggi cairan'], [28, 'Isi data tangki'], [36, 'Lihat baris yang dibaca'], [52, 'Isi density, hasilnya keluar'],
+    [66, 'Simpan sebagai sounding awal'], [90, 'Ukur lagi sesudah muat'], [109, 'Pasangan sounding terpilih'], [132, 'Simpan dengan PIN'],
+  ] },
+  { id: 'draft', judul: 'Draft survey sampai jadi laporan', dtk: 197, mb: 20, yt: 'https://youtu.be/kd0FTqivQyU', bab: [
+    [5, 'Survei dilakukan dua kali'], [14, 'Isi data kapal'], [33, 'Kenali angka draft'], [82, 'Baca tabel hidrostatik'],
+    [107, 'Isi density air dan berat lain'], [117, 'Hasilnya langsung keluar'], [135, 'Simpan survei awal'], [147, 'Ulangi sesudah muat'],
+    [169, 'Berat muatan sudah terhitung'],
+  ] },
+  { id: 'umum-web', judul: 'Kenalan dengan SMARTS', dtk: 175, mb: 21, yt: 'https://youtu.be/Omi9Llh-pH8', bab: [
+    [5, 'Buka lewat browser'], [40, 'Lima menu di samping kiri'], [50, 'Coba dengan data contoh'], [71, 'Draft survey untuk muatan curah'],
+    [79, 'Semua hasil ada di Laporan'], [107, 'Panduan di dalam aplikasi'], [133, 'Atur sesuai kebutuhan'],
+  ] },
+  { id: 'sounding-web', judul: 'Sounding sampai jadi Laporan BA', dtk: 168, mb: 24, yt: 'https://youtu.be/t1lGg0aw7iI', bab: [
+    [5, 'Siapkan dulu'], [13, 'Isi tinggi cairan'], [28, 'Isi data tangki'], [36, 'Lihat baris yang dibaca'], [52, 'Isi density, hasilnya keluar'],
+    [67, 'Simpan sebagai sounding awal'], [91, 'Ukur lagi sesudah muat'], [109, 'Pasangan sounding terpilih'], [132, 'Simpan dengan PIN'],
+  ] },
+  { id: 'draft-web', judul: 'Draft survey sampai jadi laporan', dtk: 188, mb: 25, yt: 'https://youtu.be/sRMmFjCHOW0', bab: [
+    [5, 'Survei dilakukan dua kali'], [14, 'Isi data kapal'], [32, 'Kenali angka draft'], [78, 'Baca tabel hidrostatik'],
+    [103, 'Isi density air dan berat lain'], [113, 'Hasilnya langsung keluar'], [130, 'Simpan survei awal'], [141, 'Ulangi sesudah muat'],
+    [161, 'Berat muatan sudah terhitung'],
+  ] },
   { id: 'belajar', semua: true, judul: 'Belajar draft survey dari nol', dtk: 1635, yt: 'https://youtu.be/78W0jluwAZ0' },
 ];
 
@@ -24,7 +46,8 @@ const PUTAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.200v1
 const CEK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.500 4.500L19 7.500"/></svg>';
 const PERBESAR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
 /**
- * Android: layar penuh buatan sendiri. Tombolnya di pojok kanan atas video; ikon bawaannya disembunyikan di panduan.css. Layar penuh bawaan Chrome selalu menampilkan pesan "To exit full screen…" yang tidak bisa diatur situs.
+ * Android: layar penuh buatan sendiri. Tombolnya di pojok kanan atas video; ikon bawaannya disembunyikan di panduan.css. Layar penuh bawaan Chrome
+ * selalu menampilkan pesan "To exit full screen…" yang tidak bisa diatur situs.
  * iPhone dan laptop tetap memakai tombol bawaannya, begitu juga browser lama tanpa popover.
  */
 const layarSendiri = () => document.documentElement.classList.contains('android') && 'showPopover' in HTMLElement.prototype;
@@ -38,15 +61,24 @@ let pilihan = null;
 const versi = () => pilihan ?? (laptop() ? 'laptop' : 'hp');
 const tombolSimpan = (v) => {
   if (!v.mb || !bisaSimpan()) return '';
-  if (tersimpan.has(v.id)) return `<p class="small muted pd-simpan-ket">${CEK}<span>Tersimpan. Bisa ditonton tanpa internet.</span></p><button type="button" class="btn secondary block" data-hapus-video="${v.id}">${I.trash}<span>Hapus Simpanan</span></button>`;
+  if (tersimpan.has(v.id))
+    return `<p class="small muted pd-simpan-ket">${CEK}<span>Tersimpan. Bisa ditonton tanpa internet.</span></p><button type="button"
+      class="btn secondary block" data-hapus-video="${v.id}">${I.trash}<span>Hapus Simpanan</span></button>`;
   const u = unduhan.get(v.id);
   return u ? `<button type="button" class="btn secondary block" data-batal="${v.id}">${I.x}<span>Batalkan unduhan</span><small data-tetap>${u.persen}%</small></button>`
     : `<button type="button" class="btn block" data-simpan="${v.id}">${I.download}<span>Simpan untuk offline</span><small data-tetap>${v.mb} MB</small></button>`;
 };
 const htmlAksi = (v) => `<div class="pd-video-aksi" data-aksi="${v.id}">${isiAksi(v)}</div>`;
 const isiAksi = (v) => `${tombolSimpan(v)}<a class="btn secondary block" href="${esc(v.yt)}" target="_blank" rel="noopener noreferrer">Tonton di YouTube</a>`;
-const htmlBab = (v) => (v.bab ? `<ol class="pd-bab">${v.bab.map(([d, j]) => `<li><button type="button" data-dtk="${d}"><span data-tetap>${jam(d)}</span><b>${j}</b></button></li>`).join('')}</ol>` : '');
-const kartu = () => VIDEO.filter((v) => v.semua || v.id.endsWith('-web') === (versi() === 'laptop')).map((v) => `<div class="pd-video-kartu"><button type="button" data-video="${v.id}"><span class="pd-video-sampul"><img src="img/video-${v.id}.jpg" alt="" width="640" height="360" loading="lazy" decoding="async"><i>${PUTAR}</i><small data-tetap>${jam(v.dtk)}</small></span><b>${v.judul}${tersimpan.has(v.id) ? '<span>Bisa tanpa internet</span>' : '<span data-tetap>YouTube</span>'}</b></button></div>`).join('');
+const htmlBab = (v) => (v.bab
+  ? `<ol class="pd-bab">${v.bab.map(([d, j]) => `<li><button type="button" data-dtk="${d}"><span data-tetap>${jam(d)}</span><b>${j}</b></button></li>`).join('')}</ol>`
+  : '');
+const kartu = () => VIDEO.filter((v) => v.semua || v.id.endsWith('-web') === (versi() === 'laptop'))
+  .map((v) => `<div class="pd-video-kartu"><button type="button" data-video="${v.id}"><span class="pd-video-sampul"><img src="img/video-${v.id}.jpg"
+    alt="" width="640" height="360" loading="lazy" decoding="async"><i>${PUTAR}</i><small data-tetap>${jam(v.dtk)}</small></span><b>${v.judul}${tersimpan.has(v.id)
+    ? '<span>Bisa tanpa internet</span>'
+    : '<span data-tetap>YouTube</span>'}</b></button></div>`)
+  .join('');
 /** Gambar ulang kartu dan tombol simpan yang sedang di layar tanpa menghilangkan fokus keyboard. */
 const segarkan = () => {
   const ganti = (el, html, cari) => {
@@ -75,7 +107,9 @@ async function simpan(id) {
 }
 
 export const htmlVideo = () => `<section class="pd-video" aria-labelledby="pdVideoJudul"><div class="pd-video-kop"><h3 id="pdVideoJudul">Video tutorial</h3>
-    <div class="seg" role="group" aria-label="Versi video">${[['hp', 'HP'], ['laptop', 'Laptop']].map(([v, l]) => `<button type="button" data-versi="${v}" aria-pressed="${versi() === v}"${versi() === v ? ' class="active"' : ''}>${l}</button>`).join('')}</div></div>
+    <div class="seg" role="group" aria-label="Versi video">${[['hp', 'HP'], ['laptop', 'Laptop']]
+      .map(([v, l]) => `<button type="button" data-versi="${v}" aria-pressed="${versi() === v}"${versi() === v ? ' class="active"' : ''}>${l}</button>`)
+      .join('')}</div></div>
     <div class="pd-video-baris">${kartu()}</div></section>`;
 
 export function pasangVideo(root) {
@@ -136,8 +170,11 @@ function bukaYoutube(v) {
   const alamat = `${YT}/embed/${v.yt.split('/').pop()}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&hl=${{ zh: 'zh-CN' }[bahasa()] ?? bahasa()}`;
   sheet({
     title: v.judul,
-    body: `<div class="pd-yt"><iframe src="${esc(alamat)}" title="${esc(v.judul)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-      ${v.bab ? `<p class="small muted">${laptop() ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas.' : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>` : ''}
+    body: `<div class="pd-yt"><iframe src="${esc(alamat)}" title="${esc(v.judul)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+      allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      ${v.bab ? `<p class="small muted">${laptop()
+        ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas.'
+        : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>` : ''}
       ${htmlAksi(v)}${htmlBab(v)}`,
     onMount(el) {
       const f = el.querySelector('iframe');
@@ -172,10 +209,17 @@ function bukaSimpanan(v, src) {
   const sendiri = layarSendiri();
   sheet({
     title: v.judul,
-    body: `<div class="pd-layar"><video class="pd-putar" controls${sendiri ? ' controlslist="nofullscreen"' : ''} playsinline preload="metadata" poster="img/video-${v.id}.jpg" src="${src}" width="1280" height="720"></video>${sendiri ? `<button type="button" class="pd-penuh" aria-label="Layar penuh" title="Layar penuh">${PERBESAR}</button><button type="button" class="pd-laju" aria-label="Kecepatan video" title="Kecepatan video"><span data-tetap>1×</span></button>` : ''}</div>
-      <div class="pd-kecepatan"><span class="small muted" id="pdLaju">Kecepatan</span><div class="seg" role="group" aria-labelledby="pdLaju">${LAJU.map((x) => `<button type="button" data-laju="${x}" data-tetap>${teksLaju(x)}</button>`).join('')}</div></div>
+    body: `<div class="pd-layar"><video class="pd-putar" controls${sendiri ? ' controlslist="nofullscreen"' : ''} playsinline preload="metadata"
+      poster="img/video-${v.id}.jpg" src="${src}" width="1280" height="720"></video>${sendiri
+      ? `<button type="button" class="pd-penuh" aria-label="Layar penuh" title="Layar penuh">${PERBESAR}</button><button type="button" class="pd-laju"
+        aria-label="Kecepatan video" title="Kecepatan video"><span data-tetap>1×</span></button>`
+      : ''}</div>
+      <div class="pd-kecepatan"><span class="small muted" id="pdLaju">Kecepatan</span><div class="seg" role="group" aria-labelledby="pdLaju">${LAJU.map((x) =>
+        `<button type="button" data-laju="${x}" data-tetap>${teksLaju(x)}</button>`).join('')}</div></div>
       <div class="alert err" role="alert" hidden>Video belum bisa diputar. Hapus simpanannya lalu simpan lagi, atau tonton di YouTube.</div>
-      <p class="small muted">${laptop() ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas. Tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik.' : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>
+      <p class="small muted">${laptop()
+        ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas. Tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik.'
+        : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>
       ${htmlAksi(v)}${htmlBab(v)}`,
     onMount(el, close) {
       const vid = el.querySelector('video');

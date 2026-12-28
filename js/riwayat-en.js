@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.22.2': [
+    "The first download when opening the app is slightly smaller, so the Sign-in page appears sooner on a weak signal.",
+    "The code has been tidied so future improvements are easier and safer. The display, the calculations, and your data are unchanged.",
+  ],
   '5.22.1': [
     "The smarts.run/kirim page: the tool that reads drafts from video is now called DraftVision. Sending a video works the same way as before.",
   ],

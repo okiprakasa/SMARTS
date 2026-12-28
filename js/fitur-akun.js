@@ -1,13 +1,20 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js) agar pembukaan awal lebih ringan.
 import { db } from './db.js';
 import * as biometrik from './biometrik.js';
 import { esc } from './util.js';
 import { PANJANG_PIN, cekPinBaru, periksaPin } from './pin.js';
 import * as sync from './sync.js';
 import { cekPassword } from './sandi.js';
+import { I } from './ikon.js';
+import { $, S, umum } from './inti.js';
+import { draftLokal } from './data.js';
+import { ke } from './muat.js';
+import { confirmBox, lembarTanya, pesanLembar, saklar, sheet, toast } from './lembar.js';
 import {
-  $, CATATAN_GANTI, I, KUNCI_WAJIB, S, confirmBox, draftLokal, hanyaAngka, htmlGantiPw, htmlPwBaru, isianPassword, isianPin, keluarAkun, lembarTanya, mintaPin, pasangGantiPw, pasangMata, pasangSyarat, pesanLembar, saklar, sheet, simpanPin, toast, umum, ke,
-} from './app.js';
+  CATATAN_GANTI, hanyaAngka, htmlGantiPw, htmlPwBaru, isianPassword, isianPin, KUNCI_WAJIB, mintaPin, pasangGantiPw, pasangMata,
+  pasangSyarat, simpanPin,
+} from './layar-pin.js';
+import { keluarAkun } from './sesi.js';
 import { PETUNJUK_KODE, hitungMundurUlang, isianKode, pasangIsianKode } from './fitur-masuk.js';
 
 export async function aturBiometrik(sw) {
@@ -37,7 +44,11 @@ export function formPin(mode, aksi = '') {
   return lembarTanya({
     title: { buat: 'Buat PIN', ganti: 'Ganti PIN', lupa: 'Buat Ulang PIN' }[mode],
     body: `<div id="pbMsg" role="alert"></div>
-      ${mode === 'buat' ? `<p class="small muted" style="margin:0 0 12px">${aksi ? `Buat PIN dulu untuk ${esc(aksi)}. ` : ''}PIN ini diminta setiap kali membuat, mengubah, atau menghapus laporan BA, dan berlaku di semua perangkat dengan akun yang sama.</p>` : ''}
+      ${mode === 'buat'
+        ? `<p class="small muted" style="margin:0 0 12px">${aksi
+          ? `Buat PIN dulu untuk ${esc(aksi)}. `
+          : ''}PIN ini diminta setiap kali membuat, mengubah, atau menghapus laporan BA, dan berlaku di semua perangkat dengan akun yang sama.</p>`
+        : ''}
       ${mode === 'lupa' ? `<p class="small muted" style="margin:0 0 12px">Masukkan password akun <b>${esc(email)}</b> untuk membuat PIN baru. Butuh internet.</p>` : ''}
       <form id="fPinBaru" class="grid" novalidate>
         ${mode === 'lupa' ? `<input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>${isianPassword('pbPw', 'Password Akun', 'current-password')}` : ''}
@@ -141,7 +152,14 @@ export function formPerangkat() {
       q('psDaftar').onclick = async (e) => {
         const b = e.target.closest('.pr-keluar');
         if (!b || b.disabled) return;
-        if (!(await confirmBox('Keluarkan perangkat berikut dari akun Anda?', { ok: 'Keluarkan', danger: true, title: 'Keluarkan Perangkat', ikon: I.keluar, objek: [b.dataset.nama], akibat: [['bahaya', 'Perangkat itu keluar dan datanya <b>TERHAPUS</b> begitu tersambung internet'], ...(draftLokal() ? [['bahaya', 'Draft survey di perangkat itu ikut <b>HILANG</b> karena tidak tersimpan di server']] : []), ['info', 'HP hilang atau dicuri? Pakai <b>Keluarkan yang lain</b>, lalu ganti password']] }))) return;
+        if (!(await confirmBox('Keluarkan perangkat berikut dari akun Anda?', {
+          ok: 'Keluarkan', danger: true, title: 'Keluarkan Perangkat', ikon: I.keluar, objek: [b.dataset.nama],
+          akibat: [
+            ['bahaya', 'Perangkat itu keluar dan datanya <b>TERHAPUS</b> begitu tersambung internet'],
+            ...(draftLokal() ? [['bahaya', 'Draft survey di perangkat itu ikut <b>HILANG</b> karena tidak tersimpan di server']] : []),
+            ['info', 'HP hilang atau dicuri? Pakai <b>Keluarkan yang lain</b>, lalu ganti password'],
+          ],
+        }))) return;
         b.disabled = true; b.textContent = 'Memproses…';
         try {
           await sync.keluarkanSatuPerangkat(b.dataset.id);

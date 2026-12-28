@@ -1,7 +1,15 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Mode coba: memakai SMARTS dari halaman Masuk tanpa akun.
-// Menunya sama dengan akun Umum (umum() bernilai benar). Isiannya ditandai KUNCI_COBA dan dibuang app.js (buangSisaCoba)
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js). Mode coba: memakai SMARTS dari halaman Masuk tanpa akun.
+// Menunya sama dengan akun Umum (umum() bernilai benar). Isiannya ditandai KUNCI_COBA dan dibuang sesi.js (buangSisaCoba)
 // saat aplikasi dibuka lagi atau sebelum ada akun yang masuk, sehingga tidak pernah tercampur dengan data akun.
-import { $, I, KUNCI_COBA, S, animasiMasuk, bukaKebijakan, go, isiContoh, loadAll, main, newCalc, sembunyikanNavigasi, setTopbar, toast } from './app.js';
+import { I } from './ikon.js';
+import { $, main, S } from './inti.js';
+import { loadAll } from './data.js';
+import { toast } from './lembar.js';
+import { animasiMasuk, go, sembunyikanNavigasi, setTopbar } from './layar.js';
+import { newCalc } from './isian.js';
+import { isiContoh } from './hitung.js';
+import { bukaKebijakan } from './setuju.js';
+import { KUNCI_COBA } from './sesi.js';
 import { db } from './db.js';
 import { htmlKapalMuat, pasangKapalMuat } from './kapal-muat.js';
 import { sinkronKembali } from './gerak.js';
@@ -35,9 +43,12 @@ function renderCoba() {
   setTopbar('Coba SMARTS', 'Tanpa akun, isian tidak disimpan', `<button class="icon-btn" id="btnBack" data-coba="masuk" aria-label="Kembali">${I.back}</button>`);
   main().innerHTML = `<div class="coba">
       <section class="card coba-kapal"><h2>Makin berat, makin dalam</h2>${htmlKapalMuat()}</section>
-      <div class="coba-pilih"><h3>Mau coba apa?</h3>${PILIHAN.map(([k, w, ik, j, ket]) => `<button type="button" class="card pd-link" data-coba="${k}"><i class="ik ${w}">${ik}</i><span><b>${j}</b><br><span class="small muted">${ket}</span></span>${I.chevron}</button>`).join('')}
+      <div class="coba-pilih"><h3>Mau coba apa?</h3>${PILIHAN.map(([k, w, ik, j, ket]) =>
+        `<button type="button" class="card pd-link" data-coba="${k}"><i class="ik ${w}">${ik}</i><span><b>${j}</b><br><span
+          class="small muted">${ket}</span></span>${I.chevron}</button>`).join('')}
         <div class="coba-akun"><button type="button" class="btn ghost" data-coba="masuk">Masuk</button><button type="button" class="btn" data-coba="daftar">Daftar</button></div>
-        <p class="coba-resmi muted"><span>Aplikasi mandiri, bukan aplikasi resmi</span><i aria-hidden="true">·</i><button type="button" class="tautan" data-coba="disclaimer">Disclaimer</button></p></div></div>`;
+        <p class="coba-resmi muted"><span>Aplikasi mandiri, bukan aplikasi resmi</span><i aria-hidden="true">·</i><button type="button" class="tautan"
+          data-coba="disclaimer">Disclaimer</button></p></div></div>`;
   pasangKapalMuat(main());
   window.scrollTo({ top: 0, behavior: 'instant' });
   animasiMasuk();

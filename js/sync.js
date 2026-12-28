@@ -19,7 +19,8 @@ import { CDN, pasangAppCheck, kepalaAppCheck, tandaAppCheck } from './appcheck.j
 export { tandaAppCheck } from './appcheck.js';
 
 /** Kunci setelan yang ikut disinkronkan (sisanya khusus perangkat, mis. tema). */
-export const KUNCI_SETELAN_SINKRON = ['profilId', 'opts', 'jenisBarangDiBa', 'counters', 'jenisBarang', 'kapal']; // jenisBarang dan kapal: data master kecil, ikut setelan agar tidak perlu koleksi baru di Firebase
+// jenisBarang dan kapal: data master kecil, ikut setelan agar tidak perlu koleksi baru di Firebase
+export const KUNCI_SETELAN_SINKRON = ['profilId', 'opts', 'jenisBarangDiBa', 'counters', 'jenisBarang', 'kapal'];
 
 let fb = null;          // { auth, fs, A, F }
 let lepas = [];         // fungsi berhenti-dengar onSnapshot
@@ -818,7 +819,12 @@ function hapusDari(tempat, daftar) {
   if (berubah) tulisCatatan(c, tempat);
   return berubah;
 }
-export const kosongkanCatatan = () => { localStorage.removeItem(KUNCI_DRAFT_DITOLAK); localStorage.removeItem(KUNCI_CATATAN); localStorage.removeItem(KUNCI_CATATAN_LAIN); localStorage.removeItem(KUNCI_HAPUS); };
+export const kosongkanCatatan = () => {
+  localStorage.removeItem(KUNCI_DRAFT_DITOLAK);
+  localStorage.removeItem(KUNCI_CATATAN);
+  localStorage.removeItem(KUNCI_CATATAN_LAIN);
+  localStorage.removeItem(KUNCI_HAPUS);
+};
 /** Rekaman yang belum sampai ke server: [{ store, id, t: waktu pertama tertunda }]. */
 export const belumTerkirim = () => Object.entries(bacaCatatan()).map(([k, [t]]) => {
   const i = k.indexOf('/');
@@ -966,7 +972,9 @@ export const statusSinkron = () => ({ aktif: !!uidAktif, tertunda, online: navig
 /**
  * Mulai sinkronisasi untuk pengguna. Resolve setelah data awal setiap koleksi diterima
  * (atau setelah batas waktu bila offline). Akun Umum hanya menyinkronkan setelan: koleksi data, PIN, dan identitas khusus pegawai.
- * @param {object} h { terapkan(): setelah ada perubahan dari cloud, setelan(remote|null, u, dariServer), pin(remote|null, dariServer), identitas(remote|null, dariServer), dicabut(): sesi dikeluarkan dari perangkat lain, kunciBeda(): kunci data di server bukan yang dipakai di sini, galat(e), status() }
+ * @param {object} h { terapkan(): setelah ada perubahan dari cloud, setelan(remote|null, u, dariServer), pin(remote|null, dariServer),
+ * identitas(remote|null, dariServer), dicabut(): sesi dikeluarkan dari perangkat lain, kunciBeda(): kunci data di server bukan yang dipakai di sini,
+ * galat(e), status() }
  */
 /** Isi `j` dokumen cloud sebagai objek; null bila kosong, rusak, atau bukan objek. */
 function bacaJ(j) {

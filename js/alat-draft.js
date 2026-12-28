@@ -3,7 +3,9 @@
 import { esc, fmt, fmtRaw, isNum, parseNum, round, waktuPendek } from './util.js';
 import { BACAAN, HIDRO, KAPAL, PENGURANG, balikLcf, barisApit, interpolasiTabel, jumlahTangki, rataOmbak } from './draft.js';
 import { htmlRincianDraft } from './pembulatan.js';
-import { $, $$, I, opt, sheet, toast } from './app.js';
+import { I } from './ikon.js';
+import { $, $$ } from './inti.js';
+import { opt, sheet, toast } from './lembar.js';
 
 const SISI = [['atas', 'Air tertinggi'], ['bawah', 'Air terendah']];
 const JANGKAU = 100; // cm di atas dan di bawah titik tengah
@@ -29,7 +31,9 @@ export function bukaOmbak({ label, angka, catatan, ubah, pakai }) {
           const banyak = {}; for (const v of c[s]) banyak[cm(v)] = (banyak[cm(v)] || 0) + 1;
           for (const b of $$(`.om-angka[data-s=${s}] button`, isi)) { const x = banyak[b.dataset.cm]; b.classList.toggle('ada', !!x); if (x) b.dataset.n = x; else delete b.dataset.n; }
           const k = $(`.om-keping[data-s=${s}]`, isi);
-          k.innerHTML = c[s].map((v, i) => `<button type="button" class="chip" data-i="${i}" aria-label="Hapus bacaan ${fmt(v, 2)}"><span data-tetap>${fmt(v, 2)}</span>${I.x}</button>`).join('') || '<span class="small muted">Belum ada</span>';
+          k.innerHTML = c[s]
+            .map((v, i) => `<button type="button" class="chip" data-i="${i}" aria-label="Hapus bacaan ${fmt(v, 2)}"><span data-tetap>${fmt(v, 2)}</span>${I.x}</button>`)
+            .join('') || '<span class="small muted">Belum ada</span>';
           k.scrollLeft = k.scrollWidth;
           $(`[data-rata=${s}]`, isi).textContent = n(r[s]);
         }
@@ -46,9 +50,13 @@ export function bukaOmbak({ label, angka, catatan, ubah, pakai }) {
         const [dari, sampai] = [Math.max(0, Math.min(...batas)), Math.max(...batas)];
         const angkaCm = Array.from({ length: sampai - dari + 1 }, (_, i) => sampai - i);
         isi.innerHTML = `<div class="om-dua">${SISI.map(([s, l]) => `<div class="om-kolom ${s}"><h4>${l}</h4>
-            <div class="om-angka" data-s="${s}" role="group" aria-label="${l}">${angkaCm.map((x) => `<button type="button" data-cm="${x}" tabindex="${x === cm(pusat) ? 0 : -1}" class="num${x % 10 ? '' : ' puluh'}" data-tetap>${fmt(x / 100, 2)}</button>`).join('')}</div>
+            <div class="om-angka" data-s="${s}" role="group" aria-label="${l}">${angkaCm.map((x) =>
+              `<button type="button" data-cm="${x}" tabindex="${x === cm(pusat) ? 0 : -1}" class="num${x % 10 ? '' : ' puluh'}"
+                data-tetap>${fmt(x / 100, 2)}</button>`).join('')}</div>
             <div class="om-keping" data-s="${s}"></div></div>`).join('')}</div>
-          <div class="sa-hitung" aria-live="polite"><span><small>Rata-rata tertinggi</small><b data-rata="atas" data-tetap></b></span><span><small>Rata-rata terendah</small><b data-rata="bawah" data-tetap></b></span><span class="jadi"><small>Draft</small><b data-rata="draft" data-tetap></b></span></div>
+          <div class="sa-hitung" aria-live="polite"><span><small>Rata-rata tertinggi</small><b data-rata="atas"
+            data-tetap></b></span><span><small>Rata-rata terendah</small><b data-rata="bawah"
+              data-tetap></b></span><span class="jadi"><small>Draft</small><b data-rata="draft" data-tetap></b></span></div>
           <p class="small om-saran" id="omSaran"></p>`;
         for (const [s] of SISI) {
           const d = $(`.om-angka[data-s=${s}]`, isi); const b = $(`[data-cm="${cm(pusat)}"]`, d);
@@ -67,7 +75,9 @@ export function bukaOmbak({ label, angka, catatan, ubah, pakai }) {
       const ada = semua();
       const pusat = isNum(angka) && angka >= 0 && angka <= 25 ? angka : ada.length ? ada.reduce((a, v) => a + v, 0) / ada.length : NaN;
       if (isNum(pusat)) { mulai(pusat); return; }
-      isi.innerHTML = `<form id="omTanya" class="grid" autocomplete="off"><div class="field"><label for="omPusat">Kira-kira draftnya berapa?</label><div class="input-unit"><input class="input num" id="omPusat" inputmode="decimal" autocomplete="off" placeholder="6,00"><span class="unit">m</span></div>
+      isi.innerHTML = `<form id="omTanya" class="grid" autocomplete="off"><div class="field"><label
+        for="omPusat">Kira-kira draftnya berapa?</label><div class="input-unit"><input class="input num"
+        id="omPusat" inputmode="decimal" autocomplete="off" placeholder="6,00"><span class="unit">m</span></div>
         <span class="hint">Daftar angkanya akan dimulai dari sekitar angka ini.</span></div><button class="btn secondary">Mulai Mencatat</button></form>`;
       $('#omTanya', isi).onsubmit = (e) => {
         e.preventDefault(); const v = parseNum($('#omPusat', isi).value);
@@ -92,16 +102,30 @@ export function bukaTangki({ nama, tangki, kini, pakai }) {
     body: `<p class="small" style="margin:0 0 12px"><b data-tetap>${esc(nama)}</b>. <span>Centang tangki yang dijumlahkan, lalu pilih kolom tujuannya.</span></p>
       ${kelompok.map((g, i) => `<section class="tk-isi" data-g="${i}"><div class="field"><label for="tk-${i}"><span data-tetap>${esc(g.isi || '-')}</span></label>
         <select class="input" id="tk-${i}">${[['', 'Tidak dikurangkan'], ...PENGURANG].map(([v, l]) => opt(v, l, g.kolom)).join('')}</select></div>
-        ${g.d.map((t, n) => `<label class="tk-baris"><input type="checkbox" data-n="${n}" ${isNum(t.mt) ? (t.sama && g.kolom ? 'checked' : '') : 'disabled'}><span><b data-tetap>${esc(t.no)}</b><small><span data-tetap>${esc(waktuPendek(t.waktu, t.tz))}</span>${t.sama ? '' : '<em>Tanggal lain</em>'}</small></span>
+        ${g.d.map((t, n) => `<label class="tk-baris"><input type="checkbox"
+          data-n="${n}" ${isNum(t.mt)
+            ? (t.sama && g.kolom ? 'checked' : '')
+            : 'disabled'}><span><b data-tetap>${esc(t.no)}</b><small><span
+              data-tetap>${esc(waktuPendek(t.waktu, t.tz))}</span>${t.sama ? '' : '<em>Tanggal lain</em>'}</small></span>
           <b class="num">${isNum(t.mt) ? `<span data-tetap>${fmt(t.mt, 3)} MT</span>` : '<span>Tanpa berat</span>'}</b></label>`).join('')}</section>`).join('')}
       <div class="ds-hasil tk-jumlah" id="tkJumlah" aria-live="polite"></div>`,
     foot: `<button class="btn ghost" data-close>Batal</button><button class="btn" id="tkPakai">${I.centang} Pakai Jumlah</button>`,
     onMount: (el, close) => {
-      const hitung = () => jumlahTangki(kelompok.flatMap((g, i) => { const s = $(`[data-g="${i}"]`, el); return $$('input:checked', s).map((x) => ({ ...g.d[+x.dataset.n], kolom: $('select', s).value })); }));
+      const hitung = () => jumlahTangki(kelompok.flatMap((g, i) => {
+        const s = $(`[data-g="${i}"]`, el);
+        return $$('input:checked', s).map((x) => ({ ...g.d[+x.dataset.n], kolom: $('select', s).value }));
+      }));
       const tulis = () => {
         const j = hitung(); const ada = PENGURANG.filter(([k]) => k in j);
         for (const [i] of kelompok.entries()) { const s = $(`[data-g="${i}"]`, el); s.classList.toggle('lewat', !$('select', s).value); }
-        $('#tkJumlah', el).innerHTML = ada.length ? ada.map(([k, l]) => { const lama = parseNum(kini[k]); return `<span><span>${l}</span>: <b data-tetap>${fmt(j[k], 3)} MT</b>${isNum(lama) && round(lama, 3) !== j[k] ? ` <small><span>menggantikan</span> <span data-tetap>${esc(String(kini[k]).trim())} MT</span></small>` : ''}</span>`; }).join('') : '<span>Belum ada tangki yang dijumlahkan.</span>';
+        $('#tkJumlah', el).innerHTML = ada.length
+          ? ada.map(([k, l]) => {
+            const lama = parseNum(kini[k]);
+            return `<span><span>${l}</span>: <b data-tetap>${fmt(j[k], 3)} MT</b>${isNum(lama) && round(lama, 3) !== j[k]
+              ? ` <small><span>menggantikan</span> <span data-tetap>${esc(String(kini[k]).trim())} MT</span></small>`
+              : ''}</span>`;
+          }).join('')
+          : '<span>Belum ada tangki yang dijumlahkan.</span>';
         $('#tkPakai', el).disabled = !ada.length;
       };
       $('.sheet-body', el).addEventListener('change', tulis);
@@ -132,7 +156,9 @@ export function bukaDasar({ kunci = '', judul = 'Dasar Perhitungan', k, kapal, r
   const baris = ([x, l, u]) => {
     const v = nilai[x]; const kosong = !isNum(v);
     if ((pakai && !pakai.includes(x)) || (kosong && x === 'lightship') || (pakai && JARAK.includes(x) && !v)) return '';
-    return `<tr><td>${l}${x === 'lcf' && isNum(lcfAp) ? `<span class="formula"><span>Di buku, dari AP</span>: <span data-tetap>${fmtRaw(lcfAp)} m</span></span>` : ''}</td><td class="num" data-tetap>${kosong ? 0 : fmtRaw(v)} ${u}</td></tr>`;
+    return `<tr><td>${l}${x === 'lcf' && isNum(lcfAp)
+      ? `<span class="formula"><span>Di buku, dari AP</span>: <span data-tetap>${fmtRaw(lcfAp)} m</span></span>`
+      : ''}</td><td class="num" data-tetap>${kosong ? 0 : fmtRaw(v)} ${u}</td></tr>`;
   };
   const kelompok = (j, isi, ket = '') => { const b = isi.map(baris).join(''); return b ? `<h3>${j}</h3>${ket}<table class="detail ds-rinci">${b}</table>` : ''; };
   const buku = HIDRO.filter(([x]) => x !== 'rho'); const qm = r.sarat.qm;
@@ -144,7 +170,10 @@ export function bukaDasar({ kunci = '', judul = 'Dasar Perhitungan', k, kapal, r
     title: judul,
     body: `<div class="ds-dasar">${tahap ? `${htmlRincianDraft(k, kapal, r, tahap)}<p class="small muted">Semua tahapnya ada di Rincian Pembulatan.</p>` : ''}
       ${kelompok('Dari buku kapal', [...KAPAL, ...buku], diTabel ? `<p class="small muted"><span>Tabelnya dibaca pada draft rata-rata</span> <b data-tetap>${fmt(qm, 4)} m</b></p>` : '')}
-      ${apit.length ? `<p class="small muted">Baris tabel kapal yang dipakai</p><div class="tabel-geser"><table class="detail ds-rinci ds-apit"><thead><tr><th>Draft</th><th>Displacement</th><th>TPC</th><th>${bukuAp ? 'LCF dari AP' : 'LCF'}</th></tr></thead><tbody>${apit.map((b) => `<tr>${[b.s, b.disp, b.tpc, bukuAp ? balikLcf(b.lcf, kapal.lbp) : b.lcf].map((v) => `<td class="num" data-tetap>${fmtRaw(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+      ${apit.length ? `<p class="small muted">Baris tabel kapal yang dipakai</p><div class="tabel-geser"><table
+        class="detail ds-rinci ds-apit"><thead><tr><th>Draft</th><th>Displacement</th><th>TPC</th><th>${bukuAp ? 'LCF dari AP' : 'LCF'}</th></tr></thead><tbody>${apit.map((b) =>
+        `<tr>${[b.s, b.disp, b.tpc, bukuAp ? balikLcf(b.lcf, kapal.lbp) : b.lcf].map((v) => `<td class="num" data-tetap>${fmtRaw(v)}</td>`).join('')}</tr>`)
+        .join('')}</tbody></table></div>` : ''}
       ${kelompok('Dibaca di lapangan', [...BACAAN.map(([x, l]) => [x, l, 'm']), HIDRO.find(([x]) => x === 'rho'), ...PENGURANG.map(([x, l]) => [x, l, 'MT'])])}</div>`,
     foot: '<button class="btn ghost" data-close>Tutup</button>',
   });

@@ -81,7 +81,7 @@ const ikUnduh = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d=
 const ikLuar = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6.5A2.5 2.5 0 0 0 4 7.5v10A2.5 2.5 0 0 0 6.5 20h10a2.5 2.5 0 0 0 2.5-2.5V15M13.5 4H20v6.5M20 4l-9 9"/></svg>';
 const tombol = (url, teks, ikon, utama, no) => `<a class="btn sm ${utama ? '' : 'ghost'}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${`${teks} ${esc(no)}`.trim()}">${ikon} <span>${teks}</span></a>`;
 
-/** Unduhan sungguhan ke HP; app.js memberi tahu tempat menyimpannya (lihat [data-unduh]). */
+/** Unduhan sungguhan ke HP; sambungan.js memberi tahu tempat menyimpannya (lihat [data-unduh]). */
 const unduh = (p) => `<a class="btn sm" href="peraturan/${esc(p.salinan)}" download="${esc(p.salinan)}" data-unduh="${esc(p.salinan)}" aria-label="Unduh PDF ${esc(p.no)}">${ikUnduh} <span>Unduh PDF</span> <small data-tetap>${String(p.mb.toFixed(1)).replace('.', ',')} MB</small></a>`;
 /** Warna status mengikuti kata awalnya: berlaku, dicabut sebagian, atau belum ditemukan. */
 const kelasStatus = (st) => (/^Berlaku/.test(st) ? 'ya' : 'awas');

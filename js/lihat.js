@@ -13,7 +13,9 @@ import { fmt, fmtRaw, teksMeja, isNum, kgm, waktuPanjang, waktuPendek, tglPanjan
 
 const isi = document.getElementById('isi');
 // pembaca dokumen (tanpa akun) juga bisa membaca batasan SMARTS; tertutup agar hasil cek tetap yang utama
-isi.insertAdjacentHTML('afterend', `<section class="lihat-legal" aria-label="Ketentuan dan disclaimer"><h2>Tentang SMARTS</h2>${[['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()]]
+isi.insertAdjacentHTML('afterend', `<section class="lihat-legal" aria-label="Ketentuan dan disclaimer"><h2>Tentang SMARTS</h2>${[
+  ['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()],
+]
   .map(([j, h]) => `<details class="acc"><summary>${j}</summary><div class="acc-body">${h}</div></details>`).join('')}${htmlRecaptcha()}</section>`);
 // Dibuka dari dalam aplikasi (bingkai di atas aplikasi): tombol atas jadi Kembali, dan pindah halaman tidak menambah
 // riwayat, agar Kembali langsung menutup bingkai tanpa memuat ulang aplikasi.
@@ -25,7 +27,7 @@ const pergi = (url) => {
 // Laporan Hitung yang dibuka dari Laporan BA membawa kode BA-nya (?v=…&dari=KODE), jadi Kembali menuju BA itu dulu.
 const kodeAsal = () => { const k = kodeBersih(new URLSearchParams(location.search).get('dari')); return POLA_KODE.test(k) ? k : ''; };
 const kunciGulir = (k) => `gulirBa:${k}`;
-/** true bila masih ada Laporan BA untuk dituju. Dipanggil juga oleh aplikasi saat tombol Kembali HP ditekan (app.js bukaLihat). */
+/** true bila masih ada Laporan BA untuk dituju. Dipanggil juga oleh aplikasi saat tombol Kembali HP ditekan (lembar.js bukaLihat). */
 window.smartsMundur = () => {
   const k = kodeAsal();
   if (!k) return false;
@@ -89,7 +91,8 @@ const IK = {
   kotak: svg('<path d="M12 3l8 4.3v9.4L12 21l-8-4.3V7.3z"/><path d="M4 7.3l8 4.4 8-4.4M12 11.7V21"/>'),
 };
 /** Kartu berikon; warna = kelas k-* (biru, ungu, hijau toska, kuning, merah muda, hijau). */
-const kartu = (judul, html, ik = 'dok', warna = 'k-sounding') => `<section class="card lihat-kartu"><div class="card-title"><h2><i class="ik ${warna}">${IK[ik] || IK.dok}</i><span>${esc(judul)}</span></h2></div>${html}</section>`;
+const kartu = (judul, html, ik = 'dok', warna = 'k-sounding') =>
+  `<section class="card lihat-kartu"><div class="card-title"><h2><i class="ik ${warna}">${IK[ik] || IK.dok}</i><span>${esc(judul)}</span></h2></div>${html}</section>`;
 /** Rata-rata di kanan judul, bacaan per titik (simplo/duplo/triplo, atas/tengah/bawah) dalam satu strip; satu bacaan cukup nilainya di kanan judul. */
 function blokBacaan(judul, ik, nilaiUtama, nilai, nama, satuan) {
   const b = nilai.map((v, i) => (Number.isFinite(v) ? [nama[i], fmtRaw(v)] : null)).filter(Boolean);
@@ -155,8 +158,12 @@ function tampilkan(s, status = '') {
 
     ${kartu(`Hasil Perhitungan ${fraksi ? 'Metode Fraksi' : 'Metode Interpolasi'}`, alir([
       ...baris(lain.ullage),
-      ['Tinggi Terkoreksi', m3(h.tinggiTerkoreksiM), kapal ? `Cairan ${fmtRaw(h.tinggiRata)} mm, koreksi trim/list ${fmtRaw(Number.isFinite(i.koreksiTrim) ? i.koreksiTrim : 0)} mm` : `Cairan ${fmtRaw(h.tinggiRata)} mm + meja ${fmtRaw(i.tinggiMeja)} mm`],
-      ['Volume App', liter(h.vApp), fraksi ? `Tabel kalibrasi ${liter(i.v1)} + tabel fraksi ${liter(h.vFraksi)}` : `Tabel kalibrasi pada ${fmt(h.tabel.cmM, 2)} m, ditambah sisa ${fmtRaw(h.tabel.sisaMm)} mm`],
+      ['Tinggi Terkoreksi', m3(h.tinggiTerkoreksiM), kapal
+        ? `Cairan ${fmtRaw(h.tinggiRata)} mm, koreksi trim/list ${fmtRaw(Number.isFinite(i.koreksiTrim) ? i.koreksiTrim : 0)} mm`
+        : `Cairan ${fmtRaw(h.tinggiRata)} mm + meja ${fmtRaw(i.tinggiMeja)} mm`],
+      ['Volume App', liter(h.vApp), fraksi
+        ? `Tabel kalibrasi ${liter(i.v1)} + tabel fraksi ${liter(h.vFraksi)}`
+        : `Tabel kalibrasi pada ${fmt(h.tabel.cmM, 2)} m, ditambah sisa ${fmtRaw(h.tabel.sisaMm)} mm`],
       ...baris(lain.air),
       ['Faktor Koreksi Tangki', !kapal && faktor ? faktor : '', `1 + (${fmtRaw(h.suhuRata)} − ${fmtRaw(i.suhuKalibrasi)}) × ${fmtRaw(i.muai)}`, true],
       ['Volume Obs', kapal ? '' : liter(h.vObs), `${liter(h.vBersih ?? h.vApp)} × ${faktor}`, true],
@@ -216,8 +223,11 @@ function tampilkanBa(b, status = '', kodeBa = '') {
       ['Nama Eksportir', b.eksportir.nama], ['NPWP', b.eksportir.npwp ? formatNpwp(b.eksportir.npwp) : ''],
       ['Lokasi', b.lokasi], ['Sarana Pengangkut', b.sarkut], ['Jenis Barang', b.produk], ['Jumlah Contoh', b.jumlahContoh],
     ]), 'kotak', 'k-dokumen')}
-    ${b.tangki.map((t, i) => kartu(`Tangki ${i + 1}${t.no ? ' · ' + t.no : ''}`, `<div class="bc-baris" style="--n:2">${[['Sounding Awal', t.awal], ['Sounding Akhir', t.akhir]].map(([l, x], j) => `<div class="bc-kotak">
-        <span>${esc(l)}</span><b class="num">${x ? `${esc(fmt(x.mt, 3))} MT` : 'Kosong'}</b><small>${x ? esc(x.w ? waktuPendek(x.w, x.tz) : `${kgm(x.mt)} KGM`) : '0 MT'}</small>${tautanHitung(b.kh?.[i]?.[j], kodeBa)}</div>`).join('')}</div>
+    ${b.tangki.map((t, i) => kartu(`Tangki ${i + 1}${t.no ? ' · ' + t.no : ''}`, `<div class="bc-baris"
+      style="--n:2">${[['Sounding Awal', t.awal], ['Sounding Akhir', t.akhir]].map(([l, x], j) => `<div class="bc-kotak">
+        <span>${esc(l)}</span><b class="num">${x ? `${esc(fmt(x.mt, 3))} MT` : 'Kosong'}</b><small>${x
+          ? esc(x.w ? waktuPendek(x.w, x.tz) : `${kgm(x.mt)} KGM`)
+          : '0 MT'}</small>${tautanHitung(b.kh?.[i]?.[j], kodeBa)}</div>`).join('')}</div>
       ${jumlah('Hasil Sounding', t.mt)}`, 'tangki', 'k-alat')).join('')}
     ${kartu('Pemeriksa Bea dan Cukai', petak(b.petugas.flatMap((p, i) => [[`Petugas ${i + 1}`, p.nama], ['NIP', p.nip ? nipSpasi(p.nip) : '']])), 'lencana', 'k-mutu')}
     ${kartu('Yang Menyaksikan', petak(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])), 'orang', 'k-dokumen')}
@@ -229,13 +239,21 @@ function kartuKondisi(M, d, g, h, judul, warna) {
   const mt = (v) => (isNum(v) ? `${fmt(v, 3)} MT` : '');
   const x = M.angka(d[g]);
   if (!h.sarat) return '';
-  return kartu(judul, petak([['Waktu pembacaan', x.waktu ? waktuPendek(x.waktu, d.tz) : '', true], ...M.BACAAN.map(([k, l]) => [l, `${fmt(x[k], 3)} m`]), ...M.HIDRO.map(([k, l, u]) => [l, `${fmtRaw(x[k])} ${u}`]), ...M.PENGURANG.map(([k, l]) => [l, `${fmt(x[k] || 0, 3)} MT`])])
-      + alir([['Quarter mean', `${fmt(h.sarat.qm, 4)} m`, `(${fmt(h.sarat.h, 4)} + ${fmt(h.sarat.b, 4)} + 6 × ${fmt(h.sarat.t, 4)}) ÷ 8`, true], ['Trim', `${fmt(h.sarat.trim, 4)} m`, `${fmt(h.sarat.b, 4)} − ${fmt(h.sarat.h, 4)}`, true],
+  return kartu(judul, petak([
+    ['Waktu pembacaan', x.waktu ? waktuPendek(x.waktu, d.tz) : '', true], ...M.BACAAN.map(([k, l]) => [l, `${fmt(x[k], 3)} m`]),
+    ...M.HIDRO.map(([k, l, u]) => [l, `${fmtRaw(x[k])} ${u}`]), ...M.PENGURANG.map(([k, l]) => [l, `${fmt(x[k] || 0, 3)} MT`]),
+  ])
+      + alir([['Quarter mean', `${fmt(h.sarat.qm, 4)} m`, `(${fmt(h.sarat.h, 4)} + ${fmt(h.sarat.b, 4)} + 6 × ${fmt(h.sarat.t, 4)}) ÷ 8`, true],
+        ['Trim', `${fmt(h.sarat.trim, 4)} m`, `${fmt(h.sarat.b, 4)} − ${fmt(h.sarat.h, 4)}`, true],
         ['Koreksi trim 1', mt(h.koreksi1), 'trim × LCF × TPC × 100 ÷ LBP', true], ['Koreksi trim 2', mt(h.koreksi2), 'trim² × 50 × ΔMTC ÷ LBP', true],
-        ['Displacement terkoreksi', mt(h.dispAir), `${fmt(h.dispTrim, 3)} × ${fmtRaw(x.rho)} ÷ ${fmtRaw(h.rhoTabel)}`, true], ['Displacement bersih', mt(h.bersih), `${fmt(h.dispAir, 3)} − ${fmt(h.pengurang, 3)}`, true]]), 'tinggi', warna);
+        ['Displacement terkoreksi', mt(h.dispAir), `${fmt(h.dispTrim, 3)} × ${fmtRaw(x.rho)} ÷ ${fmtRaw(h.rhoTabel)}`, true],
+        ['Displacement bersih', mt(h.bersih), `${fmt(h.dispAir, 3)} − ${fmt(h.pengurang, 3)}`, true]]), 'tinggi', warna);
 }
 /** Data survei, petugas, dan wakil kapal: sama untuk laporan dan hasil satu survei. */
-const kartuSurveiUmum = (d) => kartu('Data Survei', petak([['Nama Kapal', d.namaKapal], ['Barang', d.barang], ['Nama Perusahaan', d.perusahaan], ['Lokasi', d.lokasi], ['Kantor', d.kantor ? singkatKantor(d.kantor) : ''], ['Catatan', d.catatan]]), 'gedung', 'k-dokumen');
+const kartuSurveiUmum = (d) => kartu('Data Survei', petak([
+  ['Nama Kapal', d.namaKapal], ['Barang', d.barang], ['Nama Perusahaan', d.perusahaan], ['Lokasi', d.lokasi],
+  ['Kantor', d.kantor ? singkatKantor(d.kantor) : ''], ['Catatan', d.catatan],
+]), 'gedung', 'k-dokumen');
 const kartuPenyusun = (d) => kartu(d.petugas.nip ? 'Pemeriksa Bea dan Cukai' : 'Petugas', petak([['Nama', d.petugas.nama], ['NIP', d.petugas.nip ? nipSpasi(d.petugas.nip) : '']]), 'lencana', 'k-mutu')
   + (d.wakil ? kartu('Nakhoda/Wakil Kapal', petak([['Nama', d.wakil]]), 'orang', 'k-dokumen') : '');
 
@@ -252,7 +270,11 @@ function tampilkanSurvei(d, M, status = '') {
     </section>
     <p class="small muted">Ini berat kapal dan isinya, bukan berat muatan. Berat muatan dihitung dari selisih survei awal dan akhir.</p>
     ${kartuSurveiUmum(d)}
-    ${kartu('Data Kapal', petak([...M.KAPAL.map(([k, l, u]) => [l, isNum(kp[k]) ? `${fmtRaw(kp[k])} ${u}` : '']), ['Muatan + konstanta', isNum(r.isi) ? `${fmt(r.isi, 3)} MT` : '']]), 'kotak', 'k-alat')}
+    ${kartu(
+      'Data Kapal',
+      petak([...M.KAPAL.map(([k, l, u]) => [l, isNum(kp[k]) ? `${fmtRaw(kp[k])} ${u}` : '']), ['Muatan + konstanta', isNum(r.isi) ? `${fmt(r.isi, 3)} MT` : '']]),
+      'kotak', 'k-alat'
+    )}
     ${kartuKondisi(M, d, 'awal', r, 'Bacaan dan Perhitungan', 'k-barang')}
     ${kartuPenyusun(d)}`;
 }
@@ -274,7 +296,10 @@ function tampilkanDraft(d, M, status = '') {
     ${kartu('Data Kapal', petak([...M.KAPAL.map(([k, l, u]) => [l, isNum(kp[k]) ? `${fmtRaw(kp[k])} ${u}` : '']), ['Konstanta kapal', mt(r.konstanta)]]), 'kotak', 'k-alat')}
     ${kondisi('awal', 'Kondisi Awal', 'k-barang')}
     ${kondisi('akhir', 'Kondisi Akhir', 'k-sampling')}
-    ${kartu('Hasil Perhitungan', jumlah('Berat muatan', d.mt, d.arah === 'bongkar' ? `${fmt(r.awal.bersih, 3)} − ${fmt(r.akhir.bersih, 3)}` : `${fmt(r.akhir.bersih, 3)} − ${fmt(r.awal.bersih, 3)}`), 'hasil', 'k-barang')}
+    ${kartu('Hasil Perhitungan', jumlah(
+      'Berat muatan', d.mt,
+      d.arah === 'bongkar' ? `${fmt(r.awal.bersih, 3)} − ${fmt(r.akhir.bersih, 3)}` : `${fmt(r.akhir.bersih, 3)} − ${fmt(r.awal.bersih, 3)}`
+    ), 'hasil', 'k-barang')}
     ${kartuPenyusun(d)}`;
 }
 
@@ -288,7 +313,9 @@ const catatanCek = ({ cocok = false, banding = true, samar = true } = {}) => `<s
   ${cocok ? '<div><i class="ya" aria-hidden="true">✓</i><p><b>Seharusnya isinya seperti di bawah ini</b><span>Data ini disimpan server saat dokumen dicetak dari SMARTS dan tidak bisa diubah.</span></p></div>' : ''}
   ${banding ? '<div><i class="aksi" aria-hidden="true">=</i><p><b>Cocokkan dengan dokumen fisik</b><span>Angka dan namanya harus sama. Bila ada yang berbeda, jangan dipakai dulu dan tanyakan ke penerbitnya.</span></p></div>' : ''}
   <div><i aria-hidden="true">!</i><p><b>Bukan pengesahan</b><span>Dokumen baru resmi bila ditandatangani pejabat yang berwenang. QR bukan pengganti tanda tangan, cap, maupun stempel.</span></p></div>
-  <p class="cek-kaki">${samar ? '<span>Sebagian angka NIP dan NPWP ditutup (*) karena halaman ini bisa dibuka siapa saja.</span> ' : ''}<span>SMARTS dikembangkan mandiri dan bukan aplikasi resmi instansi mana pun.</span></p></section>`;
+  <p class="cek-kaki">${samar
+    ? '<span>Sebagian angka NIP dan NPWP ditutup (*) karena halaman ini bisa dibuka siapa saja.</span> '
+    : ''}<span>SMARTS dikembangkan mandiri dan bukan aplikasi resmi instansi mana pun.</span></p></section>`;
 const kotak = (jenis, judul, teks) => `<section class="verif verif-${jenis}" role="status">
   <div class="verif-ikon" aria-hidden="true">${ikon[jenis] || '!'}</div>
   <div><div class="verif-judul">${judul}</div><div class="verif-teks">${teks}</div></div></section>`;
@@ -346,11 +373,17 @@ async function tampilkanContoh(id) {
   const [C, S, M] = await Promise.all([import('./contoh-draft.js'), import('./contoh-sounding.js'), import('./draft.js')]);
   const d = C.cariContoh(id); const s = d ? null : S.cariSoundingContoh(id);
   if (!d && !s) return false;
-  const status = kotak('warn', 'CONTOH: semua data ini fiktif', 'Kode ini berasal dari laporan contoh SMARTS, hanya untuk mencoba. Nama, perusahaan, dan angkanya karangan, tidak tercatat di server, dan tidak boleh dipakai sebagai dokumen. Pada dokumen asli, di sini tertulis <b>Kode terdaftar di SMARTS</b>.') + tombolAksi();
+  const status = kotak(
+    'warn', 'CONTOH: semua data ini fiktif',
+    'Kode ini berasal dari laporan contoh SMARTS, hanya untuk mencoba. Nama, perusahaan, dan angkanya karangan, tidak tercatat di server, dan tidak boleh dipakai sebagai dokumen. Pada dokumen asli, di sini tertulis <b>Kode terdaftar di SMARTS</b>.'
+  ) + tombolAksi();
   const qr = qrContoh(id); const opsi = { contoh: true, verifikasi: qr };
   if (d) {
     (d.tunggal ? tampilkanSurvei : tampilkanDraft)(JSON.parse(d.tunggal ? M.jsonSurvei(d) : M.jsonDraft(d)), M, status);
-    siapkanPdf(qr.kode, async () => { const P = await import('./reports-draft.js'); return (d.tunggal ? P.pdfSurvei : P.pdfDraft)(d, opsi); }, namaFile(d.tunggal ? 'Contoh Laporan Berat Kapal' : 'Contoh Laporan Berat Muatan', d.namaKapal));
+    siapkanPdf(
+      qr.kode, async () => { const P = await import('./reports-draft.js'); return (d.tunggal ? P.pdfSurvei : P.pdfDraft)(d, opsi); },
+      namaFile(d.tunggal ? 'Contoh Laporan Berat Kapal' : 'Contoh Laporan Berat Muatan', d.namaKapal)
+    );
   } else if (s.jenis === 'ba') {
     tampilkanBa(samarkan(JSON.parse(jsonBa(s.data, { lengkap: true, jenisDiBa: true, kodeHitung: (x) => KODE_CONTOH[x?.id] || '' }))), status, qr.kode);
     siapkanPdf(qr.kode, () => pdfLaporanBa(s.data, { ...opsi, jenisBarangDiBa: true }), `CONTOH Laporan BA ${s.data.pairs.length} tangki.pdf`);
@@ -365,7 +398,10 @@ async function verifikasi(kode) {
   const contoh = idContoh(kode);
   if (contoh || kode === 'CONTOH') { // CONTOH: QR di PDF contoh sebelum tiap contoh punya kodenya sendiri; &c= menyebut contoh draft survey yang mana
     if (await tampilkanContoh(contoh || new URLSearchParams(location.search).get('c'))) return;
-    isi.innerHTML = kotak('info', 'Ini dokumen contoh', 'QR ini berasal dari laporan contoh SMARTS. Datanya fiktif dan tidak tercatat di server. Pada dokumen asli, hasil pemeriksaannya tampil di sini.') + formKode();
+    isi.innerHTML = kotak(
+      'info', 'Ini dokumen contoh',
+      'QR ini berasal dari laporan contoh SMARTS. Datanya fiktif dan tidak tercatat di server. Pada dokumen asli, hasil pemeriksaannya tampil di sini.'
+    ) + formKode();
     return;
   }
   const k = kodeTampil(kode);
@@ -424,7 +460,10 @@ async function verifikasi(kode) {
   } catch { /* penyimpanan diblokir */ }
   if (tanpaPdf) return;
   if (M) {
-    siapkanPdf(kode, async (vf) => (await import('./reports-draft.js'))[satu ? 'pdfSurvei' : 'pdfDraft'](data, { verifikasi: vf }), namaFile(satu ? 'Laporan Berat Kapal' : 'Laporan Berat Muatan', data.namaKapal, kodeTampil(kode)));
+    siapkanPdf(
+      kode, async (vf) => (await import('./reports-draft.js'))[satu ? 'pdfSurvei' : 'pdfDraft'](data, { verifikasi: vf }),
+      namaFile(satu ? 'Laporan Berat Kapal' : 'Laporan Berat Muatan', data.namaKapal, kodeTampil(kode))
+    );
   } else if (ba) {
     siapkanPdf(kode, (vf) => pdfLaporanBa(cetakBa, { jenisBarangDiBa: cetakBa.jenisBarangDiBa, verifikasi: vf }), namaBa(data.noPfp, kodeTampil(kode)));
   } else {
@@ -435,12 +474,19 @@ async function verifikasi(kode) {
 }
 
 function formKode(nilai = '') {
-  return `<section class="card kode-kartu"><div class="kode-contoh" aria-hidden="true" data-tetap><span class="kc-garis"><i></i><i></i><i></i></span><b>XXXXX-XXXXX</b><svg viewBox="0 0 21 21"><path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM9 0h2v2H9zM12 1h1v3h-1zM9 4h2v1H9zM10 6h3v2h-3zM0 9h3v1H0zM4 8h2v3H4zM8 9h2v3H8zM12 10h3v1h-3zM17 8h2v3h-2zM20 9h1v3h-1zM1 12h2v1H1zM9 14h3v1H9zM14 13h2v2h-2zM18 13h3v2h-3zM8 17h2v3H8zM12 16h2v2h-2zM15 17h3v1h-3zM19 16h2v2h-2zM12 19h2v2h-2zM16 19h1v2h-1zM18 19h3v1h-3z" fill="currentColor" fill-rule="evenodd"/></svg></div>
+  return `<section class="card kode-kartu"><div class="kode-contoh" aria-hidden="true"
+    data-tetap><span class="kc-garis"><i></i><i></i><i></i></span><b>XXXXX-XXXXX</b><svg viewBox="0 0 21 21"><path
+      d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM9 0h2v2H9zM12 1h1v3h-1zM9 4h2v1H9zM10 6h3v2h-3zM0 9h3v1H0zM4 8h2v3H4zM8 9h2v3H8zM12 10h3v1h-3zM17 8h2v3h-2zM20 9h1v3h-1zM1 12h2v1H1zM9 14h3v1H9zM14 13h2v2h-2zM18 13h3v2h-3zM8 17h2v3H8zM12 16h2v2h-2zM15 17h3v1h-3zM19 16h2v2h-2zM12 19h2v2h-2zM16 19h1v2h-1zM18 19h3v1h-3z"
+      fill="currentColor" fill-rule="evenodd"/></svg></div>
     <h2>Masukkan kode dokumen</h2>
     <p class="small muted">10 huruf dan angka di samping QR pada laporan atau BA.</p>
     <form id="fKode">
-      <div class="kode-isian"><input id="inKode" class="input" placeholder="XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="14" value="${esc(nilai)}" aria-label="Kode dokumen" aria-describedby="pesanKode">
-      ${navigator.clipboard?.readText ? `<button type="button" id="btnTempel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2.5"/><path d="M9 4.5V3.5h6v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/></svg> <span>Tempel</span></button>` : ''}</div>
+      <div class="kode-isian"><input id="inKode" class="input" placeholder="XXXXX-XXXXX" autocomplete="off" autocapitalize="characters"
+        spellcheck="false" maxlength="14" value="${esc(nilai)}" aria-label="Kode dokumen" aria-describedby="pesanKode">
+      ${navigator.clipboard?.readText
+        ? `<button type="button" id="btnTempel"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4" width="12" height="17"
+          rx="2.5"/><path d="M9 4.5V3.5h6v1M9.5 10h5M9.5 13.5h5M9.5 17h3"/></svg> <span>Tempel</span></button>`
+        : ''}</div>
       <button class="btn primary block" type="submit">Periksa</button>
     </form>
     <p class="tiny muted" id="pesanKode" role="status">Tautan dari QR juga bisa ditempel di sini.</p></section>`;

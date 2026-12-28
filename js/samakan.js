@@ -1,9 +1,11 @@
 // Menyamakan salinan data di Sounding dan Laporan BA dengan Data Master: mencari yang berbeda dan menyusun rencananya.
-// Hanya menghitung, tidak menyimpan. Dimuat bersama app.js, jadi kode di luar fungsi tidak boleh memakai isi app.js.
+// Hanya menghitung, tidak menyimpan. Dimuat di awal dan saling mengimpor dengan modul layar, jadi kode di luar fungsi tidak boleh memakai isinya.
 import { fmt, isNum, parseNum, waktuPendek } from './util.js';
 import { hasilPasangan, hitung, totalHasil } from './calc.js';
 import { bacaTabel, barisKolom } from './tabel.js';
-import { angkaIsian, byId, calcInput, cariSounding, gantiBaris, S, snapKantor, snapPegawai } from './app.js';
+import { byId, S } from './inti.js';
+import { cariSounding } from './data.js';
+import { angkaIsian, calcInput, gantiBaris, snapKantor, snapPegawai } from './isian.js';
 
 // ------------------------------------------------------------------ data petugas & saksi terbaru dari Data Master
 // Petugas 1 & saksi 1 laporan diambil dari sounding, yang menyimpan salinan data saat sounding disimpan.
@@ -98,7 +100,8 @@ function bedaSounding(a, b, label = '') {
 }
 /** Isi sounding yang dibandingkan (tanpa Lembar Contoh, status QR, waktu simpan, dsb.). */
 const ABAI_SINKRON = new Set(['contoh', 'verifikasi', 'verifikasiLama', 'updatedAt', 'createdAt', 'emailPetugas']);
-const isiSounding = (s) => JSON.stringify(Object.entries(s || {}).filter(([k]) => !ABAI_SINKRON.has(k) && !k.startsWith('_')), (k, v) => (k === 'baris' ? undefined : v)); // _ubah dsb.: catatan internal penyimpanan; raw.baris: catatan asal angka tabel
+// _ubah dsb.: catatan internal penyimpanan; raw.baris: catatan asal angka tabel
+const isiSounding = (s) => JSON.stringify(Object.entries(s || {}).filter(([k]) => !ABAI_SINKRON.has(k) && !k.startsWith('_')), (k, v) => (k === 'baris' ? undefined : v));
 
 /**
  * Rencana sinkron sounding: { baru (null bila sudah sesuai), beda, catatan }.
@@ -174,7 +177,10 @@ export function rencanaBa(r, otomatis = false) {
       if (!target.penggunaJasa?.nama && salin.penggunaJasa?.nama) target = { ...target, penggunaJasa: salin.penggunaJasa, perusahaan: salin.perusahaan };
       if (isiSounding(target) === isiSounding(salin)) continue;
       const d = bedaSounding(salin, target, label);
-      tambah(d.length ? d : [{ kunci: `s${salin.id}`, jenis: 'Sounding', nama: `${salin.noTangki} · ${waktuPendek(salin.waktu, salin.tz)}`, label, isi: [{ l: 'data lainnya', lama: '-', baru: '✓' }] }]);
+      tambah(d.length ? d : [{
+        kunci: `s${salin.id}`, jenis: 'Sounding', nama: `${salin.noTangki} · ${waktuPendek(salin.waktu, salin.tz)}`, label,
+        isi: [{ l: 'data lainnya', lama: '-', baru: '✓' }],
+      }]);
       q[k] = JSON.parse(JSON.stringify(target));
     }
     q.hasilMT = hasilPasangan(q.awal?.hasil.massaMT, q.akhir?.hasil.massaMT);
@@ -185,9 +191,14 @@ export function rencanaBa(r, otomatis = false) {
   tambah(r.petugas2 ? [{ kunci: `g2${r.petugas2.id}`, jenis: 'Petugas 2', nama: r.petugas2.nama, isi: bedaNilai(r.petugas2, petugas2, BEDA_PEG) }].filter((b) => b.isi.length) : []);
   const s2 = r.saksi2?.id && byId(S.penggunaJasa, r.saksi2.id);
   const saksi2 = s2 ? { id: s2.id, nama: s2.nama, jabatan: s2.jabatan, perusahaan: byId(S.perusahaan, s2.perusahaanId)?.nama || '' } : r.saksi2 || null;
-  tambah(r.saksi2 ? [{ kunci: `j2${r.saksi2.id}`, jenis: 'Saksi 2', nama: r.saksi2.nama, isi: bedaNilai(r.saksi2, saksi2, [...BEDA_PJ, ['perusahaan', 'perusahaan']]) }].filter((b) => b.isi.length) : []);
+  tambah(r.saksi2 ? [
+    { kunci: `j2${r.saksi2.id}`, jenis: 'Saksi 2', nama: r.saksi2.nama, isi: bedaNilai(r.saksi2, saksi2, [...BEDA_PJ, ['perusahaan', 'perusahaan']]) },
+  ].filter((b) => b.isi.length) : []);
   const totalMT = totalHasil(pairs.map((p) => p.hasilMT));
-  if (!angkaSama(totalMT, r.totalMT)) beda.push({ kunci: 'total', jenis: 'Laporan BA', nama: r.noBaPfp || '', isi: [{ l: 'jumlah barang', lama: `${fmt(r.totalMT, 3)} MT`, baru: `${fmt(totalMT, 3)} MT` }] });
+  if (!angkaSama(totalMT, r.totalMT)) beda.push({
+    kunci: 'total', jenis: 'Laporan BA', nama: r.noBaPfp || '',
+    isi: [{ l: 'jumlah barang', lama: `${fmt(r.totalMT, 3)} MT`, baru: `${fmt(totalMT, 3)} MT` }],
+  });
   if (!beda.length) return { rec: null, beda, catatan, sounding: [] };
   const ref = pairs[0].awal || pairs[0].akhir;
   return { rec: { ...r, pairs, totalMT, petugas2, saksi2, kantor: ref?.kantor || r.kantor }, beda, catatan, sounding: [...sounding.values()] };

@@ -51,7 +51,10 @@ function tahap({ no, judul, rumus, hitung, mentah, d = null, aturan, dasar = '',
     bulat = a.arah === 'tepat'
       ? `<div class="rb-arah tepat"><span>Sudah tepat, tidak berubah</span> → <b class="num" data-tetap>${hasil}</b></div>`
       : `<div class="rb-arah ${a.arah}"><span>Angka penentu</span> <b class="rb-penentu num" data-tetap>${a.penentu}</b>
-          <b class="rb-banding num" data-tetap>${a.arah === 'naik' ? '≥ 5' : '< 5'}</b><span>${a.arah === 'naik' ? ', dibulatkan naik menjadi' : ', dibulatkan turun menjadi'}</span> <b class="num" data-tetap>${hasil}</b></div>`;
+          <b class="rb-banding num" data-tetap>${a.arah === 'naik' ? '≥ 5' : '< 5'}</b><span>${a.arah === 'naik'
+            ? ', dibulatkan naik menjadi'
+            : ', dibulatkan turun menjadi'}</span> <b class="num"
+            data-tetap>${hasil}</b></div>`;
   } else if (isNum(mentah)) {
     bulat = `<div class="rb-arah tepat"><span>Tidak dibulatkan</span> → <b class="num" data-tetap>${angkaMentah(mentah, 8)}${u ? ` ${u}` : ''}</b></div>`;
   }
@@ -85,7 +88,9 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
 
   if (tinggi.length) {
     tambah({
-      judul: tinggi.length > 1 ? 'Tinggi cairan rata-rata' : 'Tinggi cairan', rumus: isNum(inp.ullageAcuan) ? (tinggi.length > 1 ? 'tinggi acuan − rata-rata ullage' : 'tinggi acuan − ullage') : rumusRata(tinggi, '(simplo + duplo + triplo) ÷ jumlah bacaan'),
+      judul: tinggi.length > 1 ? 'Tinggi cairan rata-rata' : 'Tinggi cairan', rumus: isNum(inp.ullageAcuan)
+        ? (tinggi.length > 1 ? 'tinggi acuan − rata-rata ullage' : 'tinggi acuan − ullage')
+        : rumusRata(tinggi, '(simplo + duplo + triplo) ÷ jumlah bacaan'),
       hitung: `${isNum(inp.ullageAcuan) ? `${r0(inp.ullageAcuan)} − ` : ''}${hitungRata(tinggi)} = ${angkaMentah(r.tinggiRataRaw, o.desTinggi)} mm`,
       mentah: r.tinggiRataRaw, d: o.desTinggi, u: 'mm', aturan: `Dibulatkan ke ${satuan(o.desTinggi, 'mm')}`, dasar: o.desTinggi === 0 ? 'API MPMS 3.1A' : 'Non-API',
     });
@@ -205,30 +210,59 @@ export function htmlRincianDraft(k, kapal, r, hanya = null) {
     const koreksi = geser && d ? (tanda * d * trimBaca) / antar : 0; const mentah = rapi(rata(x) + koreksi);
     tambah(x, {
       judul, rumus: koreksi ? '(kiri + kanan) ÷ 2, lalu dikoreksi ke garis tegak lurus' : '(kiri + kanan) ÷ 2',
-      hitung: `(${r0(k[`${x}Ki`])} + ${r0(k[`${x}Ka`])}) ÷ 2${koreksi ? ` ${tanda < 0 ? '−' : '+'} ${r0(d)} × ${angkaMentah(trimBaca, 4)} ÷ ${angkaMentah(antar, 4)}` : ''} = ${angkaMentah(mentah, 4)} m`,
+      hitung: `(${r0(k[`${x}Ki`])} + ${r0(k[`${x}Ka`])}) ÷ 2${koreksi
+        ? ` ${tanda < 0 ? '−' : '+'} ${r0(d)} × ${angkaMentah(trimBaca, 4)} ÷ ${angkaMentah(antar, 4)}`
+        : ''} = ${angkaMentah(mentah, 4)} m`,
       mentah, d: 4, u: 'm', aturan: 'Dibulatkan ke 4 desimal',
     });
   }
-  tambah('trim', { judul: 'Trim', rumus: 'draft buritan − draft haluan', hitung: `${n(s.b, 4)} − ${n(s.h, 4)} = ${angkaMentah(rapi(s.b - s.h), 4)} m`, mentah: rapi(s.b - s.h), d: 4, u: 'm', aturan: 'Dibulatkan ke 4 desimal' });
+  tambah('trim', {
+    judul: 'Trim', rumus: 'draft buritan − draft haluan', hitung: `${n(s.b, 4)} − ${n(s.h, 4)} = ${angkaMentah(rapi(s.b - s.h), 4)} m`,
+    mentah: rapi(s.b - s.h), d: 4, u: 'm', aturan: 'Dibulatkan ke 4 desimal',
+  });
   const qm = rapi((s.h + s.b + 6 * s.t) / 8);
-  tambah('qm', { judul: 'Quarter mean', rumus: '(haluan + buritan + 6 × tengah) ÷ 8', hitung: `(${n(s.h, 4)} + ${n(s.b, 4)} + 6 × ${n(s.t, 4)}) ÷ 8 = ${angkaMentah(qm, 4)} m`, mentah: qm, d: 4, u: 'm', aturan: 'Dibulatkan ke 4 desimal', dasar: 'UN/ECE' });
+  tambah('qm', {
+    judul: 'Quarter mean', rumus: '(haluan + buritan + 6 × tengah) ÷ 8',
+    hitung: `(${n(s.h, 4)} + ${n(s.b, 4)} + 6 × ${n(s.t, 4)}) ÷ 8 = ${angkaMentah(qm, 4)} m`, mentah: qm, d: 4, u: 'm',
+    aturan: 'Dibulatkan ke 4 desimal', dasar: 'UN/ECE',
+  });
   if (isNum(r.bersih)) {
     const mt = { d: 3, u: 'MT', aturan: 'Dibulatkan ke 3 desimal' };
     const k1 = (s.trim * k.lcf * k.tpc * 100) / kapal.lbp; const k2 = (s.trim * s.trim * 50 * k.dmtc) / kapal.lbp;
-    tambah('koreksi1', { judul: 'Koreksi trim 1', rumus: 'trim × LCF × TPC × 100 ÷ LBP', hitung: `${n(s.trim, 4)} × (${r0(k.lcf)}) × ${r0(k.tpc)} × 100 ÷ ${r0(kapal.lbp)} = ${angkaMentah(k1, 3)} MT`, mentah: k1, ...mt });
-    tambah('koreksi2', { judul: 'Koreksi trim 2', rumus: 'trim² × 50 × selisih MTC ÷ LBP', hitung: `${n(s.trim, 4)}² × 50 × ${r0(k.dmtc)} ÷ ${r0(kapal.lbp)} = ${angkaMentah(k2, 3)} MT`, mentah: k2, ...mt });
+    tambah('koreksi1', {
+      judul: 'Koreksi trim 1', rumus: 'trim × LCF × TPC × 100 ÷ LBP',
+      hitung: `${n(s.trim, 4)} × (${r0(k.lcf)}) × ${r0(k.tpc)} × 100 ÷ ${r0(kapal.lbp)} = ${angkaMentah(k1, 3)} MT`, mentah: k1, ...mt,
+    });
+    tambah('koreksi2', {
+      judul: 'Koreksi trim 2', rumus: 'trim² × 50 × selisih MTC ÷ LBP',
+      hitung: `${n(s.trim, 4)}² × 50 × ${r0(k.dmtc)} ÷ ${r0(kapal.lbp)} = ${angkaMentah(k2, 3)} MT`, mentah: k2, ...mt,
+    });
     const d1 = rapi(k.disp + r.koreksi1 + r.koreksi2);
-    tambah('dispTrim', { judul: 'Displacement setelah koreksi trim', rumus: 'displacement tabel + koreksi trim 1 + koreksi trim 2', hitung: `${r0(k.disp)} + (${n(r.koreksi1, 3)}) + ${n(r.koreksi2, 3)} = ${angkaMentah(d1, 3)} MT`, mentah: d1, ...mt });
+    tambah('dispTrim', {
+      judul: 'Displacement setelah koreksi trim', rumus: 'displacement tabel + koreksi trim 1 + koreksi trim 2',
+      hitung: `${r0(k.disp)} + (${n(r.koreksi1, 3)}) + ${n(r.koreksi2, 3)} = ${angkaMentah(d1, 3)} MT`, mentah: d1, ...mt,
+    });
     const d2 = (r.dispTrim * k.rho) / r.rhoTabel;
-    tambah('dispAir', { judul: 'Koreksi density air', rumus: 'displacement × density air ÷ density tabel', hitung: `${n(r.dispTrim, 3)} × ${r0(k.rho)} ÷ ${r0(r.rhoTabel)} = ${angkaMentah(d2, 3)} MT`, mentah: d2, ...mt });
+    tambah('dispAir', {
+      judul: 'Koreksi density air', rumus: 'displacement × density air ÷ density tabel',
+      hitung: `${n(r.dispTrim, 3)} × ${r0(k.rho)} ÷ ${r0(r.rhoTabel)} = ${angkaMentah(d2, 3)} MT`, mentah: d2, ...mt,
+    });
     const berat = ['ballast', 'airTawar', 'bahanBakar', 'lain'].map((x) => j(k[x])); const d4 = rapi(berat.reduce((a, v) => a + v, 0));
     tambah('pengurang', { judul: 'Pengurang', rumus: 'air ballast + air tawar + bahan bakar + lainnya', hitung: `${berat.map(r0).join(' + ')} = ${angkaMentah(d4, 3)} MT`, mentah: d4, ...mt });
     const d3 = rapi(r.dispAir - r.pengurang);
-    tambah('bersih', { judul: 'Displacement bersih', rumus: 'displacement terkoreksi − semua pengurang', hitung: `${n(r.dispAir, 3)} − ${n(r.pengurang, 3)} = ${angkaMentah(d3, 3)} MT`, mentah: d3, ...mt, catatan: '3 desimal MT = 1 kg.' });
-    if (isNum(r.isi)) tambah('isi', { judul: 'Muatan + konstanta', rumus: 'displacement bersih − lightship', hitung: `${n(r.bersih, 3)} − ${r0(kapal.lightship)} = ${angkaMentah(rapi(r.bersih - kapal.lightship), 3)} MT`, mentah: rapi(r.bersih - kapal.lightship), ...mt });
+    tambah('bersih', {
+      judul: 'Displacement bersih', rumus: 'displacement terkoreksi − semua pengurang',
+      hitung: `${n(r.dispAir, 3)} − ${n(r.pengurang, 3)} = ${angkaMentah(d3, 3)} MT`, mentah: d3, ...mt, catatan: '3 desimal MT = 1 kg.',
+    });
+    if (isNum(r.isi)) tambah('isi', {
+      judul: 'Muatan + konstanta', rumus: 'displacement bersih − lightship',
+      hitung: `${n(r.bersih, 3)} − ${r0(kapal.lightship)} = ${angkaMentah(rapi(r.bersih - kapal.lightship), 3)} MT`,
+      mentah: rapi(r.bersih - kapal.lightship), ...mt,
+    });
   }
   return `<ol class="rb-daftar">${L.join('')}</ol>`;
 }
 
 /** Pengantar aturan pembulatan (tampil di atas daftar tahap). */
-export const PENGANTAR_BULAT = '<p class="rb-pengantar">Setiap tahap dibulatkan <b>satu kali</b> pada digit tujuan: lihat angka pertama yang dibuang. <b>5 ke atas</b> dibulatkan naik, <b>di bawah 5</b> dibulatkan turun. Hasil yang sudah dibulatkan dipakai di tahap berikutnya.</p>';
+export const PENGANTAR_BULAT =
+  '<p class="rb-pengantar">Setiap tahap dibulatkan <b>satu kali</b> pada digit tujuan: lihat angka pertama yang dibuang. <b>5 ke atas</b> dibulatkan naik, <b>di bawah 5</b> dibulatkan turun. Hasil yang sudah dibulatkan dipakai di tahap berikutnya.</p>';

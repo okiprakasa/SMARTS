@@ -90,7 +90,12 @@ const bisaDigulirMendatar = (el, batas) => {
 /** boleh(): keadaan layar mengizinkan. tetangga(arah): menu di sebelahnya atau null. pindah(menu, arah). */
 export function pasangGeser(el, { boleh, tetangga, pindah }) {
   let g = null;
-  const lepas = () => { el.style.transition = 'transform .22s cubic-bezier(.2, .8, .2, 1), opacity .22s'; el.style.transform = ''; el.style.opacity = ''; setTimeout(() => { if (!g) el.style.transition = ''; }, 240); };
+  const lepas = () => {
+    el.style.transition = 'transform .22s cubic-bezier(.2, .8, .2, 1), opacity .22s';
+    el.style.transform = '';
+    el.style.opacity = '';
+    setTimeout(() => { if (!g) el.style.transition = ''; }, 240);
+  };
   el.addEventListener('touchstart', (e) => {
     if (g?.kunci) lepas();
     g = null;

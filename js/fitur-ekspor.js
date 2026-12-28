@@ -1,8 +1,12 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Ekspor ke Excel dari Setelan › Aplikasi › Cadangan Data: pilih isi dan tanggalnya.
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js). Ekspor ke Excel dari Setelan › Aplikasi › Cadangan Data: pilih isi dan tanggalnya.
 import { batasTgl, esc, isNum, round, todayIso } from './util.js';
 import { kodeTampil } from './tautan.js';
 import { BACAAN, HIDRO, KAPAL, PENGURANG, angka, hasil, hasilSurvei, sah, sahSurvei, waktuDraft } from './draft.js';
-import { $, $$, I, JENIS_DOK, S, SARING, dalamTgl, jenisDok, saklar, sheet, toast } from './app.js';
+import { I } from './ikon.js';
+import { $, $$, S } from './inti.js';
+import { saklar, sheet, toast } from './lembar.js';
+import { dalamTgl, SARING } from './laporan.js';
+import { JENIS_DOK, jenisDok } from './dokumen.js';
 
 /** Semua lembar yang bisa diekspor, dari data yang sudah disaring. */
 export function lembarEkspor(dataS, dataL, dataD = [], dataV = []) {
@@ -10,7 +14,13 @@ export function lembarEkspor(dataS, dataL, dataD = [], dataV = []) {
   const w = (iso) => String(iso || '').replace('T', ' ');
   const sounding = {
     nama: 'Sounding',
-    kolom: ['Nomor Tangki', 'Perusahaan', 'Waktu', 'Zona', 'Lokasi', 'Metode', 'Tinggi Rata (mm)', 'Suhu Rata (C)', 'Suhu Kalibrasi (C)', 'Tinggi Meja (mm)', 'Koef Muai', 'V Tabel 1 (L)', 'V Tabel 2 (L)', 'V Fraksi (L)', 'Density (MT/KL)', 'Tinggi Terkoreksi (m)', 'V App (L)', 'V Obs (L)', 'Volume (KL)', 'Massa (MT)', 'KGM', 'Petugas', 'NIP', 'Pengguna Jasa', 'Cuaca', 'Catatan Lapangan', 'Kode Cek', 'Jenis Tangki', 'Nama Kapal', 'Isi Tangki', 'Koreksi Trim/List (mm)', 'Tinggi Acuan Ullage (mm)', 'Air Bebas (L)', 'VCF', 'BSW (%)', 'Volume Bersih 15 C (KL)', 'Dasar Massa'],
+    kolom: [
+      'Nomor Tangki', 'Perusahaan', 'Waktu', 'Zona', 'Lokasi', 'Metode', 'Tinggi Rata (mm)', 'Suhu Rata (C)', 'Suhu Kalibrasi (C)',
+      'Tinggi Meja (mm)', 'Koef Muai', 'V Tabel 1 (L)', 'V Tabel 2 (L)', 'V Fraksi (L)', 'Density (MT/KL)', 'Tinggi Terkoreksi (m)', 'V App (L)',
+      'V Obs (L)', 'Volume (KL)', 'Massa (MT)', 'KGM', 'Petugas', 'NIP', 'Pengguna Jasa', 'Cuaca', 'Catatan Lapangan', 'Kode Cek', 'Jenis Tangki',
+      'Nama Kapal', 'Isi Tangki', 'Koreksi Trim/List (mm)', 'Tinggi Acuan Ullage (mm)', 'Air Bebas (L)', 'VCF', 'BSW (%)', 'Volume Bersih 15 C (KL)',
+      'Dasar Massa',
+    ],
     baris: dataS.map((s) => [s.noTangki, s.perusahaan?.nama, w(s.waktu), s.tz, s.lokasi, s.input.metode,
       n(s.hasil.tinggiRata), n(s.hasil.suhuRata), n(s.input.suhuKalibrasi), n(s.input.tinggiMeja), n(s.input.muai), n(s.input.v1), n(s.input.v2), n(s.hasil.vFraksi), n(s.input.density),
       n(s.hasil.tinggiTerkoreksiM), n(s.hasil.vApp), n(s.hasil.vObs), n(s.hasil.volumeKL), n(s.hasil.massaMT), isNum(s.hasil.massaMT) ? round(s.hasil.massaMT * 1000, 0) : '',
@@ -21,7 +31,12 @@ export function lembarEkspor(dataS, dataL, dataD = [], dataV = []) {
   const ref = (r) => r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
   const laporan = {
     nama: 'Laporan BA',
-    kolom: ['Nomor BA-PFP', 'Tanggal BA-PFP', 'Nomor BA-PCB', 'Tanggal BA-PCB', 'Dasar Dokumen', 'Nomor Dokumen', 'Instruksi Pemeriksaan', 'Eksportir', 'NPWP', 'Lokasi', 'Sarana Pengangkut', 'Jenis Barang', 'Bentuk Fisik/Warna/Bau', 'Jumlah Contoh', 'Waktu Pengajuan Contoh', 'Jumlah Tangki', 'Nomor Tangki', 'Jumlah Barang (MT)', 'KGM', 'Petugas 1', 'NIP Petugas 1', 'Petugas 2', 'NIP Petugas 2', 'Saksi 1', 'Saksi 2', 'Tempat BA', 'Kode Cek'],
+    kolom: [
+      'Nomor BA-PFP', 'Tanggal BA-PFP', 'Nomor BA-PCB', 'Tanggal BA-PCB', 'Dasar Dokumen', 'Nomor Dokumen', 'Instruksi Pemeriksaan', 'Eksportir',
+      'NPWP', 'Lokasi', 'Sarana Pengangkut', 'Jenis Barang', 'Bentuk Fisik/Warna/Bau', 'Jumlah Contoh', 'Waktu Pengajuan Contoh', 'Jumlah Tangki',
+      'Nomor Tangki', 'Jumlah Barang (MT)', 'KGM', 'Petugas 1', 'NIP Petugas 1', 'Petugas 2', 'NIP Petugas 2', 'Saksi 1', 'Saksi 2', 'Tempat BA',
+      'Kode Cek',
+    ],
     baris: dataL.map((r) => [r.noBaPfp || 'Menunggu nomor', r.tglBaPfp, r.noBaPcb || 'Menunggu nomor', r.tglBaPcb, JENIS_DOK[jenisDok(r)], r.form3d, r.noInstruksi,
       ref(r).perusahaan?.nama, ref(r).perusahaan?.npwp, ref(r).lokasi, r.sarkut, r.produk, r.bentuk, r.jumlahContoh, `${w(r.waktuAju)}${r.tzAju ? ` ${r.tzAju}` : ''}`,
       r.pairs.length, r.pairs.map((p) => (p.awal || p.akhir)?.noTangki).filter(Boolean).join(', '), n(r.totalMT), isNum(r.totalMT) ? round(r.totalMT * 1000, 0) : '',
@@ -41,19 +56,26 @@ export function lembarEkspor(dataS, dataL, dataD = [], dataV = []) {
       ...HIDRO.map(([, l, u]) => `${l} (${u})`), ...PENGURANG.map(([, l]) => `${l} (MT)`), 'Displacement Bersih (MT)', 'Muatan + Konstanta (MT)', 'Petugas', 'NIP', 'Nakhoda/Wakil Kapal', 'Catatan'],
     baris: dataV.map((d) => {
       const r = hasilSurvei(d); const kp = angka(d.kapal); const x = angka(d.awal); const ok = sahSurvei(d, r);
-      return [d.namaKapal, d.kondisi === 'akhir' ? 'Akhir' : 'Awal', w(d.awal.waktu), d.tz, d.barang, d.perusahaan, d.lokasi, ...KAPAL.map(([k]) => n(kp[k])), ...BACAAN.map(([k]) => n(x[k])), n(r.sarat?.qm), n(r.sarat?.trim),
+      return [d.namaKapal, d.kondisi === 'akhir' ? 'Akhir' : 'Awal', w(d.awal.waktu), d.tz, d.barang, d.perusahaan, d.lokasi,
+        ...KAPAL.map(([k]) => n(kp[k])), ...BACAAN.map(([k]) => n(x[k])), n(r.sarat?.qm), n(r.sarat?.trim),
         ...HIDRO.map(([k]) => n(x[k])), ...PENGURANG.map(([k]) => n(x[k])), ok ? n(r.bersih) : '', ok ? n(r.isi) : '', d.petugas?.nama, d.petugas?.nip, d.wakil, d.catatan];
     }),
   };
   const draft = {
     nama: 'Laporan Berat Muatan',
     kolom: ['Nama Kapal', 'Barang', 'Perusahaan', 'Lokasi', 'Kegiatan', ...KAPAL.map(([, l, u]) => `${l} (${u})`),
-      ...['Awal', 'Akhir'].flatMap((g) => [`Waktu ${g}`, ...BACAAN.map(([, l]) => `${l} ${g} (m)`), `Quarter Mean ${g} (m)`, ...HIDRO.map(([, l, u]) => `${l} ${g} (${u})`), ...PENGURANG.map(([, l]) => `${l} ${g} (MT)`), `Displacement Bersih ${g} (MT)`]),
+      ...['Awal', 'Akhir'].flatMap((g) => [
+        `Waktu ${g}`, ...BACAAN.map(([, l]) => `${l} ${g} (m)`), `Quarter Mean ${g} (m)`, ...HIDRO.map(([, l, u]) => `${l} ${g} (${u})`),
+        ...PENGURANG.map(([, l]) => `${l} ${g} (MT)`), `Displacement Bersih ${g} (MT)`,
+      ]),
       'Konstanta Kapal (MT)', 'Berat Muatan (MT)', 'KGM', 'Petugas', 'NIP', 'Nakhoda/Wakil Kapal', 'Catatan', 'Kode Cek'],
     baris: dataD.map((d) => {
       const r = hasil(d); const kp = angka(d.kapal); const v = sah(d, r) ? r.muatan : NaN;
       return [d.namaKapal, d.barang, d.perusahaan, d.lokasi, d.arah === 'bongkar' ? 'Bongkar' : 'Muat', ...KAPAL.map(([k]) => n(kp[k])),
-        ...['awal', 'akhir'].flatMap((g) => { const x = angka(d[g]); return [w(d[g].waktu), ...BACAAN.map(([k]) => n(x[k])), n(r[g].sarat?.qm), ...HIDRO.map(([k]) => n(x[k])), ...PENGURANG.map(([k]) => n(x[k])), n(r[g].bersih)]; }),
+        ...['awal', 'akhir'].flatMap((g) => {
+          const x = angka(d[g]);
+          return [w(d[g].waktu), ...BACAAN.map(([k]) => n(x[k])), n(r[g].sarat?.qm), ...HIDRO.map(([k]) => n(x[k])), ...PENGURANG.map(([k]) => n(x[k])), n(r[g].bersih)];
+        }),
         n(r.konstanta), n(v), isNum(v) ? round(v * 1000, 0) : '', d.petugas?.nama, d.petugas?.nip, d.wakil, d.catatan, d.verifikasi?.kode ? kodeTampil(d.verifikasi.kode) : ''];
     }),
   };
@@ -86,7 +108,10 @@ export function bukaEkspor() {
       const q = (id) => $('#' + id, el);
       const pilihan = () => {
         const batas = batasTgl(saring);
-        const semua = lembarEkspor(S.sounding.filter((s) => dalamTgl(s.waktu, batas)), S.laporan.filter((r) => dalamTgl(r.tglBaPfp, batas)), S.draft.filter((d) => dalamTgl(waktuDraft(d), batas)), S.survei.filter((d) => dalamTgl(waktuDraft(d), batas)));
+        const semua = lembarEkspor(
+          S.sounding.filter((s) => dalamTgl(s.waktu, batas)), S.laporan.filter((r) => dalamTgl(r.tglBaPfp, batas)),
+          S.draft.filter((d) => dalamTgl(waktuDraft(d), batas)), S.survei.filter((d) => dalamTgl(waktuDraft(d), batas))
+        );
         return ISI.filter(([k]) => q(`eks-${k}`).checked).map(([k]) => semua[k]);
       };
       const ringkas = () => {

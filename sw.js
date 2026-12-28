@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v5.22.1';
+const VERSION = 'v5.22.2';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -13,6 +13,27 @@ const ASSETS = [
   './css/lihat.css',
   './font/jakarta-600.woff2',
   './js/app.js',
+  './js/ikon.js',
+  './js/inti.js',
+  './js/data.js',
+  './js/muat.js',
+  './js/lembar.js',
+  './js/pilihan.js',
+  './js/layar.js',
+  './js/isian.js',
+  './js/hitung.js',
+  './js/hitung-hasil.js',
+  './js/hitung-html.js',
+  './js/hitung-langkah.js',
+  './js/laporan.js',
+  './js/dokumen.js',
+  './js/tunda.js',
+  './js/layar-pin.js',
+  './js/setuju.js',
+  './js/sambungan.js',
+  './js/sesi.js',
+  './js/pembaruan.js',
+  './js/galat.js',
   './js/pasang.js',
   './js/samakan.js',
   './js/awal.js',
@@ -39,6 +60,7 @@ const ASSETS = [
   './js/contoh-kode.js',
   './js/contoh-sounding.js',
   './js/istilah.js',
+  './js/tandai-istilah.js',
   './js/isi-istilah.js',
   './js/isi-istilah-en.js',
   './js/isi-istilah-zh.js',

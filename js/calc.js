@@ -109,7 +109,9 @@ export function hitung(i, opts = {}) {
   r.suhuRata = round(r.suhuRataRaw, o.desSuhu);
 
   if (!tinggi.length) err.push(ullage ? 'Ullage belum diisi' : 'Tinggi cairan belum diisi');
-  if (tinggi.some((t) => t < 0)) err.push(ullage ? 'Ullage tidak boleh negatif. Hapus tanda minusnya, lalu cocokkan dengan bacaan pita.' : 'Tinggi cairan tidak boleh negatif. Hapus tanda minusnya, lalu cocokkan dengan bacaan pita.');
+  if (tinggi.some((t) => t < 0)) err.push(ullage
+    ? 'Ullage tidak boleh negatif. Hapus tanda minusnya, lalu cocokkan dengan bacaan pita.'
+    : 'Tinggi cairan tidak boleh negatif. Hapus tanda minusnya, lalu cocokkan dengan bacaan pita.');
   if (ullage && !isNum(i.ullageAcuan)) err.push('Tinggi acuan belum diisi');
   else if (ullage && r.tinggiRataRaw < 0) err.push('Ullage lebih besar dari tinggi acuan. Periksa lagi datanya.');
   if (tinggi.length > 1 && Math.max(...tinggi) - Math.min(...tinggi) > 3) {
@@ -130,7 +132,8 @@ export function hitung(i, opts = {}) {
   if (!isNum(i.muai)) err.push('Koefisien muai tangki belum diisi');
   else if (i.muai < 0) err.push('Koefisien muai tangki tidak boleh negatif. Salin dari dokumen tabel kalibrasi, misalnya 0,0000348.');
   else if (i.muai > 0.001) warn.push('Koefisien muai tidak lazim (umumnya 0,00001–0,0001 per °C).');
-  else if (i.muai > 0 && i.muai < 0.00002) warn.push('Koefisien muai ini tampak seperti koefisien muai linier baja (α ≈ 0,0000116). Tabel kalibrasi tangki umumnya mencantumkan koefisien koreksi dinding, misalnya 0,0000348 per °C. Pastikan nilainya sama dengan dokumen tabel kalibrasi.');
+  else if (i.muai > 0 && i.muai < 0.00002)
+    warn.push('Koefisien muai ini tampak seperti koefisien muai linier baja (α ≈ 0,0000116). Tabel kalibrasi tangki umumnya mencantumkan koefisien koreksi dinding, misalnya 0,0000348 per °C. Pastikan nilainya sama dengan dokumen tabel kalibrasi.');
   if (!isNum(i.density)) err.push('Density cairan belum diisi');
   else if (i.density <= 0) err.push('Density harus lebih dari 0');
   else if (i.density < 0.5 || i.density > 2) warn.push('Density tidak lazim (umumnya 0,5–2,0 MT/KL). Pastikan satuannya MT/KL (= kg/L).');
@@ -163,7 +166,9 @@ export function hitung(i, opts = {}) {
       if (isNum(i.v2) && i.v2 < 0) err.push(`Volume tabel kalibrasi (${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m) tidak boleh negatif. Salin lagi angkanya dari baris itu di tabel kalibrasi.`);
       if (isNum(i.v1) && isNum(i.v2) && i.v2 < i.v1) {
         // tabel kalibrasi selalu naik: makin tinggi cairan, makin besar volumenya
-        err.push(`Volume tabel ${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m lebih kecil dari ${r.tabel.cmM.toFixed(2).replace('.', ',')} m. Seharusnya lebih besar. Mungkin dua angka itu tertukar atau salah baris.`);
+        err.push(`Volume tabel ${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m lebih kecil dari ${r.tabel.cmM
+          .toFixed(2)
+          .replace('.', ',')} m. Seharusnya lebih besar. Mungkin dua angka itu tertukar atau salah baris.`);
       }
       if (isNum(i.v1) && tanpaV2) {
         r.fraksiInterpolasi = 0;
@@ -256,7 +261,8 @@ function periksaTabel(i, r, warn) {
   const janggal = (v, wajar) => v < wajar * 0.5 || v > wajar * 2;
   const kira = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+$)/g, '.');
   if (i.metode === 'fraksi') {
-    if (sisaMm > 0 && i.vFraksi >= 0 && janggal(i.vFraksi, perMm * sisaMm)) warn.push(`Volume fraksi tidak sebanding dengan tabel kalibrasi (perkiraan sekitar ${kira(perMm * sisaMm)} L). Periksa baris dan jumlah digitnya.`);
+    if (sisaMm > 0 && i.vFraksi >= 0 && janggal(i.vFraksi, perMm * sisaMm))
+      warn.push(`Volume fraksi tidak sebanding dengan tabel kalibrasi (perkiraan sekitar ${kira(perMm * sisaMm)} L). Periksa baris dan jumlah digitnya.`);
   } else if (i.v2 >= i.v1 && janggal(i.v2 - i.v1, perMm * 10)) {
     warn.push(`Selisih dua baris tabel ${kira(i.v2 - i.v1)} L tidak lazim (perkiraan sekitar ${kira(perMm * 10)} L per cm). Periksa baris dan jumlah digitnya.`);
   }
@@ -291,6 +297,8 @@ export function tahapLain(i, h, { fmt, fmtRaw }) {
     air: isNum(h.vBersih) ? [['Volume tanpa air bebas', `${L(h.vApp)} − ${L(i.airBebas)}`, L(h.vBersih)]] : [],
     minyak: minyak && isNum(h.volume15) ? [['Volume 15 °C', `${kl(h.volumeKL)} × ${fmtRaw(i.vcf)}`, kl(h.volume15)],
       ...(isNum(i.bsw) ? [['Volume bersih 15 °C', `${kl(h.volume15)} × (1 − ${fmtRaw(i.bsw)} ÷ 100)`, kl(h.volumeNet)]] : [])] : [],
-    massa: minyak ? `${isNum(h.volumeNet) ? kl(h.volumeNet) : '–'} × ${i.udara ? `(${fmtRaw(i.density)} − ${fmtRaw(APUNG_UDARA)})` : fmtRaw(i.density)}` : `${isNum(h.volumeKL) ? kl(h.volumeKL) : '–'} × ${fmtRaw(i.density)}`,
+    massa: minyak
+      ? `${isNum(h.volumeNet) ? kl(h.volumeNet) : '–'} × ${i.udara ? `(${fmtRaw(i.density)} − ${fmtRaw(APUNG_UDARA)})` : fmtRaw(i.density)}`
+      : `${isNum(h.volumeKL) ? kl(h.volumeKL) : '–'} × ${fmtRaw(i.density)}`,
   };
 }

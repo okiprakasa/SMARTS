@@ -1,4 +1,4 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js) agar pembukaan awal lebih ringan.
 import { BAHASA, bahasa, tr } from './bahasa.js';
 import { STORES, db, periksaCadangan } from './db.js';
 import { esc, nipSpasi, pangkatDari, tglPanjang, todayIso } from './util.js';
@@ -9,15 +9,32 @@ import { aturPil, transisi } from './gerak.js';
 import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import { lupakanSalah } from './pin.js';
-import { fitur,
-  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KET_TAMPILAN, PILIHAN_TAMPILAN, aturTampilan, tampilanKalk, KV_IDENTITAS, KV_KUNCI_AKUN, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaBagikan, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
-} from './app.js';
+import { I } from './ikon.js';
+import { $, $$, inisial, kantorProfil, KUNCI_PERIKSA, KV_UMUM, main, milikAkun, profil, S, umum } from './inti.js';
+import { hapusDataLokal, KUNCI_DRAF_SURVEI, KV_IDENTITAS, KV_KUNCI_AKUN, loadAll, pulihkanTambahan, saveSettings } from './data.js';
+import { bukaBagikan, bukaEkspor, bukaMasukan, bukaRiwayat, fitur, formMaster, formPin } from './muat.js';
+import { confirmBox, pesanLembar, saklar, sheet, toast } from './lembar.js';
+import { labelKantor } from './pilihan.js';
+import { animasiMasuk, applyTheme, gantiBahasa, go, pilihSeg, pramuatBahasa, renderMemuat, setTopbar } from './layar.js';
+import { CALC_KEY } from './isian.js';
+import { htmlContohBulat } from './hitung-hasil.js';
+import { aturTampilan, KET_TAMPILAN, PILIHAN_TAMPILAN, tampilanKalk } from './hitung-langkah.js';
+import { hapusSemuaDraf, LAP_KEY } from './dokumen.js';
+import { aktifkanNotif, daftarkanCekBerkala, hentikanCekBerkala, htmlNotif, KV_NOTIF_MATI } from './tunda.js';
+import { isianPassword, KUNCI_WAJIB, mintaPin, pasangMata } from './layar-pin.js';
+import { tanyaIdentitas, updateStatusSinkron } from './sambungan.js';
+import { keluarAkun } from './sesi.js';
+import { pasangCekUpdate } from './pembaruan.js';
+import { APP_VERSION } from './app.js';
 import { htmlInstall, pasangHandlerInstall } from './pasang.js';
 import { aturBiometrik, formGantiPassword, formPerangkat } from './fitur-akun.js';
 
-export const htmlCekKeaslian = (ket) => `<a class="card pd-link pd-utama" href="lihat.html"><i class="ik">${I.perisai}</i><span><b>Cek Kode Dokumen</b><br><span class="small muted">${ket}</span></span>${I.chevron}</a>`;
+export const htmlCekKeaslian = (ket) =>
+  `<a class="card pd-link pd-utama" href="lihat.html"><i class="ik">${I.perisai}</i><span><b>Cek Kode Dokumen</b><br><span
+    class="small muted">${ket}</span></span>${I.chevron}</a>`;
 
-export const htmlPilihBahasa = () => `<div class="seg" id="segBahasa" role="group" aria-label="Bahasa">${BAHASA.map(([v, l]) => `<button type="button" data-v="${v}" lang="${v}" class="${bahasa() === v ? 'active' : ''}">${l}</button>`).join('')}</div>`;
+export const htmlPilihBahasa = () => `<div class="seg" id="segBahasa" role="group" aria-label="Bahasa">${BAHASA.map(([v, l]) =>
+  `<button type="button" data-v="${v}" lang="${v}" class="${bahasa() === v ? 'active' : ''}">${l}</button>`).join('')}</div>`;
 
 // ------------------------------------------------------------------ cadangan
 // Selain data utama (db.exportAll): isian yang belum disimpan & kebiasaan di perangkat ini.
@@ -67,7 +84,10 @@ export function tanyaPulihkan({ json, jumlah }) {
     let pilih = null;
     sheet({
       title: 'Pulihkan Cadangan',
-      body: `<dl class="profil-info" style="margin:0 0 14px">${[['Dibuat', tgl || '-'], ['Sounding', jumlah.sounding], ['Draft Survey', jumlah.draft], ['Laporan BA', jumlah.laporan], ['Tangki', jumlah.tangki], ['Perusahaan', jumlah.perusahaan]]
+      body: `<dl class="profil-info" style="margin:0 0 14px">${[
+        ['Dibuat', tgl || '-'], ['Sounding', jumlah.sounding], ['Draft Survey', jumlah.draft], ['Laporan BA', jumlah.laporan],
+        ['Tangki', jumlah.tangki], ['Perusahaan', jumlah.perusahaan],
+      ]
     .map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
         <p class="small" style="margin:0 0 8px"><b>Gabungkan</b> menambah data yang belum ada. Data yang lebih baru di perangkat ini tidak tertimpa.</p>
         <p class="small" style="margin:0 0 8px"><b>Ganti semua</b> menghapus data di perangkat ini, lalu mengisinya dengan isi cadangan.</p>
@@ -158,7 +178,8 @@ function pasangCari() {
     const kata = inp.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
     const cocok = kata.length ? TUJUAN.filter(([n, l, k, tuju, peg]) => !(peg && umum()) && (!Array.isArray(tuju) || $(`#${tuju[1]}`))
       && kata.every((x) => `${n} ${l} ${k} ${tr(n)}`.toLowerCase().includes(x))).slice(0, 6) : [];
-    hasil.innerHTML = !kata.length ? '' : cocok.length ? `<div class="card cari-hasil">${cocok.map((t) => `<button type="button" class="pd-link" data-i="${TUJUAN.indexOf(t)}"><span><b>${esc(t[0])}</b><small>${t[1]}</small></span>${I.chevron}</button>`).join('')}</div>`
+    hasil.innerHTML = !kata.length ? '' : cocok.length ? `<div class="card cari-hasil">${cocok.map((t) =>
+      `<button type="button" class="pd-link" data-i="${TUJUAN.indexOf(t)}"><span><b>${esc(t[0])}</b><small>${t[1]}</small></span>${I.chevron}</button>`).join('')}</div>`
       : '<p class="small muted" style="margin:0 4px 12px">Tidak ditemukan. Coba kata lain.</p>';
   };
   if (S.qSetelan) { inp.value = S.qSetelan; inp.oninput(); } // digambar ulang oleh sinkronisasi saat sedang mencari
@@ -180,7 +201,7 @@ function sorotTujuan(id) {
   el.classList.add('sorot-cari');
   setTimeout(() => el.classList.remove('sorot-cari'), 1800);
 }
-/** Dari keterangan di layar lain (app.js `ke`, atau atribut data-tuju): buka menunya, lalu sorot tombolnya. */
+/** Dari keterangan di layar lain (muat.js `ke`, atau atribut data-tuju): buka menunya, lalu sorot tombolnya. */
 export async function menuju(nama) {
   const tuju = TUJUAN.find(([n]) => n === nama)[3];
   if (typeof tuju === 'function') { tuju(); return; }
@@ -217,7 +238,9 @@ export function renderSetelan() {
     <input class="input search cari-setelan" id="cariSetelan" type="search" data-sorot="#hasilSetelan" placeholder="Cari menu atau setelan…" aria-label="Cari menu atau setelan…">
     <div id="hasilSetelan" role="status"></div>
     <div class="seg set-tab" id="segSetelan" role="tablist" aria-label="Bagian setelan">
-      ${[['akun', 'Akun'], ['aplikasi', 'Aplikasi'], ['info', 'Info']].map(([v, l]) => `<button type="button" role="tab" data-g="${v}" aria-selected="${grup === v}" class="${grup === v ? 'active' : ''}">${l}</button>`).join('')}
+      ${[['akun', 'Akun'], ['aplikasi', 'Aplikasi'], ['info', 'Info']]
+        .map(([v, l]) => `<button type="button" role="tab" data-g="${v}" aria-selected="${grup === v}" class="${grup === v ? 'active' : ''}">${l}</button>`)
+        .join('')}
     </div>
 
     <div class="set-grup${grup === 'akun' ? '' : ' hidden'}" data-grup="akun">
@@ -240,18 +263,24 @@ export function renderSetelan() {
 
     <div class="card${kp}">
       <div class="card-title"><h2>PIN</h2></div>
-      <p class="small muted" style="margin:0 0 10px">${S.pinBa ? 'Diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.' : 'Belum dibuat. PIN akan diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'}</p>
+      <p class="small muted" style="margin:0 0 10px">${S.pinBa
+        ? 'Diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'
+        : 'Belum dibuat. PIN akan diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'}</p>
       <div class="baris-set">
         ${barisSet('btnPin', 'gembok', S.pinBa ? 'Ganti PIN' : 'Buat PIN')}
         ${S.pinBa && S.akun?.email ? barisSet('btnLupaPin', 'help', 'Lupa PIN?') : ''}
         ${S.pinBa && S.bioBisa ? saklar('swBio', 'sidik', `Buka dengan ${biometrik.namaCara()}`, 'Pengganti PIN di perangkat ini. PIN tetap bisa dipakai.', S.bio) : ''}
-        ${sync.aktif() ? `<div class="saklar tegak"><i>${I.jam}</i><span class="sk-isi"><b>Kunci otomatis</b><small>PIN diminta lagi bila aplikasi ditinggalkan selama ini. Berlaku di perangkat ini saja.</small></span>
-        <div class="seg" id="segKunci" role="group" aria-label="Kunci otomatis">${[[0, 'Mati'], [1, '1 mnt'], [5, '5 mnt'], [15, '15 mnt']].map(([v, l]) => `<button data-v="${v}" class="${(st.kunciApp || 0) === v ? 'active' : ''}">${l}</button>`).join('')}</div></div>` : ''}
+        ${sync.aktif() ? `<div class="saklar tegak"><i>${I.jam}</i><span
+          class="sk-isi"><b>Kunci otomatis</b><small>PIN diminta lagi bila aplikasi ditinggalkan selama ini. Berlaku di perangkat ini saja.</small></span>
+        <div class="seg" id="segKunci" role="group" aria-label="Kunci otomatis">${[[0, 'Mati'], [1, '1 mnt'], [5, '5 mnt'], [15, '15 mnt']]
+          .map(([v, l]) => `<button data-v="${v}" class="${(st.kunciApp || 0) === v ? 'active' : ''}">${l}</button>`)
+          .join('')}</div></div>` : ''}
       </div>
     </div>
 
     ${sync.aktif() && S.akun?.email ? `<button class="btn secondary block" id="btnKeluar">${I.keluar} Keluar dari akun</button>
-    <div class="card zona-hapus"><button type="button" class="baris-hapus" id="btnHapusAkun"><i>${I.trash}</i><span><b>Hapus akun</b><small>Akun dan semua datanya hilang permanen</small></span>${I.chevron}</button></div>` : ''}
+    <div class="card zona-hapus"><button type="button" class="baris-hapus"
+      id="btnHapusAkun"><i>${I.trash}</i><span><b>Hapus akun</b><small>Akun dan semua datanya hilang permanen</small></span>${I.chevron}</button></div>` : ''}
     </div>
 
     <div class="set-grup${grup === 'aplikasi' ? '' : ' hidden'}" data-grup="aplikasi">
@@ -282,11 +311,17 @@ export function renderSetelan() {
     <div class="card">
       <div class="card-title"><h2>Pembulatan</h2></div>
       <div class="field"><label>Tinggi cairan rata-rata</label>
-        <div class="seg" id="segDT"><button data-v="0" class="${st.opts.desTinggi === 0 ? 'active' : ''}">1 mm <small class="dasar api">API MPMS 3.1A</small></button><button data-v="1" class="${st.opts.desTinggi === 1 ? 'active' : ''}">0,1 mm <small class="dasar">Non-API</small></button></div></div>
+        <div class="seg" id="segDT"><button data-v="0" class="${st.opts.desTinggi === 0 ? 'active' : ''}">1 mm <small
+          class="dasar api">API MPMS 3.1A</small></button><button data-v="1"
+          class="${st.opts.desTinggi === 1 ? 'active' : ''}">0,1 mm <small class="dasar">Non-API</small></button></div></div>
       <div class="field" style="margin-top:12px"><label>Suhu cairan rata-rata</label>
-        <div class="seg" id="segDS"><button data-v="1" class="${st.opts.desSuhu === 1 ? 'active' : ''}">0,1 °C <small class="dasar api">API MPMS 7</small></button><button data-v="0" class="${st.opts.desSuhu === 0 ? 'active' : ''}">1 °C <small class="dasar">Non-API</small></button></div></div>
+        <div class="seg" id="segDS"><button data-v="1" class="${st.opts.desSuhu === 1 ? 'active' : ''}">0,1 °C <small
+          class="dasar api">API MPMS 7</small></button><button data-v="0"
+          class="${st.opts.desSuhu === 0 ? 'active' : ''}">1 °C <small class="dasar">Non-API</small></button></div></div>
       <div class="field" style="margin-top:12px"><label>Faktor koreksi tangki</label>
-        <div class="seg" id="segDF"><button data-v="5" class="${st.opts.desFaktor === 5 ? 'active' : ''}">5 desimal <small class="dasar api">API MPMS 12.1.1</small></button><button data-v="-1" class="${st.opts.desFaktor == null ? 'active' : ''}">Tidak dibulatkan <small class="dasar">Non-API</small></button></div></div>
+        <div class="seg" id="segDF"><button data-v="5" class="${st.opts.desFaktor === 5 ? 'active' : ''}">5 desimal <small
+          class="dasar api">API MPMS 12.1.1</small></button><button data-v="-1"
+          class="${st.opts.desFaktor == null ? 'active' : ''}">Tidak dibulatkan <small class="dasar">Non-API</small></button></div></div>
       <details class="help" style="margin-top:12px"><summary>Rujukan tiap pilihan</summary>
         <ul>
           <li><b>1 mm</b>: API MPMS 3.1A, tiga bacaan dalam rentang 3 mm dirata-rata ke 1 mm terdekat.</li>
@@ -314,7 +349,9 @@ export function renderSetelan() {
 
     <div class="card${kp}">
       <div class="card-title"><h2>Cadangan Data</h2></div>
-      <p class="small muted" style="margin:0 0 10px">${S.akun?.email ? 'Data sudah tersimpan di cloud akun Anda. Cadangan berguna sebagai salinan tambahan.' : 'Data hanya tersimpan di perangkat ini. Buat cadangan secara berkala, atau untuk memindahkan data ke HP lain.'}</p>
+      <p class="small muted" style="margin:0 0 10px">${S.akun?.email
+        ? 'Data sudah tersimpan di cloud akun Anda. Cadangan berguna sebagai salinan tambahan.'
+        : 'Data hanya tersimpan di perangkat ini. Buat cadangan secara berkala, atau untuk memindahkan data ke HP lain.'}</p>
       <details class="catatan" style="margin:0 0 10px"><summary>Isi cadangan</summary><p>Sounding, draft survey, laporan BA, data master, setelan, isian yang belum disimpan, centang Persiapan Lapangan, dan nilai Latihan. PIN tidak ikut demi keamanan.</p></details>
       <div class="grid g2">
         <button class="btn secondary" id="btnBackup">${I.download} Cadangkan</button>
@@ -340,17 +377,22 @@ export function renderSetelan() {
       <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>Oki Matra Prakasa</b><b data-tetap>Felicitas Lady Faustina Dewi</b><small data-tetap>© ${tahunHakCipta()}</small></div>
     </div>
 
-    <button class="card pd-link" id="btnBagikan"><i class="ik k-sounding">${I.share}</i><span><b>Bagikan SMARTS</b><br><span class="small muted">Kirim ke rekan lewat WhatsApp, Telegram, QR, atau aplikasi lain</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnBagikan"><i class="ik k-sounding">${I.share}</i><span><b>Bagikan SMARTS</b><br><span
+      class="small muted">Kirim ke rekan lewat WhatsApp, Telegram, QR, atau aplikasi lain</span></span>${I.chevron}</button>
     ${htmlCekKeaslian('Ketik kode di samping QR pada laporan atau berita acara')}
-    <button class="card pd-link" id="btnMasukan"><i class="ik k-barang">${I.pesan}</i><span><b>Masukan &amp; Lapor Bug</b><br><span class="small muted">Kirim saran, pertanyaan, atau laporan masalah ke pengembang</span></span>${I.chevron}</button>
-    <button class="card pd-link" id="btnRiwayat"><i class="ik k-alat">${I.riwayat}</i><span><b>Riwayat Pembaruan</b><br><span class="small muted">Apa saja yang baru dan diperbaiki di setiap versi</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnMasukan"><i class="ik k-barang">${I.pesan}</i><span><b>Masukan &amp; Lapor Bug</b><br><span
+      class="small muted">Kirim saran, pertanyaan, atau laporan masalah ke pengembang</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnRiwayat"><i class="ik k-alat">${I.riwayat}</i><span><b>Riwayat Pembaruan</b><br><span
+      class="small muted">Apa saja yang baru dan diperbaiki di setiap versi</span></span>${I.chevron}</button>
 
-    <button class="card pd-link" id="btnPeraturan"><i class="ik k-dokumen">${I.book}</i><span><b>Peraturan Rujukan</b><br><span class="small muted">Naskah yang bisa diunduh, beserta statusnya</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnPeraturan"><i class="ik k-dokumen">${I.book}</i><span><b>Peraturan Rujukan</b><br><span
+      class="small muted">Naskah yang bisa diunduh, beserta statusnya</span></span>${I.chevron}</button>
 
     <section class="legal" aria-label="Ketentuan dan disclaimer">
       ${[['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()]]
     .map(([j, h]) => `<details class="acc"><summary>${j}</summary><div class="acc-body">${h}</div></details>`).join('')}
-      <p class="small" style="margin:12px 2px 0;text-align:center"><a href="privasi.html" style="display:inline-flex;align-items:center;min-height:40px">Versi web: Kebijakan Privasi dan cara hapus akun</a></p>
+      <p class="small" style="margin:12px 2px 0;text-align:center"><a href="privasi.html"
+        style="display:inline-flex;align-items:center;min-height:40px">Versi web: Kebijakan Privasi dan cara hapus akun</a></p>
     </section>
     </div>`;
 
@@ -446,7 +488,10 @@ export function renderSetelan() {
   updateStatusSinkron();
   if (!$('#btnWipe')) return;
   $('#btnWipe').onclick = async () => {
-    if (!(await confirmBox('Hapus semua data dari perangkat ini?', { ok: 'Hapus Semua', danger: true, title: 'Hapus Semua Data', ikon: I.trash, akibat: [['bahaya', 'Sounding, draft survey, laporan, Data Master, dan setelan <b>HILANG</b> dan tidak bisa dikembalikan'], ['info', 'Buat cadangan dulu bila datanya masih diperlukan']] }))) return;
+    if (!(await confirmBox('Hapus semua data dari perangkat ini?', { ok: 'Hapus Semua', danger: true, title: 'Hapus Semua Data', ikon: I.trash, akibat: [
+      ['bahaya', 'Sounding, draft survey, laporan, Data Master, dan setelan <b>HILANG</b> dan tidak bisa dikembalikan'],
+      ['info', 'Buat cadangan dulu bila datanya masih diperlukan'],
+    ] }))) return;
     for (const s of STORES) await db.clear(s);
     await db.kvSet('settings', { ...DEFAULT_SETTINGS });
     await db.kvDel('pinBa');

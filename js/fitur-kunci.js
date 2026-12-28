@@ -1,8 +1,12 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Layar untuk kunci data akun Pegawai dan cadangan berpassword.
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js). Layar untuk kunci data akun Pegawai dan cadangan berpassword.
 // Cara kerjanya di kunci.js; kapan data dikunci dan alur ke server di sync.js (siapkanKunci).
-import {
-  $, I, S, confirmBox, isianPassword, keluarAkun, lembarTanya, main, mintaPin, pasangMata, pesanLembar, renderSetelan, salinTeks, sembunyikanNavigasi, setTopbar, sheet, toast,
-} from './app.js';
+import { I } from './ikon.js';
+import { $, main, S } from './inti.js';
+import { renderSetelan } from './muat.js';
+import { confirmBox, lembarTanya, pesanLembar, salinTeks, sheet, toast } from './lembar.js';
+import { sembunyikanNavigasi, setTopbar } from './layar.js';
+import { isianPassword, mintaPin, pasangMata } from './layar-pin.js';
+import { keluarAkun } from './sesi.js';
 import { STORES, db } from './db.js';
 import { bantuKode, bukaBerkas, kodeDariTeks, kunciBerkas } from './kunci.js';
 import * as sync from './sync.js';
@@ -81,7 +85,10 @@ export function renderKunci(st, lanjut) {
   $('#kcUlang').onclick = () => jalankan(lanjut);
   $('#kcKosong').onclick = async () => {
     if (!(await confirmBox('Hapus data di server dan mulai dari kosong?', { ok: 'Hapus dan Mulai', danger: true, title: 'Mulai dari Kosong', ikon: I.trash,
-      akibat: [['bahaya', 'Sounding, draft survey, laporan, dan Data Master di server <b>HILANG</b> dan tidak bisa dikembalikan.'], ['info', 'Email dan password akun tetap sama. PIN, nama, dan NIP diisi lagi.']] }))) return;
+      akibat: [
+        ['bahaya', 'Sounding, draft survey, laporan, dan Data Master di server <b>HILANG</b> dan tidak bisa dikembalikan.'],
+        ['info', 'Email dan password akun tetap sama. PIN, nama, dan NIP diisi lagi.'],
+      ] }))) return;
     const pw = await tanyaSandiAkun();
     if (!pw) return;
     jalankan(async () => {
@@ -112,7 +119,10 @@ function pasangBantuKode(isian) {
 async function keluar() {
   let ada = false;
   for (const s of STORES) if (s !== 'kantor' && (await db.all(s)).length) { ada = true; break; }
-  if (ada && !(await confirmBox('Keluar dari akun ini?', { ok: 'Keluar', danger: true, title: 'Keluar', ikon: I.keluar, akibat: [['bahaya', 'Data di perangkat ini yang belum terkirim ke server akan <b>HILANG</b>.']] }))) return;
+  if (ada && !(await confirmBox('Keluar dari akun ini?', {
+    ok: 'Keluar', danger: true, title: 'Keluar', ikon: I.keluar,
+    akibat: [['bahaya', 'Data di perangkat ini yang belum terkirim ke server akan <b>HILANG</b>.']],
+  }))) return;
   keluarAkun({ tanpaTanya: true });
 }
 function renderBelumTersambung(lanjut) {
@@ -129,7 +139,8 @@ function tanyaSandiAkun() {
   let pw = null;
   return lembarTanya({
     title: 'Konfirmasi',
-    body: `<div id="tsMsg" role="alert"></div><form id="fTanyaSandi" class="grid" novalidate><input type="email" autocomplete="username" value="${esc(S.akun?.email || '')}" readonly hidden>${isianPassword('tsPw', 'Password Akun', 'current-password')}</form>`,
+    body: `<div id="tsMsg" role="alert"></div><form id="fTanyaSandi" class="grid" novalidate><input type="email" autocomplete="username"
+      value="${esc(S.akun?.email || '')}" readonly hidden>${isianPassword('tsPw', 'Password Akun', 'current-password')}</form>`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn danger" type="submit" form="fTanyaSandi">Lanjut</button>',
   }, (el, selesai) => {
     pasangMata(el);
@@ -146,7 +157,8 @@ function tanyaSandiAkun() {
 // ------------------------------------------------------------------ kode pemulihan
 const htmlKode = (kode) => `<div class="kode-pulih" data-tetap translate="no" aria-label="${kode}">${kode.split(' ').map((x) => `<span>${x}</span>`).join('')}</div>
   <p class="small muted kode-urut">Simpan 8 kata ini lengkap dengan urutannya.</p>
-  <div class="kode-tombol"><button type="button" class="btn secondary" data-kode="file">${I.download} Unduh</button><button type="button" class="btn secondary" data-kode="salin">${I.copy} Salin</button></div>`;
+  <div class="kode-tombol"><button type="button" class="btn secondary" data-kode="file">${I.download} Unduh</button><button type="button"
+    class="btn secondary" data-kode="salin">${I.copy} Salin</button></div>`;
 function simpanFileKode(kode) {
   const teks = `KODE PEMULIHAN SMARTS\n\nAkun : ${S.akun?.email || ''}\nKode : ${kode}\nDibuat: ${todayIso()}\n\nKode ini membuka data Anda bila password lupa.\nSimpan di tempat aman dan jangan diberikan kepada siapa pun, termasuk pengembang SMARTS.\n`;
   const a = document.createElement('a');
@@ -241,7 +253,11 @@ export function formKunciLama({ potret = false } = {}) {
         btn.disabled = true; btn.textContent = 'Memproses…';
         try {
           const hasil = await sync.kunciAkunLama(isian.value, kode, (n, dari) => { btn.textContent = `Mengunci ${n} dari ${dari}…`; });
-          if (hasil === 'sudah') { sessionStorage.setItem('pesanToast', 'Akun ini sudah dikunci sebelumnya. Kode yang baru saja disimpan tidak berlaku; buat kode baru di Setelan › Akun.'); location.reload(); return; }
+          if (hasil === 'sudah') {
+            sessionStorage.setItem('pesanToast', 'Akun ini sudah dikunci sebelumnya. Kode yang baru saja disimpan tidak berlaku; buat kode baru di Setelan › Akun.');
+            location.reload();
+            return;
+          }
           toast(hasil === 'selesai' ? 'Data Anda di server sudah terkunci' : 'Kunci sudah aktif. Sisa datanya dikunci otomatis saat aplikasi dibuka atau setelah masuk lagi.', 'ok');
           close();
           if (S.tab === 'setelan' && !S.view) renderSetelan();

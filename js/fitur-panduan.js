@@ -1,14 +1,19 @@
-// Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Dipisah dari app.js agar pembukaan awal lebih ringan.
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js) agar pembukaan awal lebih ringan.
 import { aturPil } from './gerak.js';
-import { cariKataIstilah, htmlIstilah, pasangIstilah, tandaiIstilah } from './istilah.js';
+import { tandaiIstilah } from './tandai-istilah.js';
 import { hitung } from './calc.js';
 import { bukaBagian, htmlPanduan, pasangPanduan } from './panduan.js';
 import { pasangAsisten } from './asisten.js';
 import { cuplikan, kena, polaCari } from './sorot.js';
 import { esc } from './util.js';
-import {
-  toast,  $, $$, I, S, ambilForm, animasiMasuk, bukaContohLaporan, bukaMasukan, calcInput, go, htmlCatatanKeliru, main, pilihSeg, saveSettings, setTopbar, tulisDrafLap, umum,
-} from './app.js';
+import { I } from './ikon.js';
+import { $, $$, main, S, umum } from './inti.js';
+import { saveSettings } from './data.js';
+import { bukaContohLaporan, bukaMasukan } from './muat.js';
+import { htmlCatatanKeliru, toast } from './lembar.js';
+import { animasiMasuk, go, pilihSeg, setTopbar } from './layar.js';
+import { ambilForm, calcInput } from './isian.js';
+import { tulisDrafLap } from './dokumen.js';
 
 // ================================================================== PANDUAN
 export const SUB_PANDUAN = [['panduan', 'Panduan'], ['istilah', 'Istilah'], ['latihan', 'Latihan']];
@@ -33,17 +38,28 @@ export function renderPanduan() {
   if (!S.settings.panduanDilihat) saveSettings({ panduanDilihat: true });
 }
 
+let istilah = null; // modul istilah.js setelah dimuat
+const muatIstilah = async () => { istilah = await import('./istilah.js'); return istilah; };
+
 export function renderIsiPanduan() {
   const el = $('#isiPanduan');
-  if (S.panduanTab === 'istilah') { el.innerHTML = htmlIstilah(); pasangIstilah(el); return; }
-  if (S.panduanTab === 'latihan') { // soal dan terjemahannya baru dimuat saat tab ini dibuka
-    import('./latihan.js').then((m) => { if (el.isConnected && S.panduanTab === 'latihan') m.pasangLatihan(el); })
-      .catch(() => toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'));
+  const tab = S.panduanTab;
+  if (tab !== 'panduan') { // istilah, soal, dan terjemahannya baru dimuat saat tabnya dibuka
+    (tab === 'istilah' ? muatIstilah() : import('./latihan.js')).then((m) => {
+      if (!el.isConnected || S.panduanTab !== tab) return;
+      if (tab === 'latihan') { m.pasangLatihan(el); return; }
+      el.innerHTML = m.htmlIstilah(); m.pasangIstilah(el);
+    }).catch(() => toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'));
     return;
   }
   let tinggi = null;
   try { if (!S.calc.contoh) tinggi = hitung(calcInput(S.calc), S.settings.opts).tinggiTerkoreksiMm ?? null; } catch { /* kalkulator kosong */ }
-  el.innerHTML = htmlCari() + htmlPanduan({ tinggi, contoh: umum() ? '' : `<button type="button" class="card pd-link" id="btnContohLaporan"><i class="ik k-dokumen">${I.doc}</i><span><b>Contoh Laporan Jadi</b><br><span class="small muted">Lihat PDF Laporan Hitung, BA, Berat Kapal, dan Berat Muatan dari data fiktif</span></span>${I.chevron}</button>` });
+  el.innerHTML = htmlCari() + htmlPanduan({
+    tinggi,
+    contoh: umum() ? '' : `<button type="button" class="card pd-link"
+      id="btnContohLaporan"><i class="ik k-dokumen">${I.doc}</i><span><b>Contoh Laporan Jadi</b><br><span
+        class="small muted">Lihat PDF Laporan Hitung, BA, Berat Kapal, dan Berat Muatan dari data fiktif</span></span>${I.chevron}</button>`,
+  });
   pasangPanduan(el);
   $('#btnContohLaporan', el)?.addEventListener('click', () => bukaContohLaporan());
   tandaiIstilah(el); // bahasa lain: ditandai sesudah teksnya diterjemahkan
@@ -52,7 +68,8 @@ export function renderIsiPanduan() {
 }
 
 // ------------------------------------------------------------------ kotak cari di Panduan
-const htmlCari = () => `<input class="input search cari-setelan" id="cariPanduan" type="search" data-sorot="#hasilPanduan, .pd-topik" placeholder="Cari di panduan…" aria-label="Cari di panduan…" value="${esc(S.qPanduan || '')}">
+const htmlCari = () => `<input class="input search cari-setelan" id="cariPanduan" type="search" data-sorot="#hasilPanduan, .pd-topik"
+  placeholder="Cari di panduan…" aria-label="Cari di panduan…" value="${esc(S.qPanduan || '')}">
     <div id="hasilPanduan" role="status"></div>`;
 const BLOK = 'summary, p, li, h4, tr, dt, dd, figcaption, caption, code, .pd-terms > div > *';
 /** Isi satu bagian per paragraf atau baris: [{ el, teks }], menurut bahasa yang sedang tampil. */
@@ -71,7 +88,10 @@ function bacaBagian(sec) {
 /** Semua kata harus ada di bagian itu; yang judulnya cocok tampil lebih dulu. Istilah yang cocok ditawarkan di bawahnya. */
 function pasangCari(root) {
   const inp = $('#cariPanduan', root); const hasil = $('#hasilPanduan', root);
-  let temu = [];
+  let temu = []; let istilahGagal = false;
+  /** Istilah dimuat saat kotak cari dipakai; hasilnya ditulis ulang begitu siap. */
+  const siapkanIstilah = () => muatIstilah().catch(() => { istilahGagal = true; })
+    .then(() => { if (inp.isConnected && inp.value && (istilah || !hasil.firstChild)) tulis(); });
   const tulis = () => {
     S.qPanduan = inp.value;
     const pola = polaCari(inp.value);
@@ -84,13 +104,20 @@ function pasangCari(root) {
       const isi = blok.slice(1).reduce((a, b) => (jml(b) > (a ? jml(a) : 0) ? b : a), null); // paragraf yang memuat kata terbanyak
       return { id: sec.id.slice(3), judul, isi, grup: $('summary b', sec.closest('.pd-grup')).textContent, nilai: jml(blok[0]) * 10 + (isi ? jml(isi) : 0) };
     }).filter(Boolean).sort((a, b) => b.nilai - a.nilai).slice(0, 8);
-    const ist = cariKataIstilah(inp.value).slice(0, 4);
-    hasil.innerHTML = temu.length || ist.length ? `<div class="card cari-hasil">${temu.map((t, i) => `<button type="button" class="pd-link" data-i="${i}"><span data-tetap><b>${esc(t.judul)}</b><small>${esc(t.grup)}</small>${t.isi ? `<small class="cari-cuplik">${esc(cuplikan(t.isi.teks, kena(frasa, t.isi.teks) ? [frasa] : pola))}</small>` : ''}</span>${I.chevron}</button>`).join('')}
-      ${ist.map((x) => `<button type="button" class="pd-link" data-ist="${x.id}"><span><b data-tetap>${esc(x.nama)}</b><small>Istilah</small><small class="cari-cuplik" data-tetap>${esc(x.singkat)}</small></span>${I.chevron}</button>`).join('')}</div>`
+    const ist = istilah?.cariKataIstilah(inp.value).slice(0, 4) || [];
+    if (!istilah && !istilahGagal) siapkanIstilah();
+    if (!istilah && !istilahGagal && !temu.length) { hasil.innerHTML = ''; return; } // belum tentu tidak ditemukan
+    hasil.innerHTML = temu.length || ist.length ? `<div class="card cari-hasil">${temu.map((t, i) =>
+      `<button type="button" class="pd-link" data-i="${i}"><span data-tetap><b>${esc(t.judul)}</b><small>${esc(t.grup)}</small>${t.isi
+        ? `<small class="cari-cuplik">${esc(cuplikan(t.isi.teks, kena(frasa, t.isi.teks) ? [frasa] : pola))}</small>`
+        : ''}</span>${I.chevron}</button>`).join('')}
+      ${ist.map((x) => `<button type="button" class="pd-link"
+        data-ist="${x.id}"><span><b data-tetap>${esc(x.nama)}</b><small>Istilah</small><small class="cari-cuplik"
+          data-tetap>${esc(x.singkat)}</small></span>${I.chevron}</button>`).join('')}</div>`
       : '<p class="small muted" style="margin:0 4px 12px">Tidak ditemukan. Coba kata lain.</p>';
   };
   inp.oninput = tulis;
-  inp.onfocus = () => { if (inp.value && !hasil.firstChild) tulis(); }; // hasilnya tertutup setelah dipilih; katanya tetap ditandai di isi panduan
+  inp.onfocus = () => { if (!istilah) muatIstilah().catch(() => {}); if (inp.value && !hasil.firstChild) tulis(); }; // hasilnya tertutup setelah dipilih; katanya tetap ditandai di isi panduan
   hasil.onclick = (e) => {
     const t = temu[e.target.closest('[data-i]')?.dataset.i];
     if (!t) return;

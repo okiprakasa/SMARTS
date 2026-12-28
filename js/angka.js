@@ -23,7 +23,7 @@ function besaran(v) {
 
 function isi(inp) {
   const t = inp.value.trim();
-  const unit = inp.parentElement.querySelector('.unit')?.textContent || '';
+  const unit = inp.dataset.unit || inp.parentElement.querySelector('.unit')?.textContent || '';
   if (!t) return ''; // aturan titik & koma cukup satu kalimat di atas Kalkulator
   const v = parseNum(t);
   if (!isNum(v)) return '<div class="ba-baris ba-salah"><span>Belum terbaca sebagai angka. Contoh penulisan: 12345 atau 0,8950</span></div>';

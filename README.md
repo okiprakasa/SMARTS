@@ -16,7 +16,7 @@ Hitung barang curah dari sounding tangki dan draft survey kapal, langsung jadi l
 - **Sounding tangki darat dan kapal**: tinggi cairan atau ullage, interpolasi atau fraksi, koreksi suhu, trim dan heel, sampai volume dan massa.
 - **Draft survey** muatan curah padat: dua survei kapal yang sama menjadi satu laporan.
 - **Dokumen PDF siap cetak**:
-  - Laporan Hitung Barang Curah dan Laporan Draft Survey;
+  - Laporan Hitung Barang Curah dan Laporan Berat Muatan;
   - BA Pemeriksaan Fisik sebelum Pengajuan PEB dalam Bentuk Curah (mengacu PER-11/BC/2023 Lampiran II huruf D);
   - BA Pengambilan Contoh Barang (mengacu PER-24/BC/2024 Lampiran angka 3.7).
 - **QR verifikasi** di dokumen: siapa pun bisa memindainya untuk mengecek keaslian, tanpa akun.
@@ -159,7 +159,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Tabel koreksi trim tersimpan per tangki kapal | rekaman kapal `trimTangki[nomor]` (ikut setelan); tabel.js `bacaTabelTrim`, `pilihTrim`, `kunciTangki`; tampilannya fitur-trim.js `htmlSimpanan`, `pasangSimpanan`. Di luar tabel tidak ditebak; angka ketikan tidak ditimpa (`simpanan.oto`) |
 | Tabel kalibrasi tangki: tempel dari Excel, berkas CSV, pilih kolom volume | tabel-ui.js `bukaTabelTangki`; pembacanya tabel.js `selTempel`, `bacaTempel`, `tebakSatuan`, `barisJanggal` |
 | Kapasitas, persen isi, letak lubang ukur, dan salin tangki | kolom `kapasitas`, `letakUkur` dan tombol `data-a="salin"` di fitur-master.js; tampil di app.js `updateCalc` (`persenIsi`) dan `htmlDataTangki`. Sengaja tidak masuk calc.js, `calcInput`, PDF, dan QR |
-| Draft survey (curah padat): kalkulator satu survei | rumus, pengaman isian (`periksaKondisi`, `patah`, `janggal`), isi kode cek: draft.js; kalkulator dan lembar simpan fitur-draft.js `renderDraft`, `bukaDiForm`, `surveiKedua`; gambar kapal, contoh tabel: ilustrasi-draft.js; letak angka draft (jarak ke FP/AP, arah plus/minus): `kolomJarak`, `gambarJarak` di fitur-draft.js dan `svgJarakSarat`, `htmlCariJarak` di ilustrasi-draft.js; simulasi air tenang/berombak di angka draft: simulasi-draft.js; Rincian Pembulatan pembulatan.js `htmlRincianDraft`; akun Umum tanpa Simpan |
+| Draft survey (curah padat): kalkulator satu survei | rumus, pengaman isian (`periksaKondisi`, `patah`, `janggal`), isi kode cek: draft.js; kalkulator dan lembar simpan fitur-draft.js `renderDraft`, `bukaDiForm`, `surveiKedua`; gambar kapal: ilustrasi-draft.js; bacaan draft `htmlBacaan`; letak angka draft (jarak ke FP/AP, arah plus/minus): `kolomJarak`, `gambarJarak` di fitur-draft.js dan `svgJarakSarat`, `htmlCariJarak` di ilustrasi-draft.js; simulasi air tenang/berombak di angka draft: simulasi-draft.js; Rincian Pembulatan pembulatan.js `htmlRincianDraft`; akun Umum tanpa Simpan |
 | Draft survey: bantuan mengisi (catat ombak, LCF dari AP, salin berat, sounding tangki kapal) | lembar `bukaOmbak`, `bukaTangki` di alat-draft.js; hitungan `rataOmbak`, `tangkiKapal`, `kolomTangki`, `jumlahTangki`, `balikLcf` di draft.js; sambungannya `isiLcf`, `catatOmbak`, `lepasSalin`, `tandai`, `surveiLalu` di fitur-draft.js; gambar LCF di tombolnya `svgLcf`, `aturLcf` di ilustrasi-draft.js, di lembar Istilah `GAMBAR` di istilah.js. `lcfAsal`, `lcfAp`, `ombak`, `salin` disimpan di luar `awal` dan `kapal`, jadi tidak ikut ke laporan dan QR |
 | Draft survey: rumus tiap angka hasil dan Dasar Perhitungan (ketuk baris Rincian Perhitungan) | lembar `bukaDasar` dan daftar `DASAR` di alat-draft.js; rumusnya `htmlRincianDraft` (parameter `hanya`) di pembulatan.js; baris tabel kapal `barisApit` di draft.js; sambungannya `pasang` dan `tulis` di fitur-draft.js |
 | Uji peka (bila bacaan meleset 1 mm, 1 °C, atau draft 1 cm) | calc.js `ujiPeka`, tampil di app.js `updateCalc` (`#peka`); draft.js `pekaDraft`, tampil di fitur-draft.js `tulis` (`#dsPeka`). Tidak disimpan dan tidak dicetak |
@@ -169,7 +169,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Data kapal dan tabel hidrostatiknya | Data Master `kapal` (tersimpan di setelan, sync.js `KUNCI_SETELAN_SINKRON`); fitur-master.js; draft.js `bacaTabelKapal`, `interpolasiTabel`, peringatan displacement tidak cocok dengan TPC `tidakCocokTpc` |
 | Bagian menu Laporan (Sounding, Draft Survey, Data Master) | app.js `BAGIAN`, `renderSubData`; dua baris: `#segData`, `#segSub` |
 | Gaya (CSS) | css/app.css dimuat di awal; css/data.css (lembar dan layar fitur-*.js), css/panduan.css, dan css/lihat.css (Cek Kode) dimuat saat dibutuhkan lewat app.js `gaya`, `GAYA`. Kelas yang juga dipakai layar awal taruh di app.css |
-| Contoh laporan (data fiktif, tidak disimpan) | fitur-contoh.js `dataContoh` (satu contoh untuk tiap jenis isian); tombolnya di daftar kosong: app.js `sisipContoh`; draft survey: contoh-draft.js `LAPORAN_CONTOH`, `SURVEI_CONTOH`, QR-nya `qrContoh` dan lihat.js `tampilkanContoh`; lembarnya `bukaContohLaporan` (Panduan, dan tombol di bawah hasil kedua kalkulator: app.js `htmlTombolContoh`); PDF bertanda lewat opsi `contoh` di reports.js |
+| Contoh laporan (data fiktif, tidak disimpan) | contoh-sounding.js `dataContoh` (satu contoh untuk tiap jenis isian); kode ceknya contoh-kode.js `KODE_CONTOH`; lembar dan kartunya fitur-contoh.js; tombolnya di daftar kosong: app.js `sisipContoh`; draft survey: contoh-draft.js `LAPORAN_CONTOH`, `SURVEI_CONTOH`, Cek Kode-nya lihat.js `tampilkanContoh`; lembarnya `bukaContohLaporan` (Panduan, dan tombol di bawah hasil kedua kalkulator: app.js `htmlTombolContoh`); PDF bertanda lewat opsi `contoh` di reports.js |
 | Menu bawah HP: ikon dan nama menu | index.html `#tabbar`; gaya `.tabbar` dan `.nav-teks` di css/app.css; huruf nama menu font/jakarta-600.woff2 (hanya huruf Latin, lisensi font/OFL.txt) |
 | Tombol tambah di Laporan dan Data Master (Sounding Baru, Buat Laporan BA, Tambah …) | app.js `pasangFab`; gaya `.fab` di css/app.css (HP: baris di atas menu bawah, hilang saat digulir ke bawah lewat kelas `turun`) dan css/laptop.css (kanan atas) |
 | Tampilan Kalkulator: lengkap, ringkas (bawaan pengguna baru, HP saja), polos (tanpa petunjuk dan gambar) | app.js `aturTampilan`, `kelasTampilan`; pilihannya di tombol Tampilan (fitur-periksa.js `bukaTampilan`, juga Lipat semua langkah) dan Setelan; `S.settings.kalkRingkas`, `kalkPolos` → kelas `main.ringkas`, `main.polos`; teks petunjuk baru di Kalkulator diberi kelas `petunjuk` (atau `hint`), gambar baru `k3`, agar ikut tersembunyi; tombol `.bantu` yang harus selalu tampil diberi kelas `tetap` |
@@ -284,8 +284,10 @@ js/gambar-masuk.js    pemandangan laut di halaman Masuk dan Daftar, dan gambar k
 js/kapal-muat.js      kapal yang bisa dimuati: makin berat, makin dalam (Panduan dan mode coba)
 js/alat-draft.js      lembar bantu Draft Survey: pencatat ombak, jumlah sounding tangki kapal, dan dasar perhitungan
 js/simulasi-draft.js  simulasi tinggi air di angka draft: digeser sendiri atau berombak
-js/contoh-draft.js    laporan draft survey contoh (fiktif) untuk berbagai keadaan di lapangan
-js/reports-draft.js   tata letak PDF Laporan Draft Survey dan Laporan Hasil Survei (satu survei)
+js/contoh-draft.js    laporan berat muatan contoh (fiktif) untuk berbagai keadaan di lapangan
+js/contoh-sounding.js sounding dan Laporan BA contoh (fiktif), satu untuk tiap jenis isian
+js/contoh-kode.js     kode cek 10 huruf dan angka untuk tiap laporan contoh
+js/reports-draft.js   tata letak PDF Laporan Berat Muatan dan Laporan Berat Kapal (satu survei)
 js/pdf.js             penulis PDF minimal (tanpa pustaka luar)
 js/qr.js              pembuat kode QR
 js/lebar.js           kelas lebar layar (tetap benar pada mode "Situs desktop")

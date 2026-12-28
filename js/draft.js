@@ -295,5 +295,5 @@ const terisi = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => Str
 const keterangan = (d) => ({ namaKapal: d.namaKapal || '', barang: d.barang || '', lokasi: d.lokasi || '', perusahaan: d.perusahaan || '', wakil: d.wakil || '', catatan: d.catatan || '' });
 const penyusun = (d) => ({ tz: d.tz || '', petugas: { nama: d.petugas?.nama || '', nip: d.petugas?.nip || '' }, kantor: d.kantor || '' });
 export const jsonDraft = (d) => JSON.stringify({ t: 'ds', v: 1, arah: d.arah, ...keterangan(d), kapal: terisi(d.kapal), awal: terisi(d.awal), akhir: terisi(d.akhir), ...penyusun(d), mt: hasil(d).muatan });
-/** Laporan Hasil Survei (satu survei). mt = displacement bersih, bukan berat muatan. */
+/** Laporan Berat Kapal (satu survei). mt = displacement bersih, bukan berat muatan. */
 export const jsonSurvei = (d) => JSON.stringify({ t: 'sv', v: 1, kondisi: d.kondisi === 'akhir' ? 'akhir' : 'awal', ...keterangan(d), kapal: terisi(d.kapal), awal: terisi(d.awal), akhir: {}, ...penyusun(d), mt: hasilSurvei(d).bersih });

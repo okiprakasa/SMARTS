@@ -256,8 +256,6 @@
 .ds-rinci .kuat td { font-weight: 700; }
 #dsPesan .alert { margin: 0 0 10px; }
 .ds-simpan { margin: 0 2px 10px; }
-:root.min-1024 .ds-baca { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; grid-auto-flow: column; }
-:root.min-1024 .ds-baca .input-unit .input { padding-right: 34px; }
 /* kolom dijajarkan hanya bila angkanya muat, mis. displacement 104850,5 */
 :root.min-1200 .ds-tabel { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 :root.min-1360 :is(.ds-tabel.dua, .ds-kurang) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -378,21 +376,11 @@
 .ds-pilih-kapal { display: flex; gap: 8px; }
 .ds-pilih-kapal select { flex: 1; min-width: 0; }
 .ds-pilih-kapal .btn { flex: none; }
-.ds-tiga { gap: 12px; }
 .ds-kondisi > .il { margin-bottom: 0; }
 main.ringkas #dsGambarJarak + figcaption { display: none; }
-.ds-jarak { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 130px); align-items: center; gap: 6px 8px; }
-.ds-jarak .ds-saat { grid-column: 1 / -1; }
-.ds-jarak .ds-saat label { display: grid; }
-.ds-jarak .ds-saat label > span { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; font-size: 14px; line-height: 1.25; text-align: center; }
-.ds-jarak .ds-saat i { font-style: normal; }
-@media (max-width: 379px) { .ds-jarak .ds-saat label > span { gap: 4px; padding: 8px 2px; font-size: 13px; } } /* tombol tetap satu baris di HP sempit */
-.ds-jarak .ds-saat input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
 .il-tabel td.arti { white-space: normal; }
 .il-tabel td.no-dulu { text-align: left; }
 .il-tabel td.no-dulu .il-no { margin: 0 5px 0 0; }
-.ds-kondisi .ds-ket-jarak { padding: 10px 12px; border-radius: 12px; background: var(--primary-soft); color: var(--text); }
-.ds-jarak > * { min-width: 0; }
 .ds-isi-tabel { display: flex; flex-wrap: wrap; gap: 8px; }
 .ds-mulai { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 0 2px 12px; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .ds-dua-baris h4 { margin: 14px 0 6px; font-size: 15px; }
@@ -421,10 +409,27 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .ds .ds-kondisi .ds-tanda { font-size: 13px; line-height: 1.35; color: var(--muted); }
 .ds-tanda b { color: var(--text); font-variant-numeric: tabular-nums; }
 .ds-tanda[data-tanda] { color: var(--warn); font-weight: 600; }
-/* tombol pencatat ombak di pojok kanan atas tiap kolom draft */
-.ada-ombak { position: relative; }
-.ada-ombak > label { min-height: 40px; padding-right: 42px; align-content: flex-start; }
-.ds-ombak { position: absolute; top: -2px; right: 0; width: 40px; height: 40px; color: var(--primary); }
+/* letak angka draft dan bacaan draft: tabel yang sama, satu baris per tempat */
+.ds-tab { display: grid; gap: 8px; max-width: 600px; } /* di laptop tidak melebar sampai kolomnya berjauhan */
+.ds-baris { display: grid; grid-template-columns: 62px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+.ds-jarak { grid-template-columns: 78px minmax(0, 1fr) minmax(0, 2.05fr); }
+.ds-kepala { margin-bottom: -4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ds .ds-kondisi .ds-nama { display: block; min-width: 0; font-size: 14.5px; line-height: 1.25; }
+.ds-nama b { display: flex; align-items: center; font-weight: 700; }
+.ds-nama small, .ds .ds-kondisi .ds-nama small { display: block; margin-top: 1px; font-size: 12.5px; font-weight: 400; line-height: 1.25; color: var(--muted); }
+.ds-tab .input-unit .input { padding-left: 10px; padding-right: 8px; }
+.ds-baca .input-unit .input { padding-right: 42px; }
+.ds-geser { display: grid; grid-template-columns: 1fr 1fr; min-height: 48px; padding: 3px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); }
+.ds .ds-kondisi .ds-geser label { position: relative; display: grid; min-width: 0; }
+.ds-geser input { position: absolute; opacity: 0; pointer-events: none; }
+.ds-geser span { display: grid; place-items: center; padding: 0 2px; border-radius: 9px; font-size: 13px; font-weight: 600; line-height: 1.2; text-align: center; color: var(--muted); cursor: pointer; }
+.ds-geser input:checked + span { background: var(--card); color: var(--primary); font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, .16); }
+:root[data-theme="dark"] .ds-geser input:checked + span { background: #22375a; }
+.ds-geser input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 1px; }
+:root.maks-350 .ds-jarak:not(.ds-kepala) .ds-geser { grid-column: 1 / -1; min-height: 44px; }
+:root.maks-350 .ds-jarak { grid-template-columns: 82px minmax(0, 1fr); }
+:root.maks-350 .ds-jarak.ds-kepala > :last-child { display: none; }
+.ds-ombak { position: absolute; top: 50%; right: 2px; width: 40px; height: 44px; margin-top: -22px; border-radius: 10px; background: none; color: var(--primary); }
 .ds-ombak.aktif { background: var(--primary); color: var(--card); }
 /* pencatat ombak: semua tinggi tetap, supaya angka tidak bergeser saat diketuk */
 .om-dua { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

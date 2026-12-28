@@ -163,7 +163,7 @@ async function eksporRekapDraft(bulan) {
 const JENIS = {
   laporan: { judul: 'Rekap Laporan BA', kosong: 'Belum ada laporan BA.', mode: MODE, bulan: () => bulanTersedia(S.laporan), html: htmlRekap, ekspor: eksporRekap },
   sounding: { judul: 'Rekap Sounding', kosong: 'Belum ada data sounding.', mode: { tangki: 'Per Tangki', perusahaan: 'Per Perusahaan/Kapal' }, bulan: () => urutBulan(S.sounding.map(bulanS)), html: htmlRekapSounding, ekspor: eksporRekapSounding },
-  draft: { judul: 'Rekap Draft Survey', kosong: 'Belum ada laporan draft survey.', mode: { kapal: 'Per Kapal', barang: 'Per Barang' }, bulan: () => urutBulan(S.draft.map(bulanD)), html: htmlRekapDraft, ekspor: eksporRekapDraft },
+  draft: { judul: 'Rekap Draft Survey', kosong: 'Belum ada laporan berat muatan.', mode: { kapal: 'Per Kapal', barang: 'Per Barang' }, bulan: () => urutBulan(S.draft.map(bulanD)), html: htmlRekapDraft, ekspor: eksporRekapDraft },
 };
 
 /** jenis = 'laporan', 'sounding', atau 'draft'. */

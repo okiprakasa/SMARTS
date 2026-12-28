@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.20.0', tgl: '2026-12-28', poin: [
+    "Kalkulator Draft Survey: letak angka draft dan bacaan draft kini berupa tabel, satu baris untuk haluan, tengah, dan buritan. Tombol catat ombak pindah ke dalam kotak bacaannya.",
+    "Kalkulator Sounding: kotak rata-rata menunjukkan berapa bacaan yang sudah terisi. Minimal satu, dan sebaiknya ketiganya.",
+    "Nama laporan draft survey diperjelas. Laporan dari satu survei bernama Laporan Berat Kapal, dan laporan dari dua survei (dulu Laporan Draft Survey) bernama Laporan Berat Muatan. Isinya sama, dan laporan lama tetap bisa dicek.",
+    "Contoh Laporan Jadi: setiap contoh punya kode 10 huruf dan angka yang bisa dicoba di Cek Kode Dokumen, dan Laporan Berat Kapal tampil sebelum Laporan Berat Muatan.",
+  ] },
   { v: '5.19.3', tgl: '2026-12-28', poin: [
     "Contoh Laporan Jadi bertambah: Laporan Hitung dan Laporan BA untuk tangki yang tabelnya mulai dari meja ukur, dengan tinggi meja diisi 0.",
   ] },

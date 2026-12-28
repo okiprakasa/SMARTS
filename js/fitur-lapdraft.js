@@ -25,18 +25,18 @@ export function kartuSurvei(d) {
   const r = hasilSurvei(d); const ok = sahSurvei(d, r); const id = esc(d.id);
   return `<div class="item ds-item" data-id="${id}">${kepala(d, ok ? `<span data-tetap>${mt(r.bersih)}</span><small>Displacement bersih</small>${htmlKode(d.verifikasi)}` : lencana(r.tolak.length))}
     <div class="it-ukur"><span class="ds-kond ${esc(d.kondisi)}">${KONDISI[d.kondisi] || 'Awal'}</span>${r.sarat ? `<span>${I.tinggi}<span>Quarter mean</span> <b data-tetap>${fmt(r.sarat.qm, 2)} m</b></span>` : ''}${d.lokasi ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>` : ''}</div>${barisCocok([['Petugas', d.petugas?.nama]])}
-    <div class="item-actions">${ok ? `<button class="btn sm secondary" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button>${ikonKecil('pdfV', id, 'Cetak Hasil Survei', I.pdf)}${ikonKecil('editV', id, 'Edit', I.edit)}` : `<button class="btn sm secondary" data-a="editV" data-id="${id}">${I.edit} Lanjutkan Mengisi</button>`}
+    <div class="item-actions">${ok ? `<button class="btn sm secondary" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button>${ikonKecil('pdfV', id, 'Cetak Laporan Berat Kapal', I.pdf)}${ikonKecil('editV', id, 'Edit', I.edit)}` : `<button class="btn sm secondary" data-a="editV" data-id="${id}">${I.edit} Lanjutkan Mengisi</button>`}
       ${ikonKecil('delV', id, 'Hapus', I.trash, 'danger')}</div></div>`;
 }
 function kartuLaporan(d) {
   const r = hasil(d); const ok = sah(d, r); const id = esc(d.id);
   return `<div class="item ds-item" data-id="${id}">${kepala(d, ok ? `<span data-tetap>${kgm(r.muatan)} KGM</span>${htmlKode(d.verifikasi)}` : lencana(janggal(r).length || r.err.length))}
     <div class="it-ukur"><span>${I.kapal}<span>${ARAH[d.arah] || 'Muat'}</span></span>${d.lokasi ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>` : ''}</div>${barisCocok([['Petugas', d.petugas?.nama]])}
-    <div class="item-actions">${ok ? `<button class="btn sm secondary" data-a="pdfD" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Draft Survey'}</button>${umum() ? '' : ikonKecil('editD', id, 'Edit', I.edit)}`
+    <div class="item-actions">${ok ? `<button class="btn sm secondary" data-a="pdfD" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Berat Muatan'}</button>${umum() ? '' : ikonKecil('editD', id, 'Edit', I.edit)}`
     : umum() ? '' : `<button class="btn sm secondary" data-a="editD" data-id="${id}">${I.edit} Periksa Laporan</button>`}
       ${ikonKecil('delD', id, 'Hapus', I.trash, 'danger')}</div></div>`;
 }
-const kosong = (jenis) => `<div class="empty">${I.kapal}<p${jenis === 'survei' ? ke('Kalkulator Draft Survey') : ''}>${jenis === 'survei' ? 'Belum ada hasil survei.<br>Hitung dan simpan dari menu <b>Draft Survey</b>.' : 'Belum ada laporan draft survey.<br>Laporan dibuat dari dua survei kapal yang sama: awal dan akhir.'}</p><button type="button" class="btn sm secondary" data-a="${jenis === 'survei' ? 'contohV' : 'contohD'}">${I.pdf} Lihat Contoh Laporan Jadi</button></div>`;
+const kosong = (jenis) => `<div class="empty">${I.kapal}<p${jenis === 'survei' ? ke('Kalkulator Draft Survey') : ''}>${jenis === 'survei' ? 'Belum ada hasil survei.<br>Hitung dan simpan dari menu <b>Draft Survey</b>.' : 'Belum ada laporan berat muatan.<br>Laporan dibuat dari dua survei kapal yang sama: awal dan akhir.'}</p><button type="button" class="btn sm secondary" data-a="${jenis === 'survei' ? 'contohV' : 'contohD'}">${I.pdf} Lihat Contoh Laporan Jadi</button></div>`;
 
 /** Isi #list di menu Laporan. jenis: 'survei' atau 'draft' (laporannya). */
 export function daftar(el, jenis, batas, tersaring) {
@@ -75,7 +75,7 @@ async function aksi(e, segarkan = () => go('data')) {
       const survei = b.dataset.a === 'delV';
       const dipakai = survei && S.draft.some((x) => [x.awalId, x.akhirId].includes(d.id));
       const akibat = [d.verifikasi?.kode && ['bahaya', 'QR pada laporan yang sudah dicetak menjadi <b>DIBATALKAN</b>'], dipakai && ['aman', 'Laporan yang memakai survei ini tidak berubah karena menyimpan salinannya']].filter(Boolean);
-      if (!(await confirmBox(survei ? 'Hapus survei ini? Tidak bisa dikembalikan.' : 'Hapus laporan draft survey ini? Tidak bisa dikembalikan.', { ok: 'Hapus', danger: true, title: survei ? 'Hapus Survei' : 'Hapus Laporan', ikon: I.trash, akibat, objek: [d.namaKapal || '-', waktuPendek(waktuDraft(d))] }))) return;
+      if (!(await confirmBox(survei ? 'Hapus survei ini? Tidak bisa dikembalikan.' : 'Hapus laporan berat muatan ini? Tidak bisa dikembalikan.', { ok: 'Hapus', danger: true, title: survei ? 'Hapus Survei' : 'Hapus Laporan', ikon: I.trash, akibat, objek: [d.namaKapal || '-', waktuPendek(waktuDraft(d))] }))) return;
       batalkanDokumen(d, 'Data draft survey dihapus oleh petugas');
       await db.del('draft', d.id);
       await muatDraft();
@@ -149,7 +149,7 @@ function bukaForm({ laporan = null, survei = null }) {
   const teks = (k, label, ph, maks = 80) => `<div class="field"><label for="ld-${k}">${label} ${kecil}</label><input class="input" id="ld-${k}" name="${k}" autocomplete="off" maxlength="${maks}" value="${esc(laporan?.[k] || '')}" placeholder="${ph}"></div>`;
   const pilihan = (d) => { const v = hasilSurvei(d).bersih; return `${waktuPendek(d.awal.waktu, d.tz)} · ${KONDISI[d.kondisi] || 'Awal'} · ${isNum(v) ? `${fmt(v, 0)} MT` : '–'}`; };
   sheet({
-    title: laporan ? 'Ubah Laporan Draft Survey' : 'Buat Laporan Draft Survey',
+    title: laporan ? 'Ubah Laporan Berat Muatan' : 'Buat Laporan Berat Muatan',
     body: `<form id="fLapDraft" class="grid" autocomplete="off">
       <div class="field"><label for="ld-kapal">Kapal</label><select class="input" id="ld-kapal" name="kapal">${kapal.map(([k, n]) => opt(k, n, kunciKapal(kini?.namaKapal) || kapal[0][0])).join('')}</select></div>
       <div class="field"><label for="ld-awal">Survei Awal</label><select class="input" id="ld-awal" name="awal"></select></div>
@@ -205,7 +205,7 @@ function bukaForm({ laporan = null, survei = null }) {
         close();
         Object.assign(S, { dataTab: 'draft', q: '' }); S.saring.mode = 'semua';
         go('data');
-        toast('Laporan draft survey tersimpan', 'ok', { label: 'PDF', fn: () => cetakDraft(byId(S.draft, rec.id)) });
+        toast('Laporan berat muatan tersimpan', 'ok', { label: 'PDF', fn: () => cetakDraft(byId(S.draft, rec.id)) });
       });
     },
   });
@@ -228,15 +228,15 @@ export const cetakDraft = (d) => cetakSekali(d.id, async () => {
   if (!sah(d)) { toast('Laporan ini perlu diperiksa dulu sebelum dicetak', 'err'); return; }
   const { namaFile } = await import('./reports.js');
   const { pdfDraft } = await import('./reports-draft.js');
-  const verifikasi = d.contoh ? (await import('./contoh-draft.js')).qrContoh(d.id) : await siapkanVerifikasi(d, 'draft', jsonDraft(d), jsonDraft(d));
-  tampilkanPdf((await pdfDraft(d, { verifikasi, contoh: !!d.contoh })).output(), namaFile(d.contoh ? 'Contoh Draft Survey' : 'Draft Survey', d.namaKapal, d.contoh ? '' : verifikasi?.kodeTampil), `Laporan Draft Survey ${d.namaKapal}`);
+  const verifikasi = d.contoh ? (await import('./contoh-kode.js')).qrContoh(d.id) : await siapkanVerifikasi(d, 'draft', jsonDraft(d), jsonDraft(d));
+  tampilkanPdf((await pdfDraft(d, { verifikasi, contoh: !!d.contoh })).output(), namaFile(d.contoh ? 'Contoh Laporan Berat Muatan' : 'Laporan Berat Muatan', d.namaKapal, d.contoh ? '' : verifikasi?.kodeTampil), `Laporan Berat Muatan ${d.namaKapal}`);
 });
-/** Laporan Hasil Survei dari satu survei. */
+/** Laporan Berat Kapal dari satu survei. */
 export const cetakSurvei = (d) => cetakSekali(d.id, async () => {
   if (!sahSurvei(d)) { toast('Survei ini perlu diperiksa dulu sebelum dicetak', 'err'); return; }
   const { namaFile } = await import('./reports.js');
   const { pdfSurvei } = await import('./reports-draft.js');
-  const jenis = `Hasil Survei ${KONDISI[d.kondisi] || 'Awal'}`;
-  const verifikasi = d.contoh ? (await import('./contoh-draft.js')).qrContoh(d.id) : await siapkanVerifikasi(d, 'survei', jsonSurvei(d), jsonSurvei(d));
+  const jenis = `Laporan Berat Kapal ${KONDISI[d.kondisi] || 'Awal'}`;
+  const verifikasi = d.contoh ? (await import('./contoh-kode.js')).qrContoh(d.id) : await siapkanVerifikasi(d, 'survei', jsonSurvei(d), jsonSurvei(d));
   tampilkanPdf((await pdfSurvei(d, { verifikasi, contoh: !!d.contoh })).output(), namaFile(d.contoh ? `Contoh ${jenis}` : jenis, d.namaKapal, d.contoh ? '' : verifikasi?.kodeTampil), `${jenis} ${d.namaKapal}`);
 });

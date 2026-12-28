@@ -189,6 +189,16 @@ input[type="datetime-local"].input, input[type="date"].input { min-height: 50px;
 .avg-chip.v { flex-direction: column; align-items: flex-start; gap: 1px; margin-top: 2px; }
 .avg-chip.v span { font-size: 13px; }
 .avg-chip.v b { font-size: 18px; white-space: nowrap; }
+/* tanda isian di kotak rata-rata: lingkaran putus-putus menjadi centang begitu ada bacaan */
+.avg-chip .terisi { display: flex; align-items: center; gap: 6px; margin-top: 3px; font-size: 13px; font-style: normal; color: var(--muted); }
+.terisi svg { flex: none; width: 18px; height: 18px; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.terisi circle { stroke: var(--muted); stroke-dasharray: 3 3.28; }
+.terisi path { stroke: var(--card); stroke-width: 2.4; stroke-dasharray: 14; stroke-dashoffset: 14; }
+.lap .avg-chip .terisi.ok, .lap .avg-chip .terisi.ok span { color: var(--ok); }
+.terisi.ok circle { fill: var(--ok); stroke: var(--ok); stroke-dasharray: none; transition: fill .25s; }
+.terisi.ok path { stroke-dashoffset: 0; transition: stroke-dashoffset .35s .12s; }
+.terisi.ok svg { animation: terisi .4s; }
+@keyframes terisi { 50% { transform: scale(1.25); } }
 
 .seg {
   display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px;

@@ -28,10 +28,12 @@ const m = (v) => (isNum(v) ? `${fmt(v, 4)} m` : '–');
 const isian = (v, d = 3) => String(round(v, d)).replace('.', ',');
 const TABEL = [['disp', 'Displacement', 'MT', '18540'], ['tpc', 'TPC', 't/cm', '48,3'], ['lcf', 'LCF', 'm', '-4,0'], ['dmtc', 'Selisih MTC', 't·m/cm', '9,5']];
 /** Arti singkat tiap kolom, ditulis di bawah labelnya. */
-const ARTI = { lbp: 'panjang dari FP ke AP', lightship: 'berat kapal kosong', rhoTabel: 'umumnya 1,025', haluanKi: 'depan', haluanKa: 'depan', buritanKi: 'belakang', buritanKa: 'belakang',
+const ARTI = { lbp: 'panjang dari FP ke AP', lightship: 'berat kapal kosong', rhoTabel: 'umumnya 1,025',
   disp: 'berat kapal dan isinya', tpc: 'berat per 1 cm draft', lcf: 'titik tumpu kapal', dmtc: 'MTC di atas − di bawah', rho: 'air di samping kapal' };
-/** Letak angka draft: [kunci, label, pilihan kiri, pilihan kanan], urut seperti di gambar (kiri = ke buritan). Tiap pilihan: [tanda di rumus, teks]. */
-const JARAK = [['jarakH', 'Haluan (depan)', ['', 'Di belakang FP'], ['-', 'Di depan FP']], ['jarakT', 'Tengah', ['', 'Di belakang tengah'], ['-', 'Di depan tengah']], ['jarakB', 'Buritan (belakang)', ['-', 'Di belakang AP'], ['', 'Di depan AP']]];
+/** Letak angka draft: [kunci, label, nama, titik ukur, pilihan kiri, pilihan kanan], urut seperti di gambar (kiri = ke buritan). Tiap pilihan: [tanda di rumus, teks lengkap, teks di layar]. */
+const JARAK = [['jarakH', 'Haluan (depan)', 'Haluan', 'dari FP', ['', 'Di belakang FP', 'Belakang'], ['-', 'Di depan FP', 'Depan']],
+  ['jarakT', 'Tengah', 'Tengah', 'dari tengah', ['', 'Di belakang tengah', 'Belakang'], ['-', 'Di depan tengah', 'Depan']],
+  ['jarakB', 'Buritan (belakang)', 'Buritan', 'dari AP', ['-', 'Di belakang AP', 'Belakang'], ['', 'Di depan AP', 'Depan']]];
 const TANPA_JARAK = 'Jarak haluan atau buritan belum diisi, jadi angka draftnya dianggap tepat di FP atau AP. Cari di buku stabilitas, atau isi 0 bila memang tepat.';
 /** Saat petunjuk disembunyikan cukup satu baris; tidak dihilangkan karena jarak yang terlewat mengubah hasil. */
 const JARAK_KOSONG = 'Jarak yang kosong dihitung 0 m.';
@@ -51,21 +53,27 @@ const titip = () => { if (!D.contoh) try { localStorage.setItem(KUNCI_DRAF_SURVE
 const buangSisa = () => localStorage.removeItem(KUNCI_DRAF_SURVEI);
 const isiDari = (x) => JSON.stringify([x.kapal, x.awal, x.ombak || {}, x.lcfAsal || '']);
 
-/** Catatan di bawah kolom, dan tombol pencatat ombak di kolom draft. */
-const tambahan = (k, label) => (SARAT.includes(k) ? `<button type="button" class="icon-btn ds-ombak" data-ombak="${k}" aria-label="Catat ombak: ${label}" title="Catat ombak">${OMBAK}</button>`
-  : PENGURANG.some(([x]) => x === k) ? `<p class="ds-tanda" data-tanda="${k}" hidden></p>` : '');
+/** Catatan di bawah kolom. */
+const tambahan = (k) => (PENGURANG.some(([x]) => x === k) ? `<p class="ds-tanda" data-tanda="${k}" hidden></p>` : '');
 /** Tombol "?" di kolom tabel hidrostatik, membuka istilahnya. LCF sudah punya di pertanyaan asal ukurannya. */
 const BANTU = { disp: 'displacement', tpc: 'tpc', dmtc: 'mtc' };
-const kolom = (grup, k, label, unit, ph = '', nomor = 0) => `<div class="field${SARAT.includes(k) ? ' ada-ombak' : ''}${BANTU[k] ? ' ada-bantu' : ''}"><label for="ds-${grup}-${k}"><span>${nomor ? nomorIsian(nomor) : ''}${label}</span>${ARTI[k] ? `<small>${ARTI[k]}</small>` : ''}</label><div class="input-unit">
-  <input class="input num" id="ds-${grup}-${k}" data-g="${grup}" data-k="${k}" inputmode="${k === 'lcf' ? 'text' : 'decimal'}" autocomplete="off" enterkeyhint="next"${k === 'lcf' ? ' aria-describedby="dsLcfKet"' : ''} value="${esc((k === 'lcf' ? teksLcf() : D[grup][k]) || '')}" placeholder="${ph}"><span class="unit">${unit}</span></div>${tambahan(k, label)}${BANTU[k] ? `<button type="button" class="bantu" data-ist="${BANTU[k]}" aria-label="Penjelasan ${label}">?</button>` : ''}</div>`;
+const kolom = (grup, k, label, unit, ph = '', nomor = 0) => `<div class="field${BANTU[k] ? ' ada-bantu' : ''}"><label for="ds-${grup}-${k}"><span>${nomor ? nomorIsian(nomor) : ''}${label}</span>${ARTI[k] ? `<small>${ARTI[k]}</small>` : ''}</label><div class="input-unit">
+  <input class="input num" id="ds-${grup}-${k}" data-g="${grup}" data-k="${k}" inputmode="${k === 'lcf' ? 'text' : 'decimal'}" autocomplete="off" enterkeyhint="next"${k === 'lcf' ? ' aria-describedby="dsLcfKet"' : ''} value="${esc((k === 'lcf' ? teksLcf() : D[grup][k]) || '')}" placeholder="${ph}"><span class="unit">${unit}</span></div>${tambahan(k)}${BANTU[k] ? `<button type="button" class="bantu" data-ist="${BANTU[k]}" aria-label="Penjelasan ${label}">?</button>` : ''}</div>`;
 const langkah = (n, ikon, warna, judul, isi) => `<div class="card ${warna} langkah${tutup.has(n) ? ' tutup' : ''}" data-l="${n}">
   <div class="card-title lk-kepala"><h2><i class="ik">${ikon}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="${!tutup.has(n)}"><small>Langkah ${n} dari 4</small><span>${judul}</span><em class="lk-ringkas" data-ringkas="${n}" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div><div class="ds-kondisi">${isi}<div class="ds-catat" data-catat="${n}" aria-live="polite"></div></div></div>`;
-/** Jarak angka draft: angkanya diketik tanpa tanda, arahnya dipilih. Tersimpan sebagai angka bertanda seperti di rumus. */
-const kolomJarak = ([k, label, ...sisi], n) => {
+/** Jarak angka draft, satu baris per tempat: angkanya diketik tanpa tanda, arahnya dipilih. Tersimpan sebagai angka bertanda seperti di rumus. */
+const kolomJarak = ([k, label, nama, dari, ...sisi], n) => {
   const v = String(D.kapal[k] || ''); const neg = v.startsWith('-');
-  return `<div class="field ds-jarak"><label for="ds-j-${k}"><span>${nomorIsian(n + 1)}${label}</span></label><div class="input-unit"><input class="input num" id="ds-j-${k}" data-j="${k}" inputmode="decimal" autocomplete="off" value="${esc(v.replace(/^-/, ''))}" placeholder="0"><span class="unit">m</span></div>
-    <div class="ds-saat" role="radiogroup" aria-label="${label}">${sisi.map(([t, l], i) => `<label><input type="radio" name="ds-a-${k}" data-arah="${k}" value="${t}" ${neg === (t === '-') ? 'checked' : ''}><span>${i ? '' : '<i aria-hidden="true" data-tetap>←</i>'}<b>${l}</b>${i ? '<i aria-hidden="true" data-tetap>→</i>' : ''}</span></label>`).join('')}</div></div>`;
+  return `<div class="ds-baris ds-jarak"><label class="ds-nama" for="ds-j-${k}"><b>${nomorIsian(n + 1)}<span>${nama}</span></b><small>${dari}</small></label><div class="input-unit"><input class="input num" id="ds-j-${k}" data-j="${k}" data-unit="m" inputmode="decimal" autocomplete="off" value="${esc(v.replace(/^-/, ''))}" placeholder="0"></div>
+    <div class="ds-geser" role="radiogroup" aria-label="${label}">${sisi.map(([t, l, pendek]) => `<label><input type="radio" name="ds-a-${k}" data-arah="${k}" value="${t}" aria-label="${l}" ${neg === (t === '-') ? 'checked' : ''}><span>${pendek}</span></label>`).join('')}</div></div>`;
 };
+/** Bacaan draft: satu baris per tempat, kolom kiri dan kanan kapal. */
+const TEMPAT = [['haluan', 'Haluan', 'depan'], ['tengah', 'Tengah', ''], ['buritan', 'Buritan', 'belakang']];
+const kolomBaca = (k) => {
+  const label = BACAAN.find(([x]) => x === k)[1];
+  return `<div class="input-unit"><input class="input num" id="ds-awal-${k}" data-g="awal" data-k="${k}" data-unit="m" aria-label="${label}" inputmode="decimal" autocomplete="off" enterkeyhint="next" value="${esc(D.awal[k] || '')}"><button type="button" class="icon-btn ds-ombak" data-ombak="${k}" aria-label="Catat ombak: ${label}" title="Catat ombak">${OMBAK}</button></div>`;
+};
+const htmlBacaan = () => `<div class="ds-tab ds-baca"><div class="ds-baris ds-kepala" aria-hidden="true"><span></span><span>Kiri (m)</span><span>Kanan (m)</span></div>${TEMPAT.map(([k, nama, arti]) => `<div class="ds-baris"><div class="ds-nama"><b>${nama}</b>${arti ? `<small>${arti}</small>` : ''}</div>${kolomBaca(`${k}Ki`)}${kolomBaca(`${k}Ka`)}</div>`).join('')}</div>`;
 /** Gambar letak angka draft mengikuti LBP, jarak, dan arah yang sedang diisi. */
 function gambarJarak() {
   $('#dsGambarJarak').innerHTML = svgJarakSarat({ lbp: parseNum(D.kapal.lbp), ...Object.fromEntries(JARAK.map(([k]) => [k, { n: parseNum($(`[data-j=${k}]`).value), minus: $(`[data-arah=${k}]:checked`).value === '-' }])) });
@@ -144,13 +152,13 @@ export function renderDraft() {
     ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
       <h3>Letak angka draft</h3><p class="small muted petunjuk">Angka draft di haluan dan buritan hampir selalu dicat bergeser dari titik ukurnya (FP dan AP). Isi jaraknya, lalu pilih letaknya. Tanda plus atau minus dibuat otomatis.</p>
       <figure class="il"><div id="dsGambarJarak"></div>${KET_JARAK}</figure>
-      <div class="grid ds-tiga">${JARAK.map(kolomJarak).join('')}</div><p class="small ds-ket-jarak" id="dsKetJarak"><span class="petunjuk">${TANPA_JARAK}</span><span class="saat-ringkas">${JARAK_KOSONG}</span></p>
+      <div class="ds-tab"><div class="ds-baris ds-jarak ds-kepala" aria-hidden="true"><span></span><span>Jarak (m)</span><span>Letak angkanya</span></div>${JARAK.map(kolomJarak).join('')}</div><p class="small ds-ket-jarak" id="dsKetJarak"><span class="petunjuk">${TANPA_JARAK}</span><span class="saat-ringkas">${JARAK_KOSONG}</span></p>
       <details class="help" id="dsJarak" data-bantu ${bukaBantu('dsJarak') ? 'open' : ''}><summary>Di mana FP, AP, dan jaraknya dicari?</summary>${htmlCariJarak()}</details>
       <details class="help petunjuk"><summary>Arti istilahnya</summary><ul class="small ds-arti"><li><b>Haluan</b>: bagian depan kapal. <b>Buritan</b>: bagian belakang kapal.</li><li><b>Draft</b>: dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air.</li><li><b>Quarter mean</b>: draft rata-rata kapal. Draft tengah dihitung enam kali karena badan kapal bisa sedikit melengkung.</li><li><b>Trim</b>: selisih draft buritan dan haluan.</li><li><b>Displacement</b>: berat kapal beserta seluruh isinya.</li><li><b>LBP</b> (Length Between Perpendiculars): panjang kapal antara titik ukur depan (FP) dan belakang (AP).</li><li><b>TPC</b> (Tonnes Per Centimetre): berat muatan yang membuat kapal turun 1 cm.</li><li><b>LCF</b> (Longitudinal Centre of Flotation): titik tumpu kapal saat haluan atau buritannya naik turun, diukur dari tengah kapal.</li><li><b>MTC</b> (Moment to Change Trim 1 cm): gaya putar yang mengubah trim 1 cm.</li><li><b>Lightship</b>: berat kapal kosong. <b>Konstanta</b>: berat lain yang tidak tercatat, seperti perlengkapan dan endapan.</li></ul></details>`)}
     ${langkah(2, I.tinggi, 'k-sounding', 'Bacaan Draft', `<p class="ds-arti-sarat petunjuk"><b>Draft</b> adalah dalamnya badan kapal yang terbenam. Baca angka di lambung tepat di permukaan air, di enam tempat: depan, tengah, dan belakang, masing-masing sisi kiri dan kanan.</p>
       <details class="help" id="dsSarat" data-bantu ${bukaBantu('dsSarat') ? 'open' : ''}><summary>Cara membaca angka draft</summary>${htmlBacaSarat()}<p class="small muted">Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p></details>
       <div class="k3"><div id="dsKapal3d"></div><p class="k3-ket" id="dsKet"></p></div>
-      <div class="grid g2 ds-baca">${BACAAN.map(([k, l]) => kolom('awal', k, l, 'm')).join('')}</div>
+      ${htmlBacaan()}
       <div class="ds-dua"><div class="avg-chip v"><span>Quarter mean<small>draft rata-rata</small></span><b id="dsQm" data-tetap>–</b></div><div class="avg-chip v"><span>Trim<small>belakang − depan</small></span><b id="dsTrim" data-tetap>–</b></div></div>`)}
     ${langkah(3, I.table, 'k-barang', 'Tabel Hidrostatik', `<details class="help" id="dsTabel" data-bantu ${bukaBantu('dsTabel') ? 'open' : ''}><summary>Bagian mana yang dibaca di tabel?</summary><div id="dsContohTabel"></div></details>
       <div class="ds-isi-tabel"><button type="button" class="btn sm secondary hidden" id="dsDariTabel">${I.table} <span>Isi dari tabel kapal</span></button><button type="button" class="btn sm ghost" id="dsDuaBaris">${I.otomatis} <span>Draft ada di antara dua baris?</span></button></div>
@@ -163,7 +171,7 @@ export function renderDraft() {
     ${umum() && S.draft.length ? `<button type="button" class="btn sm ghost" id="dsLama">${I.doc} Survei lama di perangkat ini</button>` : ''}
     </div><div class="kalk-hasil">
     <div class="batas-otomatis"><i aria-hidden="true">${I.otomatis}</i><div><b>Dihitung otomatis</b><span>Hasil dari Langkah 1–4. Bagian ini tidak perlu diisi.</span></div></div>
-    ${S.coba ? `<div class="card ajak-pegawai"><p><b>Ingin menyimpan survei?</b> Dengan akun Pegawai, survei tersimpan dan Laporan Draft Survey bisa dibuat.</p><button type="button" class="btn sm" data-coba="daftar">Daftar</button></div>` : ''}
+    ${S.coba ? `<div class="card ajak-pegawai"><p><b>Ingin menyimpan survei?</b> Dengan akun Pegawai, survei tersimpan dan Laporan Berat Muatan bisa dibuat.</p><button type="button" class="btn sm" data-coba="daftar">Daftar</button></div>` : ''}
     <div class="card k-mutu"><div class="card-title"><h2><i class="ik">${I.doc}</i><span>Rincian Perhitungan</span></h2></div>
       <div id="dsPesan"></div><table class="detail ds-rinci" id="dsRinci"></table><table class="detail ds-rinci peka" id="dsPeka"></table>
       <button type="button" class="btn sm ghost hidden" id="dsDasar">${I.table} <span>Dasar perhitungan</span></button></div>

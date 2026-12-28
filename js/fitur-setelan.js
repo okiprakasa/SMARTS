@@ -119,7 +119,7 @@ const TUJUAN = [
   ['Kalkulator Sounding', 'Sounding', 'hitung kalkulator volume massa', () => go('hitung')],
   ['Kalkulator Draft Survey', 'Draft Survey', 'curah padat batu bara pupuk kapal sarat displacement', () => go('draft')],
   ['Daftar Sounding', 'Laporan', 'riwayat data laporan hitung pdf', () => bukaData('sounding'), true],
-  ['Laporan Draft Survey', 'Laporan', 'riwayat laporan curah padat kapal sarat pdf', () => bukaData('draft'), true],
+  ['Laporan Berat Muatan', 'Laporan', 'riwayat laporan draft survey curah padat kapal sarat pdf', () => bukaData('draft'), true],
   ['Data Kapal', 'Laporan › Data Master', 'lbp lightship tabel hidrostatik draft survey master', () => bukaData('master', 'kapal'), true],
   ['Laporan BA', 'Laporan', 'berita acara pemeriksaan fisik contoh barang nomor pdf', () => bukaData('laporan'), true],
   ['Data Tangki', 'Laporan › Data Master', 'tabel kalibrasi master meja ukur muai', () => bukaData('master', 'tangki'), true],
@@ -336,7 +336,7 @@ export function renderSetelan() {
       <p class="tentang-sub">Sounding, Measurement And Reporting for Tanks &amp; Ships</p>
       <div class="tentang-baris"><span class="tentang-versi">Versi ${APP_VERSION}</span><button type="button" id="btnCekUpdate">${I.reset} <span>Periksa Pembaruan</span></button></div>
       <p class="tiny muted" id="updStatus" role="status"></p>
-      <p class="tentang-ket">Alat bantu hitung sounding dan draft survey barang curah, serta penyusun Laporan Hitung, Laporan Draft Survey, BA Pemeriksaan Fisik, dan BA Pengambilan Contoh.</p>
+      <p class="tentang-ket">Alat bantu hitung sounding dan draft survey barang curah, serta penyusun Laporan Hitung, Laporan Berat Muatan, BA Pemeriksaan Fisik, dan BA Pengambilan Contoh.</p>
       <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>Oki Matra Prakasa</b><b data-tetap>Felicitas Lady Faustina Dewi</b><small data-tetap>© ${tahunHakCipta()}</small></div>
     </div>
 

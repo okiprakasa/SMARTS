@@ -1,6 +1,7 @@
 // Halaman laporan web yang dibuka dari QR Code Laporan Hitung (lihat.html#kode).
-import { bacaKode, dariJsonLaporan, dariJsonBa, samarkan, tautanVerifikasi, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
+import { bacaKode, jsonLaporan, jsonBa, dariJsonLaporan, dariJsonBa, samarkan, tautanVerifikasi, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
 import { dasarTautan } from './alamat.js';
+import { KODE_CONTOH, idContoh, qrContoh } from './contoh-kode.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 import { kepalaMandiri, htmlRecaptcha } from './appcheck.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile, namaBa } from './reports.js';
@@ -238,10 +239,10 @@ const kartuSurveiUmum = (d) => kartu('Data Survei', petak([['Nama Kapal', d.nama
 const kartuPenyusun = (d) => kartu(d.petugas.nip ? 'Pemeriksa Bea dan Cukai' : 'Petugas', petak([['Nama', d.petugas.nama], ['NIP', d.petugas.nip ? nipSpasi(d.petugas.nip) : '']]), 'lencana', 'k-mutu')
   + (d.wakil ? kartu('Nakhoda/Wakil Kapal', petak([['Nama', d.wakil]]), 'orang', 'k-dokumen') : '');
 
-/** Laporan Hasil Survei: satu survei saja (jsonSurvei di draft.js). */
+/** Laporan Berat Kapal: satu survei saja (jsonSurvei di draft.js). */
 function tampilkanSurvei(d, M, status = '') {
   const r = M.hasilSurvei(d); const kp = M.angka(d.kapal);
-  document.title = `Hasil Survei ${d.namaKapal} — SMARTS`;
+  document.title = `Laporan Berat Kapal ${d.namaKapal} — SMARTS`;
   isi.innerHTML = `${status}
     <section class="lihat-hero">
       <div class="lihat-label">Displacement bersih</div>
@@ -255,12 +256,12 @@ function tampilkanSurvei(d, M, status = '') {
     ${kartuKondisi(M, d, 'awal', r, 'Bacaan dan Perhitungan', 'k-barang')}
     ${kartuPenyusun(d)}`;
 }
-/** Laporan Draft Survey dari data verifikasi (jsonDraft di draft.js). M = modul draft.js. */
+/** Laporan Berat Muatan dari data verifikasi (jsonDraft di draft.js). M = modul draft.js. */
 function tampilkanDraft(d, M, status = '') {
   const r = M.hasil(d);
   const mt = (v) => (isNum(v) ? `${fmt(v, 3)} MT` : '');
   const kp = M.angka(d.kapal);
-  document.title = `Draft Survey ${d.namaKapal} — SMARTS`;
+  document.title = `Laporan Berat Muatan ${d.namaKapal} — SMARTS`;
   const kondisi = (g, judul, warna) => kartuKondisi(M, d, g, r[g], judul, warna);
   isi.innerHTML = `${status}
     <section class="lihat-hero">
@@ -340,21 +341,30 @@ async function siapkanPdf(kode, buat, nama) {
   }
 }
 
-/** QR laporan draft survey contoh: isinya tampil seperti dokumen asli, di bawah peringatan bahwa datanya fiktif. */
+/** Laporan contoh: isinya tampil seperti dokumen asli, di bawah peringatan bahwa datanya fiktif. Tidak menghubungi server. */
 async function tampilkanContoh(id) {
-  const [C, M] = await Promise.all([import('./contoh-draft.js'), import('./draft.js')]);
-  const d = C.cariContoh(id);
-  if (!d) return false;
-  const data = JSON.parse(d.tunggal ? M.jsonSurvei(d) : M.jsonDraft(d));
-  const status = kotak('warn', 'CONTOH: semua data ini fiktif', 'QR ini berasal dari laporan contoh SMARTS, hanya untuk mencoba. Kapal, perusahaan, dan angkanya karangan, tidak tercatat di server, dan tidak boleh dipakai sebagai dokumen. Pada dokumen asli, di sini tertulis <b>Kode terdaftar di SMARTS</b>.') + tombolAksi();
-  (d.tunggal ? tampilkanSurvei : tampilkanDraft)(data, M, status);
-  siapkanPdf('CONTOH', async () => { const P = await import('./reports-draft.js'); return (d.tunggal ? P.pdfSurvei : P.pdfDraft)(d, { contoh: true, verifikasi: C.qrContoh(d.id) }); }, namaFile(d.tunggal ? 'Contoh Hasil Survei' : 'Contoh Draft Survey', d.namaKapal));
+  const [C, S, M] = await Promise.all([import('./contoh-draft.js'), import('./contoh-sounding.js'), import('./draft.js')]);
+  const d = C.cariContoh(id); const s = d ? null : S.cariSoundingContoh(id);
+  if (!d && !s) return false;
+  const status = kotak('warn', 'CONTOH: semua data ini fiktif', 'Kode ini berasal dari laporan contoh SMARTS, hanya untuk mencoba. Nama, perusahaan, dan angkanya karangan, tidak tercatat di server, dan tidak boleh dipakai sebagai dokumen. Pada dokumen asli, di sini tertulis <b>Kode terdaftar di SMARTS</b>.') + tombolAksi();
+  const qr = qrContoh(id); const opsi = { contoh: true, verifikasi: qr };
+  if (d) {
+    (d.tunggal ? tampilkanSurvei : tampilkanDraft)(JSON.parse(d.tunggal ? M.jsonSurvei(d) : M.jsonDraft(d)), M, status);
+    siapkanPdf(qr.kode, async () => { const P = await import('./reports-draft.js'); return (d.tunggal ? P.pdfSurvei : P.pdfDraft)(d, opsi); }, namaFile(d.tunggal ? 'Contoh Laporan Berat Kapal' : 'Contoh Laporan Berat Muatan', d.namaKapal));
+  } else if (s.jenis === 'ba') {
+    tampilkanBa(samarkan(JSON.parse(jsonBa(s.data, { lengkap: true, jenisDiBa: true, kodeHitung: (x) => KODE_CONTOH[x?.id] || '' }))), status, qr.kode);
+    siapkanPdf(qr.kode, () => pdfLaporanBa(s.data, { ...opsi, jenisBarangDiBa: true }), `CONTOH Laporan BA ${s.data.pairs.length} tangki.pdf`);
+  } else {
+    tampilkan(dariJsonLaporan(JSON.stringify(samarkan(JSON.parse(jsonLaporan(s.data, { bulat: true }))))), status);
+    siapkanPdf(qr.kode, () => pdfLaporanHitung(s.data, opsi), `CONTOH Laporan Hitung Tangki ${s.data.noTangki}.pdf`);
+  }
   return true;
 }
 
 async function verifikasi(kode) {
-  if (kode === 'CONTOH') { // QR di PDF contoh (js/fitur-contoh.js); &c= menyebut contoh draft survey yang mana
-    if (await tampilkanContoh(new URLSearchParams(location.search).get('c'))) return;
+  const contoh = idContoh(kode);
+  if (contoh || kode === 'CONTOH') { // CONTOH: QR di PDF contoh sebelum tiap contoh punya kodenya sendiri; &c= menyebut contoh draft survey yang mana
+    if (await tampilkanContoh(contoh || new URLSearchParams(location.search).get('c'))) return;
     isi.innerHTML = kotak('info', 'Ini dokumen contoh', 'QR ini berasal dari laporan contoh SMARTS. Datanya fiktif dan tidak tercatat di server. Pada dokumen asli, hasil pemeriksaannya tampil di sini.') + formKode();
     return;
   }
@@ -414,7 +424,7 @@ async function verifikasi(kode) {
   } catch { /* penyimpanan diblokir */ }
   if (tanpaPdf) return;
   if (M) {
-    siapkanPdf(kode, async (vf) => (await import('./reports-draft.js'))[satu ? 'pdfSurvei' : 'pdfDraft'](data, { verifikasi: vf }), namaFile(satu ? 'Hasil Survei' : 'Draft Survey', data.namaKapal, kodeTampil(kode)));
+    siapkanPdf(kode, async (vf) => (await import('./reports-draft.js'))[satu ? 'pdfSurvei' : 'pdfDraft'](data, { verifikasi: vf }), namaFile(satu ? 'Laporan Berat Kapal' : 'Laporan Berat Muatan', data.namaKapal, kodeTampil(kode)));
   } else if (ba) {
     siapkanPdf(kode, (vf) => pdfLaporanBa(cetakBa, { jenisBarangDiBa: cetakBa.jenisBarangDiBa, verifikasi: vf }), namaBa(data.noPfp, kodeTampil(kode)));
   } else {

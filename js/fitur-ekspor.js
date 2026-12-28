@@ -46,7 +46,7 @@ export function lembarEkspor(dataS, dataL, dataD = [], dataV = []) {
     }),
   };
   const draft = {
-    nama: 'Laporan Draft Survey',
+    nama: 'Laporan Berat Muatan',
     kolom: ['Nama Kapal', 'Barang', 'Perusahaan', 'Lokasi', 'Kegiatan', ...KAPAL.map(([, l, u]) => `${l} (${u})`),
       ...['Awal', 'Akhir'].flatMap((g) => [`Waktu ${g}`, ...BACAAN.map(([, l]) => `${l} ${g} (m)`), `Quarter Mean ${g} (m)`, ...HIDRO.map(([, l, u]) => `${l} ${g} (${u})`), ...PENGURANG.map(([, l]) => `${l} ${g} (MT)`), `Displacement Bersih ${g} (MT)`]),
       'Konstanta Kapal (MT)', 'Berat Muatan (MT)', 'KGM', 'Petugas', 'NIP', 'Nakhoda/Wakil Kapal', 'Catatan', 'Kode Cek'],
@@ -64,7 +64,7 @@ const ISI = [['sounding', 'tank', 'Hasil Sounding', 'Semua ukuran dan hasil hitu
   ['laporan', 'doc', 'Laporan BA', 'Satu baris per BA: nomor, eksportir, barang, dan jumlahnya'],
   ['rincian', 'table', 'Rincian Tangki BA', 'Satu baris per tangki: sounding awal, akhir, dan hasilnya'],
   ['survei', 'kapal', 'Hasil Survei Kapal', 'Satu baris per survei: bacaan draft, tabel, dan displacement'],
-  ['draft', 'doc', 'Laporan Draft Survey', 'Satu baris per laporan: survei awal, akhir, dan berat muatannya']];
+  ['draft', 'doc', 'Laporan Berat Muatan', 'Satu baris per laporan: survei awal, akhir, dan berat muatannya']];
 
 /** Bawaannya semua data semua tanggal, jadi tanpa memilih apa pun hasilnya lengkap. */
 export function bukaEkspor() {
@@ -79,7 +79,7 @@ export function bukaEkspor() {
         ${SARING.map(([v, l]) => `<button type="button" class="chip" data-saring="${v}" aria-pressed="${v === saring.mode}">${v === 'rentang' ? I.kalender : ''}${l}</button>`).join('')}</div>
       <div class="saring-rentang hidden"><div class="field"><label for="eksDari">Dari</label><input class="input" type="date" id="eksDari"></div>
         <div class="field"><label for="eksSampai">Sampai</label><input class="input" type="date" id="eksSampai"></div></div></div>
-      <p class="tiny muted" style="margin:0 2px 10px">Sounding menurut waktu pengukuran, Laporan Draft Survey menurut waktu survei akhir, Laporan BA menurut tanggal BA-PFP.</p>
+      <p class="tiny muted" style="margin:0 2px 10px">Sounding menurut waktu pengukuran, Laporan Berat Muatan menurut waktu survei akhir, Laporan BA menurut tanggal BA-PFP.</p>
       <div class="eks-ringkas" id="eksRingkas" role="status"></div>`,
     foot: `<button type="button" class="btn ghost" data-close>Batal</button><button type="button" class="btn" id="eksKirim">${I.table} Ekspor</button>`,
     onMount: (el, close) => {

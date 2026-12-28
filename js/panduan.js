@@ -51,7 +51,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <li>Baca <b>tabel hidrostatik</b> kapal pada quarter mean itu, lalu isi angkanya.</li>
     <li>Ketuk <b>Simpan</b>, lalu isi nama kapal, waktu, dan pilih <b>Awal</b>.</li>
     <li>Setelah kegiatan selesai, ulangi semuanya sebagai survei <b>Akhir</b>.</li>
-    <li>Buka <b>Laporan › Draft Survey › Laporan Draft Survey</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li></ol>
+    <li>Buka <b>Laporan › Draft Survey › Laporan Berat Muatan</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li></ol>
     <p class="small muted">Akun Umum hanya memakai kalkulatornya, tanpa menyimpan dan membuat laporan.</p>`),
   dssarat: sec('dssarat', 'Membaca draft kapal', `<p><b>Draft</b> adalah dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air. Angkanya dicat di lambung, di enam tempat: depan (haluan), tengah, dan belakang (buritan), masing-masing sisi kiri dan kanan.</p>${htmlBacaSarat()}
     <p>Cara mengenali depan dan belakang: haluan runcing, sedangkan buritan biasanya tempat anjungan, cerobong, dan baling-baling. Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p>
@@ -250,8 +250,8 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li>Isi density air dan berat selain muatan (ballast, air tawar, bahan bakar). <b>Displacement bersih</b> langsung muncul di bawah.</li>
       <li>Ketuk <b>Simpan</b>, lalu isi nama kapal, waktu, dan pilih <b>Awal</b>.</li>
       <li>Sesudah muat atau bongkar, isi lagi sebagai survei <b>Akhir</b>. Data kapalnya sudah terisi.</li>
-      <li>Buka <b>Laporan › Draft Survey › Laporan Draft Survey</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li>
-      <li>Ketuk <b>Laporan Draft Survey</b> di kartunya untuk membuat PDF. Bagikan lewat WhatsApp/email atau cetak.</li>
+      <li>Buka <b>Laporan › Draft Survey › Laporan Berat Muatan</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li>
+      <li>Ketuk <b>Laporan Berat Muatan</b> di kartunya untuk membuat PDF. Bagikan lewat WhatsApp/email atau cetak.</li>
     </ol>
     <p>Cara membaca draft dan tabelnya ada di topik <b>Draft survey di kapal</b>.</p>
     <h4 class="pd-sub">Sesudah tersimpan</h4>
@@ -334,7 +334,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <p><b>Bagaimana memasang aplikasi?</b><br>Android (Chrome): buka Setelan › <b>Aplikasi</b>, lalu ketuk <b>Pasang</b>, atau pakai menu ⋮ › <i>Instal aplikasi</i>.
         iPhone (Safari): tombol <b>Bagikan</b> › <i>Tambah ke Layar Utama</i>. Jika dibuka dari WhatsApp/Instagram, buka dulu di Chrome/Safari.</p><button type="button" class="ke-tombol" data-tuju="Pasang Aplikasi">Buka di Setelan ›</button>
       <p><b>Ganti HP atau takut data hilang?</b><br>Setelan › <b>Cadangkan</b> untuk menyimpan file cadangan, lalu <b>Pulihkan</b> di HP baru.</p><button type="button" class="ke-tombol" data-tuju="Cadangan Data" data-pegawai>Buka di Setelan ›</button>
-      <p><b>Kapan PIN diminta?</b><br>Saat membuat, mengubah, dan menghapus laporan BA; mencetak tidak perlu PIN. Laporan draft survey tidak memakai PIN. Ganti PIN atau buat ulang bila lupa di Setelan › <b>PIN</b>.</p><button type="button" class="ke-tombol" data-tuju="PIN" data-pegawai>Buka di Setelan ›</button>
+      <p><b>Kapan PIN diminta?</b><br>Saat membuat, mengubah, dan menghapus laporan BA; mencetak tidak perlu PIN. Laporan berat muatan tidak memakai PIN. Ganti PIN atau buat ulang bila lupa di Setelan › <b>PIN</b>.</p><button type="button" class="ke-tombol" data-tuju="PIN" data-pegawai>Buka di Setelan ›</button>
       <p><b>HP hilang atau pernah masuk di HP orang lain?</b><br>Setelan › <b>Perangkat &amp; sesi</b> › <b>Keluar dari semua</b>, lalu ganti password. Aktifkan juga <b>Kunci aplikasi</b> di Setelan agar aplikasi meminta PIN setelah ditinggalkan.</p><button type="button" class="ke-tombol" data-tuju="Perangkat & sesi">Buka di Setelan ›</button>
       <p><b>Hasil berbeda dengan aplikasi lama?</b><br>Versi lama membulatkan suhu ke 1 °C dan membulatkan berulang kali. Suhu 1 °C masih bisa dipilih di Setelan › Pembulatan, tetapi bertanda Non-API.</p><button type="button" class="ke-tombol" data-tuju="Pembulatan">Buka di Setelan ›</button>
       <p><b>Hasil BA negatif?</b><br>Sounding akhir lebih besar dari awal. Periksa apakah awal dan akhirnya tertukar.</p>
@@ -516,11 +516,11 @@ const htmlPerbaikan = () => `<div class="pd-two">
           <li>Buka <b>Laporan › Draft Survey › Hasil Survei</b>, lalu ketuk ikon pensil di kartunya.</li>
           <li>Perbaiki angkanya, lalu ketuk <b>Simpan Perubahan</b>.</li>
           <li>Laporan yang memakai survei itu ikut berubah sendiri. Bila sudah dicetak, ketuk <b>Perbarui</b> pada pesan yang muncul.</li>
-          <li>Cetak ulang Laporan Draft Survey-nya.</li>
+          <li>Cetak ulang Laporan Berat Muatan-nya.</li>
         </ol></div>
-      <div class="pd-box"><b>Isi Laporan Draft Survey keliru</b>
+      <div class="pd-box"><b>Isi Laporan Berat Muatan keliru</b>
         <ol class="pd-steps ringkas-langkah">
-          <li>Buka <b>Laporan › Draft Survey › Laporan Draft Survey</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Buka <b>Laporan › Draft Survey › Laporan Berat Muatan</b>, lalu ketuk ikon pensil di kartunya.</li>
           <li>Perbaiki pilihan survei, kegiatan, atau keterangannya, lalu ketuk <b>Simpan</b>. PIN tidak diminta.</li>
           <li>Cetak ulang dan tanda tangani kembali.</li>
         </ol></div>

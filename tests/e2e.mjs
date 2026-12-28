@@ -610,6 +610,7 @@ await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak
     await tab.close();
     const b = await unduhPdf(pg);
     pastikan(b.toString('latin1').includes('CONTOH - DATA FIKTIF'), `${nama}: tanda CONTOH tidak ada`);
+    pastikan(/CNTH[HBDS]-[A-Z2-9]{5}/.test(b.toString('latin1')), `${nama}: kode cek 10 huruf dan angka tidak tercetak`);
     if (process.env.SIMPAN_LAYAR) await writeFile(`${process.env.SIMPAN_LAYAR}/${nama}.pdf`, b);
   };
   // satu contoh untuk tiap jenis isian: tangki darat dan kapal, interpolasi dan fraksi, ullage, air bebas, minyak bumi di udara dan di ruang hampa
@@ -2302,7 +2303,7 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   await pg.locator('#segSub [data-t=survei]').click();
   await pg.locator('#list [data-a=pdfV]').first().click();
   const pdfV = (await unduhPdf(pg)).toString('latin1');
-  pastikan(pdfV.includes('LAPORAN HASIL SURVEI') && !pdfV.includes('LAPORAN HITUNG DRAFT SURVEY') && pdfV.split('/Type /Page ').length <= 2, 'cetak hasil satu survei keliru');
+  pastikan(pdfV.includes('LAPORAN BERAT KAPAL') && !pdfV.includes('LAPORAN BERAT MUATAN') && pdfV.split('/Type /Page ').length <= 2, 'cetak hasil satu survei keliru');
   await pg.locator('#list .item').nth(1).waitFor();
   await foto(pg, 'draft-survei');
   await pg.locator('#list [data-a=editV]').first().click();
@@ -2551,7 +2552,7 @@ await uji('Draft survey bentuk lama dipecah menjadi dua survei tanpa mengubah la
   pastikan(h === '[["lama"],["lama-akhir","lama-awal","separuh"],true]', h);
 });
 
-await uji('Cek Kode: laporan draft survey tampil dari data server dan NIP disamarkan', async () => {
+await uji('Cek Kode: laporan berat muatan tampil dari data server dan NIP disamarkan', async () => {
   const { ctx: c2, pg: p2 } = await halaman();
   const d = await pg.evaluate(async () => { const { jsonDraft } = await import('/js/draft.js'); const { samarkanJson } = await import('/js/tautan.js'); return samarkanJson(jsonDraft({ ...window.__app.S.draft[0], petugas: { nama: 'Petugas Uji', nip: '199001012015011001' } })); });
   await c2.route('**/documents/verifikasi/**', (rt) => rt.fulfill({ contentType: 'application/json', body: JSON.stringify({ fields: { d: { stringValue: d }, email: { stringValue: 'uji@contoh.test' }, dibuat: { timestampValue: '2026-01-01T00:00:00Z' } } }) }));
@@ -2572,10 +2573,10 @@ await uji('Contoh draft survey: angkanya wajar, dan QR-nya membuka isi laporan d
   await p2.goto(`${DASAR}/lihat.html?v=CONTOH`);
   await p2.getByText('Ini dokumen contoh').waitFor();
   const semua = await p2.evaluate(async () => {
-    const [C, D] = await Promise.all([import('/js/contoh-draft.js'), import('/js/draft.js')]);
+    const [C, D, K] = await Promise.all([import('/js/contoh-draft.js'), import('/js/draft.js'), import('/js/contoh-kode.js')]);
     return [...C.LAPORAN_CONTOH, ...C.SURVEI_CONTOH].map((d) => {
       const r = d.tunggal ? D.hasilSurvei(d) : D.hasil(d);
-      return { id: d.id, nama: d.namaKapal, satu: !!d.tunggal, url: C.qrContoh(d.id).url, ok: d.tunggal ? D.sahSurvei(d, r) : D.sah(d, r), catatan: d.tunggal ? r.warn.length : r.warn.length + r.awal.warn.length + r.akhir.warn.length };
+      return { id: d.id, nama: d.namaKapal, satu: !!d.tunggal, url: K.qrContoh(d.id).url, ok: d.tunggal ? D.sahSurvei(d, r) : D.sah(d, r), catatan: d.tunggal ? r.warn.length : r.warn.length + r.awal.warn.length + r.akhir.warn.length };
     });
   });
   pastikan(semua.length === 8 && semua.every((x) => x.ok && !x.catatan), JSON.stringify(semua));
@@ -2592,6 +2593,35 @@ await uji('Contoh draft survey: angkanya wajar, dan QR-nya membuka isi laporan d
     pastikan(isi.includes('CONTOH - DATA FIKTIF') && isi.split('/Type /Page ').length <= 2, `${x.id}: PDF contoh keliru`);
     if (['bongkar', 'tongkang-akhir'].includes(x.id)) await foto(p2, `contoh-qr-${x.id}`, true);
   }
+  pastikan(!p2.galat.length, p2.galat.join(' | '));
+  await c2.close();
+});
+
+await uji('Kode laporan contoh: setiap contoh punya kode sendiri, bisa diketik di Cek Kode, dan tidak menghubungi server', async () => {
+  const { ctx: c2, pg: p2 } = await halaman();
+  let keServer = 0;
+  await c2.route('**/documents/verifikasi/**', (rt) => { keServer++; return rt.abort(); });
+  await p2.goto(`${DASAR}/lihat.html`);
+  const kode = await p2.evaluate(async () => {
+    const [K, C, S, T] = await Promise.all([import('/js/contoh-kode.js'), import('/js/contoh-draft.js'), import('/js/contoh-sounding.js'), import('/js/tautan.js')]);
+    const d = S.dataContoh(); const id = [...d.sounding, ...d.pasangan, ...d.laporan, ...C.LAPORAN_CONTOH, ...C.SURVEI_CONTOH].map((x) => x.id);
+    const isi = Object.values(K.KODE_CONTOH);
+    return { semua: K.KODE_CONTOH, tanpa: id.filter((x) => !K.KODE_CONTOH[x]), sisa: Object.keys(K.KODE_CONTOH).filter((x) => !id.includes(x)), keliru: isi.filter((x) => !T.POLA_KODE.test(x)), ganda: isi.length - new Set(isi).size };
+  });
+  pastikan(!kode.tanpa.length && !kode.sisa.length && !kode.keliru.length && !kode.ganda, JSON.stringify(kode));
+  await p2.locator('#inKode').fill(kode.semua.b1.toLowerCase());
+  await p2.locator('#fKode button[type=submit]').click();
+  await p2.locator('.verif-warn', { hasText: 'semua data ini fiktif' }).waitFor();
+  await p2.locator('.bc-kode').first().waitFor(); // dari BA contoh ke Laporan Hitung contohnya
+  for (const [id, k] of Object.entries(kode.semua)) {
+    await p2.goto(`${DASAR}/lihat.html?v=${k}`);
+    await p2.locator('.verif-warn', { hasText: 'semua data ini fiktif' }).waitFor();
+    await p2.locator('.lihat-hero').waitFor();
+    await p2.locator('#btnPdf[href^="blob:"]').waitFor();
+    pastikan(!(await p2.locator('.verif-ok').count()), `${id}: contoh tampil seperti dokumen terdaftar`);
+    if (['c9', 'b2'].includes(id)) await foto(p2, `contoh-kode-${id}`, true);
+  }
+  pastikan(!keServer, 'kode contoh ditanyakan ke server');
   pastikan(!p2.galat.length, p2.galat.join(' | '));
   await c2.close();
 });

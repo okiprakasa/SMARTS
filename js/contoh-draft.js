@@ -1,7 +1,6 @@
-// Laporan draft survey contoh untuk berbagai keadaan di lapangan. Semua fiktif, tidak tersimpan, dan tidak ada di server.
-// Dipakai aplikasi (fitur-contoh.js) dan halaman QR (lihat.js: ?v=CONTOH&c=id), jadi tidak boleh mengimpor app.js.
+// Laporan berat muatan contoh untuk berbagai keadaan di lapangan. Semua fiktif, tidak tersimpan, dan tidak ada di server.
+// Dipakai aplikasi (fitur-contoh.js) dan Cek Kode (lihat.js; kodenya di contoh-kode.js), jadi tidak boleh mengimpor app.js.
 // id dan angkanya tetap: PDF contoh yang sudah dicetak harus sama dengan yang tampil saat QR-nya dipindai.
-import { dasarTautan } from './alamat.js';
 
 const PETUGAS = { nama: 'Petugas Contoh', nip: '' };
 const isi = (kunci, nilai) => Object.fromEntries(kunci.map((k, n) => [k, nilai[n]]));
@@ -55,9 +54,3 @@ export const SURVEI_CONTOH = [
   satu('tongkang', 'akhir', 'Tongkang sesudah dimuat'),
 ];
 export const cariContoh = (id) => [...LAPORAN_CONTOH, ...SURVEI_CONTOH].find((x) => x.id === id) || null;
-
-/** Keterangan QR untuk PDF contoh. Kodenya CONTOH, bukan kode acak, supaya tidak tertukar dengan dokumen asli. */
-export function qrContoh(id) {
-  const situs = new URL('lihat.html', dasarTautan()).href;
-  return { kode: 'CONTOH', kodeTampil: 'CONTOH', url: `${situs}?v=CONTOH&c=${id}`, situs: situs.replace(/^https?:\/\//, '') };
-}

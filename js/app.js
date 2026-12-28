@@ -25,7 +25,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.19.3';
+export const APP_VERSION = '5.20.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -759,7 +759,7 @@ async function pindahkanDraftLama() {
   await db.kvDel(KV_DRAFT_LAMA);
 }
 const adaIsi = (k) => Object.entries(k || {}).some(([x, v]) => !['waktu', 'rho'].includes(x) && String(v ?? '').trim());
-/** Koleksi 'draft' berisi dua macam: satu kali survei (tunggal: true) dan laporan draft survey yang memakai dua survei. */
+/** Koleksi 'draft' berisi dua macam: satu kali survei (tunggal: true) dan laporan berat muatan yang memakai dua survei. */
 export async function muatDraft() {
   const semua = await db.all('draft');
   S.survei = semua.filter((d) => d.tunggal).sort((a, b) => String(b.awal.waktu).localeCompare(String(a.awal.waktu)) || b.dibuat - a.dibuat);
@@ -863,6 +863,13 @@ export function calcInput(c, opts = S.settings.opts) {
 export const tombolBantu = (k) => `<button type="button" class="bantu" data-bantu="${k}" aria-label="Penjelasan ${esc(BANTUAN[k].j)}">?</button>`;
 
 const KET_ACUAN = 'Dari meja ukur sampai titik acuan di lubang ukur';
+/** Tanda di kotak rata-rata: berapa bacaan yang sudah terisi. Paling sedikit satu; dianjurkan ketiganya. */
+const htmlTerisi = (id) => `<em class="terisi" id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.500 12.500l3 3 6-6.500"/></svg><span>Isi minimal 1</span></em>`;
+function tulisTerisi(id, isi) {
+  const n = isi.filter((v) => isNum(parseNum(v))).length; const el = $(`#${id}`); const teks = n ? `${n} dari 3 terisi` : 'Isi minimal 1';
+  if (el.dataset.n === String(n)) return; // tidak ditulis ulang saat mengetik angka berikutnya
+  el.dataset.n = n; el.classList.toggle('ok', n > 0); $('span', el).textContent = teks;
+}
 function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal', ket = false, baca = false } = {}) {
   const bantu = BANTUAN[k] ? tombolBantu(k) : '';
   return `<div class="field ${bantu ? 'ada-bantu' : ''}"><label for="f-${k}"><span>${label}${ket ? `<small class="lbl-ket" id="ket-${k}"></small>` : ''}</span></label>
@@ -937,17 +944,16 @@ export function renderHitung() {
           ${numField('Simplo', 't.0', c.t[0], 'mm', { ph: phT[0], baca: true })}
           ${numField('Duplo', 't.1', c.t[1], 'mm', { ph: phT[1], baca: true })}
           ${numField('Triplo', 't.2', c.t[2], 'mm', { ph: phT[2], baca: true })}
-          <div class="avg-chip v"><span>${ullage ? 'Tinggi cairan' : 'Rata-rata'}</span><b id="avgT">–</b></div>
+          <div class="avg-chip v"><span>${ullage ? 'Tinggi cairan' : 'Rata-rata'}</span><b id="avgT">–</b>${htmlTerisi('isiT')}</div>
         </div>
         <div class="lap-kol k-mutu">
           <div class="lap-judul">${I.suhu}Suhu Cairan${tombolBantu('suhu')}</div>
           ${numField('Atas', 's.0', c.s[0], '°C', { ph: CONTOH.s[0] })}
           ${numField('Tengah', 's.1', c.s[1], '°C', { ph: CONTOH.s[1] })}
           ${numField('Bawah', 's.2', c.s[2], '°C', { ph: CONTOH.s[2] })}
-          <div class="avg-chip v"><span>Rata-rata</span><b id="avgS">–</b></div>
+          <div class="avg-chip v"><span>Rata-rata</span><b id="avgS">–</b>${htmlTerisi('isiS')}</div>
         </div>
       </div>
-      <p class="tiny muted lap-ket">Satu bacaan tinggi dan satu suhu sudah cukup. Sisanya boleh kosong.</p>
       <div class="k3 k3-tangki"><div id="vizSvg"></div><p class="k3-ket" id="vizKet"></p></div>
     </div>
 
@@ -1603,6 +1609,7 @@ function updateCalc() {
   $('#avgT').textContent = isNum(r.tinggiRata) ? `${fmt(r.tinggiRata, S.settings.opts.desTinggi)} mm` : '–';
   if ($('#rTinggi')) $('#rTinggi').textContent = isNum(r.tinggiRata) ? $('#avgT').textContent : '';
   $('#avgS').textContent = isNum(r.suhuRata) ? `${fmt(r.suhuRata, S.settings.opts.desSuhu)} °C` : '–';
+  tulisTerisi('isiT', c.t); tulisTerisi('isiS', c.s);
 
   const tb = r.tabel;
   tulisBacaan(c, inp, r);
@@ -1721,7 +1728,7 @@ export const snapKantor = (k) => k && ({ id: k.id, kota: k.kota, kantor: k.kanto
 export const EMPTY_ICON = I.doc;
 
 /** Menu Laporan: tiga bagian, dan di dalamnya hasil pengukuran lalu laporannya. */
-const BAGIAN = { sounding: ['Sounding', [['sounding', 'Hasil Sounding'], ['laporan', 'Laporan BA']]], draft: ['Draft Survey', [['survei', 'Hasil Survei'], ['draft', 'Laporan Draft Survey']]], master: ['Data Master', [['master', '']]] };
+const BAGIAN = { sounding: ['Sounding', [['sounding', 'Hasil Sounding'], ['laporan', 'Laporan BA']]], draft: ['Draft Survey', [['survei', 'Hasil Survei'], ['draft', 'Laporan Berat Muatan']]], master: ['Data Master', [['master', '']]] };
 const bagianKini = () => Object.keys(BAGIAN).find((g) => BAGIAN[g][1].some(([k]) => k === S.dataTab));
 const subTerakhir = {};
 

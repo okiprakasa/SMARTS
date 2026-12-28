@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.20.0': [
+    "Draft Survey Calculator: draft mark positions and draft readings are now tables, one row each for bow, middle, and stern. The wave button moved inside the reading box.",
+    "Sounding Calculator: the average box shows how many readings are filled in. At least one is needed, and all three are recommended.",
+    "Clearer draft survey report names. The report from one survey is now the Ship Weight Report, and the report from two surveys (formerly Draft Survey Report) is now the Cargo Weight Report. The contents are the same, and older reports can still be checked.",
+    "Sample Reports: every sample has a 10-character code you can try in Check Document Code, and the Ship Weight Report is listed before the Cargo Weight Report.",
+  ],
   '5.19.3': [
     "More Finished Sample Reports: a Calculation Report and a BA Report for a tank whose table starts at the datum plate, with the plate height set to 0.",
   ],

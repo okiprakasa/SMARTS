@@ -213,7 +213,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
         <div id="sampOut" class="pd-samp-out"></div>
       </div>
     </div>
-    <p class="small">Sounding tangkinya sudah tersimpan? Buka <b>Laporan › Sounding › Hasil Sounding</b>, lalu ketuk <b>Lembar Contoh</b> (ikon labu). Kedalaman dan volume tiap pengambilan sudah dihitung, dan catatannya ikut terisi di Laporan BA.</p>
+    <p class="small">Sounding tangkinya sudah tersimpan? Buka <b>Laporan › Sounding › Laporan Hitung</b>, lalu ketuk <b>Lembar Contoh</b> (ikon labu). Kedalaman dan volume tiap pengambilan sudah dihitung, dan catatannya ikut terisi di Laporan BA.</p>
     <p class="tiny muted">Catatan: teks PER-24 menulis titik <i>top</i> pada "sepersepuluh tinggi cairan dari dasar" dan <i>bottom</i> pada
       "9/10 tinggi cairan dari dasar". Agar sesuai label top/bottom dan acuan ISO 5555, SMARTS menghitung titik atas = 1/10 kedalaman
       di bawah permukaan dan titik bawah = 1/10 tinggi cairan dari dasar. Bila kantor/BLBC Anda menafsirkan lain, ikuti arahan tersebut.</p>
@@ -560,7 +560,7 @@ const htmlKeliru = () => `<p class="small">Hal-hal berikut sering dianggap sepel
 const htmlPerbaikan = () => `<div class="pd-two">
       <div class="pd-box"><b>Angka sounding keliru</b>
         <ol class="pd-steps ringkas-langkah">
-          <li>Buka <b>Laporan › Sounding › Hasil Sounding</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Buka <b>Laporan › Sounding › Laporan Hitung</b>, lalu ketuk ikon pensil di kartunya.</li>
           <li>Perbaiki angkanya, lalu ketuk <b>Simpan Perubahan</b>.</li>
           <li>Laporan BA yang belum dicetak ikut berubah sendiri. Bila BA sudah dicetak, ketuk <b>Perbarui</b> pada pesan yang muncul, lalu masukkan PIN.</li>
           <li>Cetak ulang Laporan Hitung dan BA-nya.</li>
@@ -573,7 +573,7 @@ const htmlPerbaikan = () => `<div class="pd-two">
         </ol></div>
       <div class="pd-box"><b>Angka draft survey keliru</b>
         <ol class="pd-steps ringkas-langkah">
-          <li>Buka <b>Laporan › Draft Survey › Hasil Survei</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Buka <b>Laporan › Draft Survey › Laporan Berat Kapal</b>, lalu ketuk ikon pensil di kartunya.</li>
           <li>Perbaiki angkanya, lalu ketuk <b>Simpan Perubahan</b>.</li>
           <li>Laporan yang memakai survei itu ikut berubah sendiri. Bila sudah dicetak, ketuk <b>Perbarui</b> pada pesan yang muncul.</li>
           <li>Cetak ulang Laporan Berat Muatan-nya.</li>

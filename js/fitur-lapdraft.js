@@ -123,7 +123,7 @@ export function langkahSetelahSurvei(rec) {
       ${lain.length ? '<p style="margin:0">Kapal ini sudah punya survei lain. Bila keduanya survei awal dan akhir, laporannya bisa langsung dibuat.</p>'
     : `<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol
       class="pd-steps"><li>Tunggu sampai muat atau bongkar selesai. Boleh beda hari.</li><li>Buka lagi menu <b>Draft Survey</b> dan isi survei keduanya. Data kapalnya sudah terisi.</li><li>Buat laporan dari kedua survei itu.</li></ol>`}`,
-    foot: `<button class="btn ghost" id="lsLihat">Lihat Hasil Survei</button>${lain.length
+    foot: `<button class="btn ghost" id="lsLihat">Lihat Survei</button>${lain.length
       ? `<button class="btn" id="lsLap">${I.docPlus} Buat Laporan</button>`
       : '<button class="btn" data-close>Lanjut</button>'}`,
     onMount: (el, close) => {

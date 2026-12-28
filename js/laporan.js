@@ -22,12 +22,10 @@ import { mintaPin } from './layar-pin.js';
 
 export const EMPTY_ICON = I.doc;
 
-/** Di menu dan di lembar Contoh Laporan Jadi: laporannya dari sekali ukur, atau dari selisih dua kali ukur. */
-export const labelUkur = (dua) => `<span class="kali-ukur${dua ? ' dua' : ''}">${dua ? '2× ukur' : '1× ukur'}</span>`;
-/** Menu Laporan: tiga bagian, dan di dalamnya hasil pengukuran lalu laporannya. */
+/** Menu Laporan: tiga bagian, dan di dalamnya jenis laporannya. Namanya sama dengan di lembar Contoh Laporan Jadi (fitur-contoh.js). */
 const BAGIAN = {
-  sounding: ['Sounding', [['sounding', 'Hasil Sounding'], ['laporan', 'Laporan BA']]],
-  draft: ['Draft Survey', [['survei', 'Hasil Survei'], ['draft', 'Laporan Berat Muatan']]],
+  sounding: ['Sounding', [['sounding', 'Laporan Hitung'], ['laporan', 'Laporan BA']]],
+  draft: ['Draft Survey', [['survei', 'Laporan Berat Kapal'], ['draft', 'Laporan Berat Muatan']]],
   master: ['Data Master', [['master', '']]],
 };
 const bagianKini = () => Object.keys(BAGIAN).find((g) => BAGIAN[g][1].some(([k]) => k === S.dataTab));
@@ -63,7 +61,7 @@ function gantiIsi(arah) {
   animasiMasuk($('#isiData'), arah);
 }
 
-/** Baris kedua: hasil pengukuran atau laporannya. Data Master punya pilihannya sendiri (fitur-master.js). */
+/** Baris kedua: jenis laporannya. Data Master punya pilihannya sendiri (fitur-master.js). */
 function renderSubData() {
   const g = bagianKini(); const sub = BAGIAN[g][1];
   subTerakhir[g] = S.dataTab;
@@ -73,7 +71,7 @@ function renderSubData() {
       `<button type="button" role="tab" data-t="${k}" aria-selected="${k === S.dataTab}"
         class="${k === S.dataTab ? 'active' : ''}"><span class="sub-nama"><span>${l}</span>${S.settings.tampilJumlah
           ? `<small data-tetap>${S[k].length}</small>`
-          : ''}</span>${labelUkur(k === 'laporan' || k === 'draft')}</button>`).join('')}</div>`;
+          : ''}</span></button>`).join('')}</div>`;
   $('#segSub')?.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-t]');
     if (!b || b.dataset.t === S.dataTab) return;

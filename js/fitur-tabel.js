@@ -138,7 +138,7 @@ function panelSurvei(d) {
     ${kaki({ id }, 'V', isNum(v))}${catatanDraft()}`;
 }
 const PANEL = { sounding: panelSounding, survei: panelSurvei, draft: panelDraft, laporan: panelLaporan };
-const NAMA = { sounding: 'Hasil Sounding', survei: 'Hasil Survei', draft: 'Laporan Berat Muatan', laporan: 'Laporan BA' };
+const NAMA = { sounding: 'Laporan Hitung', survei: 'Laporan Berat Kapal', draft: 'Laporan Berat Muatan', laporan: 'Laporan BA' };
 
 /** Tulis tabel ke el. total = jumlah semua data sebelum disaring atau dicari. */
 export function tulisTabel(el, jenis, list, total) {

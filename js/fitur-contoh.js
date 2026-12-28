@@ -10,7 +10,6 @@ import { I } from './ikon.js';
 import { $, $$, S, umum } from './inti.js';
 import { fitur } from './muat.js';
 import { sheet, toast } from './lembar.js';
-import { labelUkur } from './laporan.js';
 import { tampilkanPdf } from './dokumen.js';
 
 export { dataContoh }; // dipakai uji dan intip.mjs
@@ -75,6 +74,9 @@ function pasangTombol(el, d) {
     } catch (err) { console.error(err); toast('Gagal membuat PDF: ' + err.message, 'err'); } finally { b.disabled = false; }
   });
 }
+
+/** Laporannya dari sekali ukur, atau dari selisih dua kali ukur. */
+const labelUkur = (dua) => `<span class="kali-ukur${dua ? ' dua' : ''}">${dua ? '2× ukur' : '1× ukur'}</span>`;
 
 /** Semua contoh dalam satu lembar (dari Panduan atau daftar kosong): tiap barang satu kelompok, kiri sekali ukur dan kanan dua kali ukur, contohnya tampil di bawah kotak.
  *  jenis: yang langsung terpilih ('sounding', 'laporan', 'draft', 'survei'). */

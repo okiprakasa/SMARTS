@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.22.6', tgl: '2026-12-28', poin: [
+    "Menu Laporan: nama jenis laporan kini sama dengan di Contoh Laporan Jadi. Hasil Sounding menjadi Laporan Hitung, dan Hasil Survei menjadi Laporan Berat Kapal. Label 1× ukur dan 2× ukur dihapus dari menu ini supaya lebih ringkas.",
+  ] },
   { v: '5.22.5', tgl: '2026-12-28', poin: [
     "Halaman kirim video DraftVision (smarts.run/kirim): rekamannya kini cukup 15 sampai 20 detik, atau 30 detik bila ombaknya tinggi.",
   ] },

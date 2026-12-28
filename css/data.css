@@ -472,14 +472,13 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .ds-hasil > * { display: block; }
 .ds-hasil > b { font-size: 24px; color: var(--primary); }
 .ds-hasil > :is(small, span) { color: var(--muted); font-size: 14px; }
-/* menu Laporan, baris kedua: hasil pengukuran atau laporannya */
-.subseg { display: flex; gap: 22px; margin: 0 4px 14px; border-bottom: 1px solid var(--line); }
-.subseg button { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 44px; padding: 4px 2px 9px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+/* menu Laporan, baris kedua: jenis laporannya */
+.subseg { display: flex; gap: clamp(10px, 4vw, 22px); margin: 0 4px 14px; border-bottom: 1px solid var(--line); }
+.subseg button { position: relative; display: flex; align-items: center; min-height: 44px; padding: 4px 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: clamp(14px, 4vw, 15px); text-align: left; font-weight: 600; cursor: pointer; }
 .subseg button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); transform: scaleX(0); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
 .subseg .active { color: var(--primary); }
 .subseg .active::after { transform: none; }
 .sub-nama { display: flex; align-items: center; gap: 6px; }
-.subseg .kali-ukur { padding: 1px 8px; font-size: 12px; }
 .subseg small { padding: 1px 7px; border-radius: 999px; background: var(--input); font-size: 12px; }
 .subseg button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 6px; }
 

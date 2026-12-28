@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.22.6': [
+    "Reports menu: report names now match the Finished Sample Reports. Sounding Result is now Calculation Report, and Survey Results is now Ship Weight Report. The Measure 1× and Measure 2× labels were removed from this menu to keep it simple.",
+  ],
   '5.22.5': [
     "DraftVision video page (smarts.run/kirim): recordings now only need to be 15 to 20 seconds, or 30 seconds if the waves are high.",
   ],

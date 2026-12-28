@@ -45,6 +45,8 @@ main.kirim { padding-bottom: calc(var(--safe-b) + 28px); }
 .kirim .chip { min-height: 44px; padding: 8px 15px; font-size: 15px; }
 .kirim .chip[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 700; }
 :root[data-theme="dark"] .kirim .chip[aria-pressed="true"] { color: #07111f; }
+.kv-tautan { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 10px 0 4px; }
+.kv-tautan a { display: inline-flex; align-items: center; min-height: 44px; }
 .kv-setuju { font-size: 15px; color: var(--text); margin-top: 16px; gap: 12px; min-height: 44px; }
 .kv-setuju input { width: 24px; height: 24px; }
 .kv-pesan { margin: 14px 0 0 !important; padding: 11px 13px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); font-weight: 600; font-size: 15px; }

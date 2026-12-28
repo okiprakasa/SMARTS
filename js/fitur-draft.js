@@ -12,7 +12,7 @@ import {
   PENGURANG, rataOmbak, ribuan, sahSurvei, SARAT, tangkiKapal, tidakCocokTpc,
 } from './draft.js';
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
-import { aturLcf, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, KET_JARAK, ketMiring, svgJarakSarat, svgKapal3d, svgLcf } from './ilustrasi-draft.js';
+import { aturLcf, htmlAjakVideo, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, KET_JARAK, ketMiring, svgJarakSarat, svgKapal3d, svgLcf } from './ilustrasi-draft.js';
 import { nomorIsian, pasangPutar } from './viz.js';
 import { pasangSimAir } from './simulasi-draft.js';
 import { I } from './ikon.js';
@@ -249,6 +249,7 @@ export function renderDraft() {
       aria-expanded="${bulatBuka}">Rincian Pembulatan</button></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div id="dsBulatWrap" class="${bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="dsRincianBulat"></div></div></div>
     ${htmlTombolContoh()}
+    ${htmlAjakVideo()}
     ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}
     </div></div>`;
   main().classList.add('with-result');

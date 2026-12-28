@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.23.0': [
+    "The Draft Survey Calculator now has a Send video card at the bottom. Got a draft survey video? Send it to help develop DraftVision, a feature still in development that reads drafts from video. Your draft entries stay as they are.",
+    "The Privacy Policy and the Send a Draft Video page now explain what data is recorded, who processes it, how long it is kept, and how to withdraw permission or have a video deleted.",
+  ],
   '5.22.6': [
     "Reports menu: report names now match the Finished Sample Reports. Sounding Result is now Calculation Report, and Survey Results is now Ship Weight Report. The Measure 1× and Measure 2× labels were removed from this menu to keep it simple.",
   ],

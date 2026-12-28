@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.23.0', tgl: '2026-12-28', poin: [
+    "Di bagian bawah Kalkulator Draft Survey ada kartu Kirim video. Punya video draft survey? Kirim untuk membantu pengembangan DraftVision, fitur baca draft dari video yang masih dikembangkan. Isian draft Anda tidak hilang.",
+    "Kebijakan Privasi dan halaman Kirim Video Draft kini menjelaskan data yang dicatat, siapa yang mengolahnya, lama penyimpanan, dan cara menarik izin atau meminta videonya dihapus.",
+  ] },
   { v: '5.22.6', tgl: '2026-12-28', poin: [
     "Menu Laporan: nama jenis laporan kini sama dengan di Contoh Laporan Jadi. Hasil Sounding menjadi Laporan Hitung, dan Hasil Survei menjadi Laporan Berat Kapal. Label 1× ukur dan 2× ukur dihapus dari menu ini supaya lebih ringkas.",
   ] },

@@ -197,3 +197,16 @@ export const htmlTabelTangkiKapal = () => {
     <tbody data-tetap>${br('1,10', ['166,3', '170,5', '174,9'])}${br('1,20', ['182,4', '186,8', '191,3'], 1)}${br('1,30', ['198,6', '203,2', '207,7'], 1)}${br('1,40', ['215,0', '219,7', '224,3'])}</tbody></table></div>
     <figcaption>Angka yang dipakai ada di empat kotak berwarna: dua baris yang mengapit sounding dan dua kolom yang mengapit trim.</figcaption></figure>`;
 };
+
+/** Kartu ajakan di bawah kalkulator: HP merekam angka draft, garis airnya naik turun. Membuka kirim.html di tab baru supaya isian tidak hilang. */
+export const htmlAjakVideo = () => `<a class="card ajak-video" href="kirim.html" target="_blank" rel="noopener">
+  <svg viewBox="60 0 240 124" aria-hidden="true">
+    <defs><linearGradient id="avLambung" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#0d4a94"/><stop offset=".5" stop-color="#b8433f"/></linearGradient></defs>
+    <g><rect x="-660" width="1680" height="124" fill="url(#avLambung)"/>
+      <g class="av-angka" data-tetap><text x="172" y="36">8</text><text x="172" y="57">6</text><text x="172" y="78">4</text><text x="172" y="99">2</text></g>
+      <g class="av-ombak"><path fill="#0b4654" d="M-720 86q30-7 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0V170H-720z"/><path class="av-garis" d="M-720 86q30-7 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0"/></g></g>
+    <path class="av-redup" fill-rule="evenodd" d="M-660 0h1680v124H-660zM109 14h142a9 9 0 0 1 9 9v78a9 9 0 0 1-9 9H109a9 9 0 0 1-9-9V23a9 9 0 0 1 9-9z"/>
+    <rect class="av-hp" x="92" y="8" width="176" height="108" rx="15"/>
+    <circle class="av-rekam" cx="246" cy="28" r="5"/>
+  </svg>
+  <span class="av-isi"><span><b>Punya video draft survey?</b><small>Masih dikembangkan</small></span><span class="btn sm">Kirim video</span></span></a>`;

@@ -25,7 +25,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.17.3';
+export const APP_VERSION = '5.18.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -318,6 +318,7 @@ function lembarPergi(el) {
   g.setAttribute('aria-hidden', 'true');
   g.inert = true;
   for (const x of g.querySelectorAll('[id], [name], [for]')) { x.removeAttribute('id'); x.removeAttribute('name'); x.removeAttribute('for'); }
+  for (const x of g.querySelectorAll('iframe[src^="https:"]')) x.remove(); // pemutar YouTube tidak dimuat dan berbunyi lagi di salinannya
   document.body.appendChild(g);
   g.querySelector('.sheet-body').scrollTop = el.querySelector('.sheet-body').scrollTop;
   setTimeout(() => g.remove(), 200);

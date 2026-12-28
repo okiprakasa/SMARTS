@@ -12,6 +12,7 @@
 //  6. Offline: setelah service worker terpasang, aplikasi tetap terbuka tanpa jaringan.
 import { chromium } from 'playwright-core';
 import http from 'node:http';
+import { brotliCompressSync, constants as zlib } from 'node:zlib';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -34,6 +35,10 @@ const server = http.createServer(async (q, r) => {
       r.writeHead(206, { ...jenis, 'content-range': `bytes ${a}-${akhir}/${b.length}`, 'accept-ranges': 'bytes' });
       r.end(b.subarray(+a, akhir + 1));
       return;
+    }
+    if (extname(p) === '.mp4' && /\bbr\b/.test(q.headers['accept-encoding'] || '')) { // seperti smarts.run: videonya dikirim terkompresi, content-length bukan ukuran aslinya
+      b = brotliCompressSync(b, { params: { [zlib.BROTLI_PARAM_QUALITY]: 1 } });
+      Object.assign(jenis, { 'content-encoding': 'br', 'content-length': b.length });
     }
     r.writeHead(200, { ...jenis, 'accept-ranges': 'bytes' });
     r.end(b);
@@ -1423,6 +1428,22 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   await lembar(pg).locator('[data-close]').first().click();
 });
 
+/** Pengganti YouTube: menjawab sapaan dengan waktu putar dan mencatat perintah yang diterima. */
+const youtubePalsu = (p) => p.route('https://www.youtube-nocookie.com/**', (rt) => rt.fulfill({ contentType: 'text/html', body: `<script>
+  window.perintah = []; let kini = 0;
+  const kabar = () => parent.postMessage(JSON.stringify({ event: 'infoDelivery', info: { currentTime: kini } }), '*');
+  addEventListener('message', (e) => { const d = JSON.parse(e.data); perintah.push(d); if (d.func === 'seekTo') kini = d.args[0]; kabar(); });
+</script>` }));
+/** Buka kartunya, simpan lewat tombol di pemutar, lalu tutup pemutarnya. */
+async function simpanLewatPemutar(p, id) {
+  await youtubePalsu(p);
+  await p.locator(`[data-video=${id}]`).click();
+  await p.locator(`#sheet-root [data-simpan=${id}]`).click();
+  await p.locator(`#sheet-root [data-hapus-video=${id}]`).waitFor();
+  await p.locator('#sheet-root [data-close]').first().click();
+  await p.waitForFunction(() => !document.querySelector('#sheet-root .sheet-backdrop'));
+}
+
 await uji('Video di Android: layar penuh sendiri tanpa pesan Chrome, keluar lewat tombol X, Kembali, dan putar HP', async () => {
   const hp = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'id-ID', serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' });
   const p = await hp.newPage();
@@ -1431,7 +1452,7 @@ await uji('Video di Android: layar penuh sendiri tanpa pesan Chrome, keluar lewa
     await p.goto(`${DASAR}/index.html`);
     await p.waitForFunction(() => window.__app && !document.querySelector('#splash'), null, { timeout: 30000 }); // layar pertama selesai dulu, agar tidak menimpa Panduan
     await p.evaluate(() => __app.go('panduan'));
-    await p.locator('[data-simpan=sounding]').click();
+    await simpanLewatPemutar(p, 'sounding');
     await p.locator('[data-video=sounding]').click();
     await p.locator('#sheet-root video').waitFor();
     const penuh = () => p.evaluate(() => { const w = document.querySelector('#sheet-root .pd-layar'); const v = w.querySelector('video').getBoundingClientRect(); const x = w.querySelector('.pd-penuh').getBoundingClientRect(); return { ya: w.matches('.penuh:popover-open'), bawaan: !!document.fullscreenElement, pas: Math.abs(v.width - innerWidth) < 2 && Math.abs(v.height - innerHeight) < 2, x: x.top >= 0 && x.right <= innerWidth && x.bottom <= innerHeight }; });
@@ -1465,21 +1486,36 @@ await uji('Video di Android: layar penuh sendiri tanpa pesan Chrome, keluar lewa
   } finally { await hp.close(); }
 });
 
-await uji('Video tutorial di Panduan: kartu membuka YouTube, disimpan untuk offline, bab melompat ke waktunya, berhenti saat ditutup', async () => {
+await uji('Video tutorial di Panduan: YouTube diputar di aplikasi, disimpan untuk offline lewat pemutarnya, bab melompat ke waktunya, berhenti saat ditutup', async () => {
   await pg.locator('#tabbar button[data-tab=panduan]').click();
-  await pg.locator('.pd-video [data-yt]').first().waitFor();
-  const tampil = () => pg.locator('.pd-video [data-yt]').evaluateAll((l) => l.map((b) => b.dataset.yt).join());
+  await youtubePalsu(pg);
+  await pg.locator('.pd-video [data-video]').first().waitFor();
+  const tampil = () => pg.locator('.pd-video [data-video]').evaluateAll((l) => l.map((b) => b.dataset.video).join());
   pastikan(await tampil() === (await pg.evaluate(() => document.documentElement.classList.contains('min-1024')) ? 'umum-web,sounding-web,draft-web,belajar' : 'umum,sounding,draft,belajar'), 'versi video tidak mengikuti perangkat');
   const semua = await pg.evaluate(() => import('/js/video.js').then((m) => m.VIDEO.map(({ id, dtk, bab, yt, mb }) => ({ id, dtk, bab, yt, mb }))));
   pastikan(semua.length === 7 && semua.every((v) => /^https:\/\/youtu\.be\/[\w-]{11}$/.test(v.yt)), 'ada video tanpa tautan YouTube');
-  const belajar = pg.locator('.pd-video [data-yt=belajar]');
-  pastikan(await belajar.getAttribute('target') === '_blank' && await belajar.locator('img').evaluate((i) => { i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }), 'kartu video belajar tidak lengkap');
-  pastikan(await pg.locator('[data-simpan=belajar]').count() === 0, 'video belajar tidak punya berkas, tetapi bisa disimpan');
+  const belajar = pg.locator('.pd-video [data-video=belajar]');
+  const tutup = async () => { await lembar(pg).locator('[data-close]').first().click(); await pg.waitForFunction(() => !document.querySelector('#sheet-root .sheet-backdrop')); };
+  pastikan(await belajar.locator('img').evaluate((i) => { i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }), 'kartu video belajar tidak lengkap');
+  pastikan(await pg.locator('.pd-video [data-simpan]').count() === 0, 'tombol simpan masih ada di kartu');
+  await belajar.click();
+  await lembar(pg).locator('iframe').waitFor();
+  pastikan(await lembar(pg).locator('[data-simpan]').count() === 0, 'video belajar tidak punya berkas, tetapi bisa disimpan');
+  await tutup();
   const daftar = semua.filter((v) => v.mb);
   pastikan(daftar.length === 6, 'jumlah video yang bisa disimpan bukan enam');
   // unduhan yang dibatalkan atau terpotong tidak meninggalkan simpanan
   const isiWadah = () => pg.evaluate(async () => (await (await caches.open('smarts-video')).keys()).length);
   await pg.locator('.pd-video [data-versi=hp]').click();
+  await pg.locator('[data-video=umum]').click();
+  // bab memindahkan waktu putar YouTube dan ditandai menurut kabar darinya
+  const bingkai = await (await lembar(pg).locator('iframe').elementHandle()).contentFrame();
+  pastikan(bingkai.url().startsWith('https://www.youtube-nocookie.com/embed/Z3rPndqJJ_M?'), `pemutar membuka ${bingkai.url()}`);
+  await bingkai.waitForFunction(() => window.perintah?.some((d) => d.event === 'listening'));
+  await lembar(pg).locator('[data-dtk]').nth(2).click();
+  await pg.waitForFunction(() => document.querySelector('.pd-bab [aria-current]')?.dataset.dtk === '52');
+  pastikan(await bingkai.evaluate(() => perintah.some((d) => d.func === 'seekTo' && d.args[0] === 52)), 'bab tidak memindahkan video YouTube');
+  await foto(pg, 'video-youtube');
   let lanjut; const tahan = new Promise((ok) => { lanjut = ok; });
   await pg.route('**/video/umum.mp4', async (rt) => { await tahan; await rt.abort().catch(() => {}); });
   await pg.locator('[data-simpan=umum]').click();
@@ -1492,12 +1528,11 @@ await uji('Video tutorial di Panduan: kartu membuka YouTube, disimpan untuk offl
   await pg.locator('.toast', { hasText: 'Video belum tersimpan' }).waitFor();
   await pg.unroute('**/video/umum.mp4');
   pastikan(await isiWadah() === 0, 'unduhan yang gagal tetap tersimpan');
+  await tutup();
   for (const v of daftar) {
     await pg.locator(`.pd-video [data-versi=${v.id.endsWith('-web') ? 'laptop' : 'hp'}]`).click();
-    pastikan(await pg.evaluate((id) => { const i = document.querySelector(`[data-yt=${id}] img`); i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }, v.id), `sampul ${v.id} tidak tampil`);
-    pastikan(await pg.locator(`[data-yt=${v.id}]`).getAttribute('href') === v.yt, `kartu ${v.id} tidak membuka YouTube`);
-    await pg.locator(`[data-simpan=${v.id}]`).click();
-    await pg.locator(`[data-video=${v.id}]`).waitFor();
+    pastikan(await pg.evaluate((id) => { const i = document.querySelector(`[data-video=${id}] img`); i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }, v.id), `sampul ${v.id} tidak tampil`);
+    await simpanLewatPemutar(pg, v.id);
     pastikan(Math.abs(await pg.evaluate(async (id) => (await (await (await caches.open('smarts-video')).match(`/video/${id}.mp4`)).blob()).size, v.id) / 1e6 - v.mb) <= 0.6, `ukuran ${v.id} di layar tidak sama dengan berkasnya`);
     await pg.context().setOffline(true); // simpanannya harus bisa diputar tanpa internet
     await pg.locator(`[data-video=${v.id}]`).click();
@@ -1524,12 +1559,11 @@ await uji('Video tutorial di Panduan: kartu membuka YouTube, disimpan untuk offl
     pastikan(await el.evaluate((x) => x.paused), 'video tetap berjalan setelah lembar ditutup');
     await pg.context().setOffline(false);
   }
-  // tanpa internet, kartu YouTube memberi tahu dan tidak membuka halaman galat
+  // tanpa internet, video yang tidak disimpan memberi tahu dan tidak membuka pemutar
   await pg.context().setOffline(true);
-  const banyak = pg.context().pages().length;
   await belajar.click();
   await pg.locator('.toast', { hasText: 'hanya ada di YouTube' }).waitFor();
-  pastikan(pg.context().pages().length === banyak, 'kartu YouTube tetap terbuka tanpa internet');
+  pastikan(await lembar(pg).locator('iframe').count() === 0, 'pemutar YouTube tetap terbuka tanpa internet');
   await pg.context().setOffline(false);
   // simpanan bertahan sesudah Panduan dibuka ulang, bisa dihapus, dan yang dihapus sistem HP diberitahukan
   await pg.evaluate(() => { window.__app.go('setelan'); window.__app.go('panduan'); });
@@ -1537,12 +1571,16 @@ await uji('Video tutorial di Panduan: kartu membuka YouTube, disimpan untuk offl
   await foto(pg, 'video-tersimpan');
   await pg.locator('[data-video=umum]').click();
   await lembar(pg).locator('[data-hapus-video]').click();
-  await pg.locator('[data-simpan=umum]').waitFor();
+  await pg.waitForFunction(() => !document.querySelector('#sheet-root .sheet-backdrop') && !document.querySelector('[data-video=umum]').textContent.includes('tanpa internet'));
   pastikan(await isiWadah() === 5, 'simpanan tidak terhapus');
   await pg.evaluate(() => caches.delete('smarts-video'));
+  await pg.context().setOffline(true);
   await pg.locator('[data-video=draft]').click();
   await pg.locator('.toast', { hasText: 'sudah tidak ada di perangkat' }).waitFor();
-  await pg.locator('[data-simpan=draft]').waitFor();
+  await pg.context().setOffline(false);
+  await pg.locator('[data-video=draft]').click(); // dengan internet: kembali diputar dari YouTube dan bisa disimpan lagi
+  await lembar(pg).locator('[data-simpan=draft]').waitFor();
+  await tutup();
   await pg.locator('#tabbar button[data-tab=setelan]').click();
 });
 

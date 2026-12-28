@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.18.0': [
+    "Guide: tutorial videos now play right inside the app, with a list of chapters you can tap. The videos still come from YouTube.",
+    "The Save for offline button moved into the video player, so the video list is tidier.",
+    "Fixed: saving a video on smarts.run always failed with a check-the-internet message even when the connection was fine.",
+    "The Privacy Policy now explains YouTube videos played inside the app.",
+  ],
   '5.17.3': [
     "The initials on Master Data cards are easier to read because their background colors are slightly darker.",
     "The Sample data mode is no longer called practice, so it is not confused with the Quiz tab in the Guide.",

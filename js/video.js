@@ -1,9 +1,11 @@
-// Video tutorial di Panduan. Kartunya membuka YouTube (`yt`). Yang punya `mb` (ukuran berkasnya) juga bisa disimpan di perangkat lewat video-simpan.js, lalu diputar di aplikasi tanpa internet.
+// Video tutorial di Panduan. Kartunya membuka pemutar di aplikasi: videonya diputar dari YouTube (`yt`), atau dari simpanan di perangkat bila ada.
+// Yang punya `mb` (ukuran berkasnya) bisa disimpan lewat tombol di pemutarnya (video-simpan.js), lalu diputar tanpa internet.
 // Berkasnya di folder video/ (tanpa narasi suara; versi HP 1080p, versi laptop 1440p berakhiran `-web`). `semua`: satu video untuk kedua versi.
-// `bab`: [detik mulai, judul], judulnya diterjemahkan di kamus.js; hanya untuk pemutar di aplikasi.
+// `bab`: [detik mulai, judul], judulnya diterjemahkan di kamus.js.
 import { esc } from './util.js';
 import { sheet, laptop, toast, I } from './app.js';
 import { sinkronKembali } from './gerak.js';
+import { bahasa } from './bahasa.js';
 import { bisaSimpan, tersimpan, unduhan, bacaSimpanan, simpanVideo, hapusVideo, putarSimpanan } from './video-simpan.js';
 
 export const VIDEO = [
@@ -36,29 +38,32 @@ let pilihan = null;
 const versi = () => pilihan ?? (laptop() ? 'laptop' : 'hp');
 const tombolSimpan = (v) => {
   if (!v.mb || !bisaSimpan()) return '';
-  if (tersimpan.has(v.id)) return `<span class="pd-simpan ada">${CEK}<span>Tersimpan</span></span>`;
+  if (tersimpan.has(v.id)) return `<p class="small muted pd-simpan-ket">${CEK}<span>Tersimpan. Bisa ditonton tanpa internet.</span></p><button type="button" class="btn secondary block" data-hapus-video="${v.id}">${I.trash}<span>Hapus Simpanan</span></button>`;
   const u = unduhan.get(v.id);
-  return u ? `<button type="button" class="pd-simpan" data-batal="${v.id}" aria-label="Batalkan unduhan" title="Batalkan unduhan">${I.x}<span data-tetap>${u.persen}%</span></button>`
-    : `<button type="button" class="pd-simpan" data-simpan="${v.id}" aria-label="Simpan untuk offline" title="Simpan untuk offline">${I.download}<span>Simpan</span><small data-tetap>${v.mb} MB</small></button>`;
+  return u ? `<button type="button" class="btn secondary block" data-batal="${v.id}">${I.x}<span>Batalkan unduhan</span><small data-tetap>${u.persen}%</small></button>`
+    : `<button type="button" class="btn block" data-simpan="${v.id}">${I.download}<span>Simpan untuk offline</span><small data-tetap>${v.mb} MB</small></button>`;
 };
-const kartu = () => VIDEO.filter((v) => v.semua || v.id.endsWith('-web') === (versi() === 'laptop')).map((v) => {
-  const ada = tersimpan.has(v.id);
-  const isi = `<span class="pd-video-sampul"><img src="img/video-${v.id}.jpg" alt="" width="640" height="360" loading="lazy" decoding="async"><i>${PUTAR}</i><small data-tetap>${jam(v.dtk)}</small></span><b>${v.judul}${ada ? '<span>Bisa tanpa internet</span>' : '<span data-tetap>YouTube ↗</span>'}</b>`;
-  return `<div class="pd-video-kartu">${ada ? `<button type="button" data-video="${v.id}">${isi}</button>` : `<a href="${esc(v.yt)}" target="_blank" rel="noopener noreferrer" data-yt="${v.id}">${isi}</a>`}${tombolSimpan(v)}</div>`;
-}).join('');
-/** Gambar ulang kartu di layar (bila Panduan sedang terbuka) tanpa menghilangkan fokus keyboard. */
-const segarkan = (fokus) => {
-  const baris = document.querySelector('.pd-video-baris');
-  if (!baris) return;
-  const punya = fokus && baris.contains(document.activeElement);
-  baris.innerHTML = kartu();
-  if (punya) baris.querySelector(`[data-batal="${fokus}"], [data-simpan="${fokus}"], [data-video="${fokus}"]`)?.focus({ preventScroll: true });
+const htmlAksi = (v) => `<div class="pd-video-aksi" data-aksi="${v.id}">${isiAksi(v)}</div>`;
+const isiAksi = (v) => `${tombolSimpan(v)}<a class="btn secondary block" href="${esc(v.yt)}" target="_blank" rel="noopener noreferrer">Tonton di YouTube</a>`;
+const htmlBab = (v) => (v.bab ? `<ol class="pd-bab">${v.bab.map(([d, j]) => `<li><button type="button" data-dtk="${d}"><span data-tetap>${jam(d)}</span><b>${j}</b></button></li>`).join('')}</ol>` : '');
+const kartu = () => VIDEO.filter((v) => v.semua || v.id.endsWith('-web') === (versi() === 'laptop')).map((v) => `<div class="pd-video-kartu"><button type="button" data-video="${v.id}"><span class="pd-video-sampul"><img src="img/video-${v.id}.jpg" alt="" width="640" height="360" loading="lazy" decoding="async"><i>${PUTAR}</i><small data-tetap>${jam(v.dtk)}</small></span><b>${v.judul}${tersimpan.has(v.id) ? '<span>Bisa tanpa internet</span>' : '<span data-tetap>YouTube</span>'}</b></button></div>`).join('');
+/** Gambar ulang kartu dan tombol simpan yang sedang di layar tanpa menghilangkan fokus keyboard. */
+const segarkan = () => {
+  const ganti = (el, html, cari) => {
+    if (!el) return;
+    const punya = el.contains(document.activeElement) && document.activeElement.dataset;
+    el.innerHTML = html;
+    if (punya) cari(el, punya)?.focus({ preventScroll: true });
+  };
+  ganti(document.querySelector('.pd-video-baris'), kartu(), (el, d) => d.video && el.querySelector(`[data-video="${d.video}"]`));
+  const aksi = document.querySelector('#sheet-root [data-aksi]');
+  if (aksi) ganti(aksi, isiAksi(VIDEO.find((v) => v.id === aksi.dataset.aksi)), (el) => el.querySelector('button, a'));
 };
 
 async function simpan(id) {
   if (!navigator.onLine) { toast('Belum ada internet. Simpan videonya saat internet tersambung.', 'err'); return; }
-  const kerja = simpanVideo(id, (persen) => { const el = document.querySelector(`[data-batal="${id}"] span`); if (el) el.textContent = `${persen}%`; });
-  segarkan(id);
+  const kerja = simpanVideo(id, (persen) => { const el = document.querySelector(`[data-batal="${id}"] small`); if (el) el.textContent = `${persen}%`; });
+  segarkan();
   try {
     await kerja;
     toast('Video tersimpan. Sekarang bisa ditonton tanpa internet.', 'ok');
@@ -66,18 +71,17 @@ async function simpan(id) {
     if (e?.name === 'QuotaExceededError') toast('Penyimpanan perangkat tidak cukup untuk video ini.', 'err');
     else if (e?.name !== 'AbortError') toast('Video belum tersimpan. Periksa internet, lalu coba lagi.', 'err');
   }
-  segarkan(id);
+  segarkan();
 }
 
 export const htmlVideo = () => `<section class="pd-video" aria-labelledby="pdVideoJudul"><div class="pd-video-kop"><h3 id="pdVideoJudul">Video tutorial</h3>
     <div class="seg" role="group" aria-label="Versi video">${[['hp', 'HP'], ['laptop', 'Laptop']].map(([v, l]) => `<button type="button" data-versi="${v}" aria-pressed="${versi() === v}"${versi() === v ? ' class="active"' : ''}>${l}</button>`).join('')}</div></div>
-    ${bisaSimpan() ? '<p class="small muted pd-video-ket">Ketuk Simpan bila ingin menonton tanpa internet.</p>' : ''}
     <div class="pd-video-baris">${kartu()}</div></section>`;
 
 export function pasangVideo(root) {
   const bagian = root.querySelector('.pd-video');
   if (!bagian) return;
-  bacaSimpanan().then((ubah) => { if (ubah) segarkan(); }, () => { /* penyimpanan ditolak browser: kartunya tetap membuka YouTube */ });
+  bacaSimpanan().then((ubah) => { if (ubah) segarkan(); }, () => { /* penyimpanan ditolak browser: videonya tetap diputar dari YouTube */ });
   bagian.addEventListener('click', (e) => {
     const v = e.target.closest('[data-versi]')?.dataset.versi;
     if (v) {
@@ -85,31 +89,86 @@ export function pasangVideo(root) {
       for (const b of bagian.querySelectorAll('[data-versi]')) { b.classList.toggle('active', b.dataset.versi === v); b.setAttribute('aria-pressed', b.dataset.versi === v); }
       segarkan();
     }
-    const t = e.target.closest('[data-video], [data-yt], [data-simpan], [data-batal]')?.dataset ?? {};
-    if (t.video) bukaVideo(t.video);
-    if (t.simpan) simpan(t.simpan);
-    if (t.batal) unduhan.get(t.batal)?.batal.abort();
-    if (t.yt && !navigator.onLine) { // tanpa ini yang terbuka hanya halaman galat browser
-      e.preventDefault();
-      toast(VIDEO.find((x) => x.id === t.yt).mb ? 'Belum ada internet. Simpan videonya saat internet tersambung.' : 'Belum ada internet. Video ini hanya ada di YouTube.', 'err');
-    }
+    const id = e.target.closest('[data-video]')?.dataset.video;
+    if (id) bukaVideo(id);
   });
 }
 
 let membuka = false; // ketukan ganda tidak membuka dua lembar
-/** Memutar video yang sudah disimpan. */
+/** Memutar video dari simpanan perangkat; bila tidak disimpan, dari YouTube. */
 export async function bukaVideo(id) {
   const v = VIDEO.find((x) => x.id === id);
   if (!v || membuka) return;
   membuka = true;
-  const src = await putarSimpanan(id).catch(() => null);
+  const ada = tersimpan.has(id);
+  const src = ada ? await putarSimpanan(id).catch(() => null) : null;
+  if (ada && !src) { await bacaSimpanan().catch(() => {}); segarkan(); } // dihapus sistem HP
   membuka = false;
-  if (!src) {
-    await bacaSimpanan().catch(() => {});
-    segarkan();
-    toast('Simpanan video ini sudah tidak ada di perangkat. Simpan lagi, atau tonton di YouTube.', 'err');
-    return;
-  }
+  if (src) bukaSimpanan(v, src);
+  else if (navigator.onLine) bukaYoutube(v);
+  else if (ada) toast('Simpanan video ini sudah tidak ada di perangkat. Sambungkan internet untuk menontonnya.', 'err');
+  else toast(v.mb ? 'Belum ada internet. Simpan videonya saat internet tersambung.' : 'Belum ada internet. Video ini hanya ada di YouTube.', 'err');
+}
+
+/** Tombol simpan, batal, dan hapus di lembar pemutar. `terhapus` dipanggil sesudah simpanannya dihapus. */
+function pasangAksi(el, terhapus) {
+  el.addEventListener('click', async (e) => {
+    const t = e.target.closest('[data-simpan], [data-batal], [data-hapus-video]')?.dataset;
+    if (!t) return;
+    if (t.simpan) simpan(t.simpan);
+    if (t.batal) unduhan.get(t.batal)?.batal.abort();
+    if (t.hapusVideo) {
+      try { await hapusVideo(t.hapusVideo); } catch { toast('Simpanan belum terhapus. Coba lagi.', 'err'); return; }
+      terhapus?.();
+      segarkan();
+      toast('Simpanan video dihapus.');
+    }
+  });
+}
+const tandaiBab = (tombol, dtk) => {
+  const kini = tombol.filter((b) => +b.dataset.dtk <= dtk + 0.3).pop();
+  for (const b of tombol) if (b === kini) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+};
+
+const YT = 'https://www.youtube-nocookie.com';
+/** Pemutar YouTube di dalam aplikasi. Bab dan waktunya lewat postMessage, jadi tidak ada skrip YouTube yang dimuat di halaman ini. */
+function bukaYoutube(v) {
+  const alamat = `${YT}/embed/${v.yt.split('/').pop()}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&hl=${{ zh: 'zh-CN' }[bahasa()] ?? bahasa()}`;
+  sheet({
+    title: v.judul,
+    body: `<div class="pd-yt"><iframe src="${esc(alamat)}" title="${esc(v.judul)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      ${v.bab ? `<p class="small muted">${laptop() ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas.' : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>` : ''}
+      ${htmlAksi(v)}${htmlBab(v)}`,
+    onMount(el) {
+      const f = el.querySelector('iframe');
+      const kirim = (isi) => f.contentWindow?.postMessage(JSON.stringify(isi), YT);
+      const tombol = [...el.querySelectorAll('[data-dtk]')];
+      // YouTube baru mengirim waktu putarnya setelah disapa; diulang sampai ia menjawab
+      let sisa = 60;
+      const sapa = setInterval(() => { if (sisa-- > 0) kirim({ event: 'listening', id: v.id, channel: 'widget' }); else clearInterval(sapa); }, 500);
+      const dengar = (e) => {
+        if (e.source !== f.contentWindow || e.origin !== YT) return;
+        clearInterval(sapa);
+        let d; try { d = JSON.parse(e.data); } catch { return; }
+        if (typeof d?.info?.currentTime === 'number') tandaiBab(tombol, d.info.currentTime);
+      };
+      window.addEventListener('message', dengar);
+      const lepas = new MutationObserver(() => { if (!el.isConnected) { lepas.disconnect(); clearInterval(sapa); window.removeEventListener('message', dengar); } });
+      lepas.observe(el.parentNode, { childList: true });
+      pasangAksi(el);
+      el.querySelector('.pd-bab')?.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-dtk]');
+        if (!b) return;
+        kirim({ event: 'command', func: 'seekTo', args: [+b.dataset.dtk, true] });
+        kirim({ event: 'command', func: 'playVideo', args: [] });
+        f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
+    },
+  });
+}
+
+/** Pemutar untuk video yang sudah disimpan di perangkat. */
+function bukaSimpanan(v, src) {
   const sendiri = layarSendiri();
   sheet({
     title: v.judul,
@@ -117,8 +176,7 @@ export async function bukaVideo(id) {
       <div class="pd-kecepatan"><span class="small muted" id="pdLaju">Kecepatan</span><div class="seg" role="group" aria-labelledby="pdLaju">${LAJU.map((x) => `<button type="button" data-laju="${x}" data-tetap>${teksLaju(x)}</button>`).join('')}</div></div>
       <div class="alert err" role="alert" hidden>Video belum bisa diputar. Hapus simpanannya lalu simpan lagi, atau tonton di YouTube.</div>
       <p class="small muted">${laptop() ? 'Penjelasannya tertulis di video, tanpa suara narasi. Buka layar penuh agar lebih jelas. Tekan panah kiri atau kanan di keyboard untuk mundur atau maju 5 detik.' : 'Penjelasannya tertulis di video, tanpa suara narasi. Putar HP ke samping dan buka layar penuh agar lebih jelas.'}</p>
-      <div class="pd-video-aksi"><a class="btn secondary block" href="${esc(v.yt)}" target="_blank" rel="noopener noreferrer">Tonton di YouTube</a><button type="button" class="btn secondary block" data-hapus-video>${I.trash}<span>Hapus Simpanan</span></button></div>
-      <ol class="pd-bab">${v.bab.map(([d, j]) => `<li><button type="button" data-dtk="${d}"><span data-tetap>${jam(d)}</span><b>${j}</b></button></li>`).join('')}</ol>`,
+      ${htmlAksi(v)}${htmlBab(v)}`,
     onMount(el, close) {
       const vid = el.querySelector('video');
       const wadah = el.querySelector('.pd-layar');
@@ -162,18 +220,10 @@ export async function bukaVideo(id) {
       document.addEventListener('keydown', geser, true);
       const lepas = new MutationObserver(() => { if (!el.isConnected) { lepas.disconnect(); document.removeEventListener('keydown', geser, true); vid.pause(); URL.revokeObjectURL(src); } });
       lepas.observe(el.parentNode, { childList: true });
-      el.querySelector('[data-hapus-video]').addEventListener('click', async () => {
-        try { await hapusVideo(id); } catch { toast('Simpanan belum terhapus. Coba lagi.', 'err'); return; }
-        close();
-        segarkan();
-        toast('Simpanan video dihapus.');
-      });
+      pasangAksi(el, close);
       vid.addEventListener('error', () => { el.querySelector('.alert').hidden = false; });
       vid.addEventListener('playing', () => { el.querySelector('.alert').hidden = true; });
-      vid.addEventListener('timeupdate', () => {
-        const kini = tombol.filter((b) => +b.dataset.dtk <= vid.currentTime + 0.3).pop();
-        for (const b of tombol) if (b === kini) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
-      });
+      vid.addEventListener('timeupdate', () => tandaiBab(tombol, vid.currentTime));
       el.querySelector('.pd-bab').addEventListener('click', (e) => {
         const b = e.target.closest('[data-dtk]');
         if (!b) return;

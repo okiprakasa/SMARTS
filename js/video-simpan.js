@@ -29,7 +29,10 @@ export async function simpanVideo(id, maju) {
   try {
     const res = await fetch(alamat(id), { signal: batal.signal, cache: 'no-store' });
     if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+    // smarts.run mengirim videonya terkompresi: content-length lalu berisi ukuran terkompresi, tidak bisa dibandingkan dengan isi yang diterima.
+    // Kiriman terkompresi yang terpotong sudah ditolak browser saat dibuka, jadi pemeriksaan ukuran hanya untuk yang tidak terkompresi.
     const total = +res.headers.get('content-length') || 0;
+    const mentah = !res.headers.get('content-encoding');
     const potongan = [];
     let masuk = 0;
     for (const baca = res.body.getReader(); ;) {
@@ -40,7 +43,7 @@ export async function simpanVideo(id, maju) {
       const persen = total ? Math.min(99, Math.floor((masuk / total) * 100)) : 0;
       if (persen !== kerja.persen) { kerja.persen = persen; maju?.(persen); }
     }
-    if (!masuk || (total && masuk !== total)) throw new Error('unduhan terpotong');
+    if (!masuk || (mentah && total && masuk !== total)) throw new Error('unduhan terpotong');
     const wadah = await caches.open(WADAH);
     batal.signal.throwIfAborted();
     await wadah.put(alamat(id), new Response(new Blob(potongan, { type: 'video/mp4' }), { headers: { 'content-type': 'video/mp4', 'content-length': String(masuk) } }));

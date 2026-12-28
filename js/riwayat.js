@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.18.0', tgl: '2026-12-28', poin: [
+    "Panduan: video tutorial kini diputar langsung di dalam aplikasi, lengkap dengan daftar bab yang bisa diketuk. Videonya tetap berasal dari YouTube.",
+    "Tombol Simpan untuk offline pindah ke dalam pemutar video, sehingga daftar videonya lebih ringkas.",
+    "Perbaikan: menyimpan video di smarts.run selalu gagal dengan pesan periksa internet, padahal internetnya baik.",
+    "Kebijakan Privasi menjelaskan video YouTube yang diputar di dalam aplikasi.",
+  ] },
   { v: '5.17.3', tgl: '2026-12-28', poin: [
     "Huruf inisial di kartu Data Master lebih mudah dibaca karena warna latarnya sedikit digelapkan.",
     "Mode Data contoh tidak lagi disebut latihan, supaya tidak tertukar dengan menu Latihan di Panduan.",

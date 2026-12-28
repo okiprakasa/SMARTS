@@ -81,8 +81,8 @@ export const HITUNGAN = {
     () => {
       const t = antara(400, 1300) * 10 + antara(1, 9);
       return { jenis: 'Membaca tabel', tanya: 'Baris tabel berapa cm yang dibaca sebagai V1?', data: [['Tinggi terkoreksi', `${n0(t)} mm`]],
-        satuan: 'cm', jawab: Math.floor(t / 10), des: 0, tol: 0, petunjuk: 'Ubah ke cm, lalu ambil angka bulat di bawahnya.',
-        langkah: [`${n0(t)} mm = ${fmt(t / 10, 1)} cm`, `V1 adalah baris di bawahnya: <b>${n0(Math.floor(t / 10))} cm</b>`, `Sisa ${t % 10} mm dihitung dengan {interpolasi|interpolasi} atau {fraksi|tabel fraksi}`] };
+        satuan: 'cm', jawab: Math.floor(t / 10), des: 0, tol: 0, petunjuk: 'Ubah ke cm, lalu buang angka di belakang koma.',
+        langkah: [`${n0(t)} mm = ${fmt(t / 10, 1)} cm`, `V1 adalah baris cm: <b>${n0(Math.floor(t / 10))} cm</b>`, `Sisa ${t % 10} mm dihitung dengan {interpolasi|interpolasi} atau {fraksi|tabel fraksi}`] };
     },
     () => {
       const h = antara(40, 130) * 100;
@@ -161,7 +161,7 @@ export const HITUNGAN = {
     () => {
       const { h, v1, v2 } = sukuTangki(); const s = antara(1, 9); const u = 1600 - h; const j = round(v2 - (s / 10) * (v2 - v1), 1);
       return { jenis: 'Tabel ullage', tanya: 'Tabel ini berisi ullage, jadi volumenya mengecil ke bawah. Berapa V app-nya? Boleh dibulatkan ke 1 liter.', data: [['Ullage', `${n0(u * 10 + s)} mm`], [`Tabel ${n0(u)} cm`, `${n0(v2)} L`], [`Tabel ${n0(u + 1)} cm`, `${n0(v1)} L`]],
-        satuan: 'L', jawab: j, des: 1, tol: 1, petunjuk: 'Kurangi volume baris pertama sebanyak (sisa mm ÷ 10) × selisih kedua baris.',
+        satuan: 'L', jawab: j, des: 1, tol: 1, petunjuk: 'Kurangi volume baris cm sebanyak (sisa mm ÷ 10) × selisih kedua baris.',
         langkah: [`Sisa mm: ${n0(u * 10 + s)} − ${n0(u * 10)} = ${s} mm`, `(${s} ÷ 10) × ${n0(v2 - v1)} = ${pas((s / 10) * (v2 - v1), 1)} L`, `${n0(v2)} − ${pas((s / 10) * (v2 - v1), 1)} = <b>${pas(j, 1)} L</b>`, 'Makin besar {ullage|ullage}, makin sedikit isinya'] };
     },
     () => {

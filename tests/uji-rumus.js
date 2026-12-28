@@ -1,7 +1,7 @@
 // Uji rumus tambahan, dijalankan dari tests/index.html. Angka harapannya dihitung tangan atau dengan pecahan BigInt di berkas ini,
 // tidak disalin dari hasil aplikasi. Batas peringatan diuji di kedua sisinya: tepat di batas dan sedikit melewatinya.
 import { fmt, fmtRaw } from '../js/util.js';
-import { hasilPasangan, hitung, infoTabel, isianLain, tahapLain, totalHasil } from '../js/calc.js';
+import { hasilPasangan, hitung, infoTabel, isianLain, salahSatuan, tahapLain, totalHasil } from '../js/calc.js';
 import { balikLcf, bacaTabelKapal, hasil, hasilSurvei, hitungDraft, hitungKondisi, hitungSarat, interpolasiTabel, janggal, jsonDraft, jumlahTangki, keliru, konstantaLalu, patah, rataOmbak, ribuan, sah, sahSurvei, tangkiKapal, tidakCocokTpc, waktuDraft } from '../js/draft.js';
 import { bacaTabel, bacaTabelTrim, bacaTempel, barisDariSounding, barisJanggal, barisKolom, kolomBarisLama, kunciTangki, pelajari, pilihTrim, ringkasTabel, tebakSatuan, tulisTabel } from '../js/tabel.js';
 import { bacaMl, jumlahContohDari, rencanaContoh } from '../js/sampling.js';
@@ -34,11 +34,33 @@ export function ujiRumus(catat) {
     [{ tinggi: [] }, 'Tinggi cairan belum diisi'], [{ tinggi: undefined }, 'Tinggi cairan belum diisi'], [{ tinggi: [], ullageAcuan: 15000 }, 'Ullage belum diisi'],
     [{ suhu: [] }, 'Suhu cairan belum diisi'], [{ suhu: undefined }, 'Suhu cairan belum diisi'], [{ tinggiMeja: NaN }, 'Tinggi meja ukur belum diisi'], [{ suhuKalibrasi: NaN }, 'Suhu kalibrasi tangki belum diisi'],
     [{ muai: NaN }, 'Koefisien muai tangki belum diisi'], [{ density: NaN }, 'Density cairan belum diisi'], [{ density: 0 }, 'Density harus lebih dari 0'],
-    [{ v1: NaN }, 'Volume tabel kalibrasi (2,00 m) belum diisi'], [{ v2: NaN }, 'Volume tabel kalibrasi (2,01 m) belum diisi'],
+    [{ v1: NaN }, 'Volume tabel kalibrasi (2,00 m) belum diisi'], [{ tinggi: [2001], v2: NaN }, 'Volume tabel kalibrasi (2,01 m) belum diisi'],
     [{ metode: 'fraksi', v1: NaN }, 'Volume tabel kalibrasi (2,00 m) belum diisi'], [{ metode: 'fraksi', tinggi: [2006], vFraksi: NaN }, 'Volume tabel fraksi (6 mm) belum diisi'],
     [{ vcf: 0 }, 'VCF harus lebih dari 0'], [{ vcf: 0.98, udara: true, density: 0.0011 }, 'Density harus lebih dari 0'],
     [{ suhu: [20], suhuKalibrasi: 40, muai: 0.05 }, 'Faktor koreksi tangki tidak masuk akal (≤ 0). Periksa suhu dan koefisien muai.'],
   ]) { const r = h(x); eq(`rumus: ditolak, ${teks}`, [r.ok, r.err], [false, [teks]]); }
+
+  // ------------------------------------------------------------ tepat di baris tabel (sisa 0 mm): V2 boleh kosong, dan yang diisi tetap diperiksa
+  {
+    const angkaHasil = ({ vApp, faktorKoreksi, vObs, volumeKL, massaMT, kgm, fraksiInterpolasi, vMid }) => [vApp, faktorKoreksi, vObs, volumeKL, massaMT, kgm, fraksiInterpolasi, vMid];
+    const varian = [{}, { tinggi: [1800], tinggiMeja: 200 }, { objek: 'kapal', koreksiTrim: -10, tinggi: [2010] }, { tinggi: [13000], ullageAcuan: 15000 }, { vcf: 0.9835, bsw: 0.5, udara: true, airBebas: 500 }];
+    eq('sisa 0 mm: tanpa V2 hasilnya sama dengan V2 terisi', varian.map((x) => { const a = h({ ...x, v2: NaN }); return [a.ok, a.err, a.warn, angkaHasil(a)]; }), varian.map((x) => [true, [], [], angkaHasil(h(x))]));
+    // 100.000 × 1,00024 = 100.024 L; 100,024 KL × 0,85 = 85,0204 → 85,020 MT
+    eq('sisa 0 mm: angka hitungan tangan', [h({ v2: NaN }).vApp, h({ v2: undefined }).massaMT, h({ v2: NaN }).kgm], [100000, 85.02, 85020]);
+    eq('sisa mm selain 0: V2 tetap wajib', [{ tinggi: [2001] }, { tinggi: [2009] }, { objek: 'kapal', koreksiTrim: 0.5 }].map((x) => h({ ...x, v2: NaN }).ok), [false, false, false]);
+    eq('sisa 0 mm: V1 tetap wajib, V2 yang lebih kecil atau minus tetap ditolak', [{ v1: NaN, v2: NaN }, { v2: 99999 }, { v2: -1 }].map((x) => h(x).ok), [false, false, false]);
+    eq('sisa 0 mm: rincian pembulatan tanpa V2', [htmlRincianBulat({ ...d, v2: NaN }, h({ v2: NaN }), o)].map((x) => [x.includes('V1 (sisa 0 mm)'), /NaN|× \(-/.test(x)]), [[true, false]]);
+  }
+
+  // ------------------------------------------------------------ bacaan pita yang diketik dalam satuan lain
+  {
+    const s = (teks, ullage) => { const x = salahSatuan(teks, ullage); return x && [x.mm, x.meter]; };
+    eq('satuan: tinggi di bawah 100 mm atau berkoma', ['12,345', '12.345', '12', '12,000', '99', '1234,5', '12.345,5'].map((x) => s(x)), [[12.345, 12345], [12.345, 12345], [12, 12000], [12, 12000], [99, NaN], [1234.5, NaN], [12345.5, NaN]]);
+    eq('satuan: tinggi yang wajar, kosong, 0, minus, dan bukan angka', ['100', '12345', '12.345.678', '', undefined, '0', '-5', 'abc'].map((x) => s(x)), Array(8).fill(null));
+    eq('satuan: ullage kecil wajar, yang berkoma tidak', ['3', '45', '99', '2,855', '15,000', '2855'].map((x) => s(x, true)), [null, null, null, [2.855, 2855], [15, 15000], null]);
+    eq('satuan: batas 30 m', ['30', '30,001'].map((x) => s(x)), [[30, 30000], [30.001, NaN]]);
+    eq('satuan: hanya peringatan, hasil hitungnya tidak ditolak', h({ tinggi: [12.345], v1: 500, v2: 1000 }).ok, true);
+  }
 
   // ------------------------------------------------------------ sounding: batas peringatan dan penolakan
   eq('rumus: data dasar tanpa pesan', [h().ok, h().warn, h().err], [true, [], []]);

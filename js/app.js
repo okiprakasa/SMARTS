@@ -17,13 +17,13 @@ import { htmlSingkatan } from './singkatan.js';
 import { CONTOH, BANTUAN, koreksiDensity, tampakRibuan } from './bantuan.js';
 import { PANJANG_PIN, buatPin, cekPinBaru, periksaPin, lupakanSalah } from './pin.js';
 import { cekPassword, syaratSandi } from './sandi.js';
-import { hitung, hasilPasangan, tahapLain, totalHasil, ujiPeka } from './calc.js';
+import { hitung, hasilPasangan, salahSatuan, tahapLain, totalHasil, ujiPeka } from './calc.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.17.0';
+export const APP_VERSION = '5.17.1';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -859,6 +859,7 @@ export function calcInput(c, opts = S.settings.opts) {
 /** Tombol "?" yang membuka penjelasan kolom (isi di js/bantuan.js). */
 export const tombolBantu = (k) => `<button type="button" class="bantu" data-bantu="${k}" aria-label="Penjelasan ${esc(BANTUAN[k].j)}">?</button>`;
 
+const KET_ACUAN = 'Dari meja ukur sampai titik acuan di lubang ukur';
 function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal', ket = false, baca = false } = {}) {
   const bantu = BANTUAN[k] ? tombolBantu(k) : '';
   return `<div class="field ${bantu ? 'ada-bantu' : ''}"><label for="f-${k}"><span>${label}${ket ? `<small class="lbl-ket" id="ket-${k}"></small>` : ''}</span></label>
@@ -926,13 +927,13 @@ export function renderHitung() {
     <div class="card k-sounding langkah" data-l="1">
       <div class="card-title lk-kepala"><h2><i class="ik">${I.check}</i><span class="judul-langkah" role="button" tabindex="0" aria-expanded="true"><small>Langkah 1 dari 4</small><span>Data Lapangan</span><em class="lk-ringkas" id="lkRingkas1" data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div class="ukur-pilih"><div class="seg" id="segUkur" role="radiogroup" aria-label="Yang diukur">${[['tinggi', 'Tinggi cairan'], ['ullage', 'Ullage']].map(([v, l]) => `<button type="button" role="radio" aria-checked="${(c.ukur || 'tinggi') === v}" data-v="${v}" class="${(c.ukur || 'tinggi') === v ? 'active' : ''}">${l}</button>`).join('')}</div>
-        ${ullage ? numField('Tinggi Acuan', 'ullageAcuan', c.ullageAcuan, 'mm', { ph: '15200', hint: 'Dari meja ukur sampai titik acuan di lubang ukur' }) : ''}</div>
+        ${ullage ? numField('Tinggi Acuan', 'ullageAcuan', c.ullageAcuan, 'mm', { ph: '15200', hint: KET_ACUAN }) : ''}</div>
       <div class="lap">
         <div class="lap-kol">
           <div class="lap-judul">${I.tinggi}${ullage ? 'Ullage' : 'Tinggi Cairan'}${tombolBantu(ullage ? 'ullageAcuan' : 'tinggi')}</div>
-          ${numField('Simplo', 't.0', c.t[0], 'mm', { ph: phT[0] })}
-          ${numField('Duplo', 't.1', c.t[1], 'mm', { ph: phT[1] })}
-          ${numField('Triplo', 't.2', c.t[2], 'mm', { ph: phT[2] })}
+          ${numField('Simplo', 't.0', c.t[0], 'mm', { ph: phT[0], baca: true })}
+          ${numField('Duplo', 't.1', c.t[1], 'mm', { ph: phT[1], baca: true })}
+          ${numField('Triplo', 't.2', c.t[2], 'mm', { ph: phT[2], baca: true })}
           <div class="avg-chip v"><span>${ullage ? 'Tinggi cairan' : 'Rata-rata'}</span><b id="avgT">–</b></div>
         </div>
         <div class="lap-kol k-mutu">
@@ -1335,7 +1336,7 @@ function kolomBerikut(semua = false) {
     ...(c.objek === 'kapal' ? (trimKeliru(c) ? [['koreksiTrim', 'koreksi trim/list']] : [])
       : [['suhuKalibrasi', 'suhu kalibrasi'], ['tinggiMeja', 'tinggi meja ukur'], ['muai', 'koefisien muai']]),
     ['v1', tb ? `tabel baris ${fmt(tb.cmM, 2)} m` : 'tabel kalibrasi'],
-    ...(fraksi ? (tb?.sisaMm === 0 ? [] : [['vFraksi', tb ? `tabel fraksi ${fmtRaw(tb.sisaMm)} mm` : 'tabel fraksi']]) : [['v2', tb ? `tabel baris ${fmt(tb.nextCmM, 2)} m` : 'tabel berikutnya']]),
+    ...(fraksi ? (tb?.sisaMm === 0 ? [] : [['vFraksi', tb ? `tabel fraksi ${fmtRaw(tb.sisaMm)} mm` : 'tabel fraksi']]) : tb?.sisaMm === 0 && !String(c.v2).trim() ? [] : [['v2', tb ? `tabel baris ${fmt(tb.nextCmM, 2)} m` : 'tabel berikutnya']]),
     ...(c.cairan === 'minyak' ? [['density', 'density 15 °C'], ['vcf', 'VCF'], ...(String(c.bsw).trim() ? [['bsw', 'BSW']] : [])] : c.densAsal === 'lab' ? [['rhoLab', 'density laboratorium'], ['suhuLab', 'suhu pengujian'], ['koefDens', 'perubahan density per °C']] : [['density', 'density']]), ...(String(c.airBebas || '').trim() ? [['airBebas', 'volume air bebas']] : [])];
   const kosong = urut.filter(([k]) => { const [a, b] = k.split('.'); return !isNum(parseNum(b === undefined ? c[a] : c[a][+b])); });
   if (semua) return kosong.map(([k]) => k);
@@ -1516,10 +1517,20 @@ function tulisBacaanDarat(inp, r, tulis) {
   if (!isNum(inp.muai)) tulis('muai', 'Salin dari dokumen tabel, hitung jumlah nolnya');
   else if (isNum(r.faktorKoreksiRaw)) { const p = round((r.faktorKoreksiRaw - 1) * 100, 3); tulis('muai', `Volume dikoreksi ${p > 0 ? '+' : ''}${fmt(p, 3)}%`, Math.abs(p) > 0.5); } else tulis('muai', '');
 }
+/** Bacaan pita yang tampak salah satuan: [{ k, nama, teks, mm, meter }] (salahSatuan di calc.js). */
+const bacaanSalahSatuan = (c) => [...c.t.map((teks, i) => ({ k: `t.${i}`, nama: ['Simplo', 'Duplo', 'Triplo'][i], teks, ullage: c.ukur === 'ullage' })),
+  ...(c.ukur === 'ullage' ? [{ k: 'ullageAcuan', nama: 'Tinggi acuan', teks: c.ullageAcuan }] : [])]
+  .map((x) => ({ ...x, ...salahSatuan(x.teks, x.ullage) })).filter((x) => x.mm);
+const saranSatuan = ({ mm, meter }) => (isNum(meter) ? `Bila maksudnya ${fmtRaw(mm)} meter, ketik ${meter}.` : 'Pastikan satuannya milimeter, bukan meter atau sentimeter.');
 /** Keterangan di bawah kolom yang rawan salah arti: sebelum diisi menjelaskan maksudnya, sesudahnya membacakan ulang angkanya. */
 function tulisBacaan(c, inp, r) {
   const tulis = (k, teks, awas = false) => { const el = document.getElementById(`hint-${k}`); el.textContent = teks; el.classList.toggle('awas', awas); };
   const suhu = isNum(r.suhuRata) ? `${fmt(r.suhuRata, S.settings.opts.desSuhu)} °C` : '';
+  const satuan = new Map(bacaanSalahSatuan(c).map((x) => [x.k, x]));
+  for (const k of ['t.0', 't.1', 't.2', ...(c.ukur === 'ullage' ? ['ullageAcuan'] : [])]) {
+    const x = satuan.get(k);
+    tulis(k, x ? `Terbaca ${fmtRaw(x.mm)} mm. ${saranSatuan(x)}` : k === 'ullageAcuan' ? KET_ACUAN : '', !!x);
+  }
   const kapal = c.objek === 'kapal';
   if (kapal) {
     const kt = inp.koreksiTrim;
@@ -1562,7 +1573,7 @@ function updateCalc() {
   let r = hitung(inp, S.settings.opts);
   if (isiDariTabel(c, r.tabel)) { saveDraft(); return updateCalc(); } // V1/V2/fraksi baru terisi dari tabel tangki: hitung ulang
   if (trimKeliru(c)) { r.ok = false; r.err.push('Koreksi trim/list bukan angka'); }
-  for (const [k, l] of [['airBebas', 'Volume air bebas'], ...(c.cairan === 'minyak' ? [['bsw', 'BSW']] : [])]) if (String(c[k] ?? '').trim() && !isNum(parseNum(c[k]))) { r.ok = false; r.err.push(`${l} bukan angka`); }
+  for (const [k, l] of [['airBebas', 'Volume air bebas'], ...(c.cairan === 'minyak' ? [['bsw', 'BSW']] : []), ...(c.metode !== 'fraksi' && r.tabel?.sisaMm === 0 ? [['v2', 'Tabel kalibrasi berikutnya']] : [])]) if (String(c[k] ?? '').trim() && !isNum(parseNum(c[k]))) { r.ok = false; r.err.push(`${l} bukan angka`); }
   lastCalc = r;
   const lama = tandaBaris(c, r.tabel);
   const lamaTk = lama.find((x) => x.tangki); const lamaCm = lama.find((x) => x.k !== 'vFraksi' && !x.tangki); const lamaMm = lama.find((x) => x.k === 'vFraksi' && !x.tangki);
@@ -1574,6 +1585,8 @@ function updateCalc() {
     ...(c.metode === 'fraksi' ? [['Tabel fraksi', c.vFraksi, 'L']] : [['Tabel kalibrasi berikutnya', c.v2, 'L']]), ['Volume air bebas', c.airBebas, 'L'], ...(c.ukur === 'ullage' ? [['Tinggi acuan', c.ullageAcuan, 'mm']] : [])]) {
     if (tampakRibuan(v)) r.warn.unshift(`${k} "${String(v).trim()}" terbaca ${fmtRaw(parseNum(v))} ${u}. Bila titiknya pemisah ribuan, ketik ${String(v).trim().replace('.', '')} tanpa titik.`);
   }
+  const [satuan] = bacaanSalahSatuan(c).filter((x) => !tampakRibuan(x.teks)); // yang bertitik sudah disebut di atas
+  if (satuan) r.warn.unshift(`${satuan.nama} terbaca ${fmtRaw(satuan.mm)} mm. ${saranSatuan(satuan)}`);
   // persen isi hanya keterangan: tidak ikut dihitung, disimpan, atau dicetak
   const kapasitas = kapal || c.contoh ? NaN : parseNum(byId(S.tangki, c.tangkiId)?.kapasitas);
   const persenIsi = kapasitas > 0 && r.vApp >= 0 ? (r.vApp / kapasitas) * 100 : NaN;
@@ -1598,9 +1611,10 @@ function updateCalc() {
   const tb = r.tabel;
   tulisBacaan(c, inp, r);
   // keterangan baris tabel selalu di baris kedua label agar kedua kolom sejajar
-  $('#ket-v1').textContent = tb ? `${fraksi ? '' : 'V1 · '}${fmt(tb.cmM, 2)} m` : fraksi ? 'baris cm' : 'V1 · baris bawah';
+  $('#ket-v1').textContent = tb ? `${fraksi ? '' : 'V1 · '}${fmt(tb.cmM, 2)} m` : fraksi ? 'baris cm' : 'V1 · baris cm';
   $('#ket-v2').textContent = tb ? `V2 · ${fmt(tb.nextCmM, 2)} m` : 'V2 · baris berikutnya';
   $('#ket-vFraksi').textContent = tb ? `${fmtRaw(tb.sisaMm)} mm` : 'sisa mm';
+  $('#f-v2').placeholder = tb?.sisaMm === 0 ? 'Tidak perlu' : CONTOH.v2;
   const fVf = $('#f-vFraksi');
   if (tb) {
     const nol = fraksi && tb.sisaMm === 0;
@@ -1636,7 +1650,7 @@ function updateCalc() {
     row('Tinggi terkoreksi', isNum(r.tinggiTerkoreksiM) ? `${n(r.tinggiTerkoreksiM)} m` : '–', !isNum(r.tinggiTerkoreksiM) ? (kapal ? 'tinggi rata-rata + koreksi trim/list' : 'tinggi rata-rata + tinggi meja')
       : kapal ? `Cairan ${fmtRaw(r.tinggiRata)} mm, koreksi trim/list ${fmtRaw(vz.koreksi)} mm` : `Cairan ${fmtRaw(r.tinggiRata)} mm + meja ${fmtRaw(inp.tinggiMeja)} mm`),
     row('Volume app', isNum(r.vApp) ? L(r.vApp) : '–', fraksi ? asal(isNum(r.vApp), `${L(inp.v1)} + ${L(r.vFraksi ?? 0)}`, 'V tabel + V fraksi')
-      : asal(isNum(r.vApp) && isNum(r.fraksiInterpolasi), `${fmtRaw(inp.v1)} + ${fmtRaw(r.fraksiInterpolasi)} × (${fmtRaw(inp.v2)} − ${fmtRaw(inp.v1)})`, 'interpolasi')),
+      : asal(isNum(r.vApp) && isNum(r.fraksiInterpolasi), !isNum(inp.v2) ? `${L(inp.v1)}` : `${fmtRaw(inp.v1)} + ${fmtRaw(r.fraksiInterpolasi)} × (${fmtRaw(inp.v2)} − ${fmtRaw(inp.v1)})`, 'interpolasi')),
     ...(isNum(persenIsi) ? [row('Persen isi tangki', `${fmt(persenIsi, 1)}%`, `<span data-tetap>${L(r.vApp)} ÷ ${L(kapasitas)}</span>`)] : []),
     ...baris(lain.air),
     ...(kapal ? [] : [row('Faktor koreksi tangki', f, asal(isNum(r.faktorKoreksi), `1 + (${fmtRaw(r.suhuRata)} − ${fmtRaw(inp.suhuKalibrasi)}) × ${fmtRaw(inp.muai)}`, '1 + (suhu cairan − suhu kalibrasi) × koefisien muai')),
@@ -2233,6 +2247,13 @@ export function rencanaSounding(s, otomatis = false) {
       const pindah = s.hasil?.tabel && (s.hasil.tabel.cmMm !== r0.tabel.cmMm || s.hasil.tabel.sisaMm !== r0.tabel.sisaMm);
       for (const key of kunciVolume(raw.metode)) {
         if (mau[key] === null) continue; // fraksi 0 mm: tidak dibaca
+        if (key === 'v2' && r0.tabel.sisaMm === 0) { // V2 tidak dipakai: yang kosong dibiarkan, yang dari baris lama dikosongkan
+          if (!teksBanding(raw.v2)) continue;
+          if (mau.v2 === undefined) {
+            if (s.hasil?.tabel && s.hasil.tabel.cmMm !== r0.tabel.cmMm) { raw.v2 = ''; if (raw.baris) raw.baris = gantiBaris(raw.baris, 'v2'); }
+            continue;
+          }
+        }
         if (mau[key] === undefined) { if (pindah) bisa = false; continue; }
         if (angkaSama(raw[key], mau[key])) continue;
         raw[key] = angkaIsian(mau[key]);

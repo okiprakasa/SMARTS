@@ -146,7 +146,7 @@ function tampilkan(s, status = '') {
       ]
       : [
         [`Tabel Kalibrasi (${fmt(h.tabel.cmM, 2)} m)`, liter(i.v1)],
-        [`Tabel Kalibrasi (${fmt(h.tabel.nextCmM, 2)} m)`, liter(i.v2)],
+        [`Tabel Kalibrasi (${fmt(h.tabel.nextCmM, 2)} m)`, Number.isFinite(i.v2) ? liter(i.v2) : 'Tidak dipakai (sisa 0 mm)'],
         ['Massa Jenis Cairan', `${fmtRaw(i.density)} MT/KL`],
       ]), 'tabel', 'k-sampling')}
 

@@ -96,7 +96,7 @@ Setelah tayang, pengguna melihat notifikasi *"Versi baru aplikasi tersedia → M
 | Tinggi rata-rata | (simplo + duplo + triplo) / n | 1 mm, API MPMS 3.1A (opsi 0,1 mm, non-API) |
 | Suhu rata-rata | (atas + tengah + bawah) / n | 0,1 °C, API MPMS 7 (opsi 1 °C, non-API) |
 | Tinggi terkoreksi | tinggi rata-rata + tinggi meja | – |
-| V app – interpolasi | V1 + (sisa mm / 10) × (V2 − V1) | – |
+| V app – interpolasi | V1 + (sisa mm / 10) × (V2 − V1); sisa 0 mm = V1, V2 boleh kosong | – |
 | V app – fraksi | V(cm) + V fraksi (sisa mm) | – |
 | Faktor koreksi | 1 + (T − T kalibrasi) × α | 5 desimal, API MPMS 12.1.1 (opsi tidak dibulatkan, non-API) |
 | V obs | V app × faktor | 3 desimal (L) |

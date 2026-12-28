@@ -75,7 +75,7 @@ function isiQr(s) {
     `Tabel ${fmt(h.tabel.cmM, 2)} m ${fmtRaw(i.v1)} L`,
     i.metode === 'fraksi'
       ? `Fraksi ${fmtRaw(h.tabel.sisaMm)} mm ${fmtRaw(h.vFraksi)} L`
-      : `Tabel ${fmt(h.tabel.nextCmM, 2)} m ${fmtRaw(i.v2)} L`,
+      : `Tabel ${fmt(h.tabel.nextCmM, 2)} m ${isNum(i.v2) ? `${fmtRaw(i.v2)} L` : 'tidak dipakai'}`,
     `Density ${fmtRaw(i.density)} MT/KL`,
     `Tinggi Terkoreksi ${fmt(h.tinggiTerkoreksiM, 3)} m`,
     `Volume App ${fmt(h.vApp, 3, true)} L`,
@@ -248,7 +248,7 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
       ['Koefisien Muai Tangki', `${fmtRaw(i.muai)} per °C`]]),
     ['Metode Tabel', fraksi ? 'Fraksi' : 'Interpolasi'],
     [`Tabel ${fmt(h.tabel.cmM, 2)} m`, liter(i.v1)],
-    fraksi ? [`Tabel Fraksi ${fmtRaw(h.tabel.sisaMm)} mm`, liter(h.vFraksi)] : [`Tabel ${fmt(h.tabel.nextCmM, 2)} m`, liter(i.v2)],
+    fraksi ? [`Tabel Fraksi ${fmtRaw(h.tabel.sisaMm)} mm`, liter(h.vFraksi)] : [`Tabel ${fmt(h.tabel.nextCmM, 2)} m`, isNum(i.v2) ? liter(i.v2) : 'Tidak dipakai (sisa 0 mm)'],
     ['vcf' in i ? 'Density 15 °C' : 'Density Cairan', `${fmtRaw(i.density)} MT/KL`],
     ...isianLain(i, fmtRaw),
   ], xK, wK, yKolom, 110, true);
@@ -262,7 +262,7 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
   const tahap = [
     ...lain.ullage,
     ['Tinggi terkoreksi', kapal ? `${fmtRaw(h.tinggiRata)} mm ${kt < 0 ? '−' : '+'} ${fmtRaw(Math.abs(kt))} mm` : `${fmtRaw(h.tinggiRata)} mm + ${fmtRaw(i.tinggiMeja)} mm`, m3(h.tinggiTerkoreksiM)],
-    ['Volume app', fraksi ? `${fmt(i.v1, 3, true)} + ${fmt(h.vFraksi, 3, true)}` : `${fmt(i.v1, 3, true)} + ${fmtRaw(Number((h.tabel.sisaMm / 10).toPrecision(6)))} × (${fmt(i.v2, 3, true)} − ${fmt(i.v1, 3, true)})`, liter(h.vApp)],
+    ['Volume app', fraksi ? `${fmt(i.v1, 3, true)} + ${fmt(h.vFraksi, 3, true)}` : !isNum(i.v2) ? liter(i.v1) : `${fmt(i.v1, 3, true)} + ${fmtRaw(Number((h.tabel.sisaMm / 10).toPrecision(6)))} × (${fmt(i.v2, 3, true)} − ${fmt(i.v1, 3, true)})`, liter(h.vApp)],
     ...lain.air,
     ...(kapal ? [] : [
       ['Faktor koreksi tangki', `1 + (${fmtRaw(h.suhuRata)} − ${fmtRaw(i.suhuKalibrasi)}) × ${fmtRaw(i.muai)}${fkMentah}`, fmtRaw(fk)],

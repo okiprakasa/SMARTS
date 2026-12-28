@@ -148,7 +148,7 @@ export function htmlTabelKalibrasi(metode, rumus = false) {
     <div class="il-pecah" aria-hidden="true"><b data-tetap>12,54<em>6</em> m</b><i>→</i><span><small>baris cm</small><b data-tetap>12,54 m</b></span><i>+</i><span class="sisa"><small>sisa mm</small><b data-tetap>6 mm</b></span></div>
     <div class="il-dua${fraksi ? '' : ' satu'}">${cm}${mm}</div>
     <figcaption>${fraksi ? `<span>${no(1)} Volume di baris 12,54 m. ${no(2)} Volume 6 mm dari tabel fraksi.</span><span class="il-hitung"><b>Anda cukup mengisi kedua volume itu dari tabel tangki Anda. SMARTS menjumlahkannya otomatis.</b></span>`
-    : `<span>${no(1)} V1 = baris 12,54 m. ${no(2)} V2 = baris tepat di bawahnya, 12,55 m.</span><span class="il-hitung"><b>Anda cukup mengisi V1 dan V2 dari tabel tangki Anda. Sisa mm dihitung otomatis oleh SMARTS.</b></span>`}${hitung}</figcaption></figure>`;
+    : `<span>${no(1)} V1 = baris 12,54 m. ${no(2)} V2 = baris berikutnya, 12,55 m.</span><span class="il-hitung"><b>Anda cukup mengisi V1 dan V2 dari tabel tangki Anda. Sisa mm dihitung otomatis oleh SMARTS.</b></span>`}${hitung}</figcaption></figure>`;
 }
 
 /**
@@ -177,7 +177,7 @@ export function panelTabel(d) {
        <button type="button" class="vz-trow" data-go="vFraksi" ${tb.sisaMm === 0 ? 'disabled' : ''}><span>Tabel fraksi · <b>${fmtRaw(tb.sisaMm)} mm</b></span><span>${tb.sisaMm === 0 ? '0 L' : vol(d.vf)}</span></button>`
     : `<button type="button" class="vz-trow" data-go="v1"><span>V1 · <b>${fmt(tb.cmM, 2)} m</b></span><span>${vol(d.v1)}</span></button>
        <div class="vz-here" style="--pos:${Math.max(6, Math.min(94, tb.sisaMm * 10))}%"><span>▶ ${fmt(d.terkoreksi / 1000, 3)} m</span><small>${tb.sisaMm === 0 ? 'tepat di baris V1' : `${fmtRaw(tb.sisaMm)} mm di atas V1, dihitung otomatis`}</small></div>
-       <button type="button" class="vz-trow" data-go="v2"><span>V2 · <b>${fmt(tb.nextCmM, 2)} m</b></span><span>${vol(d.v2)}</span></button>`;
+       <button type="button" class="vz-trow" data-go="v2"><span>V2 · <b>${fmt(tb.nextCmM, 2)} m</b></span><span>${tb.sisaMm === 0 && !isNum(d.v2) ? '<i>tidak perlu</i>' : vol(d.v2)}</span></button>`;
   return `${eq}
     <div class="vz-tab"><div class="vz-tab-h">Baca di tabel kalibrasi</div>${rows}</div>`;
 }

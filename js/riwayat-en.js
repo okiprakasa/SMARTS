@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.17.1': [
+    "A liquid height that looks like it was typed in metres, such as 12,345, now shows a warning in its field. This applies to heights below 100 mm or with a decimal comma, and to ullage with a decimal comma. You can still save if the number is correct.",
+    "With interpolation, V2 may be left empty when the liquid height falls exactly on a table row (0 mm remainder), because V2 is not used. This helps on the last row of the table.",
+    "The volume field terms are now the same on every screen: V1 is the cm row, V2 is the next row.",
+  ],
   '5.17.0': [
     "New Sample Sheet for taking goods samples. In Reports › Sounding › Sounding Result, tap the flask icon on a tank card. The depth and volume of each draw are already calculated according to PER-24/BC/2024, for homogeneous and non-homogeneous goods.",
     "The Sample Sheet also records the sampling time, containers, seal numbers for the lab test and the officer's archive, and where the archive is stored.",

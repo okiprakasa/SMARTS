@@ -8,7 +8,7 @@
 //        - level cm  = tinggi terkoreksi dibulatkan ke bawah per 10 mm
 //        - sisa mm   = tinggi terkoreksi - level cm
 //      Metode Fraksi     : V app = V tabel(cm) + V fraksi(mm)
-//      Metode Interpolasi: V app = V1 + (sisa mm / 10) × (V2 − V1)
+//      Metode Interpolasi: V app = V1 + (sisa mm / 10) × (V2 − V1); V2 boleh kosong bila sisa mm tepat 0
 //   5. Faktor koreksi tangki  = 1 + (suhu cairan − suhu kalibrasi) × koefisien muai
 //                               (bawaan aplikasi: dibulatkan 5 desimal seperti CTSh pada API MPMS 12.1.1)
 //   6. V obs (L)  = V app × faktor koreksi          (3 desimal)
@@ -29,7 +29,7 @@
 //   - vcf (minyak bumi; density = density 15 °C): volume 15 °C = volume × VCF, dikurangi BSW (%), lalu × density.
 //     udara = true: massa di udara, density dikurangi 0,0011 kg/L (daya apung udara)
 
-import { round, isNum } from './util.js';
+import { round, isNum, parseNum } from './util.js';
 
 export const APUNG_UDARA = 0.0011;
 /** Volume dan density turunan dari isian tambahan; dipakai hitung() dan saat membaca kembali laporan dari QR (tautan.js). */
@@ -55,6 +55,18 @@ const avg = (arr) => {
   const v = arr.filter(isNum);
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN;
 };
+
+/**
+ * Bacaan pita (mm) seperti yang diketik, bila tampak diketik dalam satuan lain: { mm, meter }, selain itu null.
+ * Tinggi cairan dan tinggi acuan dicurigai bila di bawah 100 mm atau berkoma; ullage kecil wajar (tangki hampir penuh), jadi hanya bila berkoma.
+ * meter = bacaannya dalam mm bila yang diketik ternyata meter (paling tinggi 30 m), NaN bila tidak masuk akal. 0 bukan salah satuan.
+ */
+export function salahSatuan(teks, ullage = false) {
+  const mm = parseNum(teks);
+  const koma = !Number.isInteger(mm) || String(teks).includes(',');
+  if (!(mm > 0) || (!koma && (ullage || mm >= 100))) return null;
+  return { mm, meter: mm <= 30 ? round(mm * 1000, 0) : NaN };
+}
 
 /** Informasi baris tabel yang perlu dibaca untuk tinggi terkoreksi (mm). */
 export function infoTabel(tinggiTerkoreksiMm) {
@@ -145,14 +157,19 @@ export function hitung(i, opts = {}) {
       }
     } else {
       if (!isNum(i.v1)) err.push(`Volume tabel kalibrasi (${r.tabel.cmM.toFixed(2).replace('.', ',')} m) belum diisi`);
-      if (!isNum(i.v2)) err.push(`Volume tabel kalibrasi (${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m) belum diisi`);
+      const tanpaV2 = r.tabel.sisaMm === 0 && !isNum(i.v2); // tepat di baris cm: V app = V1, dan di baris terakhir tabel V2 memang tidak ada
+      if (!isNum(i.v2) && !tanpaV2) err.push(`Volume tabel kalibrasi (${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m) belum diisi`);
       if (isNum(i.v1) && i.v1 < 0) err.push(`Volume tabel kalibrasi (${r.tabel.cmM.toFixed(2).replace('.', ',')} m) tidak boleh negatif. Salin lagi angkanya dari baris itu di tabel kalibrasi.`);
       if (isNum(i.v2) && i.v2 < 0) err.push(`Volume tabel kalibrasi (${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m) tidak boleh negatif. Salin lagi angkanya dari baris itu di tabel kalibrasi.`);
       if (isNum(i.v1) && isNum(i.v2) && i.v2 < i.v1) {
         // tabel kalibrasi selalu naik: makin tinggi cairan, makin besar volumenya
         err.push(`Volume tabel ${r.tabel.nextCmM.toFixed(2).replace('.', ',')} m lebih kecil dari ${r.tabel.cmM.toFixed(2).replace('.', ',')} m. Seharusnya lebih besar. Mungkin dua angka itu tertukar atau salah baris.`);
       }
-      if (isNum(i.v1) && isNum(i.v2)) {
+      if (isNum(i.v1) && tanpaV2) {
+        r.fraksiInterpolasi = 0;
+        r.vMid = i.v1;
+        r.vApp = round(i.v1, o.desVolume);
+      } else if (isNum(i.v1) && isNum(i.v2)) {
         r.fraksiInterpolasi = round(r.tabel.sisaMm / 10, 6);
         r.vMid = i.v1 + r.fraksiInterpolasi * (i.v2 - i.v1);
         r.vApp = round(r.vMid, o.desVolume);

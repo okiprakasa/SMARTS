@@ -159,8 +159,9 @@
     eq('suhu 49,67 → 50 (opsi 1 °C)', rOld.suhuRata, 50);
 
     // --- validasi
-    const rErr = hitung({ ...base, metode: 'interpolasi', v1: 3595150 });
+    const rErr = hitung({ ...base, tinggi: [12003, 12003, 12003], metode: 'interpolasi', v1: 3595150 });
     eq('error V2 kosong', rErr.ok, false);
+    eq('sisa 0 mm: V2 boleh kosong', hitung({ ...base, metode: 'interpolasi', v1: 3595150 }).ok, true);
     const rWarn = hitung({ ...base, tinggi: [12000, 12010, 12000], metode: 'interpolasi', v1: 1, v2: 2 });
     eq('peringatan selisih > 3 mm', rWarn.warn.length > 0, true);
     eq('selisih tinggi hanya peringatan (tetap ok)', rWarn.ok, true);

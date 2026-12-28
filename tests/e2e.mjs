@@ -879,6 +879,76 @@ await uji('Cetak Laporan Hitung (PDF)', async () => {
   await unduhPdf(pg);
 });
 
+/** Semua tulisan di PDF, urut seperti ditulis. PDF buatan SMARTS tidak dimampatkan dan hurufnya windows-1252. */
+const teksPdf = (b) => [...new TextDecoder('windows-1252').decode(b).matchAll(/\(((?:\\.|[^\\()])*)\) Tj/g)].map((m) => m[1].replace(/\\([0-7]{3}|.)/g, (_, x) => (x.length === 3 ? String.fromCharCode(parseInt(x, 8)) : x)));
+
+await uji('Angka di PDF Laporan Hitung sama dengan angka di layar', async () => {
+  await pg.locator('#tabbar button[data-tab=hitung]').click();
+  const sebelum = await pg.evaluate(() => window.__app.S.sounding.map((s) => s.id));
+  const tangki = { suhuKalibrasi: '28', tinggiMeja: '200', muai: '0,0000348' };
+  const minyak = { density: '0,8517', vcf: '0,9835', bsw: '0,5', airBebas: '512,5' };
+  const kasus = [
+    ['interpolasi', {}, { 't.0': '12345', 't.1': '12347', 't.2': '12346', 's.0': '50', 's.1': '49,5', 's.2': '49', ...tangki, v1: '3595150', v2: '3598084,5', density: '0,9046' }],
+    ['fraksi', { metode: 'fraksi' }, { 't.0': '8123', 's.0': '45,3', ...tangki, v1: '1654210', vFraksi: '600,3', density: '0,8921' }],
+    ['tepat di baris, tanpa V2', { metode: 'interpolasi' }, { 't.0': '12340', 's.0': '47,2', ...tangki, v1: '3595150', density: '0,9046' }],
+    ['ullage dan minyak bumi', { ukur: 'ullage', cairan: 'minyak' }, { ullageAcuan: '15000', 't.0': '6843', 's.0': '35', ...tangki, v1: '1308490', v2: '1310029', ...minyak }],
+    ['tangki kapal', { objek: 'kapal', ukur: 'tinggi', cairan: 'umum' }, { 't.0': '2345', 't.1': '2347', 's.0': '29', koreksiTrim: '-12', v1: '215150', v2: '216084', density: '1,025' }],
+  ];
+  const tombol = { metode: ['#segMetode', 'm'], ukur: ['#segUkur', 'v'], cairan: ['#segCairan', 'v'], objek: ['#segObjek', 'o'] };
+  const beda = [];
+  try {
+    for (const [n, [nama, pilih, isi]] of kasus.entries()) {
+      await pg.evaluate(async () => { const { S, go } = window.__app; const { newCalc } = await import('/js/app.js'); S.editId = null; S.calc = newCalc(); await go('data'); await go('hitung'); });
+      for (const [k, v] of Object.entries(pilih)) await pg.locator(`${tombol[k][0]} [data-${tombol[k][1]}=${v}]`).click();
+      if (isi.airBebas) await pg.locator('.lain-lipat summary').click();
+      for (const [k, v] of Object.entries(isi)) await pg.fill(`[id="f-${k}"]`, v);
+      await pg.locator('#btnSimpan:not([disabled])').waitFor();
+      const layar = await pg.evaluate(() => ({
+        baris: [...document.querySelectorAll('#detail tr')].map((r) => [r.cells[0].firstChild.textContent.trim(), r.cells[1].textContent.trim()]),
+        kgm: document.querySelector('#rVal').textContent.trim(), sub: document.querySelector('#rSub').textContent.trim(), tinggi: document.querySelector('#avgT').textContent.trim(), suhu: document.querySelector('#avgS').textContent.trim(),
+      }));
+      await pg.locator('#btnSimpan').click();
+      const s = lembar(pg);
+      if (pilih.objek === 'kapal') { await s.locator('[name=namaKapal]').fill('MT Uji Angka'); await s.locator('#chipIsi button').first().click(); }
+      await s.locator('[name=noTangki]').fill(`PDF-${n}`);
+      await s.locator('[name=waktu]').fill(`2026-12-19T0${n}:00`);
+      await s.locator('select[name=penggunaJasaId]').selectOption({ index: 1 });
+      await s.locator('[name=lokasi]').fill('Lokasi Uji');
+      if (await s.locator('[name=simpanTangki]').count()) await s.locator('[name=simpanTangki]').evaluate((x) => { x.checked = false; });
+      await s.locator('#btnDoSave').click();
+      await pg.waitForFunction(() => !document.querySelector('#sheet-root [name=noTangki]'));
+      if (await lembar(pg).count()) await lembar(pg).locator('[data-close]').first().click();
+      await pg.evaluate(() => { const { S, go } = window.__app; S.dataTab = 'sounding'; S.q = ''; return go('data'); });
+      const kartu = pg.locator('#list .item', { hasText: `PDF-${n}` });
+      const diKartu = (await kartu.locator('.item-value').innerText()).split('\n')[0].trim();
+      await kartu.locator('[data-a=pdfS]').click();
+      const t = teksPdf(await unduhPdf(pg));
+      const sama = (apa, dapat, harus) => { if (dapat !== harus) beda.push(`${nama}, ${apa}: PDF "${dapat}", layar "${harus}"`); };
+      // tahap di PDF ditulis: nomor, nama, cara hitung, hasil
+      const tahap = new Map(t.flatMap((x, i) => (/^\d+\.$/.test(x) ? [[t[i + 1], t[i + 3]]] : [])));
+      const baris = layar.baris.filter(([l]) => l !== 'Hasil akhir');
+      pastikan(baris.length >= 4 && tahap.size === baris.length, `${nama}: ${baris.length} tahap di layar, ${tahap.size} di PDF`);
+      for (const [l, v] of baris) sama(l, tahap.get(l), v);
+      const akhir = t.find((x) => /MT {2}\(.*KGM\)$/.test(x)) || '';
+      sama('KGM', /\((.*)\)/.exec(akhir)?.[1], layar.kgm); sama('MT', akhir.split('  ')[0], layar.sub.split(' · ')[0]); sama('KGM di kartu', diKartu, layar.kgm);
+      // yang diketik: di PDF nilainya tepat sesudah nama barisnya, dengan pemisah ribuan
+      const ribu = (v) => { const [a, b] = v.split(','); return a.replace(/\B(?=(\d{3})+$)/g, '.') + (b ? `,${b}` : ''); };
+      const isian = (awalan, k, u) => { if (isi[k] !== undefined) sama(k, t[t.findIndex((x) => x.startsWith(awalan)) + 1], `${ribu(isi[k])}${u}`); };
+      for (const [a, k, u] of [['Suhu Kalibrasi Tangki', 'suhuKalibrasi', ' °C'], ['Tinggi Meja Ukur', 'tinggiMeja', ' mm'], ['Koefisien Muai Tangki', 'muai', ' per °C'], ['Koreksi Trim/List', 'koreksiTrim', ' mm'], ['Tabel Fraksi', 'vFraksi', ' L'],
+        [pilih.cairan === 'minyak' ? 'Density 15' : 'Density Cairan', 'density', ' MT/KL'], ['Tinggi Acuan', 'ullageAcuan', ' mm'], ['Volume Air Bebas', 'airBebas', ' L'], ['VCF', 'vcf', ''], ['BSW', 'bsw', '%']]) isian(a, k, u);
+      const tabel = t.flatMap((x, i) => (/^Tabel \d+,\d\d m$/.test(x) ? [t[i + 1]] : []));
+      sama('V1', tabel[0], `${ribu(isi.v1)} L`);
+      if (pilih.metode !== 'fraksi') sama('V2', tabel[1], isi.v2 ? `${ribu(isi.v2)} L` : 'Tidak dipakai (sisa 0 mm)');
+      pastikan(!t.some((x) => /NaN|undefined/.test(x)), `${nama}: PDF memuat NaN`);
+      if (pilih.ukur !== 'ullage' && isi['t.1']) sama('tinggi rata-rata', `${t[t.indexOf('Tinggi Cairan (mm)') + 1 + 2 * (isi['t.2'] ? 4 : 3) - 1]} mm`, layar.tinggi);
+      if (isi['s.1']) sama('suhu rata-rata', `${t[t.indexOf('Suhu Cairan (°C)') + 8]} °C`, layar.suhu);
+    }
+  } finally {
+    await pg.evaluate(async (ada) => { const { S, db, loadAll, go } = window.__app; const { newCalc } = await import('/js/app.js'); for (const s of S.sounding) if (!ada.includes(s.id)) await db.del('sounding', s.id); await loadAll(); S.calc = newCalc(); S.dataTab = 'sounding'; await go('hitung'); await go('data'); }, sebelum);
+  }
+  pastikan(!beda.length, beda.join(' | '));
+});
+
 await uji('Lembar Contoh: rencana, catatan, bertahan saat sounding diubah, ikut terisi di Laporan BA', async () => {
   const pagi = await pg.evaluate(() => window.__app.S.sounding.find((s) => s.noTangki === 'R17-A' && s.waktu.endsWith('T08:00'))?.id);
   pastikan(pagi, 'sounding pukul 08.00 tidak ada');
@@ -978,8 +1048,21 @@ await uji('Buat Laporan BA dan cetak PDF', async () => {
   await pg.waitForTimeout(800);
   if (await lembar(pg).locator('[data-ok]').count()) await lembar(pg).locator('[data-ok]').click();
   await pg.locator('main [data-a=pdfL]').first().waitFor();
+  const kartuBa = (await pg.locator('#list .item .item-value').first().innerText()).split('\n')[0].trim();
+  const simpananBa = await pg.evaluate(() => { const [p] = window.__app.S.laporan[0].pairs; return [p.awalId, p.akhirId]; });
   await pg.locator('main [data-a=pdfL]').first().click();
-  await unduhPdf(pg);
+  const isiBa = teksPdf(await unduhPdf(pg));
+  // angka di BA sama dengan kartu Laporan BA dan kedua kartu sounding-nya
+  pastikan(isiBa.some((x) => x.endsWith(`(${kartuBa})`)), `jumlah barang di PDF BA tidak sama dengan layar (${kartuBa})`);
+  await pg.locator('#segSub [data-t=sounding]').click();
+  for (const id of simpananBa) {
+    const krt = pg.locator(`#list .item[data-id="${id}"]`);
+    const berat = (await krt.locator('.item-value').innerText()).split('\n')[0].trim(); const ukur = await krt.innerText();
+    pastikan(isiBa.some((x) => x.endsWith(`(${berat})`)), `sounding ${berat} di layar tidak ada di PDF BA`);
+    const [, tinggi, suhu] = /([\d.]+) mm\s*([\d,]+) °C/.exec(ukur) || [];
+    pastikan(tinggi && isiBa.includes(`${tinggi} mm`) && isiBa.some((x) => x === `${suhu.replace(/,0$/, '')} °C`), `tinggi ${tinggi} mm atau suhu ${suhu} °C di layar tidak ada di PDF BA`);
+  }
+  await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
 });
 
 await uji('Rekap bulanan: hitungan, tampilan, dan ekspor Excel', async () => {
@@ -1949,6 +2032,19 @@ await uji('Salinan data: ikut Data Master sendiri bila belum dicetak, yang sudah
     return out;
   });
   pastikan(JSON.stringify(hasil) === JSON.stringify({ a: 'PT Nama Baru', b: 'PT Nama Lama', l1: 'PT Nama Baru', l2: 'PT Nama Lama', massa: true, meja: true, urut: true }), JSON.stringify(hasil));
+  // tinggi meja berubah sehingga tepat di baris tabel, dan baris berikutnya tidak ada di tabel: V2 hanya dikosongkan bila berasal dari baris lain
+  const v2 = await pg.evaluate(async () => {
+    const { S } = window.__app;
+    const { rencanaSounding, calcInput, newCalc } = await import('/js/app.js'); const { hitung } = await import('/js/calc.js');
+    const o = S.settings.opts;
+    const rencana = (tinggiMeja) => {
+      const raw = { ...newCalc(), metode: 'interpolasi', t: ['1995', '', ''], s: ['30', '', ''], suhuKalibrasi: '28', tinggiMeja, muai: '0,0000348', density: '0,9', v1: '100000', v2: '100500', tangkiId: 'ujiV2', noTangki: 'UJI-V2' };
+      S.tangki.push({ id: 'ujiV2', nomor: 'UJI-V2', suhuKalibrasi: '28', tinggiMeja: '5', muai: '0,0000348', tabel: '200:100000' });
+      try { const { baru } = rencanaSounding({ id: 'x', noTangki: 'UJI-V2', opts: o, raw, input: calcInput(raw, o), hasil: hitung(calcInput(raw, o), o) }); return [baru?.raw.v2, baru?.hasil.vApp]; } finally { S.tangki.pop(); }
+    };
+    return [rencana('10'), rencana('15')]; // 2,005 m dan 2,010 m menjadi 2,000 m
+  });
+  pastikan(JSON.stringify(v2) === JSON.stringify([['100500', 100000], ['', 100000]]), `V2 sesudah tinggi meja berubah: ${JSON.stringify(v2)}`);
   // Ubah sounding yang datanya berbeda dengan Data Master: ditawari dulu, dan boleh tetap memakai data lama
   await pg.evaluate(async () => { const { S, go, loadAll } = window.__app; await loadAll(); S.dataTab = 'sounding'; S.q = ''; return go('data'); });
   await foto(pg, 'daftar-sounding');

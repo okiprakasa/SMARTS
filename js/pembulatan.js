@@ -126,9 +126,9 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
     const mentah = fr ? inp.v1 + (r.vFraksi ?? 0) : r.vMid;
     tambah({
       judul: 'Volume app (dari tabel)',
-      rumus: fr ? 'V tabel kalibrasi + V tabel fraksi' : 'V1 + (sisa mm ÷ 10) × (V2 − V1)',
+      rumus: fr ? 'V tabel kalibrasi + V tabel fraksi' : !isNum(inp.v2) ? 'V1 (sisa 0 mm)' : 'V1 + (sisa mm ÷ 10) × (V2 − V1)',
       hitung: fr ? `${r0(inp.v1)} + ${r0(r.vFraksi ?? 0)} = ${angkaMentah(mentah, desV)} L`
-        : `${r0(inp.v1)} + ${r0(r.fraksiInterpolasi)} × (${r0(inp.v2)} − ${r0(inp.v1)}) = ${angkaMentah(mentah, desV)} L`,
+        : !isNum(inp.v2) ? `${r0(inp.v1)} L` : `${r0(inp.v1)} + ${r0(r.fraksiInterpolasi)} × (${r0(inp.v2)} − ${r0(inp.v1)}) = ${angkaMentah(mentah, desV)} L`,
       mentah, d: desV, u: 'L', aturan: `Dibulatkan ke ${desV} desimal`,
     });
   }

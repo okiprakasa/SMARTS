@@ -80,7 +80,7 @@ const KB = [
   { t: 'Tinggi meja ukur dan tinggi terkoreksi', k: ['meja ukur', 'tinggi meja', 'datum', 'terkoreksi', 'tinggi terkoreksi'], s: 'apa',
     a: 'Pita dibaca dari <b>meja ukur</b> (datum plate), sedangkan tabel kalibrasi dihitung dari <b>dasar tangki</b>. Karena itu <b>tinggi terkoreksi = rata-rata bacaan + tinggi meja ukur</b>. Baris tabel yang dibaca mengikuti tinggi terkoreksi ini (aplikasi menampilkannya di gambar tangki).' },
   { t: 'Beda metode Interpolasi dan Fraksi', k: ['interpolasi', 'fraksi', 'metode', 'tabel fraksi', 'v1', 'v2', 'per mm'], s: 'metode',
-    a: '<b>Interpolasi</b>: isi volume baris cm di bawah (V1) dan baris cm berikutnya (V2); V app = V1 + (sisa mm ÷ 10) × (V2 − V1).<br><b>Fraksi</b>: bila tabel punya lampiran volume per mm, isi volume baris cm + volume fraksi untuk sisa mm; V app = V tabel + V fraksi.' },
+    a: '<b>Interpolasi</b>: isi volume baris cm (V1) dan baris berikutnya (V2); V app = V1 + (sisa mm ÷ 10) × (V2 − V1).<br><b>Fraksi</b>: bila tabel punya lampiran volume per mm, isi volume baris cm + volume fraksi untuk sisa mm; V app = V tabel + V fraksi.' },
   { t: 'Suhu kalibrasi, koefisien muai, faktor koreksi', k: ['suhu kalibrasi', 'suhu tetap', 'koefisien', 'muai', 'faktor koreksi', 'koreksi suhu'],
     a: 'Dinding tangki memuai saat panas. <b>Faktor koreksi = 1 + (suhu cairan − suhu kalibrasi) × koefisien muai</b>. Volume obs = V app × faktor koreksi. Suhu kalibrasi (suhu tetap tangki) dan koefisien muai ada di dokumen tabel kalibrasi tangki.' },
   { t: 'Density cairan', k: ['density', 'densitas', 'massa jenis', 'berat jenis', 'mt kl'],

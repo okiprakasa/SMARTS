@@ -111,7 +111,7 @@ const L = { // nama isian yang dipakai di sounding awal dan akhir
   rata: T('Tinggi cairan rata-rata', 'Average liquid level', '平均液位'), rataUll: T('Ullage rata-rata', 'Average ullage', '平均空高'),
   cair: T('Tinggi cairan dari meja ukur', 'Liquid level from the datum plate', '从基准板起的液位'), kt: T('Koreksi trim dari tabel', 'Trim correction from the table', '表中的纵倾修正'),
   kor: T('Tinggi terkoreksi', 'Corrected height', '修正后高度'), suhu: T('Suhu cairan rata-rata', 'Average liquid temperature', '液体平均温度'), fak: T('Faktor koreksi tangki', 'Tank correction factor', '储罐修正系数'),
-  baris: T('Baris tabel di bawahnya (V1)', 'Table row just below (V1)', '其下方的表行（V1）'), barisUll: T('Baris ullage sebelum bacaan (V1)', 'Ullage row just before the reading (V1)', '读数之前的空高行（V1）'),
+  baris: T('Baris cm di tabel (V1)', 'cm row in the table (V1)', '表中的 cm 行（V1）'), barisUll: T('Baris ullage sebelum bacaan (V1)', 'Ullage row just before the reading (V1)', '读数之前的空高行（V1）'),
   sisa: T('Sisa milimeter', 'Remaining millimetres', '剩余毫米'), v1: T('Volume V1 di tabel', 'Volume V1 in the table', '表中体积 V1'), v2: T('Volume V2 di baris berikutnya', 'Volume V2 in the next row', '下一行体积 V2'),
   cin: T('Cincin ke berapa?', 'Which course?', '第几圈？'), vf: T('Volume fraksi untuk sisa mm', 'Fraction volume for the remaining mm', '剩余毫米的小数体积'), vapp: T('V app dalam liter', 'V app in litres', 'V app（升）'),
   tair: T('Tinggi air terkoreksi', 'Corrected water level', '修正后水位'), vair: T('Volume air bebas', 'Free water volume', '游离水体积'), vnet: T('Volume tanpa air bebas', 'Volume without free water', '扣除游离水后的体积'),

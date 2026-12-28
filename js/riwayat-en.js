@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.23.2': [
+    "In Draft Survey, the picture of the draft mark positions looks more like a real ship. Draft marks forward of FP and aft of AP now run the full height of the ship, and they slide when you choose Aft or Forward.",
+  ],
   '5.23.1': [
     "DraftVision video page (smarts.run/kirim): record for at least 60 seconds so that two or more full waves are captured. Shorter videos can still be sent.",
   ],

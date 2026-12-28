@@ -136,22 +136,37 @@ export const htmlBacaSarat = () => `<figure class="il"><svg viewBox="0 0 340 164
 export const svgJarakSarat = (v) => {
   const satu = (no, k, tegak, geserPlus, geserMinus, nama, xNama) => {
     const { n, minus } = v[k]; const pas = n === 0;
-    const x = tegak + (pas ? 0 : minus ? geserMinus : geserPlus);
-    const pendek = Math.abs(x - tegak) < 20; // jarak sempit di ujung lambung: nomornya di sisi dalam
-    const xNo = pas ? tegak : pendek ? tegak + (tegak < 176 ? 18 : -18) : (tegak + x) / 2;
-    const bawah = pendek && !pas ? 60 : 84; const garis = [];
-    for (let y = 46; y < bawah; y += 8) garis.push(`M${x - 4} ${y}h8`);
-    return `<path class="il-angka" d="M${x} 42V${bawah}${garis.join('')}"/>${pas ? '' : `<path class="il-ukur" d="M${tegak} 104H${x}M${x} 99v10"/>`}<circle class="il-bulat" cx="${xNo}" cy="104" r="8.500"/><text class="il-nomor" x="${xNo}" y="108" data-tetap>${no}</text>
-      <text x="${xNama}" y="134">${nama}</text>${isNum(n) ? `<text class="il-jarak" x="${xNama}" y="150" data-tetap>${pas ? '' : minus ? '−' : '+'}${fmt(n, 2)} m</text>` : ''}`;
+    const geser = pas ? 0 : minus ? geserMinus : geserPlus; const x = tegak + geser;
+    const pendek = Math.abs(geser) < 20; // jarak sempit di ujung lambung: nomornya di sisi dalam
+    const xNo = pas ? tegak : pendek ? tegak + (tegak < 168 ? 19 : -19) : tegak + geser / 2;
+    const garis = [];
+    for (let y = 52; y < 112; y += 8) garis.push(`M${x - 5} ${y}h10`);
+    return `<g data-pindah="${k}" data-x="${x}"><path class="il-angka" d="M${x} 48V112${garis.join('')}"/>${pas ? '' : `<path class="il-ukur" d="M${x} 120v10"/>`}</g>
+      ${pas ? '' : `<path class="il-ukur" data-ulur="${k}" data-tegak="${tegak}" data-x="${geser}" d="M${tegak} 125H${x}"/>`}<g data-pindah="${k}No" data-x="${xNo}"><circle class="il-bulat" cx="${xNo}" cy="125" r="8.500"/><text class="il-nomor" x="${xNo}" y="129" data-tetap>${no}</text></g>
+      <text x="${xNama}" y="155">${nama}</text>${isNum(n) ? `<text class="il-jarak" x="${xNama}" y="171" data-tetap>${pas ? '' : minus ? '−' : '+'}${fmt(n, 2)} m</text>` : ''}`;
   };
-  const tegak = (x, l) => `<path class="il-tegak" d="M${x} 14V122"/><text x="${x}" y="11"${l === 'Tengah' ? '' : ' data-tetap'}>${l}</text>`;
-  return `<svg viewBox="0 0 360 160" role="img" aria-label="Jarak angka draft ke titik ukur kapal"><path class="il-kemudi" d="M29 68h11v19H29z"/><path class="il-lambung" d="M12 40h28V22h30v18h282l-34 21q-4 16-18 25H52q-6-14-24-18z"/><path class="il-air" d="M0 60H360V94H0z"/>
-    <path class="il-plimsoll" d="M169 60h14M171 60a5 5 0 1 0 10 0a5 5 0 1 0-10 0"/>${tegak(34, 'AP')}${tegak(176, 'Tengah')}${tegak(318, 'FP')}
-    ${satu(3, 'jarakB', 34, 46, -14, 'Buritan (belakang)', 58)}${satu(2, 'jarakT', 176, -30, 30, 'Tengah', 176)}${satu(1, 'jarakH', 318, -46, 16, 'Haluan (depan)', 300)}${garisLbp(v.lbp)}</svg>`;
+  const tegak = (x, l) => `<path class="il-tegak" d="M${x} 14V143"/><text x="${x}" y="11"${l === 'Tengah' ? '' : ' data-tetap'}>${l}</text>`;
+  // kemudi sampai ke dasar, dan FP digambar sedikit di belakang ujung haluan: angka draft di kedua sisi AP dan FP selalu di badan kapal yang penuh
+  return `<svg viewBox="0 0 360 178" role="img" aria-label="Jarak angka draft ke titik ukur kapal"><path class="il-kemudi" d="M20 76h26v36H20zM50 90h4v18h-4z"/><path class="il-lambung il-dek" d="M50 30h30v14H50z"/><path class="il-lambung" d="M8 44H350L317 70Q313 74 317 76C328 71 345 78 345 94C345 107 330 112 312 112H60Q60 92 50 85L12 77z"/><path class="il-air" d="M0 70H360V116H0z"/>
+    <path class="il-plimsoll" d="M160 70h16M162 70a6 6 0 1 0 12 0a6 6 0 1 0-12 0"/>${tegak(40, 'AP')}${tegak(168, 'Tengah')}${tegak(296, 'FP')}
+    ${satu(3, 'jarakB', 40, 44, -13, 'Buritan (belakang)', 58)}${satu(2, 'jarakT', 168, -30, 30, 'Tengah', 168)}${satu(1, 'jarakH', 296, -46, 13, 'Haluan (depan)', 294)}${garisLbp(v.lbp)}</svg>`;
 };
+/** Gambar ulang di wadah; garis draft, garis ukur, dan nomornya bergeser dari letak sebelumnya bila arahnya berganti. */
+export function tampilJarak(wadah, v) {
+  const dulu = new Map([...wadah.querySelectorAll('[data-pindah], [data-ulur]')].map((e) => [e.dataset.pindah || `ulur-${e.dataset.ulur}`, +e.dataset.x]));
+  wadah.innerHTML = svgJarakSarat(v);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const opsi = { duration: 380, easing: 'cubic-bezier(.3, .7, .2, 1)' };
+  for (const e of wadah.querySelectorAll('[data-pindah], [data-ulur]')) {
+    const { pindah, ulur, tegak } = e.dataset; const x = +e.dataset.x; const lama = dulu.get(pindah || `ulur-${ulur}`) ?? (ulur && dulu.size ? 0 : x);
+    if (lama === x) continue;
+    e.animate([{ transform: ulur ? `translateX(${tegak}px) scaleX(${lama / x}) translateX(${-tegak}px)` : `translateX(${lama - x}px)` },
+      { transform: ulur ? `translateX(${tegak}px) scaleX(1) translateX(${-tegak}px)` : 'translateX(0)' }], opsi);
+  }
+}
 const garisLbp = (n) => {
   const ada = n > 0; const w = ada ? 56 : 19; // setengah lebar tulisannya
-  return `<path class="il-ukur" d="M38 19H${247 - w}M${247 + w} 19H314"/><path class="il-panah" d="M35 19l9-5v10zM317 19l-9-5v10z"/><text class="il-lbp" x="247" y="24" data-tetap>LBP${ada ? ` ${fmt(n, 2)} m` : ''}</text>`;
+  return `<path class="il-ukur" d="M44 22H${230 - w}M${230 + w} 22H292"/><path class="il-panah" d="M41 22l9-5v10zM295 22l-9-5v10z"/><text class="il-lbp" x="230" y="27" data-tetap>LBP${ada ? ` ${fmt(n, 2)} m` : ''}</text>`;
 };
 export const KET_JARAK = '<figcaption>Garis putus-putus = titik ukur kapal (AP, tengah, FP). Garis merah = tempat angka draft dicat. Isi jarak di antara keduanya.</figcaption>';
 /** Kapal kecil di tombol pilihan LCF: garis ukur dari tengah kapal (atau dari AP) sampai segitiga LCF. Segitiganya digeser aturLcf. */

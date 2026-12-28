@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.23.2', tgl: '2026-12-29', poin: [
+    "Di Draft Survey, gambar letak angka draft lebih mirip kapal sungguhan. Garis draft di depan FP dan di belakang AP kini penuh dari dasar kapal sampai atas, dan bergeser saat Belakang atau Depan dipilih.",
+  ] },
   { v: '5.23.1', tgl: '2026-12-28', poin: [
     "Halaman kirim video DraftVision (smarts.run/kirim): rekam minimal 60 detik, supaya sedikitnya dua ombak utuh ikut terekam. Video yang lebih pendek tetap boleh dikirim.",
   ] },

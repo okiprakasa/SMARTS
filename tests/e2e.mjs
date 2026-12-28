@@ -2230,6 +2230,25 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   pastikan(await jarakSimpan() === '1,2' && (await pg.locator('#dsGambarJarak').textContent()).includes('+1,20 m'), 'jarak di belakang FP harus plus');
   await pg.locator('.ds-jarak label:has([data-arah=jarakH][value="-"])').click();
   pastikan(await jarakSimpan() === '-1,2' && (await pg.locator('#dsGambarJarak').textContent()).includes('−1,20 m'), 'jarak di depan FP harus minus');
+  // tiap tanda draft menempel di lambung atau kemudi (dulu menggantung di depan FP dan di belakang AP), dan garisnya bergeser saat arahnya berganti
+  const jarakGambar = await pg.evaluate(() => {
+    const w = document.querySelector('#dsGambarJarak'); const lepas = []; const gerak = [];
+    for (const k of ['jarakB', 'jarakT', 'jarakH']) {
+      const semula = document.querySelector(`[data-arah=${k}]:checked`);
+      for (const r of [...document.querySelectorAll(`[data-arah=${k}]`)].sort((a) => (a === semula ? -1 : 1)).concat(semula)) {
+        const ganti = !r.checked; r.click();
+        const a = w.getAnimations({ subtree: true }); if (ganti) gerak.push(a.length); a.forEach((x) => x.finish());
+        const badan = [...w.querySelectorAll('.il-lambung, .il-kemudi')];
+        const x = +w.querySelector(`[data-pindah=${k}]`).dataset.x;
+        for (let y = 49; y < 112; y += 1) for (const dx of [-5, 0, 5]) { // tanpa celah dari dasar sampai atas
+          if (!badan.some((b) => b.isPointInFill(new DOMPoint(x + dx, y)))) lepas.push(`${k}${r.value} ${x + dx},${y}`);
+        }
+      }
+    }
+    return { lepas, gerak, tenang: matchMedia('(prefers-reduced-motion: reduce)').matches };
+  });
+  pastikan(!jarakGambar.lepas.length, `tanda draft tidak menempel di kapal: ${jarakGambar.lepas}`);
+  pastikan(jarakGambar.gerak.length === 6 && jarakGambar.gerak.every((n) => (jarakGambar.tenang ? n === 0 : n >= 3)), `garis draft tidak bergeser: ${jarakGambar.gerak}`);
   await pg.locator('.ds-jarak label:has([data-arah=jarakH][value=""])').click();
   await pg.locator('#ds-j-jarakH').fill('-1,2');
   pastikan(await jarakSimpan() === '-1,2' && await pg.locator('#ds-j-jarakH').inputValue() === '1,2', 'minus yang diketik tidak pindah ke pilihan arah');

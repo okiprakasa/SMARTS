@@ -12,7 +12,7 @@ import {
   PENGURANG, rataOmbak, ribuan, sahSurvei, SARAT, tangkiKapal, tidakCocokTpc,
 } from './draft.js';
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
-import { aturLcf, htmlAjakVideo, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, KET_JARAK, ketMiring, svgJarakSarat, svgKapal3d, svgLcf } from './ilustrasi-draft.js';
+import { aturLcf, htmlAjakVideo, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, KET_JARAK, ketMiring, svgKapal3d, svgLcf, tampilJarak } from './ilustrasi-draft.js';
 import { nomorIsian, pasangPutar } from './viz.js';
 import { pasangSimAir } from './simulasi-draft.js';
 import { I } from './ikon.js';
@@ -114,7 +114,7 @@ const htmlBacaan = () => `<div class="ds-tab ds-baca"><div class="ds-baris ds-ke
   `<div class="ds-baris"><div class="ds-nama"><b>${nama}</b>${arti ? `<small>${arti}</small>` : ''}</div>${kolomBaca(`${k}Ki`)}${kolomBaca(`${k}Ka`)}</div>`).join('')}</div>`;
 /** Gambar letak angka draft mengikuti LBP, jarak, dan arah yang sedang diisi. */
 function gambarJarak() {
-  $('#dsGambarJarak').innerHTML = svgJarakSarat({
+  tampilJarak($('#dsGambarJarak'), {
     lbp: parseNum(D.kapal.lbp),
     ...Object.fromEntries(JARAK.map(([k]) => [k, { n: parseNum($(`[data-j=${k}]`).value), minus: $(`[data-arah=${k}]:checked`).value === '-' }])),
   });

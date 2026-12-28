@@ -2,21 +2,21 @@
 
 Dibuat oleh `node tests/skor.mjs`; jangan diubah dengan tangan. Cara menilai ada di skill `/nilai-smarts`, bobot dan patokannya di `agen/skor/rubrik.json`.
 
-**v5.22.2: 91,8 dari 100.** +18,3 sejak v3.22.1 (2026-12-22), +1,4 sejak v5.19.0.
+**v5.22.5: 91,8 dari 100.** +18,3 sejak v3.22.1 (2026-12-22), 0,0 sejak v5.22.2.
 
 ## Per aspek
 
-| Aspek | Bobot | v3.22.1 | v5.19.0 | v5.22.2 | Sejak awal |
+| Aspek | Bobot | v3.22.1 | v5.22.2 | v5.22.5 | Sejak awal |
 |---|---:|---:|---:|---:|---:|
 | Ketepatan hitung | 20% | 85,8 | 97,4 | **97,4** | +11,6 |
-| Mudah dipakai | 20% | 65,5 | 90,9 | **90,8** | +25,3 |
-| Tampilan dan keterbacaan | 15% | 57,6 | 90,2 | **90,1** | +32,5 |
+| Mudah dipakai | 20% | 65,5 | 90,8 | **90,8** | +25,3 |
+| Tampilan dan keterbacaan | 15% | 57,6 | 90,1 | **90,1** | +32,5 |
 | Keamanan dan privasi | 15% | 72,3 | 86,1 | **86,1** | +13,8 |
 | Mudah dipahami | 10% | 82,6 | 98,0 | **98,0** | +15,4 |
-| Kecepatan | 10% | 72,6 | 83,6 | **83,2** | +10,6 |
+| Kecepatan | 10% | 72,6 | 83,2 | **83,2** | +10,6 |
 | Keandalan dan offline | 5% | 100,0 | 100,0 | **100,0** | 0,0 |
-| Kerapian kode | 5% | 65,4 | 62,5 | **91,9** | +26,5 |
-| **Rata-rata berbobot** | 100% | 73,5 | 90,4 | **91,8** | +18,3 |
+| Kerapian kode | 5% | 65,4 | 91,9 | **91,9** | +26,5 |
+| **Rata-rata berbobot** | 100% | 73,5 | 91,8 | **91,8** | +18,3 |
 
 ## Dari waktu ke waktu
 
@@ -28,6 +28,7 @@ Dibuat oleh `node tests/skor.mjs`; jangan diubah dengan tangan. Cara menilai ada
 | v5.17.3 | 2026-12-28 | 97,4 | 86,6 | 90,2 | 86,1 | 93,0 | 83,7 | 100,0 | 62,5 | **89,1** |
 | v5.19.0 | 2026-12-28 | 97,4 | 90,9 | 90,2 | 86,1 | 98,0 | 83,6 | 100,0 | 62,5 | **90,4** |
 | v5.22.2 | 2026-12-28 | 97,4 | 90,8 | 90,1 | 86,1 | 98,0 | 83,2 | 100,0 | 91,9 | **91,8** |
+| v5.22.5 | 2026-12-28 | 97,4 | 90,8 | 90,1 | 86,1 | 98,0 | 83,2 | 100,0 | 91,9 | **91,8** |
 
 - v3.22.1: versi awal, diukur dengan alat ini pada 23 Desember 2026
 
@@ -48,7 +49,7 @@ Tambahan poin pada rata-rata bila ukuran itu mencapai patokan penuh.
 
 ### Ketepatan hitung (97,4)
 
-| Ukuran | Bobot | v3.22.1 | v5.22.2 | Skor |
+| Ukuran | Bobot | v3.22.1 | v5.22.5 | Skor |
 |---|---:|---:|---:|---:|
 | Kasus acuan yang hasilnya sama persis (dihitung ulang dengan aritmetika pecahan, terpisah dari kode aplikasi) | 45% | 100% | 100% | 100,0 |
 | Contoh salah isi yang ditolak atau diperingatkan | 30% | 100% | 96,2% | 92,4 |
@@ -56,7 +57,7 @@ Tambahan poin pada rata-rata bila ukuran itu mencapai patokan penuh.
 
 ### Mudah dipakai (90,8)
 
-| Ukuran | Bobot | v3.22.1 | v5.22.2 | Skor |
+| Ukuran | Bobot | v3.22.1 | v5.22.5 | Skor |
 |---|---:|---:|---:|---:|
 | Isian dan ketukan sampai sounding pertama tersimpan (data serba baru) | 15% | 24 | 16 | 85,7 |
 | Isian dan ketukan untuk sounding berikutnya di tangki yang sama | 20% | 10 | 10 | 83,3 |
@@ -65,7 +66,7 @@ Tambahan poin pada rata-rata bila ukuran itu mencapai patokan penuh.
 
 ### Tampilan dan keterbacaan (90,1)
 
-| Ukuran | Bobot | v3.22.1 | v5.22.2 | Skor |
+| Ukuran | Bobot | v3.22.1 | v5.22.5 | Skor |
 |---|---:|---:|---:|---:|
 | Teks yang kontrasnya memenuhi WCAG AA, tema terang dan gelap | 25% | 98,4% | 99,9% | 99,3 |
 | Teks terpotong atau meluber di 320 dan 360 px, tiga bahasa | 15% | 1 | 0 | 100,0 |
@@ -76,7 +77,7 @@ Tambahan poin pada rata-rata bila ukuran itu mencapai patokan penuh.
 
 ### Keamanan dan privasi (86,1)
 
-| Ukuran | Bobot | v3.22.1 | v5.22.2 | Skor |
+| Ukuran | Bobot | v3.22.1 | v5.22.5 | Skor |
 |---|---:|---:|---:|---:|
 | Butir pengaman yang terpasang (daftar tetap di skor.mjs) | 50% | 66,7% | 83,3% | 72,2 |
 | Celah tingkat tinggi atau kritis di pustaka server (npm audit) | 25% | 0 | 0 | 100,0 |
@@ -84,7 +85,7 @@ Tambahan poin pada rata-rata bila ukuran itu mencapai patokan penuh.
 
 ### Mudah dipahami (98,0)
 
-| Ukuran | Bobot | v3.22.1 | v5.22.2 | Skor |
+| Ukuran | Bobot | v3.22.1 | v5.22.5 | Skor |
 |---|---:|---:|---:|---:|
 | Teks yang sudah diterjemahkan saat memakai Inggris dan Mandarin | 25% | 100% | 100% | 100,0 |
 | Kalimat di layar yang paling panjang 20 kata | 20% | 95,2% | 96% | 90,0 |
@@ -93,17 +94,17 @@ Tambahan poin pada rata-rata bila ukuran itu mencapai patokan penuh.
 
 ### Kecepatan (83,2)
 
-| Ukuran | Bobot | v3.22.1 | v5.22.2 | Skor |
+| Ukuran | Bobot | v3.22.1 | v5.22.5 | Skor |
 |---|---:|---:|---:|---:|
 | Buka pertama di HP lambat (CPU ÷4, 1,6 Mbps) | 30% | 2,4 detik | 2,7 detik | 73,3 |
 | Buka berikutnya di HP lambat | 20% | 0,3 detik | 0,4 detik | 100,0 |
-| Pindah menu (CPU ÷4) | 20% | 31 ms | 38 ms | 100,0 |
-| Membuka Laporan berisi 600 sounding (CPU ÷4) | 15% | 888 ms | 101 ms | 99,9 |
+| Pindah menu (CPU ÷4) | 20% | 31 ms | 36 ms | 100,0 |
+| Membuka Laporan berisi 600 sounding (CPU ÷4) | 15% | 888 ms | 77 ms | 100,0 |
 | Unduhan pertama sampai tenang (gzip) | 15% | 399 KB | 413 KB | 41,6 |
 
 ### Keandalan dan offline (100,0)
 
-| Ukuran | Bobot | v3.22.1 | v5.22.2 | Skor |
+| Ukuran | Bobot | v3.22.1 | v5.22.5 | Skor |
 |---|---:|---:|---:|---:|
 | Uji otomatis yang lolos | 40% | 100% | 100% | 100,0 |
 | Menu yang tetap terbuka tanpa internet | 40% | 100% | 100% | 100,0 |
@@ -111,13 +112,13 @@ Tambahan poin pada rata-rata bila ukuran itu mencapai patokan penuh.
 
 ### Kerapian kode (91,9)
 
-| Ukuran | Bobot | v3.22.1 | v5.22.2 | Skor |
+| Ukuran | Bobot | v3.22.1 | v5.22.5 | Skor |
 |---|---:|---:|---:|---:|
 | Berkas kode terbesar (di luar kamus, soal, istilah, dan riwayat) | 35% | 223 KB | 63 KB | 94,8 |
 | Fungsi yang lebih dari 60 baris | 35% | 1,6% | 1,4% | 86,0 |
 | Baris kode yang lebih dari 200 huruf | 30% | 3,2% | 0,9% | 95,5 |
 
-## Pengamatan v5.22.2
+## Pengamatan v5.22.5
 
 Ya = 1, sebagian = 0,5, tidak = 0.
 
@@ -128,7 +129,7 @@ Ya = 1, sebagian = 0,5, tidak = 0.
 - **M5 ya** · Kosongkan, Hapus, dan Keluar akun meminta konfirmasi yang menyebut akibatnya. Hapus sounding menyebut tangki, waktu, berat, dan akibatnya pada QR dan Laporan BA; keluar akun menyebut data di perangkat dihapus; uji hapus Data Master dan Hapus Akun lolos
 - **M6 ya** · Fitur bisa dicari dari dalam aplikasi (menu dan setelan, bukan hanya isi panduan). Kotak "Cari menu atau setelan" di atas halaman Setelan; uji "Setelan: cari menu lalu langsung menuju letaknya" lolos
 - **T1 ya** · Di HP 360 px tidak ada tombol mengambang atau pesan yang menutupi isi yang sedang dibaca. Bilah hasil dan tombol tambah menetap tepat di atas menu bawah; tidak ada pesan atau tombol mengambang lain di lima menu
-- **T2 ya** · Jarak, sudut, dan perataan kartu seragam di semua menu. Kartu, tab, dan kotak cari seragam di lima menu, 360 dan 1366 px. Catatan: di 1366 px label kolom terakhir tabel Laporan ("Belum dibuat") terpotong tepi tabel
+- **T2 ya** · Jarak, sudut, dan perataan kartu seragam di semua menu. Kartu, tab, dan kotak cari seragam di lima menu, 360 dan 1366 px. Kolom terakhir tabel Laporan di 1366 px kini terbaca utuh
 - **T3 ya** · Mode gelap serapi mode terang: tidak ada bagian yang hilang, menyilaukan, atau tertinggal warna terang. Lima menu, Istilah, Latihan, dan Data Master di mode gelap terbaca, tidak ada bagian yang tertinggal warna terang
 - **T4 ya** · Di laptop terasa seperti web: menu samping bernama, isian dan hasil berdampingan, Laporan berupa tabel. Di 1366 px: menu samping bernama dengan pintasan, isian di kiri dan hasil di kanan, Laporan berupa tabel dengan panel rincian
 - **T5 ya** · Hasil hitung (KGM/MT) menjadi angka yang paling menonjol dan selalu terlihat saat mengisi. Dengan data contoh, 3.254.871 KGM menjadi angka terbesar di bilah hasil yang tetap terlihat

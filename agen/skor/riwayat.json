@@ -489,5 +489,103 @@
     "b": "Data contoh, empat video, panduan bertopik, Istilah berkelompok, Latihan empat jenis dan paket lengkap, serta contoh laporan jadi"
    }
   }
+ },
+ {
+  "versi": "v5.22.2",
+  "tanggal": "2026-12-28",
+  "dinilai": "2026-12-28",
+  "rubrik": 1,
+  "ukur": {
+   "unduh": 413,
+   "buka": 2.7,
+   "bukaUlang": 0.4,
+   "pindah": 38,
+   "banyak": 101,
+   "ukuranHuruf": 29,
+   "warna": 215,
+   "berkasTerbesar": 63,
+   "fungsiPanjang": 1.4,
+   "barisPanjang": 0.9,
+   "pengaman": 83.3,
+   "audit": 0,
+   "acuan": 100,
+   "salahIsi": 96.2,
+   "cakupanRumus": 99.4,
+   "bantuan": 100,
+   "lebarLaptop": 84,
+   "isianPertama": 16,
+   "offline": 100,
+   "isianKedua": 10,
+   "ketuk": 95.1,
+   "kalimat": 96,
+   "kontras": 99.9,
+   "terpotong": 0,
+   "terjemah": 100,
+   "galat": 0,
+   "uji": 100,
+   "aturan": 100
+  },
+  "amati": {
+   "M1": {
+    "n": 1,
+    "b": "Kartu \"Baru pertama kali?\" di atas, Data Lapangan langsung terbuka, bilah hasil menulis \"Berikutnya: tinggi simplo\""
+   },
+   "M2": {
+    "n": 1,
+    "b": "Yang pekat hanya bilah Simpan di Sounding dan Draft Survey, serta Sounding Baru di Laporan; Panduan dan Setelan tidak punya tombol pekat"
+   },
+   "M3": {
+    "n": 1,
+    "b": "Sounding: \"Berikutnya: tinggi simplo\", Draft Survey: \"Isi dulu: LBP\", keduanya di bilah hasil"
+   },
+   "M4": {
+    "n": 1,
+    "b": "Ketukan sesudah menu: rekap 1, bahasa 2 (Aplikasi, English), cadangkan 2, tabel tangki 3, periksa pembaruan 2 (Info, Periksa Pembaruan)"
+   },
+   "M5": {
+    "n": 1,
+    "b": "Hapus sounding menyebut tangki, waktu, berat, dan akibatnya pada QR dan Laporan BA; keluar akun menyebut data di perangkat dihapus; uji hapus Data Master dan Hapus Akun lolos"
+   },
+   "M6": {
+    "n": 1,
+    "b": "Kotak \"Cari menu atau setelan\" di atas halaman Setelan; uji \"Setelan: cari menu lalu langsung menuju letaknya\" lolos"
+   },
+   "T1": {
+    "n": 1,
+    "b": "Bilah hasil dan tombol tambah menetap tepat di atas menu bawah; tidak ada pesan atau tombol mengambang lain di lima menu"
+   },
+   "T2": {
+    "n": 1,
+    "b": "Kartu, tab, dan kotak cari seragam di lima menu, 360 dan 1366 px. Catatan: di 1366 px label kolom terakhir tabel Laporan (\"Belum dibuat\") terpotong tepi tabel"
+   },
+   "T3": {
+    "n": 1,
+    "b": "Lima menu, Istilah, Latihan, dan Data Master di mode gelap terbaca, tidak ada bagian yang tertinggal warna terang"
+   },
+   "T4": {
+    "n": 1,
+    "b": "Di 1366 px: menu samping bernama dengan pintasan, isian di kiri dan hasil di kanan, Laporan berupa tabel dengan panel rincian"
+   },
+   "T5": {
+    "n": 1,
+    "b": "Dengan data contoh, 3.254.871 KGM menjadi angka terbesar di bilah hasil yang tetap terlihat"
+   },
+   "B1": {
+    "n": 1,
+    "b": "Dari 42 pesan di calc.js dan draft.js, 4 hanya menulis \"Periksa lagi datanya\"; 38 (90%) menyebut cara memperbaikinya"
+   },
+   "B2": {
+    "n": 1,
+    "b": "Siapkan, Tampilan, Bantuan, Kosongkan bernama sama di Sounding dan Draft Survey; V1 dan V2 sama di gambar, keterangan, dan kolomnya"
+   },
+   "B3": {
+    "n": 1,
+    "b": "Tombol ? pada Tinggi Cairan, Suhu Cairan, dan Density dibuka: arti, asal angka, dan kesalahan umum dalam kalimat pendek. Di tampilan ringkas muncul setelah Tampilkan Petunjuk"
+   },
+   "B4": {
+    "n": 1,
+    "b": "Data contoh, empat video, panduan bertopik, Istilah berkelompok, Latihan empat jenis dan paket lengkap, serta contoh laporan jadi"
+   }
+  }
  }
 ]

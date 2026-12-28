@@ -1979,6 +1979,8 @@ await uji('Hitung: ullage, air bebas, minyak bumi, dan koreksi trim dari tabel',
   await pg.locator('#segObjek [data-o=kapal]').click();
   await pg.locator('#btnTrimTabel').click();
   for (const [k, v] of Object.entries({ depan: '5', belakang: '6,5', t1: '1', k1: '-10', t2: '2', k2: '-20' })) await lembar(pg).locator(`[data-tr=${k}]`).fill(v);
+  const arah = async (depan) => { await lembar(pg).locator('[data-tr=depan]').fill(depan); return [await lembar(pg).locator('#trArah').textContent(), Math.sign(parseFloat(await lembar(pg).locator('#trGambar').evaluate((x) => x.style.getPropertyValue('--a'))))]; };
+  pastikan(JSON.stringify([await arah('8'), await arah('5')]) === '[["ke haluan",1],["ke buritan",-1]]', 'arah miring kapal di gambar trim terbalik'); // buritan di kiri: turun = berlawanan jarum jam
   await lembar(pg).locator('#trPakai').click();
   pastikan(await pg.locator('#f-koreksiTrim').inputValue() === '-15', 'koreksi trim tidak terisi');
   await pg.locator('#btnTrimTabel').click();

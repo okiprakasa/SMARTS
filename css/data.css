@@ -637,3 +637,56 @@ button.lc-baris { cursor: pointer; }
 .lc-baris > i.ada { background: var(--ok-soft); color: var(--ok); }
 .lc-daftar-ba { display: grid; gap: 8px; }
 .icon-btn.lc-ada { background: var(--ok-soft); color: var(--ok); }
+
+/* lembar Koreksi Trim dan Heel (js/fitur-trim.js): gambar kapal, tabel dua kolom, dan hasilnya */
+.tg { display: grid; gap: 14px; }
+.tg .tr-simpan { margin: 0; }
+.tg-adegan { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: linear-gradient(var(--input), var(--primary-soft)); }
+.tg-adegan svg { display: block; width: 100%; max-height: 190px; overflow: visible; }
+:root.min-700 .tg-adegan svg { max-height: 150px; }
+.tg-adegan + .grid, .tg-adegan + .field { margin-top: 12px; }
+.tg > .tg-adegan + .grid { margin-top: 0; }
+.tg-kapal, .tg-cair, .tg-titik { transition: transform .6s cubic-bezier(.3, 1.3, .5, 1); }
+.tg-kapal { transform: rotate(var(--a, 0deg)); }
+.tg-cair { fill: var(--accent); transform: rotate(calc(-1 * var(--a, 0deg))); }
+.tg-badan { fill: color-mix(in srgb, var(--primary) 78%, var(--card)); }
+.tg-rumah { fill: color-mix(in srgb, var(--primary) 45%, var(--card)); }
+.tg-ruang { fill: var(--card); }
+.tg-pipa { fill: none; stroke: #c62845; stroke-width: 2; }
+.tg-titik { fill: #c62845; stroke: #fff; stroke-width: 1.5; transform: translateY(var(--d, 0px)); }
+.tg-angka { fill: none; stroke: #fff; stroke-width: 1.6; opacity: .75; transition: stroke .2s, stroke-width .2s; }
+.tg-angka.aktif { stroke: var(--accent); stroke-width: 3; opacity: 1; }
+.tg-laut { fill: #6cb2f7; opacity: .42; animation: tg-ombak 5s linear infinite; }
+@keyframes tg-ombak { to { transform: translateX(40px); } }
+/* belum diisi: kapal berayun dua kali untuk menunjukkan arti trim */
+.contoh .tg-kapal { animation: tg-ayun 4.5s ease-in-out 2; }
+.contoh .tg-cair { animation: tg-ayun-balik 4.5s ease-in-out 2; }
+.contoh .tg-titik { animation: tg-ayun-titik 4.5s ease-in-out 2; }
+@keyframes tg-ayun { 30% { transform: rotate(-5deg); } 70% { transform: rotate(4deg); } }
+@keyframes tg-ayun-balik { 30% { transform: rotate(5deg); } 70% { transform: rotate(-4deg); } }
+@keyframes tg-ayun-titik { 30% { transform: translateY(-4.9px); } 70% { transform: translateY(3.9px); } }
+.tg-lencana { position: absolute; top: 8px; right: 8px; display: flex; gap: 5px; margin: 0; padding: 4px 11px; border-radius: 20px; background: var(--card); box-shadow: var(--shadow); font-size: 14px; }
+.tg-lencana span:empty { display: none; }
+.tg-bagian { padding-top: 14px; border-top: 1px solid var(--line); }
+.tg-bagian h3 { font-size: 16px; }
+.tg-ket { margin: 4px 0 10px; line-height: 1.4; }
+.tg-bagian .tr-simpan { margin-top: 10px; }
+.tg-tabel { display: grid; grid-template-columns: 74px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+.tg-tabel .input { text-align: center; padding-inline: 6px; }
+.tg-kol { color: var(--muted); font-size: 13px; font-weight: 600; text-align: center; }
+.tg-baris b { display: block; font-size: 14px; line-height: 1.2; }
+.tg-baris small { color: var(--muted); font-size: 13px; }
+.field + .tg-tabel { margin-top: 12px; }
+.tg-sela { position: relative; height: 0; margin: 6px 0 0 82px; opacity: 0; --p: .5; transition: height .25s, opacity .25s; }
+.tg-sela.ada { height: 40px; opacity: 1; }
+.tg-sela::before { content: ""; position: absolute; left: 25%; right: 25%; top: 9px; height: 4px; border-radius: 4px; background: var(--line); }
+.tg-sela i { position: absolute; left: calc(25% + var(--p) * 50%); top: 3px; width: 16px; height: 16px; margin-left: -8px; border: 3px solid var(--card); border-radius: 50%; background: var(--primary); box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
+.tg-sela b { position: absolute; left: calc(25% + var(--p) * 50%); top: 20px; transform: translateX(-50%); color: var(--primary); font-size: 14px; white-space: nowrap; }
+.tg-sela :is(i, b) { opacity: 0; transition: left .5s cubic-bezier(.3, 1.2, .5, 1), opacity .2s; }
+.tg-sela.ada :is(i, b) { opacity: 1; }
+.tg-sela.luar i { background: var(--danger); }
+.tg-sela.luar b { color: var(--danger); }
+.sheet-foot:has(.tg-hasil) { flex-wrap: wrap; }
+.tg-hasil { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.tg-hasil small { display: block; color: var(--muted); font-size: 13px; }
+.tg-hasil > b { font-size: 21px; color: var(--primary); white-space: nowrap; }

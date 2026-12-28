@@ -167,8 +167,11 @@
   & .k-alat > .seg-objek { grid-row: 1; grid-column: 3 / -1; justify-self: end; align-self: center; margin: 0 40px 0 0; z-index: 1; }
   & .k-alat > .seg-objek button { padding: 6px 12px; font-size: 14px; }
   & .k-alat > .card-title { grid-row: 1; }
-  & .k-alat > .field { flex-direction: row; align-items: center; gap: 12px; margin: 0 !important; }
-  & .k-alat > .field > .pilih-tambah { flex: 1; }
+  & .k-alat > .pilih-simpan { flex-direction: row; align-items: center; gap: 12px; margin: 0 !important; }
+  & .k-alat > .pilih-simpan > .ps-judul { flex: none; }
+  & .k-alat > .pilih-simpan > .input { flex: 1; width: auto; min-width: 0; }
+  & .k-alat .ps-tambah { margin-block: 0; }
+  & .k-alat .btn.block { width: fit-content; }
   & .k-alat > .grid.g2 { grid-column: span 4; }
   & .k-alat > .grid.g2 + .grid { grid-column: span 2; margin: 0 !important; }
 

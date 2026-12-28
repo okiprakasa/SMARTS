@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.21.0', tgl: '2026-12-28', poin: [
+    "Sounding, Tangki Kapal: lembar Koreksi Trim dan Heel kini bergambar kapal yang ikut miring saat draft diisi, sehingga terlihat mengapa hasil ukur perlu dikoreksi.",
+    "Draft buritan kini di kiri dan draft haluan di kanan, sesuai gambar kapalnya. Dua kolom koreksi disusun seperti tabel di buku kapal, dan hasilnya selalu terlihat di atas tombol Pakai.",
+    "Data Tangki lebih rapi: ukuran kotak dan tombol seragam, dan pilihan tangki tidak terpotong lagi.",
+  ] },
   { v: '5.20.3', tgl: '2026-12-28', poin: [
     "Menu Laporan: Hasil Sounding dan Hasil Survei diberi label 1× ukur, Laporan BA dan Laporan Berat Muatan diberi label 2× ukur, sama seperti di Contoh Laporan Jadi.",
   ] },

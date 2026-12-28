@@ -25,7 +25,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.20.3';
+export const APP_VERSION = '5.21.0';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -870,10 +870,10 @@ function tulisTerisi(id, isi) {
   if (el.dataset.n === String(n)) return; // tidak ditulis ulang saat mengetik angka berikutnya
   el.dataset.n = n; el.classList.toggle('ok', n > 0); $('span', el).textContent = teks;
 }
-function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal', ket = false, baca = false } = {}) {
+function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal', ket = false, baca = false, awal = '' } = {}) {
   const bantu = BANTUAN[k] ? tombolBantu(k) : '';
   return `<div class="field ${bantu ? 'ada-bantu' : ''}"><label for="f-${k}"><span>${label}${ket ? `<small class="lbl-ket" id="ket-${k}"></small>` : ''}</span></label>
-    <div class="input-unit"><input id="f-${k}" class="input num" inputmode="${mode}" autocomplete="off" enterkeyhint="next"
+    <div class="input-unit">${awal}<input id="f-${k}" class="input num" inputmode="${mode}" autocomplete="off" enterkeyhint="next"
       data-k="${k}" value="${esc(val)}" placeholder="${esc(ph)}">${unit ? `<span class="unit">${unit}</span>` : ''}</div>
     ${hint || baca ? `<span class="hint${baca ? ' baca' : ''}" id="hint-${k}">${hint}</span>` : ''}${bantu}</div>`;
 }
@@ -886,20 +886,19 @@ function htmlDataTangki(c, tangkiOpts) {
         <button type="button" role="radio" aria-checked="${kapal}" data-o="kapal" class="${kapal ? 'active' : ''}">Tangki Kapal</button></div>`;
   if (kapal) {
     return `${seg}<p class="tiny muted petunjuk" style="margin:0 2px 12px">Untuk air ballast, bahan bakar, atau muatan kapal. Bila yang diukur ruang kosong, pilih <b>Ullage</b> di Langkah 1.</p>
-      <div class="grid">${numField('Koreksi Trim / List', 'koreksiTrim', c.koreksiTrim, 'mm', { ph: '-12', baca: true })}
-        <button type="button" class="btn sm ghost" id="btnTanda" style="justify-self:start">± Ubah tanda plus/minus</button>
-        <button type="button" class="btn sm secondary" id="btnTrimTabel" style="justify-self:start">${I.table} Hitung dari tabel kapal</button></div>`;
+      ${numField('Koreksi Trim / List', 'koreksiTrim', c.koreksiTrim, 'mm', { ph: '-12', baca: true, awal: '<button type="button" class="isi-tanda" id="btnTanda" aria-label="Ubah tanda plus/minus" title="Ubah tanda plus/minus">±</button>' })}
+      <button type="button" class="btn secondary block" id="btnTrimTabel">${I.table} Hitung dari tabel kapal</button>`;
   }
   const dipilih = byId(S.tangki, c.tangkiId);
-  const pilih = umum() || c.contoh ? '' : `<div class="field" style="margin-bottom:12px"><label for="selTangki">Isi dari tangki tersimpan</label>
-        <div class="pilih-tambah">${S.tangki.length ? `<select id="selTangki" class="input"><option value="">— Pilih tangki (opsional) —</option>${tangkiOpts}</select>` : '<span class="hint">Belum ada tangki tersimpan.</span>'}
-          <button type="button" class="btn sm ghost" id="btnTangkiBaru">${I.plus} Tangki baru</button></div>${dipilih?.letakUkur ? `<p class="small" style="margin:6px 2px 0"><span>Letak lubang ukur</span>: <b data-tetap>${esc(dipilih.letakUkur)}</b></p>` : ''}<p class="small hidden" id="isiTangki" style="margin:6px 2px 0"><span>Persen isi tangki</span>: <b class="num" data-tetap></b></p></div>`;
+  const tambah = `<button type="button" class="${S.tangki.length ? 'ps-tambah' : 'btn ghost block'}" id="btnTangkiBaru">${I.plus} Tangki baru</button>`;
+  const pilih = umum() || c.contoh ? '' : `<div class="field pilih-simpan"><div class="ps-judul"><label for="selTangki">Isi dari tangki tersimpan</label>${S.tangki.length ? tambah : ''}</div>
+        ${S.tangki.length ? `<select id="selTangki" class="input"><option value="">— Pilih tangki (opsional) —</option>${tangkiOpts}</select>` : `<span class="hint">Belum ada tangki tersimpan.</span>${tambah}`}${dipilih?.letakUkur ? `<p class="small" style="margin:6px 2px 0"><span>Letak lubang ukur</span>: <b data-tetap>${esc(dipilih.letakUkur)}</b></p>` : ''}<p class="small hidden" id="isiTangki" style="margin:6px 2px 0"><span>Persen isi tangki</span>: <b class="num" data-tetap></b></p></div>`;
   return `${seg}${pilih}
       <div class="grid g2 sejajar">
         ${numField('Suhu Kalibrasi', 'suhuKalibrasi', c.suhuKalibrasi, '°C', { ph: CONTOH.suhuKalibrasi, baca: true })}
         ${numField('Tinggi Meja Ukur', 'tinggiMeja', c.tinggiMeja, 'mm', { ph: CONTOH.tinggiMeja, baca: true })}
       </div>
-      <div class="grid" style="margin-top:12px">
+      <div class="grid">
         ${numField('Koefisien Muai Tangki', 'muai', c.muai, 'per °C', { ph: CONTOH.muai, baca: true })}
       </div>`;
 }

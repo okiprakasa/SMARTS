@@ -1648,9 +1648,13 @@ details > summary { transition: color .15s ease; }
 
 .ist-jejak i { margin-right: 5px; padding: 1px 5px; border-radius: 6px; background: var(--primary-soft); color: var(--primary); font-size: 11px; font-style: normal; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .fab { transition: none; } }
-.seg-objek { margin-bottom: 14px; }
-.pilih-tambah { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.pilih-tambah .input { flex: 1 1 200px; min-width: 0; }
+/* pilihan data tersimpan: tombol tambah di baris judulnya, supaya kotak pilihannya selebar isian lain */
+.ps-judul { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ps-judul label { font-size: 14px; font-weight: 700; }
+.ps-tambah { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; margin: -10px -8px -8px 0; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--primary); font-size: 15px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.ps-tambah .ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.isi-tanda { position: absolute; z-index: 1; left: 5px; top: 5px; bottom: 5px; width: 44px; padding: 0; border: 0; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-size: 20px; font-weight: 700; cursor: pointer; }
+.isi-tanda + .input { padding-left: 60px; }
 .input.terkunci { background: color-mix(in srgb, var(--muted) 12%, transparent); }
 
 .chip { min-height: 36px; padding: 6px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }

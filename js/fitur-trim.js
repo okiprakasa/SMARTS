@@ -26,6 +26,39 @@ const KOLOM_TRIM = ['t1', 'k1', 't2', 'k2'];
 const BATAS_TABEL = 300000; // huruf, semua kapal: ikut setelan yang dikirim ke server sekaligus
 const angkaTeks = (v) => String(v).replace('.', ',');
 const pilihanSatuan = (id, daftar, v) => `<div class="seg" id="${id}">${daftar.map((x) => `<button type="button" data-v="${x}" class="${x === v ? 'active' : ''}">${x === 'm' ? 'meter' : x}</button>`).join('')}</div>`;
+/** Gambar kapal di lembar ini tidak berskala: miringnya dilebihkan supaya terlihat, cairan di tangkinya tetap datar. */
+const adegan = (id, nama, alat, isi) => `<div class="tg-adegan"><svg viewBox="0 0 328 122" id="${id}" role="img" aria-label="${nama}">${isi}</svg>${alat}</div>`;
+const OMBAK = `<path class="tg-laut" d="M-280 72q10-5 20 0${'t20 0'.repeat(41)}V122H-280z"/>`; // lebih lebar dari gambarnya: di laptop tepinya tetap laut
+/** Tangki di dalam kapal: x, y, lebar, tinggi; pipa sounding di px. Titik merah = tinggi cairan yang terukur. */
+const isiTangki = (id, x, y, l, t, px) => `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${l}" height="${t}" rx="4"/></clipPath><rect class="tg-ruang" x="${x}" y="${y}" width="${l}" height="${t}" rx="4"/>
+  <g clip-path="url(#${id})"><rect class="tg-cair" x="${x - l}" y="${y + t / 2}" width="${l * 3}" height="${t * 2}" style="transform-origin:${x + l / 2}px ${y + t / 2}px"/></g>
+  <path class="tg-pipa" d="M${px} ${y - 14}V${y + t - 2}"/><circle class="tg-titik" cx="${px}" cy="${y + t / 2}" r="4"/>`;
+const svgSamping = () => adegan('trGambar', 'Kapal dari samping, miring mengikuti trim', '<p class="tg-lencana"><span>Trim</span> <b id="trTrim" data-tetap>–</b><span id="trArah"></span></p>',
+  `<g class="tg-kapal" style="transform-origin:164px 72px"><path class="tg-rumah" d="M42 46V22h30v24zM52 22v-9h9v9z"/><path class="tg-badan" d="M16 46H312L294 74Q287 98 270 104H50Q42 90 24 84Z"/>
+  <path class="tg-angka" data-ujung="belakang" d="M36 54v24M32 54h8M32 62h8M32 70h8M32 78h8"/><path class="tg-angka" data-ujung="depan" d="M282 54v24M278 54h8M278 62h8M278 70h8M278 78h8"/></g>${OMBAK}<g class="tg-kapal" style="transform-origin:164px 72px">${isiTangki('tgT', 98, 56, 140, 40, 112)}</g>`);
+const svgBelakang = () => adegan('trGambarHeel', 'Kapal dari belakang, miring mengikuti heel', '',
+  `<g class="tg-kapal" style="transform-origin:164px 72px"><path class="tg-rumah" d="M140 40V18h48v22zM158 18v-9h12v9z"/><path class="tg-badan" d="M94 40H234V90Q234 106 218 106H110Q94 106 94 90Z"/></g>${OMBAK}<g class="tg-kapal" style="transform-origin:164px 72px">${isiTangki('tgH', 108, 54, 112, 42, 120)}</g>`);
+/** Miringkan kapal di gambar: der = derajat di layar (plus = kanan turun), px = jarak pipa sounding di kiri tengah tangki. */
+function miringkan(svg, der, px) {
+  svg.style.setProperty('--a', `${der}deg`);
+  svg.style.setProperty('--d', `${px * Math.tan(der * Math.PI / 180)}px`);
+}
+const derajat = (v, awal, kali, batas) => (isNum(v) && v !== 0 ? Math.sign(v) * Math.min(batas, awal + Math.abs(v) * kali) : 0);
+const sel = (k, label) => `<input class="input num" id="tr-${k}" data-tr="${k}" inputmode="text" autocomplete="off" aria-label="${label}" value="${esc(isian[k] || '')}">`;
+/** Dua kolom seperti di buku kapal: judul kolom di atas, koreksinya di bawah, lalu garis yang menunjukkan letak nilai sekarang di antaranya. */
+const tabelDua = (nama, satuan, a, b, c, d, garis) => `<div class="tg-tabel"><span></span><span class="tg-kol">Kolom 1</span><span class="tg-kol">Kolom 2</span>
+  <span class="tg-baris"><b>${nama}</b><small data-tetap>${satuan}</small></span>${sel(a, `${nama} kolom 1`)}${sel(c, `${nama} kolom 2`)}
+  <span class="tg-baris"><b>Koreksi</b><small data-tetap>mm</small></span>${sel(b, 'Koreksi kolom 1')}${sel(d, 'Koreksi kolom 2')}</div>
+  <div class="tg-sela" id="${garis}" aria-hidden="true"><i></i><b data-tetap></b></div>`;
+/** Letakkan penanda nilai sekarang di garis antara kolom 1 dan 2; di luar keduanya penandanya merah di luar garis. Nilai 0 tidak memerlukan tabel, jadi tanpa penanda. */
+function letakkan(el, x, x1, x2, hasil) {
+  const p = [x, x1, x2].every(isNum) && x !== 0 && x1 !== x2 ? (x - x1) / (x2 - x1) : NaN;
+  el.classList.toggle('ada', isNum(p));
+  el.classList.toggle('luar', isNum(p) && (p < 0 || p > 1));
+  if (!isNum(p)) return;
+  el.style.setProperty('--p', Math.max(-0.35, Math.min(1.35, p)));
+  $('b', el).textContent = isNum(hasil) && p >= 0 && p <= 1 ? `${fmtRaw(round(hasil, 1))} mm` : '?';
+}
 const kolom = (k, label, unit) => `<div class="field"><label for="tr-${k}">${label}</label><div class="input-unit"><input class="input num" id="tr-${k}" data-tr="${k}" inputmode="text" autocomplete="off" value="${esc(isian[k] || '')}"><span class="unit">${unit}</span></div></div>`;
 
 /** Bagian tabel tersimpan; akun Umum dan data contoh tidak menyimpan apa pun. */
@@ -127,6 +160,20 @@ function pasangSimpanan(el, tinggi, hitung) {
   return isi;
 }
 
+/** Isi lembar: gambar kapal dan draft, dua kolom trim, lalu heel. */
+function htmlIsi() {
+  const adaKapal = S.kapal.length > 0;
+  const draft = `${svgSamping()}<div class="grid g2">${kolom('belakang', 'Draft buritan', 'm')}${kolom('depan', 'Draft haluan', 'm')}</div>`;
+  const petunjuk = '<p class="small muted tg-ket">Salin dua kolom yang mengapit trim ini, pada tinggi cairan yang sama. Trim ke buritan bernilai plus, ke haluan minus.</p>';
+  const trim = tabelDua('Trim', 'm', 't1', 'k1', 't2', 'k2', 'trSela');
+  const heel = `${svgBelakang()}${kolom('heel', 'Heel saat ini', '°')}${tabelDua('Heel', '°', 'h1', 'g1', 'h2', 'g2', 'trSelaHeel')}
+        <p class="tiny muted">Tanda plus atau minus mengikuti tabel kapal. Arah miring di gambar hanya contoh.</p>`;
+  const awas = '<div class="alert warn hidden" id="trLuar"><span>Trim atau heel berada di luar kedua kolom. Pilih dua kolom yang mengapitnya agar koreksinya tepat.</span></div>';
+  return `<div class="tg">${draft}
+      <section class="tg-bagian"><h3>Dari tabel koreksi kapal</h3>${adaKapal ? htmlSimpanan() : ''}${petunjuk}${trim}${adaKapal ? '' : htmlSimpanan()}</section>
+      <details class="help tg-bagian" ${isian.heel ? 'open' : ''}><summary>Kapal miring ke kiri atau kanan (heel/list)</summary>${heel}</details>${awas}</div>`;
+}
+
 /** tinggi = tinggi cairan rata-rata di kalkulator (mm), untuk memilih baris tabel tersimpan. */
 export function bukaTrim(tinggi, pakai) {
   if (milik !== S.calc || !S.kapal.length) { // sounding lain: nomor tangki dan kolom dari tabel tangki tadi tidak boleh terbawa
@@ -136,17 +183,8 @@ export function bukaTrim(tinggi, pakai) {
   }
   sheet({
     title: 'Koreksi Trim dan Heel',
-    body: `<div class="grid g2">${kolom('depan', 'Draft haluan', 'm')}${kolom('belakang', 'Draft buritan', 'm')}</div>
-      <p class="small" style="margin:12px 2px"><span>Trim</span> <b id="trTrim" data-tetap>–</b></p>
-      ${htmlSimpanan()}
-      <p class="small muted" style="margin:0 2px 8px">Dari tabel koreksi trim, salin dua kolom yang mengapit trim ini pada tinggi cairan yang sama. Trim ke buritan bernilai plus, ke haluan minus.</p>
-      <div class="grid g2">${kolom('t1', 'Trim kolom 1', 'm')}${kolom('k1', 'Koreksi kolom 1', 'mm')}${kolom('t2', 'Trim kolom 2', 'm')}${kolom('k2', 'Koreksi kolom 2', 'mm')}</div>
-      <details class="help" style="margin-top:12px" ${isian.heel ? 'open' : ''}><summary>Kapal miring ke kiri atau kanan (heel/list)</summary>
-        <div class="grid g2">${kolom('heel', 'Heel saat ini', '°')}<span></span>${kolom('h1', 'Heel kolom 1', '°')}${kolom('g1', 'Koreksi kolom 1', 'mm')}${kolom('h2', 'Heel kolom 2', '°')}${kolom('g2', 'Koreksi kolom 2', 'mm')}</div>
-        <p class="tiny muted">Tanda plus atau minus mengikuti tabel kapal.</p></details>
-      <div class="alert warn hidden" id="trLuar" style="margin:12px 0 0"><span>Trim atau heel berada di luar kedua kolom. Pilih dua kolom yang mengapitnya agar koreksinya tepat.</span></div>
-      <div class="alert info" style="margin:12px 0 0"><span><span>Koreksi yang dipakai</span>: <b id="trHasil" data-tetap>–</b></span></div>`,
-    foot: '<button type="button" class="btn ghost" data-close>Batal</button><button type="button" class="btn" id="trPakai" disabled>Pakai</button>',
+    body: htmlIsi(),
+    foot: '<div class="tg-hasil"><span><span>Koreksi yang dipakai</span><small id="trRinci"></small></span><b class="num" id="trHasil" data-tetap>–</b></div><button type="button" class="btn ghost" data-close>Batal</button><button type="button" class="btn" id="trPakai" disabled>Pakai</button>',
     onMount: (el, close) => {
       let h;
       const hitung = () => {
@@ -155,6 +193,14 @@ export function bukaTrim(tinggi, pakai) {
         // heel diisi tetapi bukan angka: jangan dianggap nol
         if (String(isian.heel || '').trim() && !isNum(v('heel'))) h.total = NaN;
         $('#trTrim', el).textContent = isNum(h.t) ? `${fmtRaw(h.t)} m` : '–';
+        $('#trArah', el).textContent = !isNum(h.t) ? '' : h.t > 0 ? 'ke buritan' : h.t < 0 ? 'ke haluan' : 'kapal rata';
+        const gbr = $('#trGambar', el);
+        gbr.classList.toggle('contoh', !isNum(h.t));
+        miringkan(gbr, -derajat(h.t, 1.5, 1.5, 6.5), 56); // trim ke buritan: buritan (kiri) turun
+        miringkan($('#trGambarHeel', el), derajat(v('heel'), 3, 2.5, 14), 44);
+        letakkan($('#trSela', el), h.t, v('t1'), v('t2'), h.kt);
+        letakkan($('#trSelaHeel', el), v('heel'), v('h1'), v('h2'), h.kh);
+        $('#trRinci', el).innerHTML = isNum(h.total) && isNum(v('heel')) && v('heel') !== 0 ? `<span>Trim</span> <span data-tetap>${fmtRaw(round(h.kt, 1))}</span> · <span>Heel</span> <span data-tetap>${fmtRaw(round(h.kh, 1))}</span>` : '';
         $('#trHasil', el).textContent = isNum(h.total) ? `${fmtRaw(h.total)} mm` : '–';
         const luar = (x, a, b) => [x, a, b].every(isNum) && x !== a && x !== b && (x - a) * (x - b) > 0;
         $('#trLuar', el).classList.toggle('hidden', !((h.t !== 0 && luar(h.t, v('t1'), v('t2'))) || (v('heel') && luar(v('heel'), v('h1'), v('h2')))));
@@ -169,6 +215,7 @@ export function bukaTrim(tinggi, pakai) {
         isiTabel?.(false, ketik);
         hitung();
       }; });
+      for (const i of $$('[data-tr=depan], [data-tr=belakang]', el)) for (const [e, nyala] of [['focus', true], ['blur', false]]) i.addEventListener(e, () => $(`[data-ujung=${i.dataset.tr}]`, el).classList.toggle('aktif', nyala));
       $('#trPakai', el).onclick = () => { pakai(h.total); close(); };
       hitung();
     },

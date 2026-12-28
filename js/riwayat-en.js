@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.21.0': [
+    "Sounding, Ship Tank: the Trim and Heel Correction sheet now shows a ship that tilts as you enter the drafts, so you can see why the reading needs correcting.",
+    "Stern draft is now on the left and bow draft on the right, matching the ship drawing. The two correction columns are laid out like the table in the ship's book, and the result always stays visible above the Use button.",
+    "Tank Data is tidier: boxes and buttons share one size, and the tank choice is no longer cut off.",
+  ],
   '5.20.3': [
     "Reports menu: Sounding Result and Survey Results are labelled Measure 1×, BA report and Cargo Weight Report are labelled Measure 2×, the same as in Sample Reports.",
   ],

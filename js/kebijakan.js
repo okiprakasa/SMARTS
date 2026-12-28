@@ -3,6 +3,8 @@
 // - perubahan kecil (kalimat diperjelas): cukup ganti KABAR_KEBIJAKAN, diberitahukan sekali tanpa meminta persetujuan;
 // - perubahan berarti (data baru yang dikumpulkan, pihak baru yang menerima data, tanggung jawab pengguna bertambah):
 //   samakan VERSI_WAJIB dengan VERSI_KEBIJAKAN dan ganti RINGKASAN_WAJIB; persetujuan diminta lagi saat aplikasi dibuka.
+// - pengecualian: fitur pilihan yang meminta persetujuannya sendiri (kirim video DraftVision) atau baru mengirim data saat dibuka pengguna
+//   (video YouTube) cukup diberitahukan lewat KABAR_KEBIJAKAN. Tidak berlaku bila data yang sudah ada dipakai untuk tujuan lain.
 // Setiap butir diterjemahkan lewat kamus.js (salin teks butir apa adanya ke kamus bila diubah).
 // Isinya harus sesuai kenyataan: bila data yang disimpan atau dibagikan berubah, perbarui PRIVASI.
 

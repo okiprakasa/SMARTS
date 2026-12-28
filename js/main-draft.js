@@ -1,6 +1,6 @@
 // Bagian permainan.js: gambar dan soal Baca Draft (air tenang, angka metrik dan kaki), Draft Berombak (airnya bergerak), dan Baca Hidrometer.
 // Tinggi dalam cm bulat. Hanya menggambar dan mengacak soal; jalannya permainan di permainan.js.
-import { svgAngkaDraft, svgAngkaKaki, tulisKaki } from './angka-draft.js';
+import { bacaDariAtas, svgAngkaDraft, svgAngkaKaki, tulisAngka, tulisKaki } from './angka-draft.js';
 import { fmt } from './util.js';
 
 const acak = (n) => Math.floor(Math.random() * n);
@@ -11,27 +11,24 @@ const y = (cm, bawah) => TINGGI - 14 - (cm - bawah) * SKALA;
 
 const lambung = (angka, isi) => `<svg class="mn-draft" viewBox="0 0 220 ${TINGGI}" aria-hidden="true"><rect class="mn-lambung" width="150" height="${TINGGI}"/>${angka}${isi}</svg>`;
 /** Angka metrik: setiap 20 cm, tinggi angkanya 10 cm, nilainya di tepi bawah. */
-const angkaMeter = (bawah) => { let s = ''; for (let v = Math.ceil(bawah / 20) * 20; v < bawah + 105; v += 20) s += `<text x="${X}" y="${y(v, bawah).toFixed(1)}" font-size="26.500">${v % 100 ? (v % 100) / 10 : `${v / 100}M`}</text>`; return s; };
-/** Dasar gambar yang memuat satu tanda meter utuh, tidak terpotong tepi atas atau bawah. */
-const dasarGambar = (cm, turun) => { let b = cm - turun; const M = Math.ceil(b / 100) * 100; if (M - b > 90) b += M - b - 90; else if (M - b < 3) b -= 3; return b; };
+const angkaMeter = (bawah) => { let s = ''; for (let v = Math.ceil(bawah / 20) * 20; v < bawah + 105; v += 20) s += `<text x="${X}" y="${y(v, bawah).toFixed(1)}" font-size="26.500">${tulisAngka(v)}</text>`; return s; };
 /** Nilai tanda meter di samping lambung. */
-const nilaiMeter = (bawah) => { const M = Math.ceil(bawah / 100) * 100; return `<path class="mn-meter" d="M118 ${y(M, bawah).toFixed(1)}H166"/><text class="mn-nilai" x="192" y="${(y(M, bawah) + 5).toFixed(1)}" font-size="14">${fmt(M / 100, 2)} m</text>`; };
+const nilaiMeter = (M, bawah) => `<path class="mn-meter" d="M118 ${y(M, bawah).toFixed(1)}H160"/><text class="mn-nilai" x="192" y="${(y(M, bawah) + 5).toFixed(1)}" font-size="14">${fmt(M / 100, 2)} m</text>`;
 
 const m = (cm) => `${fmt(cm / 100, 2)} m`;
 /** Air tenang memakai gambar selebar kartu; pilihannya di bawah gambar. */
 const lebar = (svg) => `<figure class="il mn-lebar">${svg}</figure>`;
-/** Air tenang, angka meter. dasar = angka terdekat di bawah air. */
+/** Air tenang, angka meter. baca = cara membacanya dari angka yang tampak. */
 export function soalDraftMeter() {
   const cm = 300 + 100 * acak(9) + 1 + acak(99); // tidak pernah tepat di tanda meter: nilainya tertulis di gambar
-  const dasar = Math.floor(cm / 20) * 20;
   const lain = kocok([cm + 10, cm - 10, cm + 20, cm - 5, cm + 5]).slice(0, 3);
-  return { cm, dasar, gambar: lebar(svgAngkaDraft(cm)), pil: kocok([cm, ...lain]).map((v) => [m(v), v === cm]) };
+  return { cm, baca: bacaDariAtas(cm), gambar: lebar(svgAngkaDraft(cm)), pil: kocok([cm, ...lain]).map((v) => [m(v), v === cm]) };
 }
 /** Air tenang, angka kaki; jawabannya kelipatan 1 inci. */
 export function soalDraftKaki() {
   const inci = 12 * (12 + acak(20)) + acak(12);
   const lain = kocok([inci + 6, inci - 6, inci + 12, inci + 3, inci - 3]).slice(0, 3);
-  return { kaki: Math.floor(inci / 12), sisa: inci % 12, teks: tulisKaki(inci), gambar: lebar(svgAngkaKaki(inci)), pil: kocok([inci, ...lain]).map((v) => [tulisKaki(v), v === inci]) };
+  return { inci, baca: bacaDariAtas(inci, 12, 6), gambar: lebar(svgAngkaKaki(inci)), pil: kocok([inci, ...lain]).map((v) => [tulisKaki(v), v === inci]) };
 }
 
 // ------------------------------------------------------------------ berombak
@@ -42,19 +39,21 @@ const balik = (k, a) => { const i = ((k % (2 * N)) + 2 * N) % (2 * N); return i 
 const ayun = (t, a) => { const p = (t / LAMA) * 2; const k = Math.floor(p); const f = (1 - Math.cos((p - k) * Math.PI)) / 2; return balik(k, a) + (balik(k + 1, a) - balik(k, a)) * f; };
 
 export function soalOmbak() {
-  const cm = 300 + acak(900); const a = 9 + acak(8); const bawah = dasarGambar(cm, 50 + acak(8)); // a = tinggi puncak dari tengahnya
+  const a = 9 + acak(8); const M = 100 * (4 + acak(9)); // a = tinggi puncak dari tengahnya; M = tanda meter patokan, tidak pernah terendam ombak
+  const cm = M - a - 3 - acak(55); const bawah = Math.max(cm - 50, M - 94); // tanda meter utuh di atas, ombak terendah tetap tampak di bawah
   const pil = [cm, cm + a, cm - a, cm + (acak(2) ? 2 : -2) * a];
-  return { cm, a, bawah, tinggi: cm + a, rendah: cm - a, gambar: lambung(angkaMeter(bawah), '<path class="mn-air"/><path class="mn-muka"/><g class="mn-jejak"></g>' + nilaiMeter(bawah)), pil: kocok(pil).map((v) => [m(v), v === cm]) };
+  return { cm, a, bawah, tinggi: cm + a, rendah: cm - a, gambar: lambung(angkaMeter(bawah), '<path class="mn-lambung mn-tutup"/><path class="mn-air"/><path class="mn-muka"/><g class="mn-jejak"></g>' + nilaiMeter(M, bawah)), pil: kocok(pil).map((v) => [m(v), v === cm]) };
 }
 export const tulisDraft = m;
 /** Gerakkan airnya sampai gambarnya diganti. Titik tertinggi dan terendah tiap ombak meninggalkan garis. */
 export function jalankanOmbak(svg, { cm, a, bawah }) {
-  const [air, muka, jejak] = ['.mn-air', '.mn-muka', '.mn-jejak'].map((s) => svg.querySelector(s));
+  const [tutup, air, muka, jejak] = ['.mn-tutup', '.mn-air', '.mn-muka', '.mn-jejak'].map((s) => svg.querySelector(s));
   let t = 0; let lalu = 0; let dicatat = -1;
   const gambar = () => {
     const p = [];
     for (let x = 0; x <= 220; x += 10) p.push(`${x} ${y(cm + ayun(t - ((x - X) / 260) * LAMA, a), bawah).toFixed(1)}`);
     muka.setAttribute('d', `M${p.join('L')}`); air.setAttribute('d', `M${p.join('L')}V${TINGGI}H0Z`);
+    tutup.setAttribute('d', `M${p.slice(0, 16).join('L')}V${TINGGI}H0Z`); // lambung selebar 150: angka di bawah air tidak terlihat
     const n = Math.min(2 * N, Math.floor((t / LAMA) * 2));
     if (n === dicatat) return;
     dicatat = n; let g = '';

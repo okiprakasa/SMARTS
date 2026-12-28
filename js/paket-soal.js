@@ -2,6 +2,7 @@
 // Hanya data dan rumus; tampilannya di paket.js. Angkanya diundi dari benih, jadi benih yang sama selalu memberi soal yang sama.
 // Rumusnya sama dengan Kalkulator (calc.js, draft.js); tests/index.html mencocokkan keduanya.
 // Semua teks ditulis tiga bahasa di sini: [Indonesia, Inggris, Mandarin]. {id|tulisan} = istilah yang bisa diketuk.
+import { bacaDariAtas } from './angka-draft.js';
 import { fmt, round } from './util.js';
 import { APUNG_UDARA } from './calc.js';
 
@@ -497,9 +498,9 @@ function buatDraft(k, u) {
     T('Baca tabel hidrostatik', 'Read the hydrostatic table', '查静水力表'), T('Koreksi trim', 'Correct for trim', '纵倾修正'), T('Koreksi density air', 'Correct for water density', '水密度修正'), T('Kurangi ballast, air tawar, dan bahan bakar', 'Deduct ballast, fresh water and fuel', '扣除压载水、淡水和燃油')])],
   bantu: T('Dari bacaan di lambung, ke tabel kapal, lalu koreksi, dan terakhir pengurang ({draftsurvey|draft survey}).', 'From the hull readings to the ship table, then the corrections, and finally the deductions ({draftsurvey|draft survey}).', '从船体读数到船舶表，再到修正，最后是扣除项（{draftsurvey|水尺计重}）。') });
   p.tambah({ j: T('Baca angka draft', 'Read the draft marks', '读取水尺标志'), draft: round(A.haluanKi * 100, 0), data: k.ombak ? [[T('Buritan kanan, rata-rata air tertinggi', 'Stern starboard, average highest water', '船尾右舷，最高水位平均'), `${fmt(A.buritanKa + A.amp / 100, 2)} m`], [T('Buritan kanan, rata-rata air terendah', 'Stern starboard, average lowest water', '船尾右舷，最低水位平均'), `${fmt(A.buritanKa - A.amp / 100, 2)} m`]] : [],
-    isi: [angka('a_img', T('Draft haluan kiri pada gambar', 'Bow port draft in the picture', '图中船首左舷吃水'), 'm', 2, () => A.haluanKi, () => { const d = Math.floor(round(A.haluanKi * 5, 6)) / 5; return `${fmt(d, 2)} + ${n0((A.haluanKi - d) * 100)} cm`; }, { tol: 0.02 }),
+    isi: [angka('a_img', T('Draft haluan kiri pada gambar', 'Bow port draft in the picture', '图中船首左舷吃水'), 'm', 2, () => A.haluanKi, () => { const d = bacaDariAtas(round(A.haluanKi * 100, 0)); return `${fmt(d.nilai / 100, 2)} m − ${d.turun} cm`; }, { tol: 0.02 }),
       k.ombak && angka('a_omb', T('Draft buritan kanan (tengahnya)', 'Stern starboard draft (midpoint)', '船尾右舷吃水（取中值）'), 'm', 2, () => A.buritanKa, () => `(${fmt(A.buritanKa + A.amp / 100, 2)} + ${fmt(A.buritanKa - A.amp / 100, 2)}) ÷ 2`, { tol: 0.005 })],
-    bantu: T('Tepi bawah angka menunjukkan nilainya, dan tinggi satu angka 10 cm. Lihat sampai mana air menutup angkanya. Bila berombak, ambil tengah antara air tertinggi dan terendah.', 'The bottom edge of a figure marks its value, and each figure is 10 cm high. See how far the water covers the figure. In waves, take the midpoint between the highest and lowest water.', '数字下缘表示其数值，每个数字高 10 cm。看水面淹没到数字的哪一处。有浪时取最高与最低水位的中间值。') });
+    bantu: T('Tepi bawah angka menunjukkan nilainya, dan tinggi satu angka 10 cm. Angka di bawah air tidak terlihat, jadi hitung turun dari angka yang masih tampak. Bila berombak, ambil tengah antara air tertinggi dan terendah.', 'The bottom edge of a figure marks its value, and each figure is 10 cm high. Figures under water cannot be seen, so count down from the ones still showing. In waves, take the midpoint between the highest and lowest water.', '数字下缘表示其数值，每个数字高 10 cm。水下的数字看不见，因此从仍露出的数字向下推算。有浪时取最高与最低水位的中间值。') });
   const kosongkan = ['haluanKi', k.ombak && 'buritanKa'].filter(Boolean);
   p.tambah({ j: T('Rata-rata kiri dan kanan', 'Average of port and starboard', '左右舷平均'), pakai: ['a_img', k.ombak && 'a_omb'].filter(Boolean), data: dDraft(A, kosongkan), isi: [fa.H, fa.Tg, fa.B],
     bantu: T('Di setiap posisi: (kiri + kanan) ÷ 2.', 'At each position: (port + starboard) ÷ 2.', '每个位置：（左舷 + 右舷）÷ 2。') });

@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.20.1': [
+    "The draft mark pictures now look like the real thing: figures under water cannot be seen, and they appear when the wave drops. This applies to the Read the Draft and Draft in Waves exercises, the Draft Survey Cases, and the simulation in the draft reading help.",
+    "The metre mark used as the reference is always above the water, and the explanations count from the figures still showing.",
+  ],
   '5.20.0': [
     "Draft Survey Calculator: draft mark positions and draft readings are now tables, one row each for bow, middle, and stern. The wave button moved inside the reading box.",
     "Sounding Calculator: the average box shows how many readings are filled in. At least one is needed, and all three are recommended.",

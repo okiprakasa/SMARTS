@@ -5,7 +5,7 @@ import { esc, fmt } from './util.js';
 import { bahasa } from './bahasa.js';
 import { ISTILAH } from './isi-istilah.js';
 import { ist, isiIstilah } from './istilah.js';
-import { svgAngkaDraft } from './angka-draft.js';
+import { svgAngkaDraft, tulisAngka, tulisKaki } from './angka-draft.js';
 import { BUKU, artiKolom, isiSel, namaKolom } from './buku-kapal.js';
 import { jalankanOmbak, soalDraftKaki, soalDraftMeter, soalHidro, soalOmbak, tulisDraft } from './main-draft.js';
 import { SEBAB, TITIK } from './main-titik.js';
@@ -51,9 +51,12 @@ const T = {
   bahasAir: ['Batas warnanya di {0} mm. Cari volumenya di tabel, lalu kurangkan dari isi tangki.', 'The colour change is at {0} mm. Look up its volume in the table and subtract it from the tank contents.', '变色处为 {0} mm。在罐容表中查出体积，再从罐内总量中扣除。'],
   tanyaDraft: ['Berapa bacaan draftnya?', 'What is the draft reading?', '吃水读数是多少？'],
   ketMeter: ['Tinggi satu angka 10 cm, dan nilainya ada di tepi bawah angka.', 'Each figure is 10 cm high and its value is at the lower edge.', '每个数字高 10 cm，数值以下缘为准。'],
-  bahasMeter: ['Angka terdekat di bawah air {0}. Air ada {1} cm di atas tepi bawahnya, jadi {2}.', 'The nearest figure below the water is {0}. The water is {1} cm above its lower edge, so {2}.', '水面下最近的数字为 {0}，水面高出其下缘 {1} cm，即 {2}。'],
+  // {0} angka di lambung, {1} jaraknya ke air, {2} nilai tepi yang dipakai, {3} bacaannya
+  bacasebagian: ['Angka {0} tertutup air sebagian dan masih tampak {1}. Tepi atasnya {2}, jadi draftnya {3}.', 'Figure {0} is partly covered, with {1} still showing. Its top edge is {2}, so the draft is {3}.', '数字 {0} 部分被水淹没，仍露出 {1}。其上缘为 {2}，因此吃水为 {3}。'],
+  bacautuh: ['Angka utuh terendah di atas air {0}, tepi bawahnya {2}. Air ada {1} di bawahnya, jadi draftnya {3}.', 'The lowest full figure above the water is {0}, with its lower edge at {2}. The water is {1} below it, so the draft is {3}.', '水面上方最低的完整数字为 {0}，其下缘为 {2}。水面在其下方 {1}，因此吃水为 {3}。'],
+  bacatepat: ['Air tepat di tepi bawah angka {0}, jadi draftnya {3}.', 'The water is exactly at the lower edge of {0}, so the draft is {3}.', '水面正好在数字 {0} 的下缘，因此吃水为 {3}。'],
+  inci: ['{0} inci', '{0} in', '{0} 英寸'],
   ketKaki: ['Angka dalam kaki. Tinggi satu angka 6 inci, jarak antarangka 1 kaki (12 inci).', 'Figures in feet. Each is 6 inches high, spaced 1 foot (12 inches) apart.', '数字单位为英尺。每个数字高 6 英寸，间隔 1 英尺（12 英寸）。'],
-  bahasKaki: ['Air ada {1} inci di atas tepi bawah angka {0}, jadi {2}.', 'The water is {1} inches above the lower edge of {0}, so {2}.', '水面高出数字 {0} 下缘 {1} 英寸，即 {2}。'],
   ketOmbak: ['Garis kecil menandai titik tertinggi dan terendah tiap ombak. Tunggu beberapa ombak sebelum menjawab.', 'The small lines mark the highest and lowest point of each wave. Wait for a few waves before answering.', '短线标出每个波浪的最高点和最低点。请等几个波浪再作答。'],
   bahasOmbak: ['Rata-rata tertinggi {0} dan terendah {1}. Tengahnya {2}.', 'Average highest {0} and lowest {1}. The middle is {2}.', '最高平均 {0}，最低平均 {1}，中间值为 {2}。'],
   tanyaHidro: ['Berapa density airnya?', 'What is the water density?', '水的密度是多少？'],
@@ -191,9 +194,9 @@ export function mainkan(el, k, kembali) {
   } else if (k === 'draft') {
     const kaki = 2 + acak(3); // satu dari lima soal memakai angka kaki
     pilihan(5, t('tanyaDraft'), (i) => {
-      if (i === kaki) { const s = soalDraftKaki(); return { gambar: s.gambar + catatan('ketKaki'), pil: s.pil, bahas: t('bahasKaki', s.kaki, s.sisa, s.teks) }; }
+      if (i === kaki) { const s = soalDraftKaki(); return { gambar: s.gambar + catatan('ketKaki'), pil: s.pil, bahas: t(`baca${s.baca.cara}`, s.baca.angka / 12, t('inci', s.baca.turun), tulisKaki(s.baca.nilai), tulisKaki(s.inci)) }; }
       const s = soalDraftMeter();
-      return { gambar: s.gambar + catatan('ketMeter'), pil: s.pil, bahas: t('bahasMeter', s.dasar % 100 ? (s.dasar % 100) / 10 : `${s.dasar / 100}M`, s.cm - s.dasar, tulisDraft(s.cm)), rinci: `<figure class="il pkt-draft">${svgAngkaDraft(s.cm, true)}</figure>` };
+      return { gambar: s.gambar + catatan('ketMeter'), pil: s.pil, bahas: t(`baca${s.baca.cara}`, tulisAngka(s.baca.angka), `${s.baca.turun} cm`, tulisDraft(s.baca.nilai), tulisDraft(s.cm)), rinci: `<figure class="il pkt-draft">${svgAngkaDraft(s.cm, true)}</figure>` };
     });
   } else if (k === 'ombak') {
     pilihan(4, t('tanyaDraft'), () => {

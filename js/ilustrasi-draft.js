@@ -125,7 +125,7 @@ export function ketMiring(k) {
 export const htmlBacaSarat = () => `<figure class="il"><svg viewBox="0 0 340 164" role="img" aria-label="Arti draft: dari dasar kapal sampai permukaan air"><path class="il-lambung" d="M96 34H184V116Q184 134 166 134H114Q96 134 96 116Z"/><path class="il-lambung il-dek" d="M118 14H162V34H118Z"/><path class="il-air" d="M30 76H218V164H30Z"/>
     <path class="il-sarat" d="M140 78V132M134 86l6-8 6 8M134 124l6 8 6-8"/><text class="il-ket putih" x="148" y="110">draft</text>
     <path class="il-tunjuk" d="M184 76H232M168 134H232"/><text class="il-ket" x="237" y="80">permukaan air</text><text class="il-ket" x="237" y="138">dasar kapal</text></svg>
-    <figcaption>Angkanya dicat di lambung. Tepi <b>bawah</b> tiap angka menunjukkan nilainya, dan tinggi satu angka 10 cm.</figcaption></figure>${htmlSimAir()}`;
+    <figcaption>Angkanya dicat di lambung. Tepi <b>bawah</b> tiap angka menunjukkan nilainya, dan tinggi satu angka 10 cm. Angka di bawah air tidak terlihat, jadi yang dibaca angka di atasnya.</figcaption></figure>${htmlSimAir()}`;
 
 // ------------------------------------------------------------------ angka draft dan garis tegak lurus
 /**

@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.20.1', tgl: '2026-12-28', poin: [
+    "Gambar angka draft kini seperti di lapangan: angka di bawah air tidak terlihat, dan muncul saat ombak turun. Berlaku di latihan Baca Draft, Draft Berombak, Paket Draft Survey, dan simulasi di Cara membaca angka draft.",
+    "Tanda meter yang jadi patokan selalu di atas air, dan pembahasannya menghitung dari angka yang masih tampak.",
+  ] },
   { v: '5.20.0', tgl: '2026-12-28', poin: [
     "Kalkulator Draft Survey: letak angka draft dan bacaan draft kini berupa tabel, satu baris untuk haluan, tengah, dan buritan. Tombol catat ombak pindah ke dalam kotak bacaannya.",
     "Kalkulator Sounding: kotak rata-rata menunjukkan berapa bacaan yang sudah terisi. Minimal satu, dan sebaiknya ketiganya.",

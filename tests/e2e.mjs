@@ -1401,7 +1401,7 @@ await uji('Latihan draft: nilai tanda meter tertulis, garis per cm setelah petun
   await pg.locator('[data-kasus]').first().waitFor();
   // semua kasus, beberapa soal: hasil langkah terakhir di tabel = kunci jawaban
   const beda = await pg.evaluate(async () => {
-    const [{ buatPaket }, { langkahAlur }, { svgAngkaDraft, meterDekat }] = await Promise.all([import('/js/paket-soal.js'), import('/js/alur-tabel.js'), import('/js/angka-draft.js')]);
+    const [{ buatPaket }, { langkahAlur }, { svgAngkaDraft, meterAtas, bacaDariAtas }] = await Promise.all([import('/js/paket-soal.js'), import('/js/alur-tabel.js'), import('/js/angka-draft.js')]);
     const salah = []; let mtc = 0; let baca = 0; const angka = (x) => Number(x.replace(/[^\d,]/g, '').replace(',', '.'));
     const kasus = [...document.querySelectorAll('[data-kasus]')].map((e) => e.dataset.kasus);
     for (const k of kasus) for (let benih = 1; benih <= 12; benih++) {
@@ -1421,9 +1421,11 @@ await uji('Latihan draft: nilai tanda meter tertulis, garis per cm setelah petun
         if (Math.abs(v - p.v[f.id]) > 0.051) salah.push(`${k}-${benih}: ${v} bukan ${p.v[f.id]}`);
       }
     }
-    for (let cm = 101; cm < 1800; cm++) { // tanda meter terdekat selalu utuh di gambar
+    for (let cm = 101; cm < 1800; cm++) { // tanda meter patokan selalu di atas air dan utuh di gambar, dan bacaan dari angka yang tampak = tinggi airnya
       const y = Number(/ad-meter" d="M84 ([\d.-]+)H/.exec(svgAngkaDraft(cm, true))?.[1]);
-      if (!(y > 5 && y < 250) || Math.abs(meterDekat(cm) - cm) > 50) salah.push(`gambar ${cm} cm`);
+      if (!(y > 5 && y < 250) || meterAtas(cm) < cm || meterAtas(cm) - cm > 99) salah.push(`gambar ${cm} cm`);
+      const [b, k] = [bacaDariAtas(cm), bacaDariAtas(cm, 12, 6)];
+      if (b.nilai - b.turun !== cm || k.nilai - k.turun !== cm || b.turun > 10 || k.turun > 6 || b.nilai < cm) salah.push(`bacaan ${cm}`);
     }
     return { salah: salah.slice(0, 5), mtc, baca };
   });
@@ -2517,13 +2519,13 @@ await uji('Simulasi angka draft: air digeser, berombak dicatat lima kali, lalu d
   const sa = pg.locator('[data-sim-air]');
   const teks = async (l) => (await sa.locator(l).innerText()).replace(/\s+/g, ' ');
   await sa.scrollIntoViewIfNeeded();
-  pastikan((await teks('.sa-isi-tenang')).includes('3,40 m + Air di atasnya 5 cm = Bacaan draft 3,45 m'), 'bacaan awal salah');
+  pastikan((await teks('.sa-isi-tenang')).includes('Tepi atas angka 4 3,50 m − Yang tampak 5 cm = Bacaan draft 3,45 m'), 'bacaan awal salah');
   const pita = await sa.locator('.sa-tarik').boundingBox(); // ditarik dari tepi kiri garis air, bukan dari tombol kuningnya
   await pg.mouse.move(pita.x + 20, pita.y + pita.height / 2 + 20); await pg.mouse.down(); await pg.mouse.move(pita.x + 20, pita.y + pita.height / 2 - 20, { steps: 4 }); await pg.mouse.up();
   const tarikan = Number(await sa.locator('input').inputValue());
   pastikan(tarikan > 360 && tarikan < 372, `air tidak ikut tarikan: ${tarikan}`);
   await sa.locator('input').fill('372');
-  pastikan((await teks('.sa-isi-tenang')).includes('angka 6 3,60 m + Air di atasnya 12 cm = Bacaan draft 3,72 m'), 'bacaan tidak mengikuti geseran');
+  pastikan((await teks('.sa-isi-tenang')).includes('Tepi bawah angka 8 3,80 m − Jarak ke air 8 cm = Bacaan draft 3,72 m'), 'bacaan tidak mengikuti geseran');
   await sa.locator('[data-air=ombak]').click();
   await pg.waitForFunction(() => document.querySelector('.sa-tengah').textContent !== '–', null, { timeout: 25000 });
   pastikan(await teks('.sa-tengah') === '(3,82 + 3,62) ÷ 2 = 3,72 m' && await teks('.sa-dua') === '3,75 m', `hasil ombak salah: ${await teks('.sa-tengah')}`);

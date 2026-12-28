@@ -7,8 +7,9 @@ import { aturPil } from './gerak.js';
 import { alamatBagikan, segarkanAlamatBagikan } from './alamat.js';
 import { qrEncode } from './qr.js';
 import {
-  $, $$, APP_VERSION, I, S, cocokCari, galatTerakhir, isStandalone, pesanLembar, pilihSeg, saklar, kunciSurvei, salinTeks, sheet, toast,
+  $, $$, APP_VERSION, I, S, cocokCari, galatTerakhir, pesanLembar, pilihSeg, saklar, kunciSurvei, salinTeks, sheet, toast,
 } from './app.js';
+import { isStandalone } from './pasang.js';
 
 // ------------------------------------------------------------------ bagikan aplikasi
 const PESAN_BAGIKAN = 'SMARTS: hitung sounding tangki dan draft survey kapal. Gratis dan bisa dipakai offline.';

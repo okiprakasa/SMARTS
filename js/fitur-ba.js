@@ -11,8 +11,9 @@ import { bentukBarang, bentukOtomatis, bukaContohBarang } from './contoh-barang.
 import {
   bilahMode,
   sekali,
-  $, $$, I, JENIS_DOK, S, ambilForm, bacaDrafLap, bedaDataMaster, buangDrafLap, bukaBantuan, bukaPanduan, byId, cariSounding, catatNomor, cetakLaporan, confirmBox, dataSounding, duaBaris, formMaster, gambarUlangDaftar, go, infoPJ, jenisDok, kantorProfil, lanjutkanDrafLap, loadAll, main, mintaPin, modePusat, namaPJ, nomorBerikut, nomorTertunda, opsiPenggunaJasa, opt, prosesServer, rencanaBa, rencanaSounding, renderData, samaNama, segZona, setTopbar, sheet, snapKantor, snapPegawai, soundingBerubah, soundingSegar, tahunDari, tandaiBilaBerubah, terkunci, toast, tombolBantu, tulisDrafLap, tzDefault, umum, ke,
+  $, $$, I, JENIS_DOK, S, ambilForm, bacaDrafLap, buangDrafLap, bukaBantuan, bukaPanduan, byId, cariSounding, catatNomor, cetakLaporan, confirmBox, dataSounding, duaBaris, formMaster, gambarUlangDaftar, go, infoPJ, jenisDok, kantorProfil, lanjutkanDrafLap, loadAll, main, mintaPin, modePusat, namaPJ, nomorBerikut, nomorTertunda, opsiPenggunaJasa, opt, prosesServer, renderData, samaNama, segZona, setTopbar, sheet, snapKantor, snapPegawai, tahunDari, tandaiBilaBerubah, terkunci, toast, tombolBantu, tulisDrafLap, tzDefault, umum, ke,
 } from './app.js';
+import { bedaDataMaster, rencanaBa, rencanaSounding, soundingBerubah, soundingSegar } from './samakan.js';
 
 // hanya selama form BA masih terbuka (setelah Simpan/Batal/Kembali tidak menulis lagi)
 export const simpanDrafLap = debounce(() => { if (S.view === 'lap') tulisDrafLap(true); }, 300);

@@ -13,17 +13,19 @@ import { buatIdentitas, perbaikanProfil } from './identitas.js';
 import * as biometrik from './biometrik.js';
 import { BAHASA, bahasa, setBahasa, siapkanBahasa, tr } from './bahasa.js';
 import * as sync from './sync.js';
+import { angkaSama, rencanaSounding } from './samakan.js';
+import { isIOS, pantauPemasangan, renderInstallBanner } from './pasang.js';
 import { htmlSingkatan } from './singkatan.js';
 import { CONTOH, BANTUAN, koreksiDensity, tampakRibuan } from './bantuan.js';
 import { PANJANG_PIN, buatPin, cekPinBaru, periksaPin, lupakanSalah } from './pin.js';
 import { cekPassword, syaratSandi } from './sandi.js';
-import { hitung, hasilPasangan, salahSatuan, tahapLain, totalHasil, ujiPeka } from './calc.js';
+import { hitung, salahSatuan, tahapLain, ujiPeka } from './calc.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.17.2';
+export const APP_VERSION = '5.17.3';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -1422,7 +1424,7 @@ function catatBaris(c, k, tb = lastCalc?.tabel) {
   c.baris = gantiBaris(c.baris, k, String(c[k] ?? '').trim() ? barisKolom(tb)[k] : undefined);
 }
 /** Salinan catatan baris dengan asal kolom k diganti; catatan tangki asalnya dihapus. */
-function gantiBaris(baris, k, mm) {
+export function gantiBaris(baris, k, mm) {
   const { [k]: _, tangki, ...lain } = baris || {};
   const { [k]: __, ...sisa } = tangki || {};
   return { ...lain, ...(mm === undefined ? {} : { [k]: mm }), ...(Object.keys(sisa).length ? { tangki: sisa } : {}) };
@@ -1460,7 +1462,7 @@ function tandaBaris(c, tb) {
 }
 const teksBaris = (k, mm) => (k === 'vFraksi' ? fmtRaw(mm) : fmt(mm / 1000, 2));
 /** Angka untuk kolom isian (koma desimal, tanpa pemisah ribuan). */
-const angkaIsian = (v) => String(+v.toFixed(3)).replace('.', ',');
+export const angkaIsian = (v) => String(+v.toFixed(3)).replace('.', ',');
 /**
  * Isi V1/V2/fraksi dari tabel kalibrasi tangki terpilih. Hanya kolom yang kosong atau yang sebelumnya diisi otomatis;
  * angka yang diketik petugas tidak pernah ditimpa. Mengembalikan true bila ada yang berubah.
@@ -2130,187 +2132,6 @@ export const samaNama = (a, b) => !!a && !!b && String(a).trim().toLowerCase().r
 
 /** Petugas/saksi yang sudah jadi orang pertama (dari sounding tangki 1) tidak bisa dipilih lagi sebagai orang kedua. */
 /** Isian dari laporan sebelumnya (terbaru dulu), untuk ditawarkan lagi. Ikut tersinkron karena diambil dari laporan. */
-// ------------------------------------------------------------------ data petugas & saksi terbaru dari Data Master
-// Petugas 1 & saksi 1 laporan diambil dari sounding, yang menyimpan salinan data saat sounding disimpan.
-// Bila golongan, jabatan, dsb. diubah di Data Master sesudahnya, laporan tetap memakai salinan lama sampai diperbarui di sini.
-const BEDA_PEG = [['nama', 'nama'], ['nip', 'NIP'], ['gol', 'golongan'], ['jabatan', 'jabatan']];
-const BEDA_PJ = [['nama', 'nama'], ['jabatan', 'jabatan']];
-const BEDA_PR = [['nama', 'nama'], ['npwp', 'NPWP'], ['nitku', 'NITKU'], ['alamat', 'alamat']];
-const segarPegawai = (lama) => { const p = lama?.id && byId(S.pegawai, lama.id); return p ? snapPegawai(p) : lama; };
-const segarPJ = (lama) => { const u = lama?.id && byId(S.penggunaJasa, lama.id); return u ? { id: u.id, nama: u.nama, jabatan: u.jabatan } : lama; };
-const segarPerusahaan = (lama) => {
-  const p = lama?.id && byId(S.perusahaan, lama.id);
-  return p ? { id: p.id, nama: p.nama, npwp: p.npwp, nitku: p.nitku || '', alamat: p.alamat } : lama;
-};
-/** Salinan sounding dengan petugas, pengguna jasa, dan perusahaan dari Data Master (bila datanya masih ada). */
-export const soundingSegar = (s) => s && { ...s, pegawai: segarPegawai(s.pegawai), penggunaJasa: segarPJ(s.penggunaJasa), perusahaan: segarPerusahaan(s.perusahaan) };
-/** Kolom yang berbeda antara salinan lama dan data master: ["golongan", ...]. */
-const bedaKolom = (lama, baru, kolom) => (lama && baru ? kolom.filter(([k]) => String(lama[k] ?? '').trim() !== String(baru[k] ?? '').trim()).map(([, l]) => l) : []);
-/** Daftar perbedaan untuk laporan yang sedang diubah: [{ nama, kolom: [...] }]. */
-/** Sounding yang diubah setelah laporan disimpan: salinan di laporan (_arsip) berbeda dengan data sounding sekarang. */
-export function soundingBerubah(L) {
-  const out = [];
-  for (const p of L.pairs || []) {
-    for (const id of [p.awalId, p.akhirId]) {
-      const lama = L._arsip?.[id]; const kini = id && byId(S.sounding, id);
-      if (lama && kini && (kini.updatedAt || 0) > (lama.updatedAt || 0) && !out.includes(kini)) out.push(kini);
-    }
-  }
-  return out;
-}
-export function bedaDataMaster(L) {
-  const out = []; const sudah = new Set();
-  const catat = (nama, kolom, kunci) => { if (kolom.length && !sudah.has(kunci)) { sudah.add(kunci); out.push({ nama, kolom }); } };
-  for (const p of L.pairs || []) {
-    for (const id of [p.awalId, p.akhirId]) {
-      const s = id && id !== '0' ? cariSounding(id) : null;
-      if (!s) continue;
-      catat(s.pegawai?.nama, bedaKolom(s.pegawai, segarPegawai(s.pegawai), BEDA_PEG), `g${s.pegawai?.id}`);
-      catat(s.penggunaJasa?.nama, bedaKolom(s.penggunaJasa, segarPJ(s.penggunaJasa), BEDA_PJ), `j${s.penggunaJasa?.id}`);
-      catat(s.perusahaan?.nama, bedaKolom(s.perusahaan, segarPerusahaan(s.perusahaan), BEDA_PR), `p${s.perusahaan?.id}`);
-    }
-  }
-  // petugas 2 & saksi 2 selalu diambil ulang dari Data Master saat disimpan; tetap diberitahukan agar tidak mengejutkan
-  if (L.id && L.petugas2?.id === L.petugas2Id) catat(L.petugas2.nama, bedaKolom(L.petugas2, segarPegawai(L.petugas2), BEDA_PEG), `g${L.petugas2.id}`);
-  if (L.id && L.saksi2?.id === L.saksi2Id) catat(L.saksi2.nama, bedaKolom(L.saksi2, segarPJ(L.saksi2), BEDA_PJ), `j${L.saksi2.id}`);
-  return out;
-}
-/** Petugas 2 / saksi 2 laporan yang masih dipilih tetapi sudah dihapus dari Data Master (tetap memakai salinan di laporan). */
-// ------------------------------------------------------------------ menyamakan salinan data di Sounding & Laporan BA dengan Data Master
-// Sounding dan laporan BA menyimpan salinan data saat disimpan. Sinkronkan mengambil ulang data terkait yang terbaru:
-// petugas, pengguna jasa, perusahaan, kantor, data & tabel tangki (hasil dihitung ulang dengan pembulatan sounding itu),
-// dan untuk BA juga data sounding yang dipakainya. Semua yang akan berubah ditampilkan dulu untuk dikonfirmasi.
-const BEDA_KANTOR = [['kantor', 'kantor'], ['kota', 'kota'], ['kanwil', 'kanwil']];
-const BEDA_TANGKI = [['suhuKalibrasi', 'suhu kalibrasi'], ['tinggiMeja', 'tinggi meja'], ['muai', 'koefisien muai']];
-const BEDA_VOLUME = [['v1', 'volume tabel'], ['v2', 'volume tabel berikutnya'], ['vFraksi', 'volume fraksi']];
-const teksBanding = (v) => String(v ?? '').trim();
-const angkaSama = (a, b) => { const x = parseNum(a); const y = parseNum(b); return isNum(x) && isNum(y) ? Math.abs(x - y) < 1e-9 : teksBanding(a) === teksBanding(b); };
-/** Kolom yang berbeda beserta nilainya: [{ l, lama, baru }]. */
-const bedaNilai = (lama, baru, kolom, sama = (a, b) => teksBanding(a) === teksBanding(b)) => (lama && baru
-  ? kolom.filter(([k]) => !sama(lama[k], baru[k])).map(([k, l]) => ({ l, lama: teksBanding(lama[k]) || '-', baru: teksBanding(baru[k]) || '-' })) : []);
-const kunciVolume = (metode) => (metode === 'fraksi' ? ['v1', 'vFraksi'] : ['v1', 'v2']);
-const tampilVolume = (v) => (isNum(parseNum(v)) ? fmt(parseNum(v), 3, true) : '-');
-/** Semua perbedaan antara dua versi data sounding, dikelompokkan per data: [{ kunci, jenis, nama, isi }]. */
-function bedaSounding(a, b, label = '') {
-  const out = [];
-  const tambah = (kunci, jenis, nama, isi) => { if (isi.length) out.push({ kunci, jenis, nama, isi }); };
-  tambah(`g${a.pegawai?.id}`, 'Petugas', a.pegawai?.nama, bedaNilai(a.pegawai, b.pegawai, BEDA_PEG));
-  tambah(`j${a.penggunaJasa?.id}`, 'Pengguna jasa', a.penggunaJasa?.nama, bedaNilai(a.penggunaJasa, b.penggunaJasa, BEDA_PJ));
-  tambah(`p${a.perusahaan?.id}`, 'Perusahaan', a.perusahaan?.nama, bedaNilai(a.perusahaan, b.perusahaan, BEDA_PR));
-  tambah(`k${a.kantor?.id}`, 'Kantor', a.kantor?.kantor, bedaNilai(a.kantor, b.kantor, BEDA_KANTOR));
-  const ra = a.raw || {}; const rb = b.raw || {};
-  tambah(`t${a.id}`, 'Tangki', a.noTangki, [
-    ...(a.noTangki !== b.noTangki ? [{ l: 'nomor tangki', lama: a.noTangki, baru: b.noTangki }] : []),
-    ...bedaNilai(ra, rb, BEDA_TANGKI, angkaSama),
-    ...BEDA_VOLUME.filter(([k]) => kunciVolume(rb.metode).includes(k) && !angkaSama(ra[k], rb[k])).map(([k, l]) => ({ l, lama: tampilVolume(ra[k]), baru: tampilVolume(rb[k]) })),
-  ]);
-  const ha = a.hasil || {}; const hb = b.hasil || {}; const o = b.opts || S.settings.opts;
-  const isi = [];
-  if (a.waktu !== b.waktu) isi.push({ l: 'waktu sounding', lama: waktuPendek(a.waktu, a.tz), baru: waktuPendek(b.waktu, b.tz) });
-  if (teksBanding(a.lokasi) !== teksBanding(b.lokasi)) isi.push({ l: 'lokasi', lama: a.lokasi || '-', baru: b.lokasi || '-' });
-  if (!angkaSama(ha.tinggiRata, hb.tinggiRata)) isi.push({ l: 'tinggi cairan', lama: `${fmt(ha.tinggiRata, o.desTinggi)} mm`, baru: `${fmt(hb.tinggiRata, o.desTinggi)} mm` });
-  if (!angkaSama(ha.suhuRata, hb.suhuRata)) isi.push({ l: 'suhu cairan', lama: `${fmt(ha.suhuRata, o.desSuhu)} °C`, baru: `${fmt(hb.suhuRata, o.desSuhu)} °C` });
-  if (!angkaSama(a.input?.density, b.input?.density)) isi.push({ l: 'density', lama: fmt(a.input?.density, 4), baru: fmt(b.input?.density, 4) });
-  if (!angkaSama(ha.massaMT, hb.massaMT)) isi.push({ l: 'hasil', lama: `${fmt(ha.massaMT, 3)} MT`, baru: `${fmt(hb.massaMT, 3)} MT` });
-  if (teksBanding(a.catatan) !== teksBanding(b.catatan)) isi.push({ l: 'catatan', lama: a.catatan || '-', baru: b.catatan || '-' });
-  tambah(`s${a.id}`, 'Sounding', `${b.noTangki} · ${waktuPendek(b.waktu, b.tz)}`, isi);
-  return label ? out.map((x) => (x.jenis === 'Sounding' ? { ...x, label } : x)) : out;
-}
-/** Isi sounding yang dibandingkan (tanpa Lembar Contoh, status QR, waktu simpan, dsb.). */
-const ABAI_SINKRON = new Set(['contoh', 'verifikasi', 'verifikasiLama', 'updatedAt', 'createdAt', 'emailPetugas']);
-const isiSounding = (s) => JSON.stringify(Object.entries(s || {}).filter(([k]) => !ABAI_SINKRON.has(k) && !k.startsWith('_')), (k, v) => (k === 'baris' ? undefined : v)); // _ubah dsb.: catatan internal penyimpanan; raw.baris: catatan asal angka tabel
-
-/**
- * Rencana sinkron sounding: { baru (null bila sudah sesuai), beda, catatan }.
- * otomatis: hanya nama dan identitas; dokumen yang sudah dicetak, data tangki, dan hasil hitungnya tidak pernah diubah diam-diam.
- */
-export function rencanaSounding(s, otomatis = false) {
-  if (otomatis && s.verifikasi?.kode) return { baru: null, beda: [], catatan: [] };
-  const catatan = [];
-  const baru = { ...s, pegawai: segarPegawai(s.pegawai), penggunaJasa: segarPJ(s.penggunaJasa), perusahaan: segarPerusahaan(s.perusahaan) };
-  if (s.pegawai?.id && !byId(S.pegawai, s.pegawai.id)) catatan.push(`Petugas ${s.pegawai.nama} sudah dihapus dari Data Master; datanya di sounding dipertahankan.`);
-  if (s.penggunaJasa?.id && !byId(S.penggunaJasa, s.penggunaJasa.id)) catatan.push(`Pengguna jasa ${s.penggunaJasa.nama} sudah dihapus dari Data Master; datanya di sounding dipertahankan.`);
-  const k = s.kantor && baru.pegawai?.kantorId && byId(S.kantor, baru.pegawai.kantorId);
-  if (k && (!otomatis || k.id === s.kantor.id)) baru.kantor = snapKantor(k);
-  // data tangki & tabel kalibrasinya; hasil dihitung ulang dengan pembulatan yang dipakai sounding ini
-  const t = !otomatis && s.raw?.tangkiId && byId(S.tangki, s.raw.tangkiId);
-  if (t) {
-    const o = s.opts || S.settings.opts;
-    const raw = { ...s.raw };
-    if (t.nomor) raw.noTangki = t.nomor;
-    for (const [kk] of BEDA_TANGKI) if (teksBanding(t[kk]) && !angkaSama(raw[kk], t[kk])) raw[kk] = t[kk];
-    const r0 = hitung(calcInput(raw, o), o);
-    let bisa = true;
-    if (r0.tabel && (t.tabel || t.fraksi)) {
-      const m = bacaTabel(t.tabel); const f = bacaTabel(t.fraksi); const baris = Math.round(r0.tabel.cmMm / 10);
-      const mau = { v1: m.get(baris), v2: m.get(baris + 1), vFraksi: r0.tabel.sisaMm > 0 ? f.get(r0.tabel.sisaMm) : null };
-      const pindah = s.hasil?.tabel && (s.hasil.tabel.cmMm !== r0.tabel.cmMm || s.hasil.tabel.sisaMm !== r0.tabel.sisaMm);
-      for (const key of kunciVolume(raw.metode)) {
-        if (mau[key] === null) continue; // fraksi 0 mm: tidak dibaca
-        if (key === 'v2' && r0.tabel.sisaMm === 0) { // V2 tidak dipakai: yang kosong dibiarkan, yang dari baris lama dikosongkan
-          if (!teksBanding(raw.v2)) continue;
-          if (mau.v2 === undefined) {
-            if (s.hasil?.tabel && s.hasil.tabel.cmMm !== r0.tabel.cmMm) { raw.v2 = ''; if (raw.baris) raw.baris = gantiBaris(raw.baris, 'v2'); }
-            continue;
-          }
-        }
-        if (mau[key] === undefined) { if (pindah) bisa = false; continue; }
-        if (angkaSama(raw[key], mau[key])) continue;
-        raw[key] = angkaIsian(mau[key]);
-        if (raw.baris) raw.baris = gantiBaris(raw.baris, key, barisKolom(r0.tabel)[key]);
-      }
-    } else if (r0.tabel && s.hasil?.tabel && s.hasil.tabel.cmMm !== r0.tabel.cmMm) bisa = false;
-    if (!bisa) {
-      catatan.push(`Data Tangki ${t.nomor} berubah, tetapi tabel kalibrasinya belum memuat baris untuk tinggi barunya. Perbarui lewat Edit.`);
-    } else if (isiSounding({ raw }) !== isiSounding({ raw: s.raw })) {
-      const r = hitung(calcInput(raw, o), o);
-      if (!r.ok) catatan.push(`Data Tangki ${t.nomor} berubah, tetapi tidak bisa dihitung: ${(r.err[0] || '').replace(/\.$/, '')}. Perbarui lewat Edit.`);
-      else {
-        const { err, warn, ok, ...hasil } = r; void err; void warn; void ok;
-        Object.assign(baru, { raw, input: calcInput(raw, o), hasil, noTangki: String(raw.noTangki || s.noTangki).trim().toUpperCase() });
-      }
-    }
-  }
-  const beda = bedaSounding(s, baru);
-  return { baru: beda.length ? baru : null, beda, catatan };
-}
-
-/** Rencana sinkron laporan BA: { rec (null bila sudah sesuai), beda, catatan, sounding: [sounding yang ikut diperbarui] }. */
-export function rencanaBa(r, otomatis = false) {
-  const beda = []; const catatan = []; const sounding = new Map(); const sudah = new Set();
-  const tambah = (list) => { for (const b of list) { const k = `${b.kunci}|${b.isi.map((x) => x.l + x.baru).join()}`; if (!sudah.has(k)) { sudah.add(k); beda.push(b); } } };
-  const pairs = r.pairs.map((p) => {
-    const q = { ...p };
-    for (const [k, idk, label] of [['awal', 'awalId', 'awal'], ['akhir', 'akhirId', 'akhir']]) {
-      const salin = p[k];
-      if (!salin) continue;
-      const kini = byId(S.sounding, p[idk]);
-      if (!kini) { catatan.push(`Sounding ${label} Tangki ${salin.noTangki} sudah dihapus; laporan tetap memakai salinannya.`); continue; }
-      const rs = sounding.has(kini.id) ? { baru: sounding.get(kini.id), catatan: [] } : rencanaSounding(kini, otomatis);
-      if (rs.baru) sounding.set(kini.id, rs.baru);
-      for (const c of rs.catatan) if (!catatan.includes(c)) catatan.push(c);
-      const target = rs.baru || kini;
-      if (isiSounding(target) === isiSounding(salin)) continue;
-      const d = bedaSounding(salin, target, label);
-      tambah(d.length ? d : [{ kunci: `s${salin.id}`, jenis: 'Sounding', nama: `${salin.noTangki} · ${waktuPendek(salin.waktu, salin.tz)}`, label, isi: [{ l: 'data lainnya', lama: '-', baru: '✓' }] }]);
-      q[k] = JSON.parse(JSON.stringify(target));
-    }
-    q.hasilMT = hasilPasangan(q.awal?.hasil.massaMT, q.akhir?.hasil.massaMT);
-    return q;
-  });
-  const p2 = r.petugas2?.id && byId(S.pegawai, r.petugas2.id);
-  const petugas2 = p2 ? snapPegawai(p2) : r.petugas2 || null;
-  tambah(r.petugas2 ? [{ kunci: `g2${r.petugas2.id}`, jenis: 'Petugas 2', nama: r.petugas2.nama, isi: bedaNilai(r.petugas2, petugas2, BEDA_PEG) }].filter((b) => b.isi.length) : []);
-  const s2 = r.saksi2?.id && byId(S.penggunaJasa, r.saksi2.id);
-  const saksi2 = s2 ? { id: s2.id, nama: s2.nama, jabatan: s2.jabatan, perusahaan: byId(S.perusahaan, s2.perusahaanId)?.nama || '' } : r.saksi2 || null;
-  tambah(r.saksi2 ? [{ kunci: `j2${r.saksi2.id}`, jenis: 'Saksi 2', nama: r.saksi2.nama, isi: bedaNilai(r.saksi2, saksi2, [...BEDA_PJ, ['perusahaan', 'perusahaan']]) }].filter((b) => b.isi.length) : []);
-  const totalMT = totalHasil(pairs.map((p) => p.hasilMT));
-  if (!angkaSama(totalMT, r.totalMT)) beda.push({ kunci: 'total', jenis: 'Laporan BA', nama: r.noBaPfp || '', isi: [{ l: 'jumlah barang', lama: `${fmt(r.totalMT, 3)} MT`, baru: `${fmt(totalMT, 3)} MT` }] });
-  if (!beda.length) return { rec: null, beda, catatan, sounding: [] };
-  const ref = pairs[0].awal || pairs[0].akhir;
-  return { rec: { ...r, pairs, totalMT, petugas2, saksi2, kantor: ref?.kantor || r.kantor }, beda, catatan, sounding: [...sounding.values()] };
-}
-
 /** Lembar konfirmasi; selesai dengan { idSakelar: true/false } bila disetujui, atau null bila dibatalkan. */
 /** Simpan hasil sinkron: sounding yang berubah dulu, lalu laporan BA (salinannya ikut bertanda waktu sama). */
 /** Nomor Form 3D yang lengkap paling sedikit sekian karakter (tanpa spasi). */
@@ -2734,199 +2555,6 @@ export const htmlCatatanKeliru = (awal) => `<p class="catatan-keliru">${I.info}<
  * Panduan dari tombol "?" di halaman lain. bagian = id di halaman Panduan (tanpa "pd-") yang langsung dibuka.
  * Dari form BA: isian disimpan dan Kembali membuka form lagi.
  */
-// ================================================================== INSTAL
-const UA = navigator.userAgent;
-const isAndroid = /android/i.test(UA);
-export const isIOS = !isAndroid && (/iphone|ipad|ipod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
-document.documentElement.classList.toggle('ios', isIOS);
-document.documentElement.classList.toggle('android', isAndroid);
-// Browser di dalam aplikasi lain (WhatsApp, Instagram, Facebook, dll.) tidak bisa memasang PWA
-export const isInApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|MicroMessenger|TikTok|musical_ly|; wv\)|GSA\//i.test(UA);
-export const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const ikonBagikan = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
-const ikonTambah = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
-const ikonTitik = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="19" r="1.6" fill="currentColor"/></svg>';
-const lk = (ic) => `<span class="lk-ic">${ic}</span>`;
-
-/**
- * Browser Android yang belum tentu bisa memasang atau mengabari hasilnya: namanya, atau '' bila tidak perlu dialihkan.
- * Chrome, Edge, dan Samsung Internet punya dialog pemasangan dan getInstalledRelatedApps sendiri, jadi dilewati.
- */
-export const browserLain = (() => {
-  if (!isAndroid || isInApp) return '';
-  const merek = (navigator.userAgentData?.brands || []).map((b) => b.brand).join('|');
-  if (/SamsungBrowser|EdgA?\//i.test(UA)) return '';
-  if (navigator.brave || /Brave/i.test(merek)) return 'Brave';
-  for (const [pola, nama] of [[/OPR\/|OPT\//i, 'Opera'], [/Firefox|FxiOS/i, 'Firefox'], [/DuckDuckGo/i, 'DuckDuckGo'], [/Vivaldi/i, 'Vivaldi'], [/UCBrowser/i, 'UC Browser'], [/MiuiBrowser/i, 'Mi Browser']]) if (pola.test(UA)) return nama;
-  if (merek && !/Google Chrome/i.test(merek) && !/HeadlessChrome/i.test(merek)) return 'browser ini';
-  return '';
-})();
-/** Edge di Android punya dialog sendiri, tetapi umumnya hanya membuat pintasan yang tidak ditemukan getInstalledRelatedApps. */
-export const diEdge = isAndroid && /EdgA?\//i.test(UA);
-/** iPhone/iPad di luar Safari: tombol Bagikan ada di tempat lain. */
-const iosBukanSafari = isIOS && (!!navigator.brave || /CriOS|EdgiOS|FxiOS|OPiOS|OPT\/|OPR\/|DuckDuckGo|Ddg\/|Brave/i.test(UA));
-/** Tautan yang membuka halaman ini di Chrome Android. Bila Chrome tidak ada, browser yang sekarang tetap di halaman ini. */
-export function tautanChrome() {
-  const u = new URL(location.pathname, location.origin);
-  return `intent://${u.host}${u.pathname}#Intent;scheme=${u.protocol.slice(0, -1)};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u.href)};end`;
-}
-
-/** Bisa ditawarkan pemasangan di perangkat ini? */
-export const bisaPasang = () => !isStandalone() && !S.memasang && !!(S.installEvt || isIOS || isAndroid || isInApp);
-
-/** Langkah pemasangan sesuai perangkat (dipakai di lembar petunjuk & Setelan). */
-export function htmlLangkahPasang() {
-  let langkah;
-  if (isInApp) {
-    const br = isIOS ? 'Safari' : 'Chrome';
-    langkah = [
-      `Halaman ini terbuka di dalam aplikasi lain (mis. WhatsApp), yang tidak bisa memasang aplikasi.`,
-      `Ketuk menu ${lk(ikonTitik)} atau <b>…</b> di pojok layar, lalu pilih <b>Buka di ${br}</b> / <b>Buka di browser</b>.`,
-      `Di ${br}, ikuti petunjuk pemasangan yang muncul.`,
-    ];
-  } else if (isIOS) {
-    langkah = [
-      `Ketuk tombol <b>Bagikan</b> ${lk(ikonBagikan)} ${iosBukanSafari ? 'di browser ini, biasanya di kolom alamat atau di dalam menunya.' : 'di bilah Safari (bawah layar di iPhone, atas di iPad).'}`,
-      `Gulir ke bawah, lalu pilih <b>Tambah ke Layar Utama</b> ${lk(ikonTambah)}.${iosBukanSafari ? ' <span>Pilihan itu tidak ada? Buka SMARTS di Safari.</span>' : ''}`,
-      `Ketuk <b>Tambah</b> di kanan atas.`,
-    ];
-  } else if (isAndroid) {
-    langkah = [
-      browserLain ? `Buka menu browser ini, biasanya ${lk(ikonTitik)} atau <b>☰</b>.` : `Ketuk menu ${lk(ikonTitik)} ${/SamsungBrowser|EdgA?\//i.test(UA) ? 'browser ini' : 'di kanan atas Chrome'}.`,
-      `Pilih <b>Instal aplikasi</b> atau <b>Tambahkan ke layar utama</b>.`,
-      `Ketuk <b>Instal</b>.`,
-    ];
-  } else {
-    langkah = [
-      `Klik ikon instal ${lk(I.download)} di ujung kanan kolom alamat Chrome/Edge, lalu <b>Instal</b>.`,
-      `Atau buka alamat ini di HP dan pasang dari sana.`,
-    ];
-  }
-  return `<ol class="lk-pasang">${langkah.map((t, i) => `<li><span class="lk-no">${i + 1}</span><div>${t}</div></li>`).join('')}</ol>`;
-}
-
-/** Baris ringkas ajakan memasang. denganTutup = tampilkan tombol × (kalkulator). */
-function htmlChipPasang(denganTutup) {
-  return `<div class="inst-chip-wrap"><button class="inst-chip" data-inst="buka">
-      <img class="inst-chip-logo" src="icons/logo.svg" alt="">
-      <span class="inst-chip-tx"><b>Pasang di layar utama</b><small>${browserLain ? 'Paling lancar lewat Chrome' : 'Bisa dipakai tanpa internet'}</small></span>
-      <span class="inst-chip-cta">${adaDialogPasang() ? 'Pasang' : 'Caranya'}</span>
-    </button>${denganTutup ? `<button class="inst-chip-x" data-inst="tutup" aria-label="Sembunyikan">${I.x}</button>` : ''}</div>`;
-}
-
-/** lengkap=true untuk kartu di Setelan (langkah langsung terlihat). */
-export function htmlInstall(lengkap = false) {
-  if (isStandalone()) return '';
-  if (lengkap) {
-    if (S.memasang) return '<div class="alert ok" style="margin:0">Buka SMARTS dari ikonnya di layar utama setelah pemasangan selesai.</div>';
-    if (adaDialogPasang()) return htmlChipPasang(false);
-    return `${htmlLangkahPasang()}${isInApp ? '<button class="btn sm ghost" data-inst="salin" style="margin-top:12px">Salin alamat</button>' : ''}`;
-  }
-  return bisaPasang() ? htmlChipPasang(true) : '';
-}
-
-
-/** Browser ini punya dialog pemasangan sendiri (Chrome, Edge, Samsung Internet); iPhone dan browser di dalam aplikasi lain tidak. */
-export const adaDialogPasang = () => !!S.installEvt || (!isInApp && 'onbeforeinstallprompt' in window);
-/** Dialog pemasangan bisa baru siap beberapa detik setelah halaman dibuka: tunggu sebentar. Di bawah 5 detik agar ketukan pengguna masih berlaku. */
-function tungguDialogPasang(ms = 3000) {
-  if (S.installEvt || !adaDialogPasang()) return Promise.resolve();
-  return new Promise((res) => {
-    const selesai = () => { clearTimeout(t); window.removeEventListener('instalsiap', selesai); res(); };
-    const t = setTimeout(selesai, ms);
-    window.addEventListener('instalsiap', selesai);
-  });
-}
-/** Chrome tidak menawarkan dialog bila aplikasinya sudah terpasang (perlu related_applications di manifest). */
-async function sudahTerpasang() {
-  try { return (await navigator.getInstalledRelatedApps?.() || []).length > 0; } catch { return false; }
-}
-/**
- * Kabar pemasangan, masing-masing sekali. Di Android, 'appinstalled' datang begitu pengguna setuju, padahal ikonnya baru
- * muncul belasan detik kemudian; jadi "terpasang" baru dikatakan setelah aplikasinya benar-benar ditemukan di perangkat.
- */
-async function pantauPemasangan(selesai = false) {
-  const mulai = !S.memasang;
-  S.memasang = true;
-  S.installEvt = null;
-  if (mulai) renderInstallBanner();
-  if (!isAndroid) { if (selesai) toast('Aplikasi terpasang di layar utama', 'ok'); return; }
-  if (!mulai) return;
-  const lembar = await fitur('periksa').then((m) => m.bukaKemajuanPasang()).catch(() => null);
-  const kabari = (hasil) => {
-    if (lembar?.terbuka()) lembar[hasil]();
-    else if (hasil === 'selesai') toast('Aplikasi terpasang di layar utama', 'ok');
-  };
-  if (!lembar) toast('Aplikasi sedang dipasang. Tunggu sampai ikon SMARTS muncul di layar utama.');
-  // browser yang tidak pernah mengabari: jangan dibiarkan menunggu tanpa ujung; pemeriksaannya tetap berjalan
-  const sabar = navigator.getInstalledRelatedApps && !browserLain && !diEdge ? 30 : 10;
-  for (let n = 1; n <= 45; n++) {
-    await new Promise((r) => setTimeout(r, 2000));
-    if (await sudahTerpasang()) { kabari('selesai'); return; }
-    if (n === sabar) kabari('periksaSendiri');
-  }
-}
-/** Buka dialog pemasangan bawaan browser. false = dialognya tidak bisa dibuka. */
-export async function mintaPasang() {
-  const evt = S.installEvt;
-  if (!evt) return false;
-  // satu izin hanya untuk satu dialog; dikosongkan dulu karena setelah dibatalkan Chrome bisa langsung mengirim izin baru
-  S.installEvt = null;
-  try {
-    await evt.prompt();
-    const { outcome } = await evt.userChoice;
-    if (outcome === 'accepted') pantauPemasangan();
-    return true;
-  } catch { return false; }
-}
-
-export function pasangHandlerInstall(root, sesudah) {
-  root.querySelectorAll('[data-inst]').forEach((b) => {
-    b.onclick = async () => {
-      const a = b.dataset.inst;
-      if (a === 'buka') {
-        if (b.getAttribute('aria-busy') === 'true') return;
-        if (browserLain && !('sini' in b.dataset)) { (await fitur('periksa')).bukaBukanChrome(sesudah); return; }
-        b.setAttribute('aria-busy', 'true');
-        const info = setTimeout(() => toast('Menyiapkan pemasangan…'), 400);
-        const terpasang = !S.installEvt && await Promise.race([sudahTerpasang(), new Promise((r) => setTimeout(r, 1000, false))]);
-        if (!terpasang) await tungguDialogPasang();
-        clearTimeout(info);
-        const terbuka = !terpasang && await mintaPasang();
-        b.removeAttribute('aria-busy');
-        if (!terbuka) { if (b.isConnected) bukaPetunjukPasang(terpasang); return; }
-      } else if (a === 'tutup') {
-        localStorage.setItem('installTutup', String(Date.now()));
-        toast('Aplikasi bisa dipasang kapan saja lewat Setelan › Aplikasi.', '', { label: 'Buka', fn: () => { S.setelanTab = 'aplikasi'; go('setelan'); } });
-      } else if (a === 'salin') {
-        const url = location.href.split('?')[0];
-        try { await navigator.clipboard.writeText(url); toast('Alamat disalin, tempel di Chrome/Safari', 'ok'); } catch { toast(url); }
-        return;
-      }
-      sesudah();
-    };
-  });
-}
-
-/** Slot ajakan memasang di bagian bawah halaman login, verifikasi & perkenalan. */
-export function slotInstall() {
-  if (!$('#installSlot')) main().insertAdjacentHTML('beforeend', '<div id="installSlot" class="inst-bawah" data-bawah="1"></div>');
-  renderInstallBanner();
-}
-
-export function renderInstallBanner() {
-  const slot = $('#installSlot');
-  if (!slot) return;
-  if (slot.dataset.bawah) {
-    slot.innerHTML = bisaPasang() ? htmlChipPasang(false) : '';
-  } else {
-    const tutup = +localStorage.getItem('installTutup') || 0;
-    const sembunyi = Date.now() - tutup < 3 * 864e5;
-    slot.innerHTML = sembunyi ? '' : htmlInstall(false);
-  }
-  pasangHandlerInstall(slot, renderInstallBanner);
-}
-
 // ================================================================== AKUN (Firebase)
 export function sembunyikanNavigasi() {
   $('#tabbar').classList.add('hidden');

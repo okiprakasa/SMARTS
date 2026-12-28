@@ -9,8 +9,9 @@ import { cekPassword } from './sandi.js';
 import { RINGKASAN_WAJIB } from './kebijakan.js';
 import { aturPil } from './gerak.js';
 import {
-  $, $$, APP_VERSION, I, JABATAN_SARAN, KODE_BAHASA, KUNCI_WAJIB, KV_PESAN_SESI, KV_WAJIB_PIN, S, ambilForm, applyTheme, batalSetujuDaftar, bisaPasang, bukaKebijakan, confirmBox, fitur, formResetPassword, gantiBahasa, go, htmlPilihKantor, htmlSyarat, isIOS, isInApp, isStandalone, kalkAwal, keluarAkun, kunciIdentitas, kurangiGerak, lanjutAkun, lanjutApp, loadAll, main, opt, pasangHandlerInstall, pasangMata, pasangSyarat, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, saveSettings, sembunyikanNavigasi, setTopbar, setujuTerakhir, sheet, slotInstall, tandaiSetuju, tandaiSetujuDaftar, tanyaIdentitas, toast, tzDefault, sudahCentangDaftar,
+  $, $$, APP_VERSION, I, JABATAN_SARAN, KODE_BAHASA, KUNCI_WAJIB, KV_PESAN_SESI, KV_WAJIB_PIN, S, ambilForm, applyTheme, batalSetujuDaftar, bukaKebijakan, confirmBox, fitur, formResetPassword, gantiBahasa, go, htmlPilihKantor, htmlSyarat, kalkAwal, keluarAkun, kunciIdentitas, kurangiGerak, lanjutAkun, lanjutApp, loadAll, main, opt, pasangMata, pasangSyarat, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, saveSettings, sembunyikanNavigasi, setTopbar, setujuTerakhir, sheet, tandaiSetuju, tandaiSetujuDaftar, tanyaIdentitas, toast, tzDefault, sudahCentangDaftar,
 } from './app.js';
+import { bisaPasang, isInApp, isIOS, isStandalone, pasangHandlerInstall, slotInstall } from './pasang.js';
 
 // ------------------------------------------------------------------ hapus akun
 /** Hapus akun: ketik ulang email, konfirmasi password (akun Google: pilih ulang akunnya), lalu PIN atau biometrik perangkat. */

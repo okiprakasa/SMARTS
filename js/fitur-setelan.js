@@ -10,8 +10,9 @@ import { htmlPeraturan, pasangPeraturan } from './peraturan.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import { lupakanSalah } from './pin.js';
 import { fitur,
-  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KET_TAMPILAN, PILIHAN_TAMPILAN, aturTampilan, tampilanKalk, KV_IDENTITAS, KV_KUNCI_AKUN, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaBagikan, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlInstall, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangHandlerInstall, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
+  $, $$, APP_VERSION, CALC_KEY, I, KUNCI_DRAF_SURVEI, KUNCI_PERIKSA, KUNCI_WAJIB, KET_TAMPILAN, PILIHAN_TAMPILAN, aturTampilan, tampilanKalk, KV_IDENTITAS, KV_KUNCI_AKUN, KV_NOTIF_MATI, KV_UMUM, LAP_KEY, S, aktifkanNotif, animasiMasuk, applyTheme, bukaBagikan, bukaEkspor, bukaMasukan, bukaRiwayat, confirmBox, daftarkanCekBerkala, formMaster, formPin, gantiBahasa, go, hapusDataLokal, hapusSemuaDraf, hentikanCekBerkala, htmlContohBulat, htmlNotif, inisial, isianPassword, kantorProfil, keluarAkun, labelKantor, loadAll, main, milikAkun, mintaPin, pasangCekUpdate, pasangMata, pesanLembar, pilihSeg, pramuatBahasa, profil, pulihkanTambahan, renderMemuat, saklar, saveSettings, setTopbar, sheet, tanyaIdentitas, toast, umum, updateStatusSinkron,
 } from './app.js';
+import { htmlInstall, pasangHandlerInstall } from './pasang.js';
 import { aturBiometrik, formGantiPassword, formPerangkat } from './fitur-akun.js';
 
 export const htmlCekKeaslian = (ket) => `<a class="card pd-link pd-utama" href="lihat.html"><i class="ik">${I.perisai}</i><span><b>Cek Kode Dokumen</b><br><span class="small muted">${ket}</span></span>${I.chevron}</a>`;

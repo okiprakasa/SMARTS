@@ -99,11 +99,11 @@
 .mk-kepala { display: flex; align-items: center; gap: 12px; }
 .mk-av { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .02em; }
 .mk-av.w0 { background: linear-gradient(135deg, #2f6fd6, #1c4fa8); }
-.mk-av.w1 { background: linear-gradient(135deg, #18a57a, #0e7a5a); }
-.mk-av.w2 { background: linear-gradient(135deg, #e0882a, #c0601a); }
-.mk-av.w3 { background: linear-gradient(135deg, #8a5cd6, #6440b0); }
-.mk-av.w4 { background: linear-gradient(135deg, #d9506e, #b23453); }
-.mk-av.w5 { background: linear-gradient(135deg, #1aa0b8, #0f7890); }
+.mk-av.w1 { background: linear-gradient(135deg, #0e835e, #0e7a5a); }
+.mk-av.w2 { background: linear-gradient(135deg, #a7621d, #b45a17); }
+.mk-av.w3 { background: linear-gradient(135deg, #875ad1, #6440b0); }
+.mk-av.w4 { background: linear-gradient(135deg, #c54862, #b23453); }
+.mk-av.w5 { background: linear-gradient(135deg, #107f91, #0f7890); }
 .mk-av.mk-ik { background: var(--primary-soft); color: var(--primary); }
 .mk-av .ic, .mk-i .ic, .mk-lencana .ic, .mk-angka .ic { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .mk-av.mk-ik .ic { width: 24px; height: 24px; }

@@ -1931,7 +1931,7 @@ await uji('Angka tabel dari baris lama: ditandai saat tinggi cairan pindah baris
     await pg.locator('.mode-bar.edit').waitFor({ state: 'detached' });
     // catatan baris bukan perubahan isi: Laporan BA yang menyimpan salinan lamanya tidak dianggap berbeda
     const bedaBa = await pg.evaluate(async (x) => {
-      const { rencanaBa } = await import('/js/app.js'); const { S } = window.__app; const s = S.sounding.find((y) => y.id === x); const salin = structuredClone(s);
+      const { rencanaBa } = await import('/js/samakan.js'); const { S } = window.__app; const s = S.sounding.find((y) => y.id === x); const salin = structuredClone(s);
       s.raw = { ...s.raw, baris: { v1: 9450, v2: 9460 } };
       try { return rencanaBa({ id: 'x', pairs: [{ awalId: x, awal: salin, akhir: null, hasilMT: salin.hasil.massaMT }], totalMT: salin.hasil.massaMT }).beda; } finally { delete s.raw.baris; }
     }, id);
@@ -2035,7 +2035,7 @@ await uji('Salinan data: ikut Data Master sendiri bila belum dicetak, yang sudah
   // tinggi meja berubah sehingga tepat di baris tabel, dan baris berikutnya tidak ada di tabel: V2 hanya dikosongkan bila berasal dari baris lain
   const v2 = await pg.evaluate(async () => {
     const { S } = window.__app;
-    const { rencanaSounding, calcInput, newCalc } = await import('/js/app.js'); const { hitung } = await import('/js/calc.js');
+    const { calcInput, newCalc } = await import('/js/app.js'); const { rencanaSounding } = await import('/js/samakan.js'); const { hitung } = await import('/js/calc.js');
     const o = S.settings.opts;
     const rencana = (tinggiMeja) => {
       const raw = { ...newCalc(), metode: 'interpolasi', t: ['1995', '', ''], s: ['30', '', ''], suhuKalibrasi: '28', tinggiMeja, muai: '0,0000348', density: '0,9', v1: '100000', v2: '100500', tangkiId: 'ujiV2', noTangki: 'UJI-V2' };

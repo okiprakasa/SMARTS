@@ -12,8 +12,9 @@ import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
 import { KET_JARAK, aturLcf, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, ketMiring, nomorIsian, pasangPutar, pasangSimAir, svgJarakSarat, svgKapal3d, svgLcf } from './ilustrasi-draft.js';
 import {
   $, $$, I, kelasTampilan, KUNCI_DRAF_SURVEI, S, ambilForm, animasiMasuk, aturTampilan, bilahMode, bukaBantu, bukaButuhBantuan, bukaContohLaporan, bukaPanduan, bukaPeriksa, bukaTampilan, byId, confirmBox, fitur, go, htmlAlat, htmlCatatanKeliru, htmlTombolContoh, ingatBantu, kantorProfil, laptop, main, muatDraft, opt, profil,
-  renderInstallBanner, renderPengingat, saveSettings, segZona, sekali, setTopbar, sheet, tandaiBilaBerubah, tempatHasil, toast, tzDefault, umum,
+  renderPengingat, saveSettings, segZona, sekali, setTopbar, sheet, tandaiBilaBerubah, tempatHasil, toast, tzDefault, umum,
 } from './app.js';
+import { renderInstallBanner } from './pasang.js';
 
 const baru = (isi = {}) => ({ id: uid(), tunggal: true, kondisi: 'awal', kapalId: '', namaKapal: '', barang: '', perusahaan: '', lokasi: '', wakil: '', catatan: '', arah: 'muat', tz: tzDefault(), kapal: { rhoTabel: '1,025' }, awal: { waktu: '' }, akhir: { waktu: '' }, dibuat: Date.now(), ...isi });
 /** Data fiktif: kapal 180 m sebelum muat. */

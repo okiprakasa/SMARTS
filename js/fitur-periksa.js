@@ -1,7 +1,8 @@
 // Dimuat saat dibutuhkan oleh app.js (lihat fitur()). Lembar kecil: Daftar Periksa, bantuan Kalkulator, rincian data yang belum sinkron, dan petunjuk pasang aplikasi.
 import { PERIKSA, PERIKSA_DRAFT } from './bantuan.js';
 import { esc, tglPanjang } from './util.js';
-import { browserLain, diEdge, tautanChrome, $, $$, I, KUNCI_PERIKSA, PILIHAN_TAMPILAN, S, adaDialogPasang, aktifkanNotif, aturTampilan, bukaPanduan, dataTertunda, fitur, htmlLangkahPasang, isInApp, laptop, mintaPasang, pasangHandlerInstall, sheet, sinkronkanSekarang, tampilanKalk, umum } from './app.js';
+import { $, $$, I, KUNCI_PERIKSA, PILIHAN_TAMPILAN, S, aktifkanNotif, aturTampilan, bukaPanduan, dataTertunda, fitur, laptop, sheet, sinkronkanSekarang, tampilanKalk, umum } from './app.js';
+import { adaDialogPasang, browserLain, diEdge, htmlLangkahPasang, isInApp, mintaPasang, pasangHandlerInstall, tautanChrome } from './pasang.js';
 
 /** jenis: 'draft' untuk draft survey, selain itu sounding. Centangnya disimpan terpisah. */
 export function bukaPeriksa(jenis) {

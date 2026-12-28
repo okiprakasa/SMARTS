@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.17.3', tgl: '2026-12-28', poin: [
+    "Huruf inisial di kartu Data Master lebih mudah dibaca karena warna latarnya sedikit digelapkan.",
+    "Mode Data contoh tidak lagi disebut latihan, supaya tidak tertukar dengan menu Latihan di Panduan.",
+    "Kode aplikasi dirapikan: bagian pemasangan aplikasi dan penyamaan data dengan Data Master dipisah ke berkas sendiri. Cara kerjanya tidak berubah.",
+  ] },
   { v: '5.17.2', tgl: '2026-12-28', poin: [
     "Istilah meja ukur, ullage, simplo-duplo-triplo, volume per cm, dan berat di udara dijelaskan lebih lengkap, termasuk alasannya dan asal angkanya.",
     "Angka 0,00068 untuk koreksi density kini disertai sumbernya, ISO 6883, dan batas pemakaiannya: beda suhu paling banyak 5 °C.",

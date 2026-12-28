@@ -14,11 +14,11 @@ export function bukaSimpanSounding() {
   const c = S.calc;
   if (c.contoh) {
     sheet({
-      title: 'Latihan Selesai',
-      body: `<div class="alert ok" style="margin:0 0 12px"><span>Hasil latihan: <b>${fmt(r.kgm, 0)} KGM</b> (${fmt(r.massaMT, 3)} MT)</span></div>
+      title: 'Data Contoh Selesai',
+      body: `<div class="alert ok" style="margin:0 0 12px"><span>Hasil data contoh: <b>${fmt(r.kgm, 0)} KGM</b> (${fmt(r.massaMT, 3)} MT)</span></div>
         <p style="margin:0 0 8px">Pada sounding sebenarnya, tombol ini meminta nomor tangki, waktu, saksi, dan lokasi, lalu menyimpan datanya untuk Laporan Hitung dan Laporan BA.</p>
         <p style="margin:0">Data contoh tidak disimpan agar tidak tercampur dengan data resmi.</p>`,
-      foot: '<button class="btn ghost" data-close>Lanjut latihan</button><button class="btn" id="btnMulaiAsli">Mulai sebenarnya</button>',
+      foot: '<button class="btn ghost" data-close>Lanjut mencoba</button><button class="btn" id="btnMulaiAsli">Mulai sebenarnya</button>',
       onMount: (el, close) => { $('#btnMulaiAsli', el).onclick = () => { close(); selesaiContoh(); }; },
     });
     return;
@@ -105,7 +105,7 @@ export function bukaSimpanSounding() {
 
 async function simpanSounding(simpanTangki) {
   const c = S.calc;
-  if (c.contoh) return false; // data latihan tidak pernah disimpan
+  if (c.contoh) return false; // data contoh tidak pernah disimpan
   lengkapiBaris(c);
   const r = hitung(calcInput(c), S.settings.opts);
   const noTangki = c.noTangki.trim().toUpperCase();

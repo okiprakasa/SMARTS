@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.17.3': [
+    "The initials on Master Data cards are easier to read because their background colors are slightly darker.",
+    "The Sample data mode is no longer called practice, so it is not confused with the Quiz tab in the Guide.",
+    "The app code was tidied up: app installation and matching data with Master Data now have their own files. How they work has not changed.",
+  ],
   '5.17.2': [
     "The terms datum plate, ullage, simplo-duplo-triplo, volume per cm and weight in air are explained more fully, including the reasons and where the figures come from.",
     "The 0,00068 figure for density correction now shows its source, ISO 6883, and its limit: a temperature difference of at most 5 °C.",

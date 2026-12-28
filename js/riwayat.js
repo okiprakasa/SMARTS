@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.22.0', tgl: '2026-12-28', poin: [
+    "Halaman baru smarts.run/kirim: siapa pun dapat mengirim video draft survey langsung dari HP, tanpa akun, untuk membantu pengembangan DraftEye, pembaca draft dari video. DraftEye masih dikembangkan dan belum ada di SMARTS.",
+    "Bila sinyal terputus saat mengirim, unggahan dilanjutkan dari bagian terakhir, tidak mulai dari awal.",
+  ] },
   { v: '5.21.0', tgl: '2026-12-28', poin: [
     "Sounding, Tangki Kapal: lembar Koreksi Trim dan Heel kini bergambar kapal yang ikut miring saat draft diisi, sehingga terlihat mengapa hasil ukur perlu dikoreksi.",
     "Draft buritan kini di kiri dan draft haluan di kanan, sesuai gambar kapalnya. Dua kolom koreksi disusun seperti tabel di buku kapal, dan hasilnya selalu terlihat di atas tombol Pakai.",

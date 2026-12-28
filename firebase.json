@@ -4,6 +4,7 @@
   "hosting": {
     "site": "smarts-run",
     "public": ".tayang",
+    "rewrites": [{ "source": "/kirim", "destination": "/kirim.html" }],
     "predeploy": ["node tests/siapkan-tayang.mjs", "node alat/cek-rahasia.mjs"],
     "headers": [
       { "source": "**", "headers": [
@@ -11,7 +12,7 @@
         { "key": "X-Content-Type-Options", "value": "nosniff" }
       ] },
       { "source": "/alamat.json", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }, { "key": "Cache-Control", "value": "no-cache" }] },
-      { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+      { "source": "/@(|kirim)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
       { "source": "**/*.@(html|js|css|webmanifest)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
     ]
   },

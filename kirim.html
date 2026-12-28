@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <!-- Halaman umum tanpa akun: menerima kiriman video draft survey untuk mengembangkan DraftEye (smarts.run/kirim).
+       Videonya langsung ke Google Drive pengembang; penerimanya Apps Script (kirim.js). Tidak ada yang dihubungi sebelum tombol Kirim ditekan. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; media-src blob:; connect-src https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kirim Video Draft untuk DraftEye</title>
+  <meta name="description" content="Punya video draft survey? Bantu DraftEye belajar membaca draft kapal dari video HP. Tanpa daftar, langsung dari HP.">
+  <meta property="og:title" content="Punya video draft survey? Bantu DraftEye belajar">
+  <meta property="og:description" content="Kirim langsung dari HP, tanpa daftar.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://smarts.run/kirim">
+  <meta property="og:image" content="https://smarts.run/icons/smarts-s-512.png">
+  <link rel="canonical" href="https://smarts.run/kirim">
+  <meta name="theme-color" content="#023E7D">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/smarts-s-192.png">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/data.css">
+  <link rel="stylesheet" href="css/kirim.css">
+  <script src="js/awal.js" data-tema></script>
+  <script src="js/lebar.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="icons/logo.svg" alt="" class="brand-icon">
+        <div>
+          <div class="wordmark">SMARTS</div>
+          <h1>Kirim Video Draft</h1>
+        </div>
+      </div>
+      <div id="topbar-actions">
+        <label class="pilih-bahasa" title="Bahasa / Language"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.3 3 14.7 0 18M12 3c-3 3.3-3 14.7 0 18"/></svg><span id="kodeBahasa" data-tetap>ID</span><span class="panah" aria-hidden="true">▾</span>
+          <select id="pilihBahasa" aria-label="Bahasa / Language" data-tetap></select></label>
+      </div>
+    </div>
+  </header>
+  <main class="kirim">
+    <section class="card kv-pembuka">
+      <!-- Contoh bingkai yang baik: angka draft dan garis air sama-sama terlihat -->
+      <svg class="kv-gambar" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Contoh bingkai rekaman: angka draft dan garis air sama-sama terlihat">
+        <defs>
+          <linearGradient id="kvLambung" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d4a94"/><stop offset=".56" stop-color="#0b3d7c"/><stop offset=".56" stop-color="#b8433f"/><stop offset="1" stop-color="#94302f"/></linearGradient>
+          <linearGradient id="kvAir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f5c6b"/><stop offset="1" stop-color="#062b36"/></linearGradient>
+          <linearGradient id="kvPijar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ae2ff" stop-opacity="0"/><stop offset=".2" stop-color="#5ae2ff"/><stop offset=".8" stop-color="#5ae2ff"/><stop offset="1" stop-color="#5ae2ff" stop-opacity="0"/></linearGradient>
+        </defs>
+        <rect width="360" height="200" fill="url(#kvLambung)"/>
+        <g class="kv-angka" data-tetap><text x="150" y="34">8M</text><text x="150" y="60">8</text><text x="150" y="82">6</text><text x="150" y="104">4</text><text x="150" y="126">2</text><text x="150" y="152">7M</text></g>
+        <g class="kv-skala"><path d="M204 20v124"/><path d="M204 34h13M204 60h9M204 82h9M204 104h9M204 126h9"/></g>
+        <g class="kv-ombak"><path fill="url(#kvAir)" d="M-60 142q30-9 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0V230H-60z"/><path class="kv-garis" d="M-60 142q30-9 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0"/></g>
+        <g class="kv-bingkai"><path d="M96 26v-14h16M264 26v-14h-16M96 174v14h16M264 174v14h-16"/></g>
+        <circle class="kv-rekam" cx="250" cy="26" r="5"/>
+      </svg>
+      <div class="kv-isi">
+        <span class="kv-lencana">Masih dikembangkan</span>
+        <h2>Punya video draft survey?</h2>
+        <p>DraftEye membaca draft kapal dari video HP dengan mengikuti garis airnya. Supaya makin baik, DraftEye perlu belajar dari lebih banyak video.</p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Video seperti apa?</h2>
+      <ul class="kv-syarat">
+        <li><b>30 sampai 60 detik</b>, tanpa zoom dan tanpa berpindah angka.</li>
+        <li><b>Angka draft dan garis air</b> sama-sama terlihat.</li>
+        <li><b>Semua keadaan berguna:</b> air tenang, ombak tinggi, malam, silau, atau cat yang baru basah.</li>
+        <li><b>Utamakan keselamatan.</b> Rekam hanya dari tempat yang aman.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="formKirim">
+      <h2>Kirim di sini</h2>
+      <p class="muted small">Tanpa daftar dan tanpa akun. Paling banyak 10 video sekali kirim, masing-masing sampai 1 GB.</p>
+      <label class="kv-pilih" for="berkas">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5l6-3.5v10l-6-3.5"/></svg>
+        <span><b>Pilih video</b><small>dari galeri atau kamera</small></span>
+      </label>
+      <input type="file" id="berkas" accept="video/*,.mkv,.avi,.3gp" multiple>
+      <ul class="kv-daftar" id="daftar" hidden></ul>
+
+      <div class="field">
+        <span class="label" id="lblKeadaan">Keadaannya (boleh dikosongkan)</span>
+        <div class="chips" id="keadaan" role="group" aria-labelledby="lblKeadaan"></div>
+      </div>
+      <div class="field">
+        <label for="catatan">Catatan (boleh dikosongkan)</label>
+        <textarea class="input" id="catatan" maxlength="500" rows="2" placeholder="mis. direkam dari kapal pandu, sore hari"></textarea>
+      </div>
+      <div class="field">
+        <label for="kontak">Nama atau kontak (boleh dikosongkan)</label>
+        <input class="input" id="kontak" maxlength="120" autocomplete="off" placeholder="bila boleh kami tanya lebih lanjut">
+      </div>
+      <label class="setuju kv-setuju" id="lblSetuju"><input type="checkbox" id="setuju"><span>Video ini rekaman saya sendiri atau saya berhak membagikannya, dan boleh dipakai untuk mengembangkan serta menguji DraftEye.</span></label>
+      <label class="setuju kv-setuju"><input type="checkbox" id="tayang"><span>Tidak wajib: cuplikannya boleh ditampilkan di materi DraftEye, dengan nama kapal dan wajah disamarkan.</span></label>
+      <p class="kv-pesan" id="pesan" role="alert" hidden></p>
+      <button class="btn block" id="kirim" type="button" disabled>Kirim video</button>
+      <p class="muted tiny kv-kuota">Memakai kuota internet sebesar ukuran videonya. Pakai Wi-Fi bila ada.</p>
+    </section>
+
+    <section class="card kv-terima" id="terima" hidden tabindex="-1">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M20 33l8 8 16-18"/></svg>
+      <h2>Terima kasih, videonya sudah masuk</h2>
+      <p>Simpan kodenya. Kode ini dipakai bila suatu saat Anda ingin videonya dihapus.</p>
+      <p class="kv-kode" id="kode" data-tetap></p>
+      <button class="btn block" id="lagi" type="button">Kirim video lain</button>
+      <button class="btn ghost block" id="bagikan" type="button">Bagikan tautan ini</button>
+    </section>
+
+    <section class="card">
+      <h2>Ke mana video Anda pergi</h2>
+      <ul class="kv-syarat">
+        <li>Disimpan di Google Drive milik pengembang SMARTS, Oki Matra Prakasa. Orang lain tidak dapat membukanya.</li>
+        <li>Dipakai hanya untuk mengembangkan dan menguji DraftEye. Tidak dijual, dan tidak ditayangkan tanpa izin Anda di atas.</li>
+        <li>Berkas video dapat menyimpan lokasi dan waktu perekaman, dan gambarnya dapat memperlihatkan nama kapal atau orang. Jangan mengirim video yang dilarang dibagikan oleh kantor atau perusahaan Anda.</li>
+        <li>Pengirimannya memakai layanan Google, yang dapat memproses alamat IP dan data perangkat menurut kebijakan Google.</li>
+      </ul>
+      <p>Ingin videonya dihapus? Kirim kodenya ke alamat email ini, kapan saja.</p>
+      <p><a class="surel" data-tetap href="mailto:smarts.noreply@gmail.com?subject=Hapus%20video%20DraftEye">smarts.noreply@gmail.com</a></p>
+    </section>
+    <p class="muted tiny kv-kaki">SMARTS adalah aplikasi mandiri, bukan aplikasi resmi. <a href="./">Buka SMARTS</a></p>
+  </main>
+  <script type="module" src="js/kirim.js"></script>
+</body>
+</html>

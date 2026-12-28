@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.22.0': [
+    "New page smarts.run/kirim: anyone can send a draft survey video straight from a phone, without an account, to help develop DraftEye, which reads drafts from video. DraftEye is still in development and is not yet in SMARTS.",
+    "If the connection drops while sending, the upload continues from the last part instead of starting over.",
+  ],
   '5.21.0': [
     "Sounding, Ship Tank: the Trim and Heel Correction sheet now shows a ship that tilts as you enter the drafts, so you can see why the reading needs correcting.",
     "Stern draft is now on the left and bow draft on the right, matching the ship drawing. The two correction columns are laid out like the table in the ship's book, and the result always stays visible above the Use button.",

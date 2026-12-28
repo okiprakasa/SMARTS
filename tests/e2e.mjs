@@ -3126,6 +3126,76 @@ await uji('Halaman privasi: terbuka tanpa akun, isinya sama dengan aplikasi, dan
   await ctx.close();
 });
 
+await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putus, dan semua teksnya diterjemahkan', async () => {
+  const { ctx, pg: p } = await halaman();
+  const luar = [], tanya = [], potong = [];
+  let sampai = 0, putus = true, tutup = false;
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'PUT, POST', 'access-control-expose-headers': 'Range' };
+  p.on('request', (q) => { if (!/^(data|blob):/.test(q.url()) && !q.url().startsWith(DASAR)) luar.push(q.url()); });
+  await ctx.route('https://script.google.com/**', (rt) => {
+    const m = JSON.parse(rt.request().postData()); tanya.push(m);
+    rt.fulfill({ headers: cors, json: tutup ? { ok: false, sebab: 'tutup' } : m.aksi === 'mulai' ? { ok: true, kode: 'DE-UJI234', url: 'https://www.googleapis.com/upload/drive/v3/files?upload_id=uji' } : { ok: true } });
+  });
+  await ctx.route('https://www.googleapis.com/**', (rt) => {
+    const q = rt.request();
+    if (q.method() === 'OPTIONS') return rt.fulfill({ status: 200, headers: cors });
+    const [, dari, akhir, total] = /^bytes (?:(\d+)-(\d+)|\*)\/(\d+)$/.exec(q.headers()['content-range']);
+    potong.push(q.headers()['content-range']);
+    if (dari !== undefined) {
+      pastikan(+dari === sampai, `potongan mulai di ${dari}, seharusnya ${sampai}`);
+      if (+dari > 0 && putus) { putus = false; return rt.abort('connectionreset'); }
+      sampai = +akhir + 1;
+    }
+    return rt.fulfill(sampai === +total ? { headers: cors, json: { id: 'x' } } : { status: 308, headers: { ...cors, ...(sampai ? { range: `bytes=0-${sampai - 1}` } : {}) } });
+  });
+  await p.goto(`${DASAR}/kirim.html`);
+  await p.locator('#keadaan .chip').first().waitFor();
+  pastikan(!luar.length, `menghubungi server lain sebelum mengirim: ${luar}`);
+  await foto(p, 'kirim', true);
+  pastikan(await p.locator('#kirim').isDisabled(), 'tombol kirim aktif sebelum ada video');
+  await p.setInputFiles('#berkas', [{ name: 'catatan.txt', mimeType: 'text/plain', buffer: Buffer.from('bukan video') }]);
+  await p.getByText('Berkas ini bukan video yang dikenal').waitFor();
+  const isi = 20 * 1024 * 1024 + 123;
+  await p.setInputFiles('#berkas', [{ name: '<b>draft</b>.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(isi, 7) }]);
+  pastikan(await p.locator('#daftar .nm').innerText() === '<b>draft</b>.mp4', 'nama berkas tidak tampil apa adanya');
+  await p.locator('#kirim').click();
+  await p.getByText('Centang dulu pernyataan').waitFor();
+  pastikan(!tanya.length, 'mengirim tanpa persetujuan');
+  await p.locator('#keadaan .chip', { hasText: 'Malam' }).click();
+  await p.locator('#catatan').fill('uji');
+  await p.locator('#setuju').check();
+  pastikan(await p.locator('#pesan').isHidden(), 'peringatan masih tampil setelah dicentang');
+  await foto(p, 'kirim-siap', true);
+  tutup = true;
+  await p.locator('#kirim').click();
+  await p.getByText('Penerimaan video sedang ditutup').waitFor();
+  tutup = false; tanya.length = 0;
+  await p.locator('#kirim').click();
+  await p.locator('#terima').waitFor();
+  await foto(p, 'kirim-selesai', true);
+  pastikan(await p.locator('#kode').innerText() === 'DE-UJI234', 'kode kiriman tidak tampil');
+  pastikan(sampai === isi && !putus, `terkirim ${sampai} dari ${isi} byte`);
+  pastikan(potong.some((x) => x.startsWith('bytes */')), 'tidak bertanya posisi setelah putus');
+  pastikan(tanya.map((m) => m.aksi).join() === 'mulai,selesai' && tanya[0].setuju === true && tanya[0].tayang === false && tanya[0].keadaan.join() === 'Malam' && tanya[0].ukuran === isi, `isi kiriman keliru: ${JSON.stringify(tanya)}`);
+  await p.locator('#lagi').click();
+  const teks = () => p.evaluate(() => [document.title, ...[...document.querySelectorAll('h1, h2, p, li, .btn, .chip, .label, .field > label, .setuju span, .kv-pilih b, .kv-pilih small, .kv-lencana')].filter((e) => !e.matches('[data-tetap]') && !e.querySelector('[data-tetap], svg') && e.offsetParent).map((e) => e.innerText.trim())].filter(Boolean));
+  const id = await teks();
+  for (const b of ['en', 'zh']) {
+    await p.locator('#pilihBahasa').selectOption(b);
+    await p.waitForFunction((x) => document.documentElement.lang.startsWith(x), b);
+    const kini = await teks(), sama = id.filter((t, i) => t === kini[i]);
+    pastikan(kini.length === id.length && !sama.length, `belum diterjemahkan (${b}): ${sama}`);
+    await foto(p, `kirim-${b}`, true);
+  }
+  for (const w of [340, 1280]) {
+    await p.setViewportSize({ width: w, height: 800 });
+    pastikan(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `halaman melebar di ${w} px`);
+    await foto(p, `kirim-${w}`, true);
+  }
+  pastikan(!p.galat.length, p.galat.join('; '));
+  await ctx.close();
+});
+
 await uji('Cek Kode: dari Laporan BA ke Laporan Hitung, Kembali menuju BA dulu', async () => {
   const { ctx, pg: p } = await halaman({ tanpaAkun: true });
   await ctx.unroute('**/js/firebase-config.js');

@@ -20,7 +20,11 @@ export const SOAL_HITUNG = [
   () => {
     const t = 5000 + acak(6000); const m = 10 * (5 + acak(30));
     const j = t + m;
-    return [`Tinggi cairan rata-rata ${fmt(t, 0)} mm dan tinggi meja ukur ${m} mm. Berapa tinggi terkoreksinya?`, [`${fmt(j, 0)} mm`, `${fmt(t - m, 0)} mm`, `${fmt(t, 0)} mm`, `${fmt(t + m * 10, 0)} mm`], `Tinggi terkoreksi = ${fmt(t, 0)} + ${m} = ${fmt(j, 0)} mm, dihitung dari dasar tangki ({meja|meja ukur}).`];
+    return [`Tabel dihitung dari dasar tangki. Tinggi cairan rata-rata ${fmt(t, 0)} mm dan tinggi meja ukur ${m} mm. Berapa tinggi terkoreksinya?`, [`${fmt(j, 0)} mm`, `${fmt(t - m, 0)} mm`, `${fmt(t, 0)} mm`, `${fmt(t + m * 10, 0)} mm`], `Tinggi terkoreksi = ${fmt(t, 0)} + ${m} = ${fmt(j, 0)} mm, dihitung dari dasar tangki ({meja|meja ukur}).`];
+  },
+  () => { // tabel yang titik nolnya meja ukur: tinggi meja tidak ditambahkan
+    const t = 5000 + acak(6000); const m = 10 * (5 + acak(30));
+    return [`Tabel dihitung dari meja ukur. Tinggi cairan rata-rata ${fmt(t, 0)} mm dan tinggi meja ukur ${m} mm. Tinggi berapa yang dicari di tabel?`, [`${fmt(t, 0)} mm`, `${fmt(t + m, 0)} mm`, `${fmt(t - m, 0)} mm`, `${fmt(t + m * 10, 0)} mm`], `Tetap ${fmt(t, 0)} mm. Bacaan dan tabel sama-sama mulai dari {meja|meja ukur}, jadi tinggi meja tidak ditambahkan.`];
   },
   () => {
     const v1 = 1000000 + acak(900) * 1000; const d = 2000 + acak(10) * 100; const s = 2 + acak(3);
@@ -68,9 +72,15 @@ export const HITUNGAN = {
     },
     () => {
       const t = antara(4000, 13000); const m = antara(5, 40) * 5;
-      return { jenis: 'Tinggi terkoreksi', tanya: 'Berapa tinggi terkoreksinya?', data: [['Tinggi cairan rata-rata', `${n0(t)} mm`], ['Tinggi meja ukur', `${m} mm`]],
-        satuan: 'mm', jawab: t + m, des: 0, tol: 0, petunjuk: 'Tinggi terkoreksi dihitung dari dasar tangki, jadi tinggi meja ukur ditambahkan.',
+      return { jenis: 'Tinggi terkoreksi', tanya: 'Berapa tinggi terkoreksinya?', data: [['Tinggi cairan rata-rata', `${n0(t)} mm`], ['Tinggi meja ukur', `${m} mm`], ['Titik nol tabel', 'Dasar tangki']],
+        satuan: 'mm', jawab: t + m, des: 0, tol: 0, petunjuk: 'Tabel dihitung dari dasar tangki, jadi tinggi meja ukur ditambahkan.',
         langkah: [`{terkoreksi|Tinggi terkoreksi} = tinggi rata-rata + tinggi meja ukur`, `${n0(t)} + ${m} = <b>${n0(t + m)} mm</b>`] };
+    },
+    () => {
+      const t = antara(4000, 13000); const m = antara(5, 40) * 5;
+      return { jenis: 'Tinggi untuk tabel', tanya: 'Tinggi berapa yang dicari di tabel?', data: [['Tinggi cairan rata-rata', `${n0(t)} mm`], ['Tinggi meja ukur', `${m} mm`], ['Titik nol tabel', 'Meja ukur']],
+        satuan: 'mm', jawab: t, des: 0, tol: 0, petunjuk: 'Lihat titik nol tabelnya. Bacaan pita juga mulai dari meja ukur.',
+        langkah: ['Bacaan dan tabel sama-sama mulai dari {meja|meja ukur}', `Tinggi meja ${m} mm tidak ditambahkan: <b>${n0(t)} mm</b>`] };
     },
     () => {
       const ac = antara(11000, 16000); const u = antara(900, 6000);
@@ -230,7 +240,7 @@ export const HITUNGAN = {
       const i = { metode: 'interpolasi', tinggi: [rata - 1, rata, rata + 1], suhu: [a, a, a - 1], suhuKalibrasi: sk, tinggiMeja: meja, muai: MUAI, v1, v2, density: round(antara(8860, 8990) / 10000, 4) };
       const r = hitung(i, { desFaktor: 5 });
       return { jenis: 'Studi kasus lengkap', tanya: 'Hitung berat cairannya dalam MT, dari bacaan pita sampai hasil akhir.',
-        data: [['Tinggi cairan', `${i.tinggi.map(n0).join(' / ')} mm`], ['Suhu cairan', `${i.suhu.join(' / ')} °C`], ['Tinggi meja ukur', `${meja} mm`], ['Suhu kalibrasi', `${sk} °C`], ['Koefisien muai', '0,0000348'],
+        data: [['Tinggi cairan', `${i.tinggi.map(n0).join(' / ')} mm`], ['Suhu cairan', `${i.suhu.join(' / ')} °C`], ['Tinggi meja ukur', `${meja} mm`], ['Titik nol tabel', 'Dasar tangki'], ['Suhu kalibrasi', `${sk} °C`], ['Koefisien muai', '0,0000348'],
           [`Tabel ${fmt(h / 100, 2)} m`, `${n0(v1)} L`], [`Tabel ${fmt((h + 1) / 100, 2)} m`, `${n0(v2)} L`], ['Density', `${fmt(i.density, 4)} MT/KL`]],
         satuan: 'MT', jawab: r.massaMT, des: 3, tol: Math.max(0.05, r.massaMT * 0.00003), petunjuk: 'Urutannya: tinggi rata-rata, tinggi terkoreksi, V app, faktor koreksi, V obs, lalu berat.',
         langkah: [`Tinggi rata-rata ${n0(r.tinggiRata)} mm, {terkoreksi|terkoreksi} ${n0(r.tinggiRata)} + ${meja} = ${n0(r.tinggiTerkoreksiMm)} mm`, `Suhu rata-rata ${fmt(r.suhuRata, 1)} °C`,

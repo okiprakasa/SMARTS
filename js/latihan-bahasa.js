@@ -123,6 +123,7 @@ export const SOAL_EN = [
   ["In a horizontal cylindrical tank, one centimetre holds the most at…", ["The middle of the tank", "The bottom of the tank", "The top of the tank", "It is the same at every level"], "The liquid surface is widest in the middle. That is why the volume is always taken from the {tabel|calibration table}."],
   ["Why is the weight of petroleum in air slightly less than its weight in vacuum?", ["Air lifts the goods slightly", "All the oil evaporates", "The temperature changes", "The tank is smaller"], "The buoyancy of air is corrected by reducing the density by about 0,0011 ({udara|weight in air and in vacuum})."],
   ["One shipment is taken from two tanks. The quantity of goods is…", ["The difference of each tank, added together", "Taken from the larger tank only", "The average of both tanks", "Both levels added together, then read from one table"], "Each tank has its own {tabel|calibration table} and its own {awalakhir|opening and closing sounding}."],
+  ["The tank document states a datum plate height of 200 mm, but 0 in its calibration table starts at the datum plate. What datum plate height do you enter in SMARTS?", ["0 mm", "200 mm", "400 mm", "100 mm"], "The tape reading and the table both start at the {meja|datum plate}, so look up the reading directly in the {tabel|calibration table}. If the 200 mm is still added, the result is too large."],
 ];
 
 export const SOAL_ZH = [
@@ -244,12 +245,15 @@ export const SOAL_ZH = [
   ["卧式圆筒罐中，每厘米体积最大的位置是…", ["罐的中部", "罐底", "罐顶", "各高度相同"], "中部的液面最宽。因此体积必须从{tabel|罐容表}中读取。"],
   ["为什么石油在空气中的重量略小于真空中的重量？", ["空气对货物有轻微浮力", "油全部蒸发了", "温度变化了", "储罐较小"], "空气浮力通过将密度减少约 0,0011 来修正（{udara|空气中与真空中的重量}）。"],
   ["一批货物取自两个储罐。货物数量应…", ["分别计算每个储罐的差额，再相加", "只取较大储罐的数量", "取两罐平均值", "将两罐液位相加后查同一张表"], "每个储罐都有自己的{tabel|罐容表}以及{awalakhir|期初与期末检尺}。"],
+  ["储罐文件载明基准板高度 200 mm，但其罐容表的 0 从基准板起算。在 SMARTS 中基准板高度应填多少？", ["0 mm", "200 mm", "400 mm", "100 mm"], "量油尺读数和罐容表都从{meja|基准板}起算，因此直接用读数查{tabel|罐容表}。若仍加上 200 mm，结果会偏大。"],
 ];
 
 /** Teks di latihan.js (SOAL_HITUNG dan HITUNGAN). Rumus yang hanya berisi angka tidak perlu ditulis di sini. */
 export const KALIMAT = [
   // hitungan singkat
-  ['Tinggi cairan rata-rata {0} mm dan tinggi meja ukur {1} mm. Berapa tinggi terkoreksinya?', 'The average liquid level is {0} mm and the datum plate height is {1} mm. What is the corrected level?', '平均液位 {0} mm，基准板高度 {1} mm。修正后高度是多少？'],
+  ['Tabel dihitung dari dasar tangki. Tinggi cairan rata-rata {0} mm dan tinggi meja ukur {1} mm. Berapa tinggi terkoreksinya?', 'The table is counted from the tank bottom. The average liquid level is {0} mm and the datum plate height is {1} mm. What is the corrected level?', '罐容表从罐底起算。平均液位 {0} mm，基准板高度 {1} mm。修正后高度是多少？'],
+  ['Tabel dihitung dari meja ukur. Tinggi cairan rata-rata {0} mm dan tinggi meja ukur {1} mm. Tinggi berapa yang dicari di tabel?', 'The table is counted from the datum plate. The average liquid level is {0} mm and the datum plate height is {1} mm. Which level do you look up in the table?', '罐容表从基准板起算。平均液位 {0} mm，基准板高度 {1} mm。应在表中查哪个高度？'],
+  ['Tetap {0} mm. Bacaan dan tabel sama-sama mulai dari {meja|meja ukur}, jadi tinggi meja tidak ditambahkan.', 'Still {0} mm. The reading and the table both start at the {meja|datum plate}, so the plate height is not added.', '仍为 {0} mm。读数和罐容表都从{meja|基准板}起算，因此不加基准板高度。'],
   ['Tinggi terkoreksi = {0} + {1} = {2} mm, dihitung dari dasar tangki ({meja|meja ukur}).', 'Corrected level = {0} + {1} = {2} mm, counted from the tank bottom ({meja|datum plate}).', '修正后高度 = {0} + {1} = {2} mm，从罐底起算（{meja|基准板}）。'],
   ['V1 = {0} L, V2 = {1} L, sisa {2} mm. Berapa volumenya dengan interpolasi?', 'V1 = {0} L, V2 = {1} L, remaining {2} mm. What is the volume by interpolation?', 'V1 = {0} L，V2 = {1} L，剩余 {2} mm。用插值法求体积是多少？'],
   ['{0} + ({1} ÷ 10) × {2} = {3} L ({interpolasi|interpolasi}).', '{0} + ({1} ÷ 10) × {2} = {3} L ({interpolasi|interpolation}).', '{0} +（{1} ÷ 10）× {2} = {3} L（{interpolasi|插值法}）。'],
@@ -303,6 +307,11 @@ export const KALIMAT = [
   ['Bawah', 'Bottom', '下部'],
   ['Tinggi cairan rata-rata', 'Average liquid level', '平均液位'],
   ['Tinggi meja ukur', 'Datum plate height', '基准板高度'],
+  ['Titik nol tabel', 'Table zero point', '罐容表零点'],
+  ['Dasar tangki', 'Tank bottom', '罐底'],
+  ['Meja ukur', 'Datum plate', '基准板'],
+  ['Tinggi untuk tabel', 'Level for the table', '查表高度'],
+  ['Tinggi berapa yang dicari di tabel?', 'Which level do you look up in the table?', '应在表中查哪个高度？'],
   ['Tinggi acuan (reference height)', 'Reference height', '参考高度（reference height）'],
   ['Ullage', 'Ullage', '空高（Ullage）'],
   ['Tinggi cairan', 'Liquid level', '液位'],
@@ -331,7 +340,8 @@ export const KALIMAT = [
   ['Perubahan density', 'Density change', '密度变化'],
   // petunjuk
   ['Jumlahkan ketiganya, lalu bagi 3.', 'Add the three together, then divide by 3.', '三者相加，再除以 3。'],
-  ['Tinggi terkoreksi dihitung dari dasar tangki, jadi tinggi meja ukur ditambahkan.', 'The corrected level is counted from the tank bottom, so the datum plate height is added.', '修正后高度从罐底起算，因此要加上基准板高度。'],
+  ['Tabel dihitung dari dasar tangki, jadi tinggi meja ukur ditambahkan.', 'The table is counted from the tank bottom, so the datum plate height is added.', '罐容表从罐底起算，因此要加上基准板高度。'],
+  ['Lihat titik nol tabelnya. Bacaan pita juga mulai dari meja ukur.', 'Check the table zero point. The tape reading also starts at the datum plate.', '请看罐容表的零点。量油尺读数同样从基准板起算。'],
   ['Ullage adalah ruang kosong di atas cairan.', 'Ullage is the empty space above the liquid.', '空高是液体上方的空间。'],
   ['Ubah ke cm, lalu buang angka di belakang koma.', 'Convert to cm, then drop the digits after the decimal comma.', '换算成 cm，再舍去小数部分。'],
   ['Bagi tinggi cairan dengan 10.', 'Divide the liquid level by 10.', '液位除以 10。'],
@@ -352,6 +362,8 @@ export const KALIMAT = [
   ['Dibulatkan ke 1 mm: <b>{0} mm</b>', 'Rounded to 1 mm: <b>{0} mm</b>', '取整到 1 mm：<b>{0} mm</b>'],
   ['Dibulatkan ke 0,1 °C: <b>{0} °C</b>', 'Rounded to 0,1 °C: <b>{0} °C</b>', '保留到 0,1 °C：<b>{0} °C</b>'],
   ['{terkoreksi|Tinggi terkoreksi} = tinggi rata-rata + tinggi meja ukur', '{terkoreksi|Corrected level} = average level + datum plate height', '{terkoreksi|修正后高度} = 平均液位 + 基准板高度'],
+  ['Bacaan dan tabel sama-sama mulai dari {meja|meja ukur}', 'The reading and the table both start at the {meja|datum plate}', '读数和罐容表都从{meja|基准板}起算'],
+  ['Tinggi meja {0} mm tidak ditambahkan: <b>{1} mm</b>', 'The datum plate height of {0} mm is not added: <b>{1} mm</b>', '不加基准板高度 {0} mm：<b>{1} mm</b>'],
   ['Tinggi cairan = tinggi acuan − {ullage|ullage}', 'Liquid level = reference height − {ullage|ullage}', '液位 = 参考高度 − {ullage|空高}'],
   ['V1 adalah baris cm: <b>{0} cm</b>', 'V1 is the cm row: <b>{0} cm</b>', 'V1 是 cm 行：<b>{0} cm</b>'],
   ['Sisa {0} mm dihitung dengan {interpolasi|interpolasi} atau {fraksi|tabel fraksi}', 'The remaining {0} mm is calculated by {interpolasi|interpolation} or with a {fraksi|fraction table}', '剩余 {0} mm 用{interpolasi|插值法}或{fraksi|小数表}计算'],

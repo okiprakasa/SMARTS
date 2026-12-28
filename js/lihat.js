@@ -8,7 +8,7 @@ import { hitung, isianLain, tahapLain, DEFAULT_OPTS } from './calc.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { htmlDisclaimer, htmlKetentuan, htmlPrivasi } from './kebijakan.js';
 import { tr } from './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
-import { fmt, fmtRaw, isNum, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
+import { fmt, fmtRaw, teksMeja, isNum, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
 const isi = document.getElementById('isi');
 // pembaca dokumen (tanpa akun) juga bisa membaca batasan SMARTS; tertutup agar hasil cek tetap yang utama
@@ -134,7 +134,7 @@ function tampilkan(s, status = '') {
 
     ${kapal ? kartu('Data Tangki', petak([['Koreksi Trim/List', `${fmtRaw(Number.isFinite(i.koreksiTrim) ? i.koreksiTrim : 0)} mm`]]), 'tangki', 'k-alat') : kartu('Data Tangki', petak([
       ['Suhu Kalibrasi Tangki', `${fmtRaw(i.suhuKalibrasi)} °C`],
-      ['Tinggi Meja', `${fmtRaw(i.tinggiMeja)} mm`],
+      ['Tinggi Meja', teksMeja(i.tinggiMeja)],
       ['Koefisien Muai Tangki', fmtRaw(i.muai)],
     ]), 'tangki', 'k-alat')}
 

@@ -81,6 +81,9 @@ export const KASUS_SOUNDING = [
   { id: 'sulang', lvl: 1, n: T('Bacaan harus diulang', 'Readings must be repeated', '读数须重测'), k: T('CPKO masuk ke tangki, bacaan pertama tidak layak', 'CPKO received into the tank, first readings not usable', '毛棕榈仁油入罐，首次读数不可用'),
     c: T('CPKO dibongkar dari kapal ke tangki timbun. Tangkinya diukur sebelum dan sesudah diisi. Periksa dulu apakah bacaannya layak dipakai.', 'CPKO is discharged from a ship into a shore tank. The tank is gauged before and after filling. First check whether the readings are usable.', '毛棕榈仁油从船上卸入岸罐。装罐前后各检尺一次。请先检查读数是否可用。'),
     barang: 'cpko', bentuk: 'tegak', ukur: 'pita', metode: 'interpolasi', density: 'lab', arah: 'masuk', ulang: true, tabel: ['Dip', 'cm', H.volume, 'L'] },
+  { id: 'smeja', lvl: 2, n: T('Tabel mulai dari meja ukur', 'Table starts at the datum plate', '罐容表从基准板起算'), k: T('Olein, tinggi meja tidak ditambahkan', 'Olein, datum plate height not added', '棕榈液油，不加基准板高度'),
+    c: T('Olein dipompa dari tangki darat ke kapal. Dokumen tangki mencantumkan tinggi meja ukur, tetapi angka 0 di tabel kalibrasinya sudah dimulai dari meja ukur.', 'Olein is pumped from a shore tank to a ship. The tank document states the datum plate height, but 0 in its calibration table already starts at the datum plate.', '棕榈液油从岸罐泵送到船上。储罐文件载有基准板高度，但其罐容表的 0 已从基准板起算。'),
+    barang: 'olein', bentuk: 'tegak', ukur: 'pita', metode: 'interpolasi', density: 'cairan', arah: 'keluar', nolMeja: true, tabel: [H.tinggi, 'cm', H.volume, 'L'] },
   { id: 'sullage', lvl: 2, n: T('Diukur dari atas (ullage)', 'Measured from the top (ullage)', '从上方测量（空高）'), k: T('PFAD, tabelnya memakai innage dan KL', 'PFAD, table in innage and KL', '棕榈脂肪酸馏出物，罐容表用实高和 KL'),
     c: T('PFAD di tangki ini diukur ruang kosongnya. Tabel kalibrasinya memakai istilah innage, yaitu tinggi cairan dari dasar tangki, dan volumenya dalam KL.', 'The empty space above the PFAD in this tank is measured. The calibration table uses the term innage, which is the liquid level from the tank bottom, with volumes in KL.', '本罐测量的是棕榈脂肪酸馏出物上方的空高。罐容表使用“innage”（实高，即从罐底起的液位），体积单位为 KL。'),
     barang: 'pfad', bentuk: 'tegak', ukur: 'ullage', metode: 'interpolasi', density: 'cairan', arah: 'keluar', tabel: ['Innage', 'm', 'Capacity', 'KL'] },
@@ -122,7 +125,7 @@ const L = { // nama isian yang dipakai di sounding awal dan akhir
 const NM = {
   awal: T('Sounding awal', 'Opening sounding', '期初检尺'), akhir: T('Sounding akhir', 'Closing sounding', '期末检尺'),
   simplo: ['Simplo', 'Duplo', 'Triplo'], atas: T('Suhu atas / tengah / bawah', 'Temperature top / middle / bottom', '温度 上 / 中 / 下'),
-  meja: T('Tinggi meja ukur', 'Datum plate height', '基准板高度'), acuan: T('Tinggi acuan', 'Reference height', '基准高度'), sk: T('Suhu kalibrasi', 'Calibration temperature', '标定温度'), muai: T('Koefisien muai', 'Expansion coefficient', '膨胀系数'),
+  meja: T('Tinggi meja ukur', 'Datum plate height', '基准板高度'), nol: T('Titik nol tabel', 'Table zero point', '罐容表零点'), acuan: T('Tinggi acuan', 'Reference height', '基准高度'), sk: T('Suhu kalibrasi', 'Calibration temperature', '标定温度'), muai: T('Koefisien muai', 'Expansion coefficient', '膨胀系数'),
   rho: T('Density cairan', 'Liquid density', '液体密度'), koef: T('Penurunan density tiap 1 °C', 'Density drop per 1 °C', '每升高 1 °C 密度下降'), trim: T('Trim kapal', 'Ship trim', '船舶纵倾'),
 };
 const perCm = (d) => (Math.PI / 4) * d * d * 10; // liter per cm, silinder tegak bergaris tengah d meter
@@ -150,6 +153,8 @@ function buatSounding(k, u) {
   const tinggiCm = k.bentuk === 'rebah' ? [u.antara(Math.round(D * 0.6), Math.round(D * 0.85)), u.antara(Math.round(D * 0.08), Math.round(D * 0.2))] : [u.antara(700, 1200), u.antara(60, 260)];
   if (k.arah === 'masuk') tinggiCm.reverse();
   const meja = k.bentuk === 'rebah' ? u.antara(1, 4) * 5 : u.antara(3, 20) * 10; const sk = u.antara(28, 40);
+  const tambah = k.nolMeja ? 0 : meja; // tabel yang titik nolnya meja ukur: tinggi meja tidak ditambahkan
+  const nol = k.nolMeja ? T('Meja ukur', 'Datum plate', '基准板') : T('Dasar tangki', 'Tank bottom', '罐底');
   const lab = u.pilih([20, 25, 30]); const rhoLab = round(B.r15 + u.antara(-20, 20) / 10000 - B.koef * (lab - 15), 4);
   const rho15 = 0.845; const bsw = u.des(0.05, 0.4, 2); const trim = u.pilih([1, 1.5, 2]);
   const cmAir = u.antara(24, 38); // baris tabel tempat batas air bebas
@@ -158,7 +163,7 @@ function buatSounding(k, u) {
   const ukur = (cm) => {
     const sisa = u.antara(1, 9); const t = cm * 10 + sisa;
     const kt = kapal ? -u.antara(12, 48) : 0;
-    let rata = kapal ? t - kt : tUll ? acuan - t : t - meja;
+    let rata = kapal ? t - kt : tUll ? acuan - t : t - tambah;
     const o = {};
     if (k.ukur === 'ullage') rata = acuan - rata;
     const of = u.pilih(OFSET); const geser = Math.round((of[0] + of[1] + of[2]) / 3);
@@ -185,7 +190,7 @@ function buatSounding(k, u) {
       cair: k.ukur === 'ullage' && angka(w('cair'), L.cair, 'mm', 0, (v) => acuan - V(v, 'rata'), (v) => `${n0(acuan)} − ${n0(V(v, 'rata'))}`),
       kt: kapal && angka(w('kt'), L.kt, 'mm', 0, () => o.kt, () => `Trim ${fmt(trim, 1)} m →`, { minus: true, dariTabel: true }),
       kor: tUll ? { ...diam(angka(w('kor'), L.rataUll, 'mm', 0, (v) => V(v, 'rata'), (v) => n0(V(v, 'rata')))), sembunyi: true }
-        : angka(w('kor'), L.kor, 'mm', 0, (v) => (kapal ? V(v, 'rata') + V(v, 'kt') : V(v, k.ukur === 'ullage' ? 'cair' : 'rata') + meja), (v) => (kapal ? `${n0(V(v, 'rata'))} + ${mnus(V(v, 'kt'), 0)}` : `${n0(V(v, k.ukur === 'ullage' ? 'cair' : 'rata'))} + ${meja}`)),
+        : angka(w('kor'), L.kor, 'mm', 0, (v) => (kapal ? V(v, 'rata') + V(v, 'kt') : V(v, k.ukur === 'ullage' ? 'cair' : 'rata') + tambah), (v) => (kapal ? `${n0(V(v, 'rata'))} + ${mnus(V(v, 'kt'), 0)}` : `${n0(V(v, k.ukur === 'ullage' ? 'cair' : 'rata'))} + ${tambah}`)),
       suhu: angka(w('suhu'), L.suhu, '°C', 1, () => (o.suhu[0] + o.suhu[1] + o.suhu[2]) / 3, () => `(${o.suhu.map((s) => fmt(s, 1)).join(' + ')}) ÷ 3`, { tol: 0 }),
       fak: !kapal && angka(w('fak'), L.fak, '', 5, (v) => 1 + (V(v, 'suhu') - sk) * MUAI, (v) => `1 + (${fmt(V(v, 'suhu'), 1)} − ${sk}) × 0,0000348`, { tol: 0.00001 }),
       baris: angka(w('baris'), tUll ? L.barisUll : L.baris, satT, satT === 'm' ? 2 : 0, (v) => nilaiT(cmDari(v)), (v) => `${n0(V(v, 'kor'))} mm →`, { tol: 0 }),
@@ -257,11 +262,12 @@ function buatSounding(k, u) {
   const fa = F('a', A, ulang || !pita ? () => a0 : bacaCoba);
   p.tambah({ j: T('Tinggi cairan', 'Liquid level', '液位'), pakai: ulang || !pita ? [] : ['a_t3'],
     data: [...(ulang || !pita ? a0 : coba.slice(0, 2)).map((x, i) => [ulang ? T(`${NM.simplo[i]} (diukur ulang)`, `${NM.simplo[i]} (measured again)`, `${NM.simplo[i]}（重测）`) : NM.simplo[i], `${n0(x)} mm`]),
-      k.ukur === 'ullage' && [NM.acuan, `${n0(acuan)} mm`], !kapal && !tUll && [NM.meja, `${meja} mm`], kapal && [NM.trim, `${fmt(trim, 1)} m`]],
+      k.ukur === 'ullage' && [NM.acuan, `${n0(acuan)} mm`], !kapal && !tUll && [NM.meja, `${meja} mm`], !kapal && !tUll && [NM.nol, nol], kapal && [NM.trim, `${fmt(trim, 1)} m`]],
     gambar: kapal ? gambarTrim(A) : null, isi: [fa.rata, fa.cair, fa.kt, fa.kor],
     bantu: kapal ? T('Cari kolom sesuai trim kapal. Koreksinya minus, jadi bacaannya berkurang. Ketuk ± untuk mengubah tandanya.', 'Find the column that matches the ship trim. The correction is negative, so the reading gets smaller. Tap ± to change the sign.', '找到与船舶纵倾对应的列。修正值为负，因此读数减小。点按 ± 可更改符号。')
       : k.ukur === 'ullage' ? T('Ullage adalah ruang kosong. Tinggi cairan = tinggi acuan − ullage, lalu tambahkan tinggi {meja|meja ukur}.', 'Ullage is the empty space. Liquid level = reference height − ullage, then add the {meja|datum plate} height.', '空高是液面上方的空间。液位 = 基准高度 − 空高，然后加上{meja|基准板}高度。')
         : tUll ? T('Tabelnya memakai ullage, jadi rata-ratanya langsung dipakai. Tidak perlu diubah menjadi tinggi cairan.', 'The table uses ullage, so the average is used directly. There is no need to convert it to a liquid level.', '罐容表按空高编制，因此直接使用平均值，无需换算成液位。')
+          : k.nolMeja ? T('Jumlahkan ketiganya, bagi 3, bulatkan ke 1 mm. Titik nol tabelnya {meja|meja ukur}, sama dengan bacaan pita, jadi tinggi mejanya tidak ditambahkan.', 'Add all three, divide by 3 and round to 1 mm. The table starts at the {meja|datum plate}, just like the tape reading, so the plate height is not added.', '三数相加除以 3，舍入到 1 mm。罐容表与量油尺读数一样从{meja|基准板}起算，因此不加基准板高度。')
           : T('Jumlahkan ketiganya, bagi 3, bulatkan ke 1 mm. Lalu tambahkan tinggi {meja|meja ukur} karena tabel dihitung dari dasar tangki.', 'Add all three, divide by 3 and round to 1 mm. Then add the {meja|datum plate} height because the table is counted from the tank bottom.', '三数相加除以 3，舍入到 1 mm。再加上{meja|基准板}高度，因为罐容表从罐底起算。') });
   p.tambah({ j: kapal ? T('Suhu cairan', 'Liquid temperature', '液体温度') : T('Suhu dan faktor koreksi', 'Temperature and correction factor', '温度与修正系数'), data: [dSuhu(A), !kapal && [NM.sk, `${sk} °C`], !kapal && [NM.muai, '0,0000348']], isi: [fa.suhu, fa.fak],
     bantu: kapal ? T('Jumlahkan ketiganya, lalu bagi 3.', 'Add all three, then divide by 3.', '三数相加后除以 3。') : T('Faktor = 1 + (suhu cairan − suhu kalibrasi) × koefisien muai ({faktor|faktor koreksi tangki}).', 'Factor = 1 + (liquid temperature − calibration temperature) × expansion coefficient ({faktor|tank correction factor}).', '系数 = 1 +（液体温度 − 标定温度）× 膨胀系数（{faktor|储罐修正系数}）。') });
@@ -274,9 +280,9 @@ function buatSounding(k, u) {
       : tUll ? T('V app = V1 + (sisa mm ÷ 10) × (V2 − V1). Di tabel ullage V2 lebih kecil, jadi hasilnya berkurang dari V1.', 'V app = V1 + (remaining mm ÷ 10) × (V2 − V1). In an ullage table V2 is smaller, so the result is less than V1.', 'V app = V1 +（剩余 mm ÷ 10）×（V2 − V1）。空高表中 V2 较小，因此结果小于 V1。')
         : T('V app = V1 + (sisa mm ÷ 10) × (V2 − V1), disebut {interpolasi|interpolasi}.', 'V app = V1 + (remaining mm ÷ 10) × (V2 − V1), called {interpolasi|interpolation}.', 'V app = V1 +（剩余 mm ÷ 10）×（V2 − V1），称为{interpolasi|插值}。') });
   const airIsi = (x, o) => { // batas air dibaca dengan pasta; tingginya selalu tepat di satu baris cm
-    const mmAir = cmAir * 10 - meja; const w = (n) => `${x}_${n}`;
+    const mmAir = cmAir * 10 - tambah; const w = (n) => `${x}_${n}`;
     return { data: [[T('Batas warna pasta air', 'Water paste colour line', '试水膏变色线'), `${mmAir} mm`], [NM.meja, `${meja} mm`]], isi: [
-      angka(w('tair'), L.tair, 'mm', 0, () => mmAir + meja, () => `${mmAir} + ${meja}`), angka(w('vair'), L.vair, 'L', 0, () => vol(cmAir), () => `${tulisT(cmAir)} ${satT} →`, { tol: 0, dariTabel: true }),
+      angka(w('tair'), L.tair, 'mm', 0, () => mmAir + tambah, () => `${mmAir} + ${tambah}`), angka(w('vair'), L.vair, 'L', 0, () => vol(cmAir), () => `${tulisT(cmAir)} ${satT} →`, { tol: 0, dariTabel: true }),
       angka(w('vnet'), L.vnet, 'L', 1, (v) => v[w('vapp')] - v[w('vair')], (v) => `${pas(v[w('vapp')], 1)} − ${n0(v[w('vair')])}`, { tol: 1, minta: 0 })],
     gambar: tabel(T('Kutipan tabel kalibrasi bagian bawah', 'Lower part of the calibration table', '罐容表下部摘录'), [[kolT, satT], [kolV, satV]], [null, ...[-2, -1, 0, 1, 2].map((i) => [tulisT(cmAir + i), n0(vol(cmAir + i))]), null]), o };
   };
@@ -295,7 +301,7 @@ function buatSounding(k, u) {
   const fb = F('b', Z, () => Z.tinggi);
   p.tambah({ j: T('Sounding akhir: tinggi dan volume', 'Closing sounding: level and volume', '期末检尺：液位与体积'),
     cerita: k.arah === 'masuk' ? T('Pengisian selesai dan cairan sudah diam. Tangki yang sama diukur lagi.', 'Filling is complete and the liquid is still. The same tank is gauged again.', '装罐完成且液面静止。对同一储罐再次检尺。') : T('Pemompaan selesai dan cairan sudah diam. Tangki yang sama diukur lagi.', 'Pumping is complete and the liquid is still. The same tank is gauged again.', '泵送完成且液面静止。对同一储罐再次检尺。'),
-    data: [[T('Simplo / duplo / triplo', 'Simplo / duplo / triplo', '三次读数'), `${Z.tinggi.map(n0).join(' / ')} mm`], k.ukur === 'ullage' && [NM.acuan, `${n0(acuan)} mm`], !kapal && !tUll && [NM.meja, `${meja} mm`], kapal && [L.kt, `${n0(Z.kt)} mm`]], gambar: gambarTabel(Z),
+    data: [[T('Simplo / duplo / triplo', 'Simplo / duplo / triplo', '三次读数'), `${Z.tinggi.map(n0).join(' / ')} mm`], k.ukur === 'ullage' && [NM.acuan, `${n0(acuan)} mm`], !kapal && !tUll && [NM.meja, `${meja} mm`], !kapal && !tUll && [NM.nol, nol], kapal && [L.kt, `${n0(Z.kt)} mm`]], gambar: gambarTabel(Z),
     isi: [tUll ? fb.rata : diam(fb.rata), fb.cair && diam(fb.cair), fb.kt && diam(fb.kt), fb.kor, diam(fb.baris), diam(fb.sisa), fb.v1, fb.v2, fb.cin, fb.vf, fb.vapp].filter(Boolean),
     bantu: T('Urutannya sama dengan sounding awal: rata-rata, tinggi untuk membaca tabel, baris tabel, sisa milimeter, lalu V app.', 'Same order as the opening sounding: average, level for reading the table, table row, remaining millimetres, then V app.', '顺序与期初检尺相同：平均值、查表液位、表行、剩余毫米，然后是 V app。') });
   if (k.air) { const g = airIsi('b', Z); p.tambah({ j: T('Sounding akhir: air bebas', 'Closing sounding: free water', '期末检尺：游离水'), pakai: ['b_vapp'], data: g.data, gambar: g.gambar, isi: g.isi, bantu: T('Airnya masih ada di dasar tangki, jadi tetap dikurangkan.', 'The water is still at the tank bottom, so it is still deducted.', '水仍在罐底，因此仍须扣除。') }); }
@@ -317,7 +323,7 @@ function buatSounding(k, u) {
   const tutup = persenDokumen(u, 'd_', p.v.kgm, (v) => v.kgm, 'KGM');
   p.tambah({ j: T('Cocokkan dengan dokumen', 'Compare with the document', '与单证核对'), pakai: ['kgm'], data: [[masuk ? T('Jumlah di dokumen (PIB)', 'Quantity in the document (PIB)', '单证数量（PIB）') : T('Jumlah di dokumen (PEB)', 'Quantity in the document (PEB)', '单证数量（PEB）'), `${n0(tutup.dok)} KGM`]], isi: tutup.isi,
     bantu: T('Persen = selisih ÷ jumlah di dokumen × 100.', 'Percentage = difference ÷ document quantity × 100.', '百分比 = 差额 ÷ 单证数量 × 100。') });
-  return { ...p, uji: { k, A: { ...A, tinggi: a0 }, Z, meja, sk, acuan, rhoLab, lab, koef: B.koef, rho15, bsw, vAir: k.air ? vol(cmAir) : null, konv, cincin } };
+  return { ...p, uji: { k, A: { ...A, tinggi: a0 }, Z, meja: tambah, sk, acuan, rhoLab, lab, koef: B.koef, rho15, bsw, vAir: k.air ? vol(cmAir) : null, konv, cincin } };
 }
 
 // ================================================================== DRAFT SURVEY

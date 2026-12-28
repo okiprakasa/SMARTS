@@ -169,7 +169,7 @@ export function panelTabel(d) {
     </div>`;
   if (!tb && d.ullage) return `${eq}<p class="vz-note">Isi <b>tinggi acuan</b> dan <b>ullage</b> untuk melihat baris tabel yang harus dibaca.</p>`;
   if (!tb) {
-    return d.kapal ? `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> untuk melihat baris tabel sounding kapal yang harus dibaca.</p>` : `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> dan <b>tinggi meja</b> untuk melihat baris tabel kalibrasi yang harus dibaca.</p>`;
+    return d.kapal ? `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> untuk melihat baris tabel sounding kapal yang harus dibaca.</p>` : `${eq}<p class="vz-note">Isi <b>tinggi cairan</b> dan <b>tinggi meja</b> untuk melihat baris tabel kalibrasi yang harus dibaca. Tabelnya mulai dari meja ukur? Isi tinggi meja 0.</p>`;
   }
   const rows = fraksi
     ? `<button type="button" class="vz-trow" data-go="v1"><span>Tabel cm · <b>${fmt(tb.cmM, 2)} m</b></span><span>${vol(d.v1)}</span></button>
@@ -182,9 +182,9 @@ export function panelTabel(d) {
     <div class="vz-tab"><div class="vz-tab-h">Baca di tabel kalibrasi</div>${rows}</div>`;
 }
 
-export const catatanViz = 'Pita ukur dibaca dari <b>meja ukur</b> (datum plate), sedangkan tabel kalibrasi dihitung dari <b>dasar tangki</b>; karena itu tinggi meja ditambahkan. Suhu diukur di 3 titik: atas, tengah, bawah.';
+export const catatanViz = 'Pita ukur dibaca dari <b>meja ukur</b> (datum plate), sedangkan tabel kalibrasi umumnya dihitung dari <b>dasar tangki</b>; karena itu tinggi meja ditambahkan. Bila tabelnya dihitung dari meja ukur, tinggi meja tidak ditambahkan: isi 0. Suhu diukur di 3 titik: atas, tengah, bawah.';
 
-export const catatanVizUllage = 'Ullage diukur dari <b>titik acuan</b> di lubang ukur turun ke permukaan cairan. Tinggi acuan dikurangi ullage = tinggi cairan dari meja ukur, lalu tinggi meja ditambahkan karena tabel kalibrasi dihitung dari <b>dasar tangki</b>.';
+export const catatanVizUllage = 'Ullage diukur dari <b>titik acuan</b> di lubang ukur turun ke permukaan cairan. Tinggi acuan dikurangi ullage = tinggi cairan dari meja ukur, lalu tinggi meja ditambahkan karena tabel kalibrasi umumnya dihitung dari <b>dasar tangki</b>. Bila tabelnya dihitung dari meja ukur, tinggi meja tidak ditambahkan: isi 0.';
 
 export const catatanVizKapal = 'Tabel kapal biasanya memuat volume dalam <b>m³</b>. Ubah dulu ke liter: 1 m³ = 1.000 L. Bila jarak antarbaris tabelnya bukan 1 cm, hitung dulu volume untuk baris cm yang diminta.';
 

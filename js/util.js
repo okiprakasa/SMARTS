@@ -221,6 +221,9 @@ export function cekNpwp(v) {
 
 export const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
+/** Tinggi meja ukur untuk laporan. 0 diberi keterangan agar tidak dikira lupa diisi. */
+export const teksMeja = (mm) => (mm === 0 ? '0 mm (titik nol tabel sama)' : `${fmtRaw(mm)} mm`);
+
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

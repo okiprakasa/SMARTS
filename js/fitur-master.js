@@ -61,7 +61,7 @@ export const MASTER = {
       { k: 'perusahaanId', l: 'Perusahaan', type: 'select', options: S.perusahaan.map((p) => [p.id, p.nama]), req: true, addPerusahaan: true },
       { k: 'lokasi', l: 'Lokasi', ph: 'Cth: Tangki Timbun PT Maju Jaya' },
       { k: 'suhuKalibrasi', l: 'Suhu Kalibrasi (°C)', mode: 'decimal', req: true, num: true },
-      { k: 'tinggiMeja', l: 'Tinggi Meja (mm)', mode: 'decimal', req: true, num: true },
+      { k: 'tinggiMeja', l: 'Tinggi Meja (mm)', mode: 'decimal', req: true, num: true, hint: 'Isi 0 bila tabelnya dihitung dari meja ukur.' },
       { k: 'muai', l: 'Koefisien Muai (/°C)', mode: 'decimal', req: true, num: true, ph: '0,0000348' },
       { k: 'metode', l: 'Metode Tabel', type: 'select', options: [['interpolasi', 'Interpolasi'], ['fraksi', 'Fraksi']] },
       { k: 'kapasitas', l: 'Kapasitas (liter)', mode: 'decimal', ph: 'Cth: 5000000', hint: 'Opsional. Dipakai untuk menampilkan persen isi tangki di Kalkulator.' },

@@ -1313,7 +1313,7 @@ await uji('Paket lengkap: Belajar dengan pembahasan, lanjut setelah pindah menu,
   await pg.locator('#tabbar button[data-tab=panduan]').click();
   await pg.locator('#segPanduan [data-t=latihan]').click();
   await pg.locator('[data-paket=sounding]').click();
-  pastikan(await pg.locator('[data-kasus]').count() === 11, 'bukan 11 kasus sounding');
+  pastikan(await pg.locator('[data-kasus]').count() === 12, 'bukan 12 kasus sounding');
   await foto(pg, 'paket-daftar', true);
   await pg.locator('[data-kasus=sdasar]').click();
   await kirim(); // belum diisi: diberi tahu, tidak dinilai

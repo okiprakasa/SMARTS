@@ -138,7 +138,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div><b>Simplo, duplo, triplo</b><span>Tiga kali pembacaan tinggi cairan; yang dipakai rata-ratanya.</span></div>
       <div><b>Ullage</b><span>Jarak dari titik acuan di lubang ukur turun ke permukaan cairan. Tinggi cairan = tinggi acuan − ullage. Pitanya cukup sampai permukaan, tidak sampai meja ukur.</span></div>
       <div><b>Meja ukur</b><span>Pelat acuan di dekat dasar tangki tempat bandul berhenti. Tingginya dari dasar tangki biasanya tercantum pada dokumen tabel kalibrasi.</span></div>
-      <div><b>Tinggi terkoreksi</b><span>Bacaan + tinggi meja ukur = tinggi cairan dari dasar tangki, sesuai acuan tabel.</span></div>
+      <div><b>Tinggi terkoreksi</b><span>Bacaan + tinggi meja ukur = tinggi cairan dari dasar tangki, sesuai acuan tabel. Bila angka 0 di tabel dimulai dari meja ukur, bacaannya langsung dipakai dan tinggi meja diisi 0.</span></div>
       <div><b>Suhu kalibrasi</b><span>Suhu dinding tangki saat tabel dibuat. Selisih dengan suhu cairan dikoreksi memakai koefisien muai.</span></div>
       <div><b>Density</b><span>Massa jenis cairan (MT/KL) dari hasil uji, sesuai suhu cairan saat sounding.</span></div>
     </div>
@@ -273,7 +273,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <h4 class="pd-sub">Urutan rumus</h4>
     <ol class="rumus">
       <li>Tinggi rata-rata = (simplo + duplo + triplo) ÷ 3</li>
-      <li>Tinggi terkoreksi = tinggi rata-rata + tinggi meja ukur</li>
+      <li>Tinggi terkoreksi = tinggi rata-rata + tinggi meja ukur (tidak ditambah bila tabel dihitung dari meja ukur)</li>
       <li>Interpolasi: V app = V1 + (sisa mm ÷ 10) × (V2 − V1). Fraksi: V app = V tabel + V fraksi</li>
       <li>Faktor koreksi = 1 + (suhu cairan − suhu kalibrasi) × koefisien muai, dibulatkan 5 desimal (API MPMS 12.1.1)</li>
       <li>V obs = V app × faktor koreksi; Volume (KL) = V obs ÷ 1.000</li>
@@ -292,6 +292,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <tr><td>Volume ÷ 1.000</td><td><b>3.598,133 KL</b></td></tr>
       <tr><td>× density 0,9046</td><td><b>3.254,871 MT = 3.254.871 KGM</b></td></tr>
     </table>
+    <p class="small"><b>Tabel mulai dari meja ukur?</b> Tinggi meja tidak ditambahkan. Pada contoh ini yang dicari di tabel adalah 12,346 m, bukan 12,546 m, dan di Kalkulator tinggi mejanya diisi 0.</p>
     <p class="tiny muted">Setiap tahap dibulatkan satu kali saja (angka 5 ke atas dibulatkan naik, di bawah 5 dibulatkan turun) dan hasilnya dipakai di tahap berikutnya: tinggi 1 mm, suhu 0,1 °C,
       faktor koreksi 5 desimal (API MPMS 12.1.1), volume liter 3 desimal, KL dan MT 3 desimal, KGM bilangan bulat. Pengaturan ada di Setelan › Pembulatan.</p>
     <div class="pd-terms" style="margin-top:8px">

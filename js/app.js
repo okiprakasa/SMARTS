@@ -25,7 +25,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.19.1';
+export const APP_VERSION = '5.19.2';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -1507,7 +1507,8 @@ function tulisBacaanDarat(inp, r, tulis) {
   if (isNum(sk) && sk === r.suhuRata) tulis('suhuKalibrasi', 'Sama dengan suhu cairan. Pastikan diambil dari dokumen tabel.', true);
   else tulis('suhuKalibrasi', 'Dari dokumen tabel, bukan suhu cairan');
   const mj = inp.tinggiMeja;
-  if (!isNum(mj)) tulis('tinggiMeja', 'Dalam mm: 20 cm ditulis 200');
+  if (!isNum(mj)) tulis('tinggiMeja', 'Dalam mm: 20 cm ditulis 200. Tabel mulai dari meja ukur: isi 0');
+  else if (mj === 0) tulis('tinggiMeja', 'Tidak ditambahkan: titik nol tabel sama dengan bacaan');
   else tulis('tinggiMeja', `= ${fmtRaw(round(mj / 10, 2))} cm${mj > 0 && mj < 5 ? '. Pastikan satuannya mm.' : ''}`, mj > 0 && mj < 5);
   if (!isNum(inp.muai)) tulis('muai', 'Salin dari dokumen tabel, hitung jumlah nolnya');
   else if (isNum(r.faktorKoreksiRaw)) { const p = round((r.faktorKoreksiRaw - 1) * 100, 3); tulis('muai', `Volume dikoreksi ${p > 0 ? '+' : ''}${fmt(p, 3)}%`, Math.abs(p) > 0.5); } else tulis('muai', '');

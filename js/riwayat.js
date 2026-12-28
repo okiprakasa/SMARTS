@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.19.2', tgl: '2026-12-28', poin: [
+    "Tabel kalibrasi yang angka 0-nya dimulai dari meja ukur kini dijelaskan di Kalkulator, Data Tangki, Panduan, dan tanya jawab: tinggi meja tidak ditambahkan lagi, cukup diisi 0.",
+    "Latihan: kasus baru \"Tabel mulai dari meja ukur\" di Paket Sounding dan soal singkat tentang hal yang sama. Soal sounding yang memakai tinggi meja kini menyebut titik nol tabelnya.",
+    "Laporan memberi keterangan bila tinggi meja ukur diisi 0, supaya tidak dikira lupa diisi.",
+  ] },
   { v: '5.19.1', tgl: '2026-12-28', poin: [
     "Tombol di atas Kalkulator Sounding dan Draft Survey diringkas dari enam menjadi empat: Siapkan, Tampilan, Bantuan, dan Kosongkan.",
     "Data contoh kini dibuka dari Bantuan, lalu Coba Data Contoh.",

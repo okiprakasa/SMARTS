@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.19.2': [
+    "Calibration tables whose 0 starts at the datum plate are now explained in the Calculator, Tank Data, Guide and Q&A: the datum plate height is not added again, just enter 0.",
+    "Quiz: a new case \"Table starts at the datum plate\" in Sounding Cases, plus short questions on the same topic. Sounding questions that use the datum plate height now state the table zero point.",
+    "Reports now add a note when the datum plate height is 0, so it is not mistaken for a missing entry.",
+  ],
   '5.19.1': [
     "The buttons above the Sounding and Draft Survey calculators are reduced from six to four: Prepare, Display, Help and Clear.",
     "Sample data now opens from Help, then Try Sample Data.",

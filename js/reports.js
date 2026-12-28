@@ -10,7 +10,7 @@ import { tautanLaporan } from './tautan.js';
 import { isianLain, tahapLain } from './calc.js';
 import {
   isNum,
-  fmt, fmtRaw, kgm, waktuPanjang, tglPanjang, parseLocal, HARI, BULAN, terbilang,
+  fmt, fmtRaw, teksMeja, kgm, waktuPanjang, tglPanjang, parseLocal, HARI, BULAN, terbilang,
   nipSpasi, formatNpwp, singkatKantor, panjangKantor,
 } from './util.js';
 
@@ -244,7 +244,7 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
   const yKanan = daftar([
     ...(kapal ? [['Koreksi Trim/List', `${fmtRaw(trim(i))} mm`]] : [
       ['Suhu Kalibrasi Tangki', `${fmtRaw(i.suhuKalibrasi)} °C`],
-      ['Tinggi Meja Ukur', `${fmtRaw(i.tinggiMeja)} mm`],
+      ['Tinggi Meja Ukur', teksMeja(i.tinggiMeja)],
       ['Koefisien Muai Tangki', `${fmtRaw(i.muai)} per °C`]]),
     ['Metode Tabel', fraksi ? 'Fraksi' : 'Interpolasi'],
     [`Tabel ${fmt(h.tabel.cmM, 2)} m`, liter(i.v1)],
@@ -357,7 +357,7 @@ function dataUmumTangki(s) {
   return [
     { n: 'a.', l: 'Tangki Nomor', v: s.noTangki },
     { n: 'b.', l: 'Suhu Tetap Tangki', v: `${fmtRaw(i.suhuKalibrasi)} °C` },
-    { n: 'c.', l: 'Tinggi Meja Ukur', v: `${fmtRaw(i.tinggiMeja)} mm` },
+    { n: 'c.', l: 'Tinggi Meja Ukur', v: teksMeja(i.tinggiMeja) },
   ];
 }
 

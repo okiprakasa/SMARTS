@@ -382,7 +382,7 @@
           if (/undefined|NaN/.test([0, 1, 2].flatMap((b) => p.tahap.map((t) => t.gambar?.(b) || '')).join('') + isian.filter((f) => f.cara).map((f) => f.cara(v)).join(''))) lapor(k, 'gambar atau cara hitung cacat');
           if (k.metode === 'cincin') p.tahap.filter((t) => t.isi.some((f) => f.id.endsWith('_v1'))).forEach((t, i) => { if (!t.gambar(0).includes(`<th>C${v[`${i ? 'b' : 'a'}_cin`]}<`)) lapor(k, 'cincin yang benar tidak ada di kutipan tabel'); });
         }
-        eq('paket lengkap: 26 kasus cocok dengan Kalkulator, kuncinya diterima, dan teksnya lengkap', [KASUS.sounding.length + KASUS.draft.length, ...[...salah].slice(0, 8)], [26]);
+        eq('paket lengkap: 27 kasus cocok dengan Kalkulator, kuncinya diterima, dan teksnya lengkap', [KASUS.sounding.length + KASUS.draft.length, ...[...salah].slice(0, 8)], [27]);
         const p = buatPaket('sdasar', 11); const isi = Object.fromEntries(p.tahap.flatMap((t) => t.isi).filter((f) => !f.diam).map((f) => [f.id, f.jenis === 'angka' ? teksKoma(p.v[f.id], f.des) : p.v[f.id]]));
         const beda = { ...isi, a_kl: teksKoma(p.v.a_kl + 10, 3) }; beda.a_mt = teksKoma(round((p.v.a_kl + 10) * p.uji.A.rho, 3), 3); beda.a_kgm = '1';
         const n = nilaiUjian(p, beda);

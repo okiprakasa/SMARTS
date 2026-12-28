@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.22.5', tgl: '2026-12-28', poin: [
+    "Halaman kirim video DraftVision (smarts.run/kirim): rekamannya kini cukup 15 sampai 20 detik, atau 30 detik bila ombaknya tinggi.",
+  ] },
   { v: '5.22.4', tgl: '2026-12-28', poin: [
     "Di menu Sounding, jarak di bawah pilihan Tangki Darat dan Tangki Kapal kini sama dengan kartu lainnya di HP, tidak lagi terlalu mepet.",
   ] },

@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.20.2': [
+    "Sample Reports: the four report types now have pictures and are grouped by cargo: liquid in a tank or dry bulk on a ship. On the left is the report from one measurement, on the right the report from two measurements and their difference.",
+  ],
   '5.20.1': [
     "The draft mark pictures now look like the real thing: figures under water cannot be seen, and they appear when the wave drops. This applies to the Read the Draft and Draft in Waves exercises, the Draft Survey Cases, and the simulation in the draft reading help.",
     "The metre mark used as the reference is always above the water, and the explanations count from the figures still showing.",

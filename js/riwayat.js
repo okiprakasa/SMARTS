@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.20.2', tgl: '2026-12-28', poin: [
+    "Contoh Laporan Jadi: keempat jenis laporan kini bergambar dan dikelompokkan menurut barangnya, yaitu cairan di tangki atau curah padat di kapal. Di kiri laporan dari satu kali ukur, di kanan laporan dari dua kali ukur yang dihitung selisihnya.",
+  ] },
   { v: '5.20.1', tgl: '2026-12-28', poin: [
     "Gambar angka draft kini seperti di lapangan: angka di bawah air tidak terlihat, dan muncul saat ombak turun. Berlaku di latihan Baca Draft, Draft Berombak, Paket Draft Survey, dan simulasi di Cara membaca angka draft.",
     "Tanda meter yang jadi patokan selalu di atas air, dan pembahasannya menghitung dari angka yang masih tampak.",

@@ -185,7 +185,7 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   await pg.locator('#dsContohSelesai').click();
   pastikan((await pg.locator('.ds-mulai').textContent()).includes('perlu akun Pegawai'), 'petunjuk Draft Survey menjanjikan laporan untuk akun Umum');
   await pg.locator('#btnContohJadi').click();
-  await pg.waitForFunction(() => { const r = document.querySelector('#coDraft')?.getBoundingClientRect(); return r && r.top < innerHeight; });
+  await pg.waitForFunction(() => { const r = document.querySelector('#coDraft')?.getBoundingClientRect(); return r && r.height && r.top < innerHeight; });
   await foto(pg, 'coba-contoh');
   pastikan(await pg.locator('#coSurvei [data-contoh=survei]').count() === 3, 'contoh hasil satu survei tidak lengkap');
   await pg.locator('#coDraft [data-contoh=draft]').first().click();
@@ -602,7 +602,7 @@ await uji('Setujui ketentuan dan isi profil petugas', async () => {
 await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak masuk data', async () => {
   await pg.locator('#tabbar button[data-tab=data]').click();
   await pg.locator('#btnContohKosong').click();
-  await lembar(pg).locator('#coHitung[open] .item-contoh').nth(8).waitFor();
+  await lembar(pg).locator('#coHitung:not([hidden]) .item-contoh').nth(8).waitFor();
   await foto(pg, 'contoh-sounding');
   // mengetuk kartu langsung membuka PDF di tab baru; lembar "PDF siap" tetap ada sebagai cadangan
   const simpan = async (jenis, i, nama) => {
@@ -617,13 +617,14 @@ await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak
   const jenis = await pg.evaluate(async () => (await import('/js/fitur-contoh.js')).dataContoh().sounding.map((s) => [s.input.objek === 'kapal' ? 'kapal' : 'darat', s.input.metode, 'ullageAcuan' in s.input && 'ullage', 'airBebas' in s.input && 'air', 'bsw' in s.input && 'bsw', 'vcf' in s.input && (s.input.udara ? 'udara' : 'hampa'), s.input.tinggiMeja === 0 && 'meja 0'].filter(Boolean)));
   for (const x of ['darat', 'kapal', 'interpolasi', 'fraksi', 'ullage', 'air', 'bsw', 'udara', 'hampa', 'meja 0']) pastikan(jenis.some((j) => j.includes(x)), `contoh Laporan Hitung belum ada untuk: ${x}`);
   for (let i = 0; i < jenis.length; i++) await simpan('sounding', i, `hitung-${i + 1}`);
-  await lembar(pg).locator('#coDraft summary').click();
-  pastikan(!(await lembar(pg).locator('#coHitung[open]').count()), 'jenis laporan yang lama tidak ikut tertutup');
+  await lembar(pg).locator('[data-jenis=coDraft]').click();
+  pastikan(await lembar(pg).locator('#coHitung').isHidden() && await lembar(pg).locator('#coDraft').isVisible(), 'jenis laporan yang lama tidak ikut tertutup');
+  pastikan(await lembar(pg).locator('.contoh-jenis[aria-expanded=true]').count() === 1, 'kotak jenis laporan yang terpilih harusnya satu');
   await simpan('draft', 4, 'draft-5');
   await lembar(pg).locator('[data-close]').first().click();
   await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
   await pg.locator('#btnContohKosong').click();
-  await lembar(pg).locator('#coBa[open] [data-contoh=laporan]').nth(3).waitFor();
+  await lembar(pg).locator('#coBa:not([hidden]) [data-contoh=laporan]').nth(3).waitFor();
   await foto(pg, 'contoh-ba');
   for (let i = 0; i < 4; i++) await simpan('laporan', i, `ba-${i + 1}`);
   await lembar(pg).locator('[data-close]').first().click();
@@ -639,8 +640,8 @@ await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak
   await pg.locator('#segSub [data-t=sounding]').click();
   await pg.locator('#tabbar button[data-tab=panduan]').click();
   await pg.locator('#btnContohLaporan').click();
-  await lembar(pg).locator('#coSurvei summary').waitFor();
-  pastikan(!(await lembar(pg).locator('.contoh-bagian[open]').count()), 'dari Panduan, keempat jenis harusnya masih tertutup');
+  await lembar(pg).locator('[data-jenis=coSurvei]').waitFor();
+  pastikan(!(await lembar(pg).locator('.contoh-bagian:not([hidden])').count()), 'dari Panduan, keempat jenis harusnya masih tertutup');
   await lembar(pg).locator('[data-close]').first().click();
   await pg.locator('#tabbar button[data-tab=hitung]').click();
 });

@@ -23,16 +23,15 @@ const kartuBa = (r) => baris('laporan', r.id, r.skema, [tetap(r.produk), `Tangki
 const kartuDraft = (d) => baris('draft', d.id, d.skema, [tetap(d.barang), tetap(d.namaKapal)], berat(hasil(d).muatan));
 const kartuSurvei = (d) => baris('survei', d.id, d.skema, [tetap(d.barang), tetap(d.namaKapal)], `<b class="contoh-berat"><span data-tetap>${fmt(hasilSurvei(d).bersih, 3)} MT</span> <small>Displacement bersih</small></b>`);
 
-/** Gambar kecil bentuk laporannya, supaya tiap jenis langsung dikenali. */
-const garis = (y, x2 = 42, x1 = 8) => `<path class="g" d="M${x1} ${y}H${x2}"/>`;
-const kepala = '<path class="k" d="M14 10H36"/><path class="g" d="M18 14.5H32"/>';
-const kapalKecil = (y) => `<path class="w" d="M11 ${y}h28l-4 7H15zM22 ${y}v-5h8v5"/><path class="a" d="M8 ${y + 10}c3-2 5.500-2 8.500 0s5.500 2 8.500 0 5.500-2 8.500 0 5.500 2 8.500 0"/>`;
-const lembaran = (isi) => `<svg class="contoh-lembar" viewBox="0 0 50 66" aria-hidden="true"><path class="l" d="M4 2h33l9 9v53H4z"/><path class="l" d="M37 2v9h9"/>${isi}</svg>`;
+/** Gambar pembeda: satu tangki/kapal = sekali ukur; dua berdampingan, selisihnya kuning = dua kali ukur. Bergerak tiga kali lalu diam (data.css). */
+const tangki = (x, h, kelas = '') => `<g transform="translate(${x} 0)"><path class="air ${kelas}" d="M1 ${40 - h}h32v${h}H1z"/><path class="w" d="M1 6v34h32V6"/></g>`;
+const kapal = (x, d, kelas = '') => `<g transform="translate(${x} 0)"><path class="air" d="M0 26h36v16H0z"/><g class="${kelas}"><path class="kp" d="M2 ${16 + d}h32l-5 12H7zM8 ${10 + d}h7v6H8z"/></g></g>`;
+const gambar = (isi) => `<svg viewBox="0 0 92 46" aria-hidden="true">${isi}</svg>`;
 const GAMBAR = {
-  coHitung: lembaran(`${kepala}<ellipse class="w" cx="25" cy="22.500" rx="9" ry="2.800"/><path class="w" d="M16 22.500v12c0 1.600 4 2.800 9 2.800s9-1.200 9-2.800v-12"/><path class="a" d="M16 29.500c3-1.600 6-1.600 9 0s6 1.600 9 0"/>${garis(44)}${garis(49)}<path class="b" d="M8 53.500h34v6H8z"/>`),
-  coBa: lembaran(`${kepala}${garis(21)}${garis(25.5)}${garis(30, 34)}<path class="b" d="M8 34.500h34v6H8z"/><path class="w" d="M9 53c2-5 4-5 4-1s2 2 3-1 2 0 4 1M29 53c2-5 4-5 4-1s2 2 3-1 2 0 4 1"/>${garis(58, 21)}${garis(58, 42, 29)}`),
-  coDraft: lembaran(`${kepala}${kapalKecil(24)}${garis(42, 22)}${garis(47, 22)}${garis(42, 42, 28)}${garis(47, 42, 28)}<path class="b" d="M8 53h34v6H8z"/>`),
-  coSurvei: lembaran(`${kepala}${kapalKecil(24)}${garis(42)}${garis(47)}${garis(52)}${garis(57, 28)}`),
+  coHitung: gambar(tangki(29, 24)),
+  coBa: gambar(`${tangki(4, 28)}${tangki(54, 10, 'turun')}<path class="beda muncul" d="M55 12h32v18H55z"/><path class="batas muncul" d="M38 12h16"/>`),
+  coSurvei: gambar(kapal(28, 4)),
+  coDraft: gambar(`${kapal(4, 0)}${kapal(52, 8, 'turun')}<path class="beda muncul" d="M69 17h14l2 7H67z"/><path class="batas muncul" d="M40 16h48"/>`),
 };
 
 const CATATAN_KAPAL = '<p class="tiny muted contoh-kaki">Hasil sounding tangki kapal dicetak sebagai Laporan Hitung. Laporan BA hanya memakai tangki darat.</p>';
@@ -64,27 +63,37 @@ function pasangTombol(el, d) {
   });
 }
 
-/** Semua contoh dalam satu lembar (dari Panduan atau daftar kosong): empat jenis laporan yang bisa dibuka satu per satu. jenis: yang langsung terbuka ('sounding', 'laporan', 'draft', 'survei'). */
+/** Semua contoh dalam satu lembar (dari Panduan atau daftar kosong): tiap barang satu kelompok, kiri sekali ukur dan kanan dua kali ukur, contohnya tampil di bawah kotak.
+ *  jenis: yang langsung terpilih ('sounding', 'laporan', 'draft', 'survei'). */
 export async function bukaContohLaporan(jenis) {
   const d = dataContoh();
-  const bagian = [
-    ['coHitung', 'Laporan Hitung', 'Hasil sounding satu tangki', d.sounding.map(kartuSounding), CATATAN_KAPAL],
-    ['coBa', 'Laporan BA', 'Berita acara dari pasangan sounding awal dan akhir', d.laporan.map(kartuBa), ''],
-    ['coSurvei', 'Laporan Berat Kapal', 'Dari 1 survei, belum berat muatan', SURVEI_CONTOH.map(kartuSurvei), ''],
-    ['coDraft', 'Laporan Berat Muatan', 'Curah padat, dari 2 survei: awal dan akhir', LAPORAN_CONTOH.map(kartuDraft), ''],
+  const kelompok = [
+    ['Cairan di tangki', [
+      ['coHitung', 'Laporan Hitung', 'Isi tangki saat diukur', d.sounding.map(kartuSounding), CATATAN_KAPAL],
+      ['coBa', 'Laporan BA', 'Ukur sekali lagi, lalu dihitung selisihnya', d.laporan.map(kartuBa), '']]],
+    ['Curah padat di kapal', [
+      ['coSurvei', 'Laporan Berat Kapal', 'Berat kapal saat diukur', SURVEI_CONTOH.map(kartuSurvei), ''],
+      ['coDraft', 'Laporan Berat Muatan', 'Ukur sekali lagi, lalu dihitung selisihnya', LAPORAN_CONTOH.map(kartuDraft), '']]],
   ];
-  const buka = { sounding: 'coHitung', laporan: 'coBa', draft: 'coDraft', survei: 'coSurvei' }[jenis];
+  const awal = { sounding: 'coHitung', laporan: 'coBa', draft: 'coDraft', survei: 'coSurvei' }[jenis];
+  const kotak = ([id, judul, ket], i) => `<button type="button" class="contoh-jenis" data-jenis="${id}" aria-expanded="false" aria-controls="${id}"><span class="contoh-kali${i ? ' dua' : ''}">${i ? '2× ukur' : '1× ukur'}</span>${GAMBAR[id]}<b>${judul}</b><small>${ket}</small></button>`;
   sheet({
     title: 'Contoh Laporan Jadi',
-    body: `<p class="small muted contoh-pembuka">Semua data di sini fiktif dan tidak tersimpan. PDF-nya bertanda CONTOH di setiap halaman. Kode 10 huruf dan angka atau QR-nya bisa dicoba di Cek Kode Dokumen.</p>${umum() ? '<p class="small muted contoh-pembuka">Membuat laporan perlu akun Pegawai.</p>' : ''}
-      ${bagian.map(([id, judul, ket, isi, kaki]) => `<details class="contoh-bagian" id="${id}" name="contoh"${id === buka ? ' open' : ''}><summary>${GAMBAR[id]}<span><b>${judul}</b><small>${ket}</small><span class="badge">${isi.length} contoh</span></span>${I.chevron}</summary><div class="contoh-daftar">${isi.join('')}</div>${kaki}</details>`).join('')}`,
+    body: `<p class="small muted contoh-pembuka">Data fiktif, tidak tersimpan. Kode atau QR di PDF-nya bisa dicoba di Cek Kode Dokumen.</p>${umum() ? '<p class="small muted contoh-pembuka">Membuat laporan perlu akun Pegawai.</p>' : ''}
+      ${kelompok.map(([barang, isi]) => `<div class="contoh-kelompok"><h3>${barang}</h3><div class="contoh-kisi">${isi.map(kotak).join('')}</div></div>`).join('')}
+      <p class="small muted contoh-ketuk">Ketuk salah satu untuk melihat contohnya.</p>
+      ${kelompok.flatMap(([, isi]) => isi).map(([id, judul, , isi, kaki]) => `<section class="contoh-bagian" id="${id}" hidden><h3><span>${judul}</span><span class="badge">${isi.length} contoh</span></h3><div class="contoh-daftar">${isi.join('')}</div>${kaki}</section>`).join('')}`,
     onMount: (el) => {
       const badan = $('.sheet-body', el);
       pasangTombol(badan, d);
-      const ke = (x) => x.scrollIntoView({ block: 'start' });
-      if (buka) ke($(`#${buka}`, el));
-      // jenis yang lain ikut tertutup, jadi letaknya bergeser: yang baru dibuka dibawa ke atas
-      badan.addEventListener('toggle', (e) => { if (e.target.open) ke(e.target); }, true);
+      const pilih = (id) => {
+        for (const b of badan.querySelectorAll('.contoh-jenis')) b.setAttribute('aria-expanded', String(b.dataset.jenis === id));
+        for (const s of badan.querySelectorAll('.contoh-bagian')) s.hidden = s.id !== id;
+        $('.contoh-ketuk', badan).hidden = true;
+        $(`#${id}`, badan).scrollIntoView({ block: 'start' });
+      };
+      badan.addEventListener('click', (e) => { const b = e.target.closest('[data-jenis]'); if (b) pilih(b.dataset.jenis); });
+      if (awal) pilih(awal);
     },
   });
 }

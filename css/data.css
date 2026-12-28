@@ -186,28 +186,34 @@
 .contoh-pdf .ic { width: 20px; height: 20px; }
 .contoh-pdf::after { content: ''; position: absolute; inset: 0; } /* seluruh baris bisa diketuk */
 .contoh-pembuka { margin: 0 0 12px; }
-.contoh-bagian { margin-bottom: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); scroll-margin-top: 4px; }
-.contoh-bagian > summary { display: flex; align-items: center; gap: 14px; padding: 12px 14px; list-style: none; cursor: pointer; }
-.contoh-bagian > summary::-webkit-details-marker { display: none; }
-.contoh-bagian > summary > span { flex: 1; min-width: 0; }
-.contoh-bagian > summary b { display: block; font-size: 17px; line-height: 1.3; }
-.contoh-bagian > summary small { display: block; margin: 2px 0 6px; font-size: 14px; line-height: 1.35; color: var(--muted); }
-.contoh-bagian > summary .badge { font-size: 13px; }
-.contoh-bagian > summary > .ic { flex: none; width: 20px; height: 20px; color: var(--muted); transform: rotate(90deg); transition: transform .2s ease; }
-.contoh-bagian[open] > summary > .ic { transform: rotate(-90deg); }
-.contoh-bagian[open] > summary { position: sticky; top: -4px; z-index: 1; border-bottom: 1px solid var(--line); border-radius: var(--radius) var(--radius) 0 0; background: var(--primary-soft); }
-.contoh-bagian > .contoh-kaki { padding: 10px 14px 12px; border-top: 1px solid var(--line); margin: 0; }
-.contoh-lembar { flex: none; width: 54px; height: 71px; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.contoh-bagian[open] > summary { padding-block: 8px; } /* kepala yang menempel dibuat lebih pendek */
-.contoh-bagian[open] > summary .badge { display: none; }
-.contoh-bagian[open] > summary small { margin-bottom: 0; }
-.contoh-bagian[open] .contoh-lembar { width: 36px; height: 48px; }
-.contoh-lembar .l { fill: var(--card); stroke: color-mix(in srgb, var(--muted) 55%, var(--line)); stroke-width: 1.3; }
-.contoh-lembar .g { stroke: color-mix(in srgb, var(--muted) 40%, var(--line)); }
-.contoh-lembar .k { stroke: var(--text); stroke-width: 2.2; }
-.contoh-lembar .w { stroke: var(--primary); }
-.contoh-lembar .a { stroke: var(--accent); }
-.contoh-lembar .b { fill: color-mix(in srgb, var(--primary) 22%, var(--card)); }
+/* satu kelompok = satu barang: kiri sekali ukur, kanan dua kali ukur. Banyaknya ukur ditulis di dalam kartunya, bukan di antara kartu, supaya jelas milik laporan yang mana. */
+.contoh-kelompok { margin-bottom: 14px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.contoh-kelompok h3 { margin: 0 2px 8px; font-size: 15px; }
+.contoh-kisi { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.contoh-kisi::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 8px; margin: -5px 0 0 -7px; border: solid var(--warn); border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); }
+.contoh-kali { white-space: nowrap; margin-bottom: 8px; padding: 2px 10px; border-radius: 20px; font-size: 13px; font-weight: 700; background: var(--primary-soft); color: var(--primary); }
+.contoh-kali.dua { background: color-mix(in srgb, var(--accent) 24%, var(--card)); color: var(--text); }
+.contoh-jenis[aria-expanded=true] .contoh-kali:not(.dua) { background: var(--card); }
+.contoh-jenis { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; padding: 10px 8px; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--text); font: inherit; text-align: center; cursor: pointer; }
+.contoh-jenis svg { width: 92px; height: 46px; margin-bottom: 4px; }
+.contoh-jenis b { font-size: 15px; line-height: 1.25; text-wrap: balance; }
+.contoh-jenis small { margin-bottom: 6px; font-size: 13px; line-height: 1.3; color: var(--muted); text-wrap: balance; }
+.contoh-jenis[aria-expanded=true] { border-color: var(--primary); background: var(--primary-soft); }
+.contoh-jenis .air { fill: #8fc1ef; }
+.contoh-jenis .w { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.contoh-jenis .kp { fill: var(--primary); }
+.contoh-jenis .beda { fill: var(--accent); }
+.contoh-jenis .batas { fill: none; stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 3 2; }
+.contoh-jenis .turun { animation: contoh-turun 3.2s ease-in-out 3 both; }
+.contoh-jenis .air.turun { transform-box: fill-box; transform-origin: bottom; animation-name: contoh-surut; }
+.contoh-jenis .muncul { animation: contoh-muncul 3.2s ease-in-out 3 both; }
+@keyframes contoh-turun { 0%, 20% { transform: translateY(-8px); } 55%, 100% { transform: none; } }
+@keyframes contoh-surut { 0%, 20% { transform: scaleY(2.8); } 55%, 100% { transform: none; } }
+@keyframes contoh-muncul { 0%, 35% { opacity: 0; } 60%, 100% { opacity: 1; } }
+.contoh-ketuk { margin: 0; text-align: center; }
+.contoh-bagian { border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); scroll-margin-top: 4px; }
+.contoh-bagian h3 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 16px; }
+.contoh-bagian > .contoh-kaki { margin: 0; padding: 10px 14px 12px; border-top: 1px solid var(--line); }
 .contoh-kaki { margin: 10px 4px 0; }
 .baris-set { margin: 6px -14px 0; }
 .set-grup > #btnKeluar { margin: 4px 0 0; }

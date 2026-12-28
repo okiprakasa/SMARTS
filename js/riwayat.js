@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.20.3', tgl: '2026-12-28', poin: [
+    "Menu Laporan: Hasil Sounding dan Hasil Survei diberi label 1× ukur, Laporan BA dan Laporan Berat Muatan diberi label 2× ukur, sama seperti di Contoh Laporan Jadi.",
+  ] },
   { v: '5.20.2', tgl: '2026-12-28', poin: [
     "Contoh Laporan Jadi: keempat jenis laporan kini bergambar dan dikelompokkan menurut barangnya, yaitu cairan di tangki atau curah padat di kapal. Di kiri laporan dari satu kali ukur, di kanan laporan dari dua kali ukur yang dihitung selisihnya.",
   ] },

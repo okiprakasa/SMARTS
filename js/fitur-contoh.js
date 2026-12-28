@@ -6,7 +6,7 @@ import { qrContoh } from './contoh-kode.js';
 import { dataContoh } from './contoh-sounding.js';
 import { hasil, hasilSurvei } from './draft.js';
 import { esc, fmt, kgm } from './util.js';
-import { $, $$, I, S, fitur, sheet, tampilkanPdf, toast, umum } from './app.js';
+import { $, $$, I, S, fitur, labelUkur, sheet, tampilkanPdf, toast, umum } from './app.js';
 
 export { dataContoh }; // dipakai uji dan intip.mjs
 
@@ -76,7 +76,7 @@ export async function bukaContohLaporan(jenis) {
       ['coDraft', 'Laporan Berat Muatan', 'Ukur sekali lagi, lalu dihitung selisihnya', LAPORAN_CONTOH.map(kartuDraft), '']]],
   ];
   const awal = { sounding: 'coHitung', laporan: 'coBa', draft: 'coDraft', survei: 'coSurvei' }[jenis];
-  const kotak = ([id, judul, ket], i) => `<button type="button" class="contoh-jenis" data-jenis="${id}" aria-expanded="false" aria-controls="${id}"><span class="contoh-kali${i ? ' dua' : ''}">${i ? '2× ukur' : '1× ukur'}</span>${GAMBAR[id]}<b>${judul}</b><small>${ket}</small></button>`;
+  const kotak = ([id, judul, ket], i) => `<button type="button" class="contoh-jenis" data-jenis="${id}" aria-expanded="false" aria-controls="${id}">${labelUkur(i)}${GAMBAR[id]}<b>${judul}</b><small>${ket}</small></button>`;
   sheet({
     title: 'Contoh Laporan Jadi',
     body: `<p class="small muted contoh-pembuka">Data fiktif, tidak tersimpan. Kode atau QR di PDF-nya bisa dicoba di Cek Kode Dokumen.</p>${umum() ? '<p class="small muted contoh-pembuka">Membuat laporan perlu akun Pegawai.</p>' : ''}

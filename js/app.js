@@ -25,7 +25,7 @@ import { cekPindah, dasarTautan } from './alamat.js';
 import { jsonLaporan, jsonBa, samarkanJson, sidik, kodeAcak, kodeTampil, tautanVerifikasi } from './tautan.js';
 import { parseNum, fmt, fmtRaw, kgm, esc, uid, round, isNum, debounce, waktuPendek, tglPanjang, nowLocalIso, batasTgl, detectTz, parseLocal, pangkatDari, cekNip, nipSpasi, formatNpwp } from './util.js';
 
-export const APP_VERSION = '5.20.2';
+export const APP_VERSION = '5.20.3';
 
 // ================================================================== fitur dimuat saat dibutuhkan (js/fitur-*.js)
 // Bagian yang tidak diperlukan saat aplikasi pertama dibuka dipisah ke modulnya sendiri. Pembungkus di bawah
@@ -1728,6 +1728,8 @@ export const snapKantor = (k) => k && ({ id: k.id, kota: k.kota, kantor: k.kanto
 export const EMPTY_ICON = I.doc;
 
 /** Menu Laporan: tiga bagian, dan di dalamnya hasil pengukuran lalu laporannya. */
+/** Di menu dan di lembar Contoh Laporan Jadi: laporannya dari sekali ukur, atau dari selisih dua kali ukur. */
+export const labelUkur = (dua) => `<span class="kali-ukur${dua ? ' dua' : ''}">${dua ? '2× ukur' : '1× ukur'}</span>`;
 const BAGIAN = { sounding: ['Sounding', [['sounding', 'Hasil Sounding'], ['laporan', 'Laporan BA']]], draft: ['Draft Survey', [['survei', 'Hasil Survei'], ['draft', 'Laporan Berat Muatan']]], master: ['Data Master', [['master', '']]] };
 const bagianKini = () => Object.keys(BAGIAN).find((g) => BAGIAN[g][1].some(([k]) => k === S.dataTab));
 const subTerakhir = {};
@@ -1764,7 +1766,7 @@ function gantiIsi(arah) {
 function renderSubData() {
   const g = bagianKini(); const sub = BAGIAN[g][1];
   subTerakhir[g] = S.dataTab;
-  $('#subData').innerHTML = sub.length < 2 ? '' : `<div class="subseg" id="segSub" role="tablist" aria-label="Jenis data">${sub.map(([k, l]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === S.dataTab}" class="${k === S.dataTab ? 'active' : ''}"><span>${l}</span>${S.settings.tampilJumlah ? `<small data-tetap>${S[k].length}</small>` : ''}</button>`).join('')}</div>`;
+  $('#subData').innerHTML = sub.length < 2 ? '' : `<div class="subseg" id="segSub" role="tablist" aria-label="Jenis data">${sub.map(([k, l]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === S.dataTab}" class="${k === S.dataTab ? 'active' : ''}"><span class="sub-nama"><span>${l}</span>${S.settings.tampilJumlah ? `<small data-tetap>${S[k].length}</small>` : ''}</span>${labelUkur(k === 'laporan' || k === 'draft')}</button>`).join('')}</div>`;
   $('#segSub')?.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-t]');
     if (!b || b.dataset.t === S.dataTab) return;

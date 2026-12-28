@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.20.3': [
+    "Reports menu: Sounding Result and Survey Results are labelled Measure 1×, BA report and Cargo Weight Report are labelled Measure 2×, the same as in Sample Reports.",
+  ],
   '5.20.2': [
     "Sample Reports: the four report types now have pictures and are grouped by cargo: liquid in a tank or dry bulk on a ship. On the left is the report from one measurement, on the right the report from two measurements and their difference.",
   ],

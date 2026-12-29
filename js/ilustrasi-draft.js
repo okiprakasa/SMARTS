@@ -213,8 +213,8 @@ export const htmlTabelTangkiKapal = () => {
     <figcaption>Angka yang dipakai ada di empat kotak berwarna: dua baris yang mengapit sounding dan dua kolom yang mengapit trim.</figcaption></figure>`;
 };
 
-/** Kartu ajakan di bawah kalkulator: HP merekam angka draft, garis airnya naik turun. Membuka kirim.html di tab baru supaya isian tidak hilang. */
-export const htmlAjakVideo = () => `<a class="card ajak-video" href="kirim.html" target="_blank" rel="noopener">
+/** Garis pemisah lalu kartu ajakan di bawah kalkulator (bukan bagian perhitungan): HP merekam angka draft, garis airnya naik turun. Membuka kirim.html di tab baru supaya isian tidak hilang. */
+export const htmlAjakVideo = () => `<p class="batas-luar"><span>Di luar perhitungan</span></p><a class="card ajak-video" href="kirim.html" target="_blank" rel="noopener">
   <svg viewBox="60 0 240 124" aria-hidden="true">
     <defs><linearGradient id="avLambung" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#0d4a94"/><stop offset=".5" stop-color="#b8433f"/></linearGradient></defs>
     <g><rect x="-660" width="1680" height="124" fill="url(#avLambung)"/>

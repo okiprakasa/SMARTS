@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.23.8': [
+    "Draft Survey: the invitation to send a video now has a divider labelled Not part of the calculation, placed below the note about the calculator result.",
+    "The Send a Draft Video page explains what DraftVision is.",
+  ],
   '5.23.7': [
     "The first page appears faster on a weak signal and uses less mobile data before you sign in. The other menus are prepared after you sign in.",
   ],

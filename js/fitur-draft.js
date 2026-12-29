@@ -249,8 +249,8 @@ export function renderDraft() {
       aria-expanded="${bulatBuka}">Rincian Pembulatan</button></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div id="dsBulatWrap" class="${bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="dsRincianBulat"></div></div></div>
     ${htmlTombolContoh()}
-    ${htmlAjakVideo()}
     ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}
+    ${htmlAjakVideo()}
     </div></div>`;
   main().classList.add('with-result');
   kelasTampilan();

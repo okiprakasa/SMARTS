@@ -118,6 +118,7 @@
   & .kalk-hasil .catatan-keliru { margin: 6px 4px 12px; } /* bawah 12px = bidang ketuk "Laporkan"; kurang dari itu baris gulir muncul walau isinya muat */
   & .kalk-hasil .batas-otomatis { display: none; }
   & .kalk-hasil .card { padding: 12px 16px; }
+  & .batas-luar { margin-top: 0; }
   & .ajak-video svg { height: 84px; }
   & .kalk-hasil .card-title { margin-bottom: 6px; }
   & .kalk-hasil .detail { font-size: 14px; }

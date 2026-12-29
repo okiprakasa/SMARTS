@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.23.8', tgl: '2026-12-29', poin: [
+    "Draft Survey: ajakan mengirim video diberi garis pemisah dan tulisan Di luar perhitungan, letaknya di bawah catatan hasil kalkulator.",
+    "Halaman Kirim Video Draft menjelaskan apa itu DraftVision.",
+  ] },
   { v: '5.23.7', tgl: '2026-12-29', poin: [
     "Halaman pertama tampil lebih cepat saat sinyal lemah, dan data internet yang dipakai sebelum masuk lebih sedikit. Menu lain disiapkan sesudah Anda masuk.",
   ] },

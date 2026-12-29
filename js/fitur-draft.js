@@ -198,7 +198,7 @@ function tulisContoh(sarat) {
 }
 
 // density air boleh dibaca di beberapa kedalaman: D.rho3 menyimpan bacaannya, awal.rho rata-ratanya. Satu bacaan disimpan seperti yang diketik.
-const DALAM = ['Permukaan', 'Tengah', 'Dekat dasar'];
+const DALAM = ['Permukaan', 'Setengah draft', 'Dasar kapal'];
 const bacaRho = () => D.rho3 || [D.awal.rho || '', '', ''];
 function isiRho(i, teks) {
   const x = [...bacaRho()]; x[i] = teks;
@@ -298,7 +298,7 @@ export function renderDraft() {
         <div class="grid g2 ds-tabel dua">${LIST.map(([k, l, u]) => kolom('awal', k, l, u, k === 'tpcKi' ? '48,1' : '48,5')).join('')}</div></div>`)}
     ${langkah(4, I.kotak, 'k-sampling', 'Air dan Berat Selain Muatan', `<div class="field"><span class="label" id="dsRhoLabel">Density air (t/m³)</span><div class="ds-rho" role="group" aria-labelledby="dsRhoLabel">${DALAM.map((l, i) =>
       `<label><small>${l}</small><input class="input num" id="${i ? `ds-rho-${i}` : 'ds-awal-rho'}" data-rho="${i}" data-unit="t/m³" inputmode="decimal" autocomplete="off"
-        enterkeyhint="next" value="${esc(bacaRho()[i] || '')}" placeholder="${CONTOH_RHO[i]}"></label>`).join('')}</div><p class="ds-tanda" id="dsRho"></p></div><p class="small muted petunjuk">Ambil air di samping kapal saat membaca draft, lalu ukur dengan hidrometer. Di bawah ini, isi berat di kapal yang bukan muatan. Angkanya dari sounding tangki kapal, dan nanti dikurangkan.</p>
+        enterkeyhint="next" value="${esc(bacaRho()[i] || '')}" placeholder="${CONTOH_RHO[i]}"></label>`).join('')}</div><p class="ds-tanda" id="dsRho"></p></div><p class="small muted petunjuk">Ambil air di samping kapal saat membaca draft, lalu ukur dengan hidrometer. Dasar kapal berarti sedalam draft, bukan dasar laut. Di bawah ini, isi berat di kapal yang bukan muatan. Angkanya dari sounding tangki kapal, dan nanti dikurangkan.</p>
       ${surveiLalu() || tangkiIni().length ? `<div class="ds-isi-tabel">${tangkiIni().length
         ? `<button type="button" class="btn sm secondary" id="dsTangki">${I.tank} <span>Ambil dari sounding tangki kapal</span></button>`
         : ''}${surveiLalu() ? `<button type="button" class="btn sm ghost" id="dsSalin">${I.copy} <span>Salin dari survei sebelumnya</span></button>` : ''}</div>` : ''}

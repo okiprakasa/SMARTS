@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.8', tgl: '2026-12-29', poin: [
+    "Draft Survey, Langkah 4: kolom density air kini bernama Permukaan, Setengah draft, dan Dasar kapal, supaya jelas sedalam apa airnya diambil. Dasar kapal berarti sedalam draft, bukan dasar laut.",
+  ] },
   { v: '5.38.7', tgl: '2026-12-29', poin: [
     "Latihan dan Istilah dalam bahasa Inggris dan Mandarin: istilah dan ejaannya kini sama dengan yang tertulis di layar, misalnya sebutan meja ukur, tinggi acuan, dan tinggi terkoreksi.",
   ] },

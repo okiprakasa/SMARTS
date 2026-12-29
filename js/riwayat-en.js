@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.8': [
+    "Draft Survey, Step 4: the water density fields are now named Surface, Half draft and Keel depth, so it is clear how deep to take the water. Keel depth means as deep as the draft, not the seabed.",
+  ],
   '5.38.7': [
     "Quiz and Terms in English and Chinese: terms and spelling now match the ones on screen, such as the names for the datum plate, reference height and corrected height.",
   ],

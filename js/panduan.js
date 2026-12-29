@@ -89,11 +89,11 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div><b><span data-tetap>MTC</span></b><span>Ditulis juga MCT atau MCTC. Yang diisi di SMARTS adalah selisih dua MTC.</span></div>
       <div><b>Boleh dilewati</b><span>LCB, VCB, KB, KMT atau TKM, KML atau LKM, WSA, CB, CM, CP, dan CW. Semuanya untuk stabilitas dan rancangan kapal.</span></div>
     </div>
-    <h3 class="pd-sub">Mengubah LCF ke cara SMARTS</h3>
-    <p>Di SMARTS, LCF diukur dari tengah kapal: plus ke buritan, minus ke haluan. Buku kapal bisa memakai cara lain.</p>
-    <ul><li>Dari tengah kapal, plus ke buritan: salin apa adanya.</li>
-      <li>Dari tengah kapal, plus ke haluan: pilih <b>plus ke depan</b> di Langkah 3 dan ketik apa adanya. SMARTS membalik tandanya.</li>
-      <li>Dari AP: pilih <b>Dari AP</b> di Langkah 3 dan ketik angkanya apa adanya. SMARTS menghitung LBP ÷ 2 − LCF. Untuk LBP 180 dan LCF 92, hasilnya −2.</li></ul>
+    <h3 class="pd-sub">Mengisi LCF sesuai buku kapal</h3>
+    <p>Arti plus dan minus LCF berbeda di setiap buku kapal. Di Langkah 3, pilih cara ukur yang sama dengan buku kapalnya, lalu ketik angka dan tandanya apa adanya. Jangan membalik tandanya sendiri.</p>
+    <ul><li>Dari tengah kapal, plus ke buritan: pilih <b>plus ke belakang</b>.</li>
+      <li>Dari tengah kapal, plus ke haluan: pilih <b>plus ke depan</b>.</li>
+      <li>Dari AP: pilih <b>Dari AP</b>. Untuk LBP 180, tengah kapal ada di 90 m, jadi LCF 92 berarti 2 m di depan tengah kapal.</li></ul>
     <p><b>Tidak ada keterangan tandanya?</b> Lihat baris draft terkecil. Pada kapal curah, LCF di baris itu umumnya ada di depan tengah kapal. Pastikan lagi ke mualim I.</p>
     <h3 class="pd-sub">Bentuk tabel yang perlu diperhatikan</h3>
     <ul><li><b>Terbagi dua bagian.</b> Displacement dan LCF di halaman depan, TPC dan MTC di halaman lanjutannya. Pastikan baris draft-nya sama.</li>
@@ -129,7 +129,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <li><b>Displacement terkoreksi</b> = (displacement tabel + koreksi trim 1 + koreksi trim 2 + koreksi list) × density air ÷ density tabel</li>
     <li><b>Displacement bersih</b> = displacement terkoreksi − ballast, air tawar, bahan bakar, dan lainnya</li>
     <li><b>Berat muatan</b> = selisih displacement bersih awal dan akhir</li></ol>
-    <p class="small muted">Trim = draft buritan − draft haluan. LCF plus bila ke arah buritan.</p>${htmlGeser('lengkung')}${htmlGeser('trim')}`),
+    <p class="small muted">Trim = draft buritan − draft haluan. Di rumus ini, LCF plus bila di belakang tengah kapal.</p>${htmlGeser('lengkung')}${htmlGeser('trim')}`),
   dskonstanta: sec('dskonstanta', 'Konstanta kapal, wajarnya berapa?', `<p><b>Konstanta</b> = displacement bersih kapal kosong − lightship. Isinya berat yang tidak tercatat: perlengkapan, cat, lumpur di tangki, dan sisa muatan.</p>
     <ul><li>Umumnya <b>positif dan kecil</b>, puluhan sampai beberapa ratus MT.</li><li><b>Minus</b> berarti ada angka yang keliru: ballast atau bahan bakar kebesaran, displacement salah baris, atau lightship bukan milik kapal itu.</li><li><b>Terlalu besar</b> berarti mungkin masih ada muatan, atau ada ballast yang belum dicatat.</li></ul>
     <p>Aplikasi menolak hasil yang tidak mungkin dan menunjukkan angka mana yang perlu diperiksa.</p>`),

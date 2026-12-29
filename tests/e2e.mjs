@@ -710,8 +710,13 @@ await uji('Kelengkapan kalkulator: LCF plus ke depan, tabel tongkang, draft moul
   let d = await simpanan();
   pastikan(d.awal.disp === '29200' && d.awal.lcf === '-2' && d.lcfAp === '2' && await pg.locator('#ds-awal-lcf').inputValue() === '2', `isian dari tabel keliru: ${JSON.stringify([d.awal, d.lcfAp])}`);
   pastikan(await pg.locator('#ds-awal-dmtc').inputValue() === '15', 'selisih MTC tidak dibaca pada draft moulded');
+  // letaknya ditulis dengan kata, tanpa tanda yang berlawanan dengan yang diketik
+  const letak = () => pg.locator('#dsLcfHasil').innerText();
+  pastikan(await letak() === 'Letak LCF: 2 m di depan tengah kapal', `letak LCF membingungkan: ${await letak()}`);
   await pg.locator('#ds-awal-lcf').fill('-3,5');
-  pastikan((await simpanan()).awal.lcf === '3,5', 'tanda LCF tidak dibalik');
+  pastikan((await simpanan()).awal.lcf === '3,5' && await letak() === 'Letak LCF: 3,5 m di belakang tengah kapal', 'tanda LCF tidak dibalik');
+  await pg.locator('#ds-awal-lcf').fill('0');
+  pastikan(await letak() === 'Letak LCF: tepat di tengah kapal', `letak LCF 0 keliru: ${await letak()}`);
   await pg.locator('#ds-awal-lcf').fill('2');
   // density air: satu, tiga, lalu salah ketik
   const rho = async (...x) => { for (const [i, v] of x.entries()) await pg.locator(`[data-rho="${i}"]`).fill(v); return (await simpanan()).awal.rho; };

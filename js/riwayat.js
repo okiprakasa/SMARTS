@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.4', tgl: '2026-12-29', poin: [
+    "Penjelasan LCF di Draft Survey tidak lagi membingungkan. Pilih arah plus yang sama dengan buku kapal, lalu ketik angka dan tandanya apa adanya. Letaknya kini ditulis dengan kata, misalnya 4 m di depan tengah kapal.",
+    "Panduan, istilah, contoh tabel kapal, dan soal latihan tidak lagi menyuruh membalik tanda LCF, karena SMARTS sudah menyesuaikannya sendiri.",
+    "Istilah: 13 istilah baru dari isian Sounding dan Draft Survey, misalnya V1 dan V2, sisa mm, letak angka draft, dan pengurang.",
+    "Istilah: 12 penjelasan diperjelas, antara lain koreksi tangki, tabel per trim, dan density.",
+  ] },
   { v: '5.38.3', tgl: '2026-12-29', poin: [
     "Sounding tangki kapal: tombol pilihan Isi Tangki kini menyimpan kata yang sama di semua bahasa, dan Draft Survey mengenali isi tangki berbahasa Mandarin, jadi ballast dan bahan bakar masuk ke kolom pengurangnya.",
   ] },

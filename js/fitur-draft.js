@@ -180,12 +180,14 @@ function tampilLambung() {
   $('#dsQmNama').innerHTML = `${nama}<small>${kotak ? 'tongkang kotak' : 'draft rata-rata'}</small>`;
   $('#dsLcfKotak').hidden = !kotak;
 }
+/** Letak LCF ditulis dengan kata, bukan plus atau minus: tanda di rumus bisa berlawanan dengan tanda di buku kapal yang baru diketik. */
+const letakLcf = (n) => `<span>Letak LCF</span>: ${n ? `<b data-tetap>${fmtRaw(Math.abs(n))} m</b> <span>${n < 0 ? 'di depan tengah kapal' : 'di belakang tengah kapal'}</span>` : '<span>tepat di tengah kapal</span>'}`;
 function tampilLcf() {
   const v = parseNum(D.lcfAp); const asal = asalKini(); const lain = asal !== 'tengah';
   aturLcf($('.ds-asal'), parseNum(D.awal.lcf));
   $('#dsLcfHasil').hidden = !lain || !isNum(v);
-  $('#dsLcfHasil').innerHTML = asal === 'haluan' || parseNum(D.kapal.lbp) > 0 ? `<span>LCF yang dipakai</span>: <b data-tetap>${esc(D.awal.lcf)} m</b> <span>${parseNum(D.awal.lcf) < 0 ? '(di depan tengah kapal)' : '(di belakang tengah kapal)'}</span>` : 'Isi LBP di Langkah 1 dulu, supaya bisa diubah.';
-  $('#dsLcfKet').innerHTML = asal === 'haluan' ? 'Ketik LCF seperti di buku kapal, beserta tandanya. Plus dan minusnya dibalik otomatis.'
+  $('#dsLcfHasil').innerHTML = asal === 'haluan' || parseNum(D.kapal.lbp) > 0 ? letakLcf(parseNum(D.awal.lcf)) : 'Isi LBP di Langkah 1 dulu, supaya bisa diubah.';
+  $('#dsLcfKet').innerHTML = asal === 'haluan' ? 'Ketik LCF apa adanya dari buku kapal: plus bila di depan tengah kapal, minus bila di belakangnya. SMARTS menyesuaikan rumusnya sendiri.'
     : lain ? 'Ketik LCF seperti di buku kapal. Ukurannya diubah otomatis menjadi dari tengah kapal.'
     : 'LCF diisi plus bila letaknya di belakang tengah kapal, minus bila di depannya. Cek di buku kapal dari mana LCF diukur.';
   $('#dsLcfKet').classList.toggle('hidden', !lain); // plus dan minusnya sudah ada di gambar; kalimatnya tetap dibacakan pembaca layar (aria-describedby)

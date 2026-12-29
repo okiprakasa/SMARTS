@@ -32,7 +32,7 @@ const KB = [
   { t: 'Tabel hidrostatik kapal berbeda bentuk atau nama kolomnya',
     k: ['macam tabel hidrostatik', 'nama kolom', 'moulded', 'extreme', 'lcb', 'kmt', 'tkm', 'tanda lcf', 'tpi', 'long ton', 'skala deadweight', 'loading manual'],
     s: 'dsmacam',
-    a: 'Yang dicari tetap lima angka: draft, displacement, TPC, MTC, dan LCF. Pakai kolom <b>DISP(E)</b> atau <b>DIS.(A)</b> untuk displacement, dan <b>LCF</b> atau <b>MF</b> untuk titik tumpu. Periksa tanda LCF: di SMARTS plus berarti ke buritan. Bila buku kapal memakai plus ke haluan, pilih <b>plus ke depan</b> di Langkah 3. Bila tabelnya memakai draft moulded, isi tebal pelat dasarnya. Tabel tongkang tanpa MTC dan LCF bisa dipakai bila trimnya 0.' },
+    a: 'Yang dicari tetap lima angka: draft, displacement, TPC, MTC, dan LCF. Pakai kolom <b>DISP(E)</b> atau <b>DIS.(A)</b> untuk displacement, dan <b>LCF</b> atau <b>MF</b> untuk titik tumpu. Periksa arah plus LCF di buku kapal, lalu pilih yang sama di Langkah 3: <b>plus ke belakang</b> atau <b>plus ke depan</b>. Ketik tandanya apa adanya. Bila tabelnya memakai draft moulded, isi tebal pelat dasarnya. Tabel tongkang tanpa MTC dan LCF bisa dipakai bila trimnya 0.' },
   { t: 'Membaca tabel tangki kapal dengan kolom trim',
     k: ['tabel tangki kapal', 'tabel ballast', 'kolom trim', 'koreksi heel', 'heel', 'sounding pipe', 'pipa sounding', 'sounding table', 'capacity table'],
     s: 'dstangki',

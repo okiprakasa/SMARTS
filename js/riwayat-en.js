@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.4': [
+    "The LCF explanation in Draft Survey is no longer confusing. Choose the same plus direction as the ship booklet, then type the figure and its sign as they are. Its position is now written in words, for example 4 m forward of midship.",
+    "The guide, glossary, sample ship tables and practice questions no longer tell you to reverse the LCF sign, because SMARTS already adjusts it.",
+    "Terms: 13 new terms from the Sounding and Draft Survey entries, for example V1 and V2, remaining mm, position of the draft marks, and deductions.",
+    "Terms: 12 explanations made clearer, including tank correction, tables per trim, and density.",
+  ],
   '5.38.3': [
     "Ship tank sounding: the Tank Contents buttons now save the same word in every language, and Draft Survey recognizes tank contents written in Chinese, so ballast and fuel go to the right deduction field.",
   ],

@@ -158,7 +158,7 @@ export function bukaDasar({ kunci = '', judul = 'Dasar Perhitungan', k, kapal, r
     const v = nilai[x]; const kosong = !isNum(v);
     if ((pakai && !pakai.includes(x)) || (kosong && x === 'lightship') || (pakai && JARAK.includes(x) && !v)) return '';
     return `<tr><td>${l}${x === 'lcf' && isNum(lcfBuku)
-      ? `<span class="formula"><span>${asal === 'ap' ? 'Di buku, dari AP' : 'Di buku, plus ke depan'}</span>: <span data-tetap>${fmtRaw(lcfBuku)} m</span></span>`
+      ? `<span class="formula">Di rumus: dari tengah kapal, plus ke belakang</span><span class="formula"><span>${asal === 'ap' ? 'Di buku, dari AP' : 'Di buku, plus ke depan'}</span>: <span data-tetap>${fmtRaw(lcfBuku)} m</span></span>`
       : ''}</td><td class="num" data-tetap>${kosong ? (['lcf', 'dmtc'].includes(x) ? '–' : `0 ${u}`) : `${fmtRaw(v)} ${u}`}</td></tr>`;
   };
   const kelompok = (j, isi, ket = '') => { const b = isi.map(baris).join(''); return b ? `<h3>${j}</h3>${ket}<table class="detail ds-rinci">${b}</table>` : ''; };

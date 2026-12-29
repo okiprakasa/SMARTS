@@ -21,6 +21,7 @@ export const KATA_PANDUAN = {
   'pipa sounding': 'pipaduga', 'Koreksi Trim / List': 'koreksitangki', heel: 'koreksitangki', TPI: 'satuaninggris', WPA: 'koefisienbentuk',
   'displacement bersih': 'dispbersih', 'pelat dasar': 'pelatlunas', 'mualim I': 'mualim', konstanta: 'konstanta', 'tengah kapal': 'midship',
   ombak: 'ombak', FP: 'fpap', 'UK P&I Club': 'pandi', 'gelas ukur': 'hidrometer', KB: 'lcb', KMT: 'metasentrum',
+  'density tabel': 'densitytabel', 'displacement terkoreksi': 'dispterkoreksi', 'letak angka draft': 'letakangka', 'tongkang kotak': 'bentuklambung', 'sisa mm': 'sisamm', 'ASTM 54': 'astm54',
 };
 /** Kata yang sama dalam terjemahan Panduan (kamus.js). */
 const KATA_EN = {
@@ -39,6 +40,7 @@ const KATA_EN = {
   VCF: 'vcf', BSW: 'bsw', 'free water': 'airbebas', LCB: 'lcb', 'deadweight scale': 'skaladwt', 'moulded draft': 'draftmoulded',
   'sounding pipe': 'pipaduga', 'Trim / List Correction': 'koreksitangki', heel: 'koreksitangki', TPI: 'satuaninggris', WPA: 'koefisienbentuk',
   FP: 'fpap', 'UK P&I Club': 'pandi',
+  'table density': 'densitytabel', 'corrected displacement': 'dispterkoreksi', 'box-shaped barge': 'bentuklambung', 'remaining mm': 'sisamm', 'ASTM 54': 'astm54',
 };
 const KATA_ZH = {
   量油尺: 'pita', 尺锤: 'bandul', 量油口: 'lubangukur', 基准板: 'meja', 罐容表: 'tabel', 小数表: 'fraksi', 插值: 'interpolasi', 修正后高度: 'terkoreksi', 标定温度: 'suhukal',
@@ -50,6 +52,7 @@ const KATA_ZH = {
   FP: 'fpap', 'UK P&I Club': 'pandi', 纵倾修正: 'koreksitrim', 水密度: 'densityair', 密度计: 'hidrometer', 比重计: 'hidrometer', 压载水: 'ballast',
   固体散货: 'curahpadat', 货舱: 'palka', VCF: 'vcf', BSW: 'bsw', 游离水: 'airbebas', LCB: 'lcb', 载重标尺: 'skaladwt', 型吃水: 'draftmoulded', 测深管: 'pipaduga',
   横倾修正: 'koreksitangki', TPI: 'satuaninggris', WPA: 'koefisienbentuk',
+  表列密度: 'densitytabel', 修正后排水量: 'dispterkoreksi', 箱形驳船: 'bentuklambung', 剩余毫米: 'sisamm', 'ASTM 54': 'astm54',
 };
 const siapKata = {};
 /** Peta & pola kata untuk bahasa aktif. Kata Latin dibatasi huruf di kiri-kanannya; aksara Cina tidak berspasi, jadi tanpa batas. */

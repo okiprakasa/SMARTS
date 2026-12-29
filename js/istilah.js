@@ -52,13 +52,13 @@ function lembarIstilah() {
   for (let el = document.querySelector('#sheet-root')?.lastElementChild; el?.matches('.sheet-istilah, .sheet-bantu'); el = el.previousElementSibling) hasil.push(el);
   return hasil;
 }
-/** Gambar di atas arti istilah. LCF: kapal mengayun sekali di titik tumpunya. */
+/** Gambar di atas arti istilah. LCF, tanpa plus dan minus karena artinya mengikuti buku kapal: kapal mengayun sekali di titik tumpunya. */
 const GAMBAR = {
   lcf: () => {
-    const [plus, minus, tengah] = { en: ['+ stern', '− bow', 'midship'], zh: ['+ 船尾', '− 船首', '船中'] }[bahasa()] || ['+ buritan', '− haluan', 'tengah kapal'];
+    const [buritan, haluan, tengah] = { en: ['stern', 'bow', 'midship'], zh: ['船尾', '船首', '船中'] }[bahasa()] || ['buritan', 'haluan', 'tengah kapal'];
     return `<svg class="ist-gambar" viewBox="0 0 340 150" aria-hidden="true" data-tetap><path class="ig-air"
       d="M0 74H340V150H0z"/><g class="ig-ayun"><path class="ig-kapal" d="M34 44H70V22H92V44H312L292 104H48Q38 104 36 94Z"/><text class="ig-putih"
-        x="104" y="80">${plus}</text><text class="ig-putih" x="238" y="80">${minus}</text></g>
+        x="104" y="80">${buritan}</text><text class="ig-putih" x="238" y="80">${haluan}</text></g>
       <path class="ig-tegak" d="M172 10V128"/><path class="ig-ukur" d="M172 122H222"/><path class="ig-tumpu" d="M222 105l-12 21h24z"/><text x="172"
         y="144">${tengah}</text><text class="ig-tebal" x="258" y="124">LCF</text></svg>`;
   },
@@ -110,10 +110,10 @@ export function bukaIstilah(id, alat) {
 }
 
 /** Istilah yang berkaitan dengan sebuah kolom (kunci BANTUAN), tampil di bawah penjelasan tombol "?". */
-const TERKAIT = { tinggi: ['sounding', 'triplo', 'ullage', 'meja'], suhu: ['stratifikasi', 'pemanasan', 'leleh'], metode: ['tabel', 'interpolasi', 'fraksi'],
-  suhuKalibrasi: ['suhukal', 'muai'], tinggiMeja: ['meja', 'acuan'], muai: ['muai', 'suhukal'], v1: ['tabel', 'interpolasi'], v2: ['tabel', 'interpolasi'],
-  vFraksi: ['fraksi', 'tabel'], density: ['density', 'stratifikasi'], baContoh: ['representatif', 'titik', 'arsip'], baForm3d: ['form3d', 'peb', 'pib'], baSounding: ['bapfp'],
-  ullageAcuan: ['ullage', 'acuan'], airBebas: ['airbebas', 'pastaair'], atapBerat: ['atapapung', 'kritis'], atapAcuan: ['atapapung', 'density'], vcf: ['vcf', 'density15'], bsw: ['bsw', 'airbebas'], koreksiTrim: ['koreksitangki', 'trim', 'list', 'tabeltangki'] };
+const TERKAIT = { tinggi: ['sounding', 'triplo', 'ullage', 'meja'], suhu: ['stratifikasi', 'pemanasan', 'leleh'], metode: ['tabel', 'sisamm', 'interpolasi', 'fraksi'],
+  suhuKalibrasi: ['suhukal', 'muai'], tinggiMeja: ['meja', 'acuan'], muai: ['muai', 'suhukal'], v1: ['v1v2', 'sisamm', 'tabel'], v2: ['v1v2', 'interpolasi'],
+  vFraksi: ['fraksi', 'sisamm', 'tabel'], density: ['density', 'konversidensity', 'jenisbarang'], baContoh: ['representatif', 'titik', 'arsip'], baForm3d: ['form3d', 'peb', 'pib'], baSounding: ['bapfp'],
+  ullageAcuan: ['ullage', 'acuan'], airBebas: ['airbebas', 'pastaair'], atapBerat: ['atapapung', 'kritis'], atapAcuan: ['densityatap', 'atapapung'], vcf: ['vcf', 'density15', 'astm54'], bsw: ['bsw', 'airbebas'], koreksiTrim: ['koreksitangki', 'trim', 'list', 'tabeltangki'] };
 export const htmlTerkait = (k) => (TERKAIT[k]
   ? `<p class="ist-terkait" data-tetap>${TERKAIT[k].map((id) => `<button type="button" class="ist" data-ist="${id}">${esc(ist(id)[1])}</button>`).join('')}</p>`
   : '');

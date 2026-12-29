@@ -223,6 +223,12 @@ export function hitung(i, opts = {}) {
   }
 
   r.ok = err.length === 0 && isNum(r.massaMT);
+  // baru sesudah lengkap: selagi mengetik, duplo dan triplo memang belum diisi
+  if (r.ok && tinggi.length === 1) {
+    warn.push(ullage
+      ? 'Ullage baru diukur sekali. Ukur sekali lagi dan isi di Duplo, supaya salah baca ketahuan.'
+      : 'Tinggi cairan baru diukur sekali. Ukur sekali lagi dan isi di Duplo, supaya salah baca ketahuan.');
+  }
   return r;
 }
 

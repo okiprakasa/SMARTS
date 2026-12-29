@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.30.1', tgl: '2026-12-29', poin: [
+    "Sounding: bila tinggi cairan atau ullage baru diukur sekali, aplikasi mengingatkan untuk mengukur sekali lagi dan mengisinya di Duplo, supaya salah baca ketahuan. Pengingat muncul setelah isian lengkap, dan data tetap bisa disimpan.",
+  ] },
   { v: '5.30.0', tgl: '2026-12-29', poin: [
     "Fitur baru Bandingkan Jumlah di Laporan BA dan Laporan Berat Muatan (tombol bergambar timbangan): ketik jumlah di dokumen dalam MT atau KGM, lalu selisih dan persennya langsung tampil.",
     "Laporan BA juga bisa dibandingkan dengan sounding tangki kapal sebelum dan sesudah muat. Pilihan soundingnya diisi menurut waktu dan bisa diubah.",

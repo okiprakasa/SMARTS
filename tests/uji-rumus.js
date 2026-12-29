@@ -43,7 +43,8 @@ export function ujiRumus(catat) {
   // ------------------------------------------------------------ tepat di baris tabel (sisa 0 mm): V2 boleh kosong, dan yang diisi tetap diperiksa
   {
     const angkaHasil = ({ vApp, faktorKoreksi, vObs, volumeKL, massaMT, kgm, fraksiInterpolasi, vMid }) => [vApp, faktorKoreksi, vObs, volumeKL, massaMT, kgm, fraksiInterpolasi, vMid];
-    const varian = [{}, { tinggi: [1800], tinggiMeja: 200 }, { objek: 'kapal', koreksiTrim: -10, tinggi: [2010] }, { tinggi: [13000], ullageAcuan: 15000 }, { vcf: 0.9835, bsw: 0.5, udara: true, airBebas: 500 }];
+    const dua = { tinggi: [2000, 2000] }; // dua bacaan, supaya peringatan "baru diukur sekali" tidak ikut
+    const varian = [dua, { tinggi: [1800, 1800], tinggiMeja: 200 }, { objek: 'kapal', koreksiTrim: -10, tinggi: [2010, 2010] }, { tinggi: [13000, 13000], ullageAcuan: 15000 }, { ...dua, vcf: 0.9835, bsw: 0.5, udara: true, airBebas: 500 }];
     eq('sisa 0 mm: tanpa V2 hasilnya sama dengan V2 terisi', varian.map((x) => { const a = h({ ...x, v2: NaN }); return [a.ok, a.err, a.warn, angkaHasil(a)]; }), varian.map((x) => [true, [], [], angkaHasil(h(x))]));
     // 100.000 × 1,00024 = 100.024 L; 100,024 KL × 0,85 = 85,0204 → 85,020 MT
     eq('sisa 0 mm: angka hitungan tangan', [h({ v2: NaN }).vApp, h({ v2: undefined }).massaMT, h({ v2: NaN }).kgm], [100000, 85.02, 85020]);
@@ -63,7 +64,10 @@ export function ujiRumus(catat) {
   }
 
   // ------------------------------------------------------------ sounding: batas peringatan dan penolakan
-  eq('rumus: data dasar tanpa pesan', [h().ok, h().warn, h().err], [true, [], []]);
+  eq('rumus: data dasar tanpa pesan', [h({ tinggi: [2000, 2000] }).ok, h({ tinggi: [2000, 2000] }).warn, h({ tinggi: [2000, 2000] }).err], [true, [], []]);
+  eq('satu bacaan tinggi: diperingatkan sesudah lengkap, tetap bisa disimpan', [
+    ada('warn', 'baru diukur sekali', {}, { tinggi: [2000, 2000] }, { v1: NaN }, { tinggi: [13000], ullageAcuan: 15000 }), h().ok, h().kgm === h({ tinggi: [2000, 2000] }).kgm,
+  ], [[true, false, false, true], true, true]);
   eq('batas: selisih tinggi 3 mm', ada('warn', 'Selisih bacaan tinggi', { tinggi: [2000, 2003] }, { tinggi: [2000, 2004] }), [false, true]);
   eq('batas: selisih suhu 5 °C', ada('warn', 'Selisih suhu', { suhu: [30, 35] }, { suhu: [30, 35.1] }), [false, true]);
   eq('batas: suhu cairan 100 °C', ada('warn', 'di atas 100 °C', { suhu: [100] }, { suhu: [100.1] }), [false, true]);

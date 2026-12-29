@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.30.1': [
+    "Sounding: if the liquid level or ullage has been measured only once, the app reminds you to measure once more and enter it in Duplo, so a misreading can be noticed. The reminder appears after the entries are complete, and the data can still be saved.",
+  ],
   '5.30.0': [
     "New Compare Quantity feature in the BA Report and Cargo Weight Report (button with a scales icon): type the document quantity in MT or KGM, and the difference and percentage appear right away.",
     "A BA Report can also be compared with ship tank soundings before and after loading. The soundings are selected by time and can be changed.",

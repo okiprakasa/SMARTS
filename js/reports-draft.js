@@ -21,7 +21,7 @@ export const pdfDraft = async (d, { verifikasi = null, contoh = false } = {}) =>
 export const pdfSurvei = async (d, { verifikasi = null, contoh = false } = {}) => pasHalaman(susunSurvei, d, { verifikasi, contoh });
 
 // ------------------------------------------------------------------ bagian yang sama di kedua laporan
-function alat(doc, uk, br) {
+export function alat(doc, uk, br) {
   const judul = (t, x, y, lebar) => {
     doc.text(t, x, y + 9, { size: 10, font: 'bold', warna: BIRU });
     doc.line(x, y + 14, x + lebar, y + 14, 0.8, BIRU);
@@ -52,7 +52,7 @@ function teksJarak(kp) {
   return isNum(kp.jarakH) && isNum(kp.jarakB) ? 'Tepat di garis tegak lurus' : 'Tidak diisi';
 }
 /** Kolom tanda tangan wakil kapal (kiri) dan petugas (kanan). Hasil: batas bawahnya. */
-function tandaTangan(doc, d, xKanan, y, ttd) {
+export function tandaTangan(doc, d, xKanan, y, ttd) {
   const kolom = (x, l1, peran, nama, bawah) => {
     let yy = y + 9;
     doc.text(l1, x, yy, { size: 9, warna: REDUP });

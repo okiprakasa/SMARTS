@@ -3803,4 +3803,10 @@ export const KAMUS = [
   ["Atap apung <b class=\"num\">{0}</b> kg", "Floating roof <b class=\"num\">{0}</b> kg", "浮顶 <b class=\"num\">{0}</b> kg"],
   ["Tangki beratap apung (floating roof)", "Tanks with a floating roof", "浮顶罐"],
   ["Di menu <b>Sounding</b> langkah 3, buka <b>Atap tangkinya mengapung?</b> lalu isi berat atapnya dari dokumen tabel kalibrasi. Bila tabelnya sudah memuat koreksi atap, pilih <b>Sudah termasuk</b> dan isi density acuannya. Jangan dipakai bila cairannya di bawah zona kritis, karena atapnya masih berdiri di kakinya.", "In the <b>Sounding</b> menu step 3, open <b>Does the tank have a floating roof?</b> and enter the roof weight from the calibration table document. If the table already includes the roof correction, choose <b>Included</b> and enter its reference density. Do not use it when the liquid is below the critical zone, because the roof still stands on its legs.", "在<b>检尺</b>菜单第 3 步，打开<b>储罐是浮顶罐吗？</b>，填写罐容表文件中的浮顶重量。如果罐容表已包含浮顶修正，请选<b>已包含</b>并填写参考密度。液位低于临界区时不要使用，因为浮顶仍立在支柱上。"],
+  ["Rekap Tangki Kapal", "Ship Tank Summary", "船舱汇总"],
+  ["Centang tangki yang dijumlahkan. Yang tercentang lebih dulu adalah sounding di sekitar waktu yang sama.", "Tick the tanks to add up. The ones already ticked are soundings taken around the same time.", "勾选要合计的舱。已预先勾选的是同一时段的检尺记录。"],
+  ["Tangki {0} dicentang lebih dari sekali. Sisakan satu supaya tidak terjumlah dua kali.", "Tank {0} is ticked more than once. Keep only one so it is not added twice.", "舱 {0} 被勾选多次。请只保留一个，以免重复合计。"],
+  ["Semua tangki", "All tanks", "所有舱"],
+  ["PDF belum bisa dibuat. Coba lagi.", "The PDF could not be made. Try again.", "无法生成 PDF，请重试。"],
+  ["Rekap Tangki Kapal {0}", "Ship Tank Summary {0}", "船舱汇总 {0}"],
 ];

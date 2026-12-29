@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.33.0', tgl: '2026-12-29', poin: [
+    "Fitur baru Rekap Tangki Kapal di menu Laporan, bagian Sounding: tekan tombol bergambar kapal pada sounding tangki kapal, lalu semua tangki kapal itu dijumlahkan per isi dalam satu lembar.",
+    "Yang tercentang lebih dulu adalah sounding di sekitar waktu yang sama, satu untuk tiap tangki. Centangnya bisa diubah, dan tangki yang dicentang dua kali tidak dijumlahkan.",
+    "Rekapnya bisa dicetak ke PDF dengan tinggi, suhu, volume, density, dan massa tiap tangki. Rekap ini tanpa kode QR; Laporan Hitung tiap tangki tetap seperti biasa.",
+  ] },
   { v: '5.32.0', tgl: '2026-12-29', poin: [
     "Kalkulator Sounding: koreksi atap apung untuk tangki darat yang atapnya mengapung. Di Langkah 3, buka Atap tangkinya mengapung? lalu isi berat atap dari dokumen tabel kalibrasi. Boleh dikosongkan.",
     "Bila tabelnya sudah memuat koreksi atap, pilih Sudah termasuk dan isi density acuannya, supaya hanya selisihnya yang dihitung.",

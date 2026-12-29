@@ -196,6 +196,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Kotak cari di Setelan | fitur-setelan.js `TUJUAN` (tambah baris bila ada menu baru), `pasangCari` |
 | Survei satu pertanyaan | laporan.js `perluSurvei`; fitur-info.js `tawarkanSurvei` |
 | Bandingkan Jumlah: hasil ukur dengan jumlah dokumen atau tangki kapal (hanya layar) | fitur-banding.js `bukaBanding`, rumus `selisih`, `bacaJumlah`, `usulTangki`, `muatanTangki`; tombolnya `bandingL` di laporan.js dan `bandingD` di fitur-lapdraft.js, di laptop fitur-tabel.js. Jumlah dokumen di `settings.banding` perangkat ini, tidak masuk rekaman laporan, PDF, atau QR |
+| Rekap Tangki Kapal: semua tangki satu kapal dijumlahkan dalam satu lembar, bisa dicetak | fitur-kapal.js `bukaRekapKapal`, hitungan `pilihTangki` (satu per tangki, paling jauh enam jam dari sounding acuan) dan `rekapKapal`; PDF reports-kapal.js `pdfRekapKapal`, tanpa QR dan tidak disimpan; tombolnya `rekapS` di laporan.js dan fitur-tabel.js |
 | Rekap bulanan per tangki / perusahaan (tombol di Sounding dan Laporan BA) + Excel | fitur-rekap.js `bukaRekap(jenis)`, `JENIS`; Laporan BA: `rekapBulanan`, menurut `tglBaPfp`; Sounding: `rekapSounding`, massa sengaja tidak dijumlahkan |
 | Saringan tanggal di Laporan dan Ekspor ke Excel, kalender rentangnya | laporan.js `SARING`, `htmlSaring`, `pasangSaring`; kalendernya fitur-kalender.js `bukaKalender`, `pilihTgl`; batasnya util.js `batasTgl`; gaya `.saring` di app.css, `.kal-` di data.css. Isian satu waktu (Waktu Sounding, Tanggal BA) memakai pemilih bawaan perangkat |
 | Ekspor ke Excel (pilih data dan tanggal) | fitur-ekspor.js `bukaEkspor`, `lembarEkspor`; penulis .xlsx di xlsx.js `unduhExcel` |
@@ -298,6 +299,8 @@ js/hitung-html.js     menu Sounding: HTML tiap langkah dan kotak hasil
 js/hitung-hasil.js    menu Sounding: hitung ulang, keterangan kolom, peringatan, rincian
 js/hitung-langkah.js  menu Sounding: langkah yang dilipat, tampilan ringkas, kolom berikutnya
 js/fitur-banding.js   Bandingkan Jumlah di Laporan BA dan Laporan Berat Muatan (dimuat saat dibutuhkan)
+js/fitur-kapal.js     Rekap Tangki Kapal (dimuat saat dibutuhkan)
+js/reports-kapal.js   PDF Rekap Tangki Kapal
 js/laporan.js         menu Laporan: pencarian, saringan, daftar Sounding dan Laporan BA
 js/dokumen.js         nomor BA, draf Laporan BA, antrean status QR
 js/cetak.js           pencetakan PDF dan kode cek dokumen

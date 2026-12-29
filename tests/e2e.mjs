@@ -107,6 +107,8 @@ async function unduhPdf(pg) {
   await lembar(pg).locator('[data-close]').first().click();
   return b;
 }
+/** Semua tulisan di PDF, urut seperti ditulis. PDF buatan SMARTS tidak dimampatkan dan hurufnya windows-1252. */
+const teksPdf = (b) => [...new TextDecoder('windows-1252').decode(b).matchAll(/\(((?:\\.|[^\\()])*)\) Tj/g)].map((m) => m[1].replace(/\\([0-7]{3}|.)/g, (_, x) => (x.length === 3 ? String.fromCharCode(parseInt(x, 8)) : x)));
 
 // ------------------------------------------------------------------ 1. uji perhitungan
 await uji('Uji perhitungan (tests/index.html) semua lulus', async () => {
@@ -854,6 +856,95 @@ await uji('Bandingkan Jumlah: dokumen dan tangki kapal, hanya di layar, laporann
   await ctx.close();
 });
 
+await uji('Rekap Tangki Kapal: satu sounding per tangki, jumlah per isi, dan PDF-nya, tanpa mengubah data', async () => {
+  const { ctx, pg } = await halaman({ tanpaAkun: true });
+  await pg.goto(DASAR);
+  await pg.locator('main input[type=checkbox]').check();
+  await pg.click('#btnSetuju');
+  for (const [k, v] of Object.entries({ nama: 'andi uji coba', nip: '199001012010011001', jabatan: 'Pemeriksa Bea dan Cukai' })) await pg.fill(`[name=${k}]`, v);
+  await pg.selectOption('[name=gol]', 'III/c');
+  await pg.getByRole('button', { name: 'Pilih kantor Anda' }).click();
+  await pg.locator('#sheet-root .kt-baris').first().click();
+  await pg.getByRole('button', { name: 'Mulai Menggunakan' }).click();
+  await pg.locator('#sheet-root [data-ok]').last().click();
+  await pg.locator('#btnSimpan').waitFor();
+  const salah = await pg.evaluate(async () => {
+    const { pilihTangki, rekapKapal } = await import('/js/fitur-kapal.js');
+    const { pdfRekapKapal } = await import('/js/reports-kapal.js');
+    const { PdfDoc } = await import('/js/pdf.js');
+    const cek = (nama, ada, harap) => (JSON.stringify(ada) === JSON.stringify(harap) ? [] : [`${nama}: ${JSON.stringify(ada)}`]);
+    const s = (id, noTangki, waktu, massaMT, isiTangki = 'CPO', x = {}) => ({ id, noTangki, waktu, tz: 'WIB', namaKapal: 'MT. Uji', isiTangki, lokasi: 'Dumai', pegawai: { nama: 'Andi' }, input: { objek: 'kapal', density: 0.9 }, hasil: { massaMT, volumeKL: massaMT === null ? null : massaMT * 2, tinggiRata: 1000.5, suhuRata: 40 }, ...x });
+    const semua = [s('a', '1P', '2026-03-01T08:00', 10.001), s('b', '1P', '2026-03-01T20:00', 510.5), s('c', '1S', '2026-03-01T20:30', 490.25), s('d', '1P', '2026-03-01T19:00', 7),
+      s('e', 'FOT', '2026-03-01T21:00', 30, 'Bahan Bakar'), s('f', '2P', '2026-03-01T20:00', 5, 'CPO', { namaKapal: 'MT Lain' }), s('g', '2S', '2026-03-01T20:00', null), s('h', 'T1', '2026-03-01T20:00', 99, '', { input: {}, namaKapal: '' })];
+    const l = pilihTangki(semua, semua[1]); const r = rekapKapal(l);
+    const g = rekapKapal(l.map((x) => ({ ...x, pilih: x.pilih || x.s.id === 'd' })));
+    // jumlahnya sama walau urutan datanya dibalik, dan sounding acuan selalu yang dipakai untuk tangkinya
+    const balik = rekapKapal(pilihTangki([...semua].reverse(), semua[1]));
+    const awal = pilihTangki(semua, semua[0]).filter((x) => x.pilih).map((x) => x.s.id);
+    const teks = []; const asli = PdfDoc.prototype.text;
+    PdfDoc.prototype.text = function text(t, x, y, o) { teks.push([String(t), x, y, this]); return asli.call(this, t, x, y, o); };
+    let hal; let banyak; let luar;
+    const hitungHal = (doc) => (new TextDecoder('latin1').decode(doc.output()).match(/\/Type \/Page\b(?!s)/g) || []).length;
+    try {
+      hal = hitungHal(await pdfRekapKapal(semua[1], r));
+      const isi = teks.map((t) => t[0]);
+      luar = ['1.030,750 MT', '1.030.750 KGM', '1.000,750', 'Jumlah 2 tangki', 'Semua tangki', '01/03/2026 20.00 WIB sampai 01/03/2026 21.00 WIB'].filter((x) => !isi.includes(x));
+      teks.length = 0;
+      const b = Array.from({ length: 70 }, (_, n) => s(`n${n}`, `T${n + 1}`, '2026-03-01T20:00', 1.5, n % 2 ? 'CPO' : 'Air Ballast Laut'));
+      const doc = await pdfRekapKapal(b[0], rekapKapal(pilihTangki(b, b[0])));
+      banyak = hitungHal(doc);
+      const baris = new Set(teks.filter((t) => t[3] === doc).map((t) => t[0]).filter((t) => /^T\d+$/.test(t)));
+      if (baris.size !== 70) luar.push(`${baris.size} dari 70 tangki tercetak`);
+      if (teks.some((t) => t[2] > doc.H - 20 || t[1] < 0 || t[1] > doc.W)) luar.push('tulisan keluar halaman');
+    } finally { PdfDoc.prototype.text = asli; }
+    return [
+      ...cek('pilihan', l.map((x) => [x.s.id, x.pilih, x.dekat]), [['a', false, false], ['d', false, true], ['b', true, true], ['c', true, true], ['g', false, true], ['e', true, true]]),
+      ...cek('jumlah', [r.n, r.mt, r.kl, r.isi.map((x) => [x.isi, x.d.length, x.mt]), r.ganda], [3, 1030.75, 2061.5, [['Bahan Bakar', 1, 30], ['CPO', 2, 1000.75]], []]),
+      ...cek('urutan data', [balik.n, balik.mt], [3, 1030.75]), ...cek('acuan sebelum muat', awal, ['a']), ...cek('tangki ganda', g.ganda, ['1P']),
+      ...cek('isi PDF', luar, []), ...cek('halaman', [hal, banyak > 1 && banyak < 4], [1, true]),
+    ];
+  });
+  pastikan(!salah.length, salah.join('; '));
+  await pg.evaluate(async () => {
+    const { db, loadAll, go, S } = window.__app;
+    const kpl = (id, noTangki, waktu, massaMT, isiTangki = 'CPO') => ({ id, noTangki, waktu, tz: 'WIB', namaKapal: 'MT Uji <b>Dua</b>', isiTangki, lokasi: 'Pelabuhan Dumai', pegawai: { nama: 'Andi Uji Coba', nip: '199001012010011001' }, penggunaJasa: { nama: 'Budi Contoh' },
+      kantor: S.kantor[0], input: { objek: 'kapal', metode: 'interpolasi', density: 0.8912, tinggi: [], suhu: [] }, hasil: { massaMT, volumeKL: Math.round(massaMT / 0.8912 * 1000) / 1000, tinggiRata: 8120.5, suhuRata: 41.5 }, raw: {} });
+    for (const x of [kpl('r1', '1P', '2026-03-01T08:00', 10), kpl('r2', '1P', '2026-03-01T20:00', 510.5), kpl('r3', '1S', '2026-03-01T20:10', 490), kpl('r4', '2P', '2026-03-01T20:20', 505.125), kpl('r5', 'FOT 1P', '2026-03-01T20:40', 85.4, 'Bahan Bakar')]) await db.put('sounding', x);
+    await loadAll(); S.saring.mode = 'semua'; S.dataTab = 'sounding'; await go('data');
+  });
+  const rekaman = () => pg.evaluate(async () => JSON.stringify(await window.__app.db.all('sounding')));
+  const semula = await rekaman();
+  await pg.setViewportSize({ width: 360, height: 780 });
+  await foto(pg, 'rekap-kapal-kartu');
+  await pg.locator('[data-a=rekapS][data-id=r3]').click();
+  const jumlah = () => lembar(pg).locator('#rkJumlah').innerText();
+  await lembar(pg).locator('#rkJumlah .rekap-total').waitFor(); // modulnya dimuat saat tombolnya ditekan
+  pastikan(await lembar(pg).locator('.tk-baris input:checked').count() === 4 && /1\.505\.625 KGM/.test(await jumlah()) && /1\.591\.025 KGM/.test(await jumlah()), `jumlah tangki keliru: ${await jumlah()}`);
+  await foto(pg, 'rekap-kapal');
+  await lembar(pg).locator('#rkSemua').click();
+  await lembar(pg).locator('.tk-baris [data-id=r1]').check();
+  pastikan(/lebih dari sekali/.test(await jumlah()) && !/KGM/.test(await jumlah()) && await lembar(pg).locator('#rkCetak').isDisabled(), 'tangki yang dicentang dua kali tetap dijumlahkan');
+  await lembar(pg).locator('.tk-baris [data-id=r1]').uncheck();
+  await lembar(pg).locator('.tk-baris [data-id=r5]').uncheck();
+  pastikan(/3 tangki/.test(await jumlah()) && !/Semua tangki/.test(await jumlah()), `satu isi saja tidak perlu dua jumlah: ${await jumlah()}`);
+  await lembar(pg).locator('.tk-baris [data-id=r5]').check();
+  await lembar(pg).locator('#rkCetak').click();
+  const unduh = pg.locator('#sheet-root a[download]');
+  await unduh.waitFor();
+  pastikan(/^Rekap Tangki Kapal.*\.pdf$/.test(await unduh.getAttribute('download')), `nama file: ${await unduh.getAttribute('download')}`);
+  const pdf = await unduhPdf(pg);
+  const isiPdf = teksPdf(pdf);
+  pastikan(['1.591,025 MT', 'MT Uji <b>Dua</b>', 'Budi Contoh', 'Andi Uji Coba'].every((x) => isiPdf.includes(x)) && !isiPdf.some((x) => /NaN|undefined|null/.test(x)), `isi PDF rekap keliru: ${isiPdf.slice(0, 30).join(' | ')}`);
+  if (process.env.SIMPAN_LAYAR) (await import('node:fs')).writeFileSync(`${process.env.SIMPAN_LAYAR}/rekap-kapal.pdf`, pdf);
+  while (await lembar(pg).count()) { await lembar(pg).last().locator('[data-close]').first().click(); await pg.waitForTimeout(400); }
+  pastikan(await rekaman() === semula, 'merekap mengubah data sounding');
+  await pg.setViewportSize({ width: 1366, height: 800 }); await pg.evaluate(() => window.__app.go('data'));
+  await pg.locator('main tbody tr').first().click(); await pg.locator('.btn[data-a=rekapS]').waitFor();
+  await foto(pg, 'rekap-kapal-laptop');
+  pastikan(!pg.galat.length, pg.galat.join('; '));
+  await ctx.close();
+});
+
 // ------------------------------------------------------------------ 3–4. alur utama tanpa akun
 bagian = 'utama';
 const { ctx: ctxUtama, pg } = await halaman({ tanpaAkun: true });
@@ -1212,8 +1303,6 @@ await uji('Cetak Laporan Hitung (PDF)', async () => {
   await unduhPdf(pg);
 });
 
-/** Semua tulisan di PDF, urut seperti ditulis. PDF buatan SMARTS tidak dimampatkan dan hurufnya windows-1252. */
-const teksPdf = (b) => [...new TextDecoder('windows-1252').decode(b).matchAll(/\(((?:\\.|[^\\()])*)\) Tj/g)].map((m) => m[1].replace(/\\([0-7]{3}|.)/g, (_, x) => (x.length === 3 ? String.fromCharCode(parseInt(x, 8)) : x)));
 
 await uji('Angka di PDF Laporan Hitung sama dengan angka di layar', async () => {
   await pg.locator('#tabbar button[data-tab=hitung]').click();

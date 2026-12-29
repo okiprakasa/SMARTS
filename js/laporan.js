@@ -11,7 +11,7 @@ import { I } from './ikon.js';
 import { $, $$, byId, laptop, main, S, umum } from './inti.js';
 import { loadAll } from './data.js';
 import {
-  bukaBanding, bukaContohLaporan, bukaEkspor, bukaLapForm, bukaLembarContoh, bukaRekap, fitur, ke, renderLapForm, renderMaster, sinkronSounding,
+  bukaBanding, bukaContohLaporan, bukaEkspor, bukaLapForm, bukaLembarContoh, bukaRekap, bukaRekapKapal, fitur, ke, renderLapForm, renderMaster, sinkronSounding,
 } from './muat.js';
 import { confirmBox, salinTeks, toast } from './lembar.js';
 import { animasiMasuk, go, pasangFab, pilihSeg, setTopbar } from './layar.js';
@@ -370,7 +370,7 @@ const kartuSounding = (s) => `
         <div class="item-actions">
           <button class="btn sm secondary" data-a="pdfS" data-id="${s.id}">${I.pdf} ${s.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Hitung'}</button>
           ${s.input.objek === 'kapal'
-            ? ''
+            ? `<button class="icon-btn" data-a="rekapS" data-id="${s.id}" title="Rekap Tangki Kapal" aria-label="Rekap Tangki Kapal">${I.kapal}</button>`
             : `<button class="icon-btn${s.contoh ? ' lc-ada' : ''}" data-a="contohS" data-id="${s.id}" title="Lembar Contoh"
               aria-label="Lembar Contoh">${I.flask}</button>`}
           <button class="icon-btn" data-a="editS" data-id="${s.id}" title="Edit" aria-label="Edit">${I.edit}</button>
@@ -444,6 +444,7 @@ const AKSI = {
   salinKode: (id, b) => salinKode(b.dataset.kode, b),
   pdfS: (id) => cetakSounding(id),
   contohS: (id) => bukaLembarContoh(id),
+  rekapS: (id) => bukaRekapKapal(id),
   editS: (id) => editSounding(id),
   delS: (id) => hapusSounding(id),
   pdfL: (id) => cetakLaporan(id),

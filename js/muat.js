@@ -108,6 +108,7 @@ export const bukaAjakanPindah = bukaDari('periksa', 'bukaAjakanPindah');
 export const bukaPetunjukPasang = bukaDari('periksa', 'bukaPetunjukPasang');
 export function renderDraft() { return fitur('draft').then((m) => { if (S.tab === 'draft' && !S.view) m.renderDraft(); }); }
 export function bukaBanding(...a) { return fitur('banding').then((m) => m.bukaBanding(...a)); }
+export function bukaRekapKapal(...a) { return fitur('kapal').then((m) => m.bukaRekapKapal(...a)); }
 export function bukaRekap(...a) { return fitur('rekap').then((m) => m.bukaRekap(...a)); }
 export const bukaRiwayat = bukaDari('info', 'bukaRiwayat');
 export const bukaBagi = bukaDari('bagi', 'bukaBagi');

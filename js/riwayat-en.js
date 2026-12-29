@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.33.0': [
+    "New Ship Tank Summary in the Reports menu, Sounding section: press the ship button on a ship tank sounding, and all of that ship's tanks are added up by content on one sheet.",
+    "The ones already ticked are soundings taken around the same time, one for each tank. You can change the ticks, and a tank ticked twice is not added up.",
+    "The summary can be printed to PDF with the level, temperature, volume, density and mass of each tank. It has no QR code; the Calculation Report for each tank stays the same.",
+  ],
   '5.32.0': [
     "Sounding calculator: floating roof correction for shore tanks whose roof floats. In Step 3, open Does the tank have a floating roof? and enter the roof weight from the calibration table document. It may be left blank.",
     "If the table already includes the roof correction, choose Included and enter its reference density, so only the difference is calculated.",

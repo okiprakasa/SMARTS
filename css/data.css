@@ -464,6 +464,9 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .om-keping .chip svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .om-saran { min-height: 60px; margin: 0; line-height: 20px; color: var(--muted); }
 .om-salah { color: var(--danger); }
+.rk-kapal { margin: 0 0 8px; }
+#rkJumlah { margin-top: 14px; }
+#rkSemua { margin-top: 10px; }
 .tk-isi { margin: 0 0 16px; }
 .tk-isi .field { margin: 0 0 4px; }
 .tk-baris { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }

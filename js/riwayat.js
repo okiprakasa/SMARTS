@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.26.1', tgl: '2026-12-29', poin: [
+    "Urutan di Panduan › Latihan mengikuti urutan belajar: Pengetahuan, Hitungan, Draft Survey, lalu Campuran.",
+    "Permainan Titik Sampling kini berada di sebelah Baca Pita, karena keduanya paling banyak tentang tangki. Skor yang sudah ada tidak berubah.",
+  ] },
   { v: '5.26.0', tgl: '2026-12-29', poin: [
     "Sounding: lokasi sekarang boleh menyusul, sama seperti pengguna jasa. Laporan BA akan memintanya, mengusulkan isinya dari perusahaan pengguna jasa, lalu menyimpannya ke sounding awal dan akhir. Untuk tangki kapal, lokasi tetap wajib.",
     "Tulisan kecil diperbesar supaya lebih mudah dibaca di lapangan, terutama nama menu di bawah layar HP.",

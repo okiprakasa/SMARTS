@@ -331,11 +331,8 @@ export function cocok(teks, s) {
 
 // ------------------------------------------------------------------ sesi
 export const JUMLAH_SOAL = 10;
+/** Urutannya mengikuti urutan belajar; Campuran terakhir karena menggabungkan yang lain. */
 export const MODE = [
-  [
-    'campuran', 'Campuran', 'Sounding dan draft survey, dengan hitungan singkat',
-    '<path d="M4 7h3.5c5 0 4 10 9 10H20M4 17h3.5c1.8 0 2.8-1.300 3.600-3M13 9.500c.8-1.500 1.800-2.500 3.500-2.500H20"/><path d="M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/>',
-  ],
   [
     'teori', 'Pengetahuan', 'Sounding, sampling, jenis barang, dokumen',
     '<path d="M12 6.5C10 5 7 4.500 3.500 4.500v13c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2v-13c-3.500 0-6.500.5-8.500 2zM12 6.500v13"/>',
@@ -345,6 +342,10 @@ export const MODE = [
     '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.500 7h7M8.500 12h.01M12 12h.01M15.500 12h.01M8.500 16.500h.01M12 16.500h.01M15.500 16.500h.01"/>',
   ],
   ['draft', 'Draft Survey', 'Pengetahuan dan hitungan khusus curah di kapal', '<path d="M3 13h18l-2.500 6h-13zM7 13V8h7v5M9.500 8V5"/>'],
+  [
+    'campuran', 'Campuran', 'Sounding dan draft survey, dengan hitungan singkat',
+    '<path d="M4 7h3.5c5 0 4 10 9 10H20M4 17h3.5c1.8 0 2.8-1.300 3.600-3M13 9.500c.8-1.500 1.800-2.500 3.500-2.500H20"/><path d="M17.500 4.500L20 7l-2.500 2.500M17.500 14.500L20 17l-2.500 2.500"/>',
+  ],
 ];
 // skor Campuran memakai kunci lama agar nilai terbaik pengguna tidak hilang
 const kunciSkor = (mode) => (mode === 'campuran' ? 'latihanTerbaik' : `latihanTerbaik-${mode}`);

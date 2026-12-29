@@ -339,7 +339,7 @@ js/istilah.js         tampilan istilah: kelompok, daftar A–Z, pop-up bertingka
 js/tandai-istilah.js  kata di teks yang bisa diketuk; istilah.js dan isinya baru dimuat saat diketuk
 js/isi-istilah.js     isi istilah
 js/abjad.js           daftar per huruf dengan bilah A–Z (istilah, pemilih kantor)
-js/latihan.js         latihan: campuran, pengetahuan, hitungan, draft survey
+js/latihan.js         latihan: pengetahuan, hitungan, draft survey, campuran
 js/soal.js            bank soal pengetahuan sounding
 js/soal-draft.js      bank soal dan hitungan draft survey (tiga bahasa)
 js/permainan.js       permainan singkat di Latihan

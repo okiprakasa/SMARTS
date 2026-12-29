@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.26.1': [
+    "Guide › Quiz now follows the learning order: Knowledge, Calculation, Draft Survey, then Mixed.",
+    "The Sampling Points game now sits next to Read the Tape, as both are mostly about tanks. Existing scores are unchanged.",
+  ],
   '5.26.0': [
     "Sounding: the location can now be added later, just like the service user. The BA Report will ask for it, suggest it from the service user's company, then save it to the opening and closing soundings. For ship tanks, the location is still required.",
     "Small text is larger so it is easier to read in the field, especially the menu names at the bottom of the phone screen.",

@@ -1,4 +1,4 @@
-// Permainan singkat di Panduan › Latihan: Baca Pita, Baca Draft, Draft Berombak, Baca Hidrometer, Buku Kapal, Titik Sampling, Urutkan Langkah, Tebak Istilah.
+// Permainan singkat di Panduan › Latihan: Baca Pita, Titik Sampling, Baca Draft, Draft Berombak, Baca Hidrometer, Buku Kapal, Urutkan Langkah, Tebak Istilah.
 // Gambar dan soal draft serta hidrometer di main-draft.js, soal titik di main-titik.js, tabel kapal di buku-kapal.js.
 // Teksnya ditulis di sini dalam tiga bahasa (elemennya data-tetap, tidak lewat kamus.js). Skor 0–100 disimpan per permainan.
 import { esc, fmt } from './util.js';
@@ -15,10 +15,12 @@ const b = () => ({ en: 1, zh: 2 }[bahasa()] || 0);
 const acak = (n) => Math.floor(Math.random() * n);
 const kocok = (a) => { const c = [...a]; for (let i = c.length - 1; i > 0; i--) { const j = acak(i + 1); [c[i], c[j]] = [c[j], c[i]]; } return c; };
 
-/** kunci, nama, keterangan, ikon. Kunci juga dipakai untuk skor: latihanTerbaik-<kunci>. */
+/** Berpasangan per baris di HP (dua kolom): tangki, baca draft, density dan tabel kapal, umum. Isi: kunci, nama, keterangan, ikon. Kunci juga dipakai untuk skor: latihanTerbaik-<kunci>. */
 export const PERMAINAN = [
   ['pita', ['Baca Pita', 'Read the Tape', '读量油尺'], ['Batas basah, ullage, dan air di dasar', 'Wet mark, ullage and bottom water', '湿痕、空高和罐底水'],
     '<path d="M9 3h6v18H9z"/><path d="M9 7h3M9 11h4M9 15h3M9 19h4"/>'],
+  ['titik', ['Titik Sampling', 'Sampling Points', '取样点'], ['Tangki, isotank, pipa, suhu, air laut', 'Tank, isotank, pipe, temperature, sea water', '储罐、罐箱、管道、温度、海水'],
+    '<ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M12 10h.01M8.5 14h.01M12 14h.01M15.5 14h.01M12 18h.01"/>'],
   ['draft', ['Baca Draft', 'Read the Draft', '读吃水'], ['Air tenang, angka meter dan kaki', 'Calm water, metre and foot marks', '静水，米制和英尺水尺'],
     '<path d="M8 3v11M8 4h4M8 8h3M8 12h4M16 3v7"/><path d="M3 17c1.500-1 3-1 4.500 0s3 1 4.500 0 3-1 4.500 0 3 1 4.500 0M3 21c1.500-1 3-1 4.500 0s3 1 4.500 0 3-1 4.500 0 3 1 4.500 0"/>'],
   ['ombak', ['Draft Berombak', 'Draft in Waves', '波浪中读吃水'], ['Airnya bergerak, cari tengahnya', 'The water moves, find the middle', '水面起伏，找出中间值'],
@@ -27,8 +29,6 @@ export const PERMAINAN = [
     '<path d="M10.500 3h3v7.500c2 1 2.500 3 2.500 5a4 4.500 0 0 1-8 0c0-2 .5-4 2.500-5zM3 13h4M17 13h4"/>'],
   ['buku', ['Buku Kapal', 'Ship Booklet', '船舶手册'], ['Cari angka di tabel hidrostatik', 'Find figures in hydrostatic tables', '在静水力表中找数据'],
     '<path d="M5 4.500h12a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2zM8.500 9h7M8.500 12.500h7M8.500 16h7M12 9v7"/>'],
-  ['titik', ['Titik Sampling', 'Sampling Points', '取样点'], ['Tangki, isotank, pipa, suhu, air laut', 'Tank, isotank, pipe, temperature, sea water', '储罐、罐箱、管道、温度、海水'],
-    '<ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M12 10h.01M8.5 14h.01M12 14h.01M15.5 14h.01M12 18h.01"/>'],
   ['urut', ['Urutkan Langkah', 'Order the Steps', '排列步骤'], ['Dari persiapan sampai tanda tangan', 'From preparation to signature', '从准备到签字'],
     '<path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v4M4 11.5c0-1.500 2.500-1.500 2.500 0 0 1-2.500 1.500-2.500 2.500h2.500M4 16.500h2.500L5 18.300c2 0 2 2.200 0 2.200-.6 0-1-.3-1-.6"/>'],
   ['tebak', ['Tebak Istilah', 'Guess the Term', '猜术语'], ['Dari penjelasan singkatnya', 'From its short description', '根据简短说明'],

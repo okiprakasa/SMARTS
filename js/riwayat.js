@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.25.6', tgl: '2026-12-29', poin: [
+    "Draft Survey: pilihan Kapal biasa kini juga menampilkan rumus draft rata-ratanya, sama seperti pilihan Tongkang kotak.",
+  ] },
   { v: '5.25.5', tgl: '2026-12-29', poin: [
     "Pindah menu lebih halus di HP: isi kalkulator tidak lagi bergeser sekejap sebelum Draft Survey terbuka.",
     "Mode gelap: tulisan pada pilihan yang aktif, misalnya Depan dan Belakang di Draft Survey, lebih jelas terbaca.",

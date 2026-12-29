@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.25.6': [
+    "Draft Survey: the Ordinary ship option now also shows its mean draft formula, just like the Box-shaped barge option.",
+  ],
   '5.25.5': [
     "Smoother menu switching on phones: the calculator no longer shifts briefly before Draft Survey opens.",
     "Dark mode: text on the active choice, such as Forward and Aft in Draft Survey, is easier to read.",

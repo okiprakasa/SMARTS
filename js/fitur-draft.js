@@ -149,8 +149,7 @@ const htmlLambung = () => `<div class="field"><span class="label" id="dsLambungL
   .map(([v, l, ket]) => `<label><input type="radio" name="dsLambung" value="${v}" ${(bobotTengah(D.kapal) === 4) === (v === '4') ? 'checked' : ''}><span><b>${l}</b><small>${ket}</small>${svgLambung(v === '4')}</span></label>`).join('')}</div><p class="small muted" id="dsLambungKet"></p></div>`;
 function tampilLambung() {
   const kotak = bobotTengah(D.kapal) === 4; const { nama, rumus } = caraRata(D.kapal);
-  $('#dsLambungKet').innerHTML = kotak ? `<span>Draft rata-rata</span> = <span>${rumus}</span>. <span>Bila ujungnya serong atau menyempit, pilih Kapal biasa.</span>` : '';
-  $('#dsLambungKet').hidden = !kotak;
+  $('#dsLambungKet').innerHTML = `<span>Draft rata-rata</span> = <span>${rumus}</span>`;
   $('#dsQmNama').innerHTML = `${nama}<small>${kotak ? 'tongkang kotak' : 'draft rata-rata'}</small>`;
 }
 function tampilLcf() {

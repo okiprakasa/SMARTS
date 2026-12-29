@@ -560,7 +560,7 @@ await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki 
   await pg.locator('.ds-lambung label:has([value="4"])').click();
   pastikan(await rata() === '5,7667 m' && (await pg.locator('#dsQmNama').innerText()).includes('Draft rata-rata') && (await pg.locator('#dsLambungKet').innerText()).includes('÷ 6') && (await simpanan()).kapal.bobot === '4', `draft rata-rata tongkang kotak: ${await rata()}`);
   await pg.locator('.ds-lambung label:has([value=""])').click();
-  pastikan(await rata() === '5,8000 m' && !('bobot' in (await simpanan()).kapal), 'kembali ke kapal biasa tidak bersih');
+  pastikan(await rata() === '5,8000 m' && (await pg.locator('#dsLambungKet').innerText()).includes('÷ 8') && !('bobot' in (await simpanan()).kapal), 'kembali ke kapal biasa tidak bersih');
   await pg.locator('#ds-awal-tengahKi').fill('5,5'); await pg.locator('#ds-awal-tengahKa').fill('5,5');
   // U1: tidak ada angka yang bergeser; tengah kedua rata-rata; bacaan tersimpan; ketikan sendiri melepasnya
   await pg.locator('#ds-awal-tengahKi').fill('6,00');

@@ -2693,7 +2693,6 @@ export const KAMUS = [
   ["Kapal biasa (ujungnya menyempit)", "Ordinary ship (narrows at the ends)", "普通船舶（两端变窄）"],
   ["Tongkang kotak (lebarnya sama)", "Box-shaped barge (same width throughout)", "箱形驳船（全长等宽）"],
   ["Tongkang kotak hanya bila lebarnya sama dari ujung ke ujung. Bila ragu, pilih Kapal biasa.", "Choose Box-shaped barge only if the width is the same from end to end. If unsure, choose Ordinary ship.", "仅当首尾等宽时选择箱形驳船。不确定时请选择普通船舶。"],
-  ["Bila ujungnya serong atau menyempit, pilih Kapal biasa.", "If the ends are raked or narrow, choose Ordinary ship.", "若两端倾斜或变窄，请选择普通船舶。"],
   ["Draft rata-rata Anda", "Your mean draft", "您的平均吃水"],
   ["Draft rata-rata tidak berada di antara dua baris ini.", "The mean draft is not between these two rows.", "平均吃水不在这两行之间。"],
   ["trim × LCF × TPC × 100 ÷ LBP", "trim × LCF × TPC × 100 ÷ LBP", "纵倾 × LCF × TPC × 100 ÷ LBP"],

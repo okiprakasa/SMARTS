@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.36.0', tgl: '2026-12-29', poin: [
+    "Survei antara di Draft Survey: saat menyimpan, pilih Antara untuk pembacaan di tengah muat atau bongkar.",
+    "Tombol Muatan Sementara di kartu survei antara menampilkan muatan sejak survei awal dan tambahannya sejak survei sebelumnya, sampai survei akhir.",
+    "Survei antara hanya catatan perkembangan. Berat muatan di laporan tetap dihitung dari survei awal dan akhir.",
+  ] },
   { v: '5.35.0', tgl: '2026-12-29', poin: [
     "Sounding: bagian Atap tangkinya mengapung? kini punya animasi yang menunjukkan beda atap tetap dan atap apung, beserta cairan yang biasa memakainya.",
     "Contoh angka di kotak isian kini seragam di Sounding dan Draft Survey. Kolom ukur dan data tabel berisi contoh angka, termasuk enam bacaan draft dan tiga density air. Angka 0 berarti kolomnya boleh dikosongkan dan dihitung 0.",

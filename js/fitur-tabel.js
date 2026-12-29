@@ -2,7 +2,7 @@
 // Tombol di panel memakai data-a yang sama dengan kartu di HP, jadi ditangani renderList di laporan.js.
 import { esc, fmt, fmtRaw, isNum, kgm, parseLocal, waktuPendek } from './util.js';
 import { cariPasangan } from './bantuan.js';
-import { caraRata, hasil, hasilSurvei, janggal, sah, sahSurvei, waktuDraft } from './draft.js';
+import { KONDISI, caraRata, hasil, hasilSurvei, janggal, kondisiSurvei, sah, sahSurvei, waktuDraft } from './draft.js';
 import { I } from './ikon.js';
 import { $, $$, S } from './inti.js';
 import { catatanDraft } from './data.js';
@@ -32,7 +32,7 @@ const muatan = (d) => { const r = hasil(d); return sah(d, r) ? r.muatan : NaN; }
 /** Displacement bersih satu survei; NaN bila isiannya belum lengkap atau tidak mungkin. */
 const bersih = (d) => { const r = hasilSurvei(d); return sahSurvei(d, r) ? r.bersih : NaN; };
 const belumSah = (r) => ((Array.isArray(r.tolak) && r.tolak.length) || (r.awal && janggal(r).length) ? 'Perlu diperiksa' : 'Belum lengkap');
-const kondisi = (d) => (d.kondisi === 'akhir' ? 'Akhir' : 'Awal');
+const kondisi = (d) => KONDISI[kondisiSurvei(d)];
 const kegiatan = (d) => (d.arah === 'bongkar' ? 'Bongkar' : 'Muat');
 
 // kunci: [judul, isi sel, nilai untuk mengurutkan, kelas]
@@ -134,7 +134,9 @@ function panelSurvei(d) {
     <p class="dt-massa"><small>Displacement bersih</small>${isNum(v) ? `<b data-tetap>${fmt(v, 3)} <em>MT</em></b>${htmlKode(d.verifikasi)}` : `<span>${belumSah(r)}</span>`}</p>${htmlDiterima(d)}
     ${fakta([['Kondisi', kondisi(d)], ['Lokasi', esc(d.lokasi || '')], [caraRata(d.kapal).nama, mm(r.sarat?.qm)], ['Trim', mm(r.sarat?.trim)], ['Muatan + konstanta', mt(r.isi)]])}
     ${isNum(v)
-      ? `<button type="button" class="btn" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button><button type="button" class="btn secondary"
+      ? `${kondisiSurvei(d) === 'antara'
+        ? `<button type="button" class="btn" data-a="antaraV" data-id="${id}">${I.riwayat} Muatan Sementara</button>`
+        : `<button type="button" class="btn" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button>`}<button type="button" class="btn secondary"
         data-a="pdfV" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Cetak Laporan Berat Kapal'}</button>`
       : `<button type="button" class="btn" data-a="editV" data-id="${id}">${I.edit} Lanjutkan Mengisi</button>`}
     ${kaki({ id }, 'V', isNum(v))}${catatanDraft()}`;

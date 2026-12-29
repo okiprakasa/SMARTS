@@ -172,6 +172,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Uji peka (bila bacaan meleset 1 mm, 1 °C, atau draft 1 cm) | calc.js `ujiPeka`, tampil di hitung-hasil.js `updateCalc` (`#peka`); draft.js `pekaDraft`, tampil di fitur-draft.js `tulis` (`#dsPeka`). Tidak disimpan dan tidak dicetak |
 | Draft survey: konstanta dibandingkan dengan laporan sebelumnya | draft.js `konstantaLalu`; tampil di fitur-lapdraft.js `bukaForm` |
 | Draft survey: hasil survei dan laporan (dua survei kapal yang sama) | fitur-lapdraft.js `daftar`, `bukaLaporanBaru`, `segarkanLaporan`, `cetakDraft`, `cetakSurvei` (satu survei); PDF reports-draft.js `pdfDraft`, `pdfSurvei`; tabel laptop fitur-tabel.js; rekap fitur-rekap.js `rekapDraft`; ekspor fitur-ekspor.js; halaman QR lihat.js `tampilkanDraft`, `tampilkanSurvei`; isi kode cek draft.js `jsonDraft`, `jsonSurvei` |
+| Draft survey: survei antara dan Muatan Sementara (perkembangan di tengah muat atau bongkar, hanya layar) | fitur-antara.js `bukaAntara`, hitungan `rangkaian` (survei satu kegiatan) dan `muatanSementara` (rumus laporan yang sama); penandanya `KONDISI`, `kondisiSurvei` di draft.js; tombolnya `antaraV` di fitur-lapdraft.js dan fitur-tabel.js. Survei antara tidak bisa dipilih untuk laporan (`bisaLaporan`) |
 | Draft survey: penyimpanan | koleksi `draft`: laporan, dan survei tunggal bertanda `tunggal: true`; dipisah menjadi `S.draft` dan `S.survei` di data.js `muatDraft`; bentuk lama dipecah `pecahDraftLama`; akun Umum atau aturan server lama hanya di perangkat: data.js `draftLokal`, sync.js `draftDitolak` |
 | Data kapal dan tabel hidrostatiknya | Data Master `kapal` (tersimpan di setelan, sync.js `KUNCI_SETELAN_SINKRON`); fitur-master.js; draft.js `bacaTabelKapal`, `interpolasiTabel`, peringatan displacement tidak cocok dengan TPC `tidakCocokTpc` |
 | Bagian menu Laporan (Sounding, Draft Survey, Data Master) | laporan.js `BAGIAN`, `renderSubData`; dua baris: `#segData`, `#segSub` |
@@ -299,6 +300,7 @@ js/hitung-html.js     menu Sounding: HTML tiap langkah dan kotak hasil
 js/hitung-hasil.js    menu Sounding: hitung ulang, keterangan kolom, peringatan, rincian
 js/hitung-langkah.js  menu Sounding: langkah yang dilipat, tampilan ringkas, kolom berikutnya
 js/fitur-banding.js   Bandingkan Jumlah di Laporan BA dan Laporan Berat Muatan (dimuat saat dibutuhkan)
+js/fitur-antara.js    Muatan Sementara dari survei antara (dimuat saat dibutuhkan)
 js/fitur-kapal.js     Rekap Tangki Kapal (dimuat saat dibutuhkan)
 js/reports-kapal.js   PDF Rekap Tangki Kapal
 js/laporan.js         menu Laporan: pencarian, saringan, daftar Sounding dan Laporan BA

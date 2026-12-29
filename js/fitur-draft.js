@@ -8,7 +8,7 @@ import { pasangPembacaAngka } from './angka.js';
 import { transisi } from './gerak.js';
 import { htmlRincianDraft, PENGANTAR_BULAT } from './pembulatan.js';
 import {
-  angka, asalLcf, BACAAN, bacaTabelKapal, bobotTengah, bolehKosong, caraRata, draftSisi, hasilSurvei, hitungSarat, interpolasiTabel, jsonSurvei, KAPAL, keliru,
+  angka, asalLcf, BACAAN, bacaTabelKapal, bobotTengah, bolehKosong, caraRata, draftSisi, hasilSurvei, hitungSarat, interpolasiTabel, jsonSurvei, KAPAL, keliru, KONDISI, kondisiSurvei,
   kunciKapal, LAMBUNG, LIST, pekaDraft, PENGURANG, qmTabel, rataOmbak, ribuan, sahSurvei, SARAT, tangkiKapal, tidakCocokTpc, ubahLcf,
 } from './draft.js';
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
@@ -602,7 +602,7 @@ function bukaDuaBaris() {
 }
 
 // ------------------------------------------------------------------ simpan: data yang bukan angka baru ditanyakan di sini
-const KONDISI = [['awal', 'Awal', 'sebelum kegiatan'], ['akhir', 'Akhir', 'sesudah kegiatan']];
+const SAAT = [['awal', 'sebelum kegiatan'], ['antara', 'di tengah kegiatan'], ['akhir', 'sesudah kegiatan']];
 function simpan() {
   if (umum() || D.contoh) return;
   if (keliru(D)) { toast('Ada isian yang bukan angka', 'err'); return; }
@@ -630,8 +630,8 @@ function simpan() {
         : ''}
       <form id="fSurvei" class="grid" autocomplete="off">
         ${teks('namaKapal', 'Nama Kapal *', 'Cth: MV Bahari Jaya', 80, 'list="dlKapalDs" required')}<datalist id="dlKapalDs">${nama.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
-        <div class="field"><span class="label">Survei ini dibaca saat *</span><div class="ds-saat" role="radiogroup">${KONDISI.map(([v, l, k]) =>
-          `<label><input type="radio" name="kondisi" value="${v}" ${D.kondisi === v ? 'checked' : ''}><span><b>${l}</b><small>${k}</small></span></label>`).join('')}</div></div>
+        <div class="field"><span class="label">Survei ini dibaca saat *</span><div class="ds-saat" role="radiogroup">${SAAT.map(([v, k]) =>
+          `<label><input type="radio" name="kondisi" value="${v}" ${D.kondisi === v ? 'checked' : ''}><span><b>${KONDISI[v]}</b><small>${k}</small></span></label>`).join('')}</div></div>
         <div class="field"><label for="ss-waktu">Waktu Pembacaan *</label><input class="input" type="datetime-local" id="ss-waktu" name="waktu" value="${esc(D.awal.waktu || nowLocalIso())}" required>
           <button type="button" class="di-kiri j-a4 btn sm ghost" id="ssSekarang">Pakai waktu sekarang</button></div>
         <div class="field"><span class="label">Zona Waktu</span>${segZona('tz', D.tz)}</div>
@@ -649,12 +649,16 @@ function simpan() {
       $('#ssSimpan', el).onclick = sekali(async () => {
         const v = ambilForm(f); const rapi = (x) => String(x || '').replace(/\s+/g, ' ').trim();
         for (const k of ['namaKapal', 'barang', 'perusahaan', 'lokasi', 'wakil', 'catatan']) D[k] = rapi(v[k]);
-        Object.assign(D, { kondisi: v.kondisi === 'akhir' ? 'akhir' : 'awal', tz: v.tz || D.tz }); D.awal.waktu = v.waktu;
+        Object.assign(D, { kondisi: kondisiSurvei(v), tz: v.tz || D.tz }); D.awal.waktu = v.waktu;
         titip();
         const kurang = [!D.namaKapal && 'Nama kapal', !v.waktu && 'Waktu pembacaan'].filter(Boolean);
         if (kurang.length) { toast(`${kurang.join(', ')} belum diisi`, 'err'); return; }
         if (S.survei.some((x) => x.id !== D.id && kunciKapal(x.namaKapal) === kunciKapal(D.namaKapal) && x.awal.waktu === v.waktu)) {
           toast('Survei kapal ini pada waktu yang sama sudah ada', 'err');
+          return;
+        }
+        if (D.kondisi === 'antara' && S.draft.some((x) => !x.diterima && [x.awalId, x.akhirId].includes(D.id))) {
+          toast('Survei ini sudah dipakai di Laporan Berat Muatan, jadi tidak bisa menjadi Antara. Ganti dulu survei di laporannya.', 'err');
           return;
         }
         // nama diketik sendiri: pilihan bawaan tidak boleh diam-diam menggantikan bentuk lambung yang tersimpan
@@ -697,7 +701,7 @@ async function tulisSurvei(simpanKapal) {
   // data kapal dan keterangannya tetap terisi untuk survei berikutnya, biasanya kondisi akhir
   const { kapalId, namaKapal, barang, perusahaan, lokasi, wakil, tz, kapal, lcfAsal } = rec;
   buangSisa(); tutup.clear(); tampil = new Set();
-  D = baru({ kapalId, namaKapal, barang, perusahaan, lokasi, wakil, tz, kapal: structuredClone(kapal), ...simpanAsal({ lcfAsal }), kondisi: rec.kondisi === 'awal' ? 'akhir' : 'awal' });
+  D = baru({ kapalId, namaKapal, barang, perusahaan, lokasi, wakil, tz, kapal: structuredClone(kapal), ...simpanAsal({ lcfAsal }), kondisi: rec.kondisi === 'akhir' ? 'awal' : 'akhir' });
   if (S.tab === 'draft') { renderDraft(); window.scrollTo({ top: 0 }); }
   return rec;
 }

@@ -2,7 +2,7 @@
 // Laporan Hitung di reports.js. Bahasanya selalu Indonesia seperti PDF lain.
 // Dimuat saat mencetak (fitur-draft.js) dan di halaman Cek Kode (lihat.js).
 import { PdfDoc, wrap, textWidth } from './pdf.js';
-import { BACAAN, HIDRO, LIST, PENGURANG, adaList, angka, bobotTengah, caraRata, hasil, hasilSurvei, qmTabel } from './draft.js';
+import { BACAAN, HIDRO, KONDISI, kondisiSurvei, LIST, PENGURANG, adaList, angka, bobotTengah, caraRata, hasil, hasilSurvei, qmTabel } from './draft.js';
 import { fmt, fmtRaw, isNum, kgm, nipSpasi, round, singkatKantor, waktuPanjang } from './util.js';
 import { BIRU, EMAS, GARIS, KIRI, LEMBUT, PUTIH, REDUP, batasQrPojok, qrPojok, tandaiContoh } from './reports.js';
 
@@ -198,7 +198,7 @@ function gambarKapal(doc, x, y, lebar, xs) {
 
 function susunSurvei(d, { verifikasi, rapat, contoh }) {
   const r = hasilSurvei(d); const kp = angka(d.kapal); const k = angka(d.awal);
-  const akhir = d.kondisi === 'akhir';
+  const kondisi = kondisiSurvei(d);
   const doc = new PdfDoc({ title: `Laporan Berat Kapal ${d.namaKapal}`, author: d.petugas?.nama });
   const KANAN = doc.W - KIRI; const LEBAR = KANAN - KIRI;
   const uk = [9, 9, 8.5, 8][rapat]; const br = [14.5, 13, 11.8, 10.6][rapat]; const sela = [14, 10, 7, 5][rapat];
@@ -210,10 +210,10 @@ function susunSurvei(d, { verifikasi, rapat, contoh }) {
   if (verifikasi) {
     try { qrPojok(doc, verifikasi, KANAN, 24, 62); batas = batasQrPojok(verifikasi, KANAN) - 4; } catch (e) { console.warn('QR verifikasi', e); }
   }
-  const cap = akhir ? 'SURVEI AKHIR' : 'SURVEI AWAL';
+  const cap = `SURVEI ${KONDISI[kondisi].toUpperCase()}`;
   const wCap = textWidth(cap, 8.5, 'bold') + 20;
   const xCap = KIRI + doc.text('LAPORAN BERAT KAPAL', KIRI, 47, { size: 16, font: 'bold', warna: BIRU }) + 12;
-  doc.kotak(xCap, 32.5, wCap, 18, { isi: akhir ? EMAS : BIRU, r: 9 });
+  doc.kotak(xCap, 32.5, wCap, 18, { isi: { awal: BIRU, antara: REDUP, akhir: EMAS }[kondisi], r: 9 });
   doc.text(cap, xCap + wCap / 2, 44.5, { size: 8.5, font: 'bold', align: 'center', warna: PUTIH });
   doc.text('Satu Kali Draft Survey, Belum Berat Muatan', KIRI, 62, { size: 10 });
   if (d.kantor) wrap(singkatKantor(d.kantor), batas - KIRI, 8.5).slice(0, 2).forEach((ln, n) => doc.text(ln, KIRI, 75 + n * 10, { size: 8.5, warna: REDUP }));

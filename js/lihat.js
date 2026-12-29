@@ -275,7 +275,7 @@ function tampilkanSurvei(d, M, status = '') {
     <section class="lihat-hero">
       <div class="lihat-label">Displacement bersih</div>
       <div class="lihat-nilai num">${esc(fmt(d.mt, 3))} MT</div>
-      <div class="lihat-sub"><span>${d.kondisi === 'akhir' ? 'Survei Akhir' : 'Survei Awal'}</span> · <span>Satu survei</span></div>
+      <div class="lihat-sub"><span>Survei ${M.KONDISI[M.kondisiSurvei(d)]}</span> · <span>Satu survei</span></div>
       <div class="lihat-meta"><b data-tetap>${esc(d.namaKapal)}</b> · <span data-tetap>${esc(d.barang || '-')}</span></div>
     </section>
     <p class="small muted">Ini berat kapal dan isinya, bukan berat muatan. Berat muatan dihitung dari selisih survei awal dan akhir.</p>

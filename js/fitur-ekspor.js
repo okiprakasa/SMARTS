@@ -1,7 +1,7 @@
 // Dimuat saat dibutuhkan (lihat fitur() di muat.js). Ekspor ke Excel dari Setelan › Aplikasi › Cadangan Data: pilih isi dan tanggalnya.
 import { batasTgl, esc, isNum, round, todayIso } from './util.js';
 import { kodeTampil } from './tautan.js';
-import { BACAAN, HIDRO, KAPAL, LIST, PENGURANG, angka, caraRata, hasil, hasilSurvei, sah, sahSurvei, waktuDraft } from './draft.js';
+import { BACAAN, HIDRO, KAPAL, KONDISI, kondisiSurvei, LIST, PENGURANG, angka, caraRata, hasil, hasilSurvei, sah, sahSurvei, waktuDraft } from './draft.js';
 import { I } from './ikon.js';
 import { $, $$, S } from './inti.js';
 import { saklar, sheet, toast } from './lembar.js';
@@ -56,7 +56,7 @@ export function lembarEkspor(dataS, dataL, dataD = [], dataV = []) {
       ...HIDRO.map(([, l, u]) => `${l} (${u})`), ...PENGURANG.map(([, l]) => `${l} (MT)`), 'Displacement Bersih (MT)', 'Muatan + Konstanta (MT)', 'Petugas', 'NIP', 'Nakhoda/Wakil Kapal', 'Catatan', 'Cara Rata-rata Draft', ...LIST.map(([, l, u]) => `${l} (${u})`), 'Koreksi List (MT)'],
     baris: dataV.map((d) => {
       const r = hasilSurvei(d); const kp = angka(d.kapal); const x = angka(d.awal); const ok = sahSurvei(d, r);
-      return [d.namaKapal, d.kondisi === 'akhir' ? 'Akhir' : 'Awal', w(d.awal.waktu), d.tz, d.barang, d.perusahaan, d.lokasi,
+      return [d.namaKapal, KONDISI[kondisiSurvei(d)], w(d.awal.waktu), d.tz, d.barang, d.perusahaan, d.lokasi,
         ...KAPAL.map(([k]) => n(kp[k])), ...BACAAN.map(([k]) => n(x[k])), n(r.sarat?.qm), n(r.sarat?.trim),
         ...HIDRO.map(([k]) => n(x[k])), ...PENGURANG.map(([k]) => n(x[k])), ok ? n(r.bersih) : '', ok ? n(r.isi) : '', d.petugas?.nama, d.petugas?.nip, d.wakil, d.catatan, caraRata(d.kapal).rumus, ...LIST.map(([k]) => n(x[k])), n(r.koreksiList)];
     }),

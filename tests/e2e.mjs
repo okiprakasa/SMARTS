@@ -945,6 +945,130 @@ await uji('Rekap Tangki Kapal: satu sounding per tangki, jumlah per isi, dan PDF
   await ctx.close();
 });
 
+await uji('Survei antara: muatan sementara, tidak masuk laporan, dan laporannya tidak berubah', async () => {
+  const { ctx, pg } = await halaman({ tanpaAkun: true });
+  await pg.goto(DASAR);
+  await pg.locator('main input[type=checkbox]').check();
+  await pg.click('#btnSetuju');
+  for (const [k, v] of Object.entries({ nama: 'andi uji coba', nip: '199001012010011001', jabatan: 'Pemeriksa Bea dan Cukai' })) await pg.fill(`[name=${k}]`, v);
+  await pg.selectOption('[name=gol]', 'III/c');
+  await pg.getByRole('button', { name: 'Pilih kantor Anda' }).click();
+  await pg.locator('#sheet-root .kt-baris').first().click();
+  await pg.getByRole('button', { name: 'Mulai Menggunakan' }).click();
+  await pg.locator('#sheet-root [data-ok]').last().click();
+  await pg.locator('#btnSimpan').waitFor();
+  const salah = await pg.evaluate(async () => {
+    const { rangkaian, muatanSementara } = await import('/js/fitur-antara.js');
+    const D = await import('/js/draft.js'); const { susun } = await import('/js/fitur-lapdraft.js');
+    const cek = (nama, ada, harap) => (JSON.stringify(ada) === JSON.stringify(harap) ? [] : [`${nama}: ${JSON.stringify(ada)}`]);
+    const kapal = { lbp: '190', lightship: '10500', rhoTabel: '1,025', jarakH: '0', jarakB: '0' };
+    const rata = (m, lain) => ({ ...Object.fromEntries(['haluanKi', 'haluanKa', 'tengahKi', 'tengahKa', 'buritanKi', 'buritanKa'].map((k) => [k, m])), dmtc: '9', rho: '1,025', ...lain });
+    const isi = { kosong: rata('5,5', { disp: '27000', tpc: '52', lcf: '-3', ballast: '15000' }), sepertiga: rata('7,7', { disp: '38900', tpc: '54', lcf: '-1', ballast: '9000' }),
+      separuh: rata('8,8', { disp: '44850', tpc: '54,4', lcf: '0', ballast: '4000' }), penuh: rata('12,1', { disp: '63500', tpc: '56,8', lcf: '3', ballast: '100' }) };
+    const s = (id, kondisi, waktu, m, x = {}) => ({ id, tunggal: true, kondisi, namaKapal: 'MV Uji', arah: 'muat', tz: 'WIB', kapal: { ...kapal }, awal: { ...isi[m], waktu }, akhir: { waktu: '' }, dibuat: 1, ...x });
+    window.__antara = { s: s.toString(), kapal, isi };
+    const semua = [s('z', 'akhir', '2026-02-04T08:00', 'penuh'), s('a', 'awal', '2026-02-01T08:00', 'kosong'), s('n2', 'antara', '2026-02-03T08:00', 'separuh', { namaKapal: 'mv  UJI' }), s('n1', 'antara', '2026-02-02T08:00', 'sepertiga'),
+      s('lama', 'akhir', '2026-01-02T08:00', 'penuh'), s('lain', 'antara', '2026-02-02T09:00', 'separuh', { namaKapal: 'MV Lain' }), s('baru', 'awal', '2026-03-01T08:00', 'kosong'), s('n3', 'antara', '2026-02-05T08:00', 'separuh')];
+    const id = (x) => { const r = rangkaian(semua.find((y) => y.id === x), semua); return [r.awal?.id || null, r.titik.map((y) => y.id)]; };
+    const r = rangkaian(semua.find((x) => x.id === 'n1'), semua); const m = muatanSementara(r);
+    const lap = D.hasil(susun({}, r.awal, r.titik.at(-1), { arah: 'muat' })).muatan;
+    // bongkar: dari penuh ke kosong; konstanta di survei antara tidak dipersoalkan
+    const bongkar = [s('p', 'awal', '2026-02-01T08:00', 'penuh'), s('q', 'antara', '2026-02-02T08:00', 'separuh')];
+    const b = muatanSementara(rangkaian(bongkar[1], bongkar));
+    // data kapal berbeda: ditahan dengan sebabnya, dan titik berikutnya tetap dihitung
+    const beda = [semua[1], { ...semua[3], kapal: { ...kapal, lbp: '180' } }, semua[2]];
+    const g = muatanSementara(rangkaian(beda[2], beda));
+    // kapal tidak bertambah berat: disebut, bukan dianggap sah
+    const mundur = [semua[1], semua[3], s('n9', 'antara', '2026-02-02T20:00', 'kosong'), semua[2]];
+    const v = muatanSementara(rangkaian(mundur[3], mundur));
+    // satu salah ketik di titik terakhir tidak membalik arah kegiatan
+    const ketik = [semua[1], semua[3], { ...s('n8', 'antara', '2026-02-03T08:00', 'kosong'), awal: { ...isi.kosong, ballast: '16000', waktu: '2026-02-03T08:00' } }];
+    const t = muatanSementara(rangkaian(ketik[1], ketik));
+    const json = (k) => JSON.parse(D.jsonSurvei(s('j', k, '2026-02-01T08:00', 'kosong'))).kondisi;
+    return [
+      ...cek('rangkaian', ['n1', 'n2', 'a', 'z', 'n3', 'lain', 'lama', 'baru'].map(id), [['a', ['n1', 'n2', 'z']], ['a', ['n1', 'n2', 'z']], ['a', ['n1', 'n2', 'z']], ['a', ['n1', 'n2', 'z']], [null, []], [null, []], [null, []], ['baru', []]]),
+      ...cek('muat', [m.arah, m.baris.map((x) => [x.mt, x.tambah])], ['muat', [[17900, 17900], [28850, 10950], [51400, 22550]]]),
+      ...cek('sama dengan laporan', m.baris.at(-1).mt, lap),
+      ...cek('bongkar', [b.arah, b.baris[0].mt, b.warn.some((x) => x.startsWith('Konstanta'))], ['bongkar', 22550, false]),
+      ...cek('data kapal berbeda', [g.baris.map((x) => [x.mt, x.tambah]), /LBP 190 dan 180/.test(g.baris[0].salah[0])], [[[null, null], [28850, 28850]], true]),
+      ...cek('tidak bertambah berat', [v.baris[1].mt, v.baris[1].salah.length > 0, v.baris[2].tambah], [null, true, 10950]),
+      ...cek('salah ketik di ujung', [t.arah, t.baris[0].mt, t.baris[1].mt, t.baris[1].salah.length > 0], ['muat', 17900, null, true]),
+      ...cek('isi kode cek', ['awal', 'antara', 'akhir', undefined, 'constructor'].map(json), ['awal', 'antara', 'akhir', 'awal', 'awal']),
+    ];
+  });
+  pastikan(!salah.length, salah.join('; '));
+  await pg.evaluate(async () => {
+    const { db, loadAll, go, S } = window.__app; const { kapal, isi } = window.__antara;
+    const s = (id, kondisi, waktu, m) => ({ id, tunggal: true, kondisi, namaKapal: 'MV Uji <b>X</b>', barang: 'Batu Bara', arah: 'muat', tz: 'WIB', kapal: { ...kapal }, awal: { ...isi[m], waktu }, akhir: { waktu: '' }, dibuat: 1, petugas: { nama: 'Andi Uji Coba', nip: '199001012010011001' } });
+    for (const x of [s('a', 'awal', '2026-02-01T08:00', 'kosong'), s('n1', 'antara', '2026-02-02T08:00', 'sepertiga'), s('n2', 'akhir', '2026-02-03T08:00', 'separuh')]) await db.put('draft', x);
+    await loadAll(); S.saring.mode = 'semua'; S.dataTab = 'survei'; await go('data');
+  });
+  await pg.setViewportSize({ width: 360, height: 780 });
+  // survei kedua diubah menjadi Antara lewat lembar simpannya
+  await pg.locator('[data-a=editV][data-id=n2]').click();
+  await pg.locator('#dsSimpan, #btnSimpanDs, #btnSimpan').first().waitFor();
+  await pg.getByRole('button', { name: /^(Simpan|Perbarui)/ }).last().click();
+  await lembar(pg).locator('#fSurvei').waitFor();
+  await lembar(pg).locator('.ds-saat label:has([value=antara])').click();
+  await foto(pg, 'antara-simpan');
+  pastikan(await lembar(pg).locator('.ds-saat').evaluate((x) => x.scrollWidth <= x.clientWidth + 1 && new Set([...x.children].map((y) => Math.round(y.getBoundingClientRect().top))).size === 1), 'tiga pilihan survei tidak muat satu baris di HP');
+  await lembar(pg).locator('#ssSimpan').click();
+  await pg.locator('[data-a=antaraV][data-id=n2]').waitFor();
+  pastikan(await pg.evaluate(() => window.__app.S.survei.find((x) => x.id === 'n2').kondisi) === 'antara', 'penanda Antara tidak tersimpan');
+  await foto(pg, 'antara-kartu');
+  // baru ada survei awal: belum bisa dibuat laporan
+  await pg.locator('[data-a=lapV][data-id=a]').click();
+  await pg.getByText('Kapal ini baru punya satu survei').waitFor();
+  await pg.locator('.toast button').last().click();
+  await pg.evaluate(async () => {
+    const { db, loadAll, go } = window.__app; const { kapal, isi } = window.__antara;
+    await db.put('draft', { id: 'z', tunggal: true, kondisi: 'akhir', namaKapal: 'MV Uji <b>X</b>', barang: 'Batu Bara', arah: 'muat', tz: 'WIB', kapal: { ...kapal }, awal: { ...isi.penuh, waktu: '2026-02-04T08:00' }, akhir: { waktu: '' }, dibuat: 1 });
+    await loadAll(); await go('data');
+  });
+  const rekaman = () => pg.evaluate(async () => JSON.stringify(await window.__app.db.all('draft')));
+  const semula = await rekaman();
+  await pg.locator('[data-a=antaraV][data-id=n1]').click();
+  await lembar(pg).locator('.rekap-baris').first().waitFor();
+  const teks = await lembar(pg).locator('.sheet-body').innerText();
+  pastikan(['17.900.000 KGM', '28.850.000 KGM', '51.400.000 KGM', '+10.950,000 MT', 'MV Uji <b>X</b>'].every((x) => teks.includes(x)), `muatan sementara keliru: ${teks}`);
+  pastikan(await lembar(pg).locator('.an-baris .ds-kond').evaluateAll((x) => x.length === 4 && x.every((y) => y.offsetHeight < 32)), 'lencana kondisi terpotong di HP');
+  await foto(pg, 'antara-muatan');
+  await lembar(pg).locator('.sheet-foot [data-close]').click(); await pg.waitForTimeout(400);
+  pastikan(await rekaman() === semula, 'melihat muatan sementara mengubah data');
+  // laporan: survei antara tidak bisa dipilih, dan muatannya dari survei awal dan akhir
+  await pg.locator('[data-a=lapV][data-id=a]').click();
+  await lembar(pg).locator('#ldHasil .ds-hasil').waitFor();
+  pastikan(JSON.stringify(await lembar(pg).locator('#ld-awal option, #ld-akhir option').evaluateAll((o) => o.map((x) => x.value))) === '["a","z","a","z"]', 'survei antara bisa dipilih untuk laporan');
+  pastikan(/51\.400\.000 KGM/.test(await lembar(pg).locator('#ldHasil').innerText()), 'muatan laporan berubah karena survei antara');
+  await lembar(pg).locator('.sheet-foot [data-close]').click(); await pg.waitForTimeout(400);
+  // survei yang sudah dipakai laporan tidak bisa menjadi Antara
+  await pg.evaluate(async () => {
+    const { db, loadAll, go, S } = window.__app; const { susun } = await import('/js/fitur-lapdraft.js');
+    const [a, z] = ['a', 'z'].map((x) => S.survei.find((y) => y.id === x));
+    await db.put('draft', susun({ id: 'lap', arah: 'muat', dibuat: 1 }, a, z, {})); await loadAll(); await go('data');
+  });
+  await pg.locator('[data-a=editV][data-id=z]').click();
+  await pg.locator('#dsSimpan, #btnSimpanDs, #btnSimpan').first().waitFor();
+  await pg.getByRole('button', { name: /^(Simpan|Perbarui)/ }).last().click();
+  await lembar(pg).locator('.ds-saat label:has([value=antara])').click();
+  await lembar(pg).locator('#ssSimpan').click();
+  await pg.getByText('Survei ini sudah dipakai di Laporan Berat Muatan').waitFor();
+  pastikan(await pg.evaluate(() => window.__app.S.survei.find((x) => x.id === 'z').kondisi) === 'akhir', 'survei yang dipakai laporan berubah menjadi Antara');
+  await lembar(pg).locator('.sheet-foot [data-close]').click(); await pg.waitForTimeout(400);
+  await pg.evaluate(() => window.__app.go('data'));
+  // PDF satu survei menyebut Antara
+  await pg.locator('[data-a=pdfV][data-id=n1]').click();
+  await lembar(pg).locator('a[download]').waitFor({ timeout: 20000 });
+  pastikan(/Laporan Berat Kapal Antara/.test(await lembar(pg).innerText()), 'judul PDF bukan Antara');
+  pastikan(teksPdf(await unduhPdf(pg)).includes('SURVEI ANTARA'), 'PDF tidak menyebut SURVEI ANTARA');
+  await pg.waitForTimeout(400);
+  await pg.setViewportSize({ width: 1366, height: 800 }); await pg.evaluate(() => window.__app.go('data'));
+  await pg.locator('main tbody tr', { hasText: 'Antara' }).first().click(); await pg.locator('.btn[data-a=antaraV]').waitFor();
+  await foto(pg, 'antara-laptop');
+  pastikan(!pg.galat.length, pg.galat.join('; '));
+  await ctx.close();
+});
+
 // ------------------------------------------------------------------ 3–4. alur utama tanpa akun
 bagian = 'utama';
 const { ctx: ctxUtama, pg } = await halaman({ tanpaAkun: true });

@@ -380,8 +380,11 @@ export const jsonDraft = (d) => JSON.stringify({
   t: 'ds', v: 1, arah: d.arah, ...keterangan(d), kapal: terisi(d.kapal), awal: terisi(d.awal), akhir: terisi(d.akhir), ...penyusun(d),
   mt: hasil(d).muatan,
 });
+/** Saat survei dibaca. Survei antara (di tengah kegiatan) hanya catatan perkembangan: tidak pernah dipakai di Laporan Berat Muatan. */
+export const KONDISI = { awal: 'Awal', antara: 'Antara', akhir: 'Akhir' };
+export const kondisiSurvei = (d) => (Object.hasOwn(KONDISI, d.kondisi) ? d.kondisi : 'awal');
 /** Laporan Berat Kapal (satu survei). mt = displacement bersih, bukan berat muatan. */
 export const jsonSurvei = (d) => JSON.stringify({
-  t: 'sv', v: 1, kondisi: d.kondisi === 'akhir' ? 'akhir' : 'awal', ...keterangan(d), kapal: terisi(d.kapal), awal: terisi(d.awal), akhir: {},
+  t: 'sv', v: 1, kondisi: kondisiSurvei(d), ...keterangan(d), kapal: terisi(d.kapal), awal: terisi(d.awal), akhir: {},
   ...penyusun(d), mt: hasilSurvei(d).bersih,
 });

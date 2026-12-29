@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.36.0': [
+    "Interim surveys in Draft Survey: when saving, choose Interim for a reading taken partway through loading or discharging.",
+    "The Interim Cargo button on an interim survey card shows the cargo since the initial survey and the change since the previous survey, up to the final survey.",
+    "Interim surveys are only a progress record. The cargo weight in the report is still calculated from the initial and final surveys.",
+  ],
   '5.35.0': [
     "Sounding: the Does the tank have a floating roof? section now has an animation showing the difference between a fixed roof and a floating roof, and which liquids usually use one.",
     "Example numbers in the input boxes are now consistent in Sounding and Draft Survey. Measurement and table fields show an example number, including the six draft readings and three water densities. A 0 means the field may be left empty and counts as 0.",

@@ -397,6 +397,8 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .ds-mulai { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 0 2px 12px; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .ds-dua-baris h4 { margin: 14px 0 6px; font-size: 15px; }
 .ds-saat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#fSurvei .ds-saat { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#fSurvei .ds-saat label > span { height: 100%; }
 .ds-saat input { position: absolute; opacity: 0; pointer-events: none; }
 .ds-saat label > span { display: block; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--input); cursor: pointer; }
 .ds-saat :is(b, small) { display: block; }
@@ -479,6 +481,13 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .tk-jumlah > span + span { margin-top: 4px; }
 .tk-jumlah b { color: var(--primary); }
 .ds-kond { padding: 2px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.ds-kond.antara { background: color-mix(in srgb, var(--muted) 14%, var(--card)); color: var(--muted); }
+.rekap-baris .ds-kond { display: inline-block; font-size: 13px; }
+.an-waktu { margin-top: 4px; }
+.an-kapal { margin: 0 0 6px; }
+.an-baris { flex-wrap: wrap; }
+.an-ket { flex: 1 0 100%; margin-top: -6px; }
+.an-salah { color: var(--warn); }
 .ds-kond.akhir { background: color-mix(in srgb, var(--ok) 14%, var(--card)); color: var(--ok); }
 :root[data-theme="dark"] .ds-kond.akhir { color: #6fd6a3; }
 #ldHasil { display: grid; gap: 8px; }

@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.37.2', tgl: '2026-12-29', poin: [
+    "Laporan BA, Lembar Contoh, dan Koreksi Trim dan Heel: kotak isian yang tadinya kosong kini punya contoh atau petunjuk singkat, sama seperti form lainnya.",
+  ] },
   { v: '5.37.1', tgl: '2026-12-29', poin: [
     "Data Master: contoh angka di form Tangki dan Kapal kini seragam dengan Sounding dan Draft Survey. Suhu Kalibrasi dan Tinggi Meja sekarang punya contoh, dan jarak angka draft menampilkan 0 karena bila dikosongkan dihitung 0.",
   ] },

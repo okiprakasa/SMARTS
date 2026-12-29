@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.37.2': [
+    "BA Report, Sample Sheet, and Trim and Heel Correction: input boxes that used to be blank now show an example or a short hint, like the other forms.",
+  ],
   '5.37.1': [
     "Master Data: example numbers in the Tank and Ship forms now match Sounding and Draft Survey. Calibration Temperature and Datum Plate Height now have examples, and the draft mark distances show 0 because a blank counts as 0.",
   ],

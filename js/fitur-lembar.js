@@ -73,13 +73,13 @@ export function bukaLembarContoh(id, onSimpan = null) {
   try { const d = JSON.parse(localStorage.getItem(kunciDraf(id))); if (d && d.dasar === (lama?.diubah || 0)) draf = d.v; } catch { /* abaikan */ }
   const v = { ...isianAwal(s), ...(lama ? keIsian(lama) : {}), ...(draf || {}) };
   const isi = (label, nama, extra = '') => `<div class="field"><label>${label}</label><input class="input" name="${nama}" value="${esc(v[nama])}" ${extra}></div>`;
-  const ml = (label, nama) =>
+  const ml = (label, nama, ph) =>
     `<div class="field"><label for="lc-${nama}">${label}</label><div class="input-unit"><input class="input" id="lc-${nama}" name="${nama}"
-      inputmode="numeric" maxlength="9" value="${esc(v[nama])}"><span class="unit">mL</span></div></div>`;
+      inputmode="numeric" maxlength="9" value="${esc(v[nama])}" placeholder="${ph}"><span class="unit">mL</span></div></div>`;
   const kotak = (ikon, judul, k, lagi) => `<div class="lc-kotak"
     id="lcKotak${k}"><div class="lc-judul"><i>${ikon}</i><div><b>${judul}</b><span class="small muted" data-tetap id="lcMl${k}"></span></div></div>
     <div class="grid g2">${isi('Wadah', `wadah${k}`, 'maxlength="40" placeholder="Cth: 1 botol"')}${isi(
-      'Nomor Segel', `segel${k}`, 'maxlength="40" autocapitalize="characters" spellcheck="false"'
+      'Nomor Segel', `segel${k}`, 'maxlength="40" autocapitalize="characters" spellcheck="false" placeholder="Cth: A 012345"'
     )}</div>${lagi}</div>`;
   sheet({
     title: 'Lembar Contoh',
@@ -90,7 +90,7 @@ export function bukaLembarContoh(id, onSimpan = null) {
         )}<span class="hint">Minyak bumi dan bahan kimia termasuk Cairan lain.</span></div>
         <div class="field"><span class="label">Keadaan Barang</span>${seg('keadaan', 'Keadaan Barang', [['homogen', 'Homogen'], ['lapis', 'Tidak homogen']], v.keadaan)}</div>
         <div id="lcRencana" class="lc-rencana"></div>
-        <div class="grid g2">${ml('Uji Lab', 'lab')}${ml('Arsip', 'arsip')}</div>
+        <div class="grid g2">${ml('Uji Lab', 'lab', '1.000')}${ml('Arsip', 'arsip', '0')}</div>
         <div id="lcKet" class="lc-ket"></div>
       </div>
       <div class="grid hidden" data-lc="catatan">

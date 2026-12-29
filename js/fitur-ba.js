@@ -260,7 +260,7 @@ export function renderLapForm() {
       <div class="saran">${daftar.filter((v) => v !== val).slice(0, 3).map((v) => `<button type="button" data-isi="${name}" data-nilai="${esc(v)}">${esc(v)}</button>`).join('')}${tombol}</div></div>`;
   };
   const terkunci = nomorTerkunci(L);
-  const fNomor = (name) => (!terkunci ? f('Nomor BA *', name, L[name], 'autocapitalize="characters"', 'baNomorManual')
+  const fNomor = (name) => (!terkunci ? f('Nomor BA *', name, L[name], `autocapitalize="characters" placeholder="${name === 'noBaPfp' ? 'Cth: BA-12/PFP/2026' : 'Cth: BA-12/PCB/2026'}"`, 'baNomorManual')
     : `<div class="field ada-bantu"><label>Nomor BA <span class="badge gray">otomatis</span></label>
         <input class="agak-pudar input panjang" value="${esc(L[name] || '')}" placeholder="Terbit saat disimpan" readonly tabindex="-1" aria-readonly="true">
         <span class="tiny muted">${L[name]
@@ -304,7 +304,7 @@ export function renderLapForm() {
         <div class="grid">
           ${fNomor('noBaPfp')}
           <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPfp" value="${esc(L.tglBaPfp)}"></div>
-          ${f('Tempat Penandatanganan *', 'lokasiBa', L.lokasiBa)}
+          ${f('Tempat Penandatanganan *', 'lokasiBa', L.lokasiBa, 'placeholder="Cth: Kotabaru"')}
         </div>
       </div>
       <div class="card">
@@ -607,7 +607,7 @@ export function hitungForm3d() {
     el.textContent = n ? `${n} karakter · nomor pendaftaran 6 angka beserta tanggalnya` : 'Nomor pendaftaran 6 angka beserta tanggalnya, salin dari dokumen';
     return;
   }
-  if (kolom) kolom.placeholder = '';
+  if (kolom) kolom.placeholder = 'Salin lengkap dari Form 3D';
   el.textContent = n >= MIN_FORM3D ? `${n} karakter` : `${n} dari minimal ${MIN_FORM3D} karakter`;
 }
 

@@ -50,8 +50,10 @@ function miringkan(svg, der, px) {
   svg.style.setProperty('--a', `${der}deg`);
   svg.style.setProperty('--d', `${px * Math.tan(der * Math.PI / 180)}px`);
 }
+// contoh angka yang saling cocok: trim 1,5 m di antara kolom 1 dan 2. Heel kosong dihitung 0.
+const CONTOH = { belakang: '7,50', depan: '6,00', t1: '1', k1: '-12', t2: '2', k2: '-24', heel: '0', h1: '1', g1: '-3', h2: '2', g2: '-6' };
 const derajat = (v, awal, kali, batas) => (isNum(v) && v !== 0 ? Math.sign(v) * Math.min(batas, awal + Math.abs(v) * kali) : 0);
-const sel = (k, label) => `<input class="input num" id="tr-${k}" data-tr="${k}" inputmode="text" autocomplete="off" aria-label="${label}" value="${esc(isian[k] || '')}">`;
+const sel = (k, label) => `<input class="input num" id="tr-${k}" data-tr="${k}" inputmode="text" autocomplete="off" aria-label="${label}" value="${esc(isian[k] || '')}" placeholder="${CONTOH[k]}">`;
 /** Dua kolom seperti di buku kapal: judul kolom di atas, koreksinya di bawah, lalu garis yang menunjukkan letak nilai sekarang di antaranya. */
 const tabelDua = (nama, satuan, a, b, c, d, garis) => `<div class="tg-tabel"><span></span><span class="tg-kol">Kolom 1</span><span class="tg-kol">Kolom 2</span>
   <span class="tg-baris"><b>${nama}</b><small data-tetap>${satuan}</small></span>${sel(a, `${nama} kolom 1`)}${sel(c, `${nama} kolom 2`)}
@@ -68,7 +70,7 @@ function letakkan(el, x, x1, x2, hasil) {
 }
 const kolom = (k, label, unit) =>
   `<div class="field"><label for="tr-${k}">${label}</label><div class="input-unit"><input class="input num" id="tr-${k}" data-tr="${k}"
-    inputmode="text" autocomplete="off" value="${esc(isian[k] || '')}"><span class="unit">${unit}</span></div></div>`;
+    inputmode="text" autocomplete="off" value="${esc(isian[k] || '')}" placeholder="${CONTOH[k]}"><span class="unit">${unit}</span></div></div>`;
 
 /** Bagian tabel tersimpan; akun Umum dan data contoh tidak menyimpan apa pun. */
 function htmlSimpanan() {

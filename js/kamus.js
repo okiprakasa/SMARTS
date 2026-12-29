@@ -3845,4 +3845,8 @@ export const KAMUS = [
   ["Mengukur di tengah muat atau bongkar? Saat menyimpan, pilih kondisi <b>Antara</b>.", "Measuring during loading or discharge? When saving, choose the <b>Interim</b> condition.", "装货或卸货途中测量？保存时请选择<b>中间</b>。"],
   ["Tabel tongkangnya tidak memuat LCF dan MTC? Bila kedua ujungnya tegak lurus, titik tumpunya tepat di tengah: pilih <b>Dari tengah kapal</b>, lalu isi LCF 0 dan Selisih MTC 0. Bila ujungnya miring, pakai tabel lengkapnya.", "The barge table has no LCF and MTC? If both ends are vertical, the pivot point is exactly at midship: choose <b>From midship</b>, then enter LCF 0 and MTC difference 0. If the ends are raked, use the complete table.", "驳船表中没有 LCF 和 MTC？若首尾两端垂直，漂心正好在船中：请选择<b>从船中量起</b>，并将 LCF 和 MTC 差均填 0。若两端倾斜，请使用完整的表。"],
   ["Ubah Survei", "Edit Survey", "编辑测量"],
+  ["Salin lengkap dari Form 3D", "Copy in full from Form 3D", "请从 Form 3D 完整抄录"],
+  ["Cth: BA-12/PFP/2026", "E.g. BA-12/PFP/2026", "例如：BA-12/PFP/2026"],
+  ["Cth: BA-12/PCB/2026", "E.g. BA-12/PCB/2026", "例如：BA-12/PCB/2026"],
+  ["Cth: A 012345", "E.g. A 012345", "例如：A 012345"],
 ];

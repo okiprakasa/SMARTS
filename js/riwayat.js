@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.25.3', tgl: '2026-12-29', poin: [
+    "Panduan › Istilah: huruf A–Z di HP lebih besar dan mudah diketuk. Geser barisnya ke samping untuk melihat huruf berikutnya.",
+    "Tombol ikon seperti ubah, bagikan, dan hapus di menu Laporan sedikit lebih besar.",
+  ] },
   { v: '5.25.2', tgl: '2026-12-29', poin: [
     "Layar Bagikan data lebih rapi: data utama dan data terkait yang ikut terkirim menyatu dalam satu kartu. Ketuk kartunya untuk melihat nama kantor, perusahaan, petugas, dan data lain yang ikut dikirim.",
   ] },

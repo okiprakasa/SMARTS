@@ -415,6 +415,45 @@ await uji('Pasang Aplikasi: menunggu izin browser, membuka dialog lagi setelah b
   }
 });
 
+await uji('Bilah A–Z di HP: tiap huruf selebar jari, digulir ke samping, huruf yang diketuk dan yang terlihat tetap ditandai', async () => {
+  const { ctx, pg } = await halaman({ tanpaAkun: true }); // halaman sendiri, jadi bisa dijalankan terpisah dengan --hanya
+  await pg.goto(DASAR);
+  await pg.waitForFunction(() => document.querySelector('main')?.childElementCount);
+  const pasang = () => pg.evaluate(async () => {
+    const { htmlAbjad, pasangAbjad } = await import('/js/abjad.js');
+    document.querySelector('#ujiPita')?.remove();
+    const d = document.createElement('div'); d.id = 'ujiPita';
+    // huruf terakhir hanya satu baris, jadi tidak bisa sampai ke atas layar
+    d.innerHTML = htmlAbjad([...'ABCDEFGHIJKLMNOPQRSTUVW'].flatMap((h) => Array.from({ length: 12 }, (_, i) => `${h}${i}`)).concat('X0'), (x) => x, (x) => `<p>${x}</p>`);
+    document.querySelector('main').append(d); pasangAbjad(d);
+    d.scrollIntoView({ behavior: 'instant' });
+  });
+  await pasang();
+  const kecil = await pg.locator('#ujiPita [data-h]').evaluateAll((d) => d.map((b) => b.getBoundingClientRect()).filter((r) => r.width < 40 || r.height < 40).length);
+  pastikan(kecil === 0, `${kecil} huruf lebih kecil dari 40 px`);
+  const tampak = (h) => pg.waitForFunction((x) => {
+    const b = document.querySelector(`#ujiPita [data-h=${x}].active`); if (!b) return false;
+    const r = b.getBoundingClientRect(); const w = b.parentElement.getBoundingClientRect(); return r.left >= w.left - 1 && r.right <= w.right + 1;
+  }, h);
+  await pg.locator('#ujiPita [data-h=P]').click();
+  await tampak('P');
+  await pg.locator('#ujiPita [data-h=X]').click();
+  await pg.waitForTimeout(400); // pemantau gulir sempat berjalan
+  await tampak('X');
+  await pg.evaluate(() => document.querySelector('#ujiPita [data-kel=C]').scrollIntoView({ behavior: 'instant' }));
+  await tampak('C');
+  // laptop: semua huruf muat, jadi tetap bisa digeser
+  await pg.setViewportSize({ width: 1366, height: 768 });
+  await pasang();
+  const r = await pg.locator('#ujiPita .abj-rel').boundingBox();
+  await pg.mouse.move(r.x + 20, r.y + r.height / 2); await pg.mouse.down(); await pg.mouse.move(r.x + r.width - 12, r.y + r.height / 2, { steps: 6 });
+  pastikan(await pg.locator('#ujiPita .abj-pita.geser').count() === 1, 'bilah di laptop tidak bisa digeser');
+  await pg.mouse.up();
+  await tampak('X');
+  pastikan(!pg.galat.length, `galat: ${pg.galat.join('; ')}`);
+  await ctx.close();
+});
+
 await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki kapal, dan konstanta lama', async () => {
   const { ctx, pg } = await halaman({ tanpaAkun: true }); // halaman sendiri, jadi bisa dijalankan terpisah dengan --hanya
   await pg.goto(DASAR);

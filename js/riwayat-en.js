@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.25.3': [
+    "Guide › Terms: the A–Z letters on phones are larger and easier to tap. Swipe the row sideways to see more letters.",
+    "Icon buttons such as edit, share, and delete in the Reports menu are slightly larger.",
+  ],
   '5.25.2': [
     "The Share data screen is tidier: the main data and the related data sent with it are now in one card. Tap the card to see the office, company, officer, and other names being sent.",
   ],

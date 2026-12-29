@@ -251,7 +251,7 @@ input[type="datetime-local"].input, input[type="date"].input { min-height: 50px;
 .btn.sm { min-height: 40px; padding: 6px 12px; font-size: 15px; border-radius: 10px; }
 .btn svg, .icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .icon-btn {
-  display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 10px;
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
   border: 0; background: var(--bg); color: var(--text); cursor: pointer;
 }
 .icon-btn.danger { color: var(--danger); }
@@ -1472,6 +1472,13 @@ main { touch-action: pan-y pinch-zoom; }
 :root.maks-330 .abj-sorot { width: 10px; margin-left: -5px; }
 /* Istilah: bilah hurufnya tanpa kotak; daftar memudar masuk saat kelompoknya diganti */
 #daftarIst .abj-rel { padding: 0 2px; background: none; box-shadow: none; }
+/* HP: tiap huruf selebar jari, bilahnya digulir ke samping bila tidak muat (abjad.js) */
+:root:not(.min-1024) .abj { --abj-pita: 56px; }
+:root:not(.min-1024) .abj-pita { padding-top: 6px; }
+:root:not(.min-1024) .abj-rel { height: 44px; border-radius: 22px; overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x; }
+:root:not(.min-1024) .abj-rel::-webkit-scrollbar { display: none; }
+:root:not(.min-1024) .abj-rel button { flex: 1 0 44px; font-size: 16px; }
+@media (prefers-reduced-motion: no-preference) { .abj-rel { scroll-behavior: smooth; } }
 #daftarIst.ganti { animation: fade .22s ease-out; }
 /* judul huruf tidak ikut menempel: bilah di atas sudah menandai huruf yang sedang dilihat, dan kartu tidak lagi tertutup */
 .abj-kel h2, .abj:not(:has(.abj-pita)) .abj-kel h2 { position: static; gap: 10px; padding: 18px 6px 8px; background: none; }

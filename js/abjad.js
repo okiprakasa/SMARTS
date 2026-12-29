@@ -1,5 +1,6 @@
 // Daftar panjang yang dikelompokkan per huruf, dengan bilah A–Z mendatar yang menempel di atas daftar.
-// Ketuk huruf untuk melompat, atau geser jari di sepanjang bilah: huruf di bawah jari membesar dan daftar langsung mengikuti.
+// Ketuk huruf untuk melompat. Di HP tiap huruf selebar jari (44 px), jadi bilahnya digulir ke samping bila tidak muat dan huruf yang aktif
+// selalu terlihat. Bila semua huruf muat (laptop), bilahnya bisa digeser: huruf yang ditunjuk membesar dan daftar langsung mengikuti.
 // Dipakai Istilah (menggulir halaman) dan pemilih kantor (menggulir lembar).
 import { esc } from './util.js';
 
@@ -59,19 +60,28 @@ export function pasangAbjad(wadah) {
   const jumlah = Object.fromEntries(kel.map((k) => [k.dataset.kel, k.querySelectorAll('.abj-baris > *').length]));
 
   let kini = '';
+  const bergulir = () => rel.scrollWidth > rel.clientWidth + 1;
+  let tengah = '';
   const tandai = (h) => {
     const b = tombol.find((x) => x.dataset.h === h);
     tombol.forEach((x) => { x.classList.toggle('active', x === b); if (x === b) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); });
     if (!b) return;
     sorot.style.transform = `translateX(${b.offsetLeft + b.offsetWidth / 2}px)`;
     sorot.classList.add('ada');
+    // hanya saat hurufnya berganti, supaya tidak melawan jari yang sedang menggulir bilah
+    if (h !== tengah && bergulir()) rel.scrollTo({ left: b.offsetLeft - (rel.clientWidth - b.offsetWidth) / 2 });
+    tengah = h;
   };
+  // huruf terakhir tidak selalu bisa sampai ke atas layar: huruf yang diketuk tetap ditandai sampai daftarnya digulir lagi
+  const letak = () => Math.round(kel[0].getBoundingClientRect().top);
+  let diam = null;
   const lompat = (h) => {
     if (!h || h === kini) return;
     kini = h;
     tandai(h);
     navigator.vibrate?.(4);
     kel.find((k) => k.dataset.kel === h)?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    diam = letak();
   };
 
   // geser jari: huruf terdekat yang ada isinya (huruf pudar dilewati); hurufnya tampil besar di tengah layar
@@ -92,7 +102,7 @@ export function pasangAbjad(wadah) {
     lompat(h);
   };
   rel.addEventListener('pointerdown', (e) => {
-    if (e.button > 0) return;
+    if (e.button > 0 || bergulir()) return;
     geser = true; kini = '';
     rel.setPointerCapture(e.pointerId);
     pita.classList.add('geser');
@@ -103,7 +113,7 @@ export function pasangAbjad(wadah) {
   const lepas = () => { if (!geser) return; geser = false; pita.classList.remove('geser'); };
   rel.addEventListener('pointerup', lepas);
   rel.addEventListener('pointercancel', lepas);
-  rel.addEventListener('click', (e) => { if (e.detail === 0) { kini = ''; lompat(e.target.closest('button[data-h]')?.dataset.h); } }); // papan ketik & pembaca layar
+  rel.addEventListener('click', (e) => { if (e.detail === 0 || bergulir()) { kini = ''; lompat(e.target.closest('button[data-h]')?.dataset.h); } }); // papan ketik & pembaca layar
 
   // huruf yang sedang terlihat ikut ditandai saat digulir
   // di halaman (bukan lembar): menempel tepat di bawah bilah atas, berapa pun tingginya (poni, ukuran huruf)
@@ -117,7 +127,8 @@ export function pasangAbjad(wadah) {
   pasAtas();
   const ikuti = () => {
     pasAtas();
-    if (geser) return;
+    if (geser || letak() === diam) return;
+    diam = null;
     const batas = pita.getBoundingClientRect().bottom + 24;
     let h = kel[0].dataset.kel;
     for (const k of kel) if (k.getBoundingClientRect().top <= batas) h = k.dataset.kel; else break;

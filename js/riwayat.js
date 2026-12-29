@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.23.6', tgl: '2026-12-29', poin: [
+    "Halaman Kirim Video Draft lebih ringkas. Lama video 60 detik kini ditulis sebagai saran, karena video yang lebih pendek juga boleh dikirim.",
+  ] },
   { v: '5.23.5', tgl: '2026-12-29', poin: [
     "Di Riwayat Pembaruan, tulisan versi 5.23.4 tidak lagi memuat tanda kode yang tidak seharusnya terlihat.",
   ] },

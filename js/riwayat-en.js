@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.23.6': [
+    "The Send a Draft Video page is simpler. The 60-second length is now a suggestion, because shorter videos are welcome too.",
+  ],
   '5.23.5': [
     "In Update History, the text for version 5.23.4 no longer shows code marks that should not be visible.",
   ],

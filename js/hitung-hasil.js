@@ -148,12 +148,12 @@ function tulisAir(c, inp, tulis) {
   if (c.objek !== 'kapal') {
     if (x) tulis('airTinggi', x.sisa ? `Dengan meja ukur ${fmtRaw(x.tinggi)} mm: baris ${m(x.cm)} dan ${m(x.cm + 1)} m` : `Dengan meja ukur ${fmtRaw(x.tinggi)} mm: baris ${m(x.cm)} m`);
     else if (adaAir(c)) tulis('airTinggi', 'Isi tinggi meja ukur di Langkah 2 dulu', true);
-    else tulis('airTinggi', 'Batas warna pasta air, dalam mm');
+    else tulis('airTinggi', 'Batas warna pasta air, dalam mm. Kosongkan bila tidak ada.');
   }
   if (c.airOto) tulis('airBebas', `Dari tabel Tangki ${byId(S.tangki, c.tangkiId).nomor}${liter ? ` · ${liter}` : ''}`);
   else if (isNum(x?.liter) && isNum(inp.airBebas) && Math.abs(x.liter - inp.airBebas) > 0.0005) tulis('airBebas', `Berbeda dengan tabel tersimpan (${fmt(x.liter, 3, true)} L). Periksa lagi.`, true);
   else if (x && !isNum(inp.airBebas)) tulis('airBebas', 'Barisnya belum tersimpan. Baca volumenya di tabel, lalu isi di sini.', true);
-  else tulis('airBebas', liter || 'Volume ini dikurangkan dari isi tangki');
+  else tulis('airBebas', liter || (c.objek === 'kapal' ? 'Volume ini dikurangkan dari isi tangki. Kosongkan bila tidak ada.' : 'Volume ini dikurangkan dari isi tangki'));
 }
 
 /** Keterangan di bawah kolom yang rawan salah arti: sebelum diisi menjelaskan maksudnya, sesudahnya membacakan ulang angkanya. */

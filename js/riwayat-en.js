@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.35.0': [
+    "Sounding: the Does the tank have a floating roof? section now has an animation showing the difference between a fixed roof and a floating roof, and which liquids usually use one.",
+    "Example numbers in the input boxes are now consistent in Sounding and Draft Survey. Measurement and table fields show an example number, including the six draft readings and three water densities. A 0 means the field may be left empty and counts as 0.",
+  ],
   '5.34.0': [
     "Guide › Practice: Sounding Cases gains two floating roof tank cases, now 17.",
     "Floating roof tank: methanol, the table does not include the roof correction, so the volume displaced by the roof is deducted.",

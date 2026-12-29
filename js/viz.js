@@ -150,6 +150,16 @@ export const ketTangki = (d) => `<small>${isNum(d.terkoreksi) && d.terkoreksi > 
   ? 'Gambar contoh. Isi tinggi acuan dan ullage, gambarnya ikut berubah. Geser untuk memutar.'
   : 'Gambar contoh. Isi tinggi cairan, gambarnya ikut berubah. Geser untuk memutar.'}</small>`;
 
+// ------------------------------------------------------------------ atap tetap dan atap apung
+/** Satu tangki tampak samping. Cairannya naik turun; atap apung ikut, sampai berdiri di kakinya. */
+const tangkiAtap = (x, apung) => `<g transform="translate(${x} 0)"><svg x="3" y="8" width="114" height="107" viewBox="3 8 114 107"><path class="at-cairan" d="M3 38H117V200H3z"/>${apung
+  ? '<g class="at-apung"><path class="at-kaki" d="M22 41V59M60 41V59M98 41V59"/><path class="at-atap" d="M4 27H16V33H104V27H116V42H4z"/></g>' : ''}</svg>
+  <path class="at-dinding" d="M3 22V115H117V22"/>${apung ? '' : '<path class="at-atap" d="M0 23L60 7L120 23z"/>'}</g>`;
+/** Peragaan arti atap apung, di Langkah 3. */
+export const htmlAtapApung = () => `<figure class="atap-gbr"><svg viewBox="0 0 300 120" role="img" aria-label="Atap tetap diam di tempatnya, atap apung naik turun bersama cairan">${tangkiAtap(15, false)}${tangkiAtap(165, true)}</svg>
+  <div aria-hidden="true"><b>Atap tetap</b><b>Atap apung</b></div>
+  <figcaption><span>Atap apung mengambang di atas cairan dan ikut naik turun. Saat cairannya hampir habis, atapnya berdiri di kakinya.</span> <span>Umum untuk cairan yang mudah menguap, seperti bensin dan minyak mentah. Jarang untuk minyak sawit.</span></figcaption></figure>`;
+
 // ------------------------------------------------------------------ contoh membaca tabel kalibrasi
 export const nomorIsian = (n) => `<i class="il-no" data-tetap>${n}</i>`;
 /**

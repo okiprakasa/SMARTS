@@ -1981,6 +1981,18 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 #segCairan, .seg-objek { margin-bottom: 12px; } /* jarak di bawah saklar sama di semua kartu langkah */
 .lain-lipat { margin-top: 12px; }
 .lain-lipat .field { margin-top: 8px; }
+/* peragaan atap tetap dan atap apung: 53 = jarak sampai kaki atap menyentuh dasar, sesudah itu hanya cairannya yang turun */
+.atap-gbr { max-width: 420px; margin: 10px auto 12px; }
+.atap-gbr > svg { display: block; width: 100%; padding: 8px 0; border-radius: 12px 12px 0 0; background: var(--input); }
+.atap-gbr > div { display: grid; grid-template-columns: 1fr 1fr; padding-bottom: 8px; border-radius: 0 0 12px 12px; background: var(--input); font-size: 14px; text-align: center; }
+.atap-gbr figcaption { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+.at-cairan { fill: #f0b445; animation: at-cairan 6s linear infinite alternate; }
+.at-apung { animation: at-apung 6s linear infinite alternate; }
+.at-atap { fill: color-mix(in srgb, var(--primary) 70%, var(--card)); }
+.at-kaki { fill: none; stroke: var(--text); stroke-width: 3; }
+.at-dinding { fill: none; stroke: var(--muted); stroke-width: 3; }
+@keyframes at-cairan { 0%, 10% { transform: none; } 78% { transform: translateY(53px); } 92%, 100% { transform: translateY(64px); } }
+@keyframes at-apung { 0%, 10% { transform: none; } 78%, 100% { transform: translateY(53px); } }
 
 /* draft survey */
 

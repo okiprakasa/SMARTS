@@ -37,7 +37,7 @@ const baru = (isi = {}) => ({
 const contohSurvei = () => baru({
   contoh: true, namaKapal: 'MV Contoh Bahari', kapal: { lbp: '180', lightship: '9850', rhoTabel: '1,025', jarakH: '1,20', jarakT: '0,50', jarakB: '6,80' },
   awal: {
-    waktu: '', haluanKi: '3,10', haluanKa: '3,14', tengahKi: '3,84', tengahKa: '3,90', buritanKi: '4,60', buritanKa: '4,64', disp: '17850',
+    waktu: '', ...CONTOH_BACA, disp: '17850',
     tpc: '48,2', lcf: '-4,1', dmtc: '9,5', rho: '1,022', ballast: '6200', airTawar: '210', bahanBakar: '940', lain: '0',
   },
 });
@@ -103,10 +103,13 @@ const kolomJarak = ([k, label, nama, dari, ...sisi], n) => {
 };
 /** Bacaan draft: satu baris per tempat, kolom kiri dan kanan kapal. */
 const TEMPAT = [['haluan', 'Haluan', 'depan'], ['tengah', 'Tengah', ''], ['buritan', 'Buritan', 'belakang']];
+/** Contoh angka di kotak yang kosong; sama dengan bacaan di data contoh. */
+const CONTOH_BACA = { haluanKi: '3,10', haluanKa: '3,14', tengahKi: '3,84', tengahKa: '3,90', buritanKi: '4,60', buritanKa: '4,64' };
+const CONTOH_RHO = ['1,020', '1,021', '1,022'];
 const kolomBaca = (k) => {
   const label = BACAAN.find(([x]) => x === k)[1];
   return `<div class="input-unit"><input class="input num" id="ds-awal-${k}" data-g="awal" data-k="${k}" data-unit="m" aria-label="${label}"
-    inputmode="decimal" autocomplete="off" enterkeyhint="next" value="${esc(D.awal[k] || '')}"><button type="button" class="icon-btn ds-ombak"
+    inputmode="decimal" autocomplete="off" enterkeyhint="next" value="${esc(D.awal[k] || '')}" placeholder="${CONTOH_BACA[k]}"><button type="button" class="icon-btn ds-ombak"
       data-ombak="${k}" aria-label="Catat ombak: ${label}" title="Catat ombak">${OMBAK}</button></div>`;
 };
 const htmlBacaan = () => `<div class="ds-tab ds-baca"><div class="ds-baris ds-kepala"
@@ -291,7 +294,7 @@ export function renderDraft() {
         <div class="grid g2 ds-tabel dua">${LIST.map(([k, l, u]) => kolom('awal', k, l, u, k === 'tpcKi' ? '48,1' : '48,5')).join('')}</div></div>`)}
     ${langkah(4, I.kotak, 'k-sampling', 'Air dan Berat Selain Muatan', `<div class="field"><span class="label" id="dsRhoLabel">Density air (t/m³)</span><div class="ds-rho" role="group" aria-labelledby="dsRhoLabel">${DALAM.map((l, i) =>
       `<label><small>${l}</small><input class="input num" id="${i ? `ds-rho-${i}` : 'ds-awal-rho'}" data-rho="${i}" data-unit="t/m³" inputmode="decimal" autocomplete="off"
-        enterkeyhint="next" value="${esc(bacaRho()[i] || '')}" placeholder="${i ? '' : '1,020'}"></label>`).join('')}</div><p class="ds-tanda" id="dsRho"></p></div><p class="small muted petunjuk">Ambil air di samping kapal saat membaca draft, lalu ukur dengan hidrometer. Di bawah ini, isi berat di kapal yang bukan muatan. Angkanya dari sounding tangki kapal, dan nanti dikurangkan.</p>
+        enterkeyhint="next" value="${esc(bacaRho()[i] || '')}" placeholder="${CONTOH_RHO[i]}"></label>`).join('')}</div><p class="ds-tanda" id="dsRho"></p></div><p class="small muted petunjuk">Ambil air di samping kapal saat membaca draft, lalu ukur dengan hidrometer. Di bawah ini, isi berat di kapal yang bukan muatan. Angkanya dari sounding tangki kapal, dan nanti dikurangkan.</p>
       ${surveiLalu() || tangkiIni().length ? `<div class="ds-isi-tabel">${tangkiIni().length
         ? `<button type="button" class="btn sm secondary" id="dsTangki">${I.tank} <span>Ambil dari sounding tangki kapal</span></button>`
         : ''}${surveiLalu() ? `<button type="button" class="btn sm ghost" id="dsSalin">${I.copy} <span>Salin dari survei sebelumnya</span></button>` : ''}</div>` : ''}

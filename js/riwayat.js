@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.35.0', tgl: '2026-12-29', poin: [
+    "Sounding: bagian Atap tangkinya mengapung? kini punya animasi yang menunjukkan beda atap tetap dan atap apung, beserta cairan yang biasa memakainya.",
+    "Contoh angka di kotak isian kini seragam di Sounding dan Draft Survey. Kolom ukur dan data tabel berisi contoh angka, termasuk enam bacaan draft dan tiga density air. Angka 0 berarti kolomnya boleh dikosongkan dan dihitung 0.",
+  ] },
   { v: '5.34.0', tgl: '2026-12-29', poin: [
     "Panduan › Latihan: Paket Sounding bertambah dua kasus tangki beratap apung, menjadi 17.",
     "Tangki beratap apung: metanol, tabelnya belum memuat koreksi atap, jadi volume yang didesak atap dikurangkan.",

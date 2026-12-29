@@ -5,6 +5,7 @@ import { I } from './ikon.js';
 import { byId, MAC, S, umum } from './inti.js';
 import { htmlCatatanKeliru, opt } from './lembar.js';
 import { KET_ACUAN } from './hitung-hasil.js';
+import { htmlAtapApung } from './viz.js';
 import { bukaIkut, vizTerbuka } from './hitung-langkah.js';
 import { catatanViz, catatanVizKapal, catatanVizUllage } from './viz.js';
 import { PENGANTAR_BULAT } from './pembulatan.js';
@@ -138,8 +139,9 @@ const htmlLangkah2 = (c) => `<div class="card k-alat langkah" data-l="2">
 function htmlAtap(c) {
   const sudah = c.atapTabel === 'sudah';
   return `<details class="help lain-lipat" id="atapLipat" ${c.atapTabel || String(c.atapBerat || '').trim() ? 'open' : ''}><summary>Atap tangkinya mengapung?</summary>
+        ${htmlAtapApung()}
         ${numField('Berat Atap Apung', 'atapBerat', c.atapBerat, 'kg', {
-          ph: 'Kosongkan bila atapnya tetap', hint: 'Salin dari dokumen tabel kalibrasi. Kosongkan juga bila atap masih berdiri di kakinya.',
+          ph: '120000', hint: 'Salin dari dokumen tabel kalibrasi. Kosongkan bila atapnya tetap atau masih berdiri di kakinya.',
         })}
         <div class="field"><span class="label">Koreksi atap di tabel kalibrasi</span><div class="seg" id="segAtap" role="radiogroup" aria-label="Koreksi atap di tabel kalibrasi">${[['belum', 'Belum termasuk'], ['sudah', 'Sudah termasuk']]
           .map(([v, l]) => `<button type="button" role="radio" aria-checked="${sudah === (v === 'sudah')}" data-v="${v}" class="${sudah === (v === 'sudah') ? 'active' : ''}">${l}</button>`)
@@ -171,8 +173,8 @@ function htmlLangkah3(c) {
         <div id="wrapVf">${numField('Tabel Fraksi', 'vFraksi', c.vFraksi, 'L', { ph: CONTOH.vFraksi, ket: true, baca: true })}</div>
       </div>
       <details class="help lain-lipat" ${String(c.airBebas || c.airTinggi || '').trim() ? 'open' : ''}><summary>Ada air di dasar tangki?</summary>
-        <div class="grid g2 sejajar">${kapal ? '' : numField('Tinggi Air', 'airTinggi', c.airTinggi, 'mm', { ph: 'Kosongkan bila tidak ada', baca: true })}
-        ${numField('Volume Air Bebas', 'airBebas', c.airBebas, 'L', { ph: kapal ? 'Kosongkan bila tidak ada' : 'Terisi dari tabel', baca: true })}</div></details>
+        <div class="grid g2 sejajar">${kapal ? '' : numField('Tinggi Air', 'airTinggi', c.airTinggi, 'mm', { ph: '0', baca: true })}
+        ${numField('Volume Air Bebas', 'airBebas', c.airBebas, 'L', { ph: kapal ? '0' : 'Otomatis', baca: true })}</div></details>
       ${kapal ? '' : htmlAtap(c)}
     </div>`;
 }

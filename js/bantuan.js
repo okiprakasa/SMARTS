@@ -44,7 +44,7 @@ export const BANTUAN = {
   suhu: { j: 'Suhu Cairan (atas, tengah, bawah)',
     apa: 'Suhu cairan, dipakai untuk mengoreksi pemuaian dinding tangki. Satu bacaan sudah bisa dihitung. Bila tengah dan bawah diisi, yang dipakai rata-ratanya.',
     cari: 'Turunkan termometer ke bagian atas, tengah, dan bawah cairan. Tunggu angkanya stabil sebelum dibaca.',
-    awas: 'Isi suhu <b>cairan</b> dalam °C, bukan suhu udara. Bila selisihnya lebih dari 5 °C, periksa ulang.' },
+    awas: 'Isi suhu <b>cairan</b> dalam °C, bukan suhu udara. Bila selisih bacaannya lebih dari 5 °C, ukur ulang.' },
   suhuKalibrasi: { j: 'Suhu Kalibrasi',
     apa: 'Suhu acuan dinding tangki saat tabel kalibrasi dibuat. Nilainya tetap untuk setiap tangki.',
     cari: 'Tercantum di dokumen tabel kalibrasi, biasanya di halaman depan atau catatan. Sering disebut suhu tetap atau suhu acuan.',

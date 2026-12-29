@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.5': [
+    "The Liquid Temperature help is clearer: it is the top, middle and bottom readings that should not differ by more than 5 °C.",
+    "English and Chinese: terms and spelling in the help texts are now consistent, such as the names for the calibration table, gauge hatch and bob.",
+  ],
   '5.38.4': [
     "The LCF explanation in Draft Survey is no longer confusing. Choose the same plus direction as the ship booklet, then type the figure and its sign as they are. Its position is now written in words, for example 4 m forward of midship.",
     "The guide, glossary, sample ship tables and practice questions no longer tell you to reverse the LCF sign, because SMARTS already adjusts it.",

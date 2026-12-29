@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.5', tgl: '2026-12-29', poin: [
+    "Bantuan Suhu Cairan kini lebih jelas: yang tidak boleh berselisih lebih dari 5 °C adalah bacaan atas, tengah, dan bawah.",
+    "Bahasa Inggris dan Mandarin: istilah dan ejaan di teks bantuan diseragamkan, misalnya sebutan tabel kalibrasi, lubang ukur, dan bandul.",
+  ] },
   { v: '5.38.4', tgl: '2026-12-29', poin: [
     "Penjelasan LCF di Draft Survey tidak lagi membingungkan. Pilih arah plus yang sama dengan buku kapal, lalu ketik angka dan tandanya apa adanya. Letaknya kini ditulis dengan kata, misalnya 4 m di depan tengah kapal.",
     "Panduan, istilah, contoh tabel kapal, dan soal latihan tidak lagi menyuruh membalik tanda LCF, karena SMARTS sudah menyesuaikannya sendiri.",

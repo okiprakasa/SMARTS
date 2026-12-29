@@ -64,7 +64,7 @@ export const BUKU = [
   { k: 'ap', nama: ['LCF dari AP', 'LCF from AP', 'LCF 自 AP 起'],
     ket: [
       'LCB dan LCF diukur dari AP, jadi angkanya puluhan meter. Di SMARTS pilih <b>Dari AP</b>, lalu ketik apa adanya.',
-      'LCB and LCF are measured from AP, so they are tens of metres. In SMARTS choose <b>From AP</b> and type the figure as it is.',
+      'LCB and LCF are measured from AP, so they are tens of meters. In SMARTS choose <b>From AP</b> and type the figure as it is.',
       'LCB 和 LCF 从 AP 量起，因此为数十米。在 SMARTS 中选择<b>自 AP 起</b>，按原样填写。',
     ],
     kol: [['T', 'm', 'draft', 2], ['DISP', 't', 'disp', 0], ['LCB', 'm', 'lcb', 2], ['LCF', 'm', 'lcf', 2], ['TPC', 't/cm', 'tpc', 1], ['MCT', 't·m/cm', 'mtc', 1], ['KMT', 'm', 'km', 2]],

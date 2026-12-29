@@ -121,7 +121,7 @@ const SALAH_SOUNDING = [
 ];
 const DASAR_DRAFT = { arah: 'muat', kapal: { lbp: 182, lightship: 9850, rhoTabel: 1.025 },
   awal: { waktu: '2026-12-20T08:00', haluanKi: 3.5, haluanKa: 3.5, tengahKi: 4, tengahKa: 4, buritanKi: 4.5, buritanKa: 4.5, disp: 15600, tpc: 46, lcf: 2.5, dmtc: 5, rho: 1.025, ballast: 5000, airTawar: 200, bahanBakar: 500 },
-  akhir: { waktu: '2026-12-21T08:00', haluanKi: 10.4, haluanKa: 10.4, tengahKi: 10.5, tengahKa: 10.5, buritanKi: 10.6, buritanKa: 10.6, disp: 45500, tpc: 52, lcf: -3, dmtc: 8, rho: 1.025, ballast: 100, airTawar: 150, bahanBakar: 450 } };
+  akhir: { waktu: '2026-12-21T08:00', haluanKi: 10.4, haluanKa: 10.4, tengahKi: 10.5, tengahKa: 10.5, buritanKi: 10.6, buritanKa: 10.6, disp: 45500, tpc: 52, lcf: 3, dmtc: 8, rho: 1.025, ballast: 100, airTawar: 150, bahanBakar: 450 } };
 const SALAH_DRAFT = [
   ['draft tanpa koma', { awal: { haluanKi: 35 } }], ['density air 1025', { awal: { rho: 1025 } }], ['LCF diukur dari AP', { awal: { lcf: 88.5 } }], ['displacement kurang digit', { akhir: { disp: 4550 } }],
   ['draft tengah kiri dan kanan beda 1 m', { akhir: { tengahKa: 11.5 } }], ['waktu survei terbalik', { akhir: { waktu: '2026-12-19T08:00' } }], ['muat dipilih bongkar', { arah: 'bongkar' }], ['ballast kelebihan digit', { awal: { ballast: 50000 } }],

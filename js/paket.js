@@ -135,7 +135,7 @@ const ik = (k) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IK[k
 
 // ------------------------------------------------------------------ menu dan daftar kasus
 /** Dua kartu di menu Latihan; pilihan di-klik lewat [data-paket]. */
-export const htmlMenuPaket = () => `<h3 class="mn-judul" data-tetap>${t('judul')}</h3><div class="lat-mode" id="menuPaket"
+export const htmlMenuPaket = () => `<h2 class="mn-judul" data-tetap>${t('judul')}</h2><div class="lat-mode" id="menuPaket"
   data-tetap>${['sounding', 'draft'].map((k) => `<button type="button" class="card m-paket" data-paket="${k}"><span class="ik">${ik(k)}</span>
   <span class="lat-mode-isi"><b>${t(k)}</b><span class="small muted">${t(k === 'draft' ? 'kDraft' : 'kSounding', KASUS[k].length)}</span></span></button>`).join('')}</div>`;
 

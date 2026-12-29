@@ -81,7 +81,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
   dstabel: sec('dstabel', 'Membaca tabel hidrostatik', `<p>Tabel ini ada di buku stabilitas kapal. Angkanya dibaca pada <b>quarter mean</b>, bukan pada draft rata-rata biasa.</p>${htmlTabelHidro()}
     <ul><li>Bila quarter mean ada di antara dua baris, ketuk <b>Draft ada di antara dua baris?</b>. Angkanya dihitung sendiri.</li><li>Tabel yang sering dipakai bisa disimpan di <b>Data Master › Kapal</b>, lalu terisi dengan satu ketukan.</li></ul>`),
   dsmacam: sec('dsmacam', 'Macam-macam tabel hidrostatik', `<p>Isi dan nama kolom tabel hidrostatik berbeda di setiap galangan. Yang dicari tetap sama: <b>draft, displacement, TPC, MTC, dan LCF</b>. Kolom lain boleh dilewati.</p>${htmlBuku()}
-    <h4 class="pd-sub">Nama kolom di buku kapal</h4>
+    <h3 class="pd-sub">Nama kolom di buku kapal</h3>
     <div class="pd-terms">
       <div><b><span data-tetap>Displacement</span></b><span>Pakai DISP(E), DIS.(A), atau extreme. Jangan pakai DISP(M), DIS.(N), moulded, atau deadweight.</span></div>
       <div><b><span data-tetap>LCF</span></b><span>Ditulis juga MF atau XF. Jangan tertukar dengan LCB atau MB di sebelahnya.</span></div>
@@ -89,13 +89,13 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div><b><span data-tetap>MTC</span></b><span>Ditulis juga MCT atau MCTC. Yang diisi di SMARTS adalah selisih dua MTC.</span></div>
       <div><b>Boleh dilewati</b><span>LCB, VCB, KB, KMT atau TKM, KML atau LKM, WSA, CB, CM, CP, dan CW. Semuanya untuk stabilitas dan rancangan kapal.</span></div>
     </div>
-    <h4 class="pd-sub">Mengubah LCF ke cara SMARTS</h4>
+    <h3 class="pd-sub">Mengubah LCF ke cara SMARTS</h3>
     <p>Di SMARTS, LCF diukur dari tengah kapal: plus ke buritan, minus ke haluan. Buku kapal bisa memakai cara lain.</p>
     <ul><li>Dari tengah kapal, plus ke buritan: salin apa adanya.</li>
       <li>Dari tengah kapal, plus ke haluan: balik tandanya. LCF +13,2 ditulis −13,2.</li>
       <li>Dari AP: pilih <b>Dari AP</b> di Langkah 3 dan ketik angkanya apa adanya. SMARTS menghitung LBP ÷ 2 − LCF. Untuk LBP 180 dan LCF 92, hasilnya −2.</li></ul>
     <p><b>Tidak ada keterangan tandanya?</b> Lihat baris draft terkecil. Pada kapal curah, LCF di baris itu umumnya ada di depan tengah kapal. Pastikan lagi ke mualim I.</p>
-    <h4 class="pd-sub">Bentuk tabel yang perlu diperhatikan</h4>
+    <h3 class="pd-sub">Bentuk tabel yang perlu diperhatikan</h3>
     <ul><li><b>Terbagi dua bagian.</b> Displacement dan LCF di halaman depan, TPC dan MTC di halaman lanjutannya. Pastikan baris draft-nya sama.</li>
       <li><b>Memakai draft moulded.</b> Kurangi dulu quarter mean dengan tebal pelat dasar, misalnya 8,020 − 0,020 = 8,000 m.</li>
       <li><b>Terpisah per trim.</b> Displacement-nya sudah dikoreksi trim. Isi LCF dan selisih MTC dengan 0 supaya tidak terhitung dua kali.</li>
@@ -110,12 +110,12 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li>Hitung volume pada sounding 1,23 m: 184,6 + (3 ÷ 10) × 16,3 = <b>189,5 m³</b>.</li>
       <li>Bila kapal miring ke samping, tambahkan koreksi dari tabel heel.</li>
       <li>Kalikan density air ballast yang diukur: 189,5 × 1,025 = <b>194,2 MT</b>. Jumlahkan semua tangki, lalu isi di Draft Survey.</li></ol>
-    <h4 class="pd-sub">Tiga bentuk koreksi trim dan heel</h4>
+    <h3 class="pd-sub">Tiga bentuk koreksi trim dan heel</h3>
     <ul><li><b>Volume langsung per trim</b>, seperti contoh di atas. Kolom Koreksi Trim / List di menu Sounding dikosongkan.</li>
       <li><b>Koreksi sounding</b> dalam cm atau mm. Ditambahkan ke tinggi cairan sebelum membaca volume. Inilah yang diisi di kolom Koreksi Trim / List, dalam mm.</li>
       <li><b>Koreksi volume</b> dalam m³. Ditambahkan ke volume, bukan ke tinggi.</li></ul>
     <p>Percayai satuan yang tertulis di kepala tabel. Bila halaman penjelasannya menyebut satuan lain, tanyakan ke mualim I.</p>
-    <h4 class="pd-sub">Yang sering terlewat</h4>
+    <h3 class="pd-sub">Yang sering terlewat</h3>
     <ul><li>Sounding 0 belum tentu kosong. Air bisa tersisa di bawah atau jauh dari pipa sounding.</li>
       <li>Tangki yang disebut penuh tetap dibuktikan: air keluar dari semua pipa udaranya, atau disounding.</li>
       <li>Tabel hanya berlaku sampai batas trimnya. Bila trim kapal lebih besar, minta kapal diratakan dulu.</li>
@@ -185,7 +185,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div><b>Homogen dulu</b><span>Bila barang terdiri dari dua fase (padat &amp; cair) atau berlapis, homogenkan dengan pengadukan dan/atau pemanasan sebelum diambil.</span></div>
     </div>
 
-    <h4 class="pd-sub">Sebelum mengambil</h4>
+    <h3 class="pd-sub">Sebelum mengambil</h3>
     <ol class="pd-steps">
       <li>Periksa dokumen pelengkap pabean dan <b>instruksi pemeriksaan</b>; pastikan barang sesuai dokumen.</li>
       <li>Baca label barang dan <b>MSDS</b>; pahami sifatnya (mudah terbakar, panas, dll.).</li>
@@ -194,7 +194,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li>Tentukan sampling point (titik pengambilan contoh). Ambil di tempat yang terlindung dari debu, hujan, dan perubahan suhu.</li>
     </ol>
 
-    <h4 class="pd-sub">Tangki silinder vertikal (tangki darat atau tangki kapal)</h4>
+    <h3 class="pd-sub">Tangki silinder vertikal (tangki darat atau tangki kapal)</h3>
     <div class="pd-two">
       <div class="pd-box"><b>Barang homogen: 5 titik</b>
         <p>1 titik <b>atas</b> (top), 3 titik <b>tengah</b> (middle), 1 titik <b>bawah</b> (bottom). Ambil berurutan
@@ -218,10 +218,10 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       "9/10 tinggi cairan dari dasar". Agar sesuai label top/bottom dan acuan ISO 5555, SMARTS menghitung titik atas = 1/10 kedalaman
       di bawah permukaan dan titik bawah = 1/10 tinggi cairan dari dasar. Bila kantor/BLBC Anda menafsirkan lain, ikuti arahan tersebut.</p>
 
-    <h4 class="pd-sub">Tangki mobil, tangki horizontal, dan isotank</h4>
+    <h3 class="pd-sub">Tangki mobil, tangki horizontal, dan isotank</h3>
     <p class="small">Caranya sama: barang homogen 5 titik (atas, 3× tengah, bawah), tidak homogen setiap 30 cm (10 cm pada lapisan berbeda).</p>
 
-    <h4 class="pd-sub">Dari pipa (saat dipompa)</h4>
+    <h3 class="pd-sub">Dari pipa (saat dipompa)</h3>
     <p class="small">Atur flow rate agar alirannya cukup deras dan tercampur (turbulen). Setelah flow rate dan tekanan stabil, ambil contoh dengan jeda waktu dan volume yang sama sampai jumlah minimal tercapai:</p>
     <table class="pd-eg">
       <tr><td>Bobot isi tangki ≤ 20 ton</td><td><b>1 L</b></td></tr>
@@ -230,7 +230,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     </table>
     <p class="small">Flexitank: diambil saat pemuatan dengan pipa khusus 30 cm (dripcock &amp; butterfly valve), minimal <b>5 L</b>; atau setelah terisi lewat tutup atas dengan cara 5 titik / tiap 30 cm.</p>
 
-    <h4 class="pd-sub">Setelah mengambil</h4>
+    <h3 class="pd-sub">Setelah mengambil</h3>
     <ol class="pd-steps">
       <li>Contoh dari <b>setiap tangki dibagi dua</b>: satu bagian disimpan petugas sebagai <b>arsip</b>.</li>
       <li>Bagian lainnya dari tangki-tangki yang jenis/karakternya sama (warna, bau, bentuk) <b>dicampur hingga homogen</b>, lalu diambil secukupnya untuk uji laboratorium.</li>
@@ -243,13 +243,13 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
   pakai: sec('pakai', 'Cara memakai aplikasi', `
     <p><b>Baru pertama kali?</b> Kalkulator <b>Sounding</b> dan <b>Draft Survey</b> tampil ringkas; ketuk <b>Tampilan</b> untuk memunculkan petunjuknya. Untuk mencoba, ketuk <b>Bantuan</b>, lalu <b>Coba Data Contoh</b>. Semua kolom terisi dan hasilnya langsung tampil; data contoh tidak disimpan.
       Ketuk <b>Siapkan</b> sebelum naik ke tangki atau membaca draft kapal.</p>
-    <h4 class="pd-sub">Persiapan, cukup sekali</h4>
+    <h3 class="pd-sub">Persiapan, cukup sekali</h3>
     <ol class="pd-steps">
       <li><b>Isi profil</b> (nama, NIP, golongan, kantor) saat pertama kali membuka aplikasi.</li>
       <li><b>Laporan › Data Master</b> (opsional tapi menghemat waktu): simpan data <b>perusahaan</b>, <b>pengguna jasa</b> (penanda tangan perusahaan), <b>tangki</b>
         (suhu kalibrasi, tinggi meja, koefisien muai), dan <b>kapal</b> (LBP, lightship, tabel hidrostatik). Format nomor BA dibentuk otomatis dari kode kantor Anda.</li>
     </ol>
-    <h4 class="pd-sub">Sounding: cairan di dalam tangki</h4>
+    <h3 class="pd-sub">Sounding: cairan di dalam tangki</h3>
     <ol class="pd-steps">
       <li>Buka menu <b>Sounding</b>. Pilih metode tabel (Interpolasi/Fraksi), isi tinggi &amp; suhu, data tangki (atau pilih tangki tersimpan),
         lalu nilai dari tabel kalibrasi. Gambar tangki menunjukkan <b>baris tabel mana yang harus dibaca</b>. Hasil langsung muncul di bawah.</li>
@@ -262,7 +262,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     </ol>
     <p><b>Tangki yang belum tersimpan</b> bisa ditambahkan langsung di langkah 2 Kalkulator lewat <b>Tangki baru</b>, lalu tinggal dipilih untuk sounding berikutnya.</p>
     <p><b>Tangki kapal</b> (air ballast, bahan bakar, muatan): di langkah 2 pilih <b>Tangki Kapal</b>, lalu isi koreksi trim/list dari tabel kapal. Hasilnya bisa dicetak sebagai Laporan Hitung, tetapi tidak dipakai di Laporan BA.</p>
-    <h4 class="pd-sub">Draft survey: curah padat di kapal</h4>
+    <h3 class="pd-sub">Draft survey: curah padat di kapal</h3>
     <ol class="pd-steps">
       <li>Buka menu <b>Draft Survey</b>. Pilih kapal tersimpan atau ketik data kapalnya, lalu isi <b>enam bacaan draft</b>. Aplikasi menampilkan quarter mean.</li>
       <li>Baca <b>tabel hidrostatik</b> pada quarter mean itu, lalu isi angkanya. Bila tabelnya sudah ada di Data Master, ketuk <b>Isi dari tabel kapal</b>.</li>
@@ -273,7 +273,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li>Ketuk <b>Laporan Berat Muatan</b> di kartunya untuk membuat PDF. Bagikan lewat WhatsApp/email atau cetak.</li>
     </ol>
     <p>Cara membaca draft dan tabelnya ada di topik <b>Draft survey di kapal</b>.</p>
-    <h4 class="pd-sub">Sesudah tersimpan</h4>
+    <h3 class="pd-sub">Sesudah tersimpan</h3>
     <p>Semua hasil ada di menu <b>Laporan</b>, terbagi menjadi <b>Sounding</b> dan <b>Draft Survey</b>. Di sana Anda bisa mencari, mengubah, menghapus, dan membuat rekap bulanan.</p>`),
 
   metode: sec('metode', 'Interpolasi atau fraksi?', `
@@ -284,12 +284,12 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div class="pd-box"><b>Fraksi</b><p>Tabel punya lampiran volume per mm (tabel fraksi). Volume = baris cm + nilai fraksi sisa mm:</p>
         <code>V = V(cm) + V fraksi(mm)</code></div>
     </div>
-    <h4 class="pd-sub">Membaca tabel, metode interpolasi</h4>${htmlGeser('interpolasi')}${htmlTabelKalibrasi('interpolasi', true)}
-    <h4 class="pd-sub">Membaca tabel, metode fraksi</h4>${htmlTabelKalibrasi('fraksi', true)}`),
+    <h3 class="pd-sub">Membaca tabel, metode interpolasi</h3>${htmlGeser('interpolasi')}${htmlTabelKalibrasi('interpolasi', true)}
+    <h3 class="pd-sub">Membaca tabel, metode fraksi</h3>${htmlTabelKalibrasi('fraksi', true)}`),
 
   contoh: sec('contoh', 'Rumus &amp; contoh perhitungan sounding', `
     <p class="small muted">Rumus draft survey ada di topik <b>Draft survey di kapal</b>.</p>
-    <h4 class="pd-sub">Urutan rumus</h4>
+    <h3 class="pd-sub">Urutan rumus</h3>
     <ol class="rumus">
       <li>Tinggi rata-rata = (simplo + duplo + triplo) ÷ 3</li>
       <li>Tinggi terkoreksi = tinggi rata-rata + tinggi meja ukur (tidak ditambah bila tabel dihitung dari meja ukur)</li>
@@ -299,7 +299,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li>Massa (MT) = Volume (KL) × density (MT/KL); KGM = MT × 1.000</li>
       <li>Hasil per tangki = sounding awal − sounding akhir; Jumlah barang = total seluruh tangki</li>
     </ol>
-    <h4 class="pd-sub">Contoh dengan angka</h4>
+    <h3 class="pd-sub">Contoh dengan angka</h3>
     <table class="pd-eg">
       <tr><td>Bacaan 12.345 / 12.346 / 12.347 mm</td><td>rata-rata <b>12.346 mm</b></td></tr>
       <tr><td>Suhu 50 / 50 / 49 °C</td><td>rata-rata <b>49,7 °C</b></td></tr>
@@ -320,21 +320,21 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     </div>`),
 
   hemat: sec('hemat', 'Fitur yang menghemat waktu', `
-    <h4 class="pd-sub">Di Kalkulator Sounding</h4>
+    <h3 class="pd-sub">Di Kalkulator Sounding</h3>
     <div class="pd-terms">
       <div><b>Tabel kalibrasi tersimpan</b><span>Di <b>Laporan › Data Master › Tangki</b>, tempel tabelnya dari Excel atau buka berkas CSV. Bila kolom volumenya banyak, pilih dulu kolom yang dipakai.</span></div>
       <div><b>Salin tangki</b><span>Tangki sejenis cukup disalin dengan tombol <b>Salin</b>, lalu ubah nomornya.</span></div>
       <div><b>Persen isi tangki</b><span>Isi kapasitas tangkinya di Data Master. SMARTS memperingatkan bila hasil hitung melebihi kapasitas itu.</span></div>
       <div><b>Koreksi trim tangki kapal</b><span>Tabel koreksinya cukup disimpan sekali per tangki. Sesudah itu koreksinya terisi sendiri sesuai trim dan tinggi cairan.</span></div>
     </div>
-    <h4 class="pd-sub">Di Kalkulator Draft Survey</h4>
+    <h3 class="pd-sub">Di Kalkulator Draft Survey</h3>
     <div class="pd-terms">
       <div><b>Draft saat berombak</b><span>Ketuk tombol bergambar ombak di kolom draft, lalu ketuk angka air tertinggi dan terendah. Rata-ratanya dihitung sendiri.</span></div>
       <div><b>LCF dari AP atau tengah kapal</b><span>Pilih cara bukunya, lalu ketik angkanya apa adanya. Pilihannya diingat untuk kapal itu.</span></div>
       <div><b>Berat selain muatan</b><span>Salin dari survei sebelumnya, atau jumlahkan dari sounding tangki kapal yang sudah tersimpan. Angka yang disalin tetap perlu dicek ulang.</span></div>
       <div><b>Perbandingan konstanta</b><span>Saat laporan dibuat, konstanta kapal dibandingkan dengan laporan sebelumnya. Bila bedanya besar, ada peringatan.</span></div>
     </div>
-    <h4 class="pd-sub">Memeriksa hasilnya</h4>
+    <h3 class="pd-sub">Memeriksa hasilnya</h3>
     <ul><li>Buka <b>Rincian Perhitungan</b> untuk melihat urutan hitungnya dan pengaruh salah baca, misalnya bila tinggi meleset 1 mm atau draft meleset 1 cm.</li><li>Di Draft Survey, ketuk satu barisnya untuk melihat rumus dan asal angkanya. Tombol <b>Dasar perhitungan</b> menampilkan semua angka sekaligus.</li></ul>`),
 
   akun: sec('akun', 'Akun, kunci data, dan cadangan', `
@@ -468,7 +468,7 @@ const ALUR = [
   },
 ];
 const htmlAlur = () => `<p>SMARTS punya <b>dua alur kerja</b>. Pilih menurut barangnya.</p>
-    ${ALUR.map((a, i) => `<h4 class="pd-sub" id="${i ? 'pd-alur-draft' : 'pd-alur-sounding'}">${a.judul}</h4><p class="small muted">${a.ket}</p>
+    ${ALUR.map((a, i) => `<h3 class="pd-sub" id="${i ? 'pd-alur-draft' : 'pd-alur-sounding'}">${a.judul}</h3><p class="small muted">${a.ket}</p>
     <ol class="alur">${a.langkah.map(([g, j, k]) => `<li><svg viewBox="0 0 96 92" aria-hidden="true">${bayang}${GAMBAR[g]}</svg><b>${j}</b><span>${k}</span></li>`).join('')}</ol>
     <div class="alur-rumus"><span>${a.rumus[0]}</span><i>−</i><span>${a.rumus[1]}</span><i>=</i><b>${a.rumus[2]}</b></div>
     <p class="tiny muted" style="margin:10px 2px 0">${a.catatan}</p>`).join('')}
@@ -552,7 +552,7 @@ const KELIRU = [
   ]],
 ];
 const htmlKeliru = () => `<p class="small">Hal-hal berikut sering dianggap sepele. Contoh angkanya untuk tangki berdiameter 20 m berisi CPO.</p>
-    ${KELIRU.map(([judul, kelas, isi]) => `<h4 class="pd-sub">${judul}</h4>
+    ${KELIRU.map(([judul, kelas, isi]) => `<h3 class="pd-sub">${judul}</h3>
     <ul class="keliru ${kelas}">${isi.map(([apa, akibat, benar]) => `<li><b>${apa}</b><p>${akibat}</p><p class="benar">${benar}</p></li>`).join('')}</ul>`).join('')}
     <p class="tiny muted">Bagian keselamatan ini pengingat umum. Yang berlaku adalah prosedur K3 dan arahan petugas di terminal Anda.</p>`;
 
@@ -592,7 +592,7 @@ const htmlPerbaikan = () => `<div class="pd-two">
 /** Simulasi: geser tinggi dan suhu, lihat volume, density, dan beratnya berubah. Tangki silinder contoh bergaris tengah 20 m. */
 const SIM = { d: 20, tinggiMaks: 12, suhuKal: 30, muai: 0.0000348, rho15: 0.9226, koef: 0.00068 };
 const htmlSimulasi = () => `<div class="simulasi" id="simTangki">
-      <h4 class="pd-sub">Coba sendiri</h4>
+      <h3 class="pd-sub">Coba sendiri</h3>
       <p class="small">Geser tinggi dan suhu cairan, lalu lihat pengaruhnya pada berat.</p>
       <div class="sim-isi">
         <svg viewBox="0 0 120 150" aria-hidden="true"><defs><linearGradient id="simCair"><stop offset="0" stop-color="#d98f12"/><stop offset=".35"

@@ -141,11 +141,13 @@ export function go(tab, { keepView = false, arah } = {}) {
   $('#tabbar').classList.toggle('umum', umum());
   $('#tabbar').style.setProperty('--tab', urutTab().indexOf(tab));
   tulisNav();
-  main().classList.remove('with-result', 'ringkas', 'polos');
+  const gaya = ['with-result', 'ringkas', 'polos'].filter((k) => main().classList.contains(k));
+  main().classList.remove(...gaya);
   $$('.fab, .resultbar').forEach((e) => e.remove());
   const giliran = ++S.giliranGo;
   const lanjut = () => {
     if (giliran !== S.giliranGo) return; // sudah pindah menu lagi sebelum modulnya selesai dimuat
+    if (!KALKULATOR.includes(tab)) main().classList.remove(...gaya); // kalkulator mengatur kelasnya sendiri
     animasiMasuk(main(), geser);
     window.scrollTo({ top: 0, behavior: 'instant' });
     sinkronKembali();
@@ -153,6 +155,7 @@ export function go(tab, { keepView = false, arah } = {}) {
   };
   const r = ({ hitung: renderHitung, draft: renderDraft, data: renderData, panduan: renderPanduan, setelan: renderSetelan })[tab]();
   if (!r?.then) return lanjut();
+  main().classList.add(...gaya); // selagi modulnya dimuat layar lama masih terlihat: jangan sampai petunjuknya muncul dan isinya bergeser
   return r.then(lanjut, (e) => { console.error('memuat menu', e); toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'); });
 }
 

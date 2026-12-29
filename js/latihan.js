@@ -383,7 +383,7 @@ export function pasangLatihan(el) {
           ? `<span class="lat-terbaik"><small>Terbaik</small><b>${bacaSkor(k)}</b></span>`
           : ''}</button>`).join('')}</div>
       ${htmlMenuPaket()}
-      <h3 class="mn-judul">Permainan singkat</h3>
+      <h2 class="mn-judul">Permainan singkat</h2>
       <div class="mn-menu" data-tetap>${PERMAINAN.map(([k, n, ket, ik]) =>
         `<button type="button" class="card m-main" data-main="${k}"><span class="ik"><svg class="ic" viewBox="0 0 24 24"
           aria-hidden="true">${ik}</svg></span><b>${n[bhsKe()]}</b><span class="small muted">${ket[bhsKe()]}</span>${skorMain(k)

@@ -454,6 +454,51 @@ await uji('Bilah A–Z di HP: tiap huruf selebar jari, digulir ke samping, huruf
   await ctx.close();
 });
 
+await uji('Pindah menu: layar lama tidak berubah selagi menu baru dimuat, urutan judul tidak melompat, pilihan terbaca di mode gelap', async () => {
+  const { ctx, pg } = await halaman({ tanpaAkun: true }); // halaman sendiri, jadi bisa dijalankan terpisah dengan --hanya
+  let lepas;
+  const tahan = new Promise((ok) => { lepas = ok; });
+  await ctx.route('**/js/fitur-draft.js', async (rt) => { await tahan; await rt.continue(); });
+  await pg.goto(DASAR);
+  await pg.locator('main input[type=checkbox]').check();
+  await pg.click('#btnSetuju');
+  for (const [k, v] of Object.entries({ nama: 'andi uji coba', nip: '199001012010011001', jabatan: 'Pemeriksa Bea dan Cukai' })) await pg.fill(`[name=${k}]`, v);
+  await pg.selectOption('[name=gol]', 'III/c');
+  await pg.getByRole('button', { name: 'Pilih kantor Anda' }).click();
+  await pg.locator('#sheet-root .kt-baris').first().click();
+  await pg.getByRole('button', { name: 'Mulai Menggunakan' }).click();
+  await pg.locator('#sheet-root [data-ok]').last().click();
+  await pg.locator('#btnSimpan').waitFor();
+  pastikan(await pg.locator('main.ringkas').count() === 1, 'pengguna baru tidak memakai tampilan ringkas');
+  const letak = () => pg.evaluate(() => Math.round(document.querySelector('main .card.langkah').getBoundingClientRect().top));
+  await pg.waitForTimeout(500); // animasi masuk selesai
+  const semula = await letak();
+  await pg.locator('#tabbar [data-tab=draft]').click();
+  await pg.waitForTimeout(300);
+  pastikan(await pg.locator('main.ringkas .card.langkah').count() > 0 && await letak() === semula, `layar Sounding bergeser sebelum Draft Survey tampil: ${semula} menjadi ${await letak()}`);
+  lepas();
+  await pg.locator('.ds-geser').first().waitFor();
+  pastikan(await pg.locator('main.ringkas.with-result').count() === 1, 'tampilan Draft Survey tidak ringkas');
+  // mode gelap: tulisan pilihan aktif paling sedikit 4,5 : 1
+  await pg.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  await pg.waitForTimeout(400);
+  const kontras = await pg.locator('.ds-geser input:checked + span').first().evaluate((el) => {
+    const l = (w) => { const [r, g, b] = w.match(/[\d.]+/g).map((x) => x / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const g = getComputedStyle(el); const [a, b] = [l(g.color), l(g.backgroundColor)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05);
+  });
+  pastikan(kontras >= 4.5, `kontras pilihan aktif hanya ${kontras.toFixed(2)}`);
+  for (const [tab, seg] of [['panduan'], ['panduan', 'Latihan']]) {
+    await pg.evaluate((x) => window.__app.go(x), tab);
+    if (seg) await pg.locator('#segPanduan').getByText(seg, { exact: true }).click();
+    await pg.locator(seg ? '#menuPaket' : '#pdVideoJudul').waitFor();
+    pastikan(await pg.locator('main.ringkas, main.with-result').count() === 0, 'gaya kalkulator terbawa ke Panduan');
+    const loncat = await pg.evaluate(() => { document.querySelectorAll('main details').forEach((d) => { d.open = true; }); let lalu = 1; return [...document.querySelectorAll('main :is(h1, h2, h3, h4)')].filter((h) => h.offsetParent).filter((h) => { const n = +h.tagName[1]; const x = n > lalu + 1; lalu = n; return x; }).map((h) => `${h.tagName} ${h.textContent.slice(0, 30)}`); });
+    pastikan(!loncat.length, `urutan judul melompat: ${loncat.join('; ')}`);
+  }
+  pastikan(!pg.galat.length, `galat: ${pg.galat.join('; ')}`);
+  await ctx.close();
+});
+
 await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki kapal, dan konstanta lama', async () => {
   const { ctx, pg } = await halaman({ tanpaAkun: true }); // halaman sendiri, jadi bisa dijalankan terpisah dengan --hanya
   await pg.goto(DASAR);
@@ -3228,7 +3273,10 @@ await uji('Halaman privasi: terbuka tanpa akun, isinya sama dengan aplikasi, dan
   const { ctx, pg: p } = await halaman();
   const luar = [];
   p.on('request', (q) => { if (!q.url().startsWith(DASAR) && !q.url().startsWith('data:')) luar.push(q.url()); });
+  const ditolak = [];
+  p.on('console', (m) => { if (/Content Security Policy/.test(m.text())) ditolak.push(m.text().slice(0, 160)); });
   await p.goto(`${DASAR}/privasi.html#hapus-akun`);
+  pastikan(await p.evaluate(() => document.fonts.load('600 16px "Jakarta SMARTS"').then((f) => f.length)) === 1 && !ditolak.length, `huruf atau isi halaman ditolak aturan keamanan: ${ditolak.join('; ')}`);
   await p.locator('#isiPrivasi li').first().waitFor();
   const { jumlah, email } = await p.evaluate(() => import('/js/kebijakan.js').then((m) => ({ jumlah: m.PRIVASI.length, email: m.EMAIL_PENGEMBANG })));
   pastikan(await p.locator('#isiPrivasi li').count() === jumlah, 'isi kebijakan tidak lengkap');

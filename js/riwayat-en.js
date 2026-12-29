@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.25.5': [
+    "Smoother menu switching on phones: the calculator no longer shifts briefly before Draft Survey opens.",
+    "Dark mode: text on the active choice, such as Forward and Aft in Draft Survey, is easier to read.",
+    "Guide and Quiz: headings are now in proper order, so they are easier to follow with a screen reader.",
+    "The Privacy Policy page uses the same typeface as the app.",
+  ],
   '5.25.4': [
     "Chinese: the Create Code button on the Share data screen is corrected; it used to read as a recovery code.",
   ],

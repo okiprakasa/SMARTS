@@ -80,7 +80,7 @@ function tandai(root, sel, dalam) {
   for (const bagian of [...(root.matches?.(sel) ? [root] : []), ...root.querySelectorAll(sel)]) {
     const sudah = new Set();
     const jalan = document.createTreeWalker(bagian, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.parentElement.closest(`a, button, label, svg, code, h4, [data-tetap]:not(.bantu-isi), #sampOut${dalam
+      acceptNode: (n) => (n.parentElement.closest(`a, button, label, svg, code, h3, h4, [data-tetap]:not(.bantu-isi), #sampOut${dalam
         ? ', summary, th, .field, .sa-hitung, .dens-tanya'
         : ''}`)
         || (dalam && !n.parentElement.closest(dalam))

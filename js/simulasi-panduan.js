@@ -255,7 +255,7 @@ const GESER = {
 };
 export const htmlGeser = (k) => {
   const x = GESER[k];
-  return `<div class="simulasi gs" data-geser="${k}" data-tetap><h4 class="pd-sub">${t('coba')}</h4><p class="small">${x.judul[b()]}</p>
+  return `<div class="simulasi gs" data-geser="${k}" data-tetap><h3 class="pd-sub">${t('coba')}</h3><p class="small">${x.judul[b()]}</p>
     <div class="il"><svg viewBox="0 0 340 170" role="img" aria-label="${x.judul[b()]}">${x.svg}</svg></div>
     <div class="sim-atur">${x.geser
       .map(([id, l, min, maks, step, awal]) =>

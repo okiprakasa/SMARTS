@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.25.5', tgl: '2026-12-29', poin: [
+    "Pindah menu lebih halus di HP: isi kalkulator tidak lagi bergeser sekejap sebelum Draft Survey terbuka.",
+    "Mode gelap: tulisan pada pilihan yang aktif, misalnya Depan dan Belakang di Draft Survey, lebih jelas terbaca.",
+    "Panduan dan Latihan: urutan judulnya dirapikan, sehingga lebih mudah diikuti dengan pembaca layar.",
+    "Halaman Kebijakan Privasi memakai huruf yang sama dengan aplikasi.",
+  ] },
   { v: '5.25.4', tgl: '2026-12-29', poin: [
     "Bahasa Mandarin: tulisan tombol Buat Kode di layar Bagikan data diperbaiki, sebelumnya terbaca sebagai kode pemulihan.",
   ] },

@@ -127,7 +127,7 @@ export const htmlPeraturan = () => `
     <li>Ingin mencari kata di dalam isi peraturan? Unduh dulu, lalu buka di aplikasi PDF. Beberapa naskah berupa hasil pindai, sehingga katanya tidak bisa dicari.</li>
   </ul>
   <p class="tiny muted">Status diperiksa pada ${DIPERIKSA} dan dapat berubah sesudahnya. Membuka tautan memerlukan internet.</p>
-  <h4 class="pd-sub">Standar teknis</h4>
+  <h3 class="pd-sub">Standar teknis</h3>
   <p class="small">Peraturan di atas mengatur satuan, tetapi tidak mengatur rumus pembulatan. Untuk itu SMARTS mengacu pada standar API berikut:</p>
   <ul class="small">
     <li><b>API MPMS 3.1A</b>: pengukuran tinggi cairan manual; 3 pembacaan berturut-turut dalam rentang 3 mm, dirata-rata ke 1 mm</li>
@@ -135,7 +135,7 @@ export const htmlPeraturan = () => `
     <li><b>API MPMS 12.1.1</b>: perhitungan volume tangki darat; faktor koreksi dinding tangki (CTSh) dibulatkan 5 desimal</li>
     <li><b>Aturan SMARTS (bukan kutipan API)</b>: setiap tahap dibulatkan satu kali saja; angka 5 ke atas dibulatkan naik, di bawah 5 dibulatkan turun</li>
   </ul>
-  <h4 class="pd-sub">Standar lain untuk CPO dan turunannya</h4>
+  <h3 class="pd-sub">Standar lain untuk CPO dan turunannya</h3>
   <p class="small">API bukan satu-satunya standar. API disusun untuk minyak bumi. Yang dipakai SMARTS hanya cara mengukur tinggi, suhu, dan koreksi dinding tangki; tabel volumenya tidak, karena bukan untuk CPO. Standar lain yang perlu dilihat:</p>
   <ul class="small">
     <li><b>ISO 5555:2001 (khusus minyak nabati dan hewani)</b>: pengambilan contoh, termasuk dari tangki; ada perubahan tahun 2014 untuk flexitank</li>
@@ -147,7 +147,7 @@ export const htmlPeraturan = () => `
   </ul>
   <p class="tiny muted">Daftar ini bahan bacaan. Rumus SMARTS tidak disusun dari standar tersebut dan belum dicocokkan dengan naskah lengkapnya.</p>
   <div class="per-aksi">${STANDAR_LAIN.map(([nama, url]) => tombol(url, nama, ikLuar, false, '')).join('')}</div>
-  <h4 class="pd-sub">Membeli naskah standar API</h4>
+  <h3 class="pd-sub">Membeli naskah standar API</h3>
   <p class="small">Standar API berhak cipta dan dijual oleh penerbitnya, jadi salinannya tidak disediakan di sini. Cari nomor babnya (3.1A, 7, atau 12.1.1) di penjual resmi berikut:</p>
   <div class="per-aksi">${PENJUAL_API.map(([nama, url], i) => tombol(url, nama, ikLuar, !i, 'API MPMS')).join('')}</div>
   <p class="tiny muted">Daftar penjual mengikuti laman resmi API, diperiksa pada ${DIPERIKSA}. Di daftar itu belum ada penjual di Indonesia.</p>`;

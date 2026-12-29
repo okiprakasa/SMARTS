@@ -72,7 +72,7 @@ export function renderIsiPanduan() {
 const htmlCari = () => `<input class="input search cari-setelan" id="cariPanduan" type="search" data-sorot="#hasilPanduan, .pd-topik"
   placeholder="Cari di panduan…" aria-label="Cari di panduan…" value="${esc(S.qPanduan || '')}">
     <div id="hasilPanduan" role="status"></div>`;
-const BLOK = 'summary, p, li, h4, tr, dt, dd, figcaption, caption, code, .pd-terms > div > *';
+const BLOK = 'summary, p, li, h3, h4, tr, dt, dd, figcaption, caption, code, .pd-terms > div > *';
 /** Isi satu bagian per paragraf atau baris: [{ el, teks }], menurut bahasa yang sedang tampil. */
 function bacaBagian(sec) {
   const blok = new Map();

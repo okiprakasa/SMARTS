@@ -997,6 +997,7 @@ ol.rumus li::marker { color: var(--primary); font-weight: 700; }
 .seg.berpil::before { content: ""; position: absolute; z-index: -1; left: 0; top: 0; width: var(--pil-w); height: var(--pil-h); transform: translate(var(--pil-x), var(--pil-y));
   border-radius: 9px; background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .14); transition: transform .3s cubic-bezier(.2, .8, .2, 1), width .3s cubic-bezier(.2, .8, .2, 1), height .3s; }
 :root[data-theme="dark"] .seg.berpil::before { background: #22375a; }
+:root[data-theme="dark"] .seg.berpil button.active { color: #9cc0ee; }
 .seg.berpil button.active { background: none; box-shadow: none; }
 .seg button { transition: color .2s ease, transform .12s ease; }
 

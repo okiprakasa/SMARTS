@@ -324,10 +324,10 @@ export function rataOmbak(o) {
 /** Kolom tujuan dari isi tangki yang diketik bebas; '' = tidak dikenal atau muatan, jadi petugas yang memilih. */
 export function kolomTangki(isi) {
   const t = kunciKapal(isi);
-  if (/ballast|balast|\bbalas\b/.test(t)) return 'ballast';
-  if (/tawar|fresh|minum|potable/.test(t)) return 'airTawar';
-  if (/lumas|\blub|slop|\bgot\b|bilge|sludge|limbah/.test(t)) return 'lain';
-  return /bahan bakar|solar|fuel|diesel|\b(hfo|mfo|lsfo|mgo|mdo|hsd|bbm)\b/.test(t) ? 'bahanBakar' : '';
+  if (/ballast|balast|\bbalas\b|压载/.test(t)) return 'ballast';
+  if (/tawar|fresh|minum|potable|淡水|饮用水/.test(t)) return 'airTawar';
+  if (/lumas|\blub|slop|\bgot\b|bilge|sludge|limbah|滑油|污水|污油/.test(t)) return 'lain';
+  return /bahan bakar|solar|fuel|diesel|燃油|燃料|柴油|\b(hfo|mfo|lsfo|mgo|mdo|hsd|bbm)\b/.test(t) ? 'bahanBakar' : '';
 }
 /**
  * Satu sounding per tangki kapal ini, yang waktunya paling dekat dengan surveinya (survei baru: yang terbaru). Tangki yang disounding dua kali

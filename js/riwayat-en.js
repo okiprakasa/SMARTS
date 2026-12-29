@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.3': [
+    "Ship tank sounding: the Tank Contents buttons now save the same word in every language, and Draft Survey recognizes tank contents written in Chinese, so ballast and fuel go to the right deduction field.",
+  ],
   '5.38.2': [
     "English and Chinese: the Initial and Final survey labels in Draft Survey now match the buttons and the Guide.",
     "English and Chinese: all numbers use the same format as on the screen, for example 1.000 for one thousand and 0,0011 for decimals.",

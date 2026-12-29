@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.3', tgl: '2026-12-29', poin: [
+    "Sounding tangki kapal: tombol pilihan Isi Tangki kini menyimpan kata yang sama di semua bahasa, dan Draft Survey mengenali isi tangki berbahasa Mandarin, jadi ballast dan bahan bakar masuk ke kolom pengurangnya.",
+  ] },
   { v: '5.38.2', tgl: '2026-12-29', poin: [
     "Bahasa Inggris dan Mandarin: penanda survei Awal dan Akhir di Draft Survey kini sama dengan sebutan di tombol dan Panduan.",
     "Bahasa Inggris dan Mandarin: semua angka ditulis dengan format yang sama seperti di layar, misalnya 1.000 untuk seribu dan 0,0011 untuk desimal.",

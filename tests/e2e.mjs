@@ -1542,7 +1542,12 @@ await uji('Tangki kapal: hitung dengan trim, simpan, tidak ditawarkan di Laporan
   const s = lembar(pg);
   await s.locator('[name=namaKapal]').fill('MT Uji Coba');
   await s.locator('[name=noTangki]').fill('WBT 1P');
-  await s.locator('#chipIsi button').first().click();
+  // tombol isi tangki menyimpan kata Indonesianya, walau layarnya berbahasa lain
+  const bahasa = (b) => pg.evaluate((x) => import('/js/bahasa.js').then((m) => m.setBahasa(x)), b);
+  await bahasa('zh');
+  await s.locator('#chipIsi button', { hasText: '压载水' }).click();
+  pastikan(await s.locator('[name=isiTangki]').inputValue() === 'Air ballast', 'tombol isi tangki menyimpan tulisan terjemahan');
+  await bahasa('id');
   await s.locator('[name=waktu]').fill('2026-12-20T09:00');
   await s.locator('select[name=penggunaJasaId]').selectOption({ index: 1 });
   await s.locator('[name=lokasi]').fill('Dermaga uji');

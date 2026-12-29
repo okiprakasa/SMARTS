@@ -87,7 +87,7 @@ export function bukaSimpanSounding() {
               ...new Set([...(kapal ? [] : S.tangki.map((t) => t.nomor)), ...S.sounding.filter((s) => (s.input?.objek === 'kapal') === kapal).map((s) => s.noTangki)]),
             ].map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`}</div>
         ${kapal ? `<div class="field"><label>Isi Tangki *</label><input class="input" name="isiTangki" value="${esc(c.isiTangki || '')}" placeholder="Cth: Air ballast" required>
-          <div class="chips" id="chipIsi">${ISI_KAPAL.map((x) => `<button type="button" class="chip">${x}</button>`).join('')}</div></div>` : ''}
+          <div class="chips" id="chipIsi">${ISI_KAPAL.map((x) => `<button type="button" class="chip" data-isi="${x}">${x}</button>`).join('')}</div></div>` : ''}
         <div class="field"><label>Waktu Sounding *</label><input class="input" type="datetime-local" name="waktu" value="${esc(c.waktu)}" required>
           <button type="button" class="di-kiri j-a4 btn sm ghost" id="btnSekarang">Pakai waktu sekarang</button></div>
         <div class="field"><span class="label">Zona Waktu</span>${segZona('tz', c.tz)}</div>
@@ -115,7 +115,7 @@ export function bukaSimpanSounding() {
     onMount: (el, close) => {
       const f = $('#fSimpan', el);
       const pjSel = f.penggunaJasaId;
-      $('#chipIsi', el)?.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { f.isiTangki.value = b.textContent; f.isiTangki.classList.remove('invalid'); } });
+      $('#chipIsi', el)?.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { f.isiTangki.value = b.dataset.isi; f.isiTangki.classList.remove('invalid'); } });
       $('#btnSekarang', el).onclick = () => { f.waktu.value = nowLocalIso(); f.waktu.classList.remove('invalid'); };
       // cuaca boleh dikosongkan lagi: ketuk pilihan yang sedang aktif
       let cuacaTadi = c.cuaca || '';

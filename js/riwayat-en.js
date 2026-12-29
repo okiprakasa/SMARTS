@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.9': [
+    "Send a Draft Video page: each video can now carry the draft reading and where it was read. Optional, and used only for comparison when testing DraftVision.",
+  ],
   '5.38.8': [
     "Draft Survey, Step 4: the water density fields are now named Surface, Half draft and Keel depth, so it is clear how deep to take the water. Keel depth means as deep as the draft, not the seabed.",
   ],

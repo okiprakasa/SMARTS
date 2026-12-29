@@ -70,6 +70,7 @@
         <p class="muted small kv-ajak kv-tanpa">Disarankan 60 detik. Tanpa akun.</p>
         <!-- Baru tampil sesudah ada video yang dipilih (kirim.js gambar) -->
         <ul class="kv-daftar" id="daftar" hidden></ul>
+        <p class="muted small kv-petunjuk" id="petunjukDraft" hidden>Isi hanya bila draftnya memang dibaca pada angka yang terlihat di video, bukan ditebak. Tanpa ini pun videonya tetap berguna.</p>
         <div id="lanjut" hidden>
           <p class="kv-tanya" id="lblKeadaan"><b>Videonya seperti apa?</b> <span class="muted">Ketuk yang cocok</span></p>
           <div class="chips" id="keadaan" role="group" aria-labelledby="lblKeadaan"></div>
@@ -77,7 +78,7 @@
             <summary>Catatan atau kontak (tidak wajib)</summary>
             <div class="field">
               <label for="catatan">Catatan</label>
-              <textarea class="input" id="catatan" maxlength="500" rows="2" placeholder="mis. draft yang terbaca 7,42 m, sore hari"></textarea>
+              <textarea class="input" id="catatan" maxlength="400" rows="2" placeholder="mis. sore hari, direkam dari perahu"></textarea>
             </div>
             <div class="field">
               <label for="kontak">Nama atau kontak</label>
@@ -132,7 +133,7 @@
       <div class="acc-body">
       <ul class="kv-syarat">
         <li>Disimpan di Google Drive milik pengembang SMARTS, Oki Matra Prakasa, dan dapat disalin ke komputernya untuk pengujian. Pengguna lain tidak dapat membukanya.</li>
-        <li>Yang dicatat: video, nama berkas, ukuran, waktu kirim, keadaan, izin tayang, serta catatan dan kontak bila Anda mengisinya.</li>
+        <li>Yang dicatat: video, nama berkas, ukuran, waktu kirim, keadaan, izin tayang, serta draft, catatan, dan kontak bila Anda mengisinya.</li>
         <li>Dipakai hanya untuk DraftVision: pengembangan, pengujian, pendaftaran hak kekayaan intelektual, dan keperluan komersialnya kelak. Videonya tidak dijual, dan tidak ditayangkan tanpa izin Anda di atas, termasuk dalam dokumen pendaftaran.</li>
         <li>Hak atas videonya tidak berpindah. Mengirim video juga tidak memberi hak atas DraftVision atau hasil komersialnya.</li>
         <li>Untuk menguji ketelitian, potongan gambarnya dapat diolah dengan layanan AI Claude milik Anthropic, yang dapat berlangsung di luar Indonesia.</li>

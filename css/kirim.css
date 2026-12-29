@@ -51,6 +51,12 @@ main.kirim { padding-bottom: calc(var(--safe-b) + 28px); }
 .kv-daftar .st.gagal { color: var(--danger); font-weight: 600; }
 .kv-daftar .st.beres { color: var(--ok); font-weight: 600; }
 .kv-daftar .hps { grid-row: 1 / span 2; grid-column: 2; width: 44px; height: 44px; margin: -4px -6px -4px 0; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; }
+/* Draft menurut pengirim, satu isian untuk tiap video */
+.kv-draft { grid-column: 1 / -1; display: grid; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+.kv-draft label { font-size: 14px; }
+.kv-draft input:placeholder-shown + select { display: none; }
+.kirim .kv-petunjuk { margin: 8px 2px 2px; }
+.kirim.ada-video .kv-petunjuk { order: -2; }
 .kv-daftar .bl { grid-column: 1 / -1; height: 7px; margin-top: 6px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .kv-daftar .bl i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, var(--primary), #38c8ea); transition: width .25s linear; }
 .kirim .chips { gap: 8px 6px; }

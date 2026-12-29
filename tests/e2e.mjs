@@ -4118,6 +4118,13 @@ await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putu
   const isi = 20 * 1024 * 1024 + 123;
   await p.setInputFiles('#berkas', [{ name: '<b>draft</b>.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(isi, 7) }]);
   pastikan(await p.locator('#daftar .nm').innerText() === '<b>draft</b>.mp4', 'nama berkas tidak tampil apa adanya');
+  pastikan(await p.locator('#cara0').isHidden(), 'cara membaca ditanyakan sebelum draftnya diisi');
+  await p.locator('#draft0').fill('7,42 m <i>');
+  await p.locator('#cara0').selectOption('dibaca di lokasi');
+  await p.setInputFiles('#berkas', [{ name: 'dua.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(9, 7) }]);
+  pastikan(await p.locator('#draft0').inputValue() === '7,42 m <i>' && await p.locator('#cara0').inputValue() === 'dibaca di lokasi' && await p.locator('#draft1').inputValue() === '', 'draft hilang atau tertukar saat video ditambah');
+  await foto(p, 'kirim-draft', true);
+  await p.locator('.hps').nth(1).click();
   await p.locator('#kirim').click();
   await p.getByText('Centang dulu pernyataan').waitFor();
   pastikan(!tanya.length, 'mengirim tanpa persetujuan');
@@ -4138,7 +4145,7 @@ await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putu
   pastikan(await p.locator('#kode').innerText() === 'DV-UJI234', 'kode kiriman tidak tampil');
   pastikan(sampai === isi && !putus, `terkirim ${sampai} dari ${isi} byte`);
   pastikan(potong.some((x) => x.startsWith('bytes */')), 'tidak bertanya posisi setelah putus');
-  pastikan(tanya.map((m) => m.aksi).join() === 'mulai,selesai' && tanya[0].setuju === true && tanya[0].tayang === false && tanya[0].keadaan.join() === 'Malam' && tanya[0].ukuran === isi, `isi kiriman keliru: ${JSON.stringify(tanya)}`);
+  pastikan(tanya.map((m) => m.aksi).join() === 'mulai,selesai' && tanya[0].setuju === true && tanya[0].tayang === false && tanya[0].keadaan.join() === 'Malam' && tanya[0].catatan === 'Draft pengirim: 7,42 m <i> (dibaca di lokasi). uji' && tanya[0].ukuran === isi, `isi kiriman keliru: ${JSON.stringify(tanya)}`);
   await p.locator('#lagi').click();
   pastikan(await p.locator('#lanjut').isHidden() && await p.locator('.kv-ajak').first().isVisible(), 'tidak kembali ke ajakan semula');
   await p.setInputFiles('#berkas', [{ name: 'a.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(9, 7) }]);

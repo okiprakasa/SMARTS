@@ -11,6 +11,8 @@ const POTONG = 8 * 1024 * 1024; // kelipatan 256 KB, syarat Google Drive
 const MAKS = 1024 * 1024 * 1024, BANYAK = 10;
 const AKHIRAN = /\.(mp4|m4v|mov|webm|3gp|mkv|avi)$/i;
 const KEADAAN = ['Tenang', 'Ombak kecil', 'Ombak tinggi', 'Malam', 'Silau', 'Cat basah', 'Lambung gelap'];
+// Draft menurut pengirim hanya pembanding, bukan nilai benar, jadi cara membacanya ikut dicatat.
+const CARA = [['cara tidak disebut', 'Dibaca dari mana?'], ['dibaca di lokasi', 'Dibaca langsung di lokasi'], ['dibaca dari video', 'Dibaca dari video ini'], ['dari laporan survei', 'Dari laporan survei']];
 const SEBAB = {
   tutup: 'Penerimaan video sedang ditutup. Terima kasih sudah mau membantu.',
   penuh: 'Kiriman hari ini sudah penuh. Coba lagi besok, ya.',
@@ -33,18 +35,25 @@ $('#pilihBahasa').onchange = async (e) => { try { await setBahasa(e.target.value
 tandaBahasa();
 
 // ------------------------------------------------------------ isian
-let antre = []; // { f, st, kelas, persen, kode, beres }
+let antre = []; // { f, st, kelas, persen, kode, beres, draft, cara }
 let sibuk = false;
 $('#keadaan').innerHTML = KEADAAN.map((k) => `<button type="button" class="chip" aria-pressed="false" data-k="${k}">${k}</button>`).join('');
 $('#keadaan').onclick = (e) => { const b = e.target.closest('.chip'); if (b && !sibuk) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
 
+/** Isian draft satu video. Pilihan caranya baru tampil sesudah angkanya diisi (kirim.css). */
+const isianDraft = (a, i) => `<div class="kv-draft"><label for="draft${i}">Draft yang terbaca (tidak wajib)</label>
+    <input class="input" id="draft${i}" data-i="${i}" maxlength="20" autocomplete="off" placeholder="mis. 7,42 m" value="${esc(a.draft || '')}">
+    <select class="input" id="cara${i}" data-i="${i}" aria-label="Dibaca dari mana?">${CARA.map(([k, n]) => `<option value="${k}"${k === a.cara ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
 function gambar() {
-  const d = $('#daftar');
+  const d = $('#daftar'), fokus = d.contains(document.activeElement) ? document.activeElement : null, letak = fokus?.selectionStart;
   d.hidden = !antre.length;
   d.innerHTML = antre.map((a, i) => `<li><span class="nm" data-tetap>${esc(a.f.name)}</span>
     <span class="st ${a.kelas || ''}">${a.st || besar(a.f.size)}</span>
     ${sibuk || a.beres ? '' : `<button type="button" class="hps" data-i="${i}" aria-label="Batalkan video ini">×</button>`}
-    ${a.persen === undefined ? '' : `<span class="bl" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(a.persen)}"><i data-css="width:${a.persen}%"></i></span>`}</li>`).join('');
+    ${a.persen === undefined ? '' : `<span class="bl" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(a.persen)}"><i data-css="width:${a.persen}%"></i></span>`}${sibuk || a.beres ? '' : isianDraft(a, i)}</li>`).join('');
+  const lagi = fokus?.id && document.getElementById(fokus.id); // daftar digambar ulang saat lama videonya diketahui: ketikan jangan terputus
+  if (lagi) { lagi.focus({ preventScroll: true }); if (lagi.tagName === 'INPUT') lagi.setSelectionRange(letak, letak); }
+  $('#petunjukDraft').hidden = sibuk || !antre.some((a) => !a.beres);
   $('#kirim').disabled = sibuk || !antre.some((a) => !a.beres);
   $('main').classList.toggle('sibuk', sibuk);
   $('main').classList.toggle('ada-video', antre.length > 0);
@@ -84,6 +93,7 @@ function tambah(daftar) {
 }
 $('#berkas').onchange = (e) => { tambah([...e.target.files]); e.target.value = ''; };
 $('#daftar').onclick = (e) => { const b = e.target.closest('.hps'); if (b && !sibuk) { antre.splice(+b.dataset.i, 1); gambar(); } };
+$('#daftar').oninput = (e) => { const a = antre[e.target.dataset.i]; if (a) a[e.target.tagName === 'SELECT' ? 'cara' : 'draft'] = e.target.value; };
 const kotak = $('.kv-pilih');
 for (const n of ['dragover', 'dragleave', 'drop']) kotak.addEventListener(n, (e) => { e.preventDefault(); kotak.classList.toggle('seret', n === 'dragover'); if (n === 'drop') tambah([...e.dataTransfer.files]); });
 
@@ -154,7 +164,9 @@ $('#kirim').onclick = async () => {
   for (const a of antre) {
     if (a.beres) continue;
     a.kelas = '';
-    try { await kirimSatu(a, isian); } catch (g) {
+    // Penerima belum punya kolom draft, jadi angkanya ditaruh di depan catatan
+    const draft = (a.draft || '').trim(), catatan = draft ? `Draft pengirim: ${draft} (${a.cara || CARA[0][0]}). ${isian.catatan}`.trim() : isian.catatan;
+    try { await kirimSatu(a, { ...isian, catatan }); } catch (g) {
       sebab = g instanceof Tolak ? g.sebab : 'galat'; a.kelas = 'gagal'; a.st = 'Belum terkirim'; a.persen = undefined;
       if (!['besar', 'jenis', 'kosong'].includes(sebab)) break; // sebab yang sama akan mengenai video berikutnya juga
     }

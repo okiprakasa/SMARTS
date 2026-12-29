@@ -6,7 +6,7 @@ import { esc } from './util.js';
 import { I } from './ikon.js';
 import { $, $$, kalkAwal, KALKULATOR, laptop, lembarTerbuka, MAC, main, profil, S, terkunci, umum } from './inti.js';
 import { saveSettings } from './data.js';
-import { renderData, renderDraft, renderHitung, renderList, renderPanduan, renderSetelan } from './muat.js';
+import { renderData, renderDraft, renderHitung, renderList, renderPanduan, renderSetelan, siapkanMenu } from './muat.js';
 import { aturInert, toast } from './lembar.js';
 import { ambilForm } from './isian.js';
 import { tulisDrafLap } from './dokumen.js';
@@ -149,6 +149,7 @@ export function go(tab, { keepView = false, arah } = {}) {
     animasiMasuk(main(), geser);
     window.scrollTo({ top: 0, behavior: 'instant' });
     sinkronKembali();
+    siapkanMenu();
   };
   const r = ({ hitung: renderHitung, draft: renderDraft, data: renderData, panduan: renderPanduan, setelan: renderSetelan })[tab]();
   if (!r?.then) return lanjut();

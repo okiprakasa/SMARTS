@@ -13,7 +13,8 @@ import {
 } from './muat.js';
 import { confirmBox, toast } from './lembar.js';
 import { animasiMasuk, pilihSeg, setTopbar, tempatHasil } from './layar.js';
-import { catatBaris, isiDariTangki, KOLOM_TABEL, lastCalc, lengkapiBaris, newCalc, saveDraft, tandaBaris } from './isian.js';
+import { newCalc, saveDraft } from './isian.js';
+import { catatBaris, isiDariTangki, KOLOM_TABEL, lastCalc, lengkapiBaris, tandaBaris } from './isian-hitung.js';
 import { aturBulat, pasangPutarTangki, updateCalc } from './hitung-hasil.js';
 import {
   adaYangTerbuka, aturBukaIkut, aturLangkah, aturTampilan, bukaBantuan, bukaIkut, keKolom, kelasTampilan, kolomBerikut, langkahTerbuka,

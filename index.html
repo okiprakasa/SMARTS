@@ -34,7 +34,10 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/smarts-s-192.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/laptop.css" media="(min-width: 1024px)">
+  <!-- Halaman baru digambar sesudah awal.js dan lebar.js jalan: keduanya dipesan lebih dulu di sini, tetapi dijalankan paling akhir. Skrip yang
+       dijalankan di sini menahan unduhan di bawahnya, karena browser tidak membaca lebih jauh pada halaman yang memakai meta CSP. -->
+  <link rel="preload" as="script" href="js/awal.js">
+  <link rel="preload" as="script" href="js/lebar.js">
   <!-- Semua modul yang diimpor app.js diunduh bersamaan, bukan berantai (daftarnya diperiksa tests/cek-modul.mjs) -->
   <link rel="modulepreload" href="js/app.js">
   <link rel="modulepreload" href="js/ikon.js">
@@ -57,15 +60,11 @@
   <link rel="modulepreload" href="js/alamat.js">
   <link rel="modulepreload" href="js/seed.js">
   <link rel="modulepreload" href="js/util.js">
-  <link rel="modulepreload" href="js/bantuan.js">
-  <link rel="modulepreload" href="js/tabel.js">
   <link rel="modulepreload" href="js/pasang.js">
-  <link rel="modulepreload" href="js/samakan.js">
   <link rel="modulepreload" href="js/abjad.js">
   <link rel="modulepreload" href="js/bahasa.js">
   <link rel="modulepreload" href="js/gerak.js">
   <link rel="modulepreload" href="js/sorot.js">
-  <link rel="modulepreload" href="js/kebijakan.js">
   <link rel="modulepreload" href="js/identitas.js">
   <link rel="modulepreload" href="js/biometrik.js">
   <link rel="modulepreload" href="js/sync.js">
@@ -75,9 +74,10 @@
   <link rel="modulepreload" href="js/appcheck.js">
   <link rel="modulepreload" href="js/pin.js">
   <link rel="modulepreload" href="js/sandi.js">
-  <link rel="modulepreload" href="js/calc.js">
-  <link rel="modulepreload" href="js/tautan.js">
+  <link rel="modulepreload" href="js/kebijakan-versi.js">
   <link rel="modulepreload" href="js/fitur-masuk.js">
+  <link rel="modulepreload" href="js/gambar-masuk.js">
+  <link rel="stylesheet" href="css/laptop.css" media="(min-width: 1024px)">
   <script src="js/awal.js"></script>
   <script src="js/lebar.js"></script>
 </head>

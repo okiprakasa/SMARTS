@@ -515,7 +515,7 @@ async function ukurStatis(akar, hasil, rinci) {
     'App Check diwajibkan di fungsi server': /WAJIB_APP_CHECK = true/.test(baca('functions/index.js')),
     'PIN disimpan sebagai sidik PBKDF2 paling sedikit 600.000 putaran': /PBKDF2/.test(baca('js/pin.js')) && +(/PUTARAN = ([\d_]+)/.exec(baca('js/pin.js'))?.[1] || '0').replace(/_/g, '') >= 600000,
     'Kode QR tidak bisa didaftar satu per satu': /match \/verifikasi\/[\s\S]{0,400}?allow list: if false/.test(aturan),
-    'NIP dan NPWP disamarkan sebelum terbit': /samarkanJson\(/.test(['app', 'dokumen', 'fitur-ba'].map((f) => baca(`js/${f}.js`)).join('')),
+    'NIP dan NPWP disamarkan sebelum terbit': /samarkanJson\(/.test(['app', 'dokumen', 'cetak', 'fitur-ba'].map((f) => baca(`js/${f}.js`)).join('')),
     'Sesi lama bisa dicabut server': /sesiBerlaku/.test(aturan),
     'Pustaka server diperiksa setiap push': /npm audit/.test(alur),
     'Langkah GitHub Actions dikunci ke commit tertentu': [...alur.matchAll(/uses:\s*\S+@(\S+)/g)].every((m) => /^[0-9a-f]{40}$/.test(m[1])),

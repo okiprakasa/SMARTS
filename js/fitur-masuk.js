@@ -6,7 +6,7 @@ import { gambarMasuk } from './gambar-masuk.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import { BAHASA, bahasa } from './bahasa.js';
 import { cekPassword } from './sandi.js';
-import { RINGKASAN_WAJIB } from './kebijakan.js';
+import { RINGKASAN_WAJIB } from './kebijakan-versi.js';
 import { aturPil } from './gerak.js';
 import { I } from './ikon.js';
 import { $, $$, kalkAwal, kurangiGerak, main, profil, S, tzDefault } from './inti.js';

@@ -2139,7 +2139,7 @@ await uji('Angka tabel dari tangki lama: yang terisi otomatis diganti, yang dike
     pastikan((await pg.locator('#hint-v1').innerText()).includes('tangki sebelumnya (GT<i>B)'), 'tangki asal tidak disebut apa adanya');
     pastikan(/masih dari tangki sebelumnya/.test(await pg.locator('#alerts').innerText()) && /Periksa angka tabel/.test(await pg.locator('#rSub').innerText()), 'hasil tidak menandai');
     await foto(pg, 'tangki-lama');
-    const catat = () => pg.evaluate(async () => { const { barisDariSounding } = await import('/js/tabel.js'); const { lastCalc } = await import('/js/app.js'); return Object.keys(barisDariSounding(lastCalc.tabel, 'interpolasi', 1, 2, NaN, window.__app.S.calc.baris).cm).join(); });
+    const catat = () => pg.evaluate(async () => { const { barisDariSounding } = await import('/js/tabel.js'); const { lastCalc } = await import('/js/isian-hitung.js'); return Object.keys(barisDariSounding(lastCalc.tabel, 'interpolasi', 1, 2, NaN, window.__app.S.calc.baris).cm).join(); });
     pastikan(await catat() === '', 'angka tangki lama akan masuk tabel tangki baru');
     await pilih('B');
     await harus('2000100 2002000', 'kembali ke B');
@@ -2185,7 +2185,7 @@ await uji('Salinan data: ikut Data Master sendiri bila belum dicetak, yang sudah
   // tinggi meja berubah sehingga tepat di baris tabel, dan baris berikutnya tidak ada di tabel: V2 hanya dikosongkan bila berasal dari baris lain
   const v2 = await pg.evaluate(async () => {
     const { S } = window.__app;
-    const { calcInput, newCalc } = await import('/js/app.js'); const { rencanaSounding } = await import('/js/samakan.js'); const { hitung } = await import('/js/calc.js');
+    const { newCalc } = await import('/js/app.js'); const { calcInput } = await import('/js/isian-hitung.js'); const { rencanaSounding } = await import('/js/samakan.js'); const { hitung } = await import('/js/calc.js');
     const o = S.settings.opts;
     const rencana = (tinggiMeja) => {
       const raw = { ...newCalc(), metode: 'interpolasi', t: ['1995', '', ''], s: ['30', '', ''], suhuKalibrasi: '28', tinggiMeja, muai: '0,0000348', density: '0,9', v1: '100000', v2: '100500', tangkiId: 'ujiV2', noTangki: 'UJI-V2' };

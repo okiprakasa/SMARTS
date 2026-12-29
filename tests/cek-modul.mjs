@@ -54,16 +54,19 @@ for (const f of dimuat) {
   const rel = './' + relative(AKAR, f);
   if (rel.startsWith('./js/') && !sw.includes(`'${rel}'`)) galat.push(`sw.js: ${rel} belum ada di ASSETS (tidak tersedia offline)`);
 }
-// modulepreload di index.html = semua modul yang diimpor app.js (langsung maupun lewat modul lain) + layar login
+// modulepreload di index.html = semua modul yang diimpor app.js dan layar login (langsung maupun lewat modul lain)
 const awal = new Set();
-(function jalan(f) {
+function jalan(f) {
   if (awal.has(f)) return;
   awal.add(f);
   for (const n of baca(f).body) if (/^(Import|Export)/.test(n.type) && n.source?.value.startsWith('.')) jalan(resolve(dirname(f), n.source.value));
-}(join(JS, 'app.js')));
+}
+['app.js', 'fitur-masuk.js'].forEach((f) => jalan(join(JS, f)));
+// berat dan belum terpakai di layar Masuk: jangan sampai terimpor lagi dari modul awal
+for (const n of ['calc', 'isian-hitung', 'cetak', 'tautan', 'samakan', 'tabel', 'bantuan', 'kebijakan', 'hitung', 'laporan']) if (awal.has(join(JS, `${n}.js`))) galat.push(`js/${n}.js ikut dimuat di layar pertama; impor lewat muat.js`);
 const pramuat = [...readFileSync(join(AKAR, 'index.html'), 'utf8').matchAll(/rel="modulepreload" href="([^"]+)"/g)].map((m) => join(AKAR, m[1]));
 for (const f of awal) if (!pramuat.includes(f)) galat.push(`index.html: ${relative(AKAR, f)} belum ada di modulepreload`);
-for (const f of pramuat) if (!awal.has(f) && !f.endsWith('fitur-masuk.js')) galat.push(`index.html: modulepreload ${relative(AKAR, f)} tidak dipakai app.js`);
+for (const f of pramuat) if (!awal.has(f)) galat.push(`index.html: modulepreload ${relative(AKAR, f)} tidak dipakai app.js atau layar login`);
 // kata yang ditandai di teks (tandai-istilah.js) harus punya isi, karena isinya baru dimuat saat diketuk
 const daftarIsi = readFileSync(join(JS, 'isi-istilah.js'), 'utf8');
 const idKata = [...readFileSync(join(JS, 'tandai-istilah.js'), 'utf8').matchAll(/(?:'[^'\n]+'|[\p{L}\p{N}]+): '(\w+)'/gu)].map((m) => m[1]);

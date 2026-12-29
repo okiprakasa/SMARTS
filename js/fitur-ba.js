@@ -20,9 +20,10 @@ import { bilahMode, tombolBantu } from './hitung-html.js';
 import { bukaBantuan } from './hitung-langkah.js';
 import { gambarUlangDaftar, renderData } from './laporan.js';
 import {
-  bacaDrafLap, buangDrafLap, catatNomor, cetakLaporan, dataSounding, JENIS_DOK, jenisDok, lanjutkanDrafLap, modePusat, nomorBerikut,
-  nomorTertunda, prosesServer, samaNama, tahunDari, tandaiBilaBerubah, tulisDrafLap,
+  bacaDrafLap, buangDrafLap, catatNomor, JENIS_DOK, jenisDok, lanjutkanDrafLap, modePusat, nomorBerikut, nomorTertunda, prosesServer,
+  samaNama, tahunDari, tulisDrafLap,
 } from './dokumen.js';
+import { cetakLaporan, dataSounding, tandaiBilaBerubah } from './cetak.js';
 import { mintaPin } from './layar-pin.js';
 import { lengkapiPemilikTangki } from './fitur-simpan.js';
 import { bedaDataMaster, rencanaBa, rencanaSounding, salinPJ, soundingBerubah, soundingSegar } from './samakan.js';

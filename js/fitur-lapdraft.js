@@ -11,7 +11,8 @@ import { confirmBox, opt, sheet, toast } from './lembar.js';
 import { go } from './layar.js';
 import { ambilForm } from './isian.js';
 import { barisCocok, cocokCari, dalamTgl, htmlKode, infoSaring, kartuBertahap, lencanaTgl, salinKode, tabel, tulisTakKetemu } from './laporan.js';
-import { batalkanDokumen, cetakSekali, siapkanVerifikasi, tampilkanPdf, tandaiBilaBerubah } from './dokumen.js';
+import { batalkanDokumen } from './dokumen.js';
+import { cetakSekali, siapkanVerifikasi, tampilkanPdf, tandaiBilaBerubah } from './cetak.js';
 import { renderPengingat } from './tunda.js';
 
 const ARAH = { muat: 'Muat', bongkar: 'Bongkar' };

@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.23.7': [
+    "The first page appears faster on a weak signal and uses less mobile data before you sign in. The other menus are prepared after you sign in.",
+  ],
   '5.23.6': [
     "The Send a Draft Video page is simpler. The 60-second length is now a suggestion, because shorter videos are welcome too.",
   ],

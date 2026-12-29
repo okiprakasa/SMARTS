@@ -9,7 +9,7 @@ import { $, $$, KALKULATOR, laptop, main, S } from './inti.js';
 import { saveSettings } from './data.js';
 import { sheet } from './lembar.js';
 import { animasiMasuk } from './layar.js';
-import { lastCalc, trimKeliru } from './isian.js';
+import { lastCalc, trimKeliru } from './isian-hitung.js';
 
 /** Tampilan Kalkulator: lengkap, ringkas (tanpa petunjuk, HP saja), atau polos (tanpa petunjuk dan gambar, HP dan laptop). */
 export const tampilanKalk = () => (S.settings.kalkPolos ? 'polos' : S.settings.kalkRingkas && !laptop() ? 'ringkas' : 'lengkap');

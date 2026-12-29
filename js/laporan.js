@@ -16,7 +16,8 @@ import {
 import { confirmBox, salinTeks, toast } from './lembar.js';
 import { animasiMasuk, go, pasangFab, pilihSeg, setTopbar } from './layar.js';
 import { newCalc, saveDraft } from './isian.js';
-import { antre, bacaDrafLap, batalkanDokumen, buangDrafLap, cetakLaporan, cetakSounding, JENIS_DOK, jenisDok, lanjutkanDrafLap } from './dokumen.js';
+import { antre, bacaDrafLap, batalkanDokumen, buangDrafLap, JENIS_DOK, jenisDok, lanjutkanDrafLap } from './dokumen.js';
+import { cetakLaporan, cetakSounding } from './cetak.js';
 import { renderPengingat, tandaiTunda } from './tunda.js';
 import { mintaPin } from './layar-pin.js';
 

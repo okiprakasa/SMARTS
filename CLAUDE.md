@@ -39,7 +39,7 @@ Sebelum `/rilis-smarts`, panggil agen `peninjau` satu kali bila salah satu ini b
 
 - `js/calc.js`, `js/tabel.js`, `js/pembulatan.js`, `js/draft.js`, `js/db.js`, `js/sync.js`;
 - `js/fitur-simpan.js`, `js/fitur-trim.js`, serta `round` dan `parseNum` di `js/util.js`;
-- `js/isian.js`, `js/data.js`, dan di `js/hitung.js` hanya bagian isian (`pasangIsian`, `pasangPilihan`, `pasangTangki`, `batalEdit`);
+- `js/isian.js`, `js/isian-hitung.js`, `js/data.js`, dan di `js/hitung.js` hanya bagian isian (`pasangIsian`, `pasangPilihan`, `pasangTangki`, `batalEdit`);
 - `sw.js`, bila yang berubah lebih dari `VERSION` dan `ASSETS`.
 
 Urutan periksa: hasil hitung salah, isian lama terbawa, data hilang, gagal saat luring.

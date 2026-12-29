@@ -10,7 +10,7 @@ import { I } from './ikon.js';
 import { $, $$, S, umum } from './inti.js';
 import { fitur } from './muat.js';
 import { sheet, toast } from './lembar.js';
-import { tampilkanPdf } from './dokumen.js';
+import { tampilkanPdf } from './cetak.js';
 
 export { dataContoh }; // dipakai uji dan intip.mjs
 

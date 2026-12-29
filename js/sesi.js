@@ -9,7 +9,7 @@ import {
   adopsiDataLokal, draftLokal, hapusDataLokal, isianBelumDisimpan, KUNCI_DRAF_SURVEI, loadAll, pecahDraftLama, pulihkanKunci, samaSeed,
   saveSettings,
 } from './data.js';
-import { bukaTujuan, fitur, renderLogin, renderOnboarding, renderSetujuUlang, renderVerifikasi } from './muat.js';
+import { bukaTujuan, fitur, muatMenu, renderLogin, renderOnboarding, renderSetujuUlang, renderVerifikasi, siapkanMenu } from './muat.js';
 import { confirmBox, toast } from './lembar.js';
 import { applyTheme, gantiBahasa, go, renderMemuat } from './layar.js';
 import { CALC_KEY, loadDraft, newCalc } from './isian.js';
@@ -69,6 +69,7 @@ async function pasangBawaan(user) {
 export async function masukAkun(user) {
   if (S.akunSiap && S.akun?.uid === user.uid) return;
   renderMemuat('Menyinkronkan data…');
+  muatMenu('hitung').catch(() => {}); // kalkulatornya disiapkan selagi data disinkronkan
   const prev = await db.kvGet('akunUid');
   if (!prev) await buangSisaCoba(); // sebelum adopsiDataLokal: isian percobaan bukan data akun ini
   localStorage.removeItem(KUNCI_COBA);
@@ -287,7 +288,7 @@ export async function lanjutApp() {
   if (S.pinBa) await db.kvDel(KV_WAJIB_PIN);
   kunciBilaPerlu();
   if (umum()) go(kalkAwal()); // tanpa PIN, nama, dan NIP
-  else if (!S.pegawai.length) renderOnboarding(); else { go(kalkAwal()); tanyaIdentitas(); }
+  else if (!S.pegawai.length) renderOnboarding().then(siapkanMenu); else { go(kalkAwal()); tanyaIdentitas(); }
   mintaPersisten();
   setTimeout(kirimGalat, 8000); // galat dari sesi sebelumnya, setelah sinkronisasi awal
   const pesanToast = sessionStorage.getItem('pesanToast');

@@ -12,7 +12,8 @@ import { saveSettings } from './data.js';
 import { bukaContohLaporan, bukaMasukan } from './muat.js';
 import { htmlCatatanKeliru, toast } from './lembar.js';
 import { animasiMasuk, go, pilihSeg, setTopbar } from './layar.js';
-import { ambilForm, calcInput } from './isian.js';
+import { ambilForm } from './isian.js';
+import { calcInput } from './isian-hitung.js';
 import { tulisDrafLap } from './dokumen.js';
 
 // ================================================================== PANDUAN

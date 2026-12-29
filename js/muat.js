@@ -58,6 +58,19 @@ export const renderData = layarMenu('laporan', 'renderData');
 export const renderList = () => menuSiap.laporan?.renderList();
 export const gambarUlangDaftar = () => menuSiap.laporan?.gambarUlangDaftar();
 
+const FITUR_BELAKANG = ['simpan', 'setelan', 'panduan', 'info'];
+let menuDisiapkan = false;
+/**
+ * Muat menu lain di belakang agar membukanya nanti terasa seketika. Dipanggil begitu pengguna ada di dalam aplikasi, bukan di layar Masuk
+ * atau persetujuan: di sana belum terpakai dan hanya berebut sinyal dengan layar pertama.
+ */
+export function siapkanMenu() {
+  if (menuDisiapkan) return;
+  menuDisiapkan = true;
+  const muatBelakang = () => [...['hitung', 'laporan'].map(muatMenu), ...FITUR_BELAKANG.map(fitur)].forEach((x) => x.catch(() => {}));
+  if ('requestIdleCallback' in window) requestIdleCallback(muatBelakang, { timeout: 4000 }); else setTimeout(muatBelakang, 2500);
+}
+
 /** Lembar yang dibuka dari tombol: bila modulnya gagal dimuat, beri tahu. */
 const bukaDari = (modul, nama) => (...a) => fitur(modul).then((m) => m[nama](...a)).catch((e) => { console.warn(modul, e); toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'); });
 export function renderDitolak(...a) { const g = ++S.giliranGo; return fitur('masuk').then((m) => { if (g === S.giliranGo) m.renderDitolak(...a); }); }
@@ -65,6 +78,9 @@ export function renderLogin(...a) { const g = ++S.giliranGo; return fitur('masuk
 export function renderVerifikasi(...a) { const g = ++S.giliranGo; return fitur('masuk').then((m) => { if (g === S.giliranGo) m.renderVerifikasi(...a); }); }
 export function renderSetujuUlang(...a) { const g = ++S.giliranGo; return fitur('masuk').then((m) => { if (g === S.giliranGo) m.renderSetujuUlang(...a); }); }
 export function renderOnboarding(...a) { const g = ++S.giliranGo; return fitur('masuk').then((m) => { if (g === S.giliranGo) m.renderOnboarding(...a); }); }
+/** Dari pemberitahuan nomor BA yang terbit: pembuat PDF baru dimuat saat tombolnya diketuk. */
+export const cetakLaporan = (id) => import('./cetak.js').then((m) => m.cetakLaporan(id))
+  .catch((e) => { console.warn('cetak', e); toast('Gagal membuat PDF: ' + e.message, 'err'); });
 export function bukaLapForm(...a) { return fitur('ba').then((m) => m.bukaLapForm(...a)); }
 export const bukaLembarContoh = bukaDari('lembar', 'bukaLembarContoh');
 export function sinkronBa(...a) { return fitur('ba').then((m) => m.sinkronBa(...a)); }

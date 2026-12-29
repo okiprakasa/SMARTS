@@ -9,7 +9,8 @@ import { esc, fmt, fmtRaw, isNum, parseNum, round } from './util.js';
 import { htmlTabelKalibrasi, ketTangki, panelTabel, pasangPutar, svgTangki } from './viz.js';
 import { I } from './ikon.js';
 import { $, $$, byId, main, S } from './inti.js';
-import { calcInput, catatHasil, isiDariTabel, KOLOM_TABEL, lastCalc, saveDraft, tandaBaris, teksBaris, trimKeliru } from './isian.js';
+import { saveDraft } from './isian.js';
+import { calcInput, catatHasil, isiDariTabel, KOLOM_TABEL, lastCalc, tandaBaris, teksBaris, trimKeliru } from './isian-hitung.js';
 import { kolomBerikut, langkahKolom } from './hitung-langkah.js';
 
 export const KET_ACUAN = 'Dari meja ukur sampai titik acuan di lubang ukur';

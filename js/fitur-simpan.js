@@ -13,9 +13,10 @@ import { bukaLapForm, bukaLembarContoh, formMaster, ke, sinkronBa } from './muat
 import { opt, sheet, toast } from './lembar.js';
 import { MAKS_CATATAN, segCuaca, segZona } from './pilihan.js';
 import { go } from './layar.js';
-import { ambilForm, calcInput, infoPJ, ISI_KAPAL, lastCalc, lengkapiBaris, newCalc, opsiPenggunaJasa, saveDraft, snapKantor, snapPegawai } from './isian.js';
+import { ambilForm, infoPJ, ISI_KAPAL, newCalc, opsiPenggunaJasa, saveDraft, snapKantor, snapPegawai } from './isian.js';
+import { calcInput, lastCalc, lengkapiBaris } from './isian-hitung.js';
 import { renderHitung, selesaiContoh } from './hitung.js';
-import { cetakSounding, dataSounding, tandaiBilaBerubah } from './dokumen.js';
+import { cetakSounding, dataSounding, tandaiBilaBerubah } from './cetak.js';
 
 /** Tangki yang tersimpan tanpa perusahaan mendapat pemiliknya begitu pengguna jasa sounding-nya diketahui. */
 export async function lengkapiPemilikTangki(s) {

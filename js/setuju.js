@@ -1,12 +1,23 @@
 // Ketentuan, Kebijakan Privasi, dan Disclaimer: lembarnya dan catatan persetujuan akun.
-import { htmlDisclaimer, htmlKetentuan, htmlPrivasi, KABAR_KEBIJAKAN, VERSI_KEBIJAKAN, VERSI_WAJIB } from './kebijakan.js';
+import { KABAR_KEBIJAKAN, VERSI_KEBIJAKAN, VERSI_WAJIB } from './kebijakan-versi.js';
 import * as sync from './sync.js';
 import { bacaJson, S } from './inti.js';
 import { sheet, toast } from './lembar.js';
 
+let memuatNaskah = false;
 /** Ketentuan Penggunaan, Kebijakan Privasi, atau Disclaimer dalam lembar bawah (berjalan offline, ikut bahasa tampilan). */
-export function bukaKebijakan(jenis) {
-  const [title, isi] = { ketentuan: ['Ketentuan Penggunaan', htmlKetentuan], privasi: ['Kebijakan Privasi', htmlPrivasi], disclaimer: ['Disclaimer', htmlDisclaimer] }[jenis];
+export async function bukaKebijakan(jenis) {
+  if (memuatNaskah) return; // ketukan kedua selagi naskahnya masih diunduh
+  memuatNaskah = true;
+  let m;
+  try { m = await import('./kebijakan.js'); } catch (e) { // naskahnya dimuat saat dibuka
+    console.warn('kebijakan', e);
+    toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err');
+    return;
+  } finally { memuatNaskah = false; }
+  const [title, isi] = {
+    ketentuan: ['Ketentuan Penggunaan', m.htmlKetentuan], privasi: ['Kebijakan Privasi', m.htmlPrivasi], disclaimer: ['Disclaimer', m.htmlDisclaimer],
+  }[jenis];
   sheet({ title, body: isi(), foot: '<button class="btn block" data-close>Tutup</button>' });
 }
 

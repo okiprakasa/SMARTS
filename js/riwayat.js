@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.23.7', tgl: '2026-12-29', poin: [
+    "Halaman pertama tampil lebih cepat saat sinyal lemah, dan data internet yang dipakai sebelum masuk lebih sedikit. Menu lain disiapkan sesudah Anda masuk.",
+  ] },
   { v: '5.23.6', tgl: '2026-12-29', poin: [
     "Halaman Kirim Video Draft lebih ringkas. Lama video 60 detik kini ditulis sebagai saran, karena video yang lebih pendek juga boleh dikirim.",
   ] },

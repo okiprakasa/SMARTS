@@ -5,7 +5,8 @@ import { hasilPasangan, hitung, totalHasil } from './calc.js';
 import { bacaTabel, barisKolom } from './tabel.js';
 import { byId, S } from './inti.js';
 import { cariSounding } from './data.js';
-import { angkaIsian, calcInput, gantiBaris, snapKantor, snapPegawai } from './isian.js';
+import { snapKantor, snapPegawai } from './isian.js';
+import { angkaIsian, calcInput, gantiBaris } from './isian-hitung.js';
 
 // ------------------------------------------------------------------ data petugas & saksi terbaru dari Data Master
 // Petugas 1 & saksi 1 laporan diambil dari sounding, yang menyimpan salinan data saat sounding disimpan.

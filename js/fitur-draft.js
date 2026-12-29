@@ -25,7 +25,7 @@ import { animasiMasuk, go, setTopbar, tempatHasil } from './layar.js';
 import { ambilForm } from './isian.js';
 import { bilahMode, htmlAlat } from './hitung-html.js';
 import { aturTampilan, bukaBantu, ingatBantu, kelasTampilan } from './hitung-langkah.js';
-import { tandaiBilaBerubah } from './dokumen.js';
+import { tandaiBilaBerubah } from './cetak.js';
 import { renderPengingat } from './tunda.js';
 import { renderInstallBanner } from './pasang.js';
 

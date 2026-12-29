@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.7', tgl: '2026-12-29', poin: [
+    "Latihan dan Istilah dalam bahasa Inggris dan Mandarin: istilah dan ejaannya kini sama dengan yang tertulis di layar, misalnya sebutan meja ukur, tinggi acuan, dan tinggi terkoreksi.",
+  ] },
   { v: '5.38.6', tgl: '2026-12-29', poin: [
     "Titik ukur di tengah lambung kini ditulis Tengah kapal di Draft Survey, supaya tidak tertukar dengan titik tengah cairan di Sounding. Bahasa Inggrisnya Midship.",
     "Istilah bahasa Mandarin diseragamkan untuk akun, kode cek dokumen, kode dari email, dan tabel tangki.",

@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.7': [
+    "Quiz and Terms in English and Chinese: terms and spelling now match the ones on screen, such as the names for the datum plate, reference height and corrected height.",
+  ],
   '5.38.6': [
     "The measuring point at the middle of the hull is now called Midship in Draft Survey, so it is not confused with the middle point of the liquid in Sounding.",
     "Chinese terms are now consistent for accounts, document check codes, email codes and tank tables.",

@@ -155,10 +155,9 @@ function htmlLangkah3(c) {
         <div id="wrapV2">${numField('Tabel Kalibrasi', 'v2', c.v2, 'L', { ph: CONTOH.v2, ket: true, baca: true })}</div>
         <div id="wrapVf">${numField('Tabel Fraksi', 'vFraksi', c.vFraksi, 'L', { ph: CONTOH.vFraksi, ket: true, baca: true })}</div>
       </div>
-      <details class="help lain-lipat" ${String(c.airBebas || '').trim() ? 'open' : ''}><summary>Ada air di dasar tangki?</summary>
-        ${numField('Volume Air Bebas', 'airBebas', c.airBebas, 'L', {
-          ph: 'Kosongkan bila tidak ada', hint: 'Baca di tabel kalibrasi pada tinggi air dari pasta air. Volume ini dikurangkan.',
-        })}</details>
+      <details class="help lain-lipat" ${String(c.airBebas || c.airTinggi || '').trim() ? 'open' : ''}><summary>Ada air di dasar tangki?</summary>
+        <div class="grid g2 sejajar">${kapal ? '' : numField('Tinggi Air', 'airTinggi', c.airTinggi, 'mm', { ph: 'Kosongkan bila tidak ada', baca: true })}
+        ${numField('Volume Air Bebas', 'airBebas', c.airBebas, 'L', { ph: kapal ? 'Kosongkan bila tidak ada' : 'Terisi dari tabel', baca: true })}</div></details>
     </div>`;
 }
 

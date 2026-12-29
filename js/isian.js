@@ -12,7 +12,7 @@ export function newCalc(keep = {}) {
     metode: 'interpolasi', t: ['', '', ''], s: ['', '', ''],
     suhuKalibrasi: '', tinggiMeja: '', muai: '', v1: '', v2: '', vFraksi: '', density: '',
     densAsal: 'cairan', rhoLab: '', suhuLab: '', koefDens: '0,00068', // 'lab': density dihitung dari suhu lain
-    ukur: 'tinggi', ullageAcuan: '', airBebas: '', cairan: 'umum', vcf: '', bsw: '', udara: false, // ullage, air di dasar tangki, dan minyak bumi
+    ukur: 'tinggi', ullageAcuan: '', airBebas: '', airTinggi: '', airOto: false, cairan: 'umum', vcf: '', bsw: '', udara: false, // ullage, air di dasar tangki, dan minyak bumi
     objek: 'darat', koreksiTrim: '', namaKapal: '', isiTangki: '', // objek 'kapal': tangki ballast/bahan bakar/muatan kapal
     tangkiId: '', noTangki: '', lokasi: '', waktu: nowLocalIso(), tz: tzDefault(),
     pegawaiId: S.settings.profilId || '', penggunaJasaId: '', cuaca: '', catatan: '',

@@ -147,6 +147,18 @@ export function pilihTrim(tabel, h, t) {
   return { kolom: [...new Set(kt)].map((i) => [tabel.trim[i], nilai(i)]), dari: a[0], sampai: b[0] };
 }
 
+/**
+ * Volume air di dasar tangki dari tabel kalibrasi (m = Map cm -> liter), interpolasi antarbaris cm: { cm, sisa, tinggi (mm dari titik nol tabel), liter }.
+ * liter NaN bila barisnya belum tersimpan; tidak ditebak. Tabel fraksi tidak dipakai, sebab bisa berlaku hanya untuk cincin lain.
+ */
+export function volumeAir(m, airMm, mejaMm) {
+  if (!(airMm > 0) || !(mejaMm >= 0)) return null;
+  const tinggi = round(airMm + mejaMm, 3); const cm = Math.floor(round(tinggi / 10, 6)); const sisa = round(tinggi - cm * 10, 3);
+  const a = m.get(cm); const b = m.get(cm + 1);
+  const liter = !isNum(a) ? NaN : sisa === 0 ? a : isNum(b) && b >= a ? a + (sisa / 10) * (b - a) : NaN;
+  return { cm, sisa, tinggi, liter: round(liter, 3) };
+}
+
 /** Baris yang ditunjuk tinggi cairan untuk tiap kolom angka (mm): baris cm untuk V1 dan V2, sisa mm untuk fraksi. */
 export const barisKolom = (tb) => (tb ? { v1: tb.cmMm, v2: tb.nextCmMm, vFraksi: tb.sisaMm } : {});
 /**

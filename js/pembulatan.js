@@ -226,16 +226,24 @@ export function htmlRincianDraft(k, kapal, r, hanya = null) {
     hitung: `(${n(s.h, 4)} + ${n(s.b, 4)} + ${w} × ${n(s.t, 4)}) ÷ ${w + 2} = ${angkaMentah(qm, 4)} m`, mentah: qm, d: 4, u: 'm',
     aturan: 'Dibulatkan ke 4 desimal', ...(w === 6 ? { dasar: 'UN/ECE' } : { catatan: 'Untuk tongkang yang lebarnya sama dari ujung ke ujung.' }),
   });
+  if (kapal.lunas > 0) {
+    const dm = rapi(s.qm - kapal.lunas / 1000);
+    tambah('moulded', {
+      judul: 'Draft moulded', rumus: 'draft rata-rata − tebal pelat dasar', hitung: `${n(s.qm, 4)} − ${r0(kapal.lunas)} ÷ 1.000 = ${angkaMentah(dm, 4)} m`,
+      mentah: dm, d: 4, u: 'm', aturan: 'Dibulatkan ke 4 desimal', catatan: 'Dipakai untuk membaca tabel kapal.',
+    });
+  }
   if (isNum(r.bersih)) {
     const mt = { d: 3, u: 'MT', aturan: 'Dibulatkan ke 3 desimal' };
-    const k1 = (s.trim * k.lcf * k.tpc * 100) / kapal.lbp; const k2 = (s.trim * s.trim * 50 * k.dmtc) / kapal.lbp;
+    const [lcf, dmtc] = [j(k.lcf), j(k.dmtc)]; // boleh kosong hanya bila trim 0
+    const k1 = (s.trim * lcf * k.tpc * 100) / kapal.lbp; const k2 = (s.trim * s.trim * 50 * dmtc) / kapal.lbp;
     tambah('koreksi1', {
       judul: 'Koreksi trim 1', rumus: 'trim × LCF × TPC × 100 ÷ LBP',
-      hitung: `${n(s.trim, 4)} × (${r0(k.lcf)}) × ${r0(k.tpc)} × 100 ÷ ${r0(kapal.lbp)} = ${angkaMentah(k1, 3)} MT`, mentah: k1, ...mt,
+      hitung: `${n(s.trim, 4)} × (${r0(lcf)}) × ${r0(k.tpc)} × 100 ÷ ${r0(kapal.lbp)} = ${angkaMentah(k1, 3)} MT`, mentah: k1, ...mt,
     });
     tambah('koreksi2', {
       judul: 'Koreksi trim 2', rumus: 'trim² × 50 × selisih MTC ÷ LBP',
-      hitung: `${n(s.trim, 4)}² × 50 × ${r0(k.dmtc)} ÷ ${r0(kapal.lbp)} = ${angkaMentah(k2, 3)} MT`, mentah: k2, ...mt,
+      hitung: `${n(s.trim, 4)}² × 50 × ${r0(dmtc)} ÷ ${r0(kapal.lbp)} = ${angkaMentah(k2, 3)} MT`, mentah: k2, ...mt,
     });
     const d1 = rapi(k.disp + r.koreksi1 + r.koreksi2);
     tambah('dispTrim', {

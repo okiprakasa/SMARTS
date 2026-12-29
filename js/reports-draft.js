@@ -2,7 +2,7 @@
 // Laporan Hitung di reports.js. Bahasanya selalu Indonesia seperti PDF lain.
 // Dimuat saat mencetak (fitur-draft.js) dan di halaman Cek Kode (lihat.js).
 import { PdfDoc, wrap, textWidth } from './pdf.js';
-import { BACAAN, HIDRO, PENGURANG, angka, bobotTengah, caraRata, hasil, hasilSurvei } from './draft.js';
+import { BACAAN, HIDRO, PENGURANG, angka, bobotTengah, caraRata, hasil, hasilSurvei, qmTabel } from './draft.js';
 import { fmt, fmtRaw, isNum, kgm, nipSpasi, round, singkatKantor, waktuPanjang } from './util.js';
 import { BIRU, EMAS, GARIS, KIRI, LEMBUT, PUTIH, REDUP, batasQrPojok, qrPojok, tandaiContoh } from './reports.js';
 
@@ -40,7 +40,9 @@ function alat(doc, uk, br) {
   return { judul, daftar };
 }
 /** Bentuk lambung hanya disebut bila bukan kapal biasa; rumus rata-ratanya selalu tercetak di perhitungan. */
-const barisLambung = (kp) => (bobotTengah(kp) === 4 ? [['Bentuk lambung', caraRata(kp).lambung]] : []);
+const barisLambung = (kp) => [
+  ...(bobotTengah(kp) === 4 ? [['Bentuk lambung', caraRata(kp).lambung]] : []), ...(kp.lunas > 0 ? [['Tebal pelat dasar', `${fmtRaw(kp.lunas)} mm, tabel draft moulded`]] : []),
+];
 function teksJarak(kp) {
   const jarak = [
     ['haluan', kp.jarakH, 'di belakang FP', 'di depan FP'], ['tengah', kp.jarakT, 'di belakang tengah kapal', 'di depan tengah kapal'],
@@ -143,6 +145,7 @@ function susun(d, { verifikasi, rapat, contoh }) {
   for (const [k, l] of BACAAN) baris(`Draft ${l.toLowerCase()}`, 'm', (x) => fmt(x[k], 3));
   baris('Trim terkoreksi', 'm, buritan − haluan', (_, h) => fmt(h.sarat.trim, 4));
   baris(caraRata(kp).nama, `${caraRata(kp).rumus}, m`, (_, h) => fmt(h.sarat.qm, 4), true);
+  if (kp.lunas > 0) baris('Draft moulded', 'draft rata-rata − tebal pelat dasar, m', (_, h) => fmt(qmTabel(h.sarat, kp), 4));
   for (const [k, l, u] of HIDRO) baris(l, u, (x) => fmtRaw(x[k]));
   baris('Koreksi trim 1', 'trim × LCF × TPC × 100 ÷ LBP, MT', (_, h) => fmt(h.koreksi1, 3));
   baris('Koreksi trim 2', 'trim² × 50 × selisih MTC ÷ LBP, MT', (_, h) => fmt(h.koreksi2, 3));
@@ -278,9 +281,13 @@ function susunSurvei(d, { verifikasi, rapat, contoh }) {
     doc.line(KIRI, y, KANAN, y, 0.4, GARIS);
   };
   const tr = `trim ${fmt(trim, 4)}`;
-  baris('Displacement dari tabel kapal', `pada ${caraRata(kp).nama.toLowerCase()} ${fmt(qm, 4)} m = ${caraRata(kp).rumus}`, fmt(k.disp, 3));
+  baris('Displacement dari tabel kapal', kp.lunas > 0 ? `pada draft moulded ${fmt(qmTabel(r.sarat, kp), 4)} m = ${caraRata(kp).nama.toLowerCase()} ${fmt(qm, 4)} − ${fmtRaw(kp.lunas)} mm`
+    : `pada ${caraRata(kp).nama.toLowerCase()} ${fmt(qm, 4)} m = ${caraRata(kp).rumus}`, fmt(k.disp, 3));
+  if (!isNum(k.lcf) || !isNum(k.dmtc)) for (const n of [1, 2]) baris(`Koreksi trim ${n}`, 'kapal rata (trim 0), tidak ada koreksi', bertanda(r[`koreksi${n}`]));
+  else {
   baris('Koreksi trim 1', `${tr} × LCF ${fmtRaw(k.lcf)} × TPC ${fmtRaw(k.tpc)} × 100 ÷ LBP ${fmtRaw(kp.lbp)}`, bertanda(r.koreksi1));
   baris('Koreksi trim 2', `${tr}² × 50 × selisih MTC ${fmtRaw(k.dmtc)} ÷ LBP ${fmtRaw(kp.lbp)}`, bertanda(r.koreksi2));
+  }
   baris('Koreksi density air', `${fmt(r.dispTrim, 3)} × ${fmtRaw(k.rho)} ÷ ${fmtRaw(r.rhoTabel)}, lalu diambil selisihnya`, bertanda(round(r.dispAir - r.dispTrim, 3)));
   baris('Displacement terkoreksi', 'berat kapal dengan semua isinya', fmt(r.dispAir, 3), true);
   for (const [x, l] of PENGURANG) baris(l === 'Lainnya' ? 'Pengurang lainnya' : l, 'dikurangkan', bertanda(-(k[x] || 0) || 0));

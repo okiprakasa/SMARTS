@@ -92,12 +92,13 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <h3 class="pd-sub">Mengubah LCF ke cara SMARTS</h3>
     <p>Di SMARTS, LCF diukur dari tengah kapal: plus ke buritan, minus ke haluan. Buku kapal bisa memakai cara lain.</p>
     <ul><li>Dari tengah kapal, plus ke buritan: salin apa adanya.</li>
-      <li>Dari tengah kapal, plus ke haluan: balik tandanya. LCF +13,2 ditulis −13,2.</li>
+      <li>Dari tengah kapal, plus ke haluan: pilih <b>plus ke depan</b> di Langkah 3 dan ketik apa adanya. SMARTS membalik tandanya.</li>
       <li>Dari AP: pilih <b>Dari AP</b> di Langkah 3 dan ketik angkanya apa adanya. SMARTS menghitung LBP ÷ 2 − LCF. Untuk LBP 180 dan LCF 92, hasilnya −2.</li></ul>
     <p><b>Tidak ada keterangan tandanya?</b> Lihat baris draft terkecil. Pada kapal curah, LCF di baris itu umumnya ada di depan tengah kapal. Pastikan lagi ke mualim I.</p>
     <h3 class="pd-sub">Bentuk tabel yang perlu diperhatikan</h3>
     <ul><li><b>Terbagi dua bagian.</b> Displacement dan LCF di halaman depan, TPC dan MTC di halaman lanjutannya. Pastikan baris draft-nya sama.</li>
-      <li><b>Memakai draft moulded.</b> Kurangi dulu quarter mean dengan tebal pelat dasar, misalnya 8,020 − 0,020 = 8,000 m.</li>
+      <li><b>Memakai draft moulded.</b> Isi tebal pelat dasar di Langkah 3, misalnya 20 mm. SMARTS membaca tabel pada 8,020 − 0,020 = 8,000 m.</li>
+      <li><b>Tabel tongkang tanpa MTC dan LCF.</b> Bila trimnya 0, keduanya boleh dikosongkan. Bila ada trim, minta angkanya ke pemilik tongkang.</li>
       <li><b>Terpisah per trim.</b> Displacement-nya sudah dikoreksi trim. Isi LCF dan selisih MTC dengan 0 supaya tidak terhitung dua kali.</li>
       <li><b>Untuk air tawar.</b> Tabel tongkang sungai kadang memakai density 1,000. Isi angka itu di kolom Density tabel.</li>
       <li><b>Satuan Inggris.</b> Draft × 0,3048 (kaki ke meter), displacement × 1,016 (long ton ke MT), dan TPC = TPI × 0,4.</li>

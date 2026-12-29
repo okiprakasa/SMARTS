@@ -1,6 +1,14 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.29.0': [
+    "Draft Survey: LCF can be typed as in ship's books that use plus forward. SMARTS reverses the sign itself, and warns you if the direction looks reversed.",
+    "Barge tables with only draft, displacement and TPC can now be used. LCF and MTC difference are required only when there is trim.",
+    "Ship tables that use moulded draft: enter the keel plate thickness in Step 3 or in Master Data, and SMARTS shows the draft to read in the table.",
+    "Water density can be entered at three depths, and the average is calculated automatically.",
+    "Sounding: for water at the tank bottom, just enter its height in mm. The volume is taken from the saved tank table.",
+    "Reports and QR codes already made remain valid and their figures do not change.",
+  ],
   '5.28.0': [
     "Guide › Quiz: Sounding Cases has three more cases, now 15. New: line empty then full, crude oil with water, and a tanker with both trim and list.",
     "Guide › Quiz: Draft Survey Cases has four more cases, now 19. New: ballast in many tanks, unreadable midship marks (found from the freeboard), a table that uses moulded draft, and a ship with a list.",

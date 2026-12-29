@@ -402,6 +402,11 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .ds-kurang { align-items: start; } /* tanda salinan di satu kolom tidak menggeser kolom sebelahnya */
 :is(.ds-asal, .ds-lambung) label { display: grid; }
 :is(.ds-asal, .ds-lambung) label > span { padding: 6px 2px 4px; font-size: 14px; text-align: center; }
+.ds-asal { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 480px) { .ds-asal { grid-template-columns: 1fr 1fr; } .ds-asal label:last-child { grid-column: 1 / -1; } }
+.ds-rho { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ds-rho label { display: grid; gap: 3px; align-content: end; }
+.ds-rho small { font-size: 13px; line-height: 1.25; color: var(--muted); font-weight: 400; }
 .ds .ada-bantu > .bantu { top: -19px; right: -12px; width: 44px; height: 44px; padding-top: 12px; } /* bidang ketuknya ke atas, tidak menindih tombol di bawahnya */
 .ds .ada-bantu > .bantu::before { inset: 17px 11px 5px; }
 .ds .ds-tabel .ada-bantu label small { margin-right: -26px; } /* tombol ? hanya setinggi baris labelnya */

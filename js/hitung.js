@@ -78,13 +78,15 @@ function pasangIsian() {
     if (a === 't' && !S.editId && !S.calc.t.some((x) => String(x).trim())) S.calc.waktu = nowLocalIso();
     if (b !== undefined) S.calc[a][+b] = e.target.value; else S.calc[a] = e.target.value;
     if (S.calc.otomatis?.[a]) delete S.calc.otomatis[a]; // diketik sendiri: tidak lagi mengikuti tabel tersimpan
+    if (a === 'airBebas') S.calc.airOto = false;
     if (KOLOM_TABEL.includes(a)) catatBaris(S.calc, a);
     e.target.classList.toggle('invalid', e.target.value.trim() !== '' && !isNum(parseNum(e.target.value)));
     saveDraft();
     updateCalc();
   };
   // angka tabel yang diketik sebelum barisnya diketahui: dicatat setelah semua terisi, bukan di tengah ketikan
-  main().onchange = (e) => { if (e.target.dataset.k && lastCalc?.ok) { lengkapiBaris(S.calc); saveDraft(); } };
+  main().onchange = (e) => { if (e.target.dataset.k === 'airBebas') e.target.value = S.calc.airBebas; // dikosongkan: kembali ke angka tabel
+    if (e.target.dataset.k && lastCalc?.ok) { lengkapiBaris(S.calc); saveDraft(); } };
   main().onkeydown = (e) => {
     if (e.key === 'Enter' && e.target.dataset.k) {
       e.preventDefault();
@@ -151,7 +153,7 @@ function pasangTangki() {
     const o = e.target.closest('button[data-o]')?.dataset.o;
     if (!o || o === S.calc.objek) return;
     // tabel, nomor, dan lokasi tangki darat tidak berlaku untuk kapal (dan sebaliknya); bacaan tinggi & suhu tetap
-    Object.assign(S.calc, { objek: o, tangkiId: '', noTangki: '', lokasi: '', v1: '', v2: '', vFraksi: '', ullageAcuan: '', airBebas: '', otomatis: {}, baris: {} });
+    Object.assign(S.calc, { objek: o, tangkiId: '', noTangki: '', lokasi: '', v1: '', v2: '', vFraksi: '', ullageAcuan: '', airBebas: '', airTinggi: '', airOto: false, otomatis: {}, baris: {} });
     saveDraft(); renderHitung();
   };
   $('#btnTrimTabel')?.addEventListener('click', () => fitur('trim').then((m) => m.bukaTrim(lastCalc?.tinggiRata, (mm) => {

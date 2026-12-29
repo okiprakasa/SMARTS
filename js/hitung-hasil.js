@@ -10,7 +10,7 @@ import { htmlTabelKalibrasi, ketTangki, panelTabel, pasangPutar, svgTangki } fro
 import { I } from './ikon.js';
 import { $, $$, byId, main, S } from './inti.js';
 import { saveDraft } from './isian.js';
-import { calcInput, catatHasil, isiDariTabel, KOLOM_TABEL, lastCalc, tandaBaris, teksBaris, trimKeliru } from './isian-hitung.js';
+import { adaAir, airDariTabel, calcInput, catatHasil, isiAirBebas, isiDariTabel, KOLOM_TABEL, lastCalc, tandaBaris, teksBaris, trimKeliru } from './isian-hitung.js';
 import { kolomBerikut, langkahKolom } from './hitung-langkah.js';
 
 export const KET_ACUAN = 'Dari meja ukur sampai titik acuan di lubang ukur';
@@ -141,6 +141,21 @@ const bacaanSalahSatuan = (c) => [...c.t.map((teks, i) => ({ k: `t.${i}`, nama: 
 
 const saranSatuan = ({ mm, meter }) => (isNum(meter) ? `Bila maksudnya ${fmtRaw(mm)} meter, ketik ${meter}.` : 'Pastikan satuannya milimeter, bukan meter atau sentimeter.');
 
+/** Tinggi air dari pasta air dan volumenya: baris tabel yang dibaca, dan asal angkanya. */
+function tulisAir(c, inp, tulis) {
+  const x = airDariTabel(c); const m = (cm) => fmt(cm / 100, 2);
+  const liter = isNum(inp.airBebas) && inp.airBebas >= 1000 ? `${fmt(inp.airBebas, 1, true)} liter` : '';
+  if (c.objek !== 'kapal') {
+    if (x) tulis('airTinggi', x.sisa ? `Dengan meja ukur ${fmtRaw(x.tinggi)} mm: baris ${m(x.cm)} dan ${m(x.cm + 1)} m` : `Dengan meja ukur ${fmtRaw(x.tinggi)} mm: baris ${m(x.cm)} m`);
+    else if (adaAir(c)) tulis('airTinggi', 'Isi tinggi meja ukur di Langkah 2 dulu', true);
+    else tulis('airTinggi', 'Batas warna pasta air, dalam mm');
+  }
+  if (c.airOto) tulis('airBebas', `Dari tabel Tangki ${byId(S.tangki, c.tangkiId).nomor}${liter ? ` · ${liter}` : ''}`);
+  else if (isNum(x?.liter) && isNum(inp.airBebas) && Math.abs(x.liter - inp.airBebas) > 0.0005) tulis('airBebas', `Berbeda dengan tabel tersimpan (${fmt(x.liter, 3, true)} L). Periksa lagi.`, true);
+  else if (x && !isNum(inp.airBebas)) tulis('airBebas', 'Barisnya belum tersimpan. Baca volumenya di tabel, lalu isi di sini.', true);
+  else tulis('airBebas', liter || 'Volume ini dikurangkan dari isi tangki');
+}
+
 /** Keterangan di bawah kolom yang rawan salah arti: sebelum diisi menjelaskan maksudnya, sesudahnya membacakan ulang angkanya. */
 function tulisBacaan(c, inp, r) {
   const tulis = (k, teks, awas = false) => { const el = document.getElementById(`hint-${k}`); el.textContent = teks; el.classList.toggle('awas', awas); };
@@ -178,6 +193,7 @@ function tulisBacaan(c, inp, r) {
     } else tulis(k, liter);
   }
 
+  tulisAir(c, inp, tulis);
   if (c.cairan === 'minyak') { tulisRingkasLangkah(c, r, inp); return; } // kolom density umum tidak dipakai
   const lab = c.densAsal === 'lab';
   $$('#densPilih button').forEach((b) => { const ya = (b.dataset.d === 'lab') === lab; b.classList.toggle('active', ya); b.setAttribute('aria-checked', ya); });
@@ -211,7 +227,12 @@ function periksaBukanAngka(c, r) {
   const kolom = [['airBebas', 'Volume air bebas']];
   if (c.cairan === 'minyak') kolom.push(['bsw', 'BSW']);
   if (c.metode !== 'fraksi' && r.tabel?.sisaMm === 0) kolom.push(['v2', 'Tabel kalibrasi berikutnya']);
+  if (c.objek !== 'kapal') kolom.push(['airTinggi', 'Tinggi air']);
   for (const [k, l] of kolom) if (String(c[k] ?? '').trim() && !isNum(parseNum(c[k]))) { r.ok = false; r.err.push(`${l} bukan angka`); }
+  if (c.objek === 'kapal') return;
+  if (parseNum(c.airTinggi) < 0) { r.ok = false; r.err.push('Tinggi air tidak boleh negatif. Hapus tanda minusnya, atau kosongkan bila tidak ada air.'); }
+  // tinggi airnya sudah diukur: hasilnya ditahan sampai volumenya ada, supaya airnya tidak ikut terhitung sebagai barang
+  if (adaAir(c) && !String(c.airBebas ?? '').trim()) { r.ok = false; r.err.push('Volume air bebas belum diisi'); }
 }
 
 /** Angka tabel yang masih milik tangki atau baris sebelumnya (`lama` dari tandaBaris). */
@@ -232,6 +253,7 @@ function peringatkanSalahKetik(c, r) {
     ['Tabel kalibrasi', c.v1, 'L'],
     c.metode === 'fraksi' ? ['Tabel fraksi', c.vFraksi, 'L'] : ['Tabel kalibrasi berikutnya', c.v2, 'L'],
     ['Volume air bebas', c.airBebas, 'L'],
+    ...(c.objek === 'kapal' ? [] : [['Tinggi air', c.airTinggi, 'mm']]),
     ...(c.ukur === 'ullage' ? [['Tinggi acuan', c.ullageAcuan, 'mm']] : []),
   ];
   for (const [k, v, u] of kolom) {
@@ -381,8 +403,9 @@ function tulisPeringatan(c, r) {
 /** Bilah hasil di bawah layar dan tombol Simpan. */
 function tulisBilahHasil(r, adaTabelLama) {
   const salah = isNum(r.kgm) && r.err.length > 0; // ada data yang tidak masuk akal: jangan tampilkan angka
+  const kurang = salah && r.err.every((w) => w.endsWith('belum diisi'));
   let ket = `Berikutnya: ${kolomBerikut()?.label || 'lengkapi data'} ›`;
-  if (salah) ket = 'Perbaiki data bertanda merah';
+  if (salah) { if (!kurang) ket = 'Perbaiki data bertanda merah'; } // yang tinggal diisi tetap menunjuk kolom berikutnya
   else if (isNum(r.massaMT)) ket = adaTabelLama ? 'Periksa angka tabel ›' : `${fmt(r.massaMT, 3)} MT · ${fmt(r.volumeKL, 3)} KL`;
   $('#rVal').textContent = salah ? '– KGM' : isNum(r.kgm) ? `${fmt(r.kgm, 0)} KGM` : '0 KGM';
   $('#rSub').textContent = ket;
@@ -392,6 +415,7 @@ function tulisBilahHasil(r, adaTabelLama) {
 /** Hitung ulang isian sekarang, lalu tulis semua hasilnya. Dipanggil setiap isian berubah. */
 export function updateCalc() {
   const c = S.calc;
+  if (isiAirBebas(c)) saveDraft();
   const inp = calcInput(c);
   const r = hitung(inp, S.settings.opts);
   if (isiDariTabel(c, r.tabel)) { saveDraft(); return updateCalc(); } // V1/V2/fraksi baru terisi dari tabel tangki: hitung ulang

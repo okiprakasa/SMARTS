@@ -9,7 +9,7 @@ import { $, $$, KALKULATOR, laptop, main, S } from './inti.js';
 import { saveSettings } from './data.js';
 import { sheet } from './lembar.js';
 import { animasiMasuk } from './layar.js';
-import { lastCalc, trimKeliru } from './isian-hitung.js';
+import { adaAir, lastCalc, trimKeliru } from './isian-hitung.js';
 
 /** Tampilan Kalkulator: lengkap, ringkas (tanpa petunjuk, HP saja), atau polos (tanpa petunjuk dan gambar, HP dan laptop). */
 export const tampilanKalk = () => (S.settings.kalkPolos ? 'polos' : S.settings.kalkRingkas && !laptop() ? 'ringkas' : 'lengkap');
@@ -63,7 +63,7 @@ export const langkahKolom = (k) => (/^[ts]\./.test(k) || k === 'ullageAcuan'
   ? 1
   : ['suhuKalibrasi', 'tinggiMeja', 'muai', 'koreksiTrim'].includes(k)
   ? 2
-  : ['v1', 'v2', 'vFraksi', 'airBebas'].includes(k)
+  : ['v1', 'v2', 'vFraksi', 'airTinggi', 'airBebas'].includes(k)
   ? 3
   : 4);
 
@@ -113,7 +113,7 @@ export function kolomBerikut(semua = false) {
       ? [['density', 'density 15 °C'], ['vcf', 'VCF'], ...(String(c.bsw).trim() ? [['bsw', 'BSW']] : [])]
       : c.densAsal === 'lab'
       ? [['rhoLab', 'density laboratorium'], ['suhuLab', 'suhu pengujian'], ['koefDens', 'perubahan density per °C']]
-      : [['density', 'density']]), ...(String(c.airBebas || '').trim() ? [['airBebas', 'volume air bebas']] : [])];
+      : [['density', 'density']]), ...(String(c.airBebas || '').trim() || adaAir(c) ? [['airBebas', 'volume air bebas']] : [])];
   const kosong = urut.filter(([k]) => { const [a, b] = k.split('.'); return !isNum(parseNum(b === undefined ? c[a] : c[a][+b])); });
   if (semua) return kosong.map(([k]) => k);
   const x = kosong[0];

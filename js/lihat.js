@@ -236,7 +236,10 @@ function tampilkanBa(b, status = '', kodeBa = '') {
 }
 
 /** Bentuk lambung hanya disebut bila bukan kapal biasa. */
-const lambung = (M, d) => (M.bobotTengah(d.kapal) === 4 ? [['Bentuk lambung', M.caraRata(d.kapal).lambung]] : []);
+const lambung = (M, d) => [
+  ...(M.bobotTengah(d.kapal) === 4 ? [['Bentuk lambung', M.caraRata(d.kapal).lambung]] : []),
+  ...(M.angka(d.kapal).lunas > 0 ? [['Tebal pelat dasar', `${fmtRaw(M.angka(d.kapal).lunas)} mm`]] : []),
+];
 /** Bacaan dan urutan hitung satu survei; h = hasilnya (hitungKondisi di draft.js). */
 function kartuKondisi(M, d, g, h, judul, warna) {
   const mt = (v) => (isNum(v) ? `${fmt(v, 3)} MT` : '');
@@ -244,9 +247,10 @@ function kartuKondisi(M, d, g, h, judul, warna) {
   if (!h.sarat) return '';
   return kartu(judul, petak([
     ['Waktu pembacaan', x.waktu ? waktuPendek(x.waktu, d.tz) : '', true], ...M.BACAAN.map(([k, l]) => [l, `${fmt(x[k], 3)} m`]),
-    ...M.HIDRO.map(([k, l, u]) => [l, `${fmtRaw(x[k])} ${u}`]), ...M.PENGURANG.map(([k, l]) => [l, `${fmt(x[k] || 0, 3)} MT`]),
+    ...M.HIDRO.map(([k, l, u]) => [l, isNum(x[k]) ? `${fmtRaw(x[k])} ${u}` : '']), ...M.PENGURANG.map(([k, l]) => [l, `${fmt(x[k] || 0, 3)} MT`]),
   ])
       + alir([[M.caraRata(d.kapal).nama, `${fmt(h.sarat.qm, 4)} m`, `(${fmt(h.sarat.h, 4)} + ${fmt(h.sarat.b, 4)} + ${w} × ${fmt(h.sarat.t, 4)}) ÷ ${w + 2}`, true],
+        ...(M.angka(d.kapal).lunas > 0 ? [['Draft moulded', `${fmt(M.qmTabel(h.sarat, M.angka(d.kapal)), 4)} m`, 'draft rata-rata − tebal pelat dasar', true]] : []),
         ['Trim', `${fmt(h.sarat.trim, 4)} m`, `${fmt(h.sarat.b, 4)} − ${fmt(h.sarat.h, 4)}`, true],
         ['Koreksi trim 1', mt(h.koreksi1), 'trim × LCF × TPC × 100 ÷ LBP', true], ['Koreksi trim 2', mt(h.koreksi2), 'trim² × 50 × ΔMTC ÷ LBP', true],
         ['Displacement terkoreksi', mt(h.dispAir), `${fmt(h.dispTrim, 3)} × ${fmtRaw(x.rho)} ÷ ${fmtRaw(h.rhoTabel)}`, true],

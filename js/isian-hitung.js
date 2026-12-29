@@ -3,7 +3,7 @@
 import { koreksiDensity } from './bantuan.js';
 import { hitung } from './calc.js';
 import { angkaSama } from './samakan.js';
-import { bacaTabel, barisKolom, kolomBarisLama } from './tabel.js';
+import { bacaTabel, barisKolom, kolomBarisLama, volumeAir } from './tabel.js';
 import { fmt, fmtRaw, isNum, parseNum } from './util.js';
 import { byId, S } from './inti.js';
 import { toast } from './lembar.js';
@@ -114,10 +114,29 @@ export function isiDariTabel(c, tb) {
   return ubah;
 }
 
+/** Tinggi air di dasar tangki darat sudah diketik. */
+export const adaAir = (c) => c.objek !== 'kapal' && parseNum(c.airTinggi) > 0;
+/** Air di dasar tangki darat dari tinggi yang diketik (mm): letak barisnya dan volumenya menurut tabel tersimpan; null bila tingginya tidak dipakai. */
+export const airDariTabel = (c) => (c.objek === 'kapal' ? null
+  : volumeAir(bacaTabel(!c.contoh && byId(S.tangki, c.tangkiId)?.tabel), parseNum(c.airTinggi), parseNum(c.tinggiMeja)));
+/** Isi Volume Air Bebas dari tinggi airnya. Angka yang diketik petugas tidak ditimpa; yang terisi otomatis dikosongkan bila tidak ada barisnya. */
+export function isiAirBebas(c) {
+  const kini = String(c.airBebas ?? '').trim();
+  if (kini && !c.airOto) return false;
+  if (c.contoh || !byId(S.tangki, c.tangkiId)?.tabel) { c.airOto = false; return false; } // tangki atau tabelnya sudah dihapus: angka yang tersimpan dibiarkan
+  const v = airDariTabel(c)?.liter; const baru = isNum(v) ? angkaIsian(v) : '';
+  c.airOto = !!baru;
+  if (baru === kini) return false;
+  c.airBebas = baru;
+  const inp = document.getElementById('f-airBebas');
+  if (inp && document.activeElement !== inp) { inp.value = baru; inp.classList.remove('invalid'); }
+  return true;
+}
+
 export function isiDariTangki(id, { baru = false } = {}) {
   const t = byId(S.tangki, id);
   // tinggi acuan dan air di dasar milik tangki sebelumnya; tangki yang baru dibuat dari isian ini tetap memakainya
-  if (id !== S.calc.tangkiId && !(baru && !S.calc.tangkiId)) Object.assign(S.calc, { ullageAcuan: '', airBebas: '' });
+  if (id !== S.calc.tangkiId && !(baru && !S.calc.tangkiId)) Object.assign(S.calc, { ullageAcuan: '', airBebas: '', airTinggi: '', airOto: false });
   // begitu juga lokasinya: tangki tanpa lokasi tidak boleh mewarisi lokasi tangki sebelumnya, karena ikut tersimpan ke Data Master
   const lokasi = t?.lokasi || (id === S.calc.tangkiId || (baru && !S.calc.tangkiId) ? S.calc.lokasi : '');
   lepasTabelTangki(S.calc, id);

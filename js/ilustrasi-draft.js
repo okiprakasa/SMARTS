@@ -169,18 +169,19 @@ const garisLbp = (n) => {
   return `<path class="il-ukur" d="M44 22H${230 - w}M${230 + w} 22H292"/><path class="il-panah" d="M41 22l9-5v10zM295 22l-9-5v10z"/><text class="il-lbp" x="230" y="27" data-tetap>LBP${ada ? ` ${fmt(n, 2)} m` : ''}</text>`;
 };
 export const KET_JARAK = '<figcaption>Garis putus-putus = titik ukur kapal (AP, tengah, FP). Garis merah = tempat angka draft dicat. Isi jarak di antara keduanya.</figcaption>';
-/** Kapal kecil di tombol pilihan LCF: garis ukur dari tengah kapal (atau dari AP) sampai segitiga LCF. Segitiganya digeser aturLcf. */
-export const svgLcf = (ap) => `<svg class="lcf" viewBox="0 0 144 41" aria-hidden="true"><path class="il-air" d="M0 15H144V41H0z"/><path class="il-lambung" d="M1 8h10V1h11v7h121l-12 18H13Q5 26 3 20z"/>
-  ${ap ? '<text x="72" y="21">+ ke depan</text>' : '<text x="37" y="21">+ belakang</text><text x="102" y="21">− depan</text>'}
-  <path class="il-tegak" d="M${ap ? 10 : 72} 0V40"/><rect class="lcf-garis" x="0" y="35" width="1" height="3"/><path class="lcf-tumpu" d="M0 26.500l-8 13h16z"/></svg>`;
+/** Kapal kecil di tombol pilihan LCF (asal = asalLcf di draft.js): garis ukur dari tengah kapal atau dari AP sampai segitiga LCF, dan arah plusnya. Segitiganya digeser aturLcf. */
+export const svgLcf = (asal) => `<svg class="lcf" data-asal="${asal}" viewBox="0 0 144 41" aria-hidden="true"><path class="il-air" d="M0 15H144V41H0z"/><path class="il-lambung" d="M1 8h10V1h11v7h121l-12 18H13Q5 26 3 20z"/>
+  ${asal === 'ap' ? '<text x="72" y="21">+ ke depan</text>' : asal === 'haluan' ? '<text x="37" y="21">− belakang</text><text x="102" y="21">+ depan</text>'
+    : '<text x="37" y="21">+ belakang</text><text x="102" y="21">− depan</text>'}
+  <path class="il-tegak" d="M${asal === 'ap' ? 10 : 72} 0V40"/><rect class="lcf-garis" x="0" y="35" width="1" height="3"/><path class="lcf-tumpu" d="M0 26.500l-8 13h16z"/></svg>`;
 /** Bidang air dilihat dari atas, untuk pilihan bentuk lambung (haluan di kanan). */
 export const svgLambung = (kotak) => `<svg class="lcf" viewBox="0 0 144 41" aria-hidden="true"><path class="il-air" d="M0 0H144V41H0z"/>
   <path class="il-lambung" d="${kotak ? 'M8 7H136V34H8z' : 'M14 11Q24 7 40 7H100Q122 8 137 20.500Q122 33 100 34H40Q24 34 14 30Q8 20.500 14 11z'}"/><path class="il-tegak" d="M72 2V39"/></svg>`;
 /** Geser segitiga LCF; n = LCF dari tengah kapal (plus ke buritan = ke kiri). Tidak berskala. Belum ada angkanya: contoh yang samar, seperti angka contoh di kolomnya. */
 export function aturLcf(wadah, n) {
   const v = isNum(n) ? n : -4; const x = 72 - (v ? Math.max(-46, Math.min(46, Math.sign(v) * (12 + Math.abs(v) * 4))) : 0);
-  wadah.querySelectorAll('.lcf').forEach((s, i) => {
-    const dari = i ? 10 : 72;
+  wadah.querySelectorAll('.lcf').forEach((s) => {
+    const dari = s.dataset.asal === 'ap' ? 10 : 72;
     s.classList.toggle('contoh', !isNum(n));
     s.querySelector('.lcf-tumpu').style.transform = `translateX(${x}px)`;
     s.querySelector('.lcf-garis').style.transform = `translateX(${dari}px) scaleX(${x - dari})`;

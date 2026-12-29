@@ -7,7 +7,7 @@ import { aturPil } from './gerak.js';
 import { tr } from './bahasa.js';
 import { bukaContohBarang } from './contoh-barang.js';
 import { tampakRibuan } from './bantuan.js';
-import { LAMBUNG, bacaTabelKapal, balikLcf, kunciKapal, tidakCocokTpc } from './draft.js';
+import { LAMBUNG, asalLcf, bacaTabelKapal, kunciKapal, lcfTerbalik, tidakCocokTpc, ubahLcf } from './draft.js';
 import { I } from './ikon.js';
 import { $, $$, byId, inisial, kantorProfil, milikAkun, profil, S, sekali } from './inti.js';
 import { loadAll, saveSettings } from './data.js';
@@ -121,10 +121,11 @@ MASTER.kapal = {
     { k: 'jarakH', l: 'Jarak angka draft haluan (m)', ph: '1,20', hint: 'Dari garis FP. Minus bila letaknya di depan FP.' },
     { k: 'jarakT', l: 'Jarak angka draft tengah (m)', ph: '0,50', hint: 'Dari midship. Minus bila letaknya di depan midship.' },
     { k: 'jarakB', l: 'Jarak angka draft buritan (m)', ph: '6,80', hint: 'Dari garis AP. Minus bila letaknya di belakang AP.' },
-    { k: 'lcfAsal', l: 'LCF di buku kapal diukur', type: 'select', req: true, options: [['tengah', 'Dari tengah kapal'], ['ap', 'Dari AP']] },
+    { k: 'lcfAsal', l: 'LCF di buku kapal diukur', type: 'select', req: true, options: [['tengah', 'Dari tengah kapal, plus ke belakang'], ['haluan', 'Dari tengah kapal, plus ke depan'], ['ap', 'Dari AP']] },
+    { k: 'lunas', l: 'Tebal pelat dasar (mm)', mode: 'decimal', ph: '18', hint: 'Hanya bila tabelnya memakai draft moulded. Selain itu kosongkan.' },
     {
       k: 'tabel', l: 'Tabel hidrostatik', type: 'textarea', ph: '3,50  16120  47,9  431,2  -4,2\n4,00  18540  48,3  436,0  -4,0',
-      hint: 'Opsional. Satu baris per draft: draft, displacement, TPC, MTC, LCF. Bisa disalin dari Excel. LCF disalin apa adanya; bila diukur dari tengah kapal, minus berarti ke arah haluan.',
+      hint: 'Opsional. Satu baris per draft: draft, displacement, TPC, MTC, LCF. Bisa disalin dari Excel. LCF disalin apa adanya, sesuai pilihan di atas. Tabel tongkang tanpa MTC dan LCF cukup tiga angka.',
     },
   ],
   validate: (v) => {
@@ -133,10 +134,12 @@ MASTER.kapal = {
     const L = parseNum(v.lbp); const rho = parseNum(v.rhoTabel);
     if (L < 20 || L > 400) return 'LBP umumnya 20 sampai 400 m. Periksa koma dan satuannya.';
     if (isNum(rho) && (rho < 0.98 || rho > 1.05)) return 'Density tabel umumnya 1,025. Bila tertulis 1025 kg/m³, isi 1,025.';
+    const lunas = parseNum(v.lunas);
+    if (isNum(lunas) && lunas !== 0 && (lunas < 5 || lunas > 60)) return 'Tebal pelat dasar umumnya 10 sampai 30 mm. Isi dalam milimeter: 0,018 m ditulis 18.';
     const { baris, err } = bacaTabelKapal(v.tabel);
     if (err) return err;
     // pilihannya terbalik: hampir semua LCF jatuh jauh dari tengah kapal
-    const jauh = (x) => Math.abs(v.lcfAsal === 'ap' ? balikLcf(x.lcf, L) : x.lcf) > L * 0.12;
+    const jauh = (x) => Math.abs(ubahLcf(x.lcf, asalLcf(v), L)) > L * 0.12;
     if (baris.filter(jauh).length > baris.length / 2) return `LCF di tabel sepertinya diukur ${v.lcfAsal === 'ap' ? 'dari tengah kapal' : 'dari AP'}. Periksa pilihan LCF dan angkanya.`;
     return '';
   },
@@ -413,6 +416,10 @@ export function formMaster(type, row, onSaved, awal = null) {
         if (beda.length && !(await confirmBox('Tetap simpan? Displacement di tabel tidak cocok dengan TPC-nya. Periksa angkanya di buku kapal.', {
           ok: 'Tetap Simpan', batal: 'Periksa lagi', title: 'Periksa Tabel Kapal', ikon: I.warn, akibat: beda.map((x) => ['info', esc(x)]),
         }))) return;
+        if (type === 'kapal' && v.bobot !== '4' && lcfTerbalik(bacaTabelKapal(v.tabel).baris.map((x) => ({ ...x, lcf: ubahLcf(x.lcf, asalLcf(v), parseNum(v.lbp)) })), parseNum(v.lbp))
+          && !(await confirmBox('Tetap simpan? Di tabel ini LCF bergeser ke depan saat draft bertambah, padahal umumnya ke belakang. Mungkin arah plusnya terbalik. Periksa pilihan LCF dan keterangan di buku kapal.', {
+            ok: 'Tetap Simpan', batal: 'Periksa lagi', title: 'Periksa Tanda LCF', ikon: I.warn,
+          }))) return;
         const rec = { ...(row || {}), ...(m.clean ? m.clean(v, row) : v), id: row?.id || uid() };
         await putMaster(type, rec);
         localStorage.removeItem(drafKey);

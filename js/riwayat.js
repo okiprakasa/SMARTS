@@ -5,6 +5,14 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.29.0', tgl: '2026-12-29', poin: [
+    "Draft Survey: LCF bisa diketik seperti di buku kapal yang memakai plus ke depan. SMARTS membalik tandanya sendiri, dan mengingatkan bila arahnya tampak terbalik.",
+    "Tabel tongkang yang hanya berisi draft, displacement, dan TPC sekarang bisa dipakai. LCF dan selisih MTC baru wajib diisi bila ada trim.",
+    "Tabel kapal yang memakai draft moulded: isi tebal pelat dasar di Langkah 3 atau di Data Master, lalu SMARTS menunjukkan draft yang harus dibaca di tabel.",
+    "Density air bisa diisi di tiga kedalaman, dan rata-ratanya dihitung otomatis.",
+    "Sounding: air di dasar tangki cukup diisi tingginya dalam mm. Volumenya diambil dari tabel tangki yang tersimpan.",
+    "Laporan dan kode QR yang sudah dibuat tetap berlaku dan angkanya tidak berubah.",
+  ] },
   { v: '5.28.0', tgl: '2026-12-29', poin: [
     "Panduan › Latihan: Paket Sounding bertambah tiga kasus, menjadi 15. Yang baru: pipa kosong lalu penuh, minyak mentah berair, dan kapal tanker yang trim sekaligus miring.",
     "Panduan › Latihan: Paket Draft Survey bertambah empat kasus, menjadi 19. Yang baru: ballast di banyak tangki, angka tengah tidak terbaca (dicari dari freeboard), tabel yang memakai draft moulded, dan kapal miring ke samping.",

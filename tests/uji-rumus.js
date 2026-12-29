@@ -2,8 +2,8 @@
 // tidak disalin dari hasil aplikasi. Batas peringatan diuji di kedua sisinya: tepat di batas dan sedikit melewatinya.
 import { fmt, fmtRaw } from '../js/util.js';
 import { hasilPasangan, hitung, infoTabel, isianLain, salahSatuan, tahapLain, totalHasil } from '../js/calc.js';
-import { balikLcf, bacaTabelKapal, hasil, hasilSurvei, hitungDraft, hitungKondisi, hitungSarat, interpolasiTabel, janggal, jsonDraft, jumlahTangki, keliru, konstantaLalu, patah, rataOmbak, ribuan, sah, sahSurvei, tangkiKapal, tidakCocokTpc, waktuDraft } from '../js/draft.js';
-import { bacaTabel, bacaTabelTrim, bacaTempel, barisDariSounding, barisJanggal, barisKolom, kolomBarisLama, kunciTangki, pelajari, pilihTrim, ringkasTabel, tebakSatuan, tulisTabel } from '../js/tabel.js';
+import { asalLcf, balikLcf, bacaTabelKapal, bolehKosong, hasil, hasilSurvei, hitungDraft, hitungKondisi, hitungSarat, interpolasiTabel, janggal, jsonDraft, jumlahTangki, keliru, konstantaLalu, lcfTerbalik, patah, qmTabel, rataOmbak, ribuan, sah, sahSurvei, tangkiKapal, tidakCocokTpc, ubahLcf, waktuDraft } from '../js/draft.js';
+import { bacaTabel, bacaTabelTrim, bacaTempel, barisDariSounding, barisJanggal, barisKolom, kolomBarisLama, kunciTangki, pelajari, pilihTrim, ringkasTabel, tebakSatuan, tulisTabel, volumeAir } from '../js/tabel.js';
 import { bacaMl, jumlahContohDari, rencanaContoh } from '../js/sampling.js';
 import { angkaMentah, htmlRincianBulat, htmlRincianDraft } from '../js/pembulatan.js';
 
@@ -247,6 +247,42 @@ export function ujiRumus(catat) {
   eq('tabel kapal: di antara baris, di tepi, dan di luar', [interpolasiTabel(baris, 4.2), interpolasiTabel(baris, 4).disp, interpolasiTabel(baris, 6).disp, interpolasiTabel(baris, 3.99), interpolasiTabel(baris, 6.01), interpolasiTabel(baris, NaN)],
     [{ disp: 17000, tpc: 48.2, lcf: -3.9, dmtc: NaN }, 16000, 26000, null, null, null]);
   eq('tabel kapal: peringatan TPC yang banyak diringkas', tidakCocokTpc(Array.from({ length: 7 }, (_, i) => ({ s: 4 + i, disp: 16000 + i * 9000, tpc: 48 }))).slice(3), ['3 pasang baris lain juga tidak cocok']);
+  // ------------------------------------------------------------ arah plus LCF, tabel tongkang, draft moulded, tinggi air
+  eq('LCF: tiga cara buku kapal, dua arah', [ubahLcf(4.1, 'haluan', NaN), ubahLcf(-4.1, 'haluan', 200), ubahLcf(0, 'haluan', 200), ubahLcf(96, 'ap', 200), ubahLcf(4, 'ap', 200), ubahLcf(-4.1, 'tengah', 200)], [-4.1, 4.1, 0, 4, 96, -4.1]);
+  eq('LCF: nol tidak menjadi minus nol', Object.is(ubahLcf(0, 'haluan', 200), 0), true);
+  eq('LCF: asal yang tidak dikenal = tengah', [asalLcf({ lcfAsal: 'ap' }), asalLcf({ lcfAsal: 'haluan' }), asalLcf({ lcfAsal: '<b>' }), asalLcf({}), asalLcf()], ['ap', 'haluan', 'tengah', 'tengah', 'tengah']);
+  {
+    const t = (...lcf) => lcf.map((x, i) => ({ s: 4 + i * 2, lcf: x })); // LBP 200: batasnya 3 m
+    eq('LCF: tabel yang arahnya terbalik', [lcfTerbalik(t(4, 2, 1), 200), lcfTerbalik(t(4, 2, 0.9), 200), lcfTerbalik(t(-4, 0, 3), 200), lcfTerbalik(t(4), 200), lcfTerbalik(t(NaN, NaN), 200)], [false, true, false, false, false]);
+    const arah = (lcfRingan, lcfDalam, bobot) => hitungDraft({ arah: 'muat', kapal: { ...kapal, ...(bobot ? { bobot } : {}) }, awal: { ...kosong, lcf: lcfRingan }, akhir: { ...k, lcf: lcfDalam } }).warn.some((x) => x.startsWith('LCF kedua'));
+    eq('LCF: arah terbalik di dua survei hanya peringatan', [arah(4, 1), arah(4.1, 1), arah(-4, 3), arah(4.1, 1, 4)], [false, true, false, false]);
+    const g = (lcf, x) => hasilSurvei({ kapal: teks(kapal), awal: teks({ ...k, lcf }), ...x }).tolak.map((x) => x.p).find((x) => x.startsWith('LCF')) || '';
+    eq('LCF plus ke depan: pesannya memakai angka yang diketik', [g(-96, { lcfAsal: 'haluan', lcfAp: '96' }), g(-30, { lcfAsal: 'haluan', lcfAp: '30' }).slice(0, 8), g(96)],
+      ['LCF 96 m sepertinya diukur dari garis AP. Pilih "Dari AP", atau isi ukuran dari tengah kapal: -4.'.replace('-4', fmtRaw(-4)), 'LCF 30 m', 'LCF 96 m sepertinya diukur dari garis AP. Pilih "Dari AP", atau isi ukuran dari tengah kapal: 4.']);
+  }
+  {
+    const tiga = bacaTabelKapal('2 1.000 5\n3 1500 5,1'); const rata = { ...k, tengahKi: 8, tengahKa: 8, buritanKi: 8, buritanKa: 8 };
+    eq('tabel tongkang: tiga angka', [tiga.err, tiga.baris, interpolasiTabel(tiga.baris, 2.5)], ['', [{ s: 2, disp: 1000, tpc: 5, mtc: NaN, lcf: NaN }, { s: 3, disp: 1500, tpc: 5.1, mtc: NaN, lcf: NaN }], { disp: 1250, tpc: 5.05, lcf: NaN, dmtc: NaN }]);
+    eq('tabel tongkang: jumlah angkanya tidak boleh campur', [galat('2 1000 5\n3 1500 5 20 0'), galat('2 1000 5 20 0\n3 1500 5'), galat('2 1000 5 20')],
+      ['Tabel baris 2: harus tiga angka: draft, displacement, TPC', 'Tabel baris 2: harus lima angka: draft, displacement, TPC, MTC, LCF', 'Tabel baris 1: harus lima angka: draft, displacement, TPC, MTC, LCF']);
+    const hit = (x) => hitungKondisi(x, kapal); const r0 = hit({ ...rata, lcf: NaN, dmtc: NaN });
+    eq('kapal rata: LCF dan selisih MTC boleh kosong', [r0.ok, r0.koreksi1, r0.koreksi2, r0.bersih === hit(rata).bersih, hit({ ...rata, tpc: NaN }).err], [true, 0, 0, true, ['TPC belum diisi']]);
+    eq('ada trim: LCF dan selisih MTC tetap wajib', [hit({ ...k, lcf: NaN, dmtc: NaN }).err, hit({ ...rata, buritanKi: 8.01, lcf: NaN }).err, bolehKosong('lcf', { trim: 0 }), bolehKosong('disp', { trim: 0 }), bolehKosong('lcf', null)], [['LCF belum diisi', 'Selisih MTC belum diisi'], ['LCF belum diisi'], true, false, false]);
+    eq('kapal rata: LCF yang bukan angka tetap keliru', [{ lcf: 'abc' }, { lcf: '', dmtc: '' }].map((x) => sahSurvei(survei({ awal: { ...teks(rata), ...x } }))), [false, true]);
+    eq('kapal rata: rincian pembulatan tanpa NaN', /NaN/.test(htmlRincianDraft({ ...rata, lcf: NaN, dmtc: NaN }, kapal, r0)), false);
+  }
+  eq('draft moulded: hanya bila tebal pelat diisi', [qmTabel({ qm: 8.02 }, { lunas: 20 }), qmTabel({ qm: 8.02 }, {}), qmTabel({ qm: 8.02 }, { lunas: 0 }), qmTabel(null, { lunas: 20 })], [8, 8.02, 8.02, NaN]);
+  {
+    const l = (lunas) => { const r = hitungKondisi(k, { ...kapal, lunas }); return [r.bersih === hitungKondisi(k, kapal).bersih, r.tolak.some((x) => x.p.startsWith('Tebal pelat dasar'))]; };
+    eq('draft moulded: batas tebal pelat; displacement yang diketik tidak diubah', [0, 0.018, 4.9, 5, 60, 60.1, -20].map(l), [[true, false], [true, true], [true, true], [true, false], [true, false], [true, true], [true, true]]);
+  }
+  {
+    const m = new Map([[5, 900], [6, 1100], [7, 1050], [9, 2000]]);
+    // air 35 mm + meja 20 mm = 55 mm: 900 + 0,5 × 200
+    eq('tinggi air: volume dari tabel', [volumeAir(m, 35, 20), volumeAir(m, 40, 20).liter, volumeAir(m, 32.5, 20).liter], [{ cm: 5, sisa: 5, tinggi: 55, liter: 1000 }, 1100, 950]);
+    eq('tinggi air: tidak menebak', [[60, 5], [70, 5], [85, 0], [20, 5]].map(([a, b]) => volumeAir(m, a, b).liter), [NaN, NaN, NaN, NaN]);
+    eq('tinggi air: tidak dipakai', [volumeAir(m, 0, 20), volumeAir(m, NaN, 20), volumeAir(m, 35, NaN), volumeAir(m, -5, 20)], [null, null, null, null]);
+  }
   eq('LCF dari AP: LBP belum diisi', [balikLcf(96, 200), balikLcf(96, NaN), balikLcf(96, 0)], [4, NaN, NaN]);
   {
     const s = (noTangki, waktu, massaMT, x = {}) => ({ noTangki, waktu, namaKapal: 'MV Uji', isiTangki: 'Ballast', input: { objek: 'kapal' }, hasil: { massaMT }, ...x });

@@ -169,6 +169,7 @@ const susun = (L, a, b, isi) => ({ ...L, ...isi, namaKapal: b.namaKapal, tz: b.t
 function halangan(a, b) {
   if (a.id === b.id) return ['Pilih dua survei yang berbeda.'];
   const beda = KAPAL.filter(([k]) => !samaAngka(a.kapal[k], b.kapal[k])).map(([k, l]) => `${l} ${a.kapal[k] || '0'} dan ${b.kapal[k] || '0'}`);
+  if (!samaAngka(a.kapal.lunas, b.kapal.lunas)) beda.push(`Tebal pelat dasar ${a.kapal.lunas || '0'} dan ${b.kapal.lunas || '0'}`);
   if (bobotTengah(a.kapal) !== bobotTengah(b.kapal)) beda.push(`Bentuk lambung ${caraRata(a.kapal).lambung} dan ${caraRata(b.kapal).lambung}`);
   return [beda.length && `Data kapal di kedua survei berbeda: ${beda.join(', ')}. Ubah salah satu surveinya dulu.`, a.tz !== b.tz && 'Zona waktu kedua survei berbeda. Samakan dulu.'].filter(Boolean);
 }
@@ -290,6 +291,7 @@ export async function segarkanLaporan(d) {
   // laporan memakai satu data kapal untuk kedua survei: survei pasangannya perlu disamakan juga
   const pasangan = berubah.map((x) => byId(S.survei, x.awalId === d.id ? x.akhirId : x.awalId));
   if (pasangan.some((x) => x && bobotTengah(x.kapal) !== bobotTengah(d.kapal))) toast(`Laporan kini dihitung sebagai ${caraRata(d.kapal).lambung}. Ubah juga bentuk lambung di survei pasangannya.`, 'err');
+  else if (pasangan.some((x) => x && !samaAngka(x.kapal.lunas, d.kapal.lunas))) toast('Tebal pelat dasar di survei pasangannya berbeda. Samakan juga di sana.', 'err');
   else toast(`${berubah.length} laporan ikut diperbarui`, 'ok');
 }
 

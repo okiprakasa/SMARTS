@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.1', tgl: '2026-12-29', poin: [
+    "Bahasa Inggris dan Mandarin: contoh di kotak isian dirapikan. Contoh untuk isian yang tercetak di BA tetap berbahasa Indonesia.",
+  ] },
   { v: '5.38.0', tgl: '2026-12-29', poin: [
     "Sounding: ada peringatan bila density tampaknya diketik dalam kg/m³, atau tinggi di tabel tangki tampaknya dalam cm, lengkap dengan angka yang seharusnya.",
     "Simpan Sounding: kolom yang masih kosong ditandai merah dan layar langsung menuju ke sana.",

@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.1': [
+    "English and Chinese: the examples in input boxes have been tidied up. Examples for entries printed on the BA stay in Indonesian.",
+  ],
   '5.38.0': [
     "Sounding: a warning appears when the density seems to be typed in kg/m³, or the heights in the tank table seem to be in cm, together with the number it should be.",
     "Save Sounding: empty fields are marked in red and the screen goes straight to them.",

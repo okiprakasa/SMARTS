@@ -9,7 +9,7 @@ Rilis perubahan SMARTS yang ada di folder kerja. Kenaikan versi yang diminta: $A
 1. **Periksa isi.** `git fetch -q; git status -sb; git diff --stat`. Hanya perubahan dari percakapan ini yang dirilis. Bila ada perubahan lain, mungkin milik sesi lain: jangan ikut di-commit, dan kerjakan rilis di `git worktree` terpisah dari `origin/main`. Branch tertinggal dari GitHub: `git pull --rebase` dulu.
    - Teks layar yang baru atau berubah sudah ada di `js/kamus.js`; berkas JS baru sudah ada di `ASSETS` sw.js.
    - Perubahan yang tidak dipakai aplikasi (uji, panduan, skill) tidak menaikkan versi: lewati langkah 2.
-2. **Naikkan versi dan tulis riwayat** dengan satu perintah. Kalimatnya untuk petugas: sebut menu dan manfaatnya, tanpa istilah teknis.
+2. **Naikkan versi dan tulis riwayat** dengan satu perintah. Kalimatnya untuk petugas: sebut menu dan manfaatnya, tanpa istilah teknis. Tulisan biasa saja: tanpa `<b>`, `&amp;`, atau `**`, karena layar Riwayat menampilkannya apa adanya.
 
    ```bash
    node tests/rilis.mjs <<'JSON'

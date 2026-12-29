@@ -22,6 +22,8 @@ let isi;
 try { isi = JSON.parse(readFileSync(sumber ? resolve(sumber) : 0, 'utf8')); } catch (e) { berhenti(`poin rilis tidak terbaca sebagai JSON (${e.message})`); }
 for (const b of ['id', 'en', 'zh']) {
   if (!Array.isArray(isi[b]) || !isi[b].length || isi[b].some((t) => typeof t !== 'string' || !t.trim())) berhenti(`"${b}" harus berisi paling sedikit satu kalimat`);
+  const bertanda = isi[b].find((t) => /<\/?[a-z][^>]*>|&(#\d+|[a-z]+);|\*\*|`/i.test(t)); // pola yang sama di cek-riwayat.mjs
+  if (bertanda) berhenti(`"${b}" memuat tanda HTML atau Markdown, padahal riwayat tampil sebagai tulisan biasa: ${bertanda}`);
   if (isi[b].length !== isi.id.length) berhenti(`jumlah poin berbeda: id ${isi.id.length}, ${b} ${isi[b].length}`);
 }
 

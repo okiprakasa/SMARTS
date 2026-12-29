@@ -120,7 +120,7 @@ node tests/uji.mjs
 - `tests/uji.mjs`: menjalankan uji di bawah ini bersamaan dan hanya menampilkan yang gagal. `--cepat` tanpa browser, `--hanya "nama"` satu uji, `--server` ditambah aturan dan sinkron.
 - `tests/cek-modul.mjs`: setiap impor antarmodul cocok dengan ekspornya, dan setiap berkas JS terdaftar di `ASSETS` sw.js.
 - `tests/cek-panduan.mjs`: berkas dan fungsi yang disebut di dokumen masih ada, letaknya di tabel Peta kode benar, dan setiap berkas kode tercantum di README.
-- `tests/cek-riwayat.mjs`: versi app.js, sw.js, dan riwayat sama; jumlah poin riwayat ID/EN/ZH sama.
+- `tests/cek-riwayat.mjs`: versi app.js, sw.js, dan riwayat sama; jumlah poin riwayat ID/EN/ZH sama; poinnya tulisan biasa tanpa tanda HTML atau Markdown.
 - `tests/e2e.mjs`: di Chrome tanpa tampilan, menjalankan `tests/index.html` (uji perhitungan), login, simpan sounding, cetak Laporan Hitung, buat dan cetak Laporan BA, Cek Kode, ganti bahasa, dan offline. Bila gagal, isi `SIMPAN_LAYAR=folder` untuk menyimpan tangkapan layar.
 - `npm --prefix tests run aturan` (butuh Java 21): `tests/aturan.mjs` menguji `firestore.rules` di emulator, dan `functions/uji-reset.js` menguji lupa password dengan pengirim email tiruan. `functions/uji-batas.js` menguji batas per IP, cadangan kuota, dan laporan galat.
 - `npm --prefix tests run sinkron` (butuh Chrome dan Java 21): `tests/sinkron.mjs` memasukkan akun palsu di dua perangkat lewat emulator (PIN, sinkronisasi, QR, akun Umum, keluar). Server asli tidak dihubungi.

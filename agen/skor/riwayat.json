@@ -979,5 +979,103 @@
     "b": "Data contoh, empat video, panduan bertopik, Istilah berkelompok, Latihan empat jenis dan paket lengkap, serta contoh laporan jadi"
    }
   }
+ },
+ {
+  "versi": "v5.26.0",
+  "tanggal": "2026-12-29",
+  "dinilai": "2026-12-29",
+  "rubrik": 1,
+  "ukur": {
+   "unduh": 184,
+   "buka": 1.8,
+   "bukaUlang": 0.4,
+   "pindah": 35,
+   "banyak": 70,
+   "ukuranHuruf": 12,
+   "warna": 76,
+   "berkasTerbesar": 65,
+   "fungsiPanjang": 1.3,
+   "barisPanjang": 0.9,
+   "pengaman": 91.7,
+   "audit": 0,
+   "acuan": 100,
+   "salahIsi": 96.2,
+   "bantuan": 100,
+   "cakupanRumus": 99.4,
+   "lebarLaptop": 84,
+   "isianPertama": 15,
+   "isianKedua": 10,
+   "offline": 100,
+   "ketuk": 100,
+   "kalimat": 95.8,
+   "kontras": 100,
+   "terpotong": 0,
+   "terjemah": 100,
+   "galat": 0,
+   "uji": 100,
+   "aturan": 100
+  },
+  "amati": {
+   "M1": {
+    "n": 1,
+    "b": "Kartu \"Baru pertama kali?\" di atas, Data Lapangan langsung terbuka, bilah hasil menulis \"Berikutnya: tinggi simplo\""
+   },
+   "M2": {
+    "n": 1,
+    "b": "Yang pekat hanya bilah Simpan di Sounding dan Draft Survey, Sounding Baru di Laporan, dan Tambah Petugas di Data Master; Terima Data bergaris tepi; Panduan dan Setelan tidak punya tombol pekat"
+   },
+   "M3": {
+    "n": 1,
+    "b": "Sounding: \"Berikutnya: tinggi simplo\", Draft Survey: \"Isi dulu: LBP\", keduanya di bilah hasil"
+   },
+   "M4": {
+    "n": 1,
+    "b": "Dibuka lagi: rekap 1 ketukan sesudah menu, bahasa 2 (Aplikasi, English), cadangkan 2 (Aplikasi, Cadangkan), periksa pembaruan 2 (Info, Periksa Pembaruan); tabel tangki 3 (Data Master, Tangki, tangkinya), letaknya tidak berubah"
+   },
+   "M5": {
+    "n": 1,
+    "b": "Dibuka lagi: Kosongkan menanyakan \"Kosongkan semua isian kalkulator?\"; konfirmasi Hapus dan Hapus Semua Data tidak berubah sejak v5.25.5 dan menyebut akibatnya"
+   },
+   "M6": {
+    "n": 1,
+    "b": "Kotak \"Cari menu atau setelan\" di atas halaman Setelan, di HP dan laptop"
+   },
+   "T1": {
+    "n": 1,
+    "b": "Bilah hasil dan tombol tambah menetap tepat di atas menu bawah; tidak ada pesan atau tombol mengambang lain di lima menu, Data Master, Istilah, dan Latihan, 360 px"
+   },
+   "T2": {
+    "n": 1,
+    "b": "Kartu, tab, dan kotak cari seragam di lima menu, 360 dan 1366 px; ukuran huruf tinggal 12 dan warna 76. Nama perusahaan di kartu Laporan kini selebar kartu"
+   },
+   "T3": {
+    "n": 1,
+    "b": "Lima menu, Data Master, Istilah, Latihan, dan lembar Kosongkan di mode gelap terbaca, tidak ada bagian yang tertinggal warna terang, juga setelah warna yang hampir sama disatukan"
+   },
+   "T4": {
+    "n": 1,
+    "b": "Di 1366 px: menu samping bernama dengan pintasan, isian di kiri dan hasil di kanan, Laporan berupa tabel dengan panel rincian"
+   },
+   "T5": {
+    "n": 1,
+    "b": "Dengan data contoh, 3.254.871 KGM menjadi angka terbesar di bilah hasil HP dan panel hasil laptop"
+   },
+   "B1": {
+    "n": 1,
+    "b": "calc.js dan draft.js tidak berubah sejak v5.25.5: dari 42 pesan, 38 (90%) menyebut cara memperbaikinya"
+   },
+   "B2": {
+    "n": 1,
+    "b": "Siapkan, Tampilan, Bantuan, Kosongkan bernama sama di Sounding dan Draft Survey; Lokasi Sounding bernama sama di lembar Simpan dan Laporan BA, dengan tanda \"boleh menyusul\" seperti pengguna jasa"
+   },
+   "B3": {
+    "n": 1,
+    "b": "Tombol ? pada Tinggi Cairan, Suhu Cairan, dan Density dibuka: arti, asal angka, dan kesalahan umum dalam kalimat pendek"
+   },
+   "B4": {
+    "n": 1,
+    "b": "Data contoh, empat video, panduan bertopik, Istilah berkelompok, Latihan empat jenis dan paket lengkap, serta contoh laporan jadi"
+   }
+  }
  }
 ]

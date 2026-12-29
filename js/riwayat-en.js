@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.6': [
+    "The measuring point at the middle of the hull is now called Midship in Draft Survey, so it is not confused with the middle point of the liquid in Sounding.",
+    "Chinese terms are now consistent for accounts, document check codes, email codes and tank tables.",
+    "Numbers in the English and Chinese quiz, terms and ship booklet examples now use a decimal comma, as in the calculators.",
+  ],
   '5.38.5': [
     "The Liquid Temperature help is clearer: it is the top, middle and bottom readings that should not differ by more than 5 °C.",
     "English and Chinese: terms and spelling in the help texts are now consistent, such as the names for the calibration table, gauge hatch and bob.",

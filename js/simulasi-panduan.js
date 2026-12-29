@@ -155,7 +155,7 @@ const BERAT = 38700; const LUAS = 5112; const ISI = BERAT / 1.025; // kapal cont
 const GESER = {
   interpolasi: {
     judul: ['Geser sisa milimeternya', 'Slide the remaining millimetres', '滑动剩余毫米数'],
-    geser: [['mm', ['Sisa mm di atas 12,54 m', 'Remaining mm above 12.54 m', '12.54 m 以上的剩余毫米'], 0, 10, 1, 6, (v) => `${v} mm`]],
+    geser: [['mm', ['Sisa mm di atas 12,54 m', 'Remaining mm above 12,54 m', '12,54 m 以上的剩余毫米'], 0, 10, 1, 6, (v) => `${v} mm`]],
     svg: `<path class="gs-tepi" d="M150 14H190V146H150Z"/><clipPath id="gsPita"><path d="M152 14h36v131h-36z"/></clipPath><g clip-path="url(#gsPita)"><rect class="gs-isi"
       x="152" y="0" width="36" height="140"/></g><path class="gs-skala" d="${Array.from({ length: 11 }, (_, i) => `M150 ${146 - i * 13.2}h${i % 5 ? 8 : 14}`).join('')}"/>
       <text class="il-ket" x="198" y="150">12,54 m = V1</text><text class="il-ket" x="198"

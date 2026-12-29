@@ -91,8 +91,8 @@ export const BUKU = [
   { k: 'inggris', nama: ['Satuan Inggris', 'Imperial units', '英制单位'],
     ket: [
       'Draft dalam kaki dan inci, berat dalam long ton. F di belakang LCF berarti forward, yaitu di depan tengah kapal, dan A berarti di belakangnya. Ubah satuannya dulu: long ton × 1,016, TPI × 0,4, MTI ÷ 8,2.',
-      'Draft in feet and inches, weight in long tons. F after LCF means forward of midship, and A means aft of it. Convert first: long tons × 1.016, TPI × 0.4, MTI ÷ 8.2.',
-      '吃水为英尺和英寸，重量为长吨。LCF 后的 F 表示在船中之前，A 表示在船中之后。先换算：长吨 × 1.016，TPI × 0.4，MTI ÷ 8.2。',
+      'Draft in feet and inches, weight in long tons. F after LCF means forward of midship, and A means aft of it. Convert first: long tons × 1,016, TPI × 0,4, MTI ÷ 8,2.',
+      '吃水为英尺和英寸，重量为长吨。LCF 后的 F 表示在船中之前，A 表示在船中之后。先换算：长吨 × 1,016，TPI × 0,4，MTI ÷ 8,2。',
     ],
     kol: [['DRAFT', 'ft in', 'draft'], ['DISPL', 'LT', 'disp', 0], ['TPI', 'LT/in', 'tpc', 1], ['MTI', 'ft·LT', 'mtc', 0], ['KM', 'ft', 'km', 1], ['LCF', 'ft', 'lcf']],
     baris: [['26′ 00″', 37704, 130.8, 4087, 42.4, '4.2 F'], ['26′ 03″', 38096, 131, 4103, 42.2, '3.9 F'], ['26′ 06″', 38488, 131.2, 4118, 42, '3.6 F']] },

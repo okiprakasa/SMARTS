@@ -145,11 +145,11 @@ export const svgJarakSarat = (v) => {
       ${pas ? '' : `<path class="il-ukur" data-ulur="${k}" data-tegak="${tegak}" data-x="${geser}" d="M${tegak} 125H${x}"/>`}<g data-pindah="${k}No" data-x="${xNo}"><circle class="il-bulat" cx="${xNo}" cy="125" r="8.500"/><text class="il-nomor" x="${xNo}" y="129" data-tetap>${no}</text></g>
       <text x="${xNama}" y="155">${nama}</text>${isNum(n) ? `<text class="il-jarak" x="${xNama}" y="171" data-tetap>${pas ? '' : minus ? '−' : '+'}${fmt(n, 2)} m</text>` : ''}`;
   };
-  const tegak = (x, l) => `<path class="il-tegak" d="M${x} 14V143"/><text x="${x}" y="11"${l === 'Tengah' ? '' : ' data-tetap'}>${l}</text>`;
+  const tegak = (x, l) => `<path class="il-tegak" d="M${x} 14V143"/><text x="${x}" y="11"${l === 'Tengah kapal' ? '' : ' data-tetap'}>${l}</text>`;
   // kemudi sampai ke dasar, dan FP digambar sedikit di belakang ujung haluan: angka draft di kedua sisi AP dan FP selalu di badan kapal yang penuh
   return `<svg viewBox="0 0 360 178" role="img" aria-label="Jarak angka draft ke titik ukur kapal"><path class="il-kemudi" d="M20 76h26v36H20zM50 90h4v18h-4z"/><path class="il-lambung il-dek" d="M50 30h30v14H50z"/><path class="il-lambung" d="M8 44H350L317 70Q313 74 317 76C328 71 345 78 345 94C345 107 330 112 312 112H60Q60 92 50 85L12 77z"/><path class="il-air" d="M0 70H360V116H0z"/>
-    <path class="il-plimsoll" d="M160 70h16M162 70a6 6 0 1 0 12 0a6 6 0 1 0-12 0"/>${tegak(40, 'AP')}${tegak(168, 'Tengah')}${tegak(296, 'FP')}
-    ${satu(3, 'jarakB', 40, 44, -13, 'Buritan (belakang)', 58)}${satu(2, 'jarakT', 168, -30, 30, 'Tengah', 168)}${satu(1, 'jarakH', 296, -46, 13, 'Haluan (depan)', 294)}${garisLbp(v.lbp)}</svg>`;
+    <path class="il-plimsoll" d="M160 70h16M162 70a6 6 0 1 0 12 0a6 6 0 1 0-12 0"/>${tegak(40, 'AP')}${tegak(168, 'Tengah kapal')}${tegak(296, 'FP')}
+    ${satu(3, 'jarakB', 40, 44, -13, 'Buritan (belakang)', 58)}${satu(2, 'jarakT', 168, -30, 30, 'Tengah kapal', 168)}${satu(1, 'jarakH', 296, -46, 13, 'Haluan (depan)', 294)}${garisLbp(v.lbp)}</svg>`;
 };
 /** Gambar ulang di wadah; garis draft, garis ukur, dan nomornya bergeser dari letak sebelumnya bila arahnya berganti. */
 export function tampilJarak(wadah, v) {

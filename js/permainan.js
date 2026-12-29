@@ -83,7 +83,7 @@ const T = {
   ],
   bahasOmbak: ['Rata-rata tertinggi {0} dan terendah {1}. Tengahnya {2}.', 'Average highest {0} and lowest {1}. The middle is {2}.', '最高平均 {0}，最低平均 {1}，中间值为 {2}。'],
   tanyaHidro: ['Berapa density airnya?', 'What is the water density?', '水的密度是多少？'],
-  ketHidro: ['Dibaca di batas permukaan air. Satu garis kecil 0,001.', 'Read at the water surface. One small tick is 0.001.', '在水面处读数。一小格为 0.001。'],
+  ketHidro: ['Dibaca di batas permukaan air. Satu garis kecil 0,001.', 'Read at the water surface. One small tick is 0,001.', '在水面处读数。一小格为 0,001。'],
   bahasHidro: ['Angka di batangnya bertambah ke bawah. Dari {0}, turun {1} garis, jadi {2}.', 'The figures increase downwards. From {0}, go down {1} ticks, so {2}.', '杆上数字向下递增。从 {0} 往下 {1} 格，即 {2}。'],
   tanyaBuku: ['Ketuk {0} pada draft {1}.', 'Tap the {0} at draft {1}.', '点按吃水 {1} 处的{0}。'],
   salahBaris: ['Kolomnya benar, tetapi barisnya bukan draft {0}.', 'Right column, but the row is not draft {0}.', '栏正确，但不是吃水 {0} 这一行。'],

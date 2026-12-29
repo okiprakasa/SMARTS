@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.6', tgl: '2026-12-29', poin: [
+    "Titik ukur di tengah lambung kini ditulis Tengah kapal di Draft Survey, supaya tidak tertukar dengan titik tengah cairan di Sounding. Bahasa Inggrisnya Midship.",
+    "Istilah bahasa Mandarin diseragamkan untuk akun, kode cek dokumen, kode dari email, dan tabel tangki.",
+    "Angka di soal latihan, istilah, dan contoh buku kapal berbahasa Inggris dan Mandarin kini memakai koma desimal seperti di kalkulator.",
+  ] },
   { v: '5.38.5', tgl: '2026-12-29', poin: [
     "Bantuan Suhu Cairan kini lebih jelas: yang tidak boleh berselisih lebih dari 5 °C adalah bacaan atas, tengah, dan bawah.",
     "Bahasa Inggris dan Mandarin: istilah dan ejaan di teks bantuan diseragamkan, misalnya sebutan tabel kalibrasi, lubang ukur, dan bandul.",

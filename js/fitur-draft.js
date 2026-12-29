@@ -51,7 +51,7 @@ const ARTI = { lbp: 'panjang dari FP ke AP', lightship: 'berat kapal kosong', rh
   disp: 'berat kapal dan isinya', tpc: 'berat per 1 cm draft', lcf: 'titik tumpu kapal', dmtc: 'MTC di atas − di bawah', rho: 'air di samping kapal' };
 /** Letak angka draft: [kunci, label, nama, titik ukur, pilihan kiri, pilihan kanan], urut seperti di gambar (kiri = ke buritan). Tiap pilihan: [tanda di rumus, teks lengkap, teks di layar]. */
 const JARAK = [['jarakH', 'Haluan (depan)', 'Haluan', 'dari FP', ['', 'Di belakang FP', 'Belakang'], ['-', 'Di depan FP', 'Depan']],
-  ['jarakT', 'Tengah', 'Tengah', 'dari tengah', ['', 'Di belakang tengah', 'Belakang'], ['-', 'Di depan tengah', 'Depan']],
+  ['jarakT', 'Tengah kapal', 'Tengah kapal', 'dari tengah', ['', 'Di belakang tengah', 'Belakang'], ['-', 'Di depan tengah', 'Depan']],
   ['jarakB', 'Buritan (belakang)', 'Buritan', 'dari AP', ['-', 'Di belakang AP', 'Belakang'], ['', 'Di depan AP', 'Depan']]];
 const TANPA_JARAK = 'Jarak haluan atau buritan belum diisi, jadi angka draftnya dianggap tepat di FP atau AP. Cari di buku stabilitas, atau isi 0 bila memang tepat.';
 /** Saat petunjuk disembunyikan cukup satu baris; tidak dihilangkan karena jarak yang terlewat mengubah hasil. */
@@ -102,7 +102,7 @@ const kolomJarak = ([k, label, nama, dari, ...sisi], n) => {
       .join('')}</div></div>`;
 };
 /** Bacaan draft: satu baris per tempat, kolom kiri dan kanan kapal. */
-const TEMPAT = [['haluan', 'Haluan', 'depan'], ['tengah', 'Tengah', ''], ['buritan', 'Buritan', 'belakang']];
+const TEMPAT = [['haluan', 'Haluan', 'depan'], ['tengah', 'Tengah kapal', ''], ['buritan', 'Buritan', 'belakang']];
 /** Contoh angka di kotak yang kosong; sama dengan bacaan di data contoh. */
 const CONTOH_BACA = { haluanKi: '3,10', haluanKa: '3,14', tengahKi: '3,84', tengahKa: '3,90', buritanKi: '4,60', buritanKa: '4,64' };
 const CONTOH_RHO = ['1,020', '1,021', '1,022'];

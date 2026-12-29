@@ -2558,6 +2558,14 @@ await uji('Terjemahan: format angka, daftar kolom yang kurang, dan sebutan surve
   const [en, zh] = [await tulis('en'), await tulis('zh')];
   pastikan(en[0] === 'Tank contents, Sounding location: not filled in' && zh[0] === '舱内液体、检尺地点：未填写', `daftar kolom kurang: ${en[0]} | ${zh[0]}`);
   pastikan([en, zh].every(([, x, y, p, q]) => p.includes(x) && q.includes(y)), `penanda survei berbeda dengan tombolnya: ${en} | ${zh}`);
+  // satu istilah Mandarin untuk satu hal: akun, kode cek dokumen, kode dari email, dan tabel tangki
+  const beda = await pg.evaluate(async () => { const { KAMUS } = await import(`${location.origin}/js/kamus.js`); return KAMUS.filter(([a, , z]) => /账号|校验码|校准表|标定表/.test(z) || (a === 'Kode verifikasi' && z !== '验证码')).map(([a]) => a); });
+  pastikan(!beda.length, `istilah Mandarin tidak seragam: ${beda.join(' | ')}`);
+  for (const f of ['latihan-bahasa', 'isi-istilah-zh', 'isi-istilah-en', 'buku-kapal', 'permainan']) {
+    const isi = await pg.evaluate((x) => fetch(`/js/${x}.js`).then((r) => r.text()), f);
+    const salah = isi.match(/账号|校验码|校准表|标定表|油罐(?!车)|(?:0\.001|0\.002|1\.016|141\.5|0\.0011)(?=[^)\d,;]*['"<。.])/g);
+    pastikan(!salah, `${f}.js: ${[...new Set(salah || [])].join(', ')}`);
+  }
   // teks yang disusun dengan angka atau nomor di dalamnya mudah terlewat karena tidak tampil di data contoh
   const lewat = await pg.evaluate(async () => {
     const m = await import(`${location.origin}/js/bahasa.js`); const h = [];

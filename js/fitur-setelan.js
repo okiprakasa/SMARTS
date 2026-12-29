@@ -126,7 +126,7 @@ export function htmlProfil(p, k) {
   return `<div class="card profil">
     <div class="profil-kepala">
       <div class="profil-avatar" aria-hidden="true">${esc(inisial(p.nama))}</div>
-      <div class="profil-nama"><span class="profil-label">Profil Saya</span><b>${esc(p.nama)}</b><span>${esc(p.jabatan)}</span></div>
+      <div class="profil-nama"><span class="profil-label">Profil Saya</span><b data-tetap>${esc(p.nama)}</b><span data-tetap>${esc(p.jabatan)}</span></div>
       <button class="icon-btn" id="btnEditProfil" aria-label="Ubah data profil" title="Ubah data profil">${I.edit}</button>
     </div>
     <dl class="profil-info">${info.map(([l, v]) => `<div><dt>${l}</dt><dd${l === 'Email' ? ' class="profil-email"' : ''}>${esc(v)}</dd></div>`).join('')}</dl>

@@ -206,7 +206,7 @@ export function kartuMaster(t, r) {
   const av = (nama) => `<span class="mk-av w${warnaNama(nama)}" aria-hidden="true">${esc(inisial(nama))}</span>`;
   const ik = (ikon) => `<span class="mk-av mk-ik" aria-hidden="true">${ikon}</span>`;
   const k = {
-    pegawai: () => [av(r.nama), esc(r.nama), esc(r.jabatan), [
+    pegawai: () => [av(r.nama), esc(r.nama), `<span data-tetap>${esc(r.jabatan)}</span>`, [
       infoMk(I.kartuId, `NIP ${esc(nipSpasi(r.nip))}`, 'num'), infoMk(I.bintang, `${esc(pangkatDari(r.gol))} (${esc(r.gol)})`),
       infoMk(I.gedung, esc(labelKantor(byId(S.kantor, r.kantorId)))),
     ]],
@@ -214,7 +214,7 @@ export function kartuMaster(t, r) {
       infoMk(I.peta, esc(r.alamat)), r.nitku ? infoMk(I.kartuId, `NITKU ${esc(r.nitku)}`, 'num') : '',
       infoMk(I.orang, `${S.penggunaJasa.filter((p) => p.perusahaanId === r.id).length} pengguna jasa`),
     ]],
-    penggunaJasa: () => [av(r.nama), esc(r.nama), esc(r.jabatan), [infoMk(I.gedung, per(r.perusahaanId))]],
+    penggunaJasa: () => [av(r.nama), esc(r.nama), `<span data-tetap>${esc(r.jabatan)}</span>`, [infoMk(I.gedung, per(r.perusahaanId))]],
     jenisBarang: () => [ik(I.kotak), esc(r.nama), esc(r.bentuk || ''), [isNum(parseNum(r.densMin))
       ? infoMk(I.flask, `Density pembanding <b class="num">${fmt(parseNum(r.densMin), 4)} – ${fmt(parseNum(r.densMax), 4)}</b> MT/KL pada ${koma(parseNum(r.suhuRef))} °C`)
       : infoMk(I.flask, 'Tanpa density pembanding', 'redup')]],

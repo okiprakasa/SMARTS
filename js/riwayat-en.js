@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.27.0': [
+    "Reports and Export to Excel: a date range is now chosen in a single calendar. Tap the first date, then the last date.",
+    "Yellow dots in the calendar mark dates that have data, and in Reports the button tells you how many records will be shown.",
+    "The calendar follows the app language, and weeks start on Monday.",
+  ],
   '5.26.1': [
     "Guide › Quiz now follows the learning order: Knowledge, Calculation, Draft Survey, then Mixed.",
     "The Sampling Points game now sits next to Read the Tape, as both are mostly about tanks. Existing scores are unchanged.",

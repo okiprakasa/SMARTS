@@ -5,7 +5,7 @@ import { BACAAN, HIDRO, KAPAL, PENGURANG, angka, caraRata, hasil, hasilSurvei, s
 import { I } from './ikon.js';
 import { $, $$, S } from './inti.js';
 import { saklar, sheet, toast } from './lembar.js';
-import { dalamTgl, SARING } from './laporan.js';
+import { dalamTgl, htmlSaring, pasangSaring } from './laporan.js';
 import { JENIS_DOK, jenisDok } from './dokumen.js';
 
 /** Semua lembar yang bisa diekspor, dari data yang sudah disaring. */
@@ -97,10 +97,7 @@ export function bukaEkspor() {
     body: `<h3 class="eks-judul">Data yang diekspor</h3>
       <div class="baris-set rapat eks-isi">${ISI.map(([k, ikon, judul, ket]) => saklar(`eks-${k}`, ikon, judul, ket, true)).join('')}</div>
       <h3 class="eks-judul">Tanggal</h3>
-      <div class="saring"><div class="saring-pil" role="group" aria-label="Saring menurut tanggal">
-        ${SARING.map(([v, l]) => `<button type="button" class="chip" data-saring="${v}" aria-pressed="${v === saring.mode}">${v === 'rentang' ? I.kalender : ''}${l}</button>`).join('')}</div>
-      <div class="saring-rentang hidden"><div class="field"><label for="eksDari">Dari</label><input class="input" type="date" id="eksDari"></div>
-        <div class="field"><label for="eksSampai">Sampai</label><input class="input" type="date" id="eksSampai"></div></div></div>
+      ${htmlSaring(saring)}
       <p class="tiny muted" style="margin:0 2px 10px">Sounding menurut waktu pengukuran, Laporan Berat Muatan menurut waktu survei akhir, Laporan BA menurut tanggal BA-PFP.</p>
       <div class="eks-ringkas" id="eksRingkas" role="status"></div>`,
     foot: `<button type="button" class="btn ghost" data-close>Batal</button><button type="button" class="btn" id="eksKirim">${I.table} Ekspor</button>`,
@@ -120,19 +117,15 @@ export function bukaEkspor() {
         q('eksRingkas').innerHTML = !d.length ? 'Pilih minimal satu data.'
           : d.map((x) => `<div><span>${esc(x.nama)}</span><b>${x.baris.length} baris</b></div>`).join('');
       };
-      el.addEventListener('change', (e) => {
-        if (e.target.id === 'eksDari') saring.dari = e.target.value;
-        if (e.target.id === 'eksSampai') saring.sampai = e.target.value;
-        ringkas();
+      el.addEventListener('change', ringkas);
+      pasangSaring($('.saring', el), saring, {
+        tanggal: () => {
+          const pakai = (k, d) => (q(`eks-${k}`).checked ? d : []);
+          return [...pakai('sounding', S.sounding.map((s) => s.waktu)), ...(q('eks-laporan').checked || q('eks-rincian').checked ? S.laporan.map((r) => r.tglBaPfp) : []),
+            ...pakai('draft', S.draft.map(waktuDraft)), ...pakai('survei', S.survei.map(waktuDraft))];
+        },
+        tombol: () => 'Pakai Tanggal Ini', berubah: ringkas,
       });
-      $('.saring-pil', el).onclick = (e) => {
-        const b = e.target.closest('[data-saring]');
-        if (!b) return;
-        saring.mode = b.dataset.saring;
-        $$('[data-saring]', el).forEach((x) => x.setAttribute('aria-pressed', x === b));
-        $('.saring-rentang', el).classList.toggle('hidden', saring.mode !== 'rentang');
-        ringkas();
-      };
       q('eksKirim').onclick = async () => {
         try {
           const { unduhExcel } = await import('./xlsx.js');

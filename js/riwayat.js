@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.27.0', tgl: '2026-12-29', poin: [
+    "Laporan dan Ekspor ke Excel: memilih rentang tanggal kini di satu kalender. Ketuk tanggal awal, lalu tanggal akhir.",
+    "Titik kuning di kalender menandai tanggal yang ada datanya, dan di Laporan tombolnya langsung menyebut berapa data yang akan tampil.",
+    "Kalendernya mengikuti bahasa aplikasi, dan minggunya dimulai hari Senin.",
+  ] },
   { v: '5.26.1', tgl: '2026-12-29', poin: [
     "Urutan di Panduan › Latihan mengikuti urutan belajar: Pengetahuan, Hitungan, Draft Survey, lalu Campuran.",
     "Permainan Titik Sampling kini berada di sebelah Baca Pita, karena keduanya paling banyak tentang tangki. Skor yang sudah ada tidak berubah.",

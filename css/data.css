@@ -718,3 +718,33 @@ details.bd-ikut > summary { min-height: 48px; padding: 10px 14px; background: va
 .it-dari { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 13px; color: var(--muted); }
 .it-dari svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
 .btn-terima { display: flex; width: 100%; margin: 0 0 12px; }
+
+/* kalender rentang tanggal (js/fitur-kalender.js) */
+.kal-dua { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kal-dua button { min-width: 0; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--input); text-align: left; cursor: pointer; }
+.kal-dua button[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); }
+.kal-dua small { display: block; font-size: 13px; color: var(--muted); }
+.kal-dua b { display: block; font-size: 15px; line-height: 1.35; }
+.kal-dua .kosong { font-weight: 400; color: var(--muted); }
+.kal-bln { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 2px; }
+.kal-bln .icon-btn { background: none; color: var(--primary); }
+.kal-bln .icon-btn:disabled { opacity: .3; }
+.kal-hari, .kal-tgl { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.kal-hari span { padding: 4px 0 6px; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); }
+.kal-tgl { grid-auto-rows: 44px; row-gap: 3px; min-height: 279px; align-content: start; } /* selalu setinggi enam minggu: tombol di bawahnya tidak berpindah saat ganti bulan */
+.kal-tgl button { position: relative; padding: 0; border: 0; background: none; font-variant-numeric: tabular-nums; cursor: pointer; }
+.kal-tgl button:disabled { opacity: .35; cursor: default; }
+.kal-tgl span { position: relative; display: grid; place-items: center; width: 44px; max-width: 100%; height: 44px; margin: 0 auto; border-radius: 12px; }
+.kal-tgl i, .kal-ket i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.kal-tgl i { position: absolute; left: calc(50% - 3px); bottom: 5px; }
+.kal-tgl .dalam::before { content: ""; position: absolute; inset: 0; background: var(--primary-soft); }
+.kal-tgl .awal::before { left: 50%; }
+.kal-tgl .akhir::before { right: 50%; }
+.kal-tgl .dalam:nth-child(7n+1)::before { border-radius: 12px 0 0 12px; }
+.kal-tgl .dalam:nth-child(7n)::before { border-radius: 0 12px 12px 0; }
+.kal-tgl .kini span { box-shadow: inset 0 0 0 1.5px var(--primary); color: var(--primary); font-weight: 700; }
+.kal-tgl .ujung span { background: var(--primary); color: var(--card); font-weight: 800; }
+.kal-tgl .ujung i { background: var(--card); }
+.kal-ket { display: flex; align-items: center; gap: 7px; margin: 6px 2px 0; font-size: 13px; color: var(--muted); }
+.sheet:has(.kal) .sheet-foot .btn:last-child { flex: 2; }
+:root.min-700 .sheet:has(.kal) { max-width: 420px; }

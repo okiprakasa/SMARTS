@@ -1810,9 +1810,10 @@ main:has(.pd-ajak) .ajak-lengkap { display: none; }
 .saring-pil .chip { flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; font-size: 13px; white-space: nowrap; }
 .saring-pil .chip .ic { width: 14px; height: 14px; }
 .saring-pil .chip[aria-pressed="true"] { border-color: var(--primary); background: var(--primary); color: var(--card); font-weight: 700; }
-.saring-rentang { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-.saring-rentang .field, .saring-rentang .input { min-width: 0; }
-.saring-rentang.hidden { display: none; }
+.saring-rentang { display: flex; align-items: center; margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.saring-rentang [data-ubah-tgl] { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border: 0; background: none; font-weight: 700; text-align: left; cursor: pointer; }
+.saring-rentang .ic { flex: none; width: 20px; height: 20px; color: var(--primary); }
+.saring-rentang .icon-btn { flex: none; background: none; color: var(--muted); }
 .saring-jml { margin: 0 2px 8px; font-size: 13px; color: var(--muted); }
 
 /* Kalkulator: batas antara yang diisi sendiri dan yang dihitung otomatis */

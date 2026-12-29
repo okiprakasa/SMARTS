@@ -191,6 +191,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Kotak cari di Setelan | fitur-setelan.js `TUJUAN` (tambah baris bila ada menu baru), `pasangCari` |
 | Survei satu pertanyaan | laporan.js `perluSurvei`; fitur-info.js `tawarkanSurvei` |
 | Rekap bulanan per tangki / perusahaan (tombol di Sounding dan Laporan BA) + Excel | fitur-rekap.js `bukaRekap(jenis)`, `JENIS`; Laporan BA: `rekapBulanan`, menurut `tglBaPfp`; Sounding: `rekapSounding`, massa sengaja tidak dijumlahkan |
+| Saringan tanggal di Laporan dan Ekspor ke Excel, kalender rentangnya | laporan.js `SARING`, `htmlSaring`, `pasangSaring`; kalendernya fitur-kalender.js `bukaKalender`, `pilihTgl`; batasnya util.js `batasTgl`; gaya `.saring` di app.css, `.kal-` di data.css. Isian satu waktu (Waktu Sounding, Tanggal BA) memakai pemilih bawaan perangkat |
 | Ekspor ke Excel (pilih data dan tanggal) | fitur-ekspor.js `bukaEkspor`, `lembarEkspor`; penulis .xlsx di xlsx.js `unduhExcel` |
 | Data Master (petugas, tangki, perusahaan, pengguna jasa) | fitur-master.js `renderMaster`, `formMaster` (tampil di menu Laporan) |
 | Contoh jenis barang & bentuk fisik otomatis | contoh-barang.js `CONTOH_BARANG`, `bukaContohBarang`, `bentukBarang`, `bentukOtomatis` |

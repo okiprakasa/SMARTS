@@ -806,15 +806,40 @@ await uji('Simpan sounding awal dan akhir', async () => {
 
 await uji('Saringan tanggal: rentang, jumlah data, dan kembali ke semua tanggal', async () => {
   const kartu = () => pg.locator('main [data-a=pdfS]').count();
-  const atur = async (id, v) => { await pg.locator(id).fill(v); await pg.locator(id).dispatchEvent('change'); };
+  const tgl = (t) => lembar(pg).locator(`[data-tgl="${t}"]`);
+  const pakai = lembar(pg).locator('#kalPakai');
+  const keDes = async () => { for (let i = 0; i < 60 && !await tgl('2026-12-20').count(); i++) await lembar(pg).locator(`[data-bln="${await pg.evaluate(() => document.querySelector('.kal [data-tgl]').dataset.tgl < '2026-12' ? 1 : -1)}"]`).click(); };
   await pg.locator('[data-saring=rentang]').click();
-  await atur('#tglDari', '2026-12-20');
-  await atur('#tglSampai', '2026-12-20');
+  await lembar(pg).locator('.kal').waitFor();
+  pastikan(await pakai.isDisabled(), 'kalender bisa dipakai sebelum memilih tanggal');
+  await lembar(pg).locator('[data-close]').first().click();
+  pastikan(await pg.locator('[data-saring=semua]').getAttribute('aria-pressed') === 'true', 'menutup kalender mengubah saringan');
+  await pg.locator('[data-saring=rentang]').click();
+  await keDes();
+  pastikan(await tgl('2026-12-20').locator('i').count() === 1 && await tgl('2026-12-19').locator('i').count() === 0, 'titik data di kalender salah');
+  await tgl('2026-12-19').click();
+  pastikan(await pakai.isDisabled(), 'rentang tanpa data bisa dipakai');
+  await tgl('2026-12-20').click(); // 19–20
+  await tgl('2026-12-20').click(); // ketukan ketiga memulai rentang baru
+  await tgl('2026-12-18').click(); // urutan terbalik: 18–20
+  pastikan(await lembar(pg).locator('.dalam').count() === 3 && await tgl('2026-12-18').evaluate((x) => x.classList.contains('awal')), 'rentang terbalik tidak dibalik');
+  await foto(pg, 'kalender');
+  pastikan(await pakai.innerText() === 'Tampilkan 2 data', `tombol kalender: ${await pakai.innerText()}`);
+  await pakai.click();
   pastikan(await kartu() === 2, `sounding 20 Desember tidak tampil (${await kartu()})`);
   await pg.getByText('2 dari 2 data').waitFor();
+  pastikan(/18.+20 Des 2026/.test(await pg.locator('[data-ubah-tgl]').innerText()), 'rentang yang dipakai tidak tertulis');
   await foto(pg, 'saring');
-  await atur('#tglDari', '2026-12-01');
-  await atur('#tglSampai', '2026-12-19');
+  await pg.locator('[data-ubah-tgl]').click(); // dibuka lagi: rentangnya masih ada, ujungnya bisa diganti sendiri
+  await lembar(pg).locator('[data-kotak=dari]').click();
+  await tgl('2026-12-20').click();
+  await pakai.click();
+  pastikan(/^20 Des 2026$/.test((await pg.locator('[data-ubah-tgl]').innerText()).trim()), 'satu hari tidak tertulis sebagai satu tanggal');
+  await pg.locator('[data-ubah-tgl]').click();
+  await lembar(pg).locator('#kalHapus').click();
+  pastikan(await pg.locator('[data-ubah-tgl]').count() === 0 && await pg.locator('[data-saring=semua]').getAttribute('aria-pressed') === 'true', 'Hapus tidak kembali ke Semua');
+  await pg.evaluate(() => { Object.assign(window.__app.S.saring, { mode: 'rentang', dari: '2026-12-01', sampai: '2026-12-19' }); window.__app.go('data'); });
+  await pg.locator('#btnSemuaTgl').waitFor();
   pastikan(await kartu() === 0, 'sounding di luar rentang tetap tampil');
   await pg.locator('#btnSemuaTgl').click();
   pastikan(await kartu() === 2 && await pg.locator('[data-saring=semua]').getAttribute('aria-pressed') === 'true', 'saringan tidak kembali ke Semua');
@@ -1382,8 +1407,11 @@ await uji('Ekspor Excel: hanya data dan tanggal yang dipilih', async () => {
   pastikan(teks.includes('name="Laporan BA"') && !teks.includes('name="Sounding"') && !teks.includes('name="Rincian'), 'lembar yang tidak dipilih ikut diekspor');
   await pg.evaluate(() => import('/js/app.js').then((m) => m.bukaEkspor()));
   await lembar(pg).locator('[data-saring=rentang]').click();
-  await lembar(pg).locator('#eksSampai').fill('2020-01-01');
-  await lembar(pg).locator('#eksSampai').dispatchEvent('change');
+  await lembar(pg).locator('.kal [data-tgl]:has(i)').first().click();
+  await lembar(pg).locator('#kalPakai').click();
+  await lembar(pg).locator('[data-ubah-tgl]').waitFor();
+  pastikan(await lembar(pg).locator('#eksKirim').isEnabled(), 'tanggal yang ada datanya tidak bisa diekspor');
+  for (const k of ['sounding', 'laporan', 'rincian', 'survei', 'draft']) await lembar(pg).locator(`#eks-${k}`).evaluate((e) => e.checked && e.click());
   pastikan(await lembar(pg).locator('#eksKirim').isDisabled(), 'bisa mengekspor tanpa data');
   await lembar(pg).locator('[data-close]').first().click();
 });

@@ -120,7 +120,7 @@ function renderIsiData() {
       ${adaData && S.dataTab !== 'survei'
         ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button>`
         : ''}${adaData ? `<button type="button" class="btn secondary khusus-laptop" id="btnEkspor">${I.table} Ekspor Excel</button>` : ''}</div>
-    ${adaData ? htmlSaringTgl() : ''}
+    ${adaData ? htmlSaring(S.saring) : ''}
     <div id="list"></div>`;
   if (perluSurvei()) fitur('info').then((m) => m.tawarkanSurvei($('#isiData')));
   pasangSaringTgl();
@@ -216,28 +216,72 @@ function sisipContoh(el) {
   $('#btnContohKosong', el).onclick = () => bukaContohLaporan(S.dataTab);
 }
 
-export const SARING = [['semua', 'Semua'], ['hari', 'Hari ini'], ['pekan', '7 hari'], ['bulan', 'Bulan ini'], ['rentang', 'Tanggal']];
+const SARING = [['semua', 'Semua'], ['hari', 'Hari ini'], ['pekan', '7 hari'], ['bulan', 'Bulan ini'], ['rentang', 'Tanggal']];
 export const dalamTgl = (iso, [dari, sampai]) => { const t = String(iso || '').slice(0, 10); return (!dari || t >= dari) && (!sampai || t <= sampai); };
 
-const htmlSaringTgl = () => `<div class="saring" id="saringTgl"><div class="saring-pil" role="group" aria-label="Saring menurut tanggal">
-    ${SARING.map(([v, l]) => `<button type="button" class="chip" data-saring="${v}" aria-pressed="${S.saring.mode === v}">${v === 'rentang' ? I.kalender : ''}${l}</button>`).join('')}</div>
-  <div class="saring-rentang${S.saring.mode === 'rentang' ? '' : ' hidden'}"><div class="field"><label for="tglDari">Dari</label><input class="input"
-    type="date" id="tglDari" value="${esc(S.saring.dari)}"></div>
-    <div class="field"><label for="tglSampai">Sampai</label><input class="input" type="date" id="tglSampai" value="${esc(S.saring.sampai)}"></div></div></div>`;
-
-function pasangSaringTgl() {
-  const el = $('#saringTgl');
-  if (!el) return;
-  el.onclick = (e) => { const b = e.target.closest('[data-saring]'); if (b) pilihSaring(b.dataset.saring); };
-  $('#tglDari').onchange = (e) => { S.saring.dari = e.target.value; renderList(); };
-  $('#tglSampai').onchange = (e) => { S.saring.sampai = e.target.value; renderList(); };
+/** "8–22 Des 2026" dalam bahasa aktif; tahun atau bulan yang sama tidak ditulis dua kali. */
+function teksRentang(dari, sampai) {
+  const f = new Intl.DateTimeFormat({ en: 'en-GB', zh: 'zh-CN' }[bahasa()] || 'id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const [a, b] = [dari, sampai].map((t) => new Date(`${t}T12:00:00Z`));
+  if (dari === sampai) return f.format(a);
+  return f.formatRange ? f.formatRange(a, b) : `${f.format(a)} – ${f.format(b)}`;
 }
 
-function pilihSaring(mode) {
-  S.saring.mode = mode;
-  $$('#saringTgl [data-saring]').forEach((x) => x.setAttribute('aria-pressed', x.dataset.saring === mode));
-  $('#saringTgl .saring-rentang')?.classList.toggle('hidden', mode !== 'rentang');
-  renderList();
+/** Rentang yang sedang dipakai: ketuk untuk mengubah, ✕ untuk kembali ke semua tanggal. Kosong bila saringannya bukan rentang. */
+const htmlRentang = ({ mode, dari, sampai }) => (mode === 'rentang' && dari ? `<div class="saring-rentang">
+    <button type="button" data-ubah-tgl>${I.kalender}<span data-tetap>${esc(teksRentang(dari, sampai || dari))}</span></button>
+    <button type="button" class="icon-btn" data-hapus-tgl aria-label="Tampilkan semua tanggal" title="Tampilkan semua tanggal">${I.x}</button></div>` : '');
+
+/** Pil saringan tanggal beserta rentangnya; dipakai daftar Laporan dan Ekspor ke Excel. Dipasang dengan pasangSaring. */
+export const htmlSaring = (saring) => `<div class="saring"><div class="saring-pil" role="group" aria-label="Saring menurut tanggal">
+    ${SARING.map(([v, l]) => `<button type="button" class="chip" data-saring="${v}" aria-pressed="${saring.mode === v}"${v === 'rentang' ? ' aria-haspopup="dialog"' : ''}>${v === 'rentang' ? I.kalender : ''}${l}</button>`).join('')}</div>
+  <div data-rentang>${htmlRentang(saring)}</div></div>`;
+
+/**
+ * saring = { mode, dari, sampai } yang diubah di tempat; tanggal() = tanggal data yang bisa tampil (untuk titik dan jumlahnya di kalender);
+ * tombol(n) = tulisan tombol kalender; berubah() dipanggil sesudah saringannya berganti. Mengembalikan fungsi untuk memilih saringan dari luar.
+ */
+export function pasangSaring(el, saring, { tanggal, tombol, berubah }) {
+  const setel = (baru) => {
+    Object.assign(saring, baru);
+    $$('[data-saring]', el).forEach((x) => x.setAttribute('aria-pressed', x.dataset.saring === saring.mode));
+    $('[data-rentang]', el).innerHTML = htmlRentang(saring);
+    berubah();
+  };
+  const semua = () => { setel({ mode: 'semua', dari: '', sampai: '' }); $('[data-saring=semua]', el).focus({ preventScroll: true }); };
+  const kalender = async () => {
+    try {
+      const [m, tgl] = await Promise.all([fitur('kalender'), tanggal()]);
+      if (!el.isConnected || $('#sheet-root .kal')) return; // sudah pindah layar, atau diketuk dua kali
+      m.bukaKalender({
+        dari: saring.dari, sampai: saring.sampai, tanggal: tgl, tombol,
+        pakai: (dari, sampai) => setel({ mode: 'rentang', dari, sampai }),
+        hapus: saring.mode === 'rentang' ? semua : undefined,
+      });
+    } catch (e) { console.error('kalender', e); toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'); }
+  };
+  el.onclick = (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.saring === 'rentang' || 'ubahTgl' in b.dataset) kalender();
+    else if ('hapusTgl' in b.dataset) semua();
+    else if (b.dataset.saring) setel({ mode: b.dataset.saring });
+  };
+  return setel;
+}
+
+/** Tanggal data di daftar yang sedang terbuka, sesudah kata pencarian: jumlah di tombol kalender sama dengan yang nanti tampil. */
+async function tanggalDaftar() {
+  if (['draft', 'survei'].includes(S.dataTab)) return (await fitur('lapdraft')).tanggalCocok(S.dataTab);
+  const isi = ISI_DAFTAR[S.dataTab === 'sounding' ? 'sounding' : 'laporan'];
+  const q = S.q.trim().toLowerCase();
+  return isi.semua().filter((x) => !q || cocokCari(q, isi.teks(x))).map(isi.waktu);
+}
+
+let setelSaring = null;
+function pasangSaringTgl() {
+  const el = $('#isiData .saring');
+  setelSaring = el && pasangSaring(el, S.saring, { tanggal: tanggalDaftar, tombol: (n) => (n ? `Tampilkan ${n} data` : 'Tampilkan'), berubah: renderList });
 }
 
 /** Daftar kosong padahal datanya ada: sebutkan penyebabnya dan beri jalan keluarnya. */
@@ -245,7 +289,7 @@ export function tulisTakKetemu(el, tersaring) {
   el.innerHTML = `<div class="empty">${EMPTY_ICON}<p>${tersaring
     ? 'Tidak ada data yang cocok pada tanggal ini.'
     : 'Tidak ada hasil pencarian.'}</p>${tersaring ? '<button type="button" class="btn sm ghost" id="btnSemuaTgl">Tampilkan semua tanggal</button>' : ''}</div>`;
-  $('#btnSemuaTgl')?.addEventListener('click', () => pilihSaring('semua'));
+  $('#btnSemuaTgl')?.addEventListener('click', () => setelSaring?.({ mode: 'semua' }));
 }
 
 export const infoSaring = (n, total, aktif) => (aktif ? `<p class="saring-jml" role="status">${n} dari ${total} data</p>` : '');

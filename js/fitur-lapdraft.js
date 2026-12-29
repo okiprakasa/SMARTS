@@ -58,13 +58,19 @@ const kosong = (jenis) => `<div class="empty">${I.kapal}<p${jenis === 'survei' ?
     class="btn sm secondary" data-a="${jenis === 'survei' ? 'contohV' : 'contohD'}">${I.pdf} Lihat Contoh Laporan Jadi</button></div>`;
 
 /** Isi #list di menu Laporan. jenis: 'survei' atau 'draft' (laporannya). */
-export function daftar(el, jenis, batas, tersaring) {
-  const q = S.q.trim().toLowerCase(); const semua = S[jenis];
+/** Data yang cocok dengan kata pencarian, sebelum disaring menurut tanggal. */
+function cocok(jenis) {
+  const q = S.q.trim().toLowerCase();
   const angka = (d) => (jenis === 'survei' ? mt(hasilSurvei(d).bersih) : `${kgm(hasil(d).muatan)} KGM`);
-  const list = semua.filter((d) => dalamTgl(waktuDraft(d), batas) && (!q || cocokCari(q, [
+  return S[jenis].filter((d) => !q || cocokCari(q, [
     d.namaKapal, d.barang, d.perusahaan, d.lokasi, jenis === 'survei' ? KONDISI[d.kondisi] : ARAH[d.arah], d.petugas?.nama,
     waktuPendek(waktuDraft(d)), tglPanjang(waktuDraft(d)), angka(d), d.verifikasi?.kode,
-  ])))
+  ]));
+}
+export const tanggalCocok = (jenis) => cocok(jenis).map(waktuDraft);
+export function daftar(el, jenis, batas, tersaring) {
+  const semua = S[jenis];
+  const list = cocok(jenis).filter((d) => dalamTgl(waktuDraft(d), batas))
     .sort((a, b) => String(waktuDraft(b)).localeCompare(String(waktuDraft(a))) || b.dibuat - a.dibuat);
   el.onclick = (e) => aksi(e);
   if (!semua.length) el.innerHTML = kosong(jenis);

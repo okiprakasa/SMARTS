@@ -211,7 +211,7 @@
   & .cari-rekap .search { flex: 0 1 270px; min-height: 42px; }
   & #isiData:has(#list) > .saring { flex: 1 1 380px; }
   & .saring-pil { margin: 0; padding: 2px 0; }
-  & .saring-rentang:not(.hidden) { max-width: 420px; }
+  & .saring-rentang { max-width: 420px; }
   & .survei { order: 3; }
   & .cari-rekap .btn { order: 1; min-height: 42px; }
   & #list { order: 2; }

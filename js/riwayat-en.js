@@ -1,6 +1,17 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.37.0': [
+    "Export to Excel: the draft survey sheets now include trim, bottom plate thickness, moulded draft, trim corrections and corrected displacement. New columns are at the far right, so existing columns keep their place.",
+    "Draft survey reports state that LCF is measured from midship, plus towards the stern. Petroleum sounding reports state the density at 15 °C.",
+    "The Ship Tank Summary states its mass basis, and tells you when some tanks are calculated in air and some in vacuum.",
+    "Interim Cargo explains which survey is incomplete, with an Edit Survey button when something needs checking.",
+    "The Calculation Report prints the water height from the water finding paste next to the free water volume. The BA Report form reminds you to attach the Calculation Report when a correction is not itemised in the BA.",
+    "Sounding: the final result in Calculation Details is held back while an entry is missing or wrong, the same as at the bottom of the screen.",
+    "Draft Survey: there is guidance for box barges whose table has no LCF and MTC.",
+    "The sounding list uses the rounding in force when the data was saved, not the current setting.",
+    "Five more finished report examples: two floating roof tanks, a listing ship, a box barge and an interim survey. The Guide includes the formulas for ullage, free water, floating roof and petroleum.",
+  ],
   '5.36.1': [
     "Check Document Code: the page no longer shifts when the report appears.",
     "Quiz: the question type label is easier to read in the light theme.",

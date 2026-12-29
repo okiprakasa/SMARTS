@@ -7,7 +7,7 @@ import { I } from './ikon.js';
 import { $, $$, S } from './inti.js';
 import { catatanDraft } from './data.js';
 import { bukaLapForm } from './muat.js';
-import { htmlDiterima, htmlKode, renderData } from './laporan.js';
+import { desimal, htmlDiterima, htmlKode, renderData } from './laporan.js';
 import { tandaiTunda } from './tunda.js';
 
 const urut = { sounding: { k: 'tgl', arah: -1 }, survei: { k: 'tgl', arah: -1 }, draft: { k: 'tgl', arah: -1 }, laporan: { k: 'tgl', arah: -1 } };
@@ -41,8 +41,8 @@ const KOLOM = {
     tgl: ['Tanggal', (s) => tgl(s.waktu, true), (s) => s.waktu || ''],
     tangki: ['Tangki', (s) => `<b data-tetap>${esc(s.noTangki)}</b>${bawah(s)}${tunda}`, (s) => s.noTangki || ''],
     metode: ['Metode', (s) => (s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi'), (s) => s.input.metode || ''],
-    tinggi: ['Tinggi (mm)', (s) => (isNum(s.hasil.tinggiRata) ? fmt(s.hasil.tinggiRata, S.settings.opts.desTinggi) : '–'), (s) => nol(s.hasil.tinggiRata), 'n'],
-    suhu: ['Suhu (°C)', (s) => (isNum(s.hasil.suhuRata) ? fmt(s.hasil.suhuRata, S.settings.opts.desSuhu) : '–'), (s) => nol(s.hasil.suhuRata), 'n'],
+    tinggi: ['Tinggi (mm)', (s) => (isNum(s.hasil.tinggiRata) ? fmt(s.hasil.tinggiRata, desimal(s, 'desTinggi')) : '–'), (s) => nol(s.hasil.tinggiRata), 'n'],
+    suhu: ['Suhu (°C)', (s) => (isNum(s.hasil.suhuRata) ? fmt(s.hasil.suhuRata, desimal(s, 'desSuhu')) : '–'), (s) => nol(s.hasil.suhuRata), 'n'],
     massa: ['Massa (KGM)', (s) => `<b>${kgm(s.hasil.massaMT)}</b>`, (s) => nol(s.hasil.massaMT), 'n'],
     ba: ['Laporan BA', (s) => `<span class="dt-st${kapal(s) ? '' : baDari(s.id) ? ' ada' : ' belum'}">${statusBa(s)}</span>`, statusBa],
   },
@@ -93,9 +93,9 @@ function panelSounding(s) {
   const ba = baDari(s.id);
   return `<h2>Tangki ${esc(s.noTangki)}</h2><p class="dt-sub">${bawah(s)}<small>${esc(waktuPendek(s.waktu, s.tz))}</small></p>
     <p class="dt-massa"><small>Massa cairan</small><b data-tetap>${kgm(h.massaMT)} <em>KGM</em></b>${htmlKode(s.verifikasi)}</p>${htmlDiterima(s)}
-    ${fakta([['Tinggi rata-rata', isNum(h.tinggiRata) && `${fmt(h.tinggiRata, S.settings.opts.desTinggi)} mm`],
-      ['Suhu rata-rata', isNum(h.suhuRata) && `${fmt(h.suhuRata, S.settings.opts.desSuhu)} °C`],
-      ['Volume', isNum(h.volumeKL) && `${fmt(h.volumeKL, 3)} KL`], ['Density', isNum(s.input.density) && fmtRaw(s.input.density)], ['Metode', s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi']])}
+    ${fakta([['Tinggi rata-rata', isNum(h.tinggiRata) && `${fmt(h.tinggiRata, desimal(s, 'desTinggi'))} mm`],
+      ['Suhu rata-rata', isNum(h.suhuRata) && `${fmt(h.suhuRata, desimal(s, 'desSuhu'))} °C`],
+      ['Volume', isNum(h.volumeKL) && `${fmt(h.volumeKL, 3)} KL`], ['vcf' in s.input ? 'Density 15 °C' : 'Density', isNum(s.input.density) && fmtRaw(s.input.density)], ['Metode', s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi']])}
     ${kapal(s)
       ? ''
       : ba

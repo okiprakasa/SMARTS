@@ -194,6 +194,8 @@ export function lencanaTgl(iso) {
   }))}"><small>${esc(hari)}</small><b>${d.getDate()}</b><small>${esc(bln)}</small></div>`;
 }
 
+/** Banyaknya desimal tinggi atau suhu satu sounding: menurut pembulatan yang tersimpan bersamanya, bukan setelan sekarang. */
+export const desimal = (s, k) => s.opts?.[k] ?? S.settings.opts[k];
 /** Jam, tinggi & suhu cairan di kartu sounding: membedakan sounding awal/akhir tangki yang sama sekilas.
  *  Tanggal tidak diulang (sudah di lencana kiri); metode hitung tidak ditampilkan (ada di Laporan Hitung, tetap bisa dicari). */
 function ukurSounding(s) {
@@ -201,8 +203,8 @@ function ukurSounding(s) {
   const p = parseLocal(s.waktu);
   const isi = [
     p ? `<span class="jam" title="${esc(waktuPendek(s.waktu, s.tz))}">${I.jam}${p.hh}.${p.mi}</span>` : '',
-    isNum(h.tinggiRata) ? `<span>${I.tinggi}${fmt(h.tinggiRata, S.settings.opts.desTinggi)} mm</span>` : '',
-    isNum(h.suhuRata) ? `<span>${I.suhu}${fmt(h.suhuRata, S.settings.opts.desSuhu)} °C</span>` : '',
+    isNum(h.tinggiRata) ? `<span>${I.tinggi}${fmt(h.tinggiRata, desimal(s, 'desTinggi'))} mm</span>` : '',
+    isNum(h.suhuRata) ? `<span>${I.suhu}${fmt(h.suhuRata, desimal(s, 'desSuhu'))} °C</span>` : '',
   ].filter(Boolean);
   return `<div class="it-ukur">${isi.join('')}</div>`;
 }

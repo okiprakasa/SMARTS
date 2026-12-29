@@ -109,6 +109,7 @@ function tampilkan(s, status = '') {
   const kapal = i.objek === 'kapal';
   const faktor = Number.isFinite(h.faktorKoreksi) ? fmtRaw(Number(h.faktorKoreksi.toPrecision(12))) : '';
   const lain = tahapLain(i, h, { fmt, fmtRaw });
+  const namaDensity = 'vcf' in i ? 'Massa Jenis Cairan pada 15 °C' : 'Massa Jenis Cairan';
   const baris = (l) => l.map(([nama, rumus, nilai]) => [nama, nilai, rumus, true]);
   document.title = `Laporan Hitung Tangki ${s.noTangki} — SMARTS`;
 
@@ -147,12 +148,12 @@ function tampilkan(s, status = '') {
       ? [
         [`Tabel Kalibrasi (${fmt(h.tabel.cmM, 2)} m)`, liter(i.v1)],
         [`Tabel Fraksi (${fmtRaw(h.tabel.sisaMm)} mm)`, liter(h.vFraksi)],
-        ['Massa Jenis Cairan', `${fmtRaw(i.density)} MT/KL`],
+        [namaDensity, `${fmtRaw(i.density)} MT/KL`],
       ]
       : [
         [`Tabel Kalibrasi (${fmt(h.tabel.cmM, 2)} m)`, liter(i.v1)],
         [`Tabel Kalibrasi (${fmt(h.tabel.nextCmM, 2)} m)`, Number.isFinite(i.v2) ? liter(i.v2) : 'Tidak dipakai (sisa 0 mm)'],
-        ['Massa Jenis Cairan', `${fmtRaw(i.density)} MT/KL`],
+        [namaDensity, `${fmtRaw(i.density)} MT/KL`],
       ]), 'tabel', 'k-sampling')}
 
     ${isianLain(i, fmtRaw).length ? kartu('Data Tambahan', petak(isianLain(i, fmtRaw)), 'tabel', 'k-sampling') : ''}
@@ -231,6 +232,7 @@ function tampilkanBa(b, status = '', kodeBa = '') {
           ? esc(x.w ? waktuPendek(x.w, x.tz) : `${kgm(x.mt)} KGM`)
           : '0 MT'}</small>${tautanHitung(b.kh?.[i]?.[j], kodeBa)}</div>`).join('')}</div>
       ${jumlah('Hasil Sounding', t.mt)}`, 'tangki', 'k-alat')).join('')}
+    <p class="small muted">Koreksi suhu, air bebas, atap apung, dan minyak bumi tidak dirinci di Laporan BA. Rinciannya ada di Laporan Hitung tiap sounding.</p>
     ${kartu('Pemeriksa Bea dan Cukai', petak(b.petugas.flatMap((p, i) => [[`Petugas ${i + 1}`, p.nama], ['NIP', p.nip ? nipSpasi(p.nip) : '']])), 'lencana', 'k-mutu')}
     ${kartu('Yang Menyaksikan', petak(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])), 'orang', 'k-dokumen')}
     ${b.bulat?.length ? kartu('Pembulatan yang Dipakai', b.bulat.map((t) => `<p class="j-0-0-6 small">${esc(t)}</p>`).join(''), 'bulat', 'k-alat') : ''}`;
@@ -248,7 +250,7 @@ function kartuKondisi(M, d, g, h, judul, warna) {
   if (!h.sarat) return '';
   return kartu(judul, petak([
     ['Waktu pembacaan', x.waktu ? waktuPendek(x.waktu, d.tz) : '', true], ...M.BACAAN.map(([k, l]) => [l, `${fmt(x[k], 3)} m`]),
-    ...M.HIDRO.map(([k, l, u]) => [l, isNum(x[k]) ? `${fmtRaw(x[k])} ${u}` : '']), ...(M.adaList(x) ? M.LIST.map(([k, l, u]) => [l, `${fmtRaw(x[k])} ${u}`]) : []),
+    ...M.HIDRO.map(([k, l, u]) => [k === 'lcf' ? 'LCF dari tengah kapal, plus ke buritan' : l, isNum(x[k]) ? `${fmtRaw(x[k])} ${u}` : '']), ...(M.adaList(x) ? M.LIST.map(([k, l, u]) => [l, `${fmtRaw(x[k])} ${u}`]) : []),
     ...M.PENGURANG.map(([k, l]) => [l, `${fmt(x[k] || 0, 3)} MT`]),
   ])
       + alir([[M.caraRata(d.kapal).nama, `${fmt(h.sarat.qm, 4)} m`, `(${fmt(h.sarat.h, 4)} + ${fmt(h.sarat.b, 4)} + ${w} × ${fmt(h.sarat.t, 4)}) ÷ ${w + 2}`, true],

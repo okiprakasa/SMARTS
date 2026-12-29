@@ -488,6 +488,7 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .an-baris { flex-wrap: wrap; }
 .an-ket { flex: 1 0 100%; margin-top: -6px; }
 .an-salah { color: var(--warn); }
+.an-ubah { margin-top: 8px; }
 .ds-kond.akhir { background: color-mix(in srgb, var(--ok) 14%, var(--card)); color: var(--ok); }
 :root[data-theme="dark"] .ds-kond.akhir { color: #6fd6a3; }
 #ldHasil { display: grid; gap: 8px; }

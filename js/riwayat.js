@@ -5,6 +5,17 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.37.0', tgl: '2026-12-29', poin: [
+    "Ekspor ke Excel: lembar draft survey kini memuat trim, tebal pelat dasar, draft moulded, koreksi trim, dan displacement terkoreksi. Kolom baru ada di paling kanan, jadi letak kolom lama tetap.",
+    "Laporan draft survey menyebut LCF diukur dari tengah kapal, plus ke buritan. Laporan sounding minyak bumi menyebut density pada 15 °C.",
+    "Rekap Tangki Kapal menyebut dasar massanya, dan memberi tahu bila sebagian tangki dihitung di udara dan sebagian di ruang hampa.",
+    "Muatan Sementara menjelaskan survei mana yang belum lengkap, dengan tombol Ubah Survei bila ada yang perlu diperiksa.",
+    "Laporan Hitung mencetak tinggi air dari pasta air di samping volume air bebasnya. Form Laporan BA mengingatkan untuk melampirkan Laporan Hitung bila ada koreksi yang tidak dirinci di BA.",
+    "Sounding: hasil akhir di Rincian Perhitungan ditahan selama masih ada isian yang kurang atau salah, sama seperti di bawah layar.",
+    "Draft Survey: ada petunjuk untuk tongkang kotak yang tabelnya tidak memuat LCF dan MTC.",
+    "Daftar sounding memakai pembulatan saat datanya disimpan, bukan setelan yang sekarang.",
+    "Contoh Laporan Jadi bertambah lima: dua tangki beratap apung, kapal miring, tongkang kotak, dan survei antara. Panduan memuat rumus ullage, air bebas, atap apung, dan minyak bumi.",
+  ] },
   { v: '5.36.1', tgl: '2026-12-29', poin: [
     "Cek Kode Dokumen: halaman tidak lagi bergeser saat laporan muncul.",
     "Latihan: label jenis soal lebih mudah dibaca di tema terang.",

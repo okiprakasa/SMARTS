@@ -39,6 +39,8 @@ export function alat(doc, uk, br) {
   };
   return { judul, daftar };
 }
+/** LCF yang tersimpan selalu dari tengah kapal, walau buku kapalnya mengukur dari AP atau dengan tanda terbalik. */
+const ACUAN_LCF = 'dari tengah kapal, plus ke buritan';
 /** Bentuk lambung hanya disebut bila bukan kapal biasa; rumus rata-ratanya selalu tercetak di perhitungan. */
 const barisLambung = (kp) => [
   ...(bobotTengah(kp) === 4 ? [['Bentuk lambung', caraRata(kp).lambung]] : []), ...(kp.lunas > 0 ? [['Tebal pelat dasar', `${fmtRaw(kp.lunas)} mm, tabel draft moulded`]] : []),
@@ -146,7 +148,7 @@ function susun(d, { verifikasi, rapat, contoh }) {
   baris('Trim terkoreksi', 'm, buritan − haluan', (_, h) => fmt(h.sarat.trim, 4));
   baris(caraRata(kp).nama, `${caraRata(kp).rumus}, m`, (_, h) => fmt(h.sarat.qm, 4), true);
   if (kp.lunas > 0) baris('Draft moulded', 'draft rata-rata − tebal pelat dasar, m', (_, h) => fmt(qmTabel(h.sarat, kp), 4));
-  for (const [k, l, u] of HIDRO) baris(l, u, (x) => fmtRaw(x[k]));
+  for (const [k, l, u] of HIDRO) baris(l, k === 'lcf' ? `${u}, ${ACUAN_LCF}` : u, (x) => fmtRaw(x[k]));
   const list = adaList(A) || adaList(B); // yang tidak memakainya tercetak seperti sebelumnya
   if (list) for (const [k, l, u] of LIST) baris(l, `${u}, pada draft tengah ${k === 'tpcKi' ? 'kiri' : 'kanan'}`, (x) => (isNum(x[k]) ? fmtRaw(x[k]) : '-'));
   baris('Koreksi trim 1', 'trim × LCF × TPC × 100 ÷ LBP, MT', (_, h) => fmt(h.koreksi1, 3));
@@ -243,7 +245,7 @@ function susunSurvei(d, { verifikasi, rapat, contoh }) {
   judul('Data Kapal', xK, y, wK);
   const yA = daftar([
     ['Waktu', k.waktu ? waktuPanjang(k.waktu, d.tz || '', false) : ''], ['Lokasi', d.lokasi], ['Barang', d.barang], ['Perusahaan', d.perusahaan],
-    ['Density air', `${fmtRaw(k.rho)} t/m³`],
+    ['Density air', `${fmtRaw(k.rho)} t/m³`], ...(isNum(k.lcf) ? [['LCF', `${fmtRaw(k.lcf)} m ${ACUAN_LCF}`]] : []),
   ], KIRI, wK, y + 17, 66);
   const yB = daftar([
     ['Nama Kapal', d.namaKapal], ['LBP', `${fmtRaw(kp.lbp)} m`], ['Lightship', isNum(kp.lightship) ? `${fmtRaw(kp.lightship)} MT` : ''],

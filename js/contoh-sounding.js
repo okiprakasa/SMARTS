@@ -66,6 +66,12 @@ export function dataContoh() {
     vFraksi: 6283.2, airBebas: 24500, density: 0.86, vcf: 0.9869, bsw: 0.35, udara: false,
   },
     { ...diMinyak, skema: 'Minyak mentah, diukur dari atas (ullage), ada air bebas', noTangki: 'TK-21', waktu: `${hari(2)}T10:15`, cuaca: 'Berawan', catatan: 'Air bebas diukur dengan pasta air' });
+  // tangki beratap apung: berat atap belum dan sudah termasuk di tabel kalibrasinya (VCF tabel ASTM 54B)
+  const beratap = { ...darat, metode: 'interpolasi', suhuKalibrasi: 30, tinggiMeja: 180, udara: true };
+  const bensin = sounding('c15', { ...beratap, tinggi: [8214, 8215, 8214], suhu: [31, 31, 31], v1: 2635796, v2: 2638938, atapBerat: 48500, density: 0.74, vcf: 0.9803 },
+    { ...diMinyak, skema: 'Bensin, tangki beratap apung', noTangki: 'TK-14', waktu: `${hari(3)}T14:10` });
+  const nafta = sounding('c16', { ...beratap, tinggi: [7102, 7103, 7102], suhu: [30, 30, 30], v1: 2287079, v2: 2290221, atapBerat: 48500, atapAcuan: 0.75, density: 0.71, vcf: 0.9803 },
+    { ...diMinyak, skema: 'Nafta, koreksi atap apung sudah ada di tabelnya', noTangki: 'TK-15', waktu: `${hari(3)}T15:05` });
   const diKapal = { namaKapal: 'MT Contoh Bahari', lokasi: 'Dermaga Pelabuhan Contoh', penggunaJasa: { nama: 'Capt. Budi Contoh', jabatan: 'Nakhoda' } };
   const ballast = sounding('c6', { ...kapal, metode: 'interpolasi', tinggi: [2345, 2346, 2345], suhu: [29, 29, 28], koreksiTrim: -12, v1: 215150, v2: 216084, density: 1.025 },
     { ...diKapal, skema: 'Air ballast, koreksi trim minus', noTangki: 'WBT 1P', isiTangki: 'Air Ballast', waktu: `${hari(3)}T10:00` });
@@ -87,7 +93,7 @@ export function dataContoh() {
     };
   };
   return {
-    sounding: [awal1, awal2, awal5, methanol, awal4, mentah, ballast, bahanBakar, muatan],
+    sounding: [awal1, awal2, awal5, methanol, awal4, mentah, ballast, bahanBakar, muatan, bensin, nafta],
     pasangan: [akhir1, akhir2, awal3, akhir5, akhir4], // hanya ada di Laporan BA, tetapi Laporan Hitung-nya juga bisa dicek
     laporan: [
       ba('b1', '01', 2, [[awal1, akhir1]], {

@@ -6,6 +6,7 @@ import { I } from './ikon.js';
 import { byId, S } from './inti.js';
 import { sheet } from './lembar.js';
 import { halangan, susun } from './fitur-lapdraft.js';
+import { fitur } from './muat.js';
 
 /**
  * Survei satu kegiatan yang memuat survei d: survei awal terakhir sebelum d, survei antara sesudahnya, dan survei akhir pertama bila sudah ada.
@@ -55,6 +56,16 @@ export function muatanSementara({ awal, titik }) {
   return { arah, baris, warn: [...warn] };
 }
 
+/** Kenapa muatannya belum bisa dihitung: survei awalnya ada tetapi isinya belum bisa dipakai, atau memang belum ada. */
+export function sebabKosong(d, survei) {
+  if (!d.awal.waktu || !sahSurvei(d)) return 'Survei ini belum lengkap atau masih perlu diperiksa, jadi muatannya belum bisa dihitung. Ubah surveinya lalu lengkapi isinya.';
+  const kapal = survei.filter((x) => x.id !== d.id && kunciKapal(x.namaKapal) === kunciKapal(d.namaKapal) && (!x.awal.waktu || x.awal.waktu <= d.awal.waktu));
+  const tutup = kapal.filter((x) => kondisiSurvei(x) === 'akhir' && sahSurvei(x)).map((x) => x.awal.waktu || '').sort().at(-1) || ''; // kegiatan sebelumnya sudah selesai
+  return kapal.some((x) => kondisiSurvei(x) === 'awal' && (!x.awal.waktu || x.awal.waktu > tutup) && !(x.awal.waktu && sahSurvei(x)))
+    ? 'Survei awal kapal ini sudah ada, tetapi belum lengkap atau masih perlu diperiksa. Ubah survei awalnya lalu lengkapi isinya, termasuk waktunya.'
+    : 'Survei awal kapal ini belum ada, jadi muatannya belum bisa dihitung. Isi survei awalnya, atau periksa nama kapal dan waktunya.';
+}
+
 const lencana = (d) => `<span class="ds-kond ${kondisiSurvei(d)}">${KONDISI[kondisiSurvei(d)]}</span>`;
 const waktu = (d) => `<div class="tiny muted an-waktu" data-tetap>${esc(waktuPendek(d.awal.waktu, d.tz))}</div>`;
 const bertanda = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), 3)} MT`;
@@ -67,14 +78,17 @@ export function bukaAntara(id) {
   const h = r.awal ? muatanSementara(r) : null;
   const baris = h?.baris.map(({ d: x, mt, tambah, salah }) => `<div class="rekap-baris an-baris ${x.id === id ? 'rekap-total' : ''}"><div>${lencana(x)}${waktu(x)}</div>${isNum(mt)
     ? `<div class="item-value"><span data-tetap>${kgm(mt)} KGM</span><small data-tetap>${fmt(mt, 3)} MT</small></div>${tambah === mt ? '' : `<div class="tiny muted an-ket"><span>Sejak survei sebelumnya</span> <b data-tetap>${bertanda(tambah)}</b></div>`}`
-    : `<span class="badge badge-tunggu">Perlu diperiksa</span>${salah.map((t) => `<div class="tiny an-ket an-salah">${esc(t)}</div>`).join('')}`}</div>`).join('');
+    : `<span class="badge badge-tunggu">Perlu diperiksa</span>${salah.map((t) => `<div class="tiny an-ket an-salah">${esc(t)}</div>`).join('')}<button class="btn sm secondary an-ubah" data-ubah="${esc(x.id)}">${I.edit} Ubah Survei</button>`}</div>`).join('');
   sheet({
     title: 'Muatan Sementara',
     body: `<p class="small an-kapal"><b data-tetap>${esc(d.namaKapal || '-')}</b>${h ? `<br><span class="muted">${h.arah === 'bongkar' ? 'Sudah dibongkar sejak survei awal' : 'Sudah dimuat sejak survei awal'}</span>` : ''}</p>
       ${h ? `<div class="rekap-baris an-baris"><div>${lencana(r.awal)}${waktu(r.awal)}</div><div class="item-value"><span data-tetap>0 KGM</span></div></div>${baris}
         ${h.warn.map((w) => `<div class="alert warn">${I.warn}<span>${esc(w)}</span></div>`).join('')}`
-    : `<div class="alert warn">${I.warn}<span>Survei awal kapal ini belum ada, jadi muatannya belum bisa dihitung. Isi survei awalnya, atau periksa nama kapal dan waktunya.</span></div>`}
+    : `<div class="alert warn">${I.warn}<span>${sebabKosong(d, S.survei)}</span></div>`}
       <p class="tiny muted rekap-ket">Survei antara hanya catatan perkembangan. Berat muatan di laporan tetap dihitung dari survei awal dan akhir.</p>`,
     foot: '<button class="btn" data-close>Tutup</button>',
+    onMount: (el, close) => {
+      for (const b of el.querySelectorAll('[data-ubah]')) b.onclick = async () => { const x = byId(S.survei, b.dataset.ubah); close(); if (x) (await fitur('draft')).bukaDiForm(x); };
+    },
   });
 }

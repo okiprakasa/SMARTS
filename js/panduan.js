@@ -301,6 +301,13 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li>Massa (MT) = Volume (KL) × density (MT/KL); KGM = MT × 1.000</li>
       <li>Hasil per tangki = sounding awal − sounding akhir; Jumlah barang = total seluruh tangki</li>
     </ol>
+    <h3 class="pd-sub">Tambahan, hanya bila isiannya dipakai</h3>
+    <ul>
+      <li><b>Ullage</b>: tinggi cairan = tinggi acuan − ullage rata-rata</li>
+      <li><b>Air bebas</b>: dikurangkan dari V app sebelum dikali faktor koreksi</li>
+      <li><b>Atap apung</b>: V obs dikurangi berat atap ÷ density pada suhu cairan. Bila tabelnya sudah memuat koreksi atap, yang dikurangkan hanya selisihnya</li>
+      <li><b>Minyak bumi</b>: volume 15 °C = Volume (KL) × VCF, lalu × (1 − BSW ÷ 100). Massa = volume itu × density 15 °C. Untuk massa di udara, density dikurangi 0,0011</li>
+    </ul>
     <h3 class="pd-sub">Contoh dengan angka</h3>
     <table class="pd-eg">
       <tr><td>Bacaan 12.345 / 12.346 / 12.347 mm</td><td>rata-rata <b>12.346 mm</b></td></tr>
@@ -318,7 +325,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       faktor koreksi 5 desimal (API MPMS 12.1.1), volume liter 3 desimal, KL dan MT 3 desimal, KGM bilangan bulat. Pengaturan ada di Setelan › Pembulatan.</p>
     <div class="j-a8 pd-terms">
       <div><b>Density yang dipakai</b><span>Density harus pada <b>suhu cairan saat sounding</b> (PER-11: density cairan pelaksanaan sounding, MT/KL). Bila laboratorium memberi density pada suhu acuan (mis. 15 °C), koreksi dulu ke suhu sounding; untuk minyak nabati koreksinya sekitar 0,00068 kg/L per °C. Bila kontrak memakai berat di udara (<i>in air</i>), pakai density in air (sekitar 0,0011 kg/L lebih kecil dari density in vacuo).</span></div>
-      <div><b>Koefisien muai tangki</b><span>Isi sesuai yang tercantum di tabel kalibrasi tangki (umumnya 0,0000348 per °C), karena tabel itulah dokumen tera resminya. Standar API MPMS 12.1.1 memakai 2α (sekitar 0,000023 untuk baja), jadi hasilnya bisa sedikit berbeda dari laporan surveyor yang memakai API.</span></div>
+      <div><b>Koefisien muai tangki</b><span>Isi sesuai yang tercantum di tabel kalibrasi tangki (umumnya 0,0000348 per °C), karena tabel itulah dokumen tera resminya. Standar API MPMS 12.1.1 memakai 2α (sekitar 0,000023 untuk baja), jadi hasilnya bisa sedikit berbeda dari laporan surveyor yang memakai API. SMARTS memakai suhu cairan sebagai suhu dinding tangki.</span></div>
     </div>`),
 
   hemat: sec('hemat', 'Fitur yang menghemat waktu', `
@@ -328,12 +335,15 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div><b>Salin tangki</b><span>Tangki sejenis cukup disalin dengan tombol <b>Salin</b>, lalu ubah nomornya.</span></div>
       <div><b>Persen isi tangki</b><span>Isi kapasitas tangkinya di Data Master. SMARTS memperingatkan bila hasil hitung melebihi kapasitas itu.</span></div>
       <div><b>Koreksi trim tangki kapal</b><span>Tabel koreksinya cukup disimpan sekali per tangki. Sesudah itu koreksinya terisi sendiri sesuai trim dan tinggi cairan.</span></div>
+      <div><b>Rekap Tangki Kapal</b><span>Di menu <b>Laporan</b>, buka satu sounding tangki kapal. Semua tangki kapal itu dijumlahkan dalam satu lembar yang bisa dicetak.</span></div>
+      <div><b>Bandingkan Jumlah</b><span>Di Laporan BA dan Laporan Berat Muatan, hasil ukur bisa dibandingkan dengan jumlah di dokumen.</span></div>
     </div>
     <h3 class="pd-sub">Di Kalkulator Draft Survey</h3>
     <div class="pd-terms">
       <div><b>Draft saat berombak</b><span>Ketuk tombol bergambar ombak di kolom draft, lalu ketuk angka air tertinggi dan terendah. Rata-ratanya dihitung sendiri.</span></div>
       <div><b>LCF dari AP atau tengah kapal</b><span>Pilih cara bukunya, lalu ketik angkanya apa adanya. Pilihannya diingat untuk kapal itu.</span></div>
       <div><b>Berat selain muatan</b><span>Salin dari survei sebelumnya, atau jumlahkan dari sounding tangki kapal yang sudah tersimpan. Angka yang disalin tetap perlu dicek ulang.</span></div>
+      <div><b>Muatan Sementara</b><span>Pilih kondisi <b>Antara</b> untuk survei di tengah muat atau bongkar. Tombol <b>Muatan Sementara</b> menunjukkan muatan sejak survei awal.</span></div>
       <div><b>Perbandingan konstanta</b><span>Saat laporan dibuat, konstanta kapal dibandingkan dengan laporan sebelumnya. Bila bedanya besar, ada peringatan.</span></div>
     </div>
     <h3 class="pd-sub">Memeriksa hasilnya</h3>

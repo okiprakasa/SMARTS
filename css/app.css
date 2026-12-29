@@ -1749,6 +1749,7 @@ details > summary { transition: color .15s ease; }
 /* layar sempit: tombol hapus tidak turun sendirian ke baris kedua */
 :root.maks-400 #list .item-actions { flex-wrap: nowrap; gap: 5px; }
 :root.maks-400 #list .item-actions .btn { min-width: 0; padding: 0 9px; gap: 6px; font-size: 15px; white-space: nowrap; }
+:root.maks-400 #list .item-actions:has([data-a=bandingD]) .btn .ic { display: none; } /* tiga ikon di sampingnya: tulisannya butuh tempat */
 :root.maks-340 #list .item-actions .btn .ic { display: none; }
 main.lihat { min-height: 0; padding-bottom: 14px; }
 

@@ -190,7 +190,7 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   await pg.locator('#btnContohJadi').click();
   await pg.waitForFunction(() => { const r = document.querySelector('#coDraft')?.getBoundingClientRect(); return r && r.height && r.top < innerHeight; });
   await foto(pg, 'coba-contoh');
-  pastikan(await pg.locator('#coSurvei [data-contoh=survei]').count() === 3, 'contoh hasil satu survei tidak lengkap');
+  pastikan(await pg.locator('#coSurvei [data-contoh=survei]').count() === 4, 'contoh hasil satu survei tidak lengkap');
   await pg.locator('#coDraft [data-contoh=draft]').first().click();
   await pg.locator('#sheet-root .sheet-backdrop').nth(1).waitFor();
   while (await pg.locator('#sheet-root .sheet-backdrop').count()) { await pg.locator('#sheet-root .sheet-backdrop').last().locator('[data-close]').first().click(); }
@@ -759,6 +759,7 @@ await uji('Kelengkapan kalkulator: LCF plus ke depan, tabel tongkang, draft moul
   pastikan(JSON.stringify(await air()) === '["1000","1000",true]', `volume air keliru: ${JSON.stringify(await air())}`);
   await isi('f-', { airTinggi: '45' });
   pastikan(JSON.stringify(await air()) === '["","",false]' && await pg.locator('#btnSimpan').isDisabled(), 'baris yang belum tersimpan ditebak');
+  pastikan(/–/.test(await pg.locator('#detail tr.total').textContent()), 'rincian menampilkan hasil akhir padahal volume airnya belum diisi');
   await isi('f-', { airBebas: '1300', airTinggi: '35' });
   pastikan(JSON.stringify(await air()) === '["1300","1300",false]' && /Berbeda/.test(await pg.locator('#hint-airBebas').innerText()), 'volume yang diketik ditimpa');
   await pg.locator('#f-airBebas').fill(''); await pg.locator('#f-density').focus();
@@ -869,7 +870,7 @@ await uji('Rekap Tangki Kapal: satu sounding per tangki, jumlah per isi, dan PDF
   await pg.locator('#sheet-root [data-ok]').last().click();
   await pg.locator('#btnSimpan').waitFor();
   const salah = await pg.evaluate(async () => {
-    const { pilihTangki, rekapKapal } = await import('/js/fitur-kapal.js');
+    const { dasarMassa, pilihTangki, rekapKapal } = await import('/js/fitur-kapal.js');
     const { pdfRekapKapal } = await import('/js/reports-kapal.js');
     const { PdfDoc } = await import('/js/pdf.js');
     const cek = (nama, ada, harap) => (JSON.stringify(ada) === JSON.stringify(harap) ? [] : [`${nama}: ${JSON.stringify(ada)}`]);
@@ -901,6 +902,10 @@ await uji('Rekap Tangki Kapal: satu sounding per tangki, jumlah per isi, dan PDF
       ...cek('pilihan', l.map((x) => [x.s.id, x.pilih, x.dekat]), [['a', false, false], ['d', false, true], ['b', true, true], ['c', true, true], ['g', false, true], ['e', true, true]]),
       ...cek('jumlah', [r.n, r.mt, r.kl, r.isi.map((x) => [x.isi, x.d.length, x.mt]), r.ganda], [3, 1030.75, 2061.5, [['Bahan Bakar', 1, 30], ['CPO', 2, 1000.75]], []]),
       ...cek('urutan data', [balik.n, balik.mt], [3, 1030.75]), ...cek('acuan sebelum muat', awal, ['a']), ...cek('tangki ganda', g.ganda, ['1P']),
+      ...cek('dasar massa', [
+        dasarMassa([semua[1], { ...semua[2], input: { vcf: 0.98, udara: true } }]).map(([t, n]) => [t, n.join()]),
+        [true, false].map((udara) => rekapKapal([semua[1], semua[2]].map((x, i) => ({ s: { ...x, input: { vcf: 0.98, udara: i ? udara : true } }, mt: 1, kl: 1, pilih: true }))).campur),
+      ], [[['density pada suhu cairan', '1P'], ['density 15 °C, massa di udara', '1S']], [false, true]]),
       ...cek('isi PDF', luar, []), ...cek('halaman', [hal, banyak > 1 && banyak < 4], [1, true]),
     ];
   });
@@ -958,7 +963,7 @@ await uji('Survei antara: muatan sementara, tidak masuk laporan, dan laporannya 
   await pg.locator('#sheet-root [data-ok]').last().click();
   await pg.locator('#btnSimpan').waitFor();
   const salah = await pg.evaluate(async () => {
-    const { rangkaian, muatanSementara } = await import('/js/fitur-antara.js');
+    const { rangkaian, muatanSementara, sebabKosong } = await import('/js/fitur-antara.js');
     const D = await import('/js/draft.js'); const { susun } = await import('/js/fitur-lapdraft.js');
     const cek = (nama, ada, harap) => (JSON.stringify(ada) === JSON.stringify(harap) ? [] : [`${nama}: ${JSON.stringify(ada)}`]);
     const kapal = { lbp: '190', lightship: '10500', rhoTabel: '1,025', jarakH: '0', jarakB: '0' };
@@ -993,6 +998,12 @@ await uji('Survei antara: muatan sementara, tidak masuk laporan, dan laporannya 
       ...cek('data kapal berbeda', [g.baris.map((x) => [x.mt, x.tambah]), /LBP 190 dan 180/.test(g.baris[0].salah[0])], [[[null, null], [28850, 28850]], true]),
       ...cek('tidak bertambah berat', [v.baris[1].mt, v.baris[1].salah.length > 0, v.baris[2].tambah], [null, true, 10950]),
       ...cek('salah ketik di ujung', [t.arah, t.baris[0].mt, t.baris[1].mt, t.baris[1].salah.length > 0], ['muat', 17900, null, true]),
+      // survei awal yang ada tetapi belum lengkap disebut begitu, bukan "belum ada"; yang dari kegiatan sebelumnya tidak dihitung
+      ...cek('sebab kosong', [
+        [semua[3]], [semua[3], s('x', 'awal', '2026-02-01T08:00', 'kosong', { awal: { ...isi.kosong, tpc: '', waktu: '2026-02-01T08:00' } })], [semua[3], s('x', 'awal', '', 'kosong')],
+        [semua[3], s('x', 'awal', '2025-12-30T08:00', 'kosong', { awal: { ...isi.kosong, tpc: '', waktu: '2025-12-30T08:00' } }), semua[4]],
+      ].map((l) => /sudah ada/.test(sebabKosong(l[0], l))), [false, true, true, false]),
+      ...cek('survei sendiri kurang', /^Survei ini belum lengkap/.test(sebabKosong(s('y', 'antara', '', 'separuh'), semua)), true),
       ...cek('isi kode cek', ['awal', 'antara', 'akhir', undefined, 'constructor'].map(json), ['awal', 'antara', 'akhir', 'awal', 'awal']),
     ];
   });
@@ -1035,6 +1046,17 @@ await uji('Survei antara: muatan sementara, tidak masuk laporan, dan laporannya 
   await foto(pg, 'antara-muatan');
   await lembar(pg).locator('.sheet-foot [data-close]').click(); await pg.waitForTimeout(400);
   pastikan(await rekaman() === semula, 'melihat muatan sementara mengubah data');
+  // yang perlu diperiksa punya tombol menuju surveinya
+  await pg.evaluate(async () => {
+    const { db, loadAll, S } = window.__app; const x = structuredClone(S.survei.find((y) => y.id === 'n1'));
+    window.__n1 = structuredClone(x); x.kapal.lbp = '180'; await db.put('draft', x); await loadAll();
+    (await import('/js/fitur-antara.js')).bukaAntara('n1');
+  });
+  await lembar(pg).locator('[data-ubah=n1]').waitFor();
+  await foto(pg, 'antara-periksa');
+  await lembar(pg).locator('[data-ubah=n1]').click();
+  await pg.waitForFunction(() => window.__app.S.tab === 'draft' && document.querySelector('#ds-kapal-lbp')?.value === '180');
+  await pg.evaluate(async () => { const { db, loadAll, go } = window.__app; await db.put('draft', window.__n1); (await import('/js/fitur-draft.js')).lupakan('n1'); await loadAll(); await go('data'); });
   // laporan: survei antara tidak bisa dipilih, dan muatannya dari survei awal dan akhir
   await pg.locator('[data-a=lapV][data-id=a]').click();
   await lembar(pg).locator('#ldHasil .ds-hasil').waitFor();
@@ -1118,8 +1140,8 @@ await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak
     if (process.env.SIMPAN_LAYAR) await writeFile(`${process.env.SIMPAN_LAYAR}/${nama}.pdf`, b);
   };
   // satu contoh untuk tiap jenis isian: tangki darat dan kapal, interpolasi dan fraksi, ullage, air bebas, minyak bumi di udara dan di ruang hampa
-  const jenis = await pg.evaluate(async () => (await import('/js/fitur-contoh.js')).dataContoh().sounding.map((s) => [s.input.objek === 'kapal' ? 'kapal' : 'darat', s.input.metode, 'ullageAcuan' in s.input && 'ullage', 'airBebas' in s.input && 'air', 'bsw' in s.input && 'bsw', 'vcf' in s.input && (s.input.udara ? 'udara' : 'hampa'), s.input.tinggiMeja === 0 && 'meja 0'].filter(Boolean)));
-  for (const x of ['darat', 'kapal', 'interpolasi', 'fraksi', 'ullage', 'air', 'bsw', 'udara', 'hampa', 'meja 0']) pastikan(jenis.some((j) => j.includes(x)), `contoh Laporan Hitung belum ada untuk: ${x}`);
+  const jenis = await pg.evaluate(async () => (await import('/js/fitur-contoh.js')).dataContoh().sounding.map((s) => [s.input.objek === 'kapal' ? 'kapal' : 'darat', s.input.metode, 'ullageAcuan' in s.input && 'ullage', 'airBebas' in s.input && 'air', 'bsw' in s.input && 'bsw', 'vcf' in s.input && (s.input.udara ? 'udara' : 'hampa'), s.input.tinggiMeja === 0 && 'meja 0', 'atapBerat' in s.input && ('atapAcuan' in s.input ? 'atap di tabel' : 'atap')].filter(Boolean)));
+  for (const x of ['darat', 'kapal', 'interpolasi', 'fraksi', 'ullage', 'air', 'bsw', 'udara', 'hampa', 'meja 0', 'atap', 'atap di tabel']) pastikan(jenis.some((j) => j.includes(x)), `contoh Laporan Hitung belum ada untuk: ${x}`);
   for (let i = 0; i < jenis.length; i++) await simpan('sounding', i, `hitung-${i + 1}`);
   await lembar(pg).locator('[data-jenis=coDraft]').click();
   pastikan(await lembar(pg).locator('#coHitung').isHidden() && await lembar(pg).locator('#coDraft').isVisible(), 'jenis laporan yang lama tidak ikut tertutup');
@@ -3240,7 +3262,7 @@ await uji('Contoh draft survey: angkanya wajar, dan QR-nya membuka isi laporan d
       return { id: d.id, nama: d.namaKapal, satu: !!d.tunggal, url: K.qrContoh(d.id).url, ok: d.tunggal ? D.sahSurvei(d, r) : D.sah(d, r), catatan: d.tunggal ? r.warn.length : r.warn.length + r.awal.warn.length + r.akhir.warn.length };
     });
   });
-  pastikan(semua.length === 8 && semua.every((x) => x.ok && !x.catatan), JSON.stringify(semua));
+  pastikan(semua.length === 11 && semua.every((x) => x.ok && !x.catatan), JSON.stringify(semua));
   for (const x of semua) {
     await p2.goto(x.url);
     await p2.locator('.verif-warn', { hasText: 'semua data ini fiktif' }).waitFor();
@@ -3252,10 +3274,53 @@ await uji('Contoh draft survey: angkanya wajar, dan QR-nya membuka isi laporan d
     const [unduhan] = await Promise.all([p2.waitForEvent('download'), p2.locator('#btnPdf').click()]);
     const isi = (await readFile(await unduhan.path())).toString('latin1');
     pastikan(isi.includes('CONTOH - DATA FIKTIF') && isi.split('/Type /Page ').length <= 2, `${x.id}: PDF contoh keliru`);
-    if (['bongkar', 'tongkang-akhir'].includes(x.id)) await foto(p2, `contoh-qr-${x.id}`, true);
+    if (['bongkar', 'tongkang-akhir', 'list'].includes(x.id)) await foto(p2, `contoh-qr-${x.id}`, true);
+    if (process.env.SIMPAN_LAYAR) await writeFile(`${process.env.SIMPAN_LAYAR}/contoh-${x.id}.pdf`, Buffer.from(isi, 'latin1'));
   }
   pastikan(!p2.galat.length, p2.galat.join(' | '));
   await c2.close();
+});
+
+await uji('Ekspor Excel draft survey: angka yang tercetak di PDF ikut diekspor, dan kolom lama tidak bergeser', async () => {
+  const { ctx, pg } = await halaman({ tanpaAkun: true });
+  await pg.goto(DASAR);
+  const excel = await pg.evaluate(async () => {
+    const [{ lembarEkspor }, C, S, D] = await Promise.all([import('/js/fitur-ekspor.js'), import('/js/contoh-draft.js'), import('/js/contoh-sounding.js'), import('/js/draft.js')]);
+    const e = lembarEkspor(S.dataContoh().sounding, [], C.LAPORAN_CONTOH, C.SURVEI_CONTOH);
+    const nilai = (l, n, k) => l.baris[n][l.kolom.indexOf(k)];
+    const i = C.LAPORAN_CONTOH.findIndex((d) => d.id === 'list'); const r = D.hasil(C.LAPORAN_CONTOH[i]); const v = D.hasilSurvei(C.SURVEI_CONTOH[0]);
+    return {
+      rata: Object.values(e).every((l) => new Set(l.kolom).size === l.kolom.length && l.baris.every((b) => b.length === l.kolom.length)),
+      letak: [e.sounding.kolom[14], e.sounding.kolom[39], e.survei.kolom[13], e.survei.kolom[19], e.draft.kolom[11]],
+      draft: ['Zona', 'Tebal Pelat Dasar (mm)', 'Draft Moulded Awal (m)', 'Koreksi Trim 1 Akhir (MT)', 'Displacement Terkoreksi Density Akhir (MT)', 'Trim Awal (m)'].map((k) => nilai(e.draft, i, k)),
+      harap: ['WIB', 16, 3.7515, r.akhir.koreksi1, r.akhir.dispAir, r.awal.sarat.trim],
+      survei: ['Koreksi Trim 2 (MT)', 'Displacement Terkoreksi Trim (MT)', 'Draft Moulded (m)'].map((k) => nilai(e.survei, 0, k)), harapSurvei: [v.koreksi2, v.dispTrim, ''],
+      density: ['c1', 'c9'].map((id) => nilai(e.sounding, S.dataContoh().sounding.findIndex((s) => s.id === id), 'Suhu Density')),
+    };
+  });
+  pastikan(excel.rata, 'jumlah kolom dan isi lembar Excel tidak sama, atau judulnya ganda');
+  pastikan(JSON.stringify(excel.letak) === JSON.stringify(['Density (MT/KL)', 'Koreksi Atap Apung (L)', 'Haluan kiri (m)', 'Draft Rata-rata (m)', 'Waktu Awal']), `kolom lama bergeser: ${excel.letak}`);
+  pastikan(JSON.stringify(excel.draft) === JSON.stringify(excel.harap) && JSON.stringify(excel.survei) === JSON.stringify(excel.harapSurvei), `isi Excel draft: ${JSON.stringify(excel)}`);
+  pastikan(excel.density.join() === 'Suhu cairan,15 C', `suhu density di Excel: ${excel.density}`);
+  await ctx.close();
+});
+
+await uji('Laporan Hitung: tinggi air dari pasta air ikut tercetak di samping volumenya', async () => {
+  const { ctx, pg } = await halaman({ tanpaAkun: true });
+  await pg.goto(DASAR);
+  const isi = await pg.evaluate(async () => {
+    const [{ pdfLaporanHitung }, S] = await Promise.all([import('/js/reports.js'), import('/js/contoh-sounding.js')]);
+    const s = S.dataContoh().sounding.find((x) => x.id === 'c9'); const hasil = [];
+    for (const raw of [undefined, { airTinggi: '150' }, { airTinggi: '' }]) {
+      const b = new Blob([(await pdfLaporanHitung({ ...s, raw })).output()]); let teks = '';
+      for (const x of new Uint8Array(await b.arrayBuffer())) teks += String.fromCharCode(x);
+      hasil.push(teks);
+    }
+    return hasil;
+  });
+  const ada = isi.map((x) => { const t = teksPdf(Buffer.from(x, 'latin1')); return [t.includes('Tinggi Air'), t.includes('150 mm'), t.includes('Volume Air Bebas')]; });
+  pastikan(JSON.stringify(ada) === '[[false,false,true],[true,true,true],[false,false,true]]', `tinggi air di Laporan Hitung: ${JSON.stringify(ada)}`);
+  await ctx.close();
 });
 
 await uji('Kode laporan contoh: setiap contoh punya kode sendiri, bisa diketik di Cek Kode, dan tidak menghubungi server', async () => {

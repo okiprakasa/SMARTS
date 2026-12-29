@@ -158,6 +158,8 @@ export function renderPairs() {
     else if (valid && hasilMT === 0) peringatan += '<div class="alert warn">Hasil 0 MT: tidak ada barang yang keluar dari tangki ini.</div>';
     if (a && b && dasarMassa(a) !== dasarMassa(b))
       peringatan += '<div class="alert err">Cara hitung sounding awal dan akhir berbeda: Barang umum atau Minyak bumi, di ruang hampa atau di udara. Samakan dulu, karena selisihnya bisa keliru.</div>';
+    if ([a, b].some((s) => s && (isNum(s.input.airBebas) || isNum(s.input.atapBerat) || isNum(s.input.vcf))))
+      peringatan += '<p class="tiny muted">Koreksi air bebas, atap apung, atau minyak bumi tidak dirinci di BA. Lampirkan Laporan Hitungnya supaya angkanya bisa ditelusuri.</p>';
     // gambar: selalu ada di tangki pertama (sebagai contoh), di tangki lain setelah ada yang dipilih
     const mt = (id, s) => (id === '0' ? 0 : s ? s.hasil.massaMT : null);
     const gambar = i === 0 || p.awalId || p.akhirId

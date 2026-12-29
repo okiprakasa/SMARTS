@@ -9,7 +9,7 @@ import { qrEncode } from './qr.js';
 import { tautanLaporan } from './tautan.js';
 import { isianLain, tahapLain } from './calc.js';
 import {
-  isNum,
+  isNum, parseNum,
   fmt, fmtRaw, teksMeja, kgm, waktuPanjang, tglPanjang, parseLocal, HARI, BULAN, terbilang,
   nipSpasi, formatNpwp, singkatKantor, panjangKantor,
 } from './util.js';
@@ -250,6 +250,7 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
     [`Tabel ${fmt(h.tabel.cmM, 2)} m`, liter(i.v1)],
     fraksi ? [`Tabel Fraksi ${fmtRaw(h.tabel.sisaMm)} mm`, liter(h.vFraksi)] : [`Tabel ${fmt(h.tabel.nextCmM, 2)} m`, isNum(i.v2) ? liter(i.v2) : 'Tidak dipakai (sisa 0 mm)'],
     ['vcf' in i ? 'Density 15 °C' : 'Density Cairan', `${fmtRaw(i.density)} MT/KL`],
+    ...(!kapal && isNum(i.airBebas) && parseNum(s.raw?.airTinggi) > 0 ? [['Tinggi Air', `${fmtRaw(parseNum(s.raw.airTinggi))} mm`]] : []),
     ...isianLain(i, fmtRaw),
   ], xK, wK, yKolom, 110, true);
   y = Math.max(yKiri, yKanan) + sela;

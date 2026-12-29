@@ -3,6 +3,7 @@
 import { PdfDoc, textWidth, wrap } from './pdf.js';
 import { fmt, fmtRaw, isNum, kgm, singkatKantor, waktuPendek } from './util.js';
 import { kodeTampil } from './tautan.js';
+import { dasarMassa } from './fitur-kapal.js';
 import { alat, tandaTangan } from './reports-draft.js';
 import { BIRU, EMAS, GARIS, KIRI, LEMBUT, PUTIH, REDUP } from './reports.js';
 
@@ -62,10 +63,12 @@ function susun(acuan, r, rapat) {
   const { judul, daftar } = alat(doc, uk, br);
   const waktu = semua.map((s) => s.waktu).filter(Boolean).sort();
   const [dari, sampai] = [waktu[0], waktu.at(-1)].map((w) => waktuPendek(w, acuan.tz));
+  const dasar = dasarMassa(semua); // sebagian tangki bisa memakai density 15 °C (minyak bumi), sebagian density pada suhu cairan
   judul('Data Umum', KIRI, y, LEBAR);
   y = daftar([
     ['Nama Kapal', acuan.namaKapal], ['Waktu Sounding', dari === sampai ? dari : `${dari} sampai ${sampai}`],
     ['Lokasi Sounding', unik(semua.map((s) => s.lokasi)).join(', ')], ['Petugas Sounding', unik(semua.map((s) => s.pegawai?.nama)).join(', ')],
+    ['Dasar Massa', dasar.map(([t, n]) => (dasar.length === 1 ? t[0].toUpperCase() + t.slice(1) : `${unik(n).join(', ')}: ${t}`)).join('; ')],
   ], KIRI, LEBAR, y + 17, 100) + sela;
 
   // ---- tabel: tepi kanan tiap kolom angka

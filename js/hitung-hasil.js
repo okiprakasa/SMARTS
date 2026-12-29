@@ -152,7 +152,7 @@ function tulisAir(c, inp, tulis) {
   }
   if (c.airOto) tulis('airBebas', `Dari tabel Tangki ${byId(S.tangki, c.tangkiId).nomor}${liter ? ` · ${liter}` : ''}`);
   else if (isNum(x?.liter) && isNum(inp.airBebas) && Math.abs(x.liter - inp.airBebas) > 0.0005) tulis('airBebas', `Berbeda dengan tabel tersimpan (${fmt(x.liter, 3, true)} L). Periksa lagi.`, true);
-  else if (x && !isNum(inp.airBebas)) tulis('airBebas', 'Barisnya belum tersimpan. Baca volumenya di tabel, lalu isi di sini.', true);
+  else if (x && !isNum(inp.airBebas)) tulis('airBebas', 'Tabel tangki ini belum tersimpan untuk tinggi itu. Cari volumenya di tabel kalibrasi, lalu isi di sini.', true);
   else tulis('airBebas', liter || (c.objek === 'kapal' ? 'Volume ini dikurangkan dari isi tangki. Kosongkan bila tidak ada.' : 'Volume ini dikurangkan dari isi tangki'));
 }
 
@@ -378,7 +378,7 @@ function htmlRincian(c, inp, r, { kapasitas, persen }) {
     )),
     ...tahap(lain.minyak),
     barisRinci('Massa', atauStrip(r.massaMT, `${angka3(r.massaMT)} MT`), asal(isNum(r.massaMT), lain.massa, 'Volume × density')),
-    `<tr class="total"><td>Hasil akhir</td><td>${atauStrip(r.kgm, `${fmt(r.kgm, 0)} KGM`)}</td></tr>`,
+    `<tr class="total"><td>Hasil akhir</td><td>${r.err.length ? '–' : atauStrip(r.kgm, `${fmt(r.kgm, 0)} KGM`)}</td></tr>`,
   ].join('');
 }
 

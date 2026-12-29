@@ -25,7 +25,7 @@ const lencana = (periksa) => `<span class="badge badge-tunggu">${periksa ? 'Perl
 // ------------------------------------------------------------------ kartu dan daftar
 const kepala = (d, isi) => `<div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
     <div class="item-head ada-tgl">${lencanaTgl(waktuDraft(d))}
-      <div><div class="item-title" data-tetap>${esc(d.namaKapal || '-')}</div><div class="it-pt" data-tetap>${esc([d.barang, d.perusahaan].filter(Boolean).join(' · ') || '-')}</div></div>
+      <div><div class="item-title" data-tetap>${esc(d.namaKapal || '-')}</div>${d.barang || d.perusahaan ? `<div class="it-pt" data-tetap>${esc([d.barang, d.perusahaan].filter(Boolean).join(' · '))}</div>` : ''}</div>
       <div class="item-value">${isi}</div></div>`;
 const ikonKecil = (a, id, nama, ikon, kelas = '') => `<button class="icon-btn ${kelas}" data-a="${a}" data-id="${id}" title="${nama}" aria-label="${nama}">${ikon}</button>`;
 
@@ -135,7 +135,7 @@ export function langkahSetelahSurvei(rec) {
     body: `<div class="j-0-0-12 alert ok"><span><b data-tetap>${esc(rec.namaKapal)}</b>: <b data-tetap>${mt(hasilSurvei(rec).bersih)}</b></span></div>
       ${antara ? '<p class="j-0">Survei antara dicatat sebagai perkembangan muatan. Laporan berat muatan tetap dibuat dari survei awal dan akhir.</p>' : lain.length ? '<p class="j-0">Kapal ini sudah punya survei lain. Bila keduanya survei awal dan akhir, laporannya bisa langsung dibuat.</p>'
     : `<p class="j-0-0-6"><b>Langkah berikutnya</b></p><ol
-      class="pd-steps"><li>Tunggu sampai muat atau bongkar selesai. Boleh beda hari.</li><li>Buka lagi menu <b>Draft Survey</b> dan isi survei keduanya. Data kapalnya sudah terisi.</li><li>Buat laporan dari kedua survei itu.</li></ol>`}`,
+      class="pd-steps"><li>Tunggu sampai muat atau bongkar selesai. Boleh beda hari.</li><li>Buka lagi menu <b>Draft Survey</b> dan isi survei keduanya. Data kapalnya sudah terisi.</li><li>Buat laporan dari kedua survei itu.</li></ol><p class="small muted">Mengukur di tengah muat atau bongkar? Saat menyimpan, pilih kondisi <b>Antara</b>.</p>`}`,
     foot: `<button class="btn ghost" id="lsLihat">Lihat Survei</button>${lain.length
       ? `<button class="btn" id="lsLap">${I.docPlus} Buat Laporan</button>`
       : antara ? '<button class="btn" id="lsAntara">Muatan Sementara</button>' : '<button class="btn" data-close>Lanjut</button>'}`,

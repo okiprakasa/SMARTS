@@ -174,7 +174,7 @@ function htmlLangkah3(c) {
       </div>
       <details class="help lain-lipat" ${String(c.airBebas || c.airTinggi || '').trim() ? 'open' : ''}><summary>Ada air di dasar tangki?</summary>
         <div class="grid g2 sejajar">${kapal ? '' : numField('Tinggi Air', 'airTinggi', c.airTinggi, 'mm', { ph: '0', baca: true })}
-        ${numField('Volume Air Bebas', 'airBebas', c.airBebas, 'L', { ph: kapal ? '0' : 'Otomatis', baca: true })}</div></details>
+        ${numField('Volume Air Bebas', 'airBebas', c.airBebas, 'L', { ph: '0', baca: true })}</div></details>
       ${kapal ? '' : htmlAtap(c)}
     </div>`;
 }

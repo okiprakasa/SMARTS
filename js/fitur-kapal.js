@@ -28,6 +28,12 @@ export function pilihTangki(sounding, acuan) {
   for (const x of m.values()) x.pilih = true;
   return list.sort((a, b) => urut(a.s.noTangki, b.s.noTangki) || urut(a.s.waktu, b.s.waktu));
 }
+const DASAR = [
+  ['umum', 'density pada suhu cairan'], ['hampa', 'density 15 °C, massa di ruang hampa'], ['udara', 'density 15 °C, massa di udara'],
+];
+const dasar = (s) => (isNum(s.input.vcf) ? (s.input.udara ? 'udara' : 'hampa') : 'umum');
+/** Dasar density dan massa tangki yang direkap: [keterangan, nomor tangkinya], hanya yang ada. */
+export const dasarMassa = (l) => DASAR.map(([k, t]) => [t, l.filter((s) => dasar(s) === k).map((s) => s.noTangki)]).filter(([, n]) => n.length);
 /** Jumlah tangki yang dipilih, per isi dan semuanya. Tangki yang dipilih dua kali disebut di `ganda`; jumlahnya tidak boleh dipakai. */
 export function rekapKapal(list) {
   const pakai = list.filter((x) => x.pilih && isNum(x.mt));
@@ -37,6 +43,7 @@ export function rekapKapal(list) {
   const ganda = [...new Set(pakai.filter((x, i) => pakai.findIndex((y) => kunciTangki(y.s) === kunciTangki(x.s)) !== i).map((x) => x.s.noTangki))];
   return {
     isi: [...grup.values()].map((d) => ({ isi: d[0].s.isiTangki || '-', d, mt: jumlah(d, 'mt'), kl: jumlah(d, 'kl') })).sort((a, b) => urut(a.isi, b.isi)),
+    campur: ['hampa', 'udara'].every((k) => pakai.some((x) => dasar(x.s) === k)),
     n: pakai.length, mt: jumlah(pakai, 'mt'), kl: jumlah(pakai, 'kl'), ganda,
   };
 }
@@ -61,7 +68,8 @@ export function bukaRekapKapal(id) {
           ? `<div class="alert warn">${I.warn}<span>${esc(`Tangki ${r.ganda.join(', ')} dicentang lebih dari sekali. Sisakan satu supaya tidak terjumlah dua kali.`)}</span></div>`
           : !r.n ? '<p class="small muted">Belum ada tangki yang dijumlahkan.</p>'
           : `${r.isi.map((g) => `<div class="rekap-baris"><div><b data-tetap>${esc(g.isi)}</b><div class="tiny muted">${g.d.length} tangki</div></div>${nilai(g.mt, g.kl)}</div>`).join('')}
-            ${r.isi.length > 1 ? `<div class="rekap-baris rekap-total"><div><b>Semua tangki</b><div class="tiny muted">${r.n} tangki</div></div>${nilai(r.mt, r.kl)}</div>` : ''}`;
+            ${r.isi.length > 1 ? `<div class="rekap-baris rekap-total"><div><b>Semua tangki</b><div class="tiny muted">${r.n} tangki</div></div>${nilai(r.mt, r.kl)}</div>` : ''}
+            ${r.campur ? `<div class="alert warn">${I.warn}<span>Sebagian tangki dihitung di udara dan sebagian di ruang hampa. Selisihnya sekitar 0,1%. Samakan dulu bila jumlahnya akan dipakai.</span></div>` : ''}`;
         $('#rkCetak', el).disabled = !r.n || r.ganda.length > 0;
       };
       const gambar = () => {

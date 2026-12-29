@@ -9,6 +9,8 @@ const baca = (waktu, draft, tabel, kurang) => ({
   waktu, ...isi(['haluanKi', 'haluanKa', 'tengahKi', 'tengahKa', 'buritanKi', 'buritanKa'], draft),
   ...isi(['disp', 'tpc', 'lcf', 'dmtc', 'rho'], tabel), ...isi(['ballast', 'airTawar', 'bahanBakar', 'lain'], kurang),
 });
+/** Isian koreksi list: TPC pada draft tengah kiri dan kanan. */
+const list = (kiri, kanan) => ({ tpcKi: kiri, tpcKa: kanan });
 const laporan = (id, skema, d) => ({ id, skema, contoh: true, catatan: '', tz: 'WIB', petugas: PETUGAS, kantor: '', dibuat: 0, wakil: 'Nakhoda Contoh', ...d });
 
 /** Laporan dari dua survei. skema: keadaan yang dicontohkan, tampil di kartunya. */
@@ -47,6 +49,20 @@ export const LAPORAN_CONTOH = [
     awal: baca('2026-05-11T06:40', ['9,38', '9,46', '9,58', '9,70', '9,80', '9,88'], ['38900', '47,0', '1,2', '11,4', '1,023'], ['410', '265', '1120', '135']),
     akhir: baca('2026-05-14T14:25', ['3,66', '3,72', '4,54', '4,62', '5,40', '5,46'], ['16150', '43,4', '-3,6', '8,3', '1,023'], ['6300', '215', '870', '120']),
   }),
+  laporan('list', 'Kapal miring, dengan koreksi list dan tabel draft moulded', {
+    namaKapal: 'MV Contoh Khatulistiwa', barang: 'Batu bara', perusahaan: 'PT Contoh Tambang', lokasi: 'Pelabuhan Contoh Utara', arah: 'muat',
+    catatan: 'Tabel kapal diukur dari sisi atas pelat dasar, jadi draft dikurangi tebal pelatnya.',
+    kapal: { lbp: '176', lightship: '9100', rhoTabel: '1,025', lunas: '16' },
+    awal: { ...baca('2026-05-20T07:30', ['3,02', '3,10', '3,70', '3,84', '4,42', '4,50'], ['16700', '46,5', '-3,8', '9,1', '1,022'], ['6100', '205', '880', '0']), ...list('46,4', '46,6') },
+    akhir: { ...baca('2026-05-22T19:15', ['10,30', '10,40', '10,36', '10,50', '10,52', '10,62'], ['49480', '51,8', '2,4', '13,6', '1,022'], ['210', '190', '845', '0']), ...list('51,8', '51,9') },
+  }),
+  laporan('kotak', 'Tongkang kotak yang lebarnya sama dari ujung ke ujung', {
+    namaKapal: 'TK Contoh 2705', barang: 'Pasir silika', perusahaan: 'PT Contoh Mineral', lokasi: 'Jetty Sungai Contoh', arah: 'muat', tz: 'WITA',
+    wakil: 'Kapten Tugboat Contoh', catatan: 'Tongkang 270 kaki. Saat kosong tongkangnya rata, jadi LCF dan selisih MTC tidak diperlukan.',
+    kapal: { lbp: '80', lightship: '900', rhoTabel: '1,025', bobot: '4' },
+    awal: baca('2026-05-25T08:10', ['0,54', '0,56', '0,54', '0,56', '0,54', '0,56'], ['950', '18,4', '', '', '1,000'], ['0', '0', '0', '0']),
+    akhir: baca('2026-05-26T15:45', ['3,96', '3,98', '4,00', '4,02', '4,06', '4,08'], ['7460', '19,2', '0,3', '1,3', '1,000'], ['0', '0', '0', '0']),
+  }),
 ];
 const satu = (dari, kondisi, skema) => {
   const { arah, awal, akhir, ...d } = LAPORAN_CONTOH.find((x) => x.id === dari);
@@ -57,5 +73,7 @@ export const SURVEI_CONTOH = [
   satu('muat', 'awal', 'Kapal kosong sebelum dimuat'),
   satu('bongkar', 'awal', 'Kapal penuh sebelum dibongkar'),
   satu('tongkang', 'akhir', 'Tongkang sesudah dimuat'),
+  { ...satu('muat', 'antara', 'Survei antara, muatannya belum selesai'),
+    awal: baca('2026-01-11T14:00', ['6,90', '6,94', '7,12', '7,18', '7,40', '7,44'], ['34300', '50,9', '-0,6', '11,8', '1,022'], ['2900', '202', '925', '0']) },
 ];
 export const cariContoh = (id) => [...LAPORAN_CONTOH, ...SURVEI_CONTOH].find((x) => x.id === id) || null;

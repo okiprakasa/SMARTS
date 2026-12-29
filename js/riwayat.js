@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.26.0', tgl: '2026-12-29', poin: [
+    "Sounding: lokasi sekarang boleh menyusul, sama seperti pengguna jasa. Laporan BA akan memintanya, mengusulkan isinya dari perusahaan pengguna jasa, lalu menyimpannya ke sounding awal dan akhir. Untuk tangki kapal, lokasi tetap wajib.",
+    "Tulisan kecil diperbesar supaya lebih mudah dibaca di lapangan, terutama nama menu di bawah layar HP.",
+    "Laporan: di HP, nama perusahaan tidak lagi terjepit di samping angka berat, dan nomor tangki tetap satu baris.",
+    "Ukuran huruf dan warna yang hampir sama disatukan, sehingga semua menu tampak lebih seragam di mode terang dan gelap.",
+  ] },
   { v: '5.25.6', tgl: '2026-12-29', poin: [
     "Draft Survey: pilihan Kapal biasa kini juga menampilkan rumus draft rata-ratanya, sama seperti pilihan Tongkang kotak.",
   ] },

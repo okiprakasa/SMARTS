@@ -412,7 +412,8 @@ async function ukur() {
             await tekan(lembar().locator('#btnMSave')); await pg.locator('#sheet-root [name=npwp]').waitFor({ state: 'detached' });
             await tekan(lembar().locator('#btnMSave')); await pg.locator('#sheet-root #fMaster').waitFor({ state: 'detached' });
           } else if (!await lembar().locator('select[name=penggunaJasaId]').inputValue()) { await lembar().locator('select[name=penggunaJasaId]').selectOption({ index: 1 }); n++; }
-          await isi(lembar().locator('[name=lokasi]'), 'Tangki Timbun PT Maju Jaya Uji');
+          // lokasi sejak v5.26.0 boleh menyusul: tidak perlu diisi untuk menyimpan
+          if (!await lembar().locator('.field', { has: pg.locator('[name=lokasi]') }).locator('.opsional').count()) await isi(lembar().locator('[name=lokasi]'), 'Tangki Timbun PT Maju Jaya Uji');
           await tekan(lembar().locator('#btnDoSave')); await pg.waitForFunction(() => !document.querySelector('#sheet-root [name=noTangki]'));
           await pg.waitForTimeout(800);
         };

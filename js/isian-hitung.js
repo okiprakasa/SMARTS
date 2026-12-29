@@ -118,12 +118,14 @@ export function isiDariTangki(id, { baru = false } = {}) {
   const t = byId(S.tangki, id);
   // tinggi acuan dan air di dasar milik tangki sebelumnya; tangki yang baru dibuat dari isian ini tetap memakainya
   if (id !== S.calc.tangkiId && !(baru && !S.calc.tangkiId)) Object.assign(S.calc, { ullageAcuan: '', airBebas: '' });
+  // begitu juga lokasinya: tangki tanpa lokasi tidak boleh mewarisi lokasi tangki sebelumnya, karena ikut tersimpan ke Data Master
+  const lokasi = t?.lokasi || (id === S.calc.tangkiId || (baru && !S.calc.tangkiId) ? S.calc.lokasi : '');
   lepasTabelTangki(S.calc, id);
   S.calc.tangkiId = id;
   if (t) {
     Object.assign(S.calc, {
       suhuKalibrasi: t.suhuKalibrasi ?? '', tinggiMeja: t.tinggiMeja ?? '', muai: t.muai ?? '',
-      noTangki: t.nomor, lokasi: t.lokasi || S.calc.lokasi, metode: t.metode || S.calc.metode,
+      noTangki: t.nomor, lokasi, metode: t.metode || S.calc.metode,
     });
     const pj = S.penggunaJasa.find((p) => p.perusahaanId === t.perusahaanId);
     if (pj && byId(S.penggunaJasa, S.calc.penggunaJasaId)?.perusahaanId !== t.perusahaanId) S.calc.penggunaJasaId = pj.id;

@@ -88,11 +88,31 @@ function salinanPJ(L, s) {
   return a?.penggunaJasa?.nama ? { penggunaJasa: a.penggunaJasa, perusahaan: a.perusahaan || {} } : null;
 }
 
+const soundingLaporan = (L) => (L.pairs || []).flatMap((p) => [p.awalId, p.akhirId]).map((id) => (id && id !== '0' ? cariSounding(id) : null)).filter(Boolean);
+/** Lokasi sounding, atau lokasi di salinan laporan bila di soundingnya terhapus. */
+const lokasiSounding = (L, s) => String(s.lokasi || L._arsip?.[s.id]?.lokasi || '').trim();
+const adaTanpaLokasi = (L) => soundingLaporan(L).some((s) => !lokasiSounding(L, s));
+
+/** Kolom Lokasi Sounding: hanya muncul bila ada sounding yang disimpan tanpa lokasi. Usulannya dari sounding lain atau perusahaan pengguna jasanya. */
+function tulisLokasi() {
+  const L = S.lap;
+  const slot = $('#slotLokasi');
+  if (!slot) return;
+  const kosong = soundingLaporan(L).filter((s) => !lokasiSounding(L, s));
+  if (!kosong.length) { slot.innerHTML = ''; return; }
+  if (!L._lokasiKetik) {
+    const semua = soundingLaporan(L);
+    const pr = semua.map((s) => s.perusahaan?.nama).find(Boolean) || byId(S.perusahaan, byId(S.penggunaJasa, L.saksi1Id)?.perusahaanId)?.nama;
+    L.lokasiSounding = semua.map((s) => lokasiSounding(L, s)).find(Boolean) || (pr ? `Tangki Timbun ${pr}` : '');
+  }
+  slot.innerHTML = `<div class="field" style="margin-top:14px"><label for="inpLokasi">Lokasi Sounding *</label>
+    <input class="input" id="inpLokasi" value="${esc(L.lokasiSounding || '')}" placeholder="Cth: Tangki Timbun PT Maju Jaya">
+    <span class="hint awas">Belum diisi di sounding tangki ini. Isi di sini, lalu ikut tersimpan di soundingnya.</span>
+    ${kosong.some((s) => s.verifikasi?.kode) && !soundingTanpaPJ(L).some((s) => s.verifikasi?.kode) ? '<span class="hint">Laporan Hitung yang sudah dicetak perlu dicetak ulang.</span>' : ''}</div>`;
+}
+
 /** Sounding di laporan ini yang disimpan tanpa pengguna jasa. */
-const soundingTanpaPJ = (L) => (L.pairs || []
-  ).flatMap((p) => [p.awalId, p.akhirId])
-  .map((id) => (id && id !== '0' ? cariSounding(id) : null))
-  .filter((s) => s && !s.penggunaJasa?.nama && !salinanPJ(L, s));
+const soundingTanpaPJ = (L) => soundingLaporan(L).filter((s) => !s.penggunaJasa?.nama && !salinanPJ(L, s));
 
 /** Kolom Pengguna Jasa / Saksi: hanya muncul bila ada sounding yang belum memilikinya. */
 function tulisSaksi1() {
@@ -158,6 +178,7 @@ export function renderPairs() {
   const hasil = L.pairs.map(hitungPair);
   $('#lapTotal').innerHTML = `<span>Jumlah Barang</span>${hasil.some((x) => x.valid) ? duaBaris(totalHasil(hasil.map((x) => x.hasilMT))) : '<b>–</b>'}`;
   tulisSaksi1();
+  tulisLokasi();
   kunciOrang2();
   isiJumlahContoh();
 }
@@ -253,6 +274,7 @@ export function renderLapForm() {
       <button class="btn ghost block" id="btnAddPair">${I.plus} Tambah Tangki</button>
       <div class="total-box" id="lapTotal" style="margin-top:12px"></div>
       <div id="slotSaksi1"></div>
+      <div id="slotLokasi"></div>
     </div>
     <form id="fLap" autocomplete="off">
       <div class="card">
@@ -395,8 +417,9 @@ export function renderLapForm() {
   $('#slotSaksi1').onchange = (e) => {
     L.saksi1Id = e.target.value; L._saksi1Pilih = true;
     $('#infoSaksi1').textContent = infoPJ(L.saksi1Id);
-    kunciOrang2(); simpanDrafLap();
+    tulisLokasi(); kunciOrang2(); simpanDrafLap();
   };
+  $('#slotLokasi').oninput = (e) => { L.lokasiSounding = e.target.value; L._lokasiKetik = !!e.target.value.trim(); simpanDrafLap(); };
   $('#slotSaksi1').onclick = (e) => { if (e.target.closest('#btnTambahSaksi1')) tambahOrang('penggunaJasa', 'saksi1Id'); };
   $('#btnTambahSaksi2').onclick = () => tambahOrang('penggunaJasa', 'saksi2Id');
   tulisSegar();
@@ -604,6 +627,7 @@ export async function simpanLaporan() {
   const kosong = Object.entries(wajib).filter(([k]) => !String(L[k] || '').trim()).map(([, v]) => v);
   const tanpaPJ = soundingTanpaPJ(L);
   const pj1 = tanpaPJ.length ? byId(S.penggunaJasa, L.saksi1Id) : null;
+  if (adaTanpaLokasi(L) && !String(L.lokasiSounding || '').trim()) kosong.unshift('Lokasi sounding');
   if (tanpaPJ.length && !pj1) kosong.unshift('Pengguna jasa');
   if (kosong.length) err.push(`${kosong.join(', ')} belum diisi.`);
   if (!terkunci && (/X\//.test(L.noBaPfp) || /X\//.test(L.noBaPcb))) err.push('Nomor BA masih mengandung "X". Ganti dengan nomor urut.');
@@ -642,12 +666,13 @@ export async function simpanLaporan() {
       if (byId(S.sounding, isi.id)) await db.put('sounding', isi);
     }
   }
-  // pengguna jasa yang menyusul ikut disimpan ke soundingnya, supaya Laporan Hitung dan BA sama
+  // pengguna jasa dan lokasi yang menyusul ikut disimpan ke soundingnya, supaya Laporan Hitung dan BA sama
   for (const p of pairs) {
     for (const k of ['a', 'b']) {
-      if (!p[k] || p[k].penggunaJasa?.nama) continue;
-      const isi = salinanPJ(L, p[k]) || salinPJ(pj1);
-      p[k] = { ...p[k], ...isi, raw: { ...p[k].raw, penggunaJasaId: isi.penggunaJasa.id } };
+      if (!p[k] || (p[k].penggunaJasa?.nama && String(p[k].lokasi || '').trim())) continue;
+      const isi = p[k].penggunaJasa?.nama ? {} : salinanPJ(L, p[k]) || salinPJ(pj1);
+      const lokasi = lokasiSounding(L, p[k]) || titleCase(L.lokasiSounding);
+      p[k] = { ...p[k], ...isi, lokasi, raw: { ...p[k].raw, lokasi, ...(isi.penggunaJasa ? { penggunaJasaId: isi.penggunaJasa.id } : {}) } };
       if (!byId(S.sounding, p[k].id)) continue; // tinggal salinan di laporan
       p[k].updatedAt = Date.now();
       await tandaiBilaBerubah(p[k], jsonLaporan(dataSounding(p[k])), 'Data sounding diubah oleh petugas');

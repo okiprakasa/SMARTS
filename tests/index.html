@@ -201,7 +201,8 @@
       const semua = [s('1', '2026-01-01T08:00', 90), s('2', '2026-01-02T08:00', 50), akhir, s('4', '2026-01-02T09:00', 80, 'B'), s('5', '2026-01-02T10:00', 80, 'A', 'y'), s('6', '2026-01-02T11:00', 5)];
       eq('pasangan sounding awal terdekat', cariPasangan(akhir, semua, [])?.id, '2');
       eq('yang sudah dipakai di BA dilewati', cariPasangan(akhir, semua, [{ pairs: [{ awalId: '2', akhirId: '0' }] }])?.id, '1');
-      eq('perusahaan belum diisi tetap dipasangkan', cariPasangan({ ...akhir, perusahaan: {} }, semua.filter((x) => x.perusahaan.id === 'x'), [])?.id, '2');
+      eq('perusahaan belum diisi, lokasi sama: tetap dipasangkan', cariPasangan({ ...akhir, perusahaan: {}, lokasi: 'Dumai' }, semua.filter((x) => x.perusahaan.id === 'x').map((x) => ({ ...x, lokasi: 'Dumai' })), [])?.id, '2');
+      eq('perusahaan dan lokasi sama-sama kosong: tidak dipasangkan', cariPasangan({ ...akhir, perusahaan: {} }, semua.map((x) => ({ ...x, perusahaan: {} })), []), null);
       {
         const tk = (x, id) => ({ ...x, perusahaan: {}, raw: { tangkiId: id } });
         eq('perusahaan kosong, tangki Data Master berbeda: tidak dipasangkan', cariPasangan(tk(akhir, 'p'), [tk(semua[1], 'q')], []), null);

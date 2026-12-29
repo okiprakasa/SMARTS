@@ -7,7 +7,7 @@
   --emas: #f4ab29; --emas-soft: #fff1d3; --emas-teks: #7a4b00;
 }
 :root.min-1024[data-theme="dark"] {
-  --emas-soft: #3a2d10; --emas-teks: #ffd27a;
+  --emas-soft: #3a2d10; --emas-teks: #ffcf6b;
   --bg: #0d1523; --card: #152238; --line: #283a57; --input: #0f1a2c; --muted: #a9b6cc; --primary-soft: #1b3050;
 }
 
@@ -17,12 +17,12 @@
   & .topbar { z-index: 31; }
   & .topbar, &[data-theme="dark"] .topbar { background: var(--bg); color: var(--text); border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   & .topbar-inner { max-width: none; min-height: 72px; padding: 10px 28px; }
-  & .brand h1 { font-size: 22px; }
+  & .brand h1 { font-size: 24px; }
   & .brand p:not(:empty) { display: block; color: var(--muted); font-size: 14px; }
   & .topbar .tb-kembali { background: var(--card); color: var(--primary); border: 1px solid var(--line); }
   /* logo, status, dan tema pindah ke menu samping */
   & .brand .brand-icon { display: block; position: fixed; z-index: 31; left: 20px; top: 18px; width: 36px; height: 36px; border-radius: 10px; }
-  & .brand .wordmark { position: fixed; z-index: 31; left: 66px; top: 28px; font-size: 17px; line-height: 1; color: var(--primary); }
+  & .brand .wordmark { position: fixed; z-index: 31; left: 66px; top: 28px; font-size: 18px; line-height: 1; color: var(--primary); }
   & .topbar-kanan { position: fixed; z-index: 31; left: 14px; bottom: 74px; width: calc(var(--nav-l) - 28px); justify-content: space-between; }
   & .topbar-kanan #topbar-actions { margin-left: auto; }
   & .net-st { background: none; color: var(--ok); padding: 0 6px; font-size: 13px; }
@@ -41,13 +41,13 @@
   & .tabbar button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
   & .nav-teks { flex: 1; display: flex; align-items: center; justify-content: space-between; text-align: left; }
   & .nav-teks::after { content: attr(data-pintas); }
-  & .nav-teks::after, & kbd { padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--input); color: var(--muted); font: inherit; font-size: 11px; font-weight: 600; line-height: 1.2; }
+  & .nav-teks::after, & kbd { padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--input); color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; line-height: 1.2; }
   & #navProfil { flex: none; display: flex; flex-direction: row; justify-content: flex-start; gap: 10px; width: 100%; max-width: none; height: 54px; margin-top: auto; padding: 8px 6px 0; border-top: 1px solid var(--line); color: var(--text); text-align: left; }
   & #navProfil[hidden] { display: none; }
   & #navProfil i { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--emas-soft); color: var(--emas-teks); font-size: 14px; font-style: normal; font-weight: 700; }
   & #navProfil span { min-width: 0; }
   & #navProfil :is(b, small) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  & #navProfil b { font-size: 13.5px; }
+  & #navProfil b { font-size: 14px; }
   & #navProfil small { font-size: 12px; font-weight: 400; color: var(--muted); }
 
   & main { max-width: 1800px; margin: 0; padding: 4px 28px 32px; min-height: calc(100vh - 72px); }
@@ -144,7 +144,7 @@
   & .kalk { grid-template-columns: minmax(0, 1fr) 400px; }
   & .r-tangki { display: block; position: absolute; right: 18px; top: 12px; width: 92px; }
   & .r-tangki svg { display: block; width: 100%; }
-  & .r-tangki b { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); padding: 2px 7px; border-radius: 20px; background: #0a2c55; font-size: 11px; white-space: nowrap; }
+  & .r-tangki b { position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%); padding: 2px 7px; border-radius: 20px; background: #0a2c55; font-size: 12px; white-space: nowrap; }
   & .r-tangki b:empty { display: none; }
   & .r-tangki:has(b:empty) .cairan { display: none; }
   & .resultbar .r-sub { max-width: 240px; }
@@ -152,15 +152,16 @@
   /* tinggi dan suhu: satu baris masing-masing */
   & .lap { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 10px; }
   & .lap-kol { display: grid; grid-row: auto; grid-template-columns: 120px repeat(3, minmax(0, 1fr)) 112px; grid-template-rows: none; gap: 10px 8px; align-items: start; }
-  & .lap .input-unit .input { padding-left: 10px; padding-right: 34px; font-size: 19px; } /* 12345,5 muat di layar 1366 */
+  & .lap .input-unit .input { padding-left: 10px; padding-right: 34px; font-size: 18px; } /* 12345,5 muat di layar 1366 */
   & .lap .input-unit .unit { right: 8px; }
   & .lap-judul { align-self: start; min-height: 42px; margin-top: 24px; padding: 0; border: 0; }
   & .lap-judul > button { margin-left: 0; }
   &:lang(en) .lap-kol { grid-template-columns: 126px repeat(3, minmax(0, 1fr)) 112px; } /* "Liquid Temperature" dan tombol "?"-nya muat */
   &:lang(en) .lap .lap-judul { gap: 3px; font-size: 13px; }
   &:lang(en) .lap .lap-judul > .ic { width: 16px; height: 16px; }
-  & .lap .avg-chip.v { min-height: 42px; margin-top: 24px; padding: 3px 10px; background: var(--primary-soft); color: var(--primary); justify-content: center; }
-  & .lap .avg-chip.v span { font-size: 11px; line-height: 1.2; }
+  & .lap .avg-chip.v { min-height: 42px; margin-top: 24px; padding: 3px 7px; background: var(--primary-soft); color: var(--primary); justify-content: center; }
+  & .lap .avg-chip.v span { font-size: 12px; line-height: 1.2; white-space: nowrap; }
+  & .lap .avg-chip .terisi { gap: 4px; letter-spacing: -.01em; }
   & .lap .avg-chip.v b { font-size: 16px; line-height: 1.2; }
 
   /* pilihan jenis tangki di baris judul; tiga isiannya sebaris */
@@ -262,7 +263,7 @@
   & .dt-panel p { margin: 0; }
   & .dt-sub small { display: block; color: var(--muted); font-size: 13px; }
   & .dt-massa small { display: block; color: var(--muted); font-size: 13px; }
-  & .dt-massa b { display: block; color: var(--primary); font-size: 26px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+  & .dt-massa b { display: block; color: var(--primary); font-size: 24px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
   & .dt-massa em { font-size: 15px; font-style: normal; }
   & .dt-massa span { color: var(--muted); font-size: 14px; }
   & .dt-fakta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 0; padding: 10px 0; border-block: 1px dashed var(--line); }

@@ -174,8 +174,9 @@ export function rencanaBa(r, otomatis = false) {
       if (rs.baru) sounding.set(kini.id, rs.baru);
       for (const c of rs.catatan) if (!catatan.includes(c)) catatan.push(c);
       let target = rs.baru || kini;
-      // pengguna jasa boleh menyusul di sounding, tetapi yang sudah tercantum di laporan tidak pernah terhapus
+      // pengguna jasa dan lokasi boleh menyusul di sounding, tetapi yang sudah tercantum di laporan tidak pernah terhapus
       if (!target.penggunaJasa?.nama && salin.penggunaJasa?.nama) target = { ...target, penggunaJasa: salin.penggunaJasa, perusahaan: salin.perusahaan };
+      if (!teksBanding(target.lokasi) && teksBanding(salin.lokasi)) target = { ...target, lokasi: salin.lokasi };
       if (isiSounding(target) === isiSounding(salin)) continue;
       const d = bedaSounding(salin, target, label);
       tambah(d.length ? d : [{

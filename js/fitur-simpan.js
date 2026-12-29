@@ -23,8 +23,10 @@ export async function lengkapiPemilikTangki(s) {
   if (!s.perusahaan?.id || s.input?.objek === 'kapal') return;
   const senomor = S.tangki.filter((t) => t.nomor === s.noTangki);
   const t = byId(S.tangki, s.raw?.tangkiId) || (senomor.length === 1 ? senomor[0] : null);
-  if (!t || t.perusahaanId || t.nomor !== s.noTangki) return;
-  t.perusahaanId = s.perusahaan.id;
+  if (!t || t.nomor !== s.noTangki || (t.perusahaanId && t.perusahaanId !== s.perusahaan.id)) return;
+  const lokasi = t.lokasi || s.lokasi || '';
+  if (t.perusahaanId && lokasi === (t.lokasi || '')) return;
+  Object.assign(t, { perusahaanId: s.perusahaan.id, lokasi });
   await db.put('tangki', { ...t });
 }
 
@@ -95,7 +97,7 @@ export function bukaSimpanSounding() {
               id="infoPj">${esc(infoPJ(c.penggunaJasaId))}</span>`}
           ${pjHilang ? `<span class="hint awas"><span>Pengguna jasa sebelumnya sudah dihapus dari Data Master:</span> <b data-tetap>${esc(pjHilang)}</b></span>` : ''}
           <button type="button" class="btn sm ghost" id="btnTambahPJ" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah pengguna jasa</button></div>
-        <div class="field"><label>Lokasi Sounding *</label><input class="input" name="lokasi" value="${esc(c.lokasi)}"
+        <div class="field"><label>${kapal || dipakaiBa(S.editId) ? 'Lokasi Sounding *' : 'Lokasi Sounding <small class="opsional">boleh menyusul</small>'}</label><input class="input" name="lokasi" value="${esc(c.lokasi)}"
           placeholder="${kapal ? 'Cth: Dermaga Pelabuhan Dumai' : 'Cth: Tangki Timbun PT Maju Jaya'}"></div>
         <div class="field"><label>Petugas Sounding *</label><select class="input" name="pegawaiId" required>${pegOpts}</select>
           ${pegHilang ? `<span class="hint awas"><span>Petugas sebelumnya sudah dihapus dari Data Master:</span> <b data-tetap>${esc(pegHilang)}</b></span>` : ''}</div>
@@ -164,7 +166,7 @@ async function simpanSounding(simpanTangki) {
   if (kapal && !String(c.isiTangki || '').trim()) miss.push('Isi tangki');
   if (!c.waktu) miss.push('Waktu sounding');
   if (!saksi.penggunaJasa.nama && dipakaiBa(S.editId)) miss.push('Pengguna jasa');
-  if (!c.lokasi.trim()) miss.push('Lokasi sounding');
+  if (!c.lokasi.trim() && (kapal || dipakaiBa(S.editId))) miss.push('Lokasi sounding'); // tangki darat boleh menyusul di Laporan BA
   if (!peg) miss.push('Petugas');
   if (miss.length) { toast(`${miss.join(', ')} belum diisi`, 'err'); return false; }
   if (!r.ok) { toast(r.err[0] || 'Data perhitungan belum lengkap', 'err'); return false; }
@@ -197,14 +199,17 @@ async function simpanSounding(simpanTangki) {
   if (prev?.verifikasi) rec.verifikasi = prev.verifikasi;
   if (prev?.verifikasiLama) rec.verifikasiLama = prev.verifikasiLama;
   await tandaiBilaBerubah(rec, jsonLaporan(dataSounding(rec)), 'Data sounding diubah oleh petugas');
+  // tangki baru dicatat di soundingnya juga: tanpa pengguna jasa dan lokasi, hanya id ini yang memasangkan sounding awal dan akhir
+  const idBaru = simpanTangki && !kapal && !S.tangki.some((t) => t.nomor === noTangki && (!pj || !t.perusahaanId || t.perusahaanId === pj.perusahaanId)) ? uid() : '';
+  if (idBaru) rec.raw.tangkiId = idBaru;
   await db.put('sounding', rec);
   // baris tabel kalibrasi yang dipakai sounding ini dicatat ke tangkinya (baris yang sudah ada tidak ditimpa, angka dari baris lain dilewati)
   const baris = barisDariSounding(r.tabel, c.metode, parseNum(c.v1), parseNum(c.v2), parseNum(c.vFraksi), c.baris);
   const tk = byId(S.tangki, c.tangkiId);
   if (tk) { const baru = pelajari(tk, baris); if (baru) await db.put('tangki', baru); }
-  if (simpanTangki && !kapal && !S.tangki.some((t) => t.nomor === noTangki && (!pj || !t.perusahaanId || t.perusahaanId === pj.perusahaanId))) {
+  if (idBaru) {
     const t0 = {
-      id: uid(), nomor: noTangki, perusahaanId: pj?.perusahaanId || '', lokasi: rec.lokasi,
+      id: idBaru, nomor: noTangki, perusahaanId: pj?.perusahaanId || '', lokasi: rec.lokasi,
       suhuKalibrasi: c.suhuKalibrasi, tinggiMeja: c.tinggiMeja, muai: c.muai, metode: c.metode,
     };
     await db.put('tangki', pelajari({ ...t0, tabel: '', fraksi: '' }, baris) || t0);

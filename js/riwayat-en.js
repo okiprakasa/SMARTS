@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.26.0': [
+    "Sounding: the location can now be added later, just like the service user. The BA Report will ask for it, suggest it from the service user's company, then save it to the opening and closing soundings. For ship tanks, the location is still required.",
+    "Small text is larger so it is easier to read in the field, especially the menu names at the bottom of the phone screen.",
+    "Reports: on phones, the company name is no longer squeezed beside the weight, and the tank number stays on one line.",
+    "Nearly identical font sizes and colors were merged, so all menus look more consistent in light and dark mode.",
+  ],
   '5.25.6': [
     "Draft Survey: the Ordinary ship option now also shows its mean draft formula, just like the Box-shaped barge option.",
   ],

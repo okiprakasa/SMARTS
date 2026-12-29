@@ -72,5 +72,10 @@ const daftarIsi = readFileSync(join(JS, 'isi-istilah.js'), 'utf8');
 const idKata = [...readFileSync(join(JS, 'tandai-istilah.js'), 'utf8').matchAll(/(?:'[^'\n]+'|[\p{L}\p{N}]+): '(\w+)'/gu)].map((m) => m[1]);
 if (idKata.length < 100) galat.push(`tandai-istilah.js: hanya ${idKata.length} kata terbaca, pemeriksaannya perlu disesuaikan`);
 for (const id of new Set(idKata)) if (!new RegExp(`^  '?${id}'?: \\[`, 'm').test(daftarIsi)) galat.push(`tandai-istilah.js: istilah ${id} tidak ada di isi-istilah.js`);
+// Ukuran huruf cukup dari daftar ini: ragam yang hampir sama (12,5; 13,5; 14,5 px) membuat layar tidak seragam, dan di bawah 11 px sulit dibaca di lapangan.
+const HURUF = new Set([11, 12, 13, 14, 15, 16, 18, 20, 24, 30, 40, 56].map((x) => `${x}px`));
+for (const f of ['app', 'data', 'panduan', 'lihat', 'laptop']) {
+  for (const [, u] of readFileSync(join(AKAR, `css/${f}.css`), 'utf8').matchAll(/font-size:\s*([^;}]+)/g)) if (u.trim() !== '0' && !HURUF.has(u.trim())) galat.push(`css/${f}.css: font-size ${u.trim()} tidak ada di daftar ukuran huruf`);
+}
 if (galat.length) { console.error(galat.join('\n')); process.exit(1); }
 console.log(`OK: ${berkas.length} modul diperiksa, semua impor cocok dan terdaftar di sw.js`);

@@ -151,7 +151,8 @@ export function koreksiDensity(rho, suhuLab, suhuCairan, koef) {
 export const tampakRibuan = (s) => /^[1-9]\d{0,2}\.\d{3}$/.test(String(s ?? '').trim());
 
 /** Perusahaan sama; bila salah satunya belum diisi, tangki dari Data Master-nya sama, atau lokasinya bila tangkinya diketik sendiri. */
-const lokasiSama = (a, b) => String(a.lokasi || '').trim().toLowerCase() === String(b.lokasi || '').trim().toLowerCase();
+const rapiLokasi = (s) => String(s.lokasi || '').trim().toLowerCase();
+const lokasiSama = (a, b) => !!rapiLokasi(a) && rapiLokasi(a) === rapiLokasi(b); // sama-sama kosong belum tentu tangki yang sama
 const sepemilik = (a, b) => (a.perusahaan?.id && b.perusahaan?.id ? a.perusahaan.id === b.perusahaan.id
   : a.raw?.tangkiId && b.raw?.tangkiId ? a.raw.tangkiId === b.raw.tangkiId : lokasiSama(a, b));
 

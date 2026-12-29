@@ -985,7 +985,7 @@ await uji('Tangki kapal: hitung dengan trim, simpan, tidak ditawarkan di Laporan
   await s.locator('#chipIsi button').first().click();
   await s.locator('[name=waktu]').fill('2026-12-20T09:00');
   await s.locator('select[name=penggunaJasaId]').selectOption({ index: 1 });
-  await s.locator('[name=lokasi]').fill('Dermaga Uji');
+  await s.locator('[name=lokasi]').fill('Dermaga uji');
   await s.locator('#btnDoSave').click();
   await pg.waitForFunction(() => !document.querySelector('#sheet-root [name=noTangki]'));
   if (await lembar(pg).count()) await lembar(pg).locator('[data-close]').first().click();
@@ -1193,7 +1193,7 @@ await uji('Buat Laporan BA dan cetak PDF', async () => {
   await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
 });
 
-await uji('Pengguna jasa boleh menyusul: sounding tersimpan tanpa itu, wajib di Laporan BA', async () => {
+await uji('Pengguna jasa dan lokasi boleh menyusul: sounding tersimpan tanpa keduanya, wajib di Laporan BA', async () => {
   const ada = await pg.evaluate(() => { const { S } = window.__app; return { sounding: S.sounding.map((s) => s.id), laporan: S.laporan.map((r) => r.id), tangki: S.tangki.map((t) => t.id) }; });
   const daftar = () => pg.evaluate(() => window.__app.S.sounding.filter((s) => s.noTangki === 'T49-A').sort((a, b) => a.waktu.localeCompare(b.waktu)));
   try {
@@ -1203,16 +1203,22 @@ await uji('Pengguna jasa boleh menyusul: sounding tersimpan tanpa itu, wajib di 
     const s = lembar(pg);
     await s.locator('[name=noTangki]').fill('T49-A');
     await s.locator('[name=waktu]').fill('2026-12-21T08:00');
-    await s.locator('[name=lokasi]').fill('Lokasi Uji');
     await s.locator('#btnDoSave').click();
     await pg.waitForFunction(() => !document.querySelector('#sheet-root [name=noTangki]'));
     if (await lembar(pg).count()) await lembar(pg).locator('[data-close]').first().click();
     const [awal] = await daftar();
-    pastikan(awal && !awal.penggunaJasa.nama && !awal.perusahaan.nama, 'sounding tanpa pengguna jasa tidak tersimpan');
+    pastikan(awal && !awal.penggunaJasa.nama && !awal.perusahaan.nama && !awal.lokasi, 'sounding tanpa pengguna jasa dan lokasi tidak tersimpan');
+    // sounding akhir langsung sesudahnya: id tangki baru satu-satunya petunjuk bahwa keduanya sepasang
+    const pasang = await pg.evaluate(async (a) => {
+      const { S } = window.__app; const { cariPasangan } = await import('/js/bantuan.js');
+      const akhir = { ...a, id: 'uji-t49-lanjut', waktu: '2026-12-21T14:00', raw: { ...a.raw, tangkiId: S.calc.tangkiId }, hasil: { ...a.hasil, massaMT: a.hasil.massaMT / 2 } };
+      return [S.tangki.find((t) => t.nomor === 'T49-A')?.id === a.raw.tangkiId, cariPasangan(akhir, S.sounding, S.laporan)?.id === a.id];
+    }, awal);
+    pastikan(pasang[0] && pasang[1], `sounding pertama tangki baru tidak dipasangkan: ${pasang}`);
     await pg.evaluate(async (a) => {
       const { S, db, loadAll, go } = window.__app;
       const contoh = S.sounding.find((x) => x.noTangki === 'R17-A' && x.waktu.endsWith('T14:00'));
-      await db.put('sounding', { ...structuredClone(contoh), id: 'uji-t49-akhir', noTangki: 'T49-A', waktu: '2026-12-21T14:00', penggunaJasa: {}, perusahaan: {}, raw: { ...contoh.raw, noTangki: 'T49-A', penggunaJasaId: '' }, verifikasi: undefined });
+      await db.put('sounding', { ...structuredClone(contoh), id: 'uji-t49-akhir', noTangki: 'T49-A', waktu: '2026-12-21T14:00', penggunaJasa: {}, perusahaan: {}, lokasi: '', raw: { ...contoh.raw, noTangki: 'T49-A', penggunaJasaId: '', lokasi: '' }, verifikasi: undefined });
       await loadAll(); S.dataTab = 'sounding'; S.q = ''; await go('data'); void a;
     });
     await pg.locator(`#list .item[data-id="${awal.id}"] [data-a=pdfS]`).click();
@@ -1224,15 +1230,29 @@ await uji('Pengguna jasa boleh menyusul: sounding tersimpan tanpa itu, wajib di 
     await pg.locator('select[data-p=awalId]').first().selectOption(awal.id);
     await pg.locator('select[data-p=akhirId]').first().selectOption('uji-t49-akhir');
     await pg.locator('#selSaksi1').waitFor();
+    // kode verifikasi dipasang di memori saja: petunjuk cetak ulang tampil tepat satu kali, juga setelah pengguna jasanya terisi
+    const cetakUlang = (isi) => pg.evaluate(async ([id, x]) => {
+      const { S } = window.__app; const s = S.sounding.find((y) => y.id === id); const semula = { ...s };
+      const { renderLapForm } = await import('/js/fitur-ba.js');
+      Object.assign(s, { verifikasi: { kode: 'UJI' } }, x); renderLapForm();
+      const n = [...document.querySelectorAll('#slotSaksi1, #slotLokasi')].map((e) => e.textContent).join().split('perlu dicetak ulang').length - 1;
+      delete s.verifikasi; Object.assign(s, semula); renderLapForm(); return n;
+    }, [awal.id, isi]);
+    const ulang = [await cetakUlang({}), await cetakUlang({ penggunaJasa: { nama: 'Uji' } })];
+    pastikan(ulang.join() === '1,1', `petunjuk cetak ulang tidak tampil tepat satu kali: ${ulang}`);
     for (const [k, v] of [['produk', 'RBD Palm Olein'], ['bentuk', 'Cair'], ['sarkut', 'MT Uji'], ['jumlahContoh', '1 botol'], ['lokasiBa', 'Dumai'], ['noBaPfp', 'BA-T49/1'], ['noBaPcb', 'BA-T49/2'], ['form3d', '000123/KPU.01/2026/UJI-T49']]) {
       const el = pg.locator(`#fLap [name=${k}]`);
       if (await el.count() && await el.isEditable()) await el.fill(v);
     }
+    await pg.locator('#slotLokasi').evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await foto(pg, 'ba-pengguna-jasa');
     await pg.click('#btnLapSimpan');
-    await lembar(pg).getByText('Pengguna jasa belum diisi').waitFor();
+    await lembar(pg).getByText('Pengguna jasa, Lokasi sounding belum diisi').waitFor();
     await lembar(pg).locator('[data-close]').last().click();
+    pastikan(await pg.inputValue('#inpLokasi') === '', 'lokasi sudah terisi sebelum pengguna jasa dipilih');
     await pg.locator('#selSaksi1').selectOption({ index: 1 });
+    pastikan(/^Tangki Timbun ./.test(await pg.inputValue('#inpLokasi')), 'lokasi tidak diusulkan dari perusahaan pengguna jasa');
+    await pg.fill('#inpLokasi', 'dermaga uji');
     const nama = await pg.evaluate(() => window.__app.S.penggunaJasa.find((u) => u.id === document.querySelector('#selSaksi1').value).nama);
     await pg.click('#btnLapSimpan');
     await pg.waitForTimeout(500);
@@ -1240,17 +1260,18 @@ await uji('Pengguna jasa boleh menyusul: sounding tersimpan tanpa itu, wajib di 
     await pg.waitForFunction((n) => window.__app.S.laporan.length > n, ada.laporan.length);
     const dua = await daftar();
     pastikan(dua.length === 2 && dua.every((x) => x.penggunaJasa.nama === nama && x.perusahaan.npwp && x.raw.penggunaJasaId === x.penggunaJasa.id), 'pengguna jasa tidak ikut tersimpan ke kedua sounding');
+    pastikan(dua.every((x) => x.lokasi === 'Dermaga uji' && x.raw.lokasi === 'Dermaga uji'), `lokasi tidak ikut tersimpan ke kedua sounding: ${dua.map((x) => x.lokasi)}`);
     const ba = await pg.evaluate(async (lama) => {
       const { S, db, loadAll } = window.__app; const { rencanaBa } = await import('/js/samakan.js');
       const r = S.laporan.find((x) => !lama.includes(x.id));
       const s = S.sounding.find((x) => x.id === r.pairs[0].awalId);
       // salinan lama dari perangkat lain yang belum memuat pengguna jasa tidak boleh menghapusnya dari laporan
-      await db.put('sounding', { ...s, penggunaJasa: {}, perusahaan: {}, catatan: 'dari perangkat lain' }); await loadAll();
+      await db.put('sounding', { ...s, penggunaJasa: {}, perusahaan: {}, lokasi: '', catatan: 'dari perangkat lain' }); await loadAll();
       const p = rencanaBa(S.laporan.find((x) => x.id === r.id)).rec;
-      return { id: r.id, awal: r.pairs[0].awal.penggunaJasa.nama, akhir: r.pairs[0].akhir.penggunaJasa.nama, sesudah: p?.pairs[0].awal.penggunaJasa.nama, catatan: p?.pairs[0].awal.catatan };
+      return { id: r.id, awal: r.pairs[0].awal.penggunaJasa.nama, akhir: r.pairs[0].akhir.penggunaJasa.nama, sesudah: p?.pairs[0].awal.penggunaJasa.nama, catatan: p?.pairs[0].awal.catatan, lokasi: p?.pairs[0].awal.lokasi };
     }, ada.laporan);
     pastikan(ba.awal === nama && ba.akhir === nama, `pengguna jasa di BA keliru: ${JSON.stringify(ba)}`);
-    pastikan(ba.sesudah === nama && ba.catatan === 'dari perangkat lain', `pengguna jasa di BA terhapus oleh salinan lama: ${JSON.stringify(ba)}`);
+    pastikan(ba.sesudah === nama && ba.lokasi === 'Dermaga uji' && ba.catatan === 'dari perangkat lain', `pengguna jasa di BA terhapus oleh salinan lama: ${JSON.stringify(ba)}`);
     const asing = await pg.evaluate(async () => {
       const { S } = window.__app; const { barisSoundingTangki } = await import('/js/fitur-master.js');
       const t = S.tangki.find((x) => x.nomor === 'T49-A'); const s = S.sounding.find((x) => x.id === 'uji-t49-akhir');
@@ -1258,24 +1279,26 @@ await uji('Pengguna jasa boleh menyusul: sounding tersimpan tanpa itu, wajib di 
       try { return [baris({ ...s, perusahaan: {}, raw: { ...s.raw, tangkiId: '' } }), baris({ ...s, perusahaan: {}, raw: { ...s.raw, tangkiId: t.id } })]; } finally { S.sounding = semula; }
     });
     pastikan(asing[0] === 0 && asing[1] > 0, `baris kalibrasi dari sounding tanpa perusahaan keliru: ${asing}`);
-    const pemilik = await pg.evaluate(() => { const { S } = window.__app; const t = S.tangki.filter((x) => x.nomor === 'T49-A'); return [t.length, S.perusahaan.some((p) => p.id === t[0]?.perusahaanId)]; });
-    pastikan(pemilik[0] === 1 && pemilik[1], `tangki T49-A ganda atau tanpa pemilik: ${pemilik}`);
+    const pemilik = await pg.evaluate(() => { const { S } = window.__app; const t = S.tangki.filter((x) => x.nomor === 'T49-A'); return [t.length, S.perusahaan.some((p) => p.id === t[0]?.perusahaanId), t[0]?.lokasi]; });
+    pastikan(pemilik[0] === 1 && pemilik[1] && pemilik[2] === 'Dermaga uji', `tangki T49-A ganda, tanpa pemilik, atau tanpa lokasi: ${pemilik}`);
     // form BA memakai pengguna jasa di salinan laporan, tidak meminta pilih ulang, lalu mengembalikannya ke soundingnya
     await pg.evaluate(async (id) => { const { S } = window.__app; const { bukaLapForm } = await import('/js/fitur-ba.js'); await bukaLapForm(S.laporan.find((x) => x.id === id)); }, ba.id);
     await pg.locator('#fLap').waitFor();
-    pastikan(!(await pg.locator('#selSaksi1').count()), 'pengguna jasa di salinan laporan diminta lagi');
+    pastikan(!(await pg.locator('#selSaksi1, #inpLokasi').count()), 'pengguna jasa atau lokasi di salinan laporan diminta lagi');
     await pg.click('#btnLapSimpan');
     await pg.waitForTimeout(500);
     if (await lembar(pg).locator('input').count()) { await lembar(pg).locator('input').first().fill('739154'); await lembar(pg).locator('.btn').last().click().catch(() => {}); }
     await pg.waitForFunction(() => !document.querySelector('#fLap'));
-    pastikan((await daftar())[0].penggunaJasa.nama === nama, 'pengguna jasa tidak dikembalikan ke soundingnya');
+    const kembali = (await daftar())[0];
+    pastikan(kembali.penggunaJasa.nama === nama && kembali.lokasi === 'Dermaga uji', 'pengguna jasa atau lokasi tidak dikembalikan ke soundingnya');
     // sounding yang sudah dipakai BA: kolomnya kembali wajib
     await pg.locator('#segSub [data-t=sounding]').click();
     await pg.locator('#list [data-a=editS][data-id="uji-t49-akhir"]').click();
     await pg.locator('#btnSimpan:not([disabled])').click();
     await lembar(pg).locator('select[name=penggunaJasaId]').selectOption('');
+    await lembar(pg).locator('[name=lokasi]').fill('');
     await lembar(pg).locator('#btnDoSave').click();
-    await pg.getByText('Pengguna jasa belum diisi').first().waitFor();
+    await pg.getByText('Pengguna jasa, Lokasi sounding belum diisi').first().waitFor();
     pastikan((await daftar())[1].penggunaJasa.nama === nama, 'pengguna jasa terhapus dari sounding yang dipakai BA');
     await lembar(pg).locator('[data-close]').first().click();
   } finally {
@@ -2105,7 +2128,7 @@ await uji('Isian tidak terbawa keliru: sesudah menyimpan minyak bumi, menyalin, 
   const jam = await pg.evaluate(() => Date.now());
   const isi = async (o) => { for (const [k, v] of Object.entries(o)) await pg.fill(`[id="f-${k}"]`, v); };
   const calc = () => pg.evaluate(() => structuredClone(window.__app.S.calc));
-  await pg.evaluate(async () => { const { db, loadAll, S, go } = window.__app; for (const n of ['A', 'B']) await db.put('tangki', { id: `uji${n}`, nomor: `UJI-${n}`, perusahaanId: S.perusahaan[0].id, lokasi: 'Uji', suhuKalibrasi: '28', tinggiMeja: '0', muai: '0,0000348', metode: 'interpolasi' }); await loadAll(); await go('data'); await go('hitung'); });
+  await pg.evaluate(async () => { const { db, loadAll, S, go } = window.__app; for (const n of ['A', 'B']) await db.put('tangki', { id: `uji${n}`, nomor: `UJI-${n}`, perusahaanId: S.perusahaan[0].id, lokasi: n === 'A' ? 'Uji' : '', suhuKalibrasi: '28', tinggiMeja: '0', muai: '0,0000348', metode: 'interpolasi' }); await loadAll(); await go('data'); await go('hitung'); });
   await pg.selectOption('#selTangki', 'ujiA');
   await pg.locator('#segUkur [data-v=ullage]').click();
   await pg.locator('#segCairan [data-v=minyak]').click();
@@ -2120,6 +2143,7 @@ await uji('Isian tidak terbawa keliru: sesudah menyimpan minyak bumi, menyalin, 
   await pg.selectOption('#selTangki', 'ujiB');
   c = await calc();
   pastikan(c.tangkiId === 'ujiB' && !c.ullageAcuan, 'tinggi acuan tangki lama terbawa');
+  pastikan(c.lokasi === '', `lokasi tangki lama terbawa: ${c.lokasi}`);
   const id = await pg.evaluate(() => window.__app.S.sounding.find((s) => s.input.vcf && s.noTangki === 'UJI-A').id);
   await pg.evaluate(() => { const { S, go } = window.__app; S.dataTab = 'sounding'; S.q = ''; return go('data'); });
   // kartu ringkas: tanpa tombol sinkron dan salin, satuannya KGM saja, kode cek tepat di bawah angkanya

@@ -273,6 +273,8 @@ export function pesanGalat(e) {
     'functions/deadline-exceeded': 'Server terlalu lama menjawab. Coba lagi.',
     unavailable: 'Server tidak dapat dihubungi. Data tetap tersimpan di perangkat.',
   };
+  // masuk/daftar ditolak karena App Check, mis. 'auth/firebase-app-check-token-is-invalid.': kodenya disusun SDK dari kalimat server
+  if (c.startsWith('auth/') && c.includes('app-check')) return 'Pemeriksaan reCAPTCHA gagal. Coba jaringan lain atau matikan pemblokir iklan, lalu buka ulang aplikasi.';
   if (c === 'permission-denied' && modeLokal) return 'Server menolak karena pemeriksaan reCAPTCHA gagal. Coba jaringan lain, lalu ulangi.';
   // galat Cloud Functions membawa pesan Indonesia dari server; pesan umum hanya bila server tidak memberi pesan
   // (galat jaringan/CORS, mis. fungsi belum terpasang, hanya membawa kodenya: "internal [0]")

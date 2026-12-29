@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.25.1': [
+    "Sign In and Sign Up: if the server refuses because the reCAPTCHA check failed, the app now explains the cause and what to do instead of showing a technical message.",
+  ],
   '5.25.0': [
     "Reports: after printing, the Share button can send a PDF or SMARTS Data. SMARTS Data contains the report and its related data, so your colleague does not have to retype anything.",
     "Master Data: every officer, tank, ship, company, service user, and goods type can be shared with the icon next to Edit.",

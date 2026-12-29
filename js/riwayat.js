@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.25.1', tgl: '2026-12-29', poin: [
+    "Masuk dan Daftar: bila server menolak karena pemeriksaan reCAPTCHA gagal, aplikasi kini menjelaskan sebabnya dan cara mengatasinya, bukan pesan berbahasa Inggris.",
+  ] },
   { v: '5.25.0', tgl: '2026-12-29', poin: [
     "Laporan: setelah mencetak, tombol Bagikan bisa mengirim PDF atau Data SMARTS. Data SMARTS berisi laporan beserta data terkaitnya, jadi rekan Anda tidak perlu mengetik ulang.",
     "Data Master: setiap petugas, tangki, kapal, perusahaan, pengguna jasa, dan jenis barang bisa dibagikan lewat ikon di sebelah Ubah.",

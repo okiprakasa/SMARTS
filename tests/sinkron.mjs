@@ -362,6 +362,17 @@ await uji('lupa password ditolak App Check: sebab reCAPTCHA dijelaskan', async (
   await baru.context().close();
 });
 
+await uji('masuk ditolak App Check: sebab reCAPTCHA dijelaskan di formulir', async () => {
+  const baru = await perangkat();
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' };
+  await baru.context().route('**/accounts:signInWithPassword**', (rt) => (rt.request().method() === 'OPTIONS' ? rt.fulfill({ status: 204, headers: cors })
+    : rt.fulfill({ status: 401, headers: cors, contentType: 'application/json', body: '{"error":{"code":401,"message":"Firebase App Check token is invalid."}}' })));
+  await baru.goto(DASAR + '/');
+  await masuk(baru, DINAS);
+  await baru.getByText('Pemeriksaan reCAPTCHA gagal.').waitFor();
+  await baru.context().close();
+});
+
 await uji('tersambung lagi: perubahan dan penghapusan terkirim tanpa memuat ulang', async () => {
   await pasangAturan(aturan);
   await a.evaluate(() => localStorage.removeItem('ujiTanda'));

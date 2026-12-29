@@ -118,6 +118,7 @@ node tests/uji.mjs
 ```
 
 - `tests/uji.mjs`: menjalankan uji di bawah ini bersamaan dan hanya menampilkan yang gagal. `--cepat` tanpa browser, `--hanya "nama"` satu uji, `--server` ditambah aturan dan sinkron.
+- `node tests/tayang.mjs --berkas …`: bukan uji, dari perubahan yang sudah jadi sampai tayang (uji, commit, push, GitHub Actions, Firebase Hosting, periksa alamat). `--lanjut` bila commit-nya sudah di GitHub, `--coba` hanya memeriksa.
 - `tests/cek-modul.mjs`: setiap impor antarmodul cocok dengan ekspornya, dan setiap berkas JS terdaftar di `ASSETS` sw.js.
 - `tests/cek-panduan.mjs`: berkas dan fungsi yang disebut di dokumen masih ada, letaknya di tabel Peta kode benar, dan setiap berkas kode tercantum di README.
 - `tests/cek-riwayat.mjs`: versi app.js, sw.js, dan riwayat sama; jumlah poin riwayat ID/EN/ZH sama; poinnya tulisan biasa tanpa tanda HTML atau Markdown.
@@ -133,8 +134,8 @@ node tests/uji.mjs
 
 ## Peta kode
 
-> **Baca bagian ini dulu sebelum membuka kode.** Letaknya sudah disebut di tabel; cari barisnya dengan `grep -n "nama" js/berkas.js`, lalu
-> baca bagian itu saja (`sed -n 'a,bp'`). Jangan membaca utuh `js/kamus.js` dan `js/riwayat*.js` (ribuan baris).
+> **Jangan membaca tabel ini dari atas.** `node alat/cari.mjs <kata>` menampilkan baris yang cocok, nomor baris fungsinya, dan teks layarnya;
+> lalu baca bagian itu saja (`sed -n 'a,bp'`). Jangan membaca utuh `js/kamus.js` dan `js/riwayat*.js` (ribuan baris).
 > Fitur yang jarang dipakai ada di `js/fitur-*.js` dan dimuat saat dibuka pertama kali lewat `fitur(nama)` di muat.js, yang hanya
 > menyimpan pembungkus tipis bernama sama (`export function renderSetelan(...a) { return fitur('setelan').then(...) }`).
 > Setiap berkas dibuka dengan satu kalimat isinya: `head -1 js/*.js | cut -c1-200`. `js/app.js` hanya menyalakan aplikasi;
@@ -266,8 +267,8 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 ### Merilis
 
 1. Jalankan `node tests/rilis.mjs` dengan poin dalam tiga bahasa (contohnya di awal berkas itu). Skrip ini menaikkan `APP_VERSION` (js/app.js) dan `VERSION` (sw.js), lalu menambah entri di riwayat.js, riwayat-en.js, dan riwayat-zh.js.
-2. Uji lengkap: `node tests/uji.mjs`.
-3. Commit `vX.Y.Z: ringkasan perubahan`, lalu push ke `main`. GitHub Actions menayangkannya setelah semua uji lolos; kembali ke versi lama: lihat OPERASIONAL.md.
+2. Jalankan `node tests/tayang.mjs --berkas <berkas yang berubah>` dengan pesan `vX.Y.Z: ringkasan perubahan` lewat masukan standar. Skrip ini menguji, commit, push ke `main`, menunggu GitHub Actions, lalu menayangkan ke Firebase Hosting.
+3. Kembali ke versi lama: lihat OPERASIONAL.md.
 
 ## Struktur
 
@@ -380,9 +381,10 @@ firestore.rules       aturan keamanan Firestore
 FIREBASE.md           langkah menyiapkan Firebase
 tests/index.html      uji otomatis perhitungan
 tests/uji-rumus.js    uji rumus tambahan yang dijalankan tests/index.html: batas tiap peringatan dan 800 hitungan acak dengan pecahan BigInt
-tests/*.mjs           uji modul, dokumen, riwayat, dan alur utama di Chrome (lihat Pengujian); alat rilis.mjs, siapkan-tayang.mjs (berkas untuk Firebase Hosting), intip.mjs, ukur.mjs, skor.mjs
+tests/*.mjs           uji modul, dokumen, riwayat, dan alur utama di Chrome (lihat Pengujian); alat rilis.mjs, tayang.mjs (dari commit sampai tayang), siapkan-tayang.mjs (berkas untuk Firebase Hosting), intip.mjs, ukur.mjs, skor.mjs
 agen/                 putaran perbaikan: ukuran mutu dan batas, langkah kerja, daftar temuan, skor mutu tiap versi (tidak ikut tayang)
 functions/            Cloud Functions (kode verifikasi email, reset password, Masukan, laporan galat); uji di functions/uji.js
+alat/cari.mjs         pencari letak fitur: baris tabel Peta kode, nomor baris fungsi, dan teks di layar
 alat/cek-rahasia.mjs  pencari kunci rahasia di berkas dan riwayat git; dijalankan hook .githooks/pre-commit, keamanan.yml, dan sebelum tayang
 KEAMANAN.md           model keamanan dan batasannya
 DOMAIN.md             domain smarts.run: jadwal, cara melepas atau memperpanjang

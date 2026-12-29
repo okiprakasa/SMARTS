@@ -1,5 +1,5 @@
 // Pemeriksaan dokumen (.md): berkas dan nama fungsi yang disebut masih ada, letak fungsi di tabel "Peta kode" README benar,
-// barisnya tidak lebih panjang dari yang terbaca lewat perintah di CLAUDE.md, dan setiap berkas kode tercantum di README.
+// barisnya tidak terlalu panjang, dan setiap berkas kode tercantum di README.
 // Jalankan: node tests/cek-panduan.mjs
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const BATAS_BARIS = 600; // sama dengan `cut -c1-600` di CLAUDE.md
+const BATAS_BARIS = 600; // satu baris harus terbaca sekali lihat lewat alat/cari.mjs
 const LEWATI = new Set([
   'js/berkas.js', 'NAMA_CADANGAN', 'Smarts', // nama contoh dan nama folder, bukan berkas atau fungsi sungguhan
   '.claude/temuan-keamanan.md', '.claude/launch.json', 'tests/package-lock.json', // sengaja tidak ikut ke GitHub, jadi tidak ada di salinan lain

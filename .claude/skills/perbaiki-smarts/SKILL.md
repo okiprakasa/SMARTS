@@ -9,7 +9,7 @@ Jalankan putaran perbaikan SMARTS. Fokus yang diminta: $ARGUMENTS (kosong berart
 1. Folder kerja pemilik bisa tertinggal dari GitHub, jadi baca panduan dari `origin/main`:
 
    ```bash
-   git fetch -q && git show origin/main:agen/MUTU.md && git show origin/main:agen/PUTARAN.md | sed '/^## 7\./,$d' && git show origin/main:agen/TEMUAN.md | grep -v '| selesai |$'
+   git fetch -q && git show origin/main:agen/MUTU.md && git show origin/main:agen/PUTARAN.md | sed '/^## 7\./,$d' && git show origin/main:agen/TEMUAN.md | grep -v '| selesai |$' | sed '/^## Catatan putaran/,$ s/^\(.\{110\}\).*/\1…/'
    ```
 
 2. Ikuti `agen/PUTARAN.md` langkah 1 sampai 6, termasuk bagian "Hemat token". Menjalankan skill ini berarti pengguna meminta satu subagen peninjau di langkah 5, dan boleh memakai `orang-awam` atau `auditor` bila fokusnya cocok.

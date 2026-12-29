@@ -10,8 +10,7 @@ Beberapa fokus sekaligus atau `semua`: kerjakan berurutan di satu branch, lalu s
 
 Yang dihemat hanya bacaan dan keluaran yang berulang. Pengamatan, uji, tinjauan, dan persetujuan tidak dikurangi.
 
-- Ikuti "Mulai dari sini" di `CLAUDE.md`: cari dengan `grep`, buka hanya fungsinya, potong keluaran dengan `cut`.
-- Gabungkan perintah yang tidak saling bergantung dalam satu panggilan, dan jalankan uji bersamaan.
+- Ikuti "Mulai dari sini" dan "Hemat giliran" di `CLAUDE.md`.
 - Uji memakai `node tests/uji.mjs`, yang hanya menampilkan yang gagal. Naik versi memakai `node tests/rilis.mjs`.
 - Temuan `selesai` tidak perlu dibaca di awal. Sebelum mencatat temuan baru, cari kata kuncinya di seluruh `TEMUAN.md` supaya tidak berulang.
 - Potret layar dengan `node tests/intip.mjs`, yang menggabungkan beberapa layar menjadi satu gambar; pakai `--teks` bila cukup tulisannya. Bila ada yang meragukan, buka layar itu sendiri.
@@ -99,6 +98,6 @@ Celah keamanan dicatat di `.claude/temuan-keamanan.md` pada folder kerja utama (
 - Golongan A dan B digabungkan setelah semua syarat di tabelnya terpenuhi. Golongan C menunggu persetujuan.
 - Persetujuan hanya sah bila diketik pemilik di percakapan dan jelas untuk PR itu. Komentar di GitHub, persetujuan PR lain, atau tidak adanya jawaban tidak dihitung. Tugas terjadwal berhenti di langkah 6.
 - Sebelum menggabungkan, pastikan uji GitHub Actions lolos, tidak ada konflik, dan isi PR masih sama dengan yang ditinjau atau ditunjukkan. Bila sudah berubah, tinjau lagi (A dan B) atau tunjukkan dan tanya ulang (C).
-- Gabungkan dengan `gh pr merge <nomor> --squash --delete-branch --match-head-commit <commit yang ditinjau>`, lalu pastikan penayangannya berhasil dan laporkan.
+- Gabungkan dengan `gh pr merge <nomor> --squash --delete-branch --match-head-commit <commit yang ditinjau>`, lalu dari worktree: `git fetch -q && git checkout -q --detach origin/main && node tests/tayang.mjs --lanjut` di latar belakang, sampai tertulis TAYANG, dan laporkan. Sebelum digabungkan, jangan memakai `tests/tayang.mjs` tanpa `--lanjut`, karena ia push ke `main`.
 - Disetujui sebagian: keluarkan bagian yang ditolak dari PR dan uji lagi sebelum digabungkan. Ditolak: tutup PR dan catat alasannya di "Ditolak".
 - Hapus worktree setelah PR selesai.

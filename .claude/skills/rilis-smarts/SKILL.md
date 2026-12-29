@@ -6,10 +6,11 @@ argument-hint: "[patch|minor|nomor versi]"
 
 Rilis perubahan SMARTS yang ada di folder kerja. Kenaikan versi yang diminta: $ARGUMENTS (kosong: `patch` untuk perbaikan, `minor` untuk fitur baru).
 
-1. **Periksa isi.** `git fetch -q; git status -sb; git diff --stat`. Hanya perubahan dari percakapan ini yang dirilis. Bila ada perubahan lain, mungkin milik sesi lain: jangan ikut di-commit, dan kerjakan rilis di `git worktree` terpisah dari `origin/main`. Branch tertinggal dari GitHub: `git pull --rebase` dulu.
-   - Teks layar yang baru atau berubah sudah ada di `js/kamus.js`; berkas JS baru sudah ada di `ASSETS` sw.js.
+1. **Periksa isi.** `git fetch -q; git status -sb; git diff --stat`. Hanya perubahan dari percakapan ini yang dirilis.
+   - Ada perubahan milik sesi lain: rilis dari `git worktree add --detach <scratchpad>/rilis origin/main`, sambungkan `tests/node_modules` dengan symlink, dan pindahkan hanya perubahan Anda ke sana. Branch tertinggal dari GitHub: `git pull --rebase` dulu.
+   - Teks layar yang baru atau berubah sudah ada di `js/kamus.js`; berkas JS baru sudah ada di `ASSETS` sw.js. Tampilan berubah: sudah dilihat dengan `tests/intip.mjs`.
    - Perubahan yang tidak dipakai aplikasi (uji, panduan, skill) tidak menaikkan versi: lewati langkah 2.
-2. **Naikkan versi dan tulis riwayat** dengan satu perintah. Kalimatnya untuk petugas: sebut menu dan manfaatnya, tanpa istilah teknis. Tulisan biasa saja: tanpa `<b>`, `&amp;`, atau `**`, karena layar Riwayat menampilkannya apa adanya.
+2. **Naikkan versi dan tulis riwayat.** Kalimatnya untuk petugas: sebut menu dan manfaatnya, tanpa istilah teknis. Tulisan biasa saja: tanpa `<b>`, `&amp;`, atau `**`, karena layar Riwayat menampilkannya apa adanya.
 
    ```bash
    node tests/rilis.mjs <<'JSON'
@@ -17,9 +18,18 @@ Rilis perubahan SMARTS yang ada di folder kerja. Kenaikan versi yang diminta: $A
    JSON
    ```
 
-   Bila skrip menulis BATAL, ikuti sebabnya; jangan mengubah versi dengan tangan untuk melewatinya.
-3. **Uji lengkap:** `node tests/uji.mjs` di latar belakang. Tambahkan `--server` bila `firestore.rules`, `functions/`, `js/sync.js`, `js/appcheck.js`, `js/lihat.js`, atau alur masuk berubah. Tampilan berubah: lihat juga dengan `node tests/intip.mjs`. Ada yang gagal: perbaiki lalu uji lagi. Jangan merilis selama masih gagal, dan jangan melonggarkan uji.
-4. **Commit dan push.** `git add` hanya berkas yang dimaksud, satu per satu. Pesan: `vX.Y.Z: ringkasan` (tanpa kenaikan versi: ringkasannya saja). Lalu `git push origin HEAD:main`. Ditolak karena GitHub lebih baru: `git pull --rebase`; bila nomor versinya bentrok, naikkan lagi, dan ulangi langkah 3. Jangan memakai `--force`.
-5. **Pastikan tayang**, di latar belakang: cari proses milik commit itu dengan `gh run list --workflow uji.yml --commit "$(git rev-parse HEAD)" --json databaseId`, lalu `gh run watch <id> --exit-status --interval 30 > /dev/null`. Gagal: baca `gh run view <id> --log-failed | tail -40 | cut -c1-300`; versi lama tetap tayang.
-   Setelah berhasil, tayangkan juga di alamat kedua: `firebase deploy --only hosting` (selalu dengan `--only hosting`), lalu cocokkan `VERSION` di `https://smarts-run.web.app/sw.js`. Tidak ada login Firebase (sesi cloud): lewati dan sebutkan ke pengguna.
-6. **Laporkan** singkat: versi, isi perubahan, hasil uji, dan sudah tayang atau belum. Bila `functions/` atau `firestore.rules` berubah, sebutkan bahwa keduanya perlu deploy Firebase sendiri.
+3. **Uji sampai tayang** dengan satu perintah di latar belakang (±15 menit). Bisa dijalankan dalam panggilan yang sama dengan langkah 2. Sebutkan semua berkasnya, termasuk `js/app.js`, `sw.js`, dan ketiga riwayat:
+
+   ```bash
+   node tests/tayang.mjs --berkas js/a.js js/app.js sw.js js/riwayat.js js/riwayat-en.js js/riwayat-zh.js <<'PESAN'
+   vX.Y.Z: ringkasan
+   PESAN
+   ```
+
+   Skrip ini memeriksa rahasia, menjalankan uji lengkap, commit, push, menunggu GitHub Actions, menayangkan ke Firebase Hosting, lalu mencocokkan versi di ketiga alamat. Tambahkan `--server` (sebelum `--berkas`) bila aturan, server, sinkronisasi, atau alur masuk berubah. Jangan menulis ulang langkahnya sendiri dan jangan memeriksa berkala; tunggu pemberitahuannya. Selama uji berjalan, jangan mengubah berkas di folder itu.
+4. **Baca hasilnya.**
+   - `TAYANG`: selesai. Sesi lain push sesudahnya: skrip menunggu versi terbaru yang memuat perubahan ini, jadi nomor yang tayang bisa lebih tinggi.
+   - `BATAL`: bereskan sebabnya, lalu jalankan lagi. Commit sudah di GitHub: pakai `node tests/tayang.mjs --lanjut`. Uji gagal: perbaiki, jangan melonggarkan uji. Jangan memakai `--force` atau `--no-verify`.
+   - Nomor versi bentrok dengan sesi lain: kembalikan `js/app.js`, `sw.js`, dan ketiga riwayat, `git pull --rebase`, lalu ulangi langkah 2 dan 3.
+   - Sesi cloud tanpa login Firebase: sebutkan ke pengguna bahwa `smarts.run` belum diperbarui.
+5. **Laporkan** singkat: versi, isi perubahan, hasil uji, dan sudah tayang atau belum. Bila `functions/` atau `firestore.rules` berubah, sebutkan bahwa keduanya perlu deploy Firebase sendiri. Hapus worktree-nya.

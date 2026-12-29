@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.37.1', tgl: '2026-12-29', poin: [
+    "Data Master: contoh angka di form Tangki dan Kapal kini seragam dengan Sounding dan Draft Survey. Suhu Kalibrasi dan Tinggi Meja sekarang punya contoh, dan jarak angka draft menampilkan 0 karena bila dikosongkan dihitung 0.",
+  ] },
   { v: '5.37.0', tgl: '2026-12-29', poin: [
     "Ekspor ke Excel: lembar draft survey kini memuat trim, tebal pelat dasar, draft moulded, koreksi trim, dan displacement terkoreksi. Kolom baru ada di paling kanan, jadi letak kolom lama tetap.",
     "Laporan draft survey menyebut LCF diukur dari tengah kapal, plus ke buritan. Laporan sounding minyak bumi menyebut density pada 15 °C.",

@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.37.1': [
+    "Master Data: example numbers in the Tank and Ship forms now match Sounding and Draft Survey. Calibration Temperature and Datum Plate Height now have examples, and the draft mark distances show 0 because a blank counts as 0.",
+  ],
   '5.37.0': [
     "Export to Excel: the draft survey sheets now include trim, bottom plate thickness, moulded draft, trim corrections and corrected displacement. New columns are at the far right, so existing columns keep their place.",
     "Draft survey reports state that LCF is measured from midship, plus towards the stern. Petroleum sounding reports state the density at 15 °C.",

@@ -1,7 +1,7 @@
 // Dimuat saat dibutuhkan (lihat fitur() di muat.js). Ekspor ke Excel dari Setelan › Aplikasi › Cadangan Data: pilih isi dan tanggalnya.
 import { batasTgl, esc, isNum, round, todayIso } from './util.js';
 import { kodeTampil } from './tautan.js';
-import { BACAAN, HIDRO, KAPAL, PENGURANG, angka, hasil, hasilSurvei, sah, sahSurvei, waktuDraft } from './draft.js';
+import { BACAAN, HIDRO, KAPAL, PENGURANG, angka, caraRata, hasil, hasilSurvei, sah, sahSurvei, waktuDraft } from './draft.js';
 import { I } from './ikon.js';
 import { $, $$, S } from './inti.js';
 import { saklar, sheet, toast } from './lembar.js';
@@ -52,23 +52,23 @@ export function lembarEkspor(dataS, dataL, dataD = [], dataV = []) {
   };
   const survei = {
     nama: 'Hasil Survei Kapal',
-    kolom: ['Nama Kapal', 'Kondisi', 'Waktu', 'Zona', 'Barang', 'Perusahaan', 'Lokasi', ...KAPAL.map(([, l, u]) => `${l} (${u})`), ...BACAAN.map(([, l]) => `${l} (m)`), 'Quarter Mean (m)', 'Trim (m)',
-      ...HIDRO.map(([, l, u]) => `${l} (${u})`), ...PENGURANG.map(([, l]) => `${l} (MT)`), 'Displacement Bersih (MT)', 'Muatan + Konstanta (MT)', 'Petugas', 'NIP', 'Nakhoda/Wakil Kapal', 'Catatan'],
+    kolom: ['Nama Kapal', 'Kondisi', 'Waktu', 'Zona', 'Barang', 'Perusahaan', 'Lokasi', ...KAPAL.map(([, l, u]) => `${l} (${u})`), ...BACAAN.map(([, l]) => `${l} (m)`), 'Draft Rata-rata (m)', 'Trim (m)',
+      ...HIDRO.map(([, l, u]) => `${l} (${u})`), ...PENGURANG.map(([, l]) => `${l} (MT)`), 'Displacement Bersih (MT)', 'Muatan + Konstanta (MT)', 'Petugas', 'NIP', 'Nakhoda/Wakil Kapal', 'Catatan', 'Cara Rata-rata Draft'],
     baris: dataV.map((d) => {
       const r = hasilSurvei(d); const kp = angka(d.kapal); const x = angka(d.awal); const ok = sahSurvei(d, r);
       return [d.namaKapal, d.kondisi === 'akhir' ? 'Akhir' : 'Awal', w(d.awal.waktu), d.tz, d.barang, d.perusahaan, d.lokasi,
         ...KAPAL.map(([k]) => n(kp[k])), ...BACAAN.map(([k]) => n(x[k])), n(r.sarat?.qm), n(r.sarat?.trim),
-        ...HIDRO.map(([k]) => n(x[k])), ...PENGURANG.map(([k]) => n(x[k])), ok ? n(r.bersih) : '', ok ? n(r.isi) : '', d.petugas?.nama, d.petugas?.nip, d.wakil, d.catatan];
+        ...HIDRO.map(([k]) => n(x[k])), ...PENGURANG.map(([k]) => n(x[k])), ok ? n(r.bersih) : '', ok ? n(r.isi) : '', d.petugas?.nama, d.petugas?.nip, d.wakil, d.catatan, caraRata(d.kapal).rumus];
     }),
   };
   const draft = {
     nama: 'Laporan Berat Muatan',
     kolom: ['Nama Kapal', 'Barang', 'Perusahaan', 'Lokasi', 'Kegiatan', ...KAPAL.map(([, l, u]) => `${l} (${u})`),
       ...['Awal', 'Akhir'].flatMap((g) => [
-        `Waktu ${g}`, ...BACAAN.map(([, l]) => `${l} ${g} (m)`), `Quarter Mean ${g} (m)`, ...HIDRO.map(([, l, u]) => `${l} ${g} (${u})`),
+        `Waktu ${g}`, ...BACAAN.map(([, l]) => `${l} ${g} (m)`), `Draft Rata-rata ${g} (m)`, ...HIDRO.map(([, l, u]) => `${l} ${g} (${u})`),
         ...PENGURANG.map(([, l]) => `${l} ${g} (MT)`), `Displacement Bersih ${g} (MT)`,
       ]),
-      'Konstanta Kapal (MT)', 'Berat Muatan (MT)', 'KGM', 'Petugas', 'NIP', 'Nakhoda/Wakil Kapal', 'Catatan', 'Kode Cek'],
+      'Konstanta Kapal (MT)', 'Berat Muatan (MT)', 'KGM', 'Petugas', 'NIP', 'Nakhoda/Wakil Kapal', 'Catatan', 'Kode Cek', 'Cara Rata-rata Draft'],
     baris: dataD.map((d) => {
       const r = hasil(d); const kp = angka(d.kapal); const v = sah(d, r) ? r.muatan : NaN;
       return [d.namaKapal, d.barang, d.perusahaan, d.lokasi, d.arah === 'bongkar' ? 'Bongkar' : 'Muat', ...KAPAL.map(([k]) => n(kp[k])),
@@ -76,7 +76,7 @@ export function lembarEkspor(dataS, dataL, dataD = [], dataV = []) {
           const x = angka(d[g]);
           return [w(d[g].waktu), ...BACAAN.map(([k]) => n(x[k])), n(r[g].sarat?.qm), ...HIDRO.map(([k]) => n(x[k])), ...PENGURANG.map(([k]) => n(x[k])), n(r[g].bersih)];
         }),
-        n(r.konstanta), n(v), isNum(v) ? round(v * 1000, 0) : '', d.petugas?.nama, d.petugas?.nip, d.wakil, d.catatan, d.verifikasi?.kode ? kodeTampil(d.verifikasi.kode) : ''];
+        n(r.konstanta), n(v), isNum(v) ? round(v * 1000, 0) : '', d.petugas?.nama, d.petugas?.nip, d.wakil, d.catatan, d.verifikasi?.kode ? kodeTampil(d.verifikasi.kode) : '', caraRata(d.kapal).rumus];
     }),
   };
   return { sounding, laporan, rincian, survei, draft };

@@ -173,6 +173,9 @@ export const KET_JARAK = '<figcaption>Garis putus-putus = titik ukur kapal (AP, 
 export const svgLcf = (ap) => `<svg class="lcf" viewBox="0 0 144 41" aria-hidden="true"><path class="il-air" d="M0 15H144V41H0z"/><path class="il-lambung" d="M1 8h10V1h11v7h121l-12 18H13Q5 26 3 20z"/>
   ${ap ? '<text x="72" y="21">+ ke depan</text>' : '<text x="37" y="21">+ belakang</text><text x="102" y="21">− depan</text>'}
   <path class="il-tegak" d="M${ap ? 10 : 72} 0V40"/><rect class="lcf-garis" x="0" y="35" width="1" height="3"/><path class="lcf-tumpu" d="M0 26.500l-8 13h16z"/></svg>`;
+/** Bidang air dilihat dari atas, untuk pilihan bentuk lambung (haluan di kanan). */
+export const svgLambung = (kotak) => `<svg class="lcf" viewBox="0 0 144 41" aria-hidden="true"><path class="il-air" d="M0 0H144V41H0z"/>
+  <path class="il-lambung" d="${kotak ? 'M8 7H136V34H8z' : 'M14 11Q24 7 40 7H100Q122 8 137 20.500Q122 33 100 34H40Q24 34 14 30Q8 20.500 14 11z'}"/><path class="il-tegak" d="M72 2V39"/></svg>`;
 /** Geser segitiga LCF; n = LCF dari tengah kapal (plus ke buritan = ke kiri). Tidak berskala. Belum ada angkanya: contoh yang samar, seperti angka contoh di kolomnya. */
 export function aturLcf(wadah, n) {
   const v = isNum(n) ? n : -4; const x = 72 - (v ? Math.max(-46, Math.min(46, Math.sign(v) * (12 + Math.abs(v) * 4))) : 0);
@@ -193,14 +196,14 @@ export const htmlCariJarak = () => `<ul class="small ds-arti"><li><b>FP</b> (For
 export const htmlJarakSarat = () => `<figure class="il">${svgJarakSarat({ jarakH: { n: 1.2 }, jarakT: { n: 0.5 }, jarakB: { n: 6.8 } })}${KET_JARAK}</figure>${htmlCariJarak()}`;
 
 // ------------------------------------------------------------------ tabel hidrostatik
-/** Contoh tabel dengan angka tetap; qm = quarter mean pengguna, disebut di kalimatnya bila sudah ada. */
-export const htmlTabelHidro = (qm) => {
+/** Contoh tabel dengan angka tetap; qm = draft rata-rata pengguna dan namanya (caraRata), disebut di kalimatnya bila sudah ada. */
+export const htmlTabelHidro = (qm, nama = 'Quarter mean') => {
   const br = (s, d, t, mtc, l, x = '') => `<tr${x === 'baca' ? ' class="baca"' : ''}><td>${s}</td><td${x === 'baca' ? ' class="ambil"' : ''}>${d}${x === 'baca' ? no(1) : ''}</td><td${x === 'baca' ? ' class="ambil"' : ''}>${t}${x === 'baca' ? no(2) : ''}</td><td${x === 'mtc' ? ' class="ambil dua"' : ''}>${mtc}${x === 'mtc' ? no(4) : ''}</td><td${x === 'baca' ? ' class="ambil"' : ''}>${l}${x === 'baca' ? no(3) : ''}</td></tr>`;
   const titik = '<tr class="lewat"><td>⋮</td><td></td><td></td><td></td><td></td></tr>';
-  return `<figure class="il"><div class="tabel-geser"><table class="il-tabel"><caption>Contoh bila quarter mean 4,00 m</caption><thead data-tetap><tr><th>Draft<small>m</small></th><th>Displ.<small>t</small></th><th>TPC<small>t/cm</small></th><th>MTC<small>t·m</small></th><th>LCF<small>m</small></th></tr></thead>
+  return `<figure class="il"><div class="tabel-geser"><table class="il-tabel"><caption>Contoh bila ${nama.toLowerCase()} 4,00 m</caption><thead data-tetap><tr><th>Draft<small>m</small></th><th>Displ.<small>t</small></th><th>TPC<small>t/cm</small></th><th>MTC<small>t·m</small></th><th>LCF<small>m</small></th></tr></thead>
     <tbody data-tetap>${br('3,50', '16.120', '47,9', '431,2', '-4,2', 'mtc')}${titik}${br('4,00', '18.540', '48,3', '436,0', '-4,0', 'baca')}${titik}${br('4,50', '20.980', '48,8', '440,7', '-3,7', 'mtc')}</tbody></table></div>
-    <figcaption>${isNum(qm) ? `<b>Quarter mean Anda <span data-tetap>${fmt(qm, 2)} m</span>.</b> <span>Displacement, TPC, dan LCF dibaca di baris <b data-tetap>${fmt(qm, 2)}</b>.</span> <span>MTC dibaca di baris <b data-tetap>${fmt(qm + 0.5, 2)}</b> dan <b data-tetap>${fmt(qm - 0.5, 2)}</b>, lalu dikurangkan.</span>`
-    : 'Displacement, TPC, dan LCF dibaca di baris quarter mean. MTC dibaca 50 cm di atas dan 50 cm di bawahnya, lalu dikurangkan.'}
+    <figcaption>${isNum(qm) ? `<b>${nama} Anda <span data-tetap>${fmt(qm, 2)} m</span>.</b> <span>Displacement, TPC, dan LCF dibaca di baris <b data-tetap>${fmt(qm, 2)}</b>.</span> <span>MTC dibaca di baris <b data-tetap>${fmt(qm + 0.5, 2)}</b> dan <b data-tetap>${fmt(qm - 0.5, 2)}</b>, lalu dikurangkan.</span>`
+    : `Displacement, TPC, dan LCF dibaca di baris ${nama.toLowerCase()}. MTC dibaca 50 cm di atas dan 50 cm di bawahnya, lalu dikurangkan.`}
       <span class="il-hitung"><span>Selisih MTC di contoh</span>: <b data-tetap>440,7 − 431,2 = 9,5</b></span></figcaption></figure>`;
 };
 

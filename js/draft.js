@@ -10,7 +10,22 @@ const TABEL = [['disp', 'Displacement'], ['tpc', 'TPC'], ['lcf', 'LCF'], ['dmtc'
 const KURANG = ['ballast', 'airTawar', 'bahanBakar', 'lain'];
 const nol = (v) => (isNum(v) ? v : 0);
 
-/** Draft rata-rata satu kondisi. k = angka (bukan teks); kapal = { lbp, jarakH, jarakT, jarakB } dalam meter. */
+/**
+ * Bobot draft tengah menurut bentuk lambung dilihat dari atas. Lengkungan lambung dianggap parabola, jadi rata-ratanya sepanjang kapal 2/3 dari
+ * lengkungan di tengah: tepat untuk tongkang kotak yang lebarnya sama dari ujung ke ujung (4 dari 6). Kapal biasa menyempit di kedua ujung,
+ * jadi tengahnya lebih menentukan: 3/4 (6 dari 8), yaitu quarter mean UN/ECE. kapal.bobot hanya ditulis untuk tongkang kotak (4);
+ * tanpa itu, termasuk semua data lama, dihitung sebagai kapal biasa.
+ */
+export const LAMBUNG = [['', 'Kapal biasa', 'ujungnya menyempit'], ['4', 'Tongkang kotak', 'lebarnya sama']];
+const RATA = {
+  4: { w: 4, nama: 'Draft rata-rata', lambung: 'Tongkang kotak', rumus: '(haluan + buritan + 4 × tengah) ÷ 6' },
+  6: { w: 6, nama: 'Quarter mean', lambung: 'Kapal biasa', rumus: '(haluan + buritan + 6 × tengah) ÷ 8' },
+};
+export const bobotTengah = (kapal) => (parseNum(kapal?.bobot) === 4 ? 4 : 6);
+/** Draft rata-rata yang dipakai: { w: bobot draft tengah, nama, lambung, rumus }. Juga ada di hasil hitungSarat sebagai `cara`. */
+export const caraRata = (kapal) => RATA[bobotTengah(kapal)];
+
+/** Draft rata-rata satu kondisi. k = angka (bukan teks); kapal = { lbp, jarakH, jarakT, jarakB, bobot }, jaraknya dalam meter. qm = draft rata-rata untuk membaca tabel. */
 export function hitungSarat(k, kapal) {
   if (!SARAT.every((x) => isNum(k[x]))) return null;
   const H = (k.haluanKi + k.haluanKa) / 2; const T = (k.tengahKi + k.tengahKa) / 2; const B = (k.buritanKi + k.buritanKa) / 2;
@@ -19,7 +34,8 @@ export function hitungSarat(k, kapal) {
   const antar = kapal.lbp - dH - dB;
   const miring = (dH || dT || dB) && antar > 0 ? (B - H) / antar : 0;
   const h = round(H - miring * dH, 4); const t = round(T - miring * dT, 4); const b = round(B + miring * dB, 4);
-  return { h, t, b, trim: round(b - h, 4), qm: round((h + b + 6 * t) / 8, 4) };
+  const cara = caraRata(kapal);
+  return { h, t, b, trim: round(b - h, 4), qm: round((h + b + cara.w * t) / (cara.w + 2), 4), cara };
 }
 
 /** Satu kondisi (awal atau akhir). Hasil: tiap tahap, err[], ok. */

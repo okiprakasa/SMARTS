@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.24.0': [
+    "Draft Survey: Ship Data now has a Hull shape choice. Pick Box-shaped barge when the width is the same from end to end; its mean draft is (bow + stern + 4 × midship) ÷ 6. Ordinary ships stay at ÷ 8, and results of older data do not change.",
+    "The hull shape is saved in Master Data › Ships. Two surveys with different hull shapes cannot be combined into one report.",
+    "Draft survey reports, the code check page, and the Excel export state the mean draft formula used.",
+  ],
   '5.23.9': [
     "Settings › Info: Check Document Code is now at the top, followed by Reference Regulations, so the items used for work are quicker to find.",
   ],

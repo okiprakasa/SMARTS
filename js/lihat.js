@@ -234,16 +234,18 @@ function tampilkanBa(b, status = '', kodeBa = '') {
     ${b.bulat?.length ? kartu('Pembulatan yang Dipakai', b.bulat.map((t) => `<p class="small" style="margin:0 0 6px">${esc(t)}</p>`).join(''), 'bulat', 'k-alat') : ''}`;
 }
 
+/** Bentuk lambung hanya disebut bila bukan kapal biasa. */
+const lambung = (M, d) => (M.bobotTengah(d.kapal) === 4 ? [['Bentuk lambung', M.caraRata(d.kapal).lambung]] : []);
 /** Bacaan dan urutan hitung satu survei; h = hasilnya (hitungKondisi di draft.js). */
 function kartuKondisi(M, d, g, h, judul, warna) {
   const mt = (v) => (isNum(v) ? `${fmt(v, 3)} MT` : '');
-  const x = M.angka(d[g]);
+  const x = M.angka(d[g]); const w = M.bobotTengah(d.kapal);
   if (!h.sarat) return '';
   return kartu(judul, petak([
     ['Waktu pembacaan', x.waktu ? waktuPendek(x.waktu, d.tz) : '', true], ...M.BACAAN.map(([k, l]) => [l, `${fmt(x[k], 3)} m`]),
     ...M.HIDRO.map(([k, l, u]) => [l, `${fmtRaw(x[k])} ${u}`]), ...M.PENGURANG.map(([k, l]) => [l, `${fmt(x[k] || 0, 3)} MT`]),
   ])
-      + alir([['Quarter mean', `${fmt(h.sarat.qm, 4)} m`, `(${fmt(h.sarat.h, 4)} + ${fmt(h.sarat.b, 4)} + 6 × ${fmt(h.sarat.t, 4)}) ÷ 8`, true],
+      + alir([[M.caraRata(d.kapal).nama, `${fmt(h.sarat.qm, 4)} m`, `(${fmt(h.sarat.h, 4)} + ${fmt(h.sarat.b, 4)} + ${w} × ${fmt(h.sarat.t, 4)}) ÷ ${w + 2}`, true],
         ['Trim', `${fmt(h.sarat.trim, 4)} m`, `${fmt(h.sarat.b, 4)} − ${fmt(h.sarat.h, 4)}`, true],
         ['Koreksi trim 1', mt(h.koreksi1), 'trim × LCF × TPC × 100 ÷ LBP', true], ['Koreksi trim 2', mt(h.koreksi2), 'trim² × 50 × ΔMTC ÷ LBP', true],
         ['Displacement terkoreksi', mt(h.dispAir), `${fmt(h.dispTrim, 3)} × ${fmtRaw(x.rho)} ÷ ${fmtRaw(h.rhoTabel)}`, true],
@@ -272,7 +274,7 @@ function tampilkanSurvei(d, M, status = '') {
     ${kartuSurveiUmum(d)}
     ${kartu(
       'Data Kapal',
-      petak([...M.KAPAL.map(([k, l, u]) => [l, isNum(kp[k]) ? `${fmtRaw(kp[k])} ${u}` : '']), ['Muatan + konstanta', isNum(r.isi) ? `${fmt(r.isi, 3)} MT` : '']]),
+      petak([...M.KAPAL.map(([k, l, u]) => [l, isNum(kp[k]) ? `${fmtRaw(kp[k])} ${u}` : '']), ...lambung(M, d), ['Muatan + konstanta', isNum(r.isi) ? `${fmt(r.isi, 3)} MT` : '']]),
       'kotak', 'k-alat'
     )}
     ${kartuKondisi(M, d, 'awal', r, 'Bacaan dan Perhitungan', 'k-barang')}
@@ -293,7 +295,7 @@ function tampilkanDraft(d, M, status = '') {
       <div class="lihat-meta"><b data-tetap>${esc(d.namaKapal)}</b> · <span data-tetap>${esc(d.barang || '-')}</span></div>
     </section>
     ${kartuSurveiUmum(d)}
-    ${kartu('Data Kapal', petak([...M.KAPAL.map(([k, l, u]) => [l, isNum(kp[k]) ? `${fmtRaw(kp[k])} ${u}` : '']), ['Konstanta kapal', mt(r.konstanta)]]), 'kotak', 'k-alat')}
+    ${kartu('Data Kapal', petak([...M.KAPAL.map(([k, l, u]) => [l, isNum(kp[k]) ? `${fmtRaw(kp[k])} ${u}` : '']), ...lambung(M, d), ['Konstanta kapal', mt(r.konstanta)]]), 'kotak', 'k-alat')}
     ${kondisi('awal', 'Kondisi Awal', 'k-barang')}
     ${kondisi('akhir', 'Kondisi Akhir', 'k-sampling')}
     ${kartu('Hasil Perhitungan', jumlah(

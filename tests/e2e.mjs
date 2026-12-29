@@ -469,6 +469,15 @@ await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki 
   pastikan(await nilai('lcf') === '97,75' && (await simpanan()).awal.lcf === '-2,75', `tabel dari AP salah dibaca: ${await nilai('lcf')} ${(await simpanan()).awal.lcf}`);
   pastikan((await segitiga()).every((x) => x > 72), 'LCF minus harus digambar ke arah haluan');
   await pg.locator('#dsLcfHasil').scrollIntoViewIfNeeded(); await foto(pg, 'alat-lcf');
+  // bentuk lambung: tongkang kotak ÷ 6, kapal biasa ÷ 8, dan hanya tongkang yang tersimpan
+  const rata = async () => (await pg.locator('#dsQm').innerText()).trim();
+  await pg.locator('#ds-awal-tengahKi').fill('5,9'); await pg.locator('#ds-awal-tengahKa').fill('5,9');
+  pastikan(await rata() === '5,8000 m' && (await pg.locator('#dsQmNama').innerText()).includes('Quarter mean') && !('bobot' in (await simpanan()).kapal), `quarter mean kapal biasa: ${await rata()}`);
+  await pg.locator('.ds-lambung label:has([value="4"])').click();
+  pastikan(await rata() === '5,7667 m' && (await pg.locator('#dsQmNama').innerText()).includes('Draft rata-rata') && (await pg.locator('#dsLambungKet').innerText()).includes('÷ 6') && (await simpanan()).kapal.bobot === '4', `draft rata-rata tongkang kotak: ${await rata()}`);
+  await pg.locator('.ds-lambung label:has([value=""])').click();
+  pastikan(await rata() === '5,8000 m' && !('bobot' in (await simpanan()).kapal), 'kembali ke kapal biasa tidak bersih');
+  await pg.locator('#ds-awal-tengahKi').fill('5,5'); await pg.locator('#ds-awal-tengahKa').fill('5,5');
   // U1: tidak ada angka yang bergeser; tengah kedua rata-rata; bacaan tersimpan; ketikan sendiri melepasnya
   await pg.locator('#ds-awal-tengahKi').fill('6,00');
   await pg.locator('[data-ombak=tengahKi]').click();
@@ -561,6 +570,22 @@ await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki 
   await lembar(pg).locator('#ld-awal').selectOption('ua1'); await lembar(pg).locator('#ld-akhir').selectOption('ua2');
   pastikan(!(await lembar(pg).locator('#ldHasil').innerText()).includes('Laporan sebelumnya'), 'laporan dibandingkan dengan survei kosongnya sendiri');
   await lembar(pg).locator('.sheet-foot [data-close]').click();
+  // bentuk lambung: dua survei yang berbeda tidak bisa dipasangkan, dan nama yang diketik sendiri tidak diam-diam mengganti bentuk di Data Master
+  await pg.evaluate(async () => {
+    const { S, db, loadAll } = window.__app; const { saveSettings } = await import('/js/app.js');
+    const b = S.survei.find((x) => x.id === 'ua2'); await db.put('draft', { ...b, kapal: { ...b.kapal, bobot: '4' } });
+    await saveSettings({ kapal: S.kapal.map((x) => (x.id === 'uak' ? { ...x, bobot: '4' } : x)) }); await loadAll();
+    (await import('/js/fitur-lapdraft.js')).bukaLaporanBaru();
+  });
+  await lembar(pg).locator('#ld-kapal').selectOption({ label: 'MV Uji Alat' });
+  await lembar(pg).locator('#ld-awal').selectOption('ua1'); await lembar(pg).locator('#ld-akhir').selectOption('ua2');
+  pastikan((await lembar(pg).locator('#ldHasil').innerText()).includes('Bentuk lambung Kapal biasa dan Tongkang kotak') && await lembar(pg).locator('#ldSimpan').isDisabled(), 'dua survei beda bentuk lambung bisa dipasangkan');
+  await lembar(pg).locator('.sheet-foot [data-close]').click(); await lembar(pg).waitFor({ state: 'detached' });
+  await buka('ua1'); await pg.locator('#btnSimpan').click();
+  await lembar(pg).locator('label:has([name=simpanKapal])').click(); await lembar(pg).locator('#ssSimpan').click();
+  await lembar(pg).getByText('Tetap simpan sebagai Kapal biasa?').waitFor();
+  await lembar(pg).locator('.sheet-foot [data-close]').last().click();
+  pastikan(await pg.evaluate(() => window.__app.S.kapal.find((x) => x.id === 'uak').bobot) === '4', 'bentuk lambung di Data Master tergantikan');
   pastikan(!pg.galat.length, pg.galat.join('; '));
   await ctx.close();
 });

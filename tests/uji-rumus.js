@@ -138,10 +138,10 @@ export function ujiRumus(catat) {
       const dua = p('2'); const [H, T, B] = [[hk, ha], [tk, ta], [bk, ba]].map((x) => bagi(tambah(...x), dua)); const [jh, jt, jb] = jarak.map(p);
       const antar = tambah(p(lbp), minus(tambah(jh, jb))); const miring = bagi(tambah(B, minus(H)), antar);
       const hh = bulat(tambah(H, minus(kali(miring, jh))), 4); const tt = bulat(tambah(T, minus(kali(miring, jt))), 4); const bb = bulat(tambah(B, kali(miring, jb)), 4);
-      const trim = tambah(bb, minus(hh)); const qm = bulat(bagi([hh, bb, kali(p('6'), tt)].reduce(tambah), p('8')), 4);
+      const trim = tambah(bb, minus(hh)); const kotak = n % 3 === 1; const qm = bulat(bagi([hh, bb, kali(p(kotak ? '4' : '6'), tt)].reduce(tambah), p(kotak ? '6' : '8')), 4);
       const k1 = bulat(bagi([trim, p(lcf), p(tpc), p('100')].reduce(kali), p(lbp)), 3); const k2 = bulat(bagi([trim, trim, p('50'), p(mtc)].reduce(kali), p(lbp)), 3);
       const udara = bulat(bagi(kali([p(disp), k1, k2].reduce(tambah), p(rho)), p('1.025')), 3); const bersih = tambah(udara, minus(berat.map(p).reduce(tambah)));
-      const kapal = { lbp: +lbp, rhoTabel: 1.025, jarakH: +jarak[0], jarakT: +jarak[1], jarakB: +jarak[2] };
+      const kapal = { lbp: +lbp, rhoTabel: 1.025, jarakH: +jarak[0], jarakT: +jarak[1], jarakB: +jarak[2], ...(kotak ? { bobot: 4 } : {}) };
       const k = { ...Object.fromEntries(['haluanKi', 'haluanKa', 'tengahKi', 'tengahKa', 'buritanKi', 'buritanKa'].map((x, i) => [x, +a[i]])), disp: +disp, tpc: +tpc, lcf: +lcf, dmtc: +mtc, rho: +rho, ballast: +berat[0], airTawar: +berat[1], bahanBakar: +berat[2], lain: +berat[3] };
       const r = hitungKondisi(k, kapal);
       if (r.sarat.qm !== angka(qm) || r.sarat.trim !== angka(trim) || r.koreksi1 !== angka(k1) || r.koreksi2 !== angka(k2) || r.dispAir !== angka(udara) || r.bersih !== angka(bulat(bersih, 3))) beda.push([k, kapal, r, angka(bersih)]);
@@ -160,6 +160,12 @@ export function ujiRumus(catat) {
   ]) { const r = hitungKondisi({ ...k, ...x }, { ...kapal, ...kp }); eq(`draft: ditolak, ${teks}`, [r.ok, r.err], [false, [teks]]); }
   eq('draft: density tabel kosong dianggap 1,025', hitungKondisi(k, { ...kapal, rhoTabel: NaN }).bersih, 38914.341);
   eq('draft: bacaan belum lengkap tidak punya quarter mean', hitungSarat({ ...k, haluanKi: NaN }, kapal), null);
+  // bentuk lambung: kapal biasa ÷ 8, tongkang kotak ÷ 6; data lama tidak punya bobot dan tidak boleh berubah
+  const lkg = { ...k, ...dua('haluan', 5.2), ...dua('tengah', 5.44), ...dua('buritan', 5.8) }; const qmBobot = (bobot) => hitungSarat(lkg, { ...kapal, ...(bobot === undefined ? {} : { bobot }) }).qm;
+  eq('draft: quarter mean kapal biasa dan draft rata-rata tongkang kotak', [qmBobot(), qmBobot(4), qmBobot('4')], [5.455, 5.46, 5.46]);
+  eq('draft: bobot kosong, 6, atau ngawur tetap quarter mean', [NaN, '', null, 6, 5, 0, -4, 'x'].map(qmBobot), Array(8).fill(5.455));
+  eq('draft: lambung lurus, kedua cara sama', [undefined, 4].map((bobot) => hitungSarat(k, { ...kapal, bobot }).qm), [9, 9]);
+  eq('draft: trim dan draft terkoreksi tidak bergantung pada bobot', ...[{ bobot: 4 }, {}].map((x) => { const { h, t, b, trim } = hitungSarat(lkg, { ...kapal, ...x, jarakB: 5 }); return [h, t, b, trim]; }));
   /** Ada tidaknya catatan pada tiap [isian, data kapal]. */
   const nada = (jenis, l, teks, ...isian) => isian.map(([x, kp]) => hitungKondisi({ ...k, ...x }, { ...kapal, ...kp })[jenis].some((t) => t.l === l && t.p.includes(teks)));
   eq('batas draft: LBP 20 sampai 400 m', nada('tolak', 1, 'tidak wajar', [{}, { lbp: 20 }], [{}, { lbp: 19.9 }], [{}, { lbp: 400 }], [{}, { lbp: 400.1 }]), [false, true, false, true]);

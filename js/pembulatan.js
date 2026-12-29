@@ -220,11 +220,11 @@ export function htmlRincianDraft(k, kapal, r, hanya = null) {
     judul: 'Trim', rumus: 'draft buritan − draft haluan', hitung: `${n(s.b, 4)} − ${n(s.h, 4)} = ${angkaMentah(rapi(s.b - s.h), 4)} m`,
     mentah: rapi(s.b - s.h), d: 4, u: 'm', aturan: 'Dibulatkan ke 4 desimal',
   });
-  const qm = rapi((s.h + s.b + 6 * s.t) / 8);
+  const { cara } = s; const { w } = cara; const qm = rapi((s.h + s.b + w * s.t) / (w + 2));
   tambah('qm', {
-    judul: 'Quarter mean', rumus: '(haluan + buritan + 6 × tengah) ÷ 8',
-    hitung: `(${n(s.h, 4)} + ${n(s.b, 4)} + 6 × ${n(s.t, 4)}) ÷ 8 = ${angkaMentah(qm, 4)} m`, mentah: qm, d: 4, u: 'm',
-    aturan: 'Dibulatkan ke 4 desimal', dasar: 'UN/ECE',
+    judul: cara.nama, rumus: cara.rumus,
+    hitung: `(${n(s.h, 4)} + ${n(s.b, 4)} + ${w} × ${n(s.t, 4)}) ÷ ${w + 2} = ${angkaMentah(qm, 4)} m`, mentah: qm, d: 4, u: 'm',
+    aturan: 'Dibulatkan ke 4 desimal', ...(w === 6 ? { dasar: 'UN/ECE' } : { catatan: 'Untuk tongkang yang lebarnya sama dari ujung ke ujung.' }),
   });
   if (isNum(r.bersih)) {
     const mt = { d: 3, u: 'MT', aturan: 'Dibulatkan ke 3 desimal' };

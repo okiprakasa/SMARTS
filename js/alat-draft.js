@@ -1,7 +1,7 @@
 // Dimuat bersama fitur-draft.js: lembar bantu Draft Survey, yaitu pencatat ombak satu titik draft, jumlah sounding tangki kapal, dan dasar perhitungan.
 // Hitungannya di draft.js (rataOmbak, tangkiKapal, jumlahTangki, barisApit) dan rumusnya di pembulatan.js; lembar ini tidak menghitung sendiri.
 import { esc, fmt, fmtRaw, isNum, parseNum, round, waktuPendek } from './util.js';
-import { BACAAN, HIDRO, KAPAL, PENGURANG, balikLcf, barisApit, interpolasiTabel, jumlahTangki, rataOmbak } from './draft.js';
+import { BACAAN, HIDRO, KAPAL, PENGURANG, balikLcf, barisApit, bobotTengah, caraRata, interpolasiTabel, jumlahTangki, rataOmbak } from './draft.js';
 import { htmlRincianDraft } from './pembulatan.js';
 import { I } from './ikon.js';
 import { $, $$ } from './inti.js';
@@ -169,6 +169,7 @@ export function bukaDasar({ kunci = '', judul = 'Dasar Perhitungan', k, kapal, r
   sheet({
     title: judul,
     body: `<div class="ds-dasar">${tahap ? `${htmlRincianDraft(k, kapal, r, tahap)}<p class="small muted">Semua tahapnya ada di Rincian Pembulatan.</p>` : ''}
+      ${!pakai && bobotTengah(kapal) === 4 ? `<p class="small"><span>Bentuk lambung</span>: <b>${caraRata(kapal).lambung}</b></p>` : ''}
       ${kelompok('Dari buku kapal', [...KAPAL, ...buku], diTabel ? `<p class="small muted"><span>Tabelnya dibaca pada draft rata-rata</span> <b data-tetap>${fmt(qm, 4)} m</b></p>` : '')}
       ${apit.length ? `<p class="small muted">Baris tabel kapal yang dipakai</p><div class="tabel-geser"><table
         class="detail ds-rinci ds-apit"><thead><tr><th>Draft</th><th>Displacement</th><th>TPC</th><th>${bukuAp ? 'LCF dari AP' : 'LCF'}</th></tr></thead><tbody>${apit.map((b) =>

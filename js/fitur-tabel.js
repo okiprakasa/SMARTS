@@ -2,7 +2,7 @@
 // Tombol di panel memakai data-a yang sama dengan kartu di HP, jadi ditangani renderList di laporan.js.
 import { esc, fmt, fmtRaw, isNum, kgm, parseLocal, waktuPendek } from './util.js';
 import { cariPasangan } from './bantuan.js';
-import { hasil, hasilSurvei, janggal, sah, sahSurvei, waktuDraft } from './draft.js';
+import { caraRata, hasil, hasilSurvei, janggal, sah, sahSurvei, waktuDraft } from './draft.js';
 import { I } from './ikon.js';
 import { $, $$, S } from './inti.js';
 import { catatanDraft } from './data.js';
@@ -50,7 +50,7 @@ const KOLOM = {
     tgl: ['Tanggal', (d) => tgl(waktuDraft(d), true), waktuDraft],
     kapal: ['Kapal', (d) => `<b data-tetap>${esc(d.namaKapal || '-')}</b><small data-tetap>${esc(d.perusahaan || d.lokasi || '-')}</small>${tunda}`, (d) => d.namaKapal || ''],
     kondisi: ['Kondisi', kondisi, kondisi],
-    sarat: ['Quarter mean (m)', (d) => { const q = hasilSurvei(d).sarat?.qm; return isNum(q) ? fmt(q, 3) : '–'; }, (d) => nol(hasilSurvei(d).sarat?.qm), 'n'],
+    sarat: ['Draft rata-rata (m)', (d) => { const q = hasilSurvei(d).sarat?.qm; return isNum(q) ? fmt(q, 3) : '–'; }, (d) => nol(hasilSurvei(d).sarat?.qm), 'n'],
     massa: [
       'Displacement bersih (MT)',
       (d) => { const v = bersih(d); return isNum(v) ? `<b>${fmt(v, 3)}</b>` : `<span class="dt-st belum">${belumSah(hasilSurvei(d))}</span>`; },
@@ -130,7 +130,7 @@ function panelSurvei(d) {
   const mt = (x) => isNum(x) && `${fmt(x, 3)} MT`; const mm = (x) => isNum(x) && `${fmt(x, 3)} m`;
   return `<h2 data-tetap>${esc(d.namaKapal || '-')}</h2><p class="dt-sub"><small data-tetap>${esc(d.barang || '-')}</small><small>${esc(waktuPendek(waktuDraft(d), d.tz))}</small></p>
     <p class="dt-massa"><small>Displacement bersih</small>${isNum(v) ? `<b data-tetap>${fmt(v, 3)} <em>MT</em></b>${htmlKode(d.verifikasi)}` : `<span>${belumSah(r)}</span>`}</p>
-    ${fakta([['Kondisi', kondisi(d)], ['Lokasi', esc(d.lokasi || '')], ['Quarter mean', mm(r.sarat?.qm)], ['Trim', mm(r.sarat?.trim)], ['Muatan + konstanta', mt(r.isi)]])}
+    ${fakta([['Kondisi', kondisi(d)], ['Lokasi', esc(d.lokasi || '')], [caraRata(d.kapal).nama, mm(r.sarat?.qm)], ['Trim', mm(r.sarat?.trim)], ['Muatan + konstanta', mt(r.isi)]])}
     ${isNum(v)
       ? `<button type="button" class="btn" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button><button type="button" class="btn secondary"
         data-a="pdfV" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Cetak Laporan Berat Kapal'}</button>`

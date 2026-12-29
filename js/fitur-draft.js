@@ -8,11 +8,11 @@ import { pasangPembacaAngka } from './angka.js';
 import { transisi } from './gerak.js';
 import { htmlRincianDraft, PENGANTAR_BULAT } from './pembulatan.js';
 import {
-  angka, BACAAN, bacaTabelKapal, balikLcf, hasilSurvei, hitungSarat, interpolasiTabel, jsonSurvei, KAPAL, keliru, kunciKapal, pekaDraft,
-  PENGURANG, rataOmbak, ribuan, sahSurvei, SARAT, tangkiKapal, tidakCocokTpc,
+  angka, BACAAN, bacaTabelKapal, balikLcf, bobotTengah, caraRata, hasilSurvei, hitungSarat, interpolasiTabel, jsonSurvei, KAPAL, keliru,
+  kunciKapal, LAMBUNG, pekaDraft, PENGURANG, rataOmbak, ribuan, sahSurvei, SARAT, tangkiKapal, tidakCocokTpc,
 } from './draft.js';
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
-import { aturLcf, htmlAjakVideo, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, KET_JARAK, ketMiring, svgKapal3d, svgLcf, tampilJarak } from './ilustrasi-draft.js';
+import { aturLcf, htmlAjakVideo, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, KET_JARAK, ketMiring, svgKapal3d, svgLambung, svgLcf, tampilJarak } from './ilustrasi-draft.js';
 import { nomorIsian, pasangPutar } from './viz.js';
 import { pasangSimAir } from './simulasi-draft.js';
 import { I } from './ikon.js';
@@ -144,6 +144,15 @@ function isiLcf(teks, ap = dariAp()) {
     D.awal.lcf = teks.trim() && !isNum(v) ? teks : isNum(v) && parseNum(D.kapal.lbp) > 0 ? isian(balikLcf(v, parseNum(D.kapal.lbp)), 4) : ''; // yang bukan angka tetap terbaca keliru
   } else { delete D.lcfAsal; delete D.lcfAp; if (teks !== (D.awal.lcf || '')) D.awal.lcf = teks; }
 }
+/** Bentuk lambung menentukan bobot draft tengah (caraRata di draft.js). */
+const htmlLambung = () => `<div class="field"><span class="label" id="dsLambungLabel">Bentuk lambung dilihat dari atas</span><div class="ds-saat ds-lambung" role="radiogroup" aria-labelledby="dsLambungLabel" aria-describedby="dsLambungKet">${LAMBUNG
+  .map(([v, l, ket]) => `<label><input type="radio" name="dsLambung" value="${v}" ${(bobotTengah(D.kapal) === 4) === (v === '4') ? 'checked' : ''}><span><b>${l}</b><small>${ket}</small>${svgLambung(v === '4')}</span></label>`).join('')}</div><p class="small muted" id="dsLambungKet"></p></div>`;
+function tampilLambung() {
+  const kotak = bobotTengah(D.kapal) === 4; const { nama, rumus } = caraRata(D.kapal);
+  $('#dsLambungKet').innerHTML = kotak ? `<span>Draft rata-rata</span> = <span>${rumus}</span>. <span>Bila ujungnya serong atau menyempit, pilih Kapal biasa.</span>` : '';
+  $('#dsLambungKet').hidden = !kotak;
+  $('#dsQmNama').innerHTML = `${nama}<small>${kotak ? 'tongkang kotak' : 'draft rata-rata'}</small>`;
+}
 function tampilLcf() {
   const v = parseNum(D.lcfAp);
   aturLcf($('.ds-asal'), parseNum(D.awal.lcf));
@@ -202,6 +211,7 @@ export function renderDraft() {
       : 'Isi untuk <b>satu kali baca</b> dulu, misalnya sebelum muat. Sesudah muat, isi lagi sebagai survei kedua. Laporannya dibuat dari dua survei itu.'}</p><button type="button"
         class="link-btn" id="dsAlur">Lihat alur sampai laporan</button></div>
     ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
+      ${htmlLambung()}
       <h3>Letak angka draft</h3><p class="small muted petunjuk">Angka draft di haluan dan buritan hampir selalu dicat bergeser dari titik ukurnya (FP dan AP). Isi jaraknya, lalu pilih letaknya. Tanda plus atau minus dibuat otomatis.</p>
       <figure class="il"><div id="dsGambarJarak"></div>${KET_JARAK}</figure>
       <div class="ds-tab"><div class="ds-baris ds-jarak ds-kepala"
@@ -209,13 +219,13 @@ export function renderDraft() {
           id="dsKetJarak"><span class="petunjuk">${TANPA_JARAK}</span><span class="saat-ringkas">${JARAK_KOSONG}</span></p>
       <details class="help" id="dsJarak" data-bantu ${bukaBantu('dsJarak') ? 'open' : ''}><summary>Di mana FP, AP, dan jaraknya dicari?</summary>${htmlCariJarak()}</details>
       <details class="help petunjuk"><summary>Arti istilahnya</summary><ul
-        class="small ds-arti"><li><b>Haluan</b>: bagian depan kapal. <b>Buritan</b>: bagian belakang kapal.</li><li><b>Draft</b>: dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air.</li><li><b>Quarter mean</b>: draft rata-rata kapal. Draft tengah dihitung enam kali karena badan kapal bisa sedikit melengkung.</li><li><b>Trim</b>: selisih draft buritan dan haluan.</li><li><b>Displacement</b>: berat kapal beserta seluruh isinya.</li><li><b>LBP</b> (Length Between Perpendiculars): panjang kapal antara titik ukur depan (FP) dan belakang (AP).</li><li><b>TPC</b> (Tonnes Per Centimetre): berat muatan yang membuat kapal turun 1 cm.</li><li><b>LCF</b> (Longitudinal Centre of Flotation): titik tumpu kapal saat haluan atau buritannya naik turun, diukur dari tengah kapal.</li><li><b>MTC</b> (Moment to Change Trim 1 cm): gaya putar yang mengubah trim 1 cm.</li><li><b>Lightship</b>: berat kapal kosong. <b>Konstanta</b>: berat lain yang tidak tercatat, seperti perlengkapan dan endapan.</li></ul></details>`)}
+        class="small ds-arti"><li><b>Haluan</b>: bagian depan kapal. <b>Buritan</b>: bagian belakang kapal.</li><li><b>Draft</b>: dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air.</li><li><b>Quarter mean</b>: draft rata-rata kapal. Draft tengah dihitung enam kali karena badan kapal bisa sedikit melengkung. Untuk tongkang kotak, empat kali.</li><li><b>Trim</b>: selisih draft buritan dan haluan.</li><li><b>Displacement</b>: berat kapal beserta seluruh isinya.</li><li><b>LBP</b> (Length Between Perpendiculars): panjang kapal antara titik ukur depan (FP) dan belakang (AP).</li><li><b>TPC</b> (Tonnes Per Centimetre): berat muatan yang membuat kapal turun 1 cm.</li><li><b>LCF</b> (Longitudinal Centre of Flotation): titik tumpu kapal saat haluan atau buritannya naik turun, diukur dari tengah kapal.</li><li><b>MTC</b> (Moment to Change Trim 1 cm): gaya putar yang mengubah trim 1 cm.</li><li><b>Lightship</b>: berat kapal kosong. <b>Konstanta</b>: berat lain yang tidak tercatat, seperti perlengkapan dan endapan.</li></ul></details>`)}
     ${langkah(2, I.tinggi, 'k-sounding', 'Bacaan Draft', `<p class="ds-arti-sarat petunjuk"><b>Draft</b> adalah dalamnya badan kapal yang terbenam. Baca angka di lambung tepat di permukaan air, di enam tempat: depan, tengah, dan belakang, masing-masing sisi kiri dan kanan.</p>
       <details class="help" id="dsSarat" data-bantu ${bukaBantu('dsSarat') ? 'open' : ''}><summary>Cara membaca angka draft</summary>${htmlBacaSarat()}<p
         class="small muted">Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p></details>
       <div class="k3"><div id="dsKapal3d"></div><p class="k3-ket" id="dsKet"></p></div>
       ${htmlBacaan()}
-      <div class="ds-dua"><div class="avg-chip v"><span>Quarter mean<small>draft rata-rata</small></span><b id="dsQm"
+      <div class="ds-dua"><div class="avg-chip v"><span id="dsQmNama"></span><b id="dsQm"
         data-tetap>–</b></div><div class="avg-chip v"><span>Trim<small>belakang − depan</small></span><b id="dsTrim" data-tetap>–</b></div></div>`)}
     ${langkah(3, I.table, 'k-barang', 'Tabel Hidrostatik', `<details class="help" id="dsTabel"
       data-bantu ${bukaBantu('dsTabel') ? 'open' : ''}><summary>Bagian mana yang dibaca di tabel?</summary><div id="dsContohTabel"></div></details>
@@ -275,7 +285,8 @@ export function renderDraft() {
 function pasang(lama) {
   main().oninput = (e) => {
     const { g, k, j } = e.target.dataset;
-    if (e.target.name === 'dsLcfAsal') { isiLcf($('#ds-awal-lcf').value, e.target.value === 'ap'); tampilLcf(); } else if (e.target.dataset.arah || j) {
+    if (e.target.name === 'dsLambung') { if (e.target.value) D.kapal.bobot = e.target.value; else delete D.kapal.bobot; tampilLambung(); }
+    else if (e.target.name === 'dsLcfAsal') { isiLcf($('#ds-awal-lcf').value, e.target.value === 'ap'); tampilLcf(); } else if (e.target.dataset.arah || j) {
       const x = j || e.target.dataset.arah; const el = $(`[data-j=${x}]`);
       if (el.value.trim().startsWith('-')) { el.value = el.value.trim().slice(1); $(`[data-arah=${x}][value="-"]`).checked = true; } // minus diketik sendiri: pindahkan ke pilihan letaknya
       const v = el.value.trim();
@@ -339,7 +350,7 @@ function pasang(lama) {
   $('#dsKapalBaru')?.addEventListener('click', () => fitur('master').then((x) => x.formMaster('kapal', null, (k) => pakaiKapal(k), { nama: D.namaKapal, ...D.kapal, lcfAsal: D.lcfAsal || 'tengah' })));
   $('#dsDariTabel').onclick = () => { isiTabel(interpolasiTabel(tabelKapal(), hasilSurvei(D).sarat?.qm)); toast('Terisi dari tabel kapal', 'ok'); };
   $('#dsDuaBaris').onclick = bukaDuaBaris;
-  tampilLcf(); tandai();
+  tampilLambung(); tampilLcf(); tandai();
   for (const b of $$('[data-ombak]', main())) b.onclick = () => {
     const k = b.dataset.ombak;
     bukaOmbak({
@@ -377,7 +388,7 @@ function tunjuk() {
 }
 function pakaiKapal(k) {
   D.kapalId = k?.id || '';
-  if (k) { D.namaKapal = k.nama; D.kapal = Object.fromEntries(KAPAL.map(([x]) => [x, k[x] || '']).filter(([, v]) => v)); D.kapal.rhoTabel ||= '1,025'; isiLcf(teksLcf(), k.lcfAsal === 'ap'); }
+  if (k) { D.namaKapal = k.nama; D.kapal = Object.fromEntries([...KAPAL.map(([x]) => x), 'bobot'].map((x) => [x, k[x] || '']).filter(([, v]) => v)); D.kapal.rhoTabel ||= '1,025'; isiLcf(teksLcf(), k.lcfAsal === 'ap'); }
   titip(); renderDraft();
 }
 /** Ganti isi formulir; null = isian yang belum disimpan, atau formulir kosong. */
@@ -413,8 +424,8 @@ function tulis(lengkap = false) {
     ? 'Kemiringan dilebihkan agar terlihat. Geser gambar untuk memutar.'
     : 'Gambar mengikuti bacaan yang diisi. Geser untuk memutar.'}</small>`;
   const qm = s?.qm;
-  const kunci = isNum(qm) ? fmt(qm, 2) : '-';
-  if ($('#dsContohTabel').dataset.qm !== kunci) { $('#dsContohTabel').dataset.qm = kunci; $('#dsContohTabel').innerHTML = htmlTabelHidro(qm); }
+  const { nama } = caraRata(D.kapal); const kunci = isNum(qm) ? `${nama} ${fmt(qm, 2)}` : nama;
+  if ($('#dsContohTabel').dataset.qm !== kunci) { $('#dsContohTabel').dataset.qm = kunci; $('#dsContohTabel').innerHTML = htmlTabelHidro(qm, nama); }
   $('#dsDariTabel').classList.toggle('hidden', !interpolasiTabel(tabelKapal(), qm));
 
   if (bulatBuka) $('#dsRincianBulat').innerHTML = htmlRincianDraft(k, angka(D.kapal), r);
@@ -483,7 +494,7 @@ function bukaDuaBaris() {
     )}</div>`;
   sheet({
     title: 'Hitung dari Dua Baris',
-    body: `<p class="small" style="margin:0 0 4px"><span>Quarter mean Anda</span>: <b data-tetap>${fmt(qm, 4)} m</b>. <span>Salin baris tepat di atas dan di bawahnya dari tabel kapal.</span></p>
+    body: `<p class="small" style="margin:0 0 4px"><span>${caraRata(D.kapal).nama} Anda</span>: <b data-tetap>${fmt(qm, 4)} m</b>. <span>Salin baris tepat di atas dan di bawahnya dari tabel kapal.</span></p>
       <div class="ds-dua-baris">${blok(1, 'Baris draft lebih kecil', [
         '4,00', '18540', '48,3', dariAp() ? '94,0' : '-4,0',
       ])}${blok(2, 'Baris draft lebih besar', ['4,10', '19024', '48,4', dariAp() ? '93,9' : '-3,9'])}
@@ -496,7 +507,7 @@ function bukaDuaBaris() {
           x.dataset.k, parseNum(/^disp/.test(x.dataset.k) && /^\d{1,3}\.\d{3}$/.test(x.value.trim()) ? x.value.trim().replace('.', '') : x.value),
         ]));
         const salah = Object.values(v).some((x) => !isNum(x)) ? 'Semua kolom harus diisi angka.' : !(v.s1 < v.s2) ? 'Draft baris kedua harus lebih besar.'
-          : qm < v.s1 - 1e-9 || qm > v.s2 + 1e-9 ? 'Quarter mean tidak berada di antara dua baris ini.' : v.disp2 <= v.disp1 ? 'Displacement baris kedua harus lebih besar.' : '';
+          : qm < v.s1 - 1e-9 || qm > v.s2 + 1e-9 ? `${caraRata(D.kapal).nama} tidak berada di antara dua baris ini.` : v.disp2 <= v.disp1 ? 'Displacement baris kedua harus lebih besar.' : '';
         if (salah) { $('#dbPesan', el).innerHTML = `<div class="alert err">${I.warn}<span>${salah}</span></div>`; return; }
         $('#dbPesan', el).innerHTML = '';
         const beda = tidakCocokTpc([1, 2].map((n) => ({ s: v[`s${n}`], disp: v[`disp${n}`], tpc: v[`tpc${n}`] })));
@@ -549,7 +560,7 @@ function simpan() {
           'lokasi', `Lokasi ${kecil}`, 'Cth: Dermaga 3'
         )}${teks('wakil', `Nakhoda/Wakil Kapal ${kecil}`, 'Cth: Budi Santoso')}${teks('catatan', `Catatan ${kecil}`, 'Cth: Laut tenang', 300)}
         <label class="switch"><span>Simpan data kapal ini untuk dipakai lagi<br><span
-          class="tiny muted">LBP, lightship, density tabel, dan jarak angka draft</span></span><input type="checkbox"
+          class="tiny muted">LBP, lightship, density tabel, bentuk lambung, dan jarak angka draft</span></span><input type="checkbox"
           name="simpanKapal" ${lama ? '' : 'checked'}><span class="track"></span></label>
       </form>`,
     foot: `<button class="btn ghost" data-close>Batal</button><button class="btn" id="ssSimpan">${I.save} Simpan</button>`,
@@ -567,6 +578,10 @@ function simpan() {
           toast('Survei kapal ini pada waktu yang sama sudah ada', 'err');
           return;
         }
+        // nama diketik sendiri: pilihan bawaan tidak boleh diam-diam menggantikan bentuk lambung yang tersimpan
+        const ada = S.kapal.find((k) => kunciKapal(k.nama) === kunciKapal(D.namaKapal));
+        if (ada && ada.id !== D.kapalId && bobotTengah(ada) === 4 && bobotTengah(D.kapal) !== 4
+          && !(await confirmBox('Tetap simpan sebagai Kapal biasa? Di Data Master, kapal ini tersimpan sebagai Tongkang kotak.', { ok: 'Tetap Simpan', batal: 'Periksa lagi', title: 'Periksa Bentuk Lambung', ikon: I.warn }))) return;
         const rec = await tulisSurvei(v.simpanKapal === 'on');
         close();
         const lap = await fitur('lapdraft');
@@ -579,6 +594,7 @@ async function tulisSurvei(simpanKapal) {
   if (simpanKapal) {
     const ada = S.kapal.find((k) => kunciKapal(k.nama) === kunciKapal(D.namaKapal));
     const isi = Object.fromEntries(KAPAL.map(([k]) => [k, D.kapal[k] || '']));
+    if (D.kapal.bobot || ada?.bobot) isi.bobot = D.kapal.bobot || '';
     // asal ukuran LCF milik tabelnya: tidak diganti bila kapal ini sudah punya tabel
     const asal = ada?.tabel ? {} : dariAp() ? { lcfAsal: 'ap' } : ada?.lcfAsal ? { lcfAsal: 'tengah' } : {};
     const k = { id: uid(), tabel: '', ...ada, nama: ada?.nama || D.namaKapal, ...isi, ...asal };

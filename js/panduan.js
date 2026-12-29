@@ -121,7 +121,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li>Tabel hanya berlaku sampai batas trimnya. Bila trim kapal lebih besar, minta kapal diratakan dulu.</li>
       <li>Tabelnya tidak punya koreksi? Untuk tangki berbentuk kotak, kurangi sounding dengan trim × jarak pipa di belakang titik tengah tangki ÷ LBP. Ini hanya perkiraan dan tidak berlaku bila tangki hampir kosong atau hampir penuh.</li></ul>`),
   dsrumus: sec('dsrumus', 'Rumus draft survey', `<ol>
-    <li><b>Quarter mean</b> = (haluan + buritan + 6 × tengah) ÷ 8</li>
+    <li><b>Quarter mean</b> = (haluan + buritan + 6 × tengah) ÷ 8. Untuk tongkang kotak: (haluan + buritan + 4 × tengah) ÷ 6</li>
     <li><b>Koreksi trim 1</b> = trim × LCF × TPC × 100 ÷ LBP</li>
     <li><b>Koreksi trim 2</b> = trim² × 50 × selisih MTC ÷ LBP</li>
     <li><b>Displacement terkoreksi</b> = (displacement tabel + koreksi trim 1 + koreksi trim 2) × density air ÷ density tabel</li>

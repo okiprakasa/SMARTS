@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.24.0', tgl: '2026-12-29', poin: [
+    "Draft Survey: di Data Kapal ada pilihan Bentuk lambung. Pilih Tongkang kotak bila lebarnya sama dari ujung ke ujung, draft rata-ratanya dihitung (haluan + buritan + 4 × tengah) ÷ 6. Kapal biasa tetap ÷ 8, dan hasil data lama tidak berubah.",
+    "Bentuk lambung ikut tersimpan di Data Master › Kapal. Dua survei dengan bentuk lambung berbeda tidak bisa dijadikan satu laporan.",
+    "Laporan draft survey, halaman cek kode, dan ekspor Excel menyebut rumus draft rata-rata yang dipakai.",
+  ] },
   { v: '5.23.9', tgl: '2026-12-29', poin: [
     "Setelan › Info: Cek Kode Dokumen sekarang paling atas, disusul Peraturan Rujukan, supaya yang dipakai untuk bekerja lebih cepat ditemukan.",
   ] },

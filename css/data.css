@@ -400,8 +400,8 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .ds-saat input:checked + span b { color: var(--primary); }
 .ds-saat input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ds-kurang { align-items: start; } /* tanda salinan di satu kolom tidak menggeser kolom sebelahnya */
-.ds-asal label { display: grid; }
-.ds-asal label > span { padding: 6px 2px 4px; font-size: 14px; text-align: center; }
+:is(.ds-asal, .ds-lambung) label { display: grid; }
+:is(.ds-asal, .ds-lambung) label > span { padding: 6px 2px 4px; font-size: 14px; text-align: center; }
 .ds .ada-bantu > .bantu { top: -19px; right: -12px; width: 44px; height: 44px; padding-top: 12px; } /* bidang ketuknya ke atas, tidak menindih tombol di bawahnya */
 .ds .ada-bantu > .bantu::before { inset: 17px 11px 5px; }
 .ds .ds-tabel .ada-bantu label small { margin-right: -26px; } /* tombol ? hanya setinggi baris labelnya */

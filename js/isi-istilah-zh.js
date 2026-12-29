@@ -153,7 +153,7 @@ export const ISTILAH_ZH = {
   list: ['横倾（List）', '船舶向左或向右倾斜', '向一侧倾斜，可从左右舷{draft|吃水}之差看出。取两舷平均值可减小其影响。在{tabeltangki|船舱容积表}中称为 heel，以度表示。', '船首、船中、船尾应向同一侧倾斜。若方向相反，说明有读数错误。'],
   fpap: ['首垂线与尾垂线（FP、AP）', '船舶的两条基准线', 'FP（首垂线）在前，AP（尾垂线）在后。公式使用这两条线处和船中处的{draft|吃水}。', '{angkadraft|水尺标志}往往略微偏离这些线。请从{stabilitas|稳性手册}查取距离，以便修正读数。'],
   lbp: ['垂线间长（LBP）', 'Length Between Perpendiculars', '从 {fpap|FP 到 AP} 的船长，在{koreksitrim|纵倾修正}中作除数。', '不要与 LOA（首尾两端总长）混淆，后者数值更大。'],
-  quartermean: ['加权平均吃水（Quarter mean）', '查表所用的平均吃水', '（船首 + 船尾 + 6 × 船中）÷ 8。船中{draft|吃水}权重最大，以考虑{hogging|船体弯曲}。', '应按此数值查{hidrostatik|静水力表}，而不是简单平均值。'],
+  quartermean: ['加权平均吃水（Quarter mean）', '查表所用的平均吃水', '（船首 + 船尾 + 6 × 船中）÷ 8。船中{draft|吃水}权重最大，以考虑{hogging|船体弯曲}。首尾等宽的箱形{tongkang|驳船}用（船首 + 船尾 + 4 × 船中）÷ 6。', '应按此数值查{hidrostatik|静水力表}，而不是简单平均值。'],
   hogging: ['中拱与中垂（Hogging、Sagging）', '船体弯曲', '中拱：船中部上拱。中垂：船中部下沉。由货物和{ballast|压载水}分布不均造成。', '弯曲通常只有几厘米。若船中{draft|吃水}偏差很大，请重新检查读数。'],
   hidrostatik: ['静水力表', '吃水 → 排水量', '船舶自己的表，列出各吃水下的{displacement|排水量}、{tpc|TPC}、{lcf|LCF} 和 {mtc|MTC}。按{quartermean|加权平均吃水}查取。', '每艘船都有自己的表。请核对船名，并确认所用栏为海水（密度通常为 1,025）。各船厂的栏名不同，例如 {dispextreme|DISP(E)}、{lcb|MB} 和 {metasentrum|TKM}。'],
   displacement: ['排水量（Displacement）', '船舶及船上一切的总重量', '等于船体排开的水的重量，包括{lightship|空船重量}、货物、{ballast|压载水}、{bekal|淡水和燃油}以及{konstanta|常数}。', '表中常与{deadweight|载重量}相邻。看错栏会使结果少一个空船重量。'],

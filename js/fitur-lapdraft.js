@@ -2,7 +2,7 @@
 // (kapalnya harus sama), dan cetak PDF-nya. Laporan menyimpan salinan kedua survei, jadi tidak berubah bila surveinya dihapus.
 import { db } from './db.js';
 import { esc, fmt, isNum, kgm, parseNum, tglPanjang, uid, waktuPendek } from './util.js';
-import { KAPAL, hasil, hasilSurvei, janggal, jsonDraft, jsonSurvei, konstantaLalu, kunciKapal, sah, sahSurvei, waktuDraft } from './draft.js';
+import { KAPAL, bobotTengah, caraRata, hasil, hasilSurvei, janggal, jsonDraft, jsonSurvei, konstantaLalu, kunciKapal, sah, sahSurvei, waktuDraft } from './draft.js';
 import { I } from './ikon.js';
 import { $, byId, kantorProfil, laptop, profil, S, sekali, umum } from './inti.js';
 import { catatanDraft, muatDraft } from './data.js';
@@ -32,7 +32,7 @@ export function kartuSurvei(d) {
   const r = hasilSurvei(d); const ok = sahSurvei(d, r); const id = esc(d.id);
   return `<div class="item ds-item" data-id="${id}">${kepala(d, ok ? `<span data-tetap>${mt(r.bersih)}</span><small>Displacement bersih</small>${htmlKode(d.verifikasi)}` : lencana(r.tolak.length))}
     <div class="it-ukur"><span class="ds-kond ${esc(d.kondisi)}">${KONDISI[d.kondisi] || 'Awal'}</span>${r.sarat
-      ? `<span>${I.tinggi}<span>Quarter mean</span> <b data-tetap>${fmt(r.sarat.qm, 2)} m</b></span>`
+      ? `<span>${I.tinggi}<span>${caraRata(d.kapal).nama}</span> <b data-tetap>${fmt(r.sarat.qm, 2)} m</b></span>`
       : ''}${d.lokasi ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>` : ''}</div>${barisCocok([['Petugas', d.petugas?.nama]])}
     <div class="item-actions">${ok
       ? `<button class="btn sm secondary" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button>${ikonKecil(
@@ -163,6 +163,7 @@ const susun = (L, a, b, isi) => ({ ...L, ...isi, namaKapal: b.namaKapal, tz: b.t
 function halangan(a, b) {
   if (a.id === b.id) return ['Pilih dua survei yang berbeda.'];
   const beda = KAPAL.filter(([k]) => !samaAngka(a.kapal[k], b.kapal[k])).map(([k, l]) => `${l} ${a.kapal[k] || '0'} dan ${b.kapal[k] || '0'}`);
+  if (bobotTengah(a.kapal) !== bobotTengah(b.kapal)) beda.push(`Bentuk lambung ${caraRata(a.kapal).lambung} dan ${caraRata(b.kapal).lambung}`);
   return [beda.length && `Data kapal di kedua survei berbeda: ${beda.join(', ')}. Ubah salah satu surveinya dulu.`, a.tz !== b.tz && 'Zona waktu kedua survei berbeda. Samakan dulu.'].filter(Boolean);
 }
 
@@ -280,7 +281,10 @@ export async function segarkanLaporan(d) {
   for (const x of berubah) { await tandaiBilaBerubah(x, jsonDraft(x), 'Data draft survey diubah oleh petugas'); await db.put('draft', x); }
   await muatDraft();
   renderPengingat();
-  toast(`${berubah.length} laporan ikut diperbarui`, 'ok');
+  // laporan memakai satu data kapal untuk kedua survei: survei pasangannya perlu disamakan juga
+  const pasangan = berubah.map((x) => byId(S.survei, x.awalId === d.id ? x.akhirId : x.awalId));
+  if (pasangan.some((x) => x && bobotTengah(x.kapal) !== bobotTengah(d.kapal))) toast(`Laporan kini dihitung sebagai ${caraRata(d.kapal).lambung}. Ubah juga bentuk lambung di survei pasangannya.`, 'err');
+  else toast(`${berubah.length} laporan ikut diperbarui`, 'ok');
 }
 
 export const cetakDraft = (d) => cetakSekali(d.id, async () => {

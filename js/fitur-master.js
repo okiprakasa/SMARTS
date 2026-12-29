@@ -7,7 +7,7 @@ import { aturPil } from './gerak.js';
 import { tr } from './bahasa.js';
 import { bukaContohBarang } from './contoh-barang.js';
 import { tampakRibuan } from './bantuan.js';
-import { bacaTabelKapal, balikLcf, kunciKapal, tidakCocokTpc } from './draft.js';
+import { LAMBUNG, bacaTabelKapal, balikLcf, kunciKapal, tidakCocokTpc } from './draft.js';
 import { I } from './ikon.js';
 import { $, $$, byId, inisial, kantorProfil, milikAkun, profil, S, sekali } from './inti.js';
 import { loadAll, saveSettings } from './data.js';
@@ -116,6 +116,7 @@ MASTER.kapal = {
     { k: 'lbp', l: 'LBP (m)', mode: 'decimal', req: true, num: true, ph: '180' },
     { k: 'lightship', l: 'Lightship (MT)', mode: 'decimal', ph: '9850', hint: 'Berat kapal kosong, dari buku stabilitas.' },
     { k: 'rhoTabel', l: 'Density tabel (t/m³)', mode: 'decimal', ph: '1,025' },
+    { k: 'bobot', l: 'Bentuk lambung dilihat dari atas', type: 'select', req: true, options: LAMBUNG.map(([v, l, ket]) => [v || '6', `${l} (${ket})`]), hint: 'Tongkang kotak hanya bila lebarnya sama dari ujung ke ujung. Bila ragu, pilih Kapal biasa.' },
     { k: 'jarakH', l: 'Jarak angka draft haluan (m)', ph: '1,20', hint: 'Dari garis FP. Minus bila letaknya di depan FP.' },
     { k: 'jarakT', l: 'Jarak angka draft tengah (m)', ph: '0,50', hint: 'Dari midship. Minus bila letaknya di depan midship.' },
     { k: 'jarakB', l: 'Jarak angka draft buritan (m)', ph: '6,80', hint: 'Dari garis AP. Minus bila letaknya di belakang AP.' },
@@ -138,7 +139,7 @@ MASTER.kapal = {
     if (baris.filter(jauh).length > baris.length / 2) return `LCF di tabel sepertinya diukur ${v.lcfAsal === 'ap' ? 'dari tengah kapal' : 'dari AP'}. Periksa pilihan LCF dan angkanya.`;
     return '';
   },
-  clean: (v) => ({ ...v, nama: v.nama.trim().replace(/\s+/g, ' '), rhoTabel: (v.rhoTabel || '').trim() || '1,025', tabel: (v.tabel || '').trim() }),
+  clean: (v) => ({ ...v, bobot: v.bobot === '4' ? '4' : '', nama: v.nama.trim().replace(/\s+/g, ' '), rhoTabel: (v.rhoTabel || '').trim() || '1,025', tabel: (v.tabel || '').trim() }),
 };
 const DI_SETELAN = ['jenisBarang', 'kapal'];
 

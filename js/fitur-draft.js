@@ -8,8 +8,8 @@ import { pasangPembacaAngka } from './angka.js';
 import { transisi } from './gerak.js';
 import { htmlRincianDraft, PENGANTAR_BULAT } from './pembulatan.js';
 import {
-  angka, asalLcf, BACAAN, bacaTabelKapal, bobotTengah, bolehKosong, caraRata, hasilSurvei, hitungSarat, interpolasiTabel, jsonSurvei, KAPAL, keliru,
-  kunciKapal, LAMBUNG, pekaDraft, PENGURANG, qmTabel, rataOmbak, ribuan, sahSurvei, SARAT, tangkiKapal, tidakCocokTpc, ubahLcf,
+  angka, asalLcf, BACAAN, bacaTabelKapal, bobotTengah, bolehKosong, caraRata, draftSisi, hasilSurvei, hitungSarat, interpolasiTabel, jsonSurvei, KAPAL, keliru,
+  kunciKapal, LAMBUNG, LIST, pekaDraft, PENGURANG, qmTabel, rataOmbak, ribuan, sahSurvei, SARAT, tangkiKapal, tidakCocokTpc, ubahLcf,
 } from './draft.js';
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
 import { aturLcf, htmlAjakVideo, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, KET_JARAK, ketMiring, svgKapal3d, svgLambung, svgLcf, tampilJarak } from './ilustrasi-draft.js';
@@ -122,6 +122,23 @@ function gambarJarak() {
 }
 
 const saratKini = () => (parseNum(D.kapal.lbp) > 0 ? hitungSarat(angka(D.awal), angka(D.kapal)) : null);
+
+/** Kolom koreksi list tampil bila draft tengah kiri dan kanan berbeda 10 cm atau lebih, atau bila sudah terisi. Beda yang tidak mungkin sudah ditolak di Langkah 2. */
+function tampakList() {
+  if (LIST.some(([x]) => String(D.awal[x] || '').trim())) return true;
+  const beda = Math.abs(parseNum(D.awal.tengahKi) - parseNum(D.awal.tengahKa));
+  return beda >= 0.1 - 1e-9 && !(beda > parseNum(D.kapal.lbp) / 60);
+}
+function tampilList(k) {
+  const el = $('#dsList'); el.hidden = !tampakList();
+  if (el.hidden) return;
+  const kp = angka(D.kapal); const [ki, ka] = LIST.map(([x]) => draftSisi(k, kp, x));
+  const teks = ![ki, ka].every(isNum) ? 'Isi draft tengah kiri dan kanan di Langkah 2 dulu.'
+    : kp.lunas > 0 ? `Baca TPC di tabel kapal pada draft moulded kiri ${fmt(ki, 3)} m dan kanan ${fmt(ka, 3)} m, yaitu draft tengah dikurangi tebal pelat dasar. Boleh dikosongkan.`
+      : `Baca TPC di tabel kapal pada draft tengah kiri ${fmt(ki, 2)} m dan kanan ${fmt(ka, 2)} m. Boleh dikosongkan.`;
+  if ($('#dsListKet').dataset.isi !== teks) { $('#dsListKet').dataset.isi = teks; $('#dsListKet').textContent = teks; }
+}
+
 /** Isian wajib pertama yang masih kosong: [id elemen, langkah, label]. */
 function berikut() {
   if (!isNum(parseNum(D.kapal.lbp))) return ['ds-kapal-lbp', 1, 'LBP'];
@@ -268,7 +285,10 @@ export function renderDraft() {
       <p class="ds-tanda" id="dsLcfHasil" hidden></p><p class="small muted petunjuk" id="dsLcfKet"></p>
       <details class="help lain-lipat" id="dsMoulded" ${String(D.kapal.lunas || '').trim() ? 'open' : ''}><summary>Tabelnya memakai draft moulded?</summary>
         <p class="small">Lihat kepala kolom draft di buku kapal. Bila tertulis <b>moulded</b>, isi tebal pelat dasarnya. Bila tertulis extreme, atau tidak ada keterangan, kosongkan.</p>
-        <div class="grid g2">${kolom('kapal', 'lunas', 'Tebal pelat dasar', 'mm', '18')}</div><p class="ds-tanda" id="dsQmTabel" hidden></p></details>`)}
+        <div class="grid g2">${kolom('kapal', 'lunas', 'Tebal pelat dasar', 'mm', '18')}</div><p class="ds-tanda" id="dsQmTabel" hidden></p></details>
+      <div id="dsList" class="ds-list" hidden><div class="field ada-bantu"><span class="label">Koreksi list (kapal miring ke samping)</span><button type="button"
+        class="bantu tetap" data-ist="koreksiheel" aria-label="Penjelasan koreksi list">?</button></div><p class="small muted" id="dsListKet"></p>
+        <div class="grid g2 ds-tabel dua">${LIST.map(([k, l, u]) => kolom('awal', k, l, u, k === 'tpcKi' ? '48,1' : '48,5')).join('')}</div></div>`)}
     ${langkah(4, I.kotak, 'k-sampling', 'Air dan Berat Selain Muatan', `<div class="field"><span class="label" id="dsRhoLabel">Density air (t/m³)</span><div class="ds-rho" role="group" aria-labelledby="dsRhoLabel">${DALAM.map((l, i) =>
       `<label><small>${l}</small><input class="input num" id="${i ? `ds-rho-${i}` : 'ds-awal-rho'}" data-rho="${i}" data-unit="t/m³" inputmode="decimal" autocomplete="off"
         enterkeyhint="next" value="${esc(bacaRho()[i] || '')}" placeholder="${i ? '' : '1,020'}"></label>`).join('')}</div><p class="ds-tanda" id="dsRho"></p></div><p class="small muted petunjuk">Ambil air di samping kapal saat membaca draft, lalu ukur dengan hidrometer. Di bawah ini, isi berat di kapal yang bukan muatan. Angkanya dari sounding tangki kapal, dan nanti dikurangkan.</p>
@@ -381,8 +401,14 @@ function pasang(lama) {
   $('#dsKapal')?.addEventListener('change', (e) => pakaiKapal(byId(S.kapal, e.target.value)));
   $('#dsKapalBaru')?.addEventListener('click', () => fitur('master').then((x) => x.formMaster('kapal', null, (k) => pakaiKapal(k), { nama: D.namaKapal, ...D.kapal, lcfAsal: D.lcfAsal || 'tengah' })));
   $('#dsDariTabel').onclick = () => {
-    const kurang = isiTabel(interpolasiTabel(tabelKapal(), qmTabel(saratKini(), angka(D.kapal))));
-    if (kurang.length) toast(`${kurang.join(' dan ')} tidak ada di tabel tersimpan. Isi dari buku kapal.`, 'err'); else toast('Terisi dari tabel kapal', 'ok');
+    const tabel = tabelKapal(); const kp = angka(D.kapal); const k = angka(D.awal);
+    const sisi = tampakList() ? LIST.map(([x]) => [x, interpolasiTabel(tabel, draftSisi(k, kp, x))?.tpc]) : [];
+    const lengkap = sisi.every(([, v]) => isNum(v));
+    if (!lengkap) for (const [x] of sisi) isiAwal(x, ''); // TPC dari draft sebelumnya tidak boleh ikut terhitung
+    const kurang = isiTabel({ ...interpolasiTabel(tabel, qmTabel(saratKini(), kp)), ...(lengkap ? Object.fromEntries(sisi) : {}) });
+    if (kurang.length) toast(`${kurang.join(' dan ')} tidak ada di tabel tersimpan. Isi dari buku kapal.`, 'err');
+    if (!lengkap) toast('TPC sisi kiri dan kanan dikosongkan karena draftnya di luar tabel kapal. Angka lainnya sudah terisi.', 'err');
+    else if (!kurang.length) toast('Terisi dari tabel kapal', 'ok');
   };
   $('#dsDuaBaris').onclick = bukaDuaBaris;
   tampilLambung(); tampilLcf(); tampilRho(); tandai();
@@ -464,6 +490,7 @@ function tulis(lengkap = false) {
   $('#dsQmTabel').hidden = !moulded || !isNum(qm);
   $('#dsQmTabel').innerHTML = `<span>Baca tabel pada draft</span> <b data-tetap>${m(qm)}</b> <span data-tetap>(${fmt(s?.qm, 4)} − ${fmtRaw(round(kp.lunas / 1000, 4))})</span>`;
   tulisContoh(r.sarat);
+  tampilList(k);
   $('#dsDariTabel').classList.toggle('hidden', !interpolasiTabel(tabelKapal(), qm));
 
   if (bulatBuka) $('#dsRincianBulat').innerHTML = htmlRincianDraft(k, angka(D.kapal), r);
@@ -502,7 +529,7 @@ function tulis(lengkap = false) {
     'Koreksi trim 1', r.koreksi1, 'koreksi1'
   )}${baris(
     'Koreksi trim 2', r.koreksi2, 'koreksi2'
-  )}${baris('Displacement terkoreksi', r.dispAir, 'dispAir')}${baris('Pengurang', r.pengurang, 'pengurang')}${baris('Displacement bersih', r.bersih, 'bersih', true)}
+  )}${isNum(r.koreksiList) ? baris('Koreksi list', r.koreksiList, 'koreksiList') : ''}${baris('Displacement terkoreksi', r.dispAir, 'dispAir')}${baris('Pengurang', r.pengurang, 'pengurang')}${baris('Displacement bersih', r.bersih, 'bersih', true)}
     ${isNum(r.isi) ? `${baris('Lightship', parseNum(D.kapal.lightship))}${baris('Muatan + konstanta', r.isi, 'isi', true)}` : ''}</tbody>`;
   // hanya ditulis bila berubah: ketukan pertama juga melepas kolom isian, dan tombol yang ditulis ulang di tengah ketukan tidak menerima ketukannya
   if (rinci !== rinciKini.teks || !$('#dsRinci').firstChild) { rinciKini.teks = rinci; $('#dsRinci').innerHTML = rinci; }
@@ -518,6 +545,7 @@ function isiTabel(x) {
     const ada = isNum(x[k]);
     if (k === 'lcf') { isiLcf(!ada ? '' : asalKini() === 'tengah' ? isian(x.lcf) : isian(ubah(x.lcf), 4)); $('#ds-awal-lcf').value = teksLcf(); $('#ds-awal-lcf').classList.remove('invalid'); tampilLcf(); } else isiAwal(k, ada ? isian(x[k]) : '');
   }
+  for (const [k] of LIST) if (isNum(x?.[k])) isiAwal(k, isian(x[k]));
   titip(); tulis(true);
   const sarat = saratKini();
   return TABEL.filter(([k]) => !isNum(x[k]) && !bolehKosong(k, sarat)).map(([, l]) => l);
@@ -561,7 +589,10 @@ function bukaDuaBaris() {
         }))) return;
         const f = (qm - v.s1) / (v.s2 - v.s1); const di = (k) => v[`${k}1`] + (v[`${k}2`] - v[`${k}1`]) * f;
         isiTabel({ disp: di('disp'), tpc: di('tpc'), lcf: ubah(di('lcf')), dmtc: v.mtc2 - v.mtc1 });
-        close(); toast('Terisi dari dua baris tabel', 'ok');
+        close();
+        // TPC kedua sisi tidak ada di lembar ini: yang sudah terisi dipertahankan, tetapi bisa berasal dari draft sebelumnya
+        if (LIST.some(([x]) => String(D.awal[x] || '').trim())) toast('Terisi dari dua baris tabel. Periksa lagi TPC sisi kiri dan kanan untuk koreksi list.');
+        else toast('Terisi dari dua baris tabel', 'ok');
       });
     },
   });

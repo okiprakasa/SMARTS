@@ -30,6 +30,8 @@ export function sheet({ title, body, foot = '', onMount }) {
     <div class="sheet-head"><h2>${esc(title)}</h2><button class="icon-btn" data-close aria-label="Tutup">${I.x}</button></div>
     <div class="sheet-body">${body}</div>${foot ? `<div class="sheet-foot">${foot}</div>` : ''}</div>`;
   const asal = document.activeElement;
+  const akar = document.documentElement;
+  if (!root.children.length) akar.classList.toggle('tahan-gulir', innerWidth > akar.clientWidth); // ada baris gulir: tempatnya ditahan (app.css)
   root.appendChild(el);
   document.body.style.overflow = 'hidden';
   aturInert();

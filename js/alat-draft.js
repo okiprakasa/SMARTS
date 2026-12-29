@@ -1,7 +1,7 @@
 // Dimuat bersama fitur-draft.js: lembar bantu Draft Survey, yaitu pencatat ombak satu titik draft, jumlah sounding tangki kapal, dan dasar perhitungan.
 // Hitungannya di draft.js (rataOmbak, tangkiKapal, jumlahTangki, barisApit) dan rumusnya di pembulatan.js; lembar ini tidak menghitung sendiri.
 import { esc, fmt, fmtRaw, isNum, parseNum, round, waktuPendek } from './util.js';
-import { BACAAN, HIDRO, KAPAL, PENGURANG, barisApit, bobotTengah, caraRata, interpolasiTabel, jumlahTangki, qmTabel, rataOmbak, ubahLcf } from './draft.js';
+import { BACAAN, HIDRO, KAPAL, LIST, PENGURANG, adaList, barisApit, bobotTengah, caraRata, interpolasiTabel, jumlahTangki, qmTabel, rataOmbak, ubahLcf } from './draft.js';
 import { htmlRincianDraft } from './pembulatan.js';
 import { I } from './ikon.js';
 import { $, $$ } from './inti.js';
@@ -140,6 +140,7 @@ const TRIM = ['haluanKi', 'haluanKa', 'buritanKi', 'buritanKa']; const JARAK = [
 const DASAR = {
   koreksi1: [['trim', 'koreksi1'], ['lbp', 'tpc', 'lcf', ...JARAK, ...TRIM]],
   koreksi2: [['trim', 'koreksi2'], ['lbp', 'dmtc', ...JARAK, ...TRIM]],
+  koreksiList: [['koreksiList'], ['tengahKi', 'tengahKa', ...LIST.map(([x]) => x)]],
   dispAir: [['dispTrim', 'dispAir'], ['disp', 'rhoTabel', 'rho']],
   pengurang: [['pengurang'], PENGURANG.map(([x]) => x)],
   bersih: [['bersih'], []],
@@ -171,6 +172,7 @@ export function bukaDasar({ kunci = '', judul = 'Dasar Perhitungan', k, kapal, r
     body: `<div class="ds-dasar">${tahap ? `${htmlRincianDraft(k, kapal, r, tahap)}<p class="small muted">Semua tahapnya ada di Rincian Pembulatan.</p>` : ''}
       ${!pakai && bobotTengah(kapal) === 4 ? `<p class="small"><span>Bentuk lambung</span>: <b>${caraRata(kapal).lambung}</b></p>` : ''}
       ${kelompok('Dari buku kapal', [...KAPAL, ...(moulded && diTabel ? [['lunas', 'Tebal pelat dasar', 'mm']] : []), ...buku], diTabel ? `<p class="small muted"><span>${moulded ? 'Tabelnya dibaca pada draft moulded' : 'Tabelnya dibaca pada draft rata-rata'}</span> <b data-tetap>${fmt(qm, 4)} m</b></p>` : '')}
+      ${adaList(k) ? kelompok('TPC untuk koreksi list', LIST, `<p class="small muted">${moulded ? 'Dibaca di tabel kapal pada draft tengah kiri dan kanan, masing-masing dikurangi tebal pelat dasar.' : 'Dibaca di tabel kapal pada draft tengah kiri dan kanan.'}</p>`) : ''}
       ${apit.length ? `<p class="small muted">Baris tabel kapal yang dipakai</p><div class="tabel-geser"><table
         class="detail ds-rinci ds-apit"><thead><tr><th>Draft</th><th>Displacement</th><th>TPC</th><th>${asalBuku === 'ap' ? 'LCF dari AP' : asalBuku === 'haluan' ? 'LCF, plus ke depan' : 'LCF'}</th></tr></thead><tbody>${apit.map((b) =>
         `<tr>${[b.s, b.disp, b.tpc, ubahLcf(b.lcf, asalBuku, kapal.lbp)].map((v) => `<td class="num" data-tetap>${isNum(v) ? fmtRaw(v) : '–'}</td>`).join('')}</tr>`)

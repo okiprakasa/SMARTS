@@ -247,12 +247,14 @@ function kartuKondisi(M, d, g, h, judul, warna) {
   if (!h.sarat) return '';
   return kartu(judul, petak([
     ['Waktu pembacaan', x.waktu ? waktuPendek(x.waktu, d.tz) : '', true], ...M.BACAAN.map(([k, l]) => [l, `${fmt(x[k], 3)} m`]),
-    ...M.HIDRO.map(([k, l, u]) => [l, isNum(x[k]) ? `${fmtRaw(x[k])} ${u}` : '']), ...M.PENGURANG.map(([k, l]) => [l, `${fmt(x[k] || 0, 3)} MT`]),
+    ...M.HIDRO.map(([k, l, u]) => [l, isNum(x[k]) ? `${fmtRaw(x[k])} ${u}` : '']), ...(M.adaList(x) ? M.LIST.map(([k, l, u]) => [l, `${fmtRaw(x[k])} ${u}`]) : []),
+    ...M.PENGURANG.map(([k, l]) => [l, `${fmt(x[k] || 0, 3)} MT`]),
   ])
       + alir([[M.caraRata(d.kapal).nama, `${fmt(h.sarat.qm, 4)} m`, `(${fmt(h.sarat.h, 4)} + ${fmt(h.sarat.b, 4)} + ${w} × ${fmt(h.sarat.t, 4)}) ÷ ${w + 2}`, true],
         ...(M.angka(d.kapal).lunas > 0 ? [['Draft moulded', `${fmt(M.qmTabel(h.sarat, M.angka(d.kapal)), 4)} m`, 'draft rata-rata − tebal pelat dasar', true]] : []),
         ['Trim', `${fmt(h.sarat.trim, 4)} m`, `${fmt(h.sarat.b, 4)} − ${fmt(h.sarat.h, 4)}`, true],
         ['Koreksi trim 1', mt(h.koreksi1), 'trim × LCF × TPC × 100 ÷ LBP', true], ['Koreksi trim 2', mt(h.koreksi2), 'trim² × 50 × ΔMTC ÷ LBP', true],
+        ...(isNum(h.koreksiList) ? [['Koreksi list', mt(h.koreksiList), '6 × ΔTPC × Δdraft', true]] : []),
         ['Displacement terkoreksi', mt(h.dispAir), `${fmt(h.dispTrim, 3)} × ${fmtRaw(x.rho)} ÷ ${fmtRaw(h.rhoTabel)}`, true],
         ['Displacement bersih', mt(h.bersih), `${fmt(h.dispAir, 3)} − ${fmt(h.pengurang, 3)}`, true]]), 'tinggi', warna);
 }

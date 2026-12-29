@@ -66,7 +66,6 @@
 /* menu samping: tombol kecilkan, dan bentuk kecilnya (ikon saja) */
 :root.min-1024.menu-kecil { --nav-l: 72px; }
 :root.min-1024:has(#tabbar:not(.hidden)) {
-  & #app, & .tabbar { transition: padding-left .18s ease, width .18s ease; }
   & .tabbar button[data-tab] { gap: 9px; padding-right: 8px; }
   & .nav-teks { gap: 6px; white-space: nowrap; }
   & .tabbar #navLipat { position: absolute; top: 18px; right: 10px; flex: none; display: grid; place-items: center; width: 36px; max-width: none; height: 36px; padding: 0; border-radius: 10px; color: var(--muted); }
@@ -74,22 +73,43 @@
 }
 :root.min-1024.menu-kecil:has(#tabbar:not(.hidden)) {
   & .brand .brand-icon { left: 18px; }
-  & .brand .wordmark { display: none; }
+  & .brand .wordmark { opacity: 0; visibility: hidden; }
   & .tabbar { padding-top: 112px; }
   & .tabbar #navLipat { top: 62px; right: 18px; }
   & #navLipat svg path { d: path("M9.5 4.5v15M14 9.5l2.5 2.5-2.5 2.5"); }
-  & .tabbar button[data-tab] { position: relative; justify-content: center; padding: 0; }
-  /* nama menu muncul di samping ikon saat disorot atau dipilih dengan keyboard */
-  & .nav-teks { position: absolute; left: calc(100% + 14px); top: 50%; flex: none; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); box-shadow: var(--shadow); transform: translateY(-50%); opacity: 0; visibility: hidden; pointer-events: none; }
-  & .tabbar button:is(:hover, :focus-visible) .nav-teks { opacity: 1; visibility: visible; }
+  & .tabbar button[data-tab] { position: relative; padding-right: 0; } /* ikon tidak pindah: letaknya sama di menu lebar dan kecil */
   & .topbar-kanan { left: 0; width: var(--nav-l); flex-direction: column; justify-content: center; gap: 4px; }
   & .topbar-kanan #topbar-actions { margin: 0; }
   & .net-st { padding: 0; width: 40px; height: 40px; justify-content: center; font-size: 0; gap: 0; }
   & .net-st .ic { width: 20px; height: 20px; }
-  & #navProfil { justify-content: center; padding: 8px 0 0; }
+}
+/* nama menu muncul di samping ikon saat disorot atau dipilih dengan keyboard (sesudah menunya selesai bergeser) */
+:root.min-1024.menu-kecil:not(.menu-gerak):has(#tabbar:not(.hidden)) {
+  & .nav-teks { position: absolute; left: calc(100% + 14px); top: 50%; flex: none; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); box-shadow: var(--shadow); transform: translateY(-50%); opacity: 0; visibility: hidden; pointer-events: none; }
+  & .tabbar button:is(:hover, :focus-visible) .nav-teks { opacity: 1; visibility: visible; }
   & #navProfil span { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { :root.min-1024 :is(#app, .tabbar) { transition: none !important; } }
+/* selama bergeser (layar.js lipatMenu): lebar menu dan isi berjalan bersama, tulisannya terpotong tepi menu sambil memudar */
+:root.min-1024.menu-gerak:has(#tabbar:not(.hidden)) {
+  --gerak: .26s cubic-bezier(.3, 0, .1, 1);
+  & #app { transition: padding-left var(--gerak); }
+  & .tabbar { transition: width var(--gerak), padding-top var(--gerak); }
+  & .tabbar button[data-tab], & #navProfil { overflow: hidden; }
+  & .nav-teks { flex: none; width: 136px; }
+  & #navProfil span { flex: none; width: 129px; }
+  & .brand .brand-icon { transition: left var(--gerak); }
+  & .brand .wordmark { transition: opacity .14s ease .13s; }
+  & :is(.nav-teks, #navProfil span) { animation: menu-muncul .2s ease .06s both; }
+  & #navLipat { animation: menu-muncul .26s ease both; }
+  & .topbar-kanan { animation: menu-muncul .14s ease .12s both; } /* tidak tampil sebelum menunya selebar itu */
+  & .seg.berpil::before { transition: none; }
+}
+:root.min-1024.menu-gerak.menu-kecil:has(#tabbar:not(.hidden)) {
+  & .brand .wordmark { transition: opacity .08s ease, visibility 0s .08s; }
+  & :is(.nav-teks, #navProfil span) { animation: menu-hilang .12s ease both; }
+}
+@keyframes menu-muncul { from { opacity: 0; } }
+@keyframes menu-hilang { to { opacity: 0; } }
 
 /* ---------------------------------------------------------------- Hitung */
 :root.min-1024:has(#tabbar:not(.hidden)) {

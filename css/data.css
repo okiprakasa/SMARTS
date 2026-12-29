@@ -404,6 +404,7 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .ds-saat input:checked + span { border-color: var(--primary); background: var(--primary-soft); }
 .ds-saat input:checked + span b { color: var(--primary); }
 .ds-saat input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ds-list:not([hidden]) { display: grid; gap: 8px; }
 .ds-kurang { align-items: start; } /* tanda salinan di satu kolom tidak menggeser kolom sebelahnya */
 :is(.ds-asal, .ds-lambung) label { display: grid; }
 :is(.ds-asal, .ds-lambung) label > span { padding: 6px 2px 4px; font-size: 14px; text-align: center; }

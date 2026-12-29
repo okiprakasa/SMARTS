@@ -4,7 +4,7 @@ import { db } from './db.js';
 import { aturPil, pasangGeser, pasangKembali, sinkronKembali, transisi } from './gerak.js';
 import { esc } from './util.js';
 import { I } from './ikon.js';
-import { $, $$, kalkAwal, KALKULATOR, laptop, lembarTerbuka, MAC, main, profil, S, terkunci, umum } from './inti.js';
+import { $, $$, kalkAwal, KALKULATOR, kurangiGerak, laptop, lembarTerbuka, MAC, main, profil, S, terkunci, umum } from './inti.js';
 import { saveSettings } from './data.js';
 import { renderData, renderDraft, renderHitung, renderList, renderPanduan, renderSetelan, siapkanMenu } from './muat.js';
 import { aturInert, toast } from './lembar.js';
@@ -93,9 +93,25 @@ function aturMenu(kecil = menuKecil()) {
   b.setAttribute('aria-expanded', !kecil); b.setAttribute('aria-label', nama); b.title = `${nama} (${MAC ? '⌥' : 'Alt+'}0)`;
 }
 
-function lipatMenu() { const kecil = !menuKecil(); try { localStorage.setItem('menuKecil', kecil ? '1' : '0'); } catch { /* penuh */ } aturMenu(kecil); aturPil(); }
+let gerakMenu = 0;
+/** Selama .menu-gerak terpasang, lebar menu, ikon, dan tulisannya bergeser bersama (laptop.css); kapsul bilah pilihan mengikuti lebar isinya. */
+function lipatMenu() {
+  const kecil = !menuKecil();
+  try { localStorage.setItem('menuKecil', kecil ? '1' : '0'); } catch { /* penuh */ }
+  const kelas = document.documentElement.classList;
+  cancelAnimationFrame(gerakMenu);
+  kelas.toggle('menu-gerak', !kurangiGerak.matches);
+  aturMenu(kecil);
+  const mulai = performance.now();
+  const ikut = () => {
+    const selesai = !kelas.contains('menu-gerak') || performance.now() - mulai > 270;
+    if (selesai) kelas.remove('menu-gerak');
+    aturPil();
+    if (!selesai) gerakMenu = requestAnimationFrame(ikut);
+  };
+  ikut();
+}
 $('#navLipat').onclick = lipatMenu;
-$('#app').addEventListener('transitionend', (e) => { if (e.target.id === 'app' && e.propertyName === 'padding-left') aturPil(); }); // lebar isi baru pasti setelah menu selesai bergeser
 
 /** Nama pemilik akun di bawah menu samping, dan pintasan tiap menu. */
 function tulisNav() {

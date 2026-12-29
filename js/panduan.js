@@ -125,7 +125,8 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <li><b>Quarter mean</b> = (haluan + buritan + 6 × tengah) ÷ 8. Untuk tongkang kotak: (haluan + buritan + 4 × tengah) ÷ 6</li>
     <li><b>Koreksi trim 1</b> = trim × LCF × TPC × 100 ÷ LBP</li>
     <li><b>Koreksi trim 2</b> = trim² × 50 × selisih MTC ÷ LBP</li>
-    <li><b>Displacement terkoreksi</b> = (displacement tabel + koreksi trim 1 + koreksi trim 2) × density air ÷ density tabel</li>
+    <li><b>Koreksi list</b>, bila kapal miring ke samping = 6 × selisih TPC × selisih draft tengah kiri dan kanan. TPC-nya dibaca pada kedua draft itu.</li>
+    <li><b>Displacement terkoreksi</b> = (displacement tabel + koreksi trim 1 + koreksi trim 2 + koreksi list) × density air ÷ density tabel</li>
     <li><b>Displacement bersih</b> = displacement terkoreksi − ballast, air tawar, bahan bakar, dan lainnya</li>
     <li><b>Berat muatan</b> = selisih displacement bersih awal dan akhir</li></ol>
     <p class="small muted">Trim = draft buritan − draft haluan. LCF plus bila ke arah buritan.</p>${htmlGeser('lengkung')}${htmlGeser('trim')}`),

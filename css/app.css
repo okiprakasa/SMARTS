@@ -44,6 +44,12 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; }
+/* Laptop: tempat baris gulir selalu disediakan, jadi isi tidak bergeser saat lembar dibuka atau pindah ke menu yang isinya pendek.
+   .tahan-gulir (lembar.js): layar lain yang baris gulirnya memakan tempat, mis. jendela sempit atau halaman Masuk, selama lembar terbuka. */
+:root:is(.min-1024:has(#tabbar:not(.hidden)), .tahan-gulir):not(:has(.lihat-lapis)) { scrollbar-gutter: stable; }
+/* tempat kosong itu ikut meredup bersama layar di belakang lembar; body setinggi isinya supaya isinya sendiri tidak meredup dua kali */
+:root:is(.min-1024, .tahan-gulir):has(#tabbar:not(.hidden)) { background: var(--bg); transition: background-color .18s ease; & body { height: auto; min-height: 100%; } }
+:root:is(.min-1024, .tahan-gulir):has(#tabbar:not(.hidden)):has(#sheet-root > .sheet-backdrop:not(.lihat-lapis)) { background: color-mix(in srgb, var(--bg) 55%, rgb(8, 16, 32)); }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   background: var(--bg);

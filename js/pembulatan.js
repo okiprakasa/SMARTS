@@ -245,10 +245,19 @@ export function htmlRincianDraft(k, kapal, r, hanya = null) {
       judul: 'Koreksi trim 2', rumus: 'trim² × 50 × selisih MTC ÷ LBP',
       hitung: `${n(s.trim, 4)}² × 50 × ${r0(dmtc)} ÷ ${r0(kapal.lbp)} = ${angkaMentah(k2, 3)} MT`, mentah: k2, ...mt,
     });
-    const d1 = rapi(k.disp + r.koreksi1 + r.koreksi2);
+    const list = isNum(r.koreksiList);
+    if (list) {
+      const k3 = rapi(6 * Math.abs(k.tpcKi - k.tpcKa) * Math.abs(k.tengahKi - k.tengahKa)); const urut = (a, b) => `(${r0(Math.max(a, b))} − ${r0(Math.min(a, b))})`;
+      tambah('koreksiList', {
+        judul: 'Koreksi list', rumus: '6 × selisih TPC kedua sisi × selisih draft tengah kedua sisi',
+        hitung: `6 × ${urut(k.tpcKi, k.tpcKa)} × ${urut(k.tengahKi, k.tengahKa)} = ${angkaMentah(k3, 3)} MT`, mentah: k3, ...mt, catatan: 'Selalu menambah displacement.',
+      });
+    }
+    const d1 = rapi(k.disp + r.koreksi1 + r.koreksi2 + j(r.koreksiList));
     tambah('dispTrim', {
-      judul: 'Displacement setelah koreksi trim', rumus: 'displacement tabel + koreksi trim 1 + koreksi trim 2',
-      hitung: `${r0(k.disp)} + (${n(r.koreksi1, 3)}) + ${n(r.koreksi2, 3)} = ${angkaMentah(d1, 3)} MT`, mentah: d1, ...mt,
+      judul: list ? 'Displacement setelah koreksi trim dan list' : 'Displacement setelah koreksi trim',
+      rumus: list ? 'displacement tabel + koreksi trim 1 + koreksi trim 2 + koreksi list' : 'displacement tabel + koreksi trim 1 + koreksi trim 2',
+      hitung: `${r0(k.disp)} + (${n(r.koreksi1, 3)}) + ${n(r.koreksi2, 3)}${list ? ` + ${n(r.koreksiList, 3)}` : ''} = ${angkaMentah(d1, 3)} MT`, mentah: d1, ...mt,
     });
     const d2 = (r.dispTrim * k.rho) / r.rhoTabel;
     tambah('dispAir', {

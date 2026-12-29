@@ -202,7 +202,7 @@ export const ISTILAH_ZH = {
   meanofmean: ["平均吃水的平均（Mean of means）", "逐级求平均", "首尾平均 = （首 + 尾）÷ 2。Mean of means = （首尾平均 + 船中）÷ 2。{quartermean|四分之一平均吃水}又称 mean of mean of means，= （mean of means + 船中）÷ 2。", "检验师报告常依次列出这三个数。查{hidrostatik|表}用最后一个，与 SMARTS 的公式结果相同。"],
   defleksi: ["挠度", "船体弯曲的大小", "船中{draft|吃水}与首尾平均值之差。船中较深为{hogging|中垂}，较浅为中拱。", "与上次测量比较。若突然大很多，请重新核对船中读数。"],
   nemoto: ["根本修正（Nemoto）", "纵倾修正 2 的别称", "第二纵倾修正：{trim|纵倾}² × 50 × {mtc|MTC} 之差 ÷ {lbp|LBP}。报告中也写作 second trim correction 或 trim correction B。", "恒为正，因为纵倾取平方，且{draft|吃水}增大时 MTC 也增大。纵倾小时数值很小。另见{koreksitrim|纵倾修正 1}。"],
-  koreksiheel: ["横倾修正", "船舶侧倾时的附加修正", "6 ×（深侧 TPC − 浅侧 TPC）×（深侧吃水 − 浅侧吃水）。{tpc|TPC} 按船中左右舷{draft|吃水}在{hidrostatik|表}中查得。结果以吨计，恒为正。", "数值通常很小，很少计算。SMARTS 不计算此项，{list|横倾}较大时请要求船方调平。"],
+  koreksiheel: ["横倾修正", "船舶侧倾时的附加修正", "6 ×（深侧 TPC − 浅侧 TPC）×（深侧吃水 − 浅侧吃水）。{tpc|TPC} 按船中左右舷{draft|吃水}在{hidrostatik|表}中查得。结果以吨计，恒为正。", "数值通常很小。在水尺计重计算器中，船中左右舷吃水相差 10 cm 或以上时，第 3 步会显示填写栏，可以留空。{list|横倾}较大时，请先要求船方调平。"],
   koreksiperp: ["垂线修正", "从水尺位置换算到 FP 和 AP", "{angkadraft|水尺标志}往往不正好在{fpap|FP 和 AP} 上。修正 = 观测{trim|纵倾} × 水尺到垂线的距离 ÷ 首尾水尺间距。", "在水尺计重菜单的水尺位置处填写距离，SMARTS 会自动计算。有些手册附有{tabelkoreksidraft|修正表}。"],
   ombak: ["波浪与涌浪", "水尺处的水面起伏", "短浪和长涌使{angkadraft|水尺标志}处水面起伏。记录数个波浪的最高点和最低点，分别求平均，再取中间值。另一种方法是取从最低到最高三分之二处的点。", "在水尺计重菜单中点按吃水栏的波浪按钮。若浪太大无法读数，请等待或改到背风一侧。"],
   drafttube: ["吃水管（Draft tube）", "消除波浪的管子", "下端口径很小的透明管，贴在船壳{angkadraft|水尺标志}处。即使外面有{ombak|波浪}，管内水面也几乎静止，便于读数。", "确认下端开口未堵塞，待管内水面静止后再读数。"],

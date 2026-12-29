@@ -2735,6 +2735,35 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   await isi(Object.fromEntries(Object.entries(awal).slice(0, 6)));
   await pg.locator('#dsDariTabel').click();
   pastikan(await pg.locator('#ds-awal-disp').inputValue() === '40000' && await pg.locator('#ds-awal-dmtc').inputValue() === '11', 'angka dari tabel kapal keliru');
+  // koreksi list: kolomnya muncul saat kapal miring, terisi dari tabel, dan tidak boleh hanya satu sisi
+  pastikan(!await pg.locator('#dsList').isVisible(), 'koreksi list tampil padahal kapal rata');
+  await isi({ tengahKi: '8,8', tengahKa: '9,2', rho: '1,025' });
+  pastikan((await pg.locator('#dsListKet').innerText()).includes('kiri 8,80 m dan kanan 9,20 m'), 'draft untuk membaca TPC tidak disebut');
+  await pg.locator('#dsDariTabel').click();
+  pastikan(await pg.locator('#ds-awal-tpcKi').inputValue() === '49,9' && await pg.locator('#ds-awal-tpcKa').inputValue() === '50,12', 'TPC kedua sisi dari tabel kapal keliru');
+  await pg.locator('#dsRinci [data-rumus=koreksiList] button').click(); // 6 × 0,22 × 0,4
+  pastikan((await lembar(pg).innerText()).includes('0,528 MT'), 'rumus koreksi list keliru');
+  await foto(pg, 'draft-koreksi-list');
+  await lembar(pg).locator('.sheet-foot [data-close]').click();
+  // tabel moulded: TPC kedua sisi ikut dibaca pada draft dikurangi tebal pelat (8,78 dan 9,18 m)
+  await pg.evaluate(() => { document.querySelector('#dsMoulded').open = true; });
+  await pg.locator('#ds-kapal-lunas').fill('20');
+  pastikan((await pg.locator('#dsListKet').innerText()).includes('moulded kiri 8,780 m dan kanan 9,180 m'), 'draft moulded untuk membaca TPC kedua sisi tidak disebut');
+  await pg.locator('#dsDariTabel').click();
+  pastikan(await pg.locator('#ds-awal-tpcKi').inputValue() === '49,89' && await pg.locator('#ds-awal-tpcKa').inputValue() === '50,11', `TPC kedua sisi dari tabel moulded keliru: ${await pg.locator('#ds-awal-tpcKi').inputValue()} ${await pg.locator('#ds-awal-tpcKa').inputValue()}`);
+  await pg.locator('#ds-kapal-lunas').fill('');
+  // sisi yang lebih dalam di luar tabel (berakhir di 10 m): TPC dari draft sebelumnya tidak tertinggal
+  await isi({ haluanKi: '9,6', haluanKa: '9,6', tengahKi: '9,5', tengahKa: '10,1' });
+  await pg.locator('#dsDariTabel').click();
+  pastikan(await pg.locator('#ds-awal-tpcKi').inputValue() === '' && await pg.locator('#ds-awal-tpcKa').inputValue() === '' && !await pg.locator('#dsRinci [data-rumus=koreksiList]').count(), 'TPC sisi dari draft sebelumnya tertinggal');
+  await isi({ haluanKi: '8', haluanKa: '8', tengahKi: '8,8', tengahKa: '9,2' });
+  await pg.locator('#dsDariTabel').click();
+  await pg.locator('#ds-awal-tpcKi').fill('');
+  pastikan((await pg.locator('#dsPesan').innerText()).includes('Koreksi list perlu dua angka') && !/\d MT/.test(await pg.locator('#dsNilai').innerText()), 'TPC satu sisi saja tetap dihitung');
+  await isi({ tpcKa: '', tengahKi: '9', tengahKa: '9', rho: '' });
+  pastikan(!await pg.locator('#dsList').isVisible(), 'koreksi list tidak hilang setelah dikosongkan');
+  await isi({ tengahKi: '8,9', tengahKa: '9,1' }); // rata-ratanya tetap 9
+  await isi({ tpcKi: '49,9', tpcKa: '50,1' });
   await pg.locator('#dsDuaBaris').click();
   await foto(pg, 'draft-dua-baris');
   for (const [x, v] of Object.entries({ s1: '8,9', disp1: '39500', tpc1: '49', lcf1: '2', s2: '9,1', disp2: '42500', tpc2: '51', lcf2: '1,8', mtc1: '420', mtc2: '431' })) await lembar(pg).locator(`#db-${x}`).fill(v);
@@ -2747,6 +2776,8 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   await lembar(pg).locator('#dbPakai').click();
   await lembar(pg).locator('#dbPakai').waitFor({ state: 'detached' });
   pastikan(await pg.locator('#ds-awal-disp').inputValue() === '40000' && await pg.locator('#ds-awal-lcf').inputValue() === '1,9', 'hitungan dari dua baris keliru');
+  await pg.locator('#toast-root').getByText('Periksa lagi TPC sisi kiri dan kanan').waitFor(); // bisa milik draft sebelumnya
+  await isi({ tpcKi: '', tpcKa: '', tengahKi: '9', tengahKa: '9' });
   if (await pg.locator('main.ringkas').count()) await pg.evaluate(() => document.querySelector('[data-petunjuk]').click());
   await pg.locator('.ds-tabel .bantu[data-ist=tpc]').click();
   await lembar(pg).getByText('Tonnes Per Centimetre').first().waitFor();
@@ -3427,6 +3458,13 @@ await uji('Laptop: menu samping, tabel, panel rincian, dan pintasan keyboard', a
   const lebihTinggi = await pg.evaluate(() => { const k = document.querySelector('.kalk-hasil'); return k.scrollHeight - k.clientHeight; });
   pastikan(lebihTinggi <= 0, `kolom hasil masih bergulir ${lebihTinggi} px padahal isinya muat`);
   await pg.setViewportSize({ width: 1366, height: 768 });
+  // tempat baris gulir tetap ada saat lembar terbuka, supaya isi tidak bergeser (baris gulirnya sendiri disembunyikan browser uji)
+  const tahan = () => pg.evaluate(() => getComputedStyle(document.documentElement).scrollbarGutter);
+  await pg.locator('.kalk-alat').getByText('Tampilan', { exact: true }).click();
+  await pg.locator('#sheet-root .sheet').waitFor();
+  pastikan(await tahan() === 'stable', 'isi bergeser saat lembar dibuka: tempat baris gulir tidak ditahan');
+  await pg.keyboard.press('Escape');
+  await pg.locator('#sheet-root .sheet').waitFor({ state: 'detached' });
   const nav = await pg.locator('#tabbar').boundingBox();
   pastikan(nav.x === 0 && nav.height > 700, 'menu tidak di samping');
   // menu kecil: ikon saja, isi halaman melebar, namanya muncul saat disorot, dan diingat

@@ -366,7 +366,7 @@
             const kapal = { lbp: o.lbp, lightship: o.ls, rhoTabel: k.rt, bobot: o.bobot, ...(x === 'a' ? { jarakH: o.jarak[0], jarakT: o.jarak[1], jarakB: o.jarak[2] } : {}) };
             const bc = x === 'a' ? d : { haluanKi: d.h, haluanKa: d.h, tengahKi: d.t, tengahKa: d.t, buritanKi: d.b, buritanKa: d.b };
             const tb = interpolasiTabel(d.brs.map((r) => ({ ...r, lcf: k.lcf === 'ap' ? o.lbp / 2 - r.baca : k.lcf === 'balik' ? -r.baca : r.baca })), round(hitungSarat(bc, kapal).qm - o.lunas, 4));
-            if (k.list && x === 'a') tb.disp += v.a_kl; // koreksi list ditambahkan sendiri, seperti petunjuknya
+            if (k.list && x === 'a') [tb.tpcKi, tb.tpcKa] = d.tengahKi > d.tengahKa ? [v.a_tD, v.a_tS] : [v.a_tS, v.a_tD];
             const r = hitungKondisi({ ...bc, ...tb, rho: d.rho, ballast: d.balM ? (d.balAsli || d.balM) * d.balR : 0, airTawar: d.fw || 0, bahanBakar: d.bb || 0, lain: d.lain || 0 }, kapal);
             if (!r.ok || r.tolak.length || Math.abs(r.bersih - (x === 'a' && k.minus ? v.a_net2 : v[`${x}_net`])) > 1.5) lapor(k, `displacement ${x} ${r.bersih} / ${v[`${x}_net`]}`);
           }

@@ -2,7 +2,7 @@
 // tidak disalin dari hasil aplikasi. Batas peringatan diuji di kedua sisinya: tepat di batas dan sedikit melewatinya.
 import { fmt, fmtRaw } from '../js/util.js';
 import { hasilPasangan, hitung, infoTabel, isianLain, salahSatuan, tahapLain, totalHasil } from '../js/calc.js';
-import { asalLcf, balikLcf, bacaTabelKapal, bolehKosong, hasil, hasilSurvei, hitungDraft, hitungKondisi, hitungSarat, interpolasiTabel, janggal, jsonDraft, jumlahTangki, keliru, konstantaLalu, lcfTerbalik, patah, qmTabel, rataOmbak, ribuan, sah, sahSurvei, tangkiKapal, tidakCocokTpc, ubahLcf, waktuDraft } from '../js/draft.js';
+import { asalLcf, balikLcf, bacaTabelKapal, bolehKosong, draftSisi, hasil, hasilSurvei, hitungDraft, hitungKondisi, hitungSarat, interpolasiTabel, janggal, jsonDraft, jumlahTangki, keliru, konstantaLalu, lcfTerbalik, patah, qmTabel, rataOmbak, ribuan, sah, sahSurvei, tangkiKapal, tidakCocokTpc, ubahLcf, waktuDraft } from '../js/draft.js';
 import { bacaTabel, bacaTabelTrim, bacaTempel, barisDariSounding, barisJanggal, barisKolom, kolomBarisLama, kunciTangki, pelajari, pilihTrim, ringkasTabel, tebakSatuan, tulisTabel, volumeAir } from '../js/tabel.js';
 import { bacaMl, jumlahContohDari, rencanaContoh } from '../js/sampling.js';
 import { angkaMentah, htmlRincianBulat, htmlRincianDraft } from '../js/pembulatan.js';
@@ -144,11 +144,13 @@ export function ujiRumus(catat) {
       const hh = bulat(tambah(H, minus(kali(miring, jh))), 4); const tt = bulat(tambah(T, minus(kali(miring, jt))), 4); const bb = bulat(tambah(B, kali(miring, jb)), 4);
       const trim = tambah(bb, minus(hh)); const kotak = n % 3 === 1; const qm = bulat(bagi([hh, bb, kali(p(kotak ? '4' : '6'), tt)].reduce(tambah), p(kotak ? '6' : '8')), 4);
       const k1 = bulat(bagi([trim, p(lcf), p(tpc), p('100')].reduce(kali), p(lbp)), 3); const k2 = bulat(bagi([trim, trim, p('50'), p(mtc)].reduce(kali), p(lbp)), 3);
-      const udara = bulat(bagi(kali([p(disp), k1, k2].reduce(tambah), p(rho)), p('1.025')), 3); const bersih = tambah(udara, minus(berat.map(p).reduce(tambah)));
+      const miringSisi = n % 5 < 2; const [sKi, sKa] = [acak(-150, 150), acak(-150, 150)].map((x) => desimal(Math.round(+tpc * 100) + x, 2)); const mutlak = (x) => (x[0] < 0n ? minus(x) : x);
+      const kl = miringSisi ? bulat([p('6'), mutlak(tambah(p(sKi), minus(p(sKa)))), mutlak(tambah(tk, minus(ta)))].reduce(kali), 3) : p('0');
+      const udara = bulat(bagi(kali([p(disp), k1, k2, kl].reduce(tambah), p(rho)), p('1.025')), 3); const bersih = tambah(udara, minus(berat.map(p).reduce(tambah)));
       const kapal = { lbp: +lbp, rhoTabel: 1.025, jarakH: +jarak[0], jarakT: +jarak[1], jarakB: +jarak[2], ...(kotak ? { bobot: 4 } : {}) };
-      const k = { ...Object.fromEntries(['haluanKi', 'haluanKa', 'tengahKi', 'tengahKa', 'buritanKi', 'buritanKa'].map((x, i) => [x, +a[i]])), disp: +disp, tpc: +tpc, lcf: +lcf, dmtc: +mtc, rho: +rho, ballast: +berat[0], airTawar: +berat[1], bahanBakar: +berat[2], lain: +berat[3] };
+      const k = { ...Object.fromEntries(['haluanKi', 'haluanKa', 'tengahKi', 'tengahKa', 'buritanKi', 'buritanKa'].map((x, i) => [x, +a[i]])), disp: +disp, tpc: +tpc, lcf: +lcf, dmtc: +mtc, rho: +rho, ballast: +berat[0], airTawar: +berat[1], bahanBakar: +berat[2], lain: +berat[3], ...(miringSisi ? { tpcKi: +sKi, tpcKa: +sKa } : {}) };
       const r = hitungKondisi(k, kapal);
-      if (r.sarat.qm !== angka(qm) || r.sarat.trim !== angka(trim) || r.koreksi1 !== angka(k1) || r.koreksi2 !== angka(k2) || r.dispAir !== angka(udara) || r.bersih !== angka(bulat(bersih, 3))) beda.push([k, kapal, r, angka(bersih)]);
+      if (r.sarat.qm !== angka(qm) || r.sarat.trim !== angka(trim) || r.koreksi1 !== angka(k1) || r.koreksi2 !== angka(k2) || (r.koreksiList ?? 0) !== angka(kl) || r.dispAir !== angka(udara) || r.bersih !== angka(bulat(bersih, 3))) beda.push([k, kapal, r, angka(bersih)]);
     }
     eq('400 draft survey acak sama persis dengan hitungan pecahan', beda.slice(0, 1), []);
   }
@@ -170,6 +172,21 @@ export function ujiRumus(catat) {
   eq('draft: bobot kosong, 6, atau ngawur tetap quarter mean', [NaN, '', null, 6, 5, 0, -4, 'x'].map(qmBobot), Array(8).fill(5.455));
   eq('draft: lambung lurus, kedua cara sama', [undefined, 4].map((bobot) => hitungSarat(k, { ...kapal, bobot }).qm), [9, 9]);
   eq('draft: trim dan draft terkoreksi tidak bergantung pada bobot', ...[{ bobot: 4 }, {}].map((x) => { const { h, t, b, trim } = hitungSarat(lkg, { ...kapal, ...x, jarakB: 5 }); return [h, t, b, trim]; }));
+  // koreksi list: 6 × 0,8 × 0,4 = 1,92; (40.110 + 1,92) × 1,02 ÷ 1,025 = 39.916,252
+  {
+    const mg = { ...k, ...dua('tengah', 8.8, 9.2), tpcKi: 49.6, tpcKa: 50.4 }; const r = hitungKondisi(mg, kapal);
+    eq('draft: koreksi list menambah displacement sebelum koreksi density', [r.ok, r.koreksiList, r.dispTrim, r.dispAir, r.bersih], [true, 1.92, 40111.92, 39916.252, 38916.252]);
+    eq('draft: miring ke kiri atau kanan, koreksi list tetap plus', hitungKondisi({ ...mg, ...dua('tengah', 9.2, 8.8), tpcKi: 50.4, tpcKa: 49.6 }, kapal).koreksiList, 1.92);
+    eq('draft: tanpa TPC kedua sisi, koreksi list tidak dihitung', [k, { ...k, ...dua('tengah', 8.8, 9.2) }, { ...k, tpcKi: NaN, tpcKa: NaN }].map((x) => { const h2 = hitungKondisi(x, kapal); return ['koreksiList' in h2, h2.bersih]; }), Array(3).fill([false, 38914.341]));
+    eq('draft: TPC satu sisi saja ditahan', [{ tpcKi: 50 }, { tpcKa: 50 }, { tpcKi: 0, tpcKa: 50 }].map((x) => { const h2 = hitungKondisi({ ...k, ...x }, kapal); return [h2.ok, h2.err.length]; }), Array(3).fill([false, 1]));
+    const ct = (x) => { const h2 = hitungKondisi({ ...mg, ...x }, kapal); return [h2.tolak, h2.warn].map((y) => y.filter((t) => t.l === 3).length); };
+    eq('batas draft: TPC sisi 20% dari TPC, dan tertukar', [ct({}), ct({ tpcKa: 60 }), ct({ tpcKa: 60.1 }), ct({ tpcKi: 39.9 }), ct({ tpcKi: 50.4, tpcKa: 49.6 }), ct({ tpcKi: 50, tpcKa: 50 })], [[0, 0], [0, 0], [1, 0], [1, 0], [0, 1], [0, 0]]);
+    const html = htmlRincianDraft(mg, kapal, r);
+    eq('rincian draft: koreksi list', ['6 × (50,4 − 49,6) × (9,2 − 8,8)', '1,92', '40.111,920 MT', 'koreksi trim 2 + koreksi list'].filter((t) => !html.includes(t)), []);
+    eq('rincian draft: tanpa list tidak disebut', htmlRincianDraft(k, kapal, hitungKondisi(k, kapal)).includes('list'), false);
+    const teksList = { tz: 'WIB', namaKapal: 'A', kapal: { lbp: '200' }, awal: { disp: '1' }, akhir: {}, arah: 'muat' };
+    eq('kode cek: TPC sisi hanya ditulis bila diisi', [{}, { tpcKi: '', tpcKa: '' }, { tpcKi: '49,6', tpcKa: '50,4' }].map((x) => Object.keys(JSON.parse(jsonDraft({ ...teksList, awal: { ...teksList.awal, ...x } })).awal)), [['disp'], ['disp'], ['disp', 'tpcKi', 'tpcKa']]);
+  }
   /** Ada tidaknya catatan pada tiap [isian, data kapal]. */
   const nada = (jenis, l, teks, ...isian) => isian.map(([x, kp]) => hitungKondisi({ ...k, ...x }, { ...kapal, ...kp })[jenis].some((t) => t.l === l && t.p.includes(teks)));
   eq('batas draft: LBP 20 sampai 400 m', nada('tolak', 1, 'tidak wajar', [{}, { lbp: 20 }], [{}, { lbp: 19.9 }], [{}, { lbp: 400 }], [{}, { lbp: 400.1 }]), [false, true, false, true]);
@@ -275,6 +292,7 @@ export function ujiRumus(catat) {
     eq('kapal rata: LCF yang bukan angka tetap keliru', [{ lcf: 'abc' }, { lcf: '', dmtc: '' }].map((x) => sahSurvei(survei({ awal: { ...teks(rata), ...x } }))), [false, true]);
     eq('kapal rata: rincian pembulatan tanpa NaN', /NaN/.test(htmlRincianDraft({ ...rata, lcf: NaN, dmtc: NaN }, kapal, r0)), false);
   }
+  eq('draft moulded: TPC koreksi list juga dibaca pada draft dikurangi tebal pelat', [{ lunas: 20 }, {}].flatMap((kp) => ['tpcKi', 'tpcKa'].map((x) => draftSisi({ tengahKi: 8.82, tengahKa: 9.22 }, kp, x))), [8.8, 9.2, 8.82, 9.22]);
   eq('draft moulded: hanya bila tebal pelat diisi', [qmTabel({ qm: 8.02 }, { lunas: 20 }), qmTabel({ qm: 8.02 }, {}), qmTabel({ qm: 8.02 }, { lunas: 0 }), qmTabel(null, { lunas: 20 })], [8, 8.02, 8.02, NaN]);
   {
     const l = (lunas) => { const r = hitungKondisi(k, { ...kapal, lunas }); return [r.bersih === hitungKondisi(k, kapal).bersih, r.tolak.some((x) => x.p.startsWith('Tebal pelat dasar'))]; };

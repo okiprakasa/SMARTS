@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.31.0': [
+    "On laptops and desktops, the screen no longer shifts when a window such as Display, Prepare, or Help opens, or when you switch menus.",
+    "The left menu on laptops opens and closes more smoothly. The icons stay in place while the labels fade.",
+    "Draft Survey calculator: list correction for a ship that leans sideways. The port and starboard TPC fields appear in Step 3 when the midship drafts differ by 10 cm or more. They may be left blank, and results of earlier surveys do not change.",
+    "If the ship's hydrostatic table is saved, the TPC of both sides is also filled in by the Fill from ship table button, including for moulded draft tables.",
+    "The list correction also appears in the Calculation Details, the Ship Weight Report, the Cargo Weight Report, Check Code, and the Excel file.",
+  ],
   '5.30.1': [
     "Sounding: if the liquid level or ullage has been measured only once, the app reminds you to measure once more and enter it in Duplo, so a misreading can be noticed. The reminder appears after the entries are complete, and the data can still be saved.",
   ],

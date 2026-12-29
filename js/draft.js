@@ -1,6 +1,6 @@
 // Rumus draft survey: berat muatan curah padat dari draft kapal sebelum dan sesudah muat/bongkar.
 // Urutan mengikuti praktik draught survey UN/ECE: draft di garis tegak lurus → quarter mean → displacement dari tabel hidrostatik
-// → koreksi trim pertama & kedua → koreksi density air → dikurangi ballast, air tawar, bahan bakar, dan lainnya.
+// → koreksi trim pertama & kedua → koreksi list (bila TPC kedua sisi diisi) → koreksi density air → dikurangi ballast, air tawar, bahan bakar, dan lainnya.
 // Tanda: trim plus = buritan lebih dalam; LCF plus = di belakang tengah kapal (ke arah buritan).
 import { fmt, fmtRaw, isNum, parseNum, round } from './util.js';
 import { tampakRibuan } from './bantuan.js';
@@ -9,6 +9,12 @@ export const SARAT = ['haluanKi', 'haluanKa', 'tengahKi', 'tengahKa', 'buritanKi
 const TABEL = [['disp', 'Displacement'], ['tpc', 'TPC'], ['lcf', 'LCF'], ['dmtc', 'Selisih MTC'], ['rho', 'Density air']];
 const KURANG = ['ballast', 'airTawar', 'bahanBakar', 'lain'];
 const nol = (v) => (isNum(v) ? v : 0);
+/**
+ * Opsional, untuk koreksi list: TPC di draft tengah sisi kiri dan kanan. Hanya tertulis di isian bila diketik, jadi hitungan, kode QR, dan sidik data lama
+ * tidak berubah. Sisi yang lebih dalam bertambah lebar di garis air, sehingga rata-rata kiri dan kanan sedikit terlalu ringan: koreksinya selalu menambah.
+ */
+export const LIST = [['tpcKi', 'TPC sisi kiri', 't/cm'], ['tpcKa', 'TPC sisi kanan', 't/cm']];
+export const adaList = (k) => LIST.every(([x]) => isNum(k?.[x]));
 
 /**
  * Bobot draft tengah menurut bentuk lambung dilihat dari atas. Lengkungan lambung dianggap parabola, jadi rata-ratanya sepanjang kapal 2/3 dari
@@ -42,6 +48,8 @@ export function hitungSarat(k, kapal) {
  * kapal.lunas hanya ditulis bila dipakai; tanpa itu tabelnya dibaca pada draft rata-rata.
  */
 export const qmTabel = (sarat, kapal) => (sarat ? (kapal?.lunas > 0 ? round(sarat.qm - kapal.lunas / 1000, 4) : sarat.qm) : NaN);
+/** Draft tengah satu sisi untuk membaca TPC koreksi list, dikurangi tebal pelat dasar seperti qmTabel. */
+export const draftSisi = (k, kapal, sisi) => round(k[sisi === 'tpcKi' ? 'tengahKi' : 'tengahKa'] - (kapal?.lunas > 0 ? kapal.lunas / 1000 : 0), 4);
 /** Kapal rata: koreksi trimnya pasti 0, jadi LCF dan selisih MTC tidak diperlukan (tabel tongkang sering tidak memuatnya). */
 const RATA_BOLEH_KOSONG = ['lcf', 'dmtc'];
 export const bolehKosong = (k, sarat) => RATA_BOLEH_KOSONG.includes(k) && sarat?.trim === 0;
@@ -57,6 +65,8 @@ export function hitungKondisi(k, kapal) {
   for (const [x, l] of [['disp', 'Displacement'], ['tpc', 'TPC'], ['rho', 'Density air']]) if (isNum(k[x]) && k[x] <= 0) err.push(`${l} harus lebih dari 0`);
   if (isNum(k.dmtc) && k.dmtc < 0) err.push('Selisih MTC tidak boleh negatif. Isi MTC pada draft + 50 cm dikurangi MTC pada draft − 50 cm, jangan terbalik.');
   if (KURANG.some((x) => k[x] < 0)) err.push('Berat pengurang tidak boleh negatif. Isi tanpa tanda minus, karena aplikasi yang mengurangkannya.');
+  if (LIST.some(([x]) => isNum(k[x])) && !adaList(k)) err.push('Koreksi list perlu dua angka: TPC sisi kiri dan TPC sisi kanan. Isi keduanya, atau kosongkan keduanya.');
+  if (LIST.some(([x]) => k[x] <= 0)) err.push('TPC sisi kiri dan kanan harus lebih dari 0');
   const rhoTabel = isNum(kapal.rhoTabel) ? kapal.rhoTabel : 1.025;
   if (!(rhoTabel > 0)) err.push('Density tabel harus lebih dari 0');
   const r = { err, warn: [], tolak: [], ok: false, sarat };
@@ -64,7 +74,8 @@ export function hitungKondisi(k, kapal) {
   const { trim } = r.sarat;
   r.koreksi1 = round((trim * nol(k.lcf) * k.tpc * 100) / kapal.lbp, 3);
   r.koreksi2 = round((trim * trim * 50 * nol(k.dmtc)) / kapal.lbp, 3);
-  r.dispTrim = round(k.disp + r.koreksi1 + r.koreksi2, 3);
+  if (adaList(k)) r.koreksiList = round(6 * Math.abs(k.tpcKi - k.tpcKa) * Math.abs(k.tengahKi - k.tengahKa), 3);
+  r.dispTrim = round(k.disp + r.koreksi1 + r.koreksi2 + nol(r.koreksiList), 3); // termasuk koreksi list
   r.dispAir = round((r.dispTrim * k.rho) / rhoTabel, 3);
   r.pengurang = round(KURANG.reduce((a, x) => a + nol(k[x]), 0), 3);
   r.bersih = round(r.dispAir - r.pengurang, 3);
@@ -129,6 +140,11 @@ function periksaKondisi(k, kapal, r) {
     }
     if (kTpc >= 0.05 && isNum(k.dmtc) && k.dmtc > (7 * k.tpc * k.tpc * 6.5 / L) * 0.35)
       tolak(3, `Selisih MTC ${fmtRaw(k.dmtc)} terlalu besar. Yang diisi bukan MTC-nya, melainkan selisih dua MTC: pada draft + 50 cm dikurangi pada draft − 50 cm.`);
+  }
+  if (k.tpc > 0 && adaList(k)) {
+    const jauh = LIST.find(([x]) => Math.abs(k[x] - k.tpc) > k.tpc * 0.2);
+    if (jauh) tolak(3, `${jauh[1]} ${fmtRaw(k[jauh[0]])} terlalu jauh dari TPC ${fmtRaw(k.tpc)}. Ketiganya dari kolom yang sama di tabel kapal, hanya beda draft. Periksa koma dan barisnya.`);
+    else if ((k.tpcKa - k.tpcKi) * (k.tengahKa - k.tengahKi) < -1e-9) awas(3, 'TPC di sisi yang lebih dalam biasanya lebih besar. Kemungkinan TPC sisi kiri dan kanan tertukar atau salah baris.');
   }
   if (panjangOk && isNum(k.lcf)) {
     const balik = kapal.lcfBalik ? -1 : 1; const ketik = balik * k.lcf; // sebut angka seperti yang diketik

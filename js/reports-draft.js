@@ -2,7 +2,7 @@
 // Laporan Hitung di reports.js. Bahasanya selalu Indonesia seperti PDF lain.
 // Dimuat saat mencetak (fitur-draft.js) dan di halaman Cek Kode (lihat.js).
 import { PdfDoc, wrap, textWidth } from './pdf.js';
-import { BACAAN, HIDRO, PENGURANG, angka, bobotTengah, caraRata, hasil, hasilSurvei, qmTabel } from './draft.js';
+import { BACAAN, HIDRO, LIST, PENGURANG, adaList, angka, bobotTengah, caraRata, hasil, hasilSurvei, qmTabel } from './draft.js';
 import { fmt, fmtRaw, isNum, kgm, nipSpasi, round, singkatKantor, waktuPanjang } from './util.js';
 import { BIRU, EMAS, GARIS, KIRI, LEMBUT, PUTIH, REDUP, batasQrPojok, qrPojok, tandaiContoh } from './reports.js';
 
@@ -147,9 +147,12 @@ function susun(d, { verifikasi, rapat, contoh }) {
   baris(caraRata(kp).nama, `${caraRata(kp).rumus}, m`, (_, h) => fmt(h.sarat.qm, 4), true);
   if (kp.lunas > 0) baris('Draft moulded', 'draft rata-rata − tebal pelat dasar, m', (_, h) => fmt(qmTabel(h.sarat, kp), 4));
   for (const [k, l, u] of HIDRO) baris(l, u, (x) => fmtRaw(x[k]));
+  const list = adaList(A) || adaList(B); // yang tidak memakainya tercetak seperti sebelumnya
+  if (list) for (const [k, l, u] of LIST) baris(l, `${u}, pada draft tengah ${k === 'tpcKi' ? 'kiri' : 'kanan'}`, (x) => (isNum(x[k]) ? fmtRaw(x[k]) : '-'));
   baris('Koreksi trim 1', 'trim × LCF × TPC × 100 ÷ LBP, MT', (_, h) => fmt(h.koreksi1, 3));
   baris('Koreksi trim 2', 'trim² × 50 × selisih MTC ÷ LBP, MT', (_, h) => fmt(h.koreksi2, 3));
-  baris('Displacement terkoreksi trim', 'MT', (_, h) => fmt(h.dispTrim, 3));
+  if (list) baris('Koreksi list', '6 × selisih TPC × selisih draft tengah kiri dan kanan, MT', (_, h) => (isNum(h.koreksiList) ? fmt(h.koreksiList, 3) : '-'));
+  baris(list ? 'Displacement terkoreksi trim dan list' : 'Displacement terkoreksi trim', 'MT', (_, h) => fmt(h.dispTrim, 3));
   baris('Displacement terkoreksi density', '× density air ÷ density tabel, MT', (_, h) => fmt(h.dispAir, 3));
   for (const [k, l] of PENGURANG) baris(l === 'Lainnya' ? 'Pengurang lainnya' : l, 'MT', (x) => fmt(x[k] || 0, 3));
   baris('Displacement bersih', 'MT', (_, h) => fmt(h.bersih, 3), true);
@@ -288,6 +291,7 @@ function susunSurvei(d, { verifikasi, rapat, contoh }) {
   baris('Koreksi trim 1', `${tr} × LCF ${fmtRaw(k.lcf)} × TPC ${fmtRaw(k.tpc)} × 100 ÷ LBP ${fmtRaw(kp.lbp)}`, bertanda(r.koreksi1));
   baris('Koreksi trim 2', `${tr}² × 50 × selisih MTC ${fmtRaw(k.dmtc)} ÷ LBP ${fmtRaw(kp.lbp)}`, bertanda(r.koreksi2));
   }
+  if (isNum(r.koreksiList)) baris('Koreksi list', `6 × selisih TPC (${fmtRaw(k.tpcKi)} dan ${fmtRaw(k.tpcKa)}) × selisih draft tengah (${fmtRaw(k.tengahKi)} dan ${fmtRaw(k.tengahKa)})`, bertanda(r.koreksiList));
   baris('Koreksi density air', `${fmt(r.dispTrim, 3)} × ${fmtRaw(k.rho)} ÷ ${fmtRaw(r.rhoTabel)}, lalu diambil selisihnya`, bertanda(round(r.dispAir - r.dispTrim, 3)));
   baris('Displacement terkoreksi', 'berat kapal dengan semua isinya', fmt(r.dispAir, 3), true);
   for (const [x, l] of PENGURANG) baris(l === 'Lainnya' ? 'Pengurang lainnya' : l, 'dikurangkan', bertanda(-(k[x] || 0) || 0));

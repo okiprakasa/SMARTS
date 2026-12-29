@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.31.0', tgl: '2026-12-29', poin: [
+    "Di laptop dan komputer, isi layar tidak lagi bergeser saat jendela seperti Tampilan, Siapkan, atau Bantuan dibuka, dan saat berpindah menu.",
+    "Menu kiri di laptop dibuka dan ditutup lebih halus. Ikonnya tetap di tempat, sedangkan tulisannya memudar.",
+    "Kalkulator Draft Survey: koreksi list untuk kapal yang miring ke samping. Kolom TPC sisi kiri dan kanan muncul di Langkah 3 bila draft tengah kiri dan kanan berbeda 10 cm atau lebih. Boleh dikosongkan, dan hasil survei lama tidak berubah.",
+    "Bila tabel hidrostatik kapal sudah tersimpan, TPC kedua sisi ikut terisi lewat tombol Isi dari tabel kapal, juga untuk tabel draft moulded.",
+    "Koreksi list ikut tercantum di Rincian Perhitungan, Laporan Berat Kapal, Laporan Berat Muatan, Cek Kode, dan file Excel.",
+  ] },
   { v: '5.30.1', tgl: '2026-12-29', poin: [
     "Sounding: bila tinggi cairan atau ullage baru diukur sekali, aplikasi mengingatkan untuk mengukur sekali lagi dan mengisinya di Duplo, supaya salah baca ketahuan. Pengingat muncul setelah isian lengkap, dan data tetap bisa disimpan.",
   ] },

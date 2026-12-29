@@ -1,6 +1,7 @@
 // Uji rumus tambahan, dijalankan dari tests/index.html. Angka harapannya dihitung tangan atau dengan pecahan BigInt di berkas ini,
 // tidak disalin dari hasil aplikasi. Batas peringatan diuji di kedua sisinya: tepat di batas dan sedikit melewatinya.
-import { fmt, fmtRaw } from '../js/util.js';
+import { fmt, fmtRaw, round } from '../js/util.js';
+import { dariJsonLaporan, jsonLaporan } from '../js/tautan.js';
 import { hasilPasangan, hitung, infoTabel, isianLain, salahSatuan, tahapLain, totalHasil } from '../js/calc.js';
 import { asalLcf, balikLcf, bacaTabelKapal, bolehKosong, draftSisi, hasil, hasilSurvei, hitungDraft, hitungKondisi, hitungSarat, interpolasiTabel, janggal, jsonDraft, jumlahTangki, keliru, konstantaLalu, lcfTerbalik, patah, qmTabel, rataOmbak, ribuan, sah, sahSurvei, tangkiKapal, tidakCocokTpc, ubahLcf, waktuDraft } from '../js/draft.js';
 import { bacaTabel, bacaTabelTrim, bacaTempel, barisDariSounding, barisJanggal, barisKolom, kolomBarisLama, kunciTangki, pelajari, pilihTrim, ringkasTabel, tebakSatuan, tulisTabel, volumeAir } from '../js/tabel.js';
@@ -53,6 +54,32 @@ export function ujiRumus(catat) {
     eq('sisa 0 mm: rincian pembulatan tanpa V2', [htmlRincianBulat({ ...d, v2: NaN }, h({ v2: NaN }), o)].map((x) => [x.includes('V1 (sisa 0 mm)'), /NaN|× \(-/.test(x)]), [[true, false]]);
   }
 
+  // ------------------------------------------------------------ tangki beratap apung: (V app − air) × faktor − koreksi atap
+  {
+    const b = { tinggi: [10000], v1: 5000000, v2: 5005000, density: 0.8 }; // 5.000.000 × 1,00024 = 5.001.200 L
+    const a = (x) => { const r = h({ ...b, ...x }); return [r.ok, r.vDinding, r.vAtap, r.vObs, r.massaMT]; };
+    eq('atap: tabel belum dikoreksi, berat ÷ density', a({ atapBerat: 120000 }), [true, 5001200, 150000, 4851200, 3880.96]);
+    eq('atap: massa berkurang tepat seberat atapnya', round(h(b).massaMT - h({ ...b, atapBerat: 120000 }).massaMT, 3), 120);
+    // 120.000 ÷ 0,8 − 120.000 ÷ 0,75 = 150.000 − 160.000; ÷ 0,85: 150.000 − 141.176,471
+    eq('atap: tabel sudah dikoreksi, hanya selisihnya', [a({ atapBerat: 120000, atapAcuan: 0.75 }), a({ atapBerat: 120000, atapAcuan: 0.85 }), a({ atapBerat: 120000, atapAcuan: 0.8 })],
+      [[true, 5001200, -10000, 5011200, 4008.96], [true, 5001200, 8823.529, 4992376.471, 3993.901], [true, 5001200, 0, 5001200, 4000.96]]);
+    // minyak bumi: density pada suhu cairan 0,8 × 0,98 = 0,784; 120.000 ÷ 0,784 = 153.061,224
+    eq('atap: minyak bumi memakai density 15 °C × VCF', a({ atapBerat: 120000, vcf: 0.98 }).slice(0, 4), [true, 5001200, 153061.224, 4848138.776]);
+    eq('atap: air bebas dikurangkan sebelum faktor, atap sesudahnya', a({ atapBerat: 120000, airBebas: 1000 }).slice(1, 4), [5000199.76, 150000, 4850199.76]);
+    // pembanding luar: atap 1.215.000 lb pada 35,0 API di tabel kapasitas Amerika = 4.088,2662 barel; bedanya daya apung udara (0,13%)
+    eq('atap: cocok dengan contoh tabel kapasitas', Math.abs(h({ ...b, atapBerat: 1215000 * 0.45359237, density: 0.84898 }).vAtap / (4088.2662 * 158.987295) - 1) < 0.002, true);
+    eq('atap: tanpa isian tidak ada hasil baru, tangki kapal mengabaikannya', [h(b), h({ ...b, objek: 'kapal', atapBerat: 120000 })].map((r) => 'vAtap' in r || 'vDinding' in r), [false, false]);
+    eq('atap: isian keliru ditolak', [{ atapBerat: NaN }, { atapBerat: 0 }, { atapBerat: -1 }, { atapBerat: 9000, atapAcuan: NaN }, { atapBerat: 9000, atapAcuan: 0 }, { atapBerat: 5e6 }].map((x) => h({ ...b, ...x }).err.length > 0), Array(6).fill(true));
+    eq('atap: batas peringatan', [ada('warn', 'bukan ton', { ...b, atapBerat: 500 }, { ...b, atapBerat: 499 }), ada('warn', 'zona kritis', { ...b, tinggi: [2500], atapBerat: 9000 }, { ...b, tinggi: [2499], atapBerat: 9000 }), ada('warn', 'Density acuan atap', { ...b, atapBerat: 9000, atapAcuan: 0.75 }, { ...b, atapBerat: 9000, atapAcuan: 750 })], [[false, true], [false, true], [false, true]]);
+    for (const x of [{ atapBerat: 120000 }, { atapBerat: 120000, atapAcuan: 0.75, vcf: 0.98, bsw: 0.5, udara: true, airBebas: 500 }]) {
+      const i = { ...d, ...b, tinggi: [10000, NaN, NaN], suhu: [35, NaN, NaN], ...x }; const r = hitung(i, o);
+      const c = dariJsonLaporan(jsonLaporan({ input: i, hasil: r, opts: o }, { bulat: true }));
+      eq('atap: kode QR kembali utuh', [c.input.atapBerat, c.input.atapAcuan, c.hasil.vAtap, c.hasil.vDinding, c.hasil.vObs, 'vcf' in c.input, 'airBebas' in c.input], [x.atapBerat, x.atapAcuan, r.vAtap, r.vDinding, r.vObs, 'vcf' in x, 'airBebas' in x]);
+      const html = htmlRincianBulat(i, r, o);
+      eq('atap: rincian pembulatan', [html.includes('Koreksi atap apung'), html.includes('Volume sebelum koreksi atap'), /NaN|undefined/.test(html)], [true, true, false]);
+    }
+  }
+
   // ------------------------------------------------------------ bacaan pita yang diketik dalam satuan lain
   {
     const s = (teks, ullage) => { const x = salahSatuan(teks, ullage); return x && [x.mm, x.meter]; };
@@ -102,10 +129,11 @@ export function ujiRumus(catat) {
     eq('tahap tambahan untuk PDF', tahapLain(i, r, f), {
       ullage: [['Tinggi cairan', '15.000 mm − ullage 13.000 mm', '2.000 mm']],
       air: [['Volume tanpa air bebas', '100.000 L − 500 L', '99.500 L']],
+      atap: [],
       minyak: [['Volume 15 °C', '99,524 KL × 0,9835', '97,882 KL'], ['Volume bersih 15 °C', '97,882 KL × (1 − 0,5 ÷ 100)', '97,393 KL']],
       massa: '97,393 KL × (0,85 − 0,0011)',
     });
-    eq('tahap tambahan: tidak dipakai', tahapLain(d, h(), f), { ullage: [], air: [], minyak: [], massa: '100,024 KL × 0,85' });
+    eq('tahap tambahan: tidak dipakai', tahapLain(d, h(), f), { ullage: [], air: [], atap: [], minyak: [], massa: '100,024 KL × 0,85' });
     eq('tahap tambahan: hasil belum ada', [tahapLain(d, {}, f).massa, tahapLain({ ...d, vcf: 0.98 }, {}, f).massa], ['– × 0,85', '– × 0,85']);
   }
 

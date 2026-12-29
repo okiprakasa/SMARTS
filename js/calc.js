@@ -26,22 +26,41 @@
 // Isian tambahan, hanya ada di input bila dipakai (tanpa ini hasilnya sama persis dengan alur di atas):
 //   - ullageAcuan (mm): bacaan tinggi[] adalah ruang kosong; tinggi cairan = tinggi acuan − ullage rata-rata
 //   - airBebas (L)    : dikurangkan dari V app sebelum faktor koreksi (API MPMS 12.1.1: (TOV − FW) × CTSh)
+//   - atapBerat (kg)  : tangki beratap apung. Atap mendesak cairan seberat dirinya: V obs = (V app − air bebas) × faktor − koreksi atap
+//     (API MPMS 12.1.1). Koreksi (L) = berat ÷ density pada suhu cairan (minyak bumi: density 15 °C × VCF).
+//     atapAcuan (kg/L) hanya ada bila tabel tangkinya sudah memuat koreksi pada density itu: yang dikurangkan tinggal selisihnya,
+//     berat ÷ density cairan − berat ÷ density acuan (boleh minus)
 //   - vcf (minyak bumi; density = density 15 °C): volume 15 °C = volume × VCF, dikurangi BSW (%), lalu × density.
 //     udara = true: massa di udara, density dikurangi 0,0011 kg/L (daya apung udara)
 
 import { round, isNum, parseNum } from './util.js';
 
 export const APUNG_UDARA = 0.0011;
+/** Volume (L) yang masih harus dikurangkan karena didesak atap apung; NaN bila datanya belum lengkap. */
+export function koreksiAtap(i) {
+  const rho = 'vcf' in i ? i.density * i.vcf : i.density; // pada suhu cairan
+  if (!(i.atapBerat > 0) || !(rho > 0) || ('atapAcuan' in i && !(i.atapAcuan > 0))) return NaN;
+  return i.atapBerat / rho - ('atapAcuan' in i ? i.atapBerat / i.atapAcuan : 0);
+}
 /** Volume dan density turunan dari isian tambahan; dipakai hitung() dan saat membaca kembali laporan dari QR (tautan.js). */
 export function lengkapiHasil(i, r) {
   if (isNum(i.ullageAcuan) && isNum(r.tinggiRata)) r.ullageRata = round(i.ullageAcuan - r.tinggiRata, 3);
   if (isNum(i.airBebas)) r.vBersih = round(r.vApp - i.airBebas, 3);
+  if ('atapBerat' in i && i.objek !== 'kapal') {
+    const v = koreksiAtap(i);
+    if (isNum(v)) {
+      r.vAtap = round(v, 3);
+      if (isNum(r.vObs)) r.vDinding = round(r.vObs + r.vAtap, 3); // volume sesudah faktor koreksi, sebelum koreksi atap
+    }
+  }
   if (!('vcf' in i)) return r;
   r.volume15 = round(r.volumeKL * i.vcf, 3);
   r.volumeNet = isNum(i.bsw) ? round(r.volume15 * (1 - i.bsw / 100), 3) : r.volume15;
   r.densityPakai = i.udara ? round(i.density - APUNG_UDARA, 5) : i.density;
   return r;
 }
+
+const ATAP_RENDAH = 2500; // mm; kaki atap apung umumnya 1,6–2,2 m
 
 export const DEFAULT_OPTS = {
   desTinggi: 0, // desimal tinggi rata-rata (mm)
@@ -193,6 +212,18 @@ export function hitung(i, opts = {}) {
     if (i.airBebas < 0) err.push('Volume air bebas tidak boleh negatif. Hapus tanda minusnya, atau kosongkan bila tidak ada air bebas.');
     else if (isNum(r.vApp) && i.airBebas > r.vApp) err.push('Volume air bebas lebih besar dari volume di tabel. Periksa lagi datanya.');
   }
+  const atap = 'atapBerat' in i && !kapal;
+  if (atap) {
+    if (!isNum(i.atapBerat)) err.push('Berat atap apung belum diisi');
+    else if (i.atapBerat <= 0) err.push('Berat atap apung harus lebih dari 0. Kosongkan bila atap tangkinya tidak mengapung.');
+    else if (i.atapBerat < 500) warn.push('Berat atap apung kurang dari 500 kg tidak lazim. Pastikan satuannya kg, bukan ton.');
+    if ('atapAcuan' in i) {
+      if (!isNum(i.atapAcuan)) err.push('Density acuan atap belum diisi');
+      else if (i.atapAcuan <= 0) err.push('Density acuan atap harus lebih dari 0');
+      else if (i.atapAcuan < 0.5 || i.atapAcuan > 1.2) warn.push('Density acuan atap tidak lazim (umumnya 0,6–1,0). Pastikan satuannya kg/L.');
+    }
+    if (i.atapBerat > 0 && r.tinggiTerkoreksiMm < ATAP_RENDAH) warn.push('Cairannya rendah. Cocokkan dengan zona kritis di dokumen tabel: di bawah zona itu atap masih berdiri di kakinya, jadi kosongkan berat atapnya.');
+  }
   if (minyak) {
     if (!isNum(i.vcf)) err.push('VCF belum diisi');
     else if (i.vcf <= 0) err.push('VCF harus lebih dari 0');
@@ -207,8 +238,12 @@ export function hitung(i, opts = {}) {
   }
 
   if (isNum(r.vApp) && isNum(r.faktorKoreksi)) {
-    lengkapiHasil(i, r); // vBersih dulu
+    lengkapiHasil(i, r); // vBersih dan vAtap dulu
     r.vObs = round((r.vBersih ?? r.vApp) * r.faktorKoreksi, o.desVolume);
+    if (isNum(r.vAtap)) {
+      if (r.vAtap > r.vObs) err.push('Koreksi atap apung lebih besar dari volume cairannya. Periksa berat atapnya.');
+      r.vObs = round(r.vObs - r.vAtap, o.desVolume);
+    }
     r.volumeKL = round(r.vObs / 1000, 3);
     lengkapiHasil(i, r);
     if (isNum(i.density) && i.density > 0) {
@@ -291,16 +326,23 @@ export function totalHasil(list) {
 export const isianLain = (i, fmtRaw) => [
   ...(isNum(i.ullageAcuan) ? [['Tinggi Acuan', `${fmtRaw(i.ullageAcuan)} mm`]] : []),
   ...(isNum(i.airBebas) ? [['Volume Air Bebas', `${fmtRaw(i.airBebas)} L`]] : []),
+  ...(isNum(i.atapBerat) ? [['Berat Atap Apung', `${fmtRaw(i.atapBerat)} kg`]] : []),
+  ...(isNum(i.atapAcuan) ? [['Density Acuan Atap', `${fmtRaw(i.atapAcuan)} kg/L`]] : []),
   ...('vcf' in i ? [['VCF', fmtRaw(i.vcf)], ...(isNum(i.bsw) ? [['BSW', `${fmtRaw(i.bsw)}%`]] : []), ['Dasar Massa', i.udara ? 'Di udara' : 'Di ruang hampa']] : []),
 ];
-/** Tahap hitungan tambahan: [nama, rumus dengan angka, hasil]. air = sebelum faktor koreksi, minyak = setelah volume KL, massa = rumus massa. */
+/** Tahap hitungan tambahan: [nama, rumus dengan angka, hasil]. air = sebelum faktor koreksi, atap = setelah faktor koreksi (berakhir di volume obs), minyak = setelah volume KL, massa = rumus massa. */
 export function tahapLain(i, h, { fmt, fmtRaw }) {
   const kl = (v) => `${fmt(v, 3)} KL`;
   const L = (v) => `${fmt(v, 3, true)} L`;
   const minyak = 'vcf' in i;
+  const rho = minyak ? `(${fmtRaw(i.density)} × ${fmtRaw(i.vcf)})` : fmtRaw(i.density);
+  const plus = h.vAtap < 0; // tabelnya sudah mengurangi terlalu banyak: selisihnya ditambahkan kembali
   return {
     ullage: isNum(h.ullageRata) ? [['Tinggi cairan', `${fmtRaw(i.ullageAcuan)} mm − ullage ${fmtRaw(h.ullageRata)} mm`, `${fmtRaw(h.tinggiRata)} mm`]] : [],
     air: isNum(h.vBersih) ? [['Volume tanpa air bebas', `${L(h.vApp)} − ${L(i.airBebas)}`, L(h.vBersih)]] : [],
+    atap: isNum(h.vDinding) ? [
+      ['Koreksi atap apung', isNum(i.atapAcuan) ? `${fmtRaw(i.atapBerat)} kg × (1 ÷ ${rho} − 1 ÷ ${fmtRaw(i.atapAcuan)})` : `${fmtRaw(i.atapBerat)} kg ÷ ${rho}`, `${plus ? '+' : '−'} ${L(Math.abs(h.vAtap))}`],
+      ['Volume obs', `${L(h.vDinding)} ${plus ? '+' : '−'} ${L(Math.abs(h.vAtap))}`, L(h.vObs)]] : [],
     minyak: minyak && isNum(h.volume15) ? [['Volume 15 °C', `${kl(h.volumeKL)} × ${fmtRaw(i.vcf)}`, kl(h.volume15)],
       ...(isNum(i.bsw) ? [['Volume bersih 15 °C', `${kl(h.volume15)} × (1 − ${fmtRaw(i.bsw)} ÷ 100)`, kl(h.volumeNet)]] : [])] : [],
     massa: minyak

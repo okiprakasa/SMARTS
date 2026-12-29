@@ -63,7 +63,7 @@ export const langkahKolom = (k) => (/^[ts]\./.test(k) || k === 'ullageAcuan'
   ? 1
   : ['suhuKalibrasi', 'tinggiMeja', 'muai', 'koreksiTrim'].includes(k)
   ? 2
-  : ['v1', 'v2', 'vFraksi', 'airTinggi', 'airBebas'].includes(k)
+  : ['v1', 'v2', 'vFraksi', 'airTinggi', 'airBebas', 'atapBerat', 'atapAcuan'].includes(k)
   ? 3
   : 4);
 
@@ -90,6 +90,13 @@ export function keKolom(k) {
   inp?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
 
+/** Kolom atap apung hanya ditunjuk bila salah satunya sudah diisi. */
+function kolomAtap(c) {
+  const ada = (v) => String(v ?? '').trim() !== ''; const acuan = c.atapTabel === 'sudah';
+  if (c.objek === 'kapal' || !(ada(c.atapBerat) || (acuan && ada(c.atapAcuan)))) return [];
+  return [['atapBerat', 'berat atap apung'], ...(acuan ? [['atapAcuan', 'density acuan atap']] : [])];
+}
+
 /** Kolom pertama yang masih kosong atau bukan angka, sesuai urutan kerja di lapangan. */
 export function kolomBerikut(semua = false) {
   const c = S.calc;
@@ -113,7 +120,7 @@ export function kolomBerikut(semua = false) {
       ? [['density', 'density 15 °C'], ['vcf', 'VCF'], ...(String(c.bsw).trim() ? [['bsw', 'BSW']] : [])]
       : c.densAsal === 'lab'
       ? [['rhoLab', 'density laboratorium'], ['suhuLab', 'suhu pengujian'], ['koefDens', 'perubahan density per °C']]
-      : [['density', 'density']]), ...(String(c.airBebas || '').trim() || adaAir(c) ? [['airBebas', 'volume air bebas']] : [])];
+      : [['density', 'density']]), ...(String(c.airBebas || '').trim() || adaAir(c) ? [['airBebas', 'volume air bebas']] : []), ...kolomAtap(c)];
   const kosong = urut.filter(([k]) => { const [a, b] = k.split('.'); return !isNum(parseNum(b === undefined ? c[a] : c[a][+b])); });
   if (semua) return kosong.map(([k]) => k);
   const x = kosong[0];

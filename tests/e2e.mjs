@@ -751,7 +751,7 @@ await uji('Kelengkapan kalkulator: LCF plus ke depan, tabel tongkang, draft moul
   await pg.evaluate(async () => { const { S, go } = window.__app; const { newCalc } = await import('/js/app.js'); S.calc = newCalc(); await go('hitung'); });
   await pg.selectOption('#selTangki', 'kt1');
   await isi('f-', { 't.0': '9985', 's.0': '28', density: '0,9' });
-  await pg.locator('.lain-lipat summary').click();
+  await pg.locator('.lain-lipat:has(#f-airBebas) summary').click();
   await isi('f-', { airTinggi: '35' });
   const air = () => pg.evaluate(() => [document.getElementById('f-airBebas').value, window.__app.S.calc.airBebas, window.__app.S.calc.airOto]);
   pastikan(JSON.stringify(await air()) === '["1000","1000",true]', `volume air keliru: ${JSON.stringify(await air())}`);
@@ -1225,6 +1225,8 @@ await uji('Angka di PDF Laporan Hitung sama dengan angka di layar', async () => 
     ['fraksi', { metode: 'fraksi' }, { 't.0': '8123', 's.0': '45,3', ...tangki, v1: '1654210', vFraksi: '600,3', density: '0,8921' }],
     ['tepat di baris, tanpa V2', { metode: 'interpolasi' }, { 't.0': '12340', 's.0': '47,2', ...tangki, v1: '3595150', density: '0,9046' }],
     ['ullage dan minyak bumi', { ukur: 'ullage', cairan: 'minyak' }, { ullageAcuan: '15000', 't.0': '6843', 's.0': '35', ...tangki, v1: '1308490', v2: '1310029', ...minyak }],
+    ['atap apung, tabel belum dikoreksi', { ukur: 'tinggi', cairan: 'umum' }, { 't.0': '12345', 's.0': '35', ...tangki, v1: '5000000', v2: '5005000', density: '0,8012', atapBerat: '120000' }],
+    ['atap apung, minyak bumi, tabel sudah dikoreksi', { cairan: 'minyak' }, { 't.0': '12345', 's.0': '35', ...tangki, v1: '5000000', v2: '5005000', ...minyak, atapBerat: '120000', atapAcuan: '0,75' }],
     ['tangki kapal', { objek: 'kapal', ukur: 'tinggi', cairan: 'umum' }, { 't.0': '2345', 't.1': '2347', 's.0': '29', koreksiTrim: '-12', v1: '215150', v2: '216084', density: '1,025' }],
   ];
   const tombol = { metode: ['#segMetode', 'm'], ukur: ['#segUkur', 'v'], cairan: ['#segCairan', 'v'], objek: ['#segObjek', 'o'] };
@@ -1233,7 +1235,8 @@ await uji('Angka di PDF Laporan Hitung sama dengan angka di layar', async () => 
     for (const [n, [nama, pilih, isi]] of kasus.entries()) {
       await pg.evaluate(async () => { const { S, go } = window.__app; const { newCalc } = await import('/js/app.js'); S.editId = null; S.calc = newCalc(); await go('data'); await go('hitung'); });
       for (const [k, v] of Object.entries(pilih)) await pg.locator(`${tombol[k][0]} [data-${tombol[k][1]}=${v}]`).click();
-      if (isi.airBebas) await pg.locator('.lain-lipat summary').click();
+      if (isi.atapBerat) { await pg.locator('#atapLipat summary').click(); if (isi.atapAcuan) await pg.locator('#segAtap [data-v=sudah]').click(); }
+      if (isi.airBebas) await pg.locator('.lain-lipat:has(#f-airBebas) summary').click();
       for (const [k, v] of Object.entries(isi)) await pg.fill(`[id="f-${k}"]`, v);
       await pg.locator('#btnSimpan:not([disabled])').waitFor();
       const layar = await pg.evaluate(() => ({
@@ -1256,7 +1259,8 @@ await uji('Angka di PDF Laporan Hitung sama dengan angka di layar', async () => 
       const diKartu = (await kartu.locator('.item-value').innerText()).split('\n')[0].trim();
       await kartu.locator('[data-a=pdfS]').click();
       const t = teksPdf(await unduhPdf(pg));
-      const sama = (apa, dapat, harus) => { if (dapat !== harus) beda.push(`${nama}, ${apa}: PDF "${dapat}", layar "${harus}"`); };
+      // huruf bawaan PDF tidak punya tanda minus (−), jadi ditulis dengan tanda hubung
+      const sama = (apa, dapat, harus) => { if (dapat !== String(harus).replaceAll('−', '-')) beda.push(`${nama}, ${apa}: PDF "${dapat}", layar "${harus}"`); };
       // tahap di PDF ditulis: nomor, nama, cara hitung, hasil
       const tahap = new Map(t.flatMap((x, i) => (/^\d+\.$/.test(x) ? [[t[i + 1], t[i + 3]]] : [])));
       const baris = layar.baris.filter(([l]) => l !== 'Hasil akhir');
@@ -1268,7 +1272,7 @@ await uji('Angka di PDF Laporan Hitung sama dengan angka di layar', async () => 
       const ribu = (v) => { const [a, b] = v.split(','); return a.replace(/\B(?=(\d{3})+$)/g, '.') + (b ? `,${b}` : ''); };
       const isian = (awalan, k, u) => { if (isi[k] !== undefined) sama(k, t[t.findIndex((x) => x.startsWith(awalan)) + 1], `${ribu(isi[k])}${u}`); };
       for (const [a, k, u] of [['Suhu Kalibrasi Tangki', 'suhuKalibrasi', ' °C'], ['Tinggi Meja Ukur', 'tinggiMeja', ' mm'], ['Koefisien Muai Tangki', 'muai', ' per °C'], ['Koreksi Trim/List', 'koreksiTrim', ' mm'], ['Tabel Fraksi', 'vFraksi', ' L'],
-        [pilih.cairan === 'minyak' ? 'Density 15' : 'Density Cairan', 'density', ' MT/KL'], ['Tinggi Acuan', 'ullageAcuan', ' mm'], ['Volume Air Bebas', 'airBebas', ' L'], ['VCF', 'vcf', ''], ['BSW', 'bsw', '%']]) isian(a, k, u);
+        [pilih.cairan === 'minyak' ? 'Density 15' : 'Density Cairan', 'density', ' MT/KL'], ['Tinggi Acuan', 'ullageAcuan', ' mm'], ['Volume Air Bebas', 'airBebas', ' L'], ['Berat Atap Apung', 'atapBerat', ' kg'], ['Density Acuan Atap', 'atapAcuan', ' kg/L'], ['VCF', 'vcf', ''], ['BSW', 'bsw', '%']]) isian(a, k, u);
       const tabel = t.flatMap((x, i) => (/^Tabel \d+,\d\d m$/.test(x) ? [t[i + 1]] : []));
       sama('V1', tabel[0], `${ribu(isi.v1)} L`);
       if (pilih.metode !== 'fraksi') sama('V2', tabel[1], isi.v2 ? `${ribu(isi.v2)} L` : 'Tidak dipakai (sisa 0 mm)');
@@ -2311,7 +2315,7 @@ await uji('Hitung: ullage, air bebas, minyak bumi, dan koreksi trim dari tabel',
   await pg.locator('#segUkur [data-v=ullage]').click();
   await pg.locator('#segCairan [data-v=minyak]').click();
   await pg.locator('#segObjek [data-o=darat]').click();
-  await pg.locator('.lain-lipat summary').click();
+  await pg.locator('.lain-lipat:has(#f-airBebas) summary').click();
   const isi = { ullageAcuan: '15000', 't.0': '13000', 't.1': '13000', 't.2': '13000', 's.0': '35', 's.1': '35', 's.2': '35', suhuKalibrasi: '28', tinggiMeja: '0', muai: '0,0000348', v1: '100000', v2: '100500', airBebas: '500', density: '0,85', vcf: '0,9835', bsw: '0,5' };
   for (const [k, v] of Object.entries(isi)) await pg.fill(`[id="f-${k}"]`, v);
   await pg.locator('#btnSimpan:not([disabled])').waitFor();
@@ -2331,6 +2335,53 @@ await uji('Hitung: ullage, air bebas, minyak bumi, dan koreksi trim dari tabel',
   await lembar(pg).locator('[data-close]').first().click();
   // kembali seperti semula untuk uji berikutnya
   for (const s of ['#segUkur [data-v=tinggi]', '#segCairan [data-v=umum]', '#segObjek [data-o=darat]']) await pg.locator(s).click();
+});
+
+await uji('Hitung: tangki beratap apung', async () => {
+  const S = (f, x) => pg.evaluate(f, x);
+  const semula = await S(() => structuredClone(window.__app.S.calc));
+  const isi = async (o) => { for (const [k, v] of Object.entries(o)) await pg.fill(`[id="f-${k}"]`, v); };
+  const kgm = () => pg.locator('#rVal').textContent();
+  const pesan = () => pg.locator('#alerts').textContent();
+  try {
+    await S(async () => {
+      const { S, db, loadAll, go } = window.__app; const { newCalc } = await import('/js/app.js');
+      await db.put('tangki', { id: 'atap1', nomor: 'ATAP-1', perusahaanId: S.perusahaan[0].id, suhuKalibrasi: '28', tinggiMeja: '0', muai: '0,0000348', metode: 'interpolasi', atapBerat: '120000', atapAcuan: '0,75' });
+      await db.put('tangki', { id: 'atap2', nomor: 'ATAP-2', perusahaanId: S.perusahaan[0].id, suhuKalibrasi: '28', tinggiMeja: '0', muai: '0,0000348', metode: 'interpolasi' });
+      await loadAll(); S.editId = null; S.calc = newCalc(); await go('data'); await go('hitung');
+    });
+    await isi({ 't.0': '10000', 's.0': '35', suhuKalibrasi: '28', tinggiMeja: '0', muai: '0,0000348', v1: '5000000', v2: '5005000', density: '0,8' });
+    const polos = await kgm();
+    await pg.locator('#atapLipat summary').click();
+    // 5.000.000 × 1,00024 (atau faktor tanpa pembulatan) − 120.000 ÷ 0,8 = 150.000 L
+    await isi({ atapBerat: '120000' });
+    const beda = (a, b) => Number(a.replace(/\D/g, '')) - Number(b.replace(/\D/g, ''));
+    pastikan(beda(polos, await kgm()) === 120000, `atap 120.000 kg mengurangi ${beda(polos, await kgm())} KGM`);
+    // tabel sudah dikoreksi pada 0,75: 150.000 − 160.000 = −10.000 L, jadi beratnya bertambah 8.000 KGM
+    await pg.locator('#segAtap [data-v=sudah]').click();
+    pastikan((await pesan()).includes('Density acuan atap belum diisi') && await pg.locator('#btnSimpan').isDisabled(), 'density acuan kosong tetap bisa disimpan');
+    await isi({ atapAcuan: '0,75' });
+    pastikan(beda(await kgm(), polos) === 8000, `selisih density acuan ${beda(await kgm(), polos)} KGM`);
+    await pg.locator('#segAtap [data-v=belum]').click();
+    pastikan(beda(polos, await kgm()) === 120000, 'density acuan masih terpakai sesudah memilih Belum termasuk');
+    await isi({ 't.0': '1500', v1: '750000', v2: '755000' });
+    pastikan((await pesan()).includes('zona kritis'), 'cairan rendah tidak diperingatkan');
+    // tangki tersimpan mengisi berat atapnya; tangki lain tidak mewarisinya
+    await pg.selectOption('#selTangki', 'atap1');
+    pastikan(await pg.locator('#f-atapBerat').inputValue() === '120000' && await pg.locator('#f-atapAcuan').inputValue() === '0,75', 'berat atap tangki tersimpan tidak terisi');
+    await pg.selectOption('#selTangki', 'atap2');
+    pastikan(await pg.locator('#f-atapBerat').inputValue() === '' && await pg.locator('#f-atapAcuan').count() === 0, 'berat atap tangki lama terbawa');
+    // pilihan tangki dilepas: berat atapnya tidak boleh tertinggal untuk tangki yang diketik sendiri
+    await pg.selectOption('#selTangki', 'atap1');
+    await pg.selectOption('#selTangki', '');
+    pastikan(!(await S(() => window.__app.S.calc.atapBerat)), 'berat atap tertinggal sesudah pilihan tangki dilepas');
+    if (!(await pg.locator('#atapLipat').evaluate((d) => d.open))) await pg.locator('#atapLipat summary').click();
+    await isi({ atapBerat: '120000' });
+    await pg.locator('#segObjek [data-o=kapal]').click();
+    pastikan(await pg.locator('#atapLipat').count() === 0 && !(await S(() => window.__app.S.calc.atapBerat)), 'berat atap terbawa ke tangki kapal');
+  } finally {
+    await S(async (c) => { const { S, db, loadAll, go } = window.__app; for (const id of ['atap1', 'atap2']) await db.del('tangki', id); await loadAll(); S.calc = c; await go('data'); await go('hitung'); }, semula);
+  }
 });
 
 await uji('Isian tidak terbawa keliru: sesudah menyimpan minyak bumi, menyalin, dan berganti tangki', async () => {
@@ -2466,7 +2517,7 @@ await uji('Angka tabel dari tangki lama: yang terisi otomatis diganti, yang dike
     await harus('3595150 3598084', 'kembali ke A');
     await pilih('C');
     await harus('1111000 1112000', 'terisi dari tabel C');
-    await pg.locator('.lain-lipat summary').click();
+    await pg.locator('.lain-lipat:has(#f-airBebas) summary').click();
     await isi({ airBebas: '500' });
     await pilih('');
     await harus('1111000 1112000', 'pilihan dikosongkan');

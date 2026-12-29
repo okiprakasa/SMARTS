@@ -73,15 +73,22 @@ export const MASTER = {
       { k: 'metode', l: 'Metode Tabel', type: 'select', options: [['interpolasi', 'Interpolasi'], ['fraksi', 'Fraksi']] },
       { k: 'kapasitas', l: 'Kapasitas (liter)', mode: 'decimal', ph: 'Cth: 5000000', hint: 'Opsional. Dipakai untuk menampilkan persen isi tangki di Kalkulator.' },
       { k: 'letakUkur', l: 'Letak Lubang Ukur', ph: 'Cth: atap sisi timur, dekat tangga', hint: 'Opsional. Muncul di Kalkulator saat tangki ini dipilih.' },
+      { k: 'atapBerat', l: 'Berat Atap Apung (kg)', mode: 'decimal', ph: 'Cth: 120000', hint: 'Hanya untuk tangki yang atapnya mengapung.' },
+      { k: 'atapAcuan', l: 'Density Acuan Atap (kg/L)', mode: 'decimal', ph: 'Cth: 0,7500', hint: 'Isi bila tabelnya sudah memuat koreksi atap. Kosongkan bila belum.' },
     ],
     title: (r) => `Tangki ${esc(r.nomor)}`,
     sub: (r) => `${esc(byId(S.perusahaan, r.perusahaanId)?.nama || '-')}<br>Suhu kal. ${esc(r.suhuKalibrasi)} °C · Meja ${esc(r.tinggiMeja)} mm · Muai ${esc(r.muai)}`,
     validate: (v) => {
+      const atap = String(v.atapBerat || '').trim(); const acuan = String(v.atapAcuan || '').trim();
+      if (atap && tampakRibuan(atap)) return `Berat atap apung terbaca ${fmtRaw(parseNum(atap))} kg. Ketik tanpa titik ribuan.`;
+      if (atap && !(parseNum(atap) > 0)) return 'Berat atap apung harus berupa angka lebih dari 0.';
+      if (acuan && !(parseNum(acuan) > 0)) return 'Density acuan atap harus berupa angka lebih dari 0.';
+      if (acuan && !atap) return 'Isi juga berat atap apungnya.';
       if (!v.kapasitas?.trim()) return '';
       if (tampakRibuan(v.kapasitas)) return `Kapasitas terbaca ${fmtRaw(parseNum(v.kapasitas))} liter. Ketik tanpa titik ribuan.`;
       return parseNum(v.kapasitas) > 0 ? '' : 'Kapasitas harus berupa angka lebih dari 0.';
     },
-    clean: (v) => ({ ...v, nomor: v.nomor.toUpperCase(), kapasitas: (v.kapasitas || '').trim(), letakUkur: (v.letakUkur || '').trim() }),
+    clean: (v) => ({ ...v, nomor: v.nomor.toUpperCase(), kapasitas: (v.kapasitas || '').trim(), letakUkur: (v.letakUkur || '').trim(), atapBerat: (v.atapBerat || '').trim(), atapAcuan: (v.atapAcuan || '').trim() }),
   },
 };
 
@@ -221,7 +228,8 @@ export function kartuMaster(t, r) {
         class="num">${koma(r.tinggiMeja)} mm</b><small>Tinggi meja</small></span><span>${I.table}<b class="num">${koma(r.muai)}</b><small>Muai /°C</small></span></span>`,
       infoMk(I.table, r.metode === 'fraksi' ? 'Metode Fraksi' : 'Metode Interpolasi'),
       infoMk(I.tank, isNum(parseNum(r.kapasitas)) ? `Kapasitas <b class="num">${fmtRaw(parseNum(r.kapasitas))}</b> liter` : ''),
-      r.letakUkur ? infoMk(I.peta, `<span>Lubang ukur</span>: <span data-tetap>${esc(r.letakUkur)}</span>`) : '']],
+      r.letakUkur ? infoMk(I.peta, `<span>Lubang ukur</span>: <span data-tetap>${esc(r.letakUkur)}</span>`) : '',
+      isNum(parseNum(r.atapBerat)) ? infoMk(I.tank, `Atap apung <b class="num">${fmtRaw(parseNum(r.atapBerat))}</b> kg`) : '']],
   }[t]();
   const [ava, nama, ket, info] = k;
   return `<div class="item mk mk-${t}${saya ? ' mk-saya' : ''}" data-id="${esc(r.id)}">

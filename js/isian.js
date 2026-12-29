@@ -13,12 +13,18 @@ export function newCalc(keep = {}) {
     suhuKalibrasi: '', tinggiMeja: '', muai: '', v1: '', v2: '', vFraksi: '', density: '',
     densAsal: 'cairan', rhoLab: '', suhuLab: '', koefDens: '0,00068', // 'lab': density dihitung dari suhu lain
     ukur: 'tinggi', ullageAcuan: '', airBebas: '', airTinggi: '', airOto: false, cairan: 'umum', vcf: '', bsw: '', udara: false, // ullage, air di dasar tangki, dan minyak bumi
+    atapBerat: '', atapTabel: '', atapAcuan: '', // tangki beratap apung; atapTabel 'sudah': tabelnya sudah memuat koreksi atap pada atapAcuan
     objek: 'darat', koreksiTrim: '', namaKapal: '', isiTangki: '', // objek 'kapal': tangki ballast/bahan bakar/muatan kapal
     tangkiId: '', noTangki: '', lokasi: '', waktu: nowLocalIso(), tz: tzDefault(),
     pegawaiId: S.settings.profilId || '', penggunaJasaId: '', cuaca: '', catatan: '',
     ...keep,
   };
 }
+
+const isiAda = (v) => String(v ?? '').trim() !== '';
+/** Data atap apung dari tangki tersimpan ke isian Kalkulator, dan sebaliknya. Density acuan terisi = tabelnya sudah memuat koreksi atap. */
+export const atapDariTangki = (t) => ({ atapBerat: t.atapBerat ?? '', atapTabel: isiAda(t.atapAcuan) ? 'sudah' : '', atapAcuan: t.atapAcuan ?? '' });
+export const atapKeTangki = (c) => (isiAda(c.atapBerat) ? { atapBerat: c.atapBerat, atapAcuan: c.atapTabel === 'sudah' ? c.atapAcuan : '' } : {});
 
 export const saveDraft = debounce(() => {
   try { localStorage.setItem(CALC_KEY, JSON.stringify({ calc: S.calc, editId: S.editId })); } catch { /* penuh */ }

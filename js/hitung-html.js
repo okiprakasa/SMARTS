@@ -134,6 +134,21 @@ const htmlLangkah2 = (c) => `<div class="card k-alat langkah" data-l="2">
       ${htmlDataTangki(c)}
     </div>`;
 
+/** Tangki beratap apung: berat atapnya, dan apakah tabel kalibrasinya sudah memuat koreksi atap. */
+function htmlAtap(c) {
+  const sudah = c.atapTabel === 'sudah';
+  return `<details class="help lain-lipat" id="atapLipat" ${c.atapTabel || String(c.atapBerat || '').trim() ? 'open' : ''}><summary>Atap tangkinya mengapung?</summary>
+        ${numField('Berat Atap Apung', 'atapBerat', c.atapBerat, 'kg', {
+          ph: 'Kosongkan bila atapnya tetap', hint: 'Salin dari dokumen tabel kalibrasi. Kosongkan juga bila atap masih berdiri di kakinya.',
+        })}
+        <div class="field"><span class="label">Koreksi atap di tabel kalibrasi</span><div class="seg" id="segAtap" role="radiogroup" aria-label="Koreksi atap di tabel kalibrasi">${[['belum', 'Belum termasuk'], ['sudah', 'Sudah termasuk']]
+          .map(([v, l]) => `<button type="button" role="radio" aria-checked="${sudah === (v === 'sudah')}" data-v="${v}" class="${sudah === (v === 'sudah') ? 'active' : ''}">${l}</button>`)
+          .join('')}</div></div>
+        ${sudah ? numField('Density Acuan Atap', 'atapAcuan', c.atapAcuan, 'kg/L', {
+          ph: '0,7500', hint: 'Tertulis di dokumen tabel, di dekat berat atapnya. Hanya selisihnya yang dihitung.',
+        }) : ''}</details>`;
+}
+
 function htmlLangkah3(c) {
   const kapal = c.objek === 'kapal';
   const ullage = c.ukur === 'ullage';
@@ -158,6 +173,7 @@ function htmlLangkah3(c) {
       <details class="help lain-lipat" ${String(c.airBebas || c.airTinggi || '').trim() ? 'open' : ''}><summary>Ada air di dasar tangki?</summary>
         <div class="grid g2 sejajar">${kapal ? '' : numField('Tinggi Air', 'airTinggi', c.airTinggi, 'mm', { ph: 'Kosongkan bila tidak ada', baca: true })}
         ${numField('Volume Air Bebas', 'airBebas', c.airBebas, 'L', { ph: kapal ? 'Kosongkan bila tidak ada' : 'Terisi dari tabel', baca: true })}</div></details>
+      ${kapal ? '' : htmlAtap(c)}
     </div>`;
 }
 

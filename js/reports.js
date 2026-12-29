@@ -133,7 +133,7 @@ export async function pdfLaporanHitung(s, { verifikasi = null, contoh = false } 
     if (!qr) { try { qr = qrEncode(isiQr(s), 'L'); keteranganQr = 'ringkasan data perhitungan'; } catch { /* terlalu panjang */ } }
   }
   let hasil;
-  for (const rapat of [0, 1, 2, 3]) {
+  for (const rapat of [0, 1, 2, 3, 4]) {
     hasil = susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat });
     if (hasil.muat) break;
   }
@@ -149,9 +149,9 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
   const i = s.input;
   const kapal = i.objek === 'kapal';
   const fraksi = i.metode === 'fraksi';
-  const uk = [9.5, 9.5, 9, 8.5][rapat]; // ukuran huruf isi
-  const br = [15, 14, 12.5, 11][rapat]; // tinggi baris
-  const sela = [15, 11, 8, 6][rapat]; // jarak antarbagian
+  const uk = [9.5, 9.5, 9, 8.5, 8][rapat]; // ukuran huruf isi
+  const br = [15, 14, 12.5, 11, 9.8][rapat]; // tinggi baris
+  const sela = [15, 11, 8, 6, 4][rapat]; // jarak antarbagian
 
   // ---- kop
   let batas = KANAN;
@@ -270,7 +270,8 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
     ...lain.air,
     ...(kapal ? [] : [
       ['Faktor koreksi tangki', `1 + (${fmtRaw(h.suhuRata)} − ${fmtRaw(i.suhuKalibrasi)}) × ${fmtRaw(i.muai)}${fkMentah}`, fmtRaw(fk)],
-      ['Volume obs', `${fmt(h.vBersih ?? h.vApp, 3, true)} × ${fmtRaw(fk)}`, liter(h.vObs)]]),
+      [isNum(h.vDinding) ? 'Volume sebelum koreksi atap' : 'Volume obs', `${fmt(h.vBersih ?? h.vApp, 3, true)} × ${fmtRaw(fk)}`, liter(h.vDinding ?? h.vObs)]]),
+    ...lain.atap,
     ['Volume', `${fmt(kapal ? h.vBersih ?? h.vApp : h.vObs, 3, true)} ÷ 1.000`, `${fmt(h.volumeKL, 3)} KL`],
     ...lain.minyak,
     ['Massa', 'vcf' in i ? lain.massa : `${fmt(h.volumeKL, 3)} × ${fmtRaw(i.density)}`, `${fmt(h.massaMT, 3)} MT`],
@@ -282,7 +283,9 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
   tahap.forEach(([nama, rumus, nilai], n) => {
     const yb = y + br * 0.7;
     doc.text(`${n + 1}.`, KIRI, yb, { size: uk - 0.5, warna: REDUP });
-    doc.text(nama, KIRI + 14, yb, { size: uk });
+    let un = uk;
+    while (un > 6 && textWidth(nama, un) > xRumus - KIRI - 18) un -= 0.25;
+    doc.text(nama, KIRI + 14, yb, { size: un });
     let ur = uk - 0.5;
     while (ur > 6 && textWidth(rumus, ur) > KANAN - wHasil - xRumus) ur -= 0.25;
     doc.text(rumus, xRumus, yb, { size: ur, warna: REDUP });
@@ -321,10 +324,11 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
 
   // ---- kaki: QR data (hanya bila offline) dan catatan
   if (qr) {
-    const yq = doc.H - 48 - QR_BAWAH;
-    doc.qr(qr, KIRI - 6, yq, QR_BAWAH);
-    doc.text(`Pindai untuk membuka ${keteranganQr}.`, KIRI + QR_BAWAH + 2, yq + QR_BAWAH / 2 - 4, { size: 8 });
-    doc.text('Dicetak saat offline, jadi belum tercatat di server SMARTS.', KIRI + QR_BAWAH + 2, yq + QR_BAWAH / 2 + 7, { size: 8, warna: REDUP });
+    const sisi = Math.max(90, Math.min(QR_BAWAH, doc.H - 52 - y)); // isi terpanjang: QR mengecil sedikit, tidak menimpa nama
+    const yq = doc.H - 48 - sisi;
+    doc.qr(qr, KIRI - 6, yq, sisi);
+    doc.text(`Pindai untuk membuka ${keteranganQr}.`, KIRI + QR_BAWAH + 2, yq + sisi / 2 - 4, { size: 8 });
+    doc.text('Dicetak saat offline, jadi belum tercatat di server SMARTS.', KIRI + QR_BAWAH + 2, yq + sisi / 2 + 7, { size: 8, warna: REDUP });
   }
   doc.line(KIRI, doc.H - 42, KANAN, doc.H - 42, 0.5, GARIS);
   const catatan = ['Dihitung dengan SMARTS dari data yang diisi petugas. SMARTS bukan aplikasi resmi instansi mana pun; QR dan kode cek bukan pengesahan.',

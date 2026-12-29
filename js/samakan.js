@@ -5,7 +5,7 @@ import { hasilPasangan, hitung, totalHasil } from './calc.js';
 import { bacaTabel, barisKolom } from './tabel.js';
 import { byId, S } from './inti.js';
 import { cariSounding } from './data.js';
-import { snapKantor, snapPegawai } from './isian.js';
+import { atapDariTangki, snapKantor, snapPegawai } from './isian.js';
 import { angkaIsian, calcInput, gantiBaris } from './isian-hitung.js';
 
 // ------------------------------------------------------------------ data petugas & saksi terbaru dari Data Master
@@ -65,6 +65,7 @@ export function bedaDataMaster(L) {
 // dan untuk BA juga data sounding yang dipakainya. Semua yang akan berubah ditampilkan dulu untuk dikonfirmasi.
 const BEDA_KANTOR = [['kantor', 'kantor'], ['kota', 'kota'], ['kanwil', 'kanwil']];
 const BEDA_TANGKI = [['suhuKalibrasi', 'suhu kalibrasi'], ['tinggiMeja', 'tinggi meja'], ['muai', 'koefisien muai']];
+const BEDA_ATAP = [['atapBerat', 'berat atap apung'], ['atapAcuan', 'density acuan atap']];
 const BEDA_VOLUME = [['v1', 'volume tabel'], ['v2', 'volume tabel berikutnya'], ['vFraksi', 'volume fraksi']];
 const teksBanding = (v) => String(v ?? '').trim();
 export const angkaSama = (a, b) => { const x = parseNum(a); const y = parseNum(b); return isNum(x) && isNum(y) ? Math.abs(x - y) < 1e-9 : teksBanding(a) === teksBanding(b); };
@@ -84,7 +85,7 @@ function bedaSounding(a, b, label = '') {
   const ra = a.raw || {}; const rb = b.raw || {};
   tambah(`t${a.id}`, 'Tangki', a.noTangki, [
     ...(a.noTangki !== b.noTangki ? [{ l: 'nomor tangki', lama: a.noTangki, baru: b.noTangki }] : []),
-    ...bedaNilai(ra, rb, BEDA_TANGKI, angkaSama),
+    ...bedaNilai(ra, rb, [...BEDA_TANGKI, ...BEDA_ATAP], angkaSama),
     ...BEDA_VOLUME.filter(([k]) => kunciVolume(rb.metode).includes(k) && !angkaSama(ra[k], rb[k])).map(([k, l]) => ({ l, lama: tampilVolume(ra[k]), baru: tampilVolume(rb[k]) })),
   ]);
   const ha = a.hasil || {}; const hb = b.hasil || {}; const o = b.opts || S.settings.opts;
@@ -123,6 +124,8 @@ export function rencanaSounding(s, otomatis = false) {
     const raw = { ...s.raw };
     if (t.nomor) raw.noTangki = t.nomor;
     for (const [kk] of BEDA_TANGKI) if (teksBanding(t[kk]) && !angkaSama(raw[kk], t[kk])) raw[kk] = t[kk];
+    // sounding tanpa berat atap dibiarkan: atapnya bisa saja sedang berdiri di kakinya
+    if (teksBanding(raw.atapBerat) && teksBanding(t.atapBerat)) Object.assign(raw, atapDariTangki(t));
     const r0 = hitung(calcInput(raw, o), o);
     let bisa = true;
     if (r0.tabel && (t.tabel || t.fraksi)) {

@@ -254,6 +254,7 @@ function peringatkanSalahKetik(c, r) {
     c.metode === 'fraksi' ? ['Tabel fraksi', c.vFraksi, 'L'] : ['Tabel kalibrasi berikutnya', c.v2, 'L'],
     ['Volume air bebas', c.airBebas, 'L'],
     ...(c.objek === 'kapal' ? [] : [['Tinggi air', c.airTinggi, 'mm']]),
+    ...(c.objek === 'kapal' ? [] : [['Berat atap apung', c.atapBerat, 'kg']]),
     ...(c.ukur === 'ullage' ? [['Tinggi acuan', c.ullageAcuan, 'mm']] : []),
   ];
   for (const [k, v, u] of kolom) {
@@ -354,7 +355,7 @@ function barisKoreksiMuai(inp, r) {
       isNum(r.faktorKoreksi), `1 + (${fmtRaw(r.suhuRata)} − ${fmtRaw(inp.suhuKalibrasi)}) × ${fmtRaw(inp.muai)}`,
       '1 + (suhu cairan − suhu kalibrasi) × koefisien muai'
     )),
-    barisRinci('Volume obs', atauStrip(r.vObs, liter(r.vObs)), asal(isNum(r.vObs), `${liter(r.vBersih ?? r.vApp)} × ${f}`, 'V app × faktor koreksi')),
+    barisRinci(isNum(r.vDinding) ? 'Volume sebelum koreksi atap' : 'Volume obs', atauStrip(r.vObs, liter(r.vDinding ?? r.vObs)), asal(isNum(r.vObs), `${liter(r.vBersih ?? r.vApp)} × ${f}`, 'V app × faktor koreksi')),
   ];
 }
 
@@ -371,6 +372,7 @@ function htmlRincian(c, inp, r, { kapasitas, persen }) {
     ...(isNum(persen) ? [barisRinci('Persen isi tangki', `${fmt(persen, 1)}%`, `<span data-tetap>${liter(r.vApp)} ÷ ${liter(kapasitas)}</span>`)] : []),
     ...tahap(lain.air),
     ...(kapal ? [] : barisKoreksiMuai(inp, r)),
+    ...tahap(lain.atap),
     barisRinci('Volume', atauStrip(r.volumeKL, `${angka3(r.volumeKL)} KL`), asal(
       isNum(r.volumeKL), `${liter(kapal ? r.vBersih ?? r.vApp : r.vObs)} ÷ 1.000`, kapal ? 'V app ÷ 1.000' : 'V obs ÷ 1.000'
     )),

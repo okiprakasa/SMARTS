@@ -1,6 +1,14 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.32.0': [
+    "Sounding calculator: floating roof correction for shore tanks whose roof floats. In Step 3, open Does the tank have a floating roof? and enter the roof weight from the calibration table document. It may be left blank.",
+    "If the table already includes the roof correction, choose Included and enter its reference density, so only the difference is calculated.",
+    "The roof weight can be saved in Master Data, so it fills in by itself when the tank is chosen. The correction appears in the Calculation Details, the Calculation Report, and the Excel file.",
+    "SMARTS warns when the liquid is low, because the roof may still be standing on its legs and the correction does not apply.",
+    "Long Calculation Reports printed offline: the QR code can no longer cover the signer's name.",
+    "Results, reports, and QR codes already made do not change.",
+  ],
   '5.31.0': [
     "On laptops and desktops, the screen no longer shifts when a window such as Display, Prepare, or Help opens, or when you switch menus.",
     "The left menu on laptops opens and closes more smoothly. The icons stay in place while the labels fade.",

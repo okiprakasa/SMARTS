@@ -8,7 +8,7 @@ import { fmt, fmtRaw, isNum, parseNum } from './util.js';
 import { byId, S } from './inti.js';
 import { toast } from './lembar.js';
 import { renderHitung } from './muat.js';
-import { saveDraft } from './isian.js';
+import { atapDariTangki, saveDraft } from './isian.js';
 
 export function calcInput(c, opts = S.settings.opts) {
   const i = {
@@ -22,6 +22,8 @@ export function calcInput(c, opts = S.settings.opts) {
   // isian tambahan juga hanya ditulis bila dipakai
   if (c.ukur === 'ullage') i.ullageAcuan = parseNum(c.ullageAcuan);
   if (String(c.airBebas ?? '').trim()) i.airBebas = parseNum(c.airBebas);
+  const acuan = c.atapTabel === 'sudah'; const terisi = (v) => String(v ?? '').trim() !== '';
+  if (c.objek !== 'kapal' && (terisi(c.atapBerat) || (acuan && terisi(c.atapAcuan)))) Object.assign(i, { atapBerat: parseNum(c.atapBerat), ...(acuan ? { atapAcuan: parseNum(c.atapAcuan) } : {}) });
   if (c.cairan === 'minyak') { Object.assign(i, { vcf: parseNum(c.vcf), udara: !!c.udara }); if (String(c.bsw).trim()) i.bsw = parseNum(c.bsw); return i; }
   // density dari suhu lain dikoreksi ke suhu cairan rata-rata yang dipakai perhitungan
   if (c.densAsal === 'lab') i.density = koreksiDensity(parseNum(c.rhoLab), parseNum(c.suhuLab), hitung(i, opts).suhuRata, parseNum(c.koefDens));
@@ -135,15 +137,15 @@ export function isiAirBebas(c) {
 
 export function isiDariTangki(id, { baru = false } = {}) {
   const t = byId(S.tangki, id);
-  // tinggi acuan dan air di dasar milik tangki sebelumnya; tangki yang baru dibuat dari isian ini tetap memakainya
-  if (id !== S.calc.tangkiId && !(baru && !S.calc.tangkiId)) Object.assign(S.calc, { ullageAcuan: '', airBebas: '', airTinggi: '', airOto: false });
+  // tinggi acuan, air di dasar, dan berat atap milik tangki sebelumnya; tangki yang baru dibuat dari isian ini tetap memakainya
+  if (id !== S.calc.tangkiId && !(baru && !S.calc.tangkiId)) Object.assign(S.calc, { ullageAcuan: '', airBebas: '', airTinggi: '', airOto: false, atapBerat: '', atapTabel: '', atapAcuan: '' });
   // begitu juga lokasinya: tangki tanpa lokasi tidak boleh mewarisi lokasi tangki sebelumnya, karena ikut tersimpan ke Data Master
   const lokasi = t?.lokasi || (id === S.calc.tangkiId || (baru && !S.calc.tangkiId) ? S.calc.lokasi : '');
   lepasTabelTangki(S.calc, id);
   S.calc.tangkiId = id;
   if (t) {
     Object.assign(S.calc, {
-      suhuKalibrasi: t.suhuKalibrasi ?? '', tinggiMeja: t.tinggiMeja ?? '', muai: t.muai ?? '',
+      suhuKalibrasi: t.suhuKalibrasi ?? '', tinggiMeja: t.tinggiMeja ?? '', muai: t.muai ?? '', ...atapDariTangki(t),
       noTangki: t.nomor, lokasi, metode: t.metode || S.calc.metode,
     });
     const pj = S.penggunaJasa.find((p) => p.perusahaanId === t.perusahaanId);

@@ -13,7 +13,7 @@ import {
 } from './muat.js';
 import { confirmBox, toast } from './lembar.js';
 import { animasiMasuk, pilihSeg, setTopbar, tempatHasil } from './layar.js';
-import { newCalc, saveDraft } from './isian.js';
+import { atapKeTangki, newCalc, saveDraft } from './isian.js';
 import { catatBaris, isiDariTangki, KOLOM_TABEL, lastCalc, lengkapiBaris, tandaBaris } from './isian-hitung.js';
 import { aturBulat, pasangPutarTangki, updateCalc } from './hitung-hasil.js';
 import {
@@ -124,10 +124,10 @@ function pasangLangkah() {
 
 /** Pilihan yang mengubah susunan isian: tinggi atau ullage, barang umum atau minyak, ruang hampa atau udara. */
 function pasangPilihan() {
-  for (const [id, k] of [['#segUkur', 'ukur'], ['#segCairan', 'cairan'], ['#segUdara', 'udara']]) {
+  for (const [id, k] of [['#segUkur', 'ukur'], ['#segCairan', 'cairan'], ['#segUdara', 'udara'], ['#segAtap', 'atapTabel']]) {
     $(id)?.addEventListener('click', (e) => {
       const v = e.target.closest('button[data-v]')?.dataset.v;
-      if (v === undefined || v === String(S.calc[k] || (k === 'udara' ? '' : k === 'ukur' ? 'tinggi' : 'umum'))) return;
+      if (v === undefined || v === String(S.calc[k] || { udara: '', ukur: 'tinggi', cairan: 'umum', atapTabel: 'belum' }[k])) return;
       const ukurLama = S.calc.ukur || 'tinggi';
       S.calc[k] = k === 'udara' ? !!v : v;
       // bacaan tinggi bukan ullage, dan density suhu cairan bukan density 15 °C: jangan terbawa
@@ -147,13 +147,13 @@ function pasangTangki() {
   $('#selTangki')?.addEventListener('change', (e) => isiDariTangki(e.target.value));
   $('#btnTangkiBaru')?.addEventListener('click', () => {
     const { suhuKalibrasi, tinggiMeja, muai, metode } = S.calc;
-    formMaster('tangki', null, (t) => isiDariTangki(t.id, { baru: true }), { suhuKalibrasi, tinggiMeja, muai, metode });
+    formMaster('tangki', null, (t) => isiDariTangki(t.id, { baru: true }), { suhuKalibrasi, tinggiMeja, muai, metode, ...atapKeTangki(S.calc) });
   });
   $('#segObjek').onclick = (e) => {
     const o = e.target.closest('button[data-o]')?.dataset.o;
     if (!o || o === S.calc.objek) return;
     // tabel, nomor, dan lokasi tangki darat tidak berlaku untuk kapal (dan sebaliknya); bacaan tinggi & suhu tetap
-    Object.assign(S.calc, { objek: o, tangkiId: '', noTangki: '', lokasi: '', v1: '', v2: '', vFraksi: '', ullageAcuan: '', airBebas: '', airTinggi: '', airOto: false, otomatis: {}, baris: {} });
+    Object.assign(S.calc, { objek: o, tangkiId: '', noTangki: '', lokasi: '', v1: '', v2: '', vFraksi: '', ullageAcuan: '', airBebas: '', airTinggi: '', airOto: false, atapBerat: '', atapTabel: '', atapAcuan: '', otomatis: {}, baris: {} });
     saveDraft(); renderHitung();
   };
   $('#btnTrimTabel')?.addEventListener('click', () => fitur('trim').then((m) => m.bukaTrim(lastCalc?.tinggiRata, (mm) => {
@@ -265,7 +265,8 @@ function pasangAlat(editing) {
 /** Batal mengedit: isian kembali kosong, data tersimpan tidak berubah. Ditanya dulu bila sudah ada yang diubah. */
 async function batalEdit(editing) {
   const asli = { ...newCalc(), ...(editing.raw || {}) };
-  const berubah = Object.keys(editing.raw || {}).some((k) => k !== 'baris' && JSON.stringify(asli[k]) !== JSON.stringify(S.calc[k]));
+  const berubah = [...Object.keys(editing.raw || {}), 'airTinggi', 'atapBerat', 'atapAcuan'].some( // data lama belum punya kolom ini
+    (k) => k !== 'baris' && JSON.stringify(asli[k]) !== JSON.stringify(S.calc[k]));
   if (berubah && !(await confirmBox('Buang perubahan ini?', {
     ok: 'Buang', batal: 'Lanjut mengedit', danger: true, title: 'Batal Mengedit', ikon: I.edit,
     akibat: [['aman', 'Data yang sudah tersimpan tetap seperti semula']],
@@ -277,7 +278,7 @@ async function batalEdit(editing) {
 /** Mode latihan: isi semua kolom dengan contoh. Isian yang sedang dikerjakan dititipkan dan kembali saat latihan selesai. */
 export function isiContoh() {
   const c = S.calc;
-  const adaIsi = [...c.t, ...c.s, c.suhuKalibrasi, c.tinggiMeja, c.muai, c.v1, c.v2, c.vFraksi, c.density, c.rhoLab, c.suhuLab, c.ullageAcuan, c.airBebas, c.vcf, c.bsw].some((v) => String(v).trim());
+  const adaIsi = [...c.t, ...c.s, c.suhuKalibrasi, c.tinggiMeja, c.muai, c.v1, c.v2, c.vFraksi, c.density, c.rhoLab, c.suhuLab, c.ullageAcuan, c.airBebas, c.atapBerat, c.vcf, c.bsw].some((v) => String(v).trim());
   S.calc = { ...newCalc({ metode: c.metode }), ...CONTOH, t: [...CONTOH.t], s: [...CONTOH.s], contoh: true, asli: adaIsi ? c : null };
   saveDraft();
   renderHitung();

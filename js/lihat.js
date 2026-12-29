@@ -167,7 +167,8 @@ function tampilkan(s, status = '') {
         : `Tabel kalibrasi pada ${fmt(h.tabel.cmM, 2)} m, ditambah sisa ${fmtRaw(h.tabel.sisaMm)} mm`],
       ...baris(lain.air),
       ['Faktor Koreksi Tangki', !kapal && faktor ? faktor : '', `1 + (${fmtRaw(h.suhuRata)} − ${fmtRaw(i.suhuKalibrasi)}) × ${fmtRaw(i.muai)}`, true],
-      ['Volume Obs', kapal ? '' : liter(h.vObs), `${liter(h.vBersih ?? h.vApp)} × ${faktor}`, true],
+      [isNum(h.vDinding) ? 'Volume sebelum koreksi atap' : 'Volume Obs', kapal ? '' : liter(h.vDinding ?? h.vObs), `${liter(h.vBersih ?? h.vApp)} × ${faktor}`, true],
+      ...baris(lain.atap),
       ['Volume', `${fmt(h.volumeKL, 3)} KL`, `${liter(kapal ? h.vBersih ?? h.vApp : h.vObs)} ÷ 1.000`, true],
       ...baris(lain.minyak),
     ]) + jumlah(kapal ? 'Isi Tangki' : 'Hasil Akhir Muatan', h.massaMT, lain.massa)

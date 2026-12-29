@@ -13,7 +13,7 @@ import { bukaLapForm, bukaLembarContoh, formMaster, ke, sinkronBa } from './muat
 import { opt, sheet, toast } from './lembar.js';
 import { MAKS_CATATAN, segCuaca, segZona } from './pilihan.js';
 import { go } from './layar.js';
-import { ambilForm, infoPJ, ISI_KAPAL, newCalc, opsiPenggunaJasa, saveDraft, snapKantor, snapPegawai } from './isian.js';
+import { ambilForm, atapKeTangki, infoPJ, ISI_KAPAL, newCalc, opsiPenggunaJasa, saveDraft, snapKantor, snapPegawai } from './isian.js';
 import { calcInput, lastCalc, lengkapiBaris } from './isian-hitung.js';
 import { renderHitung, selesaiContoh } from './hitung.js';
 import { cetakSounding, dataSounding, tandaiBilaBerubah } from './cetak.js';
@@ -210,7 +210,7 @@ async function simpanSounding(simpanTangki) {
   if (idBaru) {
     const t0 = {
       id: idBaru, nomor: noTangki, perusahaanId: pj?.perusahaanId || '', lokasi: rec.lokasi,
-      suhuKalibrasi: c.suhuKalibrasi, tinggiMeja: c.tinggiMeja, muai: c.muai, metode: c.metode,
+      suhuKalibrasi: c.suhuKalibrasi, tinggiMeja: c.tinggiMeja, muai: c.muai, metode: c.metode, ...atapKeTangki(c),
     };
     await db.put('tangki', pelajari({ ...t0, tabel: '', fraksi: '' }, baris) || t0);
     c.tangkiId = t0.id; // sounding berikutnya (mis. sounding akhir) langsung memakai tabel tangki ini
@@ -223,6 +223,7 @@ async function simpanSounding(simpanTangki) {
     metode: c.metode, suhuKalibrasi: c.suhuKalibrasi, tinggiMeja: c.tinggiMeja, muai: c.muai, density: c.density, densAsal: c.densAsal, rhoLab: c.rhoLab, suhuLab: c.suhuLab, koefDens: c.koefDens,
     // tanpa ini density 15 °C terbaca sebagai density suhu cairan; VCF, BSW, dan air bebas diisi lagi karena berubah tiap pengukuran
     cairan: c.cairan, udara: c.udara, ukur: c.ukur, ullageAcuan: c.ullageAcuan,
+    atapBerat: c.atapBerat, atapTabel: c.atapTabel, atapAcuan: c.atapAcuan,
     ...(kapal ? { objek: 'kapal', namaKapal: c.namaKapal, isiTangki: c.isiTangki } : { tangkiId: c.tangkiId, noTangki: c.noTangki }),
     lokasi: c.lokasi, tz: c.tz, pegawaiId: c.pegawaiId, penggunaJasaId: c.penggunaJasaId,
   });

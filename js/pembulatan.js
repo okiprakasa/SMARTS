@@ -153,10 +153,22 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
     const dasarV = r.vBersih ?? r.vApp;
     const mentah = dasarV * r.faktorKoreksi;
     tambah({
-      judul: 'Volume observasi', rumus: isNum(r.vBersih) ? 'volume tanpa air bebas × faktor koreksi' : 'volume app × faktor koreksi',
+      judul: isNum(r.vDinding) ? 'Volume sebelum koreksi atap' : 'Volume observasi', rumus: isNum(r.vBersih) ? 'volume tanpa air bebas × faktor koreksi' : 'volume app × faktor koreksi',
       hitung: `${n(dasarV, desV)} × ${angkaMentah(r.faktorKoreksi, 8)} = ${angkaMentah(mentah, desV)} L`,
       mentah, d: desV, u: 'L', aturan: `Dibulatkan ke ${desV} desimal`,
     });
+    if (isNum(r.vDinding)) {
+      const acuan = isNum(inp.atapAcuan); const rho = 'vcf' in inp ? inp.density * inp.vcf : inp.density;
+      const teksRho = 'vcf' in inp ? `(${r0(inp.density)} × ${r0(inp.vcf)})` : r0(inp.density);
+      const v = inp.atapBerat / rho - (acuan ? inp.atapBerat / inp.atapAcuan : 0);
+      tambah({
+        judul: 'Koreksi atap apung', rumus: acuan ? 'berat atap × (1 ÷ density cairan − 1 ÷ density acuan)' : 'berat atap ÷ density cairan',
+        hitung: `${acuan ? `${r0(inp.atapBerat)} × (1 ÷ ${teksRho} − 1 ÷ ${r0(inp.atapAcuan)})` : `${r0(inp.atapBerat)} ÷ ${teksRho}`} = ${angkaMentah(v, 3)} L`,
+        mentah: v, d: 3, u: 'L', aturan: 'Dibulatkan ke 3 desimal', dasar: 'API MPMS 12.1.1',
+      });
+      tambah({ judul: 'Volume observasi', rumus: 'volume sebelum koreksi atap − koreksi atap', hitung: `${n(r.vDinding, 3)} − ${r.vAtap < 0 ? `(${n(r.vAtap, 3)})` : n(r.vAtap, 3)} = ${angkaMentah(r.vDinding - r.vAtap, desV)} L`,
+        mentah: r.vDinding - r.vAtap, d: desV, u: 'L', aturan: `Dibulatkan ke ${desV} desimal` });
+    }
     tambah({
       judul: 'Volume dalam KL', rumus: 'volume observasi ÷ 1.000',
       hitung: `${n(r.vObs, desV)} ÷ 1.000 = ${angkaMentah(r.vObs / 1000, 3)} KL`,

@@ -37,7 +37,7 @@ function kemas(s, bulat = true) {
   const g = s.pegawai || {};
   const pj = s.penggunaJasa || {};
   const kapal = i.objek === 'kapal';
-  const lain = 'ullageAcuan' in i || Number.isFinite(i.airBebas) || 'vcf' in i;
+  const lain = 'ullageAcuan' in i || Number.isFinite(i.airBebas) || 'vcf' in i || Number.isFinite(i.atapBerat);
   return [
     VERSI,
     s.noTangki || '', s.lokasi || '', s.waktu || '', s.tz || '',
@@ -57,7 +57,8 @@ function kemas(s, bulat = true) {
     ...(s.cuaca || s.catatan ? [[s.cuaca || '', s.catatan || '']] : kapal || lain ? [null] : []),
     ...(kapal ? [[s.namaKapal || '', s.isiTangki || '', n(i.koreksiTrim)]] : lain ? [null] : []),
     // elemen ke-16 (opsional, sejak v3.24): [tinggi acuan ullage mm, air bebas L, VCF, BSW %, massa di udara 1/0]; hanya ada bila dipakai.
-    ...(lain ? [[n(i.ullageAcuan), n(i.airBebas), n(i.vcf), n(i.bsw), i.udara ? 1 : 0]] : []),
+    // Tangki beratap apung menambah dua angka di ujungnya: berat atap kg, density acuan tabel kg/L.
+    ...(lain ? [[n(i.ullageAcuan), n(i.airBebas), n(i.vcf), n(i.bsw), i.udara ? 1 : 0, ...(Number.isFinite(i.atapBerat) ? [i.atapBerat, n(i.atapAcuan)] : [])]] : []),
   ];
 }
 
@@ -201,6 +202,7 @@ function bongkar(a) {
       ...(Array.isArray(lain) ? {
         ...(lain[0] === null ? {} : { ullageAcuan: num(lain[0]) }), ...(lain[1] === null ? {} : { airBebas: num(lain[1]) }),
         ...(lain[2] === null ? {} : { vcf: num(lain[2]), bsw: num(lain[3]), udara: !!lain[4] }),
+        ...(Number.isFinite(lain[5]) ? { atapBerat: lain[5], ...(Number.isFinite(lain[6]) ? { atapAcuan: lain[6] } : {}) } : {}),
       } : {}),
     },
     ...(Array.isArray(kapal) ? { namaKapal: kapal[0] || '', isiTangki: kapal[1] || '' } : {}),

@@ -5,6 +5,14 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.32.0', tgl: '2026-12-29', poin: [
+    "Kalkulator Sounding: koreksi atap apung untuk tangki darat yang atapnya mengapung. Di Langkah 3, buka Atap tangkinya mengapung? lalu isi berat atap dari dokumen tabel kalibrasi. Boleh dikosongkan.",
+    "Bila tabelnya sudah memuat koreksi atap, pilih Sudah termasuk dan isi density acuannya, supaya hanya selisihnya yang dihitung.",
+    "Berat atap bisa disimpan di Data Master, jadi terisi sendiri saat tangkinya dipilih. Koreksinya tercantum di Rincian Perhitungan, Laporan Hitung, dan file Excel.",
+    "SMARTS mengingatkan bila cairannya rendah, karena atapnya mungkin masih berdiri di kakinya dan koreksinya tidak berlaku.",
+    "Laporan Hitung yang isinya panjang dan dicetak saat offline: kode QR tidak lagi bisa menimpa nama penanda tangan.",
+    "Hasil, laporan, dan kode QR yang sudah dibuat tidak berubah.",
+  ] },
   { v: '5.31.0', tgl: '2026-12-29', poin: [
     "Di laptop dan komputer, isi layar tidak lagi bergeser saat jendela seperti Tampilan, Siapkan, atau Bantuan dibuka, dan saat berpindah menu.",
     "Menu kiri di laptop dibuka dan ditutup lebih halus. Ikonnya tetap di tempat, sedangkan tulisannya memudar.",

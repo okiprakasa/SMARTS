@@ -113,7 +113,7 @@ export function bukaIstilah(id, alat) {
 const TERKAIT = { tinggi: ['sounding', 'triplo', 'ullage', 'meja'], suhu: ['stratifikasi', 'pemanasan', 'leleh'], metode: ['tabel', 'interpolasi', 'fraksi'],
   suhuKalibrasi: ['suhukal', 'muai'], tinggiMeja: ['meja', 'acuan'], muai: ['muai', 'suhukal'], v1: ['tabel', 'interpolasi'], v2: ['tabel', 'interpolasi'],
   vFraksi: ['fraksi', 'tabel'], density: ['density', 'stratifikasi'], baContoh: ['representatif', 'titik', 'arsip'], baForm3d: ['form3d', 'peb', 'pib'], baSounding: ['bapfp'],
-  ullageAcuan: ['ullage', 'acuan'], airBebas: ['airbebas', 'pastaair'], vcf: ['vcf', 'density15'], bsw: ['bsw', 'airbebas'], koreksiTrim: ['koreksitangki', 'trim', 'list', 'tabeltangki'] };
+  ullageAcuan: ['ullage', 'acuan'], airBebas: ['airbebas', 'pastaair'], atapBerat: ['atapapung', 'kritis'], atapAcuan: ['atapapung', 'density'], vcf: ['vcf', 'density15'], bsw: ['bsw', 'airbebas'], koreksiTrim: ['koreksitangki', 'trim', 'list', 'tabeltangki'] };
 export const htmlTerkait = (k) => (TERKAIT[k]
   ? `<p class="ist-terkait" data-tetap>${TERKAIT[k].map((id) => `<button type="button" class="ist" data-ist="${id}">${esc(ist(id)[1])}</button>`).join('')}</p>`
   : '');

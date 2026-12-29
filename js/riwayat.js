@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.25.2', tgl: '2026-12-29', poin: [
+    "Layar Bagikan data lebih rapi: data utama dan data terkait yang ikut terkirim menyatu dalam satu kartu. Ketuk kartunya untuk melihat nama kantor, perusahaan, petugas, dan data lain yang ikut dikirim.",
+  ] },
   { v: '5.25.1', tgl: '2026-12-29', poin: [
     "Masuk dan Daftar: bila server menolak karena pemeriksaan reCAPTCHA gagal, aplikasi kini menjelaskan sebabnya dan cara mengatasinya, bukan pesan berbahasa Inggris.",
   ] },

@@ -694,8 +694,21 @@ button.lc-baris { cursor: pointer; }
 .bd-baris { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .bd-baris > span:first-child { display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
 .bd-baris small { color: var(--muted); font-size: 13px; }
-.bd-ikut { margin-top: 10px; }
-.bd-ikut summary { padding: 8px 0; cursor: pointer; font-size: 15px; }
+.bd-kartu { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.bd-kartu.bd-isi { margin-top: 12px; }
+.bd-isi { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.bd-ikon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--primary-soft); color: var(--primary); }
+.bd-ikon.ok { background: var(--ok-soft); color: var(--ok); }
+.bd-ikon .ic { width: 20px; height: 20px; }
+.bd-teks { display: grid; gap: 1px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bd-teks small, .bd-pasang small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.bd-utama { font-size: 18px; }
+.bd-ikut { border-top: 1px solid var(--line); }
+details.bd-ikut > summary { min-height: 48px; padding: 10px 14px; background: var(--input); font-size: 15px; }
+.bd-ikut[open] > summary small { display: none; }
+.bd-pasang { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 9px 14px; border-top: 1px solid var(--line); font-size: 15px; }
+.bd-pasang small { flex: none; }
+.bd-pasang b { min-width: 0; text-align: right; overflow-wrap: anywhere; }
 .bd-st { flex: none; background: var(--bg); color: var(--muted); }
 .bd-st.baru { background: var(--ok-soft); color: var(--ok); }
 .bd-ganti { display: flex; align-items: center; gap: 8px; flex: none; min-height: 44px; padding-left: 8px; font-weight: 600; }

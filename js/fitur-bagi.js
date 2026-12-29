@@ -21,6 +21,10 @@ const NAMA = {
   kantor: 'Kantor', perusahaan: 'Perusahaan', pegawai: 'Petugas', penggunaJasa: 'Pengguna Jasa', tangki: 'Tangki', kapal: 'Kapal', jenisBarang: 'Jenis Barang',
   sounding: 'Hasil Sounding', survei: 'Hasil Survei', draft: 'Laporan Berat Muatan', laporan: 'Laporan BA',
 };
+const IKON = {
+  kantor: I.gedung, perusahaan: I.gedung, pegawai: I.orang, penggunaJasa: I.orang, tangki: I.tank, kapal: I.kapal, jenisBarang: I.flask,
+  sounding: I.tank, draft: I.kapal, laporan: I.doc,
+};
 const namaJenis = (k, r) => NAMA[k === 'draft' && r.tunggal ? 'survei' : k];
 /** [judul, keterangan] satu data; isinya dari pengguna, jadi tidak ikut diterjemahkan. */
 const uraian = (k, r) => ({
@@ -34,6 +38,14 @@ const baris = (k, r, akhir = '') => {
   const [judul, ket] = uraian(k, r);
   return `<div class="bd-baris"><span><small>${namaJenis(k, r)}</small><b data-tetap>${esc(judul)}</b>${ket ? `<small data-tetap>${esc(ket)}</small>` : ''}</span>${akhir}</div>`;
 };
+/** Kartu "yang dikirim": data utamanya, lalu data pengikut yang terlipat (tertutup: jenisnya saja; terbuka: jenis dan namanya). */
+function kartuKirim([k, r], pengikut) {
+  const [judul, ket] = uraian(k, r);
+  const jenis = [...new Set(pengikut.map((x) => namaJenis(...x)))].map((x) => `<span>${x}</span>`).join(', ');
+  return `<div class="bd-kartu"><div class="bd-isi"><span class="bd-ikon">${IKON[k]}</span><span class="bd-teks"><b class="bd-utama" data-tetap>${esc(judul)}</b>${ket ? `<small data-tetap>${esc(ket)}</small>` : ''}</span></div>
+    ${pengikut.length ? `<details class="help bd-ikut"><summary><span class="bd-teks"><b><span data-tetap>${pengikut.length}</span> <span>data terkait ikut terkirim</span></b><small>${jenis}</small></span></summary>
+      ${pengikut.map((x) => `<div class="bd-pasang"><small>${namaJenis(...x)}</small><b data-tetap>${esc(uraian(...x)[0])}</b></div>`).join('')}</details>` : ''}</div>`;
+}
 const tglJam = (t) => new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 const bisaKode = () => sync.aktif() && !!S.akun?.uid;
 
@@ -68,11 +80,10 @@ export async function bukaBagi(jenis, id) {
   const aktif = bisaKode() ? (await bacaAktif()).filter((x) => x.jenis === jenis && x.id === id) : []; // termasuk kode sebelum datanya diubah
   sheet({
     title: `Bagikan ${NAMA[jenis]}`,
-    body: `${baris(...utama)}
-      ${pengikut.length ? `<details class="bd-ikut"><summary><span>Data terkait yang ikut terkirim</span> <b data-tetap>${pengikut.length}</b></summary>${pengikut.map((x) => baris(...x)).join('')}</details>` : ''}
+    body: `${kartuKirim(utama, pengikut)}
       ${pribadi.length ? `<div class="alert warn" style="margin:12px 0 0">${I.warn}<span><b>Berisi data pribadi.</b> <span>Bagikan hanya kepada yang berhak.</span>
         <span class="blok small">${pribadi.map((x) => `<span>${x}</span>`).join(', ')}</span></span></div>` : ''}
-      ${aktif.map((x) => `<div class="bd-baris"><span><small>Kode yang masih berlaku</small><b data-tetap>${kodeBagiTampil(x.kode)}</b>
+      ${aktif.map((x) => `<div class="bd-kartu bd-isi"><span class="bd-ikon ok">${I.jam}</span><span class="bd-teks"><small>Kode yang masih berlaku</small><b data-tetap>${kodeBagiTampil(x.kode)}</b>
         <small><span>Berlaku sampai</span> <span data-tetap>${esc(tglJam(x.habis))}</span></small></span>
         <button type="button" class="btn sm secondary" data-kode="${x.kode}">Lihat</button></div>`).join('')}
       ${bisaKode() ? `<div class="field" style="margin-top:14px"><label for="bdUntuk">Hanya untuk email tertentu (opsional)</label>

@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.10', tgl: '2026-12-30', poin: [
+    "Menu Panduan di bagian bawah kini bernama Belajar, isinya tetap Panduan, Istilah, dan Latihan.",
+    "Penjelasan aplikasi di Setelan bagian Info dibuat lebih singkat dan mencakup semua laporan dan berita acara.",
+  ] },
   { v: '5.38.9', tgl: '2026-12-29', poin: [
     "Halaman Kirim Video Draft: tiap video kini bisa disertai draft yang terbaca dan dari mana angkanya dibaca. Tidak wajib, dan hanya dipakai sebagai pembanding saat menguji DraftVision.",
   ] },

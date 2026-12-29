@@ -147,9 +147,9 @@ const TUJUAN = [
   ['Pengguna Jasa', 'Laporan › Data Master', 'saksi master', () => bukaData('master', 'penggunaJasa'), true],
   ['Rekap Bulanan', 'Laporan', 'jumlah bulan rekapitulasi', () => { bukaData('laporan'); $('#btnRekap')?.click(); }, true],
   ['Ekspor ke Excel', 'Setelan › Aplikasi', 'unduh xlsx tabel', ['aplikasi', 'btnCsv'], true],
-  ['Istilah', 'Panduan', 'kamus arti interpolasi fraksi density muai', () => { S.panduanTab = 'istilah'; go('panduan'); }],
-  ['Panduan', 'Panduan', 'cara pakai contoh laporan', () => { S.panduanTab = 'panduan'; go('panduan'); }],
-  ['Latihan', 'Panduan', 'kuis soal belajar', () => { S.panduanTab = 'latihan'; go('panduan'); }],
+  ['Istilah', 'Belajar', 'kamus arti interpolasi fraksi density muai', () => { S.panduanTab = 'istilah'; go('panduan'); }],
+  ['Panduan', 'Belajar', 'cara pakai contoh laporan', () => { S.panduanTab = 'panduan'; go('panduan'); }],
+  ['Latihan', 'Belajar', 'kuis soal belajar', () => { S.panduanTab = 'latihan'; go('panduan'); }],
   ['PIN', 'Setelan › Akun', 'ganti lupa kunci sidik jari laporan ba', ['akun', 'btnPin'], true],
   ['Ganti password', 'Setelan › Akun', 'sandi kata kunci', ['akun', 'btnGantiPw']],
   ['Kunci data', 'Setelan › Akun', 'enkripsi server belum dikunci', ['akun', 'btnKunciData']],
@@ -374,7 +374,7 @@ export function renderSetelan() {
       <p class="tentang-sub">Sounding, Measurement And Reporting for Tanks &amp; Ships</p>
       <div class="tentang-baris"><span class="tentang-versi">Versi ${APP_VERSION}</span><button type="button" id="btnCekUpdate">${I.reset} <span>Periksa Pembaruan</span></button></div>
       <p class="tiny muted" id="updStatus" role="status"></p>
-      <p class="tentang-ket">Alat bantu hitung sounding dan draft survey barang curah, serta penyusun Laporan Hitung, Laporan Berat Muatan, BA Pemeriksaan Fisik, dan BA Pengambilan Contoh.</p>
+      <p class="tentang-ket">Alat bantu hitung sounding dan draft survey barang curah, sekaligus penyusun laporan dan berita acaranya.</p>
       <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>Oki Matra Prakasa</b><b data-tetap>Felicitas Lady Faustina Dewi</b><small data-tetap>© ${tahunHakCipta()}</small></div>
     </div>
 

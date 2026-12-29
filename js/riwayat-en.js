@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.10': [
+    "The Guide menu at the bottom is now called Learn; it still contains Guide, Terms, and Quiz.",
+    "The app description in Settings, Info is shorter and now covers all reports and official records (BA).",
+  ],
   '5.38.9': [
     "Send a Draft Video page: each video can now carry the draft reading and where it was read. Optional, and used only for comparison when testing DraftVision.",
   ],

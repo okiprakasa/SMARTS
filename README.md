@@ -4,9 +4,9 @@
 Hitung barang curah dari sounding tangki dan draft survey kapal, langsung jadi laporan.</p>
 <p align="center"><a href="https://okiprakasa.github.io/SMARTS/"><b>Buka SMARTS</b></a> · <a href="#mulai-memakai">Mulai memakai</a> · <a href="#untuk-pengembang">Untuk pengembang</a></p>
 
-| Sounding | Draft survey | Laporan | Panduan |
+| Sounding | Draft survey | Laporan | Belajar |
 |:---:|:---:|:---:|:---:|
-| <img src=".github/layar/sounding.png" width="200" alt="Kalkulator Sounding dengan data contoh dan hasilnya dalam KGM"> | <img src=".github/layar/draft-survey.png" width="200" alt="Kalkulator Draft Survey dengan isian data kapal"> | <img src=".github/layar/laporan.png" width="200" alt="Daftar hasil sounding dan contoh laporan jadi"> | <img src=".github/layar/panduan.png" width="200" alt="Panduan dengan video tutorial"> |
+| <img src=".github/layar/sounding.png" width="200" alt="Kalkulator Sounding dengan data contoh dan hasilnya dalam KGM"> | <img src=".github/layar/draft-survey.png" width="200" alt="Kalkulator Draft Survey dengan isian data kapal"> | <img src=".github/layar/laporan.png" width="200" alt="Daftar hasil sounding dan contoh laporan jadi"> | <img src=".github/layar/panduan.png" width="200" alt="Menu Belajar dengan video tutorial"> |
 
 > **Bukan aplikasi resmi.** SMARTS adalah alat bantu yang dikembangkan mandiri oleh Oki Matra Prakasa dan Felicitas Lady Faustina Dewi dan bukan aplikasi resmi
 > instansi mana pun. Periksa kembali data, hasil hitung, dan isi dokumen sebelum ditandatangani.
@@ -31,7 +31,7 @@ Hitung barang curah dari sounding tangki dan draft survey kapal, langsung jadi l
 3. Pasang supaya terbuka seperti aplikasi biasa:
    - **Android (Chrome)**: menu ⋮ → *Instal aplikasi*, atau tombol **Pasang** di menu Setelan.
    - **iPhone/iPad (Safari)**: tombol *Bagikan* → *Tambah ke Layar Utama*.
-4. Belum pernah menghitung? Ketuk **Bantuan › Coba Data Contoh** di kalkulator, atau tonton video di menu **Panduan**.
+4. Belum pernah menghitung? Ketuk **Bantuan › Coba Data Contoh** di kalkulator, atau tonton video di menu **Belajar**.
 
 | Jenis akun | Email | Yang bisa dipakai |
 |---|---|---|
@@ -187,7 +187,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Kartu & daftar Sounding / Laporan BA | laporan.js `kartuBertahap` (40 kartu sekali gambar), `renderData`, `renderIsiData`, `renderList`, `htmlKode`, `ukurSounding` |
 | Tampilan laptop: menu samping, dua kolom, pintasan keyboard | css/laptop.css; inti.js `laptop`; layar.js `tempatHasil`, `tulisNav`. Elemen khusus laptop berkelas `khusus-laptop`. Isian sebaris mulai lebar 1360 (kelas `min-1360`, js/lebar.js); di bawahnya dua kolom agar angkanya tidak terpotong |
 | Tampilan laptop: tabel Laporan dan panel rincian | fitur-tabel.js `tulisTabel`, `KOLOM` |
-| Tampilan laptop: Panduan, Istilah, Latihan | css/laptop.css, css/panduan.css. Asisten jadi panel tetap di kanan (`#isiPanduan` memakai `display: contents`); kotak cari sebaris dengan pilihan Panduan/Istilah/Latihan (`--seg`); menu Latihan empat kolom (`.lat-mode`) |
+| Tampilan laptop: menu Belajar (Panduan, Istilah, Latihan) | css/laptop.css, css/panduan.css. Asisten jadi panel tetap di kanan (`#isiPanduan` memakai `display: contents`); kotak cari sebaris dengan pilihan Panduan/Istilah/Latihan (`--seg`); menu Latihan empat kolom (`.lat-mode`) |
 | Tampilan laptop: Setelan | css/laptop.css; pilihan bagian di atas kolom kiri, kotak cari di atas kolom kanan. Dua kolom kartunya diseimbangkan browser, jadi urutan kartu di fitur-setelan.js menentukan pembagiannya |
 | Gambar tangki 3D dan contoh membaca tabel kalibrasi (Sounding) | viz.js `svgTangki` (darat dan kapal; mode tinggi cairan atau ullage lewat `d.ullage`), `htmlTabelKalibrasi`, `panelTabel`, `pasangPutar` (dipakai juga gambar kapal); dipasang di hitung-hasil.js `updateCalc`; gaya `.vz-`, `.il-`, `.k3` di app.css |
 | Tanda kuning di hasil pencarian | sorot.js: beri kotak carinya `data-sorot="pemilih hasilnya"` (`data-cara` untuk cara mencocokkan khusus); isian yang cocok tetapi tidak tampil di kartu: laporan.js `barisCocok` |
@@ -211,7 +211,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Pratinjau tautan (WhatsApp), nama pembuat | index.html `og:title`, `og:description`, `og:image` (gambar icons/pratinjau.jpg, 1200 × 630; beri nama baru bila diganti karena WhatsApp menyimpannya); nama pembuat di Setelan: fitur-setelan.js `tentang-oleh` |
 | Alamat web, ajakan pindah alamat, dasar tautan QR | alamat.json (jadwalnya); alamat.js `ALAMAT_TETAP`, `SITUS`, `aturanPindah`, `dasarTautan`; tunda.js `ajakPindah`; lembarnya fitur-periksa.js `bukaAjakanPindah`. Domain baru juga didaftarkan di Firebase, API key, dan reCAPTCHA (FIREBASE.md) |
 | Kode cek, QR, halaman verifikasi | tautan.js (`jsonBa` dkk. menentukan sidik; **kunci baru hanya ditulis bila terisi** agar QR lama tetap sah), lihat.js, cetak.js `siapkanVerifikasi`; NIP/NPWP disamarkan tautan.js `samarkan` sebelum terbit, sidik tetap dari data lengkap |
-| Panduan (isi dan gambar alur) | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js: topik dan urutannya di `GRUP`, `bukaBagian` membuka satu bagian, gambar alur `ALUR`, `balok`, alur perbaikan `htmlPerbaikan`, simulasi tangki `htmlSimulasi` |
+| Menu Belajar, bagian Panduan (isi dan gambar alur) | fitur-panduan.js `renderPanduan`, `bukaPanduan`; isi di panduan.js: topik dan urutannya di `GRUP`, `bukaBagian` membuka satu bagian, gambar alur `ALUR`, `balok`, alur perbaikan `htmlPerbaikan`, simulasi tangki `htmlSimulasi` |
 | Asisten SMARTS (tanya-jawab di Panduan) | asisten.js `KB`, `SINONIM`, `dekat` |
 | Istilah | isi di isi-istilah.js (`ISTILAH`, `KATEGORI`: 9 kelompok, antara lain `draft` Draft Survey, `buku` kolom buku kapal, `kapal` bagian kapal; mutu digabung ke `barang`); id dan tautannya harus sama di isi-istilah-en.js dan isi-istilah-zh.js. Tampilan di istilah.js: `TERKAIT`, tandai-istilah.js `tandaiIstilah` = istilah yang bisa diketuk di teks Panduan |
 | Latihan: soal dan hitungan sounding | latihan.js (`SOAL_HITUNG`, `HITUNGAN`, `MODE`); soal.js (`SOAL`); terjemahannya latihan-bahasa.js, **urutannya sama** dengan `SOAL` |

@@ -39,7 +39,7 @@ const auth = getAuth();
  * SAKELAR App Check. false = hanya mencatat di log (tanda: 'ada' / 'tidak'); true = permintaan tanpa tanda App Check yang sah
  * ditolak sebelum fungsi berjalan. Baru berlaku setelah deploy. Kapan boleh dinyalakan: lihat KEAMANAN.md.
  */
-const WAJIB_APP_CHECK = false;
+const WAJIB_APP_CHECK = true; // sejak 29 Desember 2026
 const enforceAppCheck = WAJIB_APP_CHECK || process.env.UJI_APP_CHECK === '1'; // env hanya untuk uji, dan hanya bisa memperketat
 
 /** Daftar alamat di X-Forwarded-For, urut dari yang paling awal. */

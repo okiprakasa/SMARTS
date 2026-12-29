@@ -1,10 +1,11 @@
 // Uji sakelar App Check lewat HTTP seperti panggilan aplikasi: tanpa tanda, tanda palsu, dan tanda yang diterima.
 // Semua permintaan berisi data salah, jadi yang lolos App Check pun berhenti di pemeriksaan isian (tidak menyentuh Firestore/email).
+// Yang diuji sakelar WAJIB_APP_CHECK seperti yang akan tayang (tanpa UJI_APP_CHECK), jadi uji ini gagal bila sakelarnya dimatikan.
 // Jalankan: node uji-appcheck.js
 process.env.GCLOUD_PROJECT ||= 'uji';
 const { spawnSync } = require('node:child_process');
 if (!process.argv[2]) {
-  const hasil = ['longgar', 'wajib'].map((m) => spawnSync(process.execPath, [__filename, m], { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', env: { ...process.env, UJI_APP_CHECK: m === 'wajib' ? '1' : '' } }));
+  const hasil = ['wajib'].map((m) => spawnSync(process.execPath, [__filename, m], { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf8', env: { ...process.env, UJI_APP_CHECK: '' } }));
   for (const h of hasil) { process.stdout.write(h.stdout.split('\n').filter((b) => /^ {2}[✓✗]/.test(b)).join('\n') + '\n'); if (h.status) process.stderr.write(h.stderr); }
   const gagal = hasil.some((h) => h.status);
   console.log(gagal ? 'uji App Check GAGAL' : 'Uji App Check fungsi lulus');

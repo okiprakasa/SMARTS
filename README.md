@@ -210,7 +210,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Latihan: draft survey (pilihan Draft Survey dan Campuran) | soal-draft.js `SOAL_DRAFT`, `SOAL_HITUNG_DRAFT`, `HITUNGAN_DRAFT`, `KALIMAT_DRAFT`; tiga bahasa di berkas itu, jawaban hitungan selalu positif |
 | Latihan: permainan | permainan.js `PERMAINAN`, `mainkan`; soal draft, ombak, dan hidrometer di main-draft.js; titik sampling di main-titik.js `TITIK`; tabel Buku Kapal dari buku-kapal.js. Tiga bahasa di berkas masing-masing |
 | Panduan: peragaan bergerak dan simulasi geser | simulasi-panduan.js `LANGKAH` (`htmlLangkah`), `GESER` (`htmlGeser`); contoh tabel hidrostatik beberapa gaya buku-kapal.js `BUKU`, `KOLOM`; gaya `.sp`, `.gs`, `.bk` di panduan.css |
-| Latihan: Paket lengkap (kasus sounding dan draft survey dari awal sampai akhir) | soal di paket-soal.js (`KASUS_SOUNDING`, `KASUS_DRAFT` dengan opsi `lengkung`, `lapis`, `sebagian`; `buatPaket`); tampilan dan penilaian di paket.js (`bukaPaket`, `nilaiUjian`); tiga bahasa di kedua berkas itu |
+| Latihan: Paket lengkap (kasus sounding dan draft survey dari awal sampai akhir) | soal di paket-soal.js (`KASUS_SOUNDING`, `KASUS_DRAFT`; opsi tiap kasus dijelaskan di komentar di atas daftarnya; `buatPaket`); tampilan dan penilaian di paket.js (`bukaPaket`, `nilaiUjian`); tiga bahasa di kedua berkas itu |
 | Peraturan rujukan (Setelan › Info, Panduan 8) | peraturan.js (`PERATURAN`, `DIPERIKSA`, `pasangPeraturan` = kotak cari): cek tautan & status sebelum mengubahnya; salinan PDF di `peraturan/` |
 | Pilih kantor, bilah A–Z | pilihan.js `htmlPilihKantor`, `bukaPilihKantor`; abjad.js |
 | Density & keterangan kolom rawan | isian-hitung.js `calcInput`; hitung-hasil.js `tulisBacaan`; bantuan.js `koreksiDensity` |

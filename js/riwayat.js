@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.28.0', tgl: '2026-12-29', poin: [
+    "Panduan › Latihan: Paket Sounding bertambah tiga kasus, menjadi 15. Yang baru: pipa kosong lalu penuh, minyak mentah berair, dan kapal tanker yang trim sekaligus miring.",
+    "Panduan › Latihan: Paket Draft Survey bertambah empat kasus, menjadi 19. Yang baru: ballast di banyak tangki, angka tengah tidak terbaca (dicari dari freeboard), tabel yang memakai draft moulded, dan kapal miring ke samping.",
+    "Paket Draft Survey: kasus Tongkang di sungai kini memakai rumus tongkang kotak (÷ 6), sama seperti pilihan Bentuk lambung di Data Kapal.",
+    "Paket lengkap: muat ke tangki kapal kini dicocokkan dengan PEB, bukan PIB, dan bahan bakar serta air tawar di survei akhir berkurang sewajarnya. Soal yang belum selesai dimulai dari awal lagi; nilai terbaik tetap tersimpan.",
+  ] },
   { v: '5.27.2', tgl: '2026-12-29', poin: [
     "Keamanan: semua halaman SMARTS kini menolak gaya tampilan yang disisipkan dari luar, sehingga layar lebih sulit dipalsukan. Tampilan dan cara memakainya tidak berubah.",
   ] },

@@ -1,5 +1,5 @@
 // Penjelasan bergerak di tabel hidrostatik Paket Lengkap (paket.js): garis merah pindah ke draft yang dicari, dua baris yang mengapitnya disorot,
-// lalu angkanya diambil sebanding dengan letaknya. alur = { jenis: 'baca' | 'mtc', qm, brs: [{ s, … }], kol: [[kunci, nama, desimal, letak kolom,
+// lalu angkanya diambil sebanding dengan letaknya. alur = { jenis: 'baca' | 'mtc', sebut: nama draftnya [id, en, zh], qm, brs: [{ s, … }], kol: [[kunci, nama, desimal, letak kolom,
 // desimal hasil (bawaan: satu lebih banyak)]] } dari paket-soal.js.
 import { esc, fmt, round } from './util.js';
 import { bahasa } from './bahasa.js';
@@ -9,9 +9,9 @@ const U = {
   maju: ['Lanjut', 'Next', '下一步'], mundur: ['Kembali', 'Back', '上一步'], ulang: ['Ulangi', 'Replay', '重播'],
   langkah: ['Langkah {0} dari {1}', 'Step {0} of {1}', '第 {0} / {1} 步'],
   mulai: [
-    'Garis merah adalah quarter mean, <b>{0} m</b>. Letaknya di antara baris <b>{1}</b> dan <b>{2}</b>.',
-    'The red line is the quarter mean, <b>{0} m</b>. It lies between rows <b>{1}</b> and <b>{2}</b>.',
-    '红线是加权平均吃水 <b>{0} m</b>，位于 <b>{1}</b> 与 <b>{2}</b> 两行之间。',
+    'Garis merah adalah {3}, <b>{0} m</b>. Letaknya di antara baris <b>{1}</b> dan <b>{2}</b>.',
+    'The red line is the {3}, <b>{0} m</b>. It lies between rows <b>{1}</b> and <b>{2}</b>.',
+    '红线是{3} <b>{0} m</b>，位于 <b>{1}</b> 与 <b>{2}</b> 两行之间。',
   ],
   naik: [
     'Garisnya turun ke draft yang 50 cm lebih dalam: {0} + 0,50 = <b>{1} m</b>.',
@@ -47,13 +47,14 @@ const U = {
     'Finally subtract: {0} at draft + 50 cm minus {0} at draft − 50 cm.', '最后相减：吃水 + 50 cm 处的 {0} 减去吃水 − 50 cm 处的 {0}。',
   ],
 };
-const t = (k, ...isi) => U[k][{ en: 1, zh: 2 }[bahasa()] || 0].replace(/\{(\d)\}/g, (_, i) => isi[i]);
+const nb = () => ({ en: 1, zh: 2 })[bahasa()] || 0;
+const t = (k, ...isi) => U[k][nb()].replace(/\{(\d)\}/g, (_, i) => isi[i]);
 const d4 = (v) => fmt(v, 4, true); const d2 = (v) => fmt(v, 2);
 /** Baris yang mengapit draft s dan letaknya di antara keduanya (0–1). Draft yang tepat di satu baris tidak pernah muncul: paket-soal.js menolaknya. */
 const apit = (brs, s) => { const i = Math.max(1, brs.findIndex((x) => x.s >= s - 1e-9)); const [a, b] = [brs[i - 1], brs[i]]; return { a, b, f: round((s - a.s) / (b.s - a.s), 3) }; };
 
 /** Daftar langkah: { s: draft garisnya, sorot: kunci kolom yang disorot, isi: HTML }. jawab = hasilnya boleh ditulis. */
-export function langkahAlur({ jenis, qm, brs, kol }, jawab) {
+export function langkahAlur({ jenis, sebut, qm, brs, kol }, jawab) {
   const satu = (s, l) => { // mistar kecil dari angka baris pertama ke baris kedua
     const { a, b, f } = apit(brs, s);
     return l.map(([k, nama, des, , hasil = des + 1]) => { const v = a[k] + f * (b[k] - a[k]); const min = (x) => (x < 0 ? `(${fmt(x, des)})` : fmt(x, des));
@@ -63,7 +64,7 @@ export function langkahAlur({ jenis, qm, brs, kol }, jawab) {
         : ''}</div>`; }).join('');
   };
   const letak = (x, s) => t('letak', fmt(x.f, 3), d2(x.a.s), d2(x.b.s), d4(s), d2(x.b.s - x.a.s));
-  const n = apit(brs, qm); const awal = { s: qm, isi: `<p>${t('mulai', d4(qm), d2(n.a.s), d2(n.b.s))}</p>` };
+  const n = apit(brs, qm); const awal = { s: qm, isi: `<p>${t('mulai', d4(qm), d2(n.a.s), d2(n.b.s), sebut[nb()])}</p>` };
   if (jenis === 'baca') return [
     awal, { s: qm, isi: `<p>${jawab ? letak(n, qm) : t('letakCara', d2(n.a.s), d2(n.b.s), d4(qm), d2(n.b.s - n.a.s))}</p>` },
     { s: qm, sorot: kol, isi: `<p>${jawab ? t('ambil', fmt(n.f, 3)) : t('ambilCara')}</p>${satu(qm, kol)}` },

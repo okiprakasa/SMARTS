@@ -356,15 +356,17 @@
             const i = { metode: k.metode === 'interpolasi' ? 'interpolasi' : 'fraksi', tinggi: d.tinggi, suhu: d.suhu, suhuKalibrasi: o.sk, tinggiMeja: o.meja, muai: 0.0000348, density: k.density === '15' ? o.rho15 : k.density === 'lab' ? v[`${x}_rho`] : d.rho, v1: v[`${x}_v1`] * o.konv, v2: v[`${x}_v2`] * o.konv, vFraksi: v[`${x}_vf`] * o.konv };
             if (k.bentuk === 'kapal') Object.assign(i, { objek: 'kapal', koreksiTrim: d.kt });
             if (k.ukur === 'ullage') i.ullageAcuan = o.acuan;
-            if (k.ukur === 'tabelUllage') Object.assign(i, { ullageAcuan: o.acuan, tinggiMeja: 0, v1: i.v2, v2: i.v1 });
+            if (k.ukur === 'tabelUllage') Object.assign(i, { ullageAcuan: o.acuan, tinggiMeja: 0, koreksiTrim: -(d.kt + d.kh), // tabel ullage: koreksinya berlawanan arah dengan tinggi cairan
+              v1: i.v2, v2: i.v1 });
             if (k.air) i.airBebas = o.vAir;
             if (k.density === '15') Object.assign(i, { vcf: v[`${x}_vcf`], bsw: o.bsw, udara: true });
             const r = hitung(i, { desFaktor: 5 });
             if (!r.ok || r.warn.length || Math.abs(r.massaMT - v[`${x}_mt`]) > 0.002) lapor(k, `berat ${x} ${r.massaMT} / ${v[`${x}_mt`]} ${r.err} ${r.warn}`);
           } else if (d) {
-            const kapal = { lbp: o.lbp, lightship: o.ls, rhoTabel: k.rt, ...(x === 'a' ? { jarakH: o.jarak[0], jarakT: o.jarak[1], jarakB: o.jarak[2] } : {}) };
+            const kapal = { lbp: o.lbp, lightship: o.ls, rhoTabel: k.rt, bobot: o.bobot, ...(x === 'a' ? { jarakH: o.jarak[0], jarakT: o.jarak[1], jarakB: o.jarak[2] } : {}) };
             const bc = x === 'a' ? d : { haluanKi: d.h, haluanKa: d.h, tengahKi: d.t, tengahKa: d.t, buritanKi: d.b, buritanKa: d.b };
-            const tb = interpolasiTabel(d.brs.map((r) => ({ ...r, lcf: k.lcf === 'ap' ? o.lbp / 2 - r.baca : k.lcf === 'balik' ? -r.baca : r.baca })), hitungSarat(bc, kapal).qm);
+            const tb = interpolasiTabel(d.brs.map((r) => ({ ...r, lcf: k.lcf === 'ap' ? o.lbp / 2 - r.baca : k.lcf === 'balik' ? -r.baca : r.baca })), round(hitungSarat(bc, kapal).qm - o.lunas, 4));
+            if (k.list && x === 'a') tb.disp += v.a_kl; // koreksi list ditambahkan sendiri, seperti petunjuknya
             const r = hitungKondisi({ ...bc, ...tb, rho: d.rho, ballast: d.balM ? (d.balAsli || d.balM) * d.balR : 0, airTawar: d.fw || 0, bahanBakar: d.bb || 0, lain: d.lain || 0 }, kapal);
             if (!r.ok || r.tolak.length || Math.abs(r.bersih - (x === 'a' && k.minus ? v.a_net2 : v[`${x}_net`])) > 1.5) lapor(k, `displacement ${x} ${r.bersih} / ${v[`${x}_net`]}`);
           }
@@ -384,7 +386,7 @@
           if (/undefined|NaN/.test([0, 1, 2].flatMap((b) => p.tahap.map((t) => t.gambar?.(b) || '')).join('') + isian.filter((f) => f.cara).map((f) => f.cara(v)).join(''))) lapor(k, 'gambar atau cara hitung cacat');
           if (k.metode === 'cincin') p.tahap.filter((t) => t.isi.some((f) => f.id.endsWith('_v1'))).forEach((t, i) => { if (!t.gambar(0).includes(`<th>C${v[`${i ? 'b' : 'a'}_cin`]}<`)) lapor(k, 'cincin yang benar tidak ada di kutipan tabel'); });
         }
-        eq('paket lengkap: 27 kasus cocok dengan Kalkulator, kuncinya diterima, dan teksnya lengkap', [KASUS.sounding.length + KASUS.draft.length, ...[...salah].slice(0, 8)], [27]);
+        eq('paket lengkap: 34 kasus cocok dengan Kalkulator, kuncinya diterima, dan teksnya lengkap', [KASUS.sounding.length + KASUS.draft.length, ...[...salah].slice(0, 8)], [34]);
         const p = buatPaket('sdasar', 11); const isi = Object.fromEntries(p.tahap.flatMap((t) => t.isi).filter((f) => !f.diam).map((f) => [f.id, f.jenis === 'angka' ? teksKoma(p.v[f.id], f.des) : p.v[f.id]]));
         const beda = { ...isi, a_kl: teksKoma(p.v.a_kl + 10, 3) }; beda.a_mt = teksKoma(round((p.v.a_kl + 10) * p.uji.A.rho, 3), 3); beda.a_kgm = '1';
         const n = nilaiUjian(p, beda);

@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.28.0': [
+    "Guide › Quiz: Sounding Cases has three more cases, now 15. New: line empty then full, crude oil with water, and a tanker with both trim and list.",
+    "Guide › Quiz: Draft Survey Cases has four more cases, now 19. New: ballast in many tanks, unreadable midship marks (found from the freeboard), a table that uses moulded draft, and a ship with a list.",
+    "Draft Survey Cases: the Barge in a river case now uses the box barge formula (÷ 6), the same as the Hull shape option in the ship data.",
+    "Full cases: loading into a ship tank is now compared with the PEB, not the PIB, and fuel and fresh water decrease realistically in the final survey. Unfinished cases start over; best scores are kept.",
+  ],
   '5.27.2': [
     "Security: all SMARTS pages now block display styles injected from outside, so screens are harder to fake. The look and the way you use the app stay the same.",
   ],

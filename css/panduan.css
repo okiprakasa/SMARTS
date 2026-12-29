@@ -87,7 +87,7 @@
 .lat-terbaik small { font-size: 12px; color: var(--muted); }
 .lat-terbaik b { font-size: 20px; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .lat[class*="m-"] .lat-titik button.kini:not(.ok):not(.no) { background: var(--w); }
-.lat-jenis { display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 8px; background: color-mix(in srgb, var(--w) 13%, transparent); color: var(--w); font-size: 13px; font-weight: 700; }
+.lat-jenis { display: inline-block; margin-bottom: 8px; padding: 3px 10px; border-radius: 8px; background: color-mix(in srgb, var(--w) 13%, transparent); color: color-mix(in srgb, var(--w) 70%, var(--text)); font-size: 13px; font-weight: 700; }
 .lat-data { margin: 0 0 16px; border-radius: 12px; background: var(--input); padding: 2px 12px; }
 .lat-data > div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .lat-data > div:last-child { border-bottom: 0; }

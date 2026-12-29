@@ -1295,7 +1295,7 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 /* peraturan rujukan */
 
 .per { padding: 14px 0; border-top: 1px solid var(--line); }
-.per h4 { margin: 0; font-size: 16px; }
+.per h3 { margin: 0; font-size: 16px; }
 .per p { margin: 2px 0 8px; font-size: 15px; line-height: 1.4; }
 
 /* pesan yang bisa ditutup */

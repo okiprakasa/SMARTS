@@ -9,7 +9,9 @@
     "headers": [
       { "source": "**", "headers": [
         { "key": "Content-Security-Policy", "value": "frame-ancestors 'self'" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" }
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), midi=()" }
       ] },
       { "source": "/alamat.json", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }, { "key": "Cache-Control", "value": "no-cache" }] },
       { "source": "/@(|kirim)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },

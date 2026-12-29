@@ -18,7 +18,7 @@ export function bukaPeriksa(jenis) {
   const total = isi.reduce((n, [, l]) => n + l.length, 0);
   sheet({
     title: 'Persiapan Lapangan',
-    body: `<div class="pk-maju" aria-hidden="true"><i id="pkMaju"></i></div><p class="j-0-0-4 small muted" id="pkJml"></p>${isi.map(([judul, list]) => `<h4 class="pk-judul">${judul}</h4>
+    body: `<div class="pk-maju" aria-hidden="true"><i id="pkMaju"></i></div><p class="j-0-0-4 small muted" id="pkJml"></p>${isi.map(([judul, list]) => `<h3 class="pk-judul">${judul}</h3>
       ${list.map(([id, teks]) => `<label class="pk"><input type="checkbox" data-pk="${id}" ${cek[id] ? 'checked' : ''}><span>${teks}</span></label>`).join('')}`).join('')}`,
     foot: '<button class="btn ghost" id="pkUlang">Mulai ulang</button><button class="btn" data-close>Tutup</button>',
     onMount: (el) => {

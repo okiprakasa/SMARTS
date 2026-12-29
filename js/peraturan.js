@@ -115,7 +115,7 @@ export const htmlPeraturan = () => `
   <input class="input search per-cari" type="search" data-sorot=".per-daftar" data-cara="awal" aria-label="Cari nomor, judul, atau kegunaan peraturan" placeholder="Cari nomor, judul, atau kegunaan…">
   <p class="muted per-kosong" role="status" hidden>Tidak ada hasil pencarian.</p>
   <div class="per-daftar">${PERATURAN.map((p, i) => `<article class="per" data-i="${i}">
-      <div data-tetap><h4>${esc(p.no)}</h4><p>${esc(p.judul)}</p></div>
+      <div data-tetap><h3>${esc(p.no)}</h3><p>${esc(p.judul)}</p></div>
       <p class="per-status ${kelasStatus(p.status)}">${esc(p.status)}</p>
       <p class="per-guna">${esc(p.guna)}</p>
       <div class="per-aksi">${p.salinan ? unduh(p) : ''}${tombol(p.pdf || p.laman, p.pdf ? 'Naskah resmi' : 'Halaman sumber', ikLuar, false, p.no)}</div>

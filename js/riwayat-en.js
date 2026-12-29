@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.36.1': [
+    "Check Document Code: the page no longer shifts when the report appears.",
+    "Quiz: the question type label is easier to read in the light theme.",
+    "Prepare and Reference Regulations: heading order tidied up for screen readers.",
+    "The smarts.run address now blocks camera, microphone, and location access, because SMARTS does not need them.",
+  ],
   '5.36.0': [
     "Interim surveys in Draft Survey: when saving, choose Interim for a reading taken partway through loading or discharging.",
     "The Interim Cargo button on an interim survey card shows the cargo since the initial survey and the change since the previous survey, up to the final survey.",

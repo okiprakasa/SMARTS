@@ -62,6 +62,8 @@
 .rb-lipat[open] > summary { margin-bottom: 8px; }
 .bc-kode { display: block; margin-top: 6px; font-size: 12px; color: var(--primary); text-decoration: none; }
 .bc-kode b { font-weight: 700; letter-spacing: .02em; }
+/* Baru tampil bersama laporannya. Bila tampil sejak awal, bagian ini terdorong ke bawah saat laporan muncul. */
+.lihat:has(> .loading) + .lihat-legal { display: none; }
 .lihat-legal { max-width: 760px; margin: 0 auto; padding: 0 14px 32px; }
 .cek-arti { display: grid; gap: 12px; margin-bottom: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
 .cek-arti > div { display: flex; gap: 12px; align-items: flex-start; }

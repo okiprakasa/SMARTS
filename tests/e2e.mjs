@@ -2025,7 +2025,7 @@ await uji('Peraturan Rujukan: kotak cari', async () => {
   await pg.evaluate(() => import('/js/panduan.js').then((m) => m.bukaBagian('hukum')));
   const cari = pg.locator('.per-cari');
   await cari.fill('per 08 2020');
-  const no = () => pg.locator('.per-daftar .per:visible h4').allInnerTexts();
+  const no = () => pg.locator('.per-daftar .per:visible h3').allInnerTexts();
   pastikan((await no()).includes('PER-8/BC/2020') && (await no()).length < 4, `hasil cari: ${await no()}`);
   await cari.evaluate((e) => e.scrollIntoView({ block: 'center' }));
   await foto(pg, 'peraturan-cari');

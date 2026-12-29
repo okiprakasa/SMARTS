@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.36.1', tgl: '2026-12-29', poin: [
+    "Cek Kode Dokumen: halaman tidak lagi bergeser saat laporan muncul.",
+    "Latihan: label jenis soal lebih mudah dibaca di tema terang.",
+    "Siapkan dan Peraturan Rujukan: urutan judul dirapikan untuk pembaca layar.",
+    "Alamat smarts.run kini menutup akses kamera, mikrofon, dan lokasi, karena SMARTS tidak memerlukannya.",
+  ] },
   { v: '5.36.0', tgl: '2026-12-29', poin: [
     "Survei antara di Draft Survey: saat menyimpan, pilih Antara untuk pembacaan di tengah muat atau bongkar.",
     "Tombol Muatan Sementara di kartu survei antara menampilkan muatan sejak survei awal dan tambahannya sejak survei sebelumnya, sampai survei akhir.",

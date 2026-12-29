@@ -377,16 +377,15 @@ export function renderSetelan() {
       <div class="tentang-oleh"><span>Dikembangkan oleh</span><b data-tetap>Oki Matra Prakasa</b><b data-tetap>Felicitas Lady Faustina Dewi</b><small data-tetap>© ${tahunHakCipta()}</small></div>
     </div>
 
-    <button class="card pd-link" id="btnBagikan"><i class="ik k-sounding">${I.share}</i><span><b>Bagikan SMARTS</b><br><span
-      class="small muted">Kirim ke rekan lewat WhatsApp, Telegram, QR, atau aplikasi lain</span></span>${I.chevron}</button>
     ${htmlCekKeaslian('Ketik kode di samping QR pada laporan atau berita acara')}
-    <button class="card pd-link" id="btnMasukan"><i class="ik k-barang">${I.pesan}</i><span><b>Masukan &amp; Lapor Bug</b><br><span
-      class="small muted">Kirim saran, pertanyaan, atau laporan masalah ke pengembang</span></span>${I.chevron}</button>
-    <button class="card pd-link" id="btnRiwayat"><i class="ik k-alat">${I.riwayat}</i><span><b>Riwayat Pembaruan</b><br><span
-      class="small muted">Apa saja yang baru dan diperbaiki di setiap versi</span></span>${I.chevron}</button>
-
     <button class="card pd-link" id="btnPeraturan"><i class="ik k-dokumen">${I.book}</i><span><b>Peraturan Rujukan</b><br><span
       class="small muted">Naskah yang bisa diunduh, beserta statusnya</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnMasukan"><i class="ik k-barang">${I.pesan}</i><span><b>Masukan &amp; Lapor Bug</b><br><span
+      class="small muted">Kirim saran, pertanyaan, atau laporan masalah ke pengembang</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnBagikan"><i class="ik k-sounding">${I.share}</i><span><b>Bagikan SMARTS</b><br><span
+      class="small muted">Kirim ke rekan lewat WhatsApp, Telegram, QR, atau aplikasi lain</span></span>${I.chevron}</button>
+    <button class="card pd-link" id="btnRiwayat"><i class="ik k-alat">${I.riwayat}</i><span><b>Riwayat Pembaruan</b><br><span
+      class="small muted">Apa saja yang baru dan diperbaiki di setiap versi</span></span>${I.chevron}</button>
 
     <section class="legal" aria-label="Ketentuan dan disclaimer">
       ${[['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()]]

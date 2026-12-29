@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.23.9': [
+    "Settings › Info: Check Document Code is now at the top, followed by Reference Regulations, so the items used for work are quicker to find.",
+  ],
   '5.23.8': [
     "Draft Survey: the invitation to send a video now has a divider labelled Not part of the calculation, placed below the note about the calculator result.",
     "The Send a Draft Video page explains what DraftVision is.",

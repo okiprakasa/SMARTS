@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.23.9', tgl: '2026-12-29', poin: [
+    "Setelan › Info: Cek Kode Dokumen sekarang paling atas, disusul Peraturan Rujukan, supaya yang dipakai untuk bekerja lebih cepat ditemukan.",
+  ] },
   { v: '5.23.8', tgl: '2026-12-29', poin: [
     "Draft Survey: ajakan mengirim video diberi garis pemisah dan tulisan Di luar perhitungan, letaknya di bawah catatan hasil kalkulator.",
     "Halaman Kirim Video Draft menjelaskan apa itu DraftVision.",

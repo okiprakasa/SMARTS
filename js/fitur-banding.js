@@ -69,6 +69,13 @@ async function ingat(id, teks, satuan) {
 const angkaMt = (v) => `${fmt(v, 3)} MT`;
 const tanda = (v, d) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), d)}`;
 const baris = (l, v, kelas = '') => `<div class="rekap-baris ${kelas}"><div>${l}</div><div class="item-value" data-tetap>${v}</div></div>`;
+/** Jumlah dokumen sekitar seribu kali hasil ukur (atau sebaliknya): satuannya tertukar. */
+export function satuanTertukar(ukur, banding, satuan) {
+  const x = banding / ukur;
+  if (satuan === 'MT' && x > 500 && x < 2000) return 'Jumlah dokumen sekitar 1.000 kali hasil ukur. Mungkin satuannya KGM.';
+  if (satuan === 'KGM' && x > 1 / 2000 && x < 1 / 500) return 'Jumlah dokumen sekitar seperseribu hasil ukur. Mungkin satuannya MT.';
+  return '';
+}
 /** Hasil banding; `dasar` = nama pembandingnya. */
 function htmlSelisih(ukur, banding, namaUkur, dasar) {
   const x = selisih(ukur, banding);
@@ -98,6 +105,7 @@ export function bukaBanding(jenis, id) {
   let pilih = [...kapal.keys()].find((k) => sarkut && (sarkut === k || ` ${sarkut} `.includes(` ${k} `))) || '';
   let tangki = pilih ? usulTangki(S.sounding, pilih, waktu) : [];
   let semua = false;
+  document.querySelectorAll('#toast-root .toast.ok').forEach((x) => x.remove()); // kabar 'tersimpan' menutupi judul dan tombol tutupnya
   sheet({
     title: 'Bandingkan Jumlah',
     body: `${ba ? `<div class="seg" id="bdSeg" role="tablist" aria-label="Pembanding">${[['dokumen', 'Dokumen'], ['kapal', 'Tangki kapal']].map(([k, l], i) =>
@@ -118,7 +126,8 @@ export function bukaBanding(jenis, id) {
         if (mode === 'dokumen') {
           const x = bacaJumlah($('#bdJumlah', el).value, satuan);
           $('#bdJumlah', el).classList.toggle('invalid', !!x.salah);
-          out.innerHTML = x.salah ? `<div class="alert warn">${I.warn}<span>${esc(x.salah)}</span></div>` : htmlSelisih(ukur, x.mt, namaUkur, 'Jumlah di dokumen');
+          const pesan = x.salah || satuanTertukar(ukur, x.mt, satuan);
+          out.innerHTML = `${pesan ? `<div class="alert warn">${I.warn}<span>${esc(pesan)}</span></div>` : ''}${x.salah ? '' : htmlSelisih(ukur, x.mt, namaUkur, 'Jumlah di dokumen')}`;
           return;
         }
         const x = muatanTangki(tangki);

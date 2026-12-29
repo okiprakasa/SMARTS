@@ -124,7 +124,7 @@ export function ujiRumus(catat) {
     const r = hitung(i, o); const f = { fmt, fmtRaw };
     eq('minyak + ullage + air bebas', [r.tinggiRata, r.vBersih, r.vObs, r.volume15, r.volumeNet, r.densityPakai, r.massaMT, r.kgm], [2000, 99500, 99523.88, 97.882, 97.393, 0.8489, 82.677, 82677]);
     eq('minyak: BSW kosong berarti tanpa potongan', hitung({ ...i, bsw: NaN }, o).volumeNet, 97.882);
-    eq('isian tambahan untuk PDF', isianLain(i, fmtRaw), [['Tinggi Acuan', '15.000 mm'], ['Volume Air Bebas', '500 L'], ['VCF', '0,9835'], ['BSW', '0,5%'], ['Dasar Massa', 'Di udara']]);
+    eq('isian tambahan untuk PDF', isianLain(i, fmtRaw), [['Tinggi Acuan', '15.000 mm'], ['Volume Air Bebas', '500 L'], ['VCF', '0,9835'], ['BSW', '0,5%'], ['Dasar Massa', 'Di udara (density dikurangi 0,0011 kg/L)']]);
     eq('isian tambahan: kosong, dan minyak tanpa BSW', [isianLain(d, fmtRaw), isianLain({ vcf: 0.98, bsw: NaN }, fmtRaw)], [[], [['VCF', '0,98'], ['Dasar Massa', 'Di ruang hampa']]]);
     eq('tahap tambahan untuk PDF', tahapLain(i, r, f), {
       ullage: [['Tinggi cairan', '15.000 mm − ullage 13.000 mm', '2.000 mm']],

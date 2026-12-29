@@ -175,7 +175,9 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
   doc.text(kapal ? `ISI TANGKI${s.isiTangki ? `: ${s.isiTangki.toUpperCase()}` : ''}` : 'HASIL AKHIR MUATAN', KIRI + 16, y + 15, { size: 7.5, font: 'bold', warna: REDUP });
   const wMt = doc.text(`${fmt(h.massaMT, 3)} MT`, KIRI + 16, y + 37, { size: 20, font: 'bold', warna: BIRU });
   doc.text(`${kgm(h.massaMT)} KGM`, KIRI + 16 + wMt + 12, y + 37, { size: 11, font: 'bold' });
-  const kecil = [['Volume', `${fmt(h.volumeKL, 3)} KL`], ['vcf' in i ? 'Density 15 °C' : 'Density', `${fmtRaw(i.density)} MT/KL`]];
+  // minyak bumi: volume yang dikalikan density 15 °C, bukan volume pada suhu cairan
+  const v15 = 'vcf' in i && isNum(h.volumeNet);
+  const kecil = [v15 ? [isNum(i.bsw) ? 'Volume bersih 15 °C' : 'Volume 15 °C', `${fmt(h.volumeNet, 3)} KL`] : ['Volume', `${fmt(h.volumeKL, 3)} KL`], ['vcf' in i ? 'Density 15 °C' : 'Density', `${fmtRaw(i.density)} MT/KL`]];
   kecil.reverse().forEach(([l, v], n) => {
     const xk = KANAN - 14 - n * 92;
     doc.text(l, xk, y + 21, { size: 7.5, align: 'right', warna: REDUP });

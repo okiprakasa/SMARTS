@@ -49,10 +49,17 @@ function susun(acuan, r, rapat) {
   // ---- hasil akhir
   doc.kotak(KIRI, y, LEBAR, 50, { isi: LEMBUT, garis: GARIS, r: 5 });
   doc.kotak(KIRI, y + 8, 3.5, 34, { isi: BIRU });
-  doc.text(r.isi.length === 1 ? muatkan(`JUMLAH ${r.isi[0].isi.toUpperCase()}`, LEBAR - 200, 7.5) : 'JUMLAH SEMUA TANGKI', KIRI + 16, y + 15, { size: 7.5, font: 'bold', warna: REDUP });
-  const wMt = doc.text(`${fmt(r.mt, 3)} MT`, KIRI + 16, y + 37, { size: 20, font: 'bold', warna: BIRU });
-  doc.text(`${kgm(r.mt)} KGM`, KIRI + 16 + wMt + 12, y + 37, { size: 11, font: 'bold' });
-  [['Volume', `${fmt(r.kl, 3)} KL`], ['Tangki', String(r.n)]].forEach(([l, v], n) => {
+  // yang ditonjolkan muatannya; air ballast dan bahan bakar tidak ikut terjumlah di angka besar.
+  // Ada isi lain (misalnya sebagian tangki ditulis CPO): bisa jadi itu juga muatan, jadi yang ditulis jumlah semuanya
+  const bernama = (g, pola) => pola.test(g.isi.trim());
+  const muatan = r.isi.filter((g) => bernama(g, /^(muatan|cargo|货物)$/i));
+  const lain = r.isi.filter((g) => !muatan.includes(g));
+  const u = r.isi.length === 1 ? r.isi[0] : muatan.length === 1 && lain.every((g) => bernama(g, /^(air ballast|ballast water|压载水|bahan bakar|fuel|燃油)$/i)) ? muatan[0] : null;
+  const utama = u ? { mt: u.mt, kl: u.kl, n: u.d.length } : r;
+  doc.text(u ? muatkan(`JUMLAH ${u.isi.toUpperCase()}`, LEBAR - 200, 7.5) : 'JUMLAH SEMUA TANGKI', KIRI + 16, y + 15, { size: 7.5, font: 'bold', warna: REDUP });
+  const wMt = doc.text(`${fmt(utama.mt, 3)} MT`, KIRI + 16, y + 37, { size: 20, font: 'bold', warna: BIRU });
+  doc.text(`${kgm(utama.mt)} KGM`, KIRI + 16 + wMt + 12, y + 37, { size: 11, font: 'bold' });
+  [['Volume', `${fmt(utama.kl, 3)} KL`], ['Tangki', String(utama.n)]].forEach(([l, v], n) => {
     const xk = KANAN - 14 - n * 98;
     doc.text(l, xk, y + 21, { size: 7.5, align: 'right', warna: REDUP });
     doc.text(v, xk, y + 35, { size: 9.5, font: 'bold', align: 'right' });

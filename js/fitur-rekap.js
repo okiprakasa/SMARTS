@@ -8,6 +8,7 @@ import { I } from './ikon.js';
 import { $, S } from './inti.js';
 import { sheet, toast } from './lembar.js';
 import { pilihSeg } from './layar.js';
+import { bukaRekapKapal } from './muat.js';
 
 /** Rekap hanya menghitung buatan sendiri; kiriman rekan (fitur-bagi.js) sudah dihitung di rekap pembuatnya. */
 const buatan = (k) => S[k].filter((r) => !r.diterima);
@@ -111,7 +112,7 @@ function htmlRekapSounding(bulan, mode) {
     ${d.baris.map((b) => (mode === 'tangki'
       ? `<div class="rekap-baris"><div><b>Tangki ${esc(b.tangki)}</b><div class="tiny muted"
         data-tetap>${esc(b.pemilik)}</div>${jumlah(b)}<div class="tiny muted">Terakhir ${esc(waktuPendek(b.akhir.waktu, b.akhir.tz))}</div></div>${nilai(b.akhir.hasil?.massaMT)}</div>`
-      : `<div class="rekap-baris"><div><b data-tetap>${esc(b.pemilik)}</b></div><div class="item-value">${b.n} sounding<small>${b.jumlahTangki} tangki</small></div></div>`)).join('')}
+      : `<div class="rekap-baris"><div><b data-tetap>${esc(b.pemilik)}</b>${b.akhir.input?.objek === 'kapal' ? `<br><button type="button" class="btn sm ghost" data-kapal="${esc(b.akhir.id)}">${I.kapal} Rekap Tangki Kapal</button>` : ''}</div><div class="item-value">${b.n} sounding<small>${b.jumlahTangki} tangki</small></div></div>`)).join('')}
     <p class="tiny muted rekap-ket">${mode === 'tangki'
       ? 'Angka KGM adalah hasil sounding terakhir di bulan ini, bukan jumlah semua sounding. '
       : ''}Jumlah barang yang dimuat atau dibongkar ada di Rekap Laporan BA.</p>`;
@@ -200,7 +201,8 @@ export function bukaRekap(jenis = 'laporan') {
         .join('')}</div>
       <div id="isiRekap"></div>`,
     foot: `<button class="btn secondary" id="btnRekapXlsx">${I.table} Ekspor ke Excel</button>`,
-    onMount: (el) => {
+    onMount: (el, close) => {
+      $('#isiRekap', el).onclick = (e) => { const b = e.target.closest('[data-kapal]'); if (b) { close(); bukaRekapKapal(b.dataset.kapal); } };
       const gambar = () => { $('#isiRekap', el).innerHTML = J.html(bulan, mode); };
       gambar();
       $('#rekapBulan', el).onchange = (e) => { bulan = e.target.value; gambar(); };

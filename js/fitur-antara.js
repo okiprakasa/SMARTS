@@ -27,6 +27,20 @@ export function rangkaian(d, survei) {
   }
   return { awal: list[i], titik };
 }
+/** Survei yang displacement-nya kurang cocok dengan draftnya sendiri (peringatan langkah 3 di periksaKondisi). */
+const dispJanggal = (x) => [...x.tolak, ...x.warn].some((t) => t.l === 3 && t.p.startsWith('Displacement'));
+/** Displacement dua survei tidak sejalan: yang mana yang perlu diubah. Bila tidak bisa ditentukan, keduanya. */
+function curigai(awal, d, r) {
+  if (!r.tolak.some((t) => t.startsWith('Displacement'))) return { ubah: [d] };
+  const [a, b] = [dispJanggal(r.awal), dispJanggal(r.akhir)];
+  return { ubah: a === b ? [d, awal] : [a ? awal : d], tunjuk: a !== b, kolom: 'disp' };
+}
+const TUNJUK = {
+  awal: 'Yang kurang cocok dengan draftnya adalah displacement survei awal.', antara: 'Yang kurang cocok dengan draftnya adalah displacement survei antara ini.',
+  akhir: 'Yang kurang cocok dengan draftnya adalah displacement survei akhir.',
+};
+const UBAH = { awal: 'Ubah Survei Awal', antara: 'Ubah Survei Antara', akhir: 'Ubah Survei Akhir' };
+
 /**
  * Muatan sejak survei awal di tiap titik, dengan hitungan yang sama dengan Laporan Berat Muatan. tambah = selisihnya dari titik sah sebelumnya.
  * Arah kegiatan (lebih ringan daripada survei awal = bongkar) dibaca dari survei akhir yang sah, atau dari kebanyakan survei antara yang sah,
@@ -44,9 +58,9 @@ export function muatanSementara({ awal, titik }) {
     || (banyak('muat') === banyak('bongkar') ? suara[0]?.arah || 'muat' : banyak('muat') > banyak('bongkar') ? 'muat' : 'bongkar');
   let lalu = 0; const warn = new Set();
   const baris = titik.map((d, i) => {
-    if (macet[i].length) return { d, mt: NaN, tambah: NaN, salah: macet[i] };
+    if (macet[i].length) return { d, mt: NaN, tambah: NaN, salah: macet[i], ubah: [d] };
     const rec = susun({}, awal, d, { arah }); const r = hasil(rec);
-    if (!sah(rec, r)) return { d, mt: NaN, tambah: NaN, salah: [...r.err, ...janggal(r).map((x) => (Array.isArray(x) ? x[1] : x))] };
+    if (!sah(rec, r)) return { d, mt: NaN, tambah: NaN, salah: [...r.err, ...janggal(r).map((x) => (Array.isArray(x) ? x[1] : x))], ...curigai(awal, d, r) };
     // saat bongkar, kapal di survei antara belum kosong: konstanta dari sana tidak bermakna
     for (const w of r.warn) if (arah === 'muat' || kondisiSurvei(d) === 'akhir' || !w.startsWith('Konstanta')) warn.add(w);
     const x = { d, mt: r.muatan, tambah: round(r.muatan - lalu, 3), salah: [] };
@@ -76,9 +90,9 @@ export function bukaAntara(id) {
   if (!d) return;
   const r = rangkaian(d, S.survei);
   const h = r.awal ? muatanSementara(r) : null;
-  const baris = h?.baris.map(({ d: x, mt, tambah, salah }) => `<div class="rekap-baris an-baris ${x.id === id ? 'rekap-total' : ''}"><div>${lencana(x)}${waktu(x)}</div>${isNum(mt)
+  const baris = h?.baris.map(({ d: x, mt, tambah, salah, ubah, tunjuk, kolom }) => `<div class="rekap-baris an-baris ${x.id === id ? 'rekap-total' : ''}"><div>${lencana(x)}${waktu(x)}</div>${isNum(mt)
     ? `<div class="item-value"><span data-tetap>${kgm(mt)} KGM</span><small data-tetap>${fmt(mt, 3)} MT</small></div>${tambah === mt ? '' : `<div class="tiny muted an-ket"><span>Sejak survei sebelumnya</span> <b data-tetap>${bertanda(tambah)}</b></div>`}`
-    : `<span class="badge badge-tunggu">Perlu diperiksa</span>${salah.map((t) => `<div class="tiny an-ket an-salah">${esc(t)}</div>`).join('')}<button class="btn sm secondary an-ubah" data-ubah="${esc(x.id)}">${I.edit} Ubah Survei</button>`}</div>`).join('');
+    : `<span class="badge badge-tunggu">Perlu diperiksa</span>${[...salah, ...(tunjuk ? [TUNJUK[kondisiSurvei(ubah[0])]] : [])].map((t) => `<div class="tiny an-ket an-salah">${esc(t)}</div>`).join('')}${ubah.map((u) => `<button class="btn sm secondary an-ubah" data-ubah="${esc(u.id)}" data-kolom="${kolom || ''}">${I.edit} ${UBAH[kondisiSurvei(u)]}</button>`).join('')}`}</div>`).join('');
   sheet({
     title: 'Muatan Sementara',
     body: `<p class="small an-kapal"><b data-tetap>${esc(d.namaKapal || '-')}</b>${h ? `<br><span class="muted">${h.arah === 'bongkar' ? 'Sudah dibongkar sejak survei awal' : 'Sudah dimuat sejak survei awal'}</span>` : ''}</p>
@@ -88,7 +102,7 @@ export function bukaAntara(id) {
       <p class="tiny muted rekap-ket">Survei antara hanya catatan perkembangan. Berat muatan di laporan tetap dihitung dari survei awal dan akhir.</p>`,
     foot: '<button class="btn" data-close>Tutup</button>',
     onMount: (el, close) => {
-      for (const b of el.querySelectorAll('[data-ubah]')) b.onclick = async () => { const x = byId(S.survei, b.dataset.ubah); close(); if (x) (await fitur('draft')).bukaDiForm(x); };
+      for (const b of el.querySelectorAll('[data-ubah]')) b.onclick = async () => { const x = byId(S.survei, b.dataset.ubah); close(); if (x) (await fitur('draft')).bukaDiForm(x, b.dataset.kolom); };
     },
   });
 }

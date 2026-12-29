@@ -231,7 +231,7 @@ function susunSurvei(d, { verifikasi, rapat, contoh }) {
   doc.text('Berat kapal dan isinya, tanpa ballast, air tawar, dan bahan bakar', KIRI + 16, y + 51, { size: 8, warna: REDUP });
   const { trim, qm } = r.sarat;
   const arahTrim = Math.abs(trim) < 0.005 ? 'rata' : trim > 0 ? 'buritan lebih dalam' : 'haluan lebih dalam';
-  [['Trim', `${fmt(Math.abs(trim), 3)} m`, arahTrim], [caraRata(kp).nama, `${fmt(qm, 3)} m`, bobotTengah(kp) === 4 ? 'tongkang kotak' : 'draft rata-rata']].forEach(([l, v, ket], n) => {
+  [['Trim', `${fmt(Math.abs(trim), 3)} m`, arahTrim], [caraRata(kp).nama, `${fmt(qm, 4)} m`, bobotTengah(kp) === 4 ? 'tongkang kotak' : 'draft rata-rata']].forEach(([l, v, ket], n) => {
     const xk = KANAN - 14 - n * 98;
     doc.text(l, xk, y + 18, { size: 7.5, align: 'right', warna: REDUP });
     doc.text(v, xk, y + 34, { size: 12, font: 'bold', align: 'right' });

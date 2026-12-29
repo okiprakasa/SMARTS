@@ -303,6 +303,7 @@ input[type="datetime-local"].input, input[type="date"].input { min-height: 50px;
   border: 0; background: var(--bg); color: var(--text); cursor: pointer;
 }
 .icon-btn.danger { color: var(--danger); }
+.icon-btn.bertulisan { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: auto; padding: 0 10px; font-size: 14px; font-weight: 700; }
 
 .fab {
   position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b)); z-index: 24; padding: 8px 12px;
@@ -1597,7 +1598,7 @@ main { touch-action: pan-y pinch-zoom; }
 .atur-ringkas p { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .atur-ringkas p b { color: var(--text); }
 .baca-angka:empty { display: none; }
-main.ringkas :is(.petunjuk, .bantu:not(.tetap), .judul-langkah small, .hint:not(.awas)) { display: none; }
+main.ringkas :is(.petunjuk, .bantu:not(.tetap), .judul-langkah small, .hint:not(.awas, .tetap)) { display: none; }
 main:not(.ringkas) .saat-ringkas { display: none; }
 main.ringkas .baca-angka:not(:has(.ba-ragu, .ba-salah, .ba-saran)) { display: none; }
 main.ringkas .card { gap: 10px; } :root main.ringkas .card { padding-top: 12px; padding-bottom: 12px; }
@@ -1749,8 +1750,9 @@ details > summary { transition: color .15s ease; }
 /* layar sempit: tombol hapus tidak turun sendirian ke baris kedua */
 :root.maks-400 #list .item-actions { flex-wrap: nowrap; gap: 5px; }
 :root.maks-400 #list .item-actions .btn { min-width: 0; padding: 0 9px; gap: 6px; font-size: 15px; white-space: nowrap; }
-:root.maks-400 #list .item-actions:has([data-a=bandingD]) .btn .ic { display: none; } /* tiga ikon di sampingnya: tulisannya butuh tempat */
+:root.maks-400 #list .item-actions:has([data-a=bandingD], [data-a=pdfV]) :is(.btn, .bertulisan) .ic { display: none; } /* tiga ikon di sampingnya: tulisannya butuh tempat */
 :root.maks-340 #list .item-actions .btn .ic { display: none; }
+:root.maks-340 #list .item-actions:has([data-a=pdfV]) { flex-wrap: wrap; }
 main.lihat { min-height: 0; padding-bottom: 14px; }
 
 /* v3.13: pop-up menerima fokus keyboard tanpa bingkai (isinya yang menampilkan fokus), judul langkah bisa difokus */

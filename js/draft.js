@@ -204,7 +204,9 @@ export function hitungDraft({ arah, kapal, awal, akhir }) {
     const [ringan, dalam] = dSarat > 0 ? [awal, akhir] : [akhir, awal];
     if (ringan.lcf - dalam.lcf > kapal.lbp * GESER_LCF) r.warn.push('LCF kedua survei bergeser ke depan saat kapal makin dalam, padahal umumnya ke belakang. Periksa tanda plus dan minus LCF di buku kapal.');
   }
-  if (r.konstanta > Math.max(500, kapal.lightship * 0.08)) r.warn.push('Konstanta kapal besar. Mungkin masih ada muatan lain di kapal, atau ada ballast yang belum dicatat.');
+  if (r.konstanta > Math.max(500, kapal.lightship * 0.08)) r.warn.push(arah === 'bongkar'
+    ? 'Konstanta kapal besar. Konstanta adalah berat di kapal kosong yang tidak tercatat. Periksa survei akhir: mungkin masih ada muatan di kapal, atau ada ballast yang belum dicatat.'
+    : 'Konstanta kapal besar. Konstanta adalah berat di kapal kosong yang tidak tercatat. Periksa survei awal: mungkin masih ada muatan lain di kapal, atau ada ballast yang belum dicatat.');
   r.ok = !r.err.length;
   return r;
 }

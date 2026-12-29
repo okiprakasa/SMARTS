@@ -50,7 +50,7 @@ const KOLOM = {
     tgl: ['Tanggal', (d) => tgl(waktuDraft(d), true), waktuDraft],
     kapal: ['Kapal', (d) => `<b data-tetap>${esc(d.namaKapal || '-')}</b><small data-tetap>${esc(d.perusahaan || d.lokasi || '-')}</small>${tunda}`, (d) => d.namaKapal || ''],
     kondisi: ['Kondisi', kondisi, kondisi],
-    sarat: ['Draft rata-rata (m)', (d) => { const q = hasilSurvei(d).sarat?.qm; return isNum(q) ? fmt(q, 3) : '–'; }, (d) => nol(hasilSurvei(d).sarat?.qm), 'n'],
+    sarat: ['Draft rata-rata (m)', (d) => { const q = hasilSurvei(d).sarat?.qm; return isNum(q) ? fmt(q, 4) : '–'; }, (d) => nol(hasilSurvei(d).sarat?.qm), 'n'],
     massa: [
       'Displacement bersih (MT)',
       (d) => { const v = bersih(d); return isNum(v) ? `<b>${fmt(v, 3)}</b>` : `<span class="dt-st belum">${belumSah(hasilSurvei(d))}</span>`; },
@@ -132,7 +132,7 @@ function panelSurvei(d) {
   const mt = (x) => isNum(x) && `${fmt(x, 3)} MT`; const mm = (x) => isNum(x) && `${fmt(x, 3)} m`;
   return `<h2 data-tetap>${esc(d.namaKapal || '-')}</h2><p class="dt-sub"><small data-tetap>${esc(d.barang || '-')}</small><small>${esc(waktuPendek(waktuDraft(d), d.tz))}</small></p>
     <p class="dt-massa"><small>Displacement bersih</small>${isNum(v) ? `<b data-tetap>${fmt(v, 3)} <em>MT</em></b>${htmlKode(d.verifikasi)}` : `<span>${belumSah(r)}</span>`}</p>${htmlDiterima(d)}
-    ${fakta([['Kondisi', kondisi(d)], ['Lokasi', esc(d.lokasi || '')], [caraRata(d.kapal).nama, mm(r.sarat?.qm)], ['Trim', mm(r.sarat?.trim)], ['Muatan + konstanta', mt(r.isi)]])}
+    ${fakta([['Kondisi', kondisi(d)], ['Lokasi', esc(d.lokasi || '')], [caraRata(d.kapal).nama, isNum(r.sarat?.qm) ? `${fmt(r.sarat.qm, 4)} m` : mm(NaN)], ['Trim', mm(r.sarat?.trim)], ['Muatan + konstanta', mt(r.isi)]])}
     ${isNum(v)
       ? `${kondisiSurvei(d) === 'antara'
         ? `<button type="button" class="btn" data-a="antaraV" data-id="${id}">${I.riwayat} Muatan Sementara</button>`

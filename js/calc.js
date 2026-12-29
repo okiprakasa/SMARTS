@@ -87,6 +87,9 @@ export function salahSatuan(teks, ullage = false) {
   return { mm, meter: mm <= 30 ? round(mm * 1000, 0) : NaN };
 }
 
+/** Density yang tampak ditulis dalam kg/m³ (904,6), bukan MT/KL (0,9046). */
+export const densityKgM3 = (d) => d >= 500 && d <= 2000;
+
 /** Informasi baris tabel yang perlu dibaca untuk tinggi terkoreksi (mm). */
 export function infoTabel(tinggiTerkoreksiMm) {
   if (!isNum(tinggiTerkoreksiMm)) return null;
@@ -155,6 +158,7 @@ export function hitung(i, opts = {}) {
     warn.push('Koefisien muai ini tampak seperti koefisien muai linier baja (α ≈ 0,0000116). Tabel kalibrasi tangki umumnya mencantumkan koefisien koreksi dinding, misalnya 0,0000348 per °C. Pastikan nilainya sama dengan dokumen tabel kalibrasi.');
   if (!isNum(i.density)) err.push('Density cairan belum diisi');
   else if (i.density <= 0) err.push('Density harus lebih dari 0');
+  else if (densityKgM3(i.density)) warn.push('Density tampaknya dalam kg/m³. Ketik dalam MT/KL (= kg/L), misalnya 904,6 menjadi 0,9046.');
   else if (i.density < 0.5 || i.density > 2) warn.push('Density tidak lazim (umumnya 0,5–2,0 MT/KL). Pastikan satuannya MT/KL (= kg/L).');
 
   if (isNum(r.tinggiRata) && isNum(i.tinggiMeja)) {
@@ -304,6 +308,9 @@ function periksaTabel(i, r, warn) {
   if (i.metode === 'fraksi') {
     if (sisaMm > 0 && i.vFraksi >= 0 && janggal(i.vFraksi, perMm * sisaMm))
       warn.push(`Volume fraksi tidak sebanding dengan tabel kalibrasi (perkiraan sekitar ${kira(perMm * sisaMm)} L). Periksa baris dan jumlah digitnya.`);
+  } else if (i.v2 > i.v1 && i.v2 - i.v1 > perMm * 0.7 && i.v2 - i.v1 < perMm * 1.5) {
+    // sekitar sepersepuluh perkiraan: paling sering karena tinggi diketik dalam cm, jadi terbaca sepuluh kali lebih pendek
+    warn.push(`Selisih dua baris tabel ${kira(i.v2 - i.v1)} L sekitar sepuluh kali lebih kecil dari perkiraan. Bila tinggi diketik dalam cm, ganti ke mm (1.234 cm = 12340 mm). Bila sudah mm, periksa baris dan jumlah digitnya.`);
   } else if (i.v2 >= i.v1 && janggal(i.v2 - i.v1, perMm * 10)) {
     warn.push(`Selisih dua baris tabel ${kira(i.v2 - i.v1)} L tidak lazim (perkiraan sekitar ${kira(perMm * 10)} L per cm). Periksa baris dan jumlah digitnya.`);
   }
@@ -328,7 +335,7 @@ export const isianLain = (i, fmtRaw) => [
   ...(isNum(i.airBebas) ? [['Volume Air Bebas', `${fmtRaw(i.airBebas)} L`]] : []),
   ...(isNum(i.atapBerat) ? [['Berat Atap Apung', `${fmtRaw(i.atapBerat)} kg`]] : []),
   ...(isNum(i.atapAcuan) ? [['Density Acuan Atap', `${fmtRaw(i.atapAcuan)} kg/L`]] : []),
-  ...('vcf' in i ? [['VCF', fmtRaw(i.vcf)], ...(isNum(i.bsw) ? [['BSW', `${fmtRaw(i.bsw)}%`]] : []), ['Dasar Massa', i.udara ? 'Di udara' : 'Di ruang hampa']] : []),
+  ...('vcf' in i ? [['VCF', fmtRaw(i.vcf)], ...(isNum(i.bsw) ? [['BSW', `${fmtRaw(i.bsw)}%`]] : []), ['Dasar Massa', i.udara ? 'Di udara (density dikurangi 0,0011 kg/L)' : 'Di ruang hampa']] : []),
 ];
 /** Tahap hitungan tambahan: [nama, rumus dengan angka, hasil]. air = sebelum faktor koreksi, atap = setelah faktor koreksi (berakhir di volume obs), minyak = setelah volume KL, massa = rumus massa. */
 export function tahapLain(i, h, { fmt, fmtRaw }) {

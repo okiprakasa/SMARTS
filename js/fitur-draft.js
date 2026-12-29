@@ -287,7 +287,7 @@ export function renderDraft() {
         `<label><input type="radio" name="dsLcfAsal" value="${v}" ${asalKini() === v ? 'checked' : ''}><span><b>${l}</b><small>${ket}</small>${svgLcf(v)}</span></label>`).join('')}</div></div>
       <div class="grid g2 ds-tabel dua">${TABEL.map(([k, l, u, ph], i) => kolom('awal', k, l, u, ph, i + 1)).join('')}</div>
       <p class="ds-tanda" id="dsLcfHasil" hidden></p><p class="small muted petunjuk" id="dsLcfKet"></p>
-      <p class="small muted" id="dsLcfKotak" hidden>Tabel tongkangnya tidak memuat LCF dan MTC? Bila kedua ujungnya tegak lurus, titik tumpunya tepat di tengah: pilih <b>Dari tengah kapal</b>, lalu isi LCF 0 dan Selisih MTC 0. Bila ujungnya miring, pakai tabel lengkapnya.</p>
+      <p class="small muted" id="dsLcfKotak" hidden>Tabel tongkangnya tidak memuat LCF dan MTC? Bila kedua ujungnya tegak lurus, titik tumpunya tepat di tengah: isi LCF 0 dan Selisih MTC 0, lalu pilih <b>Dari tengah kapal</b> yang mana saja. Bila ujungnya miring, cara ini tidak berlaku. Minta tabel hidrostatik yang memuat LCF dan MTC kepada pihak kapal.</p>
       <details class="help lain-lipat" id="dsMoulded" ${String(D.kapal.lunas || '').trim() ? 'open' : ''}><summary>Tabelnya memakai draft moulded?</summary>
         <p class="small">Lihat kepala kolom draft di buku kapal. Bila tertulis <b>moulded</b>, isi tebal pelat dasarnya. Bila tertulis extreme, atau tidak ada keterangan, kosongkan.</p>
         <div class="grid g2">${kolom('kapal', 'lunas', 'Tebal pelat dasar', 'mm', '18')}</div><p class="ds-tanda" id="dsQmTabel" hidden></p></details>
@@ -709,7 +709,8 @@ async function tulisSurvei(simpanKapal) {
 }
 
 /** Buka survei tersimpan di kalkulator. Hanya ada satu tempat untuk isian yang belum disimpan: jangan tertimpa diam-diam. */
-export async function bukaDiForm(d) {
+/** kolom = kunci kolom di `awal` yang langsung dituju, misalnya 'disp'. */
+export async function bukaDiForm(d, kolom = '') {
   let sisa = bacaSisa();
   const asli = sisa && byId(S.survei, sisa.id);
   if (sisa && (asli ? isiDari(asli) === isiDari(sisa) : !sisa.ombak && !Object.values(sisa.awal).some((v) => String(v).trim()))) sisa = null; // tidak ada yang berubah
@@ -718,6 +719,7 @@ export async function bukaDiForm(d) {
   buangSisa(); tutup.clear(); tampil = new Set();
   if (sisa?.id === d.id) titip();
   go('draft');
+  if (kolom) requestAnimationFrame(() => { const el = document.getElementById(`ds-awal-${kolom}`); el?.scrollIntoView({ block: 'center' }); el?.focus({ preventScroll: true }); });
   return true;
 }
 /** Tampilkan isian yang belum disimpan, juga bila kalkulator sedang memakai data contoh. */

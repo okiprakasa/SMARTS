@@ -5,11 +5,12 @@ import { jsonLaporan } from './tautan.js';
 import { db } from './db.js';
 import { barisDariSounding, pelajari } from './tabel.js';
 import { cariPasangan } from './bantuan.js';
+import { kunciKapal } from './draft.js';
 import { salinPJ } from './samakan.js';
 import { I } from './ikon.js';
 import { $, $$, byId, profil, S, sekali, umum } from './inti.js';
 import { loadAll } from './data.js';
-import { bukaLapForm, bukaLembarContoh, formMaster, ke, sinkronBa } from './muat.js';
+import { bukaLapForm, bukaLembarContoh, bukaRekapKapal, formMaster, ke, sinkronBa } from './muat.js';
 import { opt, sheet, toast } from './lembar.js';
 import { MAKS_CATATAN, segCuaca, segZona } from './pilihan.js';
 import { go } from './layar.js';
@@ -114,8 +115,8 @@ export function bukaSimpanSounding() {
     onMount: (el, close) => {
       const f = $('#fSimpan', el);
       const pjSel = f.penggunaJasaId;
-      $('#chipIsi', el)?.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) f.isiTangki.value = b.textContent; });
-      $('#btnSekarang', el).onclick = () => { f.waktu.value = nowLocalIso(); };
+      $('#chipIsi', el)?.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { f.isiTangki.value = b.textContent; f.isiTangki.classList.remove('invalid'); } });
+      $('#btnSekarang', el).onclick = () => { f.waktu.value = nowLocalIso(); f.waktu.classList.remove('invalid'); };
       // cuaca boleh dikosongkan lagi: ketuk pilihan yang sedang aktif
       let cuacaTadi = c.cuaca || '';
       $$('input[name="cuaca"]', f).forEach((x) => x.addEventListener('click', () => {
@@ -160,15 +161,24 @@ async function simpanSounding(simpanTangki) {
   const saksi = pj ? salinPJ(pj) : pjTerhapus(lama) ? { penggunaJasa: lama.penggunaJasa, perusahaan: lama.perusahaan || {} } : { penggunaJasa: {}, perusahaan: {} };
   const kapal = c.objek === 'kapal';
   const namaKapal = kapal ? String(c.namaKapal || '').replace(/\s+/g, ' ').trim() : '';
-  const miss = [];
-  if (kapal && !namaKapal) miss.push('Nama kapal');
-  if (!noTangki) miss.push('Nomor tangki');
-  if (kapal && !String(c.isiTangki || '').trim()) miss.push('Isi tangki');
-  if (!c.waktu) miss.push('Waktu sounding');
-  if (!saksi.penggunaJasa.nama && dipakaiBa(S.editId)) miss.push('Pengguna jasa');
-  if (!c.lokasi.trim() && (kapal || dipakaiBa(S.editId))) miss.push('Lokasi sounding'); // tangki darat boleh menyusul di Laporan BA
-  if (!peg) miss.push('Petugas');
-  if (miss.length) { toast(`${miss.join(', ')} belum diisi`, 'err'); return false; }
+  const miss = []; const kolom = [];
+  const kurang = (nama, k) => { miss.push(nama); kolom.push(k); };
+  if (kapal && !namaKapal) kurang('Nama kapal', 'namaKapal');
+  if (!noTangki) kurang('Nomor tangki', 'noTangki');
+  if (kapal && !String(c.isiTangki || '').trim()) kurang('Isi tangki', 'isiTangki');
+  if (!c.waktu) kurang('Waktu sounding', 'waktu');
+  if (!saksi.penggunaJasa.nama && dipakaiBa(S.editId)) kurang('Pengguna jasa', 'penggunaJasaId');
+  if (!c.lokasi.trim() && (kapal || dipakaiBa(S.editId))) kurang('Lokasi sounding', 'lokasi'); // tangki darat boleh menyusul di Laporan BA
+  if (!peg) kurang('Petugas', 'pegawaiId');
+  $$('#fSimpan .invalid').forEach((x) => x.classList.remove('invalid'));
+  if (miss.length) {
+    toast(`${miss.join(', ')} belum diisi`, 'err');
+    // kolomnya bisa di luar layar: tandai semua, lalu bawa ke yang pertama
+    const el = kolom.map((k) => $(`#fSimpan [name="${k}"]`)).filter(Boolean);
+    el.forEach((x) => { x.classList.add('invalid'); x.addEventListener('input', () => x.classList.remove('invalid'), { once: true }); });
+    el[0]?.scrollIntoView({ block: 'center' }); el[0]?.focus({ preventScroll: true });
+    return false;
+  }
   if (!r.ok) { toast(r.err[0] || 'Data perhitungan belum lengkap', 'err'); return false; }
   const dup = S.sounding.find((s) => s.id !== S.editId && s.noTangki === noTangki && s.waktu === c.waktu && (s.namaKapal || '') === namaKapal);
   if (dup) { toast(`Sounding tangki ${noTangki} pada waktu yang sama sudah ada`, 'err'); return false; }
@@ -246,6 +256,7 @@ async function simpanSounding(simpanTangki) {
 /** Setelah sounding tersimpan: tunjukkan langkah berikutnya (bisa dimatikan di Setelan). */
 function langkahSetelahSimpan(rec) {
   const awal = cariPasangan(rec, S.sounding, S.laporan);
+  const tangkiLain = rec.input.objek === 'kapal' && S.sounding.some((s) => s.input?.objek === 'kapal' && kunciKapal(s.namaKapal) === kunciKapal(rec.namaKapal) && s.noTangki !== rec.noTangki);
   sheet({
     title: 'Sounding Tersimpan',
     body: `<div class="j-0-0-12 alert ok"><span>Tangki <b>${esc(rec.noTangki)}</b>: <b>${kgm(rec.hasil.massaMT)} KGM</b></span></div>
@@ -253,11 +264,11 @@ function langkahSetelahSimpan(rec) {
         <p class="j-0">Bila itu <b>sounding awal</b> dan yang baru ini <b>sounding akhir</b>, barang yang keluar <b>${kgm(hasilPasangan(
           awal.hasil.massaMT, rec.hasil.massaMT
         ))} KGM</b>. Anda bisa langsung membuat Laporan BA.</p>`
-        : rec.input.objek === 'kapal' ? '<p class="j-0-0-6"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li><li>Lanjutkan ke tangki kapal berikutnya. Nama kapal, isi tangki, dan lokasinya sudah terisi.</li></ol><p class="j-8-0-0 small muted">Sounding tangki kapal tidak dipakai di Laporan BA.</p>'
+        : rec.input.objek === 'kapal' ? '<p class="j-0-0-6"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li><li>Lanjutkan ke tangki kapal berikutnya. Nama kapal, isi tangki, dan lokasinya sudah terisi.</li><li>Setelah semua tangki diukur, jumlahkan di <b>Rekap Tangki Kapal</b>.</li></ol><p class="j-8-0-0 small muted">Sounding tangki kapal tidak dipakai di Laporan BA.</p>'
         : `<p class="j-0-0-6"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li>
           <li>Setelah pemuatan selesai, ukur lagi tangki ini sebagai <b>sounding akhir</b>. Data tangkinya sudah terisi di menu Sounding.</li><li>Buat Laporan BA dari pasangan sounding awal dan akhir.</li></ol>`}
       ${rec.input.objek === 'kapal'
-        ? ''
+        ? (tangkiLain ? `<button type="button" class="j-a12 lc-baris" id="lsRekap"><i>${I.kapal}</i><span><b>Rekap Tangki Kapal</b><small>Jumlahkan semua tangki kapal ini dalam satu lembar.</small></span>${I.chevron}</button>` : '')
         : `<button type="button" class="j-a12 lc-baris" id="lsContoh"><i>${I.flask}</i><span><b>Lembar Contoh</b><small>Bila contoh barang diambil: kedalaman dan volumenya sudah dihitung.</small></span>${I.chevron}</button>`}
       <p class="j-12-0-0 tiny muted"${ke('Kemudahan')}>Petunjuk ini bisa dimatikan di <b>Setelan › Aplikasi › Kemudahan</b>.</p>`,
     foot: `<button class="btn ghost" id="lsPdf">${I.pdf} Laporan Hitung</button>${awal
@@ -265,6 +276,7 @@ function langkahSetelahSimpan(rec) {
       : '<button class="btn" data-close>Lanjut</button>'}`,
     onMount: (el, close) => {
       $('#lsContoh', el)?.addEventListener('click', () => { close(); bukaLembarContoh(rec.id); });
+      $('#lsRekap', el)?.addEventListener('click', () => { close(); bukaRekapKapal(rec.id); });
       $('#lsPdf', el).onclick = () => { close(); cetakSounding(rec.id); };
       $('#lsBa', el)?.addEventListener('click', () => { close(); S.dataTab = 'laporan'; bukaLapForm(null, [{ awalId: awal.id, akhirId: rec.id }]); });
     },

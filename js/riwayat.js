@@ -5,6 +5,17 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.0', tgl: '2026-12-29', poin: [
+    "Sounding: ada peringatan bila density tampaknya diketik dalam kg/m³, atau tinggi di tabel tangki tampaknya dalam cm, lengkap dengan angka yang seharusnya.",
+    "Simpan Sounding: kolom yang masih kosong ditandai merah dan layar langsung menuju ke sana.",
+    "Rekap Tangki Kapal bisa dibuka langsung setelah menyimpan sounding tangki kapal, dan dari Rekap Sounding. Bila isi tangkinya beberapa macam, PDF-nya menonjolkan jumlah muatan.",
+    "Laporan Hitung minyak bumi menampilkan volume bersih pada 15 °C di kotak hasil.",
+    "Muatan Sementara: bila displacement dua survei tidak sejalan, aplikasi menunjukkan survei yang perlu diperiksa dan tombolnya langsung menuju kolom Displacement.",
+    "Bandingkan Jumlah memberi tahu bila satuan KGM dan MT mungkin tertukar.",
+    "Peringatan konstanta kapal besar kini menjelaskan arti konstanta dan survei mana yang perlu diperiksa.",
+    "Laporan Berat Kapal: tombol cetaknya kini bertulisan PDF, dan draft rata-rata ditulis empat angka di belakang koma di semua tempat.",
+    "Petunjuk tongkang kotak tanpa LCF dan MTC lebih jelas, dan gambar tangki di form Laporan BA kini bertulisan sebelum dan sesudah barang keluar.",
+  ] },
   { v: '5.37.2', tgl: '2026-12-29', poin: [
     "Laporan BA, Lembar Contoh, dan Koreksi Trim dan Heel: kotak isian yang tadinya kosong kini punya contoh atau petunjuk singkat, sama seperti form lainnya.",
   ] },

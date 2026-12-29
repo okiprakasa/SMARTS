@@ -1,7 +1,7 @@
 // Menu Sounding: menghitung ulang setiap isian berubah, lalu menulis hasil, keterangan kolom, peringatan, dan rinciannya.
 import { tr } from './bahasa.js';
 import { CONTOH, koreksiDensity, tampakRibuan } from './bantuan.js';
-import { hitung, salahSatuan, tahapLain, ujiPeka } from './calc.js';
+import { densityKgM3, hitung, salahSatuan, tahapLain, ujiPeka } from './calc.js';
 import { tandaiIstilah } from './tandai-istilah.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { bacaTabel } from './tabel.js';
@@ -194,6 +194,8 @@ function tulisBacaan(c, inp, r) {
   }
 
   tulisAir(c, inp, tulis);
+  const kgM3 = densityKgM3(inp.density) && c.densAsal !== 'lab' ? `Terbaca ${fmtRaw(inp.density)} MT/KL. Bila maksudnya kg/m³, ketik ${fmtRaw(round(inp.density / 1000, 6))}.` : '';
+  if (c.cairan === 'minyak') tulis('density', kgM3 || 'Dari hasil lab atau tabel ASTM 53', !!kgM3);
   if (c.cairan === 'minyak') { tulisRingkasLangkah(c, r, inp); return; } // kolom density umum tidak dipakai
   const lab = c.densAsal === 'lab';
   $$('#densPilih button').forEach((b) => { const ya = (b.dataset.d === 'lab') === lab; b.classList.toggle('active', ya); b.setAttribute('aria-checked', ya); });
@@ -202,7 +204,8 @@ function tulisBacaan(c, inp, r) {
   $('#densSuhu').textContent = suhu ? `${suhu}, langsung dipakai` : 'Sama dengan suhu di langkah 1';
   // salah memakai density 15 °C adalah kekeliruan paling umum: tunjukkan besarnya (koefisien minyak nabati)
   const lebih = isNum(r.suhuRata) && inp.density > 0 ? round((0.00068 * (r.suhuRata - 15)) / inp.density * 100, 1) : NaN;
-  if (!lab && kapal) tulis('density', isNum(inp.density)
+  if (kgM3) tulis('density', kgM3, true);
+  else if (!lab && kapal) tulis('density', isNum(inp.density)
     ? (suhu ? `Harus density pada ${suhu}, bukan pada 15 °C` : 'Harus density pada suhu cairan, bukan pada 15 °C')
     : 'Air laut umumnya sekitar 1,025. Bahan bakar: lihat nota bunker (BDN) atau hasil lab.');
   else if (!lab) tulis('density', lebih >= 0.5

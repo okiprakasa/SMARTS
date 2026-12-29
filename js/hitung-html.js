@@ -29,12 +29,12 @@ const htmlTerisi = (id) =>
   `<em class="terisi" id="${id}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12"
     r="10"/><path d="M7.500 12.500l3 3 6-6.500"/></svg><span>Isi minimal 1</span></em>`;
 
-function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal', ket = false, baca = false, awal = '' } = {}) {
+function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal', ket = false, baca = false, awal = '', tetap = false } = {}) {
   const bantu = BANTUAN[k] ? tombolBantu(k) : '';
   return `<div class="field ${bantu ? 'ada-bantu' : ''}"><label for="f-${k}"><span>${label}${ket ? `<small class="lbl-ket" id="ket-${k}"></small>` : ''}</span></label>
     <div class="input-unit">${awal}<input id="f-${k}" class="input num" inputmode="${mode}" autocomplete="off" enterkeyhint="next"
       data-k="${k}" value="${esc(val)}" placeholder="${esc(ph)}">${unit ? `<span class="unit">${unit}</span>` : ''}</div>
-    ${hint || baca ? `<span class="hint${baca ? ' baca' : ''}" id="hint-${k}">${hint}</span>` : ''}${bantu}</div>`;
+    ${hint || baca ? `<span class="hint${baca ? ' baca' : ''}${tetap ? ' tetap' : ''}" id="hint-${k}">${hint}</span>` : ''}${bantu}</div>`;
 }
 
 /** Isi langkah 2: tangki darat (data tetap dari dokumen tabel) atau tangki kapal (koreksi trim/list dari tabel kapal). */
@@ -182,7 +182,7 @@ function htmlLangkah3(c) {
 /** Density minyak bumi: angka 15 °C dari laboratorium, faktor volume, dan dasar massanya. */
 const htmlMinyak = (c) => `<div class="grid g2 sejajar minyak-isi">
         ${numField('Density 15 °C', 'density', c.density, 'kg/L', { ph: '0,8450', hint: 'Dari hasil lab atau tabel ASTM 53' }).replace(tombolBantu('density'), '').replace('ada-bantu', '')}
-        ${numField('VCF', 'vcf', c.vcf, '', { ph: '0,9789', hint: 'Dari tabel ASTM 54 pada suhu cairan' })}
+        ${numField('VCF', 'vcf', c.vcf, '', { ph: '0,9789', hint: 'Dari tabel ASTM 54 pada suhu cairan', tetap: true })}
         ${numField('BSW', 'bsw', c.bsw, '%', { ph: '0', hint: 'Air dan endapan dari hasil lab. Kosongkan bila tidak ada.' })}
         <div class="field massa-dasar"><span class="label">Massa dihitung</span><div class="seg" id="segUdara" role="radiogroup"
           aria-label="Massa dihitung">${[['', 'Ruang hampa'], ['1', 'Di udara']]

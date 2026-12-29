@@ -1,6 +1,17 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.0': [
+    "Sounding: a warning appears when the density seems to be typed in kg/m³, or the heights in the tank table seem to be in cm, together with the number it should be.",
+    "Save Sounding: empty fields are marked in red and the screen goes straight to them.",
+    "Ship Tank Summary can be opened right after saving a ship tank sounding, and from Sounding Recap. When the tanks hold different contents, the PDF highlights the cargo total.",
+    "The petroleum Calculation Report shows the net volume at 15 °C in the result box.",
+    "Interim Cargo: when the displacements of two surveys do not agree, the app points to the survey to check and its button goes straight to the Displacement field.",
+    "Compare Quantity tells you when the units KGM and MT may have been mixed up.",
+    "The large ship's constant warning now explains what the constant is and which survey to check.",
+    "Ship Weight Report: the print button now says PDF, and the mean draft is written with four decimals everywhere.",
+    "The hint for box barges without LCF and MTC is clearer, and the tank picture in the BA report form now says before and after the goods leave.",
+  ],
   '5.37.2': [
     "BA Report, Sample Sheet, and Trim and Heel Correction: input boxes that used to be blank now show an example or a short hint, like the other forms.",
   ],

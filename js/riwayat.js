@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.25.4', tgl: '2026-12-29', poin: [
+    "Bahasa Mandarin: tulisan tombol Buat Kode di layar Bagikan data diperbaiki, sebelumnya terbaca sebagai kode pemulihan.",
+  ] },
   { v: '5.25.3', tgl: '2026-12-29', poin: [
     "Panduan › Istilah: huruf A–Z di HP lebih besar dan mudah diketuk. Geser barisnya ke samping untuk melihat huruf berikutnya.",
     "Tombol ikon seperti ubah, bagikan, dan hapus di menu Laporan sedikit lebih besar.",

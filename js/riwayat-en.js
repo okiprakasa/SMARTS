@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.25.4': [
+    "Chinese: the Create Code button on the Share data screen is corrected; it used to read as a recovery code.",
+  ],
   '5.25.3': [
     "Guide › Terms: the A–Z letters on phones are larger and easier to tap. Swipe the row sideways to see more letters.",
     "Icon buttons such as edit, share, and delete in the Reports menu are slightly larger.",

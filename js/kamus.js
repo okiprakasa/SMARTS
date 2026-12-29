@@ -3118,7 +3118,7 @@ export const KAMUS = [
   ["membuat kode pemulihan", "creating a recovery code", "创建恢复码"],
   ["Kunci data belum terbuka di perangkat ini.", "The data key is not unlocked on this device.", "本设备上的数据密钥尚未解锁。"],
   ["Kode pemulihan belum disimpan. Tanpa kode, data tidak bisa dibuka bila password lupa.", "The recovery code has not been saved. Without it, the data cannot be opened if you forget your password.", "恢复码尚未保存。没有恢复码，忘记密码后将无法打开数据。"],
-  ["Buat Kode", "Create Code", "创建恢复码"],
+  ["Buat Kode", "Create Code", "创建代码"],
   ["Belum disimpan", "Not saved yet", "尚未保存"],
   ["Data kerja di server terkunci dengan password Anda.", "Work data on the server is locked with your password.", "服务器上的工作数据已用您的密码加锁。"],
   ["Cadangkan Data", "Back Up Data", "备份数据"],

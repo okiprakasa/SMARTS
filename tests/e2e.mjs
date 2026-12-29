@@ -2963,6 +2963,24 @@ await uji('Data Master: hapus menyebut datanya dan akibatnya dalam tiga bahasa, 
   }
 });
 
+await uji('Berbagi data: Kirim File memperingatkan dulu, lalu file .txt-nya bisa diterima lagi', async () => {
+  await pg.evaluate(async () => {
+    await window.__app.db.put('perusahaan', { id: 'bagi-file', nama: 'PT Bagi File', npwp: '8888888888888888', alamat: 'Jalan Uji' });
+    await window.__app.loadAll(); await (await import('/js/muat.js')).bukaBagi('perusahaan', 'bagi-file');
+  });
+  await pg.locator('#bdFile').click();
+  await pg.getByText('File tidak terkunci.').waitFor();
+  const [f] = await Promise.all([pg.waitForEvent('download'), pg.locator('#sheet-root [data-ok]').last().click()]);
+  pastikan(f.suggestedFilename() === 'SMARTS-Perusahaan-PT-Bagi-File.txt', `nama file: ${f.suggestedFilename()}`);
+  const isi = await readFile(await f.path());
+  await pg.evaluate(async () => { const { db, loadAll } = window.__app; await db.del('perusahaan', 'bagi-file'); await loadAll(); await (await import('/js/muat.js')).bukaTerima(); });
+  await pg.locator('#tdFile').setInputFiles({ name: f.suggestedFilename(), mimeType: 'text/plain', buffer: isi });
+  await pg.locator('#tdSimpan').click(); await pg.locator('#tdSimpan').waitFor({ state: 'detached' });
+  const ada = await pg.evaluate(async () => { const { db, loadAll, S } = window.__app; await loadAll(); const n = S.perusahaan.filter((x) => x.id === 'bagi-file').length; await db.del('perusahaan', 'bagi-file'); await loadAll(); return n; });
+  pastikan(ada === 1, 'data dari file .txt tidak tersimpan');
+  while (await pg.locator('#sheet-root [data-close]').count()) { await pg.locator('#sheet-root [data-close]').last().click(); await pg.waitForTimeout(400); }
+});
+
 await uji('Berbagi data: Laporan BA lewat file sampai utuh, tidak bisa diubah, dan terhapus tanpa menyentuh nomor pengirim; kapal kembar dikenali', async () => {
   const paket = await pg.evaluate(async () => {
     const [{ dataContoh }, { susunPaket }] = await Promise.all([import('/js/fitur-contoh.js'), import('/js/bagi.js')]);

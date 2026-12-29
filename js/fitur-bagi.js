@@ -55,10 +55,13 @@ const KV_AKTIF = 'bagiAktif'; // [{ kode, dok, h: sidik isi, untuk, habis }]
 const bacaAktif = async () => ((await db.kvGet(KV_AKTIF)) || []).filter((x) => x.habis > Date.now());
 
 async function kirimFile(paket) {
+  if (!(await confirmBox('Kirim sebagai file?', { ok: 'Kirim File', title: 'Kirim File', ikon: I.doc,
+    akibat: [['bahaya', 'File tidak terkunci. Siapa pun yang menerimanya bisa membaca isinya'], ['bahaya', 'File yang sudah terkirim tidak bisa ditarik kembali'],
+      ['info', 'Penerima membukanya di Laporan › Data Master › Terima Data › Pilih File']] }))) return;
   const [nama] = uraian(koleksi(paket.jenis), paket.data[koleksi(paket.jenis)].find((r) => r.id === paket.id));
-  const berkas = `SMARTS ${NAMA[paket.jenis]} ${nama}`.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 80) + '.json';
-  const blob = new Blob([JSON.stringify(paket)], { type: 'application/json' });
-  const file = new File([blob], berkas, { type: 'application/json' });
+  const berkas = `SMARTS ${NAMA[paket.jenis]} ${nama}`.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 80) + '.txt'; // Chrome Android tidak mau membagikan .json
+  const blob = new Blob([JSON.stringify(paket)], { type: 'text/plain' });
+  const file = new File([blob], berkas, { type: 'text/plain' });
   if (navigator.canShare?.({ files: [file] }) && /android|iphone|ipad/i.test(navigator.userAgent)) {
     try { await navigator.share({ files: [file], title: berkas }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
@@ -86,26 +89,35 @@ export async function bukaBagi(jenis, id) {
       ${aktif.map((x) => `<div class="bd-kartu bd-isi"><span class="bd-ikon ok">${I.jam}</span><span class="bd-teks"><small>Kode yang masih berlaku</small><b data-tetap>${kodeBagiTampil(x.kode)}</b>
         <small><span>Berlaku sampai</span> <span data-tetap>${esc(tglJam(x.habis))}</span></small></span>
         <button type="button" class="btn sm secondary" data-kode="${x.kode}">Lihat</button></div>`).join('')}
-      ${bisaKode() ? `<div class="field" style="margin-top:14px"><label for="bdUntuk">Hanya untuk email tertentu (opsional)</label>
+      ${bisaKode() ? `<div class="field" style="margin-top:14px"><span class="label" id="bdSiapa">Siapa yang boleh membuka?</span>
+        <div class="bd-siapa" role="radiogroup" aria-labelledby="bdSiapa">
+          <label><input type="radio" name="bdSiapa" value="semua" checked><span>Semua Pegawai yang punya kodenya</span></label>
+          <label><input type="radio" name="bdSiapa" value="email"><span>Hanya email tertentu</span></label></div></div>
+      <div class="field hidden" id="bdEmail" style="margin-top:12px"><label for="bdUntuk">Email yang boleh membuka</label>
         <input class="input" id="bdUntuk" type="text" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="nama@kemenkeu.go.id">
-        <span class="hint">Pisahkan dengan koma. Bila kosong, semua akun Pegawai yang memegang kodenya bisa membuka.</span></div>` : ''}`,
-    foot: `<button type="button" class="btn ${bisaKode() ? 'ghost' : ''}" id="bdFile">${I.doc} Kirim File</button>${bisaKode() ? `<button type="button" class="btn" id="bdKode">${I.share} Buat Kode</button>` : ''}`,
+        <span class="hint">Pisahkan dengan koma bila lebih dari satu.</span></div>` : ''}`,
+    foot: bisaKode() ? `<button type="button" class="btn" id="bdKode">${I.share} Buat Kode</button>
+      <button type="button" class="link-btn bd-file" id="bdFile">Tidak ada internet? Kirim sebagai file</button>`
+      : `<button type="button" class="btn" id="bdFile">${I.doc} Kirim File</button>`,
     onMount: (el, close) => {
       $('#bdFile', el).onclick = sekali(() => kirimFile(paket));
       for (const b of $$('[data-kode]', el)) b.onclick = () => { close(); tampilkanKode(aktif.find((x) => x.kode === b.dataset.kode), jenis, uraian(...utama)[0]); };
+      const terbatas = () => $('[name=bdSiapa]:checked', el).value === 'email';
+      for (const x of $$('[name=bdSiapa]', el)) x.onchange = () => { $('#bdEmail', el).classList.toggle('hidden', !terbatas()); if (terbatas()) $('#bdUntuk', el).focus(); };
       $('#bdKode', el)?.addEventListener('click', sekali(async () => {
-        const untuk = [...new Set($('#bdUntuk', el).value.toLowerCase().split(/[,;\s]+/).filter(Boolean))];
+        const untuk = terbatas() ? [...new Set($('#bdUntuk', el).value.toLowerCase().split(/[,;\s]+/).filter(Boolean))] : [];
+        if (terbatas() && !untuk.length) { toast('Isi dulu email yang boleh membuka', 'err'); $('#bdUntuk', el).focus(); return; }
         const salah = untuk.find((x) => !POLA_DINAS.test(x));
         if (salah) { toast(`Email ${salah} bukan email @kemenkeu.go.id`, 'err'); return; }
         if (untuk.length > 20) { toast('Paling banyak 20 email', 'err'); return; }
-        if (!navigator.onLine) { toast('Membuat kode perlu internet. Tanpa internet, pakai Kirim File.', 'err'); return; }
+        if (!navigator.onLine) { toast('Membuat kode perlu internet. Tanpa internet, kirim sebagai file.', 'err'); return; }
         const tombol = $('#bdKode', el); tombol.disabled = true;
         try {
           const kirim = await buatKode(paket, untuk);
           close(); tampilkanKode(kirim, jenis, uraian(...utama)[0]);
         } catch (e) {
           console.warn('bagi', e);
-          toast(e?.code === 'permission-denied' ? 'Server menolak kode ini. Pakai Kirim File, atau coba lagi nanti.' : 'Kode belum bisa dibuat. Periksa internet, atau pakai Kirim File.', 'err');
+          toast(e?.code === 'permission-denied' ? 'Server menolak kode ini. Kirim sebagai file, atau coba lagi nanti.' : 'Kode belum bisa dibuat. Periksa internet, atau kirim sebagai file.', 'err');
         } finally { tombol.disabled = false; }
       }));
     },
@@ -136,7 +148,8 @@ function tampilkanKode(k, jenis, nama) {
       <p class="bagi-alamat bd-kode" data-tetap>${kode}</p>
       <p class="small muted bagi-ket"><span>Penerima mengetik kode ini di Laporan › Data Master › Terima Data, atau memindai QR-nya.</span>
         <span class="blok"><span>Berlaku sampai</span> <b data-tetap>${esc(tglJam(k.habis))}</b></span></p>
-      ${k.untuk.length ? `<p class="small muted bagi-ket"><span>Hanya untuk</span>: <span data-tetap>${esc(k.untuk.join(', '))}</span></p>` : ''}
+      ${k.untuk.length ? `<p class="small muted bagi-ket"><span>Hanya untuk</span>: <span data-tetap>${esc(k.untuk.join(', '))}</span>
+        <span class="blok">SMARTS tidak mengirim email. Kirimkan kode ini ke penerima.</span></p>` : ''}
       <div class="grid${bisaShare ? ' g2' : ''}">
         ${bisaShare ? `<button type="button" class="btn" id="bkKirim">${I.share} Kirim</button>` : ''}
         <button type="button" class="btn${bisaShare ? ' secondary' : ''}" id="bkSalin">${I.copy} Salin pesan</button>
@@ -169,7 +182,7 @@ export function bukaTerima(awal = '') {
         <input class="input bd-ketik" id="tdKode" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="K7QM-2XRD-9FHT" value="${esc(awal && kodeBagiTampil(awal))}"></div>
       <button type="button" class="btn block" id="tdBuka" style="margin-top:12px">Buka</button>
       <p class="small muted bagi-ket" style="margin:14px 0 8px">atau</p>` : '<p class="small muted" style="margin:0 0 10px">Pilih file data SMARTS yang dikirim rekan Anda.</p>'}
-      <button type="button" class="btn secondary block" id="tdPilih">${I.doc} Pilih File</button><input type="file" id="tdFile" accept=".json,application/json" hidden>
+      <button type="button" class="btn secondary block" id="tdPilih">${I.doc} Pilih File</button><input type="file" id="tdFile" accept=".txt,.json,text/plain,application/json" hidden>
       <p class="tiny muted" style="margin:12px 0 0">Isinya ditampilkan dulu. Belum ada yang tersimpan sebelum Anda menyetujuinya.</p>`,
     onMount: (el, close) => {
       const lanjut = (paket) => { close(); tinjau(paket); };
@@ -179,7 +192,7 @@ export function bukaTerima(awal = '') {
         if (!f) return;
         try {
           if (f.size > 5e6) throw new Error('File terlalu besar');
-          let json; try { json = JSON.parse(await f.text()); } catch { throw new Error('File tidak bisa dibaca. Pilih file data SMARTS (.json).'); }
+          let json; try { json = JSON.parse(await f.text()); } catch { throw new Error('File tidak bisa dibaca. Pilih file data SMARTS (.txt atau .json).'); }
           if (json?.app !== APP_BAGI && json?.app === 'sounding-calculator-pwa') throw new Error('Ini file cadangan. Pulihkan lewat Setelan › Aplikasi.');
           lanjut(periksaPaket(json));
         } catch (x) { toast(x.message, 'err'); }

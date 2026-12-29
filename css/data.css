@@ -713,6 +713,14 @@ details.bd-ikut > summary { min-height: 48px; padding: 10px 14px; background: va
 .bd-st.baru { background: var(--ok-soft); color: var(--ok); }
 .bd-ganti { display: flex; align-items: center; gap: 8px; flex: none; min-height: 44px; padding-left: 8px; font-weight: 600; }
 .bd-ganti input { width: 20px; height: 20px; }
+.bagi-ket .blok { display: block; }
+.bd-siapa { display: grid; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.bd-siapa label { display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 0; padding: 10px 14px; font-size: 15px; font-weight: 400; color: var(--text); cursor: pointer; }
+.bd-siapa label + label { border-top: 1px solid var(--line); }
+.bd-siapa label:has(:checked) { background: var(--primary-soft); font-weight: 600; }
+.bd-siapa input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--primary); }
+.sheet-foot:has(.bd-file) { flex-wrap: wrap; gap: 4px; padding-bottom: 8px; }
+.sheet-foot .bd-file { flex: 1 0 100%; min-height: 44px; margin: 0; }
 .bd-kode { font-size: 24px; letter-spacing: .04em; }
 .bd-ketik { text-align: center; font-size: 20px; font-weight: 700; letter-spacing: .04em; }
 .it-dari { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 13px; color: var(--muted); }

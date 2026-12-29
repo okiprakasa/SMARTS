@@ -194,7 +194,7 @@ await uji('berbagi: sounding sampai ke akun lain lewat kode, satu salinan terkun
     await lembar(a).locator('#btnShare').click(); // Chrome uji bisa punya lembar bagikan bawaan atau tidak
     await lembar(a).locator('#bdKode, #bsData').first().waitFor();
     if (await lembar(a).locator('#bsData').count()) await lembar(a).locator('#bsData').click();
-    await lembar(a).locator('#bdUntuk').fill(untuk);
+    if (untuk) { await lembar(a).getByText('Hanya email tertentu').click(); await lembar(a).locator('#bdUntuk').fill(untuk); }
     await lembar(a).locator('#bdKode').click();
     await a.locator('.bd-kode').waitFor();
     return a.locator('.bd-kode').textContent();

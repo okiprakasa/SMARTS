@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.27.1': [
+    "Sharing data: there is now a question, Who can open it?, with a choice of any Employee with the code or only certain emails. The email field appears only when chosen.",
+    "A Data Code limited to certain emails now reminds you that SMARTS does not send emails, so you still need to send the code to the recipient.",
+    "Sending as a file is now the backup for when there is no internet, with a warning that the file is not locked and cannot be taken back.",
+    "Data files are now sent as .txt so they can be shared directly from a phone. Older .json files can still be opened in Receive Data.",
+  ],
   '5.27.0': [
     "Reports and Export to Excel: a date range is now chosen in a single calendar. Tap the first date, then the last date.",
     "Yellow dots in the calendar mark dates that have data, and in Reports the button tells you how many records will be shown.",

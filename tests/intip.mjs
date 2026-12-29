@@ -48,6 +48,8 @@ const server = http.createServer(async (q, r) => {
     // tanpa login: aplikasi langsung berjalan dan server asli tidak dihubungi
     let b = p === '/js/firebase-config.js' ? 'export const FIREBASE_CONFIG = null;' : await readFile(join(AKAR, p));
     if (p === '/js/sync.js') b = b.toString().replace(/^export const (lupaPassword|cekKodeReset) = .*$/gm, 'export const $1 = async () => ({ ok: true });'); // layar reset tanpa server
+    if (p === '/js/sync.js') b = b.replace(/^export async function simpanKiriman\(.*$/m, '$&\n  return Date.now() + UMUR_KIRIMAN;'); // layar Kode Data tanpa server
+    if (p === '/js/fitur-bagi.js') b = b.toString().replace(/^const bisaKode = .*$/m, 'const bisaKode = () => true;');
     r.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' });
     r.end(b);
   } catch { r.writeHead(404); r.end(); }

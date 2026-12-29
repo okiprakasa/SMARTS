@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.27.1', tgl: '2026-12-29', poin: [
+    "Bagikan data: sekarang ada pertanyaan Siapa yang boleh membuka?, yaitu semua Pegawai yang punya kodenya atau hanya email tertentu. Kolom email baru muncul bila dipilih.",
+    "Kode Data yang dibatasi email mengingatkan bahwa SMARTS tidak mengirim email, jadi kodenya tetap perlu Anda kirimkan ke penerima.",
+    "Kirim sebagai file sekarang menjadi cara cadangan saat tidak ada internet, dengan peringatan bahwa file tidak terkunci dan tidak bisa ditarik kembali.",
+    "File data yang dikirim sekarang berakhiran .txt supaya bisa dibagikan langsung dari HP. File .json yang lama tetap bisa dibuka di Terima Data.",
+  ] },
   { v: '5.27.0', tgl: '2026-12-29', poin: [
     "Laporan dan Ekspor ke Excel: memilih rentang tanggal kini di satu kalender. Ketuk tanggal awal, lalu tanggal akhir.",
     "Titik kuning di kalender menandai tanggal yang ada datanya, dan di Laporan tombolnya langsung menyebut berapa data yang akan tampil.",

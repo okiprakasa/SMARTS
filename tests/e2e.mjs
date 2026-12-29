@@ -770,6 +770,90 @@ await uji('Kelengkapan kalkulator: LCF plus ke depan, tabel tongkang, draft moul
   await ctx.close();
 });
 
+await uji('Bandingkan Jumlah: dokumen dan tangki kapal, hanya di layar, laporannya tidak berubah', async () => {
+  const { ctx, pg } = await halaman({ tanpaAkun: true }); // halaman sendiri, jadi bisa dijalankan terpisah dengan --hanya
+  await pg.goto(DASAR);
+  await pg.locator('main input[type=checkbox]').check();
+  await pg.click('#btnSetuju');
+  for (const [k, v] of Object.entries({ nama: 'andi uji coba', nip: '199001012010011001', jabatan: 'Pemeriksa Bea dan Cukai' })) await pg.fill(`[name=${k}]`, v);
+  await pg.selectOption('[name=gol]', 'III/c');
+  await pg.getByRole('button', { name: 'Pilih kantor Anda' }).click();
+  await pg.locator('#sheet-root .kt-baris').first().click();
+  await pg.getByRole('button', { name: 'Mulai Menggunakan' }).click();
+  await pg.locator('#sheet-root [data-ok]').last().click();
+  await pg.locator('#btnSimpan').waitFor();
+  const salah = await pg.evaluate(async () => {
+    const { selisih, bacaJumlah, usulTangki, muatanTangki } = await import('/js/fitur-banding.js');
+    const cek = (nama, ada, harap) => (JSON.stringify(ada) === JSON.stringify(harap) ? [] : [`${nama}: ${JSON.stringify(ada)}`]);
+    const s = (id, noTangki, waktu, massaMT, x = {}) => ({ id, noTangki, waktu, namaKapal: 'MT. Uji', isiTangki: 'CPO', input: { objek: 'kapal' }, hasil: { massaMT }, ...x });
+    const u = usulTangki([s('a', '1P', '2026-03-01T08:00', 10), s('b', '1P', '2026-03-01T20:00', 510.5), s('c', '1S', '2026-03-01T20:00', 490), s('d', '1P', '2026-01-01T08:00', 700),
+      s('e', 'FOT', '2026-03-01T08:00', 30, { isiTangki: 'Bahan Bakar' }), s('f', '2P', '2026-03-01T20:00', 5, { namaKapal: 'MT Lain' }), s('g', '2S', '2026-03-01T20:00', null)], 'mt uji', ['2026-03-01T07:00', '2026-03-01T21:00']);
+    const m = muatanTangki(u); const g = muatanTangki(u.map((x) => (x.id === 'd' ? { ...x, saat: 'sesudah' } : x)));
+    return [
+      ...cek('selisih', [selisih(995, 1000), selisih(1000.5, 1000), selisih(1, 0), selisih(NaN, 5), selisih(1, NaN)], [{ beda: -5, persen: -0.5 }, { beda: 0.5, persen: 0.05 }, null, null, null]),
+      ...cek('jumlah', [['5800', 'MT'], ['5800000', 'KGM'], ['5.800.000', 'KGM'], ['990,5', 'MT']].map((x) => bacaJumlah(...x).mt), [5800, 5800, 5800, 990.5]),
+      ...cek('jumlah yang ditolak', ['5.800', 'abc', '0', '-5'].map((x) => !!bacaJumlah(x, 'MT').salah), [true, true, true, true]),
+      ...cek('usul tangki', u.map((x) => [x.id, x.saat]), [['d', ''], ['a', 'sebelum'], ['b', 'sesudah'], ['c', 'sesudah'], ['g', '']]),
+      ...cek('muatan', [m.sebelum, m.sesudah, m.mt, m.ganda], [10, 1000.5, 990.5, []]),
+      ...cek('tangki ganda ditahan', [g.mt, g.ganda], [null, ['1P']]),
+      ...cek('hanya sebelum', [muatanTangki([{ no: '1', mt: 5, saat: 'sebelum' }]).mt, muatanTangki([{ no: '1', mt: 5, saat: 'sebelum' }, { no: '2', mt: 9, saat: 'sesudah' }]).tanpaSesudah], [null, ['1']]),
+    ];
+  });
+  pastikan(!salah.length, salah.join('; '));
+  await pg.evaluate(async () => {
+    const { db, loadAll, go, S } = window.__app;
+    const darat = (id, waktu, massaMT) => ({ id, noTangki: 'T1', waktu, tz: 'WIB', perusahaan: { nama: 'PT Uji' }, input: { metode: 'interpolasi' }, hasil: { massaMT } });
+    await db.put('laporan', { id: 'bdL', noBaPfp: 'BA-9/UJI/2026', tglBaPfp: '2026-03-01', produk: 'CPO', sarkut: 'MT Uji <b>V.12</b>', totalMT: 995, createdAt: 1, pairs: [{ awal: darat('x1', '2026-03-01T07:00', 1000), akhir: darat('x2', '2026-03-01T21:00', 5), hasilMT: 995 }] });
+    const kpl = (id, noTangki, waktu, massaMT) => ({ id, noTangki, waktu, tz: 'WIB', namaKapal: 'MT Uji', isiTangki: 'CPO', input: { objek: 'kapal', metode: 'tabel' }, hasil: { massaMT }, raw: {} });
+    for (const x of [kpl('k1', '1P', '2026-03-01T08:00', 10), kpl('k2', '1P', '2026-03-01T20:00', 510.5), kpl('k3', '1S', '2026-03-01T20:00', 490), kpl('k4', '1S', '2026-01-01T20:00', 400)]) await db.put('sounding', x);
+    const awal = { haluanKi: '5', haluanKa: '5', tengahKi: '5,5', tengahKa: '5,5', buritanKi: '6', buritanKa: '6', disp: '27000', tpc: '52', lcf: '-3', dmtc: '9', rho: '1,025', ballast: '15000', waktu: '2026-02-01T08:00' };
+    const akhir = { ...awal, haluanKi: '12', haluanKa: '12', tengahKi: '12,1', tengahKa: '12,1', buritanKi: '12,2', buritanKa: '12,2', disp: '63500', tpc: '56,8', lcf: '3', ballast: '100', waktu: '2026-02-02T08:00' };
+    await db.put('draft', { id: 'bdD', arah: 'muat', tz: 'WIB', namaKapal: 'MV Uji', kapal: { lbp: '190', lightship: '10500', rhoTabel: '1,025', jarakH: '0', jarakB: '0' }, awal, akhir, dibuat: 1 });
+    await loadAll(); S.saring.mode = 'semua'; S.dataTab = 'laporan'; await go('data');
+  });
+  const rekaman = () => pg.evaluate(async () => { const { db } = window.__app; return JSON.stringify([await db.all('laporan'), await db.all('draft'), await db.all('sounding')]); });
+  const semula = await rekaman();
+  const hasil = () => lembar(pg).locator('#bdHasil').innerText();
+  await pg.setViewportSize({ width: 360, height: 780 });
+  pastikan(await pg.locator('main .item-actions').first().evaluate((x) => x.scrollWidth <= x.clientWidth + 1 && new Set([...x.children].map((b) => Math.round(b.getBoundingClientRect().top + b.offsetHeight / 2))).size === 1), 'tombol kartu Laporan BA tidak muat satu baris di HP');
+  await foto(pg, 'banding-kartu');
+  await pg.setViewportSize({ width: 1366, height: 800 }); await pg.evaluate(() => window.__app.go('data'));
+  await pg.locator('main tbody tr').first().click(); await pg.locator('.btn[data-a=bandingL]').waitFor();
+  await foto(pg, 'banding-laptop');
+  await pg.setViewportSize({ width: 390, height: 844 }); await pg.evaluate(() => window.__app.go('data'));
+  await pg.locator('[data-a=bandingL]').first().click();
+  await lembar(pg).locator('#bdJumlah').fill('1.000');
+  pastikan((await hasil()).includes('ketik 1000 tanpa titik') && !(await hasil()).includes('Selisih'), `titik ribuan tidak ditanyakan: ${await hasil()}`);
+  await lembar(pg).locator('#bdJumlah').fill('1000');
+  pastikan(/−5,000 MT/.test(await hasil()) && /−0,500%/.test(await hasil()), `selisih dokumen keliru: ${await hasil()}`);
+  await foto(pg, 'banding-dokumen');
+  await lembar(pg).locator('[data-u=KGM]').click();
+  pastikan(/1,000 MT/.test(await hasil()), 'satuan KGM tidak dipakai');
+  await lembar(pg).locator('[data-u=MT]').click();
+  await lembar(pg).locator('[data-p=kapal]').click();
+  pastikan(await lembar(pg).locator('#bdNama').inputValue() === 'mt uji' && /990,500 MT/.test(await hasil()) && /\+4,500 MT/.test(await hasil()) && /\+0,454%/.test(await hasil()), `banding tangki kapal keliru: ${await hasil()}`);
+  pastikan(await lembar(pg).locator('.bd-saat').count() === 3, 'sounding dari pelayaran lain ikut ditampilkan');
+  await foto(pg, 'banding-kapal');
+  await lembar(pg).locator('#bdSemua').click();
+  await lembar(pg).locator('.bd-saat[data-id=k4]').selectOption('sesudah');
+  pastikan(/lebih dari sekali/.test(await hasil()) && !/Selisih/.test(await hasil()), 'tangki yang dipilih dua kali tetap dijumlahkan');
+  await lembar(pg).locator('.bd-saat[data-id=k4]').selectOption('sebelum');
+  pastikan(/590,500 MT/.test(await hasil()), `pilihan sebelum muat tidak dihitung: ${await hasil()}`);
+  await lembar(pg).locator('.sheet-foot [data-close]').click(); await lembar(pg).waitFor({ state: 'detached' });
+  await pg.locator('[data-a=bandingL]').first().click();
+  pastikan(await lembar(pg).locator('#bdJumlah').inputValue() === '1000' && /−5,000 MT/.test(await hasil()), 'jumlah dokumen tidak diingat');
+  await lembar(pg).locator('.sheet-foot [data-close]').click(); await lembar(pg).waitFor({ state: 'detached' });
+  await pg.evaluate(async () => { const { S, go } = window.__app; S.dataTab = 'draft'; await go('data'); });
+  await pg.locator('[data-a=bandingD]').first().click();
+  pastikan(!await lembar(pg).locator('#bdSeg').count() && await lembar(pg).locator('#bdJumlah').inputValue() === '', 'jumlah dari laporan lain terbawa');
+  await lembar(pg).locator('#bdJumlah').fill('50000');
+  pastikan(/Berat muatan/.test(await hasil()) && /Selisih/.test(await hasil()), 'laporan berat muatan tidak bisa dibandingkan');
+  await lembar(pg).locator('.sheet-foot [data-close]').click();
+  pastikan(await rekaman() === semula, 'membandingkan mengubah data laporan');
+  pastikan(!pg.galat.length, pg.galat.join('; '));
+  await ctx.close();
+});
+
 // ------------------------------------------------------------------ 3–4. alur utama tanpa akun
 bagian = 'utama';
 const { ctx: ctxUtama, pg } = await halaman({ tanpaAkun: true });

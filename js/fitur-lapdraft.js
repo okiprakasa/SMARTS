@@ -48,7 +48,7 @@ function kartuLaporan(d) {
       ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>`
       : ''}</div>${htmlDiterima(d)}${barisCocok([['Petugas', d.petugas?.nama]])}
     <div class="item-actions">${ok ? `<button class="btn sm secondary" data-a="pdfD"
-      data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Berat Muatan'}</button>${umum() ? '' : ikonKecil('editD', id, 'Edit', I.edit)}`
+      data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Berat Muatan'}</button>${ikonKecil('bandingD', id, 'Bandingkan Jumlah', I.timbang)}${umum() ? '' : ikonKecil('editD', id, 'Edit', I.edit)}`
     : umum() ? '' : `<button class="btn sm secondary" data-a="editD" data-id="${id}">${I.edit} Periksa Laporan</button>`}
       ${ikonKecil('delD', id, 'Hapus', I.trash, 'danger')}</div></div>`;
 }
@@ -94,6 +94,7 @@ async function aksi(e, segarkan = () => go('data')) {
     case 'salinKode': salinKode(b.dataset.kode, b); break;
     case 'contohD': bukaContohLaporan('draft'); break;
     case 'pdfD': cetakDraft(d); break;
+    case 'bandingD': (await fitur('banding')).bukaBanding('draft', d.id); break;
     case 'contohV': bukaContohLaporan('survei'); break;
     case 'pdfV': cetakSurvei(d); break;
     case 'editD': bukaForm({ laporan: d }); break;

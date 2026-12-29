@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.30.0', tgl: '2026-12-29', poin: [
+    "Fitur baru Bandingkan Jumlah di Laporan BA dan Laporan Berat Muatan (tombol bergambar timbangan): ketik jumlah di dokumen dalam MT atau KGM, lalu selisih dan persennya langsung tampil.",
+    "Laporan BA juga bisa dibandingkan dengan sounding tangki kapal sebelum dan sesudah muat. Pilihan soundingnya diisi menurut waktu dan bisa diubah.",
+    "Selisihnya hanya tampil di layar. Laporan, PDF, dan kode QR tidak berubah.",
+  ] },
   { v: '5.29.0', tgl: '2026-12-29', poin: [
     "Draft Survey: LCF bisa diketik seperti di buku kapal yang memakai plus ke depan. SMARTS membalik tandanya sendiri, dan mengingatkan bila arahnya tampak terbalik.",
     "Tabel tongkang yang hanya berisi draft, displacement, dan TPC sekarang bisa dipakai. LCF dan selisih MTC baru wajib diisi bila ada trim.",

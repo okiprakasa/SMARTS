@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.30.0': [
+    "New Compare Quantity feature in the BA Report and Cargo Weight Report (button with a scales icon): type the document quantity in MT or KGM, and the difference and percentage appear right away.",
+    "A BA Report can also be compared with ship tank soundings before and after loading. The soundings are selected by time and can be changed.",
+    "The difference is shown on screen only. Reports, PDFs and QR codes do not change.",
+  ],
   '5.29.0': [
     "Draft Survey: LCF can be typed as in ship's books that use plus forward. SMARTS reverses the sign itself, and warns you if the direction looks reversed.",
     "Barge tables with only draft, displacement and TPC can now be used. LCF and MTC difference are required only when there is trim.",

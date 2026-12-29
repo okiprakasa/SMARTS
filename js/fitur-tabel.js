@@ -112,6 +112,7 @@ function panelLaporan(r) {
     <p class="dt-massa"><small>Massa cairan</small><b data-tetap>${kgm(r.totalMT)} <em>KGM</em></b>${htmlKode(r.verifikasi)}</p>${htmlDiterima(r)}
     ${fakta([['Tangki', esc(tangkiBa(r).join(', '))], ['Barang', esc(r.produk || '')], ['Sarana Pengangkut', esc(r.sarkut || '')]])}
     <button type="button" class="btn" data-a="pdfL" data-id="${r.id}">${I.pdf} ${r.verifikasi?.usang ? 'Cetak Ulang' : 'Cetak PDF BA'}</button>
+    <button type="button" class="btn secondary" data-a="bandingL" data-id="${r.id}">${I.timbang} Bandingkan Jumlah</button>
     ${kaki(r, 'L', !r.diterima)}`;
 }
 
@@ -122,7 +123,8 @@ function panelDraft(d) {
   return `<h2 data-tetap>${esc(d.namaKapal || '-')}</h2><p class="dt-sub"><small data-tetap>${esc(d.barang || '-')}</small><small>${esc(waktuPendek(waktuDraft(d), d.tz))}</small></p>
     <p class="dt-massa"><small>Berat muatan</small>${isNum(v) ? `<b data-tetap>${kgm(v)} <em>KGM</em></b>${htmlKode(d.verifikasi)}` : `<span>${belumSah(r)}</span>`}</p>${htmlDiterima(d)}
     ${fakta([['Kegiatan', kegiatan(d)], ['Lokasi', esc(d.lokasi || '')], ['Displacement awal', mt(r.awal.bersih)], ['Displacement akhir', mt(r.akhir.bersih)], ['Konstanta kapal', mt(r.konstanta)]])}
-    ${isNum(v) ? `<button type="button" class="btn" data-a="pdfD" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Berat Muatan'}</button>` : ubah('', 'Periksa Laporan')}
+    ${isNum(v) ? `<button type="button" class="btn" data-a="pdfD" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Berat Muatan'}</button>
+    <button type="button" class="btn secondary" data-a="bandingD" data-id="${id}">${I.timbang} Bandingkan Jumlah</button>` : ubah('', 'Periksa Laporan')}
     ${kaki({ id }, 'D', isNum(v))}${catatanDraft()}`;
 }
 function panelSurvei(d) {

@@ -11,7 +11,7 @@ import { I } from './ikon.js';
 import { $, $$, byId, laptop, main, S, umum } from './inti.js';
 import { loadAll } from './data.js';
 import {
-  bukaContohLaporan, bukaEkspor, bukaLapForm, bukaLembarContoh, bukaRekap, fitur, ke, renderLapForm, renderMaster, sinkronSounding,
+  bukaBanding, bukaContohLaporan, bukaEkspor, bukaLapForm, bukaLembarContoh, bukaRekap, fitur, ke, renderLapForm, renderMaster, sinkronSounding,
 } from './muat.js';
 import { confirmBox, salinTeks, toast } from './lembar.js';
 import { animasiMasuk, go, pasangFab, pilihSeg, setTopbar } from './layar.js';
@@ -395,6 +395,7 @@ function kartuLaporan(r) {
     ])}
     <div class="item-actions">
       <button class="btn sm secondary" data-a="pdfL" data-id="${r.id}">${I.pdf} ${r.verifikasi?.usang ? 'Cetak Ulang' : 'Cetak PDF BA'}</button>
+      <button class="icon-btn" data-a="bandingL" data-id="${r.id}" title="Bandingkan Jumlah" aria-label="Bandingkan Jumlah">${I.timbang}</button>
       ${r.diterima ? '' : `<button class="icon-btn" data-a="editL" data-id="${r.id}" title="Edit" aria-label="Edit">${I.edit}</button>`}
       <button class="icon-btn danger" data-a="delL" data-id="${r.id}" title="Hapus" aria-label="Hapus">${I.trash}</button>
     </div></div>`;
@@ -446,6 +447,7 @@ const AKSI = {
   editS: (id) => editSounding(id),
   delS: (id) => hapusSounding(id),
   pdfL: (id) => cetakLaporan(id),
+  bandingL: (id) => bukaBanding('laporan', id),
   editL: (id) => bukaLapForm(byId(S.laporan, id)),
   delL: (id) => hapusLaporan(id),
 };

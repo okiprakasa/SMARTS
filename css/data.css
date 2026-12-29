@@ -231,6 +231,11 @@
 .rekap-baris > div:first-child { min-width: 0; overflow-wrap: anywhere; }
 .rekap-total { border-bottom-width: 2px; }
 .rekap-ket { margin: 10px 2px 0; }
+.rekap-baris > .bd-saat { flex: none; width: auto; max-width: 48%; }
+#bdHasil { margin-top: 14px; }
+#bdSemua { margin-top: 10px; }
+#bdSeg { margin-bottom: 14px; }
+#bdDokumen > .field + .field { margin-top: 12px; }
 .baris-set.rapat { margin-top: 0; margin-bottom: -6px; }
 .baris-set.rapat > :first-child { border-top: 0; }
 .aturan-bulat { margin: 4px 0 6px; padding-left: 18px; display: grid; gap: 4px; }

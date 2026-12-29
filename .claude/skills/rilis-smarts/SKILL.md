@@ -28,7 +28,7 @@ Rilis perubahan SMARTS yang ada di folder kerja. Kenaikan versi yang diminta: $A
 
    Skrip ini memeriksa rahasia, menjalankan uji lengkap, commit, push, menunggu GitHub Actions, menayangkan ke Firebase Hosting, lalu mencocokkan versi di ketiga alamat. Tambahkan `--server` (sebelum `--berkas`) bila aturan, server, sinkronisasi, atau alur masuk berubah. Jangan menulis ulang langkahnya sendiri dan jangan memeriksa berkala; tunggu pemberitahuannya. Selama uji berjalan, jangan mengubah berkas di folder itu.
 4. **Baca hasilnya.**
-   - `TAYANG`: selesai. Sesi lain push sesudahnya: skrip menunggu versi terbaru yang memuat perubahan ini, jadi nomor yang tayang bisa lebih tinggi.
+   - `TAYANG`: selesai. Sesi lain push sesudahnya tidak masalah: versi ini tetap ditayangkan begitu uji GitHub-nya lolos, dan situs tidak pernah dimundurkan. Nomor yang tayang bisa lebih tinggi.
    - `BATAL`: bereskan sebabnya, lalu jalankan lagi. Commit sudah di GitHub: pakai `node tests/tayang.mjs --lanjut`. Uji gagal: perbaiki, jangan melonggarkan uji. Jangan memakai `--force` atau `--no-verify`.
    - Nomor versi bentrok dengan sesi lain: kembalikan `js/app.js`, `sw.js`, dan ketiga riwayat, `git pull --rebase`, lalu ulangi langkah 2 dan 3.
    - Sesi cloud tanpa login Firebase: sebutkan ke pengguna bahwa `smarts.run` belum diperbarui.

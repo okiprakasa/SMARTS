@@ -73,13 +73,16 @@ firebase firestore:databases:restore --database latihan-pulih --backup NAMA_CADA
 Situs ditayangkan oleh job **tayang** di `.github/workflows/uji.yml`, hanya setelah job **uji** dan **uji-server** lolos. Bila uji gagal, versi lama tetap tayang.
 Ini bergantung pada **Settings › Pages › Source = GitHub Actions**; bila dikembalikan ke *Deploy from a branch*, situs tayang tanpa menunggu uji.
 
-**Alamat kedua, `https://smarts-run.web.app`** (Firebase Hosting, sejak 24 Desember 2026) tidak ikut tayang lewat push. Setelah versi baru tayang di GitHub Pages, jalankan:
+**Alamat kedua, `https://smarts-run.web.app`** (Firebase Hosting, sejak 24 Desember 2026) tidak ikut tayang lewat push. `tests/tayang.mjs` menayangkannya sesudah uji GitHub Actions lolos. Untuk menayangkan sendiri:
 
 ```bash
 firebase deploy --only hosting
 ```
 
-Isinya diambil `tests/siapkan-tayang.mjs` dari commit terakhir di `main`, bukan dari folder kerja. Kembali ke versi lama: Firebase Console › Hosting › `smarts-run` › riwayat rilis › **Rollback**.
+Isinya diambil `tests/siapkan-tayang.mjs` dari commit, bukan dari folder kerja. Commit itu harus yang terbaru di `main`, atau yang sebelumnya bila uji GitHub Actions-nya sudah lolos dan
+situs tidak menjadi mundur. Karena itu `smarts.run` dan GitHub Pages bisa berbeda versi beberapa menit. Commit yang sedang tayang tertulis di `https://smarts-run.web.app/tayang.txt`.
+
+Kembali ke versi lama: Firebase Console › Hosting › `smarts-run` › riwayat rilis › **Rollback**. Segera lakukan juga cara permanen di bawah, karena kiriman berikutnya menayangkan isi `main` lagi.
 
 Domain berbayar `smarts.run` memakai situs yang sama; cara memperpanjang atau melepasnya di [DOMAIN.md](DOMAIN.md).
 

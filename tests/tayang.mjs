@@ -8,13 +8,15 @@
 //   --coba     berhenti sesudah pemeriksaan, tanpa uji, commit, atau push
 // Berhenti dengan BATAL bila ada yang janggal; sebabnya dibereskan, bukan dilewati.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ALAMAT = (process.env.TAYANG_ALAMAT || 'https://smarts.run https://smarts-run.web.app https://okiprakasa.github.io/SMARTS').split(' ');
+const HOSTING = process.env.TAYANG_HOSTING || 'https://smarts-run.web.app';
+const LAMA_KUNCI = 10 * 60e3;
 const JEDA = Number(process.env.TAYANG_JEDA || 20) * 1000; // jeda tunggu; dipendekkan saat alat ini diuji
 const SITUS = /^(index|lihat|privasi|kirim)\.html$|^(manifest\.webmanifest|alamat\.json|sw\.js|firebase\.json)$|^(css|font|icons|img|js|peraturan|video)\//;
 const DOKUMEN = /\.md$|^agen\/|^\.claude\//; // tidak menyentuh aplikasi maupun ujinya
@@ -39,8 +41,6 @@ if (lanjut && berkas.length) batal('--lanjut tidak memakai --berkas');
 
 let nomor = 0; // proses GitHub Actions yang sedang ditunggu
 if (!lanjut) await kirim();
-await tunggu(git('rev-parse', 'HEAD'));
-
 /** Periksa, uji, commit, dan push. Hanya berkas yang disebut yang ikut. */
 async function kirim() {
   if (!berkas.length) batal('sebutkan berkasnya satu per satu sesudah --berkas');
@@ -101,22 +101,22 @@ async function kirim() {
   console.log(`✓ Terkirim: ${git('log', '-1', '--format=%h %s')}`);
 }
 
-/** Tunggu GitHub Actions. Bila sesi lain push sesudahnya, commit ini ikut tayang bersama yang terbaru, jadi itulah yang ditunggu. */
+/** Tunggu GitHub Actions commit ini, lalu tayangkan walau main sudah berganti. Bila ujinya dibatalkan GitHub karena ada push yang lebih baru, tunggu yang terbaru itu. */
 async function tunggu(milik) {
+  let utama = ambil();
+  if (!utama) batal('GitHub tidak terjangkau. Jalankan lagi dengan --lanjut');
+  if (!termuat(milik, utama)) batal('commit ini belum ada di main GitHub');
+  let sasaran = milik;
   for (let n = 0; n < 8; n++) {
-    const utama = ambil();
-    if (!utama) { await tidur(JEDA); continue; }
-    if (!termuat(milik, utama)) batal('commit ini belum ada di main GitHub');
-    const h = await hasilUji(utama);
-    if (h !== 'success') {
-      if (ambil() !== utama) continue; // digeser push yang lebih baru
-      if (h === 'failure') { const log = jalan('gh', ['run', 'view', String(nomor), '--log-failed']); console.log(ekor(log, 25)); }
-      batal(`GitHub Actions: ${h} (${utama.slice(0, 7)}${utama === milik ? '' : ', commit sesi lain yang memuat commit ini'}). Versi lama tetap tayang`);
-    }
-    console.log(`✓ GitHub Actions lolos (${utama.slice(0, 7)})`);
-    if (await tayangkan(milik, utama)) return;
+    const h = await hasilUji(sasaran);
+    const nama = `${sasaran.slice(0, 7)}${sasaran === milik ? '' : ', push sesi lain yang memuat commit ini'}`;
+    if (h === 'success') { console.log(`✓ GitHub Actions lolos (${nama})`); return tayangkan(milik, sasaran); }
+    utama = ambil() || utama;
+    if (h === 'cancelled' && utama !== sasaran) { sasaran = utama; continue; }
+    if (h === 'failure') console.log(ekor(jalan('gh', ['run', 'view', String(nomor), '--log-failed']), 25));
+    batal(`GitHub Actions: ${h} (${nama}). Versi lama tetap tayang`);
   }
-  batal('main terus berganti selagi ditunggu. Jalankan lagi dengan --lanjut');
+  return batal('ujinya terus dibatalkan karena push yang lebih baru. Jalankan lagi dengan --lanjut');
 }
 
 async function hasilUji(commit) {
@@ -125,41 +125,68 @@ async function hasilUji(commit) {
     let j; try { [j] = JSON.parse(r.stdout); } catch { j = null; } // jaringan putus sesaat: coba lagi
     if (j) nomor = j.databaseId;
     if (j?.status === 'completed') return j.conclusion;
-    if (i % 6 === 5 && ambil() !== commit) return 'digeser';
+    if (!j && i >= 15 && ambil() !== commit) return 'cancelled'; // di-push bersama commit lain, jadi tidak punya uji sendiri
     await tidur(JEDA);
   }
   return 'tidak selesai dalam satu jam';
 }
 
-/** Firebase Hosting dari salinan bersih commit terbaru, lalu cocokkan versi di setiap alamat. */
-async function tayangkan(milik, utama) {
-  const dasar = jalan('git', ['rev-parse', '-q', '--verify', `${milik}~1`]).stdout.trim();
-  const situs = !dasar || daftar(git('diff', '--name-only', '-z', dasar, utama)).some((f) => SITUS.test(f));
-  if (!situs) { console.log('Selesai. Tidak ada berkas situs yang berubah, jadi Firebase Hosting tidak perlu.'); return true; }
-  const salinan = mkdtempSync(join(tmpdir(), 'smarts-tayang-'));
-  let r;
-  try {
-    r = jalan('git', ['worktree', 'add', '-q', '--detach', '--force', salinan, utama]);
-    if (r.status === 0) r = jalan('firebase', ['deploy', '--only', 'hosting'], { cwd: salinan });
-  } finally {
-    jalan('git', ['worktree', 'remove', '--force', salinan]);
-    rmSync(salinan, { recursive: true, force: true });
+const ambilWeb = async (alamat) => { try { const r = await fetch(`${alamat}?x=${Date.now()}`, { signal: AbortSignal.timeout(15e3) }); return r.ok ? await r.text() : ''; } catch { return ''; } };
+/** Commit yang sedang tayang di Firebase Hosting menurut penandanya (ditulis siapkan-tayang.mjs); kosong bila tidak diketahui. */
+async function sedangTayang() {
+  const c = (await ambilWeb(`${HOSTING}/tayang.txt`)).trim();
+  return /^[0-9a-f]{40}$/.test(c) && jalan('git', ['cat-file', '-e', `${c}^{commit}`]).status === 0 ? c : '';
+}
+
+/** Firebase Hosting dari salinan bersih, lalu cocokkan versi di setiap alamat. Yang sudah lebih baru dibiarkan. */
+async function tayangkan(milik, sasaran) {
+  await kunciTayang();
+  ambil(); // commit yang sedang tayang mungkin baru di-push sesi lain
+  const ingin = versi(sasaran);
+  const kini = await sedangTayang();
+  const dasar = kini || jalan('git', ['rev-parse', '-q', '--verify', `${milik}~1`]).stdout.trim();
+  const sudah = kini && termuat(sasaran, kini);
+  const situs = !dasar || (!kini && !(await ambilWeb(`${HOSTING}/sw.js`)).includes(`VERSION = '${ingin}'`))
+    || daftar(git('diff', '--name-only', '-z', dasar, sasaran)).some((f) => SITUS.test(f));
+  if (!sudah && !situs) { console.log(`Selesai. Tidak ada berkas situs yang berubah; smarts.run sudah di ${ingin}.`); return; }
+  if (!sudah) {
+    const salinan = mkdtempSync(join(tmpdir(), 'smarts-tayang-'));
+    let r;
+    try {
+      r = jalan('git', ['worktree', 'add', '-q', '--detach', '--force', salinan, sasaran]);
+      if (r.status === 0) r = jalan('firebase', ['deploy', '--only', 'hosting'], { cwd: salinan, timeout: LAMA_KUNCI - 60e3 });
+    } finally {
+      jalan('git', ['worktree', 'remove', '--force', salinan]);
+      rmSync(salinan, { recursive: true, force: true });
+    }
+    const baru = r.status === 0 ? '' : await sedangTayang();
+    if (r.status !== 0 && !(baru && termuat(sasaran, baru))) {
+      console.log(ekor(r, 10));
+      batal('Firebase Hosting gagal, jadi smarts.run masih versi lama. Bila belum login, minta pengguna menjalankan firebase login, lalu --lanjut');
+    }
   }
-  if (r.status !== 0) {
-    if (ambil() !== utama) return false; // siapkan-tayang.mjs menolak karena main baru saja berganti
-    console.log(ekor(r, 10));
-    batal('Firebase Hosting gagal, jadi smarts.run masih versi lama. Bila belum login, minta pengguna menjalankan firebase login, lalu --lanjut');
-  }
-  const ingin = versi(utama);
+  const angka = (v) => (/VERSION = 'v([\d.]+)'/.exec(v)?.[1] || '0').split('.').map(Number);
+  const target = angka(`VERSION = '${ingin}'`);
+  const cukup = (v) => { const a = angka(v); return (a[0] - target[0] || a[1] - target[1] || a[2] - target[2]) >= 0; };
   let belum = ALAMAT;
   for (let i = 0; i < 6 && belum.length; i++) {
     if (i) await tidur(JEDA);
-    const cek = await Promise.all(belum.map(async (a) => {
-      try { return (await (await fetch(`${a}/sw.js?x=${Date.now()}`, { signal: AbortSignal.timeout(15e3) })).text()).includes(`VERSION = '${ingin}'`); } catch { return false; }
-    }));
-    belum = belum.filter((_, k) => !cek[k]);
+    const isi = await Promise.all(belum.map((a) => ambilWeb(`${a}/sw.js`)));
+    belum = belum.filter((_, k) => !cukup(isi[k]));
   }
   if (belum.length) batal(`${ingin} belum terlihat di ${belum.join(', ')}. Periksa lagi beberapa menit lagi`);
-  console.log(`TAYANG: ${ingin} di ${ALAMAT.length} alamat${versi(milik) === ingin ? '' : ` (memuat ${versi(milik)} milik commit ini)`}`);
-  return true;
+  console.log(`TAYANG: ${ingin}${sudah ? ' atau yang lebih baru' : ''} di ${ALAMAT.length} alamat${versi(milik) === ingin ? '' : ` (memuat ${versi(milik)} milik commit ini)`}`);
 }
+
+/** Hanya satu sesi yang menayangkan pada satu waktu, supaya yang lama tidak selesai belakangan dan menimpa yang baru. */
+async function kunciTayang() {
+  const kunci = resolve(AKAR, git('rev-parse', '--git-common-dir'), 'tayang.kunci');
+  for (let i = 0; i < 90; i++) {
+    try { mkdirSync(kunci); process.on('exit', () => rmSync(kunci, { recursive: true, force: true })); return; } catch (e) { if (e.code !== 'EEXIST') throw e; }
+    try { if (Date.now() - statSync(kunci).mtimeMs > LAMA_KUNCI) rmSync(kunci, { recursive: true, force: true }); } catch { /* baru saja dilepas */ } // ditinggal proses yang terhenti
+    await tidur(JEDA);
+  }
+  batal('sesi lain masih menayangkan. Jalankan lagi dengan --lanjut');
+}
+
+await tunggu(git('rev-parse', 'HEAD'));

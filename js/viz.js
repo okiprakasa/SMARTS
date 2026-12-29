@@ -265,8 +265,8 @@ export function vizAwalAkhir({ awal, akhir, tertukar = false }) {
   const [fa, fb] = isiAwalAkhir(awal, akhir);
   const nilai = (ada, v) => (ada ? `<b class="num">${fmt(v, 3)} MT</b>` : '<b class="muted">Belum dipilih</b>');
   return `<div class="vb ${tertukar ? 'salah' : ''}" role="group" aria-label="Ilustrasi isi tangki sebelum dan sesudah barang keluar">
-    <div class="vb-t">${tangkiMini(fa, 0, !a)}<span>Awal</span><small>sebelum barang keluar</small>${nilai(a, awal)}</div>
+    <div class="vb-t">${tangkiMini(fa, 0, !a)}<span>Sounding awal</span><small>sebelum barang keluar</small>${nilai(a, awal)}</div>
     <svg class="vb-panah" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-    <div class="vb-t">${tangkiMini(fb, fa, !b)}<span>Akhir</span><small>sesudah barang keluar</small>${nilai(b, akhir)}</div>
+    <div class="vb-t">${tangkiMini(fb, fa, !b)}<span>Sounding akhir</span><small>sesudah barang keluar</small>${nilai(b, akhir)}</div>
   </div>${tertukar ? '' : '<p class="vb-ket"><i class="vb-kotak"></i><span>Putus-putus = barang yang keluar</span></p>'}`;
 }

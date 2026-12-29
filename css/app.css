@@ -970,7 +970,7 @@ button.vz-row { width: 100%; border-width: 0 0 0 3px; font: inherit; text-align:
 /* ================================================================ v2.18 ilustrasi sounding awal & akhir di form BA */
 .vb { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: 6px; align-items: center; margin-top: 12px; padding: 10px 8px 8px;
   border-radius: 12px; background: linear-gradient(180deg, var(--primary-soft), transparent); }
-.vb-t { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 13px; line-height: 1.35; }
+.vb-t { align-self: start; display: flex; flex-direction: column; align-items: center; text-align: center; font-size: 13px; line-height: 1.35; }
 .vb-t svg { width: 100%; max-width: 104px; height: auto; }
 .vb-t span { font-weight: 700; margin-top: 2px; }
 .vb-t small { font-size: 12px; color: var(--muted); }

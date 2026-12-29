@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.2': [
+    "English and Chinese: the Initial and Final survey labels in Draft Survey now match the buttons and the Guide.",
+    "English and Chinese: all numbers use the same format as on the screen, for example 1.000 for one thousand and 0,0011 for decimals.",
+    "English and Chinese: the message about empty fields when saving a sounding now names the fields correctly.",
+    "BA report: the tank picture in the form now says Opening sounding and Closing sounding, and both tanks are aligned.",
+    "English and Chinese: the report count in the Cargo Recap and a few other texts that were still in Indonesian are now translated.",
+  ],
   '5.38.1': [
     "English and Chinese: the examples in input boxes have been tidied up. Examples for entries printed on the BA stay in Indonesian.",
   ],

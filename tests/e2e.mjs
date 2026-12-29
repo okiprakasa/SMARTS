@@ -2529,6 +2529,35 @@ await uji('Galat tak terduga: pengguna diberi tahu dan tercatat tanpa isi pesann
   pg.galat = pg.galat.filter((x) => !x.includes('rahasia-123'));
 });
 
+await uji('Terjemahan: format angka, daftar kolom yang kurang, dan sebutan survei seragam', async () => {
+  const { ctx, pg } = await halaman({ tanpaAkun: true });
+  await pg.goto(DASAR);
+  await pg.locator('main input[type=checkbox]').waitFor();
+  // angka di layar selalu 1.234,56, jadi "1,000" di terjemahan akan terbaca satu
+  const angka = await pg.evaluate(async () => {
+    const ambil = (s) => s.match(/\d+(?:[.,]\d+)+/g) || []; const balik = (v) => v.replace(/[.,]/g, (q) => (q === '.' ? ',' : '.'));
+    return (await import('/js/kamus.js')).KAMUS.filter(([a, ...l]) => { const A = new Set(ambil(a)); return l.some((x) => ambil(x).some((v) => !A.has(v) && A.has(balik(v)))); }).map(([a]) => a);
+  });
+  pastikan(!angka.length, `format angka terjemahan berbeda: ${angka.join(' | ')}`);
+  // daftar kolom yang kurang diterjemahkan satu per satu, dan penanda survei sama dengan sebutan di tombolnya
+  const tulis = async (b) => pg.evaluate(async (x) => {
+    const m = await import('/js/bahasa.js'); await m.setBahasa(x);
+    const el = document.createElement('div'); el.innerHTML = '<p>Isi tangki, Lokasi sounding belum diisi</p><p>Awal</p><p>Akhir</p><p>Ubah Survei Awal</p><p>Ubah Survei Akhir</p>'; document.body.append(el);
+    await new Promise((ok) => setTimeout(ok, 200)); const h = [...el.children].map((y) => y.textContent); el.remove(); return h;
+  }, b);
+  const [en, zh] = [await tulis('en'), await tulis('zh')];
+  pastikan(en[0] === 'Tank contents, Sounding location: not filled in' && zh[0] === '舱内液体、检尺地点：未填写', `daftar kolom kurang: ${en[0]} | ${zh[0]}`);
+  pastikan([en, zh].every(([, x, y, p, q]) => p.includes(x) && q.includes(y)), `penanda survei berbeda dengan tombolnya: ${en} | ${zh}`);
+  // teks yang disusun dengan angka atau nomor di dalamnya mudah terlewat karena tidak tampil di data contoh
+  const lewat = await pg.evaluate(async () => {
+    const m = await import(`${location.origin}/js/bahasa.js`); const h = [];
+    for (const b of ['en', 'zh']) { await m.setBahasa(b); for (const s of ['3 laporan', '3 laporan belum lengkap atau perlu diperiksa, jadi tidak dihitung.', 'Survei lama di perangkat ini', 'Naskah resmi PER-8/BC/2020', 'Halaman sumber PER-24/BC/2024', 'Daftar penjual resmi API MPMS']) if (m.tr(s) === s) h.push(`${b}: ${s}`); }
+    return h;
+  });
+  pastikan(!lewat.length, `belum diterjemahkan: ${lewat}`);
+  await ctx.close();
+});
+
 await uji('Ganti bahasa ke English', async () => {
   await pg.evaluate(() => import('/js/bahasa.js').then((m) => m.setBahasa('en')));
   await pg.waitForFunction(() => document.documentElement.lang === 'en');

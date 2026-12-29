@@ -78,6 +78,9 @@ siapkan();
 function isian(s, K) {
   const t = s.trim();
   if (!t) return s;
+  // daftar nama kolom ("Isi tangki, Lokasi sounding"): diterjemahkan satu per satu sebelum dicocokkan dengan pola kalimat
+  const daftar = t.split(', ').map((x) => K.tepat.get(x) ?? K.kecil.get(x.toLowerCase()));
+  if (daftar.length > 1 && !K.tepat.has(t) && daftar.every(Boolean)) return s.replace(t, () => daftar.join(aktif === 'zh' ? '、' : ', '));
   // beberapa kalimat yang titik akhirnya dilepas karena disambung kalimat lain: dicari dengan titiknya dulu
   let h = (/[.?!]\s/.test(t) ? terjemah(`${t}.`, K)?.replace(/[.。]$/, '') : null) ?? terjemah(t, K);
   if (h === null && K.kecil.has(t.toLowerCase())) h = K.kecil.get(t.toLowerCase()).replace(/\S+/g, (w) => (/^[A-Z]{2}/.test(w) ? w : w.toLowerCase()));

@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.2', tgl: '2026-12-29', poin: [
+    "Bahasa Inggris dan Mandarin: penanda survei Awal dan Akhir di Draft Survey kini sama dengan sebutan di tombol dan Panduan.",
+    "Bahasa Inggris dan Mandarin: semua angka ditulis dengan format yang sama seperti di layar, misalnya 1.000 untuk seribu dan 0,0011 untuk desimal.",
+    "Bahasa Inggris dan Mandarin: pesan kolom yang belum diisi saat menyimpan sounding kini menyebut nama kolomnya dengan benar.",
+    "Laporan BA: gambar tangki di form kini bertulisan Sounding awal dan Sounding akhir, dan kedua tangkinya sejajar.",
+    "Bahasa Inggris dan Mandarin: jumlah laporan di Rekap Muatan dan beberapa teks lain yang masih berbahasa Indonesia kini diterjemahkan.",
+  ] },
   { v: '5.38.1', tgl: '2026-12-29', poin: [
     "Bahasa Inggris dan Mandarin: contoh di kotak isian dirapikan. Contoh untuk isian yang tercetak di BA tetap berbahasa Indonesia.",
   ] },

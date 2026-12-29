@@ -78,7 +78,7 @@ export const jenisDok = (r) => (JENIS_DOK[r?.jenisDok] ? r.jenisDok : '3d');
 
 /** Data dihapus: semua QR yang pernah terbit untuk data ini dibatalkan. */
 export function batalkanDokumen(rec, alasan) {
-  for (const kode of [rec?.verifikasi?.kode, ...(rec?.verifikasiLama || [])].filter(Boolean)) {
+  for (const kode of [!rec?.verifikasi?.lain && rec?.verifikasi?.kode, ...(rec?.verifikasiLama || [])].filter(Boolean)) {
     antre({ jenis: 'verif', kode, status: 'dibatalkan', alasan });
   }
 }

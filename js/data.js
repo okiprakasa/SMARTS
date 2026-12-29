@@ -202,6 +202,7 @@ export async function hapusDataLokal() {
   S.bio = null;
   await db.kvDel(KV_WAJIB_PIN);
   lupakanSalah();
+  await db.kvDel('bagiAktif');
   await db.kvDel('tunda');
   await db.kvDel('tundaNotif');
   hapusSemuaDraf();

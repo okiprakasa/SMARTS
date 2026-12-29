@@ -7,7 +7,7 @@ import { I } from './ikon.js';
 import { $, $$, S } from './inti.js';
 import { catatanDraft } from './data.js';
 import { bukaLapForm } from './muat.js';
-import { htmlKode, renderData } from './laporan.js';
+import { htmlDiterima, htmlKode, renderData } from './laporan.js';
 import { tandaiTunda } from './tunda.js';
 
 const urut = { sounding: { k: 'tgl', arah: -1 }, survei: { k: 'tgl', arah: -1 }, draft: { k: 'tgl', arah: -1 }, laporan: { k: 'tgl', arah: -1 } };
@@ -92,7 +92,7 @@ function panelSounding(s) {
   const h = s.hasil;
   const ba = baDari(s.id);
   return `<h2>Tangki ${esc(s.noTangki)}</h2><p class="dt-sub">${bawah(s)}<small>${esc(waktuPendek(s.waktu, s.tz))}</small></p>
-    <p class="dt-massa"><small>Massa cairan</small><b data-tetap>${kgm(h.massaMT)} <em>KGM</em></b>${htmlKode(s.verifikasi)}</p>
+    <p class="dt-massa"><small>Massa cairan</small><b data-tetap>${kgm(h.massaMT)} <em>KGM</em></b>${htmlKode(s.verifikasi)}</p>${htmlDiterima(s)}
     ${fakta([['Tinggi rata-rata', isNum(h.tinggiRata) && `${fmt(h.tinggiRata, S.settings.opts.desTinggi)} mm`],
       ['Suhu rata-rata', isNum(h.suhuRata) && `${fmt(h.suhuRata, S.settings.opts.desSuhu)} °C`],
       ['Volume', isNum(h.volumeKL) && `${fmt(h.volumeKL, 3)} KL`], ['Density', isNum(s.input.density) && fmtRaw(s.input.density)], ['Metode', s.input.metode === 'fraksi' ? 'Fraksi' : 'Interpolasi']])}
@@ -109,10 +109,10 @@ function panelLaporan(r) {
   return `<h2 class="dt-nomor">${r.noBaPfp
     ? `<span data-tetap>${esc(r.noBaPfp)}</span>`
     : 'Menunggu nomor BA'}</h2><p class="dt-sub"><small data-tetap>${esc(ref(r).perusahaan?.nama || '-')}</small><small>${esc(waktuPendek(r.tglBaPfp).slice(0, 10))}</small></p>
-    <p class="dt-massa"><small>Massa cairan</small><b data-tetap>${kgm(r.totalMT)} <em>KGM</em></b>${htmlKode(r.verifikasi)}</p>
+    <p class="dt-massa"><small>Massa cairan</small><b data-tetap>${kgm(r.totalMT)} <em>KGM</em></b>${htmlKode(r.verifikasi)}</p>${htmlDiterima(r)}
     ${fakta([['Tangki', esc(tangkiBa(r).join(', '))], ['Barang', esc(r.produk || '')], ['Sarana Pengangkut', esc(r.sarkut || '')]])}
     <button type="button" class="btn" data-a="pdfL" data-id="${r.id}">${I.pdf} ${r.verifikasi?.usang ? 'Cetak Ulang' : 'Cetak PDF BA'}</button>
-    ${kaki(r, 'L')}`;
+    ${kaki(r, 'L', !r.diterima)}`;
 }
 
 function panelDraft(d) {
@@ -120,7 +120,7 @@ function panelDraft(d) {
   const mt = (x) => isNum(x) && `${fmt(x, 3)} MT`;
   const ubah = (kelas, teks) => `<button type="button" class="btn ${kelas}" data-a="editD" data-id="${id}">${I.edit} ${teks}</button>`;
   return `<h2 data-tetap>${esc(d.namaKapal || '-')}</h2><p class="dt-sub"><small data-tetap>${esc(d.barang || '-')}</small><small>${esc(waktuPendek(waktuDraft(d), d.tz))}</small></p>
-    <p class="dt-massa"><small>Berat muatan</small>${isNum(v) ? `<b data-tetap>${kgm(v)} <em>KGM</em></b>${htmlKode(d.verifikasi)}` : `<span>${belumSah(r)}</span>`}</p>
+    <p class="dt-massa"><small>Berat muatan</small>${isNum(v) ? `<b data-tetap>${kgm(v)} <em>KGM</em></b>${htmlKode(d.verifikasi)}` : `<span>${belumSah(r)}</span>`}</p>${htmlDiterima(d)}
     ${fakta([['Kegiatan', kegiatan(d)], ['Lokasi', esc(d.lokasi || '')], ['Displacement awal', mt(r.awal.bersih)], ['Displacement akhir', mt(r.akhir.bersih)], ['Konstanta kapal', mt(r.konstanta)]])}
     ${isNum(v) ? `<button type="button" class="btn" data-a="pdfD" data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Berat Muatan'}</button>` : ubah('', 'Periksa Laporan')}
     ${kaki({ id }, 'D', isNum(v))}${catatanDraft()}`;
@@ -129,7 +129,7 @@ function panelSurvei(d) {
   const r = hasilSurvei(d); const v = bersih(d); const id = esc(d.id);
   const mt = (x) => isNum(x) && `${fmt(x, 3)} MT`; const mm = (x) => isNum(x) && `${fmt(x, 3)} m`;
   return `<h2 data-tetap>${esc(d.namaKapal || '-')}</h2><p class="dt-sub"><small data-tetap>${esc(d.barang || '-')}</small><small>${esc(waktuPendek(waktuDraft(d), d.tz))}</small></p>
-    <p class="dt-massa"><small>Displacement bersih</small>${isNum(v) ? `<b data-tetap>${fmt(v, 3)} <em>MT</em></b>${htmlKode(d.verifikasi)}` : `<span>${belumSah(r)}</span>`}</p>
+    <p class="dt-massa"><small>Displacement bersih</small>${isNum(v) ? `<b data-tetap>${fmt(v, 3)} <em>MT</em></b>${htmlKode(d.verifikasi)}` : `<span>${belumSah(r)}</span>`}</p>${htmlDiterima(d)}
     ${fakta([['Kondisi', kondisi(d)], ['Lokasi', esc(d.lokasi || '')], [caraRata(d.kapal).nama, mm(r.sarat?.qm)], ['Trim', mm(r.sarat?.trim)], ['Muatan + konstanta', mt(r.isi)]])}
     ${isNum(v)
       ? `<button type="button" class="btn" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button><button type="button" class="btn secondary"

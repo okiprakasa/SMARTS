@@ -2827,6 +2827,44 @@ await uji('Data Master: hapus menyebut datanya dan akibatnya dalam tiga bahasa, 
   }
 });
 
+await uji('Berbagi data: Laporan BA lewat file sampai utuh, tidak bisa diubah, dan terhapus tanpa menyentuh nomor pengirim; kapal kembar dikenali', async () => {
+  const paket = await pg.evaluate(async () => {
+    const [{ dataContoh }, { susunPaket }] = await Promise.all([import('/js/fitur-contoh.js'), import('/js/bagi.js')]);
+    const d = dataContoh(); const l = { ...structuredClone(d.laporan[0]), id: 'bagi-ba', noBaPfp: 'BA-BAGI/2026', penomoran: { mode: 'pusat', pfp: { n: 7, seri: 'x' } }, verifikasi: { kode: 'ABCDEFGH23', h: 'x' } };
+    l.pairs.forEach((p, i) => { for (const k of ['awal', 'akhir']) if (p[k]) { p[k].id = `bagi-${i}-${k}`; p[`${k}Id`] = p[k].id; } });
+    const sounding = l.pairs.flatMap((p) => [p.awal, p.akhir]).filter(Boolean);
+    await window.__app.db.put('perusahaan', { id: 'bagi-lama', nama: 'PT Bagi', npwp: '9999999999999999', alamat: 'Alamat lama' });
+    await window.__app.loadAll();
+    return {
+      ba: susunPaket({ ...window.__app.S, perusahaan: [{ id: 'bagi-pr', nama: 'PT Bagi', npwp: '9999999999999999', alamat: 'Alamat baru' }], tangki: [], sounding: sounding.map((s) => ({ ...s, perusahaan: { ...s.perusahaan, id: 'bagi-pr' } })) }, 'laporan', l, { dari: 'Rekan <b>Uji</b>' }),
+      kapal: susunPaket({}, 'kapal', { id: 'bagi-kpl', nama: 'MV  Bagi Uji', lbp: '180' }), kembar: susunPaket({}, 'kapal', { id: 'bagi-kpl2', nama: 'mv bagi uji', lbp: '181' }),
+    };
+  });
+  const terima = async (p) => {
+    await pg.evaluate(async () => (await import('/js/muat.js')).bukaTerima());
+    await pg.locator('#tdFile').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(p)) });
+    await pg.locator('#tdSimpan').waitFor();
+  };
+  const baca = () => pg.evaluate(async () => { await window.__app.loadAll(); const { S } = window.__app; return { l: S.laporan.find((x) => x.id === 'bagi-ba'), s: S.sounding.filter((x) => x.id.startsWith('bagi-')).length, pr: S.perusahaan.filter((x) => x.npwp === '9999999999999999'), k: S.kapal.filter((x) => /bagi uji/i.test(x.nama)) }; });
+  await pg.evaluate(() => { window.__app.S.dataTab = 'laporan'; window.__app.go('data'); });
+  await terima(paket.ba);
+  pastikan(await pg.locator('#sheet-root').getByText('Rekan <b>Uji</b>').count() === 1, 'nama pengirim tidak tampil sebagai teks');
+  await pg.locator('#tdSimpan').click(); await pg.locator('main .item[data-id=bagi-ba]').waitFor();
+  const x = await baca();
+  pastikan(x.l && !x.l.penomoran && x.l.verifikasi.lain && x.s === paket.ba.data.sounding.length, 'laporan atau soundingnya tidak utuh');
+  pastikan(x.pr.length === 1 && x.pr[0].alamat === 'Alamat lama', 'perusahaan menjadi ganda atau tertimpa tanpa dicentang');
+  pastikan(await pg.locator('main .item[data-id=bagi-ba] [data-a=editL]').count() === 0, 'laporan kiriman bisa diubah');
+  const lepas = await pg.evaluate(async () => {
+    const { S, db } = window.__app; const s = S.sounding.find((z) => z.id.startsWith('bagi-')); const semula = !!s.diterima;
+    await (await import('/js/fitur-ba.js')).simpanSinkron([s]); return semula && !(await db.all('sounding')).find((z) => z.id === s.id).diterima;
+  });
+  pastikan(lepas, 'sounding kiriman yang diubah penerima masih dianggap kiriman');
+  await terima(paket.kapal); await pg.locator('#tdSimpan').click(); await pg.locator('#tdSimpan').waitFor({ state: 'detached' });
+  await terima(paket.kembar); await pg.locator('#sheet-root [data-i]').check(); await pg.locator('#tdSimpan').click(); await pg.locator('#tdSimpan').waitFor({ state: 'detached' });
+  const y = await baca(); pastikan(y.k.length === 1 && y.k[0].lbp === '181' && y.k[0].id === 'bagi-kpl', `kapal: ${JSON.stringify(y.k)}`);
+  await pg.evaluate(async () => { const { db, S, loadAll, go } = window.__app; for (const s of ['laporan', 'sounding', 'perusahaan', 'penggunaJasa', 'pegawai', 'jenisBarang']) for (const r of S[s] || []) if (String(r.id).startsWith('bagi-') && s !== 'jenisBarang') await db.del(s, r.id); await (await import('/js/data.js')).saveSettings({ kapal: S.kapal.filter((k) => !k.id.startsWith('bagi-')) }); await loadAll(); S.dataTab = 'sounding'; go('hitung'); });
+});
+
 await uji('Tangki: salin, tabel banyak kolom dan CSV, persen isi, dan tabel koreksi trim kapal', async () => {
   const S = (f, x) => pg.evaluate(f, x);
   const semula = await S(() => structuredClone(window.__app.S.calc));

@@ -10,7 +10,7 @@ import { bukaContohLaporan, fitur, ke } from './muat.js';
 import { confirmBox, opt, sheet, toast } from './lembar.js';
 import { go } from './layar.js';
 import { ambilForm } from './isian.js';
-import { barisCocok, cocokCari, dalamTgl, htmlKode, infoSaring, kartuBertahap, lencanaTgl, salinKode, tabel, tulisTakKetemu } from './laporan.js';
+import { barisCocok, cocokCari, dalamTgl, htmlDiterima, htmlKode, infoSaring, kartuBertahap, lencanaTgl, salinKode, tabel, tulisTakKetemu } from './laporan.js';
 import { batalkanDokumen } from './dokumen.js';
 import { cetakSekali, siapkanVerifikasi, tampilkanPdf, tandaiBilaBerubah } from './cetak.js';
 import { renderPengingat } from './tunda.js';
@@ -33,7 +33,7 @@ export function kartuSurvei(d) {
   return `<div class="item ds-item" data-id="${id}">${kepala(d, ok ? `<span data-tetap>${mt(r.bersih)}</span><small>Displacement bersih</small>${htmlKode(d.verifikasi)}` : lencana(r.tolak.length))}
     <div class="it-ukur"><span class="ds-kond ${esc(d.kondisi)}">${KONDISI[d.kondisi] || 'Awal'}</span>${r.sarat
       ? `<span>${I.tinggi}<span>${caraRata(d.kapal).nama}</span> <b data-tetap>${fmt(r.sarat.qm, 2)} m</b></span>`
-      : ''}${d.lokasi ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>` : ''}</div>${barisCocok([['Petugas', d.petugas?.nama]])}
+      : ''}${d.lokasi ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>` : ''}</div>${htmlDiterima(d)}${barisCocok([['Petugas', d.petugas?.nama]])}
     <div class="item-actions">${ok
       ? `<button class="btn sm secondary" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button>${ikonKecil(
         'pdfV', id, 'Cetak Laporan Berat Kapal', I.pdf
@@ -46,7 +46,7 @@ function kartuLaporan(d) {
   return `<div class="item ds-item" data-id="${id}">${kepala(d, ok ? `<span data-tetap>${kgm(r.muatan)} KGM</span>${htmlKode(d.verifikasi)}` : lencana(janggal(r).length || r.err.length))}
     <div class="it-ukur"><span>${I.kapal}<span>${ARAH[d.arah] || 'Muat'}</span></span>${d.lokasi
       ? `<span data-tetap>${I.peta}${esc(d.lokasi)}</span>`
-      : ''}</div>${barisCocok([['Petugas', d.petugas?.nama]])}
+      : ''}</div>${htmlDiterima(d)}${barisCocok([['Petugas', d.petugas?.nama]])}
     <div class="item-actions">${ok ? `<button class="btn sm secondary" data-a="pdfD"
       data-id="${id}">${I.pdf} ${d.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Berat Muatan'}</button>${umum() ? '' : ikonKecil('editD', id, 'Edit', I.edit)}`
     : umum() ? '' : `<button class="btn sm secondary" data-a="editD" data-id="${id}">${I.edit} Periksa Laporan</button>`}
@@ -97,7 +97,7 @@ async function aksi(e, segarkan = () => go('data')) {
       const survei = b.dataset.a === 'delV';
       const dipakai = survei && S.draft.some((x) => [x.awalId, x.akhirId].includes(d.id));
       const akibat = [
-        d.verifikasi?.kode && ['bahaya', 'QR pada laporan yang sudah dicetak menjadi <b>DIBATALKAN</b>'],
+        d.verifikasi?.kode && !d.verifikasi.lain && ['bahaya', 'QR pada laporan yang sudah dicetak menjadi <b>DIBATALKAN</b>'],
         dipakai && ['aman', 'Laporan yang memakai survei ini tidak berubah karena menyimpan salinannya'],
       ].filter(Boolean);
       if (!(await confirmBox(survei ? 'Hapus survei ini? Tidak bisa dikembalikan.' : 'Hapus laporan berat muatan ini? Tidak bisa dikembalikan.', {
@@ -253,7 +253,7 @@ function bukaForm({ laporan = null, survei = null }) {
         // kode cek bisa terbit selama lembar ini terbuka: yang dipakai selalu yang tersimpan
         const rec = {
           ...tulis(), ...isi, petugas: p ? { nama: p.nama, nip: p.nip } : null, kantor: (p && kantorProfil()?.kantor) || '',
-          verifikasi: lama?.verifikasi, verifikasiLama: lama?.verifikasiLama,
+          verifikasi: lama?.verifikasi, verifikasiLama: lama?.verifikasiLama, diterima: undefined, // kiriman rekan yang diubah menjadi milik sendiri
         };
         await tandaiBilaBerubah(rec, jsonDraft(rec), 'Data draft survey diubah oleh petugas');
         await db.put('draft', rec);
@@ -269,7 +269,7 @@ function bukaForm({ laporan = null, survei = null }) {
 
 /** Survei diubah: laporan yang memakainya ikut diperbarui. Yang sudah dicetak ditanyakan dulu karena perlu dicetak ulang. */
 export async function segarkanLaporan(d) {
-  const pakai = S.draft.filter((x) => [x.awalId, x.akhirId].includes(d.id));
+  const pakai = S.draft.filter((x) => !x.diterima && [x.awalId, x.akhirId].includes(d.id));
   const berubah = pakai.map((x) => ({ ...x, namaKapal: d.namaKapal, kapal: { ...d.kapal }, [x.awalId === d.id ? 'awal' : 'akhir']: { ...d.awal } }))
     .filter((x) => jsonDraft(x) !== jsonDraft(byId(S.draft, x.id)));
   if (!berubah.length) return;
@@ -295,7 +295,7 @@ export const cetakDraft = (d) => cetakSekali(d.id, async () => {
   tampilkanPdf(
     (await pdfDraft(d, { verifikasi, contoh: !!d.contoh })).output(),
     namaFile(d.contoh ? 'Contoh Laporan Berat Muatan' : 'Laporan Berat Muatan', d.namaKapal, d.contoh ? '' : verifikasi?.kodeTampil),
-    `Laporan Berat Muatan ${d.namaKapal}`
+    `Laporan Berat Muatan ${d.namaKapal}`, d.contoh ? null : ['draft', d.id]
   );
 });
 /** Laporan Berat Kapal dari satu survei. */
@@ -307,6 +307,6 @@ export const cetakSurvei = (d) => cetakSekali(d.id, async () => {
   const verifikasi = d.contoh ? (await import('./contoh-kode.js')).qrContoh(d.id) : await siapkanVerifikasi(d, 'survei', jsonSurvei(d), jsonSurvei(d));
   tampilkanPdf(
     (await pdfSurvei(d, { verifikasi, contoh: !!d.contoh })).output(),
-    namaFile(d.contoh ? `Contoh ${jenis}` : jenis, d.namaKapal, d.contoh ? '' : verifikasi?.kodeTampil), `${jenis} ${d.namaKapal}`
+    namaFile(d.contoh ? `Contoh ${jenis}` : jenis, d.namaKapal, d.contoh ? '' : verifikasi?.kodeTampil), `${jenis} ${d.namaKapal}`, d.contoh ? null : ['survei', d.id]
   );
 });

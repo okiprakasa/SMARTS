@@ -1,0 +1,7 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    { "collectionGroup": "kiriman", "fieldPath": "habis", "ttl": true, "indexes": [] },
+    { "collectionGroup": "kiriman", "fieldPath": "d", "indexes": [] }
+  ]
+}

@@ -219,6 +219,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Keluar akun | sesi.js `keluarAkun`, `bersihkanPerangkat`; data.js `isianBelumDisimpan` (peringatan isian Draft Survey); sync.js `keluar`, `bersihkanCache` |
 | Bantuan "?" & Persiapan Lapangan (tombol Siapkan) | bantuan.js `BANTUAN`, `PERIKSA` |
 | Setelan, Info, Periksa Pembaruan | fitur-setelan.js `renderSetelan`, `htmlProfil`; pembaruan.js `pasangCekUpdate`, `versiSW` (nomor versi baru), `daftarSW` |
+| Bagikan data ke rekan (Data Master, hasil ukur, laporan) dan Terima Data | bagi.js `susunPaket` (data pengikut), `periksaPaket`, `cocokkan` (supaya tidak ganda); layarnya fitur-bagi.js `bukaBagi`, `bukaTerima`; pilihan PDF atau data: cetak.js `pilihBentuk`; kunci kode kunci.js `kunciKode`; server sync.js `simpanKiriman`, `ambilKiriman`, aturan `kiriman` di firestore.rules; tautan `#terima=` sesi.js `bukaKiriman`. Rekaman kiriman bertanda `diterima`, kode ceknya `verifikasi.lain` |
 | Bagikan SMARTS (QR, lembar bagikan HP, WhatsApp dll.) | fitur-info.js `bukaBagikan`, `TUJUAN_BAGIKAN`; alamat yang dibagikan: alamat.js `alamatBagikan` |
 | Riwayat Pembaruan, Masukan & Lapor Bug | fitur-info.js `bukaRiwayat`, `bukaMasukan` |
 | PIN, sidik jari (setelannya diingat per akun saat keluar: data.js `ingatKunci`, `pulihkanKunci`), ganti/reset password, Perangkat & Sesi | fitur-akun.js `formPin`, `aturBiometrik`, `formGantiPassword`, `formResetPassword`, `formPerangkat` |
@@ -364,6 +365,8 @@ js/fitur-kunci.js     layar kunci data, kode pemulihan, dan password file cadang
 js/pin.js             PIN untuk membuat, mengubah, dan menghapus laporan BA
 js/bahasa.js          terjemahan tampilan (teks di kode tetap Indonesia)
 js/kamus.js           kamus Indonesia – Inggris – Mandarin; teks baru di layar ditambahkan di sini
+js/bagi.js            paket data yang dibagikan ke rekan: menyusun, memeriksa, mencocokkan
+js/fitur-bagi.js      layar Bagikan dan Terima Data (dimuat saat dibutuhkan)
 js/tautan.js          kode verifikasi & tautan QR (cadangan offline: data dimampatkan ke dalam tautan)
 lihat.html, js/lihat.js  halaman verifikasi & laporan versi web yang dibuka dari QR
 privasi.html, js/privasi.js  halaman umum Kebijakan Privasi & cara hapus akun (alamatnya untuk Play Console)

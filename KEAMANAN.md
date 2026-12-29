@@ -17,6 +17,7 @@ Ringkasan apa yang dilindungi, di mana pemeriksaannya dilakukan, dan batasannya.
 | Data | Hanya pemilik `uid`; koleksi tertentu; kunci dokumen `j/u/h` saja; ukuran dibatasi; nama dokumen `meta` terbatas pada yang dipakai aplikasi; `meta/sesi` dan `meta/identitas` tidak bisa diubah aplikasi | `firestore.rules` |
 | Identitas | Nama & NIP ditulis sekali, tidak bisa diubah | `firestore.rules` |
 | QR verifikasi | Kode acak 10 huruf; NIP & NPWP disamarkan sebelum terbit (sejak v3.19.0); isi dokumen tidak bisa diubah/dihapus; penerbit hanya bisa menandai `diubah`/`dibatalkan` | `firestore.rules` |
+| Data yang dibagikan | `kiriman/{dok}`: isi dikunci di perangkat dengan kunci dari kodenya (12 huruf, 60 bit, PBKDF2-SHA512 600.000 putaran); server tidak menerima kodenya; hanya akun Pegawai (atau email yang disebut) yang bisa membuka, paling lama 7 hari; daftar tidak bisa diambil; pengirim bisa menghentikan. Email penerima, uid pengirim, dan waktunya tidak dikunci. Yang sudah disimpan penerima tidak bisa ditarik | `firestore.rules`, `js/bagi.js` |
 | Nomor BA | Nomor hanya naik satu per satu, tercatat penerbitnya, tidak bisa dihapus atau dipakai ulang | `firestore.rules` |
 | Halaman | CSP ketat (skrip hanya dari situs sendiri, SDK Firebase, login Google, & reCAPTCHA), tidak bisa dibingkai situs lain, `referrer` dibatasi | `index.html`, `lihat.html`, `js/awal.js` |
 

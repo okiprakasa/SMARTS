@@ -12,7 +12,7 @@ import { lupakanSalah } from './pin.js';
 import { I } from './ikon.js';
 import { $, $$, inisial, kantorProfil, KUNCI_PERIKSA, KV_UMUM, main, milikAkun, profil, S, umum } from './inti.js';
 import { hapusDataLokal, KUNCI_DRAF_SURVEI, KV_IDENTITAS, KV_KUNCI_AKUN, loadAll, pulihkanTambahan, saveSettings } from './data.js';
-import { bukaBagikan, bukaEkspor, bukaMasukan, bukaRiwayat, fitur, formMaster, formPin } from './muat.js';
+import { bukaBagikan, bukaTerima, bukaEkspor, bukaMasukan, bukaRiwayat, fitur, formMaster, formPin } from './muat.js';
 import { confirmBox, pesanLembar, saklar, sheet, toast } from './lembar.js';
 import { labelKantor } from './pilihan.js';
 import { animasiMasuk, applyTheme, gantiBahasa, go, pilihSeg, pramuatBahasa, renderMemuat, setTopbar } from './layar.js';
@@ -162,6 +162,7 @@ const TUJUAN = [
   ['Pembulatan', 'Setelan › Aplikasi', 'desimal bulat tinggi suhu faktor', ['aplikasi', 'segDT']],
   ['Kemudahan', 'Setelan › Aplikasi', 'petunjuk bantuan salin kode', ['aplikasi', 'judulMudah']],
   ['Cadangan Data', 'Setelan › Aplikasi', 'backup pulihkan restore', ['aplikasi', 'btnBackup'], true],
+  ['Terima Data', 'Laporan › Data Master', 'kode kiriman bagikan rekan impor', () => bukaTerima(), true],
   ['Pasang Aplikasi', 'Setelan › Aplikasi', 'install unduh layar utama offline', ['aplikasi', 'kartuPasang']],
   ['Bagikan SMARTS', 'Setelan › Info', 'share sebar kirim teman rekan whatsapp telegram qr tautan link aplikasi', () => bukaBagikan()],
   ['Masukan & Lapor Bug', 'Setelan › Info', 'saran kritik masalah kontak', ['info', 'btnMasukan']],

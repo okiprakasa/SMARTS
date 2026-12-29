@@ -20,7 +20,7 @@ import { JABATAN_SARAN } from './dokumen.js';
 import { htmlSyarat, KUNCI_WAJIB, KV_WAJIB_PIN, pasangMata, pasangSyarat } from './layar-pin.js';
 import { batalSetujuDaftar, bukaKebijakan, setujuTerakhir, sudahCentangDaftar, tandaiSetuju, tandaiSetujuDaftar } from './setuju.js';
 import { tanyaIdentitas } from './sambungan.js';
-import { keluarAkun, KV_PESAN_SESI, lanjutAkun, lanjutApp } from './sesi.js';
+import { bukaKiriman, keluarAkun, KV_PESAN_SESI, lanjutAkun, lanjutApp } from './sesi.js';
 import { APP_VERSION } from './app.js';
 import { bisaPasang, isInApp, isIOS, isStandalone, pasangHandlerInstall, slotInstall } from './pasang.js';
 
@@ -80,6 +80,7 @@ export function renderOnboarding() {
     if (sync.aktif() && !S.pinBa) await db.kvSet(KV_WAJIB_PIN, true);
     S.diOnboarding = false;
     go(kalkAwal());
+    bukaKiriman();
     return undefined;
   };
   $('#fileOn').onchange = async (e) => {

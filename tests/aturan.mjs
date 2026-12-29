@@ -74,6 +74,24 @@ const kasus = [
     await env.withSecurityRulesDisabled((c) => deleteDoc(doc(c.firestore(), 'users/budi/meta/sesi')));
   }],
   ['batas sesi hanya oleh login yang baru', async () => { const lama = akun('ani', 'ani@kemenkeu.go.id', { auth_time: kini - 3600 }); await tidak(setDoc(doc(lama, 'users/ani/meta/sesi'), { u: kini - 3600 })); await tidak(setDoc(doc(ani, 'users/ani/meta/sesi'), { u: kini + 999 })); }],
+  ['kiriman: dibuka Pegawai pemegang kode, daftar dan isi terbaca ditolak', async () => {
+    const id = '0'.repeat(32); const isiK = (uid, lain = {}) => ({ d: E1, uid, untuk: [], dibuat: serverTimestamp(), habis: new Date(Date.now() + 7 * 864e5), ...lain });
+    await ya(setDoc(doc(ani, 'kiriman', id), isiK('ani'))); await ya(getDoc(doc(budi, 'kiriman', id))); await ya(getDoc(doc(budi, 'kiriman', 'f'.repeat(32))));
+    for (const x of [umum, belum, tamu]) await tidak(getDoc(doc(x, 'kiriman', id)));
+    await tidak(getDocs(collection(ani, 'kiriman')));
+    await tidak(setDoc(doc(budi, 'kiriman', id), isiK('budi'))); await tidak(updateDoc(doc(ani, 'kiriman', id), { untuk: ['x'] }));
+    const baru = (lain, x = ani, nama = '1'.repeat(32)) => setDoc(doc(x, 'kiriman', nama), isiK('ani', lain));
+    await tidak(baru({ d: '{"nama":"terbaca"}' })); await tidak(baru({ uid: 'budi' })); await tidak(baru({ habis: new Date(Date.now() + 30 * 864e5) })); await tidak(baru({ habis: new Date(Date.now() - 60e3) }));
+    await tidak(baru({ admin: true })); await tidak(baru({ untuk: Array(21).fill('a') })); await tidak(baru({}, ani, 'timbunan')); await tidak(setDoc(doc(umum, 'kiriman', '2'.repeat(32)), isiK('umum')));
+    await tidak(deleteDoc(doc(budi, 'kiriman', id))); await ya(deleteDoc(doc(ani, 'kiriman', id)));
+  }],
+  ['kiriman: untuk email tertentu dan yang sudah berakhir ditolak bagi yang lain', async () => {
+    const id = '3'.repeat(32); const id2 = '4'.repeat(32);
+    await ya(setDoc(doc(ani, 'kiriman', id), { d: E1, uid: 'ani', untuk: ['budi@kemenkeu.go.id'], dibuat: serverTimestamp(), habis: new Date(Date.now() + 864e5) }));
+    await ya(getDoc(doc(budi, 'kiriman', id))); await tidak(getDoc(doc(citra, 'kiriman', id))); await ya(getDoc(doc(ani, 'kiriman', id)));
+    await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'kiriman', id2), { d: E1, uid: 'ani', untuk: [], dibuat: new Date(), habis: new Date(Date.now() - 60e3) })); // jam emulator bisa tertinggal beberapa detik
+    await tidak(getDoc(doc(budi, 'kiriman', id2)));
+  }],
   ['verifikasi: terbit atas nama sendiri, dibaca siapa saja, tidak bisa didaftar', async () => {
     await tidak(bukti(ani, 'budi', 'budi@kemenkeu.go.id')); await tidak(bukti(umum, 'umum', 'umum@gmail.com'));
     await ya(bukti(ani, 'ani', 'ani@kemenkeu.go.id')); await ya(getDoc(doc(tamu, 'verifikasi', KODE))); await tidak(getDocs(collection(tamu, 'verifikasi')));

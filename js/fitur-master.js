@@ -15,6 +15,7 @@ import { confirmBox, opt, sheet, toast } from './lembar.js';
 import { htmlPilihKantor, labelKantor } from './pilihan.js';
 import { animasiMasuk, pasangFab } from './layar.js';
 import { ambilForm } from './isian.js';
+import { bukaBagi, bukaTerima } from './muat.js';
 import { cocokCari, EMPTY_ICON } from './laporan.js';
 import { JABATAN_SARAN } from './dokumen.js';
 
@@ -226,6 +227,7 @@ export function kartuMaster(t, r) {
     <div class="item-actions">
       <button class="btn sm secondary" data-a="edit" data-id="${esc(r.id)}">${I.edit} Ubah</button>
       ${t === 'tangki' ? `${tombolTabel(r)}<button class="btn sm ghost" data-a="salin" data-id="${esc(r.id)}">${I.copy} Salin</button>` : ''}
+      <button class="icon-btn" data-a="bagi" data-id="${esc(r.id)}" title="Bagikan" aria-label="Bagikan">${I.share}</button>
       ${saya ? '<span class="tiny muted mk-kunci">Profil tidak bisa dihapus</span>' : `<button class="icon-btn danger" data-a="del" data-id="${esc(r.id)}" aria-label="Hapus">${I.trash}</button>`}
     </div></div>`;
 }
@@ -267,6 +269,7 @@ export function renderMaster() {
             ? `<small data-tetap>${S[k].length}</small>`
             : ''}</button>`).join('')}
     </div>
+    <button type="button" class="btn sm ghost btn-terima" id="btnTerima">${I.unduh} Terima Data</button>
     ${t === 'tangki' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data tetap tangki (suhu kalibrasi, tinggi meja, koefisien muai) agar tidak perlu diketik ulang.</p>' : ''}
     ${t === 'kapal' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data kapal dan tabel hidrostatiknya sekali, lalu tinggal dipilih di Kalkulator Draft Survey.</p>' : ''}
     ${t === 'jenisBarang'
@@ -275,6 +278,7 @@ export function renderMaster() {
       : ''}
     ${list.length >= 5 ? `<input class="input search" id="qM" type="search" data-sorot="#mList" placeholder="Cari ${m.label.toLowerCase()}…" value="${esc(S.qMaster)}">` : ''}
     <div id="mList">${list.length ? urutMaster(t, list).map((r) => kartuMaster(t, r)).join('') : `<div class="empty">${EMPTY_ICON}<p>Belum ada data ${m.label.toLowerCase()}.</p></div>`}</div>`;
+  $('#btnTerima').onclick = () => bukaTerima();
   $('#segMaster').onclick = (e) => {
     const b = e.target.closest('button[data-t]');
     if (!b || b.dataset.t === S.masterTab) return;
@@ -299,6 +303,7 @@ export function renderMaster() {
     if (!b) return;
     const r = byId(list, b.dataset.id);
     if (b.dataset.a === 'edit') formMaster(t, r);
+    if (b.dataset.a === 'bagi') bukaBagi(t, r.id);
     if (b.dataset.a === 'salin') {
       localStorage.removeItem('drafMaster:tangki:baru'); // draf tangki baru yang lama akan mengalahkan isian salinan ini
       const { perusahaanId, lokasi, suhuKalibrasi, tinggiMeja, muai, metode, kapasitas, letakUkur } = r; // nomor dan tabel kalibrasi milik tangki asalnya

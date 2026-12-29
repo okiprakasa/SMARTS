@@ -101,9 +101,9 @@ export const aadRekaman = (uid, letak, u) => `${uid}|${letak}|${u}`;
 /** Teks terkunci sepertiga lebih panjang; yang mendekati batas 900.000 huruf di firestore.rules dimampatkan dulu (E2). */
 export const BATAS_MAMPAT = 600000;
 const alirkan = async (b, arus) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(arus)).arrayBuffer());
-export async function kunciTeks(k, teks, aad) {
+export async function kunciTeks(k, teks, aad, batas = BATAS_MAMPAT) {
   const b = utf8(teks);
-  if (b.length < BATAS_MAMPAT || typeof CompressionStream === 'undefined') return `E1.${k.id}.${await kunciKan(k.kunci, b, aad)}`;
+  if (b.length < batas || typeof CompressionStream === 'undefined') return `E1.${k.id}.${await kunciKan(k.kunci, b, aad)}`;
   return `E2.${k.id}.${await kunciKan(k.kunci, await alirkan(b, new CompressionStream('gzip')), `${aad}|gzip`)}`;
 }
 /** Melempar galat bila kuncinya berbeda atau isinya diutak-atik. */
@@ -113,6 +113,22 @@ export async function bukaTeks(k, j, aad) {
   if (jenis === 'E2') return new TextDecoder().decode(await alirkan(await bukaKan(k.kunci, isi, `${aad}|gzip`), new DecompressionStream('gzip')));
   return new TextDecoder().decode(await bukaKan(k.kunci, isi, aad));
 }
+
+// ------------------------------------------------------------------ data yang dibagikan dengan kode
+/**
+ * Dari kode data: { dok: nama dokumen di server, k: kunci siap pakai }. Keduanya diturunkan dengan lambat dari kode yang sama, jadi server
+ * tidak pernah menerima kodenya dan nama dokumennya tidak bisa dipakai menebak kode dengan cepat. Garamnya tetap karena penerima hanya punya kode.
+ */
+export async function kunciKode(kode) {
+  const k = await crypto.subtle.importKey('raw', utf8(kode), 'PBKDF2', false, ['deriveBits']);
+  const b = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-512', salt: utf8('smarts-bagi|1'), iterations: PUTARAN_SANDI }, k, 384));
+  const dok = [...b.subarray(0, 16)].map((x) => x.toString(16).padStart(2, '0')).join('');
+  return { dok, k: await siapkan({ id: dok.slice(0, 16), mentah: keB64(b.subarray(16)) }) };
+}
+const AAD_BAGI = (dok) => `smarts-bagi|${dok}`;
+/** Dimampatkan sejak 300 huruf: sounding dan laporan banyak berulang, jadi yang tersimpan di server tinggal sebagian kecilnya. */
+export const kunciPaket = ({ dok, k }, json) => kunciTeks(k, JSON.stringify(json), AAD_BAGI(dok), 300);
+export const bukaPaket = async ({ dok, k }, d) => JSON.parse(await bukaTeks(k, d, AAD_BAGI(dok)));
 
 // ------------------------------------------------------------------ file cadangan berpassword
 const AAD_BERKAS = 'smarts-cadangan|1';

@@ -602,7 +602,7 @@ async function tulisSurvei(simpanKapal) {
     D.kapalId = k.id;
   }
   const p = profil();
-  const { salin, ombak, ...isi } = structuredClone(D);
+  const { salin, ombak, diterima, ...isi } = structuredClone(D); // kiriman rekan yang diubah menjadi milik sendiri
   const dipakai = Object.entries(ombak || {}).filter(([k]) => terpakai(k)); // catatan yang tidak dipakai tidak cocok dengan draftnya
   const lama = byId(S.survei, D.id); // kode cek bisa terbit setelah isiannya dibuka: yang dipakai selalu yang tersimpan
   const rec = {

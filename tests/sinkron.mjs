@@ -185,6 +185,51 @@ await uji('QR: Laporan Hitung terbit dan Cek Kode tanpa akun menemukannya', asyn
   await tamu.context().close();
 });
 
+await uji('berbagi: sounding sampai ke akun lain lewat kode, satu salinan terkunci di server, tidak ganda, dan bisa dihentikan', async () => {
+  const LAIN = 'rekan.palsu@kemenkeu.go.id'; await buatAkun(LAIN);
+  const tutup = async (pg) => { while (await lembar(pg).count()) { await lembar(pg).locator('[data-close]').last().click(); await pg.waitForTimeout(400); } };
+  const buatKode = async (untuk = '') => {
+    await tutup(a);
+    await a.locator('main [data-a=pdfS]').first().click();
+    await lembar(a).locator('#btnShare').click(); // Chrome uji bisa punya lembar bagikan bawaan atau tidak
+    await lembar(a).locator('#bdKode, #bsData').first().waitFor();
+    if (await lembar(a).locator('#bsData').count()) await lembar(a).locator('#bsData').click();
+    await lembar(a).locator('#bdUntuk').fill(untuk);
+    await lembar(a).locator('#bdKode').click();
+    await a.locator('.bd-kode').waitFor();
+    return a.locator('.bd-kode').textContent();
+  };
+  const k1 = await buatKode();
+  pastikan(await buatKode() === k1, 'data yang sama mendapat kode baru');
+  const isi = await isiKoleksi('kiriman');
+  pastikan(isi.length === 1 && !/Bagus|Maju Jaya|199001012010011001/.test(JSON.stringify(isi)) && !JSON.stringify(isi).includes(k1.replace(/-/g, '')), 'isi atau kode terbaca di server, atau tersimpan dua kali');
+  const c = await perangkat();
+  await c.goto(`${DASAR}/#terima=${k1.replace(/-/g, '')}`);
+  await c.locator('#aEmail').fill(LAIN); await c.locator('#aPw').fill(SANDI); await c.locator('#btnAuth').click();
+  await setujui(c); await simpanKode(c); await isiAwal(c, 'rekan uji palsu', '199102022011012002');
+  await lembar(c).locator('#tdSimpan').waitFor();
+  if (process.env.SIMPAN_LAYAR) { await a.waitForTimeout(500); await a.screenshot({ path: `${process.env.SIMPAN_LAYAR}/bagi-kode.png` }); await c.screenshot({ path: `${process.env.SIMPAN_LAYAR}/bagi-terima.png` }); }
+  await lembar(c).locator('#tdSimpan').click(); // tautan yang dibuka sebelum masuk tetap diingat
+  const punya = () => c.evaluate(async () => { const { db } = await import('/js/db.js'); const o = {}; for (const s of ['sounding', 'tangki', 'perusahaan', 'penggunaJasa', 'pegawai']) o[s] = await db.all(s); return o; });
+  await sampai(async () => (await punya()).sounding.length === 1, 'sounding tidak tersimpan');
+  const ringkas = (o) => Object.values(o).map((x) => x.length).join();
+  const p1 = await punya();
+  pastikan(ringkas(p1) === '1,1,1,1,2' || ringkas(p1) === '1,0,1,1,2', `jumlah data: ${ringkas(p1)}`);
+  pastikan(p1.sounding[0].diterima.dari && p1.sounding[0].verifikasi.lain, 'asal data tidak dicatat');
+  await c.locator('#tabbar button[data-tab=data]').click();
+  await c.getByText('Kiriman dari').waitFor();
+  const buka = async (k) => { await tutup(c); await c.evaluate(async () => (await import('/js/muat.js')).bukaTerima()); await lembar(c).locator('#tdKode').fill(k); await lembar(c).locator('#tdBuka').click(); };
+  await buka(k1); await c.getByText('Semua data ini sudah Anda punya.').waitFor();
+  pastikan(ringkas(await punya()) === ringkas(p1), 'data menjadi ganda');
+  await tutup(c);
+  await c.locator('main [data-a=pdfS]').click(); await lembar(c).getByText('PDF siap').waitFor();
+  pastikan((await isiKoleksi('verifikasi')).length === 1, 'cetakan penerima menerbitkan kode cek kedua');
+  await buka(await buatKode('orang.lain@kemenkeu.go.id')); await c.getByText('tidak ditujukan untuk akun Anda').waitFor();
+  await buatKode(); await lembar(a).locator('#bkHenti').click(); await lembar(a).locator('[data-ok]').click(); await a.getByText('Kode dihentikan').waitFor();
+  await buka(k1); await c.getByText('Kode tidak ditemukan').waitFor();
+  await tutup(a); await c.context().close();
+});
+
 await uji('galat: dikirim sekali tanpa isi pesan, dan dicoba lagi bila server gagal', async () => {
   const kiriman = []; let status = 500;
   const cors = { 'access-control-allow-origin': DASAR, 'access-control-allow-headers': '*, authorization, content-type, x-firebase-appcheck' };

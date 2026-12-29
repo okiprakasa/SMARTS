@@ -695,6 +695,22 @@ function wajibOnline() {
   return u;
 }
 
+// ------------------------------------------------------------------ data yang dibagikan dengan kode
+// kiriman/{dok} = { d: isi terkunci (kunci.js kunciPaket), uid, untuk: [email], dibuat, habis }. Satu dokumen untuk semua penerimanya.
+export const UMUR_KIRIMAN = 7 * 864e5;
+export async function simpanKiriman(dok, d, untuk = []) {
+  const u = wajibOnline(); const { F, fs } = fb;
+  const habis = Date.now() + UMUR_KIRIMAN;
+  await batasWaktu(F.setDoc(F.doc(fs, 'kiriman', dok), { d, uid: u.uid, untuk, dibuat: F.serverTimestamp(), habis: F.Timestamp.fromMillis(habis) }), 20000);
+  return habis;
+}
+/** Resolve isi terkunci, atau null bila kodenya tidak ada. Yang sudah berakhir atau untuk akun lain ditolak server (permission-denied). */
+export async function ambilKiriman(dok) {
+  wajibOnline();
+  return (await batasWaktu(fb.F.getDocFromServer(fb.F.doc(fb.fs, 'kiriman', dok)), 20000)).data()?.d || null;
+}
+export async function hapusKiriman(dok) { wajibOnline(); await batasWaktu(fb.F.deleteDoc(fb.F.doc(fb.fs, 'kiriman', dok))); }
+
 // ------------------------------------------------------------------ Cloud Functions (functions/index.js)
 let modFungsi = null;
 /** akun: 'aktif' = harus masuk & terverifikasi, 'baru' = harus masuk (belum terverifikasi), null = tanpa login. */

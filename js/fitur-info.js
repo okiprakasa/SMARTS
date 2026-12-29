@@ -36,7 +36,7 @@ const TUJUAN_BAGIKAN = [
   ['Email', '<rect x="3.500" y="5.500" width="17" height="13" rx="2.500"/><path d="M4.500 7.500l7.500 6 7.500-6"/>', (a, p) => `mailto:?subject=${u('SMARTS')}&body=${u(`${p}\n\n${a}`)}`],
 ];
 /** Kode QR sebagai SVG hitam di atas putih, dengan tepi kosong 4 kotak supaya terbaca kamera juga di tema gelap. */
-function svgQr(teks) {
+export function svgQr(teks) {
   const { size, modules } = qrEncode(teks, 'M');
   const d = modules.flatMap((b, y) => b.map((isi, x) => (isi ? `M${x + 4} ${y + 4}h1v1h-1z` : ''))).join('');
   return `<svg viewBox="0 0 ${size + 8} ${size + 8}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff" d="M0 0h${size + 8}v${size + 8}H0z"/><path fill="#000" d="${d}"/></svg>`;

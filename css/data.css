@@ -689,3 +689,19 @@ button.lc-baris { cursor: pointer; }
 .tg-hasil { flex: 1 0 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
 .tg-hasil small { display: block; color: var(--muted); font-size: 13px; }
 .tg-hasil > b { font-size: 21px; color: var(--primary); white-space: nowrap; }
+
+/* ---------- bagikan & terima data (fitur-bagi.js) ---------- */
+.bd-baris { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.bd-baris > span:first-child { display: grid; gap: 1px; min-width: 0; overflow-wrap: anywhere; }
+.bd-baris small { color: var(--muted); font-size: 13px; }
+.bd-ikut { margin-top: 10px; }
+.bd-ikut summary { padding: 8px 0; cursor: pointer; font-size: 15px; }
+.bd-st { flex: none; background: var(--bg); color: var(--muted); }
+.bd-st.baru { background: var(--ok-soft); color: var(--ok); }
+.bd-ganti { display: flex; align-items: center; gap: 8px; flex: none; min-height: 44px; padding-left: 8px; font-weight: 600; }
+.bd-ganti input { width: 20px; height: 20px; }
+.bd-kode { font-size: 24px; letter-spacing: .04em; }
+.bd-ketik { text-align: center; font-size: 20px; font-weight: 700; letter-spacing: .04em; }
+.it-dari { display: flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 13px; color: var(--muted); }
+.it-dari svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; flex: none; }
+.btn-terima { display: flex; width: 100%; margin: 0 0 12px; }

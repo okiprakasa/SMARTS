@@ -8,7 +8,7 @@ import { I } from './ikon.js';
 import { $, byId, S, umum } from './inti.js';
 import { loadAll } from './data.js';
 import { sheet, toast } from './lembar.js';
-import { gambarUlangDaftar } from './muat.js';
+import { bukaBagi, gambarUlangDaftar } from './muat.js';
 import { antre, nomorTertunda, prosesServer } from './dokumen.js';
 
 /**
@@ -20,7 +20,7 @@ export async function tandaiBilaBerubah(rec, dSidik, alasan, dSidikLengkap = nul
   if (!v?.kode || v.usang) return;
   if (v.hx && dSidikLengkap ? (await sidik(dSidikLengkap)) === v.hx : (await sidik(dSidik)) === v.h) return;
   rec.verifikasi = { ...v, usang: true };
-  antre({ jenis: 'verif', kode: v.kode, status: 'diubah', alasan });
+  if (!v.lain) antre({ jenis: 'verif', kode: v.kode, status: 'diubah', alasan }); // lain: kode milik pengirim data (bagi.js), hanya ia yang boleh menandainya
 }
 
 /** Kode cek Laporan Hitung yang masih berlaku untuk sounding (dari data terbaru di perangkat), '' bila belum dicetak. */
@@ -43,6 +43,7 @@ export async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = nul
     const v0 = s.verifikasi;
     const sama = v0?.hx && hx ? v0.hx === hx : v0?.h === h; // QR BA sebelum v2.10 hanya punya h
     let kode = sama && !v0.usang ? v0.kode : null;
+    if (!kode && s.diterima) { toast('Dicetak tanpa kode cek. Kode cek data kiriman hanya bisa diterbitkan pembuatnya.'); return null; }
     if (!kode) {
       toast('Mendaftarkan kode verifikasi dokumen…');
       kode = kodeAcak();
@@ -52,7 +53,7 @@ export async function siapkanVerifikasi(s, store, d, dSidik, dSidikLengkap = nul
         return null;
       }
       const rec = byId(S[store], s.id);
-      const lama = s.verifikasi?.kode;
+      const lama = !s.verifikasi?.lain && s.verifikasi?.kode;
       if (lama && lama !== kode) antre({ jenis: 'verif', kode: lama, status: 'diubah', pengganti: kode, alasan: 'Data diubah dan dicetak ulang' });
       if (rec) {
         const verifikasiLama = lama && lama !== kode ? [...(rec.verifikasiLama || []), lama] : rec.verifikasiLama;
@@ -86,7 +87,7 @@ export const cetakSounding = (id) => cetakSekali(id, async () => {
   const verifikasi = await siapkanVerifikasi(data, 'sounding', jsonLaporan(data, { bulat: true }), jsonLaporan(data));
   const { pdfLaporanHitung, namaFile } = await import('./reports.js'); // pembuat PDF dimuat saat pertama mencetak
   const doc = await pdfLaporanHitung(data, { verifikasi });
-  tampilkanPdf(doc.output(), namaFile('Laporan Hitung', `Tangki ${s.noTangki}`, verifikasi?.kodeTampil), `Laporan Hitung Tangki ${s.noTangki}`);
+  tampilkanPdf(doc.output(), namaFile('Laporan Hitung', `Tangki ${s.noTangki}`, verifikasi?.kodeTampil), `Laporan Hitung Tangki ${s.noTangki}`, ['sounding', id]);
 });
 
 export const cetakLaporan = (id) => cetakSekali(id, async () => {
@@ -102,26 +103,44 @@ export const cetakLaporan = (id) => cetakSekali(id, async () => {
     : 'Nomor BA belum terbit (perangkat offline). PDF dibuat tanpa nomor dan QR; cetak ulang setelah online.', 'err');
   const { pdfLaporanBa, namaBa } = await import('./reports.js');
   const doc = await pdfLaporanBa(cetak, { jenisBarangDiBa: S.settings.jenisBarangDiBa, verifikasi });
-  tampilkanPdf(doc.output(), namaBa(r.noBaPfp, verifikasi?.kodeTampil), `BA ${r.noBaPfp || '(menunggu nomor)'}`);
+  tampilkanPdf(doc.output(), namaBa(r.noBaPfp, verifikasi?.kodeTampil), `BA ${r.noBaPfp || '(menunggu nomor)'}`, tunda ? null : ['laporan', id]);
 });
 
-export function tampilkanPdf(bytes, filename, title) {
+/** Bagikan sebagai PDF atau data SMARTS (fitur-bagi.js), yang bisa langsung disimpan rekan tanpa mengetik ulang. */
+function pilihBentuk(kirimPdf, kirimData) {
+  const pilihan = (id, ikon, judul, ket) => `<button type="button" class="card pd-link" id="${id}"><i class="ik k-sounding">${ikon}</i><span><b>${judul}</b><br><span class="small muted">${ket}</span></span>${I.chevron}</button>`;
+  sheet({
+    title: 'Bagikan Sebagai',
+    body: pilihan('bsPdf', I.pdf, 'PDF', 'Laporan jadi, untuk dibaca atau dicetak')
+      + pilihan('bsData', I.table, 'Data SMARTS', 'Isi laporan beserta data terkaitnya, untuk disimpan rekan di aplikasinya'),
+    onMount: (el, close) => {
+      $('#bsPdf', el).onclick = () => { close(); kirimPdf(); };
+      $('#bsData', el).onclick = () => { close(); kirimData(); };
+    },
+  });
+}
+
+/** data: [jenis, id] rekaman asal PDF ini; kosong untuk contoh dan yang belum bisa dibagikan. */
+export function tampilkanPdf(bytes, filename, title, data = null) {
   const blob = new Blob([bytes], { type: 'application/pdf' });
   const url = URL.createObjectURL(blob);
   const file = new File([blob], filename, { type: 'application/pdf' });
   const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  const bisaData = !!data && !umum();
   sheet({
     title: 'PDF siap',
     body: `<div class="list-row"><div><b>${esc(title)}</b><div class="tiny muted">${esc(filename)} · ${fmt(bytes.length / 1024, 0)} KB</div></div>${I.pdf}</div>
       <div class="grid" style="margin-top:12px">
         <a class="btn" href="${url}" target="_blank" rel="noopener">${I.eye} Buka</a>
-        ${canShare ? `<button class="btn secondary" id="btnShare">${I.share} Bagikan</button>` : ''}
+        ${canShare || bisaData ? `<button class="btn secondary" id="btnShare">${I.share} Bagikan</button>` : ''}
         <a class="btn ghost" href="${url}" download="${esc(filename)}">${I.download} Unduh</a>
       </div>`,
     onMount: (el, close) => {
-      $('#btnShare', el)?.addEventListener('click', async () => {
+      const kirimPdf = async () => {
         try { await navigator.share({ files: [file], title }); close(); } catch (e) { if (e.name !== 'AbortError') toast('Gagal membagikan', 'err'); }
-      });
+      };
+      const kirimData = () => { close(); bukaBagi(...data); };
+      $('#btnShare', el)?.addEventListener('click', () => (!bisaData ? kirimPdf() : canShare ? pilihBentuk(kirimPdf, kirimData) : kirimData()));
       const obs = new MutationObserver(() => { if (!el.isConnected) { obs.disconnect(); setTimeout(() => URL.revokeObjectURL(url), 60000); } });
       obs.observe($('#sheet-root'), { childList: true });
     },

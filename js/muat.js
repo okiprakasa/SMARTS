@@ -109,4 +109,6 @@ export const bukaPetunjukPasang = bukaDari('periksa', 'bukaPetunjukPasang');
 export function renderDraft() { return fitur('draft').then((m) => { if (S.tab === 'draft' && !S.view) m.renderDraft(); }); }
 export function bukaRekap(...a) { return fitur('rekap').then((m) => m.bukaRekap(...a)); }
 export const bukaRiwayat = bukaDari('info', 'bukaRiwayat');
+export const bukaBagi = bukaDari('bagi', 'bukaBagi');
+export const bukaTerima = bukaDari('bagi', 'bukaTerima');
 export const bukaBagikan = bukaDari('info', 'bukaBagikan');

@@ -41,6 +41,9 @@ jobs:
       - name: Jumlah poin riwayat versi terbaru sama di ID/EN/ZH
         run: node tests/cek-riwayat.mjs
 
+      - name: Paket data yang dibagikan
+        run: node tests/bagi.mjs
+
       - name: Uji perhitungan dan alur utama di Chrome
         run: node tests/e2e.mjs
         env:

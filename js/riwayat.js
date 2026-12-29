@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.25.0', tgl: '2026-12-29', poin: [
+    "Laporan: setelah mencetak, tombol Bagikan bisa mengirim PDF atau Data SMARTS. Data SMARTS berisi laporan beserta data terkaitnya, jadi rekan Anda tidak perlu mengetik ulang.",
+    "Data Master: setiap petugas, tangki, kapal, perusahaan, pengguna jasa, dan jenis barang bisa dibagikan lewat ikon di sebelah Ubah.",
+    "Kirim lewat kode 12 huruf, tautan, QR, atau file. Kode berlaku 7 hari, bisa dibatasi untuk email tertentu, dan bisa dihentikan.",
+    "Terima Data di menu Laporan, Data Master: isinya ditampilkan dulu sebelum disimpan, dan data yang sudah ada tidak menjadi ganda.",
+  ] },
   { v: '5.24.0', tgl: '2026-12-29', poin: [
     "Draft Survey: di Data Kapal ada pilihan Bentuk lambung. Pilih Tongkang kotak bila lebarnya sama dari ujung ke ujung, draft rata-ratanya dihitung (haluan + buritan + 4 × tengah) ÷ 6. Kapal biasa tetap ÷ 8, dan hasil data lama tidak berubah.",
     "Bentuk lambung ikut tersimpan di Data Master › Kapal. Dua survei dengan bentuk lambung berbeda tidak bisa dijadikan satu laporan.",

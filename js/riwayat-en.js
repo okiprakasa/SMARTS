@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.25.0': [
+    "Reports: after printing, the Share button can send a PDF or SMARTS Data. SMARTS Data contains the report and its related data, so your colleague does not have to retype anything.",
+    "Master Data: every officer, tank, ship, company, service user, and goods type can be shared with the icon next to Edit.",
+    "Send by 12-letter code, link, QR, or file. A code is valid for 7 days, can be limited to certain emails, and can be stopped.",
+    "Receive Data in Reports, Master Data: the contents are shown before saving, and data you already have is not duplicated.",
+  ],
   '5.24.0': [
     "Draft Survey: Ship Data now has a Hull shape choice. Pick Box-shaped barge when the width is the same from end to end; its mean draft is (bow + stern + 4 × midship) ÷ 6. Ordinary ships stay at ÷ 8, and results of older data do not change.",
     "The hull shape is saved in Master Data › Ships. Two surveys with different hull shapes cannot be combined into one report.",

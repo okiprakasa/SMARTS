@@ -135,6 +135,26 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Data yang dibagikan dengan kode (js/bagi.js): satu dokumen untuk semua penerima, berlaku paling lama 7 hari (+1 hari untuk selisih jam).
+    // Isinya terkunci dengan kunci dari kodenya, jadi server tidak bisa membacanya. Nama dokumennya juga turunan kode: yang tidak memegang kode
+    // tidak bisa mencarinya, dan daftarnya tidak bisa diambil. 'untuk' berisi email yang boleh membuka; kosong = semua Pegawai yang memegang kode.
+    match /kiriman/{dok} {
+      allow get: if pegawai() && (resource == null || resource.data.uid == request.auth.uid
+        || (resource.data.habis > request.time && (resource.data.untuk.size() == 0 || request.auth.token.email.lower() in resource.data.untuk)));
+      allow list: if false;
+      allow create: if pegawai()
+        && dok.matches('^[0-9a-f]{32}$')
+        && request.resource.data.keys().hasOnly(['d', 'uid', 'untuk', 'dibuat', 'habis'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.dibuat == request.time
+        && request.resource.data.habis is timestamp && request.resource.data.habis > request.time
+        && request.resource.data.habis < request.time + duration.value(8, 'd')
+        && request.resource.data.untuk is list && request.resource.data.untuk.size() <= 20
+        && request.resource.data.d is string && request.resource.data.d.size() < 900000 && terkunci(request.resource.data.d);
+      allow update: if false;
+      allow delete: if pegawai() && resource.data.uid == request.auth.uid;
+    }
+
     // Email dinas terverifikasi, ditulis HANYA oleh Cloud Functions (functions/index.js) setelah kode 6 angka
     // yang dikirim ke email @kemenkeu.go.id cocok. Aplikasi hanya boleh membaca status miliknya sendiri.
     // kodeDinas, kodeReset, emailDinasTerpakai, kirimDinasHarian, dan kirimIpHarian sengaja tidak punya aturan: tertutup untuk aplikasi.

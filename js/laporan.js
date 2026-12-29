@@ -309,6 +309,9 @@ const teksLaporan = (r) => [
   cariKode(r.verifikasi),
 ];
 
+/** Data kiriman rekan (fitur-bagi.js): asalnya ditulis di kartu dan panel. */
+export const htmlDiterima = (r) => (r.diterima ? `<div class="it-dari">${I.share}<span>Kiriman dari</span> <span data-tetap>${esc(r.diterima.dari || '-')}</span></div>` : '');
+
 const kartuSounding = (s) => `
       <div class="item" data-id="${s.id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
         <div class="item-head ada-tgl">${lencanaTgl(s.waktu)}
@@ -316,7 +319,7 @@ const kartuSounding = (s) => `
             <div class="it-pt">${s.namaKapal ? `<span data-tetap>${esc(s.namaKapal)}</span> · <span>${esc(s.isiTangki || '')}</span>` : esc(s.perusahaan?.nama || '-')}</div></div>
           <div class="item-value">${kgm(s.hasil.massaMT)} KGM${htmlKode(s.verifikasi)}</div>
         </div>
-        ${ukurSounding(s)}${barisCocok([
+        ${ukurSounding(s)}${htmlDiterima(s)}${barisCocok([
           ['Lokasi', s.lokasi], ['Petugas', s.pegawai?.nama], ['Pengguna Jasa', s.penggunaJasa?.nama],
           ['Perusahaan', s.namaKapal && s.perusahaan?.nama], ['Metode', s.input.metode],
         ])}
@@ -343,12 +346,12 @@ function kartuLaporan(r) {
     </div>
     <div class="it-rinci">${barisMeta(I.tank, `Tangki ${esc(tangki)}`)}${barisMeta(
       I.kotak, esc(r.produk || ''), 'kuat'
-    )}${barisMeta(I.kapal, esc(r.sarkut || ''), 'kapal')}</div>${barisCocok([
+    )}${barisMeta(I.kapal, esc(r.sarkut || ''), 'kapal')}</div>${htmlDiterima(r)}${barisCocok([
       ['Nomor BA-PCB', r.noBaPcb], [jenisDok(r) === '3d' ? 'Form 3D' : JENIS_DOK[jenisDok(r)], r.form3d], ['Tangki', semua.slice(3).join(', ')],
     ])}
     <div class="item-actions">
       <button class="btn sm secondary" data-a="pdfL" data-id="${r.id}">${I.pdf} ${r.verifikasi?.usang ? 'Cetak Ulang' : 'Cetak PDF BA'}</button>
-      <button class="icon-btn" data-a="editL" data-id="${r.id}" title="Edit" aria-label="Edit">${I.edit}</button>
+      ${r.diterima ? '' : `<button class="icon-btn" data-a="editL" data-id="${r.id}" title="Edit" aria-label="Edit">${I.edit}</button>`}
       <button class="icon-btn danger" data-a="delL" data-id="${r.id}" title="Hapus" aria-label="Hapus">${I.trash}</button>
     </div></div>`;
 }
@@ -415,7 +418,7 @@ async function editSounding(id) {
 async function hapusSounding(id) {
   const s = byId(S.sounding, id);
   const dipakai = S.laporan.some((r) => r.pairs.some((p) => p.awalId === id || p.akhirId === id));
-  const akibat = [s.verifikasi?.kode && ['bahaya', 'QR pada Laporan Hitung yang sudah dicetak menjadi <b>DIBATALKAN</b>'],
+  const akibat = [s.verifikasi?.kode && !s.verifikasi.lain && ['bahaya', 'QR pada Laporan Hitung yang sudah dicetak menjadi <b>DIBATALKAN</b>'],
     dipakai && ['aman', 'Laporan BA yang memakai data ini tidak berubah karena menyimpan salinannya']].filter(Boolean);
   if (await confirmBox('Hapus sounding ini?', {
     ok: 'Hapus', danger: true, title: 'Hapus Sounding', ikon: I.trash, akibat,
@@ -429,7 +432,7 @@ async function hapusSounding(id) {
 async function hapusLaporan(id) {
   const r = byId(S.laporan, id);
   const pusat = r.penomoran?.mode === 'pusat' && (r.noBaPfp || r.noBaPcb);
-  const akibat = [r.verifikasi?.kode && ['bahaya', 'QR pada BA yang sudah dicetak menjadi <b>DIBATALKAN</b>'],
+  const akibat = [r.verifikasi?.kode && !r.verifikasi.lain && ['bahaya', 'QR pada BA yang sudah dicetak menjadi <b>DIBATALKAN</b>'],
     pusat && ['bahaya', 'Nomor BA dicatat <b>BATAL</b> di register pusat dan tidak dipakai lagi'],
     ['aman', 'Data sounding yang dipakai laporan ini tidak ikut terhapus']].filter(Boolean);
   if (await confirmBox('Hapus Laporan BA ini?', {

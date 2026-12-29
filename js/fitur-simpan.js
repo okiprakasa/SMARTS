@@ -226,7 +226,7 @@ async function simpanSounding(simpanTangki) {
   if (wasEdit) {
     go('data');
     // BA yang belum dicetak ikut diperbarui sendiri (segarkanSalinan); yang sudah dicetak perlu persetujuan karena QR-nya berubah
-    const ba = S.laporan.find((x) => x.verifikasi?.kode && x.pairs.some((p) => p.awalId === rec.id || p.akhirId === rec.id));
+    const ba = S.laporan.find((x) => !x.diterima && x.verifikasi?.kode && x.pairs.some((p) => p.awalId === rec.id || p.akhirId === rec.id));
     if (ba) toast('Data sounding diperbarui. Laporan BA yang sudah dicetak masih memakai data lama.', 'ok', { label: 'Perbarui', fn: () => sinkronBa(ba.id) });
     else toast('Data sounding diperbarui', 'ok');
   } else {

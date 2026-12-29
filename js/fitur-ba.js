@@ -36,6 +36,7 @@ const JUMLAH_AWAL = '1 botol @ 1.000 ml';
 
 export async function bukaLapForm(r = null, pairs = null) {
   if (umum()) return;
+  if (r?.diterima) { toast('Laporan BA kiriman tidak bisa diubah. Minta pembuatnya mengubah lalu mengirim lagi.', 'err'); return; }
   if (bacaDrafLap()?.lap) {
     const lanjut = await confirmBox('Masih ada Laporan BA yang belum selesai diisi. Lanjutkan isian tersebut?', { ok: 'Lanjutkan Draf', batal: 'Buang & Buat Baru' });
     if (lanjut) { lanjutkanDrafLap(); go('data', { keepView: true, arah: 1 }); return; }
@@ -461,11 +462,11 @@ export function tanyaLembar({ title, body, ok, lain }) {
   });
 }
 
-export const laporanPemakai = (id) => S.laporan.filter((r) => r.pairs.some((p) => p.awalId === id || p.akhirId === id));
+export const laporanPemakai = (id) => S.laporan.filter((r) => !r.diterima && r.pairs.some((p) => p.awalId === id || p.akhirId === id));
 
 export async function simpanSinkron(soundingBaru, recBa = null) {
   const kini = Date.now();
-  for (const s of soundingBaru) {
+  for (const { diterima, ...s } of soundingBaru) { // kiriman rekan yang diubah menjadi milik sendiri
     const b = { ...s, updatedAt: kini };
     await tandaiBilaBerubah(b, jsonLaporan(dataSounding(b)), 'Data sounding disinkronkan dengan data terbaru');
     await db.put('sounding', b);
@@ -492,14 +493,14 @@ export async function segarkanSalinan() {
   try {
     let n = 0;
     for (const { id } of [...S.sounding]) {
-      const s = byId(S.sounding, id); const baru = s && rencanaSounding(s, true).baru;
+      const s = byId(S.sounding, id); const baru = s && !s.diterima && rencanaSounding(s, true).baru;
       if (baru) { await db.put('sounding', baru); n++; }
     }
     if (n) await loadAll();
     let m = 0;
     for (const { id } of [...S.laporan]) {
       const r = byId(S.laporan, id);
-      const rec = r && !r.verifikasi?.kode && rencanaBa(r, true).rec;
+      const rec = r && !r.diterima && !r.verifikasi?.kode && rencanaBa(r, true).rec; // kiriman orang lain tetap seperti yang dikirim
       if (rec) { await db.put('laporan', rec); m++; }
     }
     if (m) await loadAll();
@@ -633,6 +634,14 @@ export async function simpanLaporan() {
   if (dup) warn.push(`Nomor BA-PFP ${L.noBaPfp} sudah dipakai laporan lain.`);
   if (warn.length && !(await confirmBox(`${warn.join(' ')} Tetap simpan?`, { ok: 'Tetap Simpan' }))) return;
   if (!(await mintaPin(L.id ? 'menyimpan perubahan laporan BA' : 'membuat laporan BA'))) return;
+  // sounding kiriman rekan yang dipakai di BA sendiri menjadi milik sendiri: ikut disegarkan, dan tidak ditimpa kiriman berikutnya
+  for (const p of pairs) {
+    for (const k of ['a', 'b']) {
+      if (!p[k]?.diterima) continue;
+      const { diterima, ...isi } = p[k]; p[k] = isi;
+      if (byId(S.sounding, isi.id)) await db.put('sounding', isi);
+    }
+  }
   // pengguna jasa yang menyusul ikut disimpan ke soundingnya, supaya Laporan Hitung dan BA sama
   for (const p of pairs) {
     for (const k of ['a', 'b']) {

@@ -9,7 +9,7 @@ import {
   adopsiDataLokal, draftLokal, hapusDataLokal, isianBelumDisimpan, KUNCI_DRAF_SURVEI, loadAll, pecahDraftLama, pulihkanKunci, samaSeed,
   saveSettings,
 } from './data.js';
-import { bukaTujuan, fitur, muatMenu, renderLogin, renderOnboarding, renderSetujuUlang, renderVerifikasi, siapkanMenu } from './muat.js';
+import { bukaTerima, bukaTujuan, fitur, muatMenu, renderLogin, renderOnboarding, renderSetujuUlang, renderVerifikasi, siapkanMenu } from './muat.js';
 import { confirmBox, toast } from './lembar.js';
 import { applyTheme, gantiBahasa, go, renderMemuat } from './layar.js';
 import { CALC_KEY, loadDraft, newCalc } from './isian.js';
@@ -276,6 +276,23 @@ function tawarkanKunci() {
   if (lalu) toast('Data kerja Anda di server belum dikunci.', '', { label: 'Kunci Data', fn: buka }); else buka();
 }
 
+// Tautan data dari rekan (#terima=KODE): diingat dulu karena penerimanya mungkin harus masuk akun atau mengisi profil lebih dulu.
+const KUNCI_TERIMA = 'terimaKode';
+function catatKiriman() {
+  const kode = /^#terima=([A-Za-z0-9-]{12,20})$/.exec(location.hash)?.[1];
+  if (!kode) return;
+  sessionStorage.setItem(KUNCI_TERIMA, kode);
+  history.replaceState(history.state, '', location.pathname + location.search);
+}
+catatKiriman();
+window.addEventListener('hashchange', () => { catatKiriman(); if (S.tab && !S.diWajibPin) bukaKiriman(); });
+export function bukaKiriman() {
+  const kode = sessionStorage.getItem(KUNCI_TERIMA);
+  if (!kode || (!umum() && !S.pegawai.length)) return; // profil belum diisi: dibuka sesudahnya (fitur-masuk.js)
+  sessionStorage.removeItem(KUNCI_TERIMA);
+  bukaTerima(kode.toUpperCase().replace(/-/g, ''));
+}
+
 export async function lanjutApp() {
   const pasti = sudahSetuju() || await cariSetuju();
   if (S.sedangKeluar) return;
@@ -289,6 +306,7 @@ export async function lanjutApp() {
   kunciBilaPerlu();
   if (umum()) go(kalkAwal()); // tanpa PIN, nama, dan NIP
   else if (!S.pegawai.length) renderOnboarding().then(siapkanMenu); else { go(kalkAwal()); tanyaIdentitas(); }
+  bukaKiriman();
   mintaPersisten();
   setTimeout(kirimGalat, 8000); // galat dari sesi sebelumnya, setelah sinkronisasi awal
   const pesanToast = sessionStorage.getItem('pesanToast');

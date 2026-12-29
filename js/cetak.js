@@ -130,7 +130,7 @@ export function tampilkanPdf(bytes, filename, title, data = null) {
   sheet({
     title: 'PDF siap',
     body: `<div class="list-row"><div><b>${esc(title)}</b><div class="tiny muted">${esc(filename)} · ${fmt(bytes.length / 1024, 0)} KB</div></div>${I.pdf}</div>
-      <div class="grid" style="margin-top:12px">
+      <div class="j-a12 grid">
         <a class="btn" href="${url}" target="_blank" rel="noopener">${I.eye} Buka</a>
         ${canShare || bisaData ? `<button class="btn secondary" id="btnShare">${I.share} Bagikan</button>` : ''}
         <a class="btn ghost" href="${url}" download="${esc(filename)}">${I.download} Unduh</a>

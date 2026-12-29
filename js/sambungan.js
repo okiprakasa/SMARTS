@@ -78,7 +78,7 @@ export function tanyaIdentitas() {
   const awal = profil().id;
   sheet({
     title: 'Pastikan Identitas Anda',
-    body: `<p class="small" style="margin:0 0 10px">Pilih data diri Anda sendiri. Setelah dikunci, nama dan NIP terikat ke akun${S.akun?.email
+    body: `<p class="j-0-0-10 small">Pilih data diri Anda sendiri. Setelah dikunci, nama dan NIP terikat ke akun${S.akun?.email
       ? ` <b>${esc(S.akun.email)}</b>`
       : ' ini'} dan tidak bisa diubah. Petugas lain tetap bisa dipilih saat membuat laporan.</p>
       <div class="pilih-petugas" role="radiogroup">${S.pegawai.map((x) => `<label>

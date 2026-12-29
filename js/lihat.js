@@ -1,4 +1,5 @@
 // Halaman laporan web yang dibuka dari QR Code Laporan Hitung (lihat.html#kode).
+import './gaya.js';
 import { bacaKode, jsonLaporan, jsonBa, dariJsonLaporan, dariJsonBa, samarkan, tautanVerifikasi, POLA_KODE, kodeBersih, kodeTampil, teksPembulatan } from './tautan.js';
 import { dasarTautan } from './alamat.js';
 import { KODE_CONTOH, idContoh, qrContoh } from './contoh-kode.js';
@@ -224,14 +225,14 @@ function tampilkanBa(b, status = '', kodeBa = '') {
       ['Lokasi', b.lokasi], ['Sarana Pengangkut', b.sarkut], ['Jenis Barang', b.produk], ['Jumlah Contoh', b.jumlahContoh],
     ]), 'kotak', 'k-dokumen')}
     ${b.tangki.map((t, i) => kartu(`Tangki ${i + 1}${t.no ? ' · ' + t.no : ''}`, `<div class="bc-baris"
-      style="--n:2">${[['Sounding Awal', t.awal], ['Sounding Akhir', t.akhir]].map(([l, x], j) => `<div class="bc-kotak">
+      data-css="--n:2">${[['Sounding Awal', t.awal], ['Sounding Akhir', t.akhir]].map(([l, x], j) => `<div class="bc-kotak">
         <span>${esc(l)}</span><b class="num">${x ? `${esc(fmt(x.mt, 3))} MT` : 'Kosong'}</b><small>${x
           ? esc(x.w ? waktuPendek(x.w, x.tz) : `${kgm(x.mt)} KGM`)
           : '0 MT'}</small>${tautanHitung(b.kh?.[i]?.[j], kodeBa)}</div>`).join('')}</div>
       ${jumlah('Hasil Sounding', t.mt)}`, 'tangki', 'k-alat')).join('')}
     ${kartu('Pemeriksa Bea dan Cukai', petak(b.petugas.flatMap((p, i) => [[`Petugas ${i + 1}`, p.nama], ['NIP', p.nip ? nipSpasi(p.nip) : '']])), 'lencana', 'k-mutu')}
     ${kartu('Yang Menyaksikan', petak(b.saksi.flatMap((p, i) => [[`Saksi ${i + 1}`, p.nama], ['Jabatan', p.jabatan], ['Perusahaan', p.perusahaan]])), 'orang', 'k-dokumen')}
-    ${b.bulat?.length ? kartu('Pembulatan yang Dipakai', b.bulat.map((t) => `<p class="small" style="margin:0 0 6px">${esc(t)}</p>`).join(''), 'bulat', 'k-alat') : ''}`;
+    ${b.bulat?.length ? kartu('Pembulatan yang Dipakai', b.bulat.map((t) => `<p class="j-0-0-6 small">${esc(t)}</p>`).join(''), 'bulat', 'k-alat') : ''}`;
 }
 
 /** Bentuk lambung hanya disebut bila bukan kapal biasa. */
@@ -349,9 +350,9 @@ async function ambilVerifikasi(kode) {
 // ------------------------------------------------------------ cetak PDF dari halaman ini
 /** Tombol kembali ke kolom kode & cetak PDF. catatan = alasan PDF tidak tersedia. */
 const tombolAksi = (catatan = '') => `<div class="lihat-aksi">
-  ${kodeAsal() ? `<a class="btn secondary" id="btnKeBa" style="grid-column:1/-1" href="?v=${kodeAsal()}">← Kembali ke Laporan BA</a>` : ''}
+  ${kodeAsal() ? `<a class="selebar-kisi btn secondary" id="btnKeBa" href="?v=${kodeAsal()}">← Kembali ke Laporan BA</a>` : ''}
   <a class="btn ghost" href="lihat.html">← Cek kode lain</a>
-  ${catatan ? `<p class="tiny muted" style="grid-column:auto;align-self:center">${esc(catatan)}</p>`
+  ${catatan ? `<p class="sekolom tiny muted">${esc(catatan)}</p>`
     : '<a class="btn" id="btnPdf" aria-disabled="true" target="_blank" rel="noopener">Menyiapkan PDF…</a>'}</div>`;
 
 /** PDF disusun dari data server dengan tata letak yang sama seperti di aplikasi, lalu dipasang ke tombol. */
@@ -417,7 +418,7 @@ async function verifikasi(kode) {
       e.jenis === 'jaringan' ? 'Tidak dapat terhubung ke server. Periksa koneksi internet, lalu muat ulang halaman ini.'
         : e.jenis === 'tanda' ? 'Pemeriksaan reCAPTCHA gagal. Coba jaringan lain atau matikan pemblokir iklan, lalu coba lagi.'
         : 'Server verifikasi sedang bermasalah. Coba lagi beberapa saat lagi.')
-      + '<p style="text-align:center"><button class="btn primary" id="btnCoba">Coba lagi</button></p>';
+      + '<p class="rata-tengah"><button class="btn primary" id="btnCoba">Coba lagi</button></p>';
     document.getElementById('btnCoba').onclick = () => location.reload();
     return;
   }
@@ -438,7 +439,7 @@ async function verifikasi(kode) {
   const sejak = (t) => (t ? ` sejak <b>${esc(tglTerbit(t))}</b>` : '');
   const alasan = v.alasan ? ` Keterangan: ${esc(v.alasan)}.` : '';
   const linkBaru = v.pengganti
-    ? `<br><a class="btn primary" style="margin-top:10px" href="?v=${esc(v.pengganti)}${kodeAsal() ? `&dari=${kodeAsal()}` : ''}">Lihat versi terbaru (${esc(kodeTampil(v.pengganti))})</a>` : '';
+    ? `<br><a class="j-a10 btn primary" href="?v=${esc(v.pengganti)}${kodeAsal() ? `&dari=${kodeAsal()}` : ''}">Lihat versi terbaru (${esc(kodeTampil(v.pengganti))})</a>` : '';
   let st;
   if (v.status === 'dibatalkan') {
     st = kotak('no', 'Dokumen DIBATALKAN, tidak berlaku',
@@ -556,8 +557,8 @@ async function mulai() {
       'Data ini dibaca langsung dari QR Code (dicetak saat perangkat offline), sehingga belum dapat dicocokkan dengan catatan SMARTS.') + catatanCek({ samar: false }));
   } catch (e) {
     console.warn(e);
-    isi.innerHTML = `<section class="card" style="margin-top:16px"><div class="card-title"><h2>Laporan tidak dapat dibuka</h2></div>
-      <p class="small muted" style="margin:0">${esc(e.message || 'Tautan rusak atau tidak lengkap.')} Pindai ulang kode QR pada dokumen Laporan Hitung.</p></section>`;
+    isi.innerHTML = `<section class="j-a16 card"><div class="card-title"><h2>Laporan tidak dapat dibuka</h2></div>
+      <p class="j-0 small muted">${esc(e.message || 'Tautan rusak atau tidak lengkap.')} Pindai ulang kode QR pada dokumen Laporan Hitung.</p></section>`;
   }
 }
 window.addEventListener('hashchange', mulai);

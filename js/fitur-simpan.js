@@ -43,9 +43,9 @@ export function bukaSimpanSounding() {
   if (c.contoh) {
     sheet({
       title: 'Data Contoh Selesai',
-      body: `<div class="alert ok" style="margin:0 0 12px"><span>Hasil data contoh: <b>${fmt(r.kgm, 0)} KGM</b> (${fmt(r.massaMT, 3)} MT)</span></div>
-        <p style="margin:0 0 8px">Pada sounding sebenarnya, tombol ini meminta nomor tangki, waktu, saksi, dan lokasi, lalu menyimpan datanya untuk Laporan Hitung dan Laporan BA.</p>
-        <p style="margin:0">Data contoh tidak disimpan agar tidak tercampur dengan data resmi.</p>`,
+      body: `<div class="j-0-0-12 alert ok"><span>Hasil data contoh: <b>${fmt(r.kgm, 0)} KGM</b> (${fmt(r.massaMT, 3)} MT)</span></div>
+        <p class="j-0-0-8">Pada sounding sebenarnya, tombol ini meminta nomor tangki, waktu, saksi, dan lokasi, lalu menyimpan datanya untuk Laporan Hitung dan Laporan BA.</p>
+        <p class="j-0">Data contoh tidak disimpan agar tidak tercampur dengan data resmi.</p>`,
       foot: '<button class="btn ghost" data-close>Lanjut mencoba</button><button class="btn" id="btnMulaiAsli">Mulai sebenarnya</button>',
       onMount: (el, close) => { $('#btnMulaiAsli', el).onclick = () => { close(); selesaiContoh(); }; },
     });
@@ -70,9 +70,9 @@ export function bukaSimpanSounding() {
   sheet({
     title: S.editId ? 'Perbarui Data Sounding' : 'Simpan Data Sounding',
     body: `
-      <div class="alert ok" style="margin:0 0 14px"><span>Hasil: <b>${fmt(r.kgm, 0)} KGM</b> (${fmt(r.massaMT, 3)} MT)</span></div>
+      <div class="j-0-0-14 alert ok"><span>Hasil: <b>${fmt(r.kgm, 0)} KGM</b> (${fmt(r.massaMT, 3)} MT)</span></div>
       ${r.warn.length
-        ? `<div class="alert warn" style="margin:0 0 14px">${I.warn}<div><b>Periksa dulu sebelum menyimpan</b><ul>${r.warn
+        ? `<div class="j-0-0-14 alert warn">${I.warn}<div><b>Periksa dulu sebelum menyimpan</b><ul>${r.warn
           .map((w) => `<li>${esc(w)}</li>`)
           .join('')}</ul></div></div>`
         : ''}
@@ -88,7 +88,7 @@ export function bukaSimpanSounding() {
         ${kapal ? `<div class="field"><label>Isi Tangki *</label><input class="input" name="isiTangki" value="${esc(c.isiTangki || '')}" placeholder="Cth: Air ballast" required>
           <div class="chips" id="chipIsi">${ISI_KAPAL.map((x) => `<button type="button" class="chip">${x}</button>`).join('')}</div></div>` : ''}
         <div class="field"><label>Waktu Sounding *</label><input class="input" type="datetime-local" name="waktu" value="${esc(c.waktu)}" required>
-          <button type="button" class="btn sm ghost" id="btnSekarang" style="align-self:flex-start;margin-top:4px">Pakai waktu sekarang</button></div>
+          <button type="button" class="di-kiri j-a4 btn sm ghost" id="btnSekarang">Pakai waktu sekarang</button></div>
         <div class="field"><span class="label">Zona Waktu</span>${segZona('tz', c.tz)}</div>
         <div class="field"><label>${pjWajib ? 'Pengguna Jasa / Saksi *' : 'Pengguna Jasa / Saksi <small class="opsional">boleh menyusul</small>'}</label>
           ${tanpaPJ
@@ -96,7 +96,7 @@ export function bukaSimpanSounding() {
             : `<select class="input" name="penggunaJasaId"><option value="">— Pilih —</option>${opsiPenggunaJasa(c.penggunaJasaId)}</select><span class="hint"
               id="infoPj">${esc(infoPJ(c.penggunaJasaId))}</span>`}
           ${pjHilang ? `<span class="hint awas"><span>Pengguna jasa sebelumnya sudah dihapus dari Data Master:</span> <b data-tetap>${esc(pjHilang)}</b></span>` : ''}
-          <button type="button" class="btn sm ghost" id="btnTambahPJ" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah pengguna jasa</button></div>
+          <button type="button" class="di-kiri j-a4 btn sm ghost" id="btnTambahPJ">${I.plus} Tambah pengguna jasa</button></div>
         <div class="field"><label>${kapal || dipakaiBa(S.editId) ? 'Lokasi Sounding *' : 'Lokasi Sounding <small class="opsional">boleh menyusul</small>'}</label><input class="input" name="lokasi" value="${esc(c.lokasi)}"
           placeholder="${kapal ? 'Cth: Dermaga Pelabuhan Dumai' : 'Cth: Tangki Timbun PT Maju Jaya'}"></div>
         <div class="field"><label>Petugas Sounding *</label><select class="input" name="pegawaiId" required>${pegOpts}</select>
@@ -247,19 +247,18 @@ function langkahSetelahSimpan(rec) {
   const awal = cariPasangan(rec, S.sounding, S.laporan);
   sheet({
     title: 'Sounding Tersimpan',
-    body: `<div class="alert ok" style="margin:0 0 12px"><span>Tangki <b>${esc(rec.noTangki)}</b>: <b>${kgm(rec.hasil.massaMT)} KGM</b></span></div>
-      ${awal ? `<p style="margin:0 0 6px">Sounding sebelumnya pada tangki ini (${esc(waktuPendek(awal.waktu, awal.tz))}) berisi ${kgm(awal.hasil.massaMT)} KGM.</p>
-        <p style="margin:0">Bila itu <b>sounding awal</b> dan yang baru ini <b>sounding akhir</b>, barang yang keluar <b>${kgm(hasilPasangan(
+    body: `<div class="j-0-0-12 alert ok"><span>Tangki <b>${esc(rec.noTangki)}</b>: <b>${kgm(rec.hasil.massaMT)} KGM</b></span></div>
+      ${awal ? `<p class="j-0-0-6">Sounding sebelumnya pada tangki ini (${esc(waktuPendek(awal.waktu, awal.tz))}) berisi ${kgm(awal.hasil.massaMT)} KGM.</p>
+        <p class="j-0">Bila itu <b>sounding awal</b> dan yang baru ini <b>sounding akhir</b>, barang yang keluar <b>${kgm(hasilPasangan(
           awal.hasil.massaMT, rec.hasil.massaMT
         ))} KGM</b>. Anda bisa langsung membuat Laporan BA.</p>`
-        : rec.input.objek === 'kapal' ? '<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li><li>Lanjutkan ke tangki kapal berikutnya. Nama kapal, isi tangki, dan lokasinya sudah terisi.</li></ol><p class="small muted" style="margin:8px 0 0">Sounding tangki kapal tidak dipakai di Laporan BA.</p>'
-        : `<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li>
+        : rec.input.objek === 'kapal' ? '<p class="j-0-0-6"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li><li>Lanjutkan ke tangki kapal berikutnya. Nama kapal, isi tangki, dan lokasinya sudah terisi.</li></ol><p class="j-8-0-0 small muted">Sounding tangki kapal tidak dipakai di Laporan BA.</p>'
+        : `<p class="j-0-0-6"><b>Langkah berikutnya</b></p><ol class="pd-steps"><li>Cetak atau bagikan Laporan Hitung bila diperlukan.</li>
           <li>Setelah pemuatan selesai, ukur lagi tangki ini sebagai <b>sounding akhir</b>. Data tangkinya sudah terisi di menu Sounding.</li><li>Buat Laporan BA dari pasangan sounding awal dan akhir.</li></ol>`}
       ${rec.input.objek === 'kapal'
         ? ''
-        : `<button type="button" class="lc-baris" id="lsContoh"
-          style="margin-top:12px"><i>${I.flask}</i><span><b>Lembar Contoh</b><small>Bila contoh barang diambil: kedalaman dan volumenya sudah dihitung.</small></span>${I.chevron}</button>`}
-      <p class="tiny muted" style="margin:12px 0 0"${ke('Kemudahan')}>Petunjuk ini bisa dimatikan di <b>Setelan › Aplikasi › Kemudahan</b>.</p>`,
+        : `<button type="button" class="j-a12 lc-baris" id="lsContoh"><i>${I.flask}</i><span><b>Lembar Contoh</b><small>Bila contoh barang diambil: kedalaman dan volumenya sudah dihitung.</small></span>${I.chevron}</button>`}
+      <p class="j-12-0-0 tiny muted"${ke('Kemudahan')}>Petunjuk ini bisa dimatikan di <b>Setelan › Aplikasi › Kemudahan</b>.</p>`,
     foot: `<button class="btn ghost" id="lsPdf">${I.pdf} Laporan Hitung</button>${awal
       ? `<button class="btn" id="lsBa">${I.docPlus} Buat BA</button>`
       : '<button class="btn" data-close>Lanjut</button>'}`,

@@ -59,6 +59,47 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.25; }
 .small { font-size: 14px; }
 .tiny { font-size: 13px; }
 .num { font-variant-numeric: tabular-nums; }
+/* Jarak dan letak sekali pakai. CSP melarang style="" di dalam HTML: pakai kelas ini, dan untuk angka yang berubah-ubah data-css (js/gaya.js).
+   j-a12 = jarak atas 12 px, j-b12 = jarak bawah, j-0-0-10 = margin 0 0 10px. !important karena menggantikan gaya langsung, yang selalu menang. */
+.j-a4 { margin-top: 4px !important; }
+.j-a8 { margin-top: 8px !important; }
+.j-a10 { margin-top: 10px !important; }
+.j-a12 { margin-top: 12px !important; }
+.j-a14 { margin-top: 14px !important; }
+.j-a16 { margin-top: 16px !important; }
+.j-b12 { margin-bottom: 12px !important; }
+.j-0 { margin: 0 !important; }
+.j-0-0-4 { margin: 0 0 4px !important; }
+.j-0-0-6 { margin: 0 0 6px !important; }
+.j-0-0-8 { margin: 0 0 8px !important; }
+.j-0-0-10 { margin: 0 0 10px !important; }
+.j-0-0-12 { margin: 0 0 12px !important; }
+.j-0-0-14 { margin: 0 0 14px !important; }
+.j-8-0-0 { margin: 8px 0 0 !important; }
+.j-12-0-0 { margin: 12px 0 0 !important; }
+.j-14-0-8 { margin: 14px 0 8px !important; }
+.j-4-2-0 { margin: 4px 2px 0 !important; }
+.j-6-2-0 { margin: 6px 2px 0 !important; }
+.j-8-2-0 { margin: 8px 2px 0 !important; }
+.j-10-2-0 { margin: 10px 2px 0 !important; }
+.j-12-2-0 { margin: 12px 2px 0 !important; }
+.j-14-2-0 { margin: 14px 2px 0 !important; }
+.j-6-2-12 { margin: 6px 2px 12px !important; }
+.j-10-2-12 { margin: 10px 2px 12px !important; }
+.j-0-2-10 { margin: 0 2px 10px !important; }
+.j-0-2-12 { margin: 0 2px 12px !important; }
+.j-0-4-10 { margin: 0 4px 10px !important; }
+.j-0-4-12 { margin: 0 4px 12px !important; }
+.di-kiri { align-self: flex-start !important; }
+.di-awal { justify-self: start !important; }
+.isi-sisa { flex: 1 !important; }
+.selebar-kisi { grid-column: 1 / -1 !important; }
+.sekolom { grid-column: auto !important; align-self: center !important; }
+.rata-tengah { text-align: center !important; }
+.pesan-kosong { text-align: center !important; padding: 20px !important; }
+.agak-pudar { opacity: .8 !important; }
+.label-tautan { color: var(--primary) !important; font-weight: 700 !important; cursor: pointer; }
+.tautan-lega { display: inline-flex !important; align-items: center; min-height: 40px; }
 .hidden { display: none !important; }
 :root:not(.min-1024) .khusus-laptop { display: none; } /* tampilan laptop: css/laptop.css */
 :root:not(.min-1024) :is(.kalk, .kalk-alat, .kalk-isi, .kalk-hasil) { display: contents; }
@@ -171,6 +212,7 @@ select.input {
 textarea.input { min-height: 72px; resize: vertical; }
 /* layar sentuh: kotaknya sudah cukup tinggi dan bisa digulir, pegangan ubah ukuran tidak terjangkau jari */
 @media (pointer: coarse) { textarea.input { resize: none; } }
+.input:is([name=noBaPfp], [name=noBaPcb], [name=form3d]) { font-size: 16px; } /* nomor surat yang panjang */
 .input::placeholder { color: var(--muted); opacity: .45; }
 .input:focus { outline: none; border-color: var(--primary); background-color: var(--card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
 .input.invalid { border-color: var(--danger); }

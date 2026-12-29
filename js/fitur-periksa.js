@@ -18,8 +18,7 @@ export function bukaPeriksa(jenis) {
   const total = isi.reduce((n, [, l]) => n + l.length, 0);
   sheet({
     title: 'Persiapan Lapangan',
-    body: `<div class="pk-maju" aria-hidden="true"><i id="pkMaju"></i></div><p class="small muted" id="pkJml"
-      style="margin:0 0 4px"></p>${isi.map(([judul, list]) => `<h4 class="pk-judul">${judul}</h4>
+    body: `<div class="pk-maju" aria-hidden="true"><i id="pkMaju"></i></div><p class="j-0-0-4 small muted" id="pkJml"></p>${isi.map(([judul, list]) => `<h4 class="pk-judul">${judul}</h4>
       ${list.map(([id, teks]) => `<label class="pk"><input type="checkbox" data-pk="${id}" ${cek[id] ? 'checked' : ''}><span>${teks}</span></label>`).join('')}`).join('')}`,
     foot: '<button class="btn ghost" id="pkUlang">Mulai ulang</button><button class="btn" data-close>Tutup</button>',
     onMount: (el) => {
@@ -50,7 +49,7 @@ export function bukaTampilan(aksi) {
       .map(([k, l]) => `<button type="button" class="cb-baris" data-tampil="${k}"
         aria-pressed="${kini === k}"><i>${kini === k ? I.centang : ''}</i><span class="isi"><b>${l}</b><small>${ARTI_TAMPILAN[k]}</small></span></button>`)
       .join('')}</div>${aksi && !laptop()
-      ? `<div class="pilih-bantuan" style="margin-top:12px"><button type="button" class="cb-baris"
+      ? `<div class="j-a12 pilih-bantuan"><button type="button" class="cb-baris"
         id="tpLipat"><i>${buka ? I.lipat : I.bentang}</i><span class="isi"><b>${buka
           ? 'Lipat semua langkah'
           : 'Buka semua langkah'}</b><small>${buka ? 'Tiap langkah menjadi satu baris ringkas' : 'Semua isian terlihat lagi'}</small></span></button></div>`
@@ -92,11 +91,11 @@ export function bukaRincianTunda(judul = 'Data Belum Sinkron') {
   const bisaNotif = 'Notification' in window && Notification.permission === 'default';
   sheet({
     title: judul,
-    body: `<p class="small muted" style="margin:0 0 4px">Data aman di perangkat ini, tetapi belum ada di server. Jangan menghapus data browser atau aplikasinya sebelum tersinkron.</p>
+    body: `<p class="j-0-0-4 small muted">Data aman di perangkat ini, tetapi belum ada di server. Jangan menghapus data browser atau aplikasinya sebelum tersinkron.</p>
       ${list.map((x) => `<div class="list-row"><div><b>${esc(x.label)}</b><div class="tiny muted">${x.nomor
         ? 'Belum mendapat nomor BA'
         : 'Belum terkirim'} · sejak ${esc(new Date(x.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}</div></div></div>`).join('')}
-      ${bisaNotif ? '<button class="btn secondary block" id="btnNotifR" style="margin-top:12px">Aktifkan notifikasi pengingat</button>' : ''}`,
+      ${bisaNotif ? '<button class="j-a12 btn secondary block" id="btnNotifR">Aktifkan notifikasi pengingat</button>' : ''}`,
     foot: '<button class="btn ghost" data-close>Nanti</button><button class="btn" id="btnSinkronR">Sinkronkan</button>',
     onMount: (el, close) => {
       $('#btnSinkronR', el).onclick = () => { close(); sinkronkanSekarang(); };
@@ -122,8 +121,8 @@ export function bukaAjakanPindah({ ke, akhir }, masuk) {
         <li>Buka alamat baru, lalu masuk dengan akun yang sama.</li>
         ${umum() ? '<li>Pasang aplikasinya, lalu hapus yang lama.</li></ol>' : `<li>Pasang aplikasinya dan aktifkan lagi sidik jari.</li>
         <li>Periksa datanya di sana, baru hapus aplikasi yang lama.</li></ol>
-      <button type="button" class="btn secondary block" id="btnCadanganPindah" style="margin-top:14px">${I.download} Unduh cadangan</button>
-      <p class="tiny muted" style="margin:8px 0 0">Cadangan dipulihkan di alamat baru lewat Setelan › Aplikasi.</p>`}` : '<p>Silakan masuk atau mendaftar di alamat baru. Akun lama tetap berlaku.</p>'}`,
+      <button type="button" class="j-a14 btn secondary block" id="btnCadanganPindah">${I.download} Unduh cadangan</button>
+      <p class="j-8-0-0 tiny muted">Cadangan dipulihkan di alamat baru lewat Setelan › Aplikasi.</p>`}` : '<p>Silakan masuk atau mendaftar di alamat baru. Akun lama tetap berlaku.</p>'}`,
     foot: `<button class="btn ghost" data-close>Nanti</button>${tunda
       ? '<button class="btn" id="btnSinkronPindah">Sinkronkan</button>'
       : `<a class="btn" id="btnKePindah" href="${esc(ke)}" target="_blank" rel="noopener">Buka alamat baru</a>`}`,
@@ -170,7 +169,7 @@ export function bukaPetunjukPasang(terpasang = false) {
 }
 
 const hero = (judul, ket) => `<div class="lk-hero"><img src="icons/logo.svg" alt=""><div><b>${judul}</b><span>${ket}</span></div></div>`;
-const salinTautan = '<button type="button" class="btn ghost block" style="margin-top:12px" data-inst="salin">Salin alamat</button>';
+const salinTautan = '<button type="button" class="j-a12 btn ghost block" data-inst="salin">Salin alamat</button>';
 
 /** Android di luar Chrome: dijelaskan sebelum memasang. Pengguna tetap boleh memasang dari browser yang dipakainya. */
 export function bukaBukanChrome(sesudah = () => {}) {
@@ -178,9 +177,9 @@ export function bukaBukanChrome(sesudah = () => {}) {
   sheet({
     title: 'Pasang Aplikasi',
     body: `${hero('Lebih baik lewat Chrome', nama ? `Anda sedang memakai ${nama}.` : 'Anda sedang memakai browser selain Chrome.')}
-      <p style="margin:0 0 8px">Di browser selain Chrome, pemasangan bisa gagal atau selesai tanpa kabar.</p>
+      <p class="j-0-0-8">Di browser selain Chrome, pemasangan bisa gagal atau selesai tanpa kabar.</p>
       <ol class="lk-pasang"><li><span class="lk-no">1</span><div>Ketuk <b>Buka di Chrome</b>.</div></li><li><span class="lk-no">2</span><div>Di Chrome, ketuk <b>Pasang</b>.</div></li></ol>
-      <p class="small muted" style="margin:8px 0 0">Chrome tidak terbuka? Salin alamatnya, lalu tempel di Chrome.</p>${salinTautan}`,
+      <p class="j-8-0-0 small muted">Chrome tidak terbuka? Salin alamatnya, lalu tempel di Chrome.</p>${salinTautan}`,
     foot: `<button type="button" class="btn ghost" data-inst="buka" data-sini>Pasang di Sini</button><a class="btn" href="${esc(tautanChrome())}">Buka di Chrome</a>`,
     onMount: (el, close) => {
       pasangHandlerInstall(el, () => { close(); sesudah(); });

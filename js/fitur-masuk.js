@@ -34,7 +34,7 @@ export function renderOnboarding() {
   main().innerHTML = `
     <div class="welcome"><img src="icons/logo.svg" alt="">${sync.aktif() && S.pinBa ? '<span class="langkah-ke">Langkah 2 dari 2</span>' : ''}<h2>Selamat Datang</h2>
       <p>Hitung muatan barang curah dari sounding tangki atau draft survey, lalu terbitkan laporan dan BA-nya, juga tanpa internet.</p></div>
-    <div class="card" style="margin-top:16px">
+    <div class="j-a16 card">
       <div class="card-title"><h2>Data Petugas (Profil Anda)</h2></div>
       <form id="fOn" class="grid" autocomplete="off">
         <div class="field"><label>Nama Lengkap *</label><input class="input" name="nama" placeholder="Cth: Adam Malik" autocomplete="name"></div>
@@ -51,7 +51,7 @@ export function renderOnboarding() {
         <button class="btn block" type="submit">Mulai Menggunakan</button>
       </form>
     </div>
-    <p class="tiny muted" style="text-align:center">Punya file cadangan? <label for="fileOn" style="color:var(--primary);font-weight:700;cursor:pointer">Pulihkan dari cadangan</label></p>
+    <p class="rata-tengah tiny muted">Punya file cadangan? <label for="fileOn" class="label-tautan">Pulihkan dari cadangan</label></p>
     <input type="file" id="fileOn" accept="application/json,.json" class="hidden">`;
   slotInstall();
   const f = $('#fOn');
@@ -124,7 +124,7 @@ export function renderSetujuUlang() {
     <div class="welcome"><img src="icons/logo.svg" alt=""><h2>${pernah ? 'Ketentuan Diperbarui' : 'Persetujuan'}</h2>
       <p>${pernah ? 'Ketentuan Penggunaan, Kebijakan Privasi, dan Disclaimer diperbarui. Baca dan setujui untuk melanjutkan. Data Anda tidak berubah.'
     : 'Baca dan setujui tiga dokumen di bawah ini untuk mulai memakai SMARTS. Cukup sekali untuk setiap akun.'}</p></div>
-    <div class="card auth grid" style="margin-top:16px">${pernah
+    <div class="j-a16 card auth grid">${pernah
       ? `<div class="setuju-ubah"><b>Yang berubah</b><ul>${RINGKASAN_WAJIB.map((t) => `<li>${t}</li>`).join('')}</ul></div>`
       : ''}${htmlSetuju(false)}
       <button class="btn block" id="btnSetuju" disabled>Lanjutkan</button>
@@ -186,7 +186,7 @@ export function saranGoogle(jenis, lanjut, gagal = false) {
       ${ios && !gagal ? '<button type="button" class="btn" data-saran="google">Lanjut login Google</button>' : '<button type="button" class="btn" data-saran="salin">Salin alamat</button>'}`,
     onMount: (el, close) => {
       if (ios && !gagal) $('.sheet-body', el).insertAdjacentHTML(
-        'beforeend', '<button type="button" class="btn ghost sm block" data-saran="salin" style="margin-top:12px">Salin alamat untuk Safari</button>'
+        'beforeend', '<button type="button" class="j-a12 btn ghost sm block" data-saran="salin">Salin alamat untuk Safari</button>'
       );
       el.addEventListener('click', async (e) => {
         const a = e.target.closest('[data-saran]')?.dataset.saran;
@@ -440,7 +440,7 @@ export function renderVerifikasi(user) {
       <form id="fVerif" class="grid" novalidate>${isianKode('vKode')}${PETUNJUK_KODE}${sudahCentangDaftar(user.email) ? '' : htmlSetuju(false)}
         <button class="btn block" type="submit" id="btnVerif">Verifikasi</button></form>
       <button type="button" class="link-btn" id="btnUlang">Kirim ulang kode</button>
-      <button class="btn ghost sm block" id="btnKeluarV" style="margin-top:12px">Keluar / ganti akun</button>
+      <button class="j-a12 btn ghost sm block" id="btnKeluarV">Keluar / ganti akun</button>
     </div>`;
   slotInstall();
   const msg = (t, j = 'err') => { $('#authMsg').innerHTML = t ? `<div class="alert ${j}">${/err|warn/.test(j) ? I.warn : I.info}<span>${t}</span></div>` : ''; };
@@ -503,7 +503,7 @@ export function renderDitolak(sebab) {
   const isi = (judul, teks, detail = '') => {
     $('#dtJudul').textContent = judul;
     $('#dtTeks').innerHTML = teks;
-    $('#dtDetail').innerHTML = detail ? `<div class="alert warn" style="margin:0">${I.warn}<span>${detail}</span></div>` : '';
+    $('#dtDetail').innerHTML = detail ? `<div class="j-0 alert warn">${I.warn}<span>${detail}</span></div>` : '';
   };
   const email = `<b>${esc(S.akun?.email || '')}</b>`;
   const ATURAN = 'Untuk admin: buka Firebase Console › <b>Databases &amp; Storage › Firestore</b> › tab <b>Rules</b>, hapus isinya, tempel seluruh isi file <b>firestore.rules</b>, lalu klik <b>Publish</b>. Tunggu ±1 menit, lalu ketuk Coba lagi.';

@@ -98,10 +98,10 @@ export async function bukaRiwayat() {
         <ul>${poin(r).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
   sheet({
     title: 'Riwayat Pembaruan',
-    body: `<p class="small muted" style="margin:0 0 10px">Perubahan, fitur baru, dan perbaikan di setiap versi SMARTS, terbaru di atas.</p>
+    body: `<p class="j-0-0-10 small muted">Perubahan, fitur baru, dan perbaikan di setiap versi SMARTS, terbaru di atas.</p>
       <input class="input search" id="rwCari" type="search" data-sorot="#rwIsi" data-cara="versi" aria-label="Cari nomor versi atau isi pembaruan" placeholder="Cari nomor versi atau isi pembaruan…">
       <div class="riwayat" id="rwIsi" data-tetap></div>
-      <button type="button" class="btn ghost block" id="rwLama" style="margin-top:12px">Tampilkan versi lama</button>`,
+      <button type="button" class="j-a12 btn ghost block" id="rwLama">Tampilkan versi lama</button>`,
     foot: '<button class="btn" data-close>Tutup</button>',
     onMount: (el) => {
       const cari = $('#rwCari', el);
@@ -111,7 +111,7 @@ export async function bukaRiwayat() {
         const versi = /^\d+(\.\d*)*$/.test(q);
         const list = !q ? RIWAYAT.slice(0, semua ? undefined : TERBARU)
           : RIWAYAT.filter((r) => (versi && r.v.startsWith(q)) || (!versi && cocokCari(q, [poin(r), r.poin, tgl(r.tgl), tglPanjang(r.tgl)])));
-        $('#rwIsi', el).innerHTML = list.length ? list.map(satu).join('') : `<p class="muted" style="text-align:center;padding:20px">${esc(tr('Tidak ada hasil pencarian.'))}</p>`;
+        $('#rwIsi', el).innerHTML = list.length ? list.map(satu).join('') : `<p class="pesan-kosong muted">${esc(tr('Tidak ada hasil pencarian.'))}</p>`;
         $('#rwLama', el).classList.toggle('hidden', !!q || semua || RIWAYAT.length <= TERBARU);
       };
       cari.oninput = tulis;
@@ -160,20 +160,20 @@ export function bukaMasukan(awal = 'saran') {
     body: `<div id="mkMsg" role="alert"></div>
       <div class="seg" id="segMasukan" role="group" aria-label="Jenis masukan">${JENIS_MASUKAN.map(([v, l]) =>
         `<button type="button" data-v="${v}" class="${v === jenis ? 'active' : ''}">${l}</button>`).join('')}</div>
-      <div class="field" style="margin-top:12px"><label for="mkJudul">Judul singkat</label><input class="input" id="mkJudul" maxlength="120" placeholder="Cth: Tombol simpan tidak bisa diketuk"></div>
-      <div class="field" style="margin-top:10px"><label for="mkIsi">Deskripsi</label><textarea class="input" id="mkIsi" rows="6" maxlength="4000"
+      <div class="j-a12 field"><label for="mkJudul">Judul singkat</label><input class="input" id="mkJudul" maxlength="120" placeholder="Cth: Tombol simpan tidak bisa diketuk"></div>
+      <div class="j-a10 field"><label for="mkIsi">Deskripsi</label><textarea class="input" id="mkIsi" rows="6" maxlength="4000"
         placeholder="Ceritakan saran Anda, atau langkah sampai masalah muncul."></textarea></div>
-      <div class="field" style="margin-top:10px"><span class="label">Foto atau tangkapan layar <small class="opsional">opsional, maks. 3</small></span>
+      <div class="j-a10 field"><span class="label">Foto atau tangkapan layar <small class="opsional">opsional, maks. 3</small></span>
         <div class="mk-foto" id="mkFoto"></div>
-        <label class="btn sm ghost" for="mkFile" id="mkTambahFoto" style="align-self:flex-start">${I.plus} Lampirkan foto</label>
+        <label class="di-kiri btn sm ghost" for="mkFile" id="mkTambahFoto">${I.plus} Lampirkan foto</label>
         <input type="file" id="mkFile" accept="image/*" multiple class="hidden"></div>
       ${saklar('mkInfo', 'phone', 'Sertakan info perangkat', 'Versi aplikasi, jenis HP dan browser, ukuran layar, dan catatan galat terakhir. Isi data Anda tidak ikut.', jenis === 'bug', ' lepas')}
-      <div class="grid" style="margin-top:14px">
+      <div class="j-a14 grid">
         ${bisaServer ? `<button type="button" class="btn" id="mkKirim">${I.pesan} Kirim</button>` : ''}
         <button type="button" class="btn${bisaServer ? ' ghost' : ''}" id="mkEmail">${I.pesan} Kirim lewat Email</button>
         <button type="button" class="btn ghost sm" id="mkSalin">${I.copy} Salin teks</button>
       </div>
-      ${bisaServer ? '<p class="tiny muted" style="margin:10px 2px 0">Balasan dikirim ke email akun Anda.</p>' : ''}
+      ${bisaServer ? '<p class="j-10-2-0 tiny muted">Balasan dikirim ke email akun Anda.</p>' : ''}
       <details class="catatan"><summary>Tidak bisa mengirim?</summary><p>${bisaServer
         ? '<b>Kirim</b> butuh internet. '
         : ''}<b>Email</b> membuka aplikasi email dengan pesan siap kirim ke ${EMAIL_MASUKAN}; foto dilampirkan sendiri. Bila tetap tidak bisa, salin teksnya lalu kirim lewat aplikasi lain.</p></details>`,
@@ -263,7 +263,7 @@ export function tawarkanSurvei(wadah) {
     <div class="survei-pilih">${['Sangat sulit', 'Sulit', 'Biasa', 'Mudah', 'Sangat mudah']
       .map((l, i) => `<button type="button" data-n="${i + 1}"><b data-tetap>${i + 1}</b><span>${l}</span></button>`)
       .join('')}</div>
-    <button type="button" class="btn ghost sm" data-nanti style="margin-top:10px">Tidak sekarang</button>`;
+    <button type="button" class="j-a10 btn ghost sm" data-nanti>Tidak sekarang</button>`;
   wadah.append(el);
   const selesai = () => { el.remove(); localStorage.setItem(kunciSurvei(), String(Date.now())); };
   el.onclick = async (e) => {

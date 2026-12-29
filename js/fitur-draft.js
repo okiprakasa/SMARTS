@@ -493,7 +493,7 @@ function bukaDuaBaris() {
     )}</div>`;
   sheet({
     title: 'Hitung dari Dua Baris',
-    body: `<p class="small" style="margin:0 0 4px"><span>${caraRata(D.kapal).nama} Anda</span>: <b data-tetap>${fmt(qm, 4)} m</b>. <span>Salin baris tepat di atas dan di bawahnya dari tabel kapal.</span></p>
+    body: `<p class="j-0-0-4 small"><span>${caraRata(D.kapal).nama} Anda</span>: <b data-tetap>${fmt(qm, 4)} m</b>. <span>Salin baris tepat di atas dan di bawahnya dari tabel kapal.</span></p>
       <div class="ds-dua-baris">${blok(1, 'Baris draft lebih kecil', [
         '4,00', '18540', '48,3', dariAp() ? '94,0' : '-4,0',
       ])}${blok(2, 'Baris draft lebih besar', ['4,10', '19024', '48,4', dariAp() ? '93,9' : '-3,9'])}
@@ -543,9 +543,9 @@ function simpan() {
   ];
   sheet({
     title: lama ? 'Perbarui Data Survei' : 'Simpan Survei',
-    body: `<div class="alert ok" style="margin:0 0 14px"><span>Displacement bersih: <b>${mt(r.bersih)}</b></span></div>
+    body: `<div class="j-0-0-14 alert ok"><span>Displacement bersih: <b>${mt(r.bersih)}</b></span></div>
       ${periksa.length
-        ? `<div class="alert warn" style="margin:0 0 14px">${I.warn}<div><b>Periksa dulu sebelum menyimpan</b><ul>${periksa.map((p) => `<li>${esc(p)}</li>`)
+        ? `<div class="j-0-0-14 alert warn">${I.warn}<div><b>Periksa dulu sebelum menyimpan</b><ul>${periksa.map((p) => `<li>${esc(p)}</li>`)
           .join('')}</ul></div></div>`
         : ''}
       <form id="fSurvei" class="grid" autocomplete="off">
@@ -553,7 +553,7 @@ function simpan() {
         <div class="field"><span class="label">Survei ini dibaca saat *</span><div class="ds-saat" role="radiogroup">${KONDISI.map(([v, l, k]) =>
           `<label><input type="radio" name="kondisi" value="${v}" ${D.kondisi === v ? 'checked' : ''}><span><b>${l}</b><small>${k}</small></span></label>`).join('')}</div></div>
         <div class="field"><label for="ss-waktu">Waktu Pembacaan *</label><input class="input" type="datetime-local" id="ss-waktu" name="waktu" value="${esc(D.awal.waktu || nowLocalIso())}" required>
-          <button type="button" class="btn sm ghost" id="ssSekarang" style="align-self:flex-start;margin-top:4px">Pakai waktu sekarang</button></div>
+          <button type="button" class="di-kiri j-a4 btn sm ghost" id="ssSekarang">Pakai waktu sekarang</button></div>
         <div class="field"><span class="label">Zona Waktu</span>${segZona('tz', D.tz)}</div>
         ${teks('barang', `Barang ${kecil}`, 'Cth: Batu bara')}${teks('perusahaan', `Nama Perusahaan ${kecil}`, 'Cth: PT Maju Jaya', 120)}${teks(
           'lokasi', `Lokasi ${kecil}`, 'Cth: Dermaga 3'

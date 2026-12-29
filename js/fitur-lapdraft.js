@@ -126,9 +126,9 @@ export function langkahSetelahSurvei(rec) {
   const lain = sekapal(rec).filter((x) => x.id !== rec.id && sahSurvei(x));
   sheet({
     title: 'Survei Tersimpan',
-    body: `<div class="alert ok" style="margin:0 0 12px"><span><b data-tetap>${esc(rec.namaKapal)}</b>: <b data-tetap>${mt(hasilSurvei(rec).bersih)}</b></span></div>
-      ${lain.length ? '<p style="margin:0">Kapal ini sudah punya survei lain. Bila keduanya survei awal dan akhir, laporannya bisa langsung dibuat.</p>'
-    : `<p style="margin:0 0 6px"><b>Langkah berikutnya</b></p><ol
+    body: `<div class="j-0-0-12 alert ok"><span><b data-tetap>${esc(rec.namaKapal)}</b>: <b data-tetap>${mt(hasilSurvei(rec).bersih)}</b></span></div>
+      ${lain.length ? '<p class="j-0">Kapal ini sudah punya survei lain. Bila keduanya survei awal dan akhir, laporannya bisa langsung dibuat.</p>'
+    : `<p class="j-0-0-6"><b>Langkah berikutnya</b></p><ol
       class="pd-steps"><li>Tunggu sampai muat atau bongkar selesai. Boleh beda hari.</li><li>Buka lagi menu <b>Draft Survey</b> dan isi survei keduanya. Data kapalnya sudah terisi.</li><li>Buat laporan dari kedua survei itu.</li></ol>`}`,
     foot: `<button class="btn ghost" id="lsLihat">Lihat Survei</button>${lain.length
       ? `<button class="btn" id="lsLap">${I.docPlus} Buat Laporan</button>`
@@ -148,7 +148,7 @@ export function bukaLaporanBaru() {
   if (!pasanganKapal().length) {
     sheet({
       title: 'Buat Laporan',
-      body: '<p style="margin:0 0 8px">Laporan memerlukan dua survei dari kapal yang sama: sebelum dan sesudah muat atau bongkar.</p><p class="small muted" style="margin:0">Nama kapal di kedua survei harus sama.</p>',
+      body: '<p class="j-0-0-8">Laporan memerlukan dua survei dari kapal yang sama: sebelum dan sesudah muat atau bongkar.</p><p class="j-0 small muted">Nama kapal di kedua survei harus sama.</p>',
       foot: `<button class="btn ghost" data-close>Tutup</button><button class="btn" id="lbIsi">${I.plus} Survei Baru</button>`,
       onMount: (el, close) => { $('#lbIsi', el).onclick = () => { close(); go('draft'); }; },
     });

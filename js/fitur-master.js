@@ -270,8 +270,8 @@ export function renderMaster() {
             : ''}</button>`).join('')}
     </div>
     <button type="button" class="btn sm ghost btn-terima" id="btnTerima">${I.unduh} Terima Data</button>
-    ${t === 'tangki' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data tetap tangki (suhu kalibrasi, tinggi meja, koefisien muai) agar tidak perlu diketik ulang.</p>' : ''}
-    ${t === 'kapal' ? '<p class="small muted" style="margin:0 4px 10px">Simpan data kapal dan tabel hidrostatiknya sekali, lalu tinggal dipilih di Kalkulator Draft Survey.</p>' : ''}
+    ${t === 'tangki' ? '<p class="j-0-4-10 small muted">Simpan data tetap tangki (suhu kalibrasi, tinggi meja, koefisien muai) agar tidak perlu diketik ulang.</p>' : ''}
+    ${t === 'kapal' ? '<p class="j-0-4-10 small muted">Simpan data kapal dan tabel hidrostatiknya sekali, lalu tinggal dipilih di Kalkulator Draft Survey.</p>' : ''}
     ${t === 'jenisBarang'
       ? `<div class="mk-contoh"><p class="small muted">Barang yang disimpan di sini muncul sebagai pilihan di Laporan BA, lengkap dengan bentuk fisiknya.</p><button type="button"
         class="btn sm ghost" id="btnContohJenis">${I.kotak} Tambah dari contoh</button></div>`
@@ -293,7 +293,7 @@ export function renderMaster() {
       let n = 0;
       $$('#mList .item').forEach((e) => { const ok = !q || cocokCari(q, [$('.mk-kepala', e).textContent, $('.mk-info', e).textContent]); e.classList.toggle('hidden', !ok); n += ok; });
       $('#mKosong')?.remove();
-      if (!n) $('#mList').insertAdjacentHTML('beforeend', '<p class="muted" id="mKosong" style="text-align:center;padding:24px">Tidak ada hasil pencarian.</p>');
+      if (!n) $('#mList').insertAdjacentHTML('beforeend', '<p class="pesan-kosong muted" id="mKosong">Tidak ada hasil pencarian.</p>');
     };
     $('#qM').oninput = (e) => { S.qMaster = e.target.value; saring(); };
     if (S.qMaster) saring();
@@ -358,7 +358,7 @@ export function formMaster(type, row, onSaved, awal = null) {
     if (fd.k === 'kantorId') input = htmlPilihKantor(val(fd.k) || kantorProfil()?.id);
     else if (fd.type === 'select') {
       input = `<select class="input" name="${fd.k}">${fd.req ? '' : '<option value="">—</option>'}${fd.options.map(([v, l]) => opt(v, l, val(fd.k))).join('')}</select>`;
-      if (fd.addPerusahaan) input += `<button type="button" class="btn sm ghost" id="btnAddPr" style="align-self:flex-start;margin-top:4px">${I.plus} Perusahaan baru</button>`;
+      if (fd.addPerusahaan) input += `<button type="button" class="di-kiri j-a4 btn sm ghost" id="btnAddPr">${I.plus} Perusahaan baru</button>`;
     } else if (fd.type === 'textarea') {
       input = `<textarea class="input" name="${fd.k}" placeholder="${esc(fd.ph || '')}" rows="3">${esc(val(fd.k))}</textarea>`;
     } else {
@@ -380,7 +380,7 @@ export function formMaster(type, row, onSaved, awal = null) {
     foot: `<button class="btn ghost" data-close id="btnMBatal">Batal</button><button class="btn" id="btnMSave">${I.save} Simpan</button>`,
     onMount: (el, close) => {
       if (draf) {
-        $('.sheet-body', el).insertAdjacentHTML('afterbegin', `<div class="alert info draf-lanjut" style="margin:0 0 10px">${I.info}<span>Melanjutkan isian yang belum disimpan.</span>
+        $('.sheet-body', el).insertAdjacentHTML('afterbegin', `<div class="j-0-0-10 alert info draf-lanjut">${I.info}<span>Melanjutkan isian yang belum disimpan.</span>
           <button type="button" class="btn sm ghost" id="btnMKosong">${I.reset} ${row ? 'Kembalikan' : 'Kosongkan'}</button></div>`);
         // draf dibuang: form dibuka ulang dengan isian awal (kosong, atau data tersimpan bila sedang mengubah)
         $('#btnMKosong', el).onclick = () => { localStorage.removeItem(drafKey); close(); formMaster(type, row, onSaved, awal); };
@@ -392,7 +392,7 @@ export function formMaster(type, row, onSaved, awal = null) {
       $('#fMaster', el).addEventListener('change', simpanDraf);
       $('#btnMBatal', el).addEventListener('click', () => localStorage.removeItem(drafKey));
       if ((type === 'penggunaJasa' || type === 'tangki') && !S.perusahaan.length) {
-        $('.sheet-body', el).insertAdjacentHTML('afterbegin', '<div class="alert warn" style="margin:0 0 10px">Belum ada perusahaan. Tambahkan perusahaan terlebih dahulu.</div>');
+        $('.sheet-body', el).insertAdjacentHTML('afterbegin', '<div class="j-0-0-10 alert warn">Belum ada perusahaan. Tambahkan perusahaan terlebih dahulu.</div>');
       }
       $('#btnAddPr', el)?.addEventListener('click', () => formMaster('perusahaan', null, (pr) => {
         const sel = $('select[name="perusahaanId"]', el);

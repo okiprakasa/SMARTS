@@ -466,7 +466,7 @@ export function pasangLatihan(el) {
     const nilai = Math.round(((sesi.soal.length - salah.length) / sesi.soal.length) * 100);
     const lama = bacaSkor(mode);
     if (nilai > lama) try { localStorage.setItem(kunciSkor(mode), nilai); } catch { /* penuh */ }
-    el.innerHTML = `<div class="card lat-awal"><div class="lat-cincin" style="--n:${nilai}"><b>${nilai}</b></div>
+    el.innerHTML = `<div class="card lat-awal"><div class="lat-cincin" data-css="--n:${nilai}"><b>${nilai}</b></div>
         <p>${sesi.soal.length - salah.length} dari ${sesi.soal.length} jawaban benar</p>
         ${nilai > lama && lama ? '<p class="small muted">Nilai terbaik baru.</p>' : ''}
         <div class="lat-tombol"><button class="btn ghost" id="latGanti">Pilih jenis lain</button><button class="btn" id="latMulai">Latihan Lagi</button></div></div>

@@ -105,7 +105,7 @@ function pasang(el) {
     $('.sa-tengah').textContent = !penuh ? '–' : dua ? `${m(b)} + ⅔ × ${m(a - b)} = ${m(pilih)} m` : `(${m(a)} + ${m(b)}) ÷ 2 = ${m(pilih)} m`;
     // batang mendatar: jarak terendah–tertinggi dibagi sama besar; ujung bagian yang berwarna adalah bacaannya
     $('.sa-ruas').innerHTML = penuh ? `<div>${Array.from({ length: bagi }, (_, i) => `<i${i < bagi - 1 ? ' class="isi"' : ''}>${i + 1}</i>`)
-      .join('')}</div><p><span>${m(b)}</span><b style="left:${((bagi - 1) / bagi) * 100}%">${m(pilih)}</b><span>${m(a)}</span></p>` : '';
+      .join('')}</div><p><span>${m(b)}</span><b data-css="left:${((bagi - 1) / bagi) * 100}%">${m(pilih)}</b><span>${m(a)}</span></p>` : '';
     $('.sa-dua').textContent = penuh ? `${m(b + ((a - b) * 2) / 3)} m` : '–';
     // tulisannya direnggangkan (geser), karena jarak garisnya lebih rapat daripada tinggi hurufnya
     const baris = (v, teks, k, geser) =>

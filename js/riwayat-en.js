@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.27.2': [
+    "Security: all SMARTS pages now block display styles injected from outside, so screens are harder to fake. The look and the way you use the app stay the same.",
+  ],
   '5.27.1': [
     "Sharing data: there is now a question, Who can open it?, with a choice of any Employee with the code or only certain emails. The email field appears only when chosen.",
     "A Data Code limited to certain emails now reminds you that SMARTS does not send emails, so you still need to send the code to the recipient.",

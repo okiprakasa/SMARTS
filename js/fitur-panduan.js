@@ -21,7 +21,7 @@ export const SUB_PANDUAN = [['panduan', 'Panduan'], ['istilah', 'Istilah'], ['la
 
 export function renderPanduan() {
   setTopbar('Panduan', 'Sounding, draft survey, dan cara memakai aplikasi', S.view === 'panduan' ? `<button class="icon-btn" id="btnBack" aria-label="Kembali">${I.back}</button>` : '');
-  main().innerHTML = `<div class="seg" id="segPanduan" role="tablist" aria-label="Bagian panduan" style="margin-bottom:12px">
+  main().innerHTML = `<div class="j-b12 seg" id="segPanduan" role="tablist" aria-label="Bagian panduan">
       ${SUB_PANDUAN.map(([k, l]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === S.panduanTab}" class="${k === S.panduanTab ? 'active' : ''}">${l}</button>`).join('')}
     </div><div id="isiPanduan"></div>${htmlCatatanKeliru('Panduan, istilah, dan latihan disusun untuk belajar dan bisa saja keliru atau tertinggal dari peraturan terbaru.')}`;
   $('#btnLaporKeliru').onclick = () => bukaMasukan('bug');
@@ -115,7 +115,7 @@ function pasangCari(root) {
       ${ist.map((x) => `<button type="button" class="pd-link"
         data-ist="${x.id}"><span><b data-tetap>${esc(x.nama)}</b><small>Istilah</small><small class="cari-cuplik"
           data-tetap>${esc(x.singkat)}</small></span>${I.chevron}</button>`).join('')}</div>`
-      : '<p class="small muted" style="margin:0 4px 12px">Tidak ditemukan. Coba kata lain.</p>';
+      : '<p class="j-0-4-12 small muted">Tidak ditemukan. Coba kata lain.</p>';
   };
   inp.oninput = tulis;
   inp.onfocus = () => { if (!istilah) muatIstilah().catch(() => {}); if (inp.value && !hasil.firstChild) tulis(); }; // hasilnya tertutup setelah dipilih; katanya tetap ditandai di isi panduan

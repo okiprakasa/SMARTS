@@ -72,12 +72,12 @@ export function svgKapal3d(k, { lbp, putar = 0.5, aktif = '', patah = [] } = {})
   sisi.push([[e0[0], -e0[1], e0[4]], [e0[0], e0[1], e0[4]], [e0[0], e0[2], e0[3]], [e0[0], -e0[2], e0[3]]].map(ruang));
   const inti = ruang([0, 0, 0.95]);
   const lihat = sisi.map((p) => ({ p, depan: p.depan, ...tampak(p, inti) })).filter((x) => x.ya);
-  const gambar = (x, atas) => { const p = potong(x.p, atas); return p.length > 2 ? `<path class="${atas ? `k3-atas${x.depan ? ' depan' : ''}` : 'k3-bawah'}" d="${jalur(p)}"${atas ? ` style="--t:${Math.round(x.terang * 55)}%"` : ''}/>` : ''; };
+  const gambar = (x, atas) => { const p = potong(x.p, atas); return p.length > 2 ? `<path class="${atas ? `k3-atas${x.depan ? ' depan' : ''}` : 'k3-bawah'}" d="${jalur(p)}"${atas ? ` data-css="--t:${Math.round(x.terang * 55)}%"` : ''}/>` : ''; };
   const garis = lihat.map((x) => { const p = potong(x.p, false).filter((v) => Math.abs(v[2]) < 1e-6); return p.length === 2 ? `<path class="k3-garis" d="M${p.map((v) => `${X(v).toFixed(1)} ${Y(v).toFixed(1)}`).join('L')}"/>` : ''; }).join('');
   const geladak = [...GADING.map((g) => ruang([g[0], g[1], g[4]])), ...[...GADING].reverse().map((g) => ruang([g[0], -g[1], g[4]]))];
   const bangunan = [[...Array(5).keys()].map((i) => kotak(-2.95 + i * 1.32, -1.9 + i * 1.32, 0.68, 1.9, 2.08)), [kotak(-4.55, -3.55, 0.82, 1.9, 2.85), kotak(-4.3, -3.75, 0.95, 2.85, 3.1), kotak(-4.95, -4.6, 0.24, 1.9, 3.55)]].flat()
     .map((b0) => { const b1 = b0.map((p) => p.map(ruang)); const c = pusat(b1.flat()); return { b1, c }; }).sort((x, y) => x.c[1] - y.c[1]);
-  const htmlBangunan = bangunan.map(({ b1, c }) => b1.map((p) => ({ p, ...tampak(p, c) })).filter((x) => x.ya).map((x) => `<path class="k3-geladak-isi" d="${jalur(x.p)}" style="--t:${Math.round(x.terang * 60)}%"/>`).join('')).join('');
+  const htmlBangunan = bangunan.map(({ b1, c }) => b1.map((p) => ({ p, ...tampak(p, c) })).filter((x) => x.ya).map((x) => `<path class="k3-geladak-isi" d="${jalur(x.p)}" data-css="--t:${Math.round(x.terang * 60)}%"/>`).join('')).join('');
   const airLaut = [[-6.4, -3.3, 0], [6.4, -3.3, 0], [6.4, 3.3, 0], [-6.4, 3.3, 0]].map(laut);
 
   // enam angka draft: sisi yang dekat mata ditulis di bawah gambar, sisi jauh di atasnya

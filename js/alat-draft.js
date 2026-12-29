@@ -99,7 +99,7 @@ export function bukaTangki({ nama, tangki, kini, pakai }) {
   const kelompok = [...peta.values()].map((d) => ({ isi: d[0].isi, kolom: d[0].kolom, d })).sort((a, b) => !a.kolom - !b.kolom); // muatan dan isi yang tidak dikenal di bawah, tidak tercentang
   sheet({
     title: 'Ambil dari Sounding Tangki',
-    body: `<p class="small" style="margin:0 0 12px"><b data-tetap>${esc(nama)}</b>. <span>Centang tangki yang dijumlahkan, lalu pilih kolom tujuannya.</span></p>
+    body: `<p class="j-0-0-12 small"><b data-tetap>${esc(nama)}</b>. <span>Centang tangki yang dijumlahkan, lalu pilih kolom tujuannya.</span></p>
       ${kelompok.map((g, i) => `<section class="tk-isi" data-g="${i}"><div class="field"><label for="tk-${i}"><span data-tetap>${esc(g.isi || '-')}</span></label>
         <select class="input" id="tk-${i}">${[['', 'Tidak dikurangkan'], ...PENGURANG].map(([v, l]) => opt(v, l, g.kolom)).join('')}</select></div>
         ${g.d.map((t, n) => `<label class="tk-baris"><input type="checkbox"

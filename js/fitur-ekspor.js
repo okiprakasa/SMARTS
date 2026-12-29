@@ -98,7 +98,7 @@ export function bukaEkspor() {
       <div class="baris-set rapat eks-isi">${ISI.map(([k, ikon, judul, ket]) => saklar(`eks-${k}`, ikon, judul, ket, true)).join('')}</div>
       <h3 class="eks-judul">Tanggal</h3>
       ${htmlSaring(saring)}
-      <p class="tiny muted" style="margin:0 2px 10px">Sounding menurut waktu pengukuran, Laporan Berat Muatan menurut waktu survei akhir, Laporan BA menurut tanggal BA-PFP.</p>
+      <p class="j-0-2-10 tiny muted">Sounding menurut waktu pengukuran, Laporan Berat Muatan menurut waktu survei akhir, Laporan BA menurut tanggal BA-PFP.</p>
       <div class="eks-ringkas" id="eksRingkas" role="status"></div>`,
     foot: `<button type="button" class="btn ghost" data-close>Batal</button><button type="button" class="btn" id="eksKirim">${I.table} Ekspor</button>`,
     onMount: (el, close) => {

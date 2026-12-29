@@ -84,14 +84,14 @@ export function tanyaPulihkan({ json, jumlah }) {
     let pilih = null;
     sheet({
       title: 'Pulihkan Cadangan',
-      body: `<dl class="profil-info" style="margin:0 0 14px">${[
+      body: `<dl class="j-0-0-14 profil-info">${[
         ['Dibuat', tgl || '-'], ['Sounding', jumlah.sounding], ['Draft Survey', jumlah.draft], ['Laporan BA', jumlah.laporan],
         ['Tangki', jumlah.tangki], ['Perusahaan', jumlah.perusahaan],
       ]
     .map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-        <p class="small" style="margin:0 0 8px"><b>Gabungkan</b> menambah data yang belum ada. Data yang lebih baru di perangkat ini tidak tertimpa.</p>
-        <p class="small" style="margin:0 0 8px"><b>Ganti semua</b> menghapus data di perangkat ini, lalu mengisinya dengan isi cadangan.</p>
-        ${S.akun?.email ? '<p class="small muted" style="margin:0">Data di cloud tidak ikut dihapus dan bisa muncul lagi setelah sinkronisasi.</p>' : ''}`,
+        <p class="j-0-0-8 small"><b>Gabungkan</b> menambah data yang belum ada. Data yang lebih baru di perangkat ini tidak tertimpa.</p>
+        <p class="j-0-0-8 small"><b>Ganti semua</b> menghapus data di perangkat ini, lalu mengisinya dengan isi cadangan.</p>
+        ${S.akun?.email ? '<p class="j-0 small muted">Data di cloud tidak ikut dihapus dan bisa muncul lagi setelah sinkronisasi.</p>' : ''}`,
       foot: '<button class="btn danger-ghost" data-cara="ganti">Ganti semua</button><button class="btn" data-cara="gabung">Gabungkan</button>',
       onMount: (el, close) => {
         el.addEventListener('click', (e) => { const b = e.target.closest('[data-cara]'); if (b) { pilih = b.dataset.cara; close(); } });
@@ -108,7 +108,7 @@ export function htmlProfil(p, k) {
       <div class="profil-avatar" aria-hidden="true">${I.flask}</div>
       <div class="profil-nama"><span class="profil-label">Tanpa Akun</span><b>Mode Coba</b><span>Kalkulator, Panduan, dan Latihan</span></div>
     </div>
-    <p class="small muted" style="margin:10px 2px 12px">Isian tidak disimpan dan hilang setelah halaman ini ditutup. Menyimpan data dan membuat laporan membutuhkan akun Pegawai.</p>
+    <p class="j-10-2-12 small muted">Isian tidak disimpan dan hilang setelah halaman ini ditutup. Menyimpan data dan membuat laporan membutuhkan akun Pegawai.</p>
     <div class="grid g2"><button type="button" class="btn ghost" data-coba="masuk">Masuk</button><button type="button" class="btn" data-coba="daftar">Daftar</button></div>
   </div>`;
   if (umum()) return `<div class="card profil">
@@ -117,9 +117,9 @@ export function htmlProfil(p, k) {
       <div class="profil-nama"><span class="profil-label">Jenis Akun</span><b>Umum</b><span>Kalkulator, Panduan, dan Latihan</span></div>
     </div>
     ${S.akun?.email ? `<dl class="profil-info"><div><dt>Email</dt><dd class="profil-email">${esc(S.akun.email)}</dd></div></dl>` : ''}
-    <p class="tiny muted" style="margin:10px 2px 0">Data sounding, Laporan BA, dan Data Master khusus pegawai yang mendaftar dengan email dinas @kemenkeu.go.id.</p>
+    <p class="j-10-2-0 tiny muted">Data sounding, Laporan BA, dan Data Master khusus pegawai yang mendaftar dengan email dinas @kemenkeu.go.id.</p>
   </div>`;
-  if (!p) return `<div class="card profil"><p class="muted" style="margin:0 0 10px">Belum ada profil petugas.</p><button class="btn block" id="btnTambahProfil">${I.plus} Isi profil</button></div>`;
+  if (!p) return `<div class="card profil"><p class="j-0-0-10 muted">Belum ada profil petugas.</p><button class="btn block" id="btnTambahProfil">${I.plus} Isi profil</button></div>`;
   const info = [['NIP', nipSpasi(p.nip)], ['Pangkat', `${pangkatDari(p.gol)} (${p.gol})`], ['Kantor', labelKantor(k)],
     ...(k?.kodeUnit ? [['Kode nomor BA', `${k.kodeUnit}/${new Date().getFullYear()}`]] : []),
     ...(S.akun?.email && milikAkun(p) ? [['Email', S.akun.email]] : [])];
@@ -130,7 +130,7 @@ export function htmlProfil(p, k) {
       <button class="icon-btn" id="btnEditProfil" aria-label="Ubah data profil" title="Ubah data profil">${I.edit}</button>
     </div>
     <dl class="profil-info">${info.map(([l, v]) => `<div><dt>${l}</dt><dd${l === 'Email' ? ' class="profil-email"' : ''}>${esc(v)}</dd></div>`).join('')}</dl>
-    ${milikAkun(p) ? '<p class="tiny muted" style="margin:10px 2px 0">Nama dan NIP terikat ke akun ini. Golongan, jabatan, dan kantor bisa diubah.</p>' : ''}
+    ${milikAkun(p) ? '<p class="j-10-2-0 tiny muted">Nama dan NIP terikat ke akun ini. Golongan, jabatan, dan kantor bisa diubah.</p>' : ''}
   </div>`;
 }
 
@@ -181,7 +181,7 @@ function pasangCari() {
       && kata.every((x) => `${n} ${l} ${k} ${tr(n)}`.toLowerCase().includes(x))).slice(0, 6) : [];
     hasil.innerHTML = !kata.length ? '' : cocok.length ? `<div class="card cari-hasil">${cocok.map((t) =>
       `<button type="button" class="pd-link" data-i="${TUJUAN.indexOf(t)}"><span><b>${esc(t[0])}</b><small>${t[1]}</small></span>${I.chevron}</button>`).join('')}</div>`
-      : '<p class="small muted" style="margin:0 4px 12px">Tidak ditemukan. Coba kata lain.</p>';
+      : '<p class="j-0-4-12 small muted">Tidak ditemukan. Coba kata lain.</p>';
   };
   if (S.qSetelan) { inp.value = S.qSetelan; inp.oninput(); } // digambar ulang oleh sinkronisasi saat sedang mencari
   hasil.onclick = (e) => {
@@ -232,8 +232,8 @@ export function renderSetelan() {
   // belum terpasang: kartunya paling atas agar mudah ditemukan setelah ajakan di Kalkulator ditutup
   const kartuPasang = `<div class="card" id="kartuPasang">
       <div class="card-title"><h2>${standalone ? 'Aplikasi Offline' : 'Pasang Aplikasi'}</h2></div>
-      ${standalone ? '<div class="alert ok" style="margin:0">Aplikasi sudah terpasang dan dapat dipakai tanpa internet.</div>' : htmlInstall(true)}
-      <p class="tiny muted" id="swStatus" style="margin:10px 2px 0"></p>
+      ${standalone ? '<div class="j-0 alert ok">Aplikasi sudah terpasang dan dapat dipakai tanpa internet.</div>' : htmlInstall(true)}
+      <p class="j-10-2-0 tiny muted" id="swStatus"></p>
     </div>`;
   main().innerHTML = `
     <input class="input search cari-setelan" id="cariSetelan" type="search" data-sorot="#hasilSetelan" placeholder="Cari menu atau setelan…" aria-label="Cari menu atau setelan…">
@@ -259,12 +259,12 @@ export function renderSetelan() {
           ${barisSet('btnPerangkat', 'phone', 'Perangkat &amp; sesi')}
           ${umum() ? '' : htmlNotif()}
         </div>`
-        : '<p class="small muted" style="margin:0">Belum tersambung ke server. Sinkronisasi berjalan setelah aplikasi dibuka saat online.</p>'}
+        : '<p class="j-0 small muted">Belum tersambung ke server. Sinkronisasi berjalan setelah aplikasi dibuka saat online.</p>'}
     </div>` : ''}
 
     <div class="card${kp}">
       <div class="card-title"><h2>PIN</h2></div>
-      <p class="small muted" style="margin:0 0 10px">${S.pinBa
+      <p class="j-0-0-10 small muted">${S.pinBa
         ? 'Diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'
         : 'Belum dibuat. PIN akan diminta saat membuat, mengubah, dan menghapus laporan BA. Mencetak tidak perlu PIN.'}</p>
       <div class="baris-set">
@@ -295,9 +295,9 @@ export function renderSetelan() {
       <div class="seg" id="segTheme">
         ${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([v, l]) => `<button data-v="${v}" class="${st.theme === v ? 'active' : ''}">${l}</button>`).join('')}
       </div></div>
-      <div class="field" style="margin-top:12px"><label>Bahasa</label>
+      <div class="j-a12 field"><label>Bahasa</label>
         ${htmlPilihBahasa()}</div>
-      <p class="tiny muted" style="margin:8px 2px 0">Hanya mengubah tampilan aplikasi. PDF tetap berbahasa Indonesia dengan susunan yang merujuk pada peraturan, dan angka tetap ditulis 1.234,56.</p>
+      <p class="j-8-2-0 tiny muted">Hanya mengubah tampilan aplikasi. PDF tetap berbahasa Indonesia dengan susunan yang merujuk pada peraturan, dan angka tetap ditulis 1.234,56.</p>
     </div>
 
     <div class="card${kp}">
@@ -315,28 +315,28 @@ export function renderSetelan() {
         <div class="seg" id="segDT"><button data-v="0" class="${st.opts.desTinggi === 0 ? 'active' : ''}">1 mm <small
           class="dasar api">API MPMS 3.1A</small></button><button data-v="1"
           class="${st.opts.desTinggi === 1 ? 'active' : ''}">0,1 mm <small class="dasar">Non-API</small></button></div></div>
-      <div class="field" style="margin-top:12px"><label>Suhu cairan rata-rata</label>
+      <div class="j-a12 field"><label>Suhu cairan rata-rata</label>
         <div class="seg" id="segDS"><button data-v="1" class="${st.opts.desSuhu === 1 ? 'active' : ''}">0,1 °C <small
           class="dasar api">API MPMS 7</small></button><button data-v="0"
           class="${st.opts.desSuhu === 0 ? 'active' : ''}">1 °C <small class="dasar">Non-API</small></button></div></div>
-      <div class="field" style="margin-top:12px"><label>Faktor koreksi tangki</label>
+      <div class="j-a12 field"><label>Faktor koreksi tangki</label>
         <div class="seg" id="segDF"><button data-v="5" class="${st.opts.desFaktor === 5 ? 'active' : ''}">5 desimal <small
           class="dasar api">API MPMS 12.1.1</small></button><button data-v="-1"
           class="${st.opts.desFaktor == null ? 'active' : ''}">Tidak dibulatkan <small class="dasar">Non-API</small></button></div></div>
-      <details class="help" style="margin-top:12px"><summary>Rujukan tiap pilihan</summary>
+      <details class="j-a12 help"><summary>Rujukan tiap pilihan</summary>
         <ul>
           <li><b>1 mm</b>: API MPMS 3.1A, tiga bacaan dalam rentang 3 mm dirata-rata ke 1 mm terdekat.</li>
           <li><b>0,1 °C</b>: mengikuti resolusi termometer elektronik pada API MPMS 7 (0,1 °C atau lebih halus).</li>
           <li><b>5 desimal</b>: faktor koreksi dinding tangki (CTSh) pada API MPMS 12.1.1.</li>
           <li><b>Non-API</b> (0,1 mm, 1 °C, tidak dibulatkan): belum ditemukan rujukannya di API MPMS. Pilih hanya bila kantor atau kontrak memintanya.</li>
         </ul></details>
-      <details class="help" style="margin-top:4px"><summary>Contoh pembulatan tahap demi tahap</summary><div id="isiContohBulat">${htmlContohBulat(st.opts)}</div></details>
-      <details class="help" style="margin-top:4px"><summary>Aturan pembulatan bawaan</summary><ul class="aturan-bulat">
+      <details class="j-a4 help"><summary>Contoh pembulatan tahap demi tahap</summary><div id="isiContohBulat">${htmlContohBulat(st.opts)}</div></details>
+      <details class="j-a4 help"><summary>Aturan pembulatan bawaan</summary><ul class="aturan-bulat">
         <li>Tinggi 1 mm dan suhu 0,1 °C.</li>
         <li>Faktor koreksi tangki 5 desimal (CTSh, API MPMS 12.1.1).</li>
         <li>Volume L, KL, dan massa MT 3 desimal. KGM bilangan bulat.</li>
         <li>Setiap tahap dibulatkan satu kali, angka 5 ke atas naik.</li></ul></details>
-      <p class="tiny muted" style="margin:8px 2px 0">Perubahan hanya berlaku untuk perhitungan baru.</p>
+      <p class="j-8-2-0 tiny muted">Perubahan hanya berlaku untuk perhitungan baru.</p>
     </div>
 
     <div class="card${kp}">
@@ -350,19 +350,19 @@ export function renderSetelan() {
 
     <div class="card${kp}">
       <div class="card-title"><h2>Cadangan Data</h2></div>
-      <p class="small muted" style="margin:0 0 10px">${S.akun?.email
+      <p class="j-0-0-10 small muted">${S.akun?.email
         ? 'Data sudah tersimpan di cloud akun Anda. Cadangan berguna sebagai salinan tambahan.'
         : 'Data hanya tersimpan di perangkat ini. Buat cadangan secara berkala, atau untuk memindahkan data ke HP lain.'}</p>
-      <details class="catatan" style="margin:0 0 10px"><summary>Isi cadangan</summary><p>Sounding, draft survey, laporan BA, data master, setelan, isian yang belum disimpan, centang Persiapan Lapangan, dan nilai Latihan. PIN tidak ikut demi keamanan.</p></details>
+      <details class="j-0-0-10 catatan"><summary>Isi cadangan</summary><p>Sounding, draft survey, laporan BA, data master, setelan, isian yang belum disimpan, centang Persiapan Lapangan, dan nilai Latihan. PIN tidak ikut demi keamanan.</p></details>
       <div class="grid g2">
         <button class="btn secondary" id="btnBackup">${I.download} Cadangkan</button>
         <label class="btn ghost" for="fileRestore">${I.upload} Pulihkan</label>
       </div>
       <input type="file" id="fileRestore" accept="application/json,.json" class="hidden">
-      <button class="btn ghost block" id="btnCsv" style="margin-top:10px">${I.table} Ekspor ke Excel</button>
-      <p class="tiny muted" style="margin:6px 2px 0">Sounding, Laporan BA, atau rincian tangkinya, menurut tanggal yang Anda pilih.</p>
-      ${S.akun?.email ? '<p class="tiny muted" style="margin:10px 2px 0">Saat login, data tersimpan di cloud. Untuk menghapus data dari perangkat ini, gunakan <b>Keluar dari akun</b>.</p>'
-        : `<button class="btn danger-ghost block" id="btnWipe" style="margin-top:10px">${I.trash} Hapus Semua Data</button>`}
+      <button class="j-a10 btn ghost block" id="btnCsv">${I.table} Ekspor ke Excel</button>
+      <p class="j-6-2-0 tiny muted">Sounding, Laporan BA, atau rincian tangkinya, menurut tanggal yang Anda pilih.</p>
+      ${S.akun?.email ? '<p class="j-10-2-0 tiny muted">Saat login, data tersimpan di cloud. Untuk menghapus data dari perangkat ini, gunakan <b>Keluar dari akun</b>.</p>'
+        : `<button class="j-a10 btn danger-ghost block" id="btnWipe">${I.trash} Hapus Semua Data</button>`}
     </div>
 
     </div>
@@ -391,8 +391,7 @@ export function renderSetelan() {
     <section class="legal" aria-label="Ketentuan dan disclaimer">
       ${[['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()]]
     .map(([j, h]) => `<details class="acc"><summary>${j}</summary><div class="acc-body">${h}</div></details>`).join('')}
-      <p class="small" style="margin:12px 2px 0;text-align:center"><a href="privasi.html"
-        style="display:inline-flex;align-items:center;min-height:40px">Versi web: Kebijakan Privasi dan cara hapus akun</a></p>
+      <p class="j-12-2-0 rata-tengah small"><a href="privasi.html" class="tautan-lega">Versi web: Kebijakan Privasi dan cara hapus akun</a></p>
     </section>
     </div>`;
 
@@ -509,7 +508,7 @@ export function formHapusAkun() {
   const pakaiPw = sync.punyaPassword() || !umum(); // akun Umum yang masuk dengan Google dikonfirmasi lewat Google
   sheet({
     title: 'Hapus Akun',
-    body: `<div class="alert err" style="margin:0 0 12px">${I.warn}<span>Tindakan ini permanen dan tidak dapat dibatalkan.</span></div>
+    body: `<div class="j-0-0-12 alert err">${I.warn}<span>Tindakan ini permanen dan tidak dapat dibatalkan.</span></div>
       <section class="hapus-blok hilang"><h3><i aria-hidden="true">${I.trash}</i><span>Yang dihapus</span></h3>
       <ul class="hapus-daftar">
         <li>Akun login</li>
@@ -521,8 +520,8 @@ export function formHapusAkun() {
         <li>Catatan verifikasi QR dokumen yang sudah dicetak, agar keasliannya tetap bisa dicek</li>
         <li>Nomor BA yang sudah terbit di register nomor kantor, beserta email penerbitnya</li>
       </ul></section>
-      <button type="button" class="btn secondary block" id="haCadangan" style="margin-top:12px">${I.download} Unduh Cadangan Data</button>
-      <p class="tiny muted" id="haCadanganKet" role="status" style="margin:6px 2px 12px">Salinan sounding, laporan BA, dan Data Master Anda, sebelum dihapus.</p>`}
+      <button type="button" class="j-a12 btn secondary block" id="haCadangan">${I.download} Unduh Cadangan Data</button>
+      <p class="j-6-2-12 tiny muted" id="haCadanganKet" role="status">Salinan sounding, laporan BA, dan Data Master Anda, sebelum dihapus.</p>`}
       <div id="haMsg" role="alert"></div>
       <form id="fHapusAkun" class="grid" novalidate>
         <div class="field"><label for="haEmail">Ketik email akun ini untuk konfirmasi</label>
@@ -530,7 +529,7 @@ export function formHapusAkun() {
           <input class="input" id="haEmail" type="text" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-describedby="haEmailTeks haCocok">
           <span class="hint" id="haCocok" role="status"></span></div>
         <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
-        ${pakaiPw ? isianPassword('haPw', 'Password Akun', 'current-password') : '<p class="small muted" style="margin:0">Untuk konfirmasi, Anda akan diminta memilih akun Google yang sama.</p>'}
+        ${pakaiPw ? isianPassword('haPw', 'Password Akun', 'current-password') : '<p class="j-0 small muted">Untuk konfirmasi, Anda akan diminta memilih akun Google yang sama.</p>'}
       </form>`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn danger" type="submit" form="fHapusAkun" id="haKirim" disabled>Hapus akun saya</button>',
     onMount: (el, close) => {

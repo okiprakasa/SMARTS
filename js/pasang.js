@@ -93,9 +93,9 @@ function htmlChipPasang(denganTutup) {
 export function htmlInstall(lengkap = false) {
   if (isStandalone()) return '';
   if (lengkap) {
-    if (S.memasang) return '<div class="alert ok" style="margin:0">Buka SMARTS dari ikonnya di layar utama setelah pemasangan selesai.</div>';
+    if (S.memasang) return '<div class="j-0 alert ok">Buka SMARTS dari ikonnya di layar utama setelah pemasangan selesai.</div>';
     if (adaDialogPasang()) return htmlChipPasang(false);
-    return `${htmlLangkahPasang()}${isInApp ? '<button class="btn sm ghost" data-inst="salin" style="margin-top:12px">Salin alamat</button>' : ''}`;
+    return `${htmlLangkahPasang()}${isInApp ? '<button class="j-a12 btn sm ghost" data-inst="salin">Salin alamat</button>' : ''}`;
   }
   return bisaPasang() ? htmlChipPasang(true) : '';
 }

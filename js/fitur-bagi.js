@@ -84,16 +84,16 @@ export async function bukaBagi(jenis, id) {
   sheet({
     title: `Bagikan ${NAMA[jenis]}`,
     body: `${kartuKirim(utama, pengikut)}
-      ${pribadi.length ? `<div class="alert warn" style="margin:12px 0 0">${I.warn}<span><b>Berisi data pribadi.</b> <span>Bagikan hanya kepada yang berhak.</span>
+      ${pribadi.length ? `<div class="j-12-0-0 alert warn">${I.warn}<span><b>Berisi data pribadi.</b> <span>Bagikan hanya kepada yang berhak.</span>
         <span class="blok small">${pribadi.map((x) => `<span>${x}</span>`).join(', ')}</span></span></div>` : ''}
       ${aktif.map((x) => `<div class="bd-kartu bd-isi"><span class="bd-ikon ok">${I.jam}</span><span class="bd-teks"><small>Kode yang masih berlaku</small><b data-tetap>${kodeBagiTampil(x.kode)}</b>
         <small><span>Berlaku sampai</span> <span data-tetap>${esc(tglJam(x.habis))}</span></small></span>
         <button type="button" class="btn sm secondary" data-kode="${x.kode}">Lihat</button></div>`).join('')}
-      ${bisaKode() ? `<div class="field" style="margin-top:14px"><span class="label" id="bdSiapa">Siapa yang boleh membuka?</span>
+      ${bisaKode() ? `<div class="j-a14 field"><span class="label" id="bdSiapa">Siapa yang boleh membuka?</span>
         <div class="bd-siapa" role="radiogroup" aria-labelledby="bdSiapa">
           <label><input type="radio" name="bdSiapa" value="semua" checked><span>Semua Pegawai yang punya kodenya</span></label>
           <label><input type="radio" name="bdSiapa" value="email"><span>Hanya email tertentu</span></label></div></div>
-      <div class="field hidden" id="bdEmail" style="margin-top:12px"><label for="bdUntuk">Email yang boleh membuka</label>
+      <div class="j-a12 field hidden" id="bdEmail"><label for="bdUntuk">Email yang boleh membuka</label>
         <input class="input" id="bdUntuk" type="text" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="nama@kemenkeu.go.id">
         <span class="hint">Pisahkan dengan koma bila lebih dari satu.</span></div>` : ''}`,
     foot: bisaKode() ? `<button type="button" class="btn" id="bdKode">${I.share} Buat Kode</button>
@@ -180,10 +180,10 @@ export function bukaTerima(awal = '') {
     title: 'Terima Data',
     body: `${bisaKode() ? `<div class="field"><label for="tdKode">Kode atau tautan dari rekan Anda</label>
         <input class="input bd-ketik" id="tdKode" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="K7QM-2XRD-9FHT" value="${esc(awal && kodeBagiTampil(awal))}"></div>
-      <button type="button" class="btn block" id="tdBuka" style="margin-top:12px">Buka</button>
-      <p class="small muted bagi-ket" style="margin:14px 0 8px">atau</p>` : '<p class="small muted" style="margin:0 0 10px">Pilih file data SMARTS yang dikirim rekan Anda.</p>'}
+      <button type="button" class="j-a12 btn block" id="tdBuka">Buka</button>
+      <p class="j-14-0-8 small muted bagi-ket">atau</p>` : '<p class="j-0-0-10 small muted">Pilih file data SMARTS yang dikirim rekan Anda.</p>'}
       <button type="button" class="btn secondary block" id="tdPilih">${I.doc} Pilih File</button><input type="file" id="tdFile" accept=".txt,.json,text/plain,application/json" hidden>
-      <p class="tiny muted" style="margin:12px 0 0">Isinya ditampilkan dulu. Belum ada yang tersimpan sebelum Anda menyetujuinya.</p>`,
+      <p class="j-12-0-0 tiny muted">Isinya ditampilkan dulu. Belum ada yang tersimpan sebelum Anda menyetujuinya.</p>`,
     onMount: (el, close) => {
       const lanjut = (paket) => { close(); tinjau(paket); };
       $('#tdPilih', el).onclick = () => $('#tdFile', el).click();
@@ -235,13 +235,13 @@ async function tinjau(paket) {
   const adaBaru = hasil.some((x) => x.status === 'baru'); const adaBeda = hasil.some((x) => x.status === 'beda');
   sheet({
     title: 'Simpan Data Ini?',
-    body: `${paket.dari ? `<p class="small" style="margin:0 0 10px"><span>Dari</span> <b data-tetap>${esc(paket.dari)}</b> <span class="muted">(nama ini ditulis pengirimnya)</span></p>` : ''}
+    body: `${paket.dari ? `<p class="j-0-0-10 small"><span>Dari</span> <b data-tetap>${esc(paket.dari)}</b> <span class="muted">(nama ini ditulis pengirimnya)</span></p>` : ''}
       ${urut.map((x) => baris(x.jenis, x.rec, x.status === 'beda'
         ? `<label class="bd-ganti"><input type="checkbox" data-i="${x.i}"><span>Ganti</span></label>`
         : `<span class="badge bd-st ${LENCANA[x.status][1]}">${LENCANA[x.status][0]}</span>`)).join('')}
-      ${adaBeda ? '<p class="small muted" style="margin:12px 0 0">Yang bertanda <b>Ganti</b> sudah Anda punya, tetapi isinya berbeda. Centang bila ingin memakai isi dari pengirim.</p>' : ''}
-      ${paket.data.laporan.length ? '<p class="small muted" style="margin:12px 0 0">Laporan BA yang diterima bisa dibaca dan dicetak, tetapi tidak bisa diubah. Nomor BA dan QR-nya tetap milik pembuatnya.</p>' : ''}
-      ${!adaBaru && !adaBeda ? `<div class="alert ok" style="margin:12px 0 0">${I.check}<span>Semua data ini sudah Anda punya.</span></div>` : ''}`,
+      ${adaBeda ? '<p class="j-12-0-0 small muted">Yang bertanda <b>Ganti</b> sudah Anda punya, tetapi isinya berbeda. Centang bila ingin memakai isi dari pengirim.</p>' : ''}
+      ${paket.data.laporan.length ? '<p class="j-12-0-0 small muted">Laporan BA yang diterima bisa dibaca dan dicetak, tetapi tidak bisa diubah. Nomor BA dan QR-nya tetap milik pembuatnya.</p>' : ''}
+      ${!adaBaru && !adaBeda ? `<div class="j-12-0-0 alert ok">${I.check}<span>Semua data ini sudah Anda punya.</span></div>` : ''}`,
     foot: !adaBaru && !adaBeda ? '<button type="button" class="btn" data-close>Tutup</button>'
       : `<button type="button" class="btn ghost" data-close>Batal</button><button type="button" class="btn" id="tdSimpan">${I.save} Simpan</button>`,
     onMount: (el, close) => {

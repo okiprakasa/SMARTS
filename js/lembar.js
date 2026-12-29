@@ -188,7 +188,7 @@ export const htmlCatatanKeliru = (awal) => `<p class="catatan-keliru">${I.info}<
   <button type="button" class="link-btn" id="btnLaporKeliru">Laporkan</button></span></p>`;
 
 export const pesanLembar = (wadah) => (t, jenis = 'err') => {
-  wadah.innerHTML = t ? `<div class="alert ${jenis}" style="margin:0 0 12px">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span></div>` : '';
+  wadah.innerHTML = t ? `<div class="j-0-0-12 alert ${jenis}">${/err|warn/.test(jenis) ? I.warn : I.info}<span>${t}</span></div>` : '';
   if (t) wadah.scrollIntoView({ block: 'nearest' });
 };
 

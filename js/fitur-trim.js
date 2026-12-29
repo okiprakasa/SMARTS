@@ -36,17 +36,15 @@ const OMBAK = `<path class="tg-laut" d="M-280 72q10-5 20 0${'t20 0'.repeat(41)}V
 /** Tangki di dalam kapal: x, y, lebar, tinggi; pipa sounding di px. Titik merah = tinggi cairan yang terukur. */
 const isiTangki = (id, x, y, l, t, px) => `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${l}" height="${t}"
   rx="4"/></clipPath><rect class="tg-ruang" x="${x}" y="${y}" width="${l}" height="${t}" rx="4"/>
-  <g clip-path="url(#${id})"><rect class="tg-cair" x="${x - l}" y="${y + t / 2}" width="${l * 3}" height="${t * 2}" style="transform-origin:${x + l / 2}px ${y + t / 2}px"/></g>
+  <g clip-path="url(#${id})"><rect class="tg-cair" x="${x - l}" y="${y + t / 2}" width="${l * 3}" height="${t * 2}" data-css="transform-origin:${x + l / 2}px ${y + t / 2}px"/></g>
   <path class="tg-pipa" d="M${px} ${y - 14}V${y + t - 2}"/><circle class="tg-titik" cx="${px}" cy="${y + t / 2}" r="4"/>`;
 const svgSamping = () => adegan('trGambar', 'Kapal dari samping, miring mengikuti trim', '<p class="tg-lencana"><span>Trim</span> <b id="trTrim" data-tetap>–</b><span id="trArah"></span></p>',
-  `<g class="tg-kapal" style="transform-origin:164px 72px"><path class="tg-rumah" d="M42 46V22h30v24zM52 22v-9h9v9z"/><path class="tg-badan" d="M16 46H312L294 74Q287 98 270 104H50Q42 90 24 84Z"/>
+  `<g class="tg-kapal"><path class="tg-rumah" d="M42 46V22h30v24zM52 22v-9h9v9z"/><path class="tg-badan" d="M16 46H312L294 74Q287 98 270 104H50Q42 90 24 84Z"/>
   <path class="tg-angka" data-ujung="belakang" d="M36 54v24M32 54h8M32 62h8M32 70h8M32 78h8"/><path class="tg-angka" data-ujung="depan"
-    d="M282 54v24M278 54h8M278 62h8M278 70h8M278 78h8"/></g>${OMBAK}<g class="tg-kapal"
-      style="transform-origin:164px 72px">${isiTangki('tgT', 98, 56, 140, 40, 112)}</g>`);
+    d="M282 54v24M278 54h8M278 62h8M278 70h8M278 78h8"/></g>${OMBAK}<g class="tg-kapal">${isiTangki('tgT', 98, 56, 140, 40, 112)}</g>`);
 const svgBelakang = () => adegan('trGambarHeel', 'Kapal dari belakang, miring mengikuti heel', '',
-  `<g class="tg-kapal" style="transform-origin:164px 72px"><path class="tg-rumah" d="M140 40V18h48v22zM158 18v-9h12v9z"/><path class="tg-badan"
-    d="M94 40H234V90Q234 106 218 106H110Q94 106 94 90Z"/></g>${OMBAK}<g class="tg-kapal"
-      style="transform-origin:164px 72px">${isiTangki('tgH', 108, 54, 112, 42, 120)}</g>`);
+  `<g class="tg-kapal"><path class="tg-rumah" d="M140 40V18h48v22zM158 18v-9h12v9z"/><path class="tg-badan"
+    d="M94 40H234V90Q234 106 218 106H110Q94 106 94 90Z"/></g>${OMBAK}<g class="tg-kapal">${isiTangki('tgH', 108, 54, 112, 42, 120)}</g>`);
 /** Miringkan kapal di gambar: der = derajat di layar (plus = kanan turun), px = jarak pipa sounding di kiri tengah tangki. */
 function miringkan(svg, der, px) {
   svg.style.setProperty('--a', `${der}deg`);

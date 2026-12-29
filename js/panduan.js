@@ -152,7 +152,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     tangki memuai saat panas, lalu dikalikan <b>density</b> untuk mendapat berat (MT/KGM).</p>
     <div class="seg" id="segPdUkur" role="group" aria-label="Yang diukur"><button type="button" class="active" aria-pressed="true"
       data-pd="tinggi">Tinggi cairan</button><button type="button" aria-pressed="false" data-pd="ullage">Ullage</button></div>
-    <div class="k3 k3-tangki" style="margin-bottom:12px"><div id="pdTangki">${svgTangki(CONTOH_TANGKI)}</div><p class="k3-ket"><small>Contoh tangki. Geser untuk memutar.</small></p></div>
+    <div class="j-b12 k3 k3-tangki"><div id="pdTangki">${svgTangki(CONTOH_TANGKI)}</div><p class="k3-ket"><small>Contoh tangki. Geser untuk memutar.</small></p></div>
     <div class="pd-terms">
       <div><b>Simplo, duplo, triplo</b><span>Tiga kali pembacaan tinggi cairan; yang dipakai rata-ratanya.</span></div>
       <div><b>Ullage</b><span>Jarak dari titik acuan di lubang ukur turun ke permukaan cairan. Tinggi cairan = tinggi acuan − ullage. Pitanya cukup sampai permukaan, tidak sampai meja ukur.</span></div>
@@ -209,7 +209,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <div>
         <label class="field"><span class="label">Tinggi cairan dari dasar (mm)</span>
           <input class="input" id="sampH" inputmode="decimal" placeholder="12546" value="${tinggi ? Math.round(tinggi) : ''}"></label>
-        ${tinggi ? '<p class="tiny muted" style="margin:4px 2px 0">Terisi dari tinggi terkoreksi di Kalkulator.</p>' : ''}
+        ${tinggi ? '<p class="j-4-2-0 tiny muted">Terisi dari tinggi terkoreksi di Kalkulator.</p>' : ''}
         <div id="sampOut" class="pd-samp-out"></div>
       </div>
     </div>
@@ -314,7 +314,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <p class="small"><b>Tabel mulai dari meja ukur?</b> Tinggi meja tidak ditambahkan. Pada contoh ini yang dicari di tabel adalah 12,346 m, bukan 12,546 m, dan di Kalkulator tinggi mejanya diisi 0.</p>
     <p class="tiny muted">Setiap tahap dibulatkan satu kali saja (angka 5 ke atas dibulatkan naik, di bawah 5 dibulatkan turun) dan hasilnya dipakai di tahap berikutnya: tinggi 1 mm, suhu 0,1 °C,
       faktor koreksi 5 desimal (API MPMS 12.1.1), volume liter 3 desimal, KL dan MT 3 desimal, KGM bilangan bulat. Pengaturan ada di Setelan › Pembulatan.</p>
-    <div class="pd-terms" style="margin-top:8px">
+    <div class="j-a8 pd-terms">
       <div><b>Density yang dipakai</b><span>Density harus pada <b>suhu cairan saat sounding</b> (PER-11: density cairan pelaksanaan sounding, MT/KL). Bila laboratorium memberi density pada suhu acuan (mis. 15 °C), koreksi dulu ke suhu sounding; untuk minyak nabati koreksinya sekitar 0,00068 kg/L per °C. Bila kontrak memakai berat di udara (<i>in air</i>), pakai density in air (sekitar 0,0011 kg/L lebih kecil dari density in vacuo).</span></div>
       <div><b>Koefisien muai tangki</b><span>Isi sesuai yang tercantum di tabel kalibrasi tangki (umumnya 0,0000348 per °C), karena tabel itulah dokumen tera resminya. Standar API MPMS 12.1.1 memakai 2α (sekitar 0,000023 untuk baja), jadi hasilnya bisa sedikit berbeda dari laporan surveyor yang memakai API.</span></div>
     </div>`),
@@ -471,8 +471,8 @@ const htmlAlur = () => `<p>SMARTS punya <b>dua alur kerja</b>. Pilih menurut bar
     ${ALUR.map((a, i) => `<h3 class="pd-sub" id="${i ? 'pd-alur-draft' : 'pd-alur-sounding'}">${a.judul}</h3><p class="small muted">${a.ket}</p>
     <ol class="alur">${a.langkah.map(([g, j, k]) => `<li><svg viewBox="0 0 96 92" aria-hidden="true">${bayang}${GAMBAR[g]}</svg><b>${j}</b><span>${k}</span></li>`).join('')}</ol>
     <div class="alur-rumus"><span>${a.rumus[0]}</span><i>−</i><span>${a.rumus[1]}</span><i>=</i><b>${a.rumus[2]}</b></div>
-    <p class="tiny muted" style="margin:10px 2px 0">${a.catatan}</p>`).join('')}
-    <p class="tiny muted" style="margin:14px 2px 0">Akun Umum memakai langkah 1 dan 2 saja di kedua alur, tanpa menyimpan.</p>`;
+    <p class="j-10-2-0 tiny muted">${a.catatan}</p>`).join('')}
+    <p class="j-14-2-0 tiny muted">Akun Umum memakai langkah 1 dan 2 saja di kedua alur, tanpa menyimpan.</p>`;
 
 /** Gambar tangki dengan 5 titik sampling (barang homogen): silinder tembus pandang agar kedalaman titiknya terlihat. */
 function svgSampling() {
@@ -585,9 +585,9 @@ const htmlPerbaikan = () => `<div class="pd-two">
           <li>Cetak ulang dan tanda tangani kembali.</li>
         </ol></div>
     </div>
-    <p class="tiny muted" style="margin:10px 2px 0">QR di cetakan lama menampilkan "Dokumen sudah DIUBAH", jadi pakai cetakan yang baru.</p>
-    <p class="tiny muted" style="margin:4px 2px 0">Nama perusahaan atau data tangki berubah? Perbaiki di Data Master. Nama dan identitas di dokumen yang belum dicetak ikut berubah sendiri; untuk data tangki atau dokumen yang sudah dicetak, ketuk ikon pensil di kartunya.</p>
-    <p class="tiny muted" style="margin:4px 2px 0">Data kapal di Data Master berubah? Survei yang sudah tersimpan tidak ikut berubah. Perbaiki lewat ikon pensil di kartu surveinya.</p>`;
+    <p class="j-10-2-0 tiny muted">QR di cetakan lama menampilkan "Dokumen sudah DIUBAH", jadi pakai cetakan yang baru.</p>
+    <p class="j-4-2-0 tiny muted">Nama perusahaan atau data tangki berubah? Perbaiki di Data Master. Nama dan identitas di dokumen yang belum dicetak ikut berubah sendiri; untuk data tangki atau dokumen yang sudah dicetak, ketuk ikon pensil di kartunya.</p>
+    <p class="j-4-2-0 tiny muted">Data kapal di Data Master berubah? Survei yang sudah tersimpan tidak ikut berubah. Perbaiki lewat ikon pensil di kartu surveinya.</p>`;
 
 /** Simulasi: geser tinggi dan suhu, lihat volume, density, dan beratnya berubah. Tangki silinder contoh bergaris tengah 20 m. */
 const SIM = { d: 20, tinggiMaks: 12, suhuKal: 30, muai: 0.0000348, rho15: 0.9226, koef: 0.00068 };
@@ -609,7 +609,7 @@ const htmlSimulasi = () => `<div class="simulasi" id="simTangki">
       </div>
       <dl class="sim-hasil" aria-live="polite"><div><dt>Volume</dt><dd id="simV" data-tetap></dd></div><div><dt>Density</dt><dd id="simD"
         data-tetap></dd></div><div class="utama"><dt>Berat</dt><dd id="simB" data-tetap></dd></div></dl>
-      <p class="tiny muted" style="margin:8px 2px 0">Pada tinggi yang sama, cairan yang lebih panas lebih ringan karena density-nya turun. Angkanya contoh: tangki berdiameter 20 m berisi CPO.</p>
+      <p class="j-8-2-0 tiny muted">Pada tinggi yang sama, cairan yang lebih panas lebih ringan karena density-nya turun. Angkanya contoh: tangki berdiameter 20 m berisi CPO.</p>
     </div>`;
 function pasangSimulasi(root) {
   const kotak = root.querySelector('#simTangki');
@@ -660,12 +660,12 @@ export function pasangPanduan(root = document) {
     const h = parseFloat(String(inp.value).replace(/\./g, '').replace(',', '.'));
     const t = titikSampling(h);
     if (!t) { out.innerHTML = '<p class="tiny muted">Isi tinggi cairan untuk melihat kedalaman tiap titik.</p>'; return; }
-    const baris = (nama, x, w) => `<tr><td><span class="pd-dot" style="background:${w}"></span>${nama}</td><td><b>${fmtMm(x.dariDasar)}</b> mm</td><td>${fmtMm(x.dariPermukaan)} mm</td></tr>`;
+    const baris = (nama, x, w) => `<tr><td><span class="pd-dot" data-css="background:${w}"></span>${nama}</td><td><b>${fmtMm(x.dariDasar)}</b> mm</td><td>${fmtMm(x.dariPermukaan)} mm</td></tr>`;
     out.innerHTML = `<table class="pd-eg pd-samp-tab">
       <tr><th>Titik</th><th>Dari dasar</th><th>Di bawah permukaan</th></tr>
       ${baris('Atas (1×)', t.atas, '#0353a4')}${baris('Tengah (3×)', t.tengah, '#1a8f5a')}${baris('Bawah (1×)', t.bawah, '#c62845')}
     </table>
-    <p class="tiny muted" style="margin:6px 2px 0">Bila tidak homogen: minimal <b>${t.titik30} titik</b> (tiap 30 cm dari permukaan sampai dasar), lebih rapat (tiap 10 cm) pada lapisan yang berbeda.</p>`;
+    <p class="j-6-2-0 tiny muted">Bila tidak homogen: minimal <b>${t.titik30} titik</b> (tiap 30 cm dari permukaan sampai dasar), lebih rapat (tiap 10 cm) pada lapisan yang berbeda.</p>`;
   };
   inp.addEventListener('input', tulis);
   tulis();

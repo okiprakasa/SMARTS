@@ -105,7 +105,7 @@ function tulisLokasi() {
     const pr = semua.map((s) => s.perusahaan?.nama).find(Boolean) || byId(S.perusahaan, byId(S.penggunaJasa, L.saksi1Id)?.perusahaanId)?.nama;
     L.lokasiSounding = semua.map((s) => lokasiSounding(L, s)).find(Boolean) || (pr ? `Tangki Timbun ${pr}` : '');
   }
-  slot.innerHTML = `<div class="field" style="margin-top:14px"><label for="inpLokasi">Lokasi Sounding *</label>
+  slot.innerHTML = `<div class="j-a14 field"><label for="inpLokasi">Lokasi Sounding *</label>
     <input class="input" id="inpLokasi" value="${esc(L.lokasiSounding || '')}" placeholder="Cth: Tangki Timbun PT Maju Jaya">
     <span class="hint awas">Belum diisi di sounding tangki ini. Isi di sini, lalu ikut tersimpan di soundingnya.</span>
     ${kosong.some((s) => s.verifikasi?.kode) && !soundingTanpaPJ(L).some((s) => s.verifikasi?.kode) ? '<span class="hint">Laporan Hitung yang sudah dicetak perlu dicetak ulang.</span>' : ''}</div>`;
@@ -127,11 +127,11 @@ function tulisSaksi1() {
     L.saksi1Id = lain || '';
     L._saksi1Pilih = false;
   }
-  slot.innerHTML = `<div class="field" style="margin-top:14px"><label for="selSaksi1">Pengguna Jasa / Saksi *</label>
+  slot.innerHTML = `<div class="j-a14 field"><label for="selSaksi1">Pengguna Jasa / Saksi *</label>
     <select class="input" id="selSaksi1"><option value="">— Pilih —</option>${opsiPenggunaJasa(L.saksi1Id)}</select><span class="hint" id="infoSaksi1">${esc(infoPJ(L.saksi1Id))}</span>
     <span class="hint awas">Belum diisi di sounding tangki ini. Pilih di sini, lalu ikut tersimpan di sounding awal dan akhirnya.</span>
     ${kosong.some((s) => s.verifikasi?.kode) ? '<span class="hint">Laporan Hitung yang sudah dicetak perlu dicetak ulang.</span>' : ''}
-    <button type="button" class="btn sm ghost" id="btnTambahSaksi1" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah pengguna jasa</button></div>`;
+    <button type="button" class="di-kiri j-a4 btn sm ghost" id="btnTambahSaksi1">${I.plus} Tambah pengguna jasa</button></div>`;
 }
 
 /** Dasar massa sounding. Massa minyak bumi (hampa atau udara) tidak sebanding dengan massa dari density suhu cairan. */
@@ -258,21 +258,21 @@ export function renderLapForm() {
       <div class="saran">${daftar.filter((v) => v !== val).slice(0, 3).map((v) => `<button type="button" data-isi="${name}" data-nilai="${esc(v)}">${esc(v)}</button>`).join('')}${tombol}</div></div>`;
   };
   const terkunci = nomorTerkunci(L);
-  const fNomor = (name) => (!terkunci ? f('Nomor BA *', name, L[name], 'autocapitalize="characters" style="font-size:16px"', 'baNomorManual')
+  const fNomor = (name) => (!terkunci ? f('Nomor BA *', name, L[name], 'autocapitalize="characters"', 'baNomorManual')
     : `<div class="field ada-bantu"><label>Nomor BA <span class="badge gray">otomatis</span></label>
-        <input class="input panjang" value="${esc(L[name] || '')}" placeholder="Terbit saat disimpan" readonly tabindex="-1" aria-readonly="true" style="opacity:.8">
+        <input class="agak-pudar input panjang" value="${esc(L[name] || '')}" placeholder="Terbit saat disimpan" readonly tabindex="-1" aria-readonly="true">
         <span class="tiny muted">${L[name]
           ? 'Nomor dari register pusat kantor; tidak dapat diubah.'
           : 'Nomor urut diambil dari register pusat kantor saat laporan disimpan. Bila offline, nomor terbit otomatis setelah online.'}</span>${tombolBantu('baNomor')}</div>`);
   main().innerHTML = `${L.id ? bilahMode('edit', 'Mengedit Laporan BA', L.noBaPfp || '') : ''}
     ${!S.sounding.length && !L.id
-      ? `<div class="alert warn" style="margin:0 0 12px"${ke('Kalkulator Sounding')}><span>Belum ada data sounding. Simpan sounding awal &amp; akhir dari menu <b>Sounding</b> terlebih dahulu.</span></div>`
+      ? `<div class="j-0-0-12 alert warn"${ke('Kalkulator Sounding')}><span>Belum ada data sounding. Simpan sounding awal &amp; akhir dari menu <b>Sounding</b> terlebih dahulu.</span></div>`
       : ''}
     <div class="card">
       <div class="card-title"><h2><span class="step">1</span>Hasil Sounding per Tangki</h2>${tombolBantu('baSounding')}</div>
       <div id="pairs"></div>
       <button class="btn ghost block" id="btnAddPair">${I.plus} Tambah Tangki</button>
-      <div class="total-box" id="lapTotal" style="margin-top:12px"></div>
+      <div class="j-a12 total-box" id="lapTotal"></div>
       <div id="slotSaksi1"></div>
       <div id="slotLokasi"></div>
     </div>
@@ -298,7 +298,7 @@ export function renderLapForm() {
         <div class="card-title"><h2><span class="step">3</span>BA Pemeriksaan Fisik (BA-PFP)</h2></div>
         ${terkunci || kantorProfil()?.formatBaSounding
           ? ''
-          : `<div class="alert info" style="margin:0 0 12px">${I.info}<span>Kode unit kantor ${esc(kantorProfil()?.kota || '')} belum diketahui, jadi nomor diketik manual. Kodenya ditambahkan lewat pembaruan aplikasi.</span></div>`}
+          : `<div class="j-0-0-12 alert info">${I.info}<span>Kode unit kantor ${esc(kantorProfil()?.kota || '')} belum diketahui, jadi nomor diketik manual. Kodenya ditambahkan lewat pembaruan aplikasi.</span></div>`}
         <div class="grid">
           ${fNomor('noBaPfp')}
           <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPfp" value="${esc(L.tglBaPfp)}"></div>
@@ -316,7 +316,7 @@ export function renderLapForm() {
     .map(([v, l]) => `<label><input type="radio" name="jenisDok" value="${v}" ${v === jenisDok(L) ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>${tombolBantu('baForm3d')}</div>
           ${f(
             `<span id="lblDok">Nomor ${JENIS_DOK[jenisDok(L)]} *</span>`, 'form3d', L.form3d,
-            'autocapitalize="characters" spellcheck="false" style="font-size:16px"', '', '<span class="hint" id="hintForm3d"></span>'
+            'autocapitalize="characters" spellcheck="false"', '', '<span class="hint" id="hintForm3d"></span>'
           )}
           <div class="field"><label>Nomor Instruksi Pemeriksaan <span class="badge gray">opsional</span></label>
             <input class="input" name="noInstruksi" value="${esc(L.noInstruksi ?? '')}" autocapitalize="characters" placeholder="Kosongkan bila tidak ada"></div>
@@ -326,16 +326,16 @@ export function renderLapForm() {
         <div class="card-title"><h2>Petugas & Saksi Tambahan <span class="badge gray">opsional</span></h2>${tombolBantu('baOrang')}</div>
         <div class="grid">
           <div class="field"><label>Petugas Pengambil Contoh 2</label><select class="input" name="petugas2Id"><option value="">— Tidak ada —</option>${pegOpts}</select>
-            <button type="button" class="btn sm ghost" id="btnTambahPeg2" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah petugas</button></div>
+            <button type="button" class="di-kiri j-a4 btn sm ghost" id="btnTambahPeg2">${I.plus} Tambah petugas</button></div>
           <div class="field"><label>Saksi 2</label><select class="input"
             name="saksi2Id"><option value="">— Tidak ada —</option>${opsiPenggunaJasa(L.saksi2Id, satu.pj)}${saksiArsip}</select><span class="hint"
               id="infoSaksi2"></span>
-            <button type="button" class="btn sm ghost" id="btnTambahSaksi2" style="align-self:flex-start;margin-top:4px">${I.plus} Tambah saksi</button></div>
+            <button type="button" class="di-kiri j-a4 btn sm ghost" id="btnTambahSaksi2">${I.plus} Tambah saksi</button></div>
         </div>
       </div>
       <div id="slotSegar"></div>
     </form>
-    <div class="btn-row" style="margin-bottom:12px">
+    <div class="j-b12 btn-row">
       <button class="btn ghost" id="btnLapBatal">Batal</button>
       <button class="btn" id="btnLapSimpan">${I.save} ${L.id ? 'Simpan Perubahan' : 'Simpan'}</button>
     </div>`;
@@ -432,14 +432,14 @@ export function tulisSegar() {
   const L = S.lap;
   const beda = bedaDataMaster(L);
   const ubah = L.id ? soundingBerubah(L) : [];
-  const htmlUbah = ubah.length ? `<div class="alert info" style="margin:0 0 12px">${I.info}<span><span>Sounding berikut diubah setelah laporan ini disimpan. Menyimpan laporan akan memakai data terbarunya:</span>
+  const htmlUbah = ubah.length ? `<div class="j-0-0-12 alert info">${I.info}<span><span>Sounding berikut diubah setelah laporan ini disimpan. Menyimpan laporan akan memakai data terbarunya:</span>
     ${ubah.map((x) => `<b data-tetap>${esc(x.noTangki)} · ${esc(waktuPendek(x.waktu, x.tz))} · ${fmt(x.hasil.massaMT, 3)} MT</b>`).join('<br>')}</span></div>` : '';
   if (!beda.length) { slot.innerHTML = htmlUbah; return; }
   slot.innerHTML = `${htmlUbah}<div class="card segar${L._segarkan ? ' aktif' : ''}">
     <div class="card-title"><h2><i class="ik">${I.reset}</i>Data Master Sudah Berubah</h2></div>
-    <p class="small muted" style="margin:0 0 8px">Laporan ini masih memakai data saat sounding disimpan. Yang berbeda dengan Data Master:</p>
+    <p class="j-0-0-8 small muted">Laporan ini masih memakai data saat sounding disimpan. Yang berbeda dengan Data Master:</p>
     <ul class="small segar-daftar">${beda.map((b) => `<li><b data-tetap>${esc(b.nama || '-')}</b>: ${b.kolom.map((k) => `<span>${k}</span>`).join(', ')}</li>`).join('')}</ul>
-    <label class="switch" style="margin-top:10px"><span>Pakai data terbaru dari Data Master<br><span
+    <label class="j-a10 switch"><span>Pakai data terbaru dari Data Master<br><span
       class="tiny muted">Diterapkan saat laporan disimpan, termasuk ke data sounding tangki yang dipakai.</span></span>
       <input type="checkbox" id="swSegar" ${L._segarkan ? 'checked' : ''}><span class="track"></span></label></div>`;
   $('#swSegar').onchange = (e) => { L._segarkan = e.target.checked; slot.firstElementChild.classList.toggle('aktif', L._segarkan); simpanDrafLap(); };
@@ -461,7 +461,7 @@ export function htmlBeda(beda) {
 }
 
 export const htmlCatatanSinkron = (c) => (c.length
-  ? `<div class="alert warn" style="margin:12px 0 0">${I.warn}<span>${c.map((x) => `<span class="blok">${esc(x)}</span>`).join('')}</span></div>`
+  ? `<div class="j-12-0-0 alert warn">${I.warn}<span>${c.map((x) => `<span class="blok">${esc(x)}</span>`).join('')}</span></div>`
   : '');
 
 /** Selesai dengan { idSakelar: true/false } bila disetujui, false bila memilih tombol `lain`, null bila lembar ditutup. */
@@ -538,12 +538,12 @@ export async function sinkronSounding(id) {
   const rs = rencanaSounding(s);
   const ba = laporanPemakai(id).map((r) => ({ r, p: rencanaBa(r) })).filter((x) => x.p.rec);
   if (!rs.baru) return true;
-  const body = `<p class="small muted" style="margin:0 0 10px">Data berikut sudah berubah di Data Master:</p>
+  const body = `<p class="j-0-0-10 small muted">Data berikut sudah berubah di Data Master:</p>
     ${htmlBeda(rs.beda)}${htmlCatatanSinkron(rs.catatan)}
     ${ba.length ? `<div class="card sinkron-ba"><label class="switch"><span>Perbarui juga Laporan BA yang memakai sounding ini<br><span class="tiny muted"
       data-tetap>${ba.map((x) => esc(x.r.noBaPfp || tr('Menunggu nomor BA'))).join(', ')}</span></span>
       <input type="checkbox" id="swSinkronBa" checked><span class="track"></span></label></div>` : ''}
-    ${s.verifikasi?.kode ? '<p class="tiny muted" style="margin:10px 2px 0">Laporan Hitung yang sudah dicetak akan bertanda "diubah"; cetak ulang agar QR-nya sesuai.</p>' : ''}`;
+    ${s.verifikasi?.kode ? '<p class="j-10-2-0 tiny muted">Laporan Hitung yang sudah dicetak akan bertanda "diubah"; cetak ulang agar QR-nya sesuai.</p>' : ''}`;
   const jawab = await tanyaLembar({ title: 'Pakai Data Terbaru?', body, ok: 'Pakai', lain: 'Tetap Data Lama' });
   if (!jawab) return jawab === false;
   const ikutBa = ba.length > 0 && jawab.swSinkronBa !== false;
@@ -565,11 +565,11 @@ export async function sinkronBa(id) {
   if (!r) return;
   const p = rencanaBa(r);
   if (!p.rec) { toast(p.catatan[0] || 'Laporan BA ini sudah sesuai data terbaru', p.catatan.length ? 'err' : 'ok'); return; }
-  const body = `<p class="small muted" style="margin:0 0 10px">Data berikut akan diperbarui dari Data Master dan data sounding terbaru:</p>
+  const body = `<p class="j-0-0-10 small muted">Data berikut akan diperbarui dari Data Master dan data sounding terbaru:</p>
     ${htmlBeda(p.beda)}${htmlCatatanSinkron(p.catatan)}
-    ${p.sounding.length ? `<p class="tiny muted" style="margin:10px 2px 0"><span class="blok">Data sounding yang dipakai ikut diperbarui agar Laporan Hitung sama dengan BA:</span>
+    ${p.sounding.length ? `<p class="j-10-2-0 tiny muted"><span class="blok">Data sounding yang dipakai ikut diperbarui agar Laporan Hitung sama dengan BA:</span>
       <span class="blok" data-tetap>${p.sounding.map((x) => esc(`${x.noTangki} · ${waktuPendek(x.waktu, x.tz)}`)).join('<br>')}</span></p>` : ''}
-    ${r.verifikasi?.kode ? '<p class="tiny muted" style="margin:6px 2px 0">BA yang sudah dicetak akan bertanda "diubah"; cetak ulang agar QR-nya sesuai.</p>' : ''}`;
+    ${r.verifikasi?.kode ? '<p class="j-6-2-0 tiny muted">BA yang sudah dicetak akan bertanda "diubah"; cetak ulang agar QR-nya sesuai.</p>' : ''}`;
   if (!(await tanyaLembar({ title: 'Perbarui Laporan BA', body, ok: 'Perbarui' }))) return;
   if (!(await mintaPin('mengubah laporan BA'))) return;
   await simpanSinkron(p.sounding, p.rec);
@@ -646,7 +646,7 @@ export async function simpanLaporan() {
   if (!err.length && pairs.every((p) => p.hasilMT === 0)) err.push('Jumlah barang 0 MT. Tidak ada barang yang diperiksa.');
   if (err.length) {
     sheet({
-      title: 'Data belum lengkap', body: `<div class="alert err" style="margin:0"><ul>${err.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`,
+      title: 'Data belum lengkap', body: `<div class="j-0 alert err"><ul>${err.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`,
       foot: '<button class="btn" data-close>OK</button>',
     });
     return;

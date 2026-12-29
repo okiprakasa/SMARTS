@@ -53,9 +53,9 @@ export function mintaPin(aksi) {
   return lembarTanya({
     title: 'Masukkan PIN',
     body: `<div id="pnMsg" role="alert"></div>
-      ${S.bio ? `<button type="button" class="btn block" id="pnBio" style="margin-bottom:12px">${I.sidik} Pakai ${biometrik.namaCara()}</button>` : ''}
+      ${S.bio ? `<button type="button" class="j-b12 btn block" id="pnBio">${I.sidik} Pakai ${biometrik.namaCara()}</button>` : ''}
       <form id="fPin" class="grid" novalidate>${isianPin('pnCek', `PIN untuk ${esc(aksi)}`)}</form>
-      ${S.akun?.email ? '<button type="button" class="btn ghost sm block" id="pnLupa" style="margin-top:10px">Lupa PIN?</button>' : ''}`,
+      ${S.akun?.email ? '<button type="button" class="j-a10 btn ghost sm block" id="pnLupa">Lupa PIN?</button>' : ''}`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fPin">Lanjut</button>',
   }, (el, selesai) => {
     const f = $('#fPin', el);
@@ -158,7 +158,7 @@ export function tawarkanBiometrik() {
   main().innerHTML = `
     <div class="welcome"><div class="bio-ikon" aria-hidden="true">${I.sidik}</div><h2>Pakai ${esc(cara)}?</h2>
       <p>Opsional. Buka laporan BA dan kunci aplikasi dengan ${esc(cara)} sebagai pengganti mengetik PIN. Berlaku di perangkat ini saja; PIN tetap bisa dipakai.</p></div>
-    <div class="card grid" style="margin-top:16px">
+    <div class="j-a16 card grid">
       <button class="btn block" id="bioYa">${I.sidik} Aktifkan ${esc(cara)}</button>
       <button class="btn ghost block" id="bioNanti">Lewati</button>
     </div>`;
@@ -190,7 +190,7 @@ export const htmlGantiPw = (email) => `<div id="gpMsg" role="alert"></div>
     ${htmlPwBaru('gpBaru', 'gpUlang')}
   </form>`;
 
-export const CATATAN_GANTI = '<p class="tiny muted" style="margin:10px 2px 0">Butuh internet. Setelah diganti, semua perangkat lain dengan akun ini otomatis keluar.</p>';
+export const CATATAN_GANTI = '<p class="j-10-2-0 tiny muted">Butuh internet. Setelah diganti, semua perangkat lain dengan akun ini otomatis keluar.</p>';
 
 /** Pasang perilaku form ganti password di dalam el; selesai() dipanggil setelah password berhasil diganti. */
 export function pasangGantiPw(el, email, selesai) {
@@ -243,9 +243,9 @@ export function renderWajibGanti(user) {
     <div class="welcome"><img src="icons/logo.svg" alt=""><h2>Perbarui Password</h2>
       <p>Password akun <b>${esc(user.email)}</b> belum memenuhi syarat keamanan terbaru. Buat password baru untuk melanjutkan; data Anda tidak berubah.</p></div>
     <div class="card auth" id="kartuGanti">${htmlGantiPw(user.email)}
-      <button class="btn block" type="submit" form="fGantiPw" id="gpSimpan" style="margin-top:14px">Simpan</button>
-      <button type="button" class="btn ghost sm block" id="gpLupa" style="margin-top:10px">Lupa password saat ini?</button>
-      <button type="button" class="btn ghost sm block" id="btnKeluarW" style="margin-top:8px">Keluar / ganti akun</button>${CATATAN_GANTI}</div>`;
+      <button class="j-a14 btn block" type="submit" form="fGantiPw" id="gpSimpan">Simpan</button>
+      <button type="button" class="j-a10 btn ghost sm block" id="gpLupa">Lupa password saat ini?</button>
+      <button type="button" class="j-a8 btn ghost sm block" id="btnKeluarW">Keluar / ganti akun</button>${CATATAN_GANTI}</div>`;
   pasangGantiPw($('#kartuGanti'), user.email, () => masukAkun(user));
   $('#btnKeluarW').onclick = () => keluarAkun();
 }

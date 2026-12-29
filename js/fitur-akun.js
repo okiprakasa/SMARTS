@@ -45,11 +45,11 @@ export function formPin(mode, aksi = '') {
     title: { buat: 'Buat PIN', ganti: 'Ganti PIN', lupa: 'Buat Ulang PIN' }[mode],
     body: `<div id="pbMsg" role="alert"></div>
       ${mode === 'buat'
-        ? `<p class="small muted" style="margin:0 0 12px">${aksi
+        ? `<p class="j-0-0-12 small muted">${aksi
           ? `Buat PIN dulu untuk ${esc(aksi)}. `
           : ''}PIN ini diminta setiap kali membuat, mengubah, atau menghapus laporan BA, dan berlaku di semua perangkat dengan akun yang sama.</p>`
         : ''}
-      ${mode === 'lupa' ? `<p class="small muted" style="margin:0 0 12px">Masukkan password akun <b>${esc(email)}</b> untuk membuat PIN baru. Butuh internet.</p>` : ''}
+      ${mode === 'lupa' ? `<p class="j-0-0-12 small muted">Masukkan password akun <b>${esc(email)}</b> untuk membuat PIN baru. Butuh internet.</p>` : ''}
       <form id="fPinBaru" class="grid" novalidate>
         ${mode === 'lupa' ? `<input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>${isianPassword('pbPw', 'Password Akun', 'current-password')}` : ''}
         ${mode === 'ganti' ? isianPin('pbLama', 'PIN Saat Ini') : ''}
@@ -96,7 +96,7 @@ export function formGantiPassword() {
   sheet({
     title: 'Ganti Password',
     body: `${htmlGantiPw(email)}
-      <button type="button" class="btn ghost sm block" id="gpLupa" style="margin-top:10px">Lupa password saat ini?</button>${CATATAN_GANTI}`,
+      <button type="button" class="j-a10 btn ghost sm block" id="gpLupa">Lupa password saat ini?</button>${CATATAN_GANTI}`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fGantiPw" id="gpSimpan">Simpan</button>',
     onMount: (el, close) => pasangGantiPw(el, email, close),
   });
@@ -125,10 +125,10 @@ export function formPerangkat() {
       <h3 class="pr-judul">Keluarkan semua sekaligus</h3>
       <form id="fPerangkat" class="grid" novalidate>
         <input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>
-        ${pakaiPw ? isianPassword('psPw', 'Password Akun', 'current-password') : '<p class="small muted" style="margin:0">Untuk konfirmasi, Anda akan diminta memilih akun Google yang sama.</p>'}
+        ${pakaiPw ? isianPassword('psPw', 'Password Akun', 'current-password') : '<p class="j-0 small muted">Untuk konfirmasi, Anda akan diminta memilih akun Google yang sama.</p>'}
         ${saklar('psIni', '', 'Keluar juga dari perangkat ini', '', true, ' lepas')}
       </form>
-      <p class="tiny muted" style="margin:10px 2px 0"${pakaiPw ? ke('Ganti password') : ''}>Butuh internet. Bila password mungkin diketahui orang lain, <b>ganti password</b> juga.</p>
+      <p class="j-10-2-0 tiny muted"${pakaiPw ? ke('Ganti password') : ''}>Butuh internet. Bila password mungkin diketahui orang lain, <b>ganti password</b> juga.</p>
       <details class="catatan"><summary>Apa yang terjadi di perangkat lain?</summary><p>Perangkat itu keluar dan datanya terhapus begitu tersambung internet. Perubahan yang belum terkirim disimpan terkunci sampai akun ini masuk lagi di sana.</p></details>`,
     foot: '<button type="button" class="btn ghost" data-close>Tutup</button><button class="btn danger" type="submit" form="fPerangkat" id="psKirim">Keluar dari semua</button>',
     onMount: (el, close) => {
@@ -202,7 +202,7 @@ export function formResetPassword(email, selesai = () => {}) {
           <button type="button" class="link-btn" id="rpUlang">Kirim ulang kode</button></div>
         <div id="rpLangkah2" class="hidden">${htmlPwBaru('rpBaru', 'rpUlangi')}</div>
       </form>
-      <p class="tiny muted hidden" id="rpKet" style="margin:10px 2px 0">Butuh internet. Setelah password diganti, semua perangkat lain dengan akun ini otomatis keluar.</p>`,
+      <p class="j-10-2-0 tiny muted hidden" id="rpKet">Butuh internet. Setelah password diganti, semua perangkat lain dengan akun ini otomatis keluar.</p>`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fReset" id="rpSimpan">Lanjut</button>',
     onMount: (el, close) => {
       const q = (id) => $('#' + id, el);

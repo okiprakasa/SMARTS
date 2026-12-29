@@ -112,7 +112,7 @@ function renderIsiData() {
   const adaData = S[S.dataTab].length;
   const draf = S.dataTab === 'laporan' ? bacaDrafLap() : null;
   $('#isiData').innerHTML = `
-    ${draf?.lap ? `<div class="alert info draf-bar" style="margin:0 0 12px">${I.info}<span style="flex:1">Ada Laporan BA yang belum selesai diisi${draf.lap.noBaPfp
+    ${draf?.lap ? `<div class="j-0-0-12 alert info draf-bar">${I.info}<span class="isi-sisa">Ada Laporan BA yang belum selesai diisi${draf.lap.noBaPfp
       ? ` (<b>${esc(draf.lap.noBaPfp)}</b>)`
       : ''}, terakhir diubah ${esc(new Date(draf.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}.</span>
       <button class="btn sm" id="btnDrafLanjut">Lanjutkan</button><button class="btn sm ghost" id="btnDrafBuang">Buang</button></div>` : ''}

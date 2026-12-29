@@ -47,7 +47,7 @@ export function svgAngkaDraft(cm, bantu = false) {
   const M = meterAtas(cm); const atas = M + (adaDelapan(cm) ? 14 : 32); const bawah = Math.min(cm - 16, atas - 70);
   const skala = TINGGI / (atas - bawah); const y = (v) => +(TINGGI - (v - bawah) * skala).toFixed(1);
   let angka = '';
-  for (let v = Math.ceil(bawah / 20) * 20; v < atas; v += 20) if (v > 0) angka += `<text class="il-cat" style="font-size:${(skala * 14).toFixed(1)}px" x="140" y="${y(v)}">${tulisAngka(v)}</text>`;
+  for (let v = Math.ceil(bawah / 20) * 20; v < atas; v += 20) if (v > 0) angka += `<text class="il-cat" data-css="font-size:${(skala * 14).toFixed(1)}px" x="140" y="${y(v)}">${tulisAngka(v)}</text>`;
   const meter = `<path class="ad-meter" d="M84 ${y(M)}H196"/><text class="ad-nilai" x="78" y="${y(M) - 5}">${m(M)} m</text><path class="ad-meter" d="M10 ${y(M)}H84"/>`;
   return `<svg viewBox="0 0 340 ${TINGGI}" role="img" aria-label="${ketAngkaDraft(cm)}"><path class="il-lambung" d="M84 0H196V${TINGGI}H84Z"/>${angka}${tutup(y(cm))}
     <path class="il-air" d="M0 ${y(cm)}H${bantu ? 196 : 340}V${TINGGI}H0Z"/>${meter}<path class="sa-muka" d="M0 ${y(cm)}H${bantu ? 196 : 340}"/>${bantu
@@ -59,7 +59,7 @@ export const tulisKaki = (inci) => `${Math.floor(inci / 12)}′ ${String(inci % 
 export function svgAngkaKaki(inci) {
   const kaki = Math.floor(inci / 12); const bawah = Math.min(inci - 7, kaki * 12 - 3); const atas = kaki * 12 + 20;
   const skala = TINGGI / (atas - bawah); const y = (v) => +(TINGGI - (v - bawah) * skala).toFixed(1); const M = (kaki + 1) * 12;
-  const angka = [kaki, kaki + 1].map((f) => `<text class="il-cat" style="font-size:${(skala * 8.4).toFixed(1)}px" x="140" y="${y(f * 12)}">${f}</text>`).join('');
+  const angka = [kaki, kaki + 1].map((f) => `<text class="il-cat" data-css="font-size:${(skala * 8.4).toFixed(1)}px" x="140" y="${y(f * 12)}">${f}</text>`).join('');
   return `<svg viewBox="0 0 340 ${TINGGI}" role="img" aria-label="${t('kaki', kaki + 1, tulisKaki(M))}"><path class="il-lambung" d="M84 0H196V${TINGGI}H84Z"/>${angka}${tutup(y(inci))}
     <path class="il-air" d="M0 ${y(inci)}H340V${TINGGI}H0Z"/><path class="ad-meter" d="M10 ${y(M)}H196"/><text class="ad-nilai" x="78"
       y="${y(M) - 5}">${tulisKaki(M)}</text><path class="sa-muka" d="M0 ${y(inci)}H340"/><text class="il-ket" x="204" y="${y(inci) - 7}">${t('air')}</text></svg>`;
@@ -69,7 +69,7 @@ function kaca(cm, y) {
   const dasar = Math.floor((cm - 1) / 10) * 10; const Y = (v) => 226 - (v - dasar + 1) * 16.5; let garis = '';
   for (let v = dasar - 1; v <= dasar + 11; v++) {
     const besar = v % 5 === 0; const urut = v - dasar + 1;
-    garis += `<g class="ad-garis${besar ? ' besar' : ''}" style="animation-delay:${urut * 70}ms"><path d="M236 ${Y(v)}h${besar ? 34 : 22}"/><text x="332" y="${Y(v) + 4}">${m(v)}</text></g>`;
+    garis += `<g class="ad-garis${besar ? ' besar' : ''}" data-css="animation-delay:${urut * 70}ms"><path d="M236 ${Y(v)}h${besar ? 34 : 22}"/><text x="332" y="${Y(v) + 4}">${m(v)}</text></g>`;
   }
   const [a, b] = [y(dasar + 10), y(dasar)];
   let kecil = ''; for (let v = dasar; v <= dasar + 10; v++) kecil += `M196 ${y(v)}h-${v % 5 ? 6 : 11}`;

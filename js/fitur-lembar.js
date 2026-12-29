@@ -96,12 +96,12 @@ export function bukaLembarContoh(id, onSimpan = null) {
       <div class="grid hidden" data-lc="catatan">
         <div class="field"><label>Waktu Pengambilan *</label><input class="input" type="datetime-local" name="waktu" value="${esc(v.waktu)}">
           <span class="hint">Zona waktu mengikuti soundingnya: <b data-tetap>${esc(s.tz || '')}</b></span>
-          <button type="button" class="btn sm ghost" id="lcSekarang" style="align-self:flex-start;margin-top:4px">Pakai waktu sekarang</button></div>
-        ${kotak(I.flask, 'Untuk Uji Lab', 'Lab', '<p class="small muted" style="margin:0">Dicampur dengan contoh tangki lain dalam satu wadah? Tulis nomor segel yang sama di lembar tiap tangki.</p>')}
+          <button type="button" class="di-kiri j-a4 btn sm ghost" id="lcSekarang">Pakai waktu sekarang</button></div>
+        ${kotak(I.flask, 'Untuk Uji Lab', 'Lab', '<p class="j-0 small muted">Dicampur dengan contoh tangki lain dalam satu wadah? Tulis nomor segel yang sama di lembar tiap tangki.</p>')}
         ${kotak(I.arsip, 'Arsip Petugas', 'Arsip', isi('Disimpan di', 'simpanDi', 'maxlength="80" placeholder="Cth: Lemari contoh, rak 2"'))}
         <div class="field"><label for="lc-catatan">Alat dan Catatan <small class="opsional">opsional</small></label>
           <textarea class="input" id="lc-catatan" name="catatan" rows="2" maxlength="200" placeholder="Cth: bottle sampler, suhu 50 °C">${esc(v.catatan)}</textarea></div>
-        ${lama ? `<button type="button" class="btn sm danger-ghost" id="lcHapus" style="justify-self:start">${I.trash} Hapus Lembar Contoh</button>` : ''}
+        ${lama ? `<button type="button" class="di-awal btn sm danger-ghost" id="lcHapus">${I.trash} Hapus Lembar Contoh</button>` : ''}
       </div></form>`,
     foot: `<button class="btn" id="lcLanjut">Lanjut ke Catatan ${I.chevron}</button><button class="btn hidden" id="lcSimpan">${I.save} Simpan Lembar Contoh</button>`,
     onMount: (el, close) => {
@@ -112,7 +112,7 @@ export function bukaLembarContoh(id, onSimpan = null) {
         '<div class="lc-tab"><div class="seg" id="segLembar" role="group" aria-label="Bagian Lembar Contoh"><button type="button" data-ke="rencana">Rencana</button><button type="button" data-ke="catatan">Catatan</button></div></div>'
       );
       if (draf) {
-        $('.sheet-body', el).insertAdjacentHTML('afterbegin', `<div class="alert info draf-lanjut" style="margin:0 0 10px">${I.info}<span>Melanjutkan isian yang belum disimpan.</span>
+        $('.sheet-body', el).insertAdjacentHTML('afterbegin', `<div class="j-0-0-10 alert info draf-lanjut">${I.info}<span>Melanjutkan isian yang belum disimpan.</span>
           <button type="button" class="btn sm ghost" id="lcUlang">${I.reset} ${lama ? 'Kembalikan' : 'Kosongkan'}</button></div>`);
         $('#lcUlang', el).onclick = () => { localStorage.removeItem(kunciDraf(id)); close(); bukaLembarContoh(id, onSimpan); };
       }
@@ -136,9 +136,9 @@ export function bukaLembarContoh(id, onSimpan = null) {
             .join('')}</ol></details>`}`
           : '<p class="lc-kosong small muted">Isi volume contoh untuk melihat rencananya.</p>';
         const minim = o.kelompok === 'lain' ? 'Minimal 250 mL. Pelumas, minyak lain, dan cairan beretil alkohol minimal 1.000 mL.' : 'Minimal 250 mL.';
-        $('#lcKet', el).innerHTML = `${isNum(o.lab) && o.lab < MIN_ML ? `<div class="alert warn" style="margin:0 0 8px">${I.warn}<span>Volume untuk uji lab kurang dari 250 mL.</span></div>` : ''}
+        $('#lcKet', el).innerHTML = `${isNum(o.lab) && o.lab < MIN_ML ? `<div class="j-0-0-8 alert warn">${I.warn}<span>Volume untuk uji lab kurang dari 250 mL.</span></div>` : ''}
           ${lama && Math.round(lama.tinggi) !== Math.round(tinggi)
-            ? `<div class="alert warn" style="margin:0 0 8px">${I.warn}<span>Tinggi cairan berubah sejak lembar ini disimpan (sebelumnya ${ribu(lama.tinggi)} mm). Rencana ini memakai tinggi yang baru.</span></div>`
+            ? `<div class="j-0-0-8 alert warn">${I.warn}<span>Tinggi cairan berubah sejak lembar ini disimpan (sebelumnya ${ribu(lama.tinggi)} mm). Rencana ini memakai tinggi yang baru.</span></div>`
             : ''}
           <p class="small muted">${CARA[o.kelompok + o.keadaan]}</p><p class="small muted">${minim}${o.kelompok === 'lain'
             ? ' Arsip tidak diwajibkan untuk kelompok ini. Isi 0 bila tidak diambil.'
@@ -216,7 +216,7 @@ export const jumlahContohBa = (pairs) => jumlahContohDari(soundingContoh(pairs).
 /** Baris Lembar Contoh di form Laporan BA, satu untuk tiap tangki. */
 export function htmlLembarBa(pairs) {
   const daftar = soundingContoh(pairs);
-  if (!daftar.length) return '<p class="hint" style="margin:0">Pilih sounding di bagian 1 dulu.</p>';
+  if (!daftar.length) return '<p class="j-0 hint">Pilih sounding di bagian 1 dulu.</p>';
   return daftar.map((s) => {
     const c = s.contoh;
     const r = c && rencanaContoh({ ...c, tinggi: c.tinggi });

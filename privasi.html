@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <!-- Halaman umum tanpa akun: alamat Kebijakan Privasi dan permintaan hapus akun (#hapus-akun). Tidak menghubungi server mana pun. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Kebijakan Privasi dan Hapus Akun SMARTS</title>
@@ -13,16 +13,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/smarts-s-192.png">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/data.css">
-  <style>
-    main.privasi { padding-bottom: calc(var(--safe-b) + 28px); }
-    .privasi section { scroll-margin-top: 84px; }
-    .privasi h2 { margin: 0 0 10px; font-size: 18px; }
-    .privasi section > h3 { margin: 18px 0 6px; font-size: 15px; }
-    .privasi p { margin: 0 0 10px; line-height: 1.5; }
-    .privasi .urut-hapus { margin: 0 0 14px; padding-left: 22px; line-height: 1.5; }
-    .privasi .urut-hapus li + li { margin-top: 6px; }
-    .privasi .surel { font-weight: 700; overflow-wrap: anywhere; }
-  </style>
+  <link rel="stylesheet" href="css/privasi.css">
   <script src="js/awal.js" data-tema></script>
   <script src="js/lebar.js"></script>
 </head>
@@ -44,7 +35,7 @@
   </header>
   <main class="privasi">
     <section class="card">
-      <p style="margin:0">SMARTS dikembangkan secara pribadi oleh Oki Matra Prakasa sebagai alat bantu. SMARTS bukan aplikasi resmi dan tidak mewakili instansi mana pun.</p>
+      <p class="j-0">SMARTS dikembangkan secara pribadi oleh Oki Matra Prakasa sebagai alat bantu. SMARTS bukan aplikasi resmi dan tidak mewakili instansi mana pun.</p>
     </section>
 
     <!-- Isinya harus sama dengan yang benar-benar dihapus: sync.js hapusAkun, functions/index.js bersihkanEmailDinas -->

@@ -2,6 +2,7 @@
 // 1. Penerima (Apps Script milik pengembang) memeriksa kiriman dan memberi satu alamat unggah sekali pakai di Google Drive.
 // 2. Videonya dikirim langsung ke alamat itu sepotong demi sepotong, sehingga putus sinyal cukup disambung lagi.
 // 3. Penerima mencocokkan berkasnya dan mencatatnya. Alamat PENERIMA memang terbuka; batas jumlah dan ukurannya dijaga di sana.
+import './gaya.js';
 import { BAHASA, bahasa, setBahasa } from './bahasa.js';
 import { esc } from './util.js';
 
@@ -43,7 +44,7 @@ function gambar() {
   d.innerHTML = antre.map((a, i) => `<li><span class="nm" data-tetap>${esc(a.f.name)}</span>
     <span class="st ${a.kelas || ''}">${a.st || besar(a.f.size)}</span>
     ${sibuk || a.beres ? '' : `<button type="button" class="hps" data-i="${i}" aria-label="Batalkan video ini">×</button>`}
-    ${a.persen === undefined ? '' : `<span class="bl" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(a.persen)}"><i style="width:${a.persen}%"></i></span>`}</li>`).join('');
+    ${a.persen === undefined ? '' : `<span class="bl" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(a.persen)}"><i data-css="width:${a.persen}%"></i></span>`}</li>`).join('');
   $('#kirim').disabled = sibuk || !antre.some((a) => !a.beres);
   $('main').classList.toggle('sibuk', sibuk);
   $('main').classList.toggle('ada-video', antre.length > 0);

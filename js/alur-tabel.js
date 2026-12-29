@@ -58,7 +58,7 @@ export function langkahAlur({ jenis, qm, brs, kol }, jawab) {
     const { a, b, f } = apit(brs, s);
     return l.map(([k, nama, des, , hasil = des + 1]) => { const v = a[k] + f * (b[k] - a[k]); const min = (x) => (x < 0 ? `(${fmt(x, des)})` : fmt(x, des));
       return `<div class="at-mistar"><small>${esc(nama)}</small><div class="at-garis"
-        style="--f:${f}"><i></i></div><span>${fmt(a[k], des)}</span><span>${fmt(b[k], des)}</span>${jawab
+        data-css="--f:${f}"><i></i></div><span>${fmt(a[k], des)}</span><span>${fmt(b[k], des)}</span>${jawab
         ? `<p>${fmt(a[k], des)} + ${fmt(f, 3)} × (${fmt(b[k], des)} − ${min(a[k])}) = <b>${fmt(v, hasil, true)}</b></p>`
         : ''}</div>`; }).join('');
   };

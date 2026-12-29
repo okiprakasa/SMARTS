@@ -187,7 +187,7 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
       mentah: r.massaMT * 1000, d: 0, u: 'KGM', aturan: 'Bilangan bulat',
     });
   }
-  if (!L.length) return '<p class="small muted" style="margin:0">Isi data lapangan untuk melihat pembulatan tiap tahap.</p>';
+  if (!L.length) return '<p class="j-0 small muted">Isi data lapangan untuk melihat pembulatan tiap tahap.</p>';
   return `<ol class="rb-daftar">${L.join('')}</ol>`;
 }
 
@@ -197,7 +197,7 @@ export function htmlRincianBulat(inp, r, o, lab = null) {
  */
 export function htmlRincianDraft(k, kapal, r, hanya = null) {
   const s = r.sarat;
-  if (!s) return '<p class="small muted" style="margin:0">Isi LBP dan enam bacaan draft untuk melihat pembulatan tiap tahap.</p>';
+  if (!s) return '<p class="j-0 small muted">Isi LBP dan enam bacaan draft untuk melihat pembulatan tiap tahap.</p>';
   const L = []; let no = 0;
   const rapi = (x) => round(x, 9); // buang galat biner penjumlahan, mis. 439,47600000000057
   const tambah = (kunci, t) => { if (!hanya || hanya.includes(kunci)) L.push(tahap({ no: ++no, ...t })); };

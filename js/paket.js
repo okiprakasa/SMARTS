@@ -379,7 +379,7 @@ export function bukaPaket(el, jenis, kembali) {
               class="small">${t('ikut', `<b>${esc(teksKunci(x, paket.v))}</b>`)}</p></div>`).join('')}
         <p class="pkt-label">${t('bahas')}</p>${bahasan(th, paket.v)}</details>` : ''; }).join('');
     el.innerHTML = `<div data-tetap><div class="card lat-awal m-paket"><span class="lat-jenis">${esc(tx(paket.kasus.n))} · ${t(mode)}</span><div class="lat-cincin"
-      style="--n:${h.angka}"><b>${h.angka}</b></div><p>${t('benarDari', h.benar, h.n)}${ujian
+      data-css="--n:${h.angka}"><b>${h.angka}</b></div><p>${t('benarDari', h.benar, h.n)}${ujian
       ? `<br><span class="small muted">${t('waktu', jam(sesi.detik))}</span>`
       : ''}</p>${h.rekor ? `<p class="small muted">${t('baruTerbaik')}</p>` : ''}
         <div class="lat-tombol"><button class="btn ghost" id="pkDaftar">${t('daftar')}</button><button class="btn" id="pkLagi">${t(ujian ? 'ulang' : 'cobaUjian')}</button></div></div>

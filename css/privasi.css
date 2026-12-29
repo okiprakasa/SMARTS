@@ -1,0 +1,9 @@
+/* Halaman Kebijakan Privasi (privasi.html) */
+main.privasi { padding-bottom: calc(var(--safe-b) + 28px); }
+.privasi section { scroll-margin-top: 84px; }
+.privasi h2 { margin: 0 0 10px; font-size: 18px; }
+.privasi section > h3 { margin: 18px 0 6px; font-size: 15px; }
+.privasi p { margin: 0 0 10px; line-height: 1.5; }
+.privasi .urut-hapus { margin: 0 0 14px; padding-left: 22px; line-height: 1.5; }
+.privasi .urut-hapus li + li { margin-top: 6px; }
+.privasi .surel { font-weight: 700; overflow-wrap: anywhere; }

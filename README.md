@@ -140,7 +140,7 @@ node tests/uji.mjs
 > Setiap berkas dibuka dengan satu kalimat isinya: `head -1 js/*.js | cut -c1-200`. `js/app.js` hanya menyalakan aplikasi;
 > kode baru ditaruh di modul yang isinya paling dekat, bukan di sana.
 
-Tanpa proses build dan tanpa pustaka luar (kecuali Firebase dari gstatic): modul ES biasa. CSP melarang skrip di dalam HTML.
+Tanpa proses build dan tanpa pustaka luar (kecuali Firebase dari gstatic): modul ES biasa. CSP melarang skrip dan gaya (`style=""`, `<style>`) di dalam HTML: pakai kelas CSS, atau `data-css` (js/gaya.js) untuk angka yang berubah-ubah.
 
 ### Alur halaman
 
@@ -370,7 +370,8 @@ js/bagi.js            paket data yang dibagikan ke rekan: menyusun, memeriksa, m
 js/fitur-bagi.js      layar Bagikan dan Terima Data (dimuat saat dibutuhkan)
 js/tautan.js          kode verifikasi & tautan QR (cadangan offline: data dimampatkan ke dalam tautan)
 lihat.html, js/lihat.js  halaman verifikasi & laporan versi web yang dibuka dari QR
-privasi.html, js/privasi.js  halaman umum Kebijakan Privasi & cara hapus akun (alamatnya untuk Play Console)
+js/gaya.js            memasang data-css (lebar bilah, letak titik) karena CSP melarang style="" di HTML
+privasi.html, js/privasi.js, css/privasi.css  halaman umum Kebijakan Privasi & cara hapus akun (alamatnya untuk Play Console)
 kirim.html, js/kirim.js, css/kirim.css  halaman umum smarts.run/kirim: menerima video draft survey untuk DraftVision
 js/appcheck.js        App Check/reCAPTCHA: tanda aplikasi asli (hanya di situs resmi; gagal = tetap jalan tanpa tanda) & versi SDK Firebase
 js/alamat.js          alamat resmi, alamat tetap untuk QR, dan ajakan pindah alamat (jadwalnya di alamat.json)

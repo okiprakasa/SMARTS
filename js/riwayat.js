@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.27.2', tgl: '2026-12-29', poin: [
+    "Keamanan: semua halaman SMARTS kini menolak gaya tampilan yang disisipkan dari luar, sehingga layar lebih sulit dipalsukan. Tampilan dan cara memakainya tidak berubah.",
+  ] },
   { v: '5.27.1', tgl: '2026-12-29', poin: [
     "Bagikan data: sekarang ada pertanyaan Siapa yang boleh membuka?, yaitu semua Pegawai yang punya kodenya atau hanya email tertentu. Kolom email baru muncul bila dipilih.",
     "Kode Data yang dibatasi email mengingatkan bahwa SMARTS tidak mengirim email, jadi kodenya tetap perlu Anda kirimkan ke penerima.",

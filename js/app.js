@@ -1,4 +1,5 @@
 // SMARTS (Sounding, Measurement And Reporting for Tanks & Ships) PWA — antarmuka utama.
+import './gaya.js'; // memasang data-css: harus aktif sebelum layar pertama
 import { db, setPencatat } from './db.js';
 import { pantauPemasangan, renderInstallBanner } from './pasang.js';
 import { DEFAULT_SETTINGS, KANTOR_AWAL, SEED_VERSI } from './seed.js';
@@ -17,7 +18,7 @@ import { bootAkun, lanjutApp } from './sesi.js';
 import { daftarSW } from './pembaruan.js';
 import './pilihan.js'; // pengganti menu pilihan (select) harus aktif sejak layar pertama
 
-export const APP_VERSION = '5.27.1';
+export const APP_VERSION = '5.27.2';
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();

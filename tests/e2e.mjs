@@ -79,6 +79,7 @@ async function halaman({ tanpaAkun = false } = {}) {
   const pg = await ctx.newPage();
   pg.galat = [];
   pg.on('pageerror', (e) => pg.galat.push(e.message));
+  pg.on('console', (m) => { if (/Content Security Policy/.test(m.text())) pg.galat.push(`ditolak CSP: ${m.text().slice(0, 200)}`); });
   // lewat konteks (bukan halaman) agar permintaan dari service worker ikut diganti
   if (tanpaAkun) await ctx.route('**/js/firebase-config.js', (rt) => rt.fulfill({ contentType: 'text/javascript', body: 'export const FIREBASE_CONFIG = null;' }));
   pg.setDefaultTimeout(15000);
@@ -2015,7 +2016,8 @@ await uji('Terbaca: warna peringatan di mode terang dan gelap, judul dan tombol 
         // warna sebagai tulisan, lalu tulisan di atas latar berwarna bahaya
         const hasil = [['--warn', '--warn-soft'], ['--warn', '--card'], ['--danger', '--danger-soft'], ['--danger', '--card'], ['--ok', '--ok-soft'], ['--ok', '--card'], ['--muted', '--card'], ['--text', '--card']].map(([a, b]) => [`${a} di ${b}`, rasio(v(a), v(b))]);
         const wadah = document.createElement('div');
-        wadah.innerHTML = '<button class="btn danger" style="transition:none">x</button><button class="btn danger-ghost" style="transition:none">x</button><button class="lat-nav yakin" style="transition:none">x</button><div class="toast err">x</div><div class="alert warn">x</div><div class="alert err">x</div><div class="item-head ada-tgl"><div class="it-tgl minggu"><small>x</small><b>1</b><small>y</small></div></div>';
+        wadah.innerHTML = '<button class="btn danger">x</button><button class="btn danger-ghost">x</button><button class="lat-nav yakin">x</button><div class="toast err">x</div><div class="alert warn">x</div><div class="alert err">x</div><div class="item-head ada-tgl"><div class="it-tgl minggu"><small>x</small><b>1</b><small>y</small></div></div>';
+        wadah.querySelectorAll('button').forEach((e) => { e.style.transition = 'none'; }); // lewat kode: CSP menolak style=""
         document.body.append(wadah);
         for (const s of ['.btn.danger', '.btn.danger-ghost', '.lat-nav.yakin', '.toast.err', '.alert.warn', '.alert.err', '.it-tgl.minggu small']) { const g = getComputedStyle(wadah.querySelector(s)); hasil.push([s, rasio(g.color, g.backgroundColor)]); }
         wadah.remove();
@@ -3329,7 +3331,7 @@ await uji('Cek Kode: rincian pembulatan dan catatan bukan pengesahan', async () 
   const letak = (w) => w.locator('.topbar h1').evaluate((e) => Math.round(e.getBoundingClientRect().left));
   const biasa = await letak(p2);
   await p2.goto(`${DASAR}/`);
-  await p2.evaluate(() => { document.body.insertAdjacentHTML('beforeend', '<iframe src="/lihat.html" style="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:999"></iframe>'); });
+  await p2.evaluate(() => { const f = Object.assign(document.createElement('iframe'), { src: '/lihat.html' }); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:999'; document.body.append(f); });
   const bingkai = p2.frameLocator('iframe');
   await bingkai.locator('#btnTutupLihat').waitFor();
   pastikan(await letak(bingkai) === biasa, 'judul bergeser saat ada tombol kembali');

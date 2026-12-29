@@ -130,8 +130,8 @@ export function bukaContohBarang({ tambah = false, onPilih }) {
       <span class="isi"><b data-tetap>${esc(nama)}</b><small data-tetap>${esc(bentuk)}</small></span><i aria-hidden="true">${sudah ? I.centang : tambah ? I.plus : I.chevron}</i></button>`;
   sheet({
     title: tambah ? 'Tambah dari Contoh' : 'Pilih Jenis Barang',
-    body: `<div class="alert info" style="margin:0 0 10px">${I.info}<span>Ini hanya contoh. Ubah seperlunya, dan sesuaikan bentuk fisiknya dengan barang yang diperiksa.</span></div>
-      <div class="alert warn" style="margin:0 0 10px">${I.warn}<span>Jangan mencium barang untuk mengisi baunya. Untuk bahan berbahaya, lihat lembar data keselamatan (SDS).</span></div>
+    body: `<div class="j-0-0-10 alert info">${I.info}<span>Ini hanya contoh. Ubah seperlunya, dan sesuaikan bentuk fisiknya dengan barang yang diperiksa.</span></div>
+      <div class="j-0-0-10 alert warn">${I.warn}<span>Jangan mencium barang untuk mengisi baunya. Untuk bahan berbahaya, lihat lembar data keselamatan (SDS).</span></div>
       <input class="input search" id="cbCari" type="search" data-sorot="#cbIsi" aria-label="Cari jenis barang" placeholder="Cari jenis barang…">
       <div id="cbIsi"></div>`,
     foot: `<button class="btn${tambah ? '' : ' ghost'}" data-close>${tambah ? 'Selesai' : 'Tutup'}</button>`,
@@ -145,7 +145,7 @@ export function bukaContohBarang({ tambah = false, onPilih }) {
         $('#cbIsi', el).innerHTML = kelompok.map(([j, isi]) => {
           const cocok = isi.filter((x) => !q || cocokCari(q, x));
           return cocok.length ? `<h4 class="cb-judul">${j}</h4><div class="cb-kel">${cocok.map((x) => baris(x, tambah && punya.has(kecil(x[0])))).join('')}</div>` : '';
-        }).join('') || '<p class="muted" style="text-align:center;padding:20px">Tidak ada di contoh. Tutup, lalu ketik namanya sendiri.</p>';
+        }).join('') || '<p class="pesan-kosong muted">Tidak ada di contoh. Tutup, lalu ketik namanya sendiri.</p>';
       };
       $('#cbCari', el).oninput = tulis;
       $('#cbIsi', el).onclick = async (e) => {

@@ -43,7 +43,7 @@ function htmlDataTangki(c) {
         <button type="button" role="radio" aria-checked="${!kapal}" data-o="darat" class="${kapal ? '' : 'active'}">Tangki Darat</button>
         <button type="button" role="radio" aria-checked="${kapal}" data-o="kapal" class="${kapal ? 'active' : ''}">Tangki Kapal</button></div>`;
   if (kapal) {
-    return `${seg}<p class="tiny muted petunjuk" style="margin:0 2px 12px">Untuk air ballast, bahan bakar, atau muatan kapal. Bila yang diukur ruang kosong, pilih <b>Ullage</b> di Langkah 1.</p>
+    return `${seg}<p class="j-0-2-12 tiny muted petunjuk">Untuk air ballast, bahan bakar, atau muatan kapal. Bila yang diukur ruang kosong, pilih <b>Ullage</b> di Langkah 1.</p>
       ${numField('Koreksi Trim / List', 'koreksiTrim', c.koreksiTrim, 'mm', {
         ph: '-12', baca: true,
         awal: '<button type="button" class="isi-tanda" id="btnTanda" aria-label="Ubah tanda plus/minus" title="Ubah tanda plus/minus">±</button>',
@@ -57,8 +57,8 @@ function htmlDataTangki(c) {
         ${S.tangki.length
           ? `<select id="selTangki" class="input"><option value="">— Pilih tangki (opsional) —</option>${tangkiOpts}</select>`
           : `<span class="hint">Belum ada tangki tersimpan.</span>${tambah}`}${dipilih?.letakUkur
-            ? `<p class="small" style="margin:6px 2px 0"><span>Letak lubang ukur</span>: <b data-tetap>${esc(dipilih.letakUkur)}</b></p>`
-            : ''}<p class="small hidden" id="isiTangki" style="margin:6px 2px 0"><span>Persen isi tangki</span>: <b class="num" data-tetap></b></p></div>`;
+            ? `<p class="j-6-2-0 small"><span>Letak lubang ukur</span>: <b data-tetap>${esc(dipilih.letakUkur)}</b></p>`
+            : ''}<p class="j-6-2-0 small hidden" id="isiTangki"><span>Persen isi tangki</span>: <b class="num" data-tetap></b></p></div>`;
   return `${seg}${pilih}
       <div class="grid g2 sejajar">
         ${numField('Suhu Kalibrasi', 'suhuKalibrasi', c.suhuKalibrasi, '°C', { ph: CONTOH.suhuKalibrasi, baca: true })}
@@ -243,7 +243,7 @@ const htmlHasil = () => `<div class="batas-otomatis"><i aria-hidden="true">${I.o
       <div class="card-title kepala-lipat"><h2><i class="ik">${I.table}</i><button type="button" id="btnBulat"
         aria-expanded="${!!S.bulatBuka}">Rincian Pembulatan</button></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
       <div id="bulatWrap" class="${S.bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="rincianBulat"></div>
-        <p class="tiny muted" style="margin:10px 2px 0"${ke('Pembulatan')}>Pilihan pembulatan diubah di <b>Setelan › Aplikasi › Pembulatan</b>. Contoh tiap pilihan juga ada di sana.</p></div>
+        <p class="j-10-2-0 tiny muted"${ke('Pembulatan')}>Pilihan pembulatan diubah di <b>Setelan › Aplikasi › Pembulatan</b>. Contoh tiap pilihan juga ada di sana.</p></div>
     </div>
     ${htmlTombolContoh()}
     ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}`;

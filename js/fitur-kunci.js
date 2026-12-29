@@ -33,7 +33,7 @@ export function renderKunci(st, lanjut) {
         <span class="hint" id="kcKet">8 kata Indonesia, dipisah spasi. Kode lama (24 huruf dan angka) atau password lama juga bisa dipakai di sini.</span></div>
         <div><button type="button" class="btn secondary block" id="kcPilih">${I.upload} Pilih File Kode</button>
         <input type="file" id="kcFile" accept=".txt,text/plain" class="hidden">
-        <p class="tiny muted" style="margin:6px 2px 0">File <b>kode-pemulihan-smarts.txt</b> yang dulu Anda unduh. File ini hanya dibaca di perangkat ini, tidak dikirim.</p></div>`
+        <p class="j-6-2-0 tiny muted">File <b>kode-pemulihan-smarts.txt</b> yang dulu Anda unduh. File ini hanya dibaca di perangkat ini, tidak dikirim.</p></div>`
     : `<input type="email" autocomplete="username" value="${esc(email)}" readonly hidden>${isianPassword('kcPw', 'Password Akun', 'current-password')}`}
       <button class="btn block" type="submit" id="kcBuka">${pakaiKode ? 'Buka Data' : 'Lanjut'}</button>
       ${pakaiKode ? `<details class="catatan"><summary>Tidak punya kodenya?</summary>
@@ -184,7 +184,7 @@ export function renderKodeAwal(lanjut, kode = sync.lihatKodeAwal()) {
     <div class="welcome"><div class="bio-ikon" aria-hidden="true">${I.kunci}</div><h2>Simpan Kode Pemulihan</h2>
       <p>Data kerja Anda dikunci di perangkat ini sebelum dikirim. Yang tersimpan di server tidak bisa dibaca orang lain, termasuk pengembang SMARTS.</p></div>
     <div class="card auth grid">${htmlKode(kode)}
-      <p class="small" style="margin:0">Kode ini hanya diminta <b>setelah Anda membuat password baru karena lupa</b>, untuk membuka data Anda. Bila password dan kode sama-sama hilang, data tidak bisa dibuka lagi.</p>
+      <p class="j-0 small">Kode ini hanya diminta <b>setelah Anda membuat password baru karena lupa</b>, untuk membuka data Anda. Bila password dan kode sama-sama hilang, data tidak bisa dibuka lagi.</p>
       <button type="button" class="btn block" id="kpLanjut" disabled>Sudah Saya Simpan</button>
       <button type="button" class="btn ghost sm block" id="kpNanti">Nanti saja</button></div>`;
   const btn = $('#kpLanjut');
@@ -206,7 +206,7 @@ export async function formKodeBaru() {
   sheet({
     title: 'Kode Pemulihan Baru',
     body: `<div id="kbMsg" role="alert"></div><div class="grid">${htmlKode(kode)}
-      <p class="small" style="margin:0">Simpan kodenya dulu, lalu ketuk Pakai Kode Ini. Setelah itu kode sebelumnya tidak berlaku lagi.</p></div>`,
+      <p class="j-0 small">Simpan kodenya dulu, lalu ketuk Pakai Kode Ini. Setelah itu kode sebelumnya tidak berlaku lagi.</p></div>`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button type="button" class="btn" id="kbPakai" disabled>Pakai Kode Ini</button>',
     onMount: (el, close) => {
       const btn = $('#kbPakai', el);
@@ -232,12 +232,12 @@ export function formKunciLama({ potret = false } = {}) {
   sheet({
     title: 'Kunci Data Anda',
     body: `<div id="klMsg" role="alert"></div><form id="fKunciLama" class="grid" novalidate>
-      <p class="small" style="margin:0">Data kerja Anda akan dikunci dengan password akun, sehingga yang tersimpan di server tidak bisa dibaca orang lain, termasuk pengembang SMARTS. Cara pakainya tetap sama. Salinan lama di cadangan server terhapus sendiri paling lama 14 hari.</p>
+      <p class="j-0 small">Data kerja Anda akan dikunci dengan password akun, sehingga yang tersimpan di server tidak bisa dibaca orang lain, termasuk pengembang SMARTS. Cara pakainya tetap sama. Salinan lama di cadangan server terhapus sendiri paling lama 14 hari.</p>
       <p class="kl-judul">1. Simpan kode pemulihan</p>${htmlKode(kode)}
-      <p class="small muted" style="margin:0">Kode ini hanya diminta <b>setelah Anda membuat password baru karena lupa</b>, untuk membuka data Anda. Bila password dan kode sama-sama hilang, data tidak bisa dibuka lagi.</p>
+      <p class="j-0 small muted">Kode ini hanya diminta <b>setelah Anda membuat password baru karena lupa</b>, untuk membuka data Anda. Bila password dan kode sama-sama hilang, data tidak bisa dibuka lagi.</p>
       <p class="kl-judul">2. Masukkan password akun</p>
       <input type="email" autocomplete="username" value="${esc(S.akun?.email || '')}" readonly hidden>${isianPassword('klPw', 'Password Akun', 'current-password')}
-      <p class="small muted" style="margin:0">Punya HP atau laptop lain dengan akun ini? Buka SMARTS di sana dulu sampai tertulis <b>Tersinkron</b>. Setelah dikunci, perangkat itu keluar dan perlu masuk lagi.</p></form>`,
+      <p class="j-0 small muted">Punya HP atau laptop lain dengan akun ini? Buka SMARTS di sana dulu sampai tertulis <b>Tersinkron</b>. Setelah dikunci, perangkat itu keluar dan perlu masuk lagi.</p></form>`,
     foot: '<button type="button" class="btn ghost" data-close>Nanti saja</button><button type="submit" form="fKunciLama" class="btn" id="klKunci" disabled>Kunci Sekarang</button>',
     onMount: (el, close) => {
       const btn = $('#klKunci', el); const isian = $('#klPw', el);
@@ -275,12 +275,12 @@ export async function kunciCadangan(data) {
   const ok = await lembarTanya({
     title: 'Cadangkan Data',
     body: `<div id="cdMsg" role="alert"></div>
-      <p class="small muted" style="margin:0 0 12px">File ini memuat nama, NIP, dan NPWP. Dengan password, isinya tidak bisa dibaca orang lain walau filenya terkirim ke mana-mana.</p>
+      <p class="j-0-0-12 small muted">File ini memuat nama, NIP, dan NPWP. Dengan password, isinya tidak bisa dibaca orang lain walau filenya terkirim ke mana-mana.</p>
       <form id="fCadang" class="grid" novalidate>
         ${isianPassword('cdPw', 'Password File', 'new-password')}${isianPassword('cdUlang', 'Ulangi Password File', 'new-password')}
-        <p class="tiny muted" style="margin:0">Minimal 8 karakter. Catat password ini: tanpa password, filenya tidak bisa dipulihkan.</p>
+        <p class="j-0 tiny muted">Minimal 8 karakter. Catat password ini: tanpa password, filenya tidak bisa dipulihkan.</p>
       </form>
-      <button type="button" class="btn ghost sm block" id="cdTanpa" style="margin-top:10px">Simpan tanpa password</button>`,
+      <button type="button" class="j-a10 btn ghost sm block" id="cdTanpa">Simpan tanpa password</button>`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fCadang" id="cdSimpan">Cadangkan</button>',
   }, (el, selesai) => {
     const q = (id) => $('#' + id, el);
@@ -308,7 +308,7 @@ export async function bukaCadangan(json) {
   const ok = await lembarTanya({
     title: 'File Berpassword',
     body: `<div id="bcMsg" role="alert"></div><form id="fBukaCad" class="grid" novalidate>
-      <p class="small muted" style="margin:0">Masukkan password yang dibuat saat mencadangkan. Ini bukan password akun.</p>
+      <p class="j-0 small muted">Masukkan password yang dibuat saat mencadangkan. Ini bukan password akun.</p>
       ${isianPassword('bcPw', 'Password File', 'off')}</form>`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fBukaCad" id="bcBuka">Buka</button>',
   }, (el, selesai) => {

@@ -57,7 +57,7 @@ export function svgTangki(d, putar = 0.5) {
     const kanan = nx * cp - ny * sp; const muka = nx * sp + ny * cp;
     return { a, b, dekat: muka > 0, t: Math.round(jepit(0.5 + muka * 0.3 - kanan * 0.45, 0, 1) * 100) };
   });
-  const dinding = (r, h1, h2, kelas) => bidang([T(r.a, h1), T(r.b, h1), T(r.b, h2), T(r.a, h2)], kelas, ` style="--t:${r.t}%"`);
+  const dinding = (r, h1, h2, kelas) => bidang([T(r.a, h1), T(r.b, h1), T(r.b, h2), T(r.a, h2)], kelas, ` data-css="--t:${r.t}%"`);
   const depan = ruas.filter((r) => r.dekat); const belakang = ruas.filter((r) => !r.dekat);
   const sabuk = (h) => depan.map((r) => garis([T(r.a, h), T(r.b, h)], 'vz-ring')).join('');
   // sambungan pelat tegak berselang-seling, supaya putarannya terlihat
@@ -76,8 +76,8 @@ export function svgTangki(d, putar = 0.5) {
        y="${(y + 4).toFixed(1)}"${isNum(v) ? ' data-tetap' : ''}>${isNum(v) ? `${fmtRaw(v)}°` : ['atas', 'tengah', 'bawah'][i]}</text></g>`; }).join('');
 
   const pucuk = T([0, 0], TINGGI + atap);
-  const htmlAtap = d.kapal ? bidang(datar(denah, TINGGI), 'vz-atap', ' style="--t:70%"')
-    : ruas.map((r) => bidang([T(r.a, TINGGI), T(r.b, TINGGI), pucuk], 'vz-atap', ` style="--t:${r.t}%"`)).join('')
+  const htmlAtap = d.kapal ? bidang(datar(denah, TINGGI), 'vz-atap', ' data-css="--t:70%"')
+    : ruas.map((r) => bidang([T(r.a, TINGGI), T(r.b, TINGGI), pucuk], 'vz-atap', ` data-css="--t:${r.t}%"`)).join('')
       + ruas.filter((_, i) => i % 5 === 0).map((r) => garis([T(r.a, TINGGI), pucuk], 'vz-ring')).join('');
   const pagar = (l) => l.map((r, i) => garis([T(r.a, TINGGI + 9), T(r.b, TINGGI + 9)], 'vz-pagar') + (i % 2 ? '' : garis([T(r.a, TINGGI), T(r.a, TINGGI + 9)], 'vz-pagar'))).join('');
   // tangga melingkar di luar dinding; bagian di balik tangki tidak digambar
@@ -207,7 +207,7 @@ export function panelTabel(d) {
        <div class="vz-plus">+</div>
        <button type="button" class="vz-trow" data-go="vFraksi" ${tb.sisaMm === 0 ? 'disabled' : ''}><span>Tabel fraksi · <b>${fmtRaw(tb.sisaMm)} mm</b></span><span>${tb.sisaMm === 0 ? '0 L' : vol(d.vf)}</span></button>`
     : `<button type="button" class="vz-trow" data-go="v1"><span>V1 · <b>${fmt(tb.cmM, 2)} m</b></span><span>${vol(d.v1)}</span></button>
-       <div class="vz-here" style="--pos:${Math.max(6, Math.min(94, tb.sisaMm * 10))}%"><span>▶ ${fmt(d.terkoreksi / 1000, 3)} m</span><small>${tb.sisaMm === 0
+       <div class="vz-here" data-css="--pos:${Math.max(6, Math.min(94, tb.sisaMm * 10))}%"><span>▶ ${fmt(d.terkoreksi / 1000, 3)} m</span><small>${tb.sisaMm === 0
          ? 'tepat di baris V1'
          : `${fmtRaw(tb.sisaMm)} mm di atas V1, dihitung otomatis`}</small></div>
        <button type="button" class="vz-trow" data-go="v2"><span>V2 · <b>${fmt(tb.nextCmM, 2)} m</b></span><span>${tb.sisaMm === 0 && !isNum(d.v2) ? '<i>tidak perlu</i>' : vol(d.v2)}</span></button>`;

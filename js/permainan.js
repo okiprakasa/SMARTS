@@ -177,7 +177,7 @@ export function mainkan(el, k, kembali) {
     const lama = skorMain(k);
     if (nilai > lama) try { localStorage.setItem(kunciMain(k), nilai); } catch { /* penuh */ }
     el.innerHTML = `<div class="card lat-awal" data-tetap><div class="lat-cincin"
-      style="--n:${nilai}"><b>${nilai}</b></div><p>${esc(ket)}</p>${nilai > lama && lama ? `<p class="small muted">${t('terbaik')}</p>` : ''}
+      data-css="--n:${nilai}"><b>${nilai}</b></div><p>${esc(ket)}</p>${nilai > lama && lama ? `<p class="small muted">${t('terbaik')}</p>` : ''}
       <div class="lat-tombol"><button class="btn ghost" data-menu>${t('pilih')}</button><button class="btn" data-lagi>${t('lagi')}</button></div></div>`;
     el.querySelector('[data-menu]').onclick = kembali;
     el.querySelector('[data-lagi]').onclick = () => mainkan(el, k, kembali);
@@ -308,7 +308,7 @@ export function mainkan(el, k, kembali) {
       kerangka(`<p class="lat-tanya">${tanya[b()]}</p><div class="mn-tangki mn-w-${wadah}"><div class="mn-cair">${latar
         ? `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${latar}</svg>`
         : ''}${titik.map(([x, y, , , tulis], n) =>
-          `<button type="button" data-n="${n}" style="left:${x}%;top:${y}%" aria-label="${tulis ?? n + 1}">${tulis ?? ''}</button>`).join('')}</div></div>
+          `<button type="button" data-n="${n}" data-css="left:${x}%;top:${y}%" aria-label="${tulis ?? n + 1}">${tulis ?? ''}</button>`).join('')}</div></div>
         <p class="mn-kabar" role="status"></p>`, `${i + 1} / ${set.length}`);
       el.querySelector('.mn-cair').onclick = (e) => {
         const x = e.target.closest('[data-n]');

@@ -1175,5 +1175,103 @@
     "b": "Data contoh di Bantuan, empat video, panduan bertopik, Istilah berkelompok, Latihan empat jenis dan paket lengkap, serta contoh laporan jadi"
    }
   }
+ },
+ {
+  "versi": "v5.34.0",
+  "tanggal": "2026-12-29",
+  "dinilai": "2026-12-29",
+  "rubrik": 1,
+  "ukur": {
+   "unduh": 186,
+   "buka": 1.8,
+   "bukaUlang": 0.4,
+   "pindah": 36,
+   "banyak": 91,
+   "ukuranHuruf": 12,
+   "warna": 76,
+   "berkasTerbesar": 65,
+   "fungsiPanjang": 1.3,
+   "barisPanjang": 1,
+   "pengaman": 100,
+   "audit": 0,
+   "acuan": 100,
+   "salahIsi": 100,
+   "bantuan": 100,
+   "lebarLaptop": 84,
+   "isianPertama": 15,
+   "cakupanRumus": 98.5,
+   "isianKedua": 10,
+   "offline": 100,
+   "ketuk": 100,
+   "kalimat": 95.8,
+   "kontras": 100,
+   "terpotong": 0,
+   "terjemah": 100,
+   "galat": 0,
+   "uji": 100,
+   "aturan": 100
+  },
+  "amati": {
+   "M1": {
+    "n": 1,
+    "b": "Dibuka di 360 dan 1366 px: kartu \"Baru pertama kali?\" di atas, Data Lapangan langsung terbuka, bilah hasil menulis \"Berikutnya: tinggi simplo\""
+   },
+   "M2": {
+    "n": 1,
+    "b": "Lima menu di 360 px: yang pekat hanya Simpan di Sounding dan Draft Survey, Sounding Baru di Laporan, dan Tambah Petugas di Data Master; Panduan dan Setelan tanpa tombol pekat"
+   },
+   "M3": {
+    "n": 1,
+    "b": "Bilah hasil menulis \"Berikutnya: tinggi simplo\" di Sounding dan \"Isi dulu: LBP\" di Draft Survey"
+   },
+   "M4": {
+    "n": 1,
+    "b": "Dihitung dari menu: rekap 1 ketukan, bahasa 2 (Aplikasi, English), cadangkan 2 (Aplikasi, Cadangkan), periksa pembaruan 2 (Info, Periksa Pembaruan), tabel tangki 3 (Data Master, Tangki, tangkinya)"
+   },
+   "M5": {
+    "n": 1,
+    "b": "Dibuka: Kosongkan di kedua kalkulator menanyakan \"Kosongkan semua isian\", Hapus Semua Data menulis \"HILANG dan tidak bisa dikembalikan\" beserta saran mencadangkan"
+   },
+   "M6": {
+    "n": 1,
+    "b": "Kotak \"Cari menu atau setelan\" di atas halaman Setelan, di 360 dan 1366 px"
+   },
+   "T1": {
+    "n": 1,
+    "b": "Sembilan layar di 360 px: bilah hasil dan tombol tambah menetap tepat di atas menu bawah, tidak ada tombol atau pesan mengambang"
+   },
+   "T2": {
+    "n": 1,
+    "b": "Kartu, tab, dan kotak cari seragam di lima menu, 360 dan 1366 px; lembar Rekap Tangki Kapal yang baru memakai susunan yang sama"
+   },
+   "T3": {
+    "n": 1,
+    "b": "Sembilan layar di mode gelap terbaca, tidak ada bagian yang tertinggal warna terang"
+   },
+   "T4": {
+    "n": 1,
+    "b": "Di 1366 px: menu samping bernama dengan pintasan, isian di kiri dan hasil di kanan, Laporan berupa tabel dengan panel rincian, termasuk tombol Rekap Tangki Kapal"
+   },
+   "T5": {
+    "n": 1,
+    "b": "Dengan data contoh, 3.254.871 KGM menjadi angka terbesar di bilah hasil HP dan panel hasil laptop"
+   },
+   "B1": {
+    "n": 1,
+    "b": "Satu pesan baru sejak v5.32.0 (\"PDF belum bisa dibuat. Coba lagi.\") menyebut langkahnya; dari 50 pesan, 46 (92%) menyebut cara memperbaikinya"
+   },
+   "B2": {
+    "n": 1,
+    "b": "Siapkan, Tampilan, Bantuan, dan Kosongkan bernama sama di Sounding dan Draft Survey; Rekap Tangki Kapal bernama sama di tombol, judul lembar, dan PDF"
+   },
+   "B3": {
+    "n": 1,
+    "b": "Tombol ? pada Tinggi Cairan dibuka: arti, asal angka, satuan, dan istilah terkait dalam kalimat pendek"
+   },
+   "B4": {
+    "n": 1,
+    "b": "Coba Data Contoh di Bantuan, empat video, panduan bertopik, Istilah berkelompok, Latihan empat jenis, paket 17 dan 19 kasus, serta contoh laporan jadi"
+   }
+  }
  }
 ]

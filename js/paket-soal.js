@@ -68,11 +68,12 @@ const BARANG = {
   gliserin: { n: T('Gliserin', 'Glycerine', '甘油'), r15: 1.262, koef: 0.0006, suhu: [32, 40] },
   solar: { n: T('Solar', 'Diesel oil', '柴油'), r15: 0.845, koef: 0.0007, suhu: [29, 34] },
   mentah: { n: T('Minyak mentah', 'Crude oil', '原油'), r15: 0.86, koef: 0.0007, suhu: [30, 37] },
+  metanol: { n: T('Metanol', 'Methanol', '甲醇'), r15: 0.796, koef: 0.00094, suhu: [28, 33] },
 };
 const H = {
   tinggi: T('Tinggi', 'Level', '液位'), volume: T('Volume', 'Volume', '体积'), kapasitas: T('Kapasitas', 'Capacity', '容量'),
 };
-/** Pilihan tiap kasus: barang, bentuk (tegak, rebah, kapal), ukur (pita, ullage, tabelUllage), metode (interpolasi, fraksi, cincin), density (cairan, lab, 15), arah (keluar, masuk). pib = dokumennya PIB (bawaan: masuk ke tangki darat). list = kapal juga miring ke samping; pipa = pipa kosong di awal, penuh di akhir. tabel = [kolom tinggi, satuan, kolom volume, satuan]. */
+/** Pilihan tiap kasus: barang, bentuk (tegak, rebah, kapal), ukur (pita, ullage, tabelUllage), metode (interpolasi, fraksi, cincin), density (cairan, lab, 15), arah (keluar, masuk). pib = dokumennya PIB (bawaan: masuk ke tangki darat). list = kapal juga miring ke samping; pipa = pipa kosong di awal, penuh di akhir. atap = tangki beratap apung: 'belum' atau 'sudah' (tabelnya sudah memuat koreksi atap pada density acuan). tabel = [kolom tinggi, satuan, kolom volume, satuan]. */
 export const KASUS_SOUNDING = [
   { id: 'sdasar', lvl: 1, n: T('Tangki silinder tegak', 'Vertical cylindrical tank', '立式圆筒罐'), k: T('CPO, tabel per cm, interpolasi', 'CPO, table per cm, interpolation', '毛棕榈油，每厘米罐容表，插值'),
     c: T('CPO di tangki timbun akan dipompa ke kapal untuk diekspor. Ukur tangkinya sebelum dan sesudah dipompa, lalu hitung jumlah barangnya.', 'CPO in a shore tank is about to be pumped to a ship for export. Gauge the tank before and after pumping, then calculate the quantity.', '岸罐中的毛棕榈油即将泵送上船出口。请在泵送前后各检尺一次，然后计算货物数量。'),
@@ -104,6 +105,9 @@ export const KASUS_SOUNDING = [
   { id: 'spipa', lvl: 2, n: T('Pipa kosong lalu penuh', 'Line empty, then full', '管线先空后满'), k: T('Olein, isi pipa belum sampai di kapal', 'Olein, the line content has not reached the ship', '棕榈液油，管内液体尚未到船'),
     c: T('Olein dipompa ke kapal lewat pipa yang panjang. Pipanya kosong saat sounding awal, tetapi masih penuh saat sounding akhir. Hitung berapa yang benar-benar sudah dimuat ke kapal.', 'Olein is pumped to a ship through a long line. The line was empty at the opening sounding but is still full at the closing sounding. Calculate how much has really been loaded onto the ship.', '棕榈液油经长管线泵送上船。期初检尺时管线为空，期末检尺时管线仍满。请计算实际已装船的数量。'),
     barang: 'olein', bentuk: 'tegak', ukur: 'pita', metode: 'interpolasi', density: 'cairan', arah: 'keluar', pipa: true, tabel: ['Dip', 'cm', H.volume, 'L'] },
+  { id: 'satap', lvl: 2, n: T('Tangki beratap apung', 'Floating roof tank', '浮顶罐'), k: T('Metanol, dikurangi volume yang didesak atap', 'Methanol, volume displaced by the roof deducted', '甲醇，扣除浮顶排开的体积'),
+    c: T('Metanol impor dibongkar ke tangki yang atapnya mengapung di atas cairan. Atap itu mendesak cairan seberat dirinya, jadi volume di tabel lebih besar dari isi sebenarnya. Tabel tangki ini belum memuat koreksinya.', 'Imported methanol is discharged into a tank whose roof floats on the liquid. The roof displaces liquid equal to its own weight, so the table volume is larger than the real contents. The table of this tank does not include the correction yet.', '进口甲醇卸入浮顶罐，罐顶浮在液面上。浮顶排开与自身重量相等的液体，因此表中体积大于实际存量。该罐的罐容表尚未包含此修正。'),
+    barang: 'metanol', bentuk: 'tegak', ukur: 'pita', metode: 'interpolasi', density: 'cairan', arah: 'masuk', atap: 'belum', tabel: [H.tinggi, 'cm', H.volume, 'L'] },
   { id: 'skapal', lvl: 3, n: T('Tangki kapal dengan trim', 'Ship tank with trim', '有纵倾的船舱'), k: T('Olein, koreksi trim, tabel dalam m³', 'Olein, trim correction, table in m³', '棕榈液油，纵倾修正，表用 m³'),
     c: T('Olein dimuat ke tangki kapal. Kapal sedang tidak rata, jadi bacaan pipa ukurnya dikoreksi dulu dengan tabel trim. Tangki kapal tidak memakai koreksi muai dinding.', 'Olein is loaded into a ship tank. The ship is not level, so the sounding pipe reading is first corrected with the trim table. Ship tanks have no wall expansion correction.', '棕榈液油装入船舱。船舶不平，因此须先用纵倾表修正测深管读数。船舱不做罐壁膨胀修正。'),
     barang: 'olein', bentuk: 'kapal', ukur: 'pita', metode: 'interpolasi', density: 'lab', arah: 'masuk', tabel: ['Sounding', 'm', 'Volume', 'm³'] },
@@ -113,6 +117,9 @@ export const KASUS_SOUNDING = [
   { id: 'smentah', lvl: 3, n: T('Minyak mentah berair', 'Crude oil with water', '含水原油'), k: T('Air bebas, VCF 54A, dan BSW sekaligus', 'Free water, VCF 54A and BSW together', '同时处理游离水、VCF 54A 和 BSW'),
     c: T('Minyak mentah impor dibongkar ke tangki timbun beratap tetap. Airnya ada dua: air bebas di dasar tangki yang diukur dengan pasta air, dan air yang tercampur di dalam minyak (BSW) dari hasil laboratorium. Keduanya bukan barang.', 'Imported crude oil is discharged into a fixed roof shore tank. There are two kinds of water: free water at the tank bottom, measured with water finding paste, and water mixed in the oil (BSW) from the laboratory result. Neither is part of the goods.', '进口原油卸入固定顶岸罐。水有两种：罐底的游离水，用试水膏测量；混在油中的水（BSW），由实验室测定。两者都不属于货物。'),
     barang: 'mentah', bentuk: 'tegak', ukur: 'pita', metode: 'interpolasi', density: '15', arah: 'masuk', air: true, tabel: ['Dip', 'cm', 'T.O.V.', 'L'] },
+  { id: 'satapacuan', lvl: 3, n: T('Atap apung, tabel sudah dikoreksi', 'Floating roof, table already corrected', '浮顶罐，罐容表已修正'), k: T('Minyak mentah, hanya selisihnya yang dihitung', 'Crude oil, only the difference is calculated', '原油，只计算差额'),
+    c: T('Minyak mentah akan diekspor dari tangki beratap apung. Pembuat tabelnya sudah mengurangkan berat atap, tetapi memakai density acuan yang lain dari density cairan Anda. Yang masih perlu dihitung hanya selisihnya.', 'Crude oil will be exported from a floating roof tank. The table maker has already deducted the roof weight, but at a reference density that differs from the density of your liquid. Only the difference still needs to be calculated.', '原油将从浮顶罐出口。编表时已扣除浮顶重量，但所用的参考密度与您的液体密度不同。只需再计算差额。'),
+    barang: 'mentah', bentuk: 'tegak', ukur: 'pita', metode: 'interpolasi', density: '15', arah: 'keluar', atap: 'sudah', tabel: ['Dip', 'cm', 'T.O.V.', 'L'] },
   { id: 'stanker', lvl: 3, n: T('Kapal tanker, trim dan miring', 'Tanker with trim and list', '有纵倾和横倾的油船'), k: T('Solar, ullage dikoreksi dua kali, tabel dalam m³', 'Diesel, ullage corrected twice, table in m³', '柴油，空高修正两次，表用 m³'),
     c: T('Solar impor dibongkar dari tangki kapal tanker. Yang diukur ruang kosongnya (ullage). Kapal lebih dalam di buritan dan juga miring ke kanan, jadi bacaannya dikoreksi dengan dua tabel sebelum volumenya dicari.', 'Imported diesel is discharged from a tanker. The empty space (ullage) is measured. The ship is deeper at the stern and also lists to starboard, so the reading is corrected with two tables before the volume is looked up.', '进口柴油从油船舱卸下。测量的是空高（ullage）。船尾较深且向右舷倾斜，因此须先用两张表修正读数，再查体积。'),
     barang: 'solar', bentuk: 'kapal', ukur: 'tabelUllage', metode: 'interpolasi', density: '15', arah: 'keluar', list: true, pib: true, tabel: ['Ullage', 'm', 'Volume', 'm³'] },
@@ -130,6 +137,7 @@ const L = { // nama isian yang dipakai di sounding awal dan akhir
   sisa: T('Sisa milimeter', 'Remaining millimetres', '剩余毫米'), v1: T('Volume V1 di tabel', 'Volume V1 in the table', '表中体积 V1'), v2: T('Volume V2 di baris berikutnya', 'Volume V2 in the next row', '下一行体积 V2'),
   cin: T('Cincin ke berapa?', 'Which course?', '第几圈？'), vf: T('Volume fraksi untuk sisa mm', 'Fraction volume for the remaining mm', '剩余毫米的小数体积'), vapp: T('V app dalam liter', 'V app in litres', 'V app（升）'),
   tair: T('Tinggi air terkoreksi', 'Corrected water level', '修正后水位'), vair: T('Volume air bebas', 'Free water volume', '游离水体积'), vnet: T('Volume tanpa air bebas', 'Volume without free water', '扣除游离水后的体积'),
+  vdin: T('Volume sebelum koreksi atap', 'Volume before roof correction', '浮顶修正前体积'), vdes: T('Volume yang didesak atap', 'Volume displaced by the roof', '浮顶排开的体积'), vac: T('Yang sudah dikurangkan di tabel', 'Already deducted in the table', '表中已扣除的体积'), vat: T('Koreksi atap apung', 'Floating roof correction', '浮顶修正'),
   vobs: T('V obs', 'V obs', 'V obs'), kl: T('Volume dalam KL', 'Volume in KL', '体积（KL）'), vcf: T('VCF dari tabel', 'VCF from the table', '表中的 VCF'), v15: T('Volume pada 15 °C', 'Volume at 15 °C', '15 °C 体积'),
   vn: T('Volume bersih 15 °C (tanpa BSW)', 'Net volume at 15 °C (without BSW)', '15 °C 净体积（扣除 BSW）'), rho: T('Density pada suhu cairan', 'Density at the liquid temperature', '液体温度下的密度'), rhoU: T('Density di udara', 'Density in air', '空气中密度'),
   mt: T('Berat', 'Weight', '重量'), kgm: T('Berat dalam KGM', 'Weight in KGM', '重量（KGM）'),
@@ -139,6 +147,7 @@ const NM = {
   simplo: ['Simplo', 'Duplo', 'Triplo'], atas: T('Suhu atas / tengah / bawah', 'Temperature top / middle / bottom', '温度 上 / 中 / 下'),
   meja: T('Tinggi meja ukur', 'Datum plate height', '基准板高度'), nol: T('Titik nol tabel', 'Table zero point', '罐容表零点'), acuan: T('Tinggi acuan', 'Reference height', '基准高度'), sk: T('Suhu kalibrasi', 'Calibration temperature', '标定温度'), muai: T('Koefisien muai', 'Expansion coefficient', '膨胀系数'),
   rho: T('Density cairan', 'Liquid density', '液体密度'), koef: T('Penurunan density tiap 1 °C', 'Density drop per 1 °C', '每升高 1 °C 密度下降'), trim: T('Trim kapal', 'Ship trim', '船舶纵倾'), list: T('Kemiringan (list) ke kanan', 'List to starboard', '向右舷横倾'),
+  atap: T('Berat atap apung', 'Floating roof weight', '浮顶重量'), atapTabel: T('Koreksi atap di tabel', 'Roof correction in the table', '表中的浮顶修正'), atapAcuan: T('Density acuan atap', 'Roof reference density', '浮顶参考密度'), zona: T('Zona kritis', 'Critical zone', '临界区'),
 };
 const perCm = (d) => (Math.PI / 4) * d * d * 10; // liter per cm, silinder tegak bergaris tengah d meter
 const OFSET = [[0, 1, -1], [1, 0, -1], [0, 0, 1], [1, 1, 0], [2, 0, 1], [0, -1, 0]]; // tiga bacaan dalam rentang 2 mm
@@ -151,7 +160,7 @@ function buatSounding(k, u) {
   const [kolT, satT, kolV, satV] = k.tabel; const konv = satV === 'L' ? 1 : 1000; const desV = satV === 'L' ? 0 : satV === 'KL' ? 3 : 1;
   const tulisT = (cm) => (satT === 'm' ? fmt(cm / 100, 2) : n0(satT === 'mm' ? cm * 10 : cm)); const nilaiT = (cm) => (satT === 'm' ? round(cm / 100, 2) : satT === 'mm' ? cm * 10 : cm);
   // bentuk tangki → volume (satuan tabel) pada tinggi cm
-  const d = u.antara(13, 26); const isi = perCm(d); const cincin = u.pilih([160, 180, 200]); const luas = u.antara(150, 260);
+  const d = k.atap ? u.antara(24, 38) : u.antara(13, 26); const isi = perCm(d); const cincin = u.pilih([160, 180, 200]); const luas = u.antara(150, 260);
   const D = u.antara(26, 32) * 10; const P = u.antara(8, 13); // tangki rebah: garis tengah cm, panjang m
   const perCin = (c) => isi * (1 + 0.0012 * c); // cincin atas berpelat lebih tipis, jadi sedikit lebih lega
   const liter = (cm) => {
@@ -162,7 +171,7 @@ function buatSounding(k, u) {
   };
   const acuan = u.antara(1420, 1560) * 10; // mm, dari meja ukur (dari dasar tangki pada tabel ullage)
   const vol = (cm) => round(liter(tUll ? acuan / 10 - cm : cm) / konv, desV);
-  const tinggiCm = k.bentuk === 'rebah' ? [u.antara(Math.round(D * 0.6), Math.round(D * 0.85)), u.antara(Math.round(D * 0.08), Math.round(D * 0.2))] : [u.antara(700, 1200), u.antara(60, 260)];
+  const tinggiCm = k.bentuk === 'rebah' ? [u.antara(Math.round(D * 0.6), Math.round(D * 0.85)), u.antara(Math.round(D * 0.08), Math.round(D * 0.2))] : k.atap ? [u.antara(800, 1200), u.antara(290, 420)] : [u.antara(700, 1200), u.antara(60, 260)]; // atap apung: selalu di atas zona kritis
   if (k.arah === 'masuk') tinggiCm.reverse();
   const meja = k.bentuk === 'rebah' ? u.antara(1, 4) * 5 : u.antara(3, 20) * 10; const sk = u.antara(28, 40);
   const tambah = k.nolMeja ? 0 : meja; // tabel yang titik nolnya meja ukur: tinggi meja tidak ditambahkan
@@ -170,6 +179,8 @@ function buatSounding(k, u) {
   const lab = u.pilih([20, 25, 30]); const rhoLab = round(B.r15 + u.antara(-20, 20) / 10000 - B.koef * (lab - 15), 4);
   const rho15 = B.r15; const bsw = mentah ? u.des(0.2, 0.8, 2) : u.des(0.05, 0.4, 2); const list = k.list ? u.pilih([0.5, 1, 1.5]) : 0; const trim = u.pilih([1, 1.5, 2]);
   const cmAir = u.antara(24, 38); // baris tabel tempat batas air bebas
+  // atap apung: 80–130 kg tiap m² luas tangki; density acuan bisa di atas atau di bawah density cairan, jadi koreksinya bisa plus atau minus
+  const atap = k.atap && { kg: Math.round((Math.PI / 4) * d * d * u.antara(80, 130) / 100) * 100, acuan: k.atap === 'sudah' ? u.pilih([0.8, 0.815, 0.875, 0.89]) : null, zona: u.antara(15, 18) * 100 };
 
   /** Data satu kali sounding di tinggi cm. */
   const ukur = (cm) => {
@@ -214,8 +225,13 @@ function buatSounding(k, u) {
       vf: k.metode !== 'interpolasi' && angka(w('vf'), L.vf, satV, desV, (v) => fraksiMm(V(v, 'sisa'), k.metode === 'cincin' ? V(v, 'cin') - 1 : 0), (v) => `${n0(V(v, 'sisa'))} mm →`, { tol: 0, dariTabel: true }),
       vapp: angka(w('vapp'), L.vapp, 'L', 1, (v) => (k.metode === 'interpolasi' ? V(v, 'v1') + (V(v, 'sisa') / 10) * (V(v, 'v2') - V(v, 'v1')) : V(v, 'v1') + V(v, 'vf')) * konv,
         (v) => { const s = (n) => fmt(V(v, n), desV); const r = k.metode === 'interpolasi' ? `${s('v1')} + (${n0(V(v, 'sisa'))} ÷ 10) × (${s('v2')} − ${s('v1')})` : `${s('v1')} + ${s('vf')}`; return konv === 1 ? r : `[${r}] × 1.000`; }, { tol: 1, minta: 0 }),
-      vobs: !kapal && angka(w('vobs'), L.vobs, 'L', 3, (v) => V(v, k.air ? 'vnet' : 'vapp') * V(v, 'fak'), (v) => `${pas(V(v, k.air ? 'vnet' : 'vapp'), 1)} × ${fmt(V(v, 'fak'), 5)}`, { tol: 1.2, minta: 0 }),
-      kl: angka(w('kl'), L.kl, 'KL', 3, (v) => V(v, kapal ? 'vapp' : 'vobs') / 1000, (v) => `${pas(V(v, kapal ? 'vapp' : 'vobs'))} ÷ 1.000`, { tol: 0.0015 }),
+      vobs: !kapal && (atap ? angka(w('vobs'), L.vobs, 'L', 3, (v) => V(v, 'vdin') - V(v, atap.acuan ? 'vat' : 'vdes'), (v) => `${pas(V(v, 'vdin'))} − ${mnus(V(v, atap.acuan ? 'vat' : 'vdes'))}`, { tol: 3, minta: 0 })
+        : angka(w('vobs'), L.vobs, 'L', 3, (v) => V(v, k.air ? 'vnet' : 'vapp') * V(v, 'fak'), (v) => `${pas(V(v, k.air ? 'vnet' : 'vapp'), 1)} × ${fmt(V(v, 'fak'), 5)}`, { tol: 1.2, minta: 0 })),
+      vdin: atap && angka(w('vdin'), L.vdin, 'L', 3, (v) => V(v, 'vapp') * V(v, 'fak'), (v) => `${pas(V(v, 'vapp'), 1)} × ${fmt(V(v, 'fak'), 5)}`, { tol: 1.2, minta: 0 }),
+      vdes: atap && angka(w('vdes'), L.vdes, 'L', 3, (v) => atap.kg / (minyak ? rho15 * V(v, 'vcf') : o.rho), (v) => `${n0(atap.kg)} ÷ ${minyak ? `(${fmt(rho15, 3)} × ${fmt(V(v, 'vcf'), 4)})` : fmt(o.rho, 4)}`, { tol: 1.2, minta: 0 }),
+      vac: atap?.acuan && angka(w('vac'), L.vac, 'L', 3, () => atap.kg / atap.acuan, () => `${n0(atap.kg)} ÷ ${fmt(atap.acuan, 3)}`, { tol: 1.2, minta: 0 }),
+      vat: atap?.acuan && angka(w('vat'), L.vat, 'L', 3, (v) => V(v, 'vdes') - V(v, 'vac'), (v) => `${pas(V(v, 'vdes'))} − ${pas(V(v, 'vac'))}`, { tol: 2.2, minta: 0, minus: true }),
+      kl: angka(w('kl'), L.kl, 'KL', 3, (v) => V(v, kapal ? 'vapp' : 'vobs') / 1000, (v) => `${pas(V(v, kapal ? 'vapp' : 'vobs'))} ÷ 1.000`, { tol: atap ? 0.003 : 0.0015 }),
       vcf: minyak && angka(w('vcf'), L.vcf, '', 4, (v) => vcf54(rho15 * 1000, V(v, 'suhu'), mentah), (v) => `${fmt(V(v, 'suhu'), 1)} °C, ${fmt(rho15, 3)} →`, { tol: 0, dariTabel: true }),
       v15: minyak && angka(w('v15'), L.v15, 'KL', 3, (v) => V(v, 'kl') * V(v, 'vcf'), (v) => `${fmt(V(v, 'kl'), 3)} × ${fmt(V(v, 'vcf'), 4)}`, { tol: 0.003 }),
       vn: minyak && angka(w('vn'), L.vn, 'KL', 3, (v) => V(v, 'v15') * (1 - bsw / 100), (v) => `${fmt(V(v, 'v15'), 3)} × (1 − ${pas(bsw, 2)} ÷ 100)`, { tol: 0.003 }),
@@ -306,10 +322,21 @@ function buatSounding(k, u) {
   };
   if (k.air) { const g = airIsi('a', A); p.tambah({ j: T('Kurangi air bebas', 'Deduct the free water', '扣除游离水'), pakai: ['a_vapp'], data: g.data, gambar: g.gambar, isi: g.isi,
     bantu: T('Tinggi air juga diukur dari meja ukur, jadi tambahkan tinggi mejanya. Cari volumenya di tabel yang sama, lalu kurangkan dari V app ({pastaair|pasta air}).', 'The water level is also measured from the datum plate, so add the plate height. Find its volume in the same table, then deduct it from V app ({pastaair|water finding paste}).', '水位同样从基准板量起，因此要加上基准板高度。在同一张表中查出体积，再从 V app 中扣除（{pastaair|试水膏}）。') }); }
-  p.tambah({ j: kapal ? T('Volume dalam KL', 'Volume in KL', '体积（KL）') : T('Volume terkoreksi (V obs)', 'Corrected volume (V obs)', '修正后体积（V obs）'), pakai: [k.air ? 'a_vnet' : 'a_vapp', !kapal && 'a_fak'].filter(Boolean), isi: [fa.vobs, fa.kl],
-    bantu: kapal ? T('Tangki kapal tidak memakai faktor koreksi. Cukup ubah liter menjadi KL: bagi 1.000.', 'Ship tanks use no correction factor. Just convert litres to KL: divide by 1.000.', '船舱不使用修正系数。只需将升换算为 KL：除以 1.000。') : T('V obs = V app × faktor koreksi. Untuk KL, bagi 1.000 ({vobs|V obs}).', 'V obs = V app × correction factor. For KL, divide by 1.000 ({vobs|V obs}).', 'V obs = V app × 修正系数。换算为 KL 时除以 1.000（{vobs|V obs}）。') });
-  if (minyak) p.tambah({ j: T('Volume pada 15 °C', 'Volume at 15 °C', '15 °C 体积'), pakai: ['a_kl', 'a_suhu'], data: [...dRho(A), ['BSW', `${pas(bsw, 2)}%`]], gambar: gambarVcf(A), isi: [fa.vcf, fa.v15, fa.vn],
-    bantu: T('Cari VCF di baris suhu cairan dan kolom density 15 °C. Kalikan dengan volume, lalu kurangi persen BSW.', 'Find the VCF in the liquid temperature row and the 15 °C density column. Multiply by the volume, then deduct the BSW percentage.', '在液体温度行与 15 °C 密度列查出 VCF。乘以体积，再扣除 BSW 百分比。') });
+  const dAtap = atap ? [[NM.atap, `${n0(atap.kg)} kg`], [NM.atapTabel, atap.acuan ? T('Sudah termasuk', 'Included', '已包含') : T('Belum termasuk', 'Not included', '未包含')], atap.acuan && [NM.atapAcuan, `${fmt(atap.acuan, 3)} kg/L`]] : [];
+  if (atap) p.tambah({ j: T('Koreksi atap apung', 'Floating roof correction', '浮顶修正'), pakai: ['a_kor', 'a_vapp', 'a_fak', minyak && 'a_suhu'].filter(Boolean),
+    data: [...dAtap, [NM.zona, `${n0(atap.zona)}–${n0(atap.zona + 200)} mm`], ...dRho(A)], gambar: minyak ? gambarVcf(A) : null,
+    isi: [pilihan(u, 'a_zona', T('Apakah koreksi atap berlaku pada tinggi ini?', 'Does the roof correction apply at this level?', '在此液位是否适用浮顶修正？'),
+      [T('Ya, atapnya sudah mengapung penuh', 'Yes, the roof is fully afloat', '适用，浮顶已完全浮起'), T('Tidak, atapnya masih berdiri di kakinya', 'No, the roof is still standing on its legs', '不适用，浮顶仍立在支柱上'), T('Tidak, volumenya tidak bisa dipastikan', 'No, the volume is uncertain', '不适用，体积无法确定')],
+      T('Tinggi terkoreksinya di atas {kritis|zona kritis}, jadi atapnya mengapung penuh. Di bawah zona itu atap berdiri di kakinya dan koreksinya tidak dipakai. Di dalam zona itu volumenya tidak pasti, jadi sounding dihindari.', 'The corrected height is above the {kritis|critical zone}, so the roof is fully afloat. Below that zone the roof stands on its legs and the correction is not used. Inside the zone the volume is uncertain, so sounding there is avoided.', '修正后高度高于{kritis|临界区}，因此浮顶完全浮起。低于该区时浮顶立在支柱上，不使用此修正。在该区内体积不确定，应避免检尺。')),
+    fa.vdin, fa.vcf, fa.vdes, fa.vac, fa.vat],
+    bantu: atap.acuan ? T('Kalikan V app dengan faktor koreksi. Volume yang didesak = berat atap ÷ (density 15 °C × VCF). Tabelnya sudah mengurangkan berat atap ÷ density acuan, jadi koreksinya hanya selisihnya. Boleh minus: ketuk ± ({atapapung|atap apung}).', 'Multiply V app by the correction factor. Displaced volume = roof weight ÷ (15 °C density × VCF). The table already deducted roof weight ÷ reference density, so the correction is only the difference. It may be negative: tap ± ({atapapung|floating roof}).', '用 V app 乘以修正系数。排开的体积 = 浮顶重量 ÷（15 °C 密度 × VCF）。表中已扣除浮顶重量 ÷ 参考密度，因此修正值只是差额，可以为负：点按 ±（{atapapung|浮顶}）。')
+      : T('Kalikan V app dengan faktor koreksi. Volume yang didesak = berat atap (kg) ÷ density cairan, hasilnya dalam liter ({atapapung|atap apung}).', 'Multiply V app by the correction factor. Displaced volume = roof weight (kg) ÷ liquid density, giving litres ({atapapung|floating roof}).', '用 V app 乘以修正系数。排开的体积 = 浮顶重量（kg）÷ 液体密度，结果为升（{atapapung|浮顶}）。') });
+  p.tambah({ j: kapal ? T('Volume dalam KL', 'Volume in KL', '体积（KL）') : T('Volume terkoreksi (V obs)', 'Corrected volume (V obs)', '修正后体积（V obs）'), pakai: atap ? ['a_vdin', atap.acuan ? 'a_vat' : 'a_vdes'] : [k.air ? 'a_vnet' : 'a_vapp', !kapal && 'a_fak'].filter(Boolean), isi: [fa.vobs, fa.kl],
+    bantu: atap?.acuan ? T('V obs = volume sebelum koreksi atap − koreksi atap. Bila koreksinya minus, hasilnya bertambah. Untuk KL, bagi 1.000 ({vobs|V obs}).', 'V obs = volume before roof correction − roof correction. If the correction is negative, the result increases. For KL, divide by 1.000 ({vobs|V obs}).', 'V obs = 浮顶修正前体积 − 浮顶修正。修正值为负时结果增大。换算为 KL 时除以 1.000（{vobs|V obs}）。')
+      : atap ? T('V obs = volume sebelum koreksi atap − volume yang didesak atap. Untuk KL, bagi 1.000 ({vobs|V obs}).', 'V obs = volume before roof correction − volume displaced by the roof. For KL, divide by 1.000 ({vobs|V obs}).', 'V obs = 浮顶修正前体积 − 浮顶排开的体积。换算为 KL 时除以 1.000（{vobs|V obs}）。')
+      : kapal ? T('Tangki kapal tidak memakai faktor koreksi. Cukup ubah liter menjadi KL: bagi 1.000.', 'Ship tanks use no correction factor. Just convert litres to KL: divide by 1.000.', '船舱不使用修正系数。只需将升换算为 KL：除以 1.000。') : T('V obs = V app × faktor koreksi. Untuk KL, bagi 1.000 ({vobs|V obs}).', 'V obs = V app × correction factor. For KL, divide by 1.000 ({vobs|V obs}).', 'V obs = V app × 修正系数。换算为 KL 时除以 1.000（{vobs|V obs}）。') });
+  if (minyak) p.tambah({ j: T('Volume pada 15 °C', 'Volume at 15 °C', '15 °C 体积'), pakai: ['a_kl', atap ? 'a_vcf' : 'a_suhu'], data: [...dRho(A), ['BSW', `${pas(bsw, 2)}%`]], gambar: atap ? null : gambarVcf(A), isi: [!atap && fa.vcf, fa.v15, fa.vn],
+    bantu: atap ? T('Kalikan volumenya dengan VCF yang tadi, lalu kurangi persen BSW.', 'Multiply the volume by the VCF found earlier, then deduct the BSW percentage.', '体积乘以前面查得的 VCF，再扣除 BSW 百分比。') : T('Cari VCF di baris suhu cairan dan kolom density 15 °C. Kalikan dengan volume, lalu kurangi persen BSW.', 'Find the VCF in the liquid temperature row and the 15 °C density column. Multiply by the volume, then deduct the BSW percentage.', '在液体温度行与 15 °C 密度列查出 VCF。乘以体积，再扣除 BSW 百分比。') });
   p.tambah({ j: T('Density dan berat', 'Density and weight', '密度与重量'), pakai: [minyak ? 'a_vn' : 'a_kl', k.density === 'lab' && 'a_suhu'].filter(Boolean), data: [...dRho(A), minyak && [T('Koreksi daya apung udara', 'Air buoyancy correction', '空气浮力修正'), pas(APUNG_UDARA, 4)]], isi: [fa.rhoU, fa.rho, fa.mt, fa.kgm],
     bantu: minyak ? T('Density di udara = density 15 °C − 0,0011. Berat = volume bersih 15 °C × density di udara ({udara|berat di udara}).', 'Density in air = 15 °C density − 0,0011. Weight = net volume at 15 °C × density in air ({udara|weight in air}).', '空气中密度 = 15 °C 密度 − 0,0011。重量 = 15 °C 净体积 × 空气中密度（{udara|空气中重量}）。')
       : k.density === 'lab' ? T('Makin panas, density makin kecil: density laboratorium − penurunan × selisih suhu. Berat = KL × density.', 'The hotter, the lower the density: laboratory density − drop × temperature difference. Weight = KL × density.', '温度越高，密度越小：实验室密度 − 下降值 × 温差。重量 = KL × 密度。')
@@ -323,9 +350,13 @@ function buatSounding(k, u) {
     isi: [tUll && !kapal ? fb.rata : diam(fb.rata), fb.cair && diam(fb.cair), fb.kt && diam(fb.kt), fb.kh && diam(fb.kh), fb.kor, diam(fb.baris), diam(fb.sisa), fb.v1, fb.v2, fb.cin, fb.vf, fb.vapp].filter(Boolean),
     bantu: T('Urutannya sama dengan sounding awal: rata-rata, tinggi untuk membaca tabel, baris tabel, sisa milimeter, lalu V app.', 'Same order as the opening sounding: average, level for reading the table, table row, remaining millimetres, then V app.', '顺序与期初检尺相同：平均值、查表液位、表行、剩余毫米，然后是 V app。') });
   if (k.air) { const g = airIsi('b', Z); p.tambah({ j: T('Sounding akhir: air bebas', 'Closing sounding: free water', '期末检尺：游离水'), pakai: ['b_vapp'], data: g.data, gambar: g.gambar, isi: g.isi, bantu: T('Airnya masih ada di dasar tangki, jadi tetap dikurangkan.', 'The water is still at the tank bottom, so it is still deducted.', '水仍在罐底，因此仍须扣除。') }); }
-  p.tambah({ j: T('Sounding akhir: sampai berat', 'Closing sounding: up to the weight', '期末检尺：直到重量'), pakai: [k.air ? 'b_vnet' : 'b_vapp'], data: [dSuhu(Z), !kapal && [NM.sk, `${sk} °C`], !kapal && [NM.muai, '0,0000348'], ...dRho(Z), minyak && ['BSW', `${pas(bsw, 2)}%`]], gambar: minyak ? gambarVcf(Z) : null,
-    isi: [fb.suhu, fb.fak, fb.vobs && diam(fb.vobs), fb.kl, fb.vcf, fb.v15 && diam(fb.v15), fb.vn, fb.rhoU && diam(fb.rhoU), fb.rho, fb.mt],
-    bantu: T('Suhu rata-rata, faktor koreksi (tangki darat), volume KL, density, lalu berat. Suhunya berubah, jadi faktor dan density dihitung lagi.', 'Average temperature, correction factor (shore tanks), volume in KL, density, then weight. The temperature has changed, so the factor and density are calculated again.', '平均温度、修正系数（岸罐）、KL 体积、密度，然后是重量。温度已变，因此须重新计算系数和密度。') });
+  if (atap) p.tambah({ j: T('Sounding akhir: koreksi atap', 'Closing sounding: roof correction', '期末检尺：浮顶修正'), pakai: ['b_vapp'], data: [dSuhu(Z), [NM.sk, `${sk} °C`], [NM.muai, '0,0000348'], ...dAtap, ...dRho(Z)], gambar: minyak ? gambarVcf(Z) : null,
+    isi: [fb.suhu, fb.fak, fb.vdin, fb.vcf, atap.acuan ? diam(fb.vdes) : fb.vdes, fb.vac && diam(fb.vac), fb.vat, fb.vobs],
+    bantu: atap.acuan ? T('Suhunya berubah, jadi faktor, VCF, dan koreksi atap dihitung lagi. Koreksi atap = berat atap ÷ (density 15 °C × VCF) − berat atap ÷ density acuan.', 'The temperature has changed, so the factor, VCF and roof correction are calculated again. Roof correction = roof weight ÷ (15 °C density × VCF) − roof weight ÷ reference density.', '温度已变，因此须重新计算系数、VCF 和浮顶修正。浮顶修正 = 浮顶重量 ÷（15 °C 密度 × VCF）− 浮顶重量 ÷ 参考密度。')
+      : T('Berat atapnya sama, tetapi suhu dan density-nya berubah, jadi faktor dan volume yang didesak dihitung lagi.', 'The roof weight is the same, but the temperature and density have changed, so the factor and the displaced volume are calculated again.', '浮顶重量不变，但温度和密度已变，因此须重新计算系数和排开的体积。') });
+  p.tambah({ j: T('Sounding akhir: sampai berat', 'Closing sounding: up to the weight', '期末检尺：直到重量'), pakai: atap ? ['b_vobs', minyak && 'b_vcf'].filter(Boolean) : [k.air ? 'b_vnet' : 'b_vapp'], data: [...(atap ? [] : [dSuhu(Z), !kapal && [NM.sk, `${sk} °C`], !kapal && [NM.muai, '0,0000348']]), ...dRho(Z), minyak && ['BSW', `${pas(bsw, 2)}%`]], gambar: minyak && !atap ? gambarVcf(Z) : null,
+    isi: [...(atap ? [] : [fb.suhu, fb.fak, fb.vobs && diam(fb.vobs)]), fb.kl, !atap && fb.vcf, fb.v15 && diam(fb.v15), fb.vn, fb.rhoU && diam(fb.rhoU), fb.rho, fb.mt],
+    bantu: atap ? T('Ubah liter menjadi KL, lalu hitung beratnya seperti di sounding awal.', 'Convert litres to KL, then calculate the weight as in the opening sounding.', '将升换算为 KL，再按期初检尺的方法计算重量。') : T('Suhu rata-rata, faktor koreksi (tangki darat), volume KL, density, lalu berat. Suhunya berubah, jadi faktor dan density dihitung lagi.', 'Average temperature, correction factor (shore tanks), volume in KL, density, then weight. The temperature has changed, so the factor and density are calculated again.', '平均温度、修正系数（岸罐）、KL 体积、密度，然后是重量。温度已变，因此须重新计算系数和密度。') });
 
   if (k.pipa) { // sch 40 ukuran 8, 10, dan 12 inci: isi per meter dari garis tengah dalamnya
     const pjg = u.antara(6, 20) * 50; const isiM = u.pilih([32.3, 50.9, 72.2]);
@@ -351,7 +382,7 @@ function buatSounding(k, u) {
   const tutup = persenDokumen(u, 'd_', p.v.kgm, (v) => v.kgm, 'KGM'); const pib = k.pib ?? (masuk && !kapal); // dimuat ke kapal = ekspor
   p.tambah({ j: T('Cocokkan dengan dokumen', 'Compare with the document', '与单证核对'), pakai: ['kgm'], data: [[pib ? T('Jumlah di dokumen (PIB)', 'Quantity in the document (PIB)', '单证数量（PIB）') : T('Jumlah di dokumen (PEB)', 'Quantity in the document (PEB)', '单证数量（PEB）'), `${n0(tutup.dok)} KGM`]], isi: tutup.isi,
     bantu: T('Persen = selisih ÷ jumlah di dokumen × 100.', 'Percentage = difference ÷ document quantity × 100.', '百分比 = 差额 ÷ 单证数量 × 100。') });
-  return { ...p, uji: { k, A: { ...A, tinggi: a0 }, Z, meja: tambah, sk, acuan, rhoLab, lab, koef: B.koef, rho15, bsw, vAir: k.air ? vol(cmAir) : null, konv, cincin } };
+  return { ...p, uji: { k, A: { ...A, tinggi: a0 }, Z, meja: tambah, sk, acuan, rhoLab, lab, koef: B.koef, rho15, bsw, vAir: k.air ? vol(cmAir) : null, atap, konv, cincin } };
 }
 
 // ================================================================== DRAFT SURVEY

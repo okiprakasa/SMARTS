@@ -359,6 +359,7 @@
             if (k.ukur === 'tabelUllage') Object.assign(i, { ullageAcuan: o.acuan, tinggiMeja: 0, koreksiTrim: -(d.kt + d.kh), // tabel ullage: koreksinya berlawanan arah dengan tinggi cairan
               v1: i.v2, v2: i.v1 });
             if (k.air) i.airBebas = o.vAir;
+            if (k.atap) { i.atapBerat = o.atap.kg; if (k.atap === 'sudah') i.atapAcuan = o.atap.acuan; }
             if (k.density === '15') Object.assign(i, { vcf: v[`${x}_vcf`], bsw: o.bsw, udara: true });
             const r = hitung(i, { desFaktor: 5 });
             if (!r.ok || r.warn.length || Math.abs(r.massaMT - v[`${x}_mt`]) > 0.002) lapor(k, `berat ${x} ${r.massaMT} / ${v[`${x}_mt`]} ${r.err} ${r.warn}`);
@@ -386,7 +387,7 @@
           if (/undefined|NaN/.test([0, 1, 2].flatMap((b) => p.tahap.map((t) => t.gambar?.(b) || '')).join('') + isian.filter((f) => f.cara).map((f) => f.cara(v)).join(''))) lapor(k, 'gambar atau cara hitung cacat');
           if (k.metode === 'cincin') p.tahap.filter((t) => t.isi.some((f) => f.id.endsWith('_v1'))).forEach((t, i) => { if (!t.gambar(0).includes(`<th>C${v[`${i ? 'b' : 'a'}_cin`]}<`)) lapor(k, 'cincin yang benar tidak ada di kutipan tabel'); });
         }
-        eq('paket lengkap: 34 kasus cocok dengan Kalkulator, kuncinya diterima, dan teksnya lengkap', [KASUS.sounding.length + KASUS.draft.length, ...[...salah].slice(0, 8)], [34]);
+        eq('paket lengkap: 36 kasus cocok dengan Kalkulator, kuncinya diterima, dan teksnya lengkap', [KASUS.sounding.length + KASUS.draft.length, ...[...salah].slice(0, 8)], [36]);
         const p = buatPaket('sdasar', 11); const isi = Object.fromEntries(p.tahap.flatMap((t) => t.isi).filter((f) => !f.diam).map((f) => [f.id, f.jenis === 'angka' ? teksKoma(p.v[f.id], f.des) : p.v[f.id]]));
         const beda = { ...isi, a_kl: teksKoma(p.v.a_kl + 10, 3) }; beda.a_mt = teksKoma(round((p.v.a_kl + 10) * p.uji.A.rho, 3), 3); beda.a_kgm = '1';
         const n = nilaiUjian(p, beda);

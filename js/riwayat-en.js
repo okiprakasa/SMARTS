@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.34.0': [
+    "Guide › Practice: Sounding Cases gains two floating roof tank cases, now 17.",
+    "Floating roof tank: methanol, the table does not include the roof correction, so the volume displaced by the roof is deducted.",
+    "Floating roof, table already corrected: crude oil, only the difference from the reference density is calculated. The correction can be positive or negative.",
+    "Both cases also practise checking the critical zone. Other unfinished questions can still be continued.",
+  ],
   '5.33.0': [
     "New Ship Tank Summary in the Reports menu, Sounding section: press the ship button on a ship tank sounding, and all of that ship's tanks are added up by content on one sheet.",
     "The ones already ticked are soundings taken around the same time, one for each tank. You can change the ticks, and a tank ticked twice is not added up.",

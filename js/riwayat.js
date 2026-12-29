@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.34.0', tgl: '2026-12-29', poin: [
+    "Panduan › Latihan: Paket Sounding bertambah dua kasus tangki beratap apung, menjadi 17.",
+    "Tangki beratap apung: metanol, tabelnya belum memuat koreksi atap, jadi volume yang didesak atap dikurangkan.",
+    "Atap apung, tabel sudah dikoreksi: minyak mentah, hanya selisih dengan density acuannya yang dihitung. Koreksinya bisa plus atau minus.",
+    "Kedua kasus juga melatih cara memeriksa zona kritis. Soal lain yang belum selesai tetap bisa dilanjutkan.",
+  ] },
   { v: '5.33.0', tgl: '2026-12-29', poin: [
     "Fitur baru Rekap Tangki Kapal di menu Laporan, bagian Sounding: tekan tombol bergambar kapal pada sounding tangki kapal, lalu semua tangki kapal itu dijumlahkan per isi dalam satu lembar.",
     "Yang tercentang lebih dulu adalah sounding di sekitar waktu yang sama, satu untuk tiap tangki. Centangnya bisa diubah, dan tangki yang dicentang dua kali tidak dijumlahkan.",

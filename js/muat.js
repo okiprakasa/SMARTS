@@ -90,7 +90,7 @@ export function formMaster(...a) { return fitur('master').then((m) => m.formMast
 export function renderMaster(...a) { return fitur('master').then((m) => { if (S.tab === 'data' && S.dataTab === 'master' && !S.view) m.renderMaster(...a); }); }
 export function formPin(...a) { return fitur('akun').then((m) => m.formPin(...a)); }
 export function formResetPassword(...a) { return fitur('akun').then((m) => m.formResetPassword(...a)); }
-export function renderPanduan(...a) { return fitur('panduan').then((m) => { if (S.tab === 'panduan') m.renderPanduan(...a); }); }
+export function renderPanduan(...a) { return fitur('panduan').then((m) => { if (S.tab === 'panduan') return m.renderPanduan(...a); }); }
 export function bukaPanduan(...a) { return fitur('panduan').then((m) => m.bukaPanduan(...a)); }
 export function renderSetelan(...a) { return fitur('setelan').then((m) => { if (S.tab === 'setelan') m.renderSetelan(...a); }); }
 export function bukaMasukan(...a) { return fitur('info').then((m) => m.bukaMasukan(...a)); }

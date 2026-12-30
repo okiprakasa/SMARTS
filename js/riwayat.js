@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.15', tgl: '2026-12-30', poin: [
+    "Menu Belajar: berpindah ke Istilah dan Latihan kini mulus, tidak lagi bergetar saat pertama kali dibuka. Data Master di menu Laporan juga.",
+  ] },
   { v: '5.38.14', tgl: '2026-12-30', poin: [
     "Halaman Kirim Video Draft: bila videonya lebih dari satu, tiap video diberi urutan dan jumlahnya, misalnya Video 1 dari 2.",
   ] },

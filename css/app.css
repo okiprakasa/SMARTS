@@ -838,6 +838,8 @@ img, svg { -webkit-touch-callout: none; }
 @keyframes dari-kanan { from { opacity: 0; transform: translateX(36px); } }
 @keyframes dari-kiri { from { opacity: 0; transform: translateX(-36px); } }
 #app { overflow-x: clip; }
+/* selama isi bergeser masuk, baris Istilah di luar layar belum ditata; kelasnya dilepas sesudah animasi (animasiMasuk) */
+:is(.masuk, .dari-kanan, .dari-kiri) .abj-baris { content-visibility: auto; contain-intrinsic-block-size: auto 480px; }
 
 /* layar pembuka */
 #splash {

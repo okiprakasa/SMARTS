@@ -462,6 +462,10 @@ await uji('Pindah menu: layar lama tidak berubah selagi menu baru dimuat, urutan
   let lepas;
   const tahan = new Promise((ok) => { lepas = ok; });
   await ctx.route('**/js/fitur-draft.js', async (rt) => { await tahan; await rt.continue(); });
+  let lepasIst;
+  const tahanIst = new Promise((ok) => { lepasIst = ok; });
+  // ditahan sejak awal: service worker juga mengunduhnya
+  await ctx.route('**/js/istilah.js', async (rt) => { await tahanIst; await rt.continue(); });
   await pg.goto(DASAR);
   await pg.locator('main input[type=checkbox]').check();
   await pg.click('#btnSetuju');
@@ -490,6 +494,23 @@ await uji('Pindah menu: layar lama tidak berubah selagi menu baru dimuat, urutan
     const g = getComputedStyle(el); const [a, b] = [l(g.color), l(g.backgroundColor)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05);
   });
   pastikan(kontras >= 4.5, `kontras pilihan aktif hanya ${kontras.toFixed(2)}`);
+  // Istilah pertama kali dibuka: Panduan tetap diam sampai isinya siap, lalu yang bergeser masuk sudah berisi daftarnya
+  await pg.evaluate(() => window.__app.go('panduan'));
+  await pg.waitForTimeout(500);
+  await pg.evaluate(() => {
+    window.__masuk = [];
+    document.addEventListener('animationstart', (e) => { if (e.target.id === 'isiPanduan') window.__masuk.push(e.target.querySelectorAll('.ist-baris').length); });
+  });
+  await pg.locator('#segPanduan [data-t=istilah]').click();
+  await pg.waitForTimeout(300);
+  const diam = await pg.evaluate(() => ({ panduan: document.querySelectorAll('#pdVideoJudul').length, istilah: document.querySelectorAll('.ist-baris').length, masuk: window.__masuk }));
+  pastikan(diam.panduan === 1 && !diam.masuk.length, `Panduan sudah berganti atau bergerak sebelum Istilah siap: ${JSON.stringify(diam)}`);
+  lepasIst();
+  await pg.locator('#daftarIst .ist-baris').first().waitFor();
+  await pg.waitForTimeout(600);
+  const masukIst = await pg.evaluate(() => window.__masuk);
+  pastikan(masukIst.length === 1 && masukIst[0] > 100, `Istilah masuk tanpa isinya atau lebih dari sekali: ${masukIst}`);
+  await pg.locator('#segPanduan [data-t=panduan]').click();
   for (const [tab, seg] of [['panduan'], ['panduan', 'Latihan']]) {
     await pg.evaluate((x) => window.__app.go(x), tab);
     if (seg) await pg.locator('#segPanduan').getByText(seg, { exact: true }).click();

@@ -140,7 +140,10 @@ export function cariKataIstilah(q) {
 // ------------------------------------------------------------------ daftar istilah
 const st = { q: '', kat: '' };
 /** Semua istilah dalam bahasa aktif, urut abjad (Cina: urut pinyin). */
-const semuaIst = () => Object.keys(ISTILAH).map((id) => [id, ist(id)]).sort((a, b) => a[1][1].localeCompare(b[1][1], { en: 'en', zh: 'zh' }[bahasa()] || 'id', { sensitivity: 'base' }));
+const semuaIst = () => {
+  const urut = new Intl.Collator({ en: 'en', zh: 'zh' }[bahasa()] || 'id', { sensitivity: 'base' }).compare;
+  return Object.keys(ISTILAH).map((id) => [id, ist(id)]).sort((a, b) => urut(a[1][1], b[1][1]));
+};
 const baris = ([id, x], cocok = '') =>
   `<button type="button" class="ist-baris k-${x[0]}" data-ist="${id}">${ikonKat(x[0])}<span class="isi"><b>${esc(x[1])}</b><small>${esc(x[2])}</small>${cocok
     ? `<small class="ist-cocok">${esc(cocok)}</small>`

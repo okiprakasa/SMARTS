@@ -20,6 +20,13 @@ import { tulisDrafLap } from './dokumen.js';
 export const SUB_PANDUAN = [['panduan', 'Panduan'], ['istilah', 'Istilah'], ['latihan', 'Latihan']];
 
 export function renderPanduan() {
+  const tab = S.panduanTab;
+  if (perluMuat(tab)) { // isinya dimuat dulu, baru layarnya diganti: animasinya tidak menggeser layar kosong
+    const giliran = S.giliranGo;
+    return MODUL[tab]().catch(() => { gagalMuat[tab] = true; }).then(() => {
+      if (giliran === S.giliranGo && S.tab === 'panduan') return renderPanduan();
+    }).finally(() => { delete gagalMuat[tab]; });
+  }
   setTopbar('Belajar', 'Sounding, draft survey, dan cara memakai aplikasi', S.view === 'panduan' ? `<button class="icon-btn" id="btnBack" aria-label="Kembali">${I.back}</button>` : '');
   main().innerHTML = `<div class="j-b12 seg" id="segPanduan" role="tablist" aria-label="Bagian panduan">
       ${SUB_PANDUAN.map(([k, l]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === S.panduanTab}" class="${k === S.panduanTab ? 'active' : ''}">${l}</button>`).join('')}
@@ -28,12 +35,22 @@ export function renderPanduan() {
   $('#segPanduan').onclick = (e) => {
     const b = e.target.closest('button[data-t]');
     if (!b || b.dataset.t === S.panduanTab) return;
-    S.panduanTab = b.dataset.t;
+    const tab = S.panduanTab = b.dataset.t;
     const arah = pilihSeg($('#segPanduan'), b);
-    renderIsiPanduan();
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    animasiMasuk($('#isiPanduan'), arah);
+    const el = $('#isiPanduan');
+    const tampil = () => {
+      if (!el.isConnected || S.panduanTab !== tab) return; // sudah pindah lagi sebelum isinya selesai dimuat
+      renderIsiPanduan();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      animasiMasuk(el, arah);
+    };
+    // isi lama tetap diam sampai isi barunya siap, supaya tidak berganti di tengah animasi
+    if (perluMuat(tab)) MODUL[tab]().then(tampil).catch(kabarGagal); else tampil();
   };
+  $('#segPanduan').addEventListener('pointerdown', (e) => { // dimuat sejak jari menyentuh, sebelum klik
+    const tab = e.target.closest('button[data-t]')?.dataset.t;
+    if (perluMuat(tab)) MODUL[tab]().catch(() => {});
+  }, { passive: true });
   renderIsiPanduan();
   aturPil();
   if (!S.settings.panduanDilihat) saveSettings({ panduanDilihat: true });
@@ -41,18 +58,19 @@ export function renderPanduan() {
 
 let istilah = null; // modul istilah.js setelah dimuat
 const muatIstilah = async () => { istilah = await import('./istilah.js'); return istilah; };
+let latihan = null;
+/** Istilah, soal, dan terjemahannya baru dimuat saat tabnya dibuka. Sesudah dimuat, isinya digambar langsung tanpa jeda. */
+const MODUL = { istilah: muatIstilah, latihan: async () => { latihan = await import('./latihan.js'); } };
+const gagalMuat = {};
+const perluMuat = (tab) => !!MODUL[tab] && !(tab === 'istilah' ? istilah : latihan) && !gagalMuat[tab];
+const kabarGagal = () => toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err');
 
 export function renderIsiPanduan() {
   const el = $('#isiPanduan');
   const tab = S.panduanTab;
-  if (tab !== 'panduan') { // istilah, soal, dan terjemahannya baru dimuat saat tabnya dibuka
-    (tab === 'istilah' ? muatIstilah() : import('./latihan.js')).then((m) => {
-      if (!el.isConnected || S.panduanTab !== tab) return;
-      if (tab === 'latihan') { m.pasangLatihan(el); return; }
-      el.innerHTML = m.htmlIstilah(); m.pasangIstilah(el);
-    }).catch(() => toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'));
-    return;
-  }
+  if (gagalMuat[tab]) { kabarGagal(); return; }
+  if (tab === 'latihan') { latihan.pasangLatihan(el); return; }
+  if (tab === 'istilah') { el.innerHTML = istilah.htmlIstilah(); istilah.pasangIstilah(el); return; }
   let tinggi = null;
   try { if (!S.calc.contoh) tinggi = hitung(calcInput(S.calc), S.settings.opts).tinggiTerkoreksiMm ?? null; } catch { /* kalkulator kosong */ }
   el.innerHTML = htmlCari() + htmlPanduan({

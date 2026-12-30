@@ -57,9 +57,15 @@ export function renderData() {
 
 function gantiIsi(arah) {
   S.q = '';
-  renderSubData();
-  renderIsiData();
-  animasiMasuk($('#isiData'), arah);
+  const tab = S.dataTab;
+  const el = $('#isiData');
+  const lanjut = () => {
+    if (!el.isConnected || S.dataTab !== tab) return; // sudah pindah lagi sebelum Data Master selesai dimuat
+    renderSubData();
+    animasiMasuk(el, arah);
+  };
+  const r = renderIsiData();
+  if (r?.then) r.then(lanjut, (e) => { console.error('data master', e); toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'); }); else lanjut();
 }
 
 /** Baris kedua: jenis laporannya. Data Master punya pilihannya sendiri (fitur-master.js). */

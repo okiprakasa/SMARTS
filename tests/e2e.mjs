@@ -4130,11 +4130,11 @@ await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putu
   await p.locator('.kv-pilih').evaluate((k) => {
     scrollTo(0, k.offsetTop - 200);
     const e = new Event('drop', { cancelable: true }), f = new File(['x'], 'besar.mp4', { type: 'video/mp4' });
-    Object.defineProperty(f, 'size', { value: 1.5 * 1024 ** 3 }); e.dataTransfer = { files: [f] }; k.dispatchEvent(e);
+    Object.defineProperty(f, 'size', { value: 501 * 1024 ** 2 }); e.dataTransfer = { files: [f] }; k.dispatchEvent(e);
   });
   await p.waitForTimeout(100);
   const tolak = p.locator('#tolak');
-  pastikan((await tolak.innerText()).replace(/\s+/g, ' ') === 'besar.mp4 (1,61 GB) Videonya terlalu besar. Paling besar 1 GB.', `alasan ditolak keliru: ${await tolak.innerText()}`);
+  pastikan((await tolak.innerText()).replace(/\s+/g, ' ') === 'besar.mp4 (525 MB) Videonya terlalu besar. Paling besar 500 MB. Potong videonya sampai sekitar 60 detik, lalu coba lagi.', `alasan ditolak keliru: ${await tolak.innerText()}`);
   pastikan(await tolak.evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'alasan ditolak di luar layar');
   await foto(p, 'kirim-besar');
   await p.locator('.hps').nth(2).click();

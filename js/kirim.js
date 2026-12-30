@@ -8,7 +8,7 @@ import { esc, fmtRaw, isNum, parseNum } from './util.js';
 
 const PENERIMA = 'https://script.google.com/macros/s/AKfycbznVA7WSlsi8IOOvIqX9DIJ3WzhjrwV6bcSz_Hkp371saXki_vb9KwHPIeJV7yWJJ1h/exec';
 const POTONG = 8 * 1024 * 1024; // kelipatan 256 KB, syarat Google Drive
-const MAKS = 1024 * 1024 * 1024, BANYAK = 10;
+const MAKS = 500 * 1024 * 1024, BANYAK = 10;
 const AKHIRAN = /\.(mp4|m4v|mov|webm|3gp|mkv|avi)$/i;
 const KEADAAN = ['Tenang', 'Ombak kecil', 'Ombak tinggi', 'Malam', 'Silau', 'Cat basah', 'Lambung gelap'];
 // Draft menurut pengirim hanya pembanding, bukan nilai benar, jadi cara membacanya ikut dicatat.
@@ -17,7 +17,7 @@ const SEBAB = {
   tutup: 'Penerimaan video sedang ditutup. Terima kasih sudah mau membantu.',
   penuh: 'Kiriman hari ini sudah penuh. Coba lagi besok, ya.',
   ramai: 'Sedang ramai. Tunggu sebentar, lalu tekan Kirim video lagi.',
-  besar: 'Videonya terlalu besar. Paling besar 1 GB.',
+  besar: 'Videonya terlalu besar. Paling besar 500 MB. Potong videonya sampai sekitar 60 detik, lalu coba lagi.',
   jenis: 'Berkas ini bukan video yang dikenal. Pakai MP4 atau MOV.',
   kembar: 'Video ini sudah ada di daftar.',
   banyak: 'Paling banyak 10 video sekali kirim.',

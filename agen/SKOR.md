@@ -2,13 +2,13 @@
 
 Dibuat oleh `node tests/skor.mjs`; jangan diubah dengan tangan. Cara menilai ada di skill `/nilai-smarts`, bobot dan patokannya di `agen/skor/rubrik.json`.
 
-**v5.38.15: 97,5 dari 100.** +24,0 sejak v3.22.1 (2026-12-22), −0,1 sejak v5.34.0.
+**v5.38.15: 97,7 dari 100.** +24,2 sejak v3.22.1 (2026-12-22), +0,1 sejak v5.34.0.
 
 ## Per aspek
 
 | Aspek | Bobot | v3.22.1 | v5.34.0 | v5.38.15 | Sejak awal |
 |---|---:|---:|---:|---:|---:|
-| Ketepatan hitung | 20% | 85,8 | 99,3 | **99,0** | +13,2 |
+| Ketepatan hitung | 20% | 85,8 | 99,3 | **100,0** | +14,2 |
 | Mudah dipakai | 20% | 65,5 | 95,1 | **95,1** | +29,6 |
 | Tampilan dan keterbacaan | 15% | 57,6 | 97,6 | **97,5** | +39,9 |
 | Keamanan dan privasi | 15% | 72,3 | 100,0 | **100,0** | +27,7 |
@@ -16,7 +16,7 @@ Dibuat oleh `node tests/skor.mjs`; jangan diubah dengan tangan. Cara menilai ada
 | Kecepatan | 10% | 72,6 | 96,8 | **96,8** | +24,2 |
 | Keandalan dan offline | 5% | 100,0 | 100,0 | **100,0** | 0,0 |
 | Kerapian kode | 5% | 65,4 | 91,8 | **91,7** | +26,3 |
-| **Rata-rata berbobot** | 100% | 73,5 | 97,6 | **97,5** | +24,0 |
+| **Rata-rata berbobot** | 100% | 73,5 | 97,6 | **97,7** | +24,2 |
 
 ## Dari waktu ke waktu
 
@@ -35,7 +35,7 @@ Dibuat oleh `node tests/skor.mjs`; jangan diubah dengan tangan. Cara menilai ada
 | v5.26.0 | 2026-12-29 | 97,4 | 95,1 | 97,6 | 93,1 | 97,9 | 96,9 | 100,0 | 92,0 | **96,2** |
 | v5.32.0 | 2026-12-29 | 99,3 | 95,1 | 97,6 | 100,0 | 97,9 | 96,8 | 100,0 | 91,8 | **97,6** |
 | v5.34.0 | 2026-12-29 | 99,3 | 95,1 | 97,6 | 100,0 | 97,9 | 96,8 | 100,0 | 91,8 | **97,6** |
-| v5.38.15 | 2026-12-30 | 99,0 | 95,1 | 97,5 | 100,0 | 98,0 | 96,8 | 100,0 | 91,7 | **97,5** |
+| v5.38.15 | 2026-12-30 | 100,0 | 95,1 | 97,5 | 100,0 | 98,0 | 96,8 | 100,0 | 91,7 | **97,7** |
 
 - v3.22.1: versi awal, diukur dengan alat ini pada 23 Desember 2026
 
@@ -49,18 +49,18 @@ Tambahan poin pada rata-rata bila ukuran itu mencapai patokan penuh.
 | Isian dan ketukan sampai sounding pertama tersimpan (data serba baru) | Mudah dipakai | 15 | 12 | +0,3 |
 | Warna hex berbeda di CSS (tanpa laptop.css) | Tampilan dan keterbacaan | 77 | 40 | +0,2 |
 | Fungsi yang lebih dari 60 baris | Kerapian kode | 1,3% | 0% | +0,2 |
-| Bagian kode rumus yang tersentuh uji perhitungan | Ketepatan hitung | 97,9% | 100% | +0,2 |
 | Kalimat di layar yang paling panjang 20 kata | Mudah dipahami | 95,9% | 100% | +0,2 |
+| Buka pertama di HP lambat (CPU ÷4, 1,6 Mbps) | Kecepatan | 1,8 detik | 1,5 detik | +0,2 |
 
 ## Rincian ukuran
 
-### Ketepatan hitung (99,0)
+### Ketepatan hitung (100,0)
 
 | Ukuran | Bobot | v3.22.1 | v5.38.15 | Skor |
 |---|---:|---:|---:|---:|
 | Kasus acuan yang hasilnya sama persis (dihitung ulang dengan aritmetika pecahan, terpisah dari kode aplikasi) | 45% | 100% | 100% | 100,0 |
 | Contoh salah isi yang ditolak atau diperingatkan | 30% | 100% | 100% | 100,0 |
-| Bagian kode rumus yang tersentuh uji perhitungan | 25% | 71,7% | 97,9% | 95,8 |
+| Bagian kode rumus yang tersentuh uji perhitungan | 25% | 71,7% | 99,9% | 99,8 |
 
 ### Mudah dipakai (95,1)
 
@@ -104,9 +104,9 @@ Tambahan poin pada rata-rata bila ukuran itu mencapai patokan penuh.
 | Ukuran | Bobot | v3.22.1 | v5.38.15 | Skor |
 |---|---:|---:|---:|---:|
 | Buka pertama di HP lambat (CPU ÷4, 1,6 Mbps) | 30% | 2,4 detik | 1,8 detik | 93,3 |
-| Buka berikutnya di HP lambat | 20% | 0,3 detik | 0,3 detik | 100,0 |
-| Pindah menu (CPU ÷4) | 20% | 31 ms | 33 ms | 100,0 |
-| Membuka Laporan berisi 600 sounding (CPU ÷4) | 15% | 888 ms | 74 ms | 100,0 |
+| Buka berikutnya di HP lambat | 20% | 0,3 detik | 0,4 detik | 100,0 |
+| Pindah menu (CPU ÷4) | 20% | 31 ms | 37 ms | 100,0 |
+| Membuka Laporan berisi 600 sounding (CPU ÷4) | 15% | 888 ms | 76 ms | 100,0 |
 | Unduhan pertama sampai tenang (gzip) | 15% | 399 KB | 187 KB | 91,8 |
 
 ### Keandalan dan offline (100,0)

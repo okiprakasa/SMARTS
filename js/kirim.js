@@ -4,7 +4,7 @@
 // 3. Penerima mencocokkan berkasnya dan mencatatnya. Alamat PENERIMA memang terbuka; batas jumlah dan ukurannya dijaga di sana.
 import './gaya.js';
 import { BAHASA, bahasa, setBahasa } from './bahasa.js';
-import { esc } from './util.js';
+import { esc, fmtRaw, isNum, parseNum } from './util.js';
 
 const PENERIMA = 'https://script.google.com/macros/s/AKfycbznVA7WSlsi8IOOvIqX9DIJ3WzhjrwV6bcSz_Hkp371saXki_vb9KwHPIeJV7yWJJ1h/exec';
 const POTONG = 8 * 1024 * 1024; // kelipatan 256 KB, syarat Google Drive
@@ -19,6 +19,8 @@ const SEBAB = {
   ramai: 'Sedang ramai. Tunggu sebentar, lalu tekan Kirim video lagi.',
   besar: 'Videonya terlalu besar. Paling besar 1 GB.',
   jenis: 'Berkas ini bukan video yang dikenal. Pakai MP4 atau MOV.',
+  kembar: 'Video ini sudah ada di daftar.',
+  banyak: 'Paling banyak 10 video sekali kirim.',
   kosong: 'Berkasnya kosong atau rusak.',
   sinyal: 'Sambungan terputus. Periksa internet, lalu tekan Kirim video lagi.',
   galat: 'Belum berhasil. Coba lagi beberapa menit lagi.',
@@ -40,9 +42,37 @@ let sibuk = false;
 $('#keadaan').innerHTML = KEADAAN.map((k) => `<button type="button" class="chip" aria-pressed="false" data-k="${k}">${k}</button>`).join('');
 $('#keadaan').onclick = (e) => { const b = e.target.closest('.chip'); if (b && !sibuk) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
 
+const DRAFT_MAKS = 25; // meter; kapal terbesar pun sarat airnya di bawah ini
+/**
+ * Membaca ketikan draft dalam meter. Titik dan koma sama-sama desimal, karena draft tidak pernah ribuan meter.
+ * teks = angka yang dicatat (kosong bila belum pasti); pilih = tawaran bila tampaknya sentimeter atau milimeter.
+ */
+function bacaDraft(ketikan) {
+  const s = String(ketikan || '').trim(), satu = (s.match(/[.,]/g) || []).length < 2;
+  const v = satu ? parseNum(s.replace(',', '.')) : parseNum(s);
+  if (!s) return { kosong: true };
+  const muat = (x) => x > 0 && x <= DRAFT_MAKS, dari = (bagi, ket) => (muat(v / bagi) ? [[fmtRaw(v / bagi), ket]] : []);
+  if (!isNum(v)) return { pilih: [] };
+  if (muat(v)) {
+    const teks = s.replace('.', ',').replace(/,$/, '').replace(/^0+(?=\d)/, '').replace(/^,/, '0,');
+    const cm = /^[12]\.\d{3}$/.test(s) ? v * 10 : 0; // "1.245": 1,245 m, atau 1.245 cm dengan titik ribuan
+    return muat(cm) ? { pilih: [[teks, 'bila meter'], [fmtRaw(cm), 'bila sentimeter']] } : { teks, v };
+  }
+  return { pilih: v < 100 ? [] : [...dari(100, 'bila sentimeter'), ...(v < 1000 ? [] : dari(1000, 'bila milimeter'))] };
+}
+/** Bacaan ulang di bawah kolom draft, supaya salah satuan atau salah koma langsung terlihat. */
+function htmlBaca(ketikan) {
+  const { kosong, teks, v, pilih } = bacaDraft(ketikan);
+  if (kosong) return '';
+  if (teks) return `<div class="ba-baris"><span class="ba-label">Dibaca</span><b class="num ba-angka" data-tetap>${esc(teks)} m</b><span class="ba-unit" data-tetap>= ${fmtRaw(v * 100)} cm</span></div>`;
+  if (!pilih.length) return '<div class="ba-baris ba-salah"><span>Isi dalam meter, paling besar 25. Contoh: 7,42</span></div>';
+  return `<span class="ba-tanya">${pilih.length > 1 ? 'Maksud Anda yang mana?' : 'Isinya dalam meter. Maksud Anda ini?'}</span>
+    <div class="ba-pilih">${pilih.map(([t, ket]) => `<button type="button" data-jadi="${esc(t)}"><b class="num" data-tetap>${esc(t)} m</b><small>${ket}</small></button>`).join('')}</div>`;
+}
 /** Isian draft satu video. Pilihan caranya baru tampil sesudah angkanya diisi (kirim.css). */
 const isianDraft = (a, i) => `<div class="kv-draft"><label for="draft${i}">Draft yang terbaca (tidak wajib)</label>
     <div class="input-unit"><input class="input num" id="draft${i}" data-i="${i}" inputmode="decimal" maxlength="8" autocomplete="off" placeholder="mis. 7,42" value="${esc(a.draft || '')}"><span class="unit">m</span></div>
+    <div class="kv-baca" aria-live="polite">${htmlBaca(a.draft)}</div>
     <select class="input" id="cara${i}" data-i="${i}" aria-label="Dibaca dari mana?">${CARA.map(([k, n]) => `<option value="${k}"${k === a.cara ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
 function gambar() {
   const d = $('#daftar'), fokus = d.contains(document.activeElement) ? document.activeElement : null, letak = fokus?.selectionStart;
@@ -62,6 +92,13 @@ function gambar() {
 }
 function pesan(teks, info = false) { const p = $('#pesan'); p.hidden = !teks; p.textContent = teks || ''; p.classList.toggle('info', info); }
 
+/** Video yang tidak bisa ditambahkan, tepat di bawah tombol Tambah video: pesan di dekat tombol Kirim tidak terlihat dari sana. */
+function tolak(daftar = []) {
+  const t = $('#tolak'); t.hidden = !daftar.length;
+  t.innerHTML = daftar.map(([f, sebab]) => `<div><b data-tetap>${esc(f.name)} (${besar(f.size)})</b><span>${SEBAB[sebab]}</span></div>`).join('');
+  if (daftar.length) requestAnimationFrame(() => t.scrollIntoView({ block: 'nearest' }));
+}
+
 /** Lama video, bila browser bisa membacanya. Tidak bisa dibaca (mis. HEVC) bukan berarti salah. */
 function lama(f) {
   return new Promise((ok) => {
@@ -74,11 +111,11 @@ function lama(f) {
 function tambah(daftar) {
   if (sibuk) return;
   pesan('');
+  const ditolak = [];
   for (const f of daftar) {
-    if (antre.some((a) => a.f.name === f.name && a.f.size === f.size && a.f.lastModified === f.lastModified)) continue;
-    const salah = !AKHIRAN.test(f.name) ? 'jenis' : !f.size ? 'kosong' : f.size > MAKS ? 'besar' : '';
-    if (salah) { pesan(SEBAB[salah]); continue; }
-    if (antre.length >= BANYAK) { pesan('Paling banyak 10 video sekali kirim.'); break; }
+    const kembar = antre.some((a) => a.f.name === f.name && a.f.size === f.size && a.f.lastModified === f.lastModified);
+    const salah = kembar ? 'kembar' : !AKHIRAN.test(f.name) ? 'jenis' : !f.size ? 'kosong' : f.size > MAKS ? 'besar' : antre.length >= BANYAK ? 'banyak' : '';
+    if (salah) { ditolak.push([f, salah]); continue; }
     const a = { f }; antre.push(a);
     if (antre.length === 1) requestAnimationFrame(() => scrollTo(0, 0)); // ajakannya diganti langkah berikutnya: mulai dari atas
     lama(f).then((d) => {
@@ -88,15 +125,21 @@ function tambah(daftar) {
       gambar();
     });
   }
-  gambar();
+  gambar(); tolak(ditolak);
 }
 $('#berkas').onchange = (e) => { tambah([...e.target.files]); e.target.value = ''; };
-$('#daftar').onclick = (e) => { const b = e.target.closest('.hps'); if (b && !sibuk) { antre.splice(+b.dataset.i, 1); gambar(); } };
+$('#daftar').onclick = (e) => {
+  const b = e.target.closest('.hps'), j = e.target.closest('[data-jadi]');
+  if (b && !sibuk) { antre.splice(+b.dataset.i, 1); gambar(); tolak(); }
+  if (j) { const t = j.closest('.kv-draft').querySelector('input'); t.value = j.dataset.jadi; t.dispatchEvent(new Event('input', { bubbles: true })); }
+};
+$('#daftar').onpointerdown = (e) => { if (e.target.closest('[data-jadi]')) e.preventDefault(); }; // papan ketik tetap terbuka
 $('#daftar').oninput = (e) => {
   const t = e.target, a = antre[t.dataset.i], angka = t.tagName === 'INPUT';
   if (!a) return;
   if (angka && /[^\d.,]/.test(t.value)) t.value = t.value.replace(/[^\d.,]/g, ''); // satuannya sudah tetap meter
   a[angka ? 'draft' : 'cara'] = t.value;
+  if (angka) { t.closest('.kv-draft').querySelector('.kv-baca').innerHTML = htmlBaca(t.value); if (!sibuk) pesan(''); }
 };
 const kotak = $('.kv-pilih');
 for (const n of ['dragover', 'dragleave', 'drop']) kotak.addEventListener(n, (e) => { e.preventDefault(); kotak.classList.toggle('seret', n === 'dragover'); if (n === 'drop') tambah([...e.dataTransfer.files]); });
@@ -160,6 +203,8 @@ $('#kirim').onclick = async () => {
     const l = $('#lblSetuju'); l.classList.remove('kurang'); void l.offsetWidth; l.classList.add('kurang'); $('#setuju').focus();
     pesan('Centang dulu pernyataan bahwa videonya boleh dibagikan.'); return;
   }
+  const ragu = antre.findIndex((a) => !a.beres && bacaDraft(a.draft).pilih);
+  if (ragu >= 0) { $(`#draft${ragu}`).focus(); pesan('Periksa dulu angka draftnya, atau kosongkan.'); return; }
   sibuk = true; pesan('Jangan tutup halaman ini sampai selesai.', true); addEventListener('beforeunload', cegah);
   for (const e of document.querySelectorAll('#catatan, #kontak, #setuju, #tayang, #keadaan .chip')) e.disabled = true;
   const isian = { setuju: true, tayang: $('#tayang').checked, catatan: $('#catatan').value.trim(), kontak: $('#kontak').value.trim(), keadaan: [...document.querySelectorAll('#keadaan [aria-pressed="true"]')].map((b) => b.dataset.k) };
@@ -169,7 +214,7 @@ $('#kirim').onclick = async () => {
     if (a.beres) continue;
     a.kelas = '';
     // Penerima belum punya kolom draft, jadi angkanya ditaruh di depan catatan
-    const draft = (a.draft || '').trim(), catatan = draft ? `Draft pengirim: ${draft} m (${a.cara || CARA[0][0]}). ${isian.catatan}`.trim() : isian.catatan;
+    const draft = bacaDraft(a.draft).teks, catatan = draft ? `Draft pengirim: ${draft} m (${a.cara || CARA[0][0]}). ${isian.catatan}`.trim() : isian.catatan;
     try { await kirimSatu(a, { ...isian, catatan }); } catch (g) {
       sebab = g instanceof Tolak ? g.sebab : 'galat'; a.kelas = 'gagal'; a.st = 'Belum terkirim'; a.persen = undefined;
       if (!['besar', 'jenis', 'kosong'].includes(sebab)) break; // sebab yang sama akan mengenai video berikutnya juga

@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.12', tgl: '2026-12-30', poin: [
+    "Kirim Video: draft yang diketik dibacakan ulang di bawah kolomnya dalam meter dan sentimeter. Bila tampaknya sentimeter, milimeter, atau salah titik, pilihan angka yang benar tinggal diketuk.",
+    "Kirim Video: video yang terlalu besar atau sudah ada di daftar kini diberi alasan tepat di bawah tombol Tambah video.",
+  ] },
   { v: '5.38.11', tgl: '2026-12-30', poin: [
     "Halaman Kirim Video: isian draft cukup diisi angkanya karena satuan meter sudah tertulis di kanan, keterangannya lebih singkat, dan tautan Buka SMARTS ada di baris sendiri.",
   ] },

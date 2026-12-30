@@ -4124,6 +4124,37 @@ await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putu
   await p.setInputFiles('#berkas', [{ name: 'dua.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(9, 7) }]);
   pastikan(await p.locator('#draft0').inputValue() === '7,42' && await p.locator('#cara0').inputValue() === 'dibaca di lokasi' && await p.locator('#draft1').inputValue() === '', 'draft hilang atau tertukar saat video ditambah');
   await foto(p, 'kirim-draft', true);
+  // Ditolak: alasannya terlihat di dekat tombol Tambah video, tanpa menggulir
+  await p.setViewportSize({ width: 360, height: 640 });
+  await p.setInputFiles('#berkas', [{ name: 'tiga.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(9, 7) }]);
+  await p.locator('.kv-pilih').evaluate((k) => {
+    scrollTo(0, k.offsetTop - 200);
+    const e = new Event('drop', { cancelable: true }), f = new File(['x'], 'besar.mp4', { type: 'video/mp4' });
+    Object.defineProperty(f, 'size', { value: 1.5 * 1024 ** 3 }); e.dataTransfer = { files: [f] }; k.dispatchEvent(e);
+  });
+  await p.waitForTimeout(100);
+  const tolak = p.locator('#tolak');
+  pastikan((await tolak.innerText()).replace(/\s+/g, ' ') === 'besar.mp4 (1,61 GB) Videonya terlalu besar. Paling besar 1 GB.', `alasan ditolak keliru: ${await tolak.innerText()}`);
+  pastikan(await tolak.evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'alasan ditolak di luar layar');
+  await foto(p, 'kirim-besar');
+  await p.locator('.hps').nth(2).click();
+  pastikan(await tolak.isHidden() && await p.locator('#daftar li').count() === 2, 'alasan ditolak masih tampil');
+  // Salah satuan atau salah koma: dibacakan ulang, dan yang meragukan ditawarkan pilihannya
+  const baca = async (t) => { await p.locator('#draft1').fill(t); return (await p.locator('#draft1').locator('xpath=../..').locator('.kv-baca').innerText()).replace(/\s+/g, ' ').trim(); };
+  for (const [t, harap] of [['6.456', 'Dibaca 6,456 m = 645,6 cm'], ['7,40', 'Dibaca 7,40 m = 740 cm'], ['25', 'Dibaca 25 m = 2.500 cm'], ['', ''],
+    ['745', 'Isinya dalam meter. Maksud Anda ini? 7,45 m bila sentimeter'], ['6456', 'Isinya dalam meter. Maksud Anda ini? 6,456 m bila milimeter'], ['6.456,0', 'Isinya dalam meter. Maksud Anda ini? 6,456 m bila milimeter'],
+    ['1245', 'Maksud Anda yang mana? 12,45 m bila sentimeter 1,245 m bila milimeter'], ['1.245', 'Maksud Anda yang mana? 1,245 m bila meter 12,45 m bila sentimeter'],
+    ...['0', '74', '99999', '7,4,2', ','].map((x) => [x, 'Isi dalam meter, paling besar 25. Contoh: 7,42'])]) {
+    const kini = await baca(t); pastikan(kini === harap, `draft "${t}" dibaca "${kini}"`);
+  }
+  await baca('745'); await foto(p, 'kirim-draft-cm', true);
+  await p.locator('#setuju').check(); await p.locator('#kirim').click();
+  await p.getByText('Periksa dulu angka draftnya').waitFor();
+  pastikan(!tanya.length && await p.locator('#draft1').evaluate((e) => e === document.activeElement), 'draft yang meragukan tetap terkirim');
+  await baca('1.245'); await foto(p, 'kirim-draft-ragu', true);
+  await p.locator('[data-jadi="12,45"]').click();
+  pastikan(await p.locator('#draft1').inputValue() === '12,45' && await p.locator('#pesan').isHidden() && !await p.locator('[data-jadi]').count(), 'pilihan draft tidak terpakai');
+  await p.locator('#setuju').uncheck();
   await p.locator('.hps').nth(1).click();
   await p.locator('#kirim').click();
   await p.getByText('Centang dulu pernyataan').waitFor();

@@ -53,7 +53,10 @@ main.kirim { padding-bottom: calc(var(--safe-b) + 28px); }
 /* Draft menurut pengirim, satu isian untuk tiap video */
 .kv-draft { grid-column: 1 / -1; display: grid; gap: 6px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 .kv-draft label { font-size: 14px; }
-.kv-draft .input-unit:has(input:placeholder-shown) + select { display: none; }
+.kv-draft .input-unit:has(input:placeholder-shown) ~ select { display: none; }
+.kv-baca { padding: 0 2px; font-size: 14px; line-height: 1.35; }
+.kv-baca:empty { display: none; }
+.kv-baca .ba-pilih button { min-height: 48px; font: inherit; }
 .kirim .kv-petunjuk { margin: 8px 2px 2px; }
 .kirim.ada-video .kv-petunjuk { order: -2; }
 .kv-daftar .bl { grid-column: 1 / -1; height: 7px; margin-top: 6px; border-radius: 4px; background: var(--line); overflow: hidden; }
@@ -67,6 +70,12 @@ main.kirim { padding-bottom: calc(var(--safe-b) + 28px); }
 .kv-setuju { font-size: 15px; color: var(--text); margin-top: 16px; gap: 12px; min-height: 44px; }
 .kv-setuju input { width: 24px; height: 24px; }
 .kv-pesan { margin: 14px 0 0 !important; padding: 11px 13px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); font-weight: 600; font-size: 15px; }
+.kv-tolak { display: grid; gap: 8px; margin-top: 8px !important; }
+.kv-tolak[hidden] { display: none; }
+.kv-tolak b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kv-tolak span { font-weight: 500; }
+.kirim.ada-video .kv-tolak { order: -1; }
+.kirim.sibuk .kv-tolak { display: none; }
 .kv-pesan.info { background: var(--primary-soft); color: var(--primary); }
 #kirim { margin-top: 16px; min-height: 56px; font-size: 18px; }
 .kv-kuota { text-align: center; margin: 8px 0 0 !important; }

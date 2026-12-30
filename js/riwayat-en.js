@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.12': [
+    "Send Video: the draft you type is read back below its field in metres and centimetres. If it looks like centimetres, millimetres, or a misplaced dot, just tap the right figure.",
+    "Send Video: a video that is too large or already in the list now shows the reason right below the Add videos button.",
+  ],
   '5.38.11': [
     "Send Video page: the draft field only needs the figure because the metre unit is already shown on the right, the hints are shorter, and the Open SMARTS link is on its own line.",
   ],

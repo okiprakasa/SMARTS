@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.11', tgl: '2026-12-30', poin: [
+    "Halaman Kirim Video: isian draft cukup diisi angkanya karena satuan meter sudah tertulis di kanan, keterangannya lebih singkat, dan tautan Buka SMARTS ada di baris sendiri.",
+  ] },
   { v: '5.38.10', tgl: '2026-12-30', poin: [
     "Menu Panduan di bagian bawah kini bernama Belajar, isinya tetap Panduan, Istilah, dan Latihan.",
     "Penjelasan aplikasi di Setelan bagian Info dibuat lebih singkat dan mencakup semua laporan dan berita acara.",

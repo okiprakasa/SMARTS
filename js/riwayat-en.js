@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.11': [
+    "Send Video page: the draft field only needs the figure because the metre unit is already shown on the right, the hints are shorter, and the Open SMARTS link is on its own line.",
+  ],
   '5.38.10': [
     "The Guide menu at the bottom is now called Learn; it still contains Guide, Terms, and Quiz.",
     "The app description in Settings, Info is shorter and now covers all reports and official records (BA).",

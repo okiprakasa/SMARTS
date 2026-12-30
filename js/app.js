@@ -18,7 +18,7 @@ import { bootAkun, lanjutApp } from './sesi.js';
 import { daftarSW } from './pembaruan.js';
 import './pilihan.js'; // pengganti menu pilihan (select) harus aktif sejak layar pertama
 
-export const APP_VERSION = '5.38.10';
+export const APP_VERSION = '5.38.11';
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();

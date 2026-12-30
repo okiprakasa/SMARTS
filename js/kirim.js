@@ -42,7 +42,7 @@ $('#keadaan').onclick = (e) => { const b = e.target.closest('.chip'); if (b && !
 
 /** Isian draft satu video. Pilihan caranya baru tampil sesudah angkanya diisi (kirim.css). */
 const isianDraft = (a, i) => `<div class="kv-draft"><label for="draft${i}">Draft yang terbaca (tidak wajib)</label>
-    <input class="input" id="draft${i}" data-i="${i}" maxlength="20" autocomplete="off" placeholder="mis. 7,42 m" value="${esc(a.draft || '')}">
+    <div class="input-unit"><input class="input num" id="draft${i}" data-i="${i}" inputmode="decimal" maxlength="8" autocomplete="off" placeholder="mis. 7,42" value="${esc(a.draft || '')}"><span class="unit">m</span></div>
     <select class="input" id="cara${i}" data-i="${i}" aria-label="Dibaca dari mana?">${CARA.map(([k, n]) => `<option value="${k}"${k === a.cara ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
 function gambar() {
   const d = $('#daftar'), fokus = d.contains(document.activeElement) ? document.activeElement : null, letak = fokus?.selectionStart;
@@ -84,8 +84,7 @@ function tambah(daftar) {
     lama(f).then((d) => {
       if (!d || a.persen !== undefined || a.beres) return;
       const s = Math.round(d);
-      a.st = s < 60 ? `${besar(f.size)} · ${s} detik. Tetap boleh dikirim, tetapi 60 detik lebih berguna.` : `${besar(f.size)} · ${s} detik`;
-      if (s < 15) a.kelas = 'awas';
+      a.st = `${besar(f.size)} · ${s} detik`;
       gambar();
     });
   }
@@ -93,7 +92,12 @@ function tambah(daftar) {
 }
 $('#berkas').onchange = (e) => { tambah([...e.target.files]); e.target.value = ''; };
 $('#daftar').onclick = (e) => { const b = e.target.closest('.hps'); if (b && !sibuk) { antre.splice(+b.dataset.i, 1); gambar(); } };
-$('#daftar').oninput = (e) => { const a = antre[e.target.dataset.i]; if (a) a[e.target.tagName === 'SELECT' ? 'cara' : 'draft'] = e.target.value; };
+$('#daftar').oninput = (e) => {
+  const t = e.target, a = antre[t.dataset.i], angka = t.tagName === 'INPUT';
+  if (!a) return;
+  if (angka && /[^\d.,]/.test(t.value)) t.value = t.value.replace(/[^\d.,]/g, ''); // satuannya sudah tetap meter
+  a[angka ? 'draft' : 'cara'] = t.value;
+};
 const kotak = $('.kv-pilih');
 for (const n of ['dragover', 'dragleave', 'drop']) kotak.addEventListener(n, (e) => { e.preventDefault(); kotak.classList.toggle('seret', n === 'dragover'); if (n === 'drop') tambah([...e.dataTransfer.files]); });
 
@@ -165,7 +169,7 @@ $('#kirim').onclick = async () => {
     if (a.beres) continue;
     a.kelas = '';
     // Penerima belum punya kolom draft, jadi angkanya ditaruh di depan catatan
-    const draft = (a.draft || '').trim(), catatan = draft ? `Draft pengirim: ${draft} (${a.cara || CARA[0][0]}). ${isian.catatan}`.trim() : isian.catatan;
+    const draft = (a.draft || '').trim(), catatan = draft ? `Draft pengirim: ${draft} m (${a.cara || CARA[0][0]}). ${isian.catatan}`.trim() : isian.catatan;
     try { await kirimSatu(a, { ...isian, catatan }); } catch (g) {
       sebab = g instanceof Tolak ? g.sebab : 'galat'; a.kelas = 'gagal'; a.st = 'Belum terkirim'; a.persen = undefined;
       if (!['besar', 'jenis', 'kosong'].includes(sebab)) break; // sebab yang sama akan mengenai video berikutnya juga

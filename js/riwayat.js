@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.16', tgl: '2026-12-30', poin: [
+    "Di menu Laporan pada HP, tombol di setiap kartu (Laporan Hitung, contoh barang, ubah, dan hapus) sedikit lebih besar supaya tidak mudah salah ketuk. Tombol status koneksi dan tema di kanan atas juga lebih mudah disentuh.",
+    "Saat memasang SMARTS lewat Chrome di Android, jendela pemasangannya bisa menampilkan empat gambar isi aplikasi: sounding tangki, draft survey, laporan, dan latihan.",
+  ] },
   { v: '5.38.15', tgl: '2026-12-30', poin: [
     "Menu Belajar: berpindah ke Istilah dan Latihan kini mulus, tidak lagi bergetar saat pertama kali dibuka. Data Master di menu Laporan juga.",
   ] },

@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.16': [
+    "In the Reports menu on phones, the buttons on each card (Calculation Report, sample, edit, and delete) are slightly larger so they are harder to mis-tap. The connection status and theme buttons at the top right are also easier to touch.",
+    "When installing SMARTS with Chrome on Android, the install window can show four pictures of the app: tank sounding, draft survey, reports, and practice.",
+  ],
   '5.38.15': [
     "Learn menu: switching to Terms and Quiz is now smooth and no longer jitters the first time it is opened. So is Master Data in the Reports menu.",
   ],

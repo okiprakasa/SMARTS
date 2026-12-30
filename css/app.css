@@ -142,6 +142,10 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.25; }
 @media (max-width: 559px) { .net-st.ok { width: 36px; padding: 0; justify-content: center; } .net-st.ok .net-teks { display: none; } }
 :root.maks-480 .net-st { width: 36px; padding: 0; justify-content: center; } :root.maks-480 .net-teks { display: none; }
 .topbar .icon-btn { color: #fff; background: rgba(255, 255, 255, .14); }
+/* gambarnya tetap kecil agar judul halaman tidak terpotong; area sentuhnya 44 px */
+:root:not(.min-1024) .topbar :is(.icon-btn, .net-st) { position: relative; }
+:root:not(.min-1024) .topbar :is(.icon-btn, .net-st)::after { content: ""; position: absolute; inset: -2px; }
+:root:not(.min-1024) .topbar .net-st::after { inset: -4px; }
 
 main {
   max-width: 760px; margin: 0 auto;
@@ -1105,6 +1109,8 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 .item-value small { font-size: 13px; letter-spacing: 0; margin-top: 1px; }
 #list .item-actions { padding-top: 12px; border-top: 1px solid var(--line); }
 #list .item-actions .btn { margin-right: auto; }
+:root:not(.min-1024) #list .item-actions :is(.btn, .icon-btn) { min-height: 44px; } /* Hapus bersebelahan dengan Ubah: jangan mudah salah ketuk */
+:root:not(.min-1024) #list .item-actions .icon-btn:not(.bertulisan) { width: 44px; }
 
 /* versi & cek update dalam satu kapsul */
 

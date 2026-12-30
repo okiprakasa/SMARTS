@@ -4123,6 +4123,8 @@ await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putu
   await p.locator('#cara0').selectOption('dibaca di lokasi');
   await p.setInputFiles('#berkas', [{ name: 'dua.mp4', mimeType: 'video/mp4', buffer: Buffer.alloc(9, 7) }]);
   pastikan(await p.locator('#draft0').inputValue() === '7,42' && await p.locator('#cara0').inputValue() === 'dibaca di lokasi' && await p.locator('#draft1').inputValue() === '', 'draft hilang atau tertukar saat video ditambah');
+  pastikan((await p.locator('#daftar .no').allInnerTexts()).join() === 'Video 1 dari 2,Video 2 dari 2', 'urutan dan jumlah video tidak tampil');
+  for (const [b, t] of [['en', 'Video 2 of 2'], ['zh', '第 2 个视频，共 2 个'], ['id', 'Video 2 dari 2']]) { await p.locator('#pilihBahasa').selectOption(b); await p.getByText(t, { exact: true }).waitFor(); await foto(p, `kirim-urut-${b}`); }
   await foto(p, 'kirim-draft', true);
   // Ditolak: alasannya terlihat di dekat tombol Tambah video, tanpa menggulir
   await p.setViewportSize({ width: 360, height: 640 });
@@ -4156,6 +4158,7 @@ await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putu
   pastikan(await p.locator('#draft1').inputValue() === '12,45' && await p.locator('#pesan').isHidden() && !await p.locator('[data-jadi]').count(), 'pilihan draft tidak terpakai');
   await p.locator('#setuju').uncheck();
   await p.locator('.hps').nth(1).click();
+  pastikan(!await p.locator('#daftar .no').count(), 'satu video tidak perlu nomor');
   await p.locator('#kirim').click();
   await p.getByText('Centang dulu pernyataan').waitFor();
   pastikan(!tanya.length, 'mengirim tanpa persetujuan');

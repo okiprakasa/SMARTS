@@ -3567,6 +3567,7 @@ export const KAMUS = [
   ["Terkirim", "Sent", "已发送"],
   ["Centang dulu pernyataan bahwa videonya boleh dibagikan.", "First tick the statement that the video may be shared.", "请先勾选视频可以分享的声明。"],
   ["Jangan tutup halaman ini sampai selesai.", "Do not close this page until it finishes.", "完成前请勿关闭此页面。"],
+  ["Video {0} dari {1}", "Video {0} of {1}", "第 {0} 个视频，共 {1} 个"],
   ["Video ini sudah ada di daftar.", "This video is already in the list.", "此视频已在列表中。"],
   ["Paling banyak 10 video sekali kirim.", "Up to 10 videos at a time.", "每次最多 10 个视频。"],
   ["Penerimaan video sedang ditutup. Terima kasih sudah mau membantu.", "Video submissions are currently closed. Thank you for wanting to help.", "目前暂停接收视频。感谢您愿意帮忙。"],

@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.14', tgl: '2026-12-30', poin: [
+    "Halaman Kirim Video Draft: bila videonya lebih dari satu, tiap video diberi urutan dan jumlahnya, misalnya Video 1 dari 2.",
+  ] },
   { v: '5.38.13', tgl: '2026-12-30', poin: [
     "Kirim Video: ukuran satu video kini paling besar 500 MB. Video yang lebih besar diberi saran untuk dipotong sampai sekitar 60 detik.",
   ] },

@@ -77,7 +77,7 @@ const isianDraft = (a, i) => `<div class="kv-draft"><label for="draft${i}">Draft
 function gambar() {
   const d = $('#daftar'), fokus = d.contains(document.activeElement) ? document.activeElement : null, letak = fokus?.selectionStart;
   d.hidden = !antre.length;
-  d.innerHTML = antre.map((a, i) => `<li><span class="nm" data-tetap>${esc(a.f.name)}</span>
+  d.innerHTML = antre.map((a, i) => `<li>${antre.length > 1 ? `<span class="no">Video ${i + 1} dari ${antre.length}</span>` : ''}<span class="nm" data-tetap>${esc(a.f.name)}</span>
     <span class="st ${a.kelas || ''}">${a.st || besar(a.f.size)}</span>
     ${sibuk || a.beres ? '' : `<button type="button" class="hps" data-i="${i}" aria-label="Batalkan video ini">×</button>`}
     ${a.persen === undefined ? '' : `<span class="bl" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(a.persen)}"><i data-css="width:${a.persen}%"></i></span>`}${sibuk || a.beres ? '' : isianDraft(a, i)}</li>`).join('');

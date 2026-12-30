@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.14': [
+    "Send a Draft Video page: when there is more than one video, each shows its order and the total, for example Video 1 of 2.",
+  ],
   '5.38.13': [
     "Send Video: one video can now be up to 500 MB. For larger videos, the page suggests trimming them to about 60 seconds.",
   ],

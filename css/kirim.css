@@ -45,7 +45,8 @@ main.kirim { padding-bottom: calc(var(--safe-b) + 28px); }
 .kirim .acc-body { font-size: 15px; }
 .kv-daftar { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .kv-daftar li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--input); }
-.kv-daftar .nm { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kv-daftar .no { grid-column: 1; font-size: 13px; font-weight: 700; color: var(--primary); }
+.kv-daftar .nm { grid-column: 1; font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kv-daftar .st { grid-column: 1; font-size: 13px; color: var(--muted); }
 .kv-daftar .st.gagal { color: var(--danger); font-weight: 600; }
 .kv-daftar .st.beres { color: var(--ok); font-weight: 600; }

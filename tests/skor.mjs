@@ -382,7 +382,7 @@ async function ukur() {
       },
       ...Object.fromEntries([320, 360].flatMap((lebar) => ['id', 'en', 'zh'].map((b) => [`sempit ${lebar} ${b}`, async () => {
         const { ctx, pg } = await halaman({ lebar }); await masuk(pg);
-        if (b !== 'id') { await pg.evaluate((x) => import('/js/bahasa.js').then((m) => m.setBahasa(x)), b); await pg.goto('about:blank'); await pg.goto(DASAR); await pg.locator('#btnSimpan').waitFor(); }
+        if (b !== 'id') { await pg.waitForTimeout(700); /* history.go() dari lembar yang baru ditutup membatalkan goto */ await pg.evaluate((x) => import('/js/bahasa.js').then((m) => m.setBahasa(x)), b); await pg.goto('about:blank'); await pg.goto(DASAR); await pg.locator('#btnSimpan').waitFor(); }
         await keliling(pg, async (m) => {
           (await pg.evaluate(() => window.__skor.potong())).forEach((x) => potong.add(`${lebar} ${b} ${m}: ${x}`));
           if (b !== 'id' && lebar === 360) { const t = await pg.evaluate(() => window.__skor.terjemah()); terjemah.n += t.n; terjemah.sisa.push(...t.sisa.map((x) => `${b} ${m}: ${x}`)); }

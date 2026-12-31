@@ -2,7 +2,7 @@
 import { PERIKSA, PERIKSA_DRAFT } from './bantuan.js';
 import { esc, tglPanjang } from './util.js';
 import { I } from './ikon.js';
-import { $, $$, KUNCI_PERIKSA, laptop, S, umum } from './inti.js';
+import { $, $$, KUNCI_PERIKSA, S, umum } from './inti.js';
 import { bukaPanduan, fitur } from './muat.js';
 import { sheet } from './lembar.js';
 import { aturTampilan, PILIHAN_TAMPILAN, tampilanKalk } from './hitung-langkah.js';
@@ -36,32 +36,22 @@ export function bukaPeriksa(jenis) {
 }
 
 const ARTI_TAMPILAN = { lengkap: 'Dengan gambar dan petunjuk', ringkas: 'Dengan gambar, tanpa petunjuk', polos: 'Hanya isian dan hasil' };
-/**
- * Tombol Tampilan di atas kedua Kalkulator. Pilihan yang sama ada di Setelan › Aplikasi.
- * aksi (dari kalkulatornya): lipat() melipat atau membuka semua langkah, terbuka() = masih ada yang terbuka, contoh() mengisi data contoh (kosong saat mengedit).
- */
-export function bukaTampilan(aksi) {
-  const buka = aksi?.terbuka();
+/** Tombol Tampilan di atas kedua Kalkulator, di laptop (di HP pilihannya langsung terlihat). Pilihan yang sama ada di Setelan › Aplikasi. */
+export function bukaTampilan() {
   const kini = tampilanKalk();
   sheet({
     title: 'Tampilan Kalkulator',
     body: `<div class="pilih-bantuan pilih-tampilan">${PILIHAN_TAMPILAN()
       .map(([k, l]) => `<button type="button" class="cb-baris" data-tampil="${k}"
         aria-pressed="${kini === k}"><i>${kini === k ? I.centang : ''}</i><span class="isi"><b>${l}</b><small>${ARTI_TAMPILAN[k]}</small></span></button>`)
-      .join('')}</div>${aksi && !laptop()
-      ? `<div class="j-a12 pilih-bantuan"><button type="button" class="cb-baris"
-        id="tpLipat"><i>${buka ? I.lipat : I.bentang}</i><span class="isi"><b>${buka
-          ? 'Lipat semua langkah'
-          : 'Buka semua langkah'}</b><small>${buka ? 'Tiap langkah menjadi satu baris ringkas' : 'Semua isian terlihat lagi'}</small></span></button></div>`
-      : ''}`,
+      .join('')}</div>`,
     onMount: (el, close) => {
-      $('#tpLipat', el)?.addEventListener('click', () => { close(); aksi.lipat(); });
       $('.pilih-tampilan', el).onclick = (e) => { const k = e.target.closest('[data-tampil]')?.dataset.tampil; if (k) { close(); aturTampilan(k); } };
     },
   });
 }
 
-/** Tombol Bantuan di atas Kalkulator: data contoh, kesalahan yang sering terjadi, atau Panduan. aksi: lihat bukaTampilan. */
+/** Tombol Bantuan di atas Kalkulator: data contoh, kesalahan yang sering terjadi, atau Panduan. aksi.contoh() mengisi data contoh (kosong saat mengedit). */
 export function bukaButuhBantuan(jenis, aksi) {
   const ds = jenis === 'draft';
   const pilihan = [

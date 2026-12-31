@@ -11,7 +11,7 @@ import { I } from './ikon.js';
 import { $, $$, byId, main, S } from './inti.js';
 import { saveDraft } from './isian.js';
 import { adaAir, airDariTabel, calcInput, catatHasil, isiAirBebas, isiDariTabel, KOLOM_TABEL, lastCalc, tandaBaris, teksBaris, trimKeliru } from './isian-hitung.js';
-import { kolomBerikut, langkahKolom } from './hitung-langkah.js';
+import { adaYangTerbuka, kolomBerikut, langkahKolom, tandaiLipat } from './hitung-langkah.js';
 
 export const KET_ACUAN = 'Dari meja ukur sampai titik acuan di lubang ukur';
 
@@ -60,6 +60,7 @@ export function htmlContohBulat(o) {
 /** Rincian Pembulatan: tertutup sampai dibuka sendiri atau lewat tombol "Buka". */
 export function aturBulat(buka) {
   S.bulatBuka = buka;
+  tandaiLipat(adaYangTerbuka());
   $('#bulatWrap').classList.toggle('hidden', !buka);
   $('#btnBulat').setAttribute('aria-expanded', buka);
   if (buka) tulisRincianBulat();

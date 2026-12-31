@@ -3,28 +3,37 @@ import { BANTUAN, CONTOH } from './bantuan.js';
 import { esc, fmtRaw, isNum, parseNum, waktuPendek } from './util.js';
 import { I } from './ikon.js';
 import { byId, MAC, S, umum } from './inti.js';
-import { htmlCatatanKeliru, opt, saklar } from './lembar.js';
+import { htmlCatatanKeliru, opt } from './lembar.js';
 import { KET_ACUAN } from './hitung-hasil.js';
 import { htmlAtapApung } from './viz.js';
-import { bukaIkut, tampilanKalk, vizTerbuka } from './hitung-langkah.js';
+import { bukaIkut, PILIHAN_TAMPILAN, tampilanKalk, vizTerbuka } from './hitung-langkah.js';
 import { catatanViz, catatanVizKapal, catatanVizUllage } from './viz.js';
 import { PENGANTAR_BULAT } from './pembulatan.js';
 import { htmlTombolContoh, ke } from './muat.js';
 
-/** Pembuka Langkah 1 di kedua kalkulator, hanya di tampilan lengkap. alur: bagian Panduan yang dibuka tautannya. */
-export const htmlMulai = (isi, alur) => `<div class="petunjuk lk-mulai"><p>${isi}</p><p class="lk-desimal">Desimal pakai koma: 12.345,67</p><button
+/** Kotak biru di atas kedua kalkulator, hanya di tampilan lengkap: isian ini untuk satu kali ukur, laporan perlu dua. alur: bagian Panduan yang dibuka tautannya. */
+const htmlMulai = (isi, alur) => `<div class="petunjuk lk-mulai"><p>${isi}</p><p class="lk-desimal">Desimal pakai koma: 12.345,67</p><button
         type="button" class="link-btn" data-alur="${alur}">Lihat alur sampai laporan</button></div>`;
 
-/** Alat di atas kedua kalkulator: satu baris tombol (ikon di atas tulisan) dan, di HP, sakelar petunjuk. Tiap tombol: [id, ikon, tulisan, keterangan panjang]. */
-export const htmlAlat = (tombol) => `<div class="kalk-alat"><div class="atur-ringkas">
+/** Alat di atas kedua kalkulator: satu baris tombol, pilihan tampilan (HP; di laptop lewat tombol Tampilan), dan kotak biru. Tiap tombol: [id, ikon, tulisan, keterangan panjang, kelas]. */
+export const htmlAlat = (tombol, isi, alur) => `<div class="kalk-alat"><div class="atur-ringkas">
       <div class="alat-kecil" role="toolbar" aria-label="Alat kalkulator">${tombol.filter(Boolean)
-        .map(([id, ikon, tulisan, ket]) => `<button type="button" id="${id}"${ket ? ` title="${ket}"` : ''}>${ikon || ''}<span>${tulisan}</span></button>`)
+        .map(([id, ikon, tulisan, ket, kelas]) => `<button type="button" id="${id}"${kelas ? ` class="${kelas}"` : ''}${ket ? ` title="${ket}"` : ''}>${ikon || ''}<span>${tulisan}</span></button>`)
         .join('')}</div>
-      ${saklar('skPetunjuk', '', 'Petunjuk pengisian', '', tampilanKalk() === 'lengkap', ' sk-petunjuk')}
+      <div class="seg seg-tampil" id="segTampil" role="radiogroup" aria-label="Tampilan Kalkulator">${PILIHAN_TAMPILAN().map(([k, l]) => {
+        const ya = tampilanKalk() === k;
+        return `<button type="button" role="radio" data-tampil="${k}" aria-checked="${ya}" class="${ya ? 'active' : ''}">${l}</button>`;
+      }).join('')}</div>
+      ${htmlMulai(isi, alur)}
     </div></div>`;
 
 /** Tombol "?" yang membuka penjelasan kolom (isi di js/bantuan.js). */
 export const tombolBantu = (k) => `<button type="button" class="bantu" data-bantu="${k}" aria-label="Penjelasan ${esc(BANTUAN[k].j)}">?</button>`;
+
+/** Tombol "?" yang membuka satu istilah (isi di js/isi-istilah.js), untuk kolom yang tidak punya penjelasan di js/bantuan.js. */
+export const tombolIstilah = (id, nama, tetap = false) => `<button type="button" class="bantu${tetap ? ' tetap' : ''}" data-ist="${id}" aria-label="Penjelasan ${nama}">?</button>`;
+/** Kolom Sounding -> istilahnya. */
+const ISTILAH_KOLOM = { airTinggi: 'airbebas', rhoLab: 'konversidensity', koefDens: 'konversidensity' };
 
 /** Tanda di kotak rata-rata: berapa bacaan yang sudah terisi. Paling sedikit satu; dianjurkan ketiganya. */
 const htmlTerisi = (id) =>
@@ -32,7 +41,7 @@ const htmlTerisi = (id) =>
     r="10"/><path d="M7.500 12.500l3 3 6-6.500"/></svg><span>Isi minimal 1</span></em>`;
 
 function numField(label, k, val, unit, { ph = '', hint = '', mode = 'decimal', ket = false, baca = false, awal = '', tetap = false } = {}) {
-  const bantu = BANTUAN[k] ? tombolBantu(k) : '';
+  const bantu = BANTUAN[k] ? tombolBantu(k) : ISTILAH_KOLOM[k] ? tombolIstilah(ISTILAH_KOLOM[k], label) : '';
   return `<div class="field ${bantu ? 'ada-bantu' : ''}"><label for="f-${k}"><span>${label}${ket ? `<small class="lbl-ket" id="ket-${k}"></small>` : ''}</span></label>
     <div class="input-unit">${awal}<input id="f-${k}" class="input num" inputmode="${mode}" autocomplete="off" enterkeyhint="next"
       data-k="${k}" value="${esc(val)}" placeholder="${esc(ph)}">${unit ? `<span class="unit">${unit}</span>` : ''}</div>
@@ -107,7 +116,6 @@ function htmlLangkah1(c) {
   const phT = ullage ? CONTOH.t.map((v) => String(15200 - v)) : CONTOH.t; // contoh ullage untuk tinggi acuan 15200
   return `<div class="card k-sounding langkah" data-l="1">
       ${kepalaLangkah(1, I.check, 'Data Lapangan')}
-      ${htmlMulai('Isi Langkah 1 sampai 4, hasilnya langsung tampil.', 'alur-sounding')}
       <div class="ukur-pilih"><div class="seg" id="segUkur" role="radiogroup" aria-label="Yang diukur">${[['tinggi', 'Tinggi cairan'], ['ullage', 'Ullage']]
         .map(([v, l]) => `<button type="button" role="radio" aria-checked="${(c.ukur || 'tinggi') === v}" data-v="${v}"
           class="${(c.ukur || 'tinggi') === v ? 'active' : ''}">${l}</button>`)
@@ -134,7 +142,7 @@ function htmlLangkah1(c) {
 }
 
 const htmlLangkah2 = (c) => `<div class="card k-alat langkah" data-l="2">
-      ${kepalaLangkah(2, I.tank, 'Data Tangki')}
+      ${kepalaLangkah(2, I.tank, 'Data Tangki', tombolIstilah('jenistangki', 'Tangki darat dan tangki kapal'))}
       ${htmlDataTangki(c)}
     </div>`;
 
@@ -146,7 +154,7 @@ function htmlAtap(c) {
         ${numField('Berat Atap Apung', 'atapBerat', c.atapBerat, 'kg', {
           ph: '120000', hint: 'Salin dari dokumen tabel kalibrasi. Kosongkan bila atapnya tetap atau masih berdiri di kakinya.',
         })}
-        <div class="field"><span class="label">Koreksi atap di tabel kalibrasi</span><div class="seg" id="segAtap" role="radiogroup" aria-label="Koreksi atap di tabel kalibrasi">${[['belum', 'Belum termasuk'], ['sudah', 'Sudah termasuk']]
+        <div class="field ada-bantu"><span class="label">Koreksi atap di tabel kalibrasi</span>${tombolIstilah('densityatap', 'Koreksi atap di tabel kalibrasi')}<div class="seg" id="segAtap" role="radiogroup" aria-label="Koreksi atap di tabel kalibrasi">${[['belum', 'Belum termasuk'], ['sudah', 'Sudah termasuk']]
           .map(([v, l]) => `<button type="button" role="radio" aria-checked="${sudah === (v === 'sudah')}" data-v="${v}" class="${sudah === (v === 'sudah') ? 'active' : ''}">${l}</button>`)
           .join('')}</div></div>
         ${sudah ? numField('Density Acuan Atap', 'atapAcuan', c.atapAcuan, 'kg/L', {
@@ -184,10 +192,10 @@ function htmlLangkah3(c) {
 
 /** Density minyak bumi: angka 15 °C dari laboratorium, faktor volume, dan dasar massanya. */
 const htmlMinyak = (c) => `<div class="grid g2 sejajar minyak-isi">
-        ${numField('Density 15 °C', 'density', c.density, 'kg/L', { ph: '0,8450', hint: 'Dari hasil lab atau tabel ASTM 53' }).replace(tombolBantu('density'), '').replace('ada-bantu', '')}
+        ${numField('Density 15 °C', 'density', c.density, 'kg/L', { ph: '0,8450', hint: 'Dari hasil lab atau tabel ASTM 53' }).replace(tombolBantu('density'), tombolIstilah('density15', 'Density 15 °C'))}
         ${numField('VCF', 'vcf', c.vcf, '', { ph: '0,9789', hint: 'Dari tabel ASTM 54 pada suhu cairan', tetap: true })}
         ${numField('BSW', 'bsw', c.bsw, '%', { ph: '0', hint: 'Air dan endapan dari hasil lab. Kosongkan bila tidak ada.' })}
-        <div class="field massa-dasar"><span class="label">Massa dihitung</span><div class="seg" id="segUdara" role="radiogroup"
+        <div class="field massa-dasar ada-bantu"><span class="label">Massa dihitung</span>${tombolIstilah('udara', 'Massa dihitung')}<div class="seg" id="segUdara" role="radiogroup"
           aria-label="Massa dihitung">${[['', 'Ruang hampa'], ['1', 'Di udara']]
           .map(([v, l]) =>
             `<button type="button" role="radio" aria-checked="${!!c.udara === !!v}" data-v="${v}" class="${!!c.udara === !!v ? 'active' : ''}">${l}</button>`)
@@ -273,9 +281,11 @@ export const htmlKalkulator = (c, editing, densLalu) => `${htmlMode(c, editing)}
     <div id="installSlot"></div><div id="ingatSlot"></div>
     ${htmlAjakPanduan(c, editing)}
     ${htmlAlat([
-      ['btnPeriksa', I.check, 'Siapkan', 'Persiapan Lapangan'], ['btnTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator'],
+      ['btnPeriksa', I.check, 'Siapkan', 'Persiapan Lapangan'], ['btnLipat', I.lipat, 'Lipat', 'Lipat semua langkah', 'khusus-hp'],
+      ['btnTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator', 'khusus-laptop'],
       ['btnHelp', I.help, 'Bantuan'], ['btnReset', I.reset, 'Kosongkan', 'Kosongkan form'],
-    ])}
+    ], umum() ? 'Isi Langkah 1 sampai 4, hasilnya langsung tampil. Menyimpan dan membuat laporan perlu akun Pegawai.'
+      : 'Isian ini untuk <b>satu kali ukur</b>. Untuk Laporan BA, isi dan simpan dua kali: <b>sebelum</b> dan <b>sesudah</b> muat atau bongkar.', 'alur-sounding')}
     <div class="kalk"><div class="kalk-isi">
 
     ${htmlLangkah1(c)}

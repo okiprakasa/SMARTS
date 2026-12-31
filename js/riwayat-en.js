@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.18': [
+    "On a phone, Full, Compact and Plain are now shown right above the Sounding and Draft Survey calculators, so it is easy to switch and switch back.",
+    "In Full view, a blue box above the calculator explains that the form is for one measurement, and that a report needs it filled in before and after loading or unloading. It links to the steps.",
+    "The Collapse button above the calculator (phone) folds all steps at once, then changes to Open.",
+    "Question mark buttons were added to LBP, Lightship, Table density, LCF, Water density, ballast water, fuel and other fields that have a glossary entry, in Draft Survey and Sounding.",
+    "The full name of SMARTS in Settings, Info is now split neatly into two lines.",
+  ],
   '5.38.17': [
     "The top of the Sounding and Draft Survey calculators on phones is now the same and tidier. Hints are turned on or off with the Show hints switch, which always stays in the same place, also in the Plain display.",
     "When hints are on, Step 1 has a short note on how to start and the link See the steps up to the report, now in Sounding too.",

@@ -1,6 +1,6 @@
 // Menu Sounding: tampilan lengkap, ringkas, atau polos, langkah yang bisa dilipat, dan kolom berikutnya yang perlu diisi.
 import { BANTUAN } from './bantuan.js';
-import { transisi } from './gerak.js';
+import { aturPil, transisi } from './gerak.js';
 import { tandaiIstilah } from './tandai-istilah.js';
 import { htmlSingkatan } from './singkatan.js';
 import { fmt, fmtRaw, isNum, parseNum } from './util.js';
@@ -23,22 +23,34 @@ export function kelasTampilan() {
   const t = tampilanKalk();
   main().classList.toggle('ringkas', t !== 'lengkap'); // polos = ringkas tanpa gambar
   main().classList.toggle('polos', t === 'polos');
-  const s = $('#skPetunjuk'); if (s) s.checked = t === 'lengkap';
+  for (const b of $$('.seg-tampil [data-tampil]', main())) {
+    b.classList.toggle('active', b.dataset.tampil === t);
+    b.setAttribute('aria-checked', b.dataset.tampil === t);
+  }
 }
 
 export function aturTampilan(t) {
   S.settings.kalkPolos = t === 'polos';
   if (t !== 'polos' && !laptop()) S.settings.kalkRingkas = t === 'ringkas';
   S.bukaManual = {}; // sakelar diubah: kotak yang ikut ringkas kembali mengikuti sakelar
-  if (KALKULATOR.includes(S.tab) && !S.view) transisi(() => { kelasTampilan(); aturBukaIkut(); });
+  if (KALKULATOR.includes(S.tab) && !S.view) transisi(() => { kelasTampilan(); aturBukaIkut(); aturPil(); });
   return saveSettings({ kalkPolos: S.settings.kalkPolos, kalkRingkas: S.settings.kalkRingkas });
 }
 
-/** Sakelar petunjuk (mati = ringkas; dari polos, menyala = lengkap), ajakan "Tampilkan Petunjuk", dan tautan alur di Langkah 1. */
+/** Pilihan Lengkap | Ringkas | Polos di atas kalkulator (HP), ajakan "Tampilkan Petunjuk", dan tautan alur di kotak biru. */
 export function pasangPetunjuk() {
-  $('#skPetunjuk').onchange = (e) => aturTampilan(e.target.checked ? 'lengkap' : 'ringkas');
+  $$('.seg-tampil [data-tampil]', main()).forEach((b) => { b.onclick = () => aturTampilan(b.dataset.tampil); });
   $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturTampilan('lengkap'); });
   $$('[data-alur]', main()).forEach((b) => { b.onclick = () => bukaPanduan(b.dataset.alur); });
+}
+
+/** Tombol Lipat di atas kalkulator (HP): menjadi Buka saat semuanya sudah terlipat. */
+export function tandaiLipat(terbuka) {
+  const b = $('#btnLipat, #dsLipat', main());
+  if (!b || b.dataset.buka === String(!terbuka)) return;
+  b.dataset.buka = !terbuka;
+  b.title = terbuka ? 'Lipat semua langkah' : 'Buka semua langkah';
+  b.innerHTML = `${terbuka ? I.lipat : I.bentang}<span>${terbuka ? 'Lipat' : 'Buka'}</span>`;
 }
 
 /** Kotak yang ikut Tampilan ringkas: terbuka bila ringkas mati, kecuali dibuka/ditutup sendiri (S.bukaManual). */
@@ -60,6 +72,7 @@ export function aturBukaIkut() {
   $$('details[data-bantu]', main()).forEach((b) => { b.open = bukaBantu(b.id); });
   const v = $('#vizLipat'); if (v && v.open !== vizTerbuka()) v.open = vizTerbuka();
   const d = bukaIkut('detail');
+  tandaiLipat(adaYangTerbuka());
   $('#detailWrap')?.classList.toggle('hidden', !d);
   const b = $('#btnDetail');
   b?.setAttribute('aria-expanded', d);
@@ -89,6 +102,7 @@ export function aturLangkah(n, buka, animasi = true) {
   el.classList.toggle('tutup', !buka);
   $('.judul-langkah', el).setAttribute('aria-expanded', buka);
   if (buka && !tadi && animasi) animasiMasuk(el, 1);
+  tandaiLipat(adaYangTerbuka());
 }
 
 export function keKolom(k) {

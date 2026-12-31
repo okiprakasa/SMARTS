@@ -89,13 +89,11 @@ async function halaman({ tanpaAkun = false } = {}) {
 const foto = async (p, nama, penuh = false) => { if (process.env.SIMPAN_LAYAR) { await p.waitForTimeout(600); await p.screenshot({ path: `${process.env.SIMPAN_LAYAR}/${nama}.png`, fullPage: penuh }); } };
 /** Data contoh ada di lembar Bantuan kalkulator; tombol: '#btnHelp' (Sounding) atau '#dsBantu' (Draft Survey). */
 const isiDataContoh = async (pg, tombol) => { await pg.locator(tombol).click(); await lembar(pg).locator('[data-b=contoh]').click(); };
-/** Lipat semua langkah ada di lembar Tampilan. Diketuk hanya bila tulisannya cocok dengan `hanya`; mengembalikan tulisannya ('Lipat …' atau 'Buka …'). */
+/** Tombol Lipat / Buka di atas Kalkulator (HP). Diketuk hanya bila tulisannya cocok dengan `hanya`; mengembalikan tulisannya ('Lipat …' atau 'Buka …'). */
 const lipatSemua = async (pg, hanya = /./) => {
-  await pg.locator('#btnTampil').click();
-  const b = lembar(pg).locator('#tpLipat');
+  const b = pg.locator('#btnLipat');
   const t = await b.innerText();
-  await (hanya.test(t) ? b : lembar(pg).locator('[data-close]').first()).click();
-  await pg.waitForFunction(() => !document.querySelector('#sheet-root .sheet-backdrop:not(.tertutup)'));
+  if (hanya.test(t)) await b.click();
   return t;
 };
 const lembar = (pg) => pg.locator('#sheet-root .sheet-backdrop:not(.tertutup)').last();
@@ -186,7 +184,7 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   await pg.evaluate(() => window.scrollTo(0, 0));
   // tanpa akun Pegawai: tidak menjanjikan laporan, tetapi contoh dan alurnya bisa dilihat
   await pg.locator('#dsContohSelesai').click();
-  pastikan((await pg.locator('.ds .lk-mulai').textContent()).includes('perlu akun Pegawai'), 'petunjuk Draft Survey menjanjikan laporan untuk akun Umum');
+  pastikan((await pg.locator('.lk-mulai').textContent()).includes('perlu akun Pegawai'), 'petunjuk Draft Survey menjanjikan laporan untuk akun Umum');
   await pg.locator('#btnContohJadi').click();
   await pg.waitForFunction(() => { const r = document.querySelector('#coDraft')?.getBoundingClientRect(); return r && r.height && r.top < innerHeight; });
   await foto(pg, 'coba-contoh');
@@ -1260,10 +1258,8 @@ await uji('Setujui ketentuan dan isi profil petugas', async () => {
   pastikan(await pg.evaluate(() => window.__app.S.calc.tz) === 'WIB', 'zona waktu sounding pertama tidak mengikuti kantor (Aceh, WIB)');
   pastikan(!(await pg.locator('#detailWrap').isVisible()) && !(await pg.locator('#bulatWrap').isVisible()), 'rincian terbuka di tampilan ringkas');
   await foto(pg, 'ringkas');
-  await pg.locator('#btnTampil').click();
-  await foto(pg, 'tampilan');
-  pastikan(await lembar(pg).locator('[data-tampil][aria-pressed=true]').getAttribute('data-tampil') === 'ringkas', 'pilihan Ringkas tidak ditandai di lembar Tampilan');
-  await lembar(pg).locator('[data-tampil=lengkap]').click();
+  pastikan(await pg.locator('.seg-tampil [aria-checked=true]').getAttribute('data-tampil') === 'ringkas', 'pilihan Ringkas tidak ditandai di atas kalkulator');
+  await pg.locator('.seg-tampil [data-tampil=lengkap]').click();
   await pg.waitForFunction(() => !document.querySelector('main.ringkas'));
   await pg.locator('#btnPanduanTutup').click();
   await pg.locator('#btnSimpan').waitFor();
@@ -1429,7 +1425,7 @@ await uji('Tampilan polos: gambar dan petunjuk hilang, isian, hasil, dan peringa
     return { isian: [...document.querySelectorAll('main .kalk :is(input, select, textarea, .seg button)')].filter((e) => ya(e) && !e.closest('.petunjuk, .hint, .k3, [data-sim-air]')).map((e) => e.id || e.name || e.textContent.trim()).join('|'),
       awas: [...document.querySelectorAll('main .kalk .alert.warn, main .kalk .alert.danger')].filter((e) => ya(e) && !e.closest('.petunjuk, details[data-bantu]')).length,
       gambar: [...document.querySelectorAll('main .kalk :is(.k3 svg, .viz)')].filter(ya).length, petunjuk: [...document.querySelectorAll('main .kalk :is(.petunjuk, .hint)')].filter(ya).length, tinggi: document.querySelector('main').offsetHeight }; });
-  const pilih = async (t) => { await pg.locator('.kalk-alat .alat-kecil button', { hasText: 'Tampilan' }).click(); await lembar(pg).locator(`[data-tampil=${t}]`).click(); await pg.waitForFunction((x) => document.querySelector('main').classList.contains('polos') === (x === 'polos') && !document.querySelector('#sheet-root .sheet-backdrop:not(.tertutup)'), t); await pg.waitForTimeout(300); };
+  const pilih = async (t) => { await pg.locator(`.seg-tampil [data-tampil=${t}]`).click(); await pg.waitForFunction((x) => document.querySelector('main').classList.contains('polos') === (x === 'polos') && !document.querySelector('#sheet-root .sheet-backdrop:not(.tertutup)'), t); await pg.waitForTimeout(300); };
   for (const menu of ['hitung', 'draft']) {
     await pg.locator(`#tabbar button[data-tab=${menu}]`).click();
     await pg.locator(menu === 'hitung' ? '#f-t\\.0' : '#ds-kapal-lbp').waitFor();
@@ -1452,7 +1448,7 @@ await uji('Tampilan polos: gambar dan petunjuk hilang, isian, hasil, dan peringa
       await pg.locator('#dsKet > .miring').waitFor();
       pastikan(/miring ke kanan/i.test(await pg.locator('#dsKet').innerText()) && await pg.locator('#dsKet > :visible').count() === 1 && !(await pg.locator('#dsKapal3d').isVisible()), 'kalimat kapal miring tidak tampil sendirian');
     }
-    pastikan(!(await pg.locator('#skPetunjuk').isChecked()), `${menu}: sakelar petunjuk menyala di tampilan polos`);
+    pastikan(await pg.locator('.seg-tampil .active').getAttribute('data-tampil') === 'polos', `${menu}: pilihan Polos tidak ditandai`);
     await foto(pg, `polos-${menu}`, true);
     if (menu === 'draft') for (const x of ['haluan', 'tengah', 'buritan']) for (const s of ['Ki', 'Ka']) await pg.locator(`#ds-awal-${x}${s}`).fill('');
     if (menu === 'hitung') { // diingat sesudah dimuat ulang, dan sama dengan pilihan di Setelan
@@ -3255,26 +3251,32 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
   await pg.locator('.ds-tabel .bantu[data-ist=tpc]').click();
   await lembar(pg).getByText('Tonnes Per Centimetre').first().waitFor();
   await lembar(pg).locator('.sheet-foot [data-close]').click();
-  pastikan(await pg.locator('.ds-tabel .bantu').count() === 3, 'tombol ? harus ada di Displacement, TPC, dan Selisih MTC');
+  // setiap kolom yang ada istilahnya punya tombol "?", dan istilahnya memang ada
+  const tanya = await pg.evaluate(async () => { const { ISTILAH } = await import('./js/isi-istilah.js'); return [...document.querySelectorAll('main .bantu[data-ist]')].map((b) => (ISTILAH[b.dataset.ist] ? '' : 'TIDAK ADA: ') + b.dataset.ist); });
+  for (const x of ['lbp', 'lightship', 'densitytabel', 'bentuklambung', 'letakangka', 'angkadraft', 'quartermean', 'trim', 'hidrostatik', 'displacement', 'tpc', 'lcf', 'mtc', 'pelatlunas', 'densityair', 'ballast', 'bekal', 'pengurang']) pastikan(tanya.includes(x), `tombol ? untuk ${x} tidak ada`);
+  pastikan(!tanya.some((x) => x.startsWith('TIDAK')), `istilah tombol ? tidak ditemukan: ${tanya}`);
+  await pg.locator('.lk-kepala .bantu[data-ist=hidrostatik]').click(); // tombol ? di judul langkah tidak ikut melipat langkahnya
+  await lembar(pg).locator('.sheet-foot [data-close]').click();
+  pastikan(!(await pg.locator('.langkah.tutup').count()), 'tombol ? di judul ikut melipat langkahnya');
   // petunjuk ditampilkan dan disembunyikan langsung dari tulisannya, di kedua kalkulator
   for (const t of ['draft', 'hitung', 'draft']) {
     await tab(t);
     for (let i = 0; i < 2; i++) {
       const ringkas = await pg.locator('main.ringkas').count();
-      await pg.locator('.sk-petunjuk').click();
+      await pg.locator(`.seg-tampil [data-tampil=${ringkas ? 'lengkap' : 'ringkas'}]`).click();
       await pg.waitForFunction((r) => document.querySelectorAll('main.ringkas').length !== r, ringkas);
-      pastikan(await pg.locator('#skPetunjuk').isChecked() === !!ringkas, `${t}: sakelar petunjuk tidak sesuai tampilannya`);
-      pastikan(await pg.locator('.lk-mulai [data-alur]').isVisible() === !!ringkas, `${t}: tautan alur tidak mengikuti sakelar petunjuk`);
+      pastikan(await pg.locator('.seg-tampil .active').getAttribute('data-tampil') === (ringkas ? 'lengkap' : 'ringkas'), `${t}: pilihan tampilan tidak ditandai`);
+      pastikan(await pg.locator('.lk-mulai [data-alur]').isVisible() === !!ringkas, `${t}: tautan alur tidak mengikuti pilihan tampilan`);
       // kotak bantuan di Draft Survey ikut tertutup, dan catatan jarak kosong menjadi satu baris
       if (t === 'draft') {
         await pg.waitForFunction((buka) => [...document.querySelectorAll('details[data-bantu]')].filter((x) => x.open === buka).length === 3, !!ringkas);
         pastikan((await pg.locator('#dsKetJarak').innerText()).startsWith(ringkas ? 'Jarak haluan atau buritan' : 'Jarak yang kosong'), 'catatan jarak kosong tidak mengikuti sakelar petunjuk');
         pastikan(await pg.locator('#dsGambarJarak + figcaption').isVisible() === !!ringkas, 'keterangan gambar jarak tidak mengikuti sakelar petunjuk');
-        pastikan(await pg.locator('.bantu[data-ist=lcf]').isVisible(), 'tanda ? LCF tersembunyi');
+        pastikan(await pg.locator('.bantu.tetap[data-ist=lcf]').isVisible(), 'tanda ? LCF tersembunyi');
       }
     }
   }
-  for (const b of ['#dsPeriksa', '#dsTampil', '#dsBantu']) { await pg.locator(b).click(); await lembar(pg).locator('[data-close]').first().waitFor(); await foto(pg, `draft-${b.slice(3)}`); await lembar(pg).locator('[data-close]').first().click(); }
+  for (const b of ['#dsPeriksa', '#dsBantu']) { await pg.locator(b).click(); await lembar(pg).locator('[data-close]').first().waitFor(); await foto(pg, `draft-${b.slice(3)}`); await lembar(pg).locator('[data-close]').first().click(); }
   // contoh angka di kotak isian: angkanya saja, di semua kalkulator dan formulir kapal
   const cth = () => pg.evaluate(() => [...document.querySelectorAll('[placeholder]')].map((x) => x.placeholder).filter((x) => /^(Cth|mis\.|E\.g\.)\W*-?[\d.,]+$/.test(x)));
   pastikan(!(await cth()).length, `contoh angka tidak seragam: ${await cth()}`);

@@ -243,7 +243,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     </ol>`),
 
   pakai: sec('pakai', 'Cara memakai aplikasi', `
-    <p><b>Baru pertama kali?</b> Kalkulator <b>Sounding</b> dan <b>Draft Survey</b> tampil ringkas; ketuk <b>Tampilan</b> untuk memunculkan petunjuknya. Untuk mencoba, ketuk <b>Bantuan</b>, lalu <b>Coba Data Contoh</b>. Semua kolom terisi dan hasilnya langsung tampil; data contoh tidak disimpan.
+    <p><b>Baru pertama kali?</b> Kalkulator <b>Sounding</b> dan <b>Draft Survey</b> di HP tampil ringkas; ketuk <b>Lengkap</b> untuk memunculkan petunjuknya. Untuk mencoba, ketuk <b>Bantuan</b>, lalu <b>Coba Data Contoh</b>. Semua kolom terisi dan hasilnya langsung tampil; data contoh tidak disimpan.
       Ketuk <b>Siapkan</b> sebelum naik ke tangki atau membaca draft kapal.</p>
     <h3 class="pd-sub">Persiapan, cukup sekali</h3>
     <ol class="pd-steps">

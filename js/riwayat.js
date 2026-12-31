@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.18', tgl: '2026-12-31', poin: [
+    "Di HP, pilihan Lengkap, Ringkas, dan Polos sekarang langsung terlihat di atas Kalkulator Sounding dan Draft Survey, jadi mudah berganti dan kembali.",
+    "Di tampilan Lengkap, kotak biru di atas kalkulator menjelaskan bahwa isian itu untuk satu kali ukur, dan laporan perlu diisi sebelum dan sesudah muat atau bongkar. Ada tautan ke alurnya.",
+    "Tombol Lipat di atas kalkulator (HP) melipat semua langkah sekaligus, lalu berubah menjadi Buka.",
+    "Tombol tanda tanya ditambahkan di LBP, Lightship, Density tabel, LCF, Density air, air ballast, bahan bakar, dan kolom lain yang ada istilahnya, di Draft Survey dan Sounding.",
+    "Kepanjangan SMARTS di Setelan, Info sekarang terbagi rapi menjadi dua baris.",
+  ] },
   { v: '5.38.17', tgl: '2026-12-31', poin: [
     "Bagian atas Kalkulator Sounding dan Draft Survey di HP sekarang seragam dan lebih rapi. Petunjuk dinyalakan atau dimatikan lewat sakelar Petunjuk pengisian yang selalu ada di tempat yang sama, juga saat memakai tampilan Polos.",
     "Saat petunjuk menyala, Langkah 1 memuat penjelasan singkat cara mulai dan tautan Lihat alur sampai laporan, kini juga di Sounding.",

@@ -23,8 +23,8 @@ import { confirmBox, htmlCatatanKeliru, opt, sheet, toast } from './lembar.js';
 import { segZona } from './pilihan.js';
 import { animasiMasuk, go, setTopbar, tempatHasil } from './layar.js';
 import { ambilForm } from './isian.js';
-import { bilahMode, htmlAlat, htmlMulai } from './hitung-html.js';
-import { bukaBantu, ingatBantu, kelasTampilan, pasangPetunjuk } from './hitung-langkah.js';
+import { bilahMode, htmlAlat, tombolIstilah } from './hitung-html.js';
+import { bukaBantu, ingatBantu, kelasTampilan, pasangPetunjuk, tandaiLipat } from './hitung-langkah.js';
 import { tandaiBilaBerubah } from './cetak.js';
 import { renderPengingat } from './tunda.js';
 import { renderInstallBanner } from './pasang.js';
@@ -74,8 +74,9 @@ const isiDari = (x) => JSON.stringify([x.kapal, x.awal, x.ombak || {}, x.lcfAsal
 
 /** Catatan di bawah kolom. */
 const tambahan = (k) => (PENGURANG.some(([x]) => x === k) ? `<p class="ds-tanda" data-tanda="${k}" hidden></p>` : '');
-/** Tombol "?" di kolom tabel hidrostatik, membuka istilahnya. LCF sudah punya di pertanyaan asal ukurannya. */
-const BANTU = { disp: 'displacement', tpc: 'tpc', dmtc: 'mtc' };
+/** Kolom -> istilah yang dibuka tombol "?"-nya. Kolom baru yang ada istilahnya didaftarkan di sini. */
+const BANTU = { lbp: 'lbp', lightship: 'lightship', rhoTabel: 'densitytabel', disp: 'displacement', tpc: 'tpc', lcf: 'lcf', dmtc: 'mtc', lunas: 'pelatlunas',
+  ballast: 'ballast', airTawar: 'bekal', bahanBakar: 'bekal', lain: 'pengurang' };
 const kolom = (grup, k, label, unit, ph = '', nomor = 0) => `<div class="field${BANTU[k] ? ' ada-bantu' : ''}"><label
   for="ds-${grup}-${k}"><span>${nomor ? nomorIsian(nomor) : ''}${label}</span>${ARTI[k]
   ? `<small>${ARTI[k]}</small>`
@@ -83,12 +84,12 @@ const kolom = (grup, k, label, unit, ph = '', nomor = 0) => `<div class="field${
   <input class="input num" id="ds-${grup}-${k}" data-g="${grup}" data-k="${k}" inputmode="${k === 'lcf' ? 'text' : 'decimal'}" autocomplete="off"
     enterkeyhint="next"${k === 'lcf' ? ' aria-describedby="dsLcfKet"' : ''} value="${esc((k === 'lcf' ? teksLcf() : D[grup][k]) || '')}"
       placeholder="${ph}"><span class="unit">${unit}</span></div>${tambahan(k)}${BANTU[k]
-    ? `<button type="button" class="bantu" data-ist="${BANTU[k]}" aria-label="Penjelasan ${label}">?</button>`
+    ? tombolIstilah(BANTU[k], label)
     : ''}</div>`;
-const langkah = (n, ikon, warna, judul, isi) => `<div class="card ${warna} langkah${tutup.has(n) ? ' tutup' : ''}" data-l="${n}">
+const langkah = (n, ikon, warna, judul, isi, bantu = '') => `<div class="card ${warna} langkah${tutup.has(n) ? ' tutup' : ''}" data-l="${n}">
   <div class="card-title lk-kepala"><h2><i class="ik">${ikon}</i><span class="judul-langkah" role="button" tabindex="0"
     aria-expanded="${!tutup.has(n)}"><small>Langkah ${n} dari 4</small><span>${judul}</span><em class="lk-ringkas" data-ringkas="${n}"
-      data-tetap></em></span></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div><div class="ds-kondisi">${isi}<div class="ds-catat"
+      data-tetap></em></span></h2>${bantu}<i class="lk-panah" aria-hidden="true">${I.chevron}</i></div><div class="ds-kondisi">${isi}<div class="ds-catat"
         data-catat="${n}" aria-live="polite"></div></div></div>`;
 /** Jarak angka draft, satu baris per tempat: angkanya diketik tanpa tanda, arahnya dipilih. Tersimpan sebagai angka bertanda seperti di rumus. */
 const kolomJarak = ([k, label, nama, dari, ...sisi], n) => {
@@ -172,7 +173,7 @@ function isiLcf(teks, asal = asalKini()) {
   } else { delete D.lcfAsal; delete D.lcfAp; if (teks !== (D.awal.lcf || '')) D.awal.lcf = teks; }
 }
 /** Bentuk lambung menentukan bobot draft tengah (caraRata di draft.js). */
-const htmlLambung = () => `<div class="field"><span class="label" id="dsLambungLabel">Bentuk lambung dilihat dari atas</span><div class="ds-saat ds-lambung" role="radiogroup" aria-labelledby="dsLambungLabel" aria-describedby="dsLambungKet">${LAMBUNG
+const htmlLambung = () => `<div class="field ada-bantu"><span class="label" id="dsLambungLabel">Bentuk lambung dilihat dari atas</span>${tombolIstilah('bentuklambung', 'Bentuk lambung dilihat dari atas')}<div class="ds-saat ds-lambung" role="radiogroup" aria-labelledby="dsLambungLabel" aria-describedby="dsLambungKet">${LAMBUNG
   .map(([v, l, ket]) => `<label><input type="radio" name="dsLambung" value="${v}" ${(bobotTengah(D.kapal) === 4) === (v === '4') ? 'checked' : ''}><span><b>${l}</b><small>${ket}</small>${svgLambung(v === '4')}</span></label>`).join('')}</div><p class="small muted" id="dsLambungKet"></p></div>`;
 function tampilLambung() {
   const kotak = bobotTengah(D.kapal) === 4; const { nama, rumus } = caraRata(D.kapal);
@@ -253,15 +254,15 @@ export function renderDraft() {
     : D.contoh ? bilahMode('contoh', 'Data contoh', 'Bebas diubah, tidak bisa disimpan', '<button type="button" id="dsContohSelesai">Selesai</button>') : ''}
     <div id="installSlot"></div><div id="ingatSlot"></div>
     ${htmlAlat([
-      ['dsPeriksa', I.check, 'Siapkan', 'Persiapan Lapangan'], ['dsTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator'], ['dsBantu', I.help, 'Bantuan'],
+      ['dsPeriksa', I.check, 'Siapkan', 'Persiapan Lapangan'], ['dsLipat', I.lipat, 'Lipat', 'Lipat semua langkah', 'khusus-hp'],
+      ['dsTampil', I.eye, 'Tampilan', 'Tampilan Kalkulator', 'khusus-laptop'], ['dsBantu', I.help, 'Bantuan'],
       ['dsKosong', I.reset, 'Kosongkan', 'Kosongkan form'],
-    ])}
+    ], umum() ? 'Isi Langkah 1 sampai 4, hasilnya langsung tampil. Menyimpan dan membuat laporan perlu akun Pegawai.'
+      : 'Isian ini untuk <b>satu kali survei</b>. Untuk membuat laporan, isi dan simpan dua kali: <b>sebelum</b> dan <b>sesudah</b> muat atau bongkar.', 'alur-draft')}
     <div class="kalk ds"><div class="kalk-isi">
-    ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${htmlMulai(umum()
-      ? 'Isi Langkah 1 sampai 4, hasilnya langsung tampil. Menyimpan dan membuat laporan perlu akun Pegawai.'
-      : 'Isi <b>satu kali baca</b> dulu. Sesudah muat atau bongkar, isi lagi sebagai survei kedua. Laporannya dibuat dari dua survei itu.', 'alur-draft')}${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
+    ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
       ${htmlLambung()}
-      <h3>Letak angka draft</h3><p class="small muted petunjuk">Angka draft di haluan dan buritan hampir selalu dicat bergeser dari titik ukurnya (FP dan AP). Isi jaraknya, lalu pilih letaknya. Tanda plus atau minus dibuat otomatis.</p>
+      <div class="ada-bantu"><h3>Letak angka draft</h3>${tombolIstilah('letakangka', 'Letak angka draft')}</div><p class="small muted petunjuk">Angka draft di haluan dan buritan hampir selalu dicat bergeser dari titik ukurnya (FP dan AP). Isi jaraknya, lalu pilih letaknya. Tanda plus atau minus dibuat otomatis.</p>
       <figure class="il"><div id="dsGambarJarak"></div>${KET_JARAK}</figure>
       <div class="ds-tab"><div class="ds-baris ds-jarak ds-kepala"
         aria-hidden="true"><span></span><span>Jarak (m)</span><span>Letak angkanya</span></div>${JARAK.map(kolomJarak).join('')}</div><p class="small ds-ket-jarak"
@@ -274,8 +275,8 @@ export function renderDraft() {
         class="small muted">Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p></details>
       <div class="k3"><div id="dsKapal3d"></div><p class="k3-ket" id="dsKet"></p></div>
       ${htmlBacaan()}
-      <div class="ds-dua"><div class="avg-chip v"><span id="dsQmNama"></span><b id="dsQm"
-        data-tetap>–</b></div><div class="avg-chip v"><span>Trim<small>belakang − depan</small></span><b id="dsTrim" data-tetap>–</b></div></div>`)}
+      <div class="ds-dua"><div class="avg-chip v ada-bantu"><span id="dsQmNama"></span>${tombolIstilah('quartermean', 'draft rata-rata')}<b id="dsQm"
+        data-tetap>–</b></div><div class="avg-chip v ada-bantu">${tombolIstilah('trim', 'Trim')}<span>Trim<small>belakang − depan</small></span><b id="dsTrim" data-tetap>–</b></div></div>`, tombolIstilah('angkadraft', 'Angka draft'))}
     ${langkah(3, I.table, 'k-barang', 'Tabel Hidrostatik', `<details class="help" id="dsTabel"
       data-bantu ${bukaBantu('dsTabel') ? 'open' : ''}><summary>Bagian mana yang dibaca di tabel?</summary><div id="dsContohTabel"></div></details>
       <div class="ds-isi-tabel"><button type="button" class="btn sm secondary hidden"
@@ -293,8 +294,8 @@ export function renderDraft() {
         <div class="grid g2">${kolom('kapal', 'lunas', 'Tebal pelat dasar', 'mm', '18')}</div><p class="ds-tanda" id="dsQmTabel" hidden></p></details>
       <div id="dsList" class="ds-list" hidden><div class="field ada-bantu"><span class="label">Koreksi list (kapal miring ke samping)</span><button type="button"
         class="bantu tetap" data-ist="koreksiheel" aria-label="Penjelasan koreksi list">?</button></div><p class="small muted" id="dsListKet"></p>
-        <div class="grid g2 ds-tabel dua">${LIST.map(([k, l, u]) => kolom('awal', k, l, u, k === 'tpcKi' ? '48,1' : '48,5')).join('')}</div></div>`)}
-    ${langkah(4, I.kotak, 'k-sampling', 'Air dan Berat Selain Muatan', `<div class="field"><span class="label" id="dsRhoLabel">Density air (t/m³)</span><div class="ds-rho" role="group" aria-labelledby="dsRhoLabel">${DALAM.map((l, i) =>
+        <div class="grid g2 ds-tabel dua">${LIST.map(([k, l, u]) => kolom('awal', k, l, u, k === 'tpcKi' ? '48,1' : '48,5')).join('')}</div></div>`, tombolIstilah('hidrostatik', 'Tabel hidrostatik'))}
+    ${langkah(4, I.kotak, 'k-sampling', 'Air dan Berat Selain Muatan', `<div class="field ada-bantu"><span class="label" id="dsRhoLabel">Density air (t/m³)</span>${tombolIstilah('densityair', 'Density air')}<div class="ds-rho" role="group" aria-labelledby="dsRhoLabel">${DALAM.map((l, i) =>
       `<label><small>${l}</small><input class="input num" id="${i ? `ds-rho-${i}` : 'ds-awal-rho'}" data-rho="${i}" data-unit="t/m³" inputmode="decimal" autocomplete="off"
         enterkeyhint="next" value="${esc(bacaRho()[i] || '')}" placeholder="${CONTOH_RHO[i]}"></label>`).join('')}</div><p class="ds-tanda" id="dsRho"></p></div><p class="small muted petunjuk">Ambil air di samping kapal saat membaca draft, lalu ukur dengan hidrometer. Dasar kapal berarti sedalam draft, bukan dasar laut. Di bawah ini, isi berat di kapal yang bukan muatan. Angkanya dari sounding tangki kapal, dan nanti dikurangkan.</p>
       ${surveiLalu() || tangkiIni().length ? `<div class="ds-isi-tabel">${tangkiIni().length
@@ -367,8 +368,8 @@ function pasang(lama) {
   for (const el of $$('.langkah', main())) {
     const kepala = $('.lk-kepala', el);
     const balik = () => aturLangkah(+el.dataset.l, tutup.has(+el.dataset.l));
-    kepala.onclick = balik;
-    kepala.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); balik(); } };
+    kepala.onclick = (e) => { if (!e.target.closest('button')) balik(); };
+    kepala.onkeydown = (e) => { if (!e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); balik(); } };
   }
   pasangPembacaAngka(main(), () => ['hitung', 'draft'].includes(S.tab) && !S.view);
   pasangPutar($('#dsKapal3d'), (x) => { putar = x; gambar(); }, putar);
@@ -387,8 +388,9 @@ function pasang(lama) {
   $('#dsDasar').onclick = () => dasar();
   $('#dsPeriksa').onclick = () => bukaPeriksa('draft');
   const lipat = () => { const buka = tutup.size === 4; transisi(() => { for (let n = 1; n <= 4; n++) aturLangkah(n, buka, false); aturBulat(buka); }); };
-  const aksi = { contoh: !(D.contoh || lama) && (() => ganti(contohSurvei())), lipat, terbuka: () => tutup.size < 4 };
-  $('#dsTampil').onclick = () => bukaTampilan(aksi);
+  const aksi = { contoh: !(D.contoh || lama) && (() => ganti(contohSurvei())) };
+  $('#dsLipat').onclick = lipat;
+  $('#dsTampil').onclick = bukaTampilan;
   $('#dsBantu').onclick = () => bukaButuhBantuan('draft', aksi);
   $('#dsContohSelesai')?.addEventListener('click', () => ganti(null));
   $('#dsKosong').onclick = async () => {
@@ -439,6 +441,7 @@ function pasang(lama) {
   });
   $('#dsLama')?.addEventListener('click', () => fitur('lapdraft').then((x) => x.bukaTersimpan()));
   pasangPetunjuk();
+  tandaiLipat(tutup.size < 4);
   $('#btnSimpan').onclick = simpan;
 }
 /** Ke isian yang masih kosong, atau ke langkah yang angkanya tidak mungkin. */
@@ -464,6 +467,7 @@ function aturLangkah(n, buka, animasi = true) {
   el.classList.toggle('tutup', !buka);
   $('.judul-langkah', el).setAttribute('aria-expanded', buka);
   if (buka && !tadi && animasi) animasiMasuk(el, 1);
+  tandaiLipat(tutup.size < 4);
 }
 function aturBulat(buka) {
   bulatBuka = buka;

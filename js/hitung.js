@@ -254,8 +254,9 @@ function pasangAlat(editing) {
   // petunjuk disembunyikan lewat CSS (main.ringkas), jadi isian dan langkah yang diciutkan tidak berubah
   pasangPetunjuk();
   $('#btnReset').onclick = kosongkan;
-  const aksi = { contoh: !(S.calc.contoh || editing) && isiContoh, lipat: lipatSemua, terbuka: adaYangTerbuka };
-  $('#btnTampil').onclick = () => bukaTampilan(aksi);
+  const aksi = { contoh: !(S.calc.contoh || editing) && isiContoh };
+  $('#btnLipat').onclick = lipatSemua;
+  $('#btnTampil').onclick = bukaTampilan;
   $('#btnHelp').onclick = () => bukaButuhBantuan('', aksi);
   $('#btnPanduanAjak')?.addEventListener('click', () => bukaPanduan());
   $('#btnPanduanTutup')?.addEventListener('click', async () => { await saveSettings({ panduanDilihat: true }); renderHitung(); });

@@ -107,7 +107,7 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.25; }
 .label-tautan { color: var(--primary) !important; font-weight: 700 !important; cursor: pointer; }
 .tautan-lega { display: inline-flex !important; align-items: center; min-height: 40px; }
 .hidden { display: none !important; }
-:root:not(.min-1024) .khusus-laptop { display: none; } /* tampilan laptop: css/laptop.css */
+:root:not(.min-1024) .khusus-laptop, :root.min-1024 .khusus-hp { display: none; } /* tampilan laptop: css/laptop.css */
 :root:not(.min-1024) :is(.kalk, .kalk-alat, .kalk-isi, .kalk-hasil) { display: contents; }
 
 /* ---------------------------------------------------------------- layout */
@@ -1776,15 +1776,13 @@ details:is(.help, .rb-lipat, .tb-tempel, .catatan)[open] > summary::after { marg
 
 /* Cek Kode: arti hasil cek, dua baris berikon */
 
-/* Kotak alat di atas Kalkulator (HP): tombol dan sakelar petunjuk menyatu, sama di Sounding dan Draft Survey */
+/* Kotak alat di atas Kalkulator (HP): tombol, pilihan tampilan, dan kotak biru menyatu, sama di Sounding dan Draft Survey */
 :root:not(.min-1024) .atur-ringkas { border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
 :root:not(.min-1024) .atur-ringkas .alat-kecil { border: 0; border-radius: 0; }
-.saklar.sk-petunjuk { min-height: 46px; padding-block: 0; }
-.switch.sk-petunjuk input { right: 14px; }
-.saklar.sk-petunjuk .sk-isi b { font-size: 14px; }
-.lk-mulai { font-size: 14px; line-height: 1.45; color: var(--muted); }
+.seg.seg-tampil { margin: 0; padding: 4px; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.seg.seg-tampil button { min-height: 44px; font-size: 14px; }
+.lk-mulai { padding: 12px 14px 10px; border-top: 1px solid var(--line); background: var(--primary-soft); font-size: 14px; line-height: 1.45; }
 .lk-mulai p { margin: 0; }
-.lk-mulai b { color: var(--text); }
 .lk-mulai .link-btn { position: relative; margin: 4px 0 0; padding: 4px 0; }
 .lk-mulai .link-btn::after { content: ""; position: absolute; inset: -8px -10px; } /* bidang ketuk */
 /* Tampilan polos: hanya isian, hasil, dan peringatan. Judul kotak bantuan tetap ada dan bisa dibuka satu per satu. */
@@ -1795,6 +1793,7 @@ main.polos .kalk .k3 { cursor: auto; background: var(--input); }
 main.polos .kalk .k3-ket { border-top: 0; }
 .pilih-tampilan .cb-baris i { width: 20px; }
 .pilih-tampilan [aria-pressed="true"] { background: var(--primary-soft); }
+:root.maks-350 #segAtap button { padding-inline: 2px; font-size: 14px; }
 :root.maks-350 .alat-kecil button { padding-inline: 1px; font-size: 12px; letter-spacing: -.025em; } /* empat tombol muat di layar 320 px */
 
 /* Contoh laporan (data fiktif) */

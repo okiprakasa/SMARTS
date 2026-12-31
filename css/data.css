@@ -416,6 +416,9 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .ds-rho small { font-size: 13px; line-height: 1.25; color: var(--muted); font-weight: 400; }
 .ds .ada-bantu > .bantu { top: -19px; right: -12px; width: 44px; height: 44px; padding-top: 12px; } /* bidang ketuknya ke atas, tidak menindih tombol di bawahnya */
 .ds .ada-bantu > .bantu::before { inset: 17px 11px 5px; }
+.ds .ada-bantu:has(> h3) > .bantu { top: -13px; }
+.ds .ds-dua .ada-bantu > .bantu { top: -9px; right: -5px; }
+:root.maks-350 .ds .ds-dua .ada-bantu > .bantu { right: -10px; }
 .ds .ds-tabel .ada-bantu label small { margin-right: -26px; } /* tombol ? hanya setinggi baris labelnya */
 .lcf { display: block; width: 100%; max-width: 190px; margin: 3px auto 0; border-radius: 8px; }
 .lcf text { fill: #fff; font-size: 12px; font-weight: 700; text-anchor: middle; }

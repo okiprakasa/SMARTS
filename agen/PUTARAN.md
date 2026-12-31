@@ -14,7 +14,7 @@ Yang dihemat hanya bacaan dan keluaran yang berulang. Pengamatan, uji, tinjauan,
 - Uji memakai `node tests/uji.mjs`, yang hanya menampilkan yang gagal. Naik versi memakai `node tests/rilis.mjs`.
 - Temuan `selesai` tidak perlu dibaca di awal. Sebelum mencatat temuan baru, cari kata kuncinya di seluruh `TEMUAN.md` supaya tidak berulang.
 - Potret layar dengan `node tests/intip.mjs`, yang menggabungkan beberapa layar menjadi satu gambar; pakai `--teks` bila cukup tulisannya. Bila ada yang meragukan, buka layar itu sendiri.
-- Selama mengerjakan, cukup jalankan uji yang terkait; uji lengkap tetap wajib di langkah 5. `--hanya` hanya untuk uji yang berdiri sendiri, karena banyak uji di bagian `utama` bergantung pada uji sebelumnya.
+- Selama mengerjakan, cukup jalankan uji yang terkait; uji lengkap tetap wajib di langkah 5. `--hanya` menyiapkan sendiri profil dan sounding contohnya, tetapi beberapa uji di bagian `alur` dan `lanjutan` tetap bergantung pada uji sebelumnya; bila gagal karena itu, jalankan bagiannya (`BAGIAN=alur node tests/e2e.mjs`).
 
 ## Siapa yang memutuskan
 

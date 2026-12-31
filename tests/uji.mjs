@@ -2,6 +2,7 @@
 //   node tests/uji.mjs                    modul, dokumen, riwayat, dan e2e (wajib sebelum rilis)
 //   node tests/uji.mjs --cepat            modul, dokumen, dan riwayat saja (beberapa detik, tanpa browser)
 //   node tests/uji.mjs --hanya "Login"    uji e2e yang berdiri sendiri, ditambah modul, dokumen, dan riwayat
+//   node tests/uji.mjs --safari           uji e2e diulang di mesin Safari sesudah Chrome (di GitHub selalu; sekali saja: npm --prefix tests exec playwright-core install webkit)
 //   node tests/uji.mjs --server           ditambah aturan Firestore dan sinkronisasi di emulator (butuh Java 21)
 // SIMPAN_LAYAR=folder tetap berlaku seperti pada e2e.mjs.
 import { spawn } from 'node:child_process';
@@ -10,18 +11,20 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BAGIAN } from './bagian-e2e.mjs';
 
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = process.argv.slice(2);
 const salah = (pesan) => { console.error(pesan); process.exit(2); };
-let cepat = false, denganServer = false, hanya = '';
+let cepat = false, denganServer = false, safari = false, hanya = '';
 for (let i = 0; i < arg.length; i++) {
   if (arg[i] === '--cepat') cepat = true;
   else if (arg[i] === '--server') denganServer = true;
+  else if (arg[i] === '--safari') safari = true;
   else if (arg[i] === '--hanya') { hanya = arg[++i]; if (!hanya) salah('--hanya perlu nama uji, mis. --hanya "Login"'); }
   else salah(`Pilihan tidak dikenal: ${arg[i]}`);
 }
-if (cepat && (hanya || denganServer)) salah('--cepat tidak bisa digabung dengan --hanya atau --server');
+if (cepat && (hanya || denganServer || safari)) salah('--cepat tidak bisa digabung dengan --hanya, --safari, atau --server');
 if (!existsSync(join(AKAR, 'tests/node_modules'))) salah('Alat uji belum terpasang. Jalankan: npm --prefix tests install');
 
 const FOLDER = mkdtempSync(join(tmpdir(), 'smarts-uji-'));
@@ -75,8 +78,11 @@ async function ujiServer(browser) {
   }
 }
 
-const tugas = [jalan('modul', node('cek-modul.mjs')), jalan('panduan', node('cek-panduan.mjs')), jalan('riwayat', node('cek-riwayat.mjs')), jalan('kunci', node('kunci.mjs')), jalan('bagi', node('bagi.mjs'))];
-if (!cepat) for (const b of ['awal', 'utama']) tugas.push(jalan(`e2e-${b}`, node('e2e.mjs'), { BAGIAN: b, HANYA: hanya }));
+const tugas = [jalan('modul', node('cek-modul.mjs')), jalan('panduan', node('cek-panduan.mjs')), jalan('riwayat', node('cek-riwayat.mjs')), jalan('kunci', node('kunci.mjs')), jalan('bagi', node('bagi.mjs')), jalan('acak', node('acak.mjs'))];
+const layar = cepat ? [] : BAGIAN.map((b) => jalan(`e2e-${b}`, node('e2e.mjs'), { BAGIAN: b, HANYA: hanya, MESIN: '' }));
+tugas.push(...layar);
+// Safari menunggu Chrome selesai: delapan browser sekaligus membuat uji yang bergantung waktu gagal sendiri
+if (safari) tugas.push(...BAGIAN.map((b) => Promise.all(layar).then(() => jalan(`safari-${b}`, node('e2e.mjs'), { BAGIAN: b, HANYA: hanya, MESIN: 'webkit' }))));
 if (denganServer) tugas.push(ujiServer([...tugas]));
 await Promise.all(tugas);
 

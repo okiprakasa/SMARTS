@@ -18,7 +18,7 @@ Rilis perubahan SMARTS yang ada di folder kerja. Kenaikan versi yang diminta: $A
    JSON
    ```
 
-3. **Uji sampai tayang** dengan satu perintah di latar belakang (±15 menit). Bisa dijalankan dalam panggilan yang sama dengan langkah 2. Sebutkan semua berkasnya, termasuk `js/app.js`, `sw.js`, dan ketiga riwayat:
+3. **Uji sampai tayang** dengan satu perintah di latar belakang (±8 menit). Bisa dijalankan dalam panggilan yang sama dengan langkah 2. Sebutkan semua berkasnya, termasuk `js/app.js`, `sw.js`, dan ketiga riwayat:
 
    ```bash
    node tests/tayang.mjs --berkas js/a.js js/app.js sw.js js/riwayat.js js/riwayat-en.js js/riwayat-zh.js <<'PESAN'

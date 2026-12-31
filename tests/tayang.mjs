@@ -1,5 +1,5 @@
 // Dari perubahan yang sudah jadi sampai tayang, dalam satu perintah: rahasia, uji, commit, push, GitHub Actions, Firebase Hosting, periksa alamatnya.
-// Dijalankan sesudah tests/rilis.mjs (bila versinya naik), di latar belakang karena bisa 15 menit. Keluarannya hanya ringkasan.
+// Dijalankan sesudah tests/rilis.mjs (bila versinya naik), di latar belakang karena sekitar 8 menit. Keluarannya hanya ringkasan.
 //   node tests/tayang.mjs --berkas js/a.js js/b.js … <<'PESAN'
 //   v5.0.1: ringkasan
 //   PESAN

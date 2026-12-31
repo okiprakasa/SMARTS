@@ -1,5 +1,6 @@
 # Uji otomatis setiap push dan pull request ke main. Di main, situs baru ditayangkan setelah semua uji lolos (job tayang).
-# Uji dibagi dua job yang berjalan bersamaan supaya cepat: uji (kode dan alur di Chrome) dan uji-server (Cloud Functions dan emulator Firebase).
+# Uji dibagi menjadi beberapa job yang berjalan bersamaan supaya cepat: uji (kode, hitungan, Cloud Functions), uji-layar (alur di Chrome dan mesin Safari,
+# masing-masing empat bagian), dan uji-server (emulator Firebase).
 # Butuh Settings › Pages › Source = GitHub Actions. Kembali ke versi lama: lihat OPERASIONAL.md.
 name: Uji
 
@@ -38,28 +39,40 @@ jobs:
       - name: Impor/ekspor modul cocok dan semua modul terdaftar di sw.js
         run: node tests/cek-modul.mjs
 
+      - name: Berkas dan fungsi yang disebut di dokumen masih ada
+        run: node tests/cek-panduan.mjs
+
       - name: Jumlah poin riwayat versi terbaru sama di ID/EN/ZH
         run: node tests/cek-riwayat.mjs
 
       - name: Paket data yang dibagikan
         run: node tests/bagi.mjs
 
-      - name: Uji perhitungan dan alur utama di Chrome
-        run: node tests/e2e.mjs
-        env:
-          SIMPAN_LAYAR: ${{ runner.temp }}/layar
+      - name: Kunci data
+        run: node tests/kunci.mjs
 
-      - name: Simpan tangkapan layar bila gagal
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: layar-gagal
-          path: ${{ runner.temp }}/layar
-          if-no-files-found: ignore
+      - name: Hitungan dengan angka acak sama dengan hitungan acuan
+        run: node tests/acak.mjs
 
-  uji-server:
+      - name: Cloud Functions dimuat dan menolak permintaan yang salah
+        working-directory: functions
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+          npm audit --omit=dev --audit-level=high
+
+  # Satu bagian yang gagal tidak menghentikan yang lain, supaya semua kegagalan terlihat sekaligus.
+  # Mesin Safari di sini versi Linux: komputer Mac milik GitHub kadang habis, dan uji yang tidak pernah dimulai menahan penayangan. Versi Mac: node tests/uji.mjs --safari
+  uji-layar:
     runs-on: ubuntu-latest
+    # mesin Safari sudah ada di paket ini; memasangnya sendiri pernah 12 menit karena server Ubuntu lambat. Versinya harus sama dengan playwright-core (diperiksa cek-modul.mjs)
+    container: ${{ matrix.mesin == 'webkit' && 'mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199' || '' }}
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        mesin: [chrome, webkit]
+        bagian: [masuk, mandiri, alur, lanjutan]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -70,12 +83,40 @@ jobs:
       - name: Pasang alat uji
         run: npm --prefix tests install --no-audit --no-fund
 
-      - name: Cloud Functions dimuat dan menolak permintaan yang salah
-        working-directory: functions
-        run: |
-          npm ci --no-audit --no-fund
-          npm test
-          npm audit --omit=dev --audit-level=high
+      - name: Uji perhitungan dan alur di layar
+        run: node tests/e2e.mjs
+        env:
+          MESIN: ${{ matrix.mesin }}
+          BAGIAN: ${{ matrix.bagian }}
+          SIMPAN_LAYAR: layar-gagal # di folder repo, karena letak folder sementara di dalam container berbeda
+
+      - name: Simpan tangkapan layar bila gagal
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: layar-gagal-${{ matrix.mesin }}-${{ matrix.bagian }}
+          path: layar-gagal
+          if-no-files-found: ignore
+
+  uji-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        uji: [aturan, sinkron]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Pasang alat uji
+        run: npm --prefix tests install --no-audit --no-fund
+
+      - name: Pasang Cloud Functions
+        run: npm --prefix functions ci --no-audit --no-fund
 
       - name: Simpan emulator Firebase
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
@@ -88,11 +129,9 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Aturan Firestore dan lupa password di emulator
-        run: npm --prefix tests run aturan
-
-      - name: Masuk akun palsu dan sinkronisasi dua perangkat di emulator
-        run: npm --prefix tests run sinkron
+      # aturan: aturan Firestore dan lupa password. sinkron: masuk akun palsu dan sinkronisasi dua perangkat.
+      - name: Uji di emulator
+        run: npm --prefix tests run ${{ matrix.uji }}
         env:
           SIMPAN_LAYAR: ${{ runner.temp }}/layar
 
@@ -100,12 +139,12 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: layar-gagal-server
+          name: layar-gagal-${{ matrix.uji }}
           path: ${{ runner.temp }}/layar
           if-no-files-found: ignore
 
   tayang:
-    needs: [uji, uji-server] # keduanya harus lolos
+    needs: [uji, uji-layar, uji-server] # semuanya harus lolos
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15

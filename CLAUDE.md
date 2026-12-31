@@ -67,7 +67,7 @@ Urutan periksa: hasil hitung salah, isian lama terbawa, data hilang, gagal saat 
 
 ## Uji dan rilis
 
-- Selagi mengerjakan: `node tests/uji.mjs --cepat` (tanpa browser) atau `--hanya "Login"` (satu uji yang berdiri sendiri). Uji lengkap `node tests/uji.mjs`; uji server ditambah `--server` (butuh Java 21; jangan matikan proses orang lain).
+- Selagi mengerjakan: `node tests/uji.mjs --cepat` (tanpa browser) atau `--hanya "Login"` (satu uji yang berdiri sendiri). Uji lengkap `node tests/uji.mjs`, ditambah `--safari` untuk mengulangnya di mesin Safari; uji server ditambah `--server` (butuh Java 21; jangan matikan proses orang lain).
 - Begitu perubahan selesai, jalankan skill `/rilis-smarts` sendiri, tanpa bertanya. Pengguna bilang jangan dirilis dulu: berhenti sebelum commit. Versi dan ketiga riwayat diisi `node tests/rilis.mjs`, bukan dengan tangan.
 - **Kecuali putaran perbaikan** (`/perbaiki-smarts` atau tugas terjadwal): hanya lewat branch `perbaikan/…` dan PR. Golongan A dan B boleh digabungkan tanpa bertanya, golongan C menunggu persetujuan pemilik di percakapan, dan tugas terjadwal selalu berhenti di PR. Langkah dan golongannya di `agen/PUTARAN.md`.
 - Agen `orang-awam` (mencoba dari layar) dan `auditor` (menghitung ulang dan mencocokkan sumber) dipakai sebelum rilis besar atau saat pengguna memintanya, bukan di setiap perubahan.

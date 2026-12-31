@@ -5,6 +5,7 @@ import * as acorn from 'acorn';
 import { readFileSync, readdirSync } from 'fs';
 import { dirname, join, relative, resolve } from 'path';
 import { fileURLToPath } from 'url';
+import { BAGIAN } from './bagian-e2e.mjs';
 
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const JS = join(AKAR, 'js');
@@ -81,5 +82,11 @@ for (const f of ['app', 'data', 'panduan', 'lihat', 'laptop']) {
 const halaman = ['index', 'lihat', 'kirim', 'privasi'].map((n) => join(AKAR, `${n}.html`));
 for (const f of [...halaman, ...berkas]) if (/\sstyle=\\?["'`]|<style[\s>]/.test(readFileSync(f, 'utf8'))) galat.push(`${relative(AKAR, f)}: style="" atau <style> ditolak CSP; pakai kelas CSS atau data-css (js/gaya.js)`);
 for (const f of halaman) if (/style-src[^;]*unsafe/.test(readFileSync(f, 'utf8'))) galat.push(`${relative(AKAR, f)}: style-src tidak boleh memakai unsafe-inline`);
+// setiap bagian uji layar harus dijalankan juga di GitHub, di kedua mesin
+const alur = readFileSync(join(AKAR, '.github/workflows/uji.yml'), 'utf8');
+if (/^ +bagian: \[(.+)\]$/m.exec(alur)?.[1] !== BAGIAN.join(', ')) galat.push(`uji.yml: daftar bagian harus sama dengan tests/bagian-e2e.mjs (${BAGIAN.join(', ')})`);
+if (/^ +mesin: \[(.+)\]$/m.exec(alur)?.[1] !== 'chrome, webkit') galat.push('uji.yml: uji layar harus berjalan di chrome dan webkit');
+const pw = JSON.parse(readFileSync(join(AKAR, 'tests/package.json'), 'utf8')).devDependencies['playwright-core'];
+if (!alur.includes(`mcr.microsoft.com/playwright:v${pw}-`)) galat.push(`uji.yml: paket mesin Safari harus versi ${pw}, sama dengan playwright-core di tests/package.json`);
 if (galat.length) { console.error(galat.join('\n')); process.exit(1); }
 console.log(`OK: ${berkas.length} modul diperiksa, semua impor cocok dan terdaftar di sw.js`);

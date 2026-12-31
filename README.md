@@ -110,19 +110,20 @@ Setiap tahap dibulatkan **satu kali** (angka 5 ke atas naik, di bawah 5 turun; b
 
 ## Pengujian
 
-Semua uji, kecuali `cek-panduan.mjs`, berjalan otomatis di GitHub Actions (`.github/workflows/uji.yml`) setiap push ke `main`. Untuk menjalankannya sendiri (butuh Node 22 dan Google Chrome):
+Semua uji berjalan otomatis di GitHub Actions (`.github/workflows/uji.yml`) setiap push ke `main`, terbagi dalam beberapa job yang berjalan bersamaan. Untuk menjalankannya sendiri (butuh Node 22 dan Google Chrome):
 
 ```bash
 npm --prefix tests install
 node tests/uji.mjs
 ```
 
-- `tests/uji.mjs`: menjalankan uji di bawah ini bersamaan dan hanya menampilkan yang gagal. `--cepat` tanpa browser, `--hanya "nama"` satu uji, `--server` ditambah aturan dan sinkron.
+- `tests/uji.mjs`: menjalankan uji di bawah ini bersamaan dan hanya menampilkan yang gagal. `--cepat` tanpa browser, `--hanya "nama"` satu uji, `--safari` diulang di mesin Safari, `--server` ditambah aturan dan sinkron.
 - `node tests/tayang.mjs --berkas …`: bukan uji, dari perubahan yang sudah jadi sampai tayang (uji, commit, push, GitHub Actions, Firebase Hosting, periksa alamat). `--lanjut` bila commit-nya sudah di GitHub, `--coba` hanya memeriksa.
 - `tests/cek-modul.mjs`: setiap impor antarmodul cocok dengan ekspornya, dan setiap berkas JS terdaftar di `ASSETS` sw.js.
 - `tests/cek-panduan.mjs`: berkas dan fungsi yang disebut di dokumen masih ada, letaknya di tabel Peta kode benar, dan setiap berkas kode tercantum di README.
 - `tests/cek-riwayat.mjs`: versi app.js, sw.js, dan riwayat sama; jumlah poin riwayat ID/EN/ZH sama; poinnya tulisan biasa tanpa tanda HTML atau Markdown.
-- `tests/e2e.mjs`: di Chrome tanpa tampilan, menjalankan `tests/index.html` (uji perhitungan), login, simpan sounding, cetak Laporan Hitung, buat dan cetak Laporan BA, Cek Kode, ganti bahasa, dan offline. Bila gagal, isi `SIMPAN_LAYAR=folder` untuk menyimpan tangkapan layar.
+- `tests/e2e.mjs`: di Chrome tanpa tampilan, menjalankan `tests/index.html` (uji perhitungan), login, simpan sounding, cetak Laporan Hitung, buat dan cetak Laporan BA, Cek Kode, ganti bahasa, dan offline. Terbagi menjadi empat bagian yang tidak saling bergantung (`BAGIAN`, daftarnya di `tests/bagian-e2e.mjs`). `MESIN=webkit` memakai mesin Safari (di GitHub versi Linux, di Mac lewat `uji.mjs --safari`); uji yang tidak bisa berjalan di sana ditulis dengan sebabnya. Satu uji paling lama 4 menit. Bila gagal, isi `SIMPAN_LAYAR=folder` untuk menyimpan tangkapan layar.
+- `tests/acak.mjs`: ribuan sounding dan draft survey dengan angka acak dihitung aplikasi dan `tests/acuan.mjs` (hitungan acuan dengan bilangan bulat, ditulis terpisah), dan hasilnya harus sama persis. Angkanya berganti setiap hari; ulangi yang gagal dengan `BENIH=` yang tertulis di keluarannya.
 - `npm --prefix tests run aturan` (butuh Java 21): `tests/aturan.mjs` menguji `firestore.rules` di emulator, dan `functions/uji-reset.js` menguji lupa password dengan pengirim email tiruan. `functions/uji-batas.js` menguji batas per IP, cadangan kuota, dan laporan galat.
 - `npm --prefix tests run sinkron` (butuh Chrome dan Java 21): `tests/sinkron.mjs` memasukkan akun palsu di dua perangkat lewat emulator (PIN, sinkronisasi, QR, akun Umum, keluar). Server asli tidak dihubungi.
 - `functions/uji.js` dan `functions/uji-appcheck.js` (`npm --prefix functions test`): Cloud Functions menolak permintaan yang salah sebelum menyentuh database atau email, dan sakelar App Check bekerja.

@@ -10,12 +10,13 @@
 //  4. Menu lain yang dimuat terpisah (js/fitur-*.js): Panduan, Setelan, Riwayat, Masukan, Data Master; ganti bahasa ke English.
 //  5. Halaman Cek Kode dari tautan QR offline: data tampil beserta rincian pembulatan dan catatan bukan pengesahan.
 //  6. Offline: setelah service worker terpasang, aplikasi tetap terbuka tanpa jaringan.
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 import http from 'node:http';
 import { brotliCompressSync, constants as zlib } from 'node:zlib';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, extname, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BAGIAN } from './bagian-e2e.mjs';
 
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -28,6 +29,7 @@ const server = http.createServer(async (q, r) => {
   try {
     let b = await readFile(join(AKAR, p));
     if (versiPalsu && p === '/sw.js') b = Buffer.from(b.toString().replace(/VERSION = 'v[^']+'/, `VERSION = 'v${versiPalsu}'`));
+    if (p === '/js/firebase-config.js' && /tanpaAkun=1/.test(q.headers.cookie || '')) b = Buffer.from('export const FIREBASE_CONFIG = null;');
     const jenis = { 'content-type': MIME[extname(p)] || 'application/octet-stream', 'cache-control': 'no-store' };
     const [, a, z] = /^bytes=(\d+)-(\d*)$/.exec(q.headers.range || '') || []; // video hanya bisa dilompati bila server melayani potongan
     if (a) {
@@ -46,20 +48,39 @@ const server = http.createServer(async (q, r) => {
 }).listen(0, '127.0.0.1');
 await new Promise((ok) => server.once('listening', ok));
 const DASAR = `http://localhost:${server.address().port}`;
+if (process.env.SIMPAN_LAYAR) await mkdir(process.env.SIMPAN_LAYAR, { recursive: true });
+if (process.env.BAGIAN && !BAGIAN.includes(process.env.BAGIAN)) { console.error(`BAGIAN tidak dikenal: ${process.env.BAGIAN}. Pilih: ${BAGIAN.join(', ')}`); process.exit(2); }
 
 let gagal = 0;
 const hasil = [];
-// BAGIAN=awal (uji 1-2) atau BAGIAN=utama (uji 3-6): keduanya tidak saling bergantung, jadi bisa dijalankan bersamaan
-let bagian = 'awal';
-async function uji(nama, fn) {
-  if (process.env.BAGIAN && process.env.BAGIAN !== bagian) return;
-  if (process.env.HANYA && !nama.includes(process.env.HANYA)) return; // satu uji yang berdiri sendiri, mis. HANYA="Login"
+// BAGIAN=masuk|mandiri|alur|lanjutan (daftarnya di bagian-e2e.mjs): tidak saling bergantung, jadi dijalankan bersamaan. Tanpa BAGIAN semuanya berurutan.
+// Uji di "alur" dan "lanjutan" berbagi satu halaman. langkah: true = persiapan bagian itu (profil, sounding contoh), diulang sendiri bila hanya satu uji yang diminta.
+// di: 'mandiri' = uji di tengah alur yang membuka halamannya sendiri, dijalankan di bagian itu supaya lamanya seimbang.
+// hanyaChrome: sebab uji itu tidak bisa dijalankan dengan MESIN=webkit; bukanLinux: sebab tidak bisa di mesin Safari versi Linux (GitHub), di Mac tetap jalan. Keduanya ditulis di keluaran.
+const LAMA_UJI = 4 * 60e3; // yang terlama ±1 menit di GitHub; tanpa batas ini uji yang macet berhenti tanpa nama
+let bagian = '';
+let persiapan = [];
+const aktif = () => !process.env.BAGIAN || process.env.BAGIAN === bagian;
+const mulaiBagian = (nama) => { if (!BAGIAN.includes(nama)) throw new Error(`bagian ${nama} belum ada di bagian-e2e.mjs`); bagian = nama; persiapan = []; };
+async function uji(nama, fn, { langkah = false, di = '', hanyaChrome = '', bukanLinux = '' } = {}) {
+  if (process.env.BAGIAN && process.env.BAGIAN !== (di || bagian)) return;
+  if (process.env.HANYA && !nama.includes(process.env.HANYA)) { if (langkah) persiapan.push(fn); return; } // sebagian uji saja, mis. HANYA="Login"
+  const lewati = SAFARI && (hanyaChrome || (process.platform === 'linux' && bukanLinux));
+  if (lewati) { console.log(`  – ${nama} (tidak dijalankan di Safari${hanyaChrome ? '' : ' versi Linux'}: ${lewati})`); return; }
   const t0 = Date.now();
-  try { await fn(); hasil.push(`  ✓ ${nama} (${Date.now() - t0} ms)`); } catch (e) {
+  let jam;
+  const macet = new Promise((_, tolak) => { jam = setTimeout(() => tolak(new Error(`belum selesai dalam ${LAMA_UJI / 60e3} menit`)), LAMA_UJI); });
+  const kerjakan = async () => { if (!di) for (const siap of persiapan.splice(0)) await siap(); await fn(); };
+  try { await Promise.race([kerjakan(), macet]); hasil.push(`  ✓ ${nama} (${Date.now() - t0} ms)`); } catch (e) {
     gagal++;
-    if (process.env.SIMPAN_LAYAR) for (const p of browser.contexts().flatMap((c) => c.pages())) await p.screenshot({ path: `${process.env.SIMPAN_LAYAR}/${gagal}-${p.url().split('/').pop() || 'app'}.png` }).catch(() => {});
+    if (process.env.SIMPAN_LAYAR) for (const p of browser.contexts().flatMap((c) => c.pages())) {
+      const catatan = p.galat?.slice();
+      await p.screenshot({ path: `${process.env.SIMPAN_LAYAR}/${gagal}-${p.url().split('/').pop() || 'app'}.png` }).catch(() => {});
+      if (SAFARI && catatan) { await new Promise((ok) => setTimeout(ok, 200)); p.galat = catatan; } // penolakan CSP dari alat potret (lihat foto) tidak dibawa ke uji berikutnya
+    }
     hasil.push(`  ✗ ${nama}\n      ${String(e?.message || e).split('\n').slice(0, 6).join('\n      ')}`);
   }
+  clearTimeout(jam);
   console.log(hasil.at(-1));
 }
 const pastikan = (kondisi, pesan) => { if (!kondisi) throw new Error(pesan); };
@@ -72,21 +93,47 @@ async function ketukPanah(pg, tombol) {
   await pg.mouse.click(k.x + k.width / 2, k.y + k.height / 2);
 }
 
-const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true });
+// MESIN=webkit: mesin Safari (iPhone, iPad, Mac), dari `npx playwright-core install webkit`. Bawaannya Google Chrome.
+const SAFARI = process.env.MESIN === 'webkit';
+const browser = await (SAFARI ? webkit.launch({ headless: true }) : chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome', headless: true }));
+let selesai = false;
+browser.on('disconnected', () => { if (!selesai) console.log('!! browser berhenti sendiri di tengah uji'); });
+/** Berkas SDK Firebase yang asli, diunduh sekali lalu dipakai ulang di setiap halaman, supaya hasil uji tidak ditentukan kecepatan internet. */
+const SDK = 'https://www.gstatic.com/firebasejs/**';
+const berkasSdk = new Map();
+function ambilSdk(url) {
+  if (!berkasSdk.has(url)) berkasSdk.set(url, (async () => {
+    for (let i = 1; ; i++) {
+      try {
+        const r = await fetch(url, { signal: AbortSignal.timeout(60e3) });
+        if (!r.ok) throw new Error(`${url}: ${r.status}`);
+        return { status: 200, headers: { 'content-type': r.headers.get('content-type'), 'access-control-allow-origin': '*' }, body: Buffer.from(await r.arrayBuffer()) };
+      } catch (e) { if (i === 3) { berkasSdk.delete(url); console.log(`!! SDK Firebase tidak terunduh, periksa internet: ${url} (${e.message})`); throw e; } }
+    }
+  })());
+  return berkasSdk.get(url);
+}
+const layaniSdk = async (rt) => { try { await rt.fulfill(await ambilSdk(rt.request().url())); } catch { await rt.abort().catch(() => {}); } };
 /** Halaman HP baru; galat JavaScript di halaman langsung menggagalkan uji. */
-async function halaman({ tanpaAkun = false } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'id-ID', timezoneId: 'Asia/Jakarta', acceptDownloads: true });
+async function halaman({ tanpaAkun = false, luring = !SAFARI } = {}) {
+  // Di Safari permintaan lewat service worker tidak bisa diganti atau ditahan oleh uji, jadi dimatikan kecuali diminta
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'id-ID', timezoneId: 'Asia/Jakarta', acceptDownloads: true, serviceWorkers: luring ? 'allow' : 'block' });
   const pg = await ctx.newPage();
   pg.galat = [];
   pg.on('pageerror', (e) => pg.galat.push(e.message));
+  pg.on('crash', () => console.log('!! halaman macet (crash) di tengah uji'));
   pg.on('console', (m) => { if (/Content Security Policy/.test(m.text())) pg.galat.push(`ditolak CSP: ${m.text().slice(0, 200)}`); });
   // lewat konteks (bukan halaman) agar permintaan dari service worker ikut diganti
+  await ctx.route(SDK, layaniSdk);
   if (tanpaAkun) await ctx.route('**/js/firebase-config.js', (rt) => rt.fulfill({ contentType: 'text/javascript', body: 'export const FIREBASE_CONFIG = null;' }));
+  if (tanpaAkun && SAFARI) await ctx.addCookies([{ name: 'tanpaAkun', value: '1', url: DASAR }]); // untuk permintaan service worker, dijawab server uji
   pg.setDefaultTimeout(15000);
   return { ctx, pg };
 }
-/** Tangkapan layar untuk dilihat sendiri (SIMPAN_LAYAR=folder). */
-const foto = async (p, nama, penuh = false) => { if (process.env.SIMPAN_LAYAR) { await p.waitForTimeout(600); await p.screenshot({ path: `${process.env.SIMPAN_LAYAR}/${nama}.png`, fullPage: penuh }); } };
+/** Nama berkas unduhan. Mesin Safari versi Linux (GitHub) mengganti spasi dengan garis bawah; di Mac dan Chrome namanya apa adanya. */
+const namaUnduhan = (d) => (SAFARI && process.platform === 'linux' ? d.suggestedFilename().replaceAll('_', ' ') : d.suggestedFilename());
+/** Tangkapan layar untuk dilihat sendiri (SIMPAN_LAYAR=folder). Tidak di Safari: di sana alat potretnya menyisipkan <style> yang ditolak CSP, lalu terbaca sebagai galat halaman. */
+const foto = async (p, nama, penuh = false) => { if (process.env.SIMPAN_LAYAR && !SAFARI) { await p.waitForTimeout(600); await p.screenshot({ path: `${process.env.SIMPAN_LAYAR}/${nama}.png`, fullPage: penuh }); } };
 /** Data contoh ada di lembar Bantuan kalkulator; tombol: '#btnHelp' (Sounding) atau '#dsBantu' (Draft Survey). */
 const isiDataContoh = async (pg, tombol) => { await pg.locator(tombol).click(); await lembar(pg).locator('[data-b=contoh]').click(); };
 /** Tombol Lipat / Buka di atas Kalkulator (HP). Diketuk hanya bila tulisannya cocok dengan `hanya`; mengembalikan tulisannya ('Lipat …' atau 'Buka …'). */
@@ -109,6 +156,11 @@ async function unduhPdf(pg) {
 const teksPdf = (b) => [...new TextDecoder('windows-1252').decode(b).matchAll(/\(((?:\\.|[^\\()])*)\) Tj/g)].map((m) => m[1].replace(/\\([0-7]{3}|.)/g, (_, x) => (x.length === 3 ? String.fromCharCode(parseInt(x, 8)) : x)));
 
 // ------------------------------------------------------------------ 1. uji perhitungan
+mulaiBagian('masuk');
+if (aktif()) { // diunduh sebelum uji pertama, supaya tidak memakan waktu tunggu uji login
+  const [, v] = /VERSI_SDK = '([\d.]+)'/.exec(await readFile(join(AKAR, 'js/appcheck.js'), 'utf8'));
+  await Promise.all(['app', 'auth', 'firestore', 'app-check'].map((n) => ambilSdk(`https://www.gstatic.com/firebasejs/${v}/firebase-${n}.js`).catch(() => {})));
+}
 await uji('Uji perhitungan (tests/index.html) semua lulus', async () => {
   const { ctx, pg } = await halaman();
   await pg.goto(`${DASAR}/tests/index.html`);
@@ -151,7 +203,7 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   const { ctx, pg } = await halaman();
   let lepas;
   const tahan = new Promise((ok) => { lepas = ok; });
-  await ctx.route('https://www.gstatic.com/firebasejs/**', async (rt) => { await tahan; await rt.continue(); });
+  await ctx.route(SDK, async (rt) => { await tahan; await layaniSdk(rt); });
   await pg.goto(DASAR + '/');
   await pg.locator('#btnCoba').waitFor();
   pastikan(await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1), 'halaman Masuk tidak lagi muat satu layar');
@@ -271,7 +323,7 @@ await uji('Login: formulir tampil sebelum SDK Firebase selesai, isian tidak hila
   const { ctx, pg } = await halaman();
   let lepas;
   const tahan = new Promise((ok) => { lepas = ok; });
-  await ctx.route('https://www.gstatic.com/firebasejs/**', async (rt) => { await tahan; await rt.continue(); });
+  await ctx.route(SDK, async (rt) => { await tahan; await layaniSdk(rt); });
   await ctx.route('https://identitytoolkit.googleapis.com/**', (rt) => rt.fulfill({ status: 400, contentType: 'application/json', body: '{"error":{"code":400,"message":"INVALID_LOGIN_CREDENTIALS"}}' }));
   await pg.goto(DASAR + '/');
   await pg.locator('#aEmail').fill('uji.coba@gmail.com');
@@ -401,8 +453,10 @@ await uji('Pasang Aplikasi: menunggu izin browser, membuka dialog lagi setelah b
   pastikan((await lembar(p4).getByText('Buka di Chrome', { exact: true }).getAttribute('href')).startsWith('intent://'), 'Edge tidak menawarkan Chrome');
   await potret(p4, 'edge');
   await ed.close();
+}, { hanyaChrome: 'izin pemasangan otomatis hanya ada di Chrome dan sejenisnya' });
 
-  // iPhone: petunjuknya mengikuti browser yang dipakai
+await uji('Pasang Aplikasi di iPhone: petunjuknya mengikuti browser yang dipakai', async () => {
+  const potret = async (h, nama) => { if (process.env.SIMPAN_LAYAR) { await h.waitForTimeout(900); await h.screenshot({ path: `${process.env.SIMPAN_LAYAR}/${nama}.png` }); } };
   for (const [nama, tanda, teks] of [['safari', 'Version/18.0 Mobile/15E148 Safari/604.1', 'di bilah Safari'], ['chrome', 'CriOS/140.0.0.0 Mobile/15E148 Safari/604.1', 'di browser ini'], ['edge', 'Version/18.0 EdgiOS/140.0.0.0 Mobile/15E148 Safari/604.1', 'di browser ini']]) {
     const ip = await browser.newContext({ viewport: { width: 390, height: 780 }, locale: 'id-ID', userAgent: `Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) ${tanda}` });
     const p5 = await ip.newPage();
@@ -455,6 +509,7 @@ await uji('Bilah A–Z di HP: tiap huruf selebar jari, digulir ke samping, huruf
   await ctx.close();
 });
 
+mulaiBagian('mandiri');
 await uji('Pindah menu: layar lama tidak berubah selagi menu baru dimuat, urutan judul tidak melompat, pilihan terbaca di mode gelap', async () => {
   const { ctx, pg } = await halaman({ tanpaAkun: true }); // halaman sendiri, jadi bisa dijalankan terpisah dengan --hanya
   let lepas;
@@ -1234,10 +1289,17 @@ await uji('Survei antara: muatan sementara, tidak masuk laporan, dan laporannya 
 });
 
 // ------------------------------------------------------------------ 3–4. alur utama tanpa akun
-bagian = 'utama';
-const { ctx: ctxUtama, pg } = await halaman({ tanpaAkun: true });
+let ctxUtama, pg;
+/** Halaman baru yang dipakai bersama oleh semua uji di bagian ini. */
+async function halamanBersama(nama) {
+  mulaiBagian(nama);
+  await ctxUtama?.close();
+  ctxUtama = null;
+  if (aktif()) ({ ctx: ctxUtama, pg } = await halaman({ tanpaAkun: true }));
+}
+await halamanBersama('alur');
 
-await uji('Setujui ketentuan dan isi profil petugas', async () => {
+async function isiProfil() {
   await pg.goto(DASAR + '/');
   await pg.locator('main input[type=checkbox]').check();
   await pg.click('#btnSetuju');
@@ -1263,7 +1325,8 @@ await uji('Setujui ketentuan dan isi profil petugas', async () => {
   await pg.waitForFunction(() => !document.querySelector('main.ringkas'));
   await pg.locator('#btnPanduanTutup').click();
   await pg.locator('#btnSimpan').waitFor();
-});
+}
+await uji('Setujui ketentuan dan isi profil petugas', isiProfil, { langkah: true });
 
 await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak masuk data', async () => {
   await pg.locator('#tabbar button[data-tab=data]').click();
@@ -1349,7 +1412,7 @@ async function simpanSounding({ tinggi, suhu, v1, v2, waktu, pjBaru }) {
   await pg.waitForFunction(() => !document.querySelector('#sheet-root [name=noTangki]'));
 }
 
-await uji('Simpan sounding awal dan akhir', async () => {
+async function duaSounding() {
   await simpanSounding({ tinggi: [12345, 12346, 12345], suhu: [50, 50, 49], v1: 3595150, v2: 3598084, waktu: '2026-12-20T08:00', pjBaru: true });
   if (await lembar(pg).count()) await lembar(pg).locator('[data-close]').first().click();
   await pg.locator('#btnReset').click();
@@ -1359,7 +1422,8 @@ await uji('Simpan sounding awal dan akhir', async () => {
   await pg.locator('#tabbar button[data-tab=data]').click();
   await pg.getByText('R17-A').first().waitFor();
   pastikan(await pg.locator('main [data-a=pdfS]').count() === 2, 'dua sounding belum tampil di daftar');
-});
+}
+await uji('Simpan sounding awal dan akhir', duaSounding, { langkah: true });
 
 await uji('Saringan tanggal: rentang, jumlah data, dan kembali ke semua tanggal', async () => {
   const kartu = () => pg.locator('main [data-a=pdfS]').count();
@@ -1937,7 +2001,7 @@ await uji('Rekap bulanan: hitungan, tampilan, dan ekspor Excel', async () => {
   pastikan((await isi.innerText()).includes('PT Maju Jaya Uji'), 'nama perusahaan tidak tampil');
   await foto(pg, 'rekap-perusahaan');
   const [unduhan] = await Promise.all([pg.waitForEvent('download'), lembar(pg).locator('#btnRekapXlsx').click()]);
-  pastikan(/^SMARTS Rekap \d{4}-\d{2}\.xlsx$/.test(unduhan.suggestedFilename()), `nama file: ${unduhan.suggestedFilename()}`);
+  pastikan(/^SMARTS Rekap \d{4}-\d{2}\.xlsx$/.test(namaUnduhan(unduhan)), `nama file: ${namaUnduhan(unduhan)}`);
   if (process.env.SIMPAN_LAYAR) await unduhan.saveAs(`${process.env.SIMPAN_LAYAR}/rekap.xlsx`);
   await lembar(pg).locator('[data-close]').first().click();
   await foto(pg, 'daftar-ba');
@@ -1961,7 +2025,7 @@ await uji('Rekap Sounding: hasil terakhir per tangki, tanpa menjumlahkan massa',
   await lembar(pg).locator('[data-m=perusahaan]').click();
   await isi.getByText('MT Uji Coba').waitFor();
   const [f] = await Promise.all([pg.waitForEvent('download'), lembar(pg).locator('#btnRekapXlsx').click()]);
-  pastikan(/^SMARTS Rekap Sounding \d{4}-\d{2}\.xlsx$/.test(f.suggestedFilename()), f.suggestedFilename());
+  pastikan(/^SMARTS Rekap Sounding \d{4}-\d{2}\.xlsx$/.test(namaUnduhan(f)), namaUnduhan(f));
   await lembar(pg).locator('[data-close]').first().click();
 });
 
@@ -2326,7 +2390,7 @@ await uji('Video di Android: layar penuh sendiri tanpa pesan Chrome, keluar lewa
     await p.goBack();
     await p.waitForFunction(() => !document.querySelector('#sheet-root .pd-layar'));
   } finally { await hp.close(); }
-});
+}, { di: 'mandiri', hanyaChrome: 'pemutar Android' });
 
 await uji('Video tutorial di Panduan: YouTube diputar di aplikasi, disimpan untuk offline lewat pemutarnya, bab melompat ke waktunya, berhenti saat ditutup', async () => {
   await pg.locator('#tabbar button[data-tab=panduan]').click();
@@ -2379,7 +2443,7 @@ await uji('Video tutorial di Panduan: YouTube diputar di aplikasi, disimpan untu
     await pg.context().setOffline(true); // simpanannya harus bisa diputar tanpa internet
     await pg.locator(`[data-video=${v.id}]`).click();
     await lembar(pg).locator('video').waitFor();
-    const durasi = await lembar(pg).locator('video').evaluate((el) => new Promise((ok) => { if (el.error) ok(0); else if (el.readyState) ok(el.duration); else { el.onloadedmetadata = () => ok(el.duration); el.onerror = () => ok(0); } }));
+    const durasi = await lembar(pg).locator('video').evaluate((el) => new Promise((ok) => { if (el.error) ok(0); else if (el.readyState) ok(el.duration); else { el.onloadedmetadata = () => ok(el.duration); el.onerror = () => ok(0); setTimeout(() => ok(`tidak terbaca (jaringan ${el.networkState})`), 20000); } }));
     pastikan(Math.abs(durasi - v.dtk) < 1.5, `durasi video ${v.id} ${durasi}, tercatat ${v.dtk}`);
     pastikan(v.bab.length > 4 && v.bab.every(([d], i) => d < v.dtk && (!i || d > v.bab[i - 1][0])), `bab video ${v.id} tidak berurutan`);
     await lembar(pg).locator('[data-dtk]').nth(2).click();
@@ -2424,7 +2488,15 @@ await uji('Video tutorial di Panduan: YouTube diputar di aplikasi, disimpan untu
   await lembar(pg).locator('[data-simpan=draft]').waitFor();
   await tutup();
   await pg.locator('#tabbar button[data-tab=setelan]').click();
+}, { bukanLinux: 'mesinnya berhenti sendiri saat memutar video' });
+
+await uji('Tidak ada galat JavaScript selama alur Sounding dan Laporan', async () => {
+  pastikan(!pg.galat.length, pg.galat.join('; '));
 });
+
+// ------------------------------------------------------------------ alur utama, lanjutan: halaman baru dengan profil dan dua sounding yang sama
+await halamanBersama('lanjutan');
+await uji('Persiapan bagian lanjutan: profil dan dua sounding', async () => { await isiProfil(); await duaSounding(); }, { langkah: true });
 
 await uji('Pop-up: fokus masuk, layar di belakang tidak terjangkau, fokus kembali ke pembuka', async () => {
   await pg.locator('#tabbar button[data-tab=hitung]').click();
@@ -3477,7 +3549,7 @@ await uji('Contoh draft survey: angkanya wajar, dan QR-nya membuka isi laporan d
   }
   pastikan(!p2.galat.length, p2.galat.join(' | '));
   await c2.close();
-});
+}, { di: 'mandiri' });
 
 await uji('Ekspor Excel draft survey: angka yang tercetak di PDF ikut diekspor, dan kolom lama tidak bergeser', async () => {
   const { ctx, pg } = await halaman({ tanpaAkun: true });
@@ -3548,7 +3620,7 @@ await uji('Kode laporan contoh: setiap contoh punya kode sendiri, bisa diketik d
   pastikan(!keServer, 'kode contoh ditanyakan ke server');
   pastikan(!p2.galat.length, p2.galat.join(' | '));
   await c2.close();
-});
+}, { di: 'mandiri' });
 
 await uji('Cek Kode: hasil satu survei tampil sebagai displacement, dan NIP disamarkan sebelum dikirim', async () => {
   const { ctx: c2, pg: p2 } = await halaman();
@@ -3710,10 +3782,10 @@ await uji('Berbagi data: Kirim File memperingatkan dulu, lalu file .txt-nya bisa
   await pg.locator('#bdFile').click();
   await pg.getByText('File tidak terkunci.').waitFor();
   const [f] = await Promise.all([pg.waitForEvent('download'), pg.locator('#sheet-root [data-ok]').last().click()]);
-  pastikan(f.suggestedFilename() === 'SMARTS-Perusahaan-PT-Bagi-File.txt', `nama file: ${f.suggestedFilename()}`);
+  pastikan(namaUnduhan(f) === 'SMARTS-Perusahaan-PT-Bagi-File.txt', `nama file: ${namaUnduhan(f)}`);
   const isi = await readFile(await f.path());
   await pg.evaluate(async () => { const { db, loadAll } = window.__app; await db.del('perusahaan', 'bagi-file'); await loadAll(); await (await import('/js/muat.js')).bukaTerima(); });
-  await pg.locator('#tdFile').setInputFiles({ name: f.suggestedFilename(), mimeType: 'text/plain', buffer: isi });
+  await pg.locator('#tdFile').setInputFiles({ name: namaUnduhan(f), mimeType: 'text/plain', buffer: isi });
   await pg.locator('#tdSimpan').click(); await pg.locator('#tdSimpan').waitFor({ state: 'detached' });
   const ada = await pg.evaluate(async () => { const { db, loadAll, S } = window.__app; await loadAll(); const n = S.perusahaan.filter((x) => x.id === 'bagi-file').length; await db.del('perusahaan', 'bagi-file'); await loadAll(); return n; });
   pastikan(ada === 1, 'data dari file .txt tidak tersimpan');
@@ -4117,7 +4189,7 @@ await uji('Halaman privasi: terbuka tanpa akun, isinya sama dengan aplikasi, dan
   pastikan(!luar.length, `menghubungi server lain: ${luar}`);
   pastikan(!p.galat.length, p.galat.join('; '));
   await ctx.close();
-});
+}, { di: 'mandiri' });
 
 await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putus, dan semua teksnya diterjemahkan', async () => {
   const { ctx, pg: p } = await halaman();
@@ -4235,7 +4307,7 @@ await uji('Halaman kirim video: tanpa akun, unggahan disambung lagi setelah putu
   }
   pastikan(!p.galat.length, p.galat.join('; '));
   await ctx.close();
-});
+}, { di: 'mandiri', hanyaChrome: 'jawaban 308 dari Google Drive tidak bisa ditirukan di sana' });
 
 await uji('Cek Kode: dari Laporan BA ke Laporan Hitung, Kembali menuju BA dulu', async () => {
   const { ctx, pg: p } = await halaman({ tanpaAkun: true });
@@ -4276,10 +4348,15 @@ await uji('Cek Kode: dari Laporan BA ke Laporan Hitung, Kembali menuju BA dulu',
   await p.locator('.lihat-lapis').waitFor({ state: 'detached' });
   pastikan(!p.galat.length, p.galat.join('; '));
   await ctx.close();
-});
+}, { di: 'mandiri' });
 
 // ------------------------------------------------------------------ 6. offline
 await uji('Tetap terbuka saat offline (service worker)', async () => {
+  if (SAFARI) { // halaman bersama tanpa service worker, jadi dibuka lagi dengan service worker
+    await ctxUtama.close();
+    ({ ctx: ctxUtama, pg } = await halaman({ tanpaAkun: true, luring: true }));
+    await isiProfil();
+  }
   await pg.goto(DASAR + '/');
   await pg.evaluate(() => navigator.serviceWorker.ready);
   await pg.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith('sounding-')), null, { timeout: 30000 });
@@ -4293,7 +4370,7 @@ await uji('Tetap terbuka saat offline (service worker)', async () => {
 });
 
 await uji('Periksa Pembaruan menyebut nomor versi baru', async () => {
-  const { ctx, pg: p } = await halaman({ tanpaAkun: true });
+  const { ctx, pg: p } = await halaman({ tanpaAkun: true, luring: true });
   await p.goto(DASAR + '/');
   await p.evaluate(() => navigator.serviceWorker.ready);
   await p.reload(); // kunjungan kedua: halaman sudah dikendalikan service worker
@@ -4314,9 +4391,10 @@ await uji('Periksa Pembaruan menyebut nomor versi baru', async () => {
   } finally { versiPalsu = ''; }
   pastikan(!p.galat.length, p.galat.join('; '));
   await ctx.close();
-});
+}, { di: 'mandiri' });
 
-await ctxUtama.close();
+selesai = true;
+await ctxUtama?.close();
 await browser.close();
 server.close();
 console.log(gagal ? `\n${gagal} uji GAGAL` : `\nSemua ${hasil.length} uji lulus`);

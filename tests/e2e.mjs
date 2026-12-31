@@ -1449,6 +1449,13 @@ await uji('Tampilan polos: gambar dan petunjuk hilang, isian, hasil, dan peringa
       pastikan(/miring ke kanan/i.test(await pg.locator('#dsKet').innerText()) && await pg.locator('#dsKet > :visible').count() === 1 && !(await pg.locator('#dsKapal3d').isVisible()), 'kalimat kapal miring tidak tampil sendirian');
     }
     pastikan(await pg.locator('.seg-tampil .active').getAttribute('data-tampil') === 'polos', `${menu}: pilihan Polos tidak ditandai`);
+    const atas = () => pg.evaluate(() => [...document.querySelectorAll('.atur-ringkas :is(.lk-ket, .lk-mulai, .lk-singkat)')].filter((e) => e.checkVisibility()).map((e) => e.dataset.ket || e.className.split(' ').pop()).join('|'));
+    pastikan(await atas() === 'polos', `${menu}: bagian atas Polos memuat ${await atas()}`);
+    await pilih('ringkas');
+    pastikan(await atas() === 'ringkas|lk-singkat', `${menu}: bagian atas Ringkas memuat ${await atas()}`);
+    await pilih('lengkap');
+    pastikan(await atas() === 'lengkap|lk-mulai', `${menu}: bagian atas Lengkap memuat ${await atas()}`);
+    await pilih('polos');
     await foto(pg, `polos-${menu}`, true);
     if (menu === 'draft') for (const x of ['haluan', 'tengah', 'buritan']) for (const s of ['Ki', 'Ka']) await pg.locator(`#ds-awal-${x}${s}`).fill('');
     if (menu === 'hitung') { // diingat sesudah dimuat ulang, dan sama dengan pilihan di Setelan

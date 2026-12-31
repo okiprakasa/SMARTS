@@ -114,7 +114,7 @@
 /* ---------------------------------------------------------------- Hitung */
 :root.min-1024:has(#tabbar:not(.hidden)) {
   & :is(.kalk-alat, .kalk-alat .atur-ringkas) { display: contents; }
-  & :is(.seg-tampil, .lk-desimal) { display: none; } /* tampilannya lewat tombol Tampilan; tanda desimal sudah di judul */
+  & :is(.seg-tampil, .lk-desimal, .kalk-alat .lk-ket, .kalk-alat .lk-singkat) { display: none; } /* tampilannya lewat tombol Tampilan; tanda desimal sudah di judul */
   & main:not(.ringkas) .lk-mulai { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 18px; margin: 0 0 12px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 14px; }
   & .lk-mulai .link-btn { margin: 0; }
   & .kalk-alat .alat-kecil { position: fixed; z-index: 32; top: 14px; right: 28px; display: flex; gap: 8px; border: 0; border-radius: 0; background: none; overflow: visible; }

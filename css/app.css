@@ -1781,6 +1781,12 @@ details:is(.help, .rb-lipat, .tb-tempel, .catatan)[open] > summary::after { marg
 :root:not(.min-1024) .atur-ringkas .alat-kecil { border: 0; border-radius: 0; }
 .seg.seg-tampil { margin: 0; padding: 4px; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
 .seg.seg-tampil button { min-height: 44px; font-size: 14px; }
+.lk-ket, .lk-singkat { display: none; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.45; }
+.lk-ket { margin: 0; padding: 8px 14px; color: var(--muted); text-align: center; }
+main:not(.ringkas) .lk-ket[data-ket=lengkap], main.ringkas:not(.polos) .lk-ket[data-ket=ringkas], main.polos .lk-ket[data-ket=polos] { display: block; }
+main.ringkas:not(.polos) .lk-singkat { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 14px; background: var(--primary-soft); }
+.lk-singkat span { padding: 6px 0; }
+.lk-singkat .link-btn { flex: none; width: auto; min-height: 44px; margin: 0; padding: 0; }
 .lk-mulai { padding: 12px 14px 10px; border-top: 1px solid var(--line); background: var(--primary-soft); font-size: 14px; line-height: 1.45; }
 .lk-mulai p { margin: 0; }
 .lk-mulai .link-btn { position: relative; margin: 4px 0 0; padding: 4px 0; }

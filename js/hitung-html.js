@@ -11,6 +11,14 @@ import { catatanViz, catatanVizKapal, catatanVizUllage } from './viz.js';
 import { PENGANTAR_BULAT } from './pembulatan.js';
 import { htmlTombolContoh, ke } from './muat.js';
 
+/** Satu kalimat di bawah pilihan tampilan (HP): apa yang tampil di pilihan itu. Yang terlihat diatur kelas main di app.css. */
+const KET_PILIHAN = { lengkap: 'Dengan gambar dan petunjuk', ringkas: 'Gambar tetap ada, petunjuk disembunyikan', polos: 'Hanya isian dan hasil, tanpa gambar' };
+const htmlKetTampil = () => Object.entries(KET_PILIHAN).map(([k, l]) => `<p class="lk-ket" data-ket="${k}">${l}</p>`).join('');
+
+/** Satu baris biru di tampilan ringkas (HP), pengganti kotak biru yang panjang. */
+const htmlSingkat = (alur) => `<div class="lk-singkat"><span>${alur === 'alur-draft' ? 'Satu isian untuk satu kali survei' : 'Satu isian untuk satu kali ukur'}</span><button
+        type="button" class="link-btn" data-alur="${alur}">Alur laporan</button></div>`;
+
 /** Kotak biru di atas kedua kalkulator, hanya di tampilan lengkap: isian ini untuk satu kali ukur, laporan perlu dua. alur: bagian Panduan yang dibuka tautannya. */
 const htmlMulai = (isi, alur) => `<div class="petunjuk lk-mulai"><p>${isi}</p><p class="lk-desimal">Desimal pakai koma: 12.345,67</p><button
         type="button" class="link-btn" data-alur="${alur}">Lihat alur sampai laporan</button></div>`;
@@ -24,7 +32,9 @@ export const htmlAlat = (tombol, isi, alur) => `<div class="kalk-alat"><div clas
         const ya = tampilanKalk() === k;
         return `<button type="button" role="radio" data-tampil="${k}" aria-checked="${ya}" class="${ya ? 'active' : ''}">${l}</button>`;
       }).join('')}</div>
+      ${htmlKetTampil()}
       ${htmlMulai(isi, alur)}
+      ${htmlSingkat(alur)}
     </div></div>`;
 
 /** Tombol "?" yang membuka penjelasan kolom (isi di js/bantuan.js). */

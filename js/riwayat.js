@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.19', tgl: '2026-12-31', poin: [
+    "Kalkulator Sounding dan Draft Survey di HP: di bawah pilihan Lengkap, Ringkas, dan Polos kini ada satu kalimat yang menjelaskan apa yang tampil, jadi bedanya langsung terlihat.",
+    "Tampilan Ringkas memuat satu baris biru dengan tautan Alur laporan. Tampilan Polos tetap tanpa kotak biru.",
+  ] },
   { v: '5.38.18', tgl: '2026-12-31', poin: [
     "Di HP, pilihan Lengkap, Ringkas, dan Polos sekarang langsung terlihat di atas Kalkulator Sounding dan Draft Survey, jadi mudah berganti dan kembali.",
     "Di tampilan Lengkap, kotak biru di atas kalkulator menjelaskan bahwa isian itu untuk satu kali ukur, dan laporan perlu diisi sebelum dan sesudah muat atau bongkar. Ada tautan ke alurnya.",

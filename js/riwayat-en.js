@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.19': [
+    "Sounding and Draft Survey calculators on phones: one sentence below Full, Compact, and Plain now explains what is shown, so the difference is clear right away.",
+    "Compact view has one blue line with a Report steps link. Plain view still has no blue box.",
+  ],
   '5.38.18': [
     "On a phone, Full, Compact and Plain are now shown right above the Sounding and Draft Survey calculators, so it is easy to switch and switch back.",
     "In Full view, a blue box above the calculator explains that the form is for one measurement, and that a report needs it filled in before and after loading or unloading. It links to the steps.",

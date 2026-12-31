@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.17': [
+    "The top of the Sounding and Draft Survey calculators on phones is now the same and tidier. Hints are turned on or off with the Show hints switch, which always stays in the same place, also in the Plain display.",
+    "When hints are on, Step 1 has a short note on how to start and the link See the steps up to the report, now in Sounding too.",
+    "The temperature fields in Sounding no longer run past their card on small phone screens in English.",
+  ],
   '5.38.16': [
     "In the Reports menu on phones, the buttons on each card (Calculation Report, sample, edit, and delete) are slightly larger so they are harder to mis-tap. The connection status and theme buttons at the top right are also easier to touch.",
     "When installing SMARTS with Chrome on Android, the install window can show four pictures of the app: tank sounding, draft survey, reports, and practice.",

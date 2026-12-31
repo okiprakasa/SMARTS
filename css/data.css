@@ -394,7 +394,6 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .il-tabel td.no-dulu { text-align: left; }
 .il-tabel td.no-dulu .il-no { margin: 0 5px 0 0; }
 .ds-isi-tabel { display: flex; flex-wrap: wrap; gap: 8px; }
-.ds-mulai { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 0 2px 12px; font-size: 14px; line-height: 1.45; color: var(--muted); }
 .ds-dua-baris h4 { margin: 14px 0 6px; font-size: 15px; }
 .ds-saat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #fSurvei .ds-saat { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -603,9 +602,6 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .ds-dasar .rb-daftar + p { margin-top: 8px; }
 .ds-dasar .ds-apit :is(th, td, th:first-child) { padding-left: 8px; text-align: right; }
 
-.ds-mulai p { margin: 0; }
-.ds-mulai .link-btn { position: relative; margin: 2px 0 0; padding: 4px 0; }
-.ds-mulai .link-btn::after { content: ""; position: absolute; inset: -8px -10px; } /* bidang ketuk */
 #pd-alur-sounding, #pd-alur-draft { scroll-margin-top: 84px; }
 .contoh-jadi { justify-self: start; margin-top: 12px; }
 

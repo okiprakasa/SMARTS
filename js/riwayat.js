@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.17', tgl: '2026-12-31', poin: [
+    "Bagian atas Kalkulator Sounding dan Draft Survey di HP sekarang seragam dan lebih rapi. Petunjuk dinyalakan atau dimatikan lewat sakelar Petunjuk pengisian yang selalu ada di tempat yang sama, juga saat memakai tampilan Polos.",
+    "Saat petunjuk menyala, Langkah 1 memuat penjelasan singkat cara mulai dan tautan Lihat alur sampai laporan, kini juga di Sounding.",
+    "Kolom suhu di Sounding tidak lagi keluar dari kartunya di HP berlayar kecil dengan bahasa Inggris.",
+  ] },
   { v: '5.38.16', tgl: '2026-12-30', poin: [
     "Di menu Laporan pada HP, tombol di setiap kartu (Laporan Hitung, contoh barang, ubah, dan hapus) sedikit lebih besar supaya tidak mudah salah ketuk. Tombol status koneksi dan tema di kanan atas juga lebih mudah disentuh.",
     "Saat memasang SMARTS lewat Chrome di Android, jendela pemasangannya bisa menampilkan empat gambar isi aplikasi: sounding tangki, draft survey, laporan, dan latihan.",

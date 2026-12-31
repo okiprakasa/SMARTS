@@ -17,7 +17,7 @@ import { atapKeTangki, newCalc, saveDraft } from './isian.js';
 import { catatBaris, isiDariTangki, KOLOM_TABEL, lastCalc, lengkapiBaris, tandaBaris } from './isian-hitung.js';
 import { aturBulat, pasangPutarTangki, updateCalc } from './hitung-hasil.js';
 import {
-  adaYangTerbuka, aturBukaIkut, aturLangkah, aturTampilan, bukaBantuan, bukaIkut, keKolom, kelasTampilan, kolomBerikut, langkahTerbuka,
+  adaYangTerbuka, aturBukaIkut, aturLangkah, bukaBantuan, bukaIkut, keKolom, kelasTampilan, kolomBerikut, langkahTerbuka, pasangPetunjuk,
 } from './hitung-langkah.js';
 import { renderPengingat } from './tunda.js';
 import { htmlBilahHasil, htmlKalkulator } from './hitung-html.js';
@@ -252,8 +252,7 @@ function pasangAlat(editing) {
   $('#btnContohSelesai')?.addEventListener('click', selesaiContoh);
   $('#btnPeriksa').onclick = () => bukaPeriksa();
   // petunjuk disembunyikan lewat CSS (main.ringkas), jadi isian dan langkah yang diciutkan tidak berubah
-  $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturTampilan('lengkap'); });
-  $$('[data-sembunyi]', main()).forEach((b) => { b.onclick = () => aturTampilan('ringkas'); });
+  pasangPetunjuk();
   $('#btnReset').onclick = kosongkan;
   const aksi = { contoh: !(S.calc.contoh || editing) && isiContoh, lipat: lipatSemua, terbuka: adaYangTerbuka };
   $('#btnTampil').onclick = () => bukaTampilan(aksi);

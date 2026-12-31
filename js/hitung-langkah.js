@@ -8,6 +8,7 @@ import { I } from './ikon.js';
 import { $, $$, KALKULATOR, laptop, main, S } from './inti.js';
 import { saveSettings } from './data.js';
 import { sheet } from './lembar.js';
+import { bukaPanduan } from './muat.js';
 import { animasiMasuk } from './layar.js';
 import { adaAir, lastCalc, trimKeliru } from './isian-hitung.js';
 
@@ -22,6 +23,7 @@ export function kelasTampilan() {
   const t = tampilanKalk();
   main().classList.toggle('ringkas', t !== 'lengkap'); // polos = ringkas tanpa gambar
   main().classList.toggle('polos', t === 'polos');
+  const s = $('#skPetunjuk'); if (s) s.checked = t === 'lengkap';
 }
 
 export function aturTampilan(t) {
@@ -30,6 +32,13 @@ export function aturTampilan(t) {
   S.bukaManual = {}; // sakelar diubah: kotak yang ikut ringkas kembali mengikuti sakelar
   if (KALKULATOR.includes(S.tab) && !S.view) transisi(() => { kelasTampilan(); aturBukaIkut(); });
   return saveSettings({ kalkPolos: S.settings.kalkPolos, kalkRingkas: S.settings.kalkRingkas });
+}
+
+/** Sakelar petunjuk (mati = ringkas; dari polos, menyala = lengkap), ajakan "Tampilkan Petunjuk", dan tautan alur di Langkah 1. */
+export function pasangPetunjuk() {
+  $('#skPetunjuk').onchange = (e) => aturTampilan(e.target.checked ? 'lengkap' : 'ringkas');
+  $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturTampilan('lengkap'); });
+  $$('[data-alur]', main()).forEach((b) => { b.onclick = () => bukaPanduan(b.dataset.alur); });
 }
 
 /** Kotak yang ikut Tampilan ringkas: terbuka bila ringkas mati, kecuali dibuka/ditutup sendiri (S.bukaManual). */

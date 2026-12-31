@@ -3,22 +3,24 @@ import { BANTUAN, CONTOH } from './bantuan.js';
 import { esc, fmtRaw, isNum, parseNum, waktuPendek } from './util.js';
 import { I } from './ikon.js';
 import { byId, MAC, S, umum } from './inti.js';
-import { htmlCatatanKeliru, opt } from './lembar.js';
+import { htmlCatatanKeliru, opt, saklar } from './lembar.js';
 import { KET_ACUAN } from './hitung-hasil.js';
 import { htmlAtapApung } from './viz.js';
-import { bukaIkut, vizTerbuka } from './hitung-langkah.js';
+import { bukaIkut, tampilanKalk, vizTerbuka } from './hitung-langkah.js';
 import { catatanViz, catatanVizKapal, catatanVizUllage } from './viz.js';
 import { PENGANTAR_BULAT } from './pembulatan.js';
 import { htmlTombolContoh, ke } from './muat.js';
 
-/** Alat di atas kedua kalkulator: satu baris, ikon di atas tulisan. Tiap tombol: [id, ikon, tulisan, keterangan panjang]. */
+/** Pembuka Langkah 1 di kedua kalkulator, hanya di tampilan lengkap. alur: bagian Panduan yang dibuka tautannya. */
+export const htmlMulai = (isi, alur) => `<div class="petunjuk lk-mulai"><p>${isi}</p><p class="lk-desimal">Desimal pakai koma: 12.345,67</p><button
+        type="button" class="link-btn" data-alur="${alur}">Lihat alur sampai laporan</button></div>`;
+
+/** Alat di atas kedua kalkulator: satu baris tombol (ikon di atas tulisan) dan, di HP, sakelar petunjuk. Tiap tombol: [id, ikon, tulisan, keterangan panjang]. */
 export const htmlAlat = (tombol) => `<div class="kalk-alat"><div class="atur-ringkas">
       <div class="alat-kecil" role="toolbar" aria-label="Alat kalkulator">${tombol.filter(Boolean)
         .map(([id, ikon, tulisan, ket]) => `<button type="button" id="${id}"${ket ? ` title="${ket}"` : ''}>${ikon || ''}<span>${tulisan}</span></button>`)
         .join('')}</div>
-      <p class="petunjuk">Di semua kotak angka, <b>koma</b> untuk desimal dan <b>titik</b> untuk ribuan. Contoh: <b>12.345,67</b></p>
-      <p class="saat-ringkas ajak-lengkap"><span>Bingung mengisinya?</span> <button type="button" data-petunjuk>Tampilkan petunjuk</button></p>
-      <p class="petunjuk tutup-lengkap"><button type="button" data-sembunyi>Sembunyikan petunjuk</button></p>
+      ${saklar('skPetunjuk', '', 'Petunjuk pengisian', '', tampilanKalk() === 'lengkap', ' sk-petunjuk')}
     </div></div>`;
 
 /** Tombol "?" yang membuka penjelasan kolom (isi di js/bantuan.js). */
@@ -105,6 +107,7 @@ function htmlLangkah1(c) {
   const phT = ullage ? CONTOH.t.map((v) => String(15200 - v)) : CONTOH.t; // contoh ullage untuk tinggi acuan 15200
   return `<div class="card k-sounding langkah" data-l="1">
       ${kepalaLangkah(1, I.check, 'Data Lapangan')}
+      ${htmlMulai('Isi Langkah 1 sampai 4, hasilnya langsung tampil.', 'alur-sounding')}
       <div class="ukur-pilih"><div class="seg" id="segUkur" role="radiogroup" aria-label="Yang diukur">${[['tinggi', 'Tinggi cairan'], ['ullage', 'Ullage']]
         .map(([v, l]) => `<button type="button" role="radio" aria-checked="${(c.ukur || 'tinggi') === v}" data-v="${v}"
           class="${(c.ukur || 'tinggi') === v ? 'active' : ''}">${l}</button>`)

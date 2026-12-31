@@ -18,13 +18,13 @@ import { pasangSimAir } from './simulasi-draft.js';
 import { I } from './ikon.js';
 import { $, $$, byId, kantorProfil, laptop, main, profil, S, sekali, tzDefault, umum } from './inti.js';
 import { KUNCI_DRAF_SURVEI, muatDraft, saveSettings } from './data.js';
-import { bukaButuhBantuan, bukaContohLaporan, bukaPanduan, bukaPeriksa, bukaTampilan, fitur, htmlTombolContoh } from './muat.js';
+import { bukaButuhBantuan, bukaContohLaporan, bukaPeriksa, bukaTampilan, fitur, htmlTombolContoh } from './muat.js';
 import { confirmBox, htmlCatatanKeliru, opt, sheet, toast } from './lembar.js';
 import { segZona } from './pilihan.js';
 import { animasiMasuk, go, setTopbar, tempatHasil } from './layar.js';
 import { ambilForm } from './isian.js';
-import { bilahMode, htmlAlat } from './hitung-html.js';
-import { aturTampilan, bukaBantu, ingatBantu, kelasTampilan } from './hitung-langkah.js';
+import { bilahMode, htmlAlat, htmlMulai } from './hitung-html.js';
+import { bukaBantu, ingatBantu, kelasTampilan, pasangPetunjuk } from './hitung-langkah.js';
 import { tandaiBilaBerubah } from './cetak.js';
 import { renderPengingat } from './tunda.js';
 import { renderInstallBanner } from './pasang.js';
@@ -257,11 +257,9 @@ export function renderDraft() {
       ['dsKosong', I.reset, 'Kosongkan', 'Kosongkan form'],
     ])}
     <div class="kalk ds"><div class="kalk-isi">
-    <div class="petunjuk ds-mulai"><p>${umum()
+    ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${htmlMulai(umum()
       ? 'Isi Langkah 1 sampai 4, hasilnya langsung tampil. Menyimpan dan membuat laporan perlu akun Pegawai.'
-      : 'Isi untuk <b>satu kali baca</b> dulu, misalnya sebelum muat. Sesudah muat, isi lagi sebagai survei kedua. Laporannya dibuat dari dua survei itu.'}</p><button type="button"
-        class="link-btn" id="dsAlur">Lihat alur sampai laporan</button></div>
-    ${langkah(1, I.kapal, 'k-alat', 'Data Kapal', `${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
+      : 'Isi <b>satu kali baca</b> dulu. Sesudah muat atau bongkar, isi lagi sebagai survei kedua. Laporannya dibuat dari dua survei itu.', 'alur-draft')}${pilih}<div class="grid g2 ds-tabel">${KAPAL.slice(0, 3).map(([k, l, u, ph]) => kolom('kapal', k, l, u, ph)).join('')}</div>
       ${htmlLambung()}
       <h3>Letak angka draft</h3><p class="small muted petunjuk">Angka draft di haluan dan buritan hampir selalu dicat bergeser dari titik ukurnya (FP dan AP). Isi jaraknya, lalu pilih letaknya. Tanda plus atau minus dibuat otomatis.</p>
       <figure class="il"><div id="dsGambarJarak"></div>${KET_JARAK}</figure>
@@ -379,7 +377,6 @@ function pasang(lama) {
   gambarJarak();
   $$('details[data-bantu]', main()).forEach((b) => { b.ontoggle = () => ingatBantu(b.id, b.open); });
   $('#btnContohJadi').onclick = () => bukaContohLaporan('draft');
-  $('#dsAlur').onclick = () => bukaPanduan('alur-draft');
   $('#dsBulat').onclick = () => aturBulat(!bulatBuka);
   $('#dsMain').onclick = tunjuk;
   const dasar = (x = {}) => bukaDasar({
@@ -441,8 +438,7 @@ function pasang(lama) {
     titip(); tandai(); tulis(true); toast('Berat disalin. Ubah yang sudah berbeda.', 'ok');
   });
   $('#dsLama')?.addEventListener('click', () => fitur('lapdraft').then((x) => x.bukaTersimpan()));
-  $$('[data-petunjuk]', main()).forEach((b) => { b.onclick = () => aturTampilan('lengkap'); });
-  $$('[data-sembunyi]', main()).forEach((b) => { b.onclick = () => aturTampilan('ringkas'); });
+  pasangPetunjuk();
   $('#btnSimpan').onclick = simpan;
 }
 /** Ke isian yang masih kosong, atau ke langkah yang angkanya tidak mungkin. */

@@ -115,7 +115,7 @@
 :root.min-1024:has(#tabbar:not(.hidden)) {
   & .kalk-alat { position: fixed; z-index: 32; top: 14px; right: 28px; display: flex; gap: 8px; }
   & .kalk-alat .atur-ringkas { margin: 0; }
-  & .kalk-alat .atur-ringkas > p { display: none; } /* semua isian sudah terlihat */
+  & :is(.sk-petunjuk, .lk-desimal) { display: none; } /* tampilannya lewat tombol Tampilan; tanda desimal sudah di judul */
   & .kalk-alat .alat-kecil { display: flex; gap: 8px; border: 0; border-radius: 0; background: none; overflow: visible; }
   & .kalk-alat .alat-kecil button { flex-direction: row; gap: 7px; min-height: 40px; padding: 0 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--card); font-size: 14px; }
   & .kalk-alat .ic { width: 18px; height: 18px; }

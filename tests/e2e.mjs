@@ -186,7 +186,7 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   await pg.evaluate(() => window.scrollTo(0, 0));
   // tanpa akun Pegawai: tidak menjanjikan laporan, tetapi contoh dan alurnya bisa dilihat
   await pg.locator('#dsContohSelesai').click();
-  pastikan((await pg.locator('.ds-mulai').textContent()).includes('perlu akun Pegawai'), 'petunjuk Draft Survey menjanjikan laporan untuk akun Umum');
+  pastikan((await pg.locator('.ds .lk-mulai').textContent()).includes('perlu akun Pegawai'), 'petunjuk Draft Survey menjanjikan laporan untuk akun Umum');
   await pg.locator('#btnContohJadi').click();
   await pg.waitForFunction(() => { const r = document.querySelector('#coDraft')?.getBoundingClientRect(); return r && r.height && r.top < innerHeight; });
   await foto(pg, 'coba-contoh');
@@ -1452,6 +1452,7 @@ await uji('Tampilan polos: gambar dan petunjuk hilang, isian, hasil, dan peringa
       await pg.locator('#dsKet > .miring').waitFor();
       pastikan(/miring ke kanan/i.test(await pg.locator('#dsKet').innerText()) && await pg.locator('#dsKet > :visible').count() === 1 && !(await pg.locator('#dsKapal3d').isVisible()), 'kalimat kapal miring tidak tampil sendirian');
     }
+    pastikan(!(await pg.locator('#skPetunjuk').isChecked()), `${menu}: sakelar petunjuk menyala di tampilan polos`);
     await foto(pg, `polos-${menu}`, true);
     if (menu === 'draft') for (const x of ['haluan', 'tengah', 'buritan']) for (const s of ['Ki', 'Ka']) await pg.locator(`#ds-awal-${x}${s}`).fill('');
     if (menu === 'hitung') { // diingat sesudah dimuat ulang, dan sama dengan pilihan di Setelan
@@ -3260,8 +3261,10 @@ await uji('Draft survey: dua survei terpisah, pengaman isian, laporan dari kedua
     await tab(t);
     for (let i = 0; i < 2; i++) {
       const ringkas = await pg.locator('main.ringkas').count();
-      await pg.locator(ringkas ? '[data-petunjuk]' : '[data-sembunyi]').last().click();
+      await pg.locator('.sk-petunjuk').click();
       await pg.waitForFunction((r) => document.querySelectorAll('main.ringkas').length !== r, ringkas);
+      pastikan(await pg.locator('#skPetunjuk').isChecked() === !!ringkas, `${t}: sakelar petunjuk tidak sesuai tampilannya`);
+      pastikan(await pg.locator('.lk-mulai [data-alur]').isVisible() === !!ringkas, `${t}: tautan alur tidak mengikuti sakelar petunjuk`);
       // kotak bantuan di Draft Survey ikut tertutup, dan catatan jarak kosong menjadi satu baris
       if (t === 'draft') {
         await pg.waitForFunction((buka) => [...document.querySelectorAll('details[data-bantu]')].filter((x) => x.open === buka).length === 3, !!ringkas);

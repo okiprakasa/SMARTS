@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.27', tgl: '2027-01-01', poin: [
+    "Kirim Video Draft dan Kebijakan Privasi: penjelasan pemakaian video lebih singkat. Videonya hanya dipakai untuk mengembangkan dan menguji DraftVision.",
+  ] },
   { v: '5.38.26', tgl: '2027-01-01', poin: [
     "Kirim Video Draft: kalimat persetujuan lebih singkat dan jelas.",
   ] },

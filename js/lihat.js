@@ -8,8 +8,8 @@ import { kepalaMandiri, htmlRecaptcha } from './appcheck.js';
 import { pdfLaporanHitung, pdfLaporanBa, namaFile, namaBa } from './reports.js';
 import { hitung, isianLain, tahapLain, DEFAULT_OPTS } from './calc.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
-import { htmlDisclaimer, htmlKetentuan, htmlPrivasi } from './kebijakan.js';
-import { nomorBeta, bulanBeta } from './beta-tanda.js';
+import { EMAIL_MASUKAN, htmlDisclaimer, htmlKetentuan, htmlPrivasi } from './kebijakan.js';
+import { nomorBeta, bulanBeta, suratIkutBeta } from './beta-tanda.js';
 import { bahasa, tr } from './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
 import { fmt, fmtRaw, teksMeja, isNum, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
@@ -420,7 +420,22 @@ function tampilkanBeta(f, kode) {
     + tombolAksi(' ') + kartu('Beta tester DraftVision', petak([
     ['Nama', f.nama?.stringValue, true], ['Nomor', nomorBeta(f.no?.integerValue)], ['Bergabung', bulanBeta(f.sejak?.stringValue, bahasa())], ['Kode kartu', kodeTampil(kode)],
   ]), 'lencana', 'k-mutu')
-    + '<p class="small muted">DraftVision adalah fitur baca draft dari video yang sedang diuji di SMARTS. Kartu ini hanya menunjukkan bahwa pemiliknya ikut menguji, bukan tanda pengenal pegawai dan bukan pengesahan instansi.</p>';
+    + '<p class="small muted">DraftVision adalah fitur baca draft dari video yang sedang diuji di SMARTS. Kartu ini hanya menunjukkan bahwa pemiliknya ikut menguji, bukan tanda pengenal pegawai dan bukan pengesahan instansi.</p>'
+    + `<div class="card ikut-beta"><b>Ingin ikut menguji DraftVision?</b><p class="small muted">Jumlah pengujinya terbatas dan dipilih pengembang. Tulis nama, kantor, dan email akun Pegawai SMARTS Anda.</p><a class="btn secondary" href="${suratIkutBeta(EMAIL_MASUKAN)}">Kirim email</a></div>`;
+}
+
+/** Versi baru SMARTS yang sudah terunduh di perangkat ini dan tinggal dipasang. Halaman dari versi lama belum tentu mengenal jenis kode yang baru. */
+async function versiBaru() {
+  const sw = navigator.serviceWorker;
+  if (!sw?.controller) return null;
+  try {
+    const reg = await sw.getRegistration();
+    const batas = new Promise((r) => { setTimeout(r, 12000); });
+    await Promise.race([reg.update(), batas]);
+    const w = reg.installing;
+    if (w) await Promise.race([new Promise((r) => { w.addEventListener('statechange', () => { if (w.state !== 'installing') r(); }); }), batas]);
+    return reg.waiting;
+  } catch { return null; }
 }
 
 async function verifikasi(kode) {
@@ -453,6 +468,17 @@ async function verifikasi(kode) {
     return;
   }
   if (!v || !v.d) {
+    const baru = await versiBaru();
+    if (baru) {
+      isi.innerHTML = kotak('info', 'Perbarui SMARTS dulu', 'SMARTS di perangkat ini masih versi lama, jadi kode ini belum bisa dipastikan. Perbarui dulu, lalu periksa kodenya lagi.')
+        + '<p class="rata-tengah"><button class="btn primary" id="btnPerbarui">Perbarui SMARTS</button></p>';
+      document.getElementById('btnPerbarui').onclick = (e) => {
+        e.currentTarget.disabled = true;
+        navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+        baru.postMessage('skipWaiting');
+      };
+      return;
+    }
     isi.innerHTML = kotak('no', 'Dokumen TIDAK terdaftar',
       `Kode <b>${esc(k)}</b> tidak ditemukan di SMARTS. Periksa dulu, mungkin kodenya salah ketik.
        Bila sudah benar, dokumen ini kemungkinan palsu atau tidak dibuat dengan SMARTS.`) + formKode();

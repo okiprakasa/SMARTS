@@ -232,6 +232,7 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   await isiDataContoh(pg, '#dsBantu');
   await pg.locator('#dsContohSelesai').waitFor();
   pastikan(await pg.locator('.kalk-hasil .ajak-pegawai [data-coba=daftar]').count() === 1, 'kartu ajakan daftar tidak tampil di Draft Survey mode coba');
+  pastikan(await pg.locator('.ajak-video').getAttribute('target') === '_blank', 'kartu video di mode coba memuat ulang halaman, isian percobaan hilang');
   await foto(pg, 'coba-draft');
   await pg.evaluate(() => window.scrollTo(0, 0));
   // tanpa akun Pegawai: tidak menjanjikan laporan, tetapi contoh dan alurnya bisa dilihat

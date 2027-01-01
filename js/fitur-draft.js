@@ -316,7 +316,7 @@ export function renderDraft() {
       <div id="dsBulatWrap" class="${bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="dsRincianBulat"></div></div></div>
     ${htmlTombolContoh()}
     ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}
-    ${htmlAjakVideo(betaTersimpan())}
+    ${htmlAjakVideo(betaTersimpan(), S.coba)}
     </div></div>`;
   // kartu videonya berganti bila akun ini ternyata beta tester DraftVision (diperiksa sekali setiap aplikasi dibuka)
   if (!umum()) periksaBeta().then((b) => { const a = $('.ajak-video'); if (a && !!b !== a.href.includes('draftvision')) a.outerHTML = kartuVideo(b); }).catch(() => {});

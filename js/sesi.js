@@ -298,6 +298,15 @@ export function bukaKiriman() {
   bukaTerima(kode.toUpperCase().replace(/-/g, ''));
 }
 
+/** Layar pertama sesudah aplikasi terbuka. Kembali dari halaman DraftVision yang dibuka dari Data Master: pulang ke daftarnya. */
+function bukaAwal() {
+  const asal = sessionStorage.getItem('kembaliKe');
+  sessionStorage.removeItem('kembaliKe');
+  if (asal !== 'bacaan') { go(kalkAwal()); return; }
+  S.dataTab = 'master'; S.masterTab = 'bacaan';
+  go('data');
+}
+
 export async function lanjutApp() {
   const pasti = sudahSetuju() || await cariSetuju();
   if (S.sedangKeluar) return;
@@ -310,7 +319,7 @@ export async function lanjutApp() {
   if (S.pinBa) await db.kvDel(KV_WAJIB_PIN);
   kunciBilaPerlu();
   if (umum()) go(kalkAwal()); // tanpa PIN, nama, dan NIP
-  else if (!S.pegawai.length || await Promise.race([periksaData(), new Promise((ok) => { setTimeout(ok, 5000); })])) { S.diOnboarding = true; renderOnboarding().then(siapkanMenu); } else { go(kalkAwal()); tanyaIdentitas(); }
+  else if (!S.pegawai.length || await Promise.race([periksaData(), new Promise((ok) => { setTimeout(ok, 5000); })])) { S.diOnboarding = true; renderOnboarding().then(siapkanMenu); } else { bukaAwal(); tanyaIdentitas(); }
   bukaKiriman();
   mintaPersisten();
   setTimeout(kirimGalat, 8000); // galat dari sesi sebelumnya, setelah sinkronisasi awal

@@ -66,6 +66,7 @@ function pudar(c, x0, x1, rgb, a) { const g = c.createLinearGradient(x0, 0, x1, 
 // pilihan.penuh: dipakai layar B. Kanvas boleh lebih pendek atau lebih tinggi daripada videonya (video selebar kanvas, kamera mengikuti air).
 // pilihan.rentang dan pilihan.catatan: kalimat tambahan di panel bawah. Tanpa pilihan itu gambarnya sama dengan video yang disimpan dari halaman contoh.
 function gambarEfek(c, video, W, H, t, h, pilihan = {}) {
+  const SELA = pilihan.penuh ? 2.2 : 0.7; // di layar hasil hanya satu angka yang turun pada satu waktu
   const e = siapkan(h), u = W / 390, sk = h.skala, k = W / h.lebar, N = h.z.length, tBeku = e.beku / h.hz, dur = tBeku, tv = Math.min(t, dur), s = Math.max(0, t - dur), f = jepit(tv * h.hz, 0, N - 1), M0 = sk.pxPerM * k, HV = pilihan.penuh ? W * h.tinggi / h.lebar : H, angkat = pilihan.catatan ? 24 * u : 0, angkat2 = pilihan.rentang ? 20 * u : 0; let M = M0;
   c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; 
   // Lacakan dan bentuk air untuk gambar ini.
@@ -76,7 +77,7 @@ function gambarEfek(c, video, W, H, t, h, pilihan = {}) {
   if (tv < e.tR - 0.5) { e.lepas = null; e.riwayat = []; e.geser = null; e.tJ = -9; e.mk = null; }
   const mr = e.miring[Math.round(f)]; let ml = e.mk ?? mr; const K = adaAir ? kontur(e, im, h, T, z, mr) : null; if (K && !s) { // kemiringan garis lurus mengikuti bentuk air yang terlihat
     let xy = 0, xx = 0; K.g.forEach((v, i) => { if (!K.sah[i]) return; const d = (i / (K.g.length - 1) * 2 - 1) * LEBAR; xy += d * v; xx += d * d; }); const b = xx ? xy / xx : mr; e.mk = e.mk == null ? b : e.mk + (b - e.mk) * 0.05; ml = e.mk; }
-  if (K && !s && tv - e.tJ > 0.095) { e.tJ = tv; e.riwayat.unshift({ t: tv, z, g: K.g, tulis: Math.floor(tv / 0.7) !== Math.floor((e.riwayat[0] ? e.riwayat[0].t : -1) / 0.7) }); e.riwayat.length = Math.min(e.riwayat.length, 30); } if (K || tv < e.tR) e.tR = tv; if (!adaAir) e.geser = null;
+  if (K && !s && tv - e.tJ > 0.095) { e.tJ = tv; e.riwayat.unshift({ t: tv, z, g: K.g, tulis: Math.floor(tv / SELA) !== Math.floor((e.riwayat[0] ? e.riwayat[0].t : -1) / SELA) }); e.riwayat.length = Math.min(e.riwayat.length, 30); } if (K || tv < e.tR) e.tR = tv; if (!adaAir) e.geser = null;
   const P = (x, y) => { const p = BacaDraft.pasang(T, x, y); return [p[0] * k * sc + ox, p[1] * k * sc + oy]; }, garisZ = (zz, g, l = LEBAR) => { const y = sk.keY(zz), x = sk.keX(y), n = 60, o = []; for (let i = 0; i <= n; i++) { const d = (i / n * 2 - 1) * l; o.push(P(x + d * sk.pxPerM, y + (g ? di(g, (d / LEBAR + 1) / 2 * (g.length - 1)) : d * ml) * sk.pxPerM)); } return o; };
 
   // Gelapkan tepi supaya tulisan terbaca, tengahnya tetap jernih.
@@ -100,7 +101,7 @@ function gambarEfek(c, video, W, H, t, h, pilihan = {}) {
     if (adaAir && sisa > 0) {
       // 2. Jejak gelombang: bentuk air sesaat sebelumnya mengalir ke arah kamera, dengan angkanya.
       const R = e.riwayat; for (let i = R.length - 1; i >= 1; i--) { const um = tv - R[i].t, j = um / 2.6; if (j >= 1) continue; const turun = 0.44 * um, L = garisZ(R[i].z, R[i].g, LEBAR * (0.93 + 0.12 * j)).map(([x, y]) => [x, y + turun * M]), a = sisa * (1 - j) ** 1.3 * 0.75; c.strokeStyle = pudar(c, L[0][0], L[60][0], AIR, a); c.lineWidth = (1 + 0.5 * j) * u; lintasan(c, L); c.stroke();
-        if (R[i].tulis && !pilihan.penuh && turun * M > 18 * u) { c.fillStyle = W4(PUTIH, sisa * (1 - j) ** 1.2 * 0.95); for (const kol of [11, 49]) digit(c, angka(R[i].z), L[kol][0], L[kol][1] - 3 * u, (11.5 + 2 * j) * u, 600, 'center'); } }
+        if (R[i].tulis && turun * M > 18 * u) { c.fillStyle = W4(PUTIH, sisa * (pilihan.penuh ? (1 - j) ** 0.5 : (1 - j) ** 1.2) * 0.95); for (const kol of pilihan.penuh ? [e.kiri ? 11 : 49] : [11, 49]) digit(c, angka(R[i].z), L[kol][0], L[kol][1] - 3 * u, ((pilihan.penuh ? 16 : 11.5) + 2 * j) * u, 600, 'center'); } }
       // 3. Garis air sekarang.
       const L = garisZ(z, K.g), a = sisa; c.save(); c.globalCompositeOperation = 'lighter'; for (const [w, o] of [[13, 0.10], [6.5, 0.20]]) { c.strokeStyle = pudar(c, L[0][0], L[60][0], AIR, o * a); c.lineWidth = w * u; lintasan(c, L); c.stroke(); } c.restore();
       c.strokeStyle = pudar(c, L[0][0], L[60][0], '196,245,255', a); c.lineWidth = 2.4 * u; lintasan(c, L); c.stroke();

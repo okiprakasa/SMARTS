@@ -5,6 +5,8 @@
 import './gaya.js';
 import { BAHASA, bahasa, setBahasa } from './bahasa.js';
 import { esc, fmtRaw, isNum, parseNum } from './util.js';
+import { suratIkutBeta } from './beta-tanda.js';
+import { EMAIL_MASUKAN } from './kebijakan.js';
 
 const PENERIMA = 'https://script.google.com/macros/s/AKfycbznVA7WSlsi8IOOvIqX9DIJ3WzhjrwV6bcSz_Hkp371saXki_vb9KwHPIeJV7yWJJ1h/exec';
 const POTONG = 8 * 1024 * 1024; // kelipatan 256 KB, syarat Google Drive
@@ -236,3 +238,11 @@ $('#bagikan').onclick = async () => {
     else { await navigator.clipboard.writeText(url); $('#bagikan').textContent = 'Tautan disalin'; }
   } catch { /* dibatalkan pengguna */ }
 };
+
+// Dibuka dari dalam SMARTS (kartu di Draft Survey): ada tombol Kembali, supaya terasa satu aplikasi. Dibuka dari tautan: tidak ada.
+if (document.referrer.startsWith(`${location.origin}/`) && history.length > 1) {
+  document.documentElement.classList.add('dari-aplikasi');
+  $('#kembali').hidden = false;
+  $('#kembali').onclick = () => history.back();
+}
+$('#ikutBeta').setAttribute('href', suratIkutBeta(EMAIL_MASUKAN).replace('&amp;', '&'));

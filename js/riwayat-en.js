@@ -1,6 +1,13 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.39.1': [
+    "DraftVision opens inside the app instead of a new tab, and Back returns to the previous page.",
+    "Saved DraftVision readings now appear in Reports, Master Data, Draft from Video.",
+    "The DraftVision send and mark screens are simpler. Senders are no longer asked for their own draft reading, because the result comes only from the video.",
+    "The previous water level is shown moving down the waterline again, one number at a time.",
+    "Check Document Code offers an update when SMARTS on the device is an old version, and there is an email button for those who want to help test DraftVision.",
+  ],
   '5.39.0': [
     "DraftVision Beta: reads the draft from a video, open for now to a few Employee accounts acting as beta testers. Send the video first, mark the numbers, then the result opens. Results are still being tested, so the draft used remains the officer's own reading.",
     "Beta testers get a numbered card they can share. The QR on the card opens the Check Code page to confirm that the card is genuine and still valid.",

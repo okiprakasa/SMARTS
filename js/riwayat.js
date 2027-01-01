@@ -5,6 +5,13 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.39.1', tgl: '2027-01-01', poin: [
+    "DraftVision terbuka di dalam aplikasi, tidak lagi di tab baru, dan tombol Kembali pulang ke halaman sebelumnya.",
+    "Bacaan DraftVision yang disimpan kini terlihat di Laporan, Data Master, Draft dari Video.",
+    "Layar kirim dan tandai DraftVision lebih ringkas. Draft menurut pengirim tidak lagi ditanyakan, karena hasilnya hanya dari video.",
+    "Angka tinggi air sebelumnya terlihat lagi turun di garis air, cukup satu angka.",
+    "Cek Kode Dokumen menawarkan pembaruan bila SMARTS di perangkat masih versi lama, dan ada tombol email untuk yang ingin ikut menguji DraftVision.",
+  ] },
   { v: '5.39.0', tgl: '2027-01-01', poin: [
     "DraftVision Beta: membaca draft dari video, sementara dibuka untuk beberapa akun Pegawai yang menjadi beta tester. Video dikirim dulu, angkanya ditandai, lalu hasilnya terbuka. Hasilnya masih diuji, jadi draft yang dipakai tetap bacaan petugas.",
     "Beta tester mendapat kartu bernomor yang bisa dibagikan. QR di kartunya membuka halaman Cek Kode untuk memeriksa kartu itu asli dan masih berlaku.",

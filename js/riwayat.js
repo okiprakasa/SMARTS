@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.26', tgl: '2027-01-01', poin: [
+    "Kirim Video Draft: kalimat persetujuan lebih singkat dan jelas.",
+  ] },
   { v: '5.38.25', tgl: '2027-01-01', poin: [
     "Kirim Video Draft: penjelasan tentang pemakaian video lebih singkat.",
   ] },

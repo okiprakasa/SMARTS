@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.26': [
+    "Send Draft Video: the consent wording is shorter and clearer.",
+  ],
   '5.38.25': [
     "Send Draft Video: the explanation of how videos are used is shorter.",
   ],

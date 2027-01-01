@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.23', tgl: '2027-01-01', poin: [
+    "Akun Pegawai baru yang memulihkan file cadangan tetap diminta melengkapi nama, NIP, jabatan, dan kantor sebelum memakai aplikasi. Isian dari cadangan sudah terisi, jadi cukup diperiksa dan dilengkapi.",
+  ] },
   { v: '5.38.22', tgl: '2027-01-01', poin: [
     "Tombol nyala dan mati di Setelan, form simpan, dan Laporan BA tampil lebih rapi, dengan bentuk yang sama di Android, iPhone, dan laptop.",
   ] },

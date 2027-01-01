@@ -9,8 +9,8 @@ import { cekPassword } from './sandi.js';
 import { RINGKASAN_WAJIB } from './kebijakan-versi.js';
 import { aturPil } from './gerak.js';
 import { I } from './ikon.js';
-import { $, $$, kalkAwal, kurangiGerak, main, profil, S, tzDefault } from './inti.js';
-import { kunciIdentitas, loadAll, pulihkanTambahan, saveSettings } from './data.js';
+import { $, $$, byId, kalkAwal, kurangiGerak, main, profil, S, tzDefault } from './inti.js';
+import { kunciIdentitas, KV_WAJIB_DATA, loadAll, pulihkanTambahan, saveSettings } from './data.js';
 import { fitur, formResetPassword } from './muat.js';
 import { confirmBox, opt, sheet, toast } from './lembar.js';
 import { htmlPilihKantor } from './pilihan.js';
@@ -29,6 +29,8 @@ import { bisaPasang, isInApp, isIOS, isStandalone, pasangHandlerInstall, slotIns
 // ================================================================== ONBOARDING
 export function renderOnboarding() {
   S.diOnboarding = true;
+  const lama = (S.wajibData && byId(S.pegawai, S.settings.profilId)) || {}; // dari cadangan yang baru dipulihkan
+  const gol = GOLONGAN.includes(lama.gol) ? lama.gol : 'III/a';
   $('#tabbar').classList.add('hidden');
   setTopbar('Selamat datang', '');
   main().innerHTML = `
@@ -37,16 +39,17 @@ export function renderOnboarding() {
     <div class="j-a16 card">
       <div class="card-title"><h2>Data Petugas (Profil Anda)</h2></div>
       <form id="fOn" class="grid" autocomplete="off">
-        <div class="field"><label>Nama Lengkap *</label><input class="input" name="nama" placeholder="Cth: Adam Malik" autocomplete="name"></div>
+        ${S.wajibData ? `<div class="alert info">${I.info}<span>Data cadangan sudah dipulihkan. Periksa dan lengkapi data Anda untuk melanjutkan.</span></div>` : ''}
+        <div class="field"><label>Nama Lengkap *</label><input class="input" name="nama" value="${esc(lama.nama || '')}" placeholder="Cth: Adam Malik" autocomplete="name"></div>
         <div class="field"><label>NIP (18 digit) *</label><input class="input num" name="nip" inputmode="numeric" maxlength="21"
-          placeholder="199001012010011001"><span class="err-text" id="nipErr"></span></div>
+          value="${esc(lama.nip || '')}" placeholder="199001012010011001"><span class="err-text" id="nipErr"></span></div>
         <div class="grid g2">
-          <div class="field"><label>Golongan *</label><select class="input" name="gol">${GOLONGAN.map((g) => opt(g, g, 'III/a')).join('')}</select></div>
-          <div class="field"><label>Pangkat</label><input class="input" id="pangkatOn" readonly value="${esc(pangkatDari('III/a'))}"></div>
+          <div class="field"><label>Golongan *</label><select class="input" name="gol">${GOLONGAN.map((g) => opt(g, g, gol)).join('')}</select></div>
+          <div class="field"><label>Pangkat</label><input class="input" id="pangkatOn" readonly value="${esc(pangkatDari(gol))}"></div>
         </div>
-        <div class="field"><label>Jabatan *</label><input class="input" name="jabatan" list="dlJab" placeholder="Cth: Pemeriksa Bea dan Cukai Ahli Pertama">
+        <div class="field"><label>Jabatan *</label><input class="input" name="jabatan" list="dlJab" value="${esc(lama.jabatan || '')}" placeholder="Cth: Pemeriksa Bea dan Cukai Ahli Pertama">
           <datalist id="dlJab">${JABATAN_SARAN.map((x) => `<option value="${esc(x)}">`).join('')}</datalist></div>
-        <div class="field"><label>Kantor *</label>${htmlPilihKantor('')}
+        <div class="field"><label>Kantor *</label>${htmlPilihKantor(lama.kantorId || '')}
           <span class="hint">Data kantor diperbarui lewat pembaruan aplikasi.</span></div>
         <button class="btn block" type="submit">Mulai Menggunakan</button>
       </form>
@@ -71,9 +74,12 @@ export function renderOnboarding() {
       `${nama}, NIP ${nipSpasi(v.nip)}. Setelah disimpan, nama dan NIP terikat ke akun ini dan tidak bisa diubah. Sudah benar?`,
       { ok: 'Sudah benar', batal: 'Periksa lagi', title: 'Periksa Nama dan NIP' }
     ))) return undefined;
-    const rec = { id: uid(), nama, nip: v.nip, gol: v.gol, jabatan: titleCase(v.jabatan), kantorId: v.kantorId };
+    // orang yang sama dengan di cadangan: rekamannya dipakai lagi, supaya laporannya tetap tersambung dan tidak ada petugas ganda
+    const sama = S.pegawai.find((p) => p.nip === v.nip) || (lama.id && (!lama.nama || namaCase(lama.nama) === nama) ? lama : null);
+    const rec = { ...sama, id: sama?.id || uid(), nama, nip: v.nip, gol: v.gol, jabatan: titleCase(v.jabatan), kantorId: v.kantorId };
     await db.put('pegawai', rec);
     await saveSettings({ profilId: rec.id, onboarded: true });
+    await db.kvDel(KV_WAJIB_DATA);
     await kunciIdentitas(rec);
     S.calc.pegawaiId = profil().id;
     S.calc.tz = tzDefault(); // kalkulator dibuat sebelum kantornya dipilih
@@ -89,12 +95,15 @@ export function renderOnboarding() {
       const cad = await fitur('setelan').then((m) => m.bacaCadangan(e.target.files[0]));
       if (!cad) { e.target.value = ''; return; }
       const { json } = cad;
+      await db.kvSet(KV_WAJIB_DATA, true); // sebelum datanya masuk: tertutup di tengah jalan pun tetap ditanyakan
       await db.importAll(json, { replace: true });
       await pulihkanTambahan(json, true);
       S.settings = { ...DEFAULT_SETTINGS, ...(await db.kvGet('settings')), onboarded: true };
       await db.kvSet('settings', S.settings);
       await loadAll();
       applyTheme();
+      if (S.wajibData) { renderOnboarding(); toast('Data dipulihkan', 'ok'); return; }
+      await db.kvDel(KV_WAJIB_DATA);
       S.diOnboarding = false;
       go(kalkAwal());
       tanyaIdentitas();

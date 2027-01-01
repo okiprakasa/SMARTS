@@ -235,6 +235,7 @@ export const terapkanRemote = debounce(async () => {
   if (!S.akunSiap || S.akunDitolak) return;
   if ($('#sheet-root').children.length || S.view) { S.gambarNanti = true; gambarUlangDaftar(); return; }
   if (S.diWajibPin) { if (!(await perluPin())) lanjutApp(); return; }
+  if (S.diOnboarding && S.wajibData) return; // isiannya tidak dibuang
   if (S.diOnboarding && S.pegawai.length) { S.diOnboarding = false; go(kalkAwal()); return; }
   if (S.tab === 'data') renderData();
   else if (S.tab === 'setelan') renderSetelan();

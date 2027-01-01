@@ -1326,6 +1326,45 @@ async function isiProfil() {
   await pg.locator('#btnPanduanTutup').click();
   await pg.locator('#btnSimpan').waitFor();
 }
+for (const orangLain of [false, true]) await uji('Pulihkan cadangan di akun baru: nama, NIP, dan kantor tetap wajib, juga setelah dimuat ulang' + (orangLain ? ' (cadangan milik rekan)' : ''), async () => {
+  const { ctx, pg: p } = await halaman({ tanpaAkun: true });
+  await p.goto(DASAR + '/');
+  await p.locator('main input[type=checkbox]').check();
+  await p.click('#btnSetuju');
+  await p.locator('#fOn').waitFor();
+  const cadangan = await p.evaluate(async () => {
+    const j = await window.__app.db.exportAll();
+    j.data.pegawai = [{ id: 'pgLama', nama: 'Budi Contoh', nip: '', gol: 'III/c', jabatan: 'Pemeriksa', kantorId: '' }];
+    j.settings = { ...j.settings, profilId: 'pgLama', onboarded: true };
+    return JSON.stringify(j);
+  });
+  await p.setInputFiles('#fileOn', { name: 'c.json', mimeType: 'application/json', buffer: Buffer.from(cadangan) });
+  await p.locator('.card .alert.info').waitFor();
+  await foto(p, 'pulih-akun-baru');
+  await p.reload();
+  await p.locator('.card .alert.info').waitFor();
+  pastikan(await p.inputValue('[name=nama]') === 'Budi Contoh', 'nama dari cadangan tidak terisi');
+  const kirim = () => p.getByRole('button', { name: 'Mulai Menggunakan' }).click();
+  await kirim();
+  pastikan(/18 digit/.test(await p.locator('#nipErr').textContent()), 'NIP kosong diterima');
+  if (orangLain) await p.fill('[name=nama]', 'Citra Contoh');
+  await p.fill('[name=nip]', '199001012010011001');
+  await kirim();
+  await p.getByText('Kantor wajib dipilih').first().waitFor();
+  pastikan(!(await lembar(p).locator('[data-ok]').count()), 'kantor kosong diterima');
+  await p.locator('#fOn [data-kantor]').click();
+  await lembar(p).locator('.kt-baris').first().click();
+  await kirim();
+  await lembar(p).locator('[data-ok]').click();
+  await p.locator('#btnSimpan').waitFor();
+  const r = await p.evaluate(async () => { const { S } = window.__app; return { n: S.pegawai.length, lama: S.pegawai.find((x) => x.id === 'pgLama'), p: S.pegawai.find((x) => x.id === S.identitas?.id), i: S.identitas, kv: await window.__app.db.kvGet('wajibData') }; });
+  pastikan(r.p?.kantorId && r.i?.nip === '199001012010011001' && !r.kv, 'identitas tidak terkunci atau tandanya tertinggal');
+  pastikan(r.lama.nama === 'Budi Contoh' && r.n === (orangLain ? 2 : 1) && (r.p.id === 'pgLama') === !orangLain, 'petugas di cadangan tertimpa atau ganda');
+  await p.reload();
+  await p.locator('#btnSimpan').waitFor();
+  pastikan(!p.galat.length, p.galat.join('; '));
+  await ctx.close();
+}, { di: 'mandiri' });
 await uji('Setujui ketentuan dan isi profil petugas', isiProfil, { langkah: true });
 
 await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak masuk data', async () => {

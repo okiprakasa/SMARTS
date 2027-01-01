@@ -288,7 +288,7 @@ catatKiriman();
 window.addEventListener('hashchange', () => { catatKiriman(); if (S.tab && !S.diWajibPin) bukaKiriman(); });
 export function bukaKiriman() {
   const kode = sessionStorage.getItem(KUNCI_TERIMA);
-  if (!kode || (!umum() && !S.pegawai.length)) return; // profil belum diisi: dibuka sesudahnya (fitur-masuk.js)
+  if (!kode || (!umum() && (!S.pegawai.length || S.wajibData))) return; // profil belum diisi: dibuka sesudahnya (fitur-masuk.js)
   sessionStorage.removeItem(KUNCI_TERIMA);
   bukaTerima(kode.toUpperCase().replace(/-/g, ''));
 }
@@ -305,7 +305,7 @@ export async function lanjutApp() {
   if (S.pinBa) await db.kvDel(KV_WAJIB_PIN);
   kunciBilaPerlu();
   if (umum()) go(kalkAwal()); // tanpa PIN, nama, dan NIP
-  else if (!S.pegawai.length) renderOnboarding().then(siapkanMenu); else { go(kalkAwal()); tanyaIdentitas(); }
+  else if (!S.pegawai.length || S.wajibData) renderOnboarding().then(siapkanMenu); else { go(kalkAwal()); tanyaIdentitas(); }
   bukaKiriman();
   mintaPersisten();
   setTimeout(kirimGalat, 8000); // galat dari sesi sebelumnya, setelah sinkronisasi awal

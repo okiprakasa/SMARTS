@@ -3896,4 +3896,5 @@ export const KAMUS = [
   ["Yang kurang cocok dengan draftnya adalah displacement survei akhir.", "The displacement that does not quite match its draft is in the final survey.", "与吃水不太相符的是终次测量的排水量。"],
   ["Jumlah dokumen sekitar 1.000 kali hasil ukur. Mungkin satuannya KGM.", "The document quantity is about 1.000 times the measured result. The unit may be KGM.", "单证数量约为测量结果的 1.000 倍，单位可能是 KGM。"],
   ["Jumlah dokumen sekitar seperseribu hasil ukur. Mungkin satuannya MT.", "The document quantity is about one thousandth of the measured result. The unit may be MT.", "单证数量约为测量结果的千分之一，单位可能是 MT。"],
+  ["Data cadangan sudah dipulihkan. Periksa dan lengkapi data Anda untuk melanjutkan.", "Your backup has been restored. Check and complete your details to continue.", "备份数据已恢复。请核对并补全您的资料后继续。"],
 ];

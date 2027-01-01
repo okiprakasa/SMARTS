@@ -591,10 +591,12 @@ await uji('pendaftar baru tidak melihat layar Persetujuan: centangnya di tab Daf
 await uji('Google: lewat tab Daftar tanpa layar Persetujuan, lewat tab Masuk akun baru diminta sekali; akun baru mulai berbahasa Indonesia dan terang', async () => {
   const p = await perangkat();
   const google = (sub) => p.evaluate((x) => localStorage.setItem('ujiGoogle', JSON.stringify({ sub: x, email: `${x}.palsu@example.com`, email_verified: true })), sub);
-  const keluar = async () => { await p.evaluate(async () => { const m = await import('/js/app.js'); m.keluarAkun({ tanpaTanya: true }); }).catch(() => {}); await p.locator('#aEmail').waitFor(); await p.waitForTimeout(1500); };
+  const keluar = async () => { await p.evaluate(async () => { const m = await import('/js/app.js'); m.keluarAkun({ tanpaTanya: true }); }).catch(() => {}); await p.locator('#aEmail').waitFor(); await p.waitForTimeout(1500); await siapGoogle(); };
+  // SDK dimuat setelah formulir tampil; sebelum siap, tombol Google hanya meminta diketuk sekali lagi
+  const siapGoogle = () => p.evaluate(async () => { const m = await import('/js/sync.js'); for (const t0 = Date.now(); !m.siap();) { if (Date.now() - t0 > 30000) throw new Error('SDK Firebase tidak siap dalam 30 detik'); await new Promise((ok) => { setTimeout(ok, 50); }); } });
   await p.goto(DASAR + '/');
   await google('gdaftar');
-  await p.waitForTimeout(1500); // SDK dimuat setelah formulir tampil
+  await siapGoogle();
   await p.locator('#segAuth [data-m=daftar]').click();
   await p.locator('.jenis-akun [value=umum]').check({ force: true });
   await p.locator('#cbSetuju').check();

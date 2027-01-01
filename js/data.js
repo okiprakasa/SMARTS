@@ -5,7 +5,7 @@ import { buatIdentitas, perbaikanProfil } from './identitas.js';
 import { lupakanSalah } from './pin.js';
 import { DEFAULT_SETTINGS, gabungKantor, KANTOR_AWAL, SEED_VERSI } from './seed.js';
 import * as sync from './sync.js';
-import { byId, KUNCI_PERIKSA, S, umum } from './inti.js';
+import { byId, KUNCI_PERIKSA, profil, S, umum } from './inti.js';
 import { gantiBahasa } from './layar.js';
 import { CALC_KEY, loadDraft } from './isian.js';
 import { hapusSemuaDraf, LAP_KEY } from './dokumen.js';
@@ -27,7 +27,13 @@ export async function loadAll() {
   S.penggunaJasa.sort((a, b) => a.nama.localeCompare(b.nama));
   S.kantor.sort((a, b) => a.kota.localeCompare(b.kota));
   S.tangki.sort((a, b) => a.nomor.localeCompare(b.nomor));
+  // identitas bisa datang dari perangkat lain: bila kantornya juga ada, tidak perlu ditanya lagi
+  S.wajibData = !umum() && !!(await db.kvGet(KV_WAJIB_DATA));
+  if (S.wajibData && S.identitas && byId(S.kantor, profil()?.kantorId)) { S.wajibData = false; await db.kvDel(KV_WAJIB_DATA); }
 }
+
+/** Akun baru yang memulihkan cadangan: nama, NIP, dan kantornya tetap harus dipastikan di layar Data Petugas, juga setelah dimuat ulang. */
+export const KV_WAJIB_DATA = 'wajibData';
 
 /** Nama & NIP pemilik akun selalu mengikuti identitas yang terikat ke emailnya, dari mana pun perubahannya datang. */
 async function terapkanIdentitas() {
@@ -201,6 +207,8 @@ export async function hapusDataLokal() {
   await db.kvDel('biometrik');
   S.bio = null;
   await db.kvDel(KV_WAJIB_PIN);
+  await db.kvDel(KV_WAJIB_DATA);
+  S.wajibData = false;
   lupakanSalah();
   await db.kvDel('bagiAktif');
   await db.kvDel('tunda');

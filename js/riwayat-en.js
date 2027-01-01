@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.23': [
+    "New Employee accounts that restore a backup file are still asked to complete their name, NIP, position, and office before using the app. Details from the backup are already filled in, so you only need to check and complete them.",
+  ],
   '5.38.22': [
     "The on/off switches in Settings, the save forms, and BA Reports look cleaner, with the same shape on Android, iPhone, and laptop.",
   ],

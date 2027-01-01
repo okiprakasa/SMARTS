@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.20', tgl: '2027-01-01', poin: [
+    "Halaman Kirim Video: kalimat persetujuan lebih singkat. Penjelasan pemakaian videonya sekarang tampil di atas kotak centang.",
+  ] },
   { v: '5.38.19', tgl: '2026-12-31', poin: [
     "Kalkulator Sounding dan Draft Survey di HP: di bawah pilihan Lengkap, Ringkas, dan Polos kini ada satu kalimat yang menjelaskan apa yang tampil, jadi bedanya langsung terlihat.",
     "Tampilan Ringkas memuat satu baris biru dengan tautan Alur laporan. Tampilan Polos tetap tanpa kotak biru.",

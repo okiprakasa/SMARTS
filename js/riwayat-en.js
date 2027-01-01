@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.20': [
+    "Send a Draft Video page: the consent sentence is shorter. How the video is used is now explained above the checkbox.",
+  ],
   '5.38.19': [
     "Sounding and Draft Survey calculators on phones: one sentence below Full, Compact, and Plain now explains what is shown, so the difference is clear right away.",
     "Compact view has one blue line with a Report steps link. Plain view still has no blue box.",

@@ -640,7 +640,7 @@ await uji('keterangan "ganti password" di Perangkat & Sesi membuka tombolnya', a
 
 await uji('identitas dihapus admin: ditanyakan lagi, dan jawaban keliru dari pendengar tidak membuatnya ditanyakan', async () => {
   const jalur = `http://${FS}/v1/projects/${PROYEK}/databases/(default)/documents/users/${uid}/meta/identitas`;
-  const judul = b.getByRole('heading', { name: 'Pastikan Identitas Anda' });
+  const judul = b.getByRole('heading', { name: 'Lengkapi Data Anda' });
   // pendengar menyebut identitas kosong padahal dokumennya ada di server
   await b.route('**/js/sync.js', async (rt) => { const r = await rt.fetch(); const t = await r.text(); const x = 'await h.identitas(isi, !snap.metadata.fromCache)'; pastikan(t.includes(x), 'uji perlu disesuaikan'); await rt.fulfill({ response: r, body: t.replace(x, 'await h.identitas(null, !snap.metadata.fromCache)') }); });
   await b.reload();
@@ -653,7 +653,52 @@ await uji('identitas dihapus admin: ditanyakan lagi, dan jawaban keliru dari pen
   const isi = await admin(jalur);
   await admin(jalur, { method: 'DELETE' });
   await judul.waitFor();
+  pastikan(!(await b.locator('#fileOn').count()), 'pemulihan yang mengganti semua data ditawarkan ke akun yang sudah berisi');
   await admin(jalur, { method: 'PATCH', body: JSON.stringify({ fields: isi.fields }) });
+  await b.locator('#f-density').waitFor(); // dilengkapi dari perangkat lain: layarnya menutup sendiri
+});
+
+await uji('akun Pegawai dibuka di perangkat kedua sebelum datanya lengkap = wajib diisi dulu, lalu cukup sekali', async () => {
+  const e = await buatAkun('uji.kedua@kemenkeu.go.id');
+  const isiDok = (jalur, j) => admin(`http://${FS}/v1/projects/${PROYEK}/databases/(default)/documents/users/${e}/${jalur}`, { method: 'PATCH', body: JSON.stringify({ fields: { j: { stringValue: JSON.stringify(j) }, u: { integerValue: '5' }, ...(jalur.startsWith('meta') ? {} : { h: { booleanValue: false } }) } }) });
+  await isiDok('pegawai/pg2', { id: 'pg2', nama: 'Dewi Contoh', nip: '', gol: 'III/c', jabatan: 'Pemeriksa', kantorId: '', _ubah: 5 });
+  await isiDok('meta/setelan', { profilId: 'pg2' });
+  const p = await perangkat();
+  await masuk(p, 'uji.kedua@kemenkeu.go.id');
+  await setujui(p);
+  const judul = p.getByRole('heading', { name: 'Lengkapi Data Anda' });
+  await judul.waitFor();
+  pastikan(!(await p.locator('#f-density, #tabbar:not(.hidden)').count()), 'kalkulator terbuka sebelum data lengkap');
+  await p.reload();
+  await judul.waitFor();
+  pastikan(await p.inputValue('[name=nama]') === 'Dewi Contoh', 'nama yang ada tidak terisi');
+  pastikan(await p.locator('#onKeluar').isVisible(), 'salah masuk akun: tidak ada jalan keluar');
+  // layar akun baru terlanjur tampil sebelum data akunnya datang: berganti sendiri, ketikannya dibawa
+  await p.evaluate(async () => { const { S, renderOnboarding } = window.__app; const x = S.pegawai; S.pegawai = []; await renderOnboarding(); S.pegawai = x; });
+  await p.getByRole('heading', { name: 'Selamat Datang', exact: true }).waitFor();
+  await p.fill('[name=jabatan]', 'Jabatan Ketikan');
+  await p.evaluate(async () => (await import('/js/sambungan.js')).terapkanRemote());
+  await judul.waitFor();
+  pastikan(await p.inputValue('[name=jabatan]') === 'Jabatan Ketikan' && await p.inputValue('[name=nama]') === 'Dewi Contoh', 'ketikan atau isian lama hilang');
+  await p.fill('[name=nip]', '199303032013012003');
+  await p.getByRole('button', { name: 'Pilih kantor Anda' }).click();
+  await lembar(p).locator('.kt-baris').first().click();
+  await p.getByRole('button', { name: 'Simpan dan Lanjutkan' }).click();
+  await lembar(p).locator('[data-ok]').click();
+  await p.locator('#f-density').waitFor();
+  await p.reload();
+  await p.locator('#f-density').waitFor();
+  await p.waitForTimeout(4000);
+  pastikan(!(await judul.count()), 'ditanyakan lagi padahal sudah lengkap');
+  // dibuka dari menu lain (mis. sesudah memulihkan cadangan di Setelan): tombol Kembali tidak melewatinya
+  await p.locator('#tabbar button[data-tab=setelan]').click();
+  await p.locator('#segSetelan').waitFor();
+  await p.evaluate(async () => { const { S, tanyaIdentitas } = window.__app; S.pegawai.find((x) => x.id === S.identitas.id).kantorId = ''; await tanyaIdentitas(); });
+  await judul.waitFor();
+  await p.goBack().catch(() => {});
+  await p.waitForTimeout(600);
+  pastikan(await judul.isVisible(), 'tombol Kembali melewati layar wajib');
+  await p.context().close();
 });
 
 const c = await perangkat();
@@ -814,7 +859,7 @@ await uji('kunci data: halaman dimuat ulang sebelum kunci dibuat = password dimi
   await d.locator('#kcBuka').click();
   await setujui(d);
   await simpanKode(d);
-  await d.getByRole('heading', { name: 'Pastikan Identitas Anda' }).waitFor(); // menunggu sampai layar kode selesai
+  await d.getByRole('heading', { name: 'Lengkapi Data Anda' }).waitFor(); // menunggu sampai layar kode selesai
   pastikan((await isiKoleksi(`users/${e}/meta`)).some((x) => x.name.endsWith('/kunci')), 'kunci tidak dibuat');
 });
 

@@ -5,14 +5,14 @@ import { isIOS } from './pasang.js';
 import { lupakanSalah } from './pin.js';
 import { DEFAULT_SETTINGS } from './seed.js';
 import * as sync from './sync.js';
-import { cekNip, debounce, esc, nipSpasi } from './util.js';
+import { debounce } from './util.js';
 import { I } from './ikon.js';
-import { $, byId, inisial, kalkAwal, profil, S, terkunci, umum } from './inti.js';
-import { draftLokal, kunciIdentitas, KV_IDENTITAS, loadAll } from './data.js';
-import { fitur, formMaster, gambarUlangDaftar, renderData, renderDitolak, renderSetelan } from './muat.js';
-import { sheet, toast } from './lembar.js';
+import { $, kalkAwal, S, terkunci, umum } from './inti.js';
+import { dataKurang, draftLokal, KV_IDENTITAS, loadAll } from './data.js';
+import { fitur, gambarUlangDaftar, renderData, renderDitolak, renderOnboarding, renderSetelan } from './muat.js';
+import { toast } from './lembar.js';
 import { go, renderMemuat } from './layar.js';
-import { saveDraft } from './isian.js';
+import { ambilForm } from './isian.js';
 import { prosesServer } from './dokumen.js';
 import { renderPengingat } from './tunda.js';
 import { perluPin } from './layar-pin.js';
@@ -65,44 +65,34 @@ export async function terimaIdentitas(remote, dariServer) {
 }
 
 /**
- * Akun lama yang belum punya identitas: pastikan sekali mana petugas pemilik akun ini, lalu kunci.
- * Ditutup tanpa memilih: ditanyakan lagi saat aplikasi dibuka berikutnya. Ditunda selama ada layar lain di atasnya atau server belum menjawab (mungkin sudah dikunci dari perangkat lain).
+ * Data petugas harus dilengkapi sekarang? Resolve true, false, atau null bila belum bisa dipastikan ke server (mis. luring):
+ * identitasnya mungkin sudah dikunci dari perangkat lain, jadi pekerjaan tidak ditahan karena dugaan.
  */
-export function tanyaIdentitas() {
+export async function periksaData() {
+  if (S.wajibData) return true;
+  if (!dataKurang()) return false;
+  if (S.identitas || !S.akun) return true; // tinggal kantornya, atau tanpa akun
+  const ada = await sync.adaIdentitas().catch(() => null);
+  return ada === null ? null : !ada && dataKurang();
+}
+
+/**
+ * Akun Pegawai yang datanya belum lengkap (akun lama, atau dibuka di perangkat kedua sebelum diisi): layar Data Petugas dibuka
+ * begitu server memastikannya. Ditunda selama ada layar lain di atasnya, supaya isian yang sedang dikerjakan tidak terputus.
+ */
+export async function tanyaIdentitas() {
   clearTimeout(tanyaIdentitas.jeda);
-  if (S.identitas || !S.pegawai.length || S.sedangKeluar || S.akunDitolak) return;
-  if ((S.akun && !S.identitasDicek) || S.diOnboarding || S.diWajibPin || sync.lihatKodeAwal() || S.view || terkunci() || $('#sheet-root').children.length) {
-    tanyaIdentitas.jeda = setTimeout(tanyaIdentitas, 3000);
-    return;
-  }
-  const awal = profil().id;
-  sheet({
-    title: 'Pastikan Identitas Anda',
-    body: `<p class="j-0-0-10 small">Pilih data diri Anda sendiri. Setelah dikunci, nama dan NIP terikat ke akun${S.akun?.email
-      ? ` <b>${esc(S.akun.email)}</b>`
-      : ' ini'} dan tidak bisa diubah. Petugas lain tetap bisa dipilih saat membuat laporan.</p>
-      <div class="pilih-petugas" role="radiogroup">${S.pegawai.map((x) => `<label>
-        <input type="radio" name="pp" value="${x.id}"${x.id === awal ? ' checked' : ''}>
-        <span class="profil-avatar kecil" aria-hidden="true">${esc(inisial(x.nama))}</span>
-        <span class="pp-teks"><b>${esc(x.nama)}</b><span class="tiny muted">NIP ${esc(nipSpasi(x.nip))}</span></span></label>`).join('')}</div>`,
-    foot: '<button class="btn ghost" id="idUbah">Perbaiki data</button><button class="btn" id="idKunci">Ya, ini saya</button>',
-    onMount: (el, close) => {
-      const pilihan = () => byId(S.pegawai, $('input[name="pp"]:checked', el).value);
-      $('#idUbah', el).onclick = () => { const p = pilihan(); close(); formMaster('pegawai', p); tanyaIdentitas(); };
-      $('#idKunci', el).onclick = async (e) => {
-        const p = pilihan();
-        const err = cekNip(p.nip);
-        if (err) { toast(err, 'err'); return; }
-        e.currentTarget.disabled = true;
-        await kunciIdentitas(p);
-        S.calc.pegawaiId = S.identitas.id;
-        saveDraft();
-        close();
-        if (S.tab === 'setelan') renderSetelan(); else if (S.tab === 'data') renderData();
-        toast('Nama dan NIP sudah terikat ke akun ini', 'ok');
-      };
-    },
-  });
+  const giliran = tanyaIdentitas.giliran = (tanyaIdentitas.giliran || 0) + 1;
+  const lagi = (ms) => { tanyaIdentitas.jeda = setTimeout(tanyaIdentitas, ms); };
+  const batal = () => !dataKurang() || S.diOnboarding || S.sedangKeluar || S.akunDitolak;
+  const terhalang = () => S.diWajibPin || sync.lihatKodeAwal() || S.view || terkunci() || $('#sheet-root').children.length;
+  if (batal()) return;
+  if (terhalang()) { lagi(3000); return; }
+  const wajib = await periksaData();
+  if (giliran !== tanyaIdentitas.giliran || batal()) return;
+  if (wajib === null) lagi(30000);
+  else if (wajib && terhalang()) lagi(3000);
+  else if (wajib) { S.diOnboarding = true; S.tab = kalkAwal(); renderOnboarding(); } // tab awal: tombol Kembali tidak melewati layar ini
 }
 
 function galatSinkron(e) {
@@ -235,7 +225,12 @@ export const terapkanRemote = debounce(async () => {
   if (!S.akunSiap || S.akunDitolak) return;
   if ($('#sheet-root').children.length || S.view) { S.gambarNanti = true; gambarUlangDaftar(); return; }
   if (S.diWajibPin) { if (!(await perluPin())) lanjutApp(); return; }
-  if (S.diOnboarding && S.wajibData) return; // isiannya tidak dibuang
+  if (S.diOnboarding && (S.wajibData || dataKurang())) {
+    // data akun lama datang setelah layar akun baru terlanjur tampil (sinyal lambat): ganti ke layar akun lama, ketikannya dibawa
+    const f = $('#fOn');
+    if (f && !S.wajibData && !f.dataset.lama && !f.dataset.kirim) renderOnboarding(ambilForm(f));
+    return;
+  }
   if (S.diOnboarding && S.pegawai.length) { S.diOnboarding = false; go(kalkAwal()); return; }
   if (S.tab === 'data') renderData();
   else if (S.tab === 'setelan') renderSetelan();

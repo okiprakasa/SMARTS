@@ -10,12 +10,12 @@ import { RINGKASAN_WAJIB } from './kebijakan-versi.js';
 import { aturPil } from './gerak.js';
 import { I } from './ikon.js';
 import { $, $$, byId, kalkAwal, kurangiGerak, main, profil, S, tzDefault } from './inti.js';
-import { kunciIdentitas, KV_WAJIB_DATA, loadAll, pulihkanTambahan, saveSettings } from './data.js';
+import { dataKurang, kunciIdentitas, KV_WAJIB_DATA, loadAll, pulihkanTambahan, saveSettings } from './data.js';
 import { fitur, formResetPassword } from './muat.js';
 import { confirmBox, opt, sheet, toast } from './lembar.js';
 import { htmlPilihKantor } from './pilihan.js';
 import { applyTheme, gantiBahasa, go, KODE_BAHASA, pilihSeg, pramuatBahasa, sembunyikanNavigasi, setTopbar } from './layar.js';
-import { ambilForm } from './isian.js';
+import { ambilForm, saveDraft } from './isian.js';
 import { JABATAN_SARAN } from './dokumen.js';
 import { htmlSyarat, KUNCI_WAJIB, KV_WAJIB_PIN, pasangMata, pasangSyarat } from './layar-pin.js';
 import { batalSetujuDaftar, bukaKebijakan, setujuTerakhir, sudahCentangDaftar, tandaiSetuju, tandaiSetujuDaftar } from './setuju.js';
@@ -27,68 +27,82 @@ import { bisaPasang, isInApp, isIOS, isStandalone, pasangHandlerInstall, slotIns
 // ------------------------------------------------------------------ hapus akun
 /** Hapus akun: ketik ulang email, konfirmasi password (akun Google: pilih ulang akunnya), lalu PIN atau biometrik perangkat. */
 // ================================================================== ONBOARDING
-export function renderOnboarding() {
+/** ketikan: isian yang sudah diketik di layar akun baru sebelum data akunnya datang. */
+export function renderOnboarding(ketikan = {}) {
   S.diOnboarding = true;
-  const lama = (S.wajibData && byId(S.pegawai, S.settings.profilId)) || {}; // dari cadangan yang baru dipulihkan
+  const pulih = S.wajibData; // cadangan baru dipulihkan
+  const akunLama = !pulih && dataKurang(); // sudah punya data kerja: hanya data petugasnya yang dilengkapi
+  const ikat = S.identitas; // nama & NIP sudah terikat: tinggal kantornya
+  const lama = ((pulih || akunLama) && byId(S.pegawai, S.settings.profilId)) || (akunLama && S.pegawai.length === 1 && S.pegawai[0]) || {};
+  const isi = { ...lama, ...Object.fromEntries(['nama', 'nip', 'jabatan', 'kantorId'].filter((k) => ketikan[k]).map((k) => [k, ketikan[k]])) };
   const gol = GOLONGAN.includes(lama.gol) ? lama.gol : 'III/a';
-  $('#tabbar').classList.add('hidden');
-  setTopbar('Selamat datang', '');
+  sembunyikanNavigasi();
+  setTopbar(akunLama ? 'Data Petugas' : 'Selamat datang', '');
   main().innerHTML = `
-    <div class="welcome"><img src="icons/logo.svg" alt="">${sync.aktif() && S.pinBa ? '<span class="langkah-ke">Langkah 2 dari 2</span>' : ''}<h2>Selamat Datang</h2>
-      <p>Hitung muatan barang curah dari sounding tangki atau draft survey, lalu terbitkan laporan dan BA-nya, juga tanpa internet.</p></div>
+    <div class="welcome"><img src="icons/logo.svg" alt="">${!akunLama && sync.aktif() && S.pinBa ? '<span class="langkah-ke">Langkah 2 dari 2</span>' : ''}${akunLama ? `<h2>Lengkapi Data Anda</h2>
+      <p>Cukup sekali untuk setiap akun Pegawai. Data lain di akun ini tidak berubah.</p></div>` : `<h2>Selamat Datang</h2>
+      <p>Hitung muatan barang curah dari sounding tangki atau draft survey, lalu terbitkan laporan dan BA-nya, juga tanpa internet.</p></div>`}
     <div class="j-a16 card">
-      <div class="card-title"><h2>Data Petugas (Profil Anda)</h2></div>
-      <form id="fOn" class="grid" autocomplete="off">
-        ${S.wajibData ? `<div class="alert info">${I.info}<span>Data cadangan sudah dipulihkan. Periksa dan lengkapi data Anda untuk melanjutkan.</span></div>` : ''}
-        <div class="field"><label>Nama Lengkap *</label><input class="input" name="nama" value="${esc(lama.nama || '')}" placeholder="Cth: Adam Malik" autocomplete="name"></div>
-        <div class="field"><label>NIP (18 digit) *</label><input class="input num" name="nip" inputmode="numeric" maxlength="21"
-          value="${esc(lama.nip || '')}" placeholder="199001012010011001"><span class="err-text" id="nipErr"></span></div>
+      ${akunLama ? '' : '<div class="card-title"><h2>Data Petugas (Profil Anda)</h2></div>'}
+      <form id="fOn"${akunLama ? ' data-lama="1"' : ''} class="grid" autocomplete="off" novalidate>
+        ${pulih ? `<div class="alert info">${I.info}<span>Data cadangan sudah dipulihkan. Periksa dan lengkapi data Anda untuk melanjutkan.</span></div>` : ''}
+        <div class="field"><label for="onNama">Nama Lengkap *</label><input class="input" id="onNama" name="nama" value="${esc(ikat?.nama || isi.nama || '')}"${ikat ? ' readonly' : ''} placeholder="Cth: Adam Malik" autocomplete="name"><span class="err-text" id="namaErr" role="alert"></span></div>
+        <div class="field"><label for="onNip">NIP (18 digit) *</label><input class="input num" id="onNip" name="nip" inputmode="numeric" maxlength="21"
+          value="${esc(ikat?.nip || isi.nip || '')}"${ikat ? ' readonly' : ''} placeholder="199001012010011001"><span class="err-text" id="nipErr" role="alert"></span>
+          <span class="hint">Nama dan NIP tidak bisa diubah setelah disimpan.</span></div>
         <div class="grid g2">
-          <div class="field"><label>Golongan *</label><select class="input" name="gol">${GOLONGAN.map((g) => opt(g, g, gol)).join('')}</select></div>
-          <div class="field"><label>Pangkat</label><input class="input" id="pangkatOn" readonly value="${esc(pangkatDari(gol))}"></div>
+          <div class="field"><label for="onGol">Golongan *</label><select class="input" id="onGol" name="gol">${GOLONGAN.map((g) => opt(g, g, gol)).join('')}</select></div>
+          <div class="field"><label for="pangkatOn">Pangkat</label><input class="input" id="pangkatOn" readonly value="${esc(pangkatDari(gol))}"></div>
         </div>
-        <div class="field"><label>Jabatan *</label><input class="input" name="jabatan" list="dlJab" value="${esc(lama.jabatan || '')}" placeholder="Cth: Pemeriksa Bea dan Cukai Ahli Pertama">
-          <datalist id="dlJab">${JABATAN_SARAN.map((x) => `<option value="${esc(x)}">`).join('')}</datalist></div>
-        <div class="field"><label>Kantor *</label>${htmlPilihKantor(lama.kantorId || '')}
-          <span class="hint">Data kantor diperbarui lewat pembaruan aplikasi.</span></div>
-        <button class="btn block" type="submit">Mulai Menggunakan</button>
+        <div class="field"><label for="onJabatan">Jabatan *</label><input class="input" id="onJabatan" name="jabatan" list="dlJab" value="${esc(isi.jabatan || '')}" placeholder="Cth: Pemeriksa Bea dan Cukai">
+          <datalist id="dlJab">${JABATAN_SARAN.map((x) => `<option value="${esc(x)}">`).join('')}</datalist><span class="err-text" id="jabatanErr" role="alert"></span></div>
+        <div class="field"><span class="label">Kantor *</span>${htmlPilihKantor(isi.kantorId || '')}<span class="err-text" id="kantorIdErr" role="alert"></span></div>
+        <button class="btn block" type="submit">${akunLama ? 'Simpan dan Lanjutkan' : 'Mulai Menggunakan'}</button>
+        ${S.akun?.email ? '<button type="button" class="btn ghost sm block" id="onKeluar">Keluar / ganti akun</button>' : ''}
       </form>
     </div>
-    <p class="rata-tengah tiny muted">Punya file cadangan? <label for="fileOn" class="label-tautan">Pulihkan dari cadangan</label></p>
-    <input type="file" id="fileOn" accept="application/json,.json" class="hidden">`;
+    ${akunLama ? '' : `<p class="rata-tengah tiny muted">Punya file cadangan? <label for="fileOn" class="label-tautan">Pulihkan dari cadangan</label></p>
+    <input type="file" id="fileOn" accept="application/json,.json" class="hidden">`}`; // memulihkan mengganti semua data: tidak ditawarkan ke akun yang sudah berisi
   slotInstall();
+  $('#onKeluar')?.addEventListener('click', () => keluarAkun());
   const f = $('#fOn');
   f.gol.onchange = () => { $('#pangkatOn').value = pangkatDari(f.gol.value); };
-  f.nip.oninput = () => { $('#nipErr').textContent = f.nip.value.replace(/\D/g, '').length >= 18 ? cekNip(f.nip.value.replace(/\D/g, '')) : ''; };
+  const kotak = (k) => (k === 'kantorId' ? $('[data-kantor]', f) : f[k]);
+  const tandai = (k, pesan) => { $(`#${k}Err`).textContent = pesan; kotak(k).classList.toggle('invalid', !!pesan); };
+  for (const k of ['nama', 'jabatan', 'kantorId']) f[k].addEventListener('input', () => tandai(k, ''));
+  f.nip.oninput = () => { const n = f.nip.value.replace(/\D/g, ''); tandai('nip', n.length >= 18 ? cekNip(n) : ''); };
   f.onsubmit = async (e) => {
     e.preventDefault();
     const v = ambilForm(f);
-    if (!v.nama) return toast('Nama wajib diisi', 'err');
     v.nip = v.nip.replace(/\D/g, '');
-    const nipErr = cekNip(v.nip);
-    if (nipErr) { $('#nipErr').textContent = nipErr; return toast(nipErr, 'err'); }
-    if (!v.jabatan) return toast('Jabatan wajib diisi', 'err');
-    if (!v.kantorId) return toast('Kantor wajib dipilih', 'err');
-    const nama = namaCase(v.nama);
-    if (!(await confirmBox(
+    const salah = { nama: v.nama ? '' : 'Nama wajib diisi', nip: ikat ? '' : cekNip(v.nip), jabatan: v.jabatan ? '' : 'Jabatan wajib diisi', kantorId: v.kantorId ? '' : 'Kantor wajib dipilih' };
+    for (const [k, pesan] of Object.entries(salah)) tandai(k, pesan); // semua yang kurang terlihat sekaligus di kolomnya
+    const pertama = Object.keys(salah).find((k) => salah[k]);
+    if (pertama) { kotak(pertama).focus({ preventScroll: true }); kotak(pertama).closest('.field').scrollIntoView({ block: 'center', behavior: kurangiGerak.matches ? 'auto' : 'smooth' }); return undefined; }
+    const nama = ikat?.nama || namaCase(v.nama);
+    if (ikat) v.nip = ikat.nip;
+    if (!ikat && !(await confirmBox(
       `${nama}, NIP ${nipSpasi(v.nip)}. Setelah disimpan, nama dan NIP terikat ke akun ini dan tidak bisa diubah. Sudah benar?`,
       { ok: 'Sudah benar', batal: 'Periksa lagi', title: 'Periksa Nama dan NIP' }
     ))) return undefined;
     // orang yang sama dengan di cadangan: rekamannya dipakai lagi, supaya laporannya tetap tersambung dan tidak ada petugas ganda
-    const sama = S.pegawai.find((p) => p.nip === v.nip) || (lama.id && (!lama.nama || namaCase(lama.nama) === nama) ? lama : null);
-    const rec = { ...sama, id: sama?.id || uid(), nama, nip: v.nip, gol: v.gol, jabatan: titleCase(v.jabatan), kantorId: v.kantorId };
+    const sama = (ikat && byId(S.pegawai, ikat.id)) || S.pegawai.find((p) => p.nip === v.nip) || (lama.id && (!lama.nama || namaCase(lama.nama) === nama) ? lama : null);
+    const rec = { ...sama, id: ikat?.id || sama?.id || uid(), nama, nip: v.nip, gol: v.gol, jabatan: titleCase(v.jabatan), kantorId: v.kantorId };
+    f.dataset.kirim = '1'; // gambar ulang dari server tidak menyela penyimpanan
     await db.put('pegawai', rec);
     await saveSettings({ profilId: rec.id, onboarded: true });
     await db.kvDel(KV_WAJIB_DATA);
     await kunciIdentitas(rec);
-    S.calc.pegawaiId = profil().id;
-    S.calc.tz = tzDefault(); // kalkulator dibuat sebelum kantornya dipilih
-    if (sync.aktif() && !S.pinBa) await db.kvSet(KV_WAJIB_PIN, true);
+    if (!akunLama) S.calc.tz = tzDefault(); // kalkulator dibuat sebelum kantornya dipilih
+    if (!akunLama || !S.editId) S.calc.pegawaiId = profil().id; // sounding lama yang sedang diubah tetap atas nama petugasnya
+    if (akunLama) saveDraft();
+    if (!akunLama && sync.aktif() && !S.pinBa) await db.kvSet(KV_WAJIB_PIN, true);
     S.diOnboarding = false;
     go(kalkAwal());
     bukaKiriman();
     return undefined;
   };
+  if (akunLama) return;
   $('#fileOn').onchange = async (e) => {
     try {
       if (!e.target.files[0]) return;

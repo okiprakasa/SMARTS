@@ -29,11 +29,14 @@ export async function loadAll() {
   S.tangki.sort((a, b) => a.nomor.localeCompare(b.nomor));
   // identitas bisa datang dari perangkat lain: bila kantornya juga ada, tidak perlu ditanya lagi
   S.wajibData = !umum() && !!(await db.kvGet(KV_WAJIB_DATA));
-  if (S.wajibData && S.identitas && byId(S.kantor, profil()?.kantorId)) { S.wajibData = false; await db.kvDel(KV_WAJIB_DATA); }
+  if (S.wajibData && S.pegawai.length && !dataKurang()) { S.wajibData = false; await db.kvDel(KV_WAJIB_DATA); }
 }
 
 /** Akun baru yang memulihkan cadangan: nama, NIP, dan kantornya tetap harus dipastikan di layar Data Petugas, juga setelah dimuat ulang. */
 export const KV_WAJIB_DATA = 'wajibData';
+
+/** Akun Pegawai yang nama & NIP-nya belum terikat, atau kantornya tidak ada. Tanpa jawaban server belum tentu benar: lihat periksaData (sambungan.js). */
+export const dataKurang = () => !umum() && !!S.pegawai.length && !(S.identitas && byId(S.kantor, profil()?.kantorId));
 
 /** Nama & NIP pemilik akun selalu mengikuti identitas yang terikat ke emailnya, dari mana pun perubahannya datang. */
 async function terapkanIdentitas() {

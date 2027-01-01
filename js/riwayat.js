@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.24', tgl: '2027-01-01', poin: [
+    "Semua akun Pegawai wajib melengkapi nama, NIP, dan kantor sebelum memakai aplikasi, di perangkat mana pun. Akun lama yang datanya belum lengkap ditanya sekali, dan data lainnya tidak berubah.",
+    "Halaman Data Petugas lebih ringkas di HP dan laptop. Kolom yang belum benar langsung ditandai merah, dan ada tombol Keluar / ganti akun bila salah masuk akun.",
+  ] },
   { v: '5.38.23', tgl: '2027-01-01', poin: [
     "Akun Pegawai baru yang memulihkan file cadangan tetap diminta melengkapi nama, NIP, jabatan, dan kantor sebelum memakai aplikasi. Isian dari cadangan sudah terisi, jadi cukup diperiksa dan dilengkapi.",
   ] },

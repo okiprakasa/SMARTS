@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.24': [
+    "Every Employee account must complete the name, NIP, and office before using the app, on any device. Existing accounts with incomplete details are asked once, and their other data does not change.",
+    "The Officer Data page is more compact on phones and laptops. Fields that need fixing are marked in red right away, and there is a Sign out / switch account button in case you signed in to the wrong account.",
+  ],
   '5.38.23': [
     "New Employee accounts that restore a backup file are still asked to complete their name, NIP, position, and office before using the app. Details from the backup are already filled in, so you only need to check and complete them.",
   ],

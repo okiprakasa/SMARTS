@@ -1008,7 +1008,7 @@ await uji('beta tester DraftVision: gerbang, kartu ber-QR, dan hasil yang baru t
     }
     await bahasa('id'); await h.waitForTimeout(60);
   };
-  const belum = []; const BOLEH_SAMA = ['Disclaimer', 'Kecilkan menu (⌥0)', 'Januari 2027', 'BETA2-34567', 'Online', 'Sounding', 'Draft Survey', 'Aplikasi ini memerlukan JavaScript.', 'Sounding, Measurement And', 'Reporting for Tanks & Ships']; // bulannya digambar menurut bahasa saat halaman dibuka
+  const belum = []; const BOLEH_SAMA = ['Disclaimer', 'Januari 2027', 'BETA2-34567', 'Online', 'Sounding', 'Draft Survey', 'Aplikasi ini memerlukan JavaScript.', 'Sounding, Measurement And', 'Reporting for Tanks & Ships']; // bulannya digambar menurut bahasa saat halaman dibuka
   await buatAkun(E);
   const pg = await perangkat(); const kirim = []; const unggah = []; let tahan = true; let lepas;
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'PUT, POST', 'access-control-expose-headers': 'Range' };

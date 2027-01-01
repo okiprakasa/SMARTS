@@ -140,7 +140,13 @@
   & .kalk-hasil .batas-otomatis { display: none; }
   & .kalk-hasil .card { padding: 12px 16px; }
   & .batas-luar { margin-top: 0; }
-  & .ajak-video svg { height: 84px; }
+  & a.ajak-video svg { height: 84px; }
+  &:root .kalk .card.ajak-video.ajak-video:has(.av-contoh) { display: grid; grid-template-columns: 176px 1fr; }
+  & .av-layar { zoom: .72; }
+  & .av-hasil small { display: none; }
+  & .av-contoh { padding: 46px 0 12px; }
+  & .av-tegak { align-self: center; }
+  & .av-tombol { grid-template-columns: 1fr; }
   & .kalk-hasil .card-title { margin-bottom: 6px; }
   & .kalk-hasil .detail { font-size: 14px; }
   & .kalk-hasil .detail td { padding: 6px 0; }

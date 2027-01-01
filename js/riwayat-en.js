@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.39.2': [
+    "In DraftVision, the draft position is chosen by touching a point on the ship drawing, on the port or starboard side at the bow, middle, or stern.",
+    "The DraftVision card in Draft Survey shows a sample result, with Send video and Join testing buttons.",
+    "On laptops, the hint on the collapse menu button now changes right away when the language is changed.",
+  ],
   '5.39.1': [
     "DraftVision opens inside the app instead of a new tab, and Back returns to the previous page.",
     "Saved DraftVision readings now appear in Reports, Master Data, Draft from Video.",

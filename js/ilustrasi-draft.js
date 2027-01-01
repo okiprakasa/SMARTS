@@ -3,6 +3,8 @@
 import { fmt, isNum } from './util.js';
 import { nomorIsian as no } from './viz.js';
 import { htmlSimAir } from './simulasi-draft.js';
+import { suratIkutBeta } from './beta-tanda.js';
+import { EMAIL_MASUKAN } from './kebijakan.js';
 export { pasangSimAir } from './simulasi-draft.js';
 export { nomorIsian, pasangPutar } from './viz.js';
 
@@ -219,8 +221,8 @@ export const htmlTabelTangkiKapal = () => {
 
 /** Garis pemisah lalu kartu ajakan di bawah kalkulator (bukan bagian perhitungan): HP merekam angka draft, garis airnya naik turun. Isian yang belum disimpan tetap ada sebagai draf (fitur-draft.js titip), kecuali di mode coba: di sana dibuka di tab baru, karena memuat ulang membuang isian percobaan (sesi.js buangSisaCoba). */
 export const htmlAjakVideo = (beta, tabBaru) => `<p class="batas-luar"><span>Di luar perhitungan</span></p>${kartuVideo(beta, tabBaru)}`;
-/** beta: akun ini beta tester DraftVision, jadi kartunya membuka halaman bacanya, bukan halaman kirim video. */
-export const kartuVideo = (beta, tabBaru) => `<a class="card ajak-video" href="${beta ? 'draftvision' : 'kirim'}.html"${tabBaru ? ' target="_blank" rel="noopener"' : ''}>
+/** Kartu penguji (beta): membuka halaman bacanya. Akun lain: gambar diam contoh hasil dari video buatan, lalu kirim video atau minta ikut menguji. */
+export const kartuVideo = (beta, tabBaru) => (beta ? `<a class="card ajak-video" data-beta="1" href="draftvision.html">
   <svg viewBox="60 0 240 124" aria-hidden="true">
     <defs><linearGradient id="avLambung" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#0d4a94"/><stop offset=".5" stop-color="#b8433f"/></linearGradient></defs>
     <g><rect x="-660" width="1680" height="124" fill="url(#avLambung)"/>
@@ -230,5 +232,11 @@ export const kartuVideo = (beta, tabBaru) => `<a class="card ajak-video" href="$
     <rect class="av-hp" x="92" y="8" width="176" height="108" rx="15"/>
     <circle class="av-rekam" cx="246" cy="28" r="5"/>
   </svg>
-  <span class="av-isi">${beta ? '<span><b data-tetap>DraftVision</b><small>Baca draft dari video, khusus beta tester</small></span><span class="btn sm">Buka</span>'
-    : '<span><b data-tetap>DraftVision</b><small>Baca draft dari video, masih dikembangkan</small></span><span class="btn sm">Kirim video</span>'}</span></a>`;
+  <span class="av-isi"><span><b data-tetap>DraftVision</b><small>Baca draft dari video, khusus beta tester</small></span><span class="btn sm">Buka</span></span></a>`
+  : `<div class="card ajak-video">
+  <div class="av-contoh" role="img" aria-label="Contoh hasil DraftVision dari video buatan"><b>Contoh hasil</b>
+    <div class="av-layar"><img src="img/draftvision-contoh.jpg" width="390" height="318" alt="">
+      <div class="av-hasil"><span>Draft</span><div data-tetap><i>12,33</i> m <em>± 5 cm</em></div><small>Rentang 12,28 sampai 12,38 m</small>
+        <svg viewBox="0 0 180 34" aria-hidden="true"><path class="av-rata" d="M0 17H180"/><path class="av-gelombang" d="M0 24C7 32 9 26 15 15S36 4 42 12 54 31 62 27 74 17 80 14 90 0 96 12 106 24 114 20 128 3 138 6 148 20 156 20 170 32 180 8"/></svg></div></div></div>
+  <div class="av-isi av-tegak"><span><b data-tetap>DraftVision</b><small>Baca draft dari video, masih dikembangkan. Saat ini hanya dibuka untuk beta tester.</small></span>
+    <div class="av-tombol"><a class="btn primary" href="kirim.html"${tabBaru ? ' target="_blank" rel="noopener"' : ''}>Kirim video</a><a class="btn secondary" href="${suratIkutBeta(EMAIL_MASUKAN)}">Ikut menguji</a></div></div></div>`);

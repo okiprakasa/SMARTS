@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.39.2', tgl: '2027-01-01', poin: [
+    "Letak draft di DraftVision dipilih dengan menyentuh titik di gambar kapal, di sisi kiri atau kanan haluan, tengah, dan buritan.",
+    "Kartu DraftVision di Draft Survey menampilkan contoh hasil, dengan tombol Kirim video dan Ikut menguji.",
+    "Petunjuk tombol pengecil menu di laptop langsung ikut berganti saat bahasa diganti.",
+  ] },
   { v: '5.39.1', tgl: '2027-01-01', poin: [
     "DraftVision terbuka di dalam aplikasi, tidak lagi di tab baru, dan tombol Kembali pulang ke halaman sebelumnya.",
     "Bacaan DraftVision yang disimpan kini terlihat di Laporan, Data Master, Draft dari Video.",

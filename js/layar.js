@@ -1,5 +1,5 @@
 // Kerangka layar: bilah atas, tema, menu, perpindahan layar, bahasa, dan tombol Kembali.
-import { setBahasa, siapkanBahasa, tr } from './bahasa.js';
+import { setBahasa, siapkanBahasa } from './bahasa.js';
 import { db } from './db.js';
 import { aturPil, pasangGeser, pasangKembali, sinkronKembali, transisi } from './gerak.js';
 import { esc } from './util.js';
@@ -89,7 +89,7 @@ const menuKecil = () => localStorage.getItem('menuKecil') === '1';
 
 function aturMenu(kecil = menuKecil()) {
   document.documentElement.classList.toggle('menu-kecil', kecil);
-  const b = $('#navLipat'); const nama = tr(kecil ? 'Lebarkan menu' : 'Kecilkan menu');
+  const b = $('#navLipat'); const nama = kecil ? 'Lebarkan menu' : 'Kecilkan menu'; // diterjemahkan bahasa.js, supaya ikut berganti saat bahasanya diganti
   b.setAttribute('aria-expanded', !kecil); b.setAttribute('aria-label', nama); b.title = `${nama} (${MAC ? '⌥' : 'Alt+'}0)`;
 }
 

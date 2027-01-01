@@ -2033,7 +2033,7 @@ body:has(#tabbar.umum) .ke-tombol[data-pegawai] { display: none; }
 .batas-luar::before, .batas-luar::after { content: ""; flex: 1; border-top: 1.5px solid var(--line); }
 :root .kalk .card.ajak-video.ajak-video { display: block; padding: 0 !important; margin-top: 14px; flex: none; overflow: hidden; color: var(--text); text-decoration: none; }
 .ajak-video svg { display: block; width: 100%; height: 124px; overflow: hidden; }
-.ajak-video:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+a.ajak-video:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .av-angka { fill: #f3f5f9; font: 800 18px "Arial Narrow", "Avenir Next Condensed", Arial, sans-serif; }
 .av-garis { fill: none; stroke: #67cde6; stroke-width: 3; }
 .av-ombak { animation: av-naik 4.6s ease-in-out infinite; }
@@ -2046,3 +2046,19 @@ body:has(#tabbar.umum) .ke-tombol[data-pegawai] { display: none; }
 .av-isi b { display: block; font-size: 16px; line-height: 1.3; }
 .av-isi small { font-size: 13px; color: var(--muted); }
 .av-isi .btn { flex: none; width: auto; }
+.av-isi.av-tegak { display: block; padding: 14px; }
+.av-tegak small { display: block; margin-top: 3px; font-size: 14px; line-height: 1.4; }
+.av-tombol { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.av-tombol .btn { width: 100%; padding-inline: 8px; }
+.av-contoh { position: relative; padding: 22px 0 10px; background: #062b46; }
+.av-contoh > b { position: absolute; z-index: 1; left: 12px; top: 12px; padding: 4px 11px; border-radius: 99px; background: #f3c969; color: #1b2233; font-size: 13px; }
+.av-layar { width: 212px; margin: 0 auto; border: 5px solid #f3f5f9; border-radius: 20px; overflow: hidden; background: #02060d; color: #f3f5f9; }
+.av-layar img { display: block; width: 100%; height: auto; -webkit-mask: linear-gradient(#000 62%, transparent); mask: linear-gradient(#000 62%, transparent); }
+.av-hasil { position: relative; margin-top: -22px; padding: 0 12px 12px; }
+.av-hasil > span { font-size: 12px; font-weight: 600; color: #f3c969; }
+.av-hasil i { font-size: 40px; line-height: 1; font-style: normal; font-weight: 300; }
+.av-hasil em { margin-left: 2px; font-size: 13px; font-style: normal; font-weight: 700; color: #f3c969; }
+.av-hasil small { display: block; margin-top: 4px; font-size: 11px; }
+.ajak-video .av-hasil svg { height: 34px; margin-top: 8px; fill: none; stroke-width: 1.6; }
+.av-rata { stroke: #f3c969; }
+.av-gelombang { stroke: #67cde6; }

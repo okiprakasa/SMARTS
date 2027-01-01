@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v5.39.1';
+const VERSION = 'v5.39.2';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -174,6 +174,7 @@ const ASSETS = [
   './icons/smarts-s-512.png',
   './icons/smarts-s-maskable-512.png',
   './icons/apple-touch-icon.png',
+  './img/draftvision-contoh.jpg',
 ];
 
 self.addEventListener('install', (e) => {

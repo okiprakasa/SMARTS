@@ -69,7 +69,8 @@ async function ujiServer(browser) {
   konfig = join(AKAR, `firebase.uji-${process.pid}.json`); // harus di folder repo karena letak firestore.rules dihitung dari sini
   writeFileSync(konfig, JSON.stringify(isi));
   const java = '/opt/homebrew/opt/openjdk@21/bin';
-  const env = existsSync(java) ? { PATH: `${java}:${process.env.PATH}` } : {};
+  // XDG_CONFIG_HOME kosong: firebase-tools tidak mengirim statistik pemakaian; kirimannya yang lambat (batas 5 detik) membuat uji yang sudah lulus dianggap gagal
+  const env = { XDG_CONFIG_HOME: FOLDER, ...(existsSync(java) ? { PATH: `${java}:${process.env.PATH}` } : {}) };
   const skrip = JSON.parse(readFileSync(join(AKAR, 'tests/package.json'), 'utf8')).scripts;
   // bergantian karena keduanya memakai nama proyek emulator yang sama; sinkron menunggu e2e karena pernah kehabisan waktu saat berebut prosesor
   for (const nama of ['aturan', 'sinkron']) {

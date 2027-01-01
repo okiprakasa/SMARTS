@@ -319,7 +319,7 @@ export function renderDraft() {
     ${htmlAjakVideo(betaTersimpan(), S.coba)}
     </div></div>`;
   // kartu videonya berganti bila akun ini ternyata beta tester DraftVision (diperiksa sekali setiap aplikasi dibuka)
-  if (!umum()) periksaBeta().then((b) => { const a = $('.ajak-video'); if (a && !!b !== a.href.includes('draftvision')) a.outerHTML = kartuVideo(b); }).catch(() => {});
+  if (!umum()) periksaBeta().then((b) => { const a = $('.ajak-video'); if (a && !!b !== !!a.dataset.beta) a.outerHTML = kartuVideo(b); }).catch(() => {});
   main().classList.add('with-result');
   kelasTampilan();
   $$('.resultbar').forEach((e) => e.remove());

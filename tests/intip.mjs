@@ -127,7 +127,7 @@ try {
         else if (menu === 'kode') await pg.evaluate(async () => (await import('/js/fitur-kunci.js')).renderKodeAwal(() => {}, 'kapal melati jendela sungai kurcaci rembulan pelatih kebaya'));
         else if (menu === 'kunci') await pg.evaluate(async () => { (await import('/js/sync.js')).ingatSandi('x'); (await import('/js/fitur-kunci.js')).renderKunci('terkunci', () => {}); });
         else if (menu === 'kuncilama') await pg.evaluate(async () => (await import('/js/fitur-kunci.js')).formKunciLama({ potret: true }));
-        else if (menu === 'petugas' || menu === 'lengkapi') await pg.evaluate((baru) => { const { S, renderOnboarding } = window.__app; S.identitas = null; if (baru) S.pegawai = []; return renderOnboarding(); }, menu === 'petugas');
+        else if (menu === 'petugas' || menu === 'lengkapi') await pg.evaluate((baru) => { const { S, renderOnboarding } = window.__app; S.identitas = null; S.akun = { ...S.akun, email: 'andi@contoh.id' }; if (baru) S.pegawai = []; return renderOnboarding(); }, menu === 'petugas');
         else if (menu === 'reset') await pg.evaluate(async () => (await import('/js/fitur-akun.js')).formResetPassword('andi@contoh.id'));
         else if (menu === 'coba') await pg.evaluate(async () => { window.__app.S.bisaCoba = true; await (await import('/js/fitur-coba.js')).mulaiCoba(); localStorage.removeItem('modeCoba'); }); // tandanya dilepas supaya isian contoh untuk layar berikutnya tidak dibuang
         else await pg.evaluate(([m, awal]) => { window.__app.S.bisaCoba = awal; return (awal ? window.__app.renderLogin(m) : window.__app.go(m)); }, [menu, AWAL.includes(menu)]);

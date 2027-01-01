@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <!-- Video hanya boleh dikirim ke penerima milik pengembang (Apps Script) dan Google Drive; akunnya diperiksa di Firebase. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com/firebasejs/ https://apis.google.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://content-firebaseappcheck.googleapis.com https://www.google.com/recaptcha/ https://script.google.com https://script.googleusercontent.com https://www.googleapis.com; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>DraftVision Beta — SMARTS</title>
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/smarts-s-192.png">
+  <link rel="stylesheet" href="css/draftvision.css">
+  <script src="js/awal.js" data-tema></script>
+</head>
+<body class="gerbang">
+<header><button type="button" id="balik" aria-label="Kembali"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-tetap>DraftVision</h1><span class="lencana" data-tetap>Beta</span></header>
+<section id="kiriman" hidden><p id="kirTeks" role="status"></p><button type="button" class="btn" id="kirLagi" hidden>Lanjutkan</button><div class="alur"><i id="kirMaju"></i></div></section>
+<div id="gerbang" aria-live="polite"><section class="kartu"><p>Memeriksa akun…</p></section></div>
+<main id="utama">
+<div id="layar" hidden><canvas id="c" role="img" aria-label="Gambar video"></canvas><canvas id="kaca" width="264" height="264" aria-hidden="true"></canvas>
+<div id="kendali"><button type="button" id="tPutar" data-a="putar"></button><div id="pojok"><button type="button" id="tSuara" data-a="suara" hidden></button><button type="button" id="tSimpan" data-a="tanyaSimpan"></button></div><p id="sebut" role="status" hidden></p></div></div><i id="svh" aria-hidden="true"></i>
+<div id="isi" aria-live="polite"></div>
+</main>
+<dialog id="tanya" aria-labelledby="judulTanya"><h2 id="judulTanya">Batalkan pengiriman video?</h2><p class="kecil">Videonya belum selesai terkirim, jadi hasilnya belum bisa dibuka.</p><form method="dialog" class="dua"><button class="btn" value="ya">Batalkan</button><button class="btn utama" value="tidak">Lanjut mengirim</button></form></dialog>
+<script type="module" src="js/beta.js"></script>
+</body>
+</html>

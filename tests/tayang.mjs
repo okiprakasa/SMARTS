@@ -18,7 +18,7 @@ const ALAMAT = (process.env.TAYANG_ALAMAT || 'https://smarts.run https://smarts-
 const HOSTING = process.env.TAYANG_HOSTING || 'https://smarts-run.web.app';
 const LAMA_KUNCI = 10 * 60e3;
 const JEDA = Number(process.env.TAYANG_JEDA || 20) * 1000; // jeda tunggu; dipendekkan saat alat ini diuji
-const SITUS = /^(index|lihat|privasi|kirim)\.html$|^(manifest\.webmanifest|alamat\.json|sw\.js|firebase\.json)$|^(css|font|icons|img|js|peraturan|video)\//;
+const SITUS = /^(index|lihat|privasi|kirim|draftvision)\.html$|^(manifest\.webmanifest|alamat\.json|sw\.js|firebase\.json)$|^(css|font|icons|img|js|peraturan|video)\//;
 const DOKUMEN = /\.md$|^agen\/|^\.claude\//; // tidak menyentuh aplikasi maupun ujinya
 const batal = (sebab) => { console.log(`BATAL: ${sebab}`); process.exit(1); };
 const tidur = (ms) => new Promise((ok) => setTimeout(ok, ms));

@@ -1,4 +1,5 @@
 // Membaca dan menulis data di perangkat: semua koleksi, setelan, identitas akun, draft survey bentuk lama, dan isian yang ikut Cadangan.
+import { lupakanBeta } from './beta-tanda.js';
 import { BAHASA, bahasa } from './bahasa.js';
 import { db, STORES, waktuUbah } from './db.js';
 import { buatIdentitas, perbaikanProfil } from './identitas.js';
@@ -202,6 +203,7 @@ export async function hapusDataLokal() {
   localStorage.removeItem(KUNCI_PERIKSA);
   localStorage.removeItem(KUNCI_DRAF_SURVEI);
   await db.kvDel(KV_DRAFT_LAMA);
+  lupakanBeta();
   sync.kosongkanCatatan();
   localStorage.removeItem(KUNCI_INGAT);
   await db.kvDel('pinBa');

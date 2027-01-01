@@ -31,7 +31,7 @@ jobs:
 
       - name: Periksa sintaks semua JavaScript
         run: |
-          for f in js/*.js sw.js functions/*.js tests/*.mjs; do node --check "$f"; done
+          for f in js/*.js js/draftvision/*.js sw.js functions/*.js tests/*.mjs; do node --check "$f"; done
 
       - name: Pasang alat uji
         run: npm --prefix tests install --no-audit --no-fund

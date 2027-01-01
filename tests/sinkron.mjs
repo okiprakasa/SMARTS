@@ -12,7 +12,7 @@ const { FIRESTORE_EMULATOR_HOST: FS, FIREBASE_AUTH_EMULATOR_HOST: AU } = process
 if (!FS || !AU) { console.error('Jalankan lewat emulator (npm --prefix tests run sinkron)'); process.exit(1); }
 const PROYEK = 'demo-smarts';
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
 const ganti = (s, a, b) => { if (!s.includes(a)) throw new Error(`uji perlu disesuaikan, tidak ditemukan: ${a}`); return s.replaceAll(a, b); };
 /** Berkas aplikasi apa adanya; hanya alamat servernya yang dialihkan ke emulator. */
 const UBAH = {
@@ -21,6 +21,7 @@ const UBAH = {
   '/js/alamat.js': (s) => ganti(s, "'okiprakasa.github.io'", "'localhost'"), // App Check aktif, modulnya diganti tiruan di bawah
   '/js/lihat.js': (s) => ganti(s, 'https://firestore.googleapis.com', `http://${FS}`),
   '/index.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS} http://${AU} https://asia-southeast2-${PROYEK}.cloudfunctions.net`),
+  '/draftvision.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS} http://${AU}`),
   '/lihat.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS}`),
 };
 const server = http.createServer(async (q, r) => {
@@ -87,10 +88,10 @@ async function masuk(pg, email, sandi = SANDI) {
 async function setujui(pg) { await pg.locator('#btnSetuju').waitFor(); await pg.locator('#cbSetuju').check(); await pg.locator('#btnSetuju').click(); }
 const setujuiBilaDiminta = async (pg) => { await pg.locator('#btnSetuju, .kode-pulih').first().waitFor(); if (await pg.locator('#btnSetuju').count()) await setujui(pg); };
 let gagal = 0; let n = 0;
-/** BAGIAN=utama, kunci, atau lama menjalankan sebagian saja; masing-masing memakai akun sendiri sehingga bisa berjalan bersamaan di emulator berbeda. */
+/** BAGIAN=utama, kunci, lama, atau beta menjalankan sebagian saja; masing-masing memakai akun sendiri sehingga bisa berjalan bersamaan di emulator berbeda. */
 const { BAGIAN } = process.env;
 async function uji(nama, fn) {
-  if (BAGIAN && !nama.startsWith('tidak ada galat') && BAGIAN !== (/^kunci data/.test(nama) ? 'kunci' : /^akun lama/.test(nama) ? 'lama' : 'utama')) return;
+  if (BAGIAN && !nama.startsWith('tidak ada galat') && BAGIAN !== (/^kunci data/.test(nama) ? 'kunci' : /^akun lama/.test(nama) ? 'lama' : /^beta tester/.test(nama) ? 'beta' : 'utama')) return;
   n++;
   try { await fn(); console.log(`  ✓ ${nama}`); } catch (e) {
     gagal++;
@@ -975,6 +976,103 @@ await uji('akun lama dikunci: identitas yang ditolak server tidak menahan isi la
   await masuk(d, E);
   await d.locator('#f-density').waitFor();
   await sampai(async () => await sisa() === '', `identitas tidak terkunci setelah masuk lagi: ${await sisa()}`);
+});
+
+await uji('beta tester DraftVision: gerbang, kartu ber-QR, dan hasil yang baru terbuka sesudah video terkirim', async () => {
+  const E = 'beta.uji@kemenkeu.go.id'; const KARTU = 'BETA234567';
+  const VIDEO = process.env.VIDEO_UJI || join(AKAR, 'tests/video-uji.mp4'); // VIDEO_UJI dan TITIK_UJI: coba dengan video yang bisa terbaca
+  const TITIK = JSON.parse(process.env.TITIK_UJI || '[["8,4",230,100],["8,2",230,240],["8",230,380]]');
+  // tiap layar dilihat juga dalam bahasa Inggris dan Mandarin: teks yang tidak berubah berarti belum ada di kamus
+  const foto = async (nama, h = pg) => {
+    const potret = async (b) => process.env.SIMPAN_LAYAR && h.screenshot({ path: `${process.env.SIMPAN_LAYAR}/beta-${nama}${b}.png`, fullPage: true });
+    await potret('');
+    if (process.env.SIMPAN_LAYAR) {
+      const ukuran = h.viewportSize(); const tema = (t) => h.evaluate((x) => { document.documentElement.dataset.theme = x; }, t);
+      const awal = await h.evaluate(() => document.documentElement.dataset.theme || 'light');
+      await tema('dark'); await h.waitForTimeout(250); await potret('-gelap');
+      await tema('light'); await h.setViewportSize({ width: 1366, height: 768 }); await h.waitForTimeout(250); await potret('-laptop');
+      await tema(awal); await h.setViewportSize(ukuran);
+    }
+    const teks = () => h.evaluate(() => {
+      const o = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n; (n = w.nextNode());) if (/\p{L}{3}/u.test(n.data) && !n.parentElement.closest('[data-tetap], script, [hidden]')) o.push(n.data.trim());
+      document.querySelectorAll('[aria-label], [placeholder], [title]').forEach((e) => { if (!e.closest('[data-tetap]')) for (const a of ['aria-label', 'placeholder', 'title']) if (/\p{L}{3}/u.test(e.getAttribute(a) || '')) o.push(e.getAttribute(a)); });
+      return o;
+    });
+    const bahasa = (b) => h.evaluate((x) => import('/js/bahasa.js').then((m) => m.setBahasa(x)), b);
+    const asli = new Set(await teks());
+    for (const b of ['en', 'zh']) {
+      await bahasa(b); await h.waitForTimeout(60); await potret(`-${b}`);
+      const sisa = (await teks()).filter((t) => asli.has(t) && !['Beta tester', 'SMARTS', 'DraftVision', ...BOLEH_SAMA].includes(t) && !t.includes('Contoh'));
+      if (sisa.length) belum.push(`${b}, layar ${nama}: ${sisa.join(' | ')}`);
+    }
+    await bahasa('id'); await h.waitForTimeout(60);
+  };
+  const belum = []; const BOLEH_SAMA = ['Disclaimer', 'Januari 2027', 'BETA2-34567', 'Online', 'Sounding', 'Draft Survey', 'Aplikasi ini memerlukan JavaScript.', 'Sounding, Measurement And', 'Reporting for Tanks & Ships']; // bulannya digambar menurut bahasa saat halaman dibuka
+  await buatAkun(E);
+  const pg = await perangkat(); const kirim = []; const unggah = []; let tahan = true; let lepas;
+  const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'PUT, POST', 'access-control-expose-headers': 'Range' };
+  await pg.context().route('https://script.google.com/**', (rt) => { const m = JSON.parse(rt.request().postData()); kirim.push(m); return rt.fulfill({ headers: cors, json: m.aksi === 'mulai' ? { ok: true, kode: 'DV-UJI234', url: 'https://www.googleapis.com/upload/drive/v3/files?upload_id=uji' } : { ok: true } }); });
+  await pg.context().route('https://www.googleapis.com/**', async (rt) => {
+    const q = rt.request();
+    if (q.method() === 'OPTIONS') return rt.fulfill({ status: 200, headers: cors });
+    const rentang = q.headers()['content-range']; unggah.push(rentang);
+    if (rentang.startsWith('bytes *')) return rt.fulfill({ status: 308, headers: cors });
+    if (tahan) await new Promise((r) => { lepas = r; });
+    return rt.fulfill({ headers: cors, json: { id: 'x' } }).catch(() => {});
+  });
+  // belum masuk, lalu masuk tetapi belum terdaftar
+  await pg.goto(`${DASAR}/draftvision.html`); await pg.getByText('Masuk ke SMARTS dulu').waitFor();
+  await masuk(pg, E); await pg.locator('#btnSetuju, .kode-pulih').first().waitFor();
+  await pg.goto(`${DASAR}/draftvision.html`); await pg.getByText('Belum dibuka untuk akun ini').waitFor(); await foto('ditolak');
+  pastikan(!await pg.evaluate(() => !!window.Bacaan), 'pembaca dimuat untuk akun yang tidak terdaftar');
+  // nama bertag hanya di data kartunya: halaman cek harus menampilkannya apa adanya, bukan sebagai HTML
+  const isi = (aktif, nama = 'Nama Contoh') => JSON.stringify({ fields: { no: { integerValue: '7' }, nama: { stringValue: nama }, sejak: { stringValue: '2027-01' }, kode: { stringValue: KARTU }, aktif: { booleanValue: aktif } } });
+  const daftarkan = (aktif) => Promise.all([`betaTester/${E}`, `kartuBeta/${KARTU}`].map((d) => admin(`http://${FS}/v1/projects/${PROYEK}/databases/(default)/documents/${d}`, { method: 'PATCH', body: isi(aktif, d.startsWith('kartuBeta') ? 'Beta <b>Contoh</b>' : undefined) })));
+  await daftarkan(true);
+  await pg.reload(); await pg.getByText('Selamat bergabung, Anda salah satu beta tester kami').waitFor(); await foto('kartu');
+  const unduhan = pg.waitForEvent('download'); await pg.locator('#bagiKartu').click();
+  pastikan((await unduhan).suggestedFilename() === 'Beta-Tester-DraftVision-007.png', 'nama gambar kartu keliru');
+  if (process.env.SIMPAN_LAYAR) await (await unduhan).saveAs(`${process.env.SIMPAN_LAYAR}/beta-bagikan.png`);
+  // QR di kartu: alamat yang sama dibuka orang lain tanpa akun
+  const tamu = await perangkat(); await tamu.goto(`${DASAR}/lihat.html?v=${KARTU}`); await tamu.getByText('Kartu beta tester asli').waitFor();
+  const dicek = await tamu.locator('#isi').innerText(); pastikan(/Beta <b>Contoh<\/b>/.test(dicek) && /007/.test(dicek) && !dicek.includes('@'), `isi cek kartu keliru: ${dicek}`);
+  await foto('cek', tamu);
+  await pg.locator('#cobaBeta').click(); await pg.getByText('Rekam atau pilih video').waitFor(); await foto('pilih');
+  await pg.locator('[data-a=kartu]').click(); await pg.locator('#cobaBeta').waitFor(); await pg.goBack(); await pg.getByText('Rekam atau pilih video').waitFor();
+  // tanpa persetujuan tidak ada yang terkirim
+  await pg.setInputFiles('input[type=file]:not([capture])', VIDEO); await pg.locator('[data-a=kirim]').click(); await pg.getByText('Centang dulu').waitFor(); pastikan(!kirim.length, 'video terkirim sebelum disetujui');
+  await pg.locator('#menurut').fill('12,3'); await pg.locator('#setuju').check(); await foto('kirim'); await pg.locator('[data-a=kirim]').click();
+  await pg.locator('#nilai').waitFor(); await sampai(() => unggah.length === 1, 'unggahan tidak mulai'); await foto('tandai');
+  pastikan(kirim[0].catatan.includes('12,30 m') && !JSON.stringify(kirim[0]).includes(E) && !kirim[0].nama.includes('uji'), `isi kiriman keliru: ${JSON.stringify(kirim[0])}`);
+  for (const [nilai, x, y] of TITIK) {
+    const k = await pg.evaluate(([a, b]) => { const c = document.querySelector('#c').getBoundingClientRect(); const s = c.height / 832; return [c.left + (c.width - 464 * s) / 2 + a * s, c.top + b * s]; }, [x, y]);
+    await pg.locator('#nilai').fill(nilai); await pg.mouse.click(...k);
+  }
+  await foto('bertanda');
+  await pg.locator('[data-a=baca]').click();
+  await pg.getByText('Menunggu video terkirim').waitFor({ timeout: 90000 }); await foto('menunggu');
+  pastikan(!/Draft \d|belum terbaca|tidak jelas/i.test(await pg.locator('#isi').innerText()), 'hasil bocor sebelum video terkirim');
+  tahan = false; lepas();
+  await pg.waitForFunction(() => ['hasil', 'tolak'].includes(document.body.className)); await foto('hasil');
+  if (process.env.SIMPAN_LAYAR && await pg.locator('#kendali').isVisible()) { await pg.waitForFunction(() => ['selesai', 'jeda'].includes(document.querySelector('#kendali').dataset.gerak), null, { timeout: 60000 }).catch(() => {}); await pg.screenshot({ path: `${process.env.SIMPAN_LAYAR}/beta-akhir.png` }); }
+  pastikan(kirim.at(-1).aksi === 'selesai' && await pg.locator('#kiriman').isHidden() === (await pg.evaluate(() => document.body.className === 'hasil')), 'kiriman tidak ditutup');
+  // video yang sama tidak dikirim dua kali
+  if (await pg.locator('.bilah [data-a=baru]').count()) { await pg.locator('.bilah [data-a=baru]').click(); await pg.locator('[data-a=keluar]').click(); } else await pg.locator('#isi [data-a=baru]').first().click();
+  await pg.getByText('Rekam atau pilih video').waitFor(); await pg.setInputFiles('input[type=file]:not([capture])', VIDEO); await pg.locator('#nilai').waitFor();
+  pastikan(unggah.length === 1, 'video yang sama dikirim lagi');
+  // bacaan yang disimpan hanya ada di perangkat: keluar akun memperingatkan dulu, dan memeriksanya tidak membuat database baru
+  const ada = (h) => h.evaluate(() => import('/js/beta-tanda.js').then((m) => m.adaBacaanBeta()));
+  pastikan(!await ada(tamu) && !await tamu.evaluate(async () => (await indexedDB.databases()).some((d) => d.name === 'draftvision-beta')), 'memeriksa bacaan membuat database baru');
+  await pg.evaluate(() => window.SimpanBacaan.simpan({ tgl: '2027-01-01' }, null)); pastikan(await ada(pg), 'bacaan tersimpan tidak terlihat');
+  await pg.goto(`${DASAR}/index.html`); await pg.locator('#btnSetuju, .kode-pulih').first().waitFor();
+  await pg.evaluate(() => { import('/js/sesi.js').then((m) => m.keluarAkun()); });
+  await pg.getByText('Bacaan DraftVision Akan Hilang').waitFor(); await foto('keluar'); await pg.getByRole('button', { name: 'Batal', exact: true }).click();
+  await pg.goto(`${DASAR}/draftvision.html`); await pg.getByText('Rekam atau pilih video').waitFor(); pastikan(await ada(pg), 'batal keluar menghapus bacaan');
+  // dicabut: halaman tertutup dan kartunya dinyatakan tidak berlaku
+  await daftarkan(false); await pg.reload(); await pg.getByText('Belum dibuka untuk akun ini').waitFor();
+  await tamu.reload(); await tamu.getByText('Kartu sudah tidak berlaku').waitFor();
+  pastikan(!belum.length, `belum diterjemahkan:\n${belum.join('\n')}`);
 });
 
 await uji('tidak ada galat JavaScript dan server asli tidak dihubungi', async () => {

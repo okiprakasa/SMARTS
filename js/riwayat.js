@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.39.0', tgl: '2027-01-01', poin: [
+    "DraftVision Beta: membaca draft dari video, sementara dibuka untuk beberapa akun Pegawai yang menjadi beta tester. Video dikirim dulu, angkanya ditandai, lalu hasilnya terbuka. Hasilnya masih diuji, jadi draft yang dipakai tetap bacaan petugas.",
+    "Beta tester mendapat kartu bernomor yang bisa dibagikan. QR di kartunya membuka halaman Cek Kode untuk memeriksa kartu itu asli dan masih berlaku.",
+    "Kebijakan Privasi ditambah penjelasan tentang data beta tester DraftVision.",
+  ] },
   { v: '5.38.27', tgl: '2027-01-01', poin: [
     "Kirim Video Draft dan Kebijakan Privasi: penjelasan pemakaian video lebih singkat. Videonya hanya dipakai untuk mengembangkan dan menguji DraftVision.",
   ] },

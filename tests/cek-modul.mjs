@@ -79,7 +79,7 @@ for (const f of ['app', 'data', 'panduan', 'lihat', 'laptop']) {
   for (const [, u] of readFileSync(join(AKAR, `css/${f}.css`), 'utf8').matchAll(/font-size:\s*([^;}]+)/g)) if (u.trim() !== '0' && !HURUF.has(u.trim())) galat.push(`css/${f}.css: font-size ${u.trim()} tidak ada di daftar ukuran huruf`);
 }
 // CSP melarang gaya di dalam HTML: gaya yang ditulis langsung diam-diam tidak berlaku di layar
-const halaman = ['index', 'lihat', 'kirim', 'privasi'].map((n) => join(AKAR, `${n}.html`));
+const halaman = ['index', 'lihat', 'kirim', 'draftvision', 'privasi'].map((n) => join(AKAR, `${n}.html`));
 for (const f of [...halaman, ...berkas]) if (/\sstyle=\\?["'`]|<style[\s>]/.test(readFileSync(f, 'utf8'))) galat.push(`${relative(AKAR, f)}: style="" atau <style> ditolak CSP; pakai kelas CSS atau data-css (js/gaya.js)`);
 for (const f of halaman) if (/style-src[^;]*unsafe/.test(readFileSync(f, 'utf8'))) galat.push(`${relative(AKAR, f)}: style-src tidak boleh memakai unsafe-inline`);
 // setiap bagian uji layar harus dijalankan juga di GitHub, di kedua mesin

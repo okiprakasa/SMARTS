@@ -1,6 +1,6 @@
 // Service worker: simpan semua file aplikasi agar berjalan 100% offline.
 // Naikkan VERSION setiap kali ada file yang berubah supaya pengguna mendapat pembaruan.
-const VERSION = 'v5.38.27';
+const VERSION = 'v5.39.0';
 const CACHE = `sounding-${VERSION}`;
 const ASSETS = [
   './',
@@ -146,6 +146,21 @@ const ASSETS = [
   './js/kirim.js',
   './css/kirim.css',
   './kirim.html',
+  './js/beta-tanda.js',
+  './js/beta.js',
+  './js/beta-kartu.js',
+  './js/draftvision/baca.js',
+  './js/draftvision/sumber.js',
+  './js/draftvision/tanda.js',
+  './js/draftvision/tunggu.js',
+  './js/draftvision/efek.js',
+  './js/draftvision/saran-ketuk.js',
+  './js/draftvision/excel-bacaan.js',
+  './js/draftvision/simpan-bacaan.js',
+  './js/draftvision/kirim-bacaan.js',
+  './js/draftvision/layar.js',
+  './css/draftvision.css',
+  './draftvision.html',
   './img/video-umum.jpg',
   './img/video-sounding.jpg',
   './img/video-draft.jpg',
@@ -262,7 +277,7 @@ self.addEventListener('sync', (e) => { if (e.tag === 'tunda-online') e.waitUntil
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   e.waitUntil((async () => {
-    const c = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((x) => !/(lihat|privasi)\.html/.test(x.url));
+    const c = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((x) => !/(lihat|privasi|kirim|draftvision)\.html/.test(x.url));
     if (c) await c.focus(); else await self.clients.openWindow('./');
   })());
 });

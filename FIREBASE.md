@@ -213,6 +213,9 @@ jawaban tidak membedakan email terdaftar atau tidak; setelah berhasil semua pera
 email dinas terverifikasi, `emailDinasTerpakai/{email}` agar satu email dinas hanya untuk satu akun,
 `kirimDinasHarian/{tanggal}` batas 300 email per hari seluruh aplikasi; email Umum berhenti di 200 agar pegawai tetap kebagian, dan pendaftaran Pegawai berhenti di 250 agar lupa password tetap terkirim (per akun: 5 per hari, jeda 1 menit).
 Pendaftaran Pegawai dibatasi 100 kode per IP per hari (`kirimIpHarian/{tanggal}_{sidik}_dinas`, terpisah dari batas 20 di atas).
+`betaTester/{email}` dan `kartuBeta/{kode}` untuk DraftVision Beta ditulis hanya dari komputer pemilik lewat `node alat/beta.mjs` (memakai login Firebase CLI):
+`daftar`, `tambah <email dinas> "<nama di kartu>"`, atau `cabut <email dinas>`. Nomor urut dan kode kartunya dibuat otomatis. Pegawai hanya bisa membaca
+keikutsertaannya sendiri; kartunya (nama, nomor, bulan bergabung, masih berlaku atau tidak) terbaca siapa saja yang punya kodenya. Email penguji jangan ditulis di repo.
 `galat` dan `galatHarian` diisi fungsi **laporGalat** (sejak v3.19.0). Pencadangan database dan pemantauan galat: lihat [OPERASIONAL.md](OPERASIONAL.md).
 
 Saat akun dihapus (dari aplikasi atau Console), `bersihkanEmailDinas` juga menghapus isi `users/{uid}` kecuali `meta/sesi`.

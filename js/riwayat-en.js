@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.39.0': [
+    "DraftVision Beta: reads the draft from a video, open for now to a few Employee accounts acting as beta testers. Send the video first, mark the numbers, then the result opens. Results are still being tested, so the draft used remains the officer's own reading.",
+    "Beta testers get a numbered card they can share. The QR on the card opens the Check Code page to confirm that the card is genuine and still valid.",
+    "The Privacy Policy now explains the data kept about DraftVision beta testers.",
+  ],
   '5.38.27': [
     "Send Draft Video and Privacy Policy: the explanation of how videos are used is shorter. Videos are used only to develop and test DraftVision.",
   ],

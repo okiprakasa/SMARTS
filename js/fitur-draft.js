@@ -2,6 +2,7 @@
 // Rumus, pengaman isian, dan bentuk datanya di draft.js; gambarnya di ilustrasi-draft.js; daftar, laporan akhir, dan cetaknya di fitur-lapdraft.js.
 // Satu survei tersimpan di koleksi 'draft' dengan tunggal: true (S.survei). Akun Umum hanya memakai kalkulatornya.
 import { db } from './db.js';
+import { betaTersimpan, periksaBeta } from './beta-tanda.js';
 import { esc, fmt, fmtRaw, isNum, nowLocalIso, parseNum, round, uid, waktuPendek } from './util.js';
 import { tandaiKalkulator } from './tandai-istilah.js';
 import { pasangPembacaAngka } from './angka.js';
@@ -12,7 +13,7 @@ import {
   kunciKapal, LAMBUNG, LIST, pekaDraft, PENGURANG, qmTabel, rataOmbak, ribuan, sahSurvei, SARAT, tangkiKapal, tidakCocokTpc, ubahLcf,
 } from './draft.js';
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
-import { aturLcf, htmlAjakVideo, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, KET_JARAK, ketMiring, svgKapal3d, svgLambung, svgLcf, tampilJarak } from './ilustrasi-draft.js';
+import { aturLcf, htmlAjakVideo, kartuVideo, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, KET_JARAK, ketMiring, svgKapal3d, svgLambung, svgLcf, tampilJarak } from './ilustrasi-draft.js';
 import { nomorIsian, pasangPutar } from './viz.js';
 import { pasangSimAir } from './simulasi-draft.js';
 import { I } from './ikon.js';
@@ -315,8 +316,10 @@ export function renderDraft() {
       <div id="dsBulatWrap" class="${bulatBuka ? '' : 'hidden'}">${PENGANTAR_BULAT}<div id="dsRincianBulat"></div></div></div>
     ${htmlTombolContoh()}
     ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}
-    ${htmlAjakVideo()}
+    ${htmlAjakVideo(betaTersimpan())}
     </div></div>`;
+  // kartu videonya berganti bila akun ini ternyata beta tester DraftVision (diperiksa sekali setiap aplikasi dibuka)
+  if (!umum()) periksaBeta().then((b) => { const a = $('.ajak-video'); if (a && !!b !== a.href.includes('draftvision')) a.outerHTML = kartuVideo(b); }).catch(() => {});
   main().classList.add('with-result');
   kelasTampilan();
   $$('.resultbar').forEach((e) => e.remove());

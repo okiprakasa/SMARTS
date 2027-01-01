@@ -1,4 +1,5 @@
 // Masuk, membuka aplikasi, dan keluar akun, termasuk sesi yang dikeluarkan dari perangkat lain dan sisa mode coba.
+import { adaBacaanBeta } from './beta-tanda.js';
 import * as biometrik from './biometrik.js';
 import { db, mintaPersisten, STORES } from './db.js';
 import { sinkronKembali } from './gerak.js';
@@ -135,6 +136,10 @@ export async function keluarAkun({ tanpaTanya = false, bisaBuka = false } = {}) 
     if (jawab === 'lain') (await fitur('draft')).bukaSisa();
     if (jawab !== true) return;
   }
+  if (await adaBacaanBeta() && !(await confirmBox(
+    'Bacaan DraftVision yang Anda simpan hanya ada di perangkat ini dan akan HILANG bila Anda keluar. Unduh Excel-nya dulu bila masih perlu.',
+    { ok: 'Tetap keluar', danger: true, title: 'Bacaan DraftVision Akan Hilang' }
+  ))) return;
   if (!tanpaTanya && !(await confirmBox(
     'Keluar dari akun? Demi keamanan, data di perangkat ini akan dihapus. Data Anda tetap aman di cloud dan muncul kembali saat masuk lagi.',
     { ok: 'Keluar', title: 'Keluar', ikon: I.keluar }

@@ -217,8 +217,10 @@ export const htmlTabelTangkiKapal = () => {
     <figcaption>Angka yang dipakai ada di empat kotak berwarna: dua baris yang mengapit sounding dan dua kolom yang mengapit trim.</figcaption></figure>`;
 };
 
-/** Garis pemisah lalu kartu ajakan di bawah kalkulator (bukan bagian perhitungan): HP merekam angka draft, garis airnya naik turun. Membuka kirim.html di tab baru supaya isian tidak hilang. */
-export const htmlAjakVideo = () => `<p class="batas-luar"><span>Di luar perhitungan</span></p><a class="card ajak-video" href="kirim.html" target="_blank" rel="noopener">
+/** Garis pemisah lalu kartu ajakan di bawah kalkulator (bukan bagian perhitungan): HP merekam angka draft, garis airnya naik turun. Dibuka di tab baru supaya isian tidak hilang. */
+export const htmlAjakVideo = (beta) => `<p class="batas-luar"><span>Di luar perhitungan</span></p>${kartuVideo(beta)}`;
+/** beta: akun ini beta tester DraftVision, jadi kartunya membuka halaman bacanya, bukan halaman kirim video. */
+export const kartuVideo = (beta) => `<a class="card ajak-video" href="${beta ? 'draftvision' : 'kirim'}.html" target="_blank" rel="noopener">
   <svg viewBox="60 0 240 124" aria-hidden="true">
     <defs><linearGradient id="avLambung" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" stop-color="#0d4a94"/><stop offset=".5" stop-color="#b8433f"/></linearGradient></defs>
     <g><rect x="-660" width="1680" height="124" fill="url(#avLambung)"/>
@@ -228,4 +230,5 @@ export const htmlAjakVideo = () => `<p class="batas-luar"><span>Di luar perhitun
     <rect class="av-hp" x="92" y="8" width="176" height="108" rx="15"/>
     <circle class="av-rekam" cx="246" cy="28" r="5"/>
   </svg>
-  <span class="av-isi"><span><b>Punya video draft survey?</b><small>Masih dikembangkan</small></span><span class="btn sm">Kirim video</span></span></a>`;
+  <span class="av-isi">${beta ? '<span><b>Baca draft dari video</b><small>Khusus beta tester</small></span><span class="btn sm">Buka</span>'
+    : '<span><b>Punya video draft survey?</b><small>Masih dikembangkan</small></span><span class="btn sm">Kirim video</span>'}</span></a>`;

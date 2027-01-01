@@ -105,6 +105,15 @@ const kasus = [
     await tidak(nomor(ani, 1, 'ani', 'ani@kemenkeu.go.id', { tanpaTerbit: true })); await ya(nomor(ani, 1)); await tidak(nomor(ani, 3)); await ya(nomor(budi, 2, 'budi', 'budi@kemenkeu.go.id'));
     await tidak(deleteDoc(doc(ani, 'nomorBa/2026_X/terbit/1'))); await tidak(nomor(umum, 3, 'umum', 'umum@gmail.com'));
   }],
+  ['beta tester: hanya terbaca pemiliknya, kartunya terbaca lewat kode, tidak ada yang bisa ditulis', async () => {
+    const isiB = { no: 1, nama: 'Ani Contoh', sejak: '2027-01-01', kode: 'BETA234567', aktif: true };
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'betaTester/ani@kemenkeu.go.id'), isiB); await setDoc(doc(c.firestore(), 'betaTester/umum@gmail.com'), isiB); await setDoc(doc(c.firestore(), 'kartuBeta/BETA234567'), isiB); });
+    await ya(getDoc(doc(ani, 'betaTester/ani@kemenkeu.go.id'))); await ya(getDoc(doc(budi, 'betaTester/budi@kemenkeu.go.id'))); await ya(getDoc(doc(akun('ani', 'Ani@Kemenkeu.go.id'), 'betaTester/ani@kemenkeu.go.id')));
+    for (const x of [budi, umum, belum, tamu]) await tidak(getDoc(doc(x, 'betaTester/ani@kemenkeu.go.id')));
+    await tidak(getDoc(doc(umum, 'betaTester/umum@gmail.com')));
+    for (const x of [ani, tamu]) { await ya(getDoc(doc(x, 'kartuBeta/BETA234567'))); for (const k of ['betaTester', 'kartuBeta']) await tidak(getDocs(collection(x, k))); }
+    for (const x of [ani, budi, tamu]) for (const k of ['betaTester/ani@kemenkeu.go.id', 'betaTester/budi@kemenkeu.go.id', 'kartuBeta/BETA234567', 'kartuBeta/BETA765432']) { await tidak(setDoc(doc(x, k), { ...isiB, no: 9 })); await tidak(deleteDoc(doc(x, k))); }
+  }],
   ['koleksi server tertutup untuk aplikasi', async () => { for (const k of ['kodeDinas/ani', 'kodeReset/x', 'emailDinasTerpakai/x', 'kirimDinasHarian/x', 'kirimIpHarian/x', 'masukanHarian/x', 'galat/x', 'galatHarian/x']) { await tidak(getDoc(doc(ani, k))); await tidak(setDoc(doc(ani, k), { a: 1 })); } await tidak(setDoc(doc(ani, 'statusDinas/ani'), { email: 'x' })); }],
 ];
 let gagal = 0;

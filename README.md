@@ -246,6 +246,8 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Login, persetujuan, onboarding, disclaimer | fitur-masuk.js `renderLogin` (`login-coba`, `login-kaki`), `htmlFormAuth`, `renderSetujuUlang`, `renderOnboarding`; setuju.js `bukaKebijakan`, `cariSetuju`, `catatSetuju`, `kabarKebijakan`; teks di kebijakan.js, versinya di kebijakan-versi.js (naikkan `VERSI_KEBIJAKAN` bila isinya berubah; `VERSI_WAJIB` hanya bila perlu disetujui ulang) |
 | Halaman web Kebijakan Privasi & cara hapus akun (umum, tanpa akun; tautan di Setelan › Info) | privasi.html (langkah serta daftar yang dihapus dan yang tetap ada; samakan bila `hapusAkun` di sync.js atau `bersihkanEmailDinas` di functions berubah), privasi.js; kebijakannya dari kebijakan.js |
 | Halaman kirim video draft untuk DraftVision (`smarts.run/kirim`, umum, tanpa akun) | kirim.html, css/kirim.css, js/kirim.js `kirimSatu` (unggah per potongan), `SEBAB` (pesan penolakan); kartu ajakannya di bawah Draft Survey: ilustrasi-draft.js `htmlAjakVideo`; alamat pendeknya di firebase.json; penerimanya Apps Script di Google Drive pemilik, lihat OPERASIONAL.md |
+| DraftVision Beta: baca draft dari video (`draftvision.html`) | js/draftvision/: layar.js (alur kirim, tandai, hasil), kirim-bacaan.js, baca.js (jangan diubah di sini, versinya mengikuti hasil uji); gaya css/draftvision.css; kartu di Draft Survey: ilustrasi-draft.js `kartuVideo` |
+| Beta tester DraftVision: gerbang, sambutan, dan kartu ber-QR | beta.js, beta-tanda.js `periksaBeta` (server `betaTester/{email}`), beta-kartu.js `gambarKartu`, lihat.js `tampilkanBeta` (cek QR, `kartuBeta/{kode}`); menambah atau mencabut penguji: `node alat/beta.mjs`, lihat FIREBASE.md |
 | Identitas akun (nama & NIP terkunci) | identitas.js; data.js `terapkanIdentitas`, `kunciIdentitas`; sambungan.js `terimaIdentitas`, `periksaData`, `tanyaIdentitas`; layar Data Petugas fitur-masuk.js `renderOnboarding`; inti.js `milikAkun`; server `meta/identitas` |
 | Sinkronisasi & data tertunda | sync.js (versi terbaru menang menurut `_ubah`; waktunya selalu dari `waktuUbah` di db.js, bukan `Date.now()` langsung); dokumen.js `prosesServer`; tunda.js `dataTertunda`, `renderSinkronBar` |
 | Nama & kode kantor | seed.js `KANTOR_AWAL`, `namaUnit` (pola: daerah · jenis kantor) |
@@ -389,6 +391,8 @@ lihat.html, js/lihat.js  halaman verifikasi & laporan versi web yang dibuka dari
 js/gaya.js            memasang data-css (lebar bilah, letak titik) karena CSP melarang style="" di HTML
 privasi.html, js/privasi.js, css/privasi.css  halaman umum Kebijakan Privasi & cara hapus akun (alamatnya untuk Play Console)
 kirim.html, js/kirim.js, css/kirim.css  halaman umum smarts.run/kirim: menerima video draft survey untuk DraftVision
+draftvision.html, js/beta.js, js/beta-tanda.js, js/beta-kartu.js, css/draftvision.css  DraftVision Beta: gerbang, tanda keikutsertaan, dan kartu beta tester
+js/draftvision/*.js   pembaca draft dari video (skrip biasa, dimuat beta.js sesudah akunnya terbukti terdaftar)
 js/appcheck.js        App Check/reCAPTCHA: tanda aplikasi asli (hanya di situs resmi; gagal = tetap jalan tanpa tanda) & versi SDK Firebase
 js/alamat.js          alamat resmi, alamat tetap untuk QR, dan ajakan pindah alamat (jadwalnya di alamat.json)
 js/firebase-config.js konfigurasi Firebase (null = tanpa login)
@@ -400,6 +404,7 @@ tests/*.mjs           uji modul, dokumen, riwayat, dan alur utama di Chrome (lih
 agen/                 putaran perbaikan: ukuran mutu dan batas, langkah kerja, daftar temuan, skor mutu tiap versi (tidak ikut tayang)
 functions/            Cloud Functions (kode verifikasi email, reset password, Masukan, laporan galat); uji di functions/uji.js
 alat/cari.mjs         pencari letak fitur: baris tabel Peta kode, nomor baris fungsi, dan teks di layar
+alat/beta.mjs         menambah, mencabut, dan melihat beta tester DraftVision (dari komputer pemilik)
 alat/cek-rahasia.mjs  pencari kunci rahasia di berkas dan riwayat git; dijalankan hook .githooks/pre-commit, keamanan.yml, dan sebelum tayang
 KEAMANAN.md           model keamanan dan batasannya
 DOMAIN.md             domain smarts.run: jadwal, cara melepas atau memperpanjang

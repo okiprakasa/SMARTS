@@ -971,6 +971,17 @@ export async function adaIdentitas() {
   const { uid } = wajibOnline();
   return batasWaktu(fb.F.runTransaction(fb.fs, async (tx) => (await tx.get(refMeta(uid, 'identitas'))).exists()));
 }
+/** Keikutsertaan akun ini sebagai beta tester DraftVision: { no, nama, sejak, kode }, atau null bila tidak terdaftar. Gagal terhubung: melempar galat. */
+export async function bacaBeta() {
+  const email = pengguna()?.email?.toLowerCase();
+  if (!emailDinas(email)) return null;
+  let x;
+  try { x = (await batasWaktu(fb.F.getDocFromServer(fb.F.doc(fb.fs, 'betaTester', email)), 10000)).data(); } catch (e) {
+    if (e.code === 'permission-denied') return null;
+    throw e;
+  }
+  return x?.aktif === true ? { no: x.no, nama: x.nama, sejak: x.sejak, kode: x.kode } : null;
+}
 /** Persetujuan kebijakan yang tercatat di akun: { v, t }, atau null bila belum ada atau perangkat offline. */
 export async function bacaPersetujuan() {
   if (!uidAktif || !fb || !navigator.onLine) return null;

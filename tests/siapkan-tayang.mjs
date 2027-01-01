@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TUJUAN = join(AKAR, '.tayang');
-const SITUS = ['index.html', 'lihat.html', 'privasi.html', 'kirim.html', 'manifest.webmanifest', 'alamat.json', 'sw.js', 'css', 'font', 'icons', 'img', 'js', 'peraturan', 'video'];
+const SITUS = ['index.html', 'lihat.html', 'privasi.html', 'kirim.html', 'draftvision.html', 'manifest.webmanifest', 'alamat.json', 'sw.js', 'css', 'font', 'icons', 'img', 'js', 'peraturan', 'video'];
 const git = (...a) => execFileSync('git', a, { cwd: AKAR, maxBuffer: 1 << 30 });
 const batal = (sebab) => { console.error(`BATAL: ${sebab}`); process.exit(1); };
 

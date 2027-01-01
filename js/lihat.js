@@ -9,7 +9,8 @@ import { pdfLaporanHitung, pdfLaporanBa, namaFile, namaBa } from './reports.js';
 import { hitung, isianLain, tahapLain, DEFAULT_OPTS } from './calc.js';
 import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { htmlDisclaimer, htmlKetentuan, htmlPrivasi } from './kebijakan.js';
-import { tr } from './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
+import { nomorBeta, bulanBeta } from './beta-tanda.js';
+import { bahasa, tr } from './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
 import { fmt, fmtRaw, teksMeja, isNum, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
 const isi = document.getElementById('isi');
@@ -338,18 +339,21 @@ function tglTerbit(iso) {
   return d.toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Jakarta' }) + ' WIB';
 }
 
-async function ambilVerifikasi(kode) {
+async function ambilDokumen(koleksi, kode) {
   if (!FIREBASE_CONFIG) throw Object.assign(new Error('Server verifikasi belum diatur'), { jenis: 'server' });
   const { projectId, apiKey } = FIREBASE_CONFIG;
-  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/verifikasi/${kode}?key=${apiKey}`;
+  const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/${koleksi}/${kode}?key=${apiKey}`;
   const headers = await kepalaMandiri();
   let res;
   try { res = await fetch(url, { headers, cache: 'no-store' }); } catch { throw Object.assign(new Error('offline'), { jenis: 'jaringan' }); }
   if (res.status === 404) return null;
   if (res.status === 403 && location.hostname !== 'localhost' && !headers['X-Firebase-AppCheck']) throw Object.assign(new Error('tanda'), { jenis: 'tanda' });
   if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { jenis: 'server' });
-  const f = (await res.json()).fields || {};
-  return {
+  return (await res.json()).fields || {};
+}
+async function ambilVerifikasi(kode) {
+  const f = await ambilDokumen('verifikasi', kode);
+  return f && {
     d: f.d?.stringValue, email: f.email?.stringValue || '', dibuat: f.dibuat?.timestampValue || '',
     status: f.status?.stringValue || '', statusPada: f.statusPada?.timestampValue || '', alasan: f.alasan?.stringValue || '',
     pengganti: f.pengganti?.stringValue || '', penggantiPada: f.penggantiPada?.timestampValue || '',
@@ -361,7 +365,7 @@ async function ambilVerifikasi(kode) {
 const tombolAksi = (catatan = '') => `<div class="lihat-aksi">
   ${kodeAsal() ? `<a class="selebar-kisi btn secondary" id="btnKeBa" href="?v=${kodeAsal()}">← Kembali ke Laporan BA</a>` : ''}
   <a class="btn ghost" href="lihat.html">← Cek kode lain</a>
-  ${catatan ? `<p class="sekolom tiny muted">${esc(catatan)}</p>`
+  ${catatan ? catatan.trim() && `<p class="sekolom tiny muted">${esc(catatan)}</p>`
     : '<a class="btn" id="btnPdf" aria-disabled="true" target="_blank" rel="noopener">Menyiapkan PDF…</a>'}</div>`;
 
 /** PDF disusun dari data server dengan tata letak yang sama seperti di aplikasi, lalu dipasang ke tombol. */
@@ -406,6 +410,19 @@ async function tampilkanContoh(id) {
   return true;
 }
 
+/** Kartu beta tester DraftVision. Datanya hanya bisa ditulis pengelola SMARTS, jadi kartu buatan sendiri tidak akan ditemukan. */
+function tampilkanBeta(f, kode) {
+  document.title = 'Kartu Beta Tester — SMARTS';
+  const berlaku = f.aktif?.booleanValue === true;
+  isi.innerHTML = (berlaku
+    ? kotak('ok', 'Kartu beta tester asli', 'Kartu ini tercatat di server SMARTS. Cocokkan nama dan nomornya dengan kartu yang Anda lihat. Bila berbeda, kartunya sudah diubah.')
+    : kotak('no', 'Kartu sudah tidak berlaku', 'Kartu ini pernah tercatat di server SMARTS, tetapi pemiliknya tidak lagi menjadi beta tester.'))
+    + tombolAksi(' ') + kartu('Beta tester DraftVision', petak([
+    ['Nama', f.nama?.stringValue, true], ['Nomor', nomorBeta(f.no?.integerValue)], ['Bergabung', bulanBeta(f.sejak?.stringValue, bahasa())], ['Kode kartu', kodeTampil(kode)],
+  ]), 'lencana', 'k-mutu')
+    + '<p class="small muted">DraftVision adalah fitur baca draft dari video yang sedang diuji di SMARTS. Kartu ini hanya menunjukkan bahwa pemiliknya ikut menguji, bukan tanda pengenal pegawai dan bukan pengesahan instansi.</p>';
+}
+
 async function verifikasi(kode) {
   const contoh = idContoh(kode);
   if (contoh || kode === 'CONTOH') { // CONTOH: QR di PDF contoh sebelum tiap contoh punya kodenya sendiri; &c= menyebut contoh draft survey yang mana
@@ -422,7 +439,11 @@ async function verifikasi(kode) {
     return;
   }
   let v;
-  try { v = await ambilVerifikasi(kode); } catch (e) {
+  try {
+    v = await ambilVerifikasi(kode);
+    const b = !v && await ambilDokumen('kartuBeta', kode);
+    if (b) { tampilkanBeta(b, kode); return; }
+  } catch (e) {
     isi.innerHTML = kotak('info', 'Belum dapat memeriksa kode',
       e.jenis === 'jaringan' ? 'Tidak dapat terhubung ke server. Periksa koneksi internet, lalu muat ulang halaman ini.'
         : e.jenis === 'tanda' ? 'Pemeriksaan reCAPTCHA gagal. Coba jaringan lain atau matikan pemblokir iklan, lalu coba lagi.'

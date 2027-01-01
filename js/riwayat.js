@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.25', tgl: '2027-01-01', poin: [
+    "Kirim Video Draft: penjelasan tentang pemakaian video lebih singkat.",
+  ] },
   { v: '5.38.24', tgl: '2027-01-01', poin: [
     "Semua akun Pegawai wajib melengkapi nama, NIP, dan kantor sebelum memakai aplikasi, di perangkat mana pun. Akun lama yang datanya belum lengkap ditanya sekali, dan data lainnya tidak berubah.",
     "Halaman Data Petugas lebih ringkas di HP dan laptop. Kolom yang belum benar langsung ditandai merah, dan ada tombol Keluar / ganti akun bila salah masuk akun.",

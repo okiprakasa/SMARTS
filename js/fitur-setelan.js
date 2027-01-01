@@ -26,7 +26,7 @@ import { tanyaIdentitas, updateStatusSinkron } from './sambungan.js';
 import { keluarAkun } from './sesi.js';
 import { pasangCekUpdate } from './pembaruan.js';
 import { APP_VERSION } from './app.js';
-import { htmlInstall, pasangHandlerInstall } from './pasang.js';
+import { htmlInstall, isStandalone, pasangHandlerInstall } from './pasang.js';
 import { aturBiometrik, formGantiPassword, formPerangkat } from './fitur-akun.js';
 
 export const htmlCekKeaslian = (ket) =>
@@ -226,7 +226,7 @@ export function renderSetelan() {
   S.setelanTab ||= 'akun';
   const p = profil();
   const k = kantorProfil();
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const standalone = isStandalone();
   const grup = S.setelanTab || 'akun';
   const kp = umum() ? ' hidden' : ''; // bagian khusus pegawai
   // belum terpasang: kartunya paling atas agar mudah ditemukan setelah ajakan di Kalkulator ditutup
@@ -290,7 +290,7 @@ export function renderSetelan() {
       <div class="card-title"><h2>Tampilan</h2></div>
       <div class="field"><span class="label">Tampilan Kalkulator</span>
       <div class="seg" id="segTampilan">${PILIHAN_TAMPILAN().map(([v, l]) => `<button data-v="${v}" class="${tampilanKalk() === v ? 'active' : ''}">${l}</button>`).join('')}</div>
-      <span class="hint">${KET_TAMPILAN()}</span></div>
+      <span class="hint">${KET_TAMPILAN}</span></div>
       <div class="field"><span class="label">Tema</span>
       <div class="seg" id="segTheme">
         ${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([v, l]) => `<button data-v="${v}" class="${st.theme === v ? 'active' : ''}">${l}</button>`).join('')}
@@ -391,8 +391,8 @@ export function renderSetelan() {
     <section class="legal" aria-label="Ketentuan dan disclaimer">
       ${[['Disclaimer', htmlDisclaimer()], ['Ketentuan Penggunaan', htmlKetentuan()], ['Kebijakan Privasi', htmlPrivasi()]]
     .map(([j, h]) => `<details class="acc"><summary>${j}</summary><div class="acc-body">${h}</div></details>`).join('')}
-      <p class="j-12-2-0 rata-tengah small"><a href="privasi.html" class="tautan-lega">Versi web: Kebijakan Privasi dan cara hapus akun</a></p>
     </section>
+    <p class="set-kaki j-12-2-0 rata-tengah small"><a href="privasi.html" class="tautan-lega">Versi web: Kebijakan Privasi dan cara hapus akun</a></p>
     </div>`;
 
   $('#segSetelan').onclick = (e) => {

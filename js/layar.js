@@ -123,7 +123,7 @@ function tulisNav() {
   aturMenu();
 }
 
-$('#navProfil').onclick = () => go('setelan');
+$('#navProfil').onclick = () => { S.setelanTab = 'akun'; go('setelan'); };
 
 // Pintasan keyboard: Alt+1–5 pindah menu, Alt+0 mengecilkan menu samping, Ctrl/Cmd+S menyimpan sounding, "/" ke kotak cari
 document.addEventListener('keydown', (e) => {

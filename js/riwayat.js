@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.21', tgl: '2027-01-01', poin: [
+    "Di laptop, tombol Tampilan di Kalkulator Sounding dan Draft Survey kini juga punya pilihan Ringkas: gambar tetap ada, petunjuk disembunyikan. Pilihan di laptop tidak mengubah pilihan di HP.",
+    "Aplikasi yang sudah terpasang di laptop tidak lagi diminta memasang saat jendelanya layar penuh.",
+    "Mengetuk nama Anda di menu samping selalu membuka Setelan bagian Akun.",
+    "Setelan › Info di laptop: tautan versi web Kebijakan Privasi kini di tengah halaman.",
+  ] },
   { v: '5.38.20', tgl: '2027-01-01', poin: [
     "Halaman Kirim Video: kalimat persetujuan lebih singkat. Penjelasan pemakaian videonya sekarang tampil di atas kotak centang.",
   ] },

@@ -2309,13 +2309,13 @@ await uji('Menu yang dimuat terpisah: Data Master, Panduan, Setelan, Riwayat, Ma
   await foto(pg, 'legal', true);
   // versi web Kebijakan Privasi terbuka di atas aplikasi, dan tombolnya maupun Kembali HP kembali ke Setelan
   for (const tutup of [() => pg.frameLocator('.lihat-lapis iframe').locator('.tb-kembali').click(), () => pg.goBack()]) {
-    await pg.locator('.legal a[href="privasi.html"]').click();
+    await pg.locator('.set-kaki a[href="privasi.html"]').click();
     await pg.frameLocator('.lihat-lapis iframe').locator('#isiPrivasi li').first().waitFor();
     await pg.frameLocator('.lihat-lapis iframe').locator('.tb-kembali').waitFor();
     await foto(pg, 'privasi-dalam');
     await tutup();
     await pg.locator('.lihat-lapis').waitFor({ state: 'detached' });
-    pastikan(await pg.locator('.legal a[href="privasi.html"]').isVisible(), 'tidak kembali ke Setelan › Info');
+    pastikan(await pg.locator('.set-kaki a[href="privasi.html"]').isVisible(), 'tidak kembali ke Setelan › Info');
   }
   const minta = []; const catat = (q) => minta.push(new URL(q.url()).pathname);
   pg.on('request', catat);
@@ -4114,6 +4114,46 @@ await uji('Laptop: menu samping, tabel, panel rincian, dan pintasan keyboard', a
   await pg.waitForFunction(() => document.querySelector('.resultbar')?.parentElement === document.body);
   pastikan(await pg.locator('#f-t\\.0').inputValue() === '1234', 'isian hilang saat jendela berubah');
   await pg.locator('#f-t\\.0').fill('');
+});
+
+await uji('Laptop: pilihan Ringkas, nama di menu samping membuka Akun, tautan bawah Info di tengah, dan layar penuh dikenali sebagai aplikasi terpasang', async () => {
+  const semula = pg.viewportSize();
+  await pg.setViewportSize({ width: 1366, height: 768 });
+  await pg.waitForFunction(() => document.documentElement.classList.contains('min-1024'));
+  const awalHp = await pg.evaluate(() => window.__app.S.settings.kalkRingkas);
+  const pilih = async (t) => {
+    await pg.locator('.kalk-alat').getByText('Tampilan', { exact: true }).click();
+    await lembar(pg).locator(`[data-tampil=${t}]`).click();
+    await pg.waitForFunction((x) => { const k = document.querySelector('main').classList; return k.contains('ringkas') === (x !== 'lengkap') && !k.contains('polos'); }, t);
+    await pg.locator('#sheet-root .sheet').waitFor({ state: 'detached' });
+  };
+  for (const menu of ['hitung', 'draft']) {
+    await pg.locator(`#tabbar button[data-tab=${menu}]`).click();
+    await pg.locator(menu === 'hitung' ? '#f-t\\.0' : '#ds-kapal-lbp').waitFor();
+    await pilih('ringkas');
+    const n = await pg.evaluate(() => { const ada = (q) => [...document.querySelectorAll(q)].filter((e) => e.checkVisibility()).length; return [ada('main .petunjuk'), ada('main .kalk :is(.k3 svg, .viz)')]; });
+    pastikan(n[0] === 0 && n[1] > 0, `${menu}: Ringkas di laptop memuat ${n[0]} petunjuk dan ${n[1]} gambar`);
+    await pilih('lengkap');
+  }
+  pastikan(await pg.evaluate(() => window.__app.S.settings.kalkRingkas) === awalHp, 'pilihan di laptop mengubah pilihan HP');
+  await pg.evaluate(() => { window.__app.S.setelanTab = 'info'; return window.__app.go('setelan'); });
+  const geser = await pg.evaluate(() => { const t = (q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.left + r.width / 2; }; return Math.abs(t('.set-kaki a') - t('.set-grup:not(.hidden)')); });
+  pastikan(geser <= 2, `tautan di bawah Info meleset ${geser} px dari tengah`);
+  await pg.locator('#navProfil').click();
+  await pg.waitForFunction(() => document.querySelector('#segSetelan .active')?.dataset.g === 'akun' && !document.querySelector('[data-grup=akun]').classList.contains('hidden'));
+  // jendela aplikasi yang dilayarpenuhkan melapor "fullscreen", bukan "standalone"
+  const judul = (penuh, ditawari) => pg.evaluate(async ([p, d]) => {
+    const asli = window.matchMedia; const S = window.__app.S; const evt = S.installEvt;
+    window.matchMedia = (q) => (q.includes('display-mode') ? { matches: p && q.includes('fullscreen') } : asli.call(window, q));
+    S.installEvt = d ? {} : null; S.setelanTab = 'aplikasi';
+    try { await window.__app.go('setelan'); return document.querySelector('#kartuPasang h2').textContent; } finally { window.matchMedia = asli; S.installEvt = evt; }
+  }, [penuh, ditawari]);
+  const punyaDialog = await pg.evaluate(() => 'onbeforeinstallprompt' in window);
+  if (punyaDialog) pastikan(await judul(true, false) === 'Aplikasi Offline', 'aplikasi layar penuh masih diminta memasang');
+  pastikan(await judul(true, true) === 'Pasang Aplikasi', 'tab browser layar penuh dikira aplikasi terpasang');
+  pastikan(await judul(false, false) === 'Pasang Aplikasi', 'tab browser biasa dikira aplikasi terpasang');
+  await pg.evaluate(() => window.__app.go('hitung'));
+  await pg.setViewportSize(semula);
 });
 
 await uji('Tidak ada galat JavaScript selama alur utama', async () => {

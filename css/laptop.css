@@ -340,6 +340,7 @@
   & main > #cariSetelan { grid-area: 1 / 2; }
   & .set-grup { columns: 2; column-gap: 16px; }
   & .set-grup > * { break-inside: avoid; }
+  & .set-grup > .set-kaki { column-span: all; } /* di tengah halaman, bukan di bawah kolom kanan saja */
 }
 
 /* ---------------------------------------------------------------- halaman Masuk dan Daftar: slogan dan laut di kiri, formulir di kartu kanan */

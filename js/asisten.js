@@ -83,7 +83,7 @@ const KB = [
     'tampilan ringkas', 'tampilan polos', 'tampilan lengkap', 'tombol tampilan', 'lipat semua', 'tutup semua', 'buka semua', 'lipat', 'versi ringkas',
     'ringkas', 'sembunyikan petunjuk', 'hilangkan petunjuk', 'tanpa panduan',
   ],
-    a: 'Di HP, kalkulator dibuat ringkas sejak awal: teks petunjuk dan tombol <b>?</b> tiap kolom disembunyikan, sedangkan peringatan dan hasil tetap tampil. Untuk mengubahnya, pilih <b>Lengkap</b>, <b>Ringkas</b>, atau <b>Polos</b> di atas kalkulator. Polos juga menyembunyikan gambar, jadi yang tampil hanya isian, hasil, dan peringatan. Tombol <b>Lipat</b> di atasnya melipat keempat langkah dan kartu rincian sekaligus. Di laptop, pilih Lengkap atau Polos lewat tombol <b>Tampilan</b>.' },
+    a: 'Di HP, kalkulator dibuat ringkas sejak awal: teks petunjuk dan tombol <b>?</b> tiap kolom disembunyikan, sedangkan peringatan dan hasil tetap tampil. Untuk mengubahnya, pilih <b>Lengkap</b>, <b>Ringkas</b>, atau <b>Polos</b> di atas kalkulator. Polos juga menyembunyikan gambar, jadi yang tampil hanya isian, hasil, dan peringatan. Tombol <b>Lipat</b> di atasnya melipat keempat langkah dan kartu rincian sekaligus. Di laptop, kalkulator awalnya lengkap, dan ketiga pilihan itu ada di tombol <b>Tampilan</b>.' },
   { t: 'Titik ribuan saat mengetik angka', k: ['titik ribuan', 'pemisah ribuan', 'ketik angka', 'koma atau titik', 'salah baca angka'],
     a: 'Ketik angka <b>tanpa titik ribuan</b>, misalnya <b>12345</b>. Koma dipakai untuk desimal. Satu titik seperti 12.345 terbaca sebagai 12,345, dan aplikasi memberi peringatan.' },
   { t: 'Simplo, duplo, triplo itu apa?', k: ['simplo', 'duplo', 'triplo', 'tiga kali', '3 kali', 'rata rata tinggi'], s: 'apa',

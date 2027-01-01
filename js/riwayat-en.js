@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.21': [
+    "On a laptop, the Display button in the Sounding and Draft Survey calculators now also offers Compact: pictures stay, hints are hidden. The choice on a laptop does not change the one on your phone.",
+    "An app already installed on a laptop no longer asks to be installed when its window is full screen.",
+    "Clicking your name in the side menu always opens the Account section of Settings.",
+    "Settings › Info on a laptop: the link to the web version of the Privacy Policy is now centred on the page.",
+  ],
   '5.38.20': [
     "Send a Draft Video page: the consent sentence is shorter. How the video is used is now explained above the checkbox.",
   ],

@@ -13,7 +13,15 @@ document.documentElement.classList.toggle('ios', isIOS);
 document.documentElement.classList.toggle('android', isAndroid);
 // Browser di dalam aplikasi lain (WhatsApp, Instagram, Facebook, dll.) tidak bisa memasang PWA
 export const isInApp = /FBAN|FBAV|Instagram|Line\/|WhatsApp|MicroMessenger|TikTok|musical_ly|; wv\)|GSA\//i.test(UA);
-export const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const modus = (m) => matchMedia(`(display-mode: ${m})`);
+let jendelaAplikasi = modus('standalone').matches;
+modus('standalone').addEventListener?.('change', (e) => { if (e.matches) jendelaAplikasi = true; });
+/**
+ * Dibuka sebagai aplikasi terpasang? Saat jendelanya layar penuh (tombol hijau di Mac), browser melapor "fullscreen", bukan "standalone",
+ * dan tab browser biasa pun melapor sama. Bedanya: jendela ini pernah standalone, atau Chrome tidak menawarkan pemasangan karena sudah terpasang.
+ */
+export const isStandalone = () => modus('standalone').matches || navigator.standalone === true
+  || (modus('fullscreen').matches && !document.fullscreenElement && (jendelaAplikasi || ('onbeforeinstallprompt' in window && !S.installEvt)));
 const ikonBagikan =
   '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
 const ikonTambah = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';

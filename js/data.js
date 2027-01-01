@@ -206,7 +206,7 @@ export async function hapusDataLokal() {
   await db.kvDel('tunda');
   await db.kvDel('tundaNotif');
   hapusSemuaDraf();
-  S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat, kalkRingkas: S.settings.kalkRingkas, kalkPolos: S.settings.kalkPolos };
+  S.settings = { ...DEFAULT_SETTINGS, seedVersi: SEED_VERSI, theme: S.settings.theme, panduanDilihat: S.settings.panduanDilihat, kalkRingkas: S.settings.kalkRingkas, kalkRingkasLaptop: S.settings.kalkRingkasLaptop, kalkPolos: S.settings.kalkPolos };
   await db.kvSet('settings', S.settings);
   await db.isiLokal('kantor', KANTOR_AWAL);
   await loadAll();

@@ -12,12 +12,11 @@ import { bukaPanduan } from './muat.js';
 import { animasiMasuk } from './layar.js';
 import { adaAir, lastCalc, trimKeliru } from './isian-hitung.js';
 
-/** Tampilan Kalkulator: lengkap, ringkas (tanpa petunjuk, HP saja), atau polos (tanpa petunjuk dan gambar, HP dan laptop). */
-export const tampilanKalk = () => (S.settings.kalkPolos ? 'polos' : S.settings.kalkRingkas && !laptop() ? 'ringkas' : 'lengkap');
-export const PILIHAN_TAMPILAN = () => [['lengkap', 'Lengkap'], !laptop() && ['ringkas', 'Ringkas'], ['polos', 'Polos']].filter(Boolean);
-export const KET_TAMPILAN = () => (laptop()
-  ? 'Lengkap: dengan gambar dan petunjuk. Polos: hanya isian dan hasil.'
-  : 'Lengkap: dengan gambar dan petunjuk. Ringkas: tanpa petunjuk. Polos: hanya isian dan hasil.');
+/** Tampilan Kalkulator: lengkap, ringkas (tanpa petunjuk), atau polos (tanpa petunjuk dan gambar). Ringkas di HP dan di laptop diingat terpisah: di HP bawaannya ringkas, di laptop lengkap. */
+const kunciRingkas = () => (laptop() ? 'kalkRingkasLaptop' : 'kalkRingkas');
+export const tampilanKalk = () => (S.settings.kalkPolos ? 'polos' : S.settings[kunciRingkas()] ? 'ringkas' : 'lengkap');
+export const PILIHAN_TAMPILAN = () => [['lengkap', 'Lengkap'], ['ringkas', 'Ringkas'], ['polos', 'Polos']];
+export const KET_TAMPILAN = 'Lengkap: dengan gambar dan petunjuk. Ringkas: tanpa petunjuk. Polos: hanya isian dan hasil.';
 
 export function kelasTampilan() {
   const t = tampilanKalk();
@@ -31,10 +30,11 @@ export function kelasTampilan() {
 
 export function aturTampilan(t) {
   S.settings.kalkPolos = t === 'polos';
-  if (t !== 'polos' && !laptop()) S.settings.kalkRingkas = t === 'ringkas';
+  const k = kunciRingkas();
+  if (t !== 'polos') S.settings[k] = t === 'ringkas';
   S.bukaManual = {}; // sakelar diubah: kotak yang ikut ringkas kembali mengikuti sakelar
   if (KALKULATOR.includes(S.tab) && !S.view) transisi(() => { kelasTampilan(); aturBukaIkut(); aturPil(); });
-  return saveSettings({ kalkPolos: S.settings.kalkPolos, kalkRingkas: S.settings.kalkRingkas });
+  return saveSettings({ kalkPolos: S.settings.kalkPolos, [k]: S.settings[k] });
 }
 
 /** Pilihan Lengkap | Ringkas | Polos di atas kalkulator (HP), ajakan "Tampilkan Petunjuk", dan tautan alur di kotak biru. */

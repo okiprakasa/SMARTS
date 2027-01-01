@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.38.22', tgl: '2027-01-01', poin: [
+    "Tombol nyala dan mati di Setelan, form simpan, dan Laporan BA tampil lebih rapi, dengan bentuk yang sama di Android, iPhone, dan laptop.",
+  ] },
   { v: '5.38.21', tgl: '2027-01-01', poin: [
     "Di laptop, tombol Tampilan di Kalkulator Sounding dan Draft Survey kini juga punya pilihan Ringkas: gambar tetap ada, petunjuk disembunyikan. Pilihan di laptop tidak mengubah pilihan di HP.",
     "Aplikasi yang sudah terpasang di laptop tidak lagi diminta memasang saat jendelanya layar penuh.",

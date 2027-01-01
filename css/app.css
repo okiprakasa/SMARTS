@@ -271,15 +271,14 @@ input[type="datetime-local"].input, input[type="date"].input { min-height: 50px;
 
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; cursor: pointer; }
 .switch { position: relative; }
-.switch input { position: absolute; right: 0; width: 46px; height: 28px; margin: 0; opacity: 0; pointer-events: none; }
+.switch input { position: absolute; right: 0; width: 50px; height: 30px; margin: 0; opacity: 0; pointer-events: none; }
 .switch input:focus-visible + .track { outline: 2px solid var(--primary); outline-offset: 2px; }
-.switch .track { width: 46px; height: 28px; border-radius: 14px; background: var(--line); position: relative; flex: none; transition: background .2s; }
-.switch .track::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .2s; }
-.switch input:checked + .track { background: var(--ok); }
-.switch input:checked + .track::after { transform: translateX(18px); }
-/* tanda centang di sakelar yang menyala: keadaannya terbaca tanpa mengandalkan warna */
-.switch .track::before { content: ""; position: absolute; z-index: 1; left: 28px; top: 9px; width: 9px; height: 5px; border: solid var(--ok); border-width: 0 0 2px 2px; transform: rotate(-45deg); opacity: 0; transition: opacity .15s; }
-.switch input:checked + .track::before { opacity: 1; }
+/* satu bentuk di semua sistem; nyala atau mati terbaca dari letak bulatan, bukan hanya dari warna */
+.switch .track { width: 50px; height: 30px; border-radius: 15px; background: #858fa4; position: relative; flex: none; transition: background .2s; }
+:root[data-theme="dark"] .switch .track { background: #5f6f8c; }
+.switch .track::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.28); transition: transform .2s; }
+:root .switch input:checked + .track { background: var(--primary); }
+.switch input:checked + .track::after { transform: translateX(20px); }
 
 /* ---------------------------------------------------------------- buttons */
 .btn {
@@ -1977,18 +1976,6 @@ body:has(.mode-bar) #toast-root { top: calc(var(--safe-t) + 124px); }
 }
 :root.maks-350 .nav-teks { font-size: 11px; letter-spacing: -.03em; }
 
-/* sakelar mengikuti kebiasaan tiap sistem */
-:root.ios .switch :is(input, .track) { width: 51px; height: 31px; }
-:root.ios .switch .track { border-radius: 16px; }
-:root.ios .switch .track::after { left: 2px; top: 2px; width: 27px; height: 27px; }
-:root.ios .switch input:checked + .track::after { transform: translateX(20px); }
-:root.ios .switch .track::before { display: none; }
-:root.android .switch :is(input, .track) { width: 52px; height: 32px; }
-:root.android .switch .track { border-radius: 16px; box-shadow: inset 0 0 0 2px var(--muted); }
-:root.android .switch .track::after { left: 8px; top: 8px; width: 16px; height: 16px; background: var(--muted); box-shadow: none; }
-:root.android .switch input:checked + .track { background: var(--primary); box-shadow: none; }
-:root.android .switch input:checked + .track::after { background: var(--card); transform: translateX(16px) scale(1.5); }
-:root.android .switch .track::before { left: 31px; top: 11px; border-color: var(--primary); }
 
 /* cari di Setelan */
 

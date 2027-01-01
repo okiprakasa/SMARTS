@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.38.22': [
+    "The on/off switches in Settings, the save forms, and BA Reports look cleaner, with the same shape on Android, iPhone, and laptop.",
+  ],
   '5.38.21': [
     "On a laptop, the Display button in the Sounding and Draft Survey calculators now also offers Compact: pictures stay, hints are hidden. The choice on a laptop does not change the one on your phone.",
     "An app already installed on a laptop no longer asks to be installed when its window is full screen.",

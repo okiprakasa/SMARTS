@@ -1,6 +1,7 @@
 // Video tutorial di Panduan. Kartunya membuka pemutar di aplikasi: videonya diputar dari YouTube (`yt`), atau dari simpanan di perangkat bila ada.
 // Yang punya `mb` (ukuran berkasnya) bisa disimpan lewat tombol di pemutarnya (video-simpan.js), lalu diputar tanpa internet.
 // Berkasnya di folder video/ (tanpa narasi suara; versi HP 1080p, versi laptop 1440p berakhiran `-web`). `semua`: satu video untuk kedua versi.
+// `yt` boleh alamat playlist (lima bagian "Belajar draft survey"); `dtk`-nya jumlah semua bagian.
 // `bab`: [detik mulai, judul], judulnya diterjemahkan di kamus.js.
 import { esc } from './util.js';
 import { I } from './ikon.js';
@@ -37,7 +38,7 @@ export const VIDEO = [
     [103, 'Isi density air dan berat lain'], [113, 'Hasilnya langsung keluar'], [130, 'Simpan survei awal'], [141, 'Ulangi sesudah muat'],
     [161, 'Berat muatan sudah terhitung'],
   ] },
-  { id: 'belajar', semua: true, judul: 'Belajar draft survey dari nol', dtk: 1635, yt: 'https://youtu.be/78W0jluwAZ0' },
+  { id: 'belajar', semua: true, judul: 'Belajar draft survey dari nol', dtk: 2784, yt: 'https://www.youtube.com/playlist?list=PLRvgV5ooIqRI' },
 ];
 
 const jam = (d) => `${Math.floor(d / 60)}.${String(Math.floor(d % 60)).padStart(2, '0')}`;
@@ -165,9 +166,11 @@ const tandaiBab = (tombol, dtk) => {
 };
 
 const YT = 'https://www.youtube-nocookie.com';
+/** Bagian alamat pemutar sesudah /embed/: satu video, atau playlist yang diputar berurutan. */
+const sematan = (yt) => { const daftar = new URL(yt).searchParams.get('list'); return daftar ? `videoseries?list=${daftar}&` : `${yt.split('/').pop()}?`; };
 /** Pemutar YouTube di dalam aplikasi. Bab dan waktunya lewat postMessage, jadi tidak ada skrip YouTube yang dimuat di halaman ini. */
 function bukaYoutube(v) {
-  const alamat = `${YT}/embed/${v.yt.split('/').pop()}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&hl=${{ zh: 'zh-CN' }[bahasa()] ?? bahasa()}`;
+  const alamat = `${YT}/embed/${sematan(v.yt)}autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&hl=${{ zh: 'zh-CN' }[bahasa()] ?? bahasa()}`;
   sheet({
     title: v.judul,
     body: `<div class="pd-yt"><iframe src="${esc(alamat)}" title="${esc(v.judul)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture"

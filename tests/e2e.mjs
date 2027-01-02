@@ -2580,13 +2580,14 @@ await uji('Video tutorial di Panduan: YouTube diputar di aplikasi, disimpan untu
   const tampil = () => pg.locator('.pd-video [data-video]').evaluateAll((l) => l.map((b) => b.dataset.video).join());
   pastikan(await tampil() === (await pg.evaluate(() => document.documentElement.classList.contains('min-1024')) ? 'umum-web,sounding-web,draft-web,belajar' : 'umum,sounding,draft,belajar'), 'versi video tidak mengikuti perangkat');
   const semua = await pg.evaluate(() => import('/js/video.js').then((m) => m.VIDEO.map(({ id, dtk, bab, yt, mb }) => ({ id, dtk, bab, yt, mb }))));
-  pastikan(semua.length === 7 && semua.every((v) => /^https:\/\/youtu\.be\/[\w-]{11}$/.test(v.yt)), 'ada video tanpa tautan YouTube');
+  pastikan(semua.length === 7 && semua.every((v) => (v.id === 'belajar' ? /^https:\/\/www\.youtube\.com\/playlist\?list=PL[\w-]+$/ : /^https:\/\/youtu\.be\/[\w-]{11}$/).test(v.yt)), 'ada video tanpa tautan YouTube');
   const belajar = pg.locator('.pd-video [data-video=belajar]');
   const tutup = async () => { await lembar(pg).locator('[data-close]').first().click(); await pg.waitForFunction(() => !document.querySelector('#sheet-root .sheet-backdrop')); };
   pastikan(await belajar.locator('img').evaluate((i) => { i.loading = 'eager'; return i.decode().then(() => i.naturalWidth === 640, () => false); }), 'kartu video belajar tidak lengkap');
   pastikan(await pg.locator('.pd-video [data-simpan]').count() === 0, 'tombol simpan masih ada di kartu');
   await belajar.click();
   await lembar(pg).locator('iframe').waitFor();
+  pastikan((await lembar(pg).locator('iframe').getAttribute('src')).startsWith('https://www.youtube-nocookie.com/embed/videoseries?list=PLRvgV5ooIqRI&autoplay=1'), 'video belajar tidak membuka playlist');
   pastikan(await lembar(pg).locator('[data-simpan]').count() === 0, 'video belajar tidak punya berkas, tetapi bisa disimpan');
   await tutup();
   const daftar = semua.filter((v) => v.mb);

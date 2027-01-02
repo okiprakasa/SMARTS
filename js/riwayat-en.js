@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.48.2': [
+    "The \"Learn draft survey from zero\" video in Learn › Guide now comes in five parts (46 minutes) that play in order, so you can learn a little at a time.",
+  ],
   '5.48.1': [
     "DraftVision: a wrong mark can be selected directly by touching its label in the image, then removed, without removing the marks made after it.",
   ],

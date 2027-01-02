@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.48.2', tgl: '2027-01-02', poin: [
+    "Video \"Belajar draft survey dari nol\" di menu Belajar › Panduan sekarang terdiri dari lima bagian (46 menit) yang diputar berurutan, jadi bisa dipelajari sedikit demi sedikit.",
+  ] },
   { v: '5.48.1', tgl: '2027-01-02', poin: [
     "DraftVision: tanda yang salah bisa langsung dipilih dengan menyentuh labelnya di gambar, lalu dihapus, tanpa menghapus tanda lain yang dibuat sesudahnya.",
   ] },

@@ -14,7 +14,7 @@ Perbarui tabel ini setiap kali ada yang dikerjakan.
 | Latihan pemulihan | **Belum pernah** |
 | Admin cadangan GitHub, Firebase, dan Gmail | Dikelola sendiri oleh pengembang (keputusan 22 Desember 2026) |
 | Pengaman akun pengembang (bagian 4) | Diperiksa pengembang 22 Desember 2026; berikutnya Juni 2027 |
-| App Check wajib | Belum; masa pantau sejak 21 Desember 2026 (lihat KEAMANAN.md) |
+| App Check wajib | Ya, sejak 29 Desember 2026: Firestore, Cloud Functions, dan Authentication. Lapor Bug dan laporan galat sengaja dikecualikan. Cara memantau dan membatalkannya di KEAMANAN.md |
 
 ## 1. Pencadangan server
 

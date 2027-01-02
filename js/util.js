@@ -268,3 +268,38 @@ export function debounce(fn, ms = 300) {
 
 /** Perkiraan ditulis kasar (3 angka penting: 48.768 menjadi 48.800), supaya tidak terbaca sebagai angka pasti yang tinggal disalin. */
 export const kasar = (v, angkaPenting = 3) => fmt(Number(v.toPrecision(angkaPenting)), 0);
+
+/**
+ * Batas bawah dan atas sebuah kisaran, dibulatkan ke luar: tiga angka penting, paling kecil ratusan (puluhan bila kisarannya di bawah seribu).
+ * v = angka yang dipersoalkan; ia tidak boleh masuk kisarannya, jadi pembulatannya dihaluskan satu tingkat bila perlu. null bila tetap masuk.
+ */
+export function rentangKasar(a, b, v = NaN) {
+  for (const angka of [3, 4]) {
+    const p = 10 ** Math.max(b >= 1000 ? 2 : 1, Math.floor(Math.log10(b)) + 1 - angka);
+    const [x, y] = [Math.floor(a / p) * p, Math.ceil(b / p) * p];
+    if (x > 0 && !(v >= x && v <= y)) return [x, y];
+  }
+  return null;
+}
+/**
+ * Kisaran a sampai b sebagai teks, untuk v yang berada di luarnya. Kelipatannya dicoba dari yang terkasar; bila v selalu ikut masuk,
+ * ujung di sisi v dimundurkan satu kelipatan. Bawaannya sama dengan rentangKasar, dan dua angka penting di bawah seratus.
+ */
+export function teksKisaran(a, b, v, langkah) {
+  const besar = 10 ** Math.floor(Math.log10(b));
+  const coba = langkah || (b >= 1000 ? [Math.max(100, besar / 100), Math.max(100, besar / 1000)] : b >= 100 ? [10] : [besar / 10]);
+  const bagi = (x, p) => round(x / p, 6); let x; let y; let p;
+  for (p of coba) { x = Math.floor(bagi(a, p)); y = Math.ceil(bagi(b, p)); if (bagi(v, p) < x || bagi(v, p) > y) break; }
+  const c = bagi(v, p);
+  if (c >= x && c <= y) { if (c > (x + y) / 2) y = Math.ceil(c) - 1; else x = Math.floor(c) + 1; }
+  const d = Math.max(0, -Math.round(Math.log10(p)));
+  return [Math.max(0, x), y].map((k) => fmt(k * p, d)).join(' sampai ');
+}
+/** Kalimat kisaran wajar di sekitar perkiraan. Kosong bila selisihnya terlalu kecil untuk ditulis kasar. */
+export function kisaranWajar(perkiraan, toleransi, v, satuan = 'L') {
+  for (const lebar of [Math.max(toleransi, perkiraan * 0.01), toleransi]) {
+    const r = lebar >= 10 && perkiraan > lebar && rentangKasar(perkiraan - lebar, perkiraan + lebar, v);
+    if (r) return ` Wajarnya sekitar ${fmt(r[0], 0)} sampai ${fmt(r[1], 0)} ${satuan}.`;
+  }
+  return '';
+}

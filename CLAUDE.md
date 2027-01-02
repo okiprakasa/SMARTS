@@ -27,6 +27,15 @@ Setiap giliran mengirim ulang seluruh percakapan, jadi yang mahal adalah banyakn
 - `functions/` dan `firestore.rules` tidak ikut tayang lewat push; perlu deploy Firebase sendiri. Sebutkan ke pengguna bila diubah.
 - Jebakan lain: `sed -n '/^### Aturan yang mudah/,/^### Menguji/p' README.md`.
 
+## Integritas angka
+
+Syarat dari pemilik: hasil SMARTS dan DraftVision harus bisa dipercaya dan dipertanggungjawabkan saat diperiksa.
+
+- Hasil bacaan dan hasil hitung tidak boleh bisa diketik ulang, dihapus sebagian, atau diperhalus supaya terlihat bagus. Yang boleh diubah pengguna hanya isian dan keterangannya sendiri (nama kapal, catatan); tombolnya jangan bernama "Ubah data".
+- Angka di layar, efek video, grafik, gambar, PDF, dan Excel memakai aturan yang sama. Di DraftVision satu-satunya aturan adalah `Bacaan.dipakai`.
+- Bacaan yang tidak ikut dihitung tetap ditampilkan dan diberi keterangan kenapa, bukan disembunyikan.
+- Yang tidak bisa dihitung ditulis tidak bisa beserta sebabnya, tanpa angka karangan.
+
 ## Nama
 
 - Nama aplikasi, repo, dan alamat web selalu `SMARTS` (kapital semua), walau folder di komputer pemilik bernama `Smarts`.

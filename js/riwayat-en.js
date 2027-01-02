@@ -1,6 +1,14 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.48.0': [
+    "Back Up Data: the choices are clearer, and the DraftVision part is separate. If you set a password, the Excel file and videos are locked with the same password (at least 12 characters). On Windows, a locked ZIP file may need 7-Zip or WinRAR to open.",
+    "Sounding and Draft Survey: warnings about unusual figures now give the normal range, from and to, roughly rounded. The officer still needs to read the table again.",
+    "Syncing data: a new picture, the four pieces of the SMARTS logo turn into a ship, a fish, a whale, and more while you wait.",
+    "DraftVision: the first screen fits on one page on most phones, and a moving hint shows how to mark the figures in the picture.",
+    "DraftVision: you can move the result video to any second, the reading figures appear more often, and the line follows the curve of the figures on the hull.",
+    "DraftVision: readings that are not counted are now also left out of the average in the result video, so it matches the final result and Excel. If the video is too short, the confidence level says so.",
+  ],
   '5.47.2': [
     "Sounding: the warning about a table volume that does not agree with an older sounding now gives a normal range, for example about 792,000 to 808,000 L, instead of one exact figure.",
   ],

@@ -43,7 +43,7 @@ function lapisMundur() { dalam = false; if (window.DraftVision.tutupIsian()) mas
 const TANPA_GAMBAR = ['mulai', 'kirim', 'tungguKirim', 'bacaan'];
 function ganti(nama, html, fokus = true) {
   if (nama === 'mulai' && dalam) { dalam = false; if (!BINGKAI) history.back(); } else if (nama !== 'mulai' && !dalam) masuk();
-  layar = nama; isi.innerHTML = html; const ada = !TANPA_GAMBAR.includes(nama); document.body.className = nama; gambarKiriman(); $('#layar').hidden = !ada; $('#utama').classList.toggle('berdua', ada); $('#layar').classList.toggle('tandai', nama === 'tandai'); c.setAttribute('aria-label', { tandai: 'Gambar video untuk ditandai', hasil: 'Video dengan penggaris dan garis air', tolak: 'Gambar video yang ditolak' }[nama] || 'Gambar video');
+  layar = nama; segarkanAjak(); isi.innerHTML = html; const ada = !TANPA_GAMBAR.includes(nama); document.body.className = nama; gambarKiriman(); $('#layar').hidden = !ada; $('#utama').classList.toggle('berdua', ada); $('#layar').classList.toggle('tandai', nama === 'tandai'); c.setAttribute('aria-label', { tandai: 'Gambar video untuk ditandai', hasil: 'Video dengan penggaris dan garis air', tolak: 'Gambar video yang ditolak' }[nama] || 'Gambar video');
   if (fokus) { scrollTo(0, 0); const h = isi.querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
 }
 const henti = () => { cancelAnimationFrame(jalan); jalan = 0; if (S) { S.v.pause(); S.v.muted = true; } };
@@ -133,7 +133,13 @@ function tandai(fokus) {
   <div class="baca-nilai" id="bacaNilai" role="status" hidden></div><p class="pesan" id="pesan" role="alert"${pesan ? '' : ' hidden'}>${esc(pesan)}</p>
   ${aneh ? `<div class="pesan" role="alert"><p>${kalimatAneh()}</p><div class="susun">${aneh.usul ? `<button type="button" class="btn utama" data-a="pakaiUsul">Ganti jadi ${tulisAngka(aneh.usul)} m</button>` : ''}${aneh.i >= 0 && aneh.i < n - 1 ? `<button type="button" class="btn" data-a="hapusAneh">Hapus tanda ${tulisAngka(titik[aneh.i].nilai)} m</button>` : ''}</div></div>` : ''}
   ${n ? '' : `<div class="geser"><label for="saat" class="kecil"><span>Geser ke saat air rendah</span><span data-tetap><b id="jam">${A(saat, 1)}</b> / ${A(S.durasi, 0)} s</span></label><input type="range" id="saat" min="0" max="${Math.max(0, Math.floor((S.durasi - 0.3) * 10) / 10)}" step="0.1" value="${saat}">${S.durasi < 30 ? '<p class="kecil ingatSingkat">Videonya singkat. Minimal 60 detik, lebih lama lebih baik.</p>' : ''}</div>`}
-  <div${n ? '' : ' hidden'}><div class="dua ikonKiri"><button type="button" class="btn" data-a="hapus">${ikon('hapus')}Hapus ${n ? tulisAngka(titik[n - 1].nilai) : ''} m</button><button type="button" class="btn" data-a="kosongkan">${ikon('hapus')}Hapus semua</button></div><button type="button" class="btn lebar${aneh || sama ? '' : ' utama'}" data-a="baca"${n >= MIN ? '' : ' disabled'}>${aneh ? 'Tetap baca' : sama ? 'Baca draft lagi' : 'Baca draft'}</button></div>${sama ? '' : balik}</section>`, !!fokus); gambarTandai();
+  <div${n ? '' : ' hidden'}><div class="dua ikonKiri"><button type="button" class="btn" data-a="hapus">${ikon('hapus')}Hapus ${n ? tulisAngka(titik[n - 1].nilai) : ''} m</button><button type="button" class="btn" data-a="kosongkan">${ikon('hapus')}Hapus semua</button></div><button type="button" class="btn lebar${aneh || sama ? '' : ' utama'}" data-a="baca"${n >= MIN ? '' : ' disabled'}>${aneh ? 'Tetap baca' : sama ? 'Baca draft lagi' : 'Baca draft'}</button></div>${sama ? '' : balik}</section>`, !!fokus); gambarTandai(); segarkanAjak();
+}
+// Peragaan jari menyentuh tepi bawah angka. Yang baru pertama kali melihatnya begitu angkanya terisi; yang sudah pernah menandai hanya bila 8 detik belum menyentuh gambarnya.
+let jamAjak = 0;
+function segarkanAjak(ulang = false) {
+  const e = $('#ajak'), perlu = layar === 'tandai' && !titik.length && minta > 0 && !tekan; clearTimeout(jamAjak); if (!perlu || ulang) e.hidden = true; if (!perlu) return; $('#ajakAngka').textContent = tulisAngka(minta);
+  if (e.hidden) jamAjak = setTimeout(() => { e.hidden = false; }, localStorage.getItem('dv-ketuk') ? 8000 : ulang ? 2500 : 700);
 }
 // Pembacaan angka yang sedang diketik: cara titiknya dibaca, angka yang mungkin dimaksud, dan angka yang tidak lazim. Pilihannya tinggal diketuk.
 function tampilNilai(h) {
@@ -142,17 +148,17 @@ function tampilNilai(h) {
   e.hidden = !isinya; e.classList.toggle('ragu', !h.titik || !!h.ragu || !!h.dalam || !!jauh); e.innerHTML = isinya + (u ? `<button type="button" class="btn" data-pakai="${h.usul}">Maksudnya ${u}?</button>` : h.titik && !jauh ? `<button type="button" class="btn" data-pakai="${h.nilai}">Ganti jadi koma</button>` : '');
 }
 const beriPesan = (s) => { pesan = s; const p = $('#pesan'); if (p) { p.textContent = s; p.hidden = !s; } };
-const setelMinta = (v, tulis) => { minta = v > 0 && v <= 30 ? bulat(v) : null; $('#judul').textContent = judulTandai(); if (tulis) { $('#nilai').value = minta ? tulisAngka(minta) : ''; tampilNilai({}); } beriPesan(''); };
+const setelMinta = (v, tulis) => { minta = v > 0 && v <= 30 ? bulat(v) : null; $('#judul').textContent = judulTandai(); if (tulis) { $('#nilai').value = minta ? tulisAngka(minta) : ''; tampilNilai({}); } beriPesan(''); segarkanAjak(); };
 function tambah(X, Y, tinggi) {
   if (!(minta > 0)) { beriPesan('Isi dulu angkanya, lalu sentuh tepi bawahnya di gambar.'); return; }
   const kembar = titik.find((t) => Math.abs(t.nilai - minta) < 0.005), salah = titik.find((t) => (t.nilai > minta) !== (t.y < Y)); // angka yang lebih kecil selalu lebih dekat ke air
   if (kembar) { beriPesan(`Angka ${tulisAngka(minta)} sudah ditandai. Ganti angkanya.`); return; }
   if (salah) { beriPesan(`Angka ${tulisAngka(minta)} harus di ${salah.nilai > minta ? 'bawah' : 'atas'} angka ${tulisAngka(salah.nilai)}. Periksa angka atau letaknya.`); return; }
-  const jarak = titik.length ? Math.max(0.2, bulat(Math.abs(titik.at(-1).nilai - minta))) : 1; titik.push({ nilai: minta, x: X, y: Y, tinggi }); minta = (anjuran && anjuran.angka && anjuran.angka.find((v) => v < minta - 0.005)) || (minta - jarak > 0 ? bulat(minta - jarak) : null); pesan = ''; tandai(); // hanya usulan; petugas mencocokkannya dengan gambar
+  const jarak = titik.length ? Math.max(0.2, bulat(Math.abs(titik.at(-1).nilai - minta))) : 1; titik.push({ nilai: minta, x: X, y: Y, tinggi }); localStorage.setItem('dv-ketuk', '1'); minta = (anjuran && anjuran.angka && anjuran.angka.find((v) => v < minta - 0.005)) || (minta - jarak > 0 ? bulat(minta - jarak) : null); pesan = ''; tandai(); // hanya usulan; petugas mencocokkannya dengan gambar
 }
 const tempat = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left - bingkai.x) / bingkai.l * S.lebar, (e.clientY - r.top) / r.height * S.tinggi]; };
 // Kaca pembesar. Di dekat angka yang jelas, garisnya menempel ke tepi bawah angka itu dan ikut miringnya; menjauh sedikit, garisnya lepas lagi.
-let cariTepi = null, tepi = null, miringTadi = 0;
+let cariTepi = null, tepi = null, miringTadi = 0, tekan = false;
 function kaca(e) {
   const [a, b] = tempat(e), k = $('#kaca'), g = k.getContext('2d'), q = gambar.width / S.lebar, l = 34, f = 132 / l, dulu = tepi; if (!cariTepi || cariTepi.gambar !== gambar) { cariTepi = Tanda.siapkan(gambar, S); cariTepi.gambar = gambar; miringTadi = 0; }
   tepi = a >= 0 && b >= 0 && a <= S.lebar && b <= S.tinggi ? cariTepi(a, b) : null; if (tepi && tepi.miring) miringTadi = tepi.m; if (tepi && !dulu && navigator.vibrate) try { navigator.vibrate(10); } catch { /* tidak didukung */ }
@@ -162,8 +168,8 @@ function kaca(e) {
   for (const [w, s] of [[7, 'rgba(6,16,27,.7)'], [3, tepi ? '#5df2a0' : '#5ae2ff']]) { g.strokeStyle = s; g.lineWidth = w; g.beginPath(); g.moveTo(X - 84, Y - 84 * m); g.lineTo(X + 84, Y + 84 * m); if (!tepi) { g.moveTo(132, 112); g.lineTo(132, 152); } g.stroke(); }
   if (tepi) { g.font = `650 24px ${HURUF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(6,16,27,.84)'; g.beginPath(); g.roundRect(68, 204, 128, 34, 17); g.fill(); g.fillStyle = '#5df2a0'; g.fillText(window.terjemah('Menempel'), 132, 222); }
 }
-let tekan = false; const lepas = () => { tekan = false; $('#kaca').style.display = 'none'; };
-c.addEventListener('pointerdown', (e) => { if (layar !== 'tandai' || titik.length >= MAKS || geser) return; tekan = true; tepi = null; c.setPointerCapture(e.pointerId); kaca(e); });
+const lepas = () => { tekan = false; $('#kaca').style.display = 'none'; segarkanAjak(true); };
+c.addEventListener('pointerdown', (e) => { if (layar !== 'tandai' || titik.length >= MAKS || geser) return; tekan = true; segarkanAjak(); tepi = null; c.setPointerCapture(e.pointerId); kaca(e); });
 c.addEventListener('pointermove', (e) => tekan && kaca(e)); c.addEventListener('pointercancel', lepas);
 c.addEventListener('pointerup', (e) => { if (!tekan) return; kaca(e); lepas(); const [a, b] = tempat(e), t = tepi; if (a >= 0 && b >= 0 && a <= S.lebar && b <= S.tinggi) t ? tambah(t.x, t.y, t.tinggi) : tambah(a, b); }); // dilepas di luar gambar: tidak jadi
 c.addEventListener('touchstart', (e) => layar === 'tandai' && e.preventDefault(), { passive: false });
@@ -190,16 +196,16 @@ function bukaHasil() { if (H.terbaca) { isiData = { ...Bacaan.ringkas(H), durasi
 // 3. Hasil
 // Grafik dibuat ulang dari angka yang disimpan, tanpa videonya. Skala tegak di kiri, rata-ratanya di kanan, jadi bidangnya tepat di tengah kartu.
 function grafik(r) {
-  const d = Bacaan.uraikan(r), ada = d.z.filter((v) => v === v), lo = Math.min(...ada), hi = Math.max(...ada), b = Bacaan.rentang(r), langkah = [0.05, 0.1, 0.2, 0.5, 1].find((l) => (hi - lo) / l <= 4.5) || 2, y0 = Math.floor((Math.min(lo, b.bawah) - 0.005) / langkah) * langkah, y1 = Math.ceil((Math.max(hi, b.atas) + 0.005) / langkah) * langkah, akhir = d.ts.at(-1), KI = 34, KA = 296, X = (t) => KI + t / akhir * (KA - KI), Y = (v) => 8 + (y1 - v) / (y1 - y0) * 150, q = (v) => v.toFixed(1);
-  const garis = (z) => { let p = '', sambung = false; z.forEach((v, i) => { if (v === v) { p += (sambung ? 'L' : 'M') + q(X(d.ts[i])) + ' ' + q(Y(v)); sambung = true; } else sambung = false; }); return p; }, sela = d.z.some((v, i) => v !== v && d.isi[i] === d.isi[i]);
+  const d = Bacaan.uraikan(r), ada = d.z.filter((v) => v === v), lo = Math.min(...ada), hi = Math.max(...ada), b = Bacaan.rentang(r), langkah = [0.05, 0.1, 0.2, 0.5, 1].find((l) => (hi - lo) / l <= 4.5) || 2, y0 = Math.floor((Math.min(lo, b.bawah) - 0.005) / langkah) * langkah, y1 = Math.ceil((Math.max(hi, b.atas) + 0.005) / langkah) * langkah, akhir = d.ts.at(-1), KI = 40, KA = 290, X = (t) => KI + t / akhir * (KA - KI), Y = (v) => 8 + (y1 - v) / (y1 - y0) * 150, q = (v) => v.toFixed(1);
+  const garis = (z) => { let p = '', sambung = false; z.forEach((v, i) => { if (v === v) { p += (sambung ? 'L' : 'M') + q(X(d.ts[i])) + ' ' + q(Y(v)); sambung = true; } else sambung = false; }); return p; }, sela = d.z.some((v, i) => v !== v && d.isi[i] === d.isi[i]), luar = d.z.some((v, i) => v === v && !d.pakai[i]);
   const datar = []; for (let v = y0; v < y1 + 1e-6; v += langkah) datar.push(v); const lt = [5, 10, 15, 20, 30, 60, 120, 300].find((l) => akhir / l <= 5) || 600, tegak = []; for (let t = 0; t <= akhir + 0.2; t += lt) tegak.push(t); if (akhir - tegak.at(-1) > lt * 0.45) tegak.push(Math.round(akhir));
-  return `<svg id="grafik" viewBox="0 0 330 192" role="img" aria-label="Naik turunnya air, dari ${A(lo)} sampai ${A(hi)} meter, rata-rata ${A(r.draft)} meter"><rect x="${KI}" width="${KA - KI}" y="${q(Y(b.atas))}" height="${q(Y(b.bawah) - Y(b.atas))}"/>${datar.map((v) => `<line class="kisi" x1="${KI}" x2="${KA}" y1="${q(Y(v))}" y2="${q(Y(v))}"/><text x="${KI - 5}" y="${q(Y(v) + 4)}" text-anchor="end">${A(v, langkah < 0.1 ? 2 : 1)}</text>`).join('')}${tegak.map((t) => `<text x="${q(X(Math.min(t, akhir)))}" y="174" text-anchor="middle">${t}</text>`).join('')}<text x="165" y="189" text-anchor="middle">Waktu (detik)</text>${sela ? `<path class="sela" d="${garis(d.isi)}"/>` : ''}<path d="${garis(d.z)}"/><line class="rata" x1="${KI}" x2="${KA}" y1="${q(Y(r.draft))}" y2="${q(Y(r.draft))}"/><text class="nilai" x="${KA + 5}" y="${q(Y(r.draft) + 4)}">${A(r.draft)}</text></svg><p class="ket"><span><i></i>Tinggi air (m)</span><span class="r"><i></i>Rata-rata</span><span class="b"><i></i>Rentang</span>${sela ? '<span class="s"><i></i>Sempat tidak terbaca</span>' : ''}</p>`;
+  return `<svg id="grafik" viewBox="0 0 330 192" role="img" aria-label="Naik turunnya air, dari ${A(lo)} sampai ${A(hi)} meter, rata-rata ${A(r.draft)} meter"><rect x="${KI}" width="${KA - KI}" y="${q(Y(b.atas))}" height="${q(Y(b.bawah) - Y(b.atas))}"/>${datar.map((v) => `<line class="kisi" x1="${KI}" x2="${KA}" y1="${q(Y(v))}" y2="${q(Y(v))}"/><text x="${KI - 5}" y="${q(Y(v) + 4)}" text-anchor="end">${A(v, langkah < 0.1 ? 2 : 1)}</text>`).join('')}${tegak.map((t) => `<text x="${q(X(Math.min(t, akhir)))}" y="174" text-anchor="middle">${t}</text>`).join('')}<text x="165" y="189" text-anchor="middle">Waktu (detik)</text>${sela ? `<path class="sela" d="${garis(d.isi.map((v, i) => [i - 1, i, i + 1].some((k) => d.z[k] !== d.z[k]) ? v : NaN))}"/>` : ''}${luar ? `<path class="luar" d="${garis(d.z.map((v, i) => (d.pakai[i] && d.pakai[i - 1] !== 0 && d.pakai[i + 1] !== 0 ? NaN : v)))}"/>` : ''}<path d="${garis(d.z.map((v, i) => (d.pakai[i] ? v : NaN)))}"/><line class="rata" x1="${KI}" x2="${KA}" y1="${q(Y(r.draft))}" y2="${q(Y(r.draft))}"/><text class="nilai" x="${KA + 4}" y="${q(Y(r.draft) + 4)}">${A(r.draft)}</text></svg><p class="ket"><span><i></i>Tinggi air (m)</span><span class="r"><i></i>Rata-rata</span><span class="b"><i></i>Rentang</span>${sela ? '<span class="s"><i></i>Sempat tidak terbaca</span>' : ''}${luar ? '<span class="l"><i></i>Ombak terpotong, tidak dirata-rata</span>' : ''}</p>`;
 }
-const barisRentang = (r) => { const b = Bacaan.rentang(r), t = `${A(b.bawah)} sampai ${A(b.atas)} m`; return r.singkat ? [`Rentang ${t}`, 'Videonya singkat'] : [`Rentang ${t}`, `Tingkat kepercayaan ${Bacaan.PERCAYA}%`]; };
+const barisRentang = (r) => { const b = Bacaan.rentang(r), t = `${A(b.bawah)} sampai ${A(b.atas)} m`; return r.singkat ? [`Rentang ${t}`, 'Videonya terlalu singkat'] : [`Rentang ${t}`, `Tingkat kepercayaan ${Bacaan.PERCAYA}%`]; };
 const kalimatRentang = (r) => { const [a, b] = barisRentang(r); return `${a}, ${b[0].toLowerCase()}${b.slice(1)}`; };
 // Keterangan hasil sebagai petak berpasangan: [nama, isi, keterangan kecil, selebar kartu].
 const petak = (baris) => `<dl class="petak" id="rincian">${baris.map(([a, b, c, penuh]) => `<div${penuh ? ' class="penuh"' : ''}><dt>${a}</dt><dd>${b}${c ? `<small>${c}</small>` : ''}</dd></div>`).join('')}</dl>`;
-const rincian = (r, tambahan = []) => { const z = r.z.filter((v) => v !== null), lama = Bacaan.lama(r); return petak([['Dirata-rata dari', r.ombak > 1 ? `${r.ombak} ombak utuh` : 'seluruh video'], ['Air naik turun', `${Math.round((Math.max(...z) - Math.min(...z)) / 100)} cm`], ['Lama video', `${lama} detik`, lama < 60 ? 'sebaiknya minimal 60 detik' : ''], ['Tingkat kepercayaan', ...(r.singkat ? ['belum dihitung', 'videonya singkat'] : [`${Bacaan.PERCAYA}%`, 'diukur pada video buatan'])], ...tambahan]); };
+const rincian = (r, tambahan = []) => { const pakai = Bacaan.dipakai(r), z = r.z.filter((v, i) => v !== null && pakai[i]), lama = Bacaan.lama(r); return petak([['Dirata-rata dari', r.ombak > 1 ? `${r.ombak} ombak utuh` : 'seluruh video'], ['Air naik turun', `${Math.round((Math.max(...z) - Math.min(...z)) / 100)} cm`], ['Lama video', `${lama} detik`, lama < 60 ? 'minimal 60 detik' : ''], ['Tingkat kepercayaan', ...(r.singkat ? ['<span aria-hidden="true">–</span><span class="sembunyi">tidak bisa dihitung</span>', 'video terlalu singkat'] : [`${Bacaan.PERCAYA}%`, 'diukur pada video buatan'])], ...tambahan]); };
 // Sebab plus minusnya besar. Tetap ditulis pada bacaan yang disimpan, supaya angkanya tidak tampak lebih meyakinkan daripada saat dibaca.
 const saranHasil = (r, tanpaSebab) => { const t = r.penyebab && !r.singkat && !tanpaSebab ? r.penyebab : ''; return t ? `<p class="kecil jarak">${esc(t)}</p>` : ''; };
 const angkaHasil = (r) => `<h2 class="angka"><b>${A(r.draft)}</b> <span>m</span> <span>± ${Bacaan.cm(r.galat)} cm</span></h2><p>${kalimatRentang(r)}.</p><p class="ingat">${CATATAN}</p>${grafik(r)}${rincian(r, r.kode ? [barisKode(r.kode)] : [])}${saranHasil(r)}`;
@@ -212,7 +218,7 @@ function pilihan(tahap = '') {
   const isian = `<label class="isian"><span>Catatan (tidak wajib)</span><input id="isiCatatan" maxlength="60" autocomplete="off" placeholder="mis. nama dermaga" value="${esc(isiData.catatan || '')}"></label>`, b = (a, t, u = '') => `<button type="button" class="btn${u}" data-a="${a}">${t}</button>`, tanya = (t) => `<p class="tanya" tabindex="-1" autofocus>${t}</p>`, batalkan = b('tutup', 'Tidak jadi', ' polos');
   k.innerHTML = tahap === 'keluar' ? `${tanya('Bacaan ini belum disimpan. Keluar dari layar ini?')}${b('tanyaSimpan', 'Simpan dulu', ' utama')}${b('keluar', 'Keluar tanpa menyimpan')}${batalkan}`
     : tahap === 'simpan' ? `${tanya('Apa yang disimpan di perangkat ini?')}${isian}${b('simpanVideo', `Angka dan videonya (${MB(berkas.size)})`, ' utama')}${b('simpanAngka', 'Angkanya saja')}${batalkan}`
-    : tahap === 'catatan' ? `${tanya('Ubah data bacaan ini')}${isianIdentitas({ ...isiData, waktu: Bacaan.waktuAmbil(isiData) })}${isian}${b('simpanCatatan', 'Simpan', ' utama')}${batalkan}`
+    : tahap === 'catatan' ? `${tanya('Keterangan bacaan ini')}<p class="kecil">Hanya nama kapal, perusahaan, waktu, dan catatan. Angka bacaannya tidak bisa diubah.</p>${isianIdentitas({ ...isiData, waktu: Bacaan.waktuAmbil(isiData) })}${isian}${b('simpanCatatan', 'Simpan', ' utama')}${batalkan}`
     : tahap === 'hapus' ? `${tanya('Hapus bacaan ini dari perangkat? Tidak bisa dikembalikan.')}${b('hapusSemua', simpanan.video ? 'Hapus angka dan videonya' : 'Hapus bacaan ini', ' bahaya')}${simpanan.video ? b('hapusVideo', 'Hapus videonya saja') : ''}${batalkan}`
     : '';
   window.DraftVision.isian(k); if (!l.open) l.showModal(); l.scrollTop = 0; k.querySelector('.tanya').focus({ preventScroll: true });
@@ -253,10 +259,11 @@ async function simpan(denganVideo) {
 const denganCatatan = (s) => { const { catatan, ...r } = s, k = $('#isiCatatan'), c = k ? Bacaan.rapikanCatatan(k.value) : catatan; return c ? { ...r, catatan: c } : r; };
 async function simpanCatatan() { // kapal, perusahaan, waktu, dan catatan; bacaan yang belum disimpan cukup diganti di layar
   const s = isiData, baru = Bacaan.denganIdentitas(denganCatatan(s), { kapal: $('#isiKapal').value, perusahaan: $('#isiPerusahaan').value, waktu: $('#isiWaktu').value }); $('#pilihan').querySelectorAll('button,input').forEach((b) => (b.disabled = true));
-  try { if (simpanan) await SimpanBacaan.ubah(simpanan.id, baru); if (isiData !== s) return; isiData = baru; identitas = Bacaan.denganIdentitas({}, baru); if (!simpanan && berkas) ingatan.set(sidik(berkas), identitas); pilihan(); kabari(simpanan ? 'Datanya disimpan.' : 'Datanya diganti. Bacaan ini belum disimpan.'); lain = []; muatLain(); } catch { if (isiData === s) { pilihan(); kabari('Datanya belum tersimpan. Coba lagi.'); } }
+  try { if (simpanan) await SimpanBacaan.ubah(simpanan.id, baru); if (isiData !== s) return; isiData = baru; identitas = Bacaan.denganIdentitas({}, baru); if (!simpanan && berkas) ingatan.set(sidik(berkas), identitas); pilihan(); kabari(simpanan ? 'Keterangannya disimpan.' : 'Keterangannya diganti. Bacaan ini belum disimpan.'); lain = []; muatLain(); } catch { if (isiData === s) { pilihan(); kabari('Keterangannya belum tersimpan. Coba lagi.'); } }
 }
 function hasil() {
   if (!simpanan && berkas && letakLalu.berkas === berkas) { const { letak, ke } = letakLalu; isiData = { ...isiData, ...(letak ? { letak } : {}), ...(ke ? { ke } : {}) }; }
+  H.pakai = Bacaan.dipakai(isiData); if (H.tepi === undefined) try { H.tepi = Tanda.deret(gambar, S, H.skala); } catch { H.tepi = null; } // hanya untuk tampilan
   const anjur = Saran.ketuk(H); ganti('hasil', `<div class="bilah${simpanan ? ' satu' : ''}"><p class="pesan" id="pesan" role="status" hidden></p>${simpanan ? '' : '<button type="button" class="btn" data-a="ulangi">Ubah tanda</button>'}<button type="button" class="btn utama" data-a="baru">Selesai</button></div><section class="kartu">${ALAT}<h2 class="angka sembunyi"><b>${A(isiData.draft)}</b> <span>m</span> <span>± ${Bacaan.cm(isiData.galat)} cm</span></h2>${petakLetak()}<div class="rinci">${grafik(isiData)}${rincian(isiData, barisTanda(anjur))}${saranHasil(isiData, !!(anjur && Saran.perlu(H, anjur)))}${kotakSaran(anjur)}</div></section>${LEMBAR}`); c.setAttribute('aria-label', `Video dengan penggaris dan garis air. ${kalimatRentang(isiData)}. ${CATATAN}`); siapkanKartu(); putar();
 }
 // Semua tindakan berjajar dalam satu baris di atas kartu, seperti di halaman Sounding. Isinya mengikuti keadaan: sudah disimpan atau belum, ada videonya atau tidak.
@@ -270,7 +277,7 @@ function kotakSaran(s) {
 }
 const ALAT = '<div class="alat" id="alat" role="group" aria-label="Tindakan untuk bacaan ini"></div><p class="identitas" id="identitas"></p><p class="catatan" id="catatan" data-tetap hidden></p><p class="kecil" id="kabar" role="status"></p>';
 function segarkanAlat() {
-  const t = [!simpanan && ['tanyaSimpan', 'simpan', 'Simpan'], ['bagikan', 'bagikan', 'Bagikan'], ['excel', 'excel', 'Excel', 'Unduh Excel'], ['tanyaCatatan', 'catatan', 'Ubah data'], simpanan && ['tanyaHapus', 'hapus', 'Hapus', 'Hapus dari perangkat ini']].filter(Boolean);
+  const t = [!simpanan && ['tanyaSimpan', 'simpan', 'Simpan'], ['bagikan', 'bagikan', 'Bagikan'], ['excel', 'excel', 'Excel', 'Unduh Excel'], ['tanyaCatatan', 'catatan', 'Keterangan', 'Isi keterangan'], simpanan && ['tanyaHapus', 'hapus', 'Hapus', 'Hapus dari perangkat ini']].filter(Boolean);
   const k = $('#alat'), kunci = t.map((b) => b[0] + b[2]).join(); if (k.dataset.kunci === kunci) return; const fokus = k.contains(document.activeElement) && document.activeElement.dataset.a; k.dataset.kunci = kunci;
   k.innerHTML = t.map(([a, i, n, p]) => `<button type="button" data-a="${a}"${p ? ` aria-label="${p}" title="${p}"` : ''}>${ikon(i)}<span>${n}</span></button>`).join(''); if (fokus) (k.querySelector(`[data-a=${fokus}]`) || k.firstChild).focus({ preventScroll: true });
 }
@@ -295,11 +302,18 @@ let ukuran = '', kini = 0;
 function ukurHasil() {
   const w0 = $('#layar').clientWidth, sisa = (LEBAR() ? innerHeight - 32 : $('#svh').offsetHeight - 59 - parseFloat(getComputedStyle($('.bilah')).paddingBottom) - INTIP) - parseFloat(getComputedStyle($('#layar')).paddingTop), r = S.tinggi / S.lebar, w = LEBAR() && r > 1 ? Math.min(w0, sisa / r) : w0, h = Math.max(Math.min(sisa, w * r + 215 * w / 390), Math.min(w * 1.15, 460)), d = Math.min(2, devicePixelRatio || 1);
   c.style.width = w + 'px'; c.style.height = h + 'px'; c.width = Math.round(w * d); c.height = Math.round(h * d); $('#kendali').style.width = w + 'px'; $('#kendali').style.height = h + 'px';
+  const u = w / 390, b = $('#tGeser').style; b.left = 22 * u - 9 + 'px'; b.width = w - 44 * u + 18 + 'px'; b.bottom = 37 * u - 22 + 'px'; // di antara grafik dan kalimat terbawah, selebar grafiknya
 }
 function gambarHasil(t) {
   kini = t; const baru = [$('#layar').clientWidth, $('#svh').offsetHeight, S.lebar, S.tinggi].join('/'); if (baru !== ukuran) { ukuran = baru; ukurHasil(); } // tidak ikut berubah saat bilah alamat HP naik turun
-  Efek.gambarEfek(x, S.v, c.width, c.height, t, H, { penuh: true, diam, waktu: 'atas', catatan: CATATAN, rentang: barisRentang(isiData) });
+  Efek.gambarEfek(x, S.v, c.width, c.height, t, H, { penuh: true, diam, waktu: 'atas', catatan: CATATAN, rentang: barisRentang(isiData) }); setelBilah(t);
 }
+// Bilah video: digeser ke detik mana pun, gambarnya langsung ikut. Dilepas: diputar lagi, kecuali sebelumnya memang sedang dijeda.
+const bilah = $('#tGeser'); let seret = null, loncat = null, tujuLoncat = 0;
+function setelBilah(t) { const a = Efek.akhirVideo(H); bilah.max = a; if (!seret) bilah.value = Math.min(t, a); bilah.style.setProperty('--isi', `${a ? +bilah.value / a * 100 : 0}%`); bilah.setAttribute('aria-valuetext', `detik ${A(+bilah.value, 1)}`); }
+function keBagian(t) { tujuLoncat = t; loncat ||= (async () => { const s = S, h = H; let t1; do { t1 = tujuLoncat; await keDetik(s.v, t1); if (S !== s || H !== h || layar !== 'hasil') return; gambarHasil(t1); } while (t1 !== tujuLoncat); })().finally(() => { loncat = null; }); return loncat; }
+bilah.addEventListener('input', () => { if (layar !== 'hasil') return; if (!seret) { seret = { putar: gerak !== 'jeda' && !diam }; jeda(); } keBagian(+bilah.value); });
+bilah.addEventListener('change', async () => { const s = seret, h = H; if (!s) return; await keBagian(+bilah.value); if (seret !== s) return; seret = null; if (s.putar && H === h && layar === 'hasil' && gerak === 'jeda') putar(true); });
 // Pemutar. gerak: 'main', 'jeda', 'tutup' (angka akhirnya sedang muncul), atau 'selesai'.
 let gerak = '', giliran = 0, bersuara = localStorage.getItem('dv-suara') === '1'; // awalnya senyap (yang terekam biasanya angin dan obrolan); sesudah itu mengikuti pilihan terakhir
 function setelGerak(g) { gerak = g; const [i, t] = { main: ['jeda', 'Jeda'], jeda: ['putar', 'Putar'], tutup: ['ulang', 'Putar ulang'], selesai: ['ulang', 'Putar ulang'] }[g], b = $('#tPutar'); $('#kendali').dataset.gerak = g; b.innerHTML = ikon(i); b.title = t; b.setAttribute('aria-label', t); }
@@ -341,7 +355,7 @@ const AKSI = { pakaiUsul: () => { titik[aneh.i].nilai = aneh.usul; const s = [..
   hapusSemua: async () => { await SimpanBacaan.hapus(simpanan.id); if (H && S) { simpanan = null; pilihan(); kabari('Sudah dihapus dari perangkat ini.'); } else mulai(); }, hapusVideo: async () => { await SimpanBacaan.hapusVideo(simpanan.id); simpanan.video = 0; pilihan(); },
 };
 isi.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a) AKSI[b.dataset.a](); });
-isi.addEventListener('input', (e) => { if (e.target.id === 'nilai') { const h = Tanda.baca(e.target.value); setelMinta(h.nilai || 0); tampilNilai(h); } else if (e.target.id === 'saat') { $('#jam').textContent = A(+e.target.value, 1); keSaat(+e.target.value); } });
+isi.addEventListener('input', (e) => { if (e.target.id === 'nilai') { const h = Tanda.baca(e.target.value); setelMinta(h.nilai || 0); tampilNilai(h); } else if (e.target.id === 'saat') { $('#jam').textContent = A(+e.target.value, 1); segarkanAjak(true); keSaat(+e.target.value); } });
 isi.addEventListener('pointerdown', (e) => { if (e.target.closest('[data-pakai]')) e.preventDefault(); }); // papan ketik HP tetap terbuka
 isi.addEventListener('click', (e) => { const b = e.target.closest('[data-pakai]'); if (b) setelMinta(+b.dataset.pakai, true); });
 isi.addEventListener('keydown', (e) => { if (e.target.id === 'nilai' && e.key === 'Enter') e.target.blur(); }); // menutup papan ketik HP

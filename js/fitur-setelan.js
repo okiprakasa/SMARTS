@@ -57,14 +57,15 @@ export async function buatCadangan() {
 /** Bagikan (HP) atau unduh file cadangan, dikunci password bila pengguna mau. false = dibatalkan sebelum tersimpan. */
 export async function unduhCadangan() {
   const video = await pilihanCadangan().catch((e) => { console.warn('bacaan', e); return null; });
-  const data = await (await fitur('kunci')).kunciCadangan(await buatCadangan(), video);
-  if (!data) return false;
+  const hasil = await (await fitur('kunci')).kunciCadangan(await buatCadangan(), video);
+  if (!hasil) return false;
+  const { data, sandi } = hasil;
   let blob = new Blob([data.bacaan ? JSON.stringify(data) : JSON.stringify(data, null, 1)], { type: 'application/json' });
   let name = `cadangan-smarts-${todayIso()}.json`;
   if (video?.gagalExcel) toast(`${video.gagalExcel} file Excel belum bisa dibuat. Buka bacaannya di DraftVision, lalu unduh dari sana.`, 'err');
   if (video?.berkas.length) {
     toast('Menyiapkan file cadangan…');
-    try { blob = await buatZip([[name, blob], ...video.berkas]); } catch (e) { toast(e.message, 'err'); return false; }
+    try { blob = await buatZip([[name, blob], ...video.berkas], sandi); } catch (e) { toast(e.message, 'err'); return false; }
     name = name.replace('.json', '.zip');
   }
   const file = new File([blob], name, { type: blob.type });
@@ -98,11 +99,11 @@ const simpanDenganKetukan = (file, bagi) => lembarTanya({
 /** Baca file cadangan pilihan pengguna; isinya diperiksa sebelum ada data yang disentuh. Resolve null bila password filenya dibatalkan. */
 export async function bacaCadangan(file) {
   const zip = await ialahZip(file) ? await bukaZip(file) : null;
-  let json;
+  let json; let sandi = '';
   try { json = JSON.parse(await (zip ? await zip.json() : file).text()); } catch { throw new Error('File tidak bisa dibaca. Pilih file cadangan SMARTS (.zip atau .json).'); }
-  if (json?.app === 'sounding-calculator-pwa' && json.terkunci) json = await (await fitur('kunci')).bukaCadangan(json);
+  if (json?.app === 'sounding-calculator-pwa' && json.terkunci) ({ json, sandi } = await (await fitur('kunci')).bukaCadangan(json) || {});
   if (!json) return null;
-  return { json, zip, bacaan: await jumlahBacaan(json, zip), ...periksaCadangan(json) };
+  return { json, zip, sandi, bacaan: await jumlahBacaan(json, zip), ...periksaCadangan(json) };
 }
 /** Tanya cara memulihkan. Resolve 'gabung', 'ganti', atau null bila dibatalkan. */
 export { pulihkanBacaan }; // dipakai juga fitur-masuk.js
@@ -490,7 +491,7 @@ export function renderSetelan() {
       const replace = cara === 'ganti';
       const n = await db.importAll(json, { replace });
       await pulihkanTambahan(json, replace);
-      const bv = await pulihkanBacaan(json, cad.zip, replace);
+      const bv = await pulihkanBacaan(json, cad.zip, replace, cad.sandi);
       if (replace) S.settings = { ...DEFAULT_SETTINGS, ...(await db.kvGet('settings')) };
       await loadAll();
       applyTheme();

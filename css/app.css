@@ -607,6 +607,29 @@ a { color: var(--primary); }
 
 /* ---------------------------------------------------------------- akun */
 .loading { display: grid; place-items: center; gap: 14px; padding: 80px 20px; color: var(--muted); text-align: center; }
+.muat { display: grid; justify-items: center; align-content: center; gap: 22px; min-height: 74vh; min-height: 74svh; padding: 12px 20px; text-align: center; animation: mt-muncul .35s ease .2s both; }
+.muat p { margin: 0; font-size: 16px; font-weight: 600; color: var(--text); text-wrap: balance; }
+:root:not(.min-1024) #app:has(.muat) { & .brand h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } & .wordmark { font-size: 18px; } } /* kepala cukup namanya: judul lengkap terpotong di HP */
+@keyframes mt-muncul { from { opacity: 0; transform: scale(.96); } }
+/* Layar sinkron: empat potong logo SMARTS berganti bentuk: logo, kapal, ikan, kincir, paus, matahari di antara bukit, kupu-kupu, bebek, jamur, lalu kembali ke logo. 32 detik. */
+.lg { width: 188px; height: 188px; border-radius: 22.5%; background: linear-gradient(#0353a4, #012a5c); box-shadow: 0 8px 22px rgba(2, 30, 70, .22); } /* kotaknya latar CSS, bukan gradasi SVG: gradasi itu sempat hilang satu bingkai */
+.lg * { animation: 32s ease-in-out infinite; } .lg path { animation-timing-function: cubic-bezier(.4, 0, .2, 1.12); }
+.lg-1 { fill: #fff; transform: translate(-4px, -4px) rotate(180deg); } .lg .lg-1 { animation-name: lg-1; }
+@keyframes lg-1 { 0%, 8.14% { transform: translate(-4px, -4px) rotate(180deg) scale(1); } 10.8%, 19.25% { transform: translate(-5px, 20px) rotate(180deg) scale(0.65, 1.1); } 21.91%, 30.36% { transform: translate(10px, -1px) rotate(180deg) scale(1.3, 0.8); } 33.02%, 41.48% { transform: translate(-58px, -2px) rotate(270deg) scale(0.88); } 44.13%, 52.59% { transform: translate(-16px, 36px) rotate(180deg) scale(1.05); } 55.24%, 63.7% { transform: translate(-86px, 56px) rotate(270deg) scale(0.85, 1.25); } 66.35%, 74.81% { transform: translate(-4px, 6px) rotate(172deg) scale(1.2, 1.05); } 77.47%, 85.92% { transform: translate(-46px, 4px) rotate(270deg) scale(0.66); } 88.58%, 97.03% { transform: translate(-1px, 2px) rotate(180deg) scale(1.15); } 99.84%, 100% { transform: translate(-4px, -4px) rotate(180deg) scale(1); } }
+.lg-2 { fill: #8fa9c8; transform: translate(4px, -68px) rotate(0deg); } .lg .lg-2 { animation-name: lg-2; }
+@keyframes lg-2 { 0%, 8.45% { transform: translate(4px, -68px) rotate(0deg) scale(1); } 11.11%, 19.57% { transform: translate(3px, 20px) rotate(-90deg) scale(1.45, 0.9); } 22.22%, 30.68% { transform: translate(10px, 1px) rotate(90deg) scale(0.8, 1.3); } 33.33%, 41.79% { transform: translate(2px, -58px) rotate(0deg) scale(0.88); } 44.44%, 52.9% { transform: translate(-12px, 36px) rotate(-90deg) scale(1.05); } 55.56%, 64.01% { transform: translate(86px, 56px) rotate(-180deg) scale(1.25, 0.85); } 66.67%, 75.12% { transform: translate(4px, 6px) rotate(-82deg) scale(1.05, 1.2); } 77.78%, 86.23% { transform: translate(-50px, -20px) rotate(90deg) scale(0.34); } 88.89%, 97.34% { transform: translate(1px, 2px) rotate(270deg) scale(1.15); } 99.84%, 100% { transform: translate(4px, -68px) rotate(360deg) scale(1); } }
+.lg-3 { fill: #9f8646; transform: translate(-4px, 68px) rotate(180deg); } .lg .lg-3 { animation-name: lg-3; }
+@keyframes lg-3 { 0%, 8.77% { transform: translate(-4px, 68px) rotate(180deg) scale(1); } 11.42%, 19.88% { transform: translate(-1px, 28px) rotate(90deg) scale(0.55, 1.15); } 22.53%, 30.99% { transform: translate(-22px, 6px) rotate(-45deg) scale(0.42); } 33.65%, 42.1% { transform: translate(-2px, 58px) rotate(-180deg) scale(0.88); } 44.76%, 53.21% { transform: translate(-38px, -40px) rotate(-135deg) scale(0.42); } 55.87%, 64.32% { transform: translate(-2px, -2px) rotate(-180deg) scale(0.72); } 66.98%, 75.43% { transform: translate(-4px, 16px) rotate(-256deg) scale(0.82); } 78.09%, 86.55% { transform: translate(-1px, 10px) rotate(-270deg) scale(0.95); } 89.2%, 97.66% { transform: translate(-1px, 8px) rotate(-270deg) scale(0.95, 0.45); } 99.84%, 100% { transform: translate(-4px, 68px) rotate(-180deg) scale(1); } }
+.lg-4 { fill: #ffb92e; transform: translate(4px, 4px) rotate(0deg); } .lg .lg-4 { animation-name: lg-4; }
+@keyframes lg-4 { 0%, 9.08% { transform: translate(4px, 4px) rotate(0deg) scale(1); } 11.74%, 20.19% { transform: translate(1px, 28px) rotate(0deg) scale(1.15, 0.55); } 22.85%, 31.3% { transform: translate(14px, 0px) rotate(-45deg) scale(0.95); } 33.96%, 42.41% { transform: translate(58px, 2px) rotate(90deg) scale(0.88); } 45.07%, 53.52% { transform: translate(66px, 12px) rotate(225deg) scale(0.5); } 56.18%, 64.64% { transform: translate(2px, -2px) rotate(270deg) scale(0.72); } 67.29%, 75.75% { transform: translate(4px, 16px) rotate(346deg) scale(0.82); } 78.4%, 86.86% { transform: translate(2px, 10px) rotate(360deg) scale(0.95); } 89.51%, 97.97% { transform: translate(1px, 8px) rotate(360deg) scale(0.45, 0.95); } 99.84%, 100% { transform: translate(4px, 4px) rotate(360deg) scale(1); } }
+.lg-mata { fill: #012a5c; opacity: 0; } .lg .lg-mata { animation-name: lg-mata; }
+@keyframes lg-mata { 0% { opacity: 0; } 21.75% { transform: translate(-44px, -14px); opacity: 0; } 22.85%, 30.21% { transform: translate(-44px, -14px); opacity: 1; } 30.83% { transform: translate(-44px, -14px); opacity: 0; } 43.98% { transform: translate(-56px, 12px); opacity: 0; } 45.07%, 52.43% { transform: translate(-56px, 12px); opacity: 1; } 53.06% { transform: translate(-56px, 12px); opacity: 0; } 77.31% { transform: translate(-32px, -20px); opacity: 0; } 78.4%, 85.76% { transform: translate(-32px, -20px); opacity: 1; } 86.39% { transform: translate(-32px, -20px); opacity: 0; } 100% { opacity: 0; } }
+.lg .lg-ayun { animation-name: lg-ayun; }
+@keyframes lg-ayun { 0%, 7.5% { transform: none; } 3.75% { transform: scale(1.06); } 11.74%, 19.25% { transform: none; } 13.99% { transform: rotate(-5deg); } 17% { transform: rotate(5deg); } 22.85%, 30.36% { transform: none; } 25.1% { transform: translateX(-7px) rotate(3deg); } 28.11% { transform: translateX(5px) rotate(-3deg); } 78.4%, 85.92% { transform: none; } 80.66% { transform: translateY(5px) rotate(-4deg); } 83.66% { transform: translateY(-3px) rotate(4deg); } 100% { transform: none; } }
+.lg .lg-putar { animation-name: lg-putar; }
+@keyframes lg-putar { 0%, 32.4% { transform: none; animation-timing-function: cubic-bezier(.45, 0, .4, 1); } 42.1%, 100% { transform: rotate(360deg); } }
+.lg .lg-kepak { animation-name: lg-kepak; }
+@keyframes lg-kepak { 0% { transform: none; } 67.29% { transform: scaleX(1); } 68.54% { transform: scaleX(0.7); } 69.8% { transform: scaleX(1); } 71.05% { transform: scaleX(0.7); } 72.3% { transform: scaleX(1); } 73.56% { transform: scaleX(0.7); } 74.81% { transform: scaleX(1); } 100% { transform: none; } }
 .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--primary); animation: putar .8s linear infinite; }
 @keyframes putar { to { transform: rotate(360deg); } }
 .auth { max-width: 440px; margin: 16px auto 0; }
@@ -877,7 +900,8 @@ img, svg { -webkit-touch-callout: none; }
 #splash img { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); animation: denyut 1.4s ease-in-out infinite; }
 #splash .wordmark { font-size: 30px; letter-spacing: .22em; margin-top: 8px; color: #fff; }
 #splash p { margin: 0; text-align: center; line-height: 1.5; font-size: 14px; opacity: .8; letter-spacing: .02em; }
-#splash.pergi { opacity: 0; pointer-events: none; }
+#splash.pergi { opacity: 0; pointer-events: none; transition: opacity .22s ease .1s; }
+#splash.pergi > * { opacity: 0; transition: opacity .1s ease; animation: none; } /* logonya hilang dulu, supaya tidak bertumpuk dengan layar di bawahnya */
 @keyframes denyut { 50% { transform: scale(1.05); } }
 
 /* asisten panduan */

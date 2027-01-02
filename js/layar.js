@@ -318,11 +318,13 @@ export function sembunyikanNavigasi() {
   main().classList.remove('with-result', 'ringkas', 'polos');
 }
 
+/** Empat potong logo yang berganti bentuk (kapal, ikan, kincir, paus, dan seterusnya); gerakannya di css/app.css (.lg). Tidak menunjukkan kemajuan, karena kemajuannya memang tidak diukur. */
+const LOGO_MUAT = `<svg class="lg" viewBox="-100 -100 200 200" aria-hidden="true"><g class="lg-ayun"><g class="lg-putar"><g class="lg-kepak">${[1, 2, 3, 4].map((n) => `<path class="lg-${n}" d="M0 0H64A64 64 0 0 1 0 64z"/>`).join('')}<circle class="lg-mata" r="5"/></g></g></g></svg>`;
 export function renderMemuat(teks) {
   S.giliranGo++; // layar penuh baru: batalkan layar dari modul yang masih dimuat
   sembunyikanNavigasi();
-  setTopbar(teks, '', '', { tema: false });
-  main().innerHTML = `<div class="loading"><div class="spinner"></div><p>${esc(teks)}</p></div>`;
+  setTopbar('Sounding, Measurement And Reporting for Tanks & Ships', '', '', { tema: false }); // tulisannya cukup sekali, di bawah gambar
+  main().innerHTML = `<div class="muat" role="status">${LOGO_MUAT}<p>${esc(teks)}</p></div>`;
 }
 
 export const KODE_BAHASA = { id: 'ID', en: 'EN', zh: '中文' };

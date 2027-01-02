@@ -5,6 +5,14 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.48.0', tgl: '2027-01-02', poin: [
+    "Cadangkan Data: pilihannya dibuat lebih jelas, dan bagian DraftVision dipisah. Bila diberi password, Excel dan video ikut terkunci dengan password yang sama (paling sedikit 12 karakter). Di Windows, file ZIP yang terkunci mungkin perlu dibuka dengan 7-Zip atau WinRAR.",
+    "Sounding dan Draft Survey: peringatan angka yang janggal sekarang menyebut kisaran wajarnya dari berapa sampai berapa, dibulatkan kasar. Petugas tetap perlu membaca ulang tabelnya.",
+    "Menyinkronkan data: gambar baru, empat potong logo SMARTS berganti bentuk menjadi kapal, ikan, paus, dan lainnya selama menunggu.",
+    "DraftVision: layar pertama muat satu halaman di kebanyakan HP, dan ada petunjuk bergerak untuk menandai angka di gambar.",
+    "DraftVision: video hasil bisa digeser ke detik mana pun, angka bacaannya lebih sering muncul, dan garisnya mengikuti lengkung angka di lambung.",
+    "DraftVision: bacaan yang tidak ikut dihitung sekarang juga tidak masuk rata-rata di video hasil, jadi angkanya sama dengan hasil akhir dan Excel. Bila videonya terlalu singkat, sebabnya ditulis di tingkat kepercayaan.",
+  ] },
   { v: '5.47.2', tgl: '2027-01-02', poin: [
     "Sounding: peringatan volume tabel yang tidak sejalan dengan sounding lama sekarang menyebut kisaran wajarnya, misalnya sekitar 792.000 sampai 808.000 L, bukan satu angka yang pasti.",
   ] },

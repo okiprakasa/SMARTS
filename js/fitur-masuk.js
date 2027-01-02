@@ -113,7 +113,7 @@ export function renderOnboarding(ketikan = {}) {
       const n = await db.importAll(json, { replace: true });
       await pulihkanTambahan(json, true);
       const setelan = await fitur('setelan');
-      const bv = await setelan.pulihkanBacaan(json, cad.zip, true);
+      const bv = await setelan.pulihkanBacaan(json, cad.zip, true, cad.sandi);
       const kabar = () => (bv.gagal || bv.tanpaVideo ? setelan.kabarPulih(n, bv) : toast('Data dipulihkan', 'ok'));
       S.settings = { ...DEFAULT_SETTINGS, ...(await db.kvGet('settings')), onboarded: true };
       await db.kvSet('settings', S.settings);

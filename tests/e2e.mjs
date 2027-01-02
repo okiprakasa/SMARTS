@@ -2802,7 +2802,7 @@ await uji('Cadangan berpassword: isinya tidak terbaca, password salah ditolak, p
   await pg.setInputFiles('#fileRestore', { name: 'c.json', mimeType: 'application/json', buffer });
   await pg.locator('#bcPw').fill('Cadangan2');
   await pg.locator('#bcBuka').click();
-  await pg.getByText('Password file salah').waitFor();
+  await pg.getByText('Password file salah').first().waitFor();
   await pg.locator('#bcPw').fill('Cadangan1');
   await pg.locator('#bcBuka').click();
   await lembar(pg).locator('[data-cara=gabung]').click();
@@ -2903,9 +2903,19 @@ await uji('Cadangan Draft Video: angka, Excel, dan video dalam satu ZIP, lalu di
   const rusak = Buffer.from(zip.buffer); rusak[rusak.length >> 1] ^= 255; await kosongkan(); await pulihkan({ nama: 'r.zip', buffer: rusak }, 'gabung', false);
   await pg.getByText('1 video tidak ikut, hanya angkanya').first().waitFor(); pastikan((await keadaan())[isi.a][2] === 0, 'video rusak dipakai');
   await pg.setInputFiles('#fileRestore', { name: 'x.zip', mimeType: 'application/zip', buffer: zip.buffer.subarray(0, 4000) }); await pg.getByText('File ZIP ini tidak bisa dibaca').first().waitFor();
-  // dengan password: angkanya terkunci
-  const kunci = await cadangkan(['#cdExcel'], 'Cadangan1'); const dikunci = [...isiZip(kunci.buffer)].find(([n]) => /^cadangan-smarts-.*\.json$/.test(n))[1].toString();
-  pastikan(JSON.parse(dikunci).terkunci && !dikunci.includes('MV Tanpa Video'), 'angka di cadangan berpassword terbaca');
+  // dengan password: angka, Excel, dan videonya terkunci dengan password yang sama, lalu pulih kembali
+  await pulihkan(zip, 'gabung'); const utuh = JSON.stringify(await keadaan());
+  await pg.locator('#btnBackup').click(); await lembar(pg).locator('#cdVideo').check(); await pg.locator('#cdPw').fill('Cadangan1'); await pg.locator('#cdUlang').fill('Cadangan1'); await pg.locator('#cdSimpan').click();
+  await lembar(pg).getByText('Password file minimal 12 karakter').first().waitFor(); await lembar(pg).locator('.foot [data-close], [data-close]').last().click(); await pg.waitForFunction(() => !document.querySelector('#sheet-root .sheet-backdrop'));
+  const SANDI = 'Cadangan Tank 1'; const kunci = await cadangkan(['#cdExcel', '#cdVideo'], SANDI); const teks = kunci.buffer.toString('latin1');
+  pastikan(!teks.includes('MV Contoh') && !teks.includes('MV Tanpa Video') && !teks.includes('xl/worksheets') && !kunci.buffer.includes(Buffer.from(Array.from({ length: 64 }, (_, i) => (i * 7) % 251))), 'isi cadangan berpassword terbaca');
+  // dibuka program lain dengan password yang sama (bsdtar hanya ada di Mac)
+  const dk = await mkdtemp(join(tmpdir(), 'smarts-kunci-')); await writeFile(join(dk, 'k.zip'), kunci.buffer); const buka = (s) => spawnSync('bsdtar', ['-xOf', join(dk, 'k.zip'), '--passphrase', s, 'Video/*'], { maxBuffer: 1 << 26 });
+  const luar = buka(SANDI); const salah = buka('Cadangan Tank 2'); await rm(dk, { recursive: true });
+  if (luar.error?.code !== 'ENOENT') pastikan(luar.stdout.length === 5e6 && luar.stdout.every((v, i) => v === (i * 7) % 251) && salah.stdout.length === 0, `bsdtar: ${luar.stdout.length} ${luar.stderr}`);
+  await kosongkan(); await pg.setInputFiles('#fileRestore', { name: kunci.nama, mimeType: 'application/zip', buffer: kunci.buffer }); await pg.locator('#bcPw').fill('keliru'); await pg.locator('#bcBuka').click(); await lembar(pg).getByText('Password file salah').first().waitFor();
+  await pg.locator('#bcPw').fill(SANDI); await pg.locator('#bcBuka').click(); await lembar(pg).locator('[data-cara=gabung]').click(); await pg.waitForFunction(() => !document.querySelector('#sheet-root .sheet-backdrop')); await pg.waitForTimeout(1500);
+  pastikan(JSON.stringify(await keadaan()) === utuh, `pulih dari ZIP berpassword: ${JSON.stringify(await keadaan())}`);
   } finally { await kosongkan(); }
 });
 

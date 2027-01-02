@@ -1,6 +1,6 @@
 // Uji rumus tambahan, dijalankan dari tests/index.html. Angka harapannya dihitung tangan atau dengan pecahan BigInt di berkas ini,
 // tidak disalin dari hasil aplikasi. Batas peringatan diuji di kedua sisinya: tepat di batas dan sedikit melewatinya.
-import { fmt, fmtRaw, round } from '../js/util.js';
+import { fmt, fmtRaw, round, teksKisaran } from '../js/util.js';
 import { dariJsonLaporan, jsonLaporan } from '../js/tautan.js';
 import { bandingkanKapal } from '../js/banding-survei.js';
 import { bandingkanTangki } from '../js/banding-tangki.js';
@@ -284,12 +284,15 @@ export function ujiRumus(catat) {
   const bdg = (d, survei, tabel) => bandingkanKapal(d, { survei, tabel }).map((t) => [t.k.join(), ...(t.p.match(/-?\d[\d.,]*(?= (?:MT|m)\b)/g) || [])]);
   const lama10 = sv('10', 4, 19000); // TPC 50: naik 6 m = +30.000
   eq('kapal: sejalan dengan survei lama', [bdg(sv('20', 10, 49000), [lama10]), bdg(sv('20', 10, 30000), [])], [[], []]);
-  eq('kapal: satu survei lama, tanpa angka saran', bdg(sv('20', 10, 46000), [lama10]), [['disp', '46.000']]);
-  eq('kapal: beberapa survei lama sepakat', bdg(sv('20', 10, 46000), [lama10, sv('11', 5, 24000)]), [['disp', '46.000']]);
-  eq('kapal: survei lama yang keliru disebut', bdg(sv('20', 10, 49000), [lama10, sv('11', 5, 20500)]), [['']]);
+  // kisaran kasar memuat perkiraannya (49.000 atau 24.000), tidak memuat angka yang dipersoalkan
+  const kisaranKpl = (d2, lalu, benar, salah) => { const p = bandingkanKapal(d2, { survei: lalu })[0]?.p || ''; const [x, y] = (p.match(/Wajarnya sekitar ([\d.]+) sampai ([\d.]+) MT/) || []).slice(1).map((v) => +v.replaceAll('.', '')); return [x < benar && benar < y, salah < x || salah > y, x % 100, y % 100]; };
+  eq('kapal: kisaran wajar', [kisaranKpl(sv('20', 10, 46000), [lama10], 49000, 46000), kisaranKpl(sv('20', 10, 46000), [lama10, sv('11', 5, 24000)], 49000, 46000), kisaranKpl(sv('20', 10, 49000), [lama10, sv('11', 5, 20500)], 24000, 20500), kisaranKpl(sv('20', 10, 47050), [lama10], 49000, 47050)], Array(4).fill([true, true, 0, 0]));
+  eq('kapal: satu survei lama', bdg(sv('20', 10, 46000), [lama10]).map((t) => t.slice(0, 2)), [['disp', '46.000']]);
+  eq('kapal: beberapa survei lama sepakat', bdg(sv('20', 10, 46000), [lama10, sv('11', 5, 24000)]).map((t) => t.slice(0, 2)), [['disp', '46.000']]);
+  eq('kapal: survei lama yang keliru disebut', bdg(sv('20', 10, 49000), [lama10, sv('11', 5, 20500)]).map((t) => t.slice(0, 2)), [['', '20.500']]);
   eq('kapal: displacement yang sudah ditandai tidak diperingatkan dua kali', [hasilSurvei(sv('20', 10, 36000)).warn.map((t) => t.k.join()), bdg(sv('20', 10, 36000), [lama10])], [['disp'], []]);
   eq('kapal: nama lain dan dirinya sendiri tidak dibandingkan', [bdg(sv('20', 10, 46000), [{ ...lama10, namaKapal: 'MV Lain' }]), bdg(sv('10', 10, 46000), [lama10])], [[], []]);
-  eq('kapal: tabel Data Master didahulukan', bdg(sv('20', 10, 46000), [lama10], [{ s: 9, disp: 44000, tpc: 50, lcf: -4 }, { s: 11, disp: 54000, tpc: 50, lcf: -4 }]), [['disp', '46.000', '10,00', '49.000']]);
+  eq('kapal: tabel Data Master didahulukan', bdg(sv('20', 10, 46000), [lama10], [{ s: 9, disp: 44000, tpc: 50, lcf: -4 }, { s: 11, disp: 54000, tpc: 50, lcf: -4 }]), [['disp', '46.000', '10,00', '49.500']]);
   eq('kapal: tanda LCF, LBP, dan lightship', [bdg(sv('20', 4, 19000, { lcf: '4' }), [lama10]), bdg(sv('20', 4, 19000, {}, { lbp: '128' }), [lama10]).filter(([a]) => a === 'lbp'), bdg(sv('20', 4, 19000, {}, { lightship: '9950' }), [sv('10', 4, 19000, {}, { lightship: '9850' })])],
     [[['lcf', '4', '-4']], [['lbp', '128', '182']], [['lightship', '9.950', '9.850']]]);
   const sdg = (id, tinggi, v1, v2) => { const input = { ...d, tinggi: [tinggi], v1, v2 }; return { id, noTangki: 'T1', raw: { tangkiId: 't' }, waktu: `2026-12-${id}T08:00`, tz: 'WIB', input, hasil: hitung(input, o) }; };
@@ -301,7 +304,7 @@ export function ujiRumus(catat) {
   eq('tangki: kisaran wajar memuat perkiraannya, bukan volume yang dipersoalkan', [[800000, 700000], [800000, 80000], [600000, 60000]].map(([benar, salah], i) => { const [x, y] = kisaranBtk(pesanBtk[i]); return [x < benar && benar < y, salah < x || salah > y, y - x >= benar * 0.01, x % 1000, y % 1000]; }), Array(3).fill([true, true, true, 0, 0]));
   eq('tangki: selisih kecil tanpa kisaran yang rancu', [btk(4000, 400005, 401005, [lama4])].map((p) => [literBtk(p), kisaranBtk(p)]), [[['400.005'], undefined]]);
   eq('tangki: tiga bentuk peringatan', pesanBtk.map((p) => [/juga di sounding itu \(baris 4,00 m\)/, /digitnya\. Bila tabelnya/, /sounding lama itu yang keliru/].findIndex((r) => r.test(p))), [0, 1, 2]);
-  eq('perkiraan liter dibulatkan kasar', [{ metode: 'fraksi', tinggi: [3006], v1: 1234567, vFraksi: 9 }, { tinggi: [3006], v1: 1234567, v2: 1300000 }].map((x) => hitung({ ...d, ...x }, o).warn.join(' ').match(/perkiraan sekitar ([\d.]+) L/)?.[1]), ['2.500', '4.100']);
+  eq('perkiraan liter dibulatkan kasar', [{ metode: 'fraksi', tinggi: [3006], v1: 1234567, vFraksi: 9 }, { tinggi: [3006], v1: 1234567, v2: 1300000 }].map((x) => hitung({ ...d, ...x }, o).warn.join(' ').match(/wajarnya sekitar ([\d.]+ sampai [\d.]+) L/)?.[1]), ['2.200 sampai 2.800', '3.700 sampai 4.600']);
   eq('pesan menunjuk kolomnya', ['Duplo bukan angka', 'Suhu bawah bukan angka', 'Koefisien muai tidak lazim', 'BSW 50% tidak lazim', 'Volume tabel 10 L terlalu sedikit'].map((p) => kolomPesan(p, { metode: 'interpolasi', t: ['1', 'x', ''], s: ['', '', ''] }).join()), ['f-t.1', 'f-s.2', 'f-muai', 'f-bsw', 'f-v1,f-v2']);
 
   // ------------------------------------------------------------ rekaman draft survey (teks seperti yang diketik)
@@ -470,7 +473,9 @@ export function ujiRumus(catat) {
   }
   const pesan = (x) => { const r = h(x); return [...r.err, ...r.warn]; };
   eq('pesan sounding menyebut angka yang benar', [{ tinggi: [2000, 2004.5] }, { suhu: [30, 35.5] }, { v2: 100249 }, f6(149), { v1: 100500, v2: 100000 }, { v1: -1 }, { v2: -1, v1: 0 }].map((x) => pesan(x).join(' ').match(/\d[\d.,]*( mm| °C| L| m)/g)),
-    [['4,5 mm', '3 mm'], ['5,5 °C', '5 °C'], ['249 L', '500 L'], ['300 L'], ['2,01 m', '2,00 m'], ['2,00 m'], ['2,01 m', '2,01 m', '2,00 m']]);
+    [['4,5 mm', '3 mm'], ['5,5 °C', '5 °C'], ['249 L', '550 L'], ['330 L'], ['2,01 m', '2,00 m'], ['2,00 m'], ['2,01 m', '2,01 m', '2,00 m']]);
+  eq('kisaran wajar: kasar, tidak memuat angka yang dipersoalkan, tidak nol atau minus', [[41000, 48000, 35000], [901, 1001, 1032], [0.18, 0.22, 5], [2.7, 3.3, 9], [4.875, 5.125, 5.128, [0.1, 0.01]], [4.88, 5.12, 5.12, [0.1, 0.01]], [-0.02, 0.22, 0.23, [0.1, 0.01]], [9.7725, 10.2275, 10.8, [0.1, 0.01]]].map((x) => teksKisaran(...x)),
+    ['41.000 sampai 48.000', '900 sampai 1.000', '0,18 sampai 0,22', '2,7 sampai 3,3', '4,87 sampai 5,12', '4,88 sampai 5,11', '0,00 sampai 0,22', '9,7 sampai 10,3']);
   /** Catatan pertama yang memuat teks itu, utuh. */
   const bunyi = (t, x, kp = {}) => { const r = hitungKondisi({ ...k, ...x }, { ...kapal, ...kp }); return [...r.tolak, ...r.warn].map((y) => y.p).find((y) => y.includes(t))?.match(/\d[\d.,]*(?= |$)/g); };
   eq('pesan draft menyebut perkiraan yang benar', [bunyi('tidak cocok dengan LBP', { tpc: 20.4 }), bunyi('terlalu kecil', { disp: 20249 }), bunyi('terlalu besar untuk draft', { disp: 50401 }), bunyi('kiri dan kanan berbeda', dua('haluan', 8, 11.4)), bunyi('dari AP tidak cocok', { lcf: 30 }, { lcfAp: 70 }), bunyi('lebih ringan', {}, { lightship: 39709 })?.[0], bunyi('di bawah berat', { disp: 39199 }, { lightship: 40000 })],

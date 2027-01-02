@@ -1,7 +1,10 @@
 // Draft Video di Cadangan Data: angkanya ikut di file JSON cadangan; Excel dan videonya dibungkus bersama JSON itu dalam satu ZIP.
+// Dengan password: JSON-nya dikunci js/kunci.js, Excel dan videonya dikunci js/zip-kunci.js, keduanya dengan password yang sama.
 // ZIP-nya tanpa kompresi dan disusun dari potongan Blob, jadi video besar tidak dimuat ke memori sekaligus. Dimuat lewat fitur-setelan.js.
 import { muatBacaan } from './beta-bacaan.js';
 import { daftarBacaanBeta } from './beta-tanda.js';
+import { I } from './ikon.js';
+import { bukaIsi, kunciIsi, TAMBAHAN_KUNCI } from './zip-kunci.js';
 
 const MAKS_ZIP = 3.9e9; // ZIP biasa paling besar 4 GB
 const POTONG = 4 << 20;
@@ -12,15 +15,17 @@ async function crc32(b) {
   return (c ^ 0xffffffff) >>> 0;
 }
 const kepala = (n, isi) => { const d = new DataView(new ArrayBuffer(n)); for (const [p, v, b] of isi) { if (b === 4) d.setUint32(p, v, true); else d.setUint16(p, v, true); } return new Uint8Array(d.buffer); };
-/** @param {[string, Blob][]} berkas */
-export async function buatZip(berkas) {
+/** @param {[string, Blob][]} berkas @param {string} sandi kosong = tanpa password. File JSON tidak dikunci lagi di sini karena isinya sudah terkunci. */
+export async function buatZip(berkas, sandi = '') {
   if (berkas.reduce((s, [, b]) => s + b.size, 0) > MAKS_ZIP) throw new Error('Videonya terlalu besar untuk satu file cadangan. Cadangkan tanpa video, lalu unduh videonya satu per satu dari Laporan.');
   const bagian = []; const pusat = []; let letak = 0;
-  for (const [nama, b] of berkas) {
-    const n = new TextEncoder().encode(nama); const c = await crc32(b); const l = b.size;
-    bagian.push(kepala(30, [[0, 0x04034b50, 4], [4, 20], [6, 0x800], [12, 0x21], [14, c, 4], [18, l, 4], [22, l, 4], [26, n.length]]), n, b);
-    pusat.push(kepala(46, [[0, 0x02014b50, 4], [4, 20], [6, 20], [8, 0x800], [14, 0x21], [16, c, 4], [20, l, 4], [24, l, 4], [28, n.length], [42, letak, 4]]), n);
-    letak += 30 + n.length + l;
+  for (const [nama, asli] of berkas) {
+    const kunci = !!sandi && !nama.endsWith('.json'); const b = kunci ? await kunciIsi(asli, sandi) : asli;
+    const n = new TextEncoder().encode(nama); const c = kunci ? 0 : await crc32(b); const l = b.size; const x = kunci ? TAMBAHAN_KUNCI : new Uint8Array(0);
+    const [v, tanda, cara] = kunci ? [51, 0x801, 99] : [20, 0x800, 0];
+    bagian.push(kepala(30, [[0, 0x04034b50, 4], [4, v], [6, tanda], [8, cara], [12, 0x21], [14, c, 4], [18, l, 4], [22, asli.size, 4], [26, n.length], [28, x.length]]), n, x, b);
+    pusat.push(kepala(46, [[0, 0x02014b50, 4], [4, v], [6, v], [8, tanda], [10, cara], [14, 0x21], [16, c, 4], [20, l, 4], [24, asli.size, 4], [28, n.length], [30, x.length], [42, letak, 4]]), n, x);
+    letak += 30 + n.length + x.length + l;
   }
   const p = pusat.reduce((s, b) => s + b.length, 0);
   return new Blob([...bagian, ...pusat, kepala(22, [[0, 0x06054b50, 4], [8, berkas.length], [10, berkas.length], [12, p, 4], [16, letak, 4]])], { type: 'application/zip' });
@@ -28,7 +33,7 @@ export async function buatZip(berkas) {
 
 const RUSAK = 'File ZIP ini tidak bisa dibaca. Pilih file cadangan SMARTS (.zip atau .json).';
 export const ialahZip = async (f) => { const b = new Uint8Array(await f.slice(0, 4).arrayBuffer()); return b[0] === 0x50 && b[1] === 0x4b && b[2] === 3 && b[3] === 4; };
-/** Daftar isi ZIP, juga yang dibungkus ulang oleh komputer (terkompresi, atau di dalam folder). ambil(nama) → Blob atau null bila tidak ada atau rusak. */
+/** Daftar isi ZIP, juga yang dibungkus ulang oleh komputer (terkompresi, atau di dalam folder). ambil(nama, jenis, sandi) → Blob atau null bila tidak ada, rusak, atau passwordnya salah. */
 export async function bukaZip(f) {
   const ekor = new DataView(await f.slice(Math.max(0, f.size - 65557)).arrayBuffer());
   let i = ekor.byteLength - 22;
@@ -41,26 +46,28 @@ export async function bukaZip(f) {
     if (p + 46 > d.byteLength || d.getUint32(p, true) !== 0x02014b50) throw new Error(RUSAK);
     const a = d.getUint16(p + 28, true);
     const nama = new TextDecoder().decode(new Uint8Array(d.buffer, p + 46, a)).normalize('NFC');
-    if (!/(^|\/)(__MACOSX|\._)/.test(nama)) daftar.push({ nama, cara: d.getUint16(p + 10, true), crc: d.getUint32(p + 16, true), besar: d.getUint32(p + 20, true), letak: d.getUint32(p + 42, true) });
+    if (!/(^|\/)(__MACOSX|\._)/.test(nama)) daftar.push({ nama, cara: d.getUint16(p + 10, true), crc: d.getUint32(p + 16, true), besar: d.getUint32(p + 20, true), letak: d.getUint32(p + 42, true), tambahan: new Uint8Array(d.buffer, p + 46 + a, Math.min(d.getUint16(p + 30, true), d.byteLength - p - 46 - a)) });
     p += 46 + a + d.getUint16(p + 30, true) + d.getUint16(p + 32, true);
   }
-  const isi = async (x, jenis) => {
+  const isi = async (x, jenis, sandi) => {
     const k = new DataView(await f.slice(x.letak, x.letak + 30).arrayBuffer());
     if (k.byteLength < 30 || k.getUint32(0, true) !== 0x04034b50) return null;
     const a = x.letak + 30 + k.getUint16(26, true) + k.getUint16(28, true);
-    let b = f.slice(a, a + x.besar, jenis);
-    if (x.cara === 8) b = new Blob([await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()], { type: jenis }); else if (x.cara) return null;
-    return await crc32(b) === x.crc ? b : null;
+    let b = f.slice(a, a + x.besar, jenis); let { cara } = x; let perluCrc = true;
+    if (cara === 99) { const o = await bukaIsi(b, x.tambahan, sandi); if (!o) return null; ({ b, cara, crc: perluCrc } = o); }
+    if (cara === 8) b = new Blob([await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob()], { type: jenis }); else if (cara) return null;
+    return !perluCrc || await crc32(b) === x.crc ? b : null;
   };
   const cari = (uji) => daftar.find((x) => uji(x.nama));
   return {
     json: async () => { const x = cari((n) => /(^|\/)cadangan-smarts-[^/]*\.json$/.test(n)); const b = x && await isi(x, 'application/json'); if (!b) throw new Error(RUSAK); return b; },
-    ambil: async (nama, jenis) => { const t = nama.normalize('NFC'); const x = cari((n) => n === t || n.endsWith(`/${t}`)); return x ? isi(x, jenis).catch(() => null) : null; },
+    ambil: async (nama, jenis, sandi = '') => { const t = nama.normalize('NFC'); const x = cari((n) => n === t || n.endsWith(`/${t}`)); return x ? isi(x, jenis, sandi).catch(() => null) : null; },
   };
 }
 
 const AKHIRAN = [['quicktime', 'mov'], ['webm', 'webm'], ['3gpp', '3gp']];
-const namaFile = (d) => `${d.isi.kapal || 'Draft'} ${window.Bacaan.waktuAmbil(d.isi).replace('T', ' ').replace(':', '.')} ${d.id}`.replace(/[^\p{L}\p{N} .-]+/gu, ' ').replace(/ +/g, ' ').normalize('NFC');
+// nama file di dalam ZIP tetap terlihat tanpa password, jadi nama kapalnya tidak ditulis bila dikunci
+const namaFile = (d, rahasia) => `${(!rahasia && d.isi.kapal) || 'Draft'} ${window.Bacaan.waktuAmbil(d.isi).replace('T', ' ').replace(':', '.')} ${d.id}`.replace(/[^\p{L}\p{N} .-]+/gu, ' ').replace(/ +/g, ' ').normalize('NFC');
 /** Pilihan Draft Video untuk lembar Cadangkan Data, atau null bila tidak ada bacaan di perangkat ini. */
 export async function pilihanCadangan() {
   if (!(await daftarBacaanBeta()).length) return null;
@@ -71,25 +78,25 @@ export async function pilihanCadangan() {
   const baris = (id, t, ket, nyala) => `<label class="cd-pilih"><input type="checkbox" id="${id}"${nyala ? ' checked' : ''}><span><b>${t}</b><small>${ket}</small></span></label>`;
   const pilihan = {
     berkas: [], gagalExcel: 0,
-    html: `<fieldset class="cd-video"><legend>Draft Video (${daftar.length} bacaan)</legend>
-      ${baris('cdAngka', 'Angka dan grafik', 'Bisa dipulihkan ke SMARTS', true)}${baris('cdExcel', 'File Excel', 'Satu file untuk setiap bacaan')}${berisi.length ? baris('cdVideo', `Videonya (${mb} MB)`, 'Bisa diputar, dan dipulihkan ke SMARTS') : ''}
-      <p class="tiny muted" id="cdKetZip" hidden>Hasilnya satu file ZIP. Password hanya mengunci data SMARTS dan angkanya. Excel dan video di dalamnya tetap bisa dibuka siapa saja.</p></fieldset>`,
-    pasang: (el) => {
+    html: `<fieldset class="cd-kotak cd-video"><legend class="cd-kepala"><i class="cd-ikon">${I.video}</i><b>DraftVision (${daftar.length} bacaan)</b></legend>
+      ${baris('cdAngka', 'Hasil bacaan', 'Angka dan grafik, ikut dipulihkan ke SMARTS', true)}${berisi.length ? baris('cdVideo', `Video (${mb} MB)`, 'Bisa diputar, ikut dipulihkan ke SMARTS') : ''}${baris('cdExcel', 'File Excel', 'Salinan untuk Excel, tidak ikut dipulihkan')}</fieldset>`,
+    zip: (el) => ['cdExcel', 'cdVideo'].some((id) => el.querySelector(`#${id}`)?.checked),
+    pasang: (el, berubah) => {
       const [angka, excel, video] = ['cdAngka', 'cdExcel', 'cdVideo'].map((id) => el.querySelector(`#${id}`));
       const segar = (e) => {
         if (video?.checked && e?.target === video) angka.checked = true; // tanpa angkanya, video tidak bisa dipulihkan
         if (!angka.checked && video) video.checked = false;
-        el.querySelector('#cdKetZip').hidden = !(excel.checked || video?.checked);
+        berubah();
       };
       for (const x of [angka, excel, video]) if (x) x.onchange = segar;
     },
     /** Masukkan pilihannya ke data cadangan, sebelum data itu dikunci. */
-    isi: async (data, el) => {
+    isi: async (data, el, terkunci) => {
       const ya = (id) => !!el.querySelector(`#${id}`)?.checked; const [angka, excel, video] = [ya('cdAngka'), ya('cdExcel'), ya('cdVideo')];
       pilihan.berkas = []; pilihan.gagalExcel = 0; delete data.bacaan; delete data.jumlah?.bacaan;
       if (angka) { data.bacaan = []; if (data.jumlah) data.jumlah.bacaan = daftar.length; }
       for (const d of daftar) {
-        const nama = namaFile(d); let v;
+        const nama = namaFile(d, terkunci); let v;
         if (video && d.video) {
           const { id: _, berkas, ...lain } = await window.SimpanBacaan.video(d.id);
           const n = `Video/${nama}.${AKHIRAN.find(([j]) => berkas.type.includes(j))?.[1] || 'mp4'}`;
@@ -131,20 +138,20 @@ export async function jumlahBacaan(json, zip) {
  * Video yang sudah ada di perangkat tidak pernah hilang karena cadangannya tanpa video.
  * @returns {Promise<{ n: number, tanpaVideo: number, gagal: number }>}
  */
-export async function pulihkanBacaan(json, zip, ganti) {
+export async function pulihkanBacaan(json, zip, ganti, sandi = '') {
   const hasil = { n: 0, tanpaVideo: 0, gagal: 0 };
   // data lain sudah masuk saat ini dipanggil: galat di sini dihitung, tidak dilempar, supaya layarnya tetap dimuat ulang
-  if (json?.bacaan?.length) try { await pulihkan(json, zip, ganti, hasil); } catch (e) { console.warn('pulihkan bacaan', e); hasil.gagal ||= 1; }
+  if (json?.bacaan?.length) try { await pulihkan(json, zip, ganti, hasil, sandi); } catch (e) { console.warn('pulihkan bacaan', e); hasil.gagal ||= 1; }
   return hasil;
 }
-async function pulihkan(json, zip, ganti, hasil) {
+async function pulihkan(json, zip, ganti, hasil, sandi) {
   await muatBacaan();
   const isi = bacaanSah(json); const ada = new Map((await window.SimpanBacaan.daftar()).map((d) => [d.id, d]));
   for (const d of isi) {
     const lama = ada.get(d.id); const k = videoSah(d.video);
     const perluVideo = !!d.video && !lama?.video;
     if (lama && !ganti && !perluVideo) continue;
-    const berkas = perluVideo && k && zip ? await zip.ambil(d.video.nama, k.jenis) : null;
+    const berkas = perluVideo && k && zip ? await zip.ambil(d.video.nama, k.jenis, sandi) : null;
     if (perluVideo && !berkas) hasil.tanpaVideo++;
     if (lama && !ganti && !berkas) continue;
     const baru = lama && !ganti ? lama.isi : d.isi;

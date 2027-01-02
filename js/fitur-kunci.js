@@ -269,17 +269,19 @@ export function formKunciLama({ potret = false } = {}) {
 
 // ------------------------------------------------------------------ cadangan berpassword
 const MIN_CADANGAN = 8;
-/** Tanya password untuk file cadangan. video: pilihan Draft Video dari cadangan-video.js, atau null. Resolve isi file (terkunci, atau apa adanya bila pengguna memilih tanpa password), atau null bila dibatalkan. */
+const MIN_ZIP = 12; // isi ZIP dikunci dengan cara yang lebih cepat ditebak komputer daripada file JSON, jadi passwordnya harus lebih panjang
+/** Tanya password untuk file cadangan. video: pilihan Draft Video dari cadangan-video.js, atau null. Resolve { data: isi file (terkunci, atau apa adanya bila pengguna memilih tanpa password), sandi }, atau null bila dibatalkan. */
 export async function kunciCadangan(data, video = null) {
   let hasil = null;
   const ok = await lembarTanya({
     title: 'Cadangkan Data',
     body: `<div id="cdMsg" role="alert"></div>
-      <p class="j-0-0-12 small muted">File ini memuat nama, NIP, dan NPWP. Dengan password, isinya tidak bisa dibaca orang lain walau filenya terkirim ke mana-mana.</p>
-      ${video?.html || ''}
-      <form id="fCadang" class="grid" novalidate>
+      ${video ? `<div class="cd-kotak cd-tetap"><div class="cd-kepala"><i class="cd-ikon"><img src="icons/logo.svg" alt="" width="30" height="30"></i><span><b>Data SMARTS</b><small>Sounding, Draft Survey, laporan, dan Data Master</small></span><em>${I.centang}<span>Selalu ikut</span></em></div></div>${video.html}
+      <div class="cd-kunci">${I.gembok}<p><b>Satu password mengunci semuanya</b><small>File ini memuat nama, NIP, dan NPWP. Dengan password, isinya tidak bisa dibaca orang lain walau filenya terkirim ke mana-mana.</small></p></div>` : '<p class="j-0-0-12 small muted">File ini memuat nama, NIP, dan NPWP. Dengan password, isinya tidak bisa dibaca orang lain walau filenya terkirim ke mana-mana.</p>'}
+      <form id="fCadang" class="grid${video ? ' cd-isian' : ''}" novalidate>
         ${isianPassword('cdPw', 'Password File', 'new-password')}${isianPassword('cdUlang', 'Ulangi Password File', 'new-password')}
-        <p class="j-0 tiny muted">Minimal 8 karakter. Catat password ini: tanpa password, filenya tidak bisa dipulihkan.</p>
+        <p class="j-0 tiny muted" id="cdMin">Minimal 8 karakter. Catat password ini: tanpa password, filenya tidak bisa dipulihkan.</p>
+        <p class="j-0 tiny muted" id="cdKetZip" hidden>Hasilnya satu file ZIP. Excel dan videonya dibuka dengan password yang sama, lewat aplikasi seperti 7-Zip atau WinRAR.</p>
       </form>
       <button type="button" class="j-a10 btn ghost sm block" id="cdTanpa">Simpan tanpa password</button>`,
     foot: '<button type="button" class="btn ghost" data-close>Batal</button><button class="btn" type="submit" form="fCadang" id="cdSimpan">Cadangkan</button>',
@@ -287,23 +289,25 @@ export async function kunciCadangan(data, video = null) {
     const q = (id) => $('#' + id, el);
     const pesan = pesanLembar(q('cdMsg'));
     pasangMata(el);
-    if (video) video.pasang(el); else q('cdPw').focus(); // ada pilihan di atasnya: jangan ditutupi papan ketik
+    const min = () => (video?.zip(el) ? MIN_ZIP : MIN_CADANGAN);
+    const segar = () => { const z = video.zip(el); q('cdKetZip').hidden = !z; q('cdMin').textContent = z ? 'Minimal 12 karakter. Catat password ini: tanpa password, filenya tidak bisa dipulihkan.' : 'Minimal 8 karakter. Catat password ini: tanpa password, filenya tidak bisa dipulihkan.'; };
+    if (video) video.pasang(el, segar); else q('cdPw').focus(); // ada pilihan di atasnya: jangan ditutupi papan ketik
     const sibuk = (ya) => { q('cdTanpa').disabled = ya; q('cdSimpan').disabled = ya; q('cdSimpan').textContent = ya ? 'Memproses…' : 'Cadangkan'; }; // keduanya sekaligus: jangan sampai diproses dua kali
-    const proses = async (f) => { sibuk(true); try { await video?.isi(data, el); hasil = await f(); selesai(); } catch (err) { pesan(esc(err?.message || String(err))); sibuk(false); } };
+    const proses = async (f, sandi = '') => { sibuk(true); try { await video?.isi(data, el, !!sandi); hasil = { data: await f(), sandi }; selesai(); } catch (err) { pesan(esc(err?.message || String(err))); sibuk(false); } };
     q('cdTanpa').onclick = () => proses(() => data);
     q('fCadang').onsubmit = async (e) => {
       e.preventDefault();
       if (q('cdSimpan').disabled) return;
       const pw = q('cdPw').value;
-      if (pw.length < MIN_CADANGAN) { pesan('Password file minimal 8 karakter.'); q('cdPw').focus(); return; }
+      if (pw.length < min()) { pesan(min() === MIN_ZIP ? 'Password file minimal 12 karakter karena Excel atau video ikut.' : 'Password file minimal 8 karakter.'); q('cdPw').focus(); return; }
       if (pw !== q('cdUlang').value) { pesan('Ulangi password file tidak sama.'); q('cdUlang').focus(); return; }
       pesan('');
-      await proses(() => kunciBerkas(data, pw));
+      await proses(() => kunciBerkas(data, pw), pw);
     };
   });
   return ok ? hasil : null;
 }
-/** Buka file cadangan berpassword. Resolve isinya, atau null bila dibatalkan. */
+/** Buka file cadangan berpassword. Resolve { json, sandi }, atau null bila dibatalkan. */
 export async function bukaCadangan(json) {
   let hasil = null;
   const ok = await lembarTanya({
@@ -324,8 +328,8 @@ export async function bukaCadangan(json) {
       if (!q('bcPw').value) { pesan('Password file wajib diisi.'); q('bcPw').focus(); return; }
       pesan('');
       btn.disabled = true; btn.textContent = 'Memproses…';
-      hasil = await bukaBerkas(json, q('bcPw').value);
-      if (hasil) { selesai(); return; }
+      const sandi = q('bcPw').value; const isi = await bukaBerkas(json, sandi);
+      if (isi) { hasil = { json: isi, sandi }; selesai(); return; }
       pesan('Password file salah, atau filenya rusak.');
       btn.disabled = false; btn.textContent = 'Buka';
       q('bcPw').select();

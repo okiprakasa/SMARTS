@@ -24,6 +24,8 @@ const LETAK = { haluanKi: 'Haluan kiri', haluanKa: 'Haluan kanan', tengahKi: 'Te
 const namaKe = (n) => `ke-${n}`, labelBacaan = (r) => (r.letak ? [LETAK[r.letak], r.ke ? namaKe(r.ke) : ''].filter(Boolean).join(', ') : r.ke ? `Pembacaan ${namaKe(r.ke)}` : '');
 const rentang = (r) => { const d = Math.round(r.draft * 100), p = cm(r.galat); return { pm: p, bawah: (d - p) / 100, atas: (d + p) / 100 }; };
 
+// Satu aturan untuk layar, efek, kartu Bagikan, dan Excel: 1 ikut dirata-rata, 0 tidak. Data lama tanpa `batas` yang dibuka tanpa pembaca: semuanya dianggap ikut.
+const dipakai = (r) => (r.batas || window.BacaDraft ? uraikan(r).pakai : r.z.map((v) => (v === null ? 0 : 1)));
 // Bacaan mana yang ikut dirata-ratakan. Aturannya sama dengan hitungOmbak di baca.js: hanya ombak utuh, celah sampai 1,5 detik disambung garis lurus.
 function uraikan(r) {
   const ts = r.z.map((_, i) => i / r.hz), z = r.z.map((v) => (v === null ? NaN : v / 1e4)), naik = r.batas ? null : BacaDraft.hitungOmbak(ts, z).naik, batas = r.batas || naik.slice(1).map((b, i) => [naik[i], b]), isi = z.slice(), pakai = z.map(() => 0), ombak = []; let j = -1;
@@ -80,13 +82,13 @@ function buat(r) {
   sela(5); lebar(INGAT, 'ingat', 38);
   bagian('Ketelitian'); di.pm = ringkasan.length + 3;
   isian('Batas bawah', { f: `ROUND(A${di.draft},2)-B${di.pm}/100`, v: dibulatkan - b.pm / 100, g: 'meter' }, 'bawah'); isian('Batas atas', { f: `ROUND(A${di.draft},2)+B${di.pm}/100`, v: dibulatkan + b.pm / 100, g: 'meter' }, 'atas'); isian('Plus minus', { v: b.pm, g: 'pm' });
-  isian('Tingkat kepercayaan', r.singkat ? { v: 'Belum dihitung', g: 'teks' } : { v: PERCAYA / 100, g: 'persen' });
+  isian('Tingkat kepercayaan', r.singkat ? { v: 'Tidak bisa dihitung, videonya terlalu singkat', g: 'teks' } : { v: PERCAYA / 100, g: 'persen' });
   bagian('Rekaman'); for (const [n, v] of [['Nama kapal', r.kapal], ['Nama perusahaan', r.perusahaan], [r.waktu ? 'Waktu pengambilan' : 'Waktu dibaca', waktu(waktuAmbil(r))], ['Catatan', r.catatan]]) if (v) isian(n, { v, g: 'teks' }, '', 4 + 15.5 * Math.ceil(v.length / 26));
-  isian('Lama rekaman', r.durasi ? { v: r.durasi, g: 'detik' } : { f: `MAX(${K('B')})`, v: d.ts[n - 1], g: 'detik' }); isian('Air tertinggi', { f: `MAX(${K('C')})`, v: hi, g: 'meter' }); isian('Air terendah', { f: `MIN(${K('C')})`, v: lo, g: 'meter' });
+  isian('Lama rekaman', r.durasi ? { v: r.durasi, g: 'detik' } : { f: `MAX(${K('B')})`, v: d.ts[n - 1], g: 'detik' }); isian('Air tertinggi, semua bacaan', { f: `MAX(${K('C')})`, v: hi, g: 'meter' }); isian('Air terendah, semua bacaan', { f: `MIN(${K('C')})`, v: lo, g: 'meter' });
   isian('Ombak utuh', { f: `SUM(Ombak!H2:H${Math.max(2, d.ombak.length + 1)})`, v: d.ombak.filter((k) => k.utuh).length, g: 'jumlah' }); isian('Tinggi air terbaca (kali)', { f: `COUNT(${K('C')})`, v: ada.length, g: 'jumlah' }); isian('Ikut dirata-ratakan (kali)', { f: `SUM(${K('E')})`, v: d.n, g: 'jumlah' });
   bagian('Cara menghitung'); uraian(d.semua ? 'Airnya hampir tidak berombak, jadi semua bacaan dirata-ratakan.' : 'Yang dirata-ratakan hanya ombak utuh, dari air naik sampai air naik lagi. Ombak yang terpotong di awal dan akhir video tidak ikut (Dipakai = 0), supaya rata-ratanya tidak berat ke puncak atau ke lembah.');
   uraian('Air yang sempat tidak terbaca paling lama 1,5 detik diisi garis lurus. Isiannya hanya ada di kolom Tinggi untuk rata-rata.');
-  uraian(r.singkat ? 'Videonya singkat, jadi tingkat kepercayaannya belum dihitung dan plus minusnya dibuat paling sedikit 15 cm. Rekam minimal 60 detik, lebih lama lebih baik.' : `Tingkat kepercayaan ${PERCAYA}% dihitung dari video uji buatan yang draftnya diketahui.`);
+  uraian(r.singkat ? 'Videonya terlalu singkat untuk menghitung tingkat kepercayaan, jadi plus minusnya dibuat paling sedikit 15 cm. Rekam minimal 60 detik, lebih lama lebih baik.' : `Tingkat kepercayaan ${PERCAYA}% dihitung dari video uji buatan yang draftnya diketahui.`);
   let sampai = 3, tinggi = 0; while (sampai < ringkasan.length && tinggi < 345) tinggi += ringkasan[sampai++][0].t; // grafik mulai di baris 4, tingginya sekitar 12 cm
   const bacaan = [['No', 'Waktu (detik)', 'Tinggi air (m)', 'Tinggi untuk rata-rata (m)', 'Dipakai (1 = ya)', 'Rata-rata (m)', 'Batas bawah (m)', 'Batas atas (m)'].map(J), ...d.ts.map((t, i) => [i + 1, { v: Math.round(t * 1000) / 1000, g: 'satu' }, { v: d.z[i], g: 'tiga' }, { v: Math.round(d.isi[i] * 1e6) / 1e6, g: 'tiga' }, d.pakai[i], { f: `Ringkasan!$A$${di.draft}`, v: d.rata, g: 'tiga' }, { f: `Ringkasan!$B$${di.bawah}`, v: dibulatkan - b.pm / 100, g: 'dua' }, { f: `Ringkasan!$B$${di.atas}`, v: dibulatkan + b.pm / 100, g: 'dua' }])];
   const ombak = [['Ombak ke', 'Mulai (detik)', 'Selesai (detik)', 'Lama (detik)', 'Rata-rata (m)', 'Tertinggi (m)', 'Terendah (m)', 'Dipakai (1 = ya)'].map(J), ...d.ombak.map((k, i) => { const D = `Bacaan!D${k.a + 2}:D${k.b + 1}`; return [i + 1, { v: k.a / r.hz, g: 'satu' }, { v: k.b / r.hz, g: 'satu' }, { f: `C${i + 2}-B${i + 2}`, v: (k.b - k.a) / r.hz, g: 'satu' }, { f: `AVERAGE(${D})`, v: k.rata, g: 'tiga' }, { f: `MAX(${D})`, v: k.hi, g: 'tiga' }, { f: `MIN(${D})`, v: k.lo, g: 'tiga' }, k.utuh ? 1 : 0]; })];
@@ -103,5 +105,5 @@ function buat(r) {
     ['xl/drawings/_rels/drawing1.xml.rels', hubungan([['chart', '../charts/chart1.xml']])], ['xl/charts/chart1.xml', grafik(n, +bawah.toFixed(2), +atas.toFixed(2), Math.ceil(d.ts[n - 1] / 5) * 5, langkah, { air: 'Tinggi air', rata: `Rata-rata ${A(dibulatkan)} m`, atas: `Batas atas ${A(b.atas)} m`, bawah: `Batas bawah ${A(b.bawah)} m` })]]);
 }
 function unduh(r) { const t = new Date(waktuAmbil(r)), kapal = r.kapal ? r.kapal.replace(/[^\p{L}\p{N} .-]+/gu, ' ').trim() + ' ' : '', a = document.createElement('a'), u = URL.createObjectURL(buat(r)); a.href = u; a.download = `Bacaan draft ${kapal}${t.getFullYear()}-${duaAngka(t.getMonth() + 1)}-${duaAngka(t.getDate())} ${duaAngka(t.getHours())}.${duaAngka(t.getMinutes())}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
-window.Bacaan = { INGAT, LETAK, MAKS_KE, namaKe, labelBacaan, PERCAYA, cm, ringkas, sah, rapikanCatatan, rentang, uraikan, waktu, waktuAmbil, lama, lokal, denganIdentitas, buatExcel: buat, unduhExcel: unduh };
+window.Bacaan = { INGAT, LETAK, MAKS_KE, namaKe, labelBacaan, PERCAYA, cm, ringkas, sah, rapikanCatatan, rentang, uraikan, dipakai, waktu, waktuAmbil, lama, lokal, denganIdentitas, buatExcel: buat, unduhExcel: unduh };
 })();

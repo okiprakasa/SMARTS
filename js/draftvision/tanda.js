@@ -59,12 +59,21 @@ function tempel(g, X, Y, { r = 42, jauh = 12, tebal = 5 } = {}) {
   // angka besar di dekatnya. Tidak ada angka besar: dianggap mendatar.
   const baris = (q) => { const o = G.filter((p) => p === q || (!p.tepi && Math.abs(p.y1 - q.y1) < 0.4 * q.h && p.h > 0.5 * q.h && p.h < 1.7 * q.h && Math.max(p.x0 - q.x1, q.x0 - p.x1) < 0.9 * q.h)); if (o.length < 2) return null; const s = alas(o.flatMap((p) => p.P)); return s.panjang >= 0.45 * s.lebar && s.lebar >= 16 && Math.abs(s.m) < 0.4 ? s : null; };
   const sendiri = baris(k), pinjam = sendiri || G.filter((q) => !q.tepi && q !== k && q.h >= 1.15 * k.h).map(baris).filter(Boolean).sort((a, b) => b.lebar - a.lebar)[0], m = pinjam ? pinjam.m : 0;
-  let turun = -1e9; for (const [x, y] of k.P) turun = Math.max(turun, y - m * (x - cx)); return { x: cx + x0, y: turun + y0 + 0.5, m, miring: !!pinjam, tinggi: k.h, kuat: baik.kuat, jelas: baik.jelas };
+  let turun = -1e9; for (const [x, y] of k.P) turun = Math.max(turun, y - m * (x - cx)); return { x: cx + x0, y: turun + y0 + 0.5, m, miring: !!pinjam, kanan: k.x1 + 1 + x0, tinggi: k.h, kuat: baik.kuat, jelas: baik.jelas };
 }
 // Menyiapkan satu gambar video untuk dicari angkanya. Dua ukuran: angka yang direkam dekat dicari di gambar yang lebih kecil. Letak masuk dan keluar dalam piksel S.
 function siapkan(gambar, S) {
   const buat = (k) => { const w = Math.round(S.lebar * k), h = Math.round(S.tinggi * k), c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(gambar, 0, 0, w, h); const D = x.getImageData(0, 0, w, h).data, a = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = 0.3 * D[i * 4] + 0.59 * D[i * 4 + 1] + 0.11 * D[i * 4 + 2]; return { a, w, h, k }; };
-  const G = [Math.min(1.55, gambar.width / S.lebar), 0.7].map(buat); return (X, Y) => { for (const g of G) { const t = tempel(g, X * g.k, Y * g.k); if (t) return { x: t.x / g.k, y: t.y / g.k, m: t.m, miring: t.miring, tinggi: t.tinggi / g.k }; } return null; };
+  const G = [Math.min(1.55, gambar.width / S.lebar), 0.7].map(buat); return (X, Y) => { for (const g of G) { const t = tempel(g, X * g.k, Y * g.k); if (t) return { x: t.x / g.k, y: t.y / g.k, kanan: t.kanan / g.k, m: t.m, miring: t.miring, tinggi: t.tinggi / g.k }; } return null; };
 }
-window.Tanda = { siapkan, tempel, baca, janggal, biaya, A };
+// Tepi kanan deret angka di lambung, untuk menempelkan penggaris di layar hasil. Hanya tampilan: pembacanya tetap memakai tanda apa adanya.
+// Angka dicari di setiap 0,2 m, lalu dipilih garis yang dilewati paling banyak angka. Kurang dari empat angka yang segaris: null, penggarisnya mengikuti tanda pengguna.
+function deret(gambar, S, sk) {
+  const cari = siapkan(gambar, S), m = sk.pxPerM, T = [];
+  for (let i = Math.ceil((sk.bawah - 0.2) * 5); i / 5 <= sk.atas + 0.25; i++) { const y = sk.keY(i / 5), x = sk.keX(y); if (y < 0 || y > S.tinggi) continue; for (let d = -3; d <= 3; d++) { const t = cari(x + d * 0.11 * m, y); if (t && Math.abs(t.y - y) < 0.05 * m && t.tinggi > 0.05 * m && t.tinggi < 0.2 * m && !T.some((q) => q.i === i && Math.abs(q.x - t.kanan) < 1)) T.push({ i, x: t.kanan, y }); } }
+  let baik = []; for (const a of T) for (const b of T) { if (b.i - a.i < 2) continue; const g = (b.x - a.x) / (b.y - a.y); if (Math.abs(g) > 0.8) continue; const J = new Map(); for (const t of T) { const e = Math.abs(t.x - a.x - g * (t.y - a.y)); if (e < 0.05 * m && !(J.get(t.i)?.e <= e)) J.set(t.i, { ...t, e }); } if (J.size > baik.length || (J.size === baik.length && J.size && [...J.values()].reduce((s, t) => s + t.e, 0) < baik.reduce((s, t) => s + t.e, 0))) baik = [...J.values()]; }
+  if (baik.length < 4) return null; const P = baik.sort((a, b) => a.y - b.y), dekat = (y) => { let w = 0, wy = 0, wx = 0, yy = 0, yx = 0; for (const t of P) { const b = Math.exp(-(((t.y - y) / (0.5 * m)) ** 2) / 2) + 1e-3, d = t.y - y; w += b; wy += b * d; wx += b * t.x; yy += b * d * d; yx += b * d * t.x; } const q = w * yy - wy * wy; return q > 1e-6 ? (yy * wx - wy * yx) / q : wx / w; };
+  return dekat; // garis setempat yang dihaluskan, jadi ikut melengkung bersama deret angkanya
+}
+window.Tanda = { siapkan, deret, tempel, baca, janggal, biaya, A };
 })();

@@ -404,7 +404,8 @@ privasi.html, js/privasi.js, css/privasi.css  halaman umum Kebijakan Privasi & c
 kirim.html, js/kirim.js, css/kirim.css  halaman umum smarts.run/kirim: menerima video draft survey untuk DraftVision
 draftvision.html, js/beta.js, js/beta-tanda.js, js/beta-kartu.js, css/draftvision.css  DraftVision Beta: gerbang, tanda keikutsertaan, dan kartu beta tester
 js/beta-isian.js      kalender dan daftar nama di halaman DraftVision, dalam `<dialog>`
-js/cadangan-video.js  Draft Video di Cadangan Data: angka di JSON, Excel dan video dalam ZIP, serta pemulihannya
+js/cadangan-video.js  DraftVision di Cadangan Data: angka di JSON, Excel dan video dalam ZIP, serta pemulihannya
+js/zip-kunci.js       mengunci Excel dan video di ZIP cadangan dengan password (AES-256 cara WinZip)
 js/beta-bacaan.js, js/fitur-bacaan.js  gambar bacaan untuk dibagikan, dan daftar bacaan di Laporan › Draft Survey › Draft Video
 js/draftvision/*.js   layar baca draft dari video (skrip biasa, dimuat beta.js sesudah akunnya terbukti terdaftar); pembacanya sendiri dari server
 js/appcheck.js        App Check/reCAPTCHA: tanda aplikasi asli (hanya di situs resmi; gagal = tetap jalan tanpa tanda) & versi SDK Firebase

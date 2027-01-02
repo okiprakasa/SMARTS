@@ -33,7 +33,7 @@
 //   - vcf (minyak bumi; density = density 15 °C): volume 15 °C = volume × VCF, dikurangi BSW (%), lalu × density.
 //     udara = true: massa di udara, density dikurangi 0,0011 kg/L (daya apung udara)
 
-import { fmt, fmtRaw, round, isNum, parseNum, kasar } from './util.js';
+import { fmt, fmtRaw, round, isNum, parseNum, kasar, teksKisaran } from './util.js';
 
 export const APUNG_UDARA = 0.0011;
 /** Volume (L) yang masih harus dikurangkan karena didesak atap apung; NaN bila datanya belum lengkap. */
@@ -319,15 +319,16 @@ function periksaTabel(i, r, warn) {
   else if (perMm > 12000) warn.push(`Volume tabel ${fmt(i.v1, 0)} L terlalu banyak untuk tinggi ${fmt(cmMm / 1000, 2)} m, karena garis tengah tangkinya sekitar ${garisTengah} m. Periksa jumlah digitnya.`);
   if (i.objek !== 'kapal' && perMm >= 1 && i.atapBerat > perMm * 500) warn.push(`Berat atap apung ${fmt(i.atapBerat, 0)} kg terlalu berat untuk tangki ini, umumnya ${kasar(perMm * 30, 2)} sampai ${kasar(perMm * 150, 2)} kg. Periksa jumlah digitnya.`);
   const janggal = (v, wajar) => v < wajar * 0.5 || v > wajar * 2;
+  const kisaran = (wajar, v) => teksKisaran(wajar * 0.9, wajar * 1.1, v); // 10% di sekitar perkiraan
   const kira = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+$)/g, '.');
   if (i.metode === 'fraksi') {
     if (sisaMm > 0 && i.vFraksi >= 0 && janggal(i.vFraksi, perMm * sisaMm))
-      warn.push(`Volume fraksi tidak sebanding dengan tabel kalibrasi (perkiraan sekitar ${kasar(perMm * sisaMm, 2)} L). Periksa baris dan jumlah digitnya.`);
+      warn.push(`Volume fraksi tidak sebanding dengan tabel kalibrasi (wajarnya sekitar ${kisaran(perMm * sisaMm, i.vFraksi)} L). Periksa baris dan jumlah digitnya.`);
   } else if (i.v2 > i.v1 && i.v2 - i.v1 > perMm * 0.7 && i.v2 - i.v1 < perMm * 1.5) {
     // sekitar sepersepuluh perkiraan: paling sering karena tinggi diketik dalam cm, jadi terbaca sepuluh kali lebih pendek
     warn.push(`Selisih dua baris tabel ${kira(i.v2 - i.v1)} L sekitar sepuluh kali lebih kecil dari perkiraan. Bila tinggi diketik dalam cm, ganti ke mm (1.234 cm = 12340 mm). Bila sudah mm, periksa baris dan jumlah digitnya.`);
   } else if (i.v2 >= i.v1 && janggal(i.v2 - i.v1, perMm * 10)) {
-    warn.push(`Selisih dua baris tabel ${kira(i.v2 - i.v1)} L tidak lazim (perkiraan sekitar ${kasar(perMm * 10, 2)} L per cm). Periksa baris dan jumlah digitnya.`);
+    warn.push(`Selisih dua baris tabel ${kira(i.v2 - i.v1)} L tidak lazim (wajarnya sekitar ${kisaran(perMm * 10, i.v2 - i.v1)} L per cm). Periksa baris dan jumlah digitnya.`);
   }
 }
 

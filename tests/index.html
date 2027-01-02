@@ -264,6 +264,12 @@
           const t = ['', ', juga di sounding itu (baris 4,00 m)'].map((x) => tr(`Volume 80.000 L di baris 8,00 m tidak sejalan dengan sounding 11/12/2026 08.00 WIB. Wajarnya sekitar 792.000 sampai 808.000 L. Periksa lagi baris dan jumlah digitnya${x}. Bila tabelnya sudah dikalibrasi ulang, perbedaan ini bisa terjadi.`));
           eq(`kisaran volume tangki: diterjemahkan (${b})`, t.filter((x) => !tanda.test(x) || /Wajarnya|sampai/.test(x)), []);
         }
+        for (const [b, tanda] of [['en', / A normal value is about 48\.300 to 49\.700 MT\. /], ['zh', /正常值约为 48\.300 至 49\.700 MT。/]]) {
+          await setBahasa(b);
+          const t = ['Displacement 46.000 MT tidak sejalan dengan 2 survei kapal ini yang tersimpan.#-nya.', 'Displacement 46.000 MT tidak sejalan dengan survei 10/12/2026 08.00 WIB.#-nya.', 'Displacement 46.000 MT tidak sejalan dengan survei 10/12/2026 08.00 WIB.# di kedua survei.',
+            'Displacement sekarang sejalan dengan survei kapal ini yang lain, tetapi tidak dengan survei 10/12/2026 08.00 WIB. Kemungkinan survei lama itu yang keliru: displacement-nya 46.000 MT.#-nya.'].map((x) => tr(x.replace('#', ' Wajarnya sekitar 48.300 sampai 49.700 MT. Periksa lagi draft, displacement, dan TPC')));
+          eq(`kisaran displacement: diterjemahkan (${b})`, t.filter((x) => !tanda.test(x) || /Wajarnya|sampai|Periksa/.test(x)), []);
+        }
         await setBahasa('en');
         eq('pesan yang disambung ikut diterjemahkan', tr('Data Tangki T-01 berubah, tetapi tidak bisa dihitung: Ullage lebih besar dari tinggi acuan. Periksa lagi datanya. Perbarui lewat Edit.'),
           'Tank T-01 data changed, but it cannot be calculated: Ullage is larger than the reference height. Check the data again. Update it through Edit.');

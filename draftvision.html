@@ -25,7 +25,8 @@
 <p class="memeriksa" role="status"><span>Memeriksa akun…</span></p></div></div>
 <main id="utama">
 <div id="layar" hidden><canvas id="c" role="img" aria-label="Gambar video"></canvas><canvas id="kaca" width="264" height="264" aria-hidden="true"></canvas>
-<div id="kendali"><button type="button" id="tPutar" data-a="putar"></button><div id="pojok"><button type="button" id="tSuara" data-a="suara" hidden></button><button type="button" id="tSimpan" data-a="tanyaSimpan"></button></div><p id="sebut" role="status" hidden></p></div></div><i id="svh" aria-hidden="true"></i>
+<div id="ajak" aria-hidden="true" hidden><svg viewBox="0 0 96 72"><text id="ajakAngka" x="48" y="30" data-tetap></text><path class="aj-garis" d="M17 37h62"/><circle class="aj-riak" cx="48" cy="37" r="10"/><path class="aj-jari" d="M43.500 42a4.500 4.500 0 0 1 9 0v11.500l9.500 2.500a5.300 5.300 0 0 1 3.600 5.800L64 76H42l-8-13a3.700 3.700 0 0 1 5.300-4.900l4.200 2.700z"/></svg><p>Sentuh gambarnya, tepat di bawah angka</p></div>
+<div id="kendali"><input type="range" id="tGeser" min="0" max="1" step="0.05" value="0" aria-label="Geser ke detik lain"><button type="button" id="tPutar" data-a="putar"></button><div id="pojok"><button type="button" id="tSuara" data-a="suara" hidden></button><button type="button" id="tSimpan" data-a="tanyaSimpan"></button></div><p id="sebut" role="status" hidden></p></div></div><i id="svh" aria-hidden="true"></i>
 <div id="isi" aria-live="polite"></div>
 </main>
 <dialog id="tanya" aria-labelledby="judulTanya"><h2 id="judulTanya">Batalkan pengiriman video?</h2><p class="kecil">Videonya belum selesai terkirim, jadi hasilnya belum bisa dibuka.</p><form method="dialog" class="dua"><button class="btn" value="ya">Batalkan</button><button class="btn utama" value="tidak">Lanjut mengirim</button></form></dialog>

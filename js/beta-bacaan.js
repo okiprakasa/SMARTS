@@ -38,7 +38,7 @@ export function gambarBacaan(c, r) {
   tulis([r.letak && tr(B.LETAK[r.letak]), r.ke && `${tr('Pembacaan')} ${r.ke}`, waktuTeks(B.waktuAmbil(r))].filter(Boolean).join(' · '), TEPI, y, 16, 500, '#525d76');
   const a = tulis(angka(r.draft), TEPI - 3, y + 88, 84, 800, '#023e7d'); tulis(`m  ± ${b.pm} cm`, TEPI + a + 8, y + 88, 28, 700, '#13213a');
   tulis(`${tr('Rentang')} ${angka(b.bawah)} – ${angka(b.atas)} m`, TEPI, y + 120, 17, 600, '#13213a');
-  const sebab = r.singkat ? 'Videonya singkat, tingkat kepercayaan belum dihitung' : r.penyebab;
+  const sebab = r.singkat ? 'Video terlalu singkat untuk menghitung tingkat kepercayaan' : r.penyebab;
   if (sebab) { tulis(tr(sebab), TEPI, y + 143, 14, 600, '#8f5400'); y += 20; }
 
   // grafiknya: bidang yang sama lebar kiri kanannya, seperti di layar
@@ -50,7 +50,12 @@ export function gambarBacaan(c, r) {
   x.strokeStyle = '#dfe4ee'; x.lineWidth = 1;
   for (let v = y0; v < y1 + 1e-6; v += langkah) { x.beginPath(); x.moveTo(ki, Y(v)); x.lineTo(ka, Y(v)); x.stroke(); tulis(angka(v, langkah < 0.1 ? 2 : 1), ki - 7, Y(v) + 5, 13, 500, '#525d76', 'right'); }
   x.strokeStyle = '#023e7d'; x.lineWidth = 2; x.lineJoin = 'round'; x.beginPath();
-  let sambung = false; z.forEach((v, i) => { if (v === v) { if (sambung) x.lineTo(X(i / r.hz), Y(v)); else x.moveTo(X(i / r.hz), Y(v)); sambung = true; } else sambung = false; }); x.stroke();
+  const pakai = B.dipakai(r); // yang tidak ikut dirata-rata tetap digambar, putus-putus
+  for (const ikut of [1, 0]) {
+    x.setLineDash(ikut ? [] : [2, 4]); x.beginPath();
+    for (let i = 1; i < z.length; i++) if (z[i] === z[i] && z[i - 1] === z[i - 1] && (pakai[i] && pakai[i - 1] ? 1 : 0) === ikut) { x.moveTo(X((i - 1) / r.hz), Y(z[i - 1])); x.lineTo(X(i / r.hz), Y(z[i])); }
+    x.stroke();
+  }
   x.strokeStyle = '#b96d00'; x.lineWidth = 2; x.setLineDash([7, 5]); x.beginPath(); x.moveTo(ki, Y(r.draft)); x.lineTo(ka, Y(r.draft)); x.stroke(); x.setLineDash([]);
   tulis(angka(r.draft), ka + 7, Y(r.draft) + 5, 13, 700, '#8f5400');
   tulis(`0 – ${Math.round(akhir)} ${tr('detik')}`, L / 2, gb + 20, 13, 500, '#525d76', 'center');

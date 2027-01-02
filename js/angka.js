@@ -1,4 +1,4 @@
-// Pembaca angka: saat kolom angka Kalkulator diisi, angka dibacakan ulang di bawah kolomnya agar titik (ribuan)
+// Pembaca angka: saat kolom angka diisi, angka dibacakan ulang di bawah kolomnya agar titik (ribuan)
 // dan koma (desimal) tidak tertukar. Ketikan yang meragukan ("12.345") diberi dua pilihan yang tinggal diketuk.
 import { parseNum, isNum, esc } from './util.js';
 import { tampakRibuan } from './bantuan.js';
@@ -24,7 +24,7 @@ function besaran(v) {
 function isi(inp) {
   const t = inp.value.trim();
   const unit = inp.dataset.unit || inp.parentElement.querySelector('.unit')?.textContent || '';
-  if (!t) return ''; // aturan titik & koma cukup satu kalimat di atas Kalkulator
+  if (!t || t === '-') return ''; // aturan titik & koma cukup satu kalimat di atas Kalkulator
   const v = parseNum(t);
   if (!isNum(v)) return '<div class="ba-baris ba-salah"><span>Belum terbaca sebagai angka. Contoh penulisan: 12345 atau 0,8950</span></div>';
   // angka pendek tidak mungkin salah baca: tidak perlu dibacakan ulang
@@ -42,40 +42,51 @@ function isi(inp) {
     ${titik ? `<div class="ba-baris ba-saran"><span>Titik dibaca sebagai desimal.</span><button type="button" data-jadi="${esc(t.replace('.', ','))}">Ganti jadi koma</button></div>` : ''}`;
 }
 
-const terpasang = new WeakSet();
-/**
- * Pasang pada wadah berisi input[data-k].num (Kalkulator); aman dipanggil berkali-kali. boleh() = apakah halamannya sedang
- * Kalkulator (wadahnya dipakai bergantian oleh menu lain). Hanya satu pembaca yang tampil: melayang di bawah kolom yang sedang diisi.
- */
-export function pasangPembacaAngka(root, boleh = () => true) {
-  if (terpasang.has(root)) return;
-  terpasang.add(root);
-  const el = document.createElement('div');
+let kini = null;
+let el = null;
+/** Kolom tanpa .input-unit: letaknya diukur dari kolomnya. Lalu digeser seperlunya supaya tidak keluar dari kartu atau lembarnya. */
+function letak() {
+  const unit = kini.parentElement.classList.contains('input-unit');
+  Object.assign(el.style, unit ? { left: '', right: '', top: '', minWidth: '' }
+    : { left: `${kini.offsetLeft}px`, right: 'auto', top: `${kini.offsetTop + kini.offsetHeight + 6}px`, minWidth: `${kini.offsetWidth}px` });
+  el.style.translate = '';
+  const k = el.getBoundingClientRect(); const b = (kini.closest('.sheet, .card') || document.body).getBoundingClientRect();
+  const geser = Math.max(b.left + 8 - k.left, Math.min(0, b.right - 8 - k.right));
+  if (k.width && geser) el.style.translate = `${geser}px 0`;
+}
+const tulis = () => { if (kini) { el.innerHTML = isi(kini); letak(); } };
+
+function buat() {
+  el = document.createElement('div');
   el.className = 'baca-angka';
   el.setAttribute('aria-live', 'polite');
-  let kini = null;
-  const tulis = () => { if (kini) el.innerHTML = isi(kini); };
-  root.addEventListener('focusin', (e) => {
-    const inp = e.target.closest('input.num[data-k]');
-    if (!inp || !boleh()) return;
-    kini = inp;
-    inp.closest('.input-unit').append(el); // melayang di bawah kolomnya, jadi kolom lain tidak bergeser
-    tulis();
-    requestAnimationFrame(() => el.classList.add('tampil'));
-  });
-  root.addEventListener('input', (e) => { if (e.target === kini) tulis(); });
-  root.addEventListener('focusout', (e) => {
+  document.addEventListener('input', (e) => { if (e.target === kini) tulis(); });
+  document.addEventListener('focusout', (e) => {
     if (e.target !== kini) return;
-    setTimeout(() => { if (document.activeElement !== kini) { el.classList.remove('tampil'); el.remove(); kini = null; } }, 0);
+    setTimeout(() => { if (kini && document.activeElement !== kini) { el.classList.remove('tampil'); el.remove(); kini = null; } }, 0);
   });
   // tombol pilihan tidak mengambil fokus dari kolom, jadi papan ketik tetap terbuka
   el.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-jadi]');
     if (!b || !kini) return;
+    e.preventDefault(); // kolomnya bisa berada di dalam label
     kini.value = b.dataset.jadi;
     kini.dispatchEvent(new Event('input', { bubbles: true }));
     navigator.vibrate?.(8);
     kini.focus();
   });
+}
+/**
+ * Bacakan isian yang baru difokus. Dipanggil layar.js untuk setiap isian ber-inputmode="decimal" di menu dan lembar mana pun, jadi
+ * kolom angka baru tidak perlu didaftarkan. Hanya satu pembaca yang tampil: melayang di bawah kolomnya, kolom lain tidak bergeser.
+ */
+export function bacakan(inp) {
+  if (document.activeElement !== inp || inp === kini) return;
+  if (!el) buat();
+  kini = inp;
+  inp.parentElement.classList.add('ada-baca');
+  inp.parentElement.append(el);
+  tulis();
+  requestAnimationFrame(() => el.classList.add('tampil'));
 }

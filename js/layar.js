@@ -11,6 +11,7 @@ import { aturInert, toast } from './lembar.js';
 import { ambilForm } from './isian.js';
 import { tulisDrafLap } from './dokumen.js';
 import { KV_PESAN_SESI } from './sesi.js';
+import { sambungWaktu } from './waktu.js';
 
 /** Warna bilah status HP. Halaman Masuk berkepala terang (polos), layar lain kembali ke warna semula di index.html. */
 let kepalaPolos = false;
@@ -239,7 +240,22 @@ function sambungLabel() {
 
 let antreLabel = false;
 
-new MutationObserver(() => { if (!antreLabel) { antreLabel = true; queueMicrotask(() => { antreLabel = false; sambungLabel(); }); } })
+// isian angka di menu dan lembar mana pun: titik dan koma dibacakan ulang di bawah kolomnya (angka.js, dimuat saat pertama diperlukan)
+document.addEventListener('focusin', (e) => {
+  if (e.target.matches('input[inputmode="decimal"]')) import('./angka.js').then((m) => m.bacakan(e.target)).catch(() => {});
+});
+// tombol ± (TOMBOL_TANDA): papan ketik angka iPhone tidak punya minus
+document.addEventListener('pointerdown', (e) => { if (e.target.closest('.isi-tanda')) e.preventDefault(); }); // papan ketik tetap terbuka
+document.addEventListener('click', (e) => {
+  const inp = e.target.closest('.isi-tanda')?.parentElement.querySelector('input');
+  if (!inp) return;
+  const v = inp.value.trim();
+  inp.value = /^[-−]/.test(v) ? v.slice(1) : `-${v.replace(/^\+/, '')}`;
+  inp.dispatchEvent(new Event('input', { bubbles: true }));
+  inp.focus();
+});
+
+new MutationObserver(() => { if (!antreLabel) { antreLabel = true; queueMicrotask(() => { antreLabel = false; sambungLabel(); sambungWaktu(); }); } })
   .observe(document.body, { childList: true, subtree: true });
 
 pasangGeser(main(), {

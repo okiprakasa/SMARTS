@@ -25,7 +25,7 @@ const lencana = (periksa) => `<span class="badge badge-tunggu">${periksa ? 'Perl
 // ------------------------------------------------------------------ kartu dan daftar
 const kepala = (d, isi) => `<div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
     <div class="item-head ada-tgl">${lencanaTgl(waktuDraft(d))}
-      <div><div class="item-title" data-tetap>${esc(d.namaKapal || '-')}</div>${d.barang || d.perusahaan ? `<div class="it-pt" data-tetap>${esc([d.barang, d.perusahaan].filter(Boolean).join(' · '))}</div>` : ''}</div>
+      <div><div class="item-title" data-tetap>${esc(d.namaKapal || '-')}</div>${d.barang || d.perusahaan ? `<div class="it-pt" data-tetap>${esc([d.perusahaan, d.barang].filter(Boolean).join(' · '))}</div>` : ''}</div>
       <div class="item-value">${isi}</div></div>`;
 const ikonKecil = (a, id, nama, ikon, kelas = '') => `<button class="icon-btn ${kelas}" data-a="${a}" data-id="${id}" title="${nama}" aria-label="${nama}">${ikon}</button>`;
 

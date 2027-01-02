@@ -11,7 +11,7 @@ import { LAMBUNG, asalLcf, bacaTabelKapal, kunciKapal, lcfTerbalik, tidakCocokTp
 import { I } from './ikon.js';
 import { $, $$, byId, inisial, kantorProfil, milikAkun, profil, S, sekali } from './inti.js';
 import { loadAll, saveSettings } from './data.js';
-import { confirmBox, opt, sheet, toast } from './lembar.js';
+import { confirmBox, opt, sheet, toast, TOMBOL_TANDA } from './lembar.js';
 import { htmlPilihKantor, labelKantor } from './pilihan.js';
 import { animasiMasuk, pasangFab } from './layar.js';
 import { ambilForm } from './isian.js';
@@ -125,9 +125,9 @@ MASTER.kapal = {
     { k: 'lightship', l: 'Lightship (MT)', mode: 'decimal', ph: '9850', hint: 'Berat kapal kosong, dari buku stabilitas.' },
     { k: 'rhoTabel', l: 'Density tabel (t/m³)', mode: 'decimal', ph: '1,025' },
     { k: 'bobot', l: 'Bentuk lambung dilihat dari atas', type: 'select', req: true, options: LAMBUNG.map(([v, l, ket]) => [v || '6', `${l} (${ket})`]), hint: 'Tongkang kotak hanya bila lebarnya sama dari ujung ke ujung. Bila ragu, pilih Kapal biasa.' },
-    { k: 'jarakH', l: 'Jarak angka draft haluan (m)', ph: '0', hint: 'Dari garis FP. Minus bila letaknya di depan FP.' },
-    { k: 'jarakT', l: 'Jarak angka draft tengah (m)', ph: '0', hint: 'Dari midship. Minus bila letaknya di depan midship.' },
-    { k: 'jarakB', l: 'Jarak angka draft buritan (m)', ph: '0', hint: 'Dari garis AP. Minus bila letaknya di belakang AP.' },
+    { k: 'jarakH', l: 'Jarak angka draft haluan (m)', mode: 'decimal', tanda: true, ph: '0', hint: 'Dari garis FP. Minus bila letaknya di depan FP.' },
+    { k: 'jarakT', l: 'Jarak angka draft tengah (m)', mode: 'decimal', tanda: true, ph: '0', hint: 'Dari midship. Minus bila letaknya di depan midship.' },
+    { k: 'jarakB', l: 'Jarak angka draft buritan (m)', mode: 'decimal', tanda: true, ph: '0', hint: 'Dari garis AP. Minus bila letaknya di belakang AP.' },
     { k: 'lcfAsal', l: 'LCF di buku kapal diukur', type: 'select', req: true, options: [['tengah', 'Dari tengah kapal, plus ke belakang'], ['haluan', 'Dari tengah kapal, plus ke depan'], ['ap', 'Dari AP']] },
     { k: 'lunas', l: 'Tebal pelat dasar (mm)', mode: 'decimal', ph: '18', hint: 'Hanya bila tabelnya memakai draft moulded. Selain itu kosongkan.' },
     {
@@ -381,7 +381,8 @@ export function formMaster(type, row, onSaved, awal = null) {
         return `<div class="field nilai-tetap"><span class="label">${esc(fd.l.replace(/ \(.*\)$/, ''))}</span>
           <p data-tetap><b>${esc(fd.k === 'nip' ? nipSpasi(row.nip) : row[fd.k])}</b>${I.gembok}</p><input type="hidden" name="${fd.k}" value="${esc(row[fd.k])}">${htmlHint(fd)}</div>`;
       }
-      input = `<input class="input" name="${fd.k}" value="${esc(val(fd.k))}" placeholder="${esc(fd.ph || '')}" ${fd.mode ? `inputmode="${fd.mode}"` : ''} ${fd.list ? `list="dl-${fd.k}"` : ''}>`;
+      input = `${fd.tanda ? TOMBOL_TANDA : ''}<input class="input" name="${fd.k}" value="${esc(val(fd.k))}" placeholder="${esc(fd.ph || '')}" ${fd.mode ? `inputmode="${fd.mode}"` : ''} ${fd.list ? `list="dl-${fd.k}"` : ''}>`;
+      if (fd.tanda) input = `<div class="input-wrap isi-polos">${input}</div>`;
       if (fd.list) input += `<datalist id="dl-${fd.k}">${fd.list.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`;
     }
     return `<div class="field"><label>${esc(fd.l)}${fd.req ? ' *' : ''}</label>${input}${htmlHint(fd)}</div>`;

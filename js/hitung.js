@@ -1,12 +1,11 @@
 // Menu Sounding: menggambar kalkulator dan memasang tombolnya. Hasilnya ditulis hitung-hasil.js.
-import { pasangPembacaAngka } from './angka.js';
 import { CONTOH } from './bantuan.js';
 import { transisi } from './gerak.js';
 import { tandaiKalkulator } from './tandai-istilah.js';
 import { renderInstallBanner } from './pasang.js';
 import { fmtRaw, isNum, nowLocalIso, parseNum } from './util.js';
 import { I } from './ikon.js';
-import { $, $$, byId, KALKULATOR, laptop, main, S } from './inti.js';
+import { $, $$, byId, laptop, main, S } from './inti.js';
 import { saveSettings } from './data.js';
 import {
   bukaButuhBantuan, bukaContohLaporan, bukaMasukan, bukaPanduan, bukaPeriksa, bukaSimpanSounding, bukaTampilan, fitur, formMaster,
@@ -159,14 +158,6 @@ function pasangTangki() {
   $('#btnTrimTabel')?.addEventListener('click', () => fitur('trim').then((m) => m.bukaTrim(lastCalc?.tinggiRata, (mm) => {
     S.calc.koreksiTrim = $('#f-koreksiTrim').value = fmtRaw(mm); saveDraft(); updateCalc();
   })).catch(() => toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err')));
-  // papan angka HP sering tanpa tombol minus
-  $('#btnTanda')?.addEventListener('click', () => {
-    const inp = $('#f-koreksiTrim');
-    const v = inp.value.trim();
-    inp.value = v.startsWith('-') ? v.slice(1) : `-${v}`;
-    S.calc.koreksiTrim = inp.value;
-    saveDraft(); updateCalc(); inp.focus();
-  });
 }
 
 /** Langkah 3: metode tabel dan gambar baris yang dibaca. */
@@ -248,7 +239,6 @@ async function kosongkan() {
 function pasangAlat(editing) {
   $$('[data-bantu]', main()).forEach((b) => { b.onclick = () => bukaBantuan(b.dataset.bantu); });
   tandaiKalkulator(main());
-  pasangPembacaAngka(main(), () => KALKULATOR.includes(S.tab) && !S.view);
   $('#btnContohSelesai')?.addEventListener('click', selesaiContoh);
   $('#btnPeriksa').onclick = () => bukaPeriksa();
   // petunjuk disembunyikan lewat CSS (main.ringkas), jadi isian dan langkah yang diciutkan tidak berubah

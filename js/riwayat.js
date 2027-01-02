@@ -5,6 +5,15 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.41.0', tgl: '2027-01-02', poin: [
+    "Semua kolom angka sekarang membacakan ulang titik dan koma di bawah kolomnya, termasuk jarak angka draft, koreksi trim, dan Data Master.",
+    "LCF, trim, heel, dan jarak angka draft memakai papan ketik angka, dengan tombol ± untuk nilai minus.",
+    "Tanggal dan jam dipilih lewat kalender SMARTS sendiri, dengan tombol Sekarang dan jam 24 jam.",
+    "Rincian Perhitungan: Lightship punya penjelasan sendiri, dan pengaruh salah baca tampil di kotak terpisah supaya tidak dikira hasil atau kesalahan.",
+    "PDF Laporan Berat Kapal: gambarnya mengikuti survei. Tongkang berbeda dari kapal biasa, dan makin banyak muatannya, makin dalam kapalnya di air.",
+    "PDF Laporan Hitung: ada gambar tangki darat atau tangki kapal dengan tinggi isinya, termasuk bila diukur dengan ullage.",
+    "Kartu Laporan Berat Kapal dan Berat Muatan menampilkan nama perusahaan dulu, baru barangnya.",
+  ] },
   { v: '5.40.0', tgl: '2027-01-02', poin: [
     "DraftVision Beta: semua bacaan draft dari video kini ada di Laporan, Draft Survey, Draft Video. Kartunya memuat tanggal, kapal, perusahaan, hasil bacaan, letak draft, dan lama video, lengkap dengan tombol lihat, bagikan, unduh, ubah, dan hapus.",
     "DraftVision Beta: nama kapal, perusahaan, dan waktu pengambilan bisa dicatat di setiap bacaan. Kapal bisa dipilih dari data yang sudah ada, waktunya terisi sendiri dan bisa diubah. Ketiganya hanya tersimpan di perangkat dan tidak dikirim ke pengembang.",

@@ -752,6 +752,75 @@ await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki 
   await ctx.close();
 });
 
+await uji('Isian: pembaca titik dan koma, papan ketik angka, tombol plus/minus, dan pemilih tanggal sendiri', async () => {
+  const { ctx, pg } = await halaman({ tanpaAkun: true }); // halaman sendiri, jadi bisa dijalankan terpisah dengan --hanya
+  await pg.goto(DASAR);
+  await pg.locator('main input[type=checkbox]').check();
+  await pg.click('#btnSetuju');
+  for (const [k, v] of Object.entries({ nama: 'andi uji coba', nip: '199001012010011001', jabatan: 'Pemeriksa Bea dan Cukai' })) await pg.fill(`[name=${k}]`, v);
+  await pg.selectOption('[name=gol]', 'III/c');
+  await pg.getByRole('button', { name: 'Pilih kantor Anda' }).click();
+  await pg.locator('#sheet-root .kt-baris').first().click();
+  await pg.getByRole('button', { name: 'Mulai Menggunakan' }).click();
+  await pg.locator('#sheet-root [data-ok]').last().click();
+  await pg.locator('#btnSimpan').waitFor();
+  // semua kolom angka memakai papan ketik angka, dan yang boleh minus punya tombol ±
+  await pg.evaluate(() => window.__app.go('draft'));
+  await pg.locator('#ds-awal-lcf').waitFor();
+  pastikan(!(await pg.locator('input.num:not([inputmode="decimal"])').count()), 'ada kolom angka tanpa papan ketik angka');
+  const baca = pg.locator('.baca-angka.tampil');
+  await pg.waitForTimeout(600); // menunya selesai bergeser masuk
+  await pg.locator('#ds-j-jarakB').fill('1.7');
+  await baca.waitFor();
+  const k = await baca.boundingBox();
+  pastikan((await baca.innerText()).includes('1,7') && k.x >= 0 && k.x + k.width <= pg.viewportSize().width, `pembaca jarak keliru: ${await baca.innerText()} ${JSON.stringify(k)}`);
+  await baca.locator('[data-jadi]').first().click();
+  pastikan(await pg.locator('#ds-j-jarakB').inputValue() === '1,7', 'titik tidak menjadi koma');
+  const lcf = pg.locator('#ds-awal-lcf');
+  await lcf.fill('2,5');
+  await pg.locator('.isi-tanda:has(+ #ds-awal-lcf)').click();
+  pastikan(await lcf.inputValue() === '-2,5' && await pg.evaluate(() => document.activeElement.id) === 'ds-awal-lcf', 'tombol ± tidak mengubah LCF');
+  await pg.locator('.isi-tanda:has(+ #ds-awal-lcf)').click();
+  pastikan(await lcf.inputValue() === '2,5', 'tombol ± tidak mengembalikan tandanya');
+  // pembaca juga ada di dalam lembar
+  await pg.locator('#dsKapalBaru').click();
+  await lembar(pg).locator('[name=lbp]').fill('182.5');
+  await lembar(pg).locator('.baca-angka.tampil').waitFor();
+  await lembar(pg).locator('.sheet-foot [data-close]').click();
+  // pemilih tanggal: nilainya masuk ke input asli, dan jam yang mustahil ditolak
+  const kalender = (o) => pg.evaluate(async (x) => { window.hasilWaktu = null; (await import('/js/fitur-kalender.js')).bukaWaktu({ ...x, pakai: (v) => { window.hasilWaktu = v; } }); }, o);
+  await kalender({ nilai: '2026-12-30T08:57', jam: true });
+  await lembar(pg).locator('[data-bln="1"]').click();
+  await lembar(pg).locator('[data-tgl="2027-01-02"]').click();
+  const menit = lembar(pg).locator('#kal-menit');
+  await menit.locator('xpath=following-sibling::button').click();
+  pastikan(await menit.inputValue() === '00', `menit tidak melompat ke kelipatan lima: ${await menit.inputValue()}`);
+  await lembar(pg).locator('#kal-jam').fill('24');
+  pastikan(await lembar(pg).locator('#kalPakai').isDisabled(), 'jam 24 diterima');
+  await lembar(pg).locator('#kal-jam').fill('9');
+  await lembar(pg).locator('#kalPakai').click();
+  pastikan(await pg.evaluate(() => window.hasilWaktu) === '2027-01-02T09:00', `waktu keliru: ${await pg.evaluate(() => window.hasilWaktu)}`);
+  await kalender({ nilai: '2026-02-28', jam: false });
+  pastikan(!(await lembar(pg).locator('.kal-jam').count()), 'jam tampil di isian tanggal saja');
+  await lembar(pg).locator('[data-tgl="2026-02-28"]').press('ArrowRight');
+  await lembar(pg).locator('#kalPakai').click();
+  pastikan(await pg.evaluate(() => window.hasilWaktu) === '2026-03-01', 'panah keyboard tidak melewati batas bulan');
+  // tombolnya di form: terisi, ikut "Pakai waktu sekarang", dan labelnya tersambung
+  await pg.evaluate(() => { const d = document.createElement('div'); d.id = 'ujiWaktu'; d.innerHTML = '<div class="field"><label>Waktu Uji</label><input class="input" type="datetime-local" name="w"></div>'; document.querySelector('main').prepend(d); });
+  const tombol = pg.locator('#ujiWaktu .pilih-waktu');
+  await tombol.waitFor();
+  pastikan((await tombol.innerText()).includes('Pilih tanggal dan jam'), 'tombol waktu kosong keliru');
+  await pg.evaluate(() => { document.querySelector('#ujiWaktu input').value = '2027-01-02T09:40'; });
+  pastikan((await tombol.innerText()).includes('2 Januari 2027 · 09.40'), `tombol waktu tidak ikut berubah: ${await tombol.innerText()}`);
+  await pg.evaluate(() => { document.querySelector('#ujiWaktu input').addEventListener('change', (e) => { window.berubah = e.target.value; }); });
+  await tombol.click();
+  await lembar(pg).locator('[data-tgl="2027-01-05"]').click();
+  await lembar(pg).locator('#kalPakai').click();
+  pastikan(await pg.evaluate(() => window.berubah) === '2027-01-05T09:40', 'form tidak diberi tahu waktunya berubah');
+  pastikan(!pg.galat.length, pg.galat.join('; '));
+  await ctx.close();
+});
+
 await uji('Kelengkapan kalkulator: LCF plus ke depan, tabel tongkang, draft moulded, tiga density air, dan tinggi air di tangki', async () => {
   const { ctx, pg } = await halaman({ tanpaAkun: true }); // halaman sendiri, jadi bisa dijalankan terpisah dengan --hanya
   await pg.goto(DASAR);
@@ -1612,7 +1681,7 @@ await uji('Mode edit dan data contoh: bilah penanda tetap terlihat saat digulir,
   await pg.locator('.mode-bar.contoh').waitFor();
   await menempel('contoh');
   pastikan(!(await pg.locator('#btnSimpan').isVisible()), 'tombol Simpan tampil di data contoh');
-  pastikan(/Tinggi meleset 1 mm\s*± \d+ KGM/.test(await pg.locator('#peka').innerText()) && (await pg.locator('#peka').innerText()).includes('Suhu meleset 1 °C'), `uji peka tidak tampil: ${await pg.locator('#peka').innerText()}`);
+  pastikan(/Bila tinggi salah 1 mm\s*hasil berubah\s*± \d+ KGM/.test(await pg.locator('#peka').innerText()) && (await pg.locator('#peka').innerText()).includes('Bila suhu salah 1 °C'), `uji peka tidak tampil: ${await pg.locator('#peka').innerText()}`);
   pastikan(await pg.locator('#detail').innerText().then((t) => t.includes('Cairan 12.346 mm + meja 200 mm') && t.includes('× 0,9046')), 'Rincian Perhitungan tidak memuat angka asalnya');
   for (const [tombol, isi] of [['#btnDetail', '#detailWrap'], ['#btnBulat', '#bulatWrap']]) {
     const semula = await pg.locator(isi).isVisible();
@@ -1671,7 +1740,7 @@ await uji('Tangki kapal: hitung dengan trim, simpan, tidak ditawarkan di Laporan
   await pg.locator('#tabbar button[data-tab=hitung]').click();
   await pg.locator('#segObjek [data-o=kapal]').click();
   for (const [k, v] of Object.entries({ 't.0': '2345', 't.1': '2346', 't.2': '2345', 's.0': '29', 's.1': '29', 's.2': '28', koreksiTrim: '12', v1: '215150', v2: '216084', density: '1,025' })) await pg.fill(`[id="f-${k}"]`, v);
-  await pg.locator('#btnTanda').click();
+  await pg.locator('#f-koreksiTrim ~ .isi-tanda, .isi-tanda:has(+ #f-koreksiTrim)').click();
   await pg.locator('#btnSimpan:not([disabled])').click();
   const s = lembar(pg);
   await s.locator('[name=namaKapal]').fill('MT Uji Coba');

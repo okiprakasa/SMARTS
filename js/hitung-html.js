@@ -3,7 +3,7 @@ import { BANTUAN, CONTOH } from './bantuan.js';
 import { esc, fmtRaw, isNum, parseNum, waktuPendek } from './util.js';
 import { I } from './ikon.js';
 import { byId, MAC, S, umum } from './inti.js';
-import { htmlCatatanKeliru, opt } from './lembar.js';
+import { htmlCatatanKeliru, opt, TOMBOL_TANDA } from './lembar.js';
 import { KET_ACUAN } from './hitung-hasil.js';
 import { htmlAtapApung } from './viz.js';
 import { bukaIkut, PILIHAN_TAMPILAN, tampilanKalk, vizTerbuka } from './hitung-langkah.js';
@@ -68,7 +68,7 @@ function htmlDataTangki(c) {
     return `${seg}<p class="j-0-2-12 tiny muted petunjuk">Untuk air ballast, bahan bakar, atau muatan kapal. Bila yang diukur ruang kosong, pilih <b>Ullage</b> di Langkah 1.</p>
       ${numField('Koreksi Trim / List', 'koreksiTrim', c.koreksiTrim, 'mm', {
         ph: '-12', baca: true,
-        awal: '<button type="button" class="isi-tanda" id="btnTanda" aria-label="Ubah tanda plus/minus" title="Ubah tanda plus/minus">±</button>',
+        awal: TOMBOL_TANDA,
       })}
       <button type="button" class="btn secondary block" id="btnTrimTabel">${I.table} Hitung dari tabel kapal</button>`;
   }
@@ -273,7 +273,7 @@ const htmlHasil = () => `<div class="batas-otomatis"><i aria-hidden="true">${I.o
     <div class="card k-mutu">
       <div class="card-title kepala-lipat"><h2><i class="ik">${I.doc}</i><button type="button" id="btnDetail"
         aria-expanded="${bukaIkut('detail')}">Rincian Perhitungan</button></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
-      <div id="detailWrap" class="${bukaIkut('detail') ? '' : 'hidden'}"><table class="detail" id="detail"></table><table class="detail peka" id="peka"></table></div>
+      <div id="detailWrap" class="${bukaIkut('detail') ? '' : 'hidden'}"><table class="detail" id="detail"></table><div class="andai" id="peka"></div></div>
       <div id="alerts"></div>
     </div>
 

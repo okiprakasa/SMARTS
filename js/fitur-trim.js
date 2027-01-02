@@ -5,7 +5,7 @@ import { bacaTabelTrim, kunciTangki, pilihTrim, tebakSatuan } from './tabel.js';
 import { $, $$, byId, S, umum } from './inti.js';
 import { saveSettings } from './data.js';
 import { ke } from './muat.js';
-import { confirmBox, opt, sheet, toast } from './lembar.js';
+import { confirmBox, opt, sheet, toast, TOMBOL_TANDA } from './lembar.js';
 
 /** Nilai di antara dua kolom tabel (interpolasi linier). Kolom kedua boleh kosong bila x tepat pada kolom pertama. */
 export function sela(x, x1, y1, x2, y2) {
@@ -53,7 +53,7 @@ function miringkan(svg, der, px) {
 // contoh angka yang saling cocok: trim 1,5 m di antara kolom 1 dan 2. Heel kosong dihitung 0.
 const CONTOH = { belakang: '7,50', depan: '6,00', t1: '1', k1: '-12', t2: '2', k2: '-24', heel: '0', h1: '1', g1: '-3', h2: '2', g2: '-6' };
 const derajat = (v, awal, kali, batas) => (isNum(v) && v !== 0 ? Math.sign(v) * Math.min(batas, awal + Math.abs(v) * kali) : 0);
-const sel = (k, label) => `<input class="input num" id="tr-${k}" data-tr="${k}" inputmode="text" autocomplete="off" aria-label="${label}" value="${esc(isian[k] || '')}" placeholder="${CONTOH[k]}">`;
+const sel = (k, label) => `<div class="isi-polos">${TOMBOL_TANDA}<input class="input num" id="tr-${k}" data-tr="${k}" inputmode="decimal" autocomplete="off" aria-label="${label}" value="${esc(isian[k] || '')}" placeholder="${CONTOH[k]}"></div>`;
 /** Dua kolom seperti di buku kapal: judul kolom di atas, koreksinya di bawah, lalu garis yang menunjukkan letak nilai sekarang di antaranya. */
 const tabelDua = (nama, satuan, a, b, c, d, garis) => `<div class="tg-tabel"><span></span><span class="tg-kol">Kolom 1</span><span class="tg-kol">Kolom 2</span>
   <span class="tg-baris"><b>${nama}</b><small data-tetap>${satuan}</small></span>${sel(a, `${nama} kolom 1`)}${sel(c, `${nama} kolom 2`)}
@@ -69,8 +69,8 @@ function letakkan(el, x, x1, x2, hasil) {
   $('b', el).textContent = isNum(hasil) && p >= 0 && p <= 1 ? `${fmtRaw(round(hasil, 1))} mm` : '?';
 }
 const kolom = (k, label, unit) =>
-  `<div class="field"><label for="tr-${k}">${label}</label><div class="input-unit"><input class="input num" id="tr-${k}" data-tr="${k}"
-    inputmode="text" autocomplete="off" value="${esc(isian[k] || '')}" placeholder="${CONTOH[k]}"><span class="unit">${unit}</span></div></div>`;
+  `<div class="field"><label for="tr-${k}">${label}</label><div class="input-unit">${k === 'heel' ? TOMBOL_TANDA : ''}<input class="input num" id="tr-${k}" data-tr="${k}"
+    inputmode="decimal" autocomplete="off" value="${esc(isian[k] || '')}" placeholder="${CONTOH[k]}"><span class="unit">${unit}</span></div></div>`;
 
 /** Bagian tabel tersimpan; akun Umum dan data contoh tidak menyimpan apa pun. */
 function htmlSimpanan() {

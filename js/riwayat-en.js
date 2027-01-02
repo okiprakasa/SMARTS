@@ -1,6 +1,15 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.41.0': [
+    "Every number field now reads back the dot and comma below it, including draft mark distances, trim corrections and Master Data.",
+    "LCF, trim, heel and draft mark distances use the number keypad, with a ± button for negative values.",
+    "Date and time are picked in SMARTS's own calendar, with a Now button and a 24-hour clock.",
+    "Calculation Details: Lightship has its own explanation, and the effect of a misreading is shown in a separate box so it is not mistaken for a result or an error.",
+    "Ship Weight Report PDF: the drawing follows the survey. Barges look different from ships, and the more cargo on board, the deeper the ship sits.",
+    "Calculation Report PDF: a drawing of the shore tank or ship tank shows its liquid height, including when measured by ullage.",
+    "Ship weight and cargo weight report cards show the company name first, then the goods.",
+  ],
   '5.40.0': [
     "DraftVision Beta: all draft readings from video are now in Reports, Draft Survey, Video Draft. Each card shows the date, ship, company, reading, draft position, and video length, with buttons to view, share, download, edit, and delete.",
     "DraftVision Beta: the ship name, company, and recording time can be noted on each reading. Ships can be picked from your existing data, and the time fills in by itself and can be changed. All three stay on the device and are not sent to the developer.",

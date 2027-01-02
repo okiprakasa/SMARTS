@@ -11,6 +11,7 @@ import { I } from './ikon.js';
 import { $, $$, byId, main, S } from './inti.js';
 import { saveDraft } from './isian.js';
 import { adaAir, airDariTabel, calcInput, catatHasil, isiAirBebas, isiDariTabel, KOLOM_TABEL, lastCalc, tandaBaris, teksBaris, trimKeliru } from './isian-hitung.js';
+import { htmlAndai } from './lembar.js';
 import { adaYangTerbuka, kolomBerikut, langkahKolom, tandaiLipat } from './hitung-langkah.js';
 
 export const KET_ACUAN = 'Dari meja ukur sampai titik acuan di lubang ukur';
@@ -393,8 +394,8 @@ function tulisPeka(c, inp, r) {
     rhoPada: lab && ((x) => koreksiDensity(parseNum(c.rhoLab), parseNum(c.suhuLab), x, parseNum(c.koefDens))),
     fraksi: c.metode === 'fraksi' && !c.contoh ? bacaTabel(byId(S.tangki, c.tangkiId)?.fraksi) : null,
   }) : {};
-  const meleset = [['Tinggi meleset 1 mm', peka.tinggi], ['Suhu meleset 1 °C', peka.suhu, lab ? '' : 'Density dianggap tetap']].filter(([, v]) => v > 0);
-  $('#peka').innerHTML = meleset.map(([l, v, ket]) => barisRinci(l, `<span data-tetap>± ${fmt(v, 0)} KGM</span>`, ket)).join('');
+  const meleset = [['Bila tinggi salah 1 mm', peka.tinggi], ['Bila suhu salah 1 °C', peka.suhu, lab ? '' : 'Density dianggap tetap']].filter(([, v]) => v > 0);
+  $('#peka').innerHTML = htmlAndai(meleset.map(([l, v, ket]) => [l, `${fmt(v, 0)} KGM`, ket]));
 }
 
 /** Kotak peringatan. Yang belum diisi bukan kesalahan: tampil tenang; merah hanya untuk nilai yang mustahil. */

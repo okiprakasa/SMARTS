@@ -230,7 +230,14 @@ textarea.input { min-height: 72px; resize: vertical; }
 .input-unit { position: relative; }
 .input-unit .input { padding-right: 52px; }
 .input-unit .unit { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: var(--muted); pointer-events: none; }
-input[type="datetime-local"].input, input[type="date"].input { min-height: 50px; }
+/* isian tanggal dan waktu: tombolnya yang terlihat, input aslinya hanya menyimpan nilai (js/waktu.js) */
+.field:has(> .waktu-asli) { position: relative; }
+.input.waktu-asli { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 24px 0 0 24px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.pilih-waktu { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; text-align: left; cursor: pointer; font-variant-numeric: tabular-nums; }
+.pilih-waktu span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pilih-waktu .kosong { color: var(--muted); }
+.pilih-waktu svg { flex: none; width: 22px; height: 22px; color: var(--primary); }
+.waktu-asli.invalid + .pilih-waktu { border-color: var(--danger); }
 
 .avg-chip {
   display: flex; justify-content: space-between; align-items: center;
@@ -1335,6 +1342,7 @@ main { touch-action: pan-y pinch-zoom; }
 
 /* pembaca angka di bawah kolom Kalkulator yang sedang diisi (angka.js) */
 .baca-angka { position: absolute; z-index: 6; top: calc(100% + 6px); left: 0; width: max-content; min-width: 100%; max-width: min(300px, 82vw); padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--card)); border-radius: 12px; box-shadow: 0 8px 24px #0b142426; pointer-events: none; background: var(--card); color: var(--text); font-size: 13px; line-height: 1.35; opacity: 0; transform: translateY(-4px); transition: opacity .15s, transform .15s; }
+.ada-baca { position: relative; } /* tempat menempelnya bila kolomnya tidak di dalam .input-unit */
 .baca-angka.tampil { opacity: 1; transform: none; }
 .baca-angka button { pointer-events: auto; }
 .g2 > .field:nth-child(even) .baca-angka, .lap-kol + .lap-kol .baca-angka { left: auto; right: 0; }
@@ -1736,6 +1744,10 @@ details > summary { transition: color .15s ease; }
 .ps-tambah .ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .isi-tanda { position: absolute; z-index: 1; left: 5px; top: 5px; bottom: 5px; width: 44px; padding: 0; border: 0; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-size: 20px; font-weight: 700; cursor: pointer; }
 .isi-tanda + .input { padding-left: 60px; }
+.isi-polos { position: relative; }
+:is(.tg-tabel, .ds-tabel, .ds-dua-baris) .isi-tanda { left: 4px; top: 4px; bottom: 4px; width: 36px; }
+:is(.tg-tabel, .ds-tabel, .ds-dua-baris) .isi-tanda + .input { padding-left: 46px; }
+.ds-tabel .isi-tanda ~ .input { padding-right: 32px; }
 .input.terkunci { background: color-mix(in srgb, var(--muted) 12%, transparent); }
 
 .chip { min-height: 36px; padding: 6px 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }

@@ -144,6 +144,7 @@ const DASAR = {
   dispAir: [['dispTrim', 'dispAir'], ['disp', 'rhoTabel', 'rho']],
   pengurang: [['pengurang'], PENGURANG.map(([x]) => x)],
   bersih: [['bersih'], []],
+  lightship: [[], ['lightship']],
   isi: [['isi'], ['lightship']],
 };
 /**
@@ -169,7 +170,8 @@ export function bukaDasar({ kunci = '', judul = 'Dasar Perhitungan', k, kapal, r
   const apit = diTabel && dari && ['disp', 'tpc', 'lcf'].every((x) => (isNum(dari[x]) ? Math.abs(dari[x] - k[x]) < 1e-6 : x === 'lcf')) ? barisApit(tabel, qm) : [];
   sheet({
     title: judul,
-    body: `<div class="ds-dasar">${tahap ? `${htmlRincianDraft(k, kapal, r, tahap)}<p class="small muted">Semua tahapnya ada di Rincian Pembulatan.</p>` : ''}
+    body: `<div class="ds-dasar">${tahap?.length ? `${htmlRincianDraft(k, kapal, r, tahap)}<p class="small muted">Semua tahapnya ada di Rincian Pembulatan.</p>` : ''}
+      ${kunci === 'lightship' ? '<p>Berat kapal kosong: lambung, mesin, dan perlengkapannya, tanpa muatan dan tanpa isi tangki. Angkanya tidak dihitung, tetapi disalin dari buku stabilitas kapal di Langkah 1.</p><p class="small muted">Dipakai untuk mengetahui isi kapal: displacement bersih − lightship = muatan + konstanta.</p>' : ''}
       ${!pakai && bobotTengah(kapal) === 4 ? `<p class="small"><span>Bentuk lambung</span>: <b>${caraRata(kapal).lambung}</b></p>` : ''}
       ${kelompok('Dari buku kapal', [...KAPAL, ...(moulded && diTabel ? [['lunas', 'Tebal pelat dasar', 'mm']] : []), ...buku], diTabel ? `<p class="small muted"><span>${moulded ? 'Tabelnya dibaca pada draft moulded' : 'Tabelnya dibaca pada draft rata-rata'}</span> <b data-tetap>${fmt(qm, 4)} m</b></p>` : '')}
       ${adaList(k) ? kelompok('TPC untuk koreksi list', LIST, `<p class="small muted">${moulded ? 'Dibaca di tabel kapal pada draft tengah kiri dan kanan, masing-masing dikurangi tebal pelat dasar.' : 'Dibaca di tabel kapal pada draft tengah kiri dan kanan.'}</p>`) : ''}

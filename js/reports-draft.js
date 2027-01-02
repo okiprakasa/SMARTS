@@ -184,18 +184,66 @@ function susun(d, { verifikasi, rapat, contoh }) {
 
 // ------------------------------------------------------------------ satu survei
 const LAUT = [221, 234, 246]; const LAMBUNG = [62, 92, 138];
-/** Kapal dari samping, buritan di kiri seperti gambar di kalkulator. Hanya penunjuk letak, tidak menurut skala. xs: letak buritan, tengah, haluan. */
-function gambarKapal(doc, x, y, lebar, xs) {
-  const air = y + 31; const dasar = y + 50;
-  doc.kotak(x, air, lebar, 27, { isi: LAUT, r: 3 });
-  const [kiri, , kanan] = xs; const a = kiri - 34; const b = kanan + 30;
-  doc.kotak(a + 12, y, 30, 20, { isi: GARIS, r: 1.5 }); // anjungan
-  doc.kotak(a + 16, y + 4, 22, 4, { isi: BIRU });
-  for (let n = 0; n < 5; n++) doc.kotak(a + 62 + n * ((b - a - 108) / 5), y + 15, (b - a - 108) / 5 - 8, 5, { isi: GARIS, r: 1 }); // tutup palka
-  doc.bidang([[a, y + 20], [b + 14, y + 20], [b + 2, air], [b - 6, dasar], [a + 14, dasar], [a + 2, air + 6]], LAMBUNG);
+const MUATAN = [172, 132, 82]; const PALKA = [226, 232, 241];
+const jepit = (v, a, b) => Math.min(b, Math.max(a, v));
+/**
+ * Seberapa dalam dan seberapa penuh kapalnya, untuk gambar saja (tidak dicetak sebagai angka). Ukuran lengkapnya tidak ada di data,
+ * jadi draft saat penuh dan tinggi lambungnya diperkirakan dari LBP. Isi penuhnya dari displacement kapal itu sendiri pada draft penuh.
+ * dalam = bagian lambung yang terendam; isi = 0 (kosong) sampai 1 (penuh); miring = trim terhadap tinggi lambung.
+ */
+function keadaanKapal(r, kp, nama) {
+  const tongkang = bobotTengah(kp) === 4 || /\b(tk|bg|tongkang|barge|ponton)\b/i.test(nama || ''); // tongkang berujung lancip memakai rumus kapal biasa, dikenali dari namanya ("TB. Melati / BG. Mawar")
+  const { qm, trim } = r.sarat;
+  const penuh = Math.max(kp.lbp / (tongkang ? 18 : 14.5), qm);
+  const tinggi = penuh / (tongkang ? 0.84 : 0.78);
+  const total = r.dispAir * (penuh / qm); // displacement bila draftnya penuh, termasuk air dan bahan bakar
+  const ringan = kp.lightship > 0 ? kp.lightship : total * 0.17;
+  const isi = jepit((r.bersih - ringan) / Math.max(total - ringan, 1), 0, 1);
+  return { tongkang, dalam: jepit(qm / tinggi, 0.12, 0.88), isi: isi < 0.02 ? 0 : isi, miring: jepit(trim / tinggi, -0.3, 0.3) }; // di bawah 2% biasanya hanya konstanta
+}
+/** Tumpukan curah selebar w dengan kaki di (x, 0): makin terisi makin lebar dan tinggi. Titik [x, tinggi] dari kiri ke kanan. */
+function tumpukan(x, w, isi, tinggi) {
+  const lebar = w * Math.min(1, 0.5 + isi * 1.6);
+  const sisi = jepit((isi - 0.3) / 0.7, 0, 1) * tinggi * 0.84; // baru menyentuh dinding setelah alasnya penuh
+  const gunduk = tinggi * (isi < 0.3 ? 0.14 + isi * 0.9 : 0.41 - (isi - 0.3) * 0.22);
+  const x0 = x + (w - lebar) / 2;
+  return [[x0, 0], ...Array.from({ length: 13 }, (_, n) => [x0 + (lebar * n) / 12, sisi + gunduk * Math.sin((Math.PI * n) / 12) ** 1.3]), [x0 + lebar, 0]];
+}
+/**
+ * Kapal atau tongkang dari samping, buritan di kiri seperti gambar di kalkulator. Kedalaman, trim, dan muatannya mengikuti surveinya,
+ * tetapi hanya ilustrasi, bukan skala. xs: letak buritan, tengah, haluan; z = pengecil saat halamannya padat.
+ */
+function gambarKapal(doc, x, y, lebar, xs, { tongkang, dalam, isi, miring }, z = 1) {
+  const H = (tongkang ? 27 : 31) * z; // tinggi lambung
+  const air = y + 43 * z; const tAir = 33 * z;
+  const [kiri, tengah, kanan] = xs; const a = kiri - 34; const b = kanan + 34;
+  // titik di kapal: t = tinggi dari lunas; seluruh kapal miring menurut trimnya
+  const p = ([px, t]) => [px, air + H * dalam - t - (miring * H * (px - tengah)) / (kanan - kiri)];
+  const bidang = (titik, warna) => doc.bidang(titik.map(p), warna);
+  const petak = (px, t, w, h, warna) => bidang([[px, t], [px + w, t], [px + w, t + h], [px, t + h]], warna);
+  doc.kotak(x, air, lebar, tAir, { isi: LAUT, r: 3 });
+  if (tongkang) { // muatan di atas geladak, di dalam dinding rendah
+    const n = 6; const dari = a + 20; const w = (b - a - 40) / n;
+    if (isi) for (let i = 0; i < n; i++) bidang(tumpukan(dari + i * w - w * 0.08, w * 1.16, isi, 21 * z).map(([px, t]) => [px, t + H]), MUATAN);
+    bidang([[a + 16, 0], [b - 16, 0], [b + 4, H * 0.55], [b + 4, H], [a - 4, H], [a - 4, H * 0.55]], LAMBUNG);
+    petak(dari - 4, H, b - a - 32, 4 * z, REDUP);
+    for (const px of [a + 2, b - 6]) petak(px, H, 4, 5 * z, REDUP); // tonggak tambat
+  } else {
+    petak(a + 8, H, 30, 15 * z, GARIS); petak(a + 12, H + 8 * z, 22, 4 * z, BIRU); petak(a + 16, H + 15 * z, 8, 5 * z, REDUP); // anjungan dan cerobong
+    bidang([[a + 12, 0], [b - 8, 0], [b, H * 0.45], [b + 14, H + 3 * z], [b - 14, H], [a, H], [a + 1, H * 0.35]], LAMBUNG);
+    const alas = 4 * z; const tPalka = H - alas; const w = ((tengah - kiri) - 36) / 2;
+    for (const dari of [kiri + 14, tengah + 14]) for (const px of [dari, dari + w + 8]) {
+      petak(px, alas, w, tPalka + 3 * z, PALKA);
+      if (isi) bidang(tumpukan(px, w, isi, tPalka).map(([q, t]) => [q, t + alas]), MUATAN);
+    }
+  }
   doc.line(x, air, x + lebar, air, 0.9, BIRU);
-  for (const p of xs) { doc.line(p, y + 24, p, dasar, 1.4, PUTIH); doc.line(p - 4, air, p + 4, air, 1.8, EMAS); }
-  return y + 58;
+  for (const q of xs) {
+    const [, atas] = p([q, H]); const [, bawah] = p([q, 0]);
+    doc.line(q, atas + 1.5, q, bawah - 1.5, 1.4, PUTIH); doc.line(q - 4, air, q + 4, air, 1.8, EMAS);
+  }
+  doc.text('Ilustrasi, tidak menurut skala', x + lebar - 4, air + tAir - 3, { size: 6.5, align: 'right', warna: REDUP });
+  return air + tAir;
 }
 
 function susunSurvei(d, { verifikasi, rapat, contoh }) {
@@ -259,7 +307,7 @@ function susunSurvei(d, { verifikasi, rapat, contoh }) {
   judul('1. Draft yang dibaca di lambung', KIRI, y, LEBAR);
   const wKartu = (LEBAR - 20) / 3;
   const xs = [0, 1, 2].map((n) => KIRI + n * (wKartu + 10) + wKartu / 2);
-  y = gambarKapal(doc, KIRI, y + 20, LEBAR, xs) + 5;
+  y = gambarKapal(doc, KIRI, y + 18, LEBAR, xs, keadaanKapal(r, kp, d.namaKapal), [1, 0.95, 0.85, 0.75][rapat]) + 5;
   [['Buritan (belakang)', k.buritanKi, k.buritanKa], ['Tengah', k.tengahKi, k.tengahKa], ['Haluan (depan)', k.haluanKi, k.haluanKa]].forEach(([l, ki, ka], n) => {
     const x = xs[n] - wKartu / 2;
     doc.kotak(x, y, wKartu, 38, { garis: GARIS, r: 4 });

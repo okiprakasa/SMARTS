@@ -5,6 +5,17 @@ import { I } from './ikon.js';
 import { $, $$, kurangiGerak, S } from './inti.js';
 import { terapkanRemote } from './sambungan.js';
 
+/** Tombol ± di dalam kolom angka yang boleh minus, ditaruh sebelum input-nya. Ketukannya diurus layar.js. */
+export const TOMBOL_TANDA = '<button type="button" class="isi-tanda" aria-label="Ubah tanda plus/minus" title="Ubah tanda plus/minus">±</button>';
+
+/**
+ * Kotak "Seandainya salah baca" di bawah Rincian Perhitungan: pengaruh salah baca sekecil itu pada hasil. Sengaja terpisah dari tabelnya
+ * dan bergaris putus-putus, supaya tidak dikira hasil atau kesalahan yang ditemukan. baris = [[salah apa, berapa hasil berubah, keterangan?]].
+ */
+export const htmlAndai = (baris) => (baris.length ? `<p class="andai-judul">${I.andai}<span>Seandainya salah baca sedikit</span></p>
+  <p class="tiny muted">Bukan kesalahan pada isian Anda. Hanya gambaran seberapa besar pengaruhnya.</p><dl>${baris.map(([l, v, ket]) =>
+  `<div><dt>${l}${ket ? `<small>${ket}</small>` : ''}</dt><dd><span>hasil berubah</span> <b data-tetap>± ${esc(v)}</b></dd></div>`).join('')}</dl>` : '');
+
 export function toast(msg, type = '', action) {
   const el = document.createElement('div');
   el.className = 'toast ' + type;

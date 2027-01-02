@@ -5,7 +5,6 @@ import { db } from './db.js';
 import { betaTersimpan, periksaBeta } from './beta-tanda.js';
 import { esc, fmt, fmtRaw, isNum, nowLocalIso, parseNum, round, uid, waktuPendek } from './util.js';
 import { tandaiKalkulator } from './tandai-istilah.js';
-import { pasangPembacaAngka } from './angka.js';
 import { transisi } from './gerak.js';
 import { htmlRincianDraft, PENGANTAR_BULAT } from './pembulatan.js';
 import {
@@ -20,7 +19,7 @@ import { I } from './ikon.js';
 import { $, $$, byId, kantorProfil, laptop, main, profil, S, sekali, tzDefault, umum } from './inti.js';
 import { KUNCI_DRAF_SURVEI, muatDraft, saveSettings } from './data.js';
 import { bukaButuhBantuan, bukaContohLaporan, bukaPeriksa, bukaTampilan, fitur, htmlTombolContoh } from './muat.js';
-import { confirmBox, htmlCatatanKeliru, opt, sheet, toast } from './lembar.js';
+import { confirmBox, htmlAndai, htmlCatatanKeliru, opt, sheet, toast, TOMBOL_TANDA } from './lembar.js';
 import { segZona } from './pilihan.js';
 import { animasiMasuk, go, setTopbar, tempatHasil } from './layar.js';
 import { ambilForm } from './isian.js';
@@ -81,8 +80,8 @@ const BANTU = { lbp: 'lbp', lightship: 'lightship', rhoTabel: 'densitytabel', di
 const kolom = (grup, k, label, unit, ph = '', nomor = 0) => `<div class="field${BANTU[k] ? ' ada-bantu' : ''}"><label
   for="ds-${grup}-${k}"><span>${nomor ? nomorIsian(nomor) : ''}${label}</span>${ARTI[k]
   ? `<small>${ARTI[k]}</small>`
-  : ''}</label><div class="input-unit">
-  <input class="input num" id="ds-${grup}-${k}" data-g="${grup}" data-k="${k}" inputmode="${k === 'lcf' ? 'text' : 'decimal'}" autocomplete="off"
+  : ''}</label><div class="input-unit">${k === 'lcf' ? TOMBOL_TANDA : ''}
+  <input class="input num" id="ds-${grup}-${k}" data-g="${grup}" data-k="${k}" inputmode="decimal" autocomplete="off"
     enterkeyhint="next"${k === 'lcf' ? ' aria-describedby="dsLcfKet"' : ''} value="${esc((k === 'lcf' ? teksLcf() : D[grup][k]) || '')}"
       placeholder="${ph}"><span class="unit">${unit}</span></div>${tambahan(k)}${BANTU[k]
     ? tombolIstilah(BANTU[k], label)
@@ -309,7 +308,7 @@ export function renderDraft() {
     ${S.coba ? `<div class="card ajak-pegawai"><p><b>Ingin menyimpan survei?</b> Dengan akun Pegawai, survei tersimpan dan Laporan Berat Muatan bisa dibuat.</p><button type="button"
       class="btn sm" data-coba="daftar">Daftar</button></div>` : ''}
     <div class="card k-mutu"><div class="card-title"><h2><i class="ik">${I.doc}</i><span>Rincian Perhitungan</span></h2></div>
-      <div id="dsPesan"></div><table class="detail ds-rinci" id="dsRinci"></table><table class="detail ds-rinci peka" id="dsPeka"></table>
+      <div id="dsPesan"></div><table class="detail ds-rinci" id="dsRinci"></table><div class="andai" id="dsPeka"></div>
       <button type="button" class="btn sm ghost hidden" id="dsDasar">${I.table} <span>Dasar perhitungan</span></button></div>
     <div class="card k-alat"><div class="card-title kepala-lipat"><h2><i class="ik">${I.table}</i><button type="button" id="dsBulat"
       aria-expanded="${bulatBuka}">Rincian Pembulatan</button></h2><i class="lk-panah" aria-hidden="true">${I.chevron}</i></div>
@@ -374,7 +373,6 @@ function pasang(lama) {
     kepala.onclick = (e) => { if (!e.target.closest('button')) balik(); };
     kepala.onkeydown = (e) => { if (!e.target.closest('button') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); balik(); } };
   }
-  pasangPembacaAngka(main(), () => ['hitung', 'draft'].includes(S.tab) && !S.view);
   pasangPutar($('#dsKapal3d'), (x) => { putar = x; gambar(); }, putar);
   pasangSimAir();
   tandaiKalkulator(main());
@@ -540,13 +538,11 @@ function tulis(lengkap = false) {
   )}${baris(
     'Koreksi trim 2', r.koreksi2, 'koreksi2'
   )}${isNum(r.koreksiList) ? baris('Koreksi list', r.koreksiList, 'koreksiList') : ''}${baris('Displacement terkoreksi', r.dispAir, 'dispAir')}${baris('Pengurang', r.pengurang, 'pengurang')}${baris('Displacement bersih', r.bersih, 'bersih', true)}
-    ${isNum(r.isi) ? `${baris('Lightship', parseNum(D.kapal.lightship))}${baris('Muatan + konstanta', r.isi, 'isi', true)}` : ''}</tbody>`;
+    ${isNum(r.isi) ? `${baris('Lightship', parseNum(D.kapal.lightship), 'lightship')}${baris('Muatan + konstanta', r.isi, 'isi', true)}` : ''}</tbody>`;
   // hanya ditulis bila berubah: ketukan pertama juga melepas kolom isian, dan tombol yang ditulis ulang di tengah ketukan tidak menerima ketukannya
   if (rinci !== rinciKini.teks || !$('#dsRinci').firstChild) { rinciKini.teks = rinci; $('#dsRinci').innerHTML = rinci; }
   const peka = siap ? pekaDraft(k, angka(D.kapal), r) : NaN;
-  $('#dsPeka').innerHTML = isNum(peka)
-    ? `<tbody><tr><td>Draft rata-rata meleset 1 cm<span class="formula">Dihitung dari TPC</span></td><td class="num" data-tetap>± ${fmt(peka, 3)} MT</td></tr></tbody>`
-    : '';
+  $('#dsPeka').innerHTML = htmlAndai(isNum(peka) ? [['Bila draft rata-rata salah 1 cm', `${fmt(peka, 3)} MT`]] : []);
   $('#dsDasar').classList.toggle('hidden', !ada);
 }
 /** Isi Langkah 3 dari satu baris tabel. Yang tidak ada di tabel dikosongkan, supaya angka dari draft lain tidak terbawa; hasilnya nama kolom yang masih harus diisi. */
@@ -567,8 +563,8 @@ function bukaDuaBaris() {
   const nama = kp.lunas > 0 ? 'Draft moulded' : caraRata(D.kapal).nama; const asal = asalKini(); const [ph1, ph2] = CONTOH_LCF[asal];
   if (!isNum(qm)) { toast('Isi LBP dan enam bacaan draft dulu', 'err'); return; }
   const kol = (id, l, ph) =>
-    `<div class="field"><label for="db-${id}">${l}</label><input class="input num" id="db-${id}" data-k="${id}"
-      inputmode="${id.startsWith('lcf') ? 'text' : 'decimal'}" autocomplete="off" placeholder="${ph}"></div>`;
+    `<div class="field"><label for="db-${id}">${l}</label><div class="isi-polos">${id.startsWith('lcf') ? TOMBOL_TANDA : ''}<input class="input num" id="db-${id}" data-k="${id}"
+      inputmode="decimal" autocomplete="off" placeholder="${ph}"></div></div>`;
   const blok = (n, judul, [s, d, t, l]) =>
     `<h4>${judul}</h4><div class="grid g2">${kol(`s${n}`, 'Draft (m)', s)}${kol(`disp${n}`, 'Displacement (MT)', d)}${kol(`tpc${n}`, 'TPC (t/cm)', t)}${kol(
       `lcf${n}`, asal === 'ap' ? 'LCF dari AP (m)' : asal === 'haluan' ? 'LCF, plus ke depan (m)' : 'LCF (m)', l

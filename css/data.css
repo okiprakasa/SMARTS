@@ -834,3 +834,11 @@ details.bd-ikut > summary { min-height: 48px; padding: 10px 14px; background: va
 .kal-salah:empty { display: none; }
 .sheet:has(.kal) .sheet-foot .btn:last-child { flex: 2; }
 :root.min-700 .sheet:has(.kal) { max-width: 420px; }
+/* pilihan Draft Video di lembar Cadangkan Data */
+.cd-video { margin: 0 0 14px; padding: 6px 12px 8px; border: 1px solid var(--line); border-radius: 12px; }
+.cd-video legend { padding: 0 6px; margin-left: -6px; font-size: 14px; font-weight: 700; }
+.cd-pilih { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 0; cursor: pointer; }
+.cd-pilih input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--primary); }
+.cd-pilih b { display: block; font-size: 15px; line-height: 1.3; }
+.cd-pilih small { display: block; font-size: 13px; color: var(--muted); }
+.cd-video p { margin: 4px 0 2px; }

@@ -256,7 +256,7 @@ Lima menu di `urutTab()`: **hitung** (Sounding) **· draft · data · panduan ·
 | Nama & kode kantor | seed.js `KANTOR_AWAL`, `namaUnit` (pola: daerah · jenis kantor) |
 | Pop-up, pesan singkat | lembar.js `sheet`, `confirmBox`, `toast`; fokus & `inert` di `aturInert` |
 | Hapus akun | fitur-setelan.js `formHapusAkun` |
-| Cadangan & pemulihan | db.js `exportAll`, `periksaCadangan`, `importAll` (satu transaksi); fitur-setelan.js `buatCadangan`, `unduhCadangan`, `tanyaPulihkan`; password file: fitur-kunci.js `kunciCadangan`, `bukaCadangan` |
+| Cadangan & pemulihan | db.js `exportAll`, `periksaCadangan`, `importAll` (satu transaksi); fitur-setelan.js `buatCadangan`, `unduhCadangan`, `tanyaPulihkan`; Draft Video (angka, Excel, video): cadangan-video.js `pilihanCadangan`, `pulihkanBacaan`; password file: fitur-kunci.js `kunciCadangan`, `bukaCadangan` |
 | Galat tak terduga | galat.js `tangkapGalat`, `galatTerakhir`, `kirimGalat`; server `laporGalat` (functions/index.js); ikut di `infoTeknis` (fitur-info.js) |
 | Transisi, geser menu, tombol Kembali | gerak.js; layar.js `animasiMasuk`, `pilihSeg`; lembar.js `lembarPergi` |
 
@@ -316,6 +316,8 @@ js/laporan.js         menu Laporan: pencarian, saringan, daftar Sounding dan Lap
 js/dokumen.js         nomor BA, draf Laporan BA, antrean status QR
 js/cetak.js           pencetakan PDF dan kode cek dokumen
 js/waktu.js           tombol isian tanggal dan waktu, pengganti pemilih bawaan perangkat
+js/kalender-waktu.js  isi kalender tanggal dan jam, dipakai aplikasi dan halaman DraftVision
+js/pilih-nama.js      nama kapal dan perusahaan: diketik, dipilih dari daftar, atau ditambah baru; dipasang `pasangNama` di pilihan.js
 js/tunda.js           tanda dan pengingat data yang belum sinkron
 js/layar-pin.js       PIN, sidik jari, dan layar terkunci
 js/setuju.js          lembar dan catatan persetujuan ketentuan
@@ -398,6 +400,8 @@ js/gaya.js            memasang data-css (lebar bilah, letak titik) karena CSP me
 privasi.html, js/privasi.js, css/privasi.css  halaman umum Kebijakan Privasi & cara hapus akun (alamatnya untuk Play Console)
 kirim.html, js/kirim.js, css/kirim.css  halaman umum smarts.run/kirim: menerima video draft survey untuk DraftVision
 draftvision.html, js/beta.js, js/beta-tanda.js, js/beta-kartu.js, css/draftvision.css  DraftVision Beta: gerbang, tanda keikutsertaan, dan kartu beta tester
+js/beta-isian.js      kalender dan daftar nama di halaman DraftVision, dalam `<dialog>`
+js/cadangan-video.js  Draft Video di Cadangan Data: angka di JSON, Excel dan video dalam ZIP, serta pemulihannya
 js/beta-bacaan.js, js/fitur-bacaan.js  gambar bacaan untuk dibagikan, dan daftar bacaan di Laporan › Draft Survey › Draft Video
 js/draftvision/*.js   layar baca draft dari video (skrip biasa, dimuat beta.js sesudah akunnya terbukti terdaftar); pembacanya sendiri dari server
 js/appcheck.js        App Check/reCAPTCHA: tanda aplikasi asli (hanya di situs resmi; gagal = tetap jalan tanpa tanda) & versi SDK Firebase

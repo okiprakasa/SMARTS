@@ -12,7 +12,7 @@ import {
 } from './data.js';
 import { bukaTerima, bukaTujuan, fitur, muatMenu, renderLogin, renderOnboarding, renderSetujuUlang, renderVerifikasi, siapkanMenu } from './muat.js';
 import { confirmBox, toast } from './lembar.js';
-import { applyTheme, gantiBahasa, go, renderMemuat } from './layar.js';
+import { applyTheme, gantiBahasa, go, keDraftVideo, renderMemuat } from './layar.js';
 import { CALC_KEY, loadDraft, newCalc } from './isian.js';
 import { prosesServer } from './dokumen.js';
 import { munculkanPengingat } from './tunda.js';
@@ -310,7 +310,8 @@ export async function lanjutApp() {
   if (S.pinBa) await db.kvDel(KV_WAJIB_PIN);
   kunciBilaPerlu();
   if (umum()) go(kalkAwal()); // tanpa PIN, nama, dan NIP
-  else if (!S.pegawai.length || await Promise.race([periksaData(), new Promise((ok) => { setTimeout(ok, 5000); })])) { S.diOnboarding = true; renderOnboarding().then(siapkanMenu); } else { go(kalkAwal()); tanyaIdentitas(); }
+  else if (!S.pegawai.length || await Promise.race([periksaData(), new Promise((ok) => { setTimeout(ok, 5000); })])) { S.diOnboarding = true; renderOnboarding().then(siapkanMenu); } else { if (sessionStorage.getItem('keDraftVideo')) keDraftVideo(); else go(kalkAwal()); tanyaIdentitas(); }
+  sessionStorage.removeItem('keDraftVideo'); // dari DraftVision yang dibuka di tab sendiri
   bukaKiriman();
   mintaPersisten();
   setTimeout(kirimGalat, 8000); // galat dari sesi sebelumnya, setelah sinkronisasi awal

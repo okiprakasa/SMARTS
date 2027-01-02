@@ -1273,6 +1273,11 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 .kt-baris.dipilih b { color: var(--primary); }
 .kt-baris .ic { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--primary); stroke-width: 2; }
 /* lembar pilihan pengganti daftar bawaan HP */
+.isi-nama { position: relative; } /* nama kapal dan perusahaan: diketik atau dipilih dari daftar (js/pilih-nama.js) */
+.isi-nama .input { padding-right: 52px; }
+.buka-nama { position: absolute; right: 3px; top: 3px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+.buka-nama .ic { width: 20px; height: 20px; fill: none; stroke: var(--primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(90deg); }
+.pl-baris.pn-baru b { font-weight: 700; color: var(--primary); }
 .pl-baris { min-height: 50px; padding: 8px 6px; border-radius: 0; }
 .pl-baris b { font-size: 16px; font-weight: 500; }
 .pl-baris.dipilih b { font-weight: 700; }

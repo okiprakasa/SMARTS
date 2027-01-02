@@ -1,6 +1,7 @@
 // Dimuat saat dibutuhkan (lihat fitur() di muat.js) agar pembukaan awal lebih ringan.
 import { BAHASA, bahasa, tr } from './bahasa.js';
 import { STORES, db, periksaCadangan } from './db.js';
+import { buatZip, bukaZip, ialahZip, jumlahBacaan, pilihanCadangan, pulihkanBacaan } from './cadangan-video.js';
 import { esc, nipSpasi, pangkatDari, tglPanjang, todayIso } from './util.js';
 import * as sync from './sync.js';
 import * as biometrik from './biometrik.js';
@@ -13,7 +14,7 @@ import { I } from './ikon.js';
 import { $, $$, inisial, kantorProfil, KUNCI_PERIKSA, KV_UMUM, main, milikAkun, profil, S, umum } from './inti.js';
 import { hapusDataLokal, KUNCI_DRAF_SURVEI, KV_IDENTITAS, KV_KUNCI_AKUN, loadAll, pulihkanTambahan, saveSettings } from './data.js';
 import { bukaBagikan, bukaTerima, bukaEkspor, bukaMasukan, bukaRiwayat, fitur, formMaster, formPin } from './muat.js';
-import { confirmBox, pesanLembar, saklar, sheet, toast } from './lembar.js';
+import { confirmBox, lembarTanya, pesanLembar, saklar, sheet, toast } from './lembar.js';
 import { labelKantor } from './pilihan.js';
 import { animasiMasuk, applyTheme, gantiBahasa, go, pilihSeg, pramuatBahasa, renderMemuat, setTopbar } from './layar.js';
 import { CALC_KEY } from './isian.js';
@@ -55,30 +56,62 @@ export async function buatCadangan() {
 
 /** Bagikan (HP) atau unduh file cadangan, dikunci password bila pengguna mau. false = dibatalkan sebelum tersimpan. */
 export async function unduhCadangan() {
-  const data = await (await fitur('kunci')).kunciCadangan(await buatCadangan());
+  const video = await pilihanCadangan().catch((e) => { console.warn('bacaan', e); return null; });
+  const data = await (await fitur('kunci')).kunciCadangan(await buatCadangan(), video);
   if (!data) return false;
-  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
-  const name = `cadangan-smarts-${todayIso()}.json`;
-  const file = new File([blob], name, { type: 'application/json' });
-  if (navigator.canShare?.({ files: [file] }) && /android|iphone|ipad/i.test(navigator.userAgent)) {
-    try { await navigator.share({ files: [file], title: 'Cadangan SMARTS' }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
+  let blob = new Blob([data.bacaan ? JSON.stringify(data) : JSON.stringify(data, null, 1)], { type: 'application/json' });
+  let name = `cadangan-smarts-${todayIso()}.json`;
+  if (video?.gagalExcel) toast(`${video.gagalExcel} file Excel belum bisa dibuat. Buka bacaannya di DraftVision, lalu unduh dari sana.`, 'err');
+  if (video?.berkas.length) {
+    toast('Menyiapkan file cadangan…');
+    try { blob = await buatZip([[name, blob], ...video.berkas]); } catch (e) { toast(e.message, 'err'); return false; }
+    name = name.replace('.json', '.zip');
   }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  const file = new File([blob], name, { type: blob.type });
+  if (navigator.canShare?.({ files: [file] }) && /android|iphone|ipad/i.test(navigator.userAgent)) {
+    const bagi = () => navigator.share({ files: [file], title: 'Cadangan SMARTS' });
+    try { await bagi(); return true; } catch (e) {
+      if (e.name === 'AbortError') return false;
+      if (e.name === 'NotAllowedError') return simpanDenganKetukan(file, bagi); // menyiapkannya lama: HP meminta ketukan baru
+    }
+  }
+  unduhFile(file);
   return true;
 }
+function unduhFile(file) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10 * 60e3); // konfirmasi unduhan di iPhone bisa baru diketuk belakangan
+}
+/** File sudah siap, tetapi lembar Bagikan hanya boleh dibuka langsung dari ketukan. Resolve true bila disimpan. */
+const simpanDenganKetukan = (file, bagi) => lembarTanya({
+  title: 'File Cadangan Siap',
+  body: `<p class="j-0 small"><span data-tetap>${esc(file.name)}</span></p><p class="j-8-0-0 small muted">Ketuk Simpan File, lalu pilih tempat menyimpannya.</p>`,
+  foot: '<button type="button" class="btn ghost" data-close>Batal</button><button type="button" class="btn" id="cdBagi">Simpan File</button>',
+}, (el, selesai) => {
+  $('#cdBagi', el).onclick = async () => {
+    try { await bagi(); } catch (e) { if (e.name === 'AbortError') return; unduhFile(file); }
+    selesai();
+  };
+});
 
 /** Baca file cadangan pilihan pengguna; isinya diperiksa sebelum ada data yang disentuh. Resolve null bila password filenya dibatalkan. */
 export async function bacaCadangan(file) {
+  const zip = await ialahZip(file) ? await bukaZip(file) : null;
   let json;
-  try { json = JSON.parse(await file.text()); } catch { throw new Error('File tidak bisa dibaca. Pilih file cadangan SMARTS (.json).'); }
+  try { json = JSON.parse(await (zip ? await zip.json() : file).text()); } catch { throw new Error('File tidak bisa dibaca. Pilih file cadangan SMARTS (.zip atau .json).'); }
   if (json?.app === 'sounding-calculator-pwa' && json.terkunci) json = await (await fitur('kunci')).bukaCadangan(json);
   if (!json) return null;
-  return { json, ...periksaCadangan(json) };
+  return { json, zip, bacaan: await jumlahBacaan(json, zip), ...periksaCadangan(json) };
 }
 /** Tanya cara memulihkan. Resolve 'gabung', 'ganti', atau null bila dibatalkan. */
-export function tanyaPulihkan({ json, jumlah }) {
+export { pulihkanBacaan }; // dipakai juga fitur-masuk.js
+export function kabarPulih(n, bv) {
+  if (bv.gagal) toast(`${bv.gagal} bacaan Draft Video belum masuk. Memorinya mungkin penuh.`, 'err');
+  else if (bv.tanpaVideo) toast(`${n + bv.n} data dipulihkan. ${bv.tanpaVideo} video tidak ikut, hanya angkanya.`, 'ok');
+  else toast(n + bv.n ? `${n + bv.n} data dipulihkan` : 'Semua data di cadangan sudah ada di perangkat ini', 'ok');
+}
+export function tanyaPulihkan({ json, jumlah, bacaan }) {
   const tgl = /^\d{4}-\d\d-\d\d/.test(json.dibuat) ? tglPanjang(String(json.dibuat).slice(0, 10)) : '';
   return new Promise((res) => {
     let pilih = null;
@@ -87,6 +120,7 @@ export function tanyaPulihkan({ json, jumlah }) {
       body: `<dl class="j-0-0-14 profil-info">${[
         ['Dibuat', tgl || '-'], ['Sounding', jumlah.sounding], ['Draft Survey', jumlah.draft], ['Laporan BA', jumlah.laporan],
         ['Tangki', jumlah.tangki], ['Perusahaan', jumlah.perusahaan],
+        ...(bacaan ? [['Draft Video', bacaan.ada], ['Video', bacaan.video]] : []),
       ]
     .map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
         <p class="j-0-0-8 small"><b>Gabungkan</b> menambah data yang belum ada. Data yang lebih baru di perangkat ini tidak tertimpa.</p>
@@ -353,12 +387,12 @@ export function renderSetelan() {
       <p class="j-0-0-10 small muted">${S.akun?.email
         ? 'Data sudah tersimpan di cloud akun Anda. Cadangan berguna sebagai salinan tambahan.'
         : 'Data hanya tersimpan di perangkat ini. Buat cadangan secara berkala, atau untuk memindahkan data ke HP lain.'}</p>
-      <details class="j-0-0-10 catatan"><summary>Isi cadangan</summary><p>Sounding, draft survey, laporan BA, data master, setelan, isian yang belum disimpan, centang Persiapan Lapangan, dan nilai Latihan. PIN tidak ikut demi keamanan.</p></details>
+      <details class="j-0-0-10 catatan"><summary>Isi cadangan</summary><p>Sounding, draft survey, laporan BA, data master, setelan, isian yang belum disimpan, centang Persiapan Lapangan, dan nilai Latihan. PIN tidak ikut demi keamanan. Bila ada bacaan Draft Video, angkanya ikut, dan Excel serta videonya bisa dipilih saat mencadangkan.</p></details>
       <div class="grid g2">
         <button class="btn secondary" id="btnBackup">${I.download} Cadangkan</button>
         <label class="btn ghost" for="fileRestore">${I.upload} Pulihkan</label>
       </div>
-      <input type="file" id="fileRestore" accept="application/json,.json" class="hidden">
+      <input type="file" id="fileRestore" accept="application/json,.json,application/zip,.zip" class="hidden">
       <button class="j-a10 btn ghost block" id="btnCsv">${I.table} Ekspor ke Excel</button>
       <p class="j-6-2-0 tiny muted">Sounding, Laporan BA, atau rincian tangkinya, menurut tanggal yang Anda pilih.</p>
       ${S.akun?.email ? '<p class="j-10-2-0 tiny muted">Saat login, data tersimpan di cloud. Untuk menghapus data dari perangkat ini, gunakan <b>Keluar dari akun</b>.</p>'
@@ -456,12 +490,13 @@ export function renderSetelan() {
       const replace = cara === 'ganti';
       const n = await db.importAll(json, { replace });
       await pulihkanTambahan(json, replace);
+      const bv = await pulihkanBacaan(json, cad.zip, replace);
       if (replace) S.settings = { ...DEFAULT_SETTINGS, ...(await db.kvGet('settings')) };
       await loadAll();
       applyTheme();
       renderSetelan();
       tanyaIdentitas();
-      toast(n ? `${n} data dipulihkan` : 'Semua data di cadangan sudah ada di perangkat ini', 'ok');
+      kabarPulih(n, bv);
     } catch (err) { toast(err.message || 'File tidak valid', 'err'); }
     e.target.value = '';
   };

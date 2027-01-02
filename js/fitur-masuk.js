@@ -62,7 +62,7 @@ export function renderOnboarding(ketikan = {}) {
       </form>
     </div>
     ${akunLama ? '' : `<p class="rata-tengah tiny muted">Punya file cadangan? <label for="fileOn" class="label-tautan">Pulihkan dari cadangan</label></p>
-    <input type="file" id="fileOn" accept="application/json,.json" class="hidden">`}`; // memulihkan mengganti semua data: tidak ditawarkan ke akun yang sudah berisi
+    <input type="file" id="fileOn" accept="application/json,.json,application/zip,.zip" class="hidden">`}`; // memulihkan mengganti semua data: tidak ditawarkan ke akun yang sudah berisi
   slotInstall();
   $('#onKeluar')?.addEventListener('click', () => keluarAkun());
   const f = $('#fOn');
@@ -110,18 +110,21 @@ export function renderOnboarding(ketikan = {}) {
       if (!cad) { e.target.value = ''; return; }
       const { json } = cad;
       await db.kvSet(KV_WAJIB_DATA, true); // sebelum datanya masuk: tertutup di tengah jalan pun tetap ditanyakan
-      await db.importAll(json, { replace: true });
+      const n = await db.importAll(json, { replace: true });
       await pulihkanTambahan(json, true);
+      const setelan = await fitur('setelan');
+      const bv = await setelan.pulihkanBacaan(json, cad.zip, true);
+      const kabar = () => (bv.gagal || bv.tanpaVideo ? setelan.kabarPulih(n, bv) : toast('Data dipulihkan', 'ok'));
       S.settings = { ...DEFAULT_SETTINGS, ...(await db.kvGet('settings')), onboarded: true };
       await db.kvSet('settings', S.settings);
       await loadAll();
       applyTheme();
-      if (S.wajibData) { renderOnboarding(); toast('Data dipulihkan', 'ok'); return; }
+      if (S.wajibData) { renderOnboarding(); kabar(); return; }
       await db.kvDel(KV_WAJIB_DATA);
       S.diOnboarding = false;
       go(kalkAwal());
       tanyaIdentitas();
-      toast('Data dipulihkan', 'ok');
+      kabar();
     } catch (err) { toast(err.message || 'File tidak valid', 'err'); }
   };
 }

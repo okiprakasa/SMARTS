@@ -5,6 +5,14 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.43.0', tgl: '2027-01-02', poin: [
+    "Setelan: Cadangkan kini juga bisa memuat Draft Video, yaitu angka, file Excel, dan videonya. Bila Excel atau video ikut, hasilnya satu file ZIP yang bisa dipulihkan lewat Pulihkan. Password hanya mengunci data SMARTS dan angkanya, bukan Excel dan video.",
+    "Setelan: di HP, bila file cadangan perlu waktu lama untuk disiapkan, muncul tombol Simpan File supaya tetap bisa disimpan.",
+    "Nama kapal dan perusahaan kini diketik atau dipilih dari daftar yang sama di Sounding, Draft Survey, dan DraftVision.",
+    "DraftVision (beta tester): layar pertama lebih rapi, dengan langkah 1 sampai 3, syarat video yang jelas, dan satu tombol ke bacaan tersimpan di Laporan. Layar hasil kini menampilkan waktu video yang berjalan.",
+    "DraftVision (beta tester): waktu pengambilan memakai kalender SMARTS, dan angka yang minus, terlalu besar, terlalu kecil, atau salah titik dan koma langsung diberi tahu.",
+    "DraftVision (beta tester): bila garis air tidak jelas, layar menyebut di detik berapa garis airnya hilang dan, bila bisa, angka mana yang sebaiknya ditandai.",
+  ] },
   { v: '5.42.0', tgl: '2027-01-02', poin: [
     "Gambar tangki dan kapal di laporan kini mengikuti semua isian. Tangki menampilkan air bebas di dasar, BSW, atap apung, ullage, dan koreksi trim. Kapal menampilkan trim, miring, lengkung badan kapal, ballast, air tawar, dan bahan bakar. Berlaku di PDF Laporan Hitung, Laporan Berat Kapal, Laporan Berat Muatan, dan Cek Kode.",
     "Gambar tangki di kalkulator Sounding ikut menampilkan air bebas, BSW, atap apung, dan tangki kapal yang miring begitu kolomnya diisi.",

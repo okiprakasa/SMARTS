@@ -12,7 +12,7 @@ import { $, $$, byId, profil, S, sekali, umum } from './inti.js';
 import { loadAll } from './data.js';
 import { bukaLapForm, bukaLembarContoh, bukaRekapKapal, formMaster, ke, sinkronBa } from './muat.js';
 import { opt, sheet, toast } from './lembar.js';
-import { MAKS_CATATAN, segCuaca, segZona } from './pilihan.js';
+import { MAKS_CATATAN, pasangNama, segCuaca, segZona } from './pilihan.js';
 import { go } from './layar.js';
 import { ambilForm, atapKeTangki, infoPJ, ISI_KAPAL, newCalc, opsiPenggunaJasa, saveDraft, snapKantor, snapPegawai } from './isian.js';
 import { calcInput, lastCalc, lengkapiBaris } from './isian-hitung.js';
@@ -67,7 +67,7 @@ export function bukaSimpanSounding() {
   const tkPilih = byId(S.tangki, c.tangkiId);
   const fromTank = !!tkPilih;
   const kunciNomor = fromTank && !!c.noTangki && tkPilih.nomor === c.noTangki; // sudah dipilih di langkah 2: tidak perlu diketik ulang
-  const saranKapal = [...new Set(S.sounding.map((s) => s.namaKapal).filter(Boolean))];
+  const saranKapal = [...S.sounding, ...S.survei].map((s) => s.namaKapal);
   sheet({
     title: S.editId ? 'Perbarui Data Sounding' : 'Simpan Data Sounding',
     body: `
@@ -78,8 +78,7 @@ export function bukaSimpanSounding() {
           .join('')}</ul></div></div>`
         : ''}
       <form id="fSimpan" class="grid" autocomplete="off">
-        ${kapal ? `<div class="field"><label>Nama Kapal *</label><input class="input" name="namaKapal" list="dlKapal" value="${esc(c.namaKapal || '')}" placeholder="Cth: MT Bahari Jaya" required>
-            <datalist id="dlKapal">${saranKapal.map((n) => `<option value="${esc(n)}">`).join('')}</datalist></div>` : ''}
+        ${kapal ? `<div class="field"><label>Nama Kapal *</label><input class="input" name="namaKapal" value="${esc(c.namaKapal || '')}" placeholder="Cth: MT Bahari Jaya" required></div>` : ''}
         <div class="field"><label>Nomor Tangki *</label>${kunciNomor
     ? `<input class="input terkunci" name="noTangki" value="${esc(c.noTangki)}" readonly tabindex="-1"><span class="hint">Dari Data Master. Ganti tangkinya di langkah 2 Kalkulator.</span>`
     : `<input class="input" name="noTangki" list="dlTangki" value="${esc(c.noTangki)}" placeholder="${kapal ? 'Cth: WBT 1P, FOT 2S' : 'Cth: R17-A'}" autocapitalize="characters" required>
@@ -115,6 +114,7 @@ export function bukaSimpanSounding() {
     onMount: (el, close) => {
       const f = $('#fSimpan', el);
       const pjSel = f.penggunaJasaId;
+      if (kapal) pasangNama(f.namaKapal, 'Pilih Nama Kapal', saranKapal);
       $('#chipIsi', el)?.addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) { f.isiTangki.value = b.dataset.isi; f.isiTangki.classList.remove('invalid'); } });
       $('#btnSekarang', el).onclick = () => { f.waktu.value = nowLocalIso(); f.waktu.classList.remove('invalid'); };
       // cuaca boleh dikosongkan lagi: ketuk pilihan yang sedang aktif

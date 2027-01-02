@@ -269,13 +269,14 @@ export function formKunciLama({ potret = false } = {}) {
 
 // ------------------------------------------------------------------ cadangan berpassword
 const MIN_CADANGAN = 8;
-/** Tanya password untuk file cadangan. Resolve isi file (terkunci, atau apa adanya bila pengguna memilih tanpa password), atau null bila dibatalkan. */
-export async function kunciCadangan(data) {
+/** Tanya password untuk file cadangan. video: pilihan Draft Video dari cadangan-video.js, atau null. Resolve isi file (terkunci, atau apa adanya bila pengguna memilih tanpa password), atau null bila dibatalkan. */
+export async function kunciCadangan(data, video = null) {
   let hasil = null;
   const ok = await lembarTanya({
     title: 'Cadangkan Data',
     body: `<div id="cdMsg" role="alert"></div>
       <p class="j-0-0-12 small muted">File ini memuat nama, NIP, dan NPWP. Dengan password, isinya tidak bisa dibaca orang lain walau filenya terkirim ke mana-mana.</p>
+      ${video?.html || ''}
       <form id="fCadang" class="grid" novalidate>
         ${isianPassword('cdPw', 'Password File', 'new-password')}${isianPassword('cdUlang', 'Ulangi Password File', 'new-password')}
         <p class="j-0 tiny muted">Minimal 8 karakter. Catat password ini: tanpa password, filenya tidak bisa dipulihkan.</p>
@@ -286,18 +287,18 @@ export async function kunciCadangan(data) {
     const q = (id) => $('#' + id, el);
     const pesan = pesanLembar(q('cdMsg'));
     pasangMata(el);
-    q('cdPw').focus();
-    q('cdTanpa').onclick = () => { hasil = data; selesai(); };
+    if (video) video.pasang(el); else q('cdPw').focus(); // ada pilihan di atasnya: jangan ditutupi papan ketik
+    const sibuk = (ya) => { q('cdTanpa').disabled = ya; q('cdSimpan').disabled = ya; q('cdSimpan').textContent = ya ? 'Memproses…' : 'Cadangkan'; }; // keduanya sekaligus: jangan sampai diproses dua kali
+    const proses = async (f) => { sibuk(true); try { await video?.isi(data, el); hasil = await f(); selesai(); } catch (err) { pesan(esc(err?.message || String(err))); sibuk(false); } };
+    q('cdTanpa').onclick = () => proses(() => data);
     q('fCadang').onsubmit = async (e) => {
       e.preventDefault();
-      const btn = q('cdSimpan');
-      if (btn.disabled) return;
+      if (q('cdSimpan').disabled) return;
       const pw = q('cdPw').value;
       if (pw.length < MIN_CADANGAN) { pesan('Password file minimal 8 karakter.'); q('cdPw').focus(); return; }
       if (pw !== q('cdUlang').value) { pesan('Ulangi password file tidak sama.'); q('cdUlang').focus(); return; }
       pesan('');
-      btn.disabled = true; btn.textContent = 'Memproses…';
-      try { hasil = await kunciBerkas(data, pw); selesai(); } catch (err) { pesan(esc(err?.message || String(err))); btn.disabled = false; btn.textContent = 'Cadangkan'; }
+      await proses(() => kunciBerkas(data, pw));
     };
   });
   return ok ? hasil : null;

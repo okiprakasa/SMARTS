@@ -20,7 +20,7 @@ import { $, $$, byId, kantorProfil, laptop, main, profil, S, sekali, tzDefault, 
 import { KUNCI_DRAF_SURVEI, muatDraft, saveSettings } from './data.js';
 import { bukaButuhBantuan, bukaContohLaporan, bukaPeriksa, bukaTampilan, fitur, htmlTombolContoh } from './muat.js';
 import { confirmBox, htmlAndai, htmlCatatanKeliru, opt, sheet, toast, TOMBOL_TANDA } from './lembar.js';
-import { segZona } from './pilihan.js';
+import { pasangNama, segZona } from './pilihan.js';
 import { animasiMasuk, go, setTopbar, tempatHasil } from './layar.js';
 import { ambilForm } from './isian.js';
 import { bilahMode, htmlAlat, tombolIstilah } from './hitung-html.js';
@@ -636,7 +636,7 @@ function simpan() {
           .join('')}</ul></div></div>`
         : ''}
       <form id="fSurvei" class="grid" autocomplete="off">
-        ${teks('namaKapal', 'Nama Kapal *', 'Cth: MV Bahari Jaya', 80, 'list="dlKapalDs" required')}<datalist id="dlKapalDs">${nama.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+        ${teks('namaKapal', 'Nama Kapal *', 'Cth: MV Bahari Jaya', 80, 'required')}
         <div class="field"><span class="label">Survei ini dibaca saat *</span><div class="ds-saat" role="radiogroup">${SAAT.map(([v, k]) =>
           `<label><input type="radio" name="kondisi" value="${v}" ${D.kondisi === v ? 'checked' : ''}><span><b>${KONDISI[v]}</b><small>${k}</small></span></label>`).join('')}</div></div>
         <div class="field"><label for="ss-waktu">Waktu Pembacaan *</label><input class="input" type="datetime-local" id="ss-waktu" name="waktu" value="${esc(D.awal.waktu || nowLocalIso())}" required>
@@ -652,6 +652,8 @@ function simpan() {
     foot: `<button class="btn ghost" data-close>Batal</button><button class="btn" id="ssSimpan">${I.save} Simpan</button>`,
     onMount: (el, close) => {
       const f = $('#fSurvei', el);
+      pasangNama(f.namaKapal, 'Pilih Nama Kapal', nama);
+      pasangNama(f.perusahaan, 'Pilih Nama Perusahaan', [...S.perusahaan.map((p) => p.nama), ...S.survei.map((x) => x.perusahaan)]);
       $('#ssSekarang', el).onclick = () => { f.waktu.value = nowLocalIso(); };
       $('#ssSimpan', el).onclick = sekali(async () => {
         const v = ambilForm(f); const rapi = (x) => String(x || '').replace(/\s+/g, ' ').trim();

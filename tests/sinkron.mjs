@@ -1086,15 +1086,27 @@ await uji('beta tester DraftVision: gerbang, kartu ber-QR, dan hasil yang baru t
   const dicek = await tamu.locator('#isi').innerText(); pastikan(/Beta <b>Contoh<\/b>/.test(dicek) && /007/.test(dicek) && !dicek.includes('@'), `isi cek kartu keliru: ${dicek}`);
   await foto('cek', tamu);
   await pg.locator('#cobaBeta').click(); await pg.getByText('Rekam atau pilih video').waitFor(); await foto('pilih');
+  pastikan(await pg.locator('.langkah .no').evaluateAll((d) => d.length === 3 && new Set(d.map((x) => Math.round(x.getBoundingClientRect().top))).size === 1), 'langkah 1, 2, 3 tidak sebaris');
   await pg.locator('[data-a=kartu]').click(); await pg.locator('#cobaBeta').waitFor(); await pg.goBack(); await pg.getByText('Rekam atau pilih video').waitFor();
   // tanpa persetujuan tidak ada yang terkirim
   await pg.setInputFiles('input[type=file]:not([capture])', VIDEO); await pg.locator('[data-a=kirim]').click(); await pg.getByText('Centang dulu').waitFor(); pastikan(!kirim.length, 'video terkirim sebelum disetujui');
   const KAPAL = 'MV Contoh Bahari'; const PT = 'PT Contoh Sejahtera';
   pastikan(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(await pg.locator('#isiWaktu').inputValue()), 'waktu pengambilan tidak terisi sendiri');
-  await pg.locator('#isiKapal').fill(KAPAL); await pg.locator('#isiPerusahaan').fill(PT); await pg.locator('#isiWaktu').fill('2027-01-02T08:30');
+  // nama kapal ditambah lewat daftarnya, perusahaan diketik langsung, waktu lewat kalender SMARTS
+  const pilih = pg.locator('dialog.isian-pilih'); await pg.locator('#isiKapal + .buka-nama').click(); await pilih.locator('#pnCari').fill(KAPAL); await foto('pilih-nama'); await pilih.locator('[data-baru]').click(); await pilih.waitFor({ state: 'detached' });
+  pastikan(await pg.locator('#isiKapal').inputValue() === KAPAL, 'nama kapal baru tidak masuk'); await pg.locator('#isiPerusahaan').fill(PT);
+  await pg.evaluate(() => { const i = document.querySelector('#isiWaktu'); i.value = '2027-01-15T08:30'; i.dispatchEvent(new Event('change', { bubbles: true })); });
+  await pg.locator('.pilih-waktu').click(); await pilih.locator('.kal-tgl button').filter({ hasText: /^2$/ }).first().click(); await foto('kalender'); pastikan((await pilih.locator('.kal-tgl [aria-pressed=true] span').boundingBox()).width > 30 && (await pilih.locator('.kal-tgl button').evaluateAll((d) => new Set(d.map((x) => Math.round(x.getBoundingClientRect().width))).size)) === 1, 'tanggal terpilih atau hari ini tidak tampak'); await pilih.locator('#kalPakai').click(); await pilih.waitFor({ state: 'detached' });
+  pastikan(await pg.locator('#isiWaktu').inputValue() === '2027-01-02T08:30', `waktu dari kalender: ${await pg.locator('#isiWaktu').inputValue()}`);
+  await pg.locator('.pilih-waktu').click(); await pilih.waitFor(); await pg.goBack(); await pilih.waitFor({ state: 'detached' }); await pg.locator('#isiKapal').waitFor(); // Kembali HP menutup kalendernya saja
   await pg.locator('#setuju').check(); await foto('kirim'); await pg.locator('[data-a=kirim]').click();
   await pg.locator('#nilai').waitFor(); await sampai(() => unggah.length === 1, 'unggahan tidak mulai'); await foto('tandai');
   pastikan(kirim[0].catatan === 'Beta DraftVision.' && !JSON.stringify(kirim[0]).includes(E) && !kirim[0].nama.includes('uji'), `isi kiriman keliru: ${JSON.stringify(kirim[0])}`);
+  // angka yang tidak masuk akal: diberi tahu, dan usulannya tinggal diketuk
+  for (const [tulis, pesan, usul] of [['-8,4', 'Draft tidak bisa minus', '8,4'], ['84', 'terlalu besar', '8,4'], ['0,1', 'terlalu kecil'], ['8.4', 'Titik dibaca sebagai desimal', '8,4'], ['8,43', 'satu angka di belakang koma', '8,4'], ['8a', 'Tulis angkanya saja']]) {
+    await pg.locator('#nilai').fill(tulis); await pg.locator('#bacaNilai').filter({ hasText: pesan }).waitFor(); await foto(`nilai${tulis.replace(/\W/g, '')}`);
+    if (usul) { await pg.locator('#bacaNilai [data-pakai]').click(); pastikan(await pg.locator('#nilai').inputValue() === usul, `usulan untuk ${tulis}: ${await pg.locator('#nilai').inputValue()}`); }
+  }
   for (const [nilai, x, y] of TITIK) {
     const k = await pg.evaluate(([a, b]) => { const c = document.querySelector('#c').getBoundingClientRect(); const s = c.height / 832; return [c.left + (c.width - 464 * s) / 2 + a * s, c.top + b * s]; }, [x, y]);
     await pg.locator('#nilai').fill(nilai); await pg.mouse.click(...k);
@@ -1147,9 +1159,14 @@ await uji('beta tester DraftVision: gerbang, kartu ber-QR, dan hasil yang baru t
   // dari kartu di Draft Survey: Kembali HP menutup kartu beta dulu, baru halamannya
   await pg.evaluate(() => import('/js/lembar.js').then((m) => m.bukaLihat('draftvision.html'))); await dv.getByText('Rekam atau pilih video').waitFor(); await dv.locator('[data-a=kartu]').click(); await dv.locator('#cobaBeta').waitFor();
   await pg.goBack(); await dv.getByText('Rekam atau pilih video').waitFor(); await pg.goBack(); await tertutup();
+  // Bacaan tersimpan di layar pertama: menutup DraftVision beserta lembar di bawahnya, lalu membuka Laporan di daftarnya
+  await pg.evaluate(async () => { const l = await import('/js/lembar.js'); await (await import('/js/layar.js')).go('draft'); l.sheet({ title: 'Lembar uji', body: '' }); l.bukaLihat('draftvision.html'); });
+  await dv.getByText('1 bacaan di Laporan').waitFor(); await dv.locator('[data-a=laporan]').click(); await tertutup(); await baris.waitFor();
+  pastikan(await pg.evaluate(() => !document.querySelector('#sheet-root').children.length), 'lembar lama menutupi Laporan');
   pastikan(await pg.evaluate(() => window.belumDimuatUlang === 1), 'aplikasi dimuat ulang saat DraftVision ditutup');
   const idBacaan = await baris.getAttribute('data-id'); await pg.goto(`${DASAR}/draftvision.html#bacaan=${idBacaan}`); await pg.waitForFunction(() => document.body.className === 'bacaan'); await foto('bacaan');
-  await pg.goto(`${DASAR}/index.html`); await baris.or(pg.locator('#tabbar [data-tab=data]')).first().waitFor(); await pg.locator('#tabbar [data-tab=data]').click(); await pg.locator('#segData [data-g=draft]').click(); await pg.locator('#segSub [data-t=bacaan]').click(); await baris.waitFor();
+  await pg.goto(`${DASAR}/draftvision.html`); await pg.locator('[data-a=laporan]').waitFor(); await foto('pilih-ada'); await pg.locator('[data-a=laporan]').click(); await baris.waitFor(); // dibuka di tab sendiri: aplikasinya langsung di Laporan
+  await pg.evaluate(() => import('/js/layar.js').then((m) => m.go('hitung'))); await pg.goto(`${DASAR}/index.html`); await baris.or(pg.locator('#tabbar [data-tab=data]')).first().waitFor(); await pg.locator('#tabbar [data-tab=data]').click(); await pg.locator('#segData [data-g=draft]').click(); await pg.locator('#segSub [data-t=bacaan]').click(); await baris.waitFor();
   await baris.locator('[data-a=hapus]').click(); await pg.getByText('Hapus bacaan ini dari perangkat?').waitFor(); await foto('hapus'); await pg.getByRole('button', { name: 'Hapus', exact: true }).last().click(); await baris.waitFor({ state: 'detached' });
   await pg.goto(`${DASAR}/draftvision.html`); await pg.getByText('Rekam atau pilih video').waitFor();
   // dicabut: halaman tertutup dan kartunya dinyatakan tidak berlaku

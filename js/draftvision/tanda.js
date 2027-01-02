@@ -4,14 +4,17 @@
 const A = (v) => (Math.abs(v * 10 - Math.round(v * 10)) < 1e-6 ? v.toFixed(1) : v.toFixed(2)).replace('.', ','), bulat = (v) => Math.round(v * 100) / 100;
 const PALING = 30; // m; draft kapal terbesar sekitar 25 m
 
-// Isian angka: { nilai } bila dapat dipakai, { pesan } bila tidak. Kosong: tidak ada pesan.
+// Isian angka: { nilai } bila dapat dipakai, { pesan } bila tidak. Kosong: tidak ada pesan. Titik dan koma sama-sama tanda desimal.
+// usul: angka yang mungkin dimaksud, menjadi tombol. titik: ditulis dengan titik, jadi pembacaannya diperlihatkan. ragu: dipakai, tetapi tidak lazim untuk angka di lambung.
 function baca(teks) {
-  const s = String(teks).trim().replace(/\s*m$/i, '').replace(',', '.'); if (!s) return { nilai: null, pesan: '' };
+  const asli = String(teks).trim().replace(/\s*m$/i, ''), s = asli.replace(',', '.'); if (!s) return { nilai: null, pesan: '' };
+  if (/^[-\u2212\u2013]/.test(s)) { const u = baca(s.slice(1)); return { nilai: null, pesan: 'Draft tidak bisa minus.', ...(u.nilai ? { usul: u.nilai } : {}) }; }
   if (!/^\d+(\.\d*)?$/.test(s)) return { nilai: null, pesan: 'Tulis angkanya saja, misalnya 15,8.' };
-  const v = +s; if (/\.\d{3,}$/.test(s)) return { nilai: null, pesan: 'Paling banyak dua angka di belakang koma.' };
-  if (v > PALING) return { nilai: null, pesan: v >= 100 && v <= PALING * 10 && Number.isInteger(v) ? `${s} m terlalu besar. Maksudnya ${A(v / 10)}?` : `${s.replace('.', ',')} m terlalu besar untuk draft kapal.` };
+  const v = +s; if (/\.\d{3,}$/.test(s)) return { nilai: null, pesan: 'Paling banyak dua angka di belakang koma.', ...(v >= 0.2 && v <= PALING ? { usul: Math.round(v * 10) / 10 } : {}) };
+  if (v > PALING) { const u = Number.isInteger(v) ? [10, 100].map((k) => v / k).find((k) => k <= PALING) : 0; return { nilai: null, pesan: `${s.replace('.', ',')} m terlalu besar untuk draft kapal.`, ...(u ? { usul: bulat(u) } : {}) }; }
   if (v < 0.2) return { nilai: null, pesan: 'Angkanya terlalu kecil. Isi paling sedikit 0,2.' };
-  return { nilai: bulat(v), pesan: '' };
+  const ragu = Math.abs(v * 10 - Math.round(v * 10)) > 1e-6;
+  return { nilai: bulat(v), pesan: '', ...(asli.includes('.') ? { titik: true } : {}), ...(ragu ? { ragu: true, usul: Math.round(v * 10) / 10 } : {}) };
 }
 
 // Seberapa janggal letak tanda-tanda ini: jarak antarangka boleh berubah perlahan (kamera miring, lambung cembung), tetapi tidak boleh melompat.

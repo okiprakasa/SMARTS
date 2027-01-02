@@ -145,6 +145,14 @@ document.addEventListener('keydown', (e) => {
 const urutTab = () => ['hitung', 'draft', 'data', 'panduan', 'setelan'].filter((t) => t !== 'data' || !umum());
 
 /** arah: 1 = isi baru datang dari kanan, -1 = dari kiri; bila tidak diisi, dihitung dari urutan menu. */
+/** Laporan › Draft Survey › Draft Video, dari tombol Bacaan tersimpan di DraftVision. Lembar di bawahnya (Catat Ombak) ditutup dulu; catatannya sudah disimpan tiap ketukan. */
+export function keDraftVideo() {
+  for (const l of [...$('#sheet-root').children].reverse()) $('[data-close]', l)?.click();
+  Object.assign(S, { dataTab: 'bacaan', q: '' }); S.saring.mode = 'semua';
+  return go('data');
+}
+document.addEventListener('smarts:keDraftVideo', keDraftVideo);
+
 export function go(tab, { keepView = false, arah } = {}) {
   if (!urutTab().includes(tab)) { tab = 'hitung'; keepView = false; } // menu Laporan khusus pegawai
   // pindah tab saat mengisi BA: simpan isian terakhir agar bisa dilanjutkan

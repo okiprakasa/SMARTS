@@ -171,7 +171,10 @@ export function bukaLihat(href) {
     if (!$('#sheet-root').children.length) document.body.style.overflow = '';
     document.dispatchEvent(new Event('smarts:lapisTutup'));
   };
-  const pesan = (e) => { if (e.origin === location.origin && e.data === 'smarts:tutupLihat') tutup(); };
+  const pesan = (e) => { if (e.origin !== location.origin || e.source !== $('iframe', el).contentWindow) return;
+    if (e.data === 'smarts:tutupLihat') tutup();
+    if (e.data === 'smarts:keDraftVideo') { tutup(); document.dispatchEvent(new Event('smarts:keDraftVideo')); } // tombol Bacaan tersimpan di DraftVision (layar.js)
+  };
   // Kembali HP: Laporan Hitung yang dibuka dari Laporan BA kembali ke BA itu dulu (lihat.js)
   $('[data-close]', el).onclick = () => { let mundur = false; try { mundur = $('iframe', el).contentWindow.smartsMundur?.(); } catch { /* halaman belum siap */ } if (!mundur) tutup(); };
   addEventListener('message', pesan);

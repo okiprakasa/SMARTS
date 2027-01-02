@@ -5,6 +5,7 @@ import { esc } from './util.js';
 import { I } from './ikon.js';
 import { $, $$, byId, S } from './inti.js';
 import { sheet } from './lembar.js';
+import { lembarNama, tombolNama } from './pilih-nama.js';
 
 /**
  * Satu pola untuk semua unit: nama daerah dulu, baru jenis kantornya. "Banjarmasin · KPPBC Madya", "Aceh · Kanwil",
@@ -133,6 +134,14 @@ function bukaPilihan(sel) {
         for (const t of ['input', 'change']) sel.dispatchEvent(new Event(t, { bubbles: true }));
       });
     },
+  });
+}
+
+/** Isian nama (kapal, perusahaan): bisa diketik, atau dipilih dari daftar lewat tombol di kanannya. */
+export function pasangNama(inp, judul, nama) {
+  tombolNama(inp, ({ nilai, maks, pakai }) => {
+    const k = lembarNama({ nama, nilai, maks });
+    sheet({ title: judul, body: k.isi, onMount: (el, close) => { el.classList.add('sheet-pilih'); k.pasang(el, close, pakai); } });
   });
 }
 

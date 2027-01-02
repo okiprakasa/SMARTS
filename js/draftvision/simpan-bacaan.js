@@ -17,6 +17,11 @@ window.SimpanBacaan = {
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`, besar = video ? video.berkas.size : 0, tulis = (v) => kerja(['bacaan', 'video'], 'readwrite', (t) => { t.objectStore('bacaan').put({ id, isi, video: besar }); if (v) t.objectStore('video').put({ id, ...v }); });
     if (video && !(await bisaBerkas())) video = { ...video, berkas: await video.berkas.arrayBuffer() }; await tulis(video); return id;
   },
+  // Dari file cadangan: id-nya tetap. Tanpa video, video yang sudah ada di perangkat dibiarkan.
+  async masukkan(id, isi, video) {
+    const v = video && !(await bisaBerkas()) ? { ...video, berkas: await video.berkas.arrayBuffer() } : video;
+    await kerja(['bacaan', 'video'], 'readwrite', (t) => { const s = t.objectStore('bacaan'); if (v) { s.put({ id, isi, video: video.berkas.size }); t.objectStore('video').put({ ...v, id }); return null; } const q = s.get(id); q.onsuccess = () => s.put({ id, isi, video: q.result ? q.result.video : 0 }); return q; });
+  },
   // Mengganti isi angkanya saja, misalnya catatannya. Videonya tidak disentuh.
   async ubah(id, isi) { let ada = false; await kerja(['bacaan'], 'readwrite', (t) => { const s = t.objectStore('bacaan'), q = s.get(id); q.onsuccess = () => { if (q.result) { ada = true; s.put({ ...q.result, isi }); } }; return q; }); if (!ada) throw Error('tidak ada'); },
   hapus: (id) => kerja(['bacaan', 'video'], 'readwrite', (t) => { t.objectStore('bacaan').delete(id); t.objectStore('video').delete(id); }),

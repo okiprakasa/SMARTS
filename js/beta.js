@@ -1,6 +1,7 @@
 // Gerbang DraftVision (draftvision.html): hanya akun yang terdaftar sebagai beta tester. Pembacanya baru dimuat sesudah itu.
 // Semua berkas js/ bisa dibaca siapa saja, jadi pembaca draftnya (baca.js) tidak ikut di situs maupun di repo: server hanya memberikannya kepada beta tester aktif
 // (firestore.rules, kodeDraftvision). Yang dijalankan hanya yang sidiknya sama dengan SIDIK_BACA, dan tidak disimpan di perangkat.
+import { pasangIsian, tutupIsian } from './beta-isian.js';
 import { tr } from './bahasa.js';
 import { periksaBeta, suratIkutBeta, tandaiDisambut } from './beta-tanda.js';
 import { bagikanKartu, gambarKartu } from './beta-kartu.js';
@@ -39,7 +40,7 @@ const muatSkrip = () => Promise.all([muatPembaca(), ...PEMBACA.map((n) => sisip(
 async function pilihanNama(setelan) {
   const [pt, survei] = await Promise.all([db.all('perusahaan'), db.all('draft')].map((p) => Promise.resolve(p).catch(() => [])));
   const unik = (l) => [...new Set(l.filter((x) => typeof x === 'string' && x))];
-  return { kapal: unik([...(setelan?.kapal || []).map((k) => k.nama), ...survei.map((s) => s.namaKapal)]), perusahaan: unik(pt.map((p) => p.nama)) };
+  return { kapal: unik([...(setelan?.kapal || []).map((k) => k.nama), ...survei.map((s) => s.namaKapal)]), perusahaan: unik([...pt.map((p) => p.nama), ...survei.map((s) => s.perusahaan)]) };
 }
 /** Kunci PIN SMARTS yang sudah lewat waktunya juga berlaku di sini. */
 async function terkunci(setelan) {
@@ -70,7 +71,7 @@ function mulai() {
   if (id) window.DraftVision.bukaDariMaster(id); else window.DraftVision.mulai();
 }
 // Kartu dibuka lagi dari layar pertama: tombol Kembali, di layar maupun di HP, menutupnya.
-window.DraftVision = { kartu: () => { if (!BINGKAI) history.pushState(null, ''); sambutan(); }, bagikan: async (r) => (await import('./beta-bacaan.js')).bagikanBacaan(r) };
+window.DraftVision = { kartu: () => { if (!BINGKAI) history.pushState(null, ''); sambutan(); }, isian: (el) => pasangIsian(el, window.DraftVision.pilihan), tutupIsian, bagikan: async (r) => (await import('./beta-bacaan.js')).bagikanBacaan(r) };
 const mundurKartu = () => { if (BINGKAI) tutupKartu(); else history.back(); };
 /** Kembali HP saat halaman ini dibuka di atas aplikasi. false: aplikasi yang menutup halamannya. */
 window.smartsMundur = () => {

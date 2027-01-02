@@ -5,6 +5,7 @@ import { esc, fmt, waktuPendek } from './util.js';
 import { I } from './ikon.js';
 import { $, byId, S, sekali } from './inti.js';
 import { bukaLihat, confirmBox, sheet, toast } from './lembar.js';
+import { pasangNama } from './pilihan.js';
 import { cocokCari, dalamTgl, infoSaring, kartuBertahap, lencanaTgl, renderData, tulisTakKetemu } from './laporan.js';
 
 const B = () => window.Bacaan;
@@ -86,19 +87,20 @@ const AKSI = {
 };
 function ubah(d) {
   const r = d.isi; const opsional = '<small class="opsional">opsional</small>';
-  const pilihan = (id, l) => `<datalist id="${id}">${[...new Set(l.filter(Boolean))].map((n) => `<option value="${esc(n)}"></option>`).join('')}</datalist>`;
   const isian = (k, label, nilai, lain) => `<div class="field"><label for="bv-${k}">${label} ${opsional}</label><input class="input" id="bv-${k}" name="${k}" autocomplete="off" maxlength="60" value="${esc(nilai || '')}" ${lain}></div>`;
   sheet({
     title: 'Ubah Data Draft Video',
     body: `<form id="fBacaan" class="grid" autocomplete="off">
-      ${isian('kapal', 'Nama Kapal', r.kapal, 'placeholder="Cth: MV Bahari Jaya" list="dlBvKapal"')}${pilihan('dlBvKapal', [...S.kapal.map((k) => k.nama), ...S.survei.map((x) => x.namaKapal)])}
-      ${isian('perusahaan', 'Nama Perusahaan', r.perusahaan, 'placeholder="Cth: PT Maju Jaya" list="dlBvPt"')}${pilihan('dlBvPt', S.perusahaan.map((p) => p.nama))}
+      ${isian('kapal', 'Nama Kapal', r.kapal, 'placeholder="Cth: MV Bahari Jaya"')}
+      ${isian('perusahaan', 'Nama Perusahaan', r.perusahaan, 'placeholder="Cth: PT Maju Jaya"')}
       <div class="field"><label for="bv-waktu">Waktu Pengambilan</label><input class="input" type="datetime-local" id="bv-waktu" name="waktu" value="${esc(B().waktuAmbil(r))}"></div>
       ${isian('catatan', 'Catatan', r.catatan, 'placeholder="Cth: Laut tenang"')}
       <p class="tiny muted">Hanya tersimpan di perangkat ini, tidak dikirim ke pengembang.</p></form>`,
     foot: `<button class="btn ghost" data-close>Batal</button><button class="btn" id="bvSimpan">${I.save} Simpan</button>`,
     onMount: (el, close) => {
       const f = $('#fBacaan', el);
+      pasangNama(f.kapal, 'Pilih Nama Kapal', [...S.kapal.map((k) => k.nama), ...S.survei.map((x) => x.namaKapal), ...S.bacaan.map((x) => x.isi.kapal)]);
+      pasangNama(f.perusahaan, 'Pilih Nama Perusahaan', [...S.perusahaan.map((p) => p.nama), ...S.survei.map((x) => x.perusahaan), ...S.bacaan.map((x) => x.isi.perusahaan)]);
       f.onsubmit = (e) => { e.preventDefault(); $('#bvSimpan', el).click(); };
       $('#bvSimpan', el).onclick = sekali(async () => {
         const { catatan: _, ...lain } = r; const c = B().rapikanCatatan(f.catatan.value);

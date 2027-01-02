@@ -1,6 +1,14 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.43.0': [
+    "Settings: Back up can now include Video Draft too, meaning the readings, Excel files, and the videos. If Excel files or videos are included, you get one ZIP file that can be restored with Restore. The password locks only the SMARTS data and the readings, not the Excel files and videos.",
+    "Settings: on phones, when a backup file takes long to prepare, a Save File button appears so you can still save it.",
+    "Ship and company names are now typed or picked from the same kind of list in Sounding, Draft Survey, and DraftVision.",
+    "DraftVision (beta testers): a tidier first screen with steps 1 to 3, clear video requirements, and one button to your saved readings in Reports. The result screen now shows the running video time.",
+    "DraftVision (beta testers): the recording time uses the SMARTS calendar, and numbers that are negative, too large, too small, or have a misplaced decimal mark are pointed out right away.",
+    "DraftVision (beta testers): when the waterline is unclear, the screen tells you at which second it was lost and, when possible, which number to mark.",
+  ],
   '5.42.0': [
     "Tank and ship pictures in reports now follow everything you enter. Tanks show free water at the bottom, BSW, a floating roof, ullage, and trim correction. Ships show trim, list, hull bending, ballast, fresh water, and fuel. This applies to the Calculation Report, Ship Weight Report, and Cargo Weight Report PDFs, and to the code check page.",
     "The tank picture in the Sounding calculator also shows free water, BSW, a floating roof, and a tilted ship tank once those fields are filled in.",

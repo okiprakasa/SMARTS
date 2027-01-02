@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.48.1': [
+    "DraftVision: a wrong mark can be selected directly by touching its label in the image, then removed, without removing the marks made after it.",
+  ],
   '5.48.0': [
     "Back Up Data: the choices are clearer, and the DraftVision part is separate. If you set a password, the Excel file and videos are locked with the same password (at least 12 characters). On Windows, a locked ZIP file may need 7-Zip or WinRAR to open.",
     "Sounding and Draft Survey: warnings about unusual figures now give the normal range, from and to, roughly rounded. The officer still needs to read the table again.",

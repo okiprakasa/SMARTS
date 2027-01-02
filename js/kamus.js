@@ -3991,6 +3991,8 @@ export const KAMUS = [
   ["mis. 15,8", "e.g. 15,8", "例如 15,8"],
   ["Ganti jadi {0} m", "Change to {0} m", "改为 {0} 米"],
   ["Hapus tanda {0} m", "Remove the {0} m mark", "删除 {0} 米标记"],
+  ["{0} m dipilih. Sentuh lagi labelnya untuk batal.", "{0} m selected. Touch its label again to cancel.", "已选中 {0} 米。再次触摸其标签可取消。"],
+  ["Salah tanda? Sentuh labelnya di gambar, lalu hapus.", "Wrong mark? Touch its label in the image, then remove it.", "标记错了？触摸画面中的标签，然后删除。"],
   ["Hapus {0} m", "Remove {0} m", "删除 {0} 米"],
   ["Baca draft lagi", "Read the draft again", "再次读取吃水"],
   ["Tetap baca", "Read anyway", "仍然读取"],

@@ -1107,9 +1107,22 @@ await uji('beta tester DraftVision: gerbang, kartu ber-QR, dan hasil yang baru t
     await pg.locator('#nilai').fill(tulis); await pg.locator('#bacaNilai').filter({ hasText: pesan }).waitFor(); await foto(`nilai${tulis.replace(/\W/g, '')}`);
     if (usul) { await pg.locator('#bacaNilai [data-pakai]').click(); pastikan(await pg.locator('#nilai').inputValue() === usul, `usulan untuk ${tulis}: ${await pg.locator('#nilai').inputValue()}`); }
   }
-  for (const [nilai, x, y] of TITIK) {
-    const k = await pg.evaluate(([a, b]) => { const c = document.querySelector('#c').getBoundingClientRect(); const s = c.height / 832; return [c.left + (c.width - 464 * s) / 2 + a * s, c.top + b * s]; }, [x, y]);
-    await pg.locator('#nilai').fill(nilai); await pg.mouse.click(...k);
+  const diGambar = (x, y, geser = 0) => pg.evaluate(([a, b, g]) => { const c = document.querySelector('#c').getBoundingClientRect(); const s = c.height / 832; return [c.left + (c.width - 464 * s) / 2 + a * s + g, c.top + b * s]; }, [x, y, geser]);
+  const tandaiDi = async ([nilai, x, y]) => { await pg.locator('#nilai').fill(nilai); await pg.mouse.click(...await diGambar(x, y)); };
+  for (const t of TITIK) await tandaiDi(t);
+  // tanda di tengah dipilih lewat labelnya lalu dihapus, tanpa menghapus yang ditandai sesudahnya
+  if (!process.env.TITIK_UJI) {
+    const tombol = pg.locator('[data-a=hapus]'); const label = async ([, x, y]) => pg.mouse.click(...await diGambar(x, y, -34)); const [, TENGAH] = TITIK;
+    const isiTombol = async (v) => pastikan((await tombol.innerText()).trim() === `Hapus ${v} m`, `tombol hapus: ${await tombol.innerText()}, seharusnya ${v}`);
+    await isiTombol('8,0'); await label(TENGAH); await pg.getByText('8,2 m dipilih').waitFor(); await isiTombol('8,2'); await foto('tanda-dipilih');
+    await label(TENGAH); await pg.getByText('8,2 m dipilih').waitFor({ state: 'detached' }); await isiTombol('8,0');
+    await label(TENGAH); await tombol.click(); await isiTombol('8,0'); pastikan(await pg.locator('#nilai').inputValue() === '8,2' && await pg.locator('.titik3 .ada').count() === 2, 'tanda tengah tidak terhapus sendiri');
+    await tandaiDi(TENGAH); pastikan(await pg.locator('#nilai').inputValue() === '7,8', `usulan berikutnya sudah ditandai: ${await pg.locator('#nilai').inputValue()}`);
+    // enam tanda: gambarnya tidak menerima tanda baru, tetapi labelnya tetap bisa dipilih
+    for (const t of [['7,8', 230, 520], ['7,6', 230, 660], ['7,4', 230, 790]]) await tandaiDi(t);
+    await pg.getByText('Enam angka sudah ditandai').waitFor(); await label(TENGAH); await isiTombol('8,2'); await foto('tanda-penuh'); await label(TENGAH);
+    for (const v of ['7,4', '7,6', '7,8']) { await isiTombol(v); await tombol.click(); }
+    await pg.getByText('Tiga angka sudah ditandai').waitFor();
   }
   await foto('bertanda');
   await pg.locator('[data-a=baca]').click();

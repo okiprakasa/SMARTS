@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.48.1', tgl: '2027-01-02', poin: [
+    "DraftVision: tanda yang salah bisa langsung dipilih dengan menyentuh labelnya di gambar, lalu dihapus, tanpa menghapus tanda lain yang dibuat sesudahnya.",
+  ] },
   { v: '5.48.0', tgl: '2027-01-02', poin: [
     "Cadangkan Data: pilihannya dibuat lebih jelas, dan bagian DraftVision dipisah. Bila diberi password, Excel dan video ikut terkunci dengan password yang sama (paling sedikit 12 karakter). Di Windows, file ZIP yang terkunci mungkin perlu dibuka dengan 7-Zip atau WinRAR.",
     "Sounding dan Draft Survey: peringatan angka yang janggal sekarang menyebut kisaran wajarnya dari berapa sampai berapa, dibulatkan kasar. Petugas tetap perlu membaca ulang tabelnya.",

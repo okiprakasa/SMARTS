@@ -293,8 +293,13 @@ export function ujiRumus(catat) {
   eq('kapal: tanda LCF, LBP, dan lightship', [bdg(sv('20', 4, 19000, { lcf: '4' }), [lama10]), bdg(sv('20', 4, 19000, {}, { lbp: '128' }), [lama10]).filter(([a]) => a === 'lbp'), bdg(sv('20', 4, 19000, {}, { lightship: '9950' }), [sv('10', 4, 19000, {}, { lightship: '9850' })])],
     [[['lcf', '4', '-4']], [['lbp', '128', '182']], [['lightship', '9.950', '9.850']]]);
   const sdg = (id, tinggi, v1, v2) => { const input = { ...d, tinggi: [tinggi], v1, v2 }; return { id, noTangki: 'T1', raw: { tangkiId: 't' }, waktu: `2026-12-${id}T08:00`, tz: 'WIB', input, hasil: hitung(input, o) }; };
-  const btk = (tinggi, v1, v2, lalu) => bandingkanTangki({ id: 't', nomor: 'T1' }, { id: 'kini', tabel: hitung({ ...d, tinggi: [tinggi], v1, v2 }, o).tabel, metode: 'interpolasi', v1, v2 }, lalu).match(/\d[\d.]*(?= L\b)/g);
-  eq('tangki: sejalan dan melenceng dari sounding lama', [btk(8000, 800000, 801000, [sdg('10', 4000, 400000, 401000)]), btk(8000, 80000, 80100, [sdg('10', 4000, 400000, 401000)])], [null, ['80.000', '800.000']]);
+  const btk = (tinggi, v1, v2, lalu) => bandingkanTangki({ id: 't', nomor: 'T1' }, { id: 'kini', tabel: hitung({ ...d, tinggi: [tinggi], v1, v2 }, o).tabel, metode: 'interpolasi', v1, v2 }, lalu);
+  const literBtk = (p) => p.match(/\d[\d.]*(?= L\b)/g); const lama4 = sdg('10', 4000, 400000, 401000); const lama5 = sdg('11', 5000, 500000, 501000); const salah6 = sdg('12', 6000, 60000, 60100);
+  const pesanBtk = [btk(8000, 700000, 701000, [lama4]), btk(8000, 80000, 80100, [lama4, lama5]), btk(8000, 800000, 801000, [lama4, lama5, salah6])];
+  eq('tangki: sejalan dengan sounding lama', btk(8000, 800000, 801000, [lama4]), '');
+  eq('tangki: yang melenceng ditulis apa adanya, tanpa volume saran', [pesanBtk.map(literBtk), pesanBtk.filter((p) => /seharusnya/i.test(p))], [[['700.000'], ['80.000'], ['60.000']], []]);
+  eq('tangki: tiga bentuk peringatan', pesanBtk.map((p) => [/juga di sounding itu \(baris 4,00 m\)/, /digitnya\. Bila tabelnya/, /sounding lama itu yang keliru/].findIndex((r) => r.test(p))), [0, 1, 2]);
+  eq('perkiraan liter dibulatkan kasar', [{ metode: 'fraksi', tinggi: [3006], v1: 1234567, vFraksi: 9 }, { tinggi: [3006], v1: 1234567, v2: 1300000 }].map((x) => hitung({ ...d, ...x }, o).warn.join(' ').match(/perkiraan sekitar ([\d.]+) L/)?.[1]), ['2.500', '4.100']);
   eq('pesan menunjuk kolomnya', ['Duplo bukan angka', 'Suhu bawah bukan angka', 'Koefisien muai tidak lazim', 'BSW 50% tidak lazim', 'Volume tabel 10 L terlalu sedikit'].map((p) => kolomPesan(p, { metode: 'interpolasi', t: ['1', 'x', ''], s: ['', '', ''] }).join()), ['f-t.1', 'f-s.2', 'f-muai', 'f-bsw', 'f-v1,f-v2']);
 
   // ------------------------------------------------------------ rekaman draft survey (teks seperti yang diketik)

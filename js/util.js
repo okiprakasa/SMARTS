@@ -265,3 +265,6 @@ export function debounce(fn, ms = 300) {
   let t;
   return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
 }
+
+/** Perkiraan ditulis kasar (3 angka penting: 48.768 menjadi 48.800), supaya tidak terbaca sebagai angka pasti yang tinggal disalin. */
+export const kasar = (v, angkaPenting = 3) => fmt(Number(v.toPrecision(angkaPenting)), 0);

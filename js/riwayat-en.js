@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.47.1': [
+    "Sounding: the warning about a table volume that does not agree with an older sounding no longer states what the volume should be, so the officer reads the table again.",
+    "Sounding: the estimates in the warnings about fraction volume, the difference between two table rows, and floating roof weight are now rounded.",
+  ],
   '5.47.0': [
     "Sounding: liquid temperatures below zero can now be entered, for example for LPG or refrigerated ammonia. The officer must first tick that the temperature really is below zero; until then the result cannot be saved. On iPhone and iPad the temperature fields have a ± button.",
     "Draft Survey: the displacement warning no longer appears twice with different figures. The normal range is rounded, and SMARTS no longer states what the figure should be based on another survey, so the officer reads the ship's table again.",

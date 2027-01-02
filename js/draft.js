@@ -2,7 +2,7 @@
 // Urutan mengikuti praktik draught survey UN/ECE: draft di garis tegak lurus → quarter mean → displacement dari tabel hidrostatik
 // → koreksi trim pertama & kedua → koreksi list (bila TPC kedua sisi diisi) → koreksi density air → dikurangi ballast, air tawar, bahan bakar, dan lainnya.
 // Tanda: trim plus = buritan lebih dalam; LCF plus = di belakang tengah kapal (ke arah buritan).
-import { fmt, fmtRaw, isNum, parseNum, round } from './util.js';
+import { fmt, fmtRaw, isNum, parseNum, round, kasar } from './util.js';
 import { tampakRibuan } from './bantuan.js';
 
 export const SARAT = ['haluanKi', 'haluanKa', 'tengahKi', 'tengahKa', 'buritanKi', 'buritanKa'];
@@ -200,8 +200,6 @@ export const lcfTerbalik = (baris, lbp) => baris.length > 1 && baris.at(-1).s - 
 
 /** Displacement saran masih mungkin: lebih berat daripada kapal kosong, dan tidak melebihi lambung penuh pada draft itu. */
 export const dispMungkin = (disp, tpc, qm, lightship) => disp > (lightship > 0 ? lightship : 0) && disp <= tpc * 100 * qm * 1.12;
-/** Perkiraan ditulis kasar (3 angka penting: 48.768 menjadi 48.800), supaya tidak terbaca sebagai angka pasti yang tinggal disalin. */
-const kasar = (v, angkaPenting = 3) => fmt(Number(v.toPrecision(angkaPenting)), 0);
 /** Survei mana yang diperiksa bila displacement dua survei tidak sejalan. Angka yang "seharusnya" sengaja tidak disebut: petugas harus membaca ulang tabelnya. */
 function saranDua(awal, akhir, a, b, tambah, lightship) {
   const [akhirnya, awalnya] = [awal.disp + tambah, akhir.disp - tambah];

@@ -1,5 +1,5 @@
-// Sounding: angka tabel kalibrasi yang sedang diisi dibandingkan dengan sounding lain di tangki darat yang sama. Hanya peringatan dengan angka
-// saran, sebab yang keliru bisa yang lama, dan tabelnya bisa sudah dikalibrasi ulang.
+// Sounding: angka tabel kalibrasi yang sedang diisi dibandingkan dengan sounding lain di tangki darat yang sama. Hanya peringatan, sebab
+// yang keliru bisa yang lama, dan tabelnya bisa sudah dikalibrasi ulang. Volume yang "seharusnya" sengaja tidak disebut: petugas harus membaca ulang tabelnya.
 import { fmt, isNum, round, waktuPendek } from './util.js';
 import { barisDariSounding } from './tabel.js';
 
@@ -35,8 +35,8 @@ export function bandingkanTangki(t, c, sounding) {
   const sama = ada.length - beda.length;
   const y = beda.sort((a, b) => dukung(b) - dukung(a))[0];
   const L = (v) => fmt(v, 0); const m = (x) => fmt(x.k / 100, 2); const waktu = waktuPendek(y.x.waktu, y.x.tz);
-  if (sama > dukung(y)) return `Angka tabel sekarang sejalan dengan sounding tangki ini yang lain, tetapi tidak dengan sounding ${waktu}. Kemungkinan sounding lama itu yang keliru: volumenya ${L(y.t.v)} L di baris ${m(y.t)} m, seharusnya sekitar ${L(kira(kini, y.t))} L.`;
+  if (sama > dukung(y)) return `Angka tabel sekarang sejalan dengan sounding tangki ini yang lain, tetapi tidak dengan sounding ${waktu}. Kemungkinan sounding lama itu yang keliru. Periksa lagi volumenya, ${L(y.t.v)} L di baris ${m(y.t)} m.`;
   const awal = `Volume ${L(kini.v)} L di baris ${m(kini)} m tidak sejalan dengan sounding ${waktu}.`;
-  if (dukung(y) > sama || kira(kini, y.t) <= 0) return `${awal} Seharusnya sekitar ${L(kira(y.t, kini))} L, kecuali tabelnya sudah dikalibrasi ulang.`;
-  return `${awal} Bila sounding itu benar, seharusnya sekitar ${L(kira(y.t, kini))} L. Bila angka sekarang benar, volume di sounding itu (baris ${m(y.t)} m) seharusnya sekitar ${L(kira(kini, y.t))} L.`;
+  if (dukung(y) > sama || kira(kini, y.t) <= 0) return `${awal} Periksa lagi baris dan jumlah digitnya. Bila tabelnya sudah dikalibrasi ulang, perbedaan ini wajar.`;
+  return `${awal} Periksa lagi baris dan jumlah digitnya, juga di sounding itu (baris ${m(y.t)} m). Bila tabelnya sudah dikalibrasi ulang, perbedaan ini wajar.`;
 }

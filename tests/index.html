@@ -258,6 +258,12 @@
           await setBahasa(b);
           eq(`pesan negatif: diterjemahkan (${b})`, [...pesan.flat(), ...minus].map((x) => tr(x)).filter((x) => asli.test(x)), []);
         }
+        // kalimat dengan dan tanpa kisaran berawalan sama: penerjemah harus memilih yang tepat
+        for (const [b, tanda] of [['en', / A normal value is about 792\.000 to 808\.000 L\. /], ['zh', /正常值约为 792\.000 至 808\.000 L。/]]) {
+          await setBahasa(b);
+          const t = ['', ', juga di sounding itu (baris 4,00 m)'].map((x) => tr(`Volume 80.000 L di baris 8,00 m tidak sejalan dengan sounding 11/12/2026 08.00 WIB. Wajarnya sekitar 792.000 sampai 808.000 L. Periksa lagi baris dan jumlah digitnya${x}. Bila tabelnya sudah dikalibrasi ulang, perbedaan ini bisa terjadi.`));
+          eq(`kisaran volume tangki: diterjemahkan (${b})`, t.filter((x) => !tanda.test(x) || /Wajarnya|sampai/.test(x)), []);
+        }
         await setBahasa('en');
         eq('pesan yang disambung ikut diterjemahkan', tr('Data Tangki T-01 berubah, tetapi tidak bisa dihitung: Ullage lebih besar dari tinggi acuan. Periksa lagi datanya. Perbarui lewat Edit.'),
           'Tank T-01 data changed, but it cannot be calculated: Ullage is larger than the reference height. Check the data again. Update it through Edit.');

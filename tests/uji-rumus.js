@@ -297,7 +297,9 @@ export function ujiRumus(catat) {
   const literBtk = (p) => p.match(/\d[\d.]*(?= L\b)/g); const lama4 = sdg('10', 4000, 400000, 401000); const lama5 = sdg('11', 5000, 500000, 501000); const salah6 = sdg('12', 6000, 60000, 60100);
   const pesanBtk = [btk(8000, 700000, 701000, [lama4]), btk(8000, 80000, 80100, [lama4, lama5]), btk(8000, 800000, 801000, [lama4, lama5, salah6])];
   eq('tangki: sejalan dengan sounding lama', btk(8000, 800000, 801000, [lama4]), '');
-  eq('tangki: yang melenceng ditulis apa adanya, tanpa volume saran', [pesanBtk.map(literBtk), pesanBtk.filter((p) => /seharusnya/i.test(p))], [[['700.000'], ['80.000'], ['60.000']], []]);
+  const kisaranBtk = (p) => p.match(/Wajarnya sekitar ([\d.]+) sampai ([\d.]+) L/)?.slice(1).map((x) => +x.replaceAll('.', ''));
+  eq('tangki: kisaran wajar memuat perkiraannya, bukan volume yang dipersoalkan', [[800000, 700000], [800000, 80000], [600000, 60000]].map(([benar, salah], i) => { const [x, y] = kisaranBtk(pesanBtk[i]); return [x < benar && benar < y, salah < x || salah > y, y - x >= benar * 0.01, x % 1000, y % 1000]; }), Array(3).fill([true, true, true, 0, 0]));
+  eq('tangki: selisih kecil tanpa kisaran yang rancu', [btk(4000, 400005, 401005, [lama4])].map((p) => [literBtk(p), kisaranBtk(p)]), [[['400.005'], undefined]]);
   eq('tangki: tiga bentuk peringatan', pesanBtk.map((p) => [/juga di sounding itu \(baris 4,00 m\)/, /digitnya\. Bila tabelnya/, /sounding lama itu yang keliru/].findIndex((r) => r.test(p))), [0, 1, 2]);
   eq('perkiraan liter dibulatkan kasar', [{ metode: 'fraksi', tinggi: [3006], v1: 1234567, vFraksi: 9 }, { tinggi: [3006], v1: 1234567, v2: 1300000 }].map((x) => hitung({ ...d, ...x }, o).warn.join(' ').match(/perkiraan sekitar ([\d.]+) L/)?.[1]), ['2.500', '4.100']);
   eq('pesan menunjuk kolomnya', ['Duplo bukan angka', 'Suhu bawah bukan angka', 'Koefisien muai tidak lazim', 'BSW 50% tidak lazim', 'Volume tabel 10 L terlalu sedikit'].map((p) => kolomPesan(p, { metode: 'interpolasi', t: ['1', 'x', ''], s: ['', '', ''] }).join()), ['f-t.1', 'f-s.2', 'f-muai', 'f-bsw', 'f-v1,f-v2']);

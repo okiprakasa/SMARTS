@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.47.2', tgl: '2027-01-02', poin: [
+    "Sounding: peringatan volume tabel yang tidak sejalan dengan sounding lama sekarang menyebut kisaran wajarnya, misalnya sekitar 792.000 sampai 808.000 L, bukan satu angka yang pasti.",
+  ] },
   { v: '5.47.1', tgl: '2027-01-02', poin: [
     "Sounding: peringatan volume tabel yang tidak sejalan dengan sounding lama tidak lagi menyebut volume yang seharusnya, supaya petugas membaca ulang tabelnya.",
     "Sounding: perkiraan di peringatan volume fraksi, selisih dua baris tabel, dan berat atap apung sekarang dibulatkan.",

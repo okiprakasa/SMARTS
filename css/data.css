@@ -516,19 +516,13 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .ds-hasil > b { font-size: 24px; color: var(--primary); }
 .ds-hasil > :is(small, span) { color: var(--muted); font-size: 14px; }
 /* menu Laporan, baris kedua: jenis laporannya */
-.subseg { display: flex; gap: clamp(10px, 4vw, 22px); margin: 0 4px 14px; border-bottom: 1px solid var(--line); }
-.subseg button { position: relative; display: flex; align-items: center; min-height: 44px; padding: 4px 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; text-align: left; font-weight: 600; cursor: pointer; }
-.subseg button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); transform: scaleX(0); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
-.subseg.tiga { gap: clamp(8px, 3vw, 22px); } /* dengan Draft Video (beta tester): ketiganya tetap sebaris di HP */
-.subseg.tiga button { font-size: 14px; }
-:root.maks-380 .subseg.tiga button { font-size: 13px; letter-spacing: -.01em; }
+/* kotak berikon yang sama persis dengan jenis di Data Master (.subtab) */
+/* di HP dua atau tiga kotak selalu mengisi satu baris */
+:root:not(.min-600) .subtab.jenis-lap { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+:root.min-600 .subtab.jenis-lap { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-flow: row; } /* selebar kolom enam jenis di Data Master */
+.subtab.jenis-lap button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .ket-perangkat { margin: 0 2px 12px; line-height: 1.4; text-wrap: balance; }
 .it-catatan { margin-top: 8px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
-.subseg .active { color: var(--primary); }
-.subseg .active::after { transform: none; }
-.sub-nama { display: flex; align-items: center; gap: 6px; }
-.subseg small { padding: 1px 7px; border-radius: 999px; background: var(--input); font-size: 12px; }
-.subseg button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; border-radius: 6px; }
 
 /* kapal yang bisa dimuati (kapal-muat.js): Panduan dan mode coba */
 .km { min-width: 0; margin: 4px 0 14px; }

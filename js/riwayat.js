@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.41.3', tgl: '2027-01-02', poin: [
+    "Menu Laporan: pilihan jenis laporan di Sounding dan Draft Survey kini berupa kotak berikon dengan ukuran yang sama seperti di Data Master.",
+    "Di Laporan › Draft Survey, Lap. Berat Kapal dan Lap. Berat Muatan sekarang bernama Berat Kapal dan Berat Muatan. Isi laporannya tidak berubah.",
+  ] },
   { v: '5.41.2', tgl: '2027-01-02', poin: [
     "Draft Survey: beta tester DraftVision kini bisa mengetuk Baca dari video langsung di bawah isian draft dan di Catat Ombak. Catatan ombak dan isian tetap ada setelah DraftVision ditutup, dan hasilnya tetap diketik sendiri.",
   ] },

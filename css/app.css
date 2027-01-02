@@ -1860,7 +1860,7 @@ main.polos .kalk .k3-ket { border-top: 0; }
 /* rekap bulanan (js/fitur-rekap.js) */
 .cari-rekap { display: flex; gap: 8px; margin-bottom: 12px; }
 .cari-rekap .search { flex: 1; min-width: 0; margin: 0; }
-.cari-rekap .btn { flex: none; }
+.cari-rekap .btn { flex: none; min-height: 46px; padding-top: 0; padding-bottom: 0; } /* setinggi kotak cari, supaya isi di bawahnya tidak bergeser saat berpindah tab */
 
 /* v3.20.0 — baris sakelar: ikon, judul, penjelasan di kiri; sakelar selalu di kanan */
 .saklar { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border-top: 1px solid var(--line); }

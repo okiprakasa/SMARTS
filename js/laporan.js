@@ -26,8 +26,8 @@ export const EMPTY_ICON = I.doc;
 
 /** Menu Laporan: tiga bagian, dan di dalamnya jenis laporannya. Namanya sama dengan di lembar Contoh Laporan Jadi (fitur-contoh.js). */
 const BAGIAN = {
-  sounding: ['Sounding', [['sounding', 'Lap. Hitung'], ['laporan', 'Lap. BA']]],
-  draft: ['Draft Survey', [['survei', 'Lap. Berat Kapal'], ['draft', 'Lap. Berat Muatan'], ['bacaan', 'Draft Video']]],
+  sounding: ['Sounding', [['sounding', 'Lap. Hitung', I.tank], ['laporan', 'Lap. BA', I.doc]]],
+  draft: ['Draft Survey', [['survei', 'Berat Kapal', I.kapal], ['draft', 'Berat Muatan', I.kotak], ['bacaan', 'Draft Video', I.video]]],
   master: ['Data Master', [['master', '']]],
 };
 const bagianKini = () => Object.keys(BAGIAN).find((g) => BAGIAN[g][1].some(([k]) => k === S.dataTab));
@@ -78,11 +78,11 @@ function renderSubData() {
   subTerakhir[g] = S.dataTab;
   $('#subData').innerHTML = sub.length < 2
     ? ''
-    : `<div class="subseg${sub.length > 2 ? ' tiga' : ''}" id="segSub" role="tablist" aria-label="Jenis data">${sub.map(([k, l]) =>
+    : `<div class="subtab jenis-lap" id="segSub" role="tablist" aria-label="Jenis data">${sub.map(([k, l, ikon]) =>
       `<button type="button" role="tab" data-t="${k}" aria-selected="${k === S.dataTab}"
-        class="${k === S.dataTab ? 'active' : ''}"><span class="sub-nama"><span>${l}</span>${S.settings.tampilJumlah
+        class="${k === S.dataTab ? 'active' : ''}"><i>${ikon}</i><span>${l}</span>${S.settings.tampilJumlah
           ? `<small data-tetap data-jumlah="${k}">${S[k]?.length ?? ''}</small>`
-          : ''}</span></button>`).join('')}</div>`;
+          : ''}</button>`).join('')}</div>`;
   const nb = $('#segSub [data-jumlah=bacaan]');
   if (nb) daftarBacaanBeta().then((d) => { nb.textContent = d.length; });
   $('#segSub')?.addEventListener('click', (e) => {

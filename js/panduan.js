@@ -68,7 +68,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <li>Baca <b>tabel hidrostatik</b> kapal pada quarter mean itu, lalu isi angkanya.</li>
     <li>Ketuk <b>Simpan</b>, lalu isi nama kapal, waktu, dan pilih <b>Awal</b>.</li>
     <li>Setelah kegiatan selesai, ulangi semuanya sebagai survei <b>Akhir</b>.</li>
-    <li>Buka <b>Laporan › Draft Survey › Lap. Berat Muatan</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li></ol>
+    <li>Buka <b>Laporan › Draft Survey › Berat Muatan</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li></ol>
     <p class="small muted">Akun Umum hanya memakai kalkulatornya, tanpa menyimpan dan membuat laporan.</p>`),
   dssarat: sec('dssarat', 'Membaca draft kapal', `<p><b>Draft</b> adalah dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air. Angkanya dicat di lambung, di enam tempat: depan (haluan), tengah, dan belakang (buritan), masing-masing sisi kiri dan kanan.</p>${htmlBacaSarat()}
     <p>Cara mengenali depan dan belakang: haluan runcing, sedangkan buritan biasanya tempat anjungan, cerobong, dan baling-baling. Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p>
@@ -271,7 +271,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li>Isi density air dan berat selain muatan (ballast, air tawar, bahan bakar). <b>Displacement bersih</b> langsung muncul di bawah.</li>
       <li>Ketuk <b>Simpan</b>, lalu isi nama kapal, waktu, dan pilih <b>Awal</b>.</li>
       <li>Sesudah muat atau bongkar, isi lagi sebagai survei <b>Akhir</b>. Data kapalnya sudah terisi.</li>
-      <li>Buka <b>Laporan › Draft Survey › Lap. Berat Muatan</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li>
+      <li>Buka <b>Laporan › Draft Survey › Berat Muatan</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li>
       <li>Ketuk <b>Laporan Berat Muatan</b> di kartunya untuk membuat PDF. Bagikan lewat WhatsApp/email atau cetak.</li>
     </ol>
     <p>Cara membaca draft dan tabelnya ada di topik <b>Draft survey di kapal</b>.</p>
@@ -585,14 +585,14 @@ const htmlPerbaikan = () => `<div class="pd-two">
         </ol></div>
       <div class="pd-box"><b>Angka draft survey keliru</b>
         <ol class="pd-steps ringkas-langkah">
-          <li>Buka <b>Laporan › Draft Survey › Lap. Berat Kapal</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Buka <b>Laporan › Draft Survey › Berat Kapal</b>, lalu ketuk ikon pensil di kartunya.</li>
           <li>Perbaiki angkanya, lalu ketuk <b>Simpan Perubahan</b>.</li>
           <li>Laporan yang memakai survei itu ikut berubah sendiri. Bila sudah dicetak, ketuk <b>Perbarui</b> pada pesan yang muncul.</li>
           <li>Cetak ulang Laporan Berat Muatan-nya.</li>
         </ol></div>
       <div class="pd-box"><b>Isi Laporan Berat Muatan keliru</b>
         <ol class="pd-steps ringkas-langkah">
-          <li>Buka <b>Laporan › Draft Survey › Lap. Berat Muatan</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Buka <b>Laporan › Draft Survey › Berat Muatan</b>, lalu ketuk ikon pensil di kartunya.</li>
           <li>Perbaiki pilihan survei, kegiatan, atau keterangannya, lalu ketuk <b>Simpan</b>. PIN tidak diminta.</li>
           <li>Cetak ulang dan tanda tangani kembali.</li>
         </ol></div>

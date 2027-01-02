@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.41.3': [
+    "Reports menu: the report types under Sounding and Draft Survey are now icon tiles, the same size as in Master Data.",
+    "In Reports › Draft Survey, Ship Weight Report and Cargo Weight Report are now called Ship Weight and Cargo Weight. The reports themselves have not changed.",
+  ],
   '5.41.2': [
     "Draft Survey: DraftVision beta testers can now tap Read from video right below the draft readings and in Record Waves. Wave records and entries stay in place after DraftVision is closed, and the result is still typed in by hand.",
   ],

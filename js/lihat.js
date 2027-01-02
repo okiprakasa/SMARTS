@@ -461,7 +461,7 @@ async function verifikasi(kode) {
   } catch (e) {
     isi.innerHTML = kotak('info', 'Belum dapat memeriksa kode',
       e.jenis === 'jaringan' ? 'Tidak dapat terhubung ke server. Periksa koneksi internet, lalu muat ulang halaman ini.'
-        : e.jenis === 'tanda' ? 'Pemeriksaan reCAPTCHA gagal. Coba jaringan lain atau matikan pemblokir iklan, lalu coba lagi.'
+        : e.jenis === 'tanda' ? 'Pemeriksaan reCAPTCHA gagal. Coba jaringan lain, misalnya data seluler, lalu coba lagi.'
         : 'Server verifikasi sedang bermasalah. Coba lagi beberapa saat lagi.')
       + '<p class="rata-tengah"><button class="btn primary" id="btnCoba">Coba lagi</button></p>';
     document.getElementById('btnCoba').onclick = () => location.reload();

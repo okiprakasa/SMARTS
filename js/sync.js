@@ -274,7 +274,7 @@ export function pesanGalat(e) {
     unavailable: 'Server tidak dapat dihubungi. Data tetap tersimpan di perangkat.',
   };
   // masuk/daftar ditolak karena App Check, mis. 'auth/firebase-app-check-token-is-invalid.': kodenya disusun SDK dari kalimat server
-  if (c.startsWith('auth/') && c.includes('app-check')) return 'Pemeriksaan reCAPTCHA gagal. Coba jaringan lain atau matikan pemblokir iklan, lalu buka ulang aplikasi.';
+  if (c.startsWith('auth/') && c.includes('app-check')) return 'Pemeriksaan reCAPTCHA gagal. Coba jaringan lain, misalnya data seluler, lalu buka ulang aplikasi.';
   if (c === 'permission-denied' && modeLokal) return 'Server menolak karena pemeriksaan reCAPTCHA gagal. Coba jaringan lain, lalu ulangi.';
   // galat Cloud Functions membawa pesan Indonesia dari server; pesan umum hanya bila server tidak memberi pesan
   // (galat jaringan/CORS, mis. fungsi belum terpasang, hanya membawa kodenya: "internal [0]")
@@ -728,7 +728,7 @@ async function panggil(nama, data, { akun = 'aktif' } = {}) {
   try { return (await f(data)).data; } catch (e) {
     // penolakan App Check datang sebelum fungsi berjalan, jadi tanpa pesan Indonesia dari server
     if (e?.code === 'functions/unauthenticated' && /^unauthenticated\b/i.test(e.message) && await tandaAppCheck() === 'gagal') {
-      throw Object.assign(new Error('Pemeriksaan reCAPTCHA gagal. Coba jaringan lain atau matikan pemblokir iklan, lalu buka ulang aplikasi.'), { code: e.code });
+      throw Object.assign(new Error('Pemeriksaan reCAPTCHA gagal. Coba jaringan lain, misalnya data seluler, lalu buka ulang aplikasi.'), { code: e.code });
     }
     throw e;
   }

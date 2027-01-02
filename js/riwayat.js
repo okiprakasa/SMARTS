@@ -5,6 +5,11 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.41.1', tgl: '2027-01-02', poin: [
+    "Halaman Masuk dan Daftar sekarang memberi tahu bila jaringan yang dipakai, misalnya internet kantor, mungkin memblokir proses masuk, lengkap dengan saran memakai data seluler.",
+    "Bila hanya layanan Google yang terblokir, aplikasi tidak lagi menulis bahwa internet Anda mati.",
+    "Saran saat pemeriksaan reCAPTCHA gagal dibuat lebih sederhana: coba jaringan lain, misalnya data seluler.",
+  ] },
   { v: '5.41.0', tgl: '2027-01-02', poin: [
     "Semua kolom angka sekarang membacakan ulang titik dan koma di bawah kolomnya, termasuk jarak angka draft, koreksi trim, dan Data Master.",
     "LCF, trim, heel, dan jarak angka draft memakai papan ketik angka, dengan tombol ± untuk nilai minus.",

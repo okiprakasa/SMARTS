@@ -164,7 +164,7 @@ export function cobaSambungLagi() {
 
 window.addEventListener('online', () => setTimeout(cobaSambungLagi, 1500));
 const TEKS_TANPA_SERVER =
-  'Belum tersinkron: pemeriksaan reCAPTCHA gagal. Data tersimpan di perangkat dan dikirim otomatis setelah berhasil. Coba jaringan lain atau matikan pemblokir iklan, lalu buka ulang aplikasi.';
+  'Belum tersinkron: pemeriksaan reCAPTCHA gagal. Data tersimpan di perangkat dan dikirim otomatis setelah berhasil. Coba jaringan lain, misalnya data seluler, lalu buka ulang aplikasi.';
 const TEKS_BELUM_TERSAMBUNG = 'Belum tersambung ke server. Data tersimpan di perangkat dan dikirim otomatis setelah tersambung.';
 
 /** Lencana Online/Offline di bilah atas (semua halaman). Saat online dan ada perubahan menunggu: "Mengirim". */

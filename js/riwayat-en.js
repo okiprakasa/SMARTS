@@ -1,6 +1,11 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.41.1': [
+    "The Sign in and Sign up page now tells you when your network, such as office internet, may be preventing you from signing in, and suggests using mobile data.",
+    "When only Google services are blocked, the app no longer says that your internet is off.",
+    "The advice shown when the reCAPTCHA check fails is simpler: try another network, such as mobile data.",
+  ],
   '5.41.0': [
     "Every number field now reads back the dot and comma below it, including draft mark distances, trim corrections and Master Data.",
     "LCF, trim, heel and draft mark distances use the number keypad, with a ± button for negative values.",

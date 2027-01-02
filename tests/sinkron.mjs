@@ -94,8 +94,9 @@ async function setujui(pg) { await pg.locator('#btnSetuju').waitFor(); await pg.
 const setujuiBilaDiminta = async (pg) => { await pg.locator('#btnSetuju, .kode-pulih').first().waitFor(); if (await pg.locator('#btnSetuju').count()) await setujui(pg); };
 let gagal = 0; let n = 0;
 /** BAGIAN=utama, kunci, lama, atau beta menjalankan sebagian saja; masing-masing memakai akun sendiri sehingga bisa berjalan bersamaan di emulator berbeda. */
-const { BAGIAN } = process.env;
+const { BAGIAN, HANYA } = process.env; // HANYA: satu uji yang berdiri sendiri, dipilih dengan potongan namanya
 async function uji(nama, fn) {
+  if (HANYA && !nama.includes(HANYA)) return;
   if (BAGIAN && !nama.startsWith('tidak ada galat') && BAGIAN !== (/^kunci data/.test(nama) ? 'kunci' : /^akun lama/.test(nama) ? 'lama' : /^beta tester/.test(nama) ? 'beta' : 'utama')) return;
   n++;
   try { await fn(); console.log(`  ✓ ${nama}`); } catch (e) {
@@ -353,6 +354,42 @@ await uji('login pertama di perangkat tanpa data: penyebab reCAPTCHA dijelaskan'
   await baru.evaluate(() => localStorage.setItem('ujiTanda', 'gagal'));
   await masuk(baru, DINAS);
   await baru.getByText('Pemeriksaan reCAPTCHA Gagal').waitFor();
+  await baru.context().close();
+});
+
+/** Potret keterangan jaringan di beberapa lebar, tema, dan bahasa, hanya bila diminta lewat SIMPAN_LAYAR. */
+async function simpanJaringan(pg) {
+  if (!process.env.SIMPAN_LAYAR) return;
+  await pg.waitForTimeout(1500); // layar pembuka selesai memudar
+  for (const [lebar, tema, bhs] of [[360, 'light', 'id'], [360, 'dark', 'en'], [360, 'light', 'zh'], [1366, 'dark', 'id']]) {
+    await pg.setViewportSize({ width: lebar, height: 800 });
+    await pg.emulateMedia({ colorScheme: tema });
+    await pg.locator('#pilihBahasa').selectOption(bhs);
+    await pg.waitForTimeout(600);
+    await pg.screenshot({ path: `${process.env.SIMPAN_LAYAR}/jaringan-${lebar}-${tema}-${bhs}.png` });
+  }
+}
+await uji('halaman masuk: jaringan yang memblokir Google dijelaskan sebelum mencoba, dan tidak muncul di jaringan biasa', async () => {
+  const baru = await perangkat();
+  const info = baru.getByText('Jaringan ini mungkin memblokir proses masuk');
+  await baru.goto(DASAR + '/');
+  await baru.evaluate(async () => { const m = await import('/js/sync.js'); await m.muat(); await m.tandaAppCheck(); });
+  await baru.waitForTimeout(800);
+  pastikan(!(await info.count()), 'muncul padahal reCAPTCHA berhasil');
+  await baru.evaluate(() => localStorage.setItem('ujiTanda', 'gagal'));
+  await baru.reload();
+  await info.waitFor(); // reCAPTCHA diblokir
+  await simpanJaringan(baru);
+  await baru.evaluate(() => localStorage.removeItem('ujiTanda'));
+  await baru.locator('#muatUlang').click();
+  await baru.waitForFunction(() => !document.querySelector('#muatUlang') && document.querySelector('#btnAuth'));
+  await baru.context().route('https://www.gstatic.com/**', (rt) => rt.abort()); // SDK-nya sendiri diblokir
+  await baru.reload();
+  await baru.waitForTimeout(1000); // formulir digambar ulang sekali setelah SDK gagal dimuat
+  await info.waitFor();
+  await baru.locator('#aEmail').fill(DINAS); await baru.locator('#aPw').fill(SANDI); await baru.locator('#btnAuth').click();
+  await baru.getByText('Belum berhasil dari jaringan ini.').waitFor();
+  pastikan(!(await baru.getByText(/Tidak ada koneksi internet|Butuh koneksi internet/).count()), 'pesan internet mati masih tampil');
   await baru.context().close();
 });
 

@@ -284,7 +284,29 @@ export function hilangkanPesanSesi(el) {
   }, LAMA_PESAN_SESI);
 }
 
-export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
+/** Galat masuk yang sebabnya bisa jaringan: Google tidak terjangkau, atau App Check ditolak. */
+const galatJaringan = (e) => e?.code === 'auth/network-request-failed' || (e?.code?.startsWith('auth/') && e.code.includes('app-check'));
+
+/**
+ * Internet ada tetapi layanan Google (SDK atau reCAPTCHA) tidak terjangkau, mis. diblokir jaringan kantor: dijelaskan di halaman Masuk
+ * sebelum pengguna mencoba, agar tidak dikira akun atau aplikasinya yang rusak. Tombolnya memuat ulang halaman, karena skrip reCAPTCHA
+ * yang gagal dimuat tidak dicoba lagi oleh SDK. Resolve true bila keterangannya tampil.
+ */
+async function periksaJaringan(el) {
+  const terjangkau = await sync.muat().then(() => sync.tandaAppCheck(), () => 'gagal') !== 'gagal';
+  if (terjangkau || !navigator.onLine || !el?.isConnected) return false;
+  // situs SMARTS sendiri harus terjangkau; HEAD tidak dijawab dari simpanan service worker
+  const adaInternet = await fetch('./', { method: 'HEAD', cache: 'no-store', signal: AbortSignal.timeout?.(8000) }).then((r) => r.ok, () => false);
+  if (!adaInternet || !el.isConnected) return false;
+  $('.auth [data-luring]')?.remove(); // internetnya ada, hanya Google yang tidak terjangkau
+  el.innerHTML = `<div class="alert warn">${I.warn}<span><b class="blok">Jaringan ini mungkin memblokir proses masuk</b><span
+    class="blok">Layanan keamanan Google (reCAPTCHA) tidak terjangkau. Ini bisa terjadi di internet kantor, jadi belum tentu akun atau aplikasinya yang bermasalah.</span><span
+    class="blok">Coba pakai internet HP (data seluler), atau matikan VPN.</span><button type="button" class="ke-tombol" id="muatUlang">Muat ulang halaman</button></span></div>`;
+  $('#muatUlang').onclick = () => location.reload();
+  return true;
+}
+
+export function renderLogin(mode = 'masuk', pesan = '', { sesi = false, luring = false } = {}) {
   sembunyikanNavigasi();
   let daftar = mode === 'daftar';
   // bahasa di bilah atas: tombol berbingkai (ikon bola dunia, kode bahasa, panah) agar jelas bisa diketuk
@@ -297,8 +319,9 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     <p class="login-slogan">Ukur tangki dan kapal, langsung jadi laporan.</p>
     <div class="login-isi"><div class="card auth">
       <div class="seg" id="segAuth"><button data-m="masuk" class="${daftar ? '' : 'active'}">Masuk</button><button data-m="daftar" class="${daftar ? 'active' : ''}">Daftar</button></div>
-      ${pesan ? `<div class="alert ${sesi ? 'info' : 'err'}">${sesi ? I.info : I.warn}<span>${esc(pesan)}</span><button type="button" class="alert-x"
+      ${pesan ? `<div class="alert ${sesi ? 'info' : 'err'}"${luring ? ' data-luring' : ''}>${sesi ? I.info : I.warn}<span>${esc(pesan)}</span><button type="button" class="alert-x"
         data-tutup-alert="${sesi ? 'sesi' : ''}" aria-label="Tutup">${I.x}</button></div>` : ''}
+      <div id="jaringanMsg" role="status"></div>
       <div id="authMsg"></div>
       <div id="isiAuth">${htmlFormAuth(daftar)}</div>
     </div>
@@ -338,6 +361,8 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
     $('.setuju').classList.remove('kurang'); void $('.setuju').offsetWidth; $('.setuju').classList.add('kurang');
     return false;
   };
+  const jaringan = $('#jaringanMsg');
+  const pesanGagal = (err) => esc(jaringan.firstChild && galatJaringan(err) ? 'Belum berhasil dari jaringan ini. Lihat keterangan di atas.' : sync.pesanGalat(err));
   const gerakAuth = [];
   $('#segAuth').onclick = (e) => {
     const b = e.target.closest('button[data-m]');
@@ -379,7 +404,7 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
       b.disabled = false;
       batalSetujuDaftar();
       if (sync.dibatalkan(err)) return;
-      pesanForm(esc(sync.pesanGalat(err)));
+      pesanForm(pesanGagal(err));
       if (risikoGoogle()) saranGoogle(risikoGoogle(), mulaiGoogle, true);
     }
   };
@@ -430,7 +455,7 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
       } catch (err) {
         localStorage.removeItem(KUNCI_WAJIB);
         if (daftar) batalSetujuDaftar();
-        pesanForm(esc(sync.pesanGalat(err)));
+        pesanForm(pesanGagal(err));
         if (daftar && err?.code === 'auth/email-already-in-use') { // tombolnya langsung di pesannya
           $('#authMsg .alert span').insertAdjacentHTML('beforeend', ' <button type="button" class="ke-tombol" id="keMasuk">Buka tab Masuk ›</button>');
           $('#keMasuk').onclick = () => $('#segAuth [data-m=masuk]').click();
@@ -448,6 +473,7 @@ export function renderLogin(mode = 'masuk', pesan = '', { sesi = false } = {}) {
   };
   pasangFormAuth();
   aturPil();
+  periksaJaringan(jaringan).catch((e) => console.warn('periksa jaringan', e));
   if (pesan && sesi) hilangkanPesanSesi($('[data-tutup-alert="sesi"]').closest('.alert'));
 }
 
@@ -532,7 +558,7 @@ export function renderDitolak(sebab) {
   const ATURAN = 'Untuk admin: buka Firebase Console › <b>Databases &amp; Storage › Firestore</b> › tab <b>Rules</b>, hapus isinya, tempel seluruh isi file <b>firestore.rules</b>, lalu klik <b>Publish</b>. Tunggu ±1 menit, lalu ketuk Coba lagi.';
   if (sebab === 'tanda') {
     isi('Pemeriksaan reCAPTCHA Gagal', 'Server belum bisa memastikan aplikasi ini asli karena reCAPTCHA Google tidak dapat dijangkau.',
-      'Coba jaringan lain, misalnya data seluler, atau matikan VPN dan pemblokir iklan. Lalu ketuk Coba lagi.');
+      'Coba jaringan lain, misalnya data seluler, atau matikan VPN. Lalu ketuk Coba lagi.');
     return;
   }
   sync.diagnosaIzin().then((d) => {

@@ -226,7 +226,7 @@ export async function bootAkun() {
       return;
     }
     if (S.coba) return; // sedang mencoba tanpa akun
-    renderLogin('masuk', 'Butuh koneksi internet untuk masuk pertama kali.');
+    renderLogin('masuk', 'Butuh koneksi internet untuk masuk pertama kali.', { luring: true });
     return;
   }
   sync.pantauAkun(async (user) => {

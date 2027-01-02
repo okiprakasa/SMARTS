@@ -319,6 +319,7 @@ function gambarViz(c, inp, r) {
     tinggiRata: r.tinggiRata, meja: parseNum(c.tinggiMeja), terkoreksi: isNum(r.tinggiTerkoreksiM) ? r.tinggiTerkoreksiM * 1000 : NaN,
     suhu: c.s.map(parseNum), tabel: r.tabel, metode: c.metode, v1: parseNum(c.v1), v2: parseNum(c.v2), vf: parseNum(c.vFraksi),
     desTinggi: S.settings.opts.desTinggi, kapal: c.objek === 'kapal', koreksi: koreksiTrim(inp),
+    airBebas: inp.airBebas, airTinggi: parseNum(c.airTinggi), bsw: inp.bsw, atap: inp.atapBerat,
     ullage: c.ukur === 'ullage' ? { acuan: parseNum(c.ullageAcuan), rata: rataUllage(c) } : null,
   };
   $('#vizSvg').innerHTML = svgTangki(isiViz, putarTangki);

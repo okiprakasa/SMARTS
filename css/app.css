@@ -488,6 +488,11 @@ a { color: var(--primary); }
 .vz-lantai { fill: #6f7d92; }
 .vz-cair { fill: color-mix(in srgb, #ffcf6b var(--t), #b06f08); stroke: color-mix(in srgb, #ffcf6b var(--t), #b06f08); stroke-width: .5; }
 .vz-muka { fill: #ffe6a3; stroke: #d99a1e; stroke-width: .8; }
+.vz-air { fill: color-mix(in srgb, #8cc0f0 var(--t), #1f5f9c); stroke: color-mix(in srgb, #8cc0f0 var(--t), #1f5f9c); stroke-width: .5; }
+.vz-butir { fill: #7ab0e2; stroke: #2a6cb4; stroke-width: .7; }
+.vz-ponton { fill: color-mix(in srgb, #c3cad6 var(--t), #5c667a); stroke: #525d76; stroke-width: .5; }
+.vz-rata { fill: none; stroke: #c8302f; stroke-width: 1.4; stroke-dasharray: 4 3; }
+.vz-bibir { fill: none; stroke: #525d76; stroke-width: 2; }
 .vz-kaca { fill: color-mix(in srgb, #fff var(--t), #93a1ba); opacity: .42; }
 .vz-atap { fill: color-mix(in srgb, #f3f5f9 var(--t), #93a1ba); stroke: color-mix(in srgb, #f3f5f9 var(--t), #93a1ba); stroke-width: .4; }
 .vz-ring { fill: none; stroke: #525d76; stroke-width: .8; opacity: .4; }
@@ -508,10 +513,11 @@ a { color: var(--primary); }
 .vz-riak { fill: none; stroke: #fff; stroke-width: 1.6; }
 .vz-lbl { font: 600 11.5px -apple-system, system-ui, sans-serif; paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
 .vz-angka { font-size: 13px; font-weight: 700; }
-.vz-lbl-a { fill: #b45a17; } .vz-lbl-b { fill: #6d5bd0; } .vz-lbl-c { fill: var(--primary); } .vz-lbl-d { fill: #157a4c; } .vz-lbl-e { fill: var(--muted); }
+.vz-lbl-a { fill: #b45a17; } .vz-lbl-b { fill: #6d5bd0; } .vz-lbl-c { fill: var(--primary); } .vz-lbl-d { fill: #157a4c; } .vz-lbl-e { fill: var(--muted); } .vz-lbl-f { fill: #2a6cb4; }
 :root[data-theme="dark"] .vz-lbl-a { fill: #f0b45a; }
 :root[data-theme="dark"] .vz-lbl-b { fill: #a99bf5; }
 :root[data-theme="dark"] .vz-lbl-d { fill: #6fd6a3; }
+:root[data-theme="dark"] .vz-lbl-f { fill: #8cc0f0; }
 .vz-temp circle { fill: #fff; stroke: #c62845; stroke-width: 1.8; }
 .vz-temp text { font: 700 11px -apple-system, system-ui, sans-serif; fill: #2c1b00; }
 
@@ -2079,3 +2085,34 @@ a.ajak-video:focus-visible { outline: 2px solid var(--primary); outline-offset: 
 .ajak-video .av-hasil svg { height: 34px; margin-top: 8px; fill: none; stroke-width: 1.6; }
 .av-rata { stroke: #f3c969; }
 .av-gelombang { stroke: #67cde6; }
+
+/* ================================================================ gambar tangki dan kapal menurut isian (gambar-laporan.js, gambar-layar.js) */
+.gbr { display: block; height: auto; font-family: -apple-system, system-ui, sans-serif; }
+.gbr-wadah { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.gbr-wadah + .gbr-wadah { margin-top: 10px; }
+.gbr-wadah h4 { margin: 0 0 6px; font-size: 14px; }
+.gbr-besar { width: 100%; max-width: 400px; margin: 0 auto; }
+.gbr-besar.lebar { max-width: 520px; }
+.gbr-dua { display: grid; gap: 10px; }
+.gbr-dua .gbr-wadah { margin: 0; }
+.gbr-ket { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 8px; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.gbr-ket b { color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gbr-ket .gw { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; }
+.gbr-kaki { margin: 8px 2px 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+.gbr-panah { flex: none; width: 9px; height: 9px; border: solid var(--muted); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.gbr-ba { display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 13px; line-height: 1.4; text-align: center; }
+.gbr-ba > div { flex: 0 1 170px; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.gbr-ba svg { width: 100%; }
+.gbr-ba span { color: var(--muted); font-variant-numeric: tabular-nums; }
+.gw-ballast { background: rgb(122 176 226); } .gw-airTawar { background: rgb(110 206 204); } .gw-bahanBakar { background: rgb(150 104 64); } .gw-lain { background: rgb(150 158 120); }
+.gw-emas { background: rgb(226 160 30); } .gw-curah { background: rgb(172 132 82); } .gw-batubara { background: rgb(66 68 76); } .gw-mineral { background: rgb(168 88 56); }
+.gw-butiran { background: rgb(222 184 92); } .gw-semen { background: rgb(158 162 166); } .gw-pupuk { background: rgb(226 222 206); }
+:root[data-theme="dark"] .gbr .gt-teks, :root[data-theme="dark"] .gbr .gt-biru { fill: #e6eef8; }
+:root[data-theme="dark"] .gbr .gt-redup { fill: #a9b6ca; }
+:root[data-theme="dark"] .gbr .gt-merah { fill: #ff8f8f; }
+:root[data-theme="dark"] .gbr .gt-airMuka { fill: #8cc0f0; }
+:root[data-theme="dark"] .gbr .gw-laut { fill: #1d3a5c; }
+:root[data-theme="dark"] .gbr .gw-biru { fill: #9cc0ee; }
+:root[data-theme="dark"] .gbr .gg-biru { stroke: #9cc0ee; }
+:root[data-theme="dark"] .gbr .gg-redup { stroke: #8795ab; }
+:root[data-theme="dark"] .gbr .gg-garis { stroke: #3a4a62; }

@@ -241,7 +241,7 @@ await uji('Login: Coba tanpa daftar membuka kapal, kalkulator, simulasi, dan per
   await pg.locator('#btnContohJadi').click();
   await pg.waitForFunction(() => { const r = document.querySelector('#coDraft')?.getBoundingClientRect(); return r && r.height && r.top < innerHeight; });
   await foto(pg, 'coba-contoh');
-  pastikan(await pg.locator('#coSurvei [data-contoh=survei]').count() === 4, 'contoh hasil satu survei tidak lengkap');
+  pastikan(await pg.locator('#coSurvei [data-contoh=survei]').count() === 9, 'contoh hasil satu survei tidak lengkap');
   await pg.locator('#coDraft [data-contoh=draft]').first().click();
   await pg.locator('#sheet-root .sheet-backdrop').nth(1).waitFor();
   while (await pg.locator('#sheet-root .sheet-backdrop').count()) { await pg.locator('#sheet-root .sheet-backdrop').last().locator('[data-close]').first().click(); }
@@ -1469,12 +1469,24 @@ await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak
   pastikan(await lembar(pg).locator('#coHitung').isHidden() && await lembar(pg).locator('#coDraft').isVisible(), 'jenis laporan yang lama tidak ikut tertutup');
   pastikan(await lembar(pg).locator('.contoh-jenis[aria-expanded=true]').count() === 1, 'kotak jenis laporan yang terpilih harusnya satu');
   await simpan('draft', 4, 'draft-5');
+  await simpan('draft', 8, 'draft-9');
+  // gambar tiap contoh: yang pertama langsung terbuka, yang lain dibuka dari gambar kecilnya tanpa membuka PDF, dan tidak ada angka yang rusak
+  const gambar = lembar(pg).locator('#coDraft [data-gambar]');
+  pastikan(await gambar.first().getAttribute('aria-expanded') === 'true' && await lembar(pg).locator('#coDraft .contoh-besar:not([hidden])').count() === 1, 'gambar contoh pertama harusnya langsung terbuka');
+  await gambar.nth(7).click();
+  await lembar(pg).locator('#coDraft .contoh-besar:not([hidden])', { hasText: 'Trim ke haluan' }).waitFor();
+  const rusak = await lembar(pg).evaluate((el) => {
+    for (const b of el.querySelectorAll('[data-gambar][aria-expanded=false]')) b.click();
+    const kartu = [...el.querySelectorAll('.item-contoh')];
+    return { tanpa: kartu.filter((k) => !k.querySelector('.contoh-mini svg') || !k.querySelector('.contoh-besar svg')).length, salah: kartu.filter((k) => /NaN|undefined|Infinity/.test(k.innerHTML)).map((k) => k.querySelector('.contoh-nama').textContent) };
+  });
+  pastikan(!rusak.tanpa && !rusak.salah.length, `gambar contoh: ${JSON.stringify(rusak)}`);
   await lembar(pg).locator('[data-close]').first().click();
   await pg.locator('#segSub button', { hasText: 'Lap. BA' }).click();
   await pg.locator('#btnContohKosong').click();
-  await lembar(pg).locator('#coBa:not([hidden]) [data-contoh=laporan]').nth(3).waitFor();
+  await lembar(pg).locator('#coBa:not([hidden]) [data-contoh=laporan]').nth(5).waitFor();
   await foto(pg, 'contoh-ba');
-  for (let i = 0; i < 4; i++) await simpan('laporan', i, `ba-${i + 1}`);
+  for (let i = 0; i < 6; i++) await simpan('laporan', i, `ba-${i + 1}`);
   await lembar(pg).locator('[data-close]').first().click();
   const n = await pg.evaluate(async () => { const { db } = await import('/js/db.js'); return (await db.all('sounding')).length + (await db.all('laporan')).length; });
   pastikan(n === 0, 'contoh ikut tersimpan ke database');
@@ -2911,8 +2923,17 @@ await uji('Gambar tangki 3D mengikuti isian dan bisa diputar; contoh tabel mengi
   pastikan(u.meja - u.bandul > 60 && ['Ullage2.854 mm', 'Tinggi acuan15.200 mm', 'Tinggi cairan12.346 mm', '12,546 m'].every((x) => u.teks.includes(x)), `ullage: gambar tidak sesuai: ${JSON.stringify(u)}`);
   pastikan((await pg.locator('#vizSide').textContent()).includes('Ullage rata-rata'), 'ullage: rincian masih memakai bacaan tinggi');
   await pakai({ ullageAcuan: '15200', t: ['14800', '14800', '14800'] });
-  const tumpuk = await pg.locator('#vizSvg').evaluate((e) => { const k = [...e.querySelectorAll('.vz-lbl, .vz-temp text')].map((x) => x.getBBox()); return k.some((a, i) => k.slice(i + 1).some((b) => a.x < b.x + b.width - 2 && b.x < a.x + a.width - 2 && a.y < b.y + b.height - 4 && b.y < a.y + a.height - 4)); });
+  const bertumpuk = () => pg.locator('#vizSvg').evaluate((e) => { const k = [...e.querySelectorAll('.vz-lbl, .vz-temp text')].map((x) => x.getBBox()); return k.some((a, i) => k.slice(i + 1).some((b) => a.x < b.x + b.width - 2 && b.x < a.x + a.width - 2 && a.y < b.y + b.height - 4 && b.y < a.y + a.height - 4)); });
+  const tumpuk = await bertumpuk();
   pastikan(!tumpuk, 'tangki hampir kosong: tulisan bertumpuk');
+  // air bebas, BSW, atap apung, dan koreksi trim hanya digambar bila diisi
+  const lapis = () => pg.locator('#vizSvg').evaluate((e) => ['air', 'butir', 'ponton', 'rata'].filter((x) => e.querySelector(`.vz-${x}`)).join());
+  await pakai({ ukur: 'tinggi', cairan: 'umum', ullageAcuan: '', t: ['9800', '9800', '9800'], airBebas: '', airTinggi: '', atapBerat: '', bsw: '', koreksiTrim: '' });
+  pastikan(await lapis() === '', `lapisan tanpa isian ikut digambar: ${await lapis()}`);
+  await pakai({ cairan: 'minyak', airBebas: '24000', atapBerat: '80000', bsw: '0.4' });
+  pastikan(await lapis() === 'air,butir,ponton' && !await bertumpuk(), `tangki darat lengkap: ${await lapis()}`);
+  await pakai({ objek: 'kapal', atapBerat: '', koreksiTrim: '-25' });
+  pastikan(await lapis() === 'air,butir,rata' && !await bertumpuk() && !/NaN|undefined/.test(await isi()), `tangki kapal lengkap: ${await lapis()}`);
   await pakai(semula);
 });
 
@@ -3651,13 +3672,14 @@ await uji('Contoh draft survey: angkanya wajar, dan QR-nya membuka isi laporan d
       return { id: d.id, nama: d.namaKapal, satu: !!d.tunggal, url: K.qrContoh(d.id).url, ok: d.tunggal ? D.sahSurvei(d, r) : D.sah(d, r), catatan: d.tunggal ? r.warn.length : r.warn.length + r.awal.warn.length + r.akhir.warn.length };
     });
   });
-  pastikan(semua.length === 11 && semua.every((x) => x.ok && !x.catatan), JSON.stringify(semua));
+  pastikan(semua.length === 18 && semua.every((x) => x.ok && !x.catatan), JSON.stringify(semua));
   for (const x of semua) {
     await p2.goto(x.url);
     await p2.locator('.verif-warn', { hasText: 'semua data ini fiktif' }).waitFor();
     await p2.locator('.lihat-hero', { hasText: x.nama }).waitFor();
     await p2.locator('#btnPdf[href^="blob:"]').waitFor();
     pastikan(!(await p2.locator('.verif-ok').count()), `${x.id}: contoh tampil seperti dokumen terdaftar`);
+    pastikan(await p2.locator('.lihat-kartu svg.gbr').count() === (x.satu ? 1 : 2), `${x.id}: gambar kapalnya tidak tampil`);
     pastikan((await p2.locator('.lihat-label').innerText()).toLowerCase() === (x.satu ? 'displacement bersih' : 'berat muatan'), `${x.id}: judul hasil keliru`);
     await p2.locator('#btnPdf').evaluate((a) => a.setAttribute('download', 'contoh.pdf')); // CSP halaman ini menolak fetch ke blob:, jadi berkasnya diunduh
     const [unduhan] = await Promise.all([p2.waitForEvent('download'), p2.locator('#btnPdf').click()]);

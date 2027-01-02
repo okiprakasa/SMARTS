@@ -63,6 +63,20 @@ export const LAPORAN_CONTOH = [
     awal: baca('2026-05-25T08:10', ['0,54', '0,56', '0,54', '0,56', '0,54', '0,56'], ['950', '18,4', '', '', '1,000'], ['0', '0', '0', '0']),
     akhir: baca('2026-05-26T15:45', ['3,96', '3,98', '4,00', '4,02', '4,06', '4,08'], ['7460', '19,2', '0,3', '1,3', '1,000'], ['0', '0', '0', '0']),
   }),
+  laporan('haluan', 'Haluan lebih dalam dan tengah kapal melengkung, dibongkar sebagian', {
+    namaKapal: 'MV Contoh Cakrawala', barang: 'Jagung', perusahaan: 'PT Contoh Pakan', lokasi: 'Dermaga Curah Contoh', arah: 'bongkar',
+    catatan: 'Dibongkar sebagian, sisanya untuk pelabuhan berikutnya.',
+    kapal: { lbp: '190', rhoTabel: '1,025' },
+    awal: baca('2026-06-02T08:20', ['10,96', '10,98', '10,94', '10,96', '10,76', '10,78'], ['58840', '59,3', '1,7', '16,3', '1,024'], ['240', '270', '1290', '0']),
+    akhir: baca('2026-06-04T17:10', ['7,10', '7,12', '7,13', '7,15', '7,30', '7,32'], ['37230', '56,5', '-2,4', '12,6', '1,024'], ['3150', '235', '1235', '0']),
+  }),
+  laporan('lengkap', 'Semua isian dipakai: jarak angka draft, pelat dasar, list, dan air got', {
+    namaKapal: 'MV Contoh Nusa', barang: 'Pupuk NPK', perusahaan: 'PT Contoh Pupuk', lokasi: 'Dermaga Contoh Barat', arah: 'bongkar',
+    catatan: 'Muara sungai, air payau. Air got dicatat di Lainnya.',
+    kapal: { lbp: '176', lightship: '9100', rhoTabel: '1,025', jarakH: '1,2', jarakT: '0,4', jarakB: '2,8', lunas: '16' },
+    awal: { ...baca('2026-06-06T09:10', ['10,20', '10,30', '10,32', '10,46', '10,50', '10,60'], ['49220', '51,7', '2,3', '13,5', '1,016'], ['260', '230', '980', '85']), ...list('51,7', '51,8') },
+    akhir: { ...baca('2026-06-08T20:30', ['3,10', '3,18', '3,76', '3,88', '4,44', '4,52'], ['16990', '46,6', '-3,8', '9,1', '1,016'], ['6350', '205', '910', '70']), ...list('46,5', '46,7') },
+  }),
 ];
 const satu = (dari, kondisi, skema) => {
   const { arah, awal, akhir, ...d } = LAPORAN_CONTOH.find((x) => x.id === dari);
@@ -75,5 +89,10 @@ export const SURVEI_CONTOH = [
   satu('tongkang', 'akhir', 'Tongkang sesudah dimuat'),
   { ...satu('muat', 'antara', 'Survei antara, muatannya belum selesai'),
     awal: baca('2026-01-11T14:00', ['6,90', '6,94', '7,12', '7,18', '7,40', '7,44'], ['34300', '50,9', '-0,6', '11,8', '1,022'], ['2900', '202', '925', '0']) },
+  satu('bongkar', 'akhir', 'Kapal kosong sesudah dibongkar, ballast terisi'),
+  satu('haluan', 'awal', 'Haluan lebih dalam, tengah kapal melengkung'),
+  satu('list', 'awal', 'Kapal miring, dengan koreksi list'),
+  satu('kotak', 'akhir', 'Tongkang kotak sesudah dimuat'),
+  satu('lengkap', 'awal', 'Semua isian dipakai sekaligus'),
 ];
 export const cariContoh = (id) => [...LAPORAN_CONTOH, ...SURVEI_CONTOH].find((x) => x.id === id) || null;

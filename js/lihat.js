@@ -11,6 +11,7 @@ import { htmlRincianBulat, PENGANTAR_BULAT } from './pembulatan.js';
 import { EMAIL_MASUKAN, htmlDisclaimer, htmlKetentuan, htmlPrivasi } from './kebijakan.js';
 import { nomorBeta, bulanBeta, suratIkutBeta } from './beta-tanda.js';
 import { bahasa, tr } from './bahasa.js'; // bahasa yang dipilih di Setelan (perangkat yang sama)
+import { kapalBesar, tangkiBesar } from './gambar-layar.js';
 import { fmt, fmtRaw, teksMeja, isNum, kgm, waktuPanjang, waktuPendek, tglPanjang, nipSpasi, formatNpwp, singkatKantor, esc } from './util.js';
 
 const isi = document.getElementById('isi');
@@ -93,6 +94,11 @@ const IK = {
   kotak: svg('<path d="M12 3l8 4.3v9.4L12 21l-8-4.3V7.3z"/><path d="M4 7.3l8 4.4 8-4.4M12 11.7V21"/>'),
 };
 /** Kartu berikon; warna = kelas k-* (biru, ungu, hijau toska, kuning, merah muda, hijau). */
+/** Gambar menurut data dokumennya. Data lama yang tidak lengkap: kartunya tidak tampil, isi dokumennya tetap tampil. */
+const kartuGambar = (judul, buat) => {
+  let g = ''; try { g = buat(); } catch (e) { console.error(e); }
+  return g ? kartu(judul, g, 'tangki', 'k-alat') : '';
+};
 const kartu = (judul, html, ik = 'dok', warna = 'k-sounding') =>
   `<section class="card lihat-kartu"><div class="card-title"><h2><i class="ik ${warna}">${IK[ik] || IK.dok}</i><span>${esc(judul)}</span></h2></div>${html}</section>`;
 /** Rata-rata di kanan judul, bacaan per titik (simplo/duplo/triplo, atas/tengah/bawah) dalam satu strip; satu bacaan cukup nilainya di kanan judul. */
@@ -122,6 +128,7 @@ function tampilkan(s, status = '') {
       <div class="lihat-meta">Tangki <b>${esc(s.noTangki)}</b> · ${esc((kapal && s.namaKapal) || s.perusahaan.nama || '-')}</div>
     </section>
 
+    ${kartuGambar('Gambar Tangki', () => tangkiBesar(s))}
     ${kartu('Data Umum', petak([
       ['Nama Kapal', s.namaKapal],
       ['Nomor Tangki', s.noTangki],
@@ -282,6 +289,7 @@ function tampilkanSurvei(d, M, status = '') {
       <div class="lihat-meta"><b data-tetap>${esc(d.namaKapal)}</b> · <span data-tetap>${esc(d.barang || '-')}</span></div>
     </section>
     <p class="small muted">Ini berat kapal dan isinya, bukan berat muatan. Berat muatan dihitung dari selisih survei awal dan akhir.</p>
+    ${kartuGambar('Gambar Kapal', () => kapalBesar({ ...d, tunggal: true }, r))}
     ${kartuSurveiUmum(d)}
     ${kartu(
       'Data Kapal',
@@ -305,6 +313,7 @@ function tampilkanDraft(d, M, status = '') {
       <div class="lihat-sub num">${esc(kgm(d.mt))} KGM · <span>${d.arah === 'bongkar' ? 'Bongkar' : 'Muat'}</span></div>
       <div class="lihat-meta"><b data-tetap>${esc(d.namaKapal)}</b> · <span data-tetap>${esc(d.barang || '-')}</span></div>
     </section>
+    ${kartuGambar('Gambar Kapal', () => kapalBesar(d, r))}
     ${kartuSurveiUmum(d)}
     ${kartu('Data Kapal', petak([...M.KAPAL.map(([k, l, u]) => [l, isNum(kp[k]) ? `${fmtRaw(kp[k])} ${u}` : '']), ...lambung(M, d), ['Konstanta kapal', mt(r.konstanta)]]), 'kotak', 'k-alat')}
     ${kondisi('awal', 'Kondisi Awal', 'k-barang')}

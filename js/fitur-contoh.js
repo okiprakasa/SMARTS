@@ -7,6 +7,8 @@ import { dataContoh } from './contoh-sounding.js';
 import { hasil, hasilSurvei } from './draft.js';
 import { esc, fmt, kgm } from './util.js';
 import { I } from './ikon.js';
+import { kapalBesar, kapalKecil, tangkiBesar, tangkiKecil, tangkiKeluar } from './gambar-layar.js';
+import { putarUlang } from './gambar-laporan.js';
 import { $, $$, S, umum } from './inti.js';
 import { fitur } from './muat.js';
 import { sheet, toast } from './lembar.js';
@@ -18,16 +20,38 @@ const kapalKah = (s) => s.input.objek === 'kapal';
 const tetap = (t) => `<span data-tetap>${esc(t)}</span>`;
 const berat = (mt) => `<b class="contoh-berat">${kgm(mt)} KGM</b>`;
 
-/** Satu contoh = satu baris: keadaan yang dicontohkan, keterangan, dan beratnya. Seluruh baris bisa diketuk (.contoh-pdf::after). */
-const baris = (jenis, id, skema, rinci, isi) => `<div class="item-contoh"><div><div class="contoh-nama">${skema}</div>
-    <div class="contoh-deret">${rinci.map((x) => (x.startsWith('<span') ? x : `<span>${x}</span>`)).join('')}</div>${isi}</div>
-    <button type="button" class="contoh-pdf" data-contoh="${jenis}" data-id="${id}" aria-label="Lihat PDF Contoh">${I.pdf}<span>PDF</span></button></div>`;
-const kartuSounding = (s) => baris('sounding', s.id, s.skema, [`Tangki ${esc(s.noTangki)}`, tetap(kapalKah(s) ? s.namaKapal : s.perusahaan.nama)], berat(s.hasil.massaMT));
-const kartuBa = (r) => baris('laporan', r.id, r.skema, [tetap(r.produk), `Tangki ${esc(r.pairs.map((p) => p.awal.noTangki).join(', '))}`], berat(r.totalMT));
-const kartuDraft = (d) => baris('draft', d.id, d.skema, [tetap(d.barang), tetap(d.namaKapal)], berat(hasil(d).muatan));
-const kartuSurvei = (d) =>
-  baris('survei', d.id, d.skema, [tetap(d.barang), tetap(d.namaKapal)], `<b class="contoh-berat"><span
-    data-tetap>${fmt(hasilSurvei(d).bersih, 3)} MT</span> <small>Displacement bersih</small></b>`);
+/** Satu contoh: gambar kecil (diketuk = gambar besar di bawahnya), keadaan yang dicontohkan, keterangan, dan beratnya. Selain gambarnya, seluruh kartu membuka PDF (.contoh-pdf::after). */
+const baris = (jenis, id, skema, rinci, isi, kecil) => `<div class="item-contoh"><button type="button" class="contoh-gbr" data-gambar="${jenis}" data-id="${id}"
+      aria-expanded="false" aria-label="Lihat gambar"><span class="contoh-mini">${kecil}</span><span class="contoh-lihat"><span>Gambar</span>${I.chevron}</span></button>
+    <div class="contoh-nama">${skema}</div>
+    <div class="contoh-isi"><div class="contoh-deret">${rinci.map((x) => (x.startsWith('<span') ? x : `<span>${x}</span>`)).join('')}</div>${isi}</div>
+    <button type="button" class="contoh-pdf" data-contoh="${jenis}" data-id="${id}" aria-label="Lihat PDF Contoh">${I.pdf}<span>PDF</span></button>
+    <div class="contoh-besar" hidden></div></div>`;
+const panah = '<i class="gbr-panah" aria-hidden="true"></i>';
+const kartuSounding = (s) => baris('sounding', s.id, s.skema, [`Tangki ${esc(s.noTangki)}`, tetap(kapalKah(s) ? s.namaKapal : s.perusahaan.nama)], berat(s.hasil.massaMT), tangkiKecil(s));
+const kartuBa = (r) => {
+  const [p] = r.pairs; const g = tangkiKeluar(p.awal, p.akhir);
+  return baris('laporan', r.id, r.skema, [tetap(r.produk), `Tangki ${esc(r.pairs.map((x) => x.awal.noTangki).join(', '))}`], berat(r.totalMT), g.awal + panah + g.akhir);
+};
+const kartuDraft = (d) => {
+  const r = hasil(d);
+  return baris('draft', d.id, d.skema, [tetap(d.barang), tetap(d.namaKapal)], berat(r.muatan), kapalKecil(d, 'awal', r.awal) + kapalKecil(d, 'akhir', r.akhir));
+};
+const kartuSurvei = (d) => {
+  const r = hasilSurvei(d);
+  return baris('survei', d.id, d.skema, [tetap(d.barang), tetap(d.namaKapal)], `<b class="contoh-berat"><span
+    data-tetap>${fmt(r.bersih, 3)} MT</span> <small>Displacement bersih</small></b>`, kapalKecil(d, 'awal', r));
+};
+/** Gambar besar satu contoh, dibuat saat dibuka. Laporan BA: tiap tangki, isinya sebelum dan sesudah barang keluar. */
+function gambarBesar(jenis, rec) {
+  if (jenis === 'sounding') return tangkiBesar(rec);
+  if (jenis !== 'laporan') return kapalBesar(rec, jenis === 'survei' ? hasilSurvei(rec) : hasil(rec));
+  return `${rec.pairs.map((p) => {
+    const g = tangkiKeluar(p.awal, p.akhir); const no = (p.awal || p.akhir).noTangki;
+    const satu = (svg, judul, s) => `<div>${svg}<b>${judul}</b><span data-tetap>${s ? fmt(s.hasil.massaMT, 3) : 0} MT</span></div>`;
+    return `<div class="gbr-wadah"><h4>Tangki ${esc(no)}</h4><div class="gbr-ba">${satu(g.awal, 'Sounding awal', p.awal)}${panah}${satu(g.akhir, 'Sounding akhir', p.akhir)}</div></div>`;
+  }).join('')}<p class="gbr-kaki">Garis putus-putus = tinggi cairan sebelum barang keluar. Ilustrasi, tidak menurut skala.</p>`;
+}
 
 /** Gambar pembeda: satu tangki/kapal = sekali ukur; dua berdampingan, selisihnya kuning = dua kali ukur. Bergerak tiga kali lalu diam (data.css). */
 const tangki = (x, h, kelas = '') => `<g transform="translate(${x} 0)"><path class="air ${kelas}" d="M1 ${40 - h}h32v${h}H1z"/><path class="w" d="M1 6v34h32V6"/></g>`;
@@ -75,6 +99,14 @@ function pasangTombol(el, d) {
   });
 }
 
+/** Buka atau tutup gambar besar satu kartu. */
+function bukaGambar(b, d, buka) {
+  const besar = $('.contoh-besar', b.closest('.item-contoh')); const { gambar: jenis, id } = b.dataset;
+  if (buka && !besar.innerHTML) besar.innerHTML = gambarBesar(jenis, d[jenis]?.find((x) => x.id === id) || cariContoh(id));
+  besar.hidden = !buka; b.setAttribute('aria-expanded', String(buka));
+  if (buka) putarUlang(besar);
+}
+
 /** Laporannya dari sekali ukur, atau dari selisih dua kali ukur. */
 const labelUkur = (dua) => `<span class="kali-ukur${dua ? ' dua' : ''}">${dua ? '2× ukur' : '1× ukur'}</span>`;
 
@@ -112,10 +144,13 @@ export async function bukaContohLaporan(jenis) {
       const pilih = (id) => {
         for (const b of badan.querySelectorAll('.contoh-jenis')) b.setAttribute('aria-expanded', String(b.dataset.jenis === id));
         for (const s of badan.querySelectorAll('.contoh-bagian')) s.hidden = s.id !== id;
+        const bagian = $(`#${id}`, badan); const pertama = $('.contoh-gbr', bagian);
+        if (!$('.contoh-gbr[aria-expanded=true]', bagian)) bukaGambar(pertama, d, true); // satu gambar besar langsung terlihat
+        putarUlang(bagian);
         $('.contoh-ketuk', badan).hidden = true;
         $(`#${id}`, badan).scrollIntoView({ block: 'start' });
       };
-      badan.addEventListener('click', (e) => { const b = e.target.closest('[data-jenis]'); if (b) pilih(b.dataset.jenis); });
+      badan.addEventListener('click', (e) => { const b = e.target.closest('[data-jenis]'); if (b) pilih(b.dataset.jenis); const g = e.target.closest('[data-gambar]'); if (g) bukaGambar(g, d, g.getAttribute('aria-expanded') !== 'true'); });
       if (awal) pilih(awal);
     },
   });

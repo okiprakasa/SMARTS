@@ -2,6 +2,7 @@
 import { debounce, esc, fmt, isNum, kgm, nowLocalIso, titleCase, todayIso, uid, waktuPendek } from './util.js';
 import { hasilPasangan, totalHasil } from './calc.js';
 import { vizAwalAkhir } from './viz.js';
+import { tangkiKeluar } from './gambar-layar.js';
 import { jsonBa, jsonLaporan } from './tautan.js';
 import { db } from './db.js';
 import { tr } from './bahasa.js';
@@ -163,7 +164,7 @@ export function renderPairs() {
     // gambar: selalu ada di tangki pertama (sebagai contoh), di tangki lain setelah ada yang dipilih
     const mt = (id, s) => (id === '0' ? 0 : s ? s.hasil.massaMT : null);
     const gambar = i === 0 || p.awalId || p.akhirId
-      ? vizAwalAkhir({ awal: mt(p.awalId, a), akhir: mt(p.akhirId, b), tertukar: (valid && hasilMT < 0) || !!(a && b && (a.waktu || '') > (b.waktu || '')) }) : '';
+      ? vizAwalAkhir({ gambar: (a || b) && (a || p.awalId === '0') && (b || p.akhirId === '0') ? tangkiKeluar(a, b) : null, awal: mt(p.awalId, a), akhir: mt(p.akhirId, b), tertukar: (valid && hasilMT < 0) || !!(a && b && (a.waktu || '') > (b.waktu || '')) }) : '';
     return `<div class="pair" data-i="${i}">
       <div class="pair-head"><span>Tangki ${i + 1}${a || b ? ` · ${esc((a || b).noTangki)}` : ''}</span>
         ${L.pairs.length > 1 ? `<button class="icon-btn danger" data-del="${i}" aria-label="Hapus pasangan">${I.trash}</button>` : ''}</div>

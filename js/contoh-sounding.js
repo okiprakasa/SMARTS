@@ -84,6 +84,25 @@ export function dataContoh() {
   },
     { ...diKapal, skema: 'Muatan minyak bakar, diukur dari atas (ullage)', noTangki: 'COT 3P', isiTangki: 'Muatan', perusahaan: PT_MINYAK, waktu: `${hari(3)}T11:20` });
 
+  // gabungan beberapa keadaan sekaligus (VCF tabel ASTM 54A)
+  const mentahKapal = sounding('c17', {
+    ...kapal, metode: 'interpolasi', ullageAcuan: 15600, tinggi: [4105, 4106, 4105], suhu: [33, 33, 32], koreksiTrim: 18, v1: 2877500, v2: 2880000,
+    airBebas: 3200, density: 0.87, vcf: 0.9855, bsw: 0.4, udara: true,
+  },
+    { ...diKapal, skema: 'Minyak mentah di kapal: miring, ada air bebas dan BSW', noTangki: 'COT 4S', isiTangki: 'Muatan', perusahaan: PT_MINYAK, waktu: `${hari(3)}T11:50`, catatan: 'Air bebas diukur dengan pasta air' });
+  const beratapAir = { ...beratap, tinggiMeja: 215, atapBerat: 92000, airBebas: 15700, density: 0.855, bsw: 0.3 };
+  const awal6 = sounding('c18', { ...beratapAir, tinggi: [11240, 11241, 11240], suhu: [32, 32, 31], v1: 14388528, v2: 14401094, vcf: 0.986 },
+    { ...diMinyak, skema: 'Minyak mentah: atap apung, air bebas, dan BSW sekaligus', noTangki: 'TK-22', waktu: `${hari(2)}T07:20`, catatan: 'Air bebas diukur dengan pasta air' });
+  const akhir6 = sounding('c21', { ...beratapAir, tinggi: [4620, 4621, 4620], suhu: [31, 31, 31], v1: 6069571, v2: 6082137, vcf: 0.9865 },
+    { ...diMinyak, noTangki: 'TK-22', waktu: `${hari(2)}T20:10`, catatan: 'Air bebas diukur dengan pasta air' });
+  const sawitKapal = sounding('c19', { ...kapal, metode: 'interpolasi', tinggi: [7433, 7434, 7433], suhu: [47, 46, 46], koreksiTrim: -20, v1: 1333800, v2: 1335600, density: 0.8912 },
+    { ...diKapal, skema: 'Minyak sawit di tangki kapal, diukur dari dasar', noTangki: 'COT 2P', isiTangki: 'Muatan', waktu: `${hari(2)}T18:40`, cuaca: 'Berawan' });
+  const akhir7 = sounding('c20', {
+    ...darat, metode: 'interpolasi', suhuKalibrasi: 30, tinggiMeja: 150, ullageAcuan: 15200, tinggi: [13105, 13106, 13105], suhu: [28, 28, 28],
+    v1: 344826, v2: 346365, density: 0.7842,
+  },
+    { noTangki: 'T-07', perusahaan: PT_KIMIA, waktu: `${hari(2)}T19:45` });
+
   const ba = (id, no, lalu, pasangan, lain) => {
     const pairs = pasangan.map(([awal, akhir]) => ({ awal, akhir, hasilMT: hasilPasangan(awal?.hasil.massaMT, akhir?.hasil.massaMT) }));
     const tgl = hari(lalu);
@@ -93,8 +112,8 @@ export function dataContoh() {
     };
   };
   return {
-    sounding: [awal1, awal2, awal5, methanol, awal4, mentah, ballast, bahanBakar, muatan, bensin, nafta],
-    pasangan: [akhir1, akhir2, awal3, akhir5, akhir4], // hanya ada di Laporan BA, tetapi Laporan Hitung-nya juga bisa dicek
+    sounding: [awal1, awal2, awal5, methanol, awal4, mentah, ballast, bahanBakar, muatan, bensin, nafta, mentahKapal, awal6, sawitKapal],
+    pasangan: [akhir1, akhir2, awal3, akhir5, akhir4, akhir6, akhir7], // hanya ada di Laporan BA, tetapi Laporan Hitung-nya juga bisa dicek
     laporan: [
       ba('b1', '01', 2, [[awal1, akhir1]], {
         skema: 'Satu tangki, awal dan akhir', produk: 'RBD Palm Olein', bentuk: 'Cair, kuning jernih, hampir tidak berbau',
@@ -113,6 +132,15 @@ export function dataContoh() {
       ba('b4', '04', 2, [[awal5, akhir5]], {
         skema: 'Tabel mulai dari meja ukur, tinggi meja diisi 0', produk: 'RBD Palm Stearin', bentuk: 'Cair, kuning, hampir tidak berbau',
         sarkut: 'MT Contoh Teluk V/04', jumlahContoh: '1 botol @ 1.000 ml', waktuAju: `${hari(2)}T17:10`, form3d: 'CONTOH-000004',
+      }),
+      ba('b5', '05', 2, [[methanol, akhir7]], {
+        skema: 'Methanol, diukur dari atas (ullage)', produk: 'Methanol', bentuk: 'Cair, jernih tidak berwarna, bau tidak diperiksa (bahan berbahaya)',
+        sarkut: 'MT Contoh Tanjung V/05', jumlahContoh: '1 botol @ 1.000 ml', waktuAju: `${hari(2)}T20:20`, form3d: 'CONTOH-000005',
+      }),
+      ba('b6', '06', 2, [[awal6, akhir6]], {
+        skema: 'Minyak mentah: atap apung, air bebas, dan BSW', produk: 'Minyak Mentah (Crude Oil)',
+        bentuk: 'Cair, cokelat tua sampai hitam, bau tidak diperiksa (bahan berbahaya)', sarkut: 'MT Contoh Karang V/06',
+        jumlahContoh: '2 botol @ 1.000 ml', waktuAju: `${hari(2)}T21:00`, form3d: 'CONTOH-000006',
       }),
     ],
   };

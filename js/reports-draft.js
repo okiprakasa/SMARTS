@@ -4,12 +4,13 @@
 import { PdfDoc, wrap, textWidth } from './pdf.js';
 import { BACAAN, HIDRO, KONDISI, kondisiSurvei, LIST, PENGURANG, adaList, angka, bobotTengah, caraRata, hasil, hasilSurvei, qmTabel } from './draft.js';
 import { fmt, fmtRaw, isNum, kgm, nipSpasi, round, singkatKantor, waktuPanjang } from './util.js';
+import { adeganKapal, keadaanKapal, kePdf, ketKapal, legendaKapal, warnaGambar } from './gambar-laporan.js';
 import { BIRU, EMAS, GARIS, KIRI, LEMBUT, PUTIH, REDUP, batasQrPojok, qrPojok, tandaiContoh } from './reports.js';
 
 /** Satu halaman: disusun longgar dulu, lalu makin rapat bila catatannya panjang. */
 function pasHalaman(tata, d, opsi) {
   let h;
-  for (const rapat of [0, 1, 2, 3]) {
+  for (const rapat of [0, 1, 2, 3, 4, 5]) {
     h = tata(d, { ...opsi, rapat });
     if (h.muat) break;
   }
@@ -38,6 +39,24 @@ export function alat(doc, uk, br) {
     return yy;
   };
   return { judul, daftar };
+}
+/** Di bawah gambar kapal: keadaannya dalam kata, lalu arti warnanya. Yang tidak muat turun ke baris berikutnya. Mengembalikan y baris terakhir. */
+function ketGambar(doc, k, x, y, lebar, { s = 7, density = true } = {}) {
+  const deret = (isi) => {
+    let xx = x;
+    for (const [nama, nilai, warna] of isi) {
+      const l = (warna ? 9 : 0) + textWidth(`${nama} `, s) + textWidth(nilai, s, 'bold');
+      if (xx > x && xx + l > x + lebar) { xx = x; y += s + 2.5; }
+      if (warna) { doc.kotak(xx, y - s * 0.72, 6, 6, { isi: warnaGambar(warna), r: 1.5 }); xx += 9; }
+      xx += doc.text(`${nama} `, xx, y, { size: s, warna: REDUP });
+      if (nilai) xx += doc.text(nilai, xx, y, { size: s, font: 'bold' });
+      xx += s;
+    }
+  };
+  deret(ketKapal(k).filter(([n]) => density || n !== 'Density air'));
+  const arti = legendaKapal(k).map(([warna, nama, nilai]) => [nama, nilai, warna]);
+  if (arti.length) { y += s + 4; deret(arti); }
+  return y;
 }
 /** LCF yang tersimpan selalu dari tengah kapal, walau buku kapalnya mengukur dari AP atau dengan tanda terbalik. */
 const ACUAN_LCF = 'dari tengah kapal, plus ke buritan';
@@ -74,9 +93,9 @@ function susun(d, { verifikasi, rapat, contoh }) {
   const doc = new PdfDoc({ title: `Laporan Berat Muatan ${d.namaKapal}`, author: d.petugas?.nama });
   const KANAN = doc.W - KIRI;
   const LEBAR = KANAN - KIRI;
-  const uk = [9, 9, 8.5, 8][rapat];
-  const br = [13.5, 12.5, 11.5, 10.6][rapat];
-  const sela = [12, 9, 7, 5][rapat];
+  const uk = [9, 9, 8.5, 8, 7.6, 8][rapat];
+  const br = [13.5, 12.5, 11.5, 10.6, 9.9, 10.6][rapat];
+  const sela = [12, 9, 7, 5, 4, 5][rapat];
 
   // ---- kop, sama letaknya dengan Laporan Hitung
   let batas = KANAN;
@@ -127,6 +146,20 @@ function susun(d, { verifikasi, rapat, contoh }) {
   y = Math.max(yA, yB);
   if (d.catatan) { doc.line(KIRI, y, KANAN, y, 0.4, GARIS); y = daftar([['Catatan', d.catatan]], KIRI, LEBAR, y, 66); }
   y += sela;
+
+  // ---- keadaan kapal di kedua survei; catatan yang sangat panjang (rapat 5) memakai tempatnya
+  if (rapat < 5) {
+    const z = [0.8, 0.76, 0.7, 0.62, 0.54][rapat]; const s = rapat < 4 ? 6.5 : 6; const ket = { nama: d.namaKapal, barang: d.barang };
+    const dua = [[A, r.awal, 'Survei awal', KIRI], [B, r.akhir, 'Survei akhir', xK]].map(([x, h, nama, x0]) => [keadaanKapal(h, kp, x, ket), nama, x0]);
+    let bawah = 0;
+    for (const [k, nama, x0] of dua) {
+      const adegan = adeganKapal(k, { w: wK, xs: [38, 105, 172], z, s: 6.5, angka: true });
+      doc.text(nama, x0, y + 7, { size: 8, font: 'bold', warna: BIRU });
+      kePdf(doc, adegan, x0, y + 9);
+      bawah = Math.max(bawah, ketGambar(doc, k, x0, y + adegan.t + (rapat < 4 ? 18 : 16), wK, { s, density: false }));
+    }
+    y = bawah + 3 + sela;
+  }
 
   // ---- perhitungan: awal dan akhir berdampingan
   const K2 = KANAN - 8; const K1 = K2 - 96;
@@ -183,75 +216,12 @@ function susun(d, { verifikasi, rapat, contoh }) {
 }
 
 // ------------------------------------------------------------------ satu survei
-const LAUT = [221, 234, 246]; const LAMBUNG = [62, 92, 138];
-const MUATAN = [172, 132, 82]; const PALKA = [226, 232, 241];
-const jepit = (v, a, b) => Math.min(b, Math.max(a, v));
-/**
- * Seberapa dalam dan seberapa penuh kapalnya, untuk gambar saja (tidak dicetak sebagai angka). Ukuran lengkapnya tidak ada di data,
- * jadi draft saat penuh dan tinggi lambungnya diperkirakan dari LBP. Isi penuhnya dari displacement kapal itu sendiri pada draft penuh.
- * dalam = bagian lambung yang terendam; isi = 0 (kosong) sampai 1 (penuh); miring = trim terhadap tinggi lambung.
- */
-function keadaanKapal(r, kp, nama) {
-  const tongkang = bobotTengah(kp) === 4 || /\b(tk|bg|tongkang|barge|ponton)\b/i.test(nama || ''); // tongkang berujung lancip memakai rumus kapal biasa, dikenali dari namanya ("TB. Melati / BG. Mawar")
-  const { qm, trim } = r.sarat;
-  const penuh = Math.max(kp.lbp / (tongkang ? 18 : 14.5), qm);
-  const tinggi = penuh / (tongkang ? 0.84 : 0.78);
-  const total = r.dispAir * (penuh / qm); // displacement bila draftnya penuh, termasuk air dan bahan bakar
-  const ringan = kp.lightship > 0 ? kp.lightship : total * 0.17;
-  const isi = jepit((r.bersih - ringan) / Math.max(total - ringan, 1), 0, 1);
-  return { tongkang, dalam: jepit(qm / tinggi, 0.12, 0.88), isi: isi < 0.02 ? 0 : isi, miring: jepit(trim / tinggi, -0.3, 0.3) }; // di bawah 2% biasanya hanya konstanta
-}
-/** Tumpukan curah selebar w dengan kaki di (x, 0): makin terisi makin lebar dan tinggi. Titik [x, tinggi] dari kiri ke kanan. */
-function tumpukan(x, w, isi, tinggi) {
-  const lebar = w * Math.min(1, 0.5 + isi * 1.6);
-  const sisi = jepit((isi - 0.3) / 0.7, 0, 1) * tinggi * 0.84; // baru menyentuh dinding setelah alasnya penuh
-  const gunduk = tinggi * (isi < 0.3 ? 0.14 + isi * 0.9 : 0.41 - (isi - 0.3) * 0.22);
-  const x0 = x + (w - lebar) / 2;
-  return [[x0, 0], ...Array.from({ length: 13 }, (_, n) => [x0 + (lebar * n) / 12, sisi + gunduk * Math.sin((Math.PI * n) / 12) ** 1.3]), [x0 + lebar, 0]];
-}
-/**
- * Kapal atau tongkang dari samping, buritan di kiri seperti gambar di kalkulator. Kedalaman, trim, dan muatannya mengikuti surveinya,
- * tetapi hanya ilustrasi, bukan skala. xs: letak buritan, tengah, haluan; z = pengecil saat halamannya padat.
- */
-function gambarKapal(doc, x, y, lebar, xs, { tongkang, dalam, isi, miring }, z = 1) {
-  const H = (tongkang ? 27 : 31) * z; // tinggi lambung
-  const air = y + 43 * z; const tAir = 33 * z;
-  const [kiri, tengah, kanan] = xs; const a = kiri - 34; const b = kanan + 34;
-  // titik di kapal: t = tinggi dari lunas; seluruh kapal miring menurut trimnya
-  const p = ([px, t]) => [px, air + H * dalam - t - (miring * H * (px - tengah)) / (kanan - kiri)];
-  const bidang = (titik, warna) => doc.bidang(titik.map(p), warna);
-  const petak = (px, t, w, h, warna) => bidang([[px, t], [px + w, t], [px + w, t + h], [px, t + h]], warna);
-  doc.kotak(x, air, lebar, tAir, { isi: LAUT, r: 3 });
-  if (tongkang) { // muatan di atas geladak, di dalam dinding rendah
-    const n = 6; const dari = a + 20; const w = (b - a - 40) / n;
-    if (isi) for (let i = 0; i < n; i++) bidang(tumpukan(dari + i * w - w * 0.08, w * 1.16, isi, 21 * z).map(([px, t]) => [px, t + H]), MUATAN);
-    bidang([[a + 16, 0], [b - 16, 0], [b + 4, H * 0.55], [b + 4, H], [a - 4, H], [a - 4, H * 0.55]], LAMBUNG);
-    petak(dari - 4, H, b - a - 32, 4 * z, REDUP);
-    for (const px of [a + 2, b - 6]) petak(px, H, 4, 5 * z, REDUP); // tonggak tambat
-  } else {
-    petak(a + 8, H, 30, 15 * z, GARIS); petak(a + 12, H + 8 * z, 22, 4 * z, BIRU); petak(a + 16, H + 15 * z, 8, 5 * z, REDUP); // anjungan dan cerobong
-    bidang([[a + 12, 0], [b - 8, 0], [b, H * 0.45], [b + 14, H + 3 * z], [b - 14, H], [a, H], [a + 1, H * 0.35]], LAMBUNG);
-    const alas = 4 * z; const tPalka = H - alas; const w = ((tengah - kiri) - 36) / 2;
-    for (const dari of [kiri + 14, tengah + 14]) for (const px of [dari, dari + w + 8]) {
-      petak(px, alas, w, tPalka + 3 * z, PALKA);
-      if (isi) bidang(tumpukan(px, w, isi, tPalka).map(([q, t]) => [q, t + alas]), MUATAN);
-    }
-  }
-  doc.line(x, air, x + lebar, air, 0.9, BIRU);
-  for (const q of xs) {
-    const [, atas] = p([q, H]); const [, bawah] = p([q, 0]);
-    doc.line(q, atas + 1.5, q, bawah - 1.5, 1.4, PUTIH); doc.line(q - 4, air, q + 4, air, 1.8, EMAS);
-  }
-  doc.text('Ilustrasi, tidak menurut skala', x + lebar - 4, air + tAir - 3, { size: 6.5, align: 'right', warna: REDUP });
-  return air + tAir;
-}
-
 function susunSurvei(d, { verifikasi, rapat, contoh }) {
   const r = hasilSurvei(d); const kp = angka(d.kapal); const k = angka(d.awal);
   const kondisi = kondisiSurvei(d);
   const doc = new PdfDoc({ title: `Laporan Berat Kapal ${d.namaKapal}`, author: d.petugas?.nama });
   const KANAN = doc.W - KIRI; const LEBAR = KANAN - KIRI;
-  const uk = [9, 9, 8.5, 8][rapat]; const br = [14.5, 13, 11.8, 10.6][rapat]; const sela = [14, 10, 7, 5][rapat];
+  const uk = [9, 9, 8.5, 8, 8, 7.6][rapat]; const br = [14.5, 13, 11.8, 10.6, 10.6, 9.9][rapat]; const sela = [14, 10, 7, 5, 4, 4][rapat];
   const { judul, daftar } = alat(doc, uk, br);
   const bertanda = (v) => `${v > 0 ? '+' : ''}${fmt(v, 3)}`;
 
@@ -307,7 +277,11 @@ function susunSurvei(d, { verifikasi, rapat, contoh }) {
   judul('1. Draft yang dibaca di lambung', KIRI, y, LEBAR);
   const wKartu = (LEBAR - 20) / 3;
   const xs = [0, 1, 2].map((n) => KIRI + n * (wKartu + 10) + wKartu / 2);
-  y = gambarKapal(doc, KIRI, y + 18, LEBAR, xs, keadaanKapal(r, kp, d.namaKapal), [1, 0.95, 0.85, 0.75][rapat]) + 5;
+  const keadaan = keadaanKapal(r, kp, k, { nama: d.namaKapal, barang: d.barang });
+  const adegan = adeganKapal(keadaan, { w: LEBAR, xs: xs.map((x) => x - KIRI), z: [1, 0.95, 0.85, 0.75, 0.6, 0.55][rapat] });
+  kePdf(doc, adegan, KIRI, y + 18); y += 18 + adegan.t;
+  doc.text('Ilustrasi, tidak menurut skala', KANAN, y + 9, { size: 6.5, align: 'right', warna: REDUP });
+  y = Math.max(y + 20, ketGambar(doc, keadaan, KIRI, y + 9, LEBAR - 100)) + 6;
   [['Buritan (belakang)', k.buritanKi, k.buritanKa], ['Tengah', k.tengahKi, k.tengahKa], ['Haluan (depan)', k.haluanKi, k.haluanKa]].forEach(([l, ki, ka], n) => {
     const x = xs[n] - wKartu / 2;
     doc.kotak(x, y, wKartu, 38, { garis: GARIS, r: 4 });

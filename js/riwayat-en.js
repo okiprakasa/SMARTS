@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.42.0': [
+    "Tank and ship pictures in reports now follow everything you enter. Tanks show free water at the bottom, BSW, a floating roof, ullage, and trim correction. Ships show trim, list, hull bending, ballast, fresh water, and fuel. This applies to the Calculation Report, Ship Weight Report, and Cargo Weight Report PDFs, and to the code check page.",
+    "The tank picture in the Sounding calculator also shows free water, BSW, a floating roof, and a tilted ship tank once those fields are filled in.",
+    "Finished Sample Reports are more complete: 38 samples, each with a moving picture you can open without opening the PDF.",
+    "The BA Report form draws the opening and closing tank contents from the soundings you choose.",
+  ],
   '5.41.3': [
     "Reports menu: the report types under Sounding and Draft Survey are now icon tiles, the same size as in Master Data.",
     "In Reports › Draft Survey, Ship Weight Report and Cargo Weight Report are now called Ship Weight and Cargo Weight. The reports themselves have not changed.",

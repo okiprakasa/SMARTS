@@ -8,6 +8,7 @@ import { PdfDoc, wrap, textWidth } from './pdf.js';
 import { qrEncode } from './qr.js';
 import { tautanLaporan } from './tautan.js';
 import { isianLain, tahapLain } from './calc.js';
+import { adeganTangki, kePdf } from './gambar-laporan.js';
 import {
   isNum, parseNum,
   fmt, fmtRaw, teksMeja, kgm, waktuPanjang, tglPanjang, parseLocal, HARI, BULAN, terbilang,
@@ -141,62 +142,6 @@ export async function pdfLaporanHitung(s, { verifikasi = null, contoh = false } 
   return hasil.doc;
 }
 
-/**
- * Tangki dengan tinggi isinya dan cara mengukurnya, mengikuti data soundingnya: tangki darat atau tangki kapal, diukur dari dasar
- * (bandul menyentuh meja ukur) atau ullage (ruang kosong di bawah titik acuan). Tinggi tangki tidak ada di datanya kecuali pada ullage,
- * jadi diperkirakan seperti di kalkulator dan gambarnya hanya ilustrasi.
- */
-function gambarTangki(doc, x, y, w, t, i, h) {
-  const AIR = [221, 234, 246]; const ISI = [232, 196, 112]; const PERMUKAAN = [214, 170, 74]; const DINDING = [62, 92, 138];
-  const kapal = i.objek === 'kapal'; const ullage = isNum(i.ullageAcuan);
-  const cairan = Math.max(0, h.tinggiRata);
-  const penuh = ullage ? Math.max(i.ullageAcuan, cairan) : Math.max(kapal ? 8000 : 16000, cairan * 1.12);
-  const wT = 74; const xT = x + (kapal ? 12 : 2); const atas = y + (kapal ? 13 : 17); const dasar = y + t - (kapal ? 21 : 13);
-  const muka = dasar - (dasar - atas) * Math.min(1, cairan / penuh);
-  if (kapal) { // potongan melintang lambung di air
-    doc.kotak(x, atas + (dasar - atas) * 0.45, wT + 24, dasar + 9 - atas - (dasar - atas) * 0.45, { isi: AIR, r: 3 });
-    doc.bidang([[xT - 6, atas - 4], [xT + wT + 6, atas - 4], [xT + wT + 6, dasar - 2], [xT + wT - 2, dasar + 6], [xT + 2, dasar + 6], [xT - 6, dasar - 2]], DINDING);
-  } else {
-    doc.bidang([[xT - 3, atas], [xT + wT / 2, atas - 8], [xT + wT + 3, atas]], DINDING);
-    doc.line(x - 2, dasar + 1.5, xT + wT + 8, dasar + 1.5, 1.5, REDUP); // tanah
-  }
-  doc.kotak(xT, atas, wT, dasar - atas, { isi: PUTIH, garis: DINDING, lw: 1.4 });
-  if (dasar - muka > 0.5) {
-    doc.kotak(xT + 0.7, muka, wT - 1.4, dasar - muka - 0.7, { isi: ISI });
-    doc.line(xT + 0.7, muka, xT + wT - 0.7, muka, 1.4, PERMUKAAN);
-  }
-  if (i.atapBerat > 0 && !kapal) doc.kotak(xT + 2, muka - 3.5, wT - 4, 3.5, { isi: REDUP }); // atap apung
-  // pita ukur lewat lubang ukur: bandulnya di dasar, atau di permukaan bila ullage
-  const xP = xT + 16; const ujung = ullage ? muka : dasar - 1.5;
-  doc.kotak(xP - 4, atas - 7, 8, 7, { isi: REDUP });
-  doc.line(xP, atas - 7, xP, ujung - 5, 0.8, [30, 30, 30]);
-  doc.bidang([[xP - 2, ujung - 6], [xP + 2, ujung - 6], [xP + 2, ujung - 2.5], [xP, ujung], [xP - 2, ujung - 2.5]], [30, 30, 30]);
-  if (!kapal && !ullage && i.tinggiMeja > 0) doc.kotak(xP - 7, dasar - 2, 14, 2, { isi: DINDING }); // meja ukur
-  // panah ukuran di kanan tangki
-  const xA = xT + wT + (kapal ? 18 : 11); const xL = xA + 7;
-  const panah = (y1, y2, warna, tebal) => {
-    for (const yy of [y1, y2]) doc.line(xA - 5, yy, xA + 3, yy, 0.5, warna);
-    if (y2 - y1 < 1) return;
-    doc.line(xA, y1, xA, y2, tebal, warna);
-    const k = Math.min(3.5, (y2 - y1) / 2);
-    doc.bidang([[xA, y1], [xA - 2, y1 + k], [xA + 2, y1 + k]], warna); doc.bidang([[xA, y2], [xA - 2, y2 - k], [xA + 2, y2 - k]], warna);
-  };
-  const ket = (yy, nama, nilai, tebal) => {
-    doc.text(nama, xL, yy - 1.5, { size: 7, warna: REDUP });
-    doc.text(nilai, xL, yy + 7.5, { size: tebal ? 8.5 : 7.5, font: tebal ? 'bold' : 'normal', warna: tebal ? BIRU : REDUP });
-  };
-  const mm = (v) => `${fmtRaw(v)} mm`;
-  panah(muka, dasar, ullage ? REDUP : BIRU, ullage ? 0.6 : 1.1);
-  const batas = (yy, a, b) => Math.max(a, Math.min(b, yy));
-  if (ullage) {
-    panah(atas, muka, BIRU, 1.1);
-    const y1 = batas((atas + muka) / 2, atas + 2, dasar - 28);
-    ket(y1, 'Ullage', mm(h.ullageRata), true);
-    ket(batas((muka + dasar) / 2, y1 + 19, dasar - 6), 'Tinggi cairan', mm(h.tinggiRata), false);
-  } else ket(batas((muka + dasar) / 2, atas + 8, dasar - 8), 'Tinggi cairan', mm(h.tinggiRata), true);
-  doc.text('Ilustrasi, tidak menurut skala', x + w, y + t - 1, { size: 6.5, align: 'right', warna: REDUP });
-}
-
 function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
   const doc = new PdfDoc({ title: `Laporan Hitung Tangki ${s.noTangki}`, author: s.pegawai?.nama });
   const KANAN = doc.W - KIRI;
@@ -263,7 +208,7 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
   const kondisi = [s.cuaca ? `Cuaca ${s.cuaca.toLowerCase()}` : '', s.catatan || ''].filter(Boolean).join('. ') || '-';
   judul('Data Umum', KIRI, LEBAR);
   const bergambar = rapat < 4; // isi yang sangat panjang: tempatnya untuk tulisan, tanpa gambar tangki
-  const W_GAMBAR = 158; const yUmum = y + 17;
+  const W_GAMBAR = 196; const yUmum = y + 17;
   const yDaftar = daftar([
     ...(kapal ? [['Nama Kapal', s.namaKapal]] : []),
     ['Nomor Tangki', s.noTangki],
@@ -272,10 +217,13 @@ function susunLaporanHitung(s, { verifikasi, qr, keteranganQr, rapat }) {
     ['Waktu Sounding', waktuPanjang(s.waktu, s.tz, true)],
     ['Lokasi Sounding', s.lokasi],
     ['Kondisi Lapangan', kondisi],
-  ], KIRI, bergambar ? LEBAR - W_GAMBAR - 18 : LEBAR, yUmum, bergambar ? 94 : 110);
-  const tGambar = bergambar ? Math.max([96, 92, 84, 76][rapat], Math.min(112, yDaftar - yUmum - 4)) : 0;
-  if (bergambar) gambarTangki(doc, KANAN - W_GAMBAR, yUmum + 4, W_GAMBAR, tGambar, i, h);
-  y = Math.max(yDaftar, yUmum + 4 + tGambar) + sela;
+  ], KIRI, bergambar ? LEBAR - W_GAMBAR - 14 : LEBAR, yUmum, bergambar ? 90 : 110);
+  const tGambar = bergambar ? Math.max([122, 114, 102, 92][rapat], Math.min(132, yDaftar - yUmum - 4)) : 0;
+  if (bergambar) {
+    kePdf(doc, adeganTangki(i, h, { w: W_GAMBAR, t: tGambar, isi: s.isiTangki, airTinggi: parseNum(s.raw?.airTinggi) }), KANAN - W_GAMBAR, yUmum + 4);
+    doc.text('Ilustrasi, tidak menurut skala', KANAN, yUmum + 4 + tGambar + 8, { size: 6, align: 'right', warna: REDUP });
+  }
+  y = Math.max(yDaftar, yUmum + 12 + tGambar) + sela;
 
   // ---- data lapangan (kiri) dan data tangki & tabel (kanan)
   const JARAK = 22;

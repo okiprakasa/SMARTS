@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.42.0', tgl: '2027-01-02', poin: [
+    "Gambar tangki dan kapal di laporan kini mengikuti semua isian. Tangki menampilkan air bebas di dasar, BSW, atap apung, ullage, dan koreksi trim. Kapal menampilkan trim, miring, lengkung badan kapal, ballast, air tawar, dan bahan bakar. Berlaku di PDF Laporan Hitung, Laporan Berat Kapal, Laporan Berat Muatan, dan Cek Kode.",
+    "Gambar tangki di kalkulator Sounding ikut menampilkan air bebas, BSW, atap apung, dan tangki kapal yang miring begitu kolomnya diisi.",
+    "Contoh Laporan Jadi lebih lengkap: 38 contoh, masing-masing dengan gambar bergerak yang bisa dibuka tanpa membuka PDF.",
+    "Form Laporan BA menggambar isi tangki awal dan akhir sesuai sounding yang dipilih.",
+  ] },
   { v: '5.41.3', tgl: '2027-01-02', poin: [
     "Menu Laporan: pilihan jenis laporan di Sounding dan Draft Survey kini berupa kotak berikon dengan ukuran yang sama seperti di Data Master.",
     "Di Laporan › Draft Survey, Lap. Berat Kapal dan Lap. Berat Muatan sekarang bernama Berat Kapal dan Berat Muatan. Isi laporannya tidak berubah.",

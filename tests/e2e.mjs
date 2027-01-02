@@ -13,7 +13,8 @@
 import { chromium, webkit } from 'playwright-core';
 import http from 'node:http';
 import { brotliCompressSync, constants as zlib } from 'node:zlib';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
+import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, extname, dirname, resolve } from 'node:path';
@@ -2761,6 +2762,32 @@ await uji('Cadangan berpassword: isinya tidak terbaca, password salah ditolak, p
   await pg.waitForFunction(async () => (await (await import('/js/db.js')).db.all('tangki')).some((x) => x.nomor === 'RAHASIA-9'));
 });
 
+/** Pembaca dan pembuat ZIP milik uji, terpisah dari js/cadangan-video.js. Tidak memakai `unzip` karena mesin Safari di GitHub tidak punya. */
+function isiZip(b) {
+  const akhir = b.lastIndexOf(Buffer.from('PK\x05\x06')); let p = b.readUInt32LE(akhir + 16); const hasil = new Map();
+  for (let n = b.readUInt16LE(akhir + 10); n > 0; n--) {
+    pastikan(b.readUInt32LE(p) === 0x02014b50, 'daftar isi ZIP rusak');
+    const [cara, sidik, padat, asli] = [b.readUInt16LE(p + 10), b.readUInt32LE(p + 16), b.readUInt32LE(p + 20), b.readUInt32LE(p + 24)];
+    const [nama, tambahan, komentar, letak] = [b.readUInt16LE(p + 28), b.readUInt16LE(p + 30), b.readUInt16LE(p + 32), b.readUInt32LE(p + 42)];
+    const awal = letak + 30 + b.readUInt16LE(letak + 26) + b.readUInt16LE(letak + 28); const mentah = b.subarray(awal, awal + padat); const isi = cara === 8 ? inflateRawSync(mentah) : mentah;
+    pastikan(b.readUInt32LE(letak) === 0x04034b50 && isi.length === asli && crc32(isi) === sidik, 'isi ZIP tidak cocok dengan sidiknya');
+    hasil.set(b.toString('utf8', p + 46, p + 46 + nama), isi); p += 46 + nama + tambahan + komentar;
+  }
+  return hasil;
+}
+function zipPadat(daftar) {
+  const badan = [], pusat = []; let letak = 0;
+  for (const [n, isi] of daftar) {
+    const nama = Buffer.from(n), padat = deflateRawSync(isi); const k = Buffer.alloc(26);
+    k.writeUInt16LE(20, 0); k.writeUInt16LE(0x800, 2); k.writeUInt16LE(8, 4); k.writeUInt16LE(0x21, 8); k.writeUInt32LE(crc32(isi), 10); k.writeUInt32LE(padat.length, 14); k.writeUInt32LE(isi.length, 18); k.writeUInt16LE(nama.length, 22);
+    const ekor = Buffer.alloc(14); ekor.writeUInt32LE(letak, 10);
+    const lokal = Buffer.concat([Buffer.from('PK\x03\x04'), k, nama, padat]); badan.push(lokal); letak += lokal.length;
+    pusat.push(Buffer.concat([Buffer.from('PK\x01\x02\x14\x00'), k, ekor, nama]));
+  }
+  const p = Buffer.concat(pusat); const akhir = Buffer.alloc(22); akhir.write('PK\x05\x06', 'latin1'); akhir.writeUInt16LE(pusat.length, 8); akhir.writeUInt16LE(pusat.length, 10); akhir.writeUInt32LE(p.length, 12); akhir.writeUInt32LE(letak, 16);
+  return Buffer.concat([...badan, p, akhir]);
+}
+
 await uji('Cadangan Draft Video: angka, Excel, dan video dalam satu ZIP, lalu dipulihkan tanpa menghapus yang ada', async () => {
   await pg.locator('#tabbar button[data-tab=setelan]').click();
   await pg.locator('#segSetelan [data-g=aplikasi]').click();
@@ -2789,6 +2816,7 @@ await uji('Cadangan Draft Video: angka, Excel, dan video dalam satu ZIP, lalu di
     await lembar(pg).locator(`[data-cara=${cara}]`).click(); await pg.waitForFunction(() => !document.querySelector('#sheet-root .sheet-backdrop'));
     if (tunggu) await pg.waitForTimeout(1200);
   };
+  try { // sisa bacaan memunculkan peringatan saat keluar akun, jadi selalu dihapus walau uji ini gagal
   const json = await cadangkan([]);
   pastikan(/\.json$/.test(json.nama) && JSON.parse(json.buffer).bacaan.length === 2, 'tanpa Excel dan video seharusnya tetap satu file JSON');
   const zip = await cadangkan(['#cdExcel', '#cdVideo']);
@@ -2800,15 +2828,16 @@ await uji('Cadangan Draft Video: angka, Excel, dan video dalam satu ZIP, lalu di
   pastikan(await pg.evaluate(() => { const b = window.bagiUji; for (const x of ['userAgent', 'canShare', 'share']) delete window.navigator[x]; return b.length === 2 && b[1].endsWith('.zip') && window.navigator.userAgent === window.uaAsli; }), 'file tidak bisa disimpan sesudah lembar Bagikan ditolak');
   // ZIP-nya sah menurut program lain, bukan hanya menurut SMARTS
   const dir = await mkdtemp(join(tmpdir(), 'smarts-zip-')); await writeFile(join(dir, 'a.zip'), zip.buffer);
-  const daftar = execFileSync('unzip', ['-t', join(dir, 'a.zip')], { encoding: 'utf8' });
-  pastikan(/No errors detected/.test(daftar) && (daftar.match(/\.xlsx +OK/g) || []).length === 2 && (daftar.match(/\.mov +OK/g) || []).length === 1, `isi ZIP: ${daftar}`);
+  const periksa = spawnSync('unzip', ['-t', join(dir, 'a.zip')], { encoding: 'utf8' }); await rm(dir, { recursive: true });
+  if (periksa.error?.code !== 'ENOENT') pastikan(/No errors detected/.test(periksa.stdout), `unzip: ${periksa.stdout}${periksa.stderr}`);
+  const isiA = isiZip(zip.buffer); const daftar = [...isiA.keys()];
+  pastikan(daftar.filter((n) => n.endsWith('.xlsx')).length === 2 && daftar.filter((n) => n.endsWith('.mov')).length === 1, `isi ZIP: ${daftar}`);
   const awal = JSON.stringify(await keadaan());
   await kosongkan(); await pulihkan(zip, 'gabung');
   pastikan(JSON.stringify(await keadaan()) === awal, `pulih dari ZIP: ${JSON.stringify(await keadaan())}`);
   pastikan(await pg.evaluate(async (id) => { const v = await window.SimpanBacaan.video(id); const b = new Uint8Array(await v.berkas.arrayBuffer()); return v.kode === 'DV-UJI234' && v.T[1][2] === 3 && b.every((x, i) => x === window.videoUji[i]); }, isi.a), 'video yang dipulihkan berbeda');
   // dibungkus ulang oleh komputer: terkompresi dan di dalam folder
-  execFileSync('unzip', ['-q', join(dir, 'a.zip'), '-d', join(dir, 'Cadangan')]); execFileSync('zip', ['-qr', 'b.zip', 'Cadangan'], { cwd: dir });
-  await kosongkan(); await pulihkan({ nama: 'b.zip', buffer: await readFile(join(dir, 'b.zip')) }, 'gabung');
+  await kosongkan(); await pulihkan({ nama: 'b.zip', buffer: zipPadat([...isiA].map(([n, isi]) => [`Cadangan/${n}`, isi])) }, 'gabung');
   pastikan(JSON.stringify(await keadaan()) === awal, 'ZIP yang dibungkus ulang tidak pulih');
   // nama berhuruf khusus tetap ketemu walau komputer menuliskannya dengan cara lain (Mac memisahkan huruf dan tandanya)
   pastikan(await pg.evaluate(async () => { const m = await import('/js/cadangan-video.js'); const z = await m.bukaZip(await m.buatZip([['x/Video/MV \u00c4 \u8239.mp4'.normalize('NFD'), new Blob(['isi'])]])); return (await (await z.ambil('Video/MV \u00c4 \u8239.mp4', 'video/mp4')).text()) === 'isi' && await z.ambil('Video/lain.mp4', 'video/mp4') === null; }), 'nama berhuruf khusus tidak ketemu');
@@ -2828,9 +2857,9 @@ await uji('Cadangan Draft Video: angka, Excel, dan video dalam satu ZIP, lalu di
   await pg.getByText('1 video tidak ikut, hanya angkanya').first().waitFor(); pastikan((await keadaan())[isi.a][2] === 0, 'video rusak dipakai');
   await pg.setInputFiles('#fileRestore', { name: 'x.zip', mimeType: 'application/zip', buffer: zip.buffer.subarray(0, 4000) }); await pg.getByText('File ZIP ini tidak bisa dibaca').first().waitFor();
   // dengan password: angkanya terkunci
-  const kunci = await cadangkan(['#cdExcel'], 'Cadangan1'); const dikunci = execFileSync('unzip', ['-p', (await writeFile(join(dir, 'k.zip'), kunci.buffer), join(dir, 'k.zip')), 'cadangan-smarts-*.json'], { encoding: 'utf8' });
+  const kunci = await cadangkan(['#cdExcel'], 'Cadangan1'); const dikunci = [...isiZip(kunci.buffer)].find(([n]) => /^cadangan-smarts-.*\.json$/.test(n))[1].toString();
   pastikan(JSON.parse(dikunci).terkunci && !dikunci.includes('MV Tanpa Video'), 'angka di cadangan berpassword terbaca');
-  await rm(dir, { recursive: true }); await pg.evaluate(async () => { for (const d of await window.SimpanBacaan.daftar()) await window.SimpanBacaan.hapus(d.id); });
+  } finally { await kosongkan(); }
 });
 
 await uji('Galat tak terduga: pengguna diberi tahu dan tercatat tanpa isi pesannya', async () => {

@@ -12,7 +12,7 @@ Perbarui tabel ini setiap kali ada yang dikerjakan.
 | Pencadangan Firestore terjadwal | Aktif sejak 22 Desember 2026: mingguan (Minggu), disimpan 14 hari. Cadangan pertama berhasil dibuat Minggu, 27 Desember 2026 |
 | Cloud Functions | Terakhir dipasang 29 Desember 2026 (ketujuh fungsi): App Check diwajibkan. Sebelumnya 27 Desember 2026: `cekKodeReset` untuk v5.12.0. Tanggalnya bisa dilihat dengan `firebase functions:log` |
 | Latihan pemulihan | Berhasil 2 Januari 2027: cadangan 27 Desember 2026 pulih dalam sekitar 10 menit, 2 dokumen `nomorBa` dan 33 dokumen `verifikasi` sama persis dengan data asli. Berikutnya Juli 2027 |
-| Admin cadangan GitHub, Firebase, dan Gmail | Dikelola sendiri oleh pengembang, dengan akun cadangan miliknya sendiri. Per 2 Januari 2027: administrator Google Cloud Billing sudah aktif; undangan *Owner* Firebase sudah dikirim, belum diterima. GitHub dan Gmail belum dicatat |
+| Admin cadangan GitHub, Firebase, dan Gmail | Dikelola sendiri oleh pengembang, dengan akun cadangan miliknya sendiri. Aktif sejak 2 Januari 2027: *Owner* di Firebase dan administrator di Google Cloud Billing. GitHub dan Gmail belum dicatat |
 | Masa percobaan Google Cloud | **Habis 21 Maret 2027.** Sesudah itu layanan yang dibuat selama percobaan dihentikan bila akun Billing belum di-*upgrade*. Rencana: *upgrade* paling lambat 14 Maret 2027, lalu pasang peringatan anggaran |
 | Pengaman akun pengembang (bagian 4) | Diperiksa pengembang 22 Desember 2026; berikutnya Juni 2027 |
 | App Check wajib | Ya, sejak 29 Desember 2026: Firestore, Cloud Functions, dan Authentication. Lapor Bug dan laporan galat sengaja dikecualikan. Cara memantau dan membatalkannya di KEAMANAN.md |

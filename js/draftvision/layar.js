@@ -61,7 +61,7 @@ function mulai(galat = '') {
   dariMaster = false;
   if (kiriman) { kiriman.batal(); kiriman = null; } henti(); if (S) S.lepas(); if (simpanan) identitas = {}; S = H = gambar = berkas = isiData = simpanan = lalu = anjuran = null; titik = []; minta = null;
   ganti('mulai', `${langkah(1)}<section class="kartu"><h2>Rekam atau pilih video</h2><ul class="syarat">${SYARAT.map(([n, t, k]) => `<li><span class="bulat">${ikon(n)}</span><span><b>${t}</b><span>${k}</span></span></li>`).join('')}</ul>${galat ? `<p class="pesan" role="alert">${esc(galat)}</p>` : ''}<div class="dua pilih">${pilihVideo('kamera', 'Rekam video', ' utama', ' capture="environment"')}${pilihVideo('film', 'Pilih video', '')}</div></section><div id="tersimpan"></div>
-  <p class="kecil kaki-mulai">Hasilnya masih diuji dan belum otomatis masuk ke Draft Survey. Draft yang dipakai tetap bacaan Anda sendiri.</p><button type="button" class="taut" data-a="kartu">Lihat kartu beta tester</button>`); isiTersimpan();
+  <p class="kecil kaki-mulai">Hasilnya masih diuji dan belum otomatis masuk ke Draft Survey. Draft yang dipakai tetap bacaan Anda sendiri.</p><button type="button" class="saku" data-a="kartu"><canvas id="kartuSaku" aria-hidden="true"></canvas><span>Lihat kartu beta tester</span></button>`); window.DraftVision.lukisKartu($('#kartuSaku')); isiTersimpan();
 }
 // Nama kapal, perusahaan, dan waktu pengambilan: pengingat untuk pemiliknya sendiri. Semuanya boleh kosong dan tidak pernah masuk ke kiriman.
 let identitas = {}; const ingatan = new Map(); // ingatan: isian tiap video, supaya video yang sama tidak perlu diisi lagi

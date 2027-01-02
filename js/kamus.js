@@ -4272,6 +4272,8 @@ export const KAMUS = [
   ["Kapal rata", "Ship level", "船体平正"],
   ["Miring ke kanan", "List to starboard", "右倾"],
   ["Miring ke kiri", "List to port", "左倾"],
+  ["Dilihat dari belakang", "Seen from behind", "从船尾看"],
+  ["lebih dalam", "deeper", "较深"],
   ["Sagging (tengah turun)", "Sagging (midship lower)", "中垂（船中下沉）"],
   ["Hogging (tengah naik)", "Hogging (midship higher)", "中拱（船中上拱）"],
   ["Pelat dasar", "Keel plate", "龙骨板"],

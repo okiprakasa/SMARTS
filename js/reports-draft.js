@@ -4,7 +4,7 @@
 import { PdfDoc, wrap, textWidth } from './pdf.js';
 import { BACAAN, HIDRO, KONDISI, kondisiSurvei, LIST, PENGURANG, adaList, angka, bobotTengah, caraRata, hasil, hasilSurvei, qmTabel } from './draft.js';
 import { fmt, fmtRaw, isNum, kgm, nipSpasi, round, singkatKantor, waktuPanjang } from './util.js';
-import { adeganKapal, keadaanKapal, kePdf, ketKapal, legendaKapal, warnaGambar } from './gambar-laporan.js';
+import { adeganBelakang, adeganKapal, keadaanKapal, kePdf, ketKapal, legendaKapal, rampingkan, warnaGambar } from './gambar-laporan.js';
 import { BIRU, EMAS, GARIS, KIRI, LEMBUT, PUTIH, REDUP, batasQrPojok, qrPojok, tandaiContoh } from './reports.js';
 
 /** Satu halaman: disusun longgar dulu, lalu makin rapat bila catatannya panjang. */
@@ -153,9 +153,10 @@ function susun(d, { verifikasi, rapat, contoh }) {
     const dua = [[A, r.awal, 'Survei awal', KIRI], [B, r.akhir, 'Survei akhir', xK]].map(([x, h, nama, x0]) => [keadaanKapal(h, kp, x, ket), nama, x0]);
     let bawah = 0;
     for (const [k, nama, x0] of dua) {
-      const adegan = adeganKapal(k, { w: wK, xs: [38, 105, 172], z, s: 6.5, angka: true });
+      const utuh = adeganKapal(k, { w: wK, xs: [38, 105, 172], z, s: 6.5, angka: true }); const wB = 76;
+      const belakang = adeganBelakang(k, { w: wB, t: utuh.t, air: utuh.air, s: 6.5, sisi: ['Kiri', 'Kanan'] }); const adegan = belakang ? rampingkan(utuh, wK - wB - 4) : utuh;
       doc.text(nama, x0, y + 7, { size: 8, font: 'bold', warna: BIRU });
-      kePdf(doc, adegan, x0, y + 9);
+      kePdf(doc, adegan, x0, y + 9); if (belakang) kePdf(doc, belakang, x0 + wK - wB, y + 9);
       bawah = Math.max(bawah, ketGambar(doc, k, x0, y + adegan.t + (rapat < 4 ? 18 : 16), wK, { s, density: false }));
     }
     y = bawah + 3 + sela;
@@ -275,11 +276,13 @@ function susunSurvei(d, { verifikasi, rapat, contoh }) {
 
   // ---- 1. bacaan draft, tepat di bawah letaknya di gambar
   judul('1. Draft yang dibaca di lambung', KIRI, y, LEBAR);
-  const wKartu = (LEBAR - 20) / 3;
-  const xs = [0, 1, 2].map((n) => KIRI + n * (wKartu + 10) + wKartu / 2);
   const keadaan = keadaanKapal(r, kp, k, { nama: d.namaKapal, barang: d.barang });
-  const adegan = adeganKapal(keadaan, { w: LEBAR, xs: xs.map((x) => x - KIRI), z: [1, 0.95, 0.85, 0.75, 0.6, 0.55][rapat] });
-  kePdf(doc, adegan, KIRI, y + 18); y += 18 + adegan.t;
+  const wB = keadaan.list ? 100 : 0; const lebarKapal = LEBAR - (wB && wB + 10); // kanannya untuk kapal dari belakang
+  const wKartu = (lebarKapal - 20) / 3;
+  const xs = [0, 1, 2].map((n) => KIRI + n * (wKartu + 10) + wKartu / 2);
+  const adegan = adeganKapal(keadaan, { w: lebarKapal, xs: xs.map((x) => x - KIRI), z: [1, 0.95, 0.85, 0.75, 0.6, 0.55][rapat] });
+  kePdf(doc, adegan, KIRI, y + 18); if (wB) kePdf(doc, adeganBelakang(keadaan, { w: wB, t: adegan.t, air: adegan.air, s: 7.5, angka: false, sisi: ['Kiri', 'Kanan'] }), KANAN - wB, y + 18);
+  y += 18 + adegan.t;
   doc.text('Ilustrasi, tidak menurut skala', KANAN, y + 9, { size: 6.5, align: 'right', warna: REDUP });
   y = Math.max(y + 20, ketGambar(doc, keadaan, KIRI, y + 9, LEBAR - 100)) + 6;
   [['Buritan (belakang)', k.buritanKi, k.buritanKa], ['Tengah', k.tengahKi, k.tengahKa], ['Haluan (depan)', k.haluanKi, k.haluanKa]].forEach(([l, ki, ka], n) => {
@@ -291,6 +294,11 @@ function susunSurvei(d, { verifikasi, rapat, contoh }) {
       doc.text(`${fmt(v, 3)} m`, x + wKartu * letak, y + 32, { size: 9, font: i === 2 ? 'bold' : 'normal', align: 'center' });
     });
   });
+  if (wB) { // di bawah kapal dari belakang: miring ke mana dan berapa
+    const x = KANAN - wB / 2; doc.kotak(KANAN - wB, y, wB, 38, { isi: LEMBUT, garis: GARIS, r: 4 });
+    doc.text(keadaan.beda > 0 ? 'Miring ke kanan' : 'Miring ke kiri', x, y + 11, { size: 8, font: 'bold', align: 'center', warna: BIRU });
+    doc.text(`${fmt(Math.abs(keadaan.beda), 3)} m`, x, y + 29, { size: 11, font: 'bold', align: 'center' });
+  }
   y += 38 + sela;
 
   // ---- 2. dari displacement tabel sampai bersih, angka asalnya ditulis di tiap baris

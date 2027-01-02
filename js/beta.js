@@ -71,7 +71,7 @@ function mulai() {
   if (id) window.DraftVision.bukaDariMaster(id); else window.DraftVision.mulai();
 }
 // Kartu dibuka lagi dari layar pertama: tombol Kembali, di layar maupun di HP, menutupnya.
-window.DraftVision = { kartu: () => { if (!BINGKAI) history.pushState(null, ''); sambutan(); }, isian: (el) => pasangIsian(el, window.DraftVision.pilihan), tutupIsian, bagikan: async (r) => (await import('./beta-bacaan.js')).bagikanBacaan(r) };
+window.DraftVision = { lukisKartu: (c) => gambarKartu(c, beta), kartu: () => { if (!BINGKAI) history.pushState(null, ''); sambutan(); }, isian: (el) => pasangIsian(el, window.DraftVision.pilihan), tutupIsian, bagikan: async (r) => (await import('./beta-bacaan.js')).bagikanBacaan(r) };
 const mundurKartu = () => { if (BINGKAI) tutupKartu(); else history.back(); };
 /** Kembali HP saat halaman ini dibuka di atas aplikasi. false: aplikasi yang menutup halamannya. */
 window.smartsMundur = () => {

@@ -1,6 +1,6 @@
 // Gambar tangki dan kapal untuk layar: gambar kecil (label: false) dan gambar besar berketerangan. Susunannya dari gambar-laporan.js, sama dengan di PDF.
 // Dipakai Contoh Laporan Jadi, Cek Kode, form Laporan BA, dan form Draft Survey, jadi tidak boleh mengimpor app.js.
-import { adeganKapal, adeganTangki, keSvg, keadaanKapal, ketKapal, legendaKapal } from './gambar-laporan.js';
+import { adeganBelakangBesar, adeganKapal, adeganTangki, keSvg, keadaanKapal, ketKapal, legendaKapal, satukan } from './gambar-laporan.js';
 import { angka } from './draft.js';
 import { esc, isNum, parseNum } from './util.js';
 
@@ -27,7 +27,9 @@ export const kapalKecil = (d, g, h) => (siap(h) ? keSvg(adeganKapal(keadaan(d, g
 function satuKapal(k, judul, dari) {
   const ket = ketKapal(k).map(([n, v]) => `<span><span>${n}</span>${v ? ` <b data-tetap>${esc(v)}</b>` : ''}</span>`).join('');
   const warna = legendaKapal(k).map(([w, n, v]) => `<span><i class="gw gw-${w}"></i><span>${n}</span>${v ? ` <b data-tetap>${esc(v)}</b>` : ''}</span>`).join('');
-  return `<div class="gbr-wadah">${judul ? `<h4>${judul}</h4>` : ''}${keSvg(adeganKapal(k, { w: 276, xs: XS, z: 1, s: 9, angka: true, dari, sisi: ['Ki', 'Ka'] }), { kelas: 'gbr-besar lebar', nama: 'Gambar kapal' })}
+  const utuh = adeganKapal(k, { w: 276, xs: XS, z: 1, s: 9, angka: true, dari }); const belakang = adeganBelakangBesar(k);
+  const gambar = belakang ? satukan(utuh, belakang, 0, utuh.t + 10) : utuh; // di bawahnya: kapal dari belakang
+  return `<div class="gbr-wadah">${judul ? `<h4>${judul}</h4>` : ''}${keSvg(gambar, { kelas: 'gbr-besar lebar', nama: 'Gambar kapal' })}
     <div class="gbr-ket">${ket}</div><div class="gbr-ket warna">${warna}</div></div>`;
 }
 /** Kapal di satu survei, atau di survei awal dan akhir. r = hasilSurvei(d) bila d.tunggal, selain itu hasil(d). Data yang tidak lengkap tidak digambar. */

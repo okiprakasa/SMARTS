@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.46.0': [
+    "Ship Picture: when the ship leans, it is also drawn large from behind, with the port and starboard sides, an arrow, and the depth difference. It is in the Draft Survey PDF too.",
+    "Compare Quantity: a new layout with a bar for each figure and the difference in the middle, with MT and KGM next to the field.",
+    "What if a reading were slightly off: each case has its own box, so it is easier to read on a phone.",
+    "DraftVision: a waterline drawing while your account is checked, and the beta tester card now shows above its button.",
+  ],
   '5.45.0': [
     "Draft Survey: unusual displacement, TPC, LCF, LBP, and lightship figures are flagged as you enter them, with the normal value. If the ship was surveyed before, the warning names the survey that differs.",
     "Cargo Weight Report: when the displacements of the two surveys do not match, SMARTS gives two suggestions, the final figure if the initial one is right and the initial figure if the final one is right.",

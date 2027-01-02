@@ -307,12 +307,12 @@ function tumpukan(x, w, isi, tinggi) {
   return [[x0, 0], ...Array.from({ length: 13 }, (_, n) => [x0 + (lebar * n) / 12, sisi + gunduk * Math.sin((Math.PI * n) / 12) ** 1.3]), [x0 + lebar, 0]];
 }
 /**
- * Kapal atau tongkang dari samping, buritan di kiri seperti gambar di kalkulator, dan dari belakang bila kiri dan kanannya berbeda. Garis airnya datar;
+ * Kapal atau tongkang dari samping, buritan di kiri seperti gambar di kalkulator. Garis airnya datar;
  * kapalnya yang miring menurut trim dan list, dan lambungnya melengkung bila draft tengahnya berbeda (hogging, sagging).
  * @param k hasil keadaanKapal; xs: letak angka buritan, tengah, haluan; z = pengecil; angka = tulis draft rata-rata di bawah kapal;
- * sisi = tulisan kiri dan kanan; dari = keadaan sebelumnya: di layar kapalnya bergerak dari draft itu
+ * dari = keadaan sebelumnya: di layar kapalnya bergerak dari draft itu
  */
-export function adeganKapal(k, { w = 515, xs = [80, 232, 384], z = 1, s = 7, angka = false, label = true, dari = null, sisi = ['Kiri', 'Kanan'] } = {}) {
+export function adeganKapal(k, { w = 515, xs = [80, 232, 384], z = 1, s = 7, angka = false, label = true, dari = null } = {}) {
   const { tongkang, dalam, isi, miring } = k; const o = [];
   const H = (tongkang ? 27 : 31) * z; const air = (tongkang ? 46 : 52) * z; const tAir = 33 * z + (angka ? s + 2 : 0) + (angka && label && (k.jarak[0] || k.jarak[1]) ? s * 0.7 : 0);
   const [kiri, tengah, kanan] = xs; const a = kiri - 34 * Math.min(1, z * 1.1); const b = kanan + 21 * Math.min(1, z * 1.1);
@@ -377,19 +377,75 @@ export function adeganKapal(k, { w = 515, xs = [80, 232, 384], z = 1, s = 7, ang
   o.push({ grup: badan, sudut: derajat, pusat: [tengah, air], geser: -geser, goyang: 0.35 });
   for (const x of xs) o.push({ l: [x - 5, air, x + 5, air], w: 'emas', lw: 2 });
   if (angka) xs.forEach((x, n) => o.push({ v: `${fmt(k.draft[n], 2)} m`, x, y: air + tAir - 3, s, a: 'center', w: 'biru', f: true, tetap: true }));
-  // dari belakang: hanya bila draft kiri dan kanannya berbeda
-  if (k.list && label) {
-    const c = w - 20; const l = 14 * Math.max(0.85, z); const pusat = [c, air]; const R = (q) => putar(q, k.list, pusat); const lunas = air + H * dalam; const atasnya = lunas - H;
-    const u = [[c - l, atasnya], [c - l, lunas - 4], ...lengkung([c - l, lunas - 4], [c - l, lunas], [c - l + 4, lunas]), ...lengkung([c + l - 4, lunas], [c + l, lunas], [c + l, lunas - 4]), [c + l, atasnya]];
-    const penampang = [{ b: u.map(R), w: 'lambung' }, { b: potong(u, ([, y]) => y - (lunas - dasar)).map(R), w: 'dasarKapal' }];
-    if (!tongkang) penampang.push({ b: kotak(c - l * 0.62, atasnya - 12 * z, l * 1.24, 12 * z).map(R), w: 'anjungan', g: 'atap', lw: 0.5 });
-    else if (isi) penampang.push({ b: tumpukan(c - l * 0.85, l * 1.7, isi, 16 * z).map(([x, t]) => R([x, atasnya - t])), w: k.curah });
-    penampang.push({ l: [...R([c, atasnya + 1.5]), ...R([c, lunas - 1.5])], w: 'putih', lw: 1 });
-    o.push({ l: [c - l - 6, air - H, c - l - 6, air + tAir], w: 'garis', lw: 0.6 }, { grup: penampang, sudut: k.list, pusat, goyang: 0.9 });
-    o.push({ l: [c - l - 4, air, c + l + 4, air], w: 'ombak', lw: 1.2 });
-    if (angka || z >= 0.9) { const y = angka ? air + tAir - 3 : air + tAir - 2.5; o.push({ v: sisi[0], x: c - l, y, s: s * 0.86, a: 'center', w: 'redup' }, { v: sisi[1], x: Math.min(c + l - 2, w - s * 1.5), y, s: s * 0.86, a: 'center', w: 'redup' }); }
+  return { w, t: air + tAir, air, isi: o };
+}
+/** Lambung dilihat dari belakang, selebar l dan setinggi H dengan tengah di c: { grup, sudut, pusat } dan dalamnya sisi kiri dan kanan. Kemiringannya dibesarkan supaya terlihat. */
+function lambungBelakang(k, { c, air, l, H }) {
+  const sudut = Math.sign(k.list) * jepit(Math.abs(k.list) * 1.3, 4.5, 10); const pusat = [c, air]; const R = (q) => putar(q, sudut, pusat);
+  const lunas = air + H * k.dalam; const geladak = lunas - H; const s = l / 2; const r = H * 0.2; const g = [];
+  const bidang = (titik, w, lain) => g.push({ b: titik.map(R), w, ...lain }); const petak = (x, y, a, b, w, lain) => bidang(kotak(c + x, geladak - y - b, a, b), w, lain);
+  if (k.tongkang) {
+    if (k.isi) bidang(tumpukan(c - s * 0.86, l * 0.86, k.isi, H * 0.42).map(([x, t]) => [x, geladak - t]), k.curah);
+    petak(-s * 0.92, 0, s * 1.84, H * 0.07, 'atap');
+  } else {
+    petak(-s * 0.16, H * 0.34, s * 0.32, H * 0.14, 'emas'); // cerobong
+    petak(-s * 0.72, 0, s * 1.44, H * 0.24, 'anjungan', { g: 'atap', lw: 0.5 }); petak(-s * 0.94, H * 0.24, s * 1.88, H * 0.12, 'anjungan', { g: 'atap', lw: 0.5 });
+    for (let n = 0; n < 5; n++) { petak(s * (-0.56 + n * 0.25), H * 0.08, s * 0.14, H * 0.08, 'jendela'); petak(s * (-0.7 + n * 0.3), H * 0.275, s * 0.2, H * 0.05, 'jendela'); }
   }
-  return { w, t: air + tAir, isi: o };
+  const u = [[c - s, geladak], ...lengkung([c - s, lunas - r], [c - s, lunas], [c - s + r, lunas]), ...lengkung([c + s - r, lunas], [c + s, lunas], [c + s, lunas - r]), [c + s, geladak]];
+  bidang(u, 'lambung'); bidang(potong(u, ([, y]) => y - (lunas - 0.58 * H)), 'dasarKapal');
+  for (const x of [-1, 1]) for (let t = 0.14; t < 0.95; t += 0.14) { // angka draft di kedua sisi
+    const y = lunas - t * H; const x1 = c + x * s * 0.94; g.push({ l: [...R([x1, y]), ...R([x1 - x * l * 0.06, y])], w: 'putih', lw: 0.9 });
+  }
+  return { gambar: { grup: g, sudut, pusat, goyang: 0.6 }, sisi: [-1, 1].map((x) => R([c + x * s, lunas])) };
+}
+/** Salinan isi adegan kapal dengan setiap titiknya dipindah oleh t([x, y]). Ukuran hurufnya tetap. */
+const pindahkan = (isi, t) => isi.map((o) => {
+  if (o.grup) return { ...o, grup: pindahkan(o.grup, t), pusat: t(o.pusat) };
+  if (o.b) return { ...o, b: o.b.map(t) };
+  if (o.l) return { ...o, l: [...t([o.l[0], o.l[1]]), ...t([o.l[2], o.l[3]])] };
+  if (o.laut) { const [x, y, l, h] = o.laut; const [x1, y1] = t([x, y]); const [x2, y2] = t([x + l, y + h]); return { ...o, laut: [x1, y1, x2 - x1, y2 - y1] }; }
+  const [x, y] = t([o.x, o.y]); return { ...o, x, y };
+});
+/** Gambar yang sama, hanya dirampingkan ke samping supaya ada tempat di sebelahnya. */
+export const rampingkan = (adegan, w) => ({ ...adegan, w, isi: pindahkan(adegan.isi, ([x, y]) => [x * w / adegan.w, y]) });
+/** Dua adegan kapal menjadi satu gambar; b digeser sejauh dx dan dy. Satu gambar berarti satu jam gerak, jadi ayunannya tidak terulang saat isian berubah. */
+export const satukan = (a, b, dx, dy) => ({ w: Math.max(a.w, b.w + dx), t: Math.max(a.t, b.t + dy), isi: [...a.isi, ...pindahkan(b.isi, ([x, y]) => [x + dx, y + dy])] });
+/**
+ * Kapal dilihat dari belakang, di sebelah gambar sampingnya: tinggi gambar dan garis airnya sama. Panah dan bedanya di sisi yang lebih dalam.
+ * null bila kiri dan kanannya sama. s = ukuran huruf.
+ */
+export function adeganBelakang(k, { w = 92, t = 96, air = 52, s = 9, angka = true, sisi: nama = ['Ki', 'Ka'] } = {}) {
+  if (!k.list) return null;
+  const H = Math.min((t - air - s - 3) / 0.98, air * 0.62, (air - 2) / (1.62 - k.dalam)); const l = Math.min(H * 1.7, w * 0.62); const c = w / 2; const { gambar, sisi } = lambungBelakang(k, { c, air, l, H });
+  const o = [{ laut: [0, air, w, t - air] }, gambar];
+  sisi.forEach(([, bawah], n) => {
+    const arah = n ? 1 : -1; const x = c + arah * (l / 2 + w * 0.09); const dalam = (k.list > 0) === !!n; const p = 3;
+    const beda = `${fmt(Math.abs(k.beda), 3)} m`; const lebar = (teks) => teks.length * s * 0.58; const isi = angka && dalam; const [x1, x2] = n ? [isi ? w - 7 - lebar(beda) : w - 2, w - 2] : [2, 7 + lebar(nama[0])];
+    o.push({ v: nama[n], x: x1, y: t - 3, s, ...(n ? { a: 'right' } : {}), w: dalam ? 'biru' : 'redup', f: true });
+    if (isi) o.push({ v: beda, x: x2, y: t - 3, s, ...(n ? { a: 'right' } : {}), w: 'biru', f: true, tetap: true });
+    if (!dalam) return;
+    const y = Math.min(Math.max(bawah, air + 12), t - s - 6); o.push({ l: [x, air + 2, x, y], w: 'biru', lw: 1.8 }, { l: [x - p, y - p * 1.2, x, y], w: 'biru', lw: 1.8 }, { l: [x + p, y - p * 1.2, x, y], w: 'biru', lw: 1.8 });
+  });
+  return { w, t, isi: o };
+}
+/**
+ * Yang besar, untuk layar, di bawah gambar sampingnya: ukuran dalamnya ada di kedua sisi, dan sisi yang lebih dalam diberi panah dan bedanya.
+ * null bila kiri dan kanannya sama. t = tinggi gambar; s = ukuran huruf.
+ */
+export function adeganBelakangBesar(k, { w = 276, t = 112, s = 9 } = {}) {
+  if (!k.list) return null;
+  const air = t * 0.48; const H = Math.min(t * 0.43, (air - 3) / (1.66 - k.dalam)); const l = H * 2.1; const c = w / 2; const { gambar, sisi } = lambungBelakang(k, { c, air, l, H });
+  const o = [{ laut: [0, air, w, t - air] }, gambar, { v: 'Dilihat dari belakang', x: s * 0.6, y: t - s * 0.6, s, w: 'redup' }];
+  sisi.forEach(([, bawah], n) => {
+    const arah = n ? 1 : -1; const x = c + arah * (l / 2 + t * 0.09); const xt = c + arah * (l / 2 + t * 0.15 + s * 3.1); const dalam = (k.list > 0) === !!n; const w1 = dalam ? 'biru' : 'redup'; const p = t * 0.035;
+    o.push({ l: [x - p, air, x + p, air], w: w1, lw: dalam ? 1.6 : 1 }, { l: [x, air, x, bawah], w: w1, lw: dalam ? 1.8 : 1 });
+    if (dalam) o.push({ l: [x - p, bawah - p * 1.3, x, bawah], w: w1, lw: 1.8 }, { l: [x + p, bawah - p * 1.3, x, bawah], w: w1, lw: 1.8 });
+    else o.push({ l: [x - p, bawah, x + p, bawah], w: w1, lw: 1 });
+    o.push({ v: n ? 'Kanan' : 'Kiri', x: xt, y: air - s * 0.7, s: s * 1.2, a: 'center', w: w1, f: true });
+    if (dalam) o.push({ v: 'lebih dalam', x: xt, y: air + s * 1.7, s, a: 'center', w: 'biru' }, { v: `${fmt(Math.abs(k.beda), 3)} m`, x: xt, y: air + s * 3.2, s: s * 1.3, a: 'center', w: 'biru', f: true, tetap: true });
+  });
+  return { w, t, isi: o };
 }
 /** Keadaan kapal dalam kata: trim, miring, lengkungan, density. Tiap isi [nama, nilai] supaya bisa diterjemahkan. */
 export function ketKapal(k) {

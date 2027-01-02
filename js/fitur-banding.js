@@ -76,14 +76,18 @@ export function satuanTertukar(ukur, banding, satuan) {
   if (satuan === 'KGM' && x > 1 / 2000 && x < 1 / 500) return 'Jumlah dokumen sekitar seperseribu hasil ukur. Mungkin satuannya MT.';
   return '';
 }
-/** Hasil banding; `dasar` = nama pembandingnya. */
-function htmlSelisih(ukur, banding, namaUkur, dasar) {
+/** Satu angka dengan batang sepanjang nilainya terhadap yang terbesar. Digambar sebagai SVG karena CSP melarang gaya di dalam HTML. */
+const batang = ([ikon, nama], v, maks, kelas) => `<div class="bj-batang ${kelas}"><span class="bj-nama">${ikon}<span>${nama}</span></span><b data-tetap>${angkaMt(v)}</b>
+  <svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><rect class="bj-alas" width="100" height="10"/><rect width="${round(Math.max(0, v / maks) * 100, 2)}" height="10"/></svg></div>`;
+/** Hasil banding: dua batang, lalu selisihnya di tengah. ukurnya dan dasar = [ikon, nama]. Warnanya netral, karena selisihnya tidak dinilai. */
+function htmlSelisih(ukur, banding, ukurnya, dasar) {
   const x = selisih(ukur, banding);
   if (!x) return '';
-  return `${baris(namaUkur, angkaMt(ukur))}${baris(dasar, angkaMt(banding))}
-    ${baris('<b>Selisih</b>', `${tanda(x.beda, 3)} MT<small>${tanda(round(x.beda * 1000, 0), 0)} KGM</small>`, 'rekap-total')}
-    ${baris('Persen dari pembanding', `${tanda(x.persen, 3)}%`)}
-    <p class="tiny muted rekap-ket">${x.beda === 0 ? 'Hasil ukur sama dengan pembandingnya.' : x.beda > 0 ? 'Hasil ukur melebihi pembandingnya.' : 'Hasil ukur kurang dari pembandingnya.'}</p>`;
+  const maks = Math.max(ukur, banding);
+  return `<div class="bj-hasil">${batang(ukurnya, ukur, maks, 'bj-ukur')}${batang(dasar, banding, maks, 'bj-dasar')}
+    <div class="bj-beda"><span class="bj-nama">Selisih</span><b data-tetap>${tanda(x.beda, 3)} MT</b><small data-tetap>${tanda(round(x.beda * 1000, 0), 0)} KGM</small>
+      <p class="bj-persen"><span>Persen dari pembanding</span> <b data-tetap>${tanda(x.persen, 3)}%</b></p></div>
+    <p class="bj-kalimat">${x.beda === 0 ? 'Hasil ukur sama dengan pembandingnya.' : x.beda > 0 ? 'Hasil ukur melebihi pembandingnya.' : 'Hasil ukur kurang dari pembandingnya.'}</p></div>`;
 }
 
 /** jenis: 'laporan' (Laporan BA sounding) atau 'draft' (Laporan Berat Muatan). */
@@ -94,7 +98,7 @@ export function bukaBanding(jenis, id) {
   const h = ba ? null : hasil(r);
   const ukur = ba ? r.totalMT : sah(r, h) ? h.muatan : NaN;
   if (!isNum(ukur)) return;
-  const namaUkur = ba ? 'Hasil sounding' : 'Berat muatan';
+  const namaUkur = ba ? [I.tank, 'Hasil sounding'] : [I.kapal, 'Berat muatan'];
   const lama = S.settings.banding?.[id];
   let satuan = lama?.satuan === 'KGM' ? 'KGM' : 'MT';
   // tangki kapal: semua kapal yang punya sounding tangki muatan
@@ -108,12 +112,11 @@ export function bukaBanding(jenis, id) {
   document.querySelectorAll('#toast-root .toast.ok').forEach((x) => x.remove()); // kabar 'tersimpan' menutupi judul dan tombol tutupnya
   sheet({
     title: 'Bandingkan Jumlah',
-    body: `${ba ? `<div class="seg" id="bdSeg" role="tablist" aria-label="Pembanding">${[['dokumen', 'Dokumen'], ['kapal', 'Tangki kapal']].map(([k, l], i) =>
-      `<button type="button" role="tab" aria-selected="${!i}" data-p="${k}" class="${i ? '' : 'active'}">${l}</button>`).join('')}</div>` : ''}
-      <div id="bdDokumen"><div class="field"><label for="bdJumlah">Jumlah di dokumen</label><input class="input num" id="bdJumlah" inputmode="decimal" autocomplete="off"
-        value="${esc(lama?.teks || '')}" placeholder="5800"></div>
-        <div class="field"><span class="label" id="bdSatuanLabel">Satuan</span><div class="seg" id="bdSatuan" role="radiogroup" aria-labelledby="bdSatuanLabel">${['MT', 'KGM'].map((u) =>
-          `<button type="button" role="radio" aria-checked="${u === satuan}" data-u="${u}" class="${u === satuan ? 'active' : ''}" data-tetap>${u}</button>`).join('')}</div></div>
+    body: `${ba ? `<div class="subtab jenis-lap bj-tab" id="bdSeg" role="tablist" aria-label="Pembanding">${[['dokumen', 'Dokumen', I.doc], ['kapal', 'Tangki kapal', I.kapal]].map(([k, l, ikon], i) =>
+      `<button type="button" role="tab" aria-selected="${!i}" data-p="${k}" class="${i ? '' : 'active'}"><i>${ikon}</i><span>${l}</span></button>`).join('')}</div>` : ''}
+      <div id="bdDokumen"><div class="field"><label for="bdJumlah">Jumlah di dokumen</label><div class="bj-isian"><input class="input num" id="bdJumlah" inputmode="decimal" autocomplete="off"
+        value="${esc(lama?.teks || '')}" placeholder="5800"><div class="seg" id="bdSatuan" role="radiogroup" aria-label="Satuan">${['MT', 'KGM'].map((u) =>
+          `<button type="button" role="radio" aria-checked="${u === satuan}" data-u="${u}" class="${u === satuan ? 'active' : ''}" data-tetap>${u}</button>`).join('')}</div></div></div>
         <p class="tiny muted rekap-ket">Misalnya dari Bill of Lading, PEB, atau invoice. Angkanya diingat di perangkat ini.</p></div>
       <div id="bdKapal" hidden></div>
       <div id="bdHasil" aria-live="polite"></div>
@@ -127,7 +130,7 @@ export function bukaBanding(jenis, id) {
           const x = bacaJumlah($('#bdJumlah', el).value, satuan);
           $('#bdJumlah', el).classList.toggle('invalid', !!x.salah);
           const pesan = x.salah || satuanTertukar(ukur, x.mt, satuan);
-          out.innerHTML = `${pesan ? `<div class="alert warn">${I.warn}<span>${esc(pesan)}</span></div>` : ''}${x.salah ? '' : htmlSelisih(ukur, x.mt, namaUkur, 'Jumlah di dokumen')}`;
+          out.innerHTML = `${pesan ? `<div class="alert warn">${I.warn}<span>${esc(pesan)}</span></div>` : ''}${x.salah ? '' : htmlSelisih(ukur, x.mt, namaUkur, [I.doc, 'Jumlah di dokumen'])}`;
           return;
         }
         const x = muatanTangki(tangki);
@@ -137,7 +140,7 @@ export function bukaBanding(jenis, id) {
           !x.ganda.length && x.tanpaSesudah.length && `Tangki ${x.tanpaSesudah.join(', ')} hanya dipilih sebelum muat, jadi sesudahnya dihitung 0.`,
         ].filter(Boolean);
         out.innerHTML = `${pesan.map((p) => `<div class="alert warn">${I.warn}<span>${esc(p)}</span></div>`).join('')}${isNum(x.mt)
-          ? `${baris('Sebelum muat', angkaMt(x.sebelum))}${baris('Sesudah muat', angkaMt(x.sesudah))}` : ''}${htmlSelisih(ukur, x.mt, namaUkur, 'Muatan di tangki kapal')}`;
+          ? `${baris('Sebelum muat', angkaMt(x.sebelum))}${baris('Sesudah muat', angkaMt(x.sesudah))}` : ''}${htmlSelisih(ukur, x.mt, namaUkur, [I.kapal, 'Muatan di tangki kapal'])}`;
       };
       const gambarKapal = () => {
         const tampil = tangki.filter((x) => semua || x.dekat || x.saat); const sisa = tangki.length - tampil.length;

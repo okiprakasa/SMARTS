@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.46.0', tgl: '2027-01-02', poin: [
+    "Gambar Kapal: bila kapal miring, kapal juga digambar besar dari belakang, lengkap dengan sisi kiri dan kanan, panah, dan beda dalamnya. Di PDF Draft Survey juga ada.",
+    "Bandingkan Jumlah: tampilan baru dengan batang untuk kedua angka dan selisihnya di tengah, serta pilihan MT dan KGM di sebelah isian.",
+    "Seandainya salah baca sedikit: tiap kemungkinan punya kotaknya sendiri, jadi lebih mudah dibaca di HP.",
+    "DraftVision: gambar garis air saat akun diperiksa, dan kartu beta tester kini terlihat di atas tombolnya.",
+  ] },
   { v: '5.45.0', tgl: '2027-01-02', poin: [
     "Draft Survey: displacement, TPC, LCF, LBP, dan lightship yang janggal diperingatkan sejak diisi, lengkap dengan angka wajarnya. Bila kapalnya pernah disurvei, peringatannya menyebut survei mana yang berbeda.",
     "Laporan Berat Muatan: bila displacement kedua survei tidak cocok, SMARTS memberi dua saran, yaitu angka akhir bila yang awal benar dan angka awal bila yang akhir benar.",

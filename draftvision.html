@@ -18,7 +18,11 @@
 <body class="gerbang">
 <header><button type="button" id="balik" aria-label="Kembali"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 data-tetap>DraftVision</h1><span class="lencana" data-tetap>Beta</span></header>
 <section id="kiriman" hidden><p id="kirTeks" role="status"></p><button type="button" class="btn" id="kirLagi" hidden>Lanjutkan</button><div class="alur"><i id="kirMaju"></i></div></section>
-<div id="gerbang" aria-live="polite"><section class="kartu"><p>Memeriksa akun…</p></section></div>
+<div id="gerbang" aria-live="polite"><div class="menanti"><svg viewBox="0 0 240 180" aria-hidden="true"><defs><clipPath id="mnKaca"><rect width="240" height="180" rx="22"/></clipPath></defs><g clip-path="url(#mnKaca)">
+<path class="mn-langit" d="M0 0h240v180H0z"/><path class="mn-lambung" d="M64 0h112v180H64z"/><path class="mn-dasar" d="M64 74h112v106H64z"/><path class="mn-skala" d="M92 24h16M92 42h10M92 60h16M92 78h10M92 96h16M92 114h10M92 132h16"/>
+<g class="mn-angka" data-tetap><text x="118" y="31">8,4</text><text x="118" y="67">8,2</text><text x="118" y="103">8,0</text><text x="118" y="139">7,8</text></g>
+<g class="mn-naik"><path class="mn-air dua" d="M-80 104q20-12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V230H-80z"/><path class="mn-air" d="M-80 112q20-14 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V230H-80z"/></g><path class="mn-rata" d="M0 110h240"/></g></svg>
+<p class="memeriksa" role="status"><span>Memeriksa akun…</span></p></div></div>
 <main id="utama">
 <div id="layar" hidden><canvas id="c" role="img" aria-label="Gambar video"></canvas><canvas id="kaca" width="264" height="264" aria-hidden="true"></canvas>
 <div id="kendali"><button type="button" id="tPutar" data-a="putar"></button><div id="pojok"><button type="button" id="tSuara" data-a="suara" hidden></button><button type="button" id="tSimpan" data-a="tanyaSimpan"></button></div><p id="sebut" role="status" hidden></p></div></div><i id="svh" aria-hidden="true"></i>

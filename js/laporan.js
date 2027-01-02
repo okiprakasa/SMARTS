@@ -20,21 +20,25 @@ import { antre, bacaDrafLap, batalkanDokumen, buangDrafLap, JENIS_DOK, jenisDok,
 import { cetakLaporan, cetakSounding } from './cetak.js';
 import { renderPengingat, tandaiTunda } from './tunda.js';
 import { mintaPin } from './layar-pin.js';
+import { betaTersimpan, daftarBacaanBeta } from './beta-tanda.js';
 
 export const EMPTY_ICON = I.doc;
 
 /** Menu Laporan: tiga bagian, dan di dalamnya jenis laporannya. Namanya sama dengan di lembar Contoh Laporan Jadi (fitur-contoh.js). */
 const BAGIAN = {
-  sounding: ['Sounding', [['sounding', 'Laporan Hitung'], ['laporan', 'Laporan BA']]],
-  draft: ['Draft Survey', [['survei', 'Laporan Berat Kapal'], ['draft', 'Laporan Berat Muatan']]],
+  sounding: ['Sounding', [['sounding', 'Lap. Hitung'], ['laporan', 'Lap. BA']]],
+  draft: ['Draft Survey', [['survei', 'Lap. Berat Kapal'], ['draft', 'Lap. Berat Muatan'], ['bacaan', 'Draft Video']]],
   master: ['Data Master', [['master', '']]],
 };
 const bagianKini = () => Object.keys(BAGIAN).find((g) => BAGIAN[g][1].some(([k]) => k === S.dataTab));
+/** Draft Video (bacaan DraftVision) hanya untuk beta tester. */
+const subBagian = (g) => BAGIAN[g][1].filter(([k]) => k !== 'bacaan' || betaTersimpan());
 const subTerakhir = {};
 
 export function renderData() {
   if (S.view !== 'lap' && bacaDrafLap()?.terbuka && lanjutkanDrafLap()) S.dataTab = 'laporan'; // kembali ke BA yang sedang diisi
   if (S.view === 'lap') return renderLapForm();
+  if (S.dataTab === 'bacaan' && !betaTersimpan()) S.dataTab = 'survei';
   setTopbar('Laporan', '');
   const g = bagianKini();
   main().innerHTML = `<div id="ingatSlot"></div><div id="sinkronBar"></div>
@@ -49,7 +53,7 @@ export function renderData() {
     gantiIsi(pilihSeg($('#segData'), b));
   };
   renderSubData();
-  renderIsiData();
+  renderIsiData()?.catch?.((e) => { console.error('isi data', e); toast('Menu belum bisa dibuka. Periksa koneksi lalu coba lagi.', 'err'); });
   renderPengingat();
   aturPil();
   if (S.laporan.length || S.sounding.length) fitur('ba').then((m) => m.segarkanSalinan()).catch((e) => console.error('salinan', e));
@@ -70,15 +74,17 @@ function gantiIsi(arah) {
 
 /** Baris kedua: jenis laporannya. Data Master punya pilihannya sendiri (fitur-master.js). */
 function renderSubData() {
-  const g = bagianKini(); const sub = BAGIAN[g][1];
+  const g = bagianKini(); const sub = subBagian(g);
   subTerakhir[g] = S.dataTab;
   $('#subData').innerHTML = sub.length < 2
     ? ''
-    : `<div class="subseg" id="segSub" role="tablist" aria-label="Jenis data">${sub.map(([k, l]) =>
+    : `<div class="subseg${sub.length > 2 ? ' tiga' : ''}" id="segSub" role="tablist" aria-label="Jenis data">${sub.map(([k, l]) =>
       `<button type="button" role="tab" data-t="${k}" aria-selected="${k === S.dataTab}"
         class="${k === S.dataTab ? 'active' : ''}"><span class="sub-nama"><span>${l}</span>${S.settings.tampilJumlah
-          ? `<small data-tetap>${S[k].length}</small>`
+          ? `<small data-tetap data-jumlah="${k}">${S[k]?.length ?? ''}</small>`
           : ''}</span></button>`).join('')}</div>`;
+  const nb = $('#segSub [data-jumlah=bacaan]');
+  if (nb) daftarBacaanBeta().then((d) => { nb.textContent = d.length; });
   $('#segSub')?.addEventListener('click', (e) => {
     const b = e.target.closest('button[data-t]');
     if (!b || b.dataset.t === S.dataTab) return;
@@ -108,12 +114,17 @@ const DAFTAR = {
   survei: ['Cari kapal atau barang…', 'Survei Baru', () => go('draft')],
   draft: ['Cari kapal atau barang…', 'Buat Laporan', () => fitur('lapdraft').then((m) => m.bukaLaporanBaru())],
   laporan: ['Cari BA atau tangki…', 'Buat Laporan BA', () => bukaLapForm()],
+  bacaan: ['Cari kapal atau perusahaan…', 'Baca Video', () => fitur('bacaan').then((m) => m.bacaBaru())],
 };
 
 /** Isi di bawah pilihan bagian: daftar menurut S.dataTab, atau Data Master. */
 function renderIsiData() {
   $('#subtitle').textContent = ''; // diisi lagi oleh tabel Sounding di laptop
   if (S.dataTab === 'master') return renderMaster();
+  if (S.dataTab === 'bacaan') return fitur('bacaan').then(async (m) => { await m.muatDaftar(); if (S.tab === 'data' && S.dataTab === 'bacaan' && $('#isiData')) tulisIsi(); });
+  tulisIsi();
+}
+function tulisIsi() {
   const [cari, tambah, buatBaru] = DAFTAR[S.dataTab];
   const adaData = S[S.dataTab].length;
   const draf = S.dataTab === 'laporan' ? bacaDrafLap() : null;
@@ -123,9 +134,9 @@ function renderIsiData() {
       : ''}, terakhir diubah ${esc(new Date(draf.t).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }))}.</span>
       <button class="btn sm" id="btnDrafLanjut">Lanjutkan</button><button class="btn sm ghost" id="btnDrafBuang">Buang</button></div>` : ''}
     <div class="cari-rekap"><input class="input search" id="q" type="search" data-sorot="#list" aria-label="Cari tangki, nomor BA, kode cek…" placeholder="${cari}" value="${esc(S.q)}">
-      ${adaData && S.dataTab !== 'survei'
+      ${adaData && !['survei', 'bacaan'].includes(S.dataTab)
         ? `<button type="button" class="btn secondary" id="btnRekap" aria-label="Rekap Bulanan">${I.table} Rekap</button>`
-        : ''}${adaData ? `<button type="button" class="btn secondary khusus-laptop" id="btnEkspor">${I.table} Ekspor Excel</button>` : ''}</div>
+        : ''}${adaData && S.dataTab !== 'bacaan' ? `<button type="button" class="btn secondary khusus-laptop" id="btnEkspor">${I.table} Ekspor Excel</button>` : ''}</div>
     ${adaData ? htmlSaring(S.saring) : ''}
     <div id="list"></div>`;
   if (perluSurvei()) fitur('info').then((m) => m.tawarkanSurvei($('#isiData')));
@@ -281,6 +292,7 @@ export function pasangSaring(el, saring, { tanggal, tombol, berubah }) {
 /** Tanggal data di daftar yang sedang terbuka, sesudah kata pencarian: jumlah di tombol kalender sama dengan yang nanti tampil. */
 async function tanggalDaftar() {
   if (['draft', 'survei'].includes(S.dataTab)) return (await fitur('lapdraft')).tanggalCocok(S.dataTab);
+  if (S.dataTab === 'bacaan') return (await fitur('bacaan')).tanggalCocok();
   const isi = ISI_DAFTAR[S.dataTab === 'sounding' ? 'sounding' : 'laporan'];
   const q = S.q.trim().toLowerCase();
   return isi.semua().filter((x) => !q || cocokCari(q, isi.teks(x))).map(isi.waktu);
@@ -429,6 +441,7 @@ export function renderList() {
   el._giliran = (el._giliran || 0) + 1;
   el._pantau?.disconnect(); // daftar lama berhenti menambah kartu (lihat kartuBertahap)
   if (['draft', 'survei'].includes(S.dataTab)) return daftarDraft(el, batas, tersaring);
+  if (S.dataTab === 'bacaan') { fitur('bacaan').then((m) => { if (el.isConnected) m.daftar(el, batas, tersaring); }); return undefined; }
   const isi = ISI_DAFTAR[S.dataTab === 'sounding' ? 'sounding' : 'laporan'];
   const semua = isi.semua();
   const list = semua.filter((x) => dalamTgl(isi.waktu(x), batas) && (!q || cocokCari(q, isi.teks(x))));

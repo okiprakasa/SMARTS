@@ -5,7 +5,8 @@ import { detectTz } from './util.js';
 
 export const S = {
   settings: { ...DEFAULT_SETTINGS },
-  kantor: [], pegawai: [], perusahaan: [], penggunaJasa: [], tangki: [], sounding: [], laporan: [], draft: [], survei: [],
+  kantor: [], pegawai: [], perusahaan: [], penggunaJasa: [], tangki: [], sounding: [], laporan: [], draft: [], survei: [], bacaan: [], // bacaan: Draft Video, diisi fitur-bacaan.js
+ 
   giliranGo: 0, tab: 'hitung', dataTab: 'sounding', masterTab: 'pegawai', panduanTab: 'panduan', q: '', qMaster: '', saring: { mode: 'semua', dari: '', sampai: '' },
   calc: null, editId: null, view: null, lap: null, installEvt: window.__instal || null, bukaManual: {}, bulatBuka: false,
 };

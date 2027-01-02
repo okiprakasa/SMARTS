@@ -114,6 +114,14 @@ const kasus = [
     for (const x of [ani, tamu]) { await ya(getDoc(doc(x, 'kartuBeta/BETA234567'))); for (const k of ['betaTester', 'kartuBeta']) await tidak(getDocs(collection(x, k))); }
     for (const x of [ani, budi, tamu]) for (const k of ['betaTester/ani@kemenkeu.go.id', 'betaTester/budi@kemenkeu.go.id', 'kartuBeta/BETA234567', 'kartuBeta/BETA765432']) { await tidak(setDoc(doc(x, k), { ...isiB, no: 9 })); await tidak(deleteDoc(doc(x, k))); }
   }],
+  ['kode pembaca DraftVision: hanya beta tester aktif, tidak bisa didaftar atau ditulis', async () => {
+    const K = 'kodeDraftvision/abc'; const isiB = { no: 1, nama: 'Contoh', sejak: '2027-01', kode: 'BETA234567' };
+    const daftar = (aktif) => env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), K), { isi: 'x' }); await setDoc(doc(c.firestore(), 'betaTester/ani@kemenkeu.go.id'), { ...isiB, aktif }); await setDoc(doc(c.firestore(), 'betaTester/umum@gmail.com'), { ...isiB, aktif: true }); });
+    await daftar(true); await ya(getDoc(doc(ani, K))); await ya(getDoc(doc(akun('ani', 'Ani@Kemenkeu.go.id'), K)));
+    for (const x of [budi, umum, belum, tamu]) await tidak(getDoc(doc(x, K)));
+    for (const x of [ani, budi, tamu]) { await tidak(getDocs(collection(x, 'kodeDraftvision'))); await tidak(setDoc(doc(x, K), { isi: 'y' })); await tidak(setDoc(doc(x, 'kodeDraftvision/baru'), { isi: 'y' })); await tidak(deleteDoc(doc(x, K))); }
+    await daftar(false); await tidak(getDoc(doc(ani, K)));
+  }],
   ['koleksi server tertutup untuk aplikasi', async () => { for (const k of ['kodeDinas/ani', 'kodeReset/x', 'emailDinasTerpakai/x', 'kirimDinasHarian/x', 'kirimIpHarian/x', 'masukanHarian/x', 'galat/x', 'galatHarian/x']) { await tidak(getDoc(doc(ani, k))); await tidak(setDoc(doc(ani, k), { a: 1 })); } await tidak(setDoc(doc(ani, 'statusDinas/ani'), { email: 'x' })); }],
 ];
 let gagal = 0;

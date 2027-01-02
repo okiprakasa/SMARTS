@@ -1391,7 +1391,7 @@ await uji('Contoh laporan: tampil saat daftar kosong, PDF bertanda CONTOH, tidak
   pastikan(await lembar(pg).locator('.contoh-jenis[aria-expanded=true]').count() === 1, 'kotak jenis laporan yang terpilih harusnya satu');
   await simpan('draft', 4, 'draft-5');
   await lembar(pg).locator('[data-close]').first().click();
-  await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
+  await pg.locator('#segSub button', { hasText: 'Lap. BA' }).click();
   await pg.locator('#btnContohKosong').click();
   await lembar(pg).locator('#coBa:not([hidden]) [data-contoh=laporan]').nth(3).waitFor();
   await foto(pg, 'contoh-ba');
@@ -1690,7 +1690,7 @@ await uji('Tangki kapal: hitung dengan trim, simpan, tidak ditawarkan di Laporan
   if (await lembar(pg).count()) await lembar(pg).locator('[data-close]').first().click();
   await pg.locator('#tabbar button[data-tab=data]').click();
   await pg.getByText('220.816 KGM').first().waitFor();
-  await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
+  await pg.locator('#segSub button', { hasText: 'Lap. BA' }).click();
   await pg.locator('.fab').click();
   await pg.locator('select[data-p=awalId]').first().waitFor();
   const opsi = await pg.locator('select[data-p=awalId]').first().innerText();
@@ -1821,7 +1821,7 @@ await uji('Lembar Contoh: rencana, catatan, bertahan saat sounding diubah, ikut 
   const ubah = await rekaman();
   pastikan(ubah.catatan === 'Diperiksa ulang' && JSON.stringify(ubah.contoh) === JSON.stringify(contoh), 'Lembar Contoh hilang saat sounding diubah');
   // form BA: terisi sendiri, tidak menimpa ketikan, dan kembali ke isian awal bila tangkinya dilepas
-  await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
+  await pg.locator('#segSub button', { hasText: 'Lap. BA' }).click();
   await pg.locator('.fab').click();
   const jumlah = pg.locator('#fLap [name=jumlahContoh]');
   const pilih = pg.locator('select[data-p=awalId]').first();
@@ -1849,7 +1849,7 @@ await uji('Lembar Contoh: rencana, catatan, bertahan saat sounding diubah, ikut 
 });
 
 await uji('Buat Laporan BA dan cetak PDF', async () => {
-  await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
+  await pg.locator('#segSub button', { hasText: 'Lap. BA' }).click();
   await pg.locator('.fab').click();
   await pg.locator('#fLap').waitFor();
   if (!(await pg.locator('select[data-p=awalId]').count())) await pg.click('#btnAddPair');
@@ -1891,7 +1891,7 @@ await uji('Buat Laporan BA dan cetak PDF', async () => {
     const [, tinggi, suhu] = /([\d.]+) mm\s*([\d,]+) °C/.exec(ukur) || [];
     pastikan(tinggi && isiBa.includes(`${tinggi} mm`) && isiBa.some((x) => x === `${suhu.replace(/,0$/, '')} °C`), `tinggi ${tinggi} mm atau suhu ${suhu} °C di layar tidak ada di PDF BA`);
   }
-  await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
+  await pg.locator('#segSub button', { hasText: 'Lap. BA' }).click();
 });
 
 await uji('Pengguna jasa dan lokasi boleh menyusul: sounding tersimpan tanpa keduanya, wajib di Laporan BA', async () => {
@@ -1924,7 +1924,7 @@ await uji('Pengguna jasa dan lokasi boleh menyusul: sounding tersimpan tanpa ked
     });
     await pg.locator(`#list .item[data-id="${awal.id}"] [data-a=pdfS]`).click();
     pastikan(!teksPdf(await unduhPdf(pg)).some((x) => /NaN|undefined|null/.test(x)), 'Laporan Hitung tanpa pengguna jasa memuat undefined');
-    await pg.locator('#segSub button', { hasText: 'Laporan BA' }).click();
+    await pg.locator('#segSub button', { hasText: 'Lap. BA' }).click();
     await pg.locator('.fab').click();
     await pg.locator('#fLap').waitFor();
     pastikan(!(await pg.locator('#selSaksi1').count()), 'kolom pengguna jasa tampil sebelum tangki dipilih');

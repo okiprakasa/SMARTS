@@ -3,6 +3,7 @@
 // Jalankan dari folder repo: npm --prefix tests run sinkron   (butuh Chrome dan Java 21)
 import { chromium } from 'playwright-core';
 import http from 'node:http';
+import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,9 @@ const PROYEK = 'demo-smarts';
 const AKAR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
 const ganti = (s, a, b) => { if (!s.includes(a)) throw new Error(`uji perlu disesuaikan, tidak ditemukan: ${a}`); return s.replaceAll(a, b); };
+/** Pembaca draft DraftVision tidak ada di repo; di sini tiruannya, atau yang asli lewat PEMBACA_UJI. */
+const KODE_UJI = await readFile(process.env.PEMBACA_UJI || join(AKAR, 'tests/pembaca-tiruan.js'), 'utf8');
+const SIDIK_UJI = createHash('sha256').update(KODE_UJI).digest('hex');
 /** Berkas aplikasi apa adanya; hanya alamat servernya yang dialihkan ke emulator. */
 const UBAH = {
   '/js/firebase-config.js': () => `export const FIREBASE_CONFIG = { apiKey: 'palsu', authDomain: 'localhost', projectId: '${PROYEK}', appId: '1:1:web:1' };`,
@@ -22,6 +26,7 @@ const UBAH = {
   '/js/lihat.js': (s) => ganti(s, 'https://firestore.googleapis.com', `http://${FS}`),
   '/index.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS} http://${AU} https://asia-southeast2-${PROYEK}.cloudfunctions.net`),
   '/draftvision.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS} http://${AU}`),
+  '/js/beta.js': (s) => (SIDIK_UJI === /SIDIK_BACA = '([0-9a-f]{64})'/.exec(s)[1] ? s : s.replace(/(SIDIK_BACA = ')[0-9a-f]{64}/, `$1${SIDIK_UJI}`)),
   '/lihat.html': (s) => ganti(s, "connect-src 'self'", `connect-src 'self' http://${FS}`),
 };
 const server = http.createServer(async (q, r) => {
@@ -1008,7 +1013,7 @@ await uji('beta tester DraftVision: gerbang, kartu ber-QR, dan hasil yang baru t
     }
     await bahasa('id'); await h.waitForTimeout(60);
   };
-  const belum = []; const BOLEH_SAMA = ['Disclaimer', 'Januari 2027', 'BETA2-34567', 'Online', 'Sounding', 'Draft Survey', 'Aplikasi ini memerlukan JavaScript.', 'Sounding, Measurement And', 'Reporting for Tanks & Ships']; // bulannya digambar menurut bahasa saat halaman dibuka
+  const belum = []; const BOLEH_SAMA = ['Video', 'Excel', 'Edit', 'Disclaimer', 'Januari 2027', 'BETA2-34567', 'Online', 'Sounding', 'Draft Survey', 'Aplikasi ini memerlukan JavaScript.', 'Sounding, Measurement And', 'Reporting for Tanks & Ships']; // bulannya digambar menurut bahasa saat halaman dibuka
   await buatAkun(E);
   const pg = await perangkat(); const kirim = []; const unggah = []; let tahan = true; let lepas;
   const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'PUT, POST', 'access-control-expose-headers': 'Range' };
@@ -1029,8 +1034,13 @@ await uji('beta tester DraftVision: gerbang, kartu ber-QR, dan hasil yang baru t
   // nama bertag hanya di data kartunya: halaman cek harus menampilkannya apa adanya, bukan sebagai HTML
   const isi = (aktif, nama = 'Nama Contoh') => JSON.stringify({ fields: { no: { integerValue: '7' }, nama: { stringValue: nama }, sejak: { stringValue: '2027-01' }, kode: { stringValue: KARTU }, aktif: { booleanValue: aktif } } });
   const daftarkan = (aktif) => Promise.all([`betaTester/${E}`, `kartuBeta/${KARTU}`].map((d) => admin(`http://${FS}/v1/projects/${PROYEK}/databases/(default)/documents/${d}`, { method: 'PATCH', body: isi(aktif, d.startsWith('kartuBeta') ? 'Beta <b>Contoh</b>' : undefined) })));
-  await daftarkan(true);
-  await pg.reload(); await pg.getByText('Selamat bergabung, Anda termasuk penguji pilihan kami').waitFor(); await foto('kartu');
+  // kode pembacanya diambil dari server, dan yang isinya tidak cocok dengan sidiknya tidak dijalankan
+  const taruhKode = (kode) => admin(`http://${FS}/v1/projects/${PROYEK}/databases/(default)/documents/kodeDraftvision/${SIDIK_UJI}`, { method: 'PATCH', body: JSON.stringify({ fields: { isi: { stringValue: kode } } }) });
+  await taruhKode('window.BacaDraft = { palsu: 1 };'); await daftarkan(true);
+  await pg.reload(); await pg.getByText('Belum dapat memeriksa akun').waitFor(); pastikan(!await pg.evaluate(() => window.BacaDraft), 'kode pembaca yang tidak cocok tetap dijalankan');
+  await taruhKode(KODE_UJI); await pg.reload(); await pg.getByText('Selamat bergabung, penguji pilihan').waitFor();
+  for (const [width, height] of [[360, 640], [390, 844]]) { await pg.setViewportSize({ width, height }); pastikan(await pg.evaluate(() => document.documentElement.scrollHeight <= innerHeight), `sambutan tidak muat satu layar di ${width}x${height}`); }
+  await foto('kartu');
   const unduhan = pg.waitForEvent('download'); await pg.locator('#bagiKartu').click();
   pastikan((await unduhan).suggestedFilename() === 'Beta-Tester-DraftVision-007.png', 'nama gambar kartu keliru');
   if (process.env.SIMPAN_LAYAR) await (await unduhan).saveAs(`${process.env.SIMPAN_LAYAR}/beta-bagikan.png`);
@@ -1042,6 +1052,9 @@ await uji('beta tester DraftVision: gerbang, kartu ber-QR, dan hasil yang baru t
   await pg.locator('[data-a=kartu]').click(); await pg.locator('#cobaBeta').waitFor(); await pg.goBack(); await pg.getByText('Rekam atau pilih video').waitFor();
   // tanpa persetujuan tidak ada yang terkirim
   await pg.setInputFiles('input[type=file]:not([capture])', VIDEO); await pg.locator('[data-a=kirim]').click(); await pg.getByText('Centang dulu').waitFor(); pastikan(!kirim.length, 'video terkirim sebelum disetujui');
+  const KAPAL = 'MV Contoh Bahari'; const PT = 'PT Contoh Sejahtera';
+  pastikan(/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(await pg.locator('#isiWaktu').inputValue()), 'waktu pengambilan tidak terisi sendiri');
+  await pg.locator('#isiKapal').fill(KAPAL); await pg.locator('#isiPerusahaan').fill(PT); await pg.locator('#isiWaktu').fill('2027-01-02T08:30');
   await pg.locator('#setuju').check(); await foto('kirim'); await pg.locator('[data-a=kirim]').click();
   await pg.locator('#nilai').waitFor(); await sampai(() => unggah.length === 1, 'unggahan tidak mulai'); await foto('tandai');
   pastikan(kirim[0].catatan === 'Beta DraftVision.' && !JSON.stringify(kirim[0]).includes(E) && !kirim[0].nama.includes('uji'), `isi kiriman keliru: ${JSON.stringify(kirim[0])}`);
@@ -1054,9 +1067,16 @@ await uji('beta tester DraftVision: gerbang, kartu ber-QR, dan hasil yang baru t
   await pg.getByText('Menunggu video terkirim').waitFor({ timeout: 90000 }); await foto('menunggu');
   pastikan(!/Draft \d|belum terbaca|tidak jelas/i.test(await pg.locator('#isi').innerText()), 'hasil bocor sebelum video terkirim');
   tahan = false; lepas();
-  await pg.waitForFunction(() => ['hasil', 'tolak'].includes(document.body.className)); await foto('hasil');
+  await pg.waitForFunction(() => ['hasil', 'tolak'].includes(document.body.className)); await foto('hasil'); const TERBACA = await pg.evaluate(() => document.body.className === 'hasil');
   if (process.env.SIMPAN_LAYAR && await pg.locator('#kendali').isVisible()) { await pg.waitForTimeout(6000); for (let i = 0; i < 5; i++) { await pg.waitForTimeout(700); await pg.screenshot({ path: `${process.env.SIMPAN_LAYAR}/beta-tengah${i}.png` }); } await pg.waitForFunction(() => ['selesai', 'jeda'].includes(document.querySelector('#kendali').dataset.gerak), null, { timeout: 60000 }).catch(() => {}); await pg.screenshot({ path: `${process.env.SIMPAN_LAYAR}/beta-akhir.png` }); }
-  pastikan(kirim.at(-1).aksi === 'selesai' && await pg.locator('#kiriman').isHidden() === (await pg.evaluate(() => document.body.className === 'hasil')), 'kiriman tidak ditutup');
+  pastikan(kirim.at(-1).aksi === 'selesai' && await pg.locator('#kiriman').isHidden() === TERBACA, 'kiriman tidak ditutup');
+  // kapal, perusahaan, dan waktunya tampil di hasilnya, tetapi tidak ada di satu pun yang dikirim
+  pastikan(!/Contoh|08:30|08\.30/.test(JSON.stringify(kirim)), `data kapal ikut terkirim: ${JSON.stringify(kirim)}`);
+  if (TERBACA) {
+    pastikan((await pg.locator('#identitas').innerText()).includes(KAPAL) && (await pg.locator('#identitas').innerText()).includes(PT), 'kapal dan perusahaan tidak tampil di hasil');
+    const g = pg.waitForEvent('download'); await pg.locator('[data-a=bagikan]').click(); pastikan(/^Draft MV Contoh Bahari .*\.png$/.test((await g).suggestedFilename()), `nama gambar bacaan keliru: ${(await g).suggestedFilename()}`);
+    if (process.env.SIMPAN_LAYAR) await (await g).saveAs(`${process.env.SIMPAN_LAYAR}/beta-bagikan-bacaan.png`);
+  }
   // video yang sama tidak dikirim dua kali
   if (await pg.locator('.bilah [data-a=baru]').count()) { await pg.locator('.bilah [data-a=baru]').click(); await pg.locator('[data-a=keluar]').click(); } else await pg.locator('#isi [data-a=baru]').first().click();
   await pg.getByText('Rekam atau pilih video').waitFor(); await pg.setInputFiles('input[type=file]:not([capture])', VIDEO); await pg.locator('#nilai').waitFor();
@@ -1065,20 +1085,35 @@ await uji('beta tester DraftVision: gerbang, kartu ber-QR, dan hasil yang baru t
   const ada = (h) => h.evaluate(() => import('/js/beta-tanda.js').then((m) => m.adaBacaanBeta()));
   pastikan(!await ada(tamu) && !await tamu.evaluate(async () => (await indexedDB.databases()).some((d) => d.name === 'draftvision-beta')), 'memeriksa bacaan membuat database baru');
   await pg.evaluate(() => window.SimpanBacaan.simpan({ tgl: '2027-01-01' }, null)); pastikan(await ada(pg), 'bacaan tersimpan tidak terlihat');
-  await pg.evaluate(() => window.SimpanBacaan.simpan({ v: 1, tgl: '2027-01-01T05:00:00.000Z', draft: 7.42, galat: 0.15, singkat: true, penyebab: '', ombak: 3, hz: 10, z: Array.from({ length: 90 }, (_, i) => Math.round(74200 + 3000 * Math.sin(i / 5))), letak: 'tengahKi', catatan: '<i>Dermaga</i>' }, null));
+  await pg.evaluate(() => window.SimpanBacaan.simpan({ v: 2, batas: [[7, 39, 1], [39, 70, 1]], tgl: '2027-01-01T05:00:00.000Z', draft: 7.4208, galat: 0.15, singkat: true, penyebab: '', ombak: 3, hz: 10, z: Array.from({ length: 90 }, (_, i) => Math.round(74200 + 3000 * Math.sin(i / 5))), letak: 'tengahKi', kapal: '<i>Kapal</i>', perusahaan: 'PT Contoh Sejahtera', waktu: '2027-01-01T13:05', catatan: '<i>Dermaga</i>' }, null));
   await pg.goto(`${DASAR}/index.html`); await pg.locator('#btnSetuju, .kode-pulih').first().waitFor();
   await pg.evaluate(() => { import('/js/sesi.js').then((m) => m.keluarAkun()); });
   await pg.getByText('Bacaan DraftVision Akan Hilang').waitFor(); await foto('keluar'); await pg.getByRole('button', { name: 'Batal', exact: true }).click();
   await pg.goto(`${DASAR}/draftvision.html`); await pg.getByText('Rekam atau pilih video').waitFor(); pastikan(await ada(pg), 'batal keluar menghapus bacaan');
-  // bacaan yang disimpan terlihat di Data Master, dibuka di jendela yang sama, dan tombol Kembali pulang ke daftarnya
+  // bacaan yang disimpan terlihat di Laporan › Draft Survey › Draft Video, dan dibuka di atas aplikasi tanpa memuatnya ulang
   await pg.goto(`${DASAR}/index.html`); await setujuiBilaDiminta(pg); await pg.locator('.kode-pulih, #wpBaru').first().waitFor(); if (await pg.locator('.kode-pulih').count()) await simpanKode(pg); await isiAwal(pg, 'Beta Uji', '199001012010011001');
-  await pg.locator('#tabbar [data-tab=data]').click(); await pg.locator('#segData [data-g=master]').click(); await pg.locator('#segMaster [data-t=bacaan]').click();
-  const baris = pg.locator('#mBacaan a.item'); await baris.filter({ hasText: '7,42' }).waitFor(); await foto('master');
-  pastikan(/Tengah kiri/.test(await pg.locator('#mBacaan').innerText()) && await pg.locator('#mBacaan i i, #mBacaan .mk-info > i').count() === 0 && (await pg.locator('#mBacaan').innerText()).includes('<i>Dermaga</i>'), 'isi daftar bacaan keliru');
-  await baris.filter({ hasText: '7,42' }).click(); await pg.waitForFunction(() => document.body.className === 'bacaan'); await foto('bacaan');
-  pastikan(pg.context().pages().length === 1, 'DraftVision terbuka di tab baru');
-  await pg.locator('#balik').click(); await baris.filter({ hasText: '7,42' }).waitFor();
-  await baris.filter({ hasText: '7,42' }).click(); await pg.waitForFunction(() => document.body.className === 'bacaan'); await pg.goBack(); await baris.filter({ hasText: '7,42' }).waitFor();
+  await pg.locator('#tabbar [data-tab=data]').click(); await pg.locator('#segData [data-g=draft]').click(); await pg.locator('#segSub [data-t=bacaan]').click();
+  const baris = pg.locator('#isiData .item').filter({ hasText: '7,42' }); await baris.waitFor(); await foto('daftar'); await pg.evaluate(() => { window.belumDimuatUlang = 1; });
+  pastikan(/Tengah kiri/.test(await baris.innerText()) && await baris.locator('.item-title i, .it-pt i, .it-catatan i').count() === 0 && (await baris.innerText()).includes('<i>Dermaga</i>'), 'isi daftar bacaan keliru');
+  await pg.locator('#q').fill('contoh sejahtera'); await baris.waitFor(); await pg.locator('#q').fill('tidak ada'); await baris.waitFor({ state: 'detached' }); await pg.locator('#q').fill(''); await baris.waitFor();
+  for (const [a, nama] of [['bagi', /^Draft i Kapal i 7,42.*\.png$/], ['unduh', /\.xlsx$/]]) { const u = pg.waitForEvent('download'); await baris.locator(`[data-a=${a}]`).click(); pastikan(nama.test((await u).suggestedFilename()), `nama unduhan ${a} keliru: ${(await u).suggestedFilename()}`); }
+  // dengan videonya: tombol unduh yang sama menawarkan Video atau Excel
+  await pg.evaluate(async () => { const r = (await window.SimpanBacaan.daftar())[0].isi; await window.SimpanBacaan.simpan({ ...r, draft: 6.1208, z: r.z.map((v) => v - 13000), kapal: 'MV Contoh Video' }, { berkas: new Blob(['x'], { type: 'video/mp4' }), jenis: 'video/mp4', titik: [], T: [] }); });
+  await pg.locator('#segSub [data-t=survei]').click(); await pg.locator('#segSub [data-t=bacaan]').click(); const berVideo = pg.locator('#isiData .item').filter({ hasText: '6,12' }); await berVideo.waitFor(); await foto('daftar-video');
+  for (const [k, pola] of [['video', /^Video draft MV Contoh Video .*\.mp4$/], ['excel', /\.xlsx$/]]) { await berVideo.locator('[data-a=unduh]').click(); await pg.locator('[data-unduh]').first().waitFor(); if (k === 'video') await foto('unduh'); const u = pg.waitForEvent('download'); await pg.locator(`[data-unduh=${k}]`).click(); pastikan(pola.test((await u).suggestedFilename()), `nama unduhan ${k} keliru: ${(await u).suggestedFilename()}`); await pg.locator('[data-unduh]').first().waitFor({ state: 'detached' }); }
+  await berVideo.locator('[data-a=hapus]').click(); await pg.getByText('Videonya di perangkat ini ikut terhapus').waitFor(); await pg.getByRole('button', { name: 'Hapus', exact: true }).last().click(); await berVideo.waitFor({ state: 'detached' });
+  await baris.locator('[data-a=ubah]').click(); await pg.locator('#bv-kapal').fill('MV Contoh Bahari'); await foto('ubah'); await pg.locator('#bvSimpan').click(); await baris.filter({ hasText: 'MV Contoh Bahari' }).waitFor();
+  const dv = pg.frameLocator('.lihat-lapis iframe'); const tertutup = () => pg.locator('.lihat-lapis').waitFor({ state: 'detached' });
+  await baris.locator('[data-a=buka]').click(); await dv.locator('body.bacaan').waitFor(); pastikan(pg.context().pages().length === 1, 'DraftVision terbuka di tab baru');
+  await dv.locator('#balik').click(); await tertutup(); await baris.waitFor();
+  await baris.locator('[data-a=buka]').click(); await dv.locator('body.bacaan').waitFor(); await pg.goBack(); await tertutup(); await baris.waitFor();
+  // dari kartu di Draft Survey: Kembali HP menutup kartu beta dulu, baru halamannya
+  await pg.evaluate(() => import('/js/lembar.js').then((m) => m.bukaLihat('draftvision.html'))); await dv.getByText('Rekam atau pilih video').waitFor(); await dv.locator('[data-a=kartu]').click(); await dv.locator('#cobaBeta').waitFor();
+  await pg.goBack(); await dv.getByText('Rekam atau pilih video').waitFor(); await pg.goBack(); await tertutup();
+  pastikan(await pg.evaluate(() => window.belumDimuatUlang === 1), 'aplikasi dimuat ulang saat DraftVision ditutup');
+  const idBacaan = await baris.getAttribute('data-id'); await pg.goto(`${DASAR}/draftvision.html#bacaan=${idBacaan}`); await pg.waitForFunction(() => document.body.className === 'bacaan'); await foto('bacaan');
+  await pg.goto(`${DASAR}/index.html`); await baris.or(pg.locator('#tabbar [data-tab=data]')).first().waitFor(); await pg.locator('#tabbar [data-tab=data]').click(); await pg.locator('#segData [data-g=draft]').click(); await pg.locator('#segSub [data-t=bacaan]').click(); await baris.waitFor();
+  await baris.locator('[data-a=hapus]').click(); await pg.getByText('Hapus bacaan ini dari perangkat?').waitFor(); await foto('hapus'); await pg.getByRole('button', { name: 'Hapus', exact: true }).last().click(); await baris.waitFor({ state: 'detached' });
   await pg.goto(`${DASAR}/draftvision.html`); await pg.getByText('Rekam atau pilih video').waitFor();
   // dicabut: halaman tertutup dan kartunya dinyatakan tidak berlaku
   await daftarkan(false); await pg.reload(); await pg.getByText('Belum dibuka untuk akun ini').waitFor();

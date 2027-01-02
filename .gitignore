@@ -14,3 +14,6 @@ firebase.uji-*.json
 *.keystore
 *adminsdk*.json
 *service-account*.json
+# bahan pribadi pemilik, tidak untuk repo publik
+/promosi/
+/mindmap/

@@ -982,6 +982,19 @@ export async function bacaBeta() {
   }
   return x?.aktif === true ? { no: x.no, nama: x.nama, sejak: x.sejak, kode: x.kode } : null;
 }
+/** Pembaca draft DraftVision (js/beta.js). Server hanya memberikannya kepada beta tester yang masih aktif (firestore.rules). Lewat REST, supaya tidak tertinggal di cache Firestore di perangkat. */
+export async function bacaKodeBaca(sidik) {
+  const u = wajibOnline();
+  const minta = async () => {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/kodeDraftvision/${sidik}`,
+      { headers: { Authorization: `Bearer ${await u.getIdToken()}`, ...await kepalaAppCheck() }, cache: 'no-store' });
+    if (!r.ok) throw Object.assign(new Error(`Server menolak (${r.status})`), { code: r.status === 403 ? 'permission-denied' : 'unavailable' });
+    const isi = (await r.json()).fields?.isi?.stringValue;
+    if (typeof isi !== 'string') throw new Error('kode pembaca tidak ada');
+    return isi;
+  };
+  return batasWaktu(minta(), 30000);
+}
 /** Persetujuan kebijakan yang tercatat di akun: { v, t }, atau null bila belum ada atau perangkat offline. */
 export async function bacaPersetujuan() {
   if (!uidAktif || !fb || !navigator.onLine) return null;

@@ -68,7 +68,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <li>Baca <b>tabel hidrostatik</b> kapal pada quarter mean itu, lalu isi angkanya.</li>
     <li>Ketuk <b>Simpan</b>, lalu isi nama kapal, waktu, dan pilih <b>Awal</b>.</li>
     <li>Setelah kegiatan selesai, ulangi semuanya sebagai survei <b>Akhir</b>.</li>
-    <li>Buka <b>Laporan › Draft Survey › Laporan Berat Muatan</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li></ol>
+    <li>Buka <b>Laporan › Draft Survey › Lap. Berat Muatan</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li></ol>
     <p class="small muted">Akun Umum hanya memakai kalkulatornya, tanpa menyimpan dan membuat laporan.</p>`),
   dssarat: sec('dssarat', 'Membaca draft kapal', `<p><b>Draft</b> adalah dalamnya badan kapal yang terbenam, dari dasar kapal sampai permukaan air. Angkanya dicat di lambung, di enam tempat: depan (haluan), tengah, dan belakang (buritan), masing-masing sisi kiri dan kanan.</p>${htmlBacaSarat()}
     <p>Cara mengenali depan dan belakang: haluan runcing, sedangkan buritan biasanya tempat anjungan, cerobong, dan baling-baling. Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p>
@@ -215,7 +215,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
         <div id="sampOut" class="pd-samp-out"></div>
       </div>
     </div>
-    <p class="small">Sounding tangkinya sudah tersimpan? Buka <b>Laporan › Sounding › Laporan Hitung</b>, lalu ketuk <b>Lembar Contoh</b> (ikon labu). Kedalaman dan volume tiap pengambilan sudah dihitung, dan catatannya ikut terisi di Laporan BA.</p>
+    <p class="small">Sounding tangkinya sudah tersimpan? Buka <b>Laporan › Sounding › Lap. Hitung</b>, lalu ketuk <b>Lembar Contoh</b> (ikon labu). Kedalaman dan volume tiap pengambilan sudah dihitung, dan catatannya ikut terisi di Laporan BA.</p>
     <p class="tiny muted">Catatan: teks PER-24 menulis titik <i>top</i> pada "sepersepuluh tinggi cairan dari dasar" dan <i>bottom</i> pada
       "9/10 tinggi cairan dari dasar". Agar sesuai label top/bottom dan acuan ISO 5555, SMARTS menghitung titik atas = 1/10 kedalaman
       di bawah permukaan dan titik bawah = 1/10 tinggi cairan dari dasar. Bila kantor/BLBC Anda menafsirkan lain, ikuti arahan tersebut.</p>
@@ -256,7 +256,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li>Buka menu <b>Sounding</b>. Pilih metode tabel (Interpolasi/Fraksi), isi tinggi &amp; suhu, data tangki (atau pilih tangki tersimpan),
         lalu nilai dari tabel kalibrasi. Gambar tangki menunjukkan <b>baris tabel mana yang harus dibaca</b>. Hasil langsung muncul di bawah.</li>
       <li>Ketuk <b>Simpan</b>, isi nomor tangki dan waktu. Lokasi dan pengguna jasa boleh menyusul saat membuat Laporan BA. Laporan Hitung (PDF) bisa langsung dibuka atau dibagikan.</li>
-      <li id="pd-ba">Setelah sounding awal dan akhir tersimpan, buka <b>Laporan › Sounding › Laporan BA</b>, lalu ketuk <b>Buat Laporan BA</b>. Pilih pasangan awal/akhir untuk setiap tangki
+      <li id="pd-ba">Setelah sounding awal dan akhir tersimpan, buka <b>Laporan › Sounding › Lap. BA</b>, lalu ketuk <b>Buat Laporan BA</b>. Pilih pasangan awal/akhir untuk setiap tangki
         (pilihan otomatis disaring per tangki). Gunakan <b>Kosong (0)</b> bila tangki kosong saat awal/akhir.</li>
       <li>Isi jenis barang, bentuk fisik, sarana pengangkut, data contoh, nomor &amp; tanggal BA, dan dasar dokumennya (Form 3D, PEB, atau PIB), lalu <b>Simpan</b>.</li>
       <li>Ketuk <b>Cetak PDF BA</b> untuk membuat PDF: BA Pemeriksaan Fisik (dengan lembar lanjutan bila lebih dari satu tangki) dan BA Pengambilan Contoh Barang.
@@ -271,7 +271,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
       <li>Isi density air dan berat selain muatan (ballast, air tawar, bahan bakar). <b>Displacement bersih</b> langsung muncul di bawah.</li>
       <li>Ketuk <b>Simpan</b>, lalu isi nama kapal, waktu, dan pilih <b>Awal</b>.</li>
       <li>Sesudah muat atau bongkar, isi lagi sebagai survei <b>Akhir</b>. Data kapalnya sudah terisi.</li>
-      <li>Buka <b>Laporan › Draft Survey › Laporan Berat Muatan</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li>
+      <li>Buka <b>Laporan › Draft Survey › Lap. Berat Muatan</b>, ketuk <b>Buat Laporan</b>, pilih kedua survei, lalu pilih Muat atau Bongkar.</li>
       <li>Ketuk <b>Laporan Berat Muatan</b> di kartunya untuk membuat PDF. Bagikan lewat WhatsApp/email atau cetak.</li>
     </ol>
     <p>Cara membaca draft dan tabelnya ada di topik <b>Draft survey di kapal</b>.</p>
@@ -572,27 +572,27 @@ const htmlKeliru = () => `<p class="small">Hal-hal berikut sering dianggap sepel
 const htmlPerbaikan = () => `<div class="pd-two">
       <div class="pd-box"><b>Angka sounding keliru</b>
         <ol class="pd-steps ringkas-langkah">
-          <li>Buka <b>Laporan › Sounding › Laporan Hitung</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Buka <b>Laporan › Sounding › Lap. Hitung</b>, lalu ketuk ikon pensil di kartunya.</li>
           <li>Perbaiki angkanya, lalu ketuk <b>Simpan Perubahan</b>.</li>
           <li>Laporan BA yang belum dicetak ikut berubah sendiri. Bila BA sudah dicetak, ketuk <b>Perbarui</b> pada pesan yang muncul, lalu masukkan PIN.</li>
           <li>Cetak ulang Laporan Hitung dan BA-nya.</li>
         </ol></div>
       <div class="pd-box"><b>Isi Laporan BA keliru</b>
         <ol class="pd-steps ringkas-langkah">
-          <li>Buka <b>Laporan › Sounding › Laporan BA</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Buka <b>Laporan › Sounding › Lap. BA</b>, lalu ketuk ikon pensil di kartunya.</li>
           <li>Perbaiki isinya, ketuk <b>Simpan Perubahan</b>, lalu masukkan PIN.</li>
           <li>Cetak ulang dan tanda tangani kembali. Nomor BA tidak berubah.</li>
         </ol></div>
       <div class="pd-box"><b>Angka draft survey keliru</b>
         <ol class="pd-steps ringkas-langkah">
-          <li>Buka <b>Laporan › Draft Survey › Laporan Berat Kapal</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Buka <b>Laporan › Draft Survey › Lap. Berat Kapal</b>, lalu ketuk ikon pensil di kartunya.</li>
           <li>Perbaiki angkanya, lalu ketuk <b>Simpan Perubahan</b>.</li>
           <li>Laporan yang memakai survei itu ikut berubah sendiri. Bila sudah dicetak, ketuk <b>Perbarui</b> pada pesan yang muncul.</li>
           <li>Cetak ulang Laporan Berat Muatan-nya.</li>
         </ol></div>
       <div class="pd-box"><b>Isi Laporan Berat Muatan keliru</b>
         <ol class="pd-steps ringkas-langkah">
-          <li>Buka <b>Laporan › Draft Survey › Laporan Berat Muatan</b>, lalu ketuk ikon pensil di kartunya.</li>
+          <li>Buka <b>Laporan › Draft Survey › Lap. Berat Muatan</b>, lalu ketuk ikon pensil di kartunya.</li>
           <li>Perbaiki pilihan survei, kegiatan, atau keterangannya, lalu ketuk <b>Simpan</b>. PIN tidak diminta.</li>
           <li>Cetak ulang dan tanda tangani kembali.</li>
         </ol></div>

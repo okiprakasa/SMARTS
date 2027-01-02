@@ -506,6 +506,11 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .subseg { display: flex; gap: clamp(10px, 4vw, 22px); margin: 0 4px 14px; border-bottom: 1px solid var(--line); }
 .subseg button { position: relative; display: flex; align-items: center; min-height: 44px; padding: 4px 2px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 15px; text-align: left; font-weight: 600; cursor: pointer; }
 .subseg button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); transform: scaleX(0); transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+.subseg.tiga { gap: clamp(8px, 3vw, 22px); } /* dengan Draft Video (beta tester): ketiganya tetap sebaris di HP */
+.subseg.tiga button { font-size: 14px; }
+:root.maks-380 .subseg.tiga button { font-size: 13px; letter-spacing: -.01em; }
+.ket-perangkat { margin: 0 2px 12px; line-height: 1.4; text-wrap: balance; }
+.it-catatan { margin-top: 8px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .subseg .active { color: var(--primary); }
 .subseg .active::after { transform: none; }
 .sub-nama { display: flex; align-items: center; gap: 6px; }

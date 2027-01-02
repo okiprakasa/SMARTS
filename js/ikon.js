@@ -53,6 +53,7 @@ export const I = {
   jam: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
   kalender: svg('<rect x="4" y="5" width="16" height="15.5" rx="3"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>'),
   suhu: svg('<path d="M14 13.5V6a2.5 2.5 0 0 0-5 0v7.5a4.5 4.5 0 1 0 5 0z"/><path d="M11.5 10v6"/>'),
+  video: svg('<rect x="2.5" y="6" width="13" height="12" rx="2.8"/><path d="M15.5 10.6l6-3.4v9.6l-6-3.4"/>'),
   tinggi: svg('<path d="M12 4v16M8.5 7.5L12 4l3.5 3.5M8.5 16.5L12 20l3.5-3.5"/>'),
   timbang: svg('<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.8 6.5h5.6zM19 7l-2.8 6.5h5.6z"/>'),
   kapal: svg('<path d="M4 14.5h16l-2 4.5H6zM7 14.5V9h7l3 5.5M10 9V5.5"/>'),

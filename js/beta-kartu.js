@@ -7,10 +7,10 @@ import { tautanVerifikasi } from './tautan.js';
 
 // Bentuk dan susunannya mengikuti rancangan A yang dipilih pemilik: 344 x 212, seperti kartu pengenal. Tambahannya QR dan logo SMARTS.
 const SKALA = 4; const L = 344; const T = 212; const TEPI = 18; const QR = 57; // muat di bawah ombak, supaya garisnya tidak tertutup
-const HURUF = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Noto Sans SC", Arial, sans-serif';
+export const HURUF = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Noto Sans SC", Arial, sans-serif';
 
 /** Logo aplikasi, sama dengan icons/icon.svg. Digambar langsung supaya kartunya tidak menunggu gambar dimuat. */
-function logo(x, kiri, atas, sisi) {
+export function logo(x, kiri, atas, sisi) {
   x.save(); x.translate(kiri, atas); x.scale(sisi / 512, sisi / 512);
   const biru = x.createLinearGradient(0, 0, 0, 512); biru.addColorStop(0, '#0353a4'); biru.addColorStop(1, '#012a5c');
   x.fillStyle = biru; x.beginPath(); x.roundRect(0, 0, 512, 512, 116); x.fill();
@@ -56,10 +56,11 @@ export function gambarKartu(c, b) {
   modules.forEach((baris, i) => baris.forEach((isi, j) => { if (isi) x.fillRect(bulat(kx + awal) + j * modul, bulat(ky + awal) + i * modul, modul, modul); }));
 }
 
+export const bagikanKartu = (c, b) => bagikanGambar(c, `Beta-Tester-DraftVision-${nomorBeta(b.no)}.png`);
 /** Bagikan lewat HP, atau unduh bila perangkatnya tidak bisa membagikan gambar. Resolve 'bagi' | 'unduh' | ''. */
-export async function bagikanKartu(c, b) {
+export async function bagikanGambar(c, nama) {
   const blob = await new Promise((r) => { c.toBlob(r, 'image/png'); });
-  const berkas = new File([blob], `Beta-Tester-DraftVision-${nomorBeta(b.no)}.png`, { type: 'image/png' });
+  const berkas = new File([blob], nama, { type: 'image/png' });
   if (navigator.canShare?.({ files: [berkas] }) && /android|iphone|ipad/i.test(navigator.userAgent)) {
     try { await navigator.share({ files: [berkas] }); return 'bagi'; } catch (e) { if (e.name === 'AbortError') return ''; }
   }

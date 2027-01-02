@@ -169,6 +169,11 @@ service cloud.firestore {
       allow get: if pegawai() && email == request.auth.token.email.lower();
       allow list, write: if false;
     }
+    // Kode pembaca DraftVision (baca.js), supaya tidak ikut terbaca di repo dan di situs. Idnya SHA-256 isinya. Ditulis HANYA dari komputer pemilik (alat/kode-draftvision.mjs).
+    match /kodeDraftvision/{sidik} {
+      allow get: if pegawai() && get(/databases/$(database)/documents/betaTester/$(request.auth.token.email.lower())).data.aktif == true;
+      allow list, write: if false;
+    }
     // Yang dibuka QR di kartu beta tester: nama, nomor, bulan bergabung, dan masih berlaku atau tidak. Hanya lewat kode acaknya.
     match /kartuBeta/{kode} {
       allow get: if true;

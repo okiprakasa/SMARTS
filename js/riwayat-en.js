@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.40.0': [
+    "DraftVision Beta: all draft readings from video are now in Reports, Draft Survey, Video Draft. Each card shows the date, ship, company, reading, draft position, and video length, with buttons to view, share, download, edit, and delete.",
+    "DraftVision Beta: the ship name, company, and recording time can be noted on each reading. Ships can be picked from your existing data, and the time fills in by itself and can be changed. All three stay on the device and are not sent to the developer.",
+    "DraftVision Beta: one download button with a choice of Video or Excel, a welcome screen that fits on one page, a tidier chart and details, and a return to the app without reloading.",
+    "Report cards are more compact, with the empty space above the company name removed.",
+  ],
   '5.39.2': [
     "In DraftVision, the draft position is chosen by touching a point on the ship drawing, on the port or starboard side at the bow, middle, or stern.",
     "The DraftVision card in Draft Survey shows a sample result, with Send video and Join testing buttons.",

@@ -139,23 +139,26 @@ export const opt = (v, label, sel) => `<option value="${esc(v)}" ${String(v) ===
 /** Hasil dalam dua baris: MT di atas, KGM di bawah. */
 export const duaBaris = (mt) => `<b class="mtkgm"><span>${fmt(mt, 3)} MT</span><span>${kgm(mt)} KGM</span></b>`;
 
-// Cek Kode Dokumen dibuka dalam bingkai di atas aplikasi: Kembali menutupnya tanpa memuat ulang aplikasi.
+// Cek Kode Dokumen, Kebijakan Privasi, dan DraftVision dibuka dalam bingkai di atas aplikasi: Kembali menutupnya tanpa memuat ulang aplikasi.
+const LAPIS = { 'lihat.html': 'Verifikasi Dokumen', 'privasi.html': 'Kebijakan Privasi', 'draftvision.html': 'DraftVision' };
 document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href^="lihat.html"], a[href^="privasi.html"]');
+  const a = e.target.closest('a[href^="lihat.html"], a[href^="privasi.html"], a[href^="draftvision.html"]');
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.target === '_blank') return;
   e.preventDefault();
   bukaLihat(a.getAttribute('href'));
 });
 
-function bukaLihat(href) {
+/** Sesudah bingkainya ditutup, document menerima 'smarts:lapisTutup' (daftar Draft Video menyegarkan isinya). */
+export function bukaLihat(href) {
   const el = document.createElement('div');
   el.className = 'sheet-backdrop lihat-lapis';
-  el.innerHTML = `<button type="button" data-close hidden></button><iframe title="${href.startsWith('privasi') ? 'Kebijakan Privasi' : 'Verifikasi Dokumen'}" src="${esc(href)}"></iframe>`;
+  el.innerHTML = `<button type="button" data-close hidden></button><iframe title="${LAPIS[href.split(/[?#]/)[0]]}" src="${esc(href)}"></iframe>`;
   const tutup = () => {
     if (!el.isConnected) return;
     el.remove();
     removeEventListener('message', pesan);
     if (!$('#sheet-root').children.length) document.body.style.overflow = '';
+    document.dispatchEvent(new Event('smarts:lapisTutup'));
   };
   const pesan = (e) => { if (e.origin === location.origin && e.data === 'smarts:tutupLihat') tutup(); };
   // Kembali HP: Laporan Hitung yang dibuka dari Laporan BA kembali ke BA itu dulu (lihat.js)

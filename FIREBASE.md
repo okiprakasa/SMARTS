@@ -220,3 +220,6 @@ keikutsertaannya sendiri; kartunya (nama, nomor, bulan bergabung, masih berlaku 
 
 Saat akun dihapus (dari aplikasi atau Console), `bersihkanEmailDinas` juga menghapus isi `users/{uid}` kecuali `meta/sesi`.
 Akun yang dihapus otomatis melepas email dinasnya.
+
+`kodeDraftvision/{sidik}` berisi kode pembaca DraftVision, yang sengaja tidak ada di repo dan di situs. Hanya beta tester aktif yang bisa mengambilnya. Dipasang 2 Januari 2027.
+Pembacanya berubah: ganti `SIDIK_BACA` di `js/beta.js`, jalankan `node alat/kode-draftvision.mjs unggah`, baru rilis. Mencocokkan saja: `node alat/kode-draftvision.mjs periksa`.

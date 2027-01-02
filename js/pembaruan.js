@@ -91,7 +91,8 @@ export function daftarSW() {
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (reloaded) { reloaded = false; return; }
     reloaded = true;
-    const muat = () => { if (S.sedangKeluar) setTimeout(muat, 500); else location.reload(); }; // Keluar tidak boleh terputus di tengah jalan
+    // Keluar tidak boleh terputus di tengah jalan, begitu juga video DraftVision yang sedang dikirim atau dibaca
+    const muat = () => { if (S.sedangKeluar || document.querySelector('.lihat-lapis iframe[src^="draftvision"]')) setTimeout(muat, 500); else location.reload(); };
     muat();
   });
 }

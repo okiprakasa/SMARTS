@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.40.0', tgl: '2027-01-02', poin: [
+    "DraftVision Beta: semua bacaan draft dari video kini ada di Laporan, Draft Survey, Draft Video. Kartunya memuat tanggal, kapal, perusahaan, hasil bacaan, letak draft, dan lama video, lengkap dengan tombol lihat, bagikan, unduh, ubah, dan hapus.",
+    "DraftVision Beta: nama kapal, perusahaan, dan waktu pengambilan bisa dicatat di setiap bacaan. Kapal bisa dipilih dari data yang sudah ada, waktunya terisi sendiri dan bisa diubah. Ketiganya hanya tersimpan di perangkat dan tidak dikirim ke pengembang.",
+    "DraftVision Beta: satu tombol unduh dengan pilihan Video atau Excel, sambutan muat dalam satu layar, grafik dan rinciannya lebih rapi, dan kembali ke aplikasi tanpa memuat ulang.",
+    "Kartu di Laporan lebih ringkas, ruang kosong di atas nama perusahaan dihilangkan, dan judul tab Laporan disingkat menjadi Lap.",
+  ] },
   { v: '5.39.2', tgl: '2027-01-01', poin: [
     "Letak draft di DraftVision dipilih dengan menyentuh titik di gambar kapal, di sisi kiri atau kanan haluan, tengah, dan buritan.",
     "Kartu DraftVision di Draft Survey menampilkan contoh hasil, dengan tombol Kirim video dan Ikut menguji.",

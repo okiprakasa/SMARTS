@@ -7,7 +7,7 @@ import { aturPil } from './gerak.js';
 import { tr } from './bahasa.js';
 import { bukaContohBarang } from './contoh-barang.js';
 import { tampakRibuan } from './bantuan.js';
-import { BACAAN, LAMBUNG, asalLcf, bacaTabelKapal, kunciKapal, lcfTerbalik, tidakCocokTpc, ubahLcf } from './draft.js';
+import { LAMBUNG, asalLcf, bacaTabelKapal, kunciKapal, lcfTerbalik, tidakCocokTpc, ubahLcf } from './draft.js';
 import { I } from './ikon.js';
 import { $, $$, byId, inisial, kantorProfil, milikAkun, profil, S, sekali } from './inti.js';
 import { loadAll, saveSettings } from './data.js';
@@ -17,7 +17,6 @@ import { animasiMasuk, pasangFab } from './layar.js';
 import { ambilForm } from './isian.js';
 import { bukaBagi, bukaTerima } from './muat.js';
 import { cocokCari, EMPTY_ICON } from './laporan.js';
-import { betaTersimpan, daftarBacaanBeta } from './beta-tanda.js';
 import { JABATAN_SARAN } from './dokumen.js';
 
 export const MASTER = {
@@ -267,36 +266,15 @@ function akibatHapus(t, r) {
   ].filter(Boolean);
 }
 
-export const MASTER_IKON = { pegawai: I.lencana, tangki: I.tank, kapal: I.kapal, perusahaan: I.gedung, penggunaJasa: I.orang, jenisBarang: I.kotak, bacaan: I.tinggi };
-
-const BACA = 'draftvision.html';
-/** Bacaan DraftVision yang disimpan di perangkat ini (khusus beta tester). Hanya daftar: dibuka, diubah, dan dihapus di halaman DraftVision. */
-async function isiBacaan() {
-  const list = (await daftarBacaanBeta()).filter((x) => isNum(x.isi?.draft));
-  const e = $('#mBacaan');
-  if (!e) return; // sudah pindah
-  const lokal = (t) => { const d = new Date(t); return Number.isNaN(+d) ? '' : waktuPendek(new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16)); };
-  e.innerHTML = list.length ? list.map(({ id, isi: r, video }) => `<a class="item mk" href="${BACA}#bacaan=${encodeURIComponent(id)}">
-    <div class="mk-kepala"><span class="mk-av mk-ik" aria-hidden="true">${I.tinggi}</span><div class="mk-nama"><b class="num">${fmt(r.draft, 2)} m</b><span>${esc(BACAAN.find(([k]) => k === r.letak)?.[1] || 'Letak belum dipilih')}</span></div>${I.chevron}</div>
-    <div class="mk-info">${infoMk(I.jam, `<span class="num" data-tetap>${esc(lokal(r.tgl))}</span>`)}${infoMk(video ? I.check : I.table, video ? 'Angka dan videonya' : 'Angkanya saja')}${infoMk(I.pesan, r.catatan ? `<span data-tetap>${esc(r.catatan)}</span>` : '')}</div></a>`).join('')
-    : `<div class="empty">${EMPTY_ICON}<p>Belum ada bacaan yang disimpan.</p></div>`;
-}
-/** Tombol Kembali di halaman DraftVision pulang ke daftar ini (sesi.js bukaAwal). */
-const ingatAsal = () => {
-  sessionStorage.setItem('kembaliKe', 'bacaan');
-  window.addEventListener('pageshow', (e) => { if (e.persisted) { sessionStorage.removeItem('kembaliKe'); isiBacaan(); } }, { once: true });
-};
+export const MASTER_IKON = { pegawai: I.lencana, tangki: I.tank, kapal: I.kapal, perusahaan: I.gedung, penggunaJasa: I.orang, jenisBarang: I.kotak };
 
 export function renderMaster() {
-  const beta = betaTersimpan();
-  if (S.masterTab === 'bacaan' && !beta) S.masterTab = 'pegawai';
   const t = S.masterTab;
-  const urut = beta ? [...MASTER_ORDER, 'bacaan'] : MASTER_ORDER;
   const tab = `
     <div class="subtab" id="segMaster" role="tablist" aria-label="Jenis data master">
-      ${urut.map((k) =>
+      ${MASTER_ORDER.map((k) =>
         `<button type="button" role="tab" aria-selected="${k === t}" data-t="${k}"
-          class="${k === t ? 'active' : ''}${k === 'bacaan' ? ' penuh' : ''}"><i>${MASTER_IKON[k]}</i><span>${MASTER[k]?.label || 'Draft dari Video'}</span>${S.settings.tampilJumlah && MASTER[k]
+          class="${k === t ? 'active' : ''}"><i>${MASTER_IKON[k]}</i><span>${MASTER[k].label}</span>${S.settings.tampilJumlah
             ? `<small data-tetap>${S[k].length}</small>`
             : ''}</button>`).join('')}
     </div>`;
@@ -304,19 +282,10 @@ export function renderMaster() {
     const b = e.target.closest('button[data-t]');
     if (!b || b.dataset.t === S.masterTab) return;
     S.masterTab = b.dataset.t; S.qMaster = '';
-    const arah = Math.sign(urut.indexOf(b.dataset.t) - urut.indexOf(t));
+    const arah = Math.sign(MASTER_ORDER.indexOf(b.dataset.t) - MASTER_ORDER.indexOf(t));
     renderMaster();
     animasiMasuk($('#mList'), arah);
   };
-  if (t === 'bacaan') {
-    $('#isiData').innerHTML = `${tab}<p class="j-0-4-10 small muted">Hanya ada di perangkat ini, dan terhapus bila Anda keluar akun.</p><div id="mList"><div id="mBacaan"></div></div>`;
-    $('#segMaster').onclick = pindah;
-    $('#mList').onclick = (e) => { if (e.target.closest('a')) ingatAsal(); };
-    isiBacaan();
-    pasangFab(`${I.plus} Baca Draft`, () => { ingatAsal(); location.href = BACA; });
-    aturPil();
-    return;
-  }
   const m = MASTER[t];
   const list = S[t];
   $('#isiData').innerHTML = `${tab}

@@ -1072,6 +1072,26 @@ await uji('Sounding salah satuan dan kolom kurang: peringatan menyebut satuannya
   pastikan(await warna('f-t.1') === 'salah' && await warna('f-t.0') === '' && await warna('f-muai') === 'ragu', `warna kolom keliru: ${await warna('f-t.1')} | ${await warna('f-t.0')} | ${await warna('f-muai')}`);
   await pg.fill('[data-k="t.1"]', ''); await pg.fill('[data-k=muai]', '0,0000348');
   pastikan(await warna('f-t.1') === '' && await warna('f-muai') === '', 'warna kolom tertinggal sesudah dibetulkan');
+  // suhu minus: ditahan sampai dipastikan; bacaan lain yang ikut minus ditanya lagi, dan jawabannya hilang bersama minusnya
+  const suhu = (i, v) => pg.fill(`[data-k="s.${i}"]`, v); const pasti = pg.locator('#cbSuhuMinus');
+  const tertahan = () => pg.evaluate(() => /belum dipastikan/.test(document.querySelector('#alerts').textContent));
+  await suhu(0, '-33');
+  pastikan(await tertahan() && await warna('f-s.0') === 'salah' && !await pasti.isChecked(), 'suhu minus tidak ditahan');
+  await pasti.check();
+  pastikan(!await tertahan() && await warna('f-s.0') === '', 'suhu minus yang sudah dipastikan masih ditahan');
+  await suhu(1, '-32');
+  pastikan(await tertahan() && !await pasti.isChecked(), 'bacaan minus yang baru tidak ditanyakan lagi');
+  await pasti.check(); await suhu(0, '33'); await suhu(1, '32');
+  pastikan(!await tertahan() && await pg.locator('#suhuMinus').isHidden(), 'pertanyaan suhu minus tertinggal');
+  await suhu(0, '-33');
+  pastikan(await tertahan(), 'jawaban suhu minus yang lama terbawa');
+  await pg.setViewportSize({ width: 360, height: 780 }); await pg.evaluate(() => document.documentElement.classList.add('ios'));
+  await suhu(1, '-33,5'); await pg.locator('#suhuMinus').scrollIntoViewIfNeeded(); await foto(pg, 'suhu-minus-iphone');
+  const tanda = pg.locator('.lap .isi-tanda');
+  pastikan(await tanda.count() === 3 && await tanda.first().isVisible(), 'tombol ± suhu tidak ada di iPhone');
+  await tanda.first().click();
+  pastikan(await pg.inputValue('[data-k="s.0"]') === '33', 'tombol ± suhu tidak mengubah tanda');
+  await pg.evaluate(() => document.documentElement.classList.remove('ios')); await suhu(0, ''); await suhu(1, '');
   // density lab dalam kg/m³: sarannya dari angka yang diketik, bukan dari angka yang sudah dikoreksi suhu
   await pg.evaluate(() => { Object.assign(window.__app.S.calc, { densAsal: 'lab', rhoLab: '904,6', suhuLab: '30' }); window.__app.S.calc.s[0] = '45'; return window.__app.go('hitung'); });
   await pg.waitForFunction(() => /tampaknya dalam kg/.test(document.querySelector('main').textContent));

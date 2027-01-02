@@ -13,7 +13,7 @@ import {
 import { confirmBox, toast } from './lembar.js';
 import { animasiMasuk, go, pilihSeg, setTopbar, tempatHasil } from './layar.js';
 import { atapKeTangki, newCalc, saveDraft } from './isian.js';
-import { catatBaris, isiDariTangki, KOLOM_TABEL, lastCalc, lengkapiBaris, tandaBaris } from './isian-hitung.js';
+import { catatBaris, isiDariTangki, KOLOM_TABEL, lastCalc, lengkapiBaris, suhuMinus, tandaBaris } from './isian-hitung.js';
 import { aturBulat, pasangPutarTangki, updateCalc } from './hitung-hasil.js';
 import {
   adaYangTerbuka, aturBukaIkut, aturLangkah, bukaBantuan, bukaIkut, keKolom, kelasTampilan, kolomBerikut, langkahTerbuka, pasangPetunjuk,
@@ -83,6 +83,7 @@ function pasangIsian() {
     saveDraft();
     updateCalc();
   };
+  $('#cbSuhuMinus').onchange = (e) => { S.calc.suhuMinus = e.target.checked ? suhuMinus(S.calc) : ''; saveDraft(); updateCalc(); };
   // angka tabel yang diketik sebelum barisnya diketahui: dicatat setelah semua terisi, bukan di tengah ketikan
   main().onchange = (e) => { if (e.target.dataset.k === 'airBebas') e.target.value = S.calc.airBebas; // dikosongkan: kembali ke angka tabel
     if (e.target.dataset.k && lastCalc?.ok) { lengkapiBaris(S.calc); saveDraft(); } };

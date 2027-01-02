@@ -1,6 +1,12 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.47.0': [
+    "Sounding: liquid temperatures below zero can now be entered, for example for LPG or refrigerated ammonia. The officer must first tick that the temperature really is below zero; until then the result cannot be saved. On iPhone and iPad the temperature fields have a ± button.",
+    "Draft Survey: the displacement warning no longer appears twice with different figures. The normal range is rounded, and SMARTS no longer states what the figure should be based on another survey, so the officer reads the ship's table again.",
+    "Cargo Weight Report: the warning about a large ship's constant now shows where the figure comes from: net displacement minus lightship.",
+    "Draft Survey: the hints for moulded draft and list correction are shorter and clearer.",
+  ],
   '5.46.0': [
     "Ship Picture: when the ship leans, it is also drawn large from behind, with the port and starboard sides, an arrow, and the depth difference. It is in the Draft Survey PDF too.",
     "Compare Quantity: a new layout with a bar for each figure and the difference in the middle, with MT and KGM next to the field.",

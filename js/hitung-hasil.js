@@ -10,7 +10,7 @@ import { htmlTabelKalibrasi, ketTangki, panelTabel, pasangPutar, svgTangki } fro
 import { I } from './ikon.js';
 import { $, $$, byId, main, S } from './inti.js';
 import { saveDraft } from './isian.js';
-import { adaAir, airDariTabel, calcInput, catatHasil, isiAirBebas, isiDariTabel, KOLOM_TABEL, lastCalc, tandaBaris, teksBaris, trimKeliru } from './isian-hitung.js';
+import { adaAir, airDariTabel, calcInput, catatHasil, isiAirBebas, isiDariTabel, KOLOM_TABEL, lastCalc, suhuMinus, suhuMinusPasti, tandaBaris, teksBaris, trimKeliru } from './isian-hitung.js';
 import { bandingkanTangki } from './banding-tangki.js';
 import { kolomPesan, warnaiIsian } from './isian-salah.js';
 import { htmlAndai } from './lembar.js';
@@ -408,6 +408,13 @@ function tulisPeka(c, inp, r) {
   $('#peka').innerHTML = htmlAndai(meleset.map(([l, v, ket]) => [l, `${fmt(v, 0)} KGM`, ket]));
 }
 
+/** Pertanyaan di bawah kolom suhu selama ada yang minus. Minusnya dihapus: jawabannya ikut hilang, supaya tidak terbawa ke ketikan berikutnya. */
+function tulisSuhuMinus(c) {
+  const ada = suhuMinus(c) !== '';
+  if (!ada && c.suhuMinus) { delete c.suhuMinus; saveDraft(); }
+  $('#suhuMinus').hidden = !ada; $('#cbSuhuMinus').checked = suhuMinusPasti(c);
+}
+
 /** Kotak peringatan. Yang belum diisi bukan kesalahan: tampil tenang; merah hanya untuk nilai yang mustahil. */
 function tulisPeringatan(c, r) {
   const kotak = (jenis, ikon, isi) => (isi.length ? `<div class="alert ${jenis}">${ikon}<ul>${isi.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>` : '');
@@ -455,6 +462,7 @@ export function updateCalc() {
   gambarViz(c, inp, r);
   $('#detail').innerHTML = htmlRincian(c, inp, r, isi);
   tulisPeka(c, inp, r);
+  tulisSuhuMinus(c);
   tulisPeringatan(c, r);
   tulisRincianBulat(r);
   tulisBilahHasil(r, lama.length > 0);

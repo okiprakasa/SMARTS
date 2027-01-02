@@ -284,9 +284,10 @@ export function ujiRumus(catat) {
   const bdg = (d, survei, tabel) => bandingkanKapal(d, { survei, tabel }).map((t) => [t.k.join(), ...(t.p.match(/-?\d[\d.,]*(?= (?:MT|m)\b)/g) || [])]);
   const lama10 = sv('10', 4, 19000); // TPC 50: naik 6 m = +30.000
   eq('kapal: sejalan dengan survei lama', [bdg(sv('20', 10, 49000), [lama10]), bdg(sv('20', 10, 30000), [])], [[], []]);
-  eq('kapal: satu survei lama, saran dua arah', bdg(sv('20', 10, 46000), [lama10]), [['disp', '46.000', '49.000', '16.000']]);
-  eq('kapal: beberapa survei lama sepakat', bdg(sv('20', 10, 46000), [lama10, sv('11', 5, 24000)]), [['disp', '46.000', '49.000']]);
-  eq('kapal: survei lama yang keliru disebut', bdg(sv('20', 10, 49000), [lama10, sv('11', 5, 20500)]), [['', '20.500', '24.000']]);
+  eq('kapal: satu survei lama, tanpa angka saran', bdg(sv('20', 10, 46000), [lama10]), [['disp', '46.000']]);
+  eq('kapal: beberapa survei lama sepakat', bdg(sv('20', 10, 46000), [lama10, sv('11', 5, 24000)]), [['disp', '46.000']]);
+  eq('kapal: survei lama yang keliru disebut', bdg(sv('20', 10, 49000), [lama10, sv('11', 5, 20500)]), [['']]);
+  eq('kapal: displacement yang sudah ditandai tidak diperingatkan dua kali', [hasilSurvei(sv('20', 10, 36000)).warn.map((t) => t.k.join()), bdg(sv('20', 10, 36000), [lama10])], [['disp'], []]);
   eq('kapal: nama lain dan dirinya sendiri tidak dibandingkan', [bdg(sv('20', 10, 46000), [{ ...lama10, namaKapal: 'MV Lain' }]), bdg(sv('10', 10, 46000), [lama10])], [[], []]);
   eq('kapal: tabel Data Master didahulukan', bdg(sv('20', 10, 46000), [lama10], [{ s: 9, disp: 44000, tpc: 50, lcf: -4 }, { s: 11, disp: 54000, tpc: 50, lcf: -4 }]), [['disp', '46.000', '10,00', '49.000']]);
   eq('kapal: tanda LCF, LBP, dan lightship', [bdg(sv('20', 4, 19000, { lcf: '4' }), [lama10]), bdg(sv('20', 4, 19000, {}, { lbp: '128' }), [lama10]).filter(([a]) => a === 'lbp'), bdg(sv('20', 4, 19000, {}, { lightship: '9950' }), [sv('10', 4, 19000, {}, { lightship: '9850' })])],
@@ -453,6 +454,7 @@ export function ujiRumus(catat) {
 
   // ------------------------------------------------------------ angka 0, pembulatan bawaan, dan angka di dalam pesan
   eq('nol: isian 0 diterima', [h({ tinggi: [0], suhu: [0], v1: 0, v2: 0, airBebas: 0 }), h({ tinggi: [15000], ullageAcuan: 15000, v1: 0, v2: 500 }), h({ tinggi: [6], metode: 'fraksi', v1: 0, vFraksi: 0 })].map((r) => [r.ok, r.massaMT]), [[true, 0], [true, 0], [true, 0]]);
+  eq('suhu minus diterima setelah dipastikan', [{ suhu: [-33] }, { suhu: [-33], suhuMinus: true }, { suhu: [-201], suhuMinus: true }].map((x) => h(x).ok), [false, true, false]);
   eq('minus kecil tetap ditolak', [{ tinggi: [-0.5] }, { suhu: [-0.5] }, { tinggiMeja: -0.5 }, { suhuKalibrasi: -0.5 }, { v1: -0.5 }, { v2: -0.5 }, { airBebas: -0.5 }].map((x) => h(x).ok), Array(7).fill(false));
   {
     const r = hitung({ ...d, tinggi: [2000, 2000, 2001], suhu: [35, 35.1, 35.1] }); // tanpa pilihan: 1 mm, 0,1 °C, faktor tidak dibulatkan

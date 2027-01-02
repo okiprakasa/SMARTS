@@ -108,7 +108,7 @@ export function infoTabel(tinggiTerkoreksiMm) {
 
 /**
  * Hitung satu sounding.
- * @param {object} i input: metode, tinggi[3], suhu[3], suhuKalibrasi, tinggiMeja, muai,
+ * @param {object} i input: metode, tinggi[3], suhu[3] (di bawah 0 hanya diterima bila suhuMinus true: sudah dipastikan petugas), suhuKalibrasi, tinggiMeja, muai,
  *                  v1, v2 (interpolasi), vFraksi (fraksi), density; objek 'kapal' + koreksiTrim (mm) untuk tangki kapal
  */
 export function hitung(i, opts = {}) {
@@ -141,7 +141,8 @@ export function hitung(i, opts = {}) {
   }
   if (!suhu.length) err.push('Suhu cairan belum diisi');
   else if (suhu.some((t) => t > 250)) err.push('Suhu cairan di atas 250 °C tidak mungkin. Umumnya 20 sampai 80 °C. Periksa koma dan satuannya.');
-  else if (suhu.some((t) => t < 0)) err.push('Suhu cairan tidak boleh negatif. Hapus tanda minusnya, lalu cocokkan dengan bacaan termometer.');
+  else if (suhu.some((t) => t < -200)) err.push('Suhu cairan di bawah -200 °C tidak mungkin. Periksa koma dan satuannya.');
+  else if (!i.suhuMinus && suhu.some((t) => t < 0)) err.push('Suhu cairan minus belum dipastikan. Centang pertanyaannya di Langkah 1, atau hapus tanda minusnya bila salah ketik.');
   else {
     if (suhu.some((t) => t > 100)) warn.push('Suhu cairan di atas 100 °C tidak lazim. Pastikan satuannya °C.');
     const sel = Math.max(...suhu) - Math.min(...suhu);

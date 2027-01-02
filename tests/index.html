@@ -245,15 +245,18 @@
         const kp = { lbp: 200, rhoTabel: 1.025 };
         const kd = { haluanKi: 3, haluanKa: 3, tengahKi: 4, tengahKa: 4, buritanKi: 5, buritanKa: 5, disp: 40000, tpc: 50, lcf: 2, dmtc: 10, rho: 1.02, ballast: 0, airTawar: 0, bahanBakar: 0, lain: 0 };
         const pesan = [
-          ...[{ tinggi: [-1] }, { ukur: 'ullage', ullageAcuan: 15000, tinggi: [-1] }, { suhu: [-1] }, { tinggiMeja: -1 }, { suhuKalibrasi: -1 }, { muai: -0.001 }, { v1: -1 }, { v2: -1 }, { airBebas: -1 }].map((x) => hitung({ ...d, ...x })),
+          ...[{ tinggi: [-1] }, { ukur: 'ullage', ullageAcuan: 15000, tinggi: [-1] }, { tinggiMeja: -1 }, { suhuKalibrasi: -1 }, { muai: -0.001 }, { v1: -1 }, { v2: -1 }, { airBebas: -1 }].map((x) => hitung({ ...d, ...x })),
           ...[{ v1: -1 }, { vFraksi: -1 }].map((x) => hitung({ ...f, ...x })),
           ...[{ haluanKi: -1 }, { dmtc: -1 }, { ballast: -1 }].map((x) => hitungKondisi({ ...kd, ...x }, kp)),
         ].map((r) => r.err.filter((x) => x.includes('tidak boleh negatif')));
-        eq('pesan negatif: masing-masing satu', pesan.map((x) => x.length), Array(14).fill(1));
+        eq('pesan negatif: masing-masing satu', pesan.map((x) => x.length), Array(13).fill(1));
+        // suhu cairan boleh minus (LPG, amonia dingin), tetapi harus dipastikan dulu
+        const minus = hitung({ ...d, suhu: [-1] }).err.filter((x) => x.startsWith('Suhu cairan minus belum dipastikan.'));
+        eq('suhu minus: satu pesan minta dipastikan', minus.length, 1);
         eq('pesan negatif: ada caranya', pesan.flat().filter((x) => !/tidak boleh negatif\. (Hapus|Salin|Isi) .+[^.]\.$/.test(x)), []);
         for (const [b, asli] of [['en', /[a-z] (tidak|dari|tanda|pada|lalu|bila) /i], ['zh', /[a-z]{4,}/i]]) {
           await setBahasa(b);
-          eq(`pesan negatif: diterjemahkan (${b})`, pesan.flat().map((x) => tr(x)).filter((x) => asli.test(x)), []);
+          eq(`pesan negatif: diterjemahkan (${b})`, [...pesan.flat(), ...minus].map((x) => tr(x)).filter((x) => asli.test(x)), []);
         }
         await setBahasa('en');
         eq('pesan yang disambung ikut diterjemahkan', tr('Data Tangki T-01 berubah, tetapi tidak bisa dihitung: Ullage lebih besar dari tinggi acuan. Periksa lagi datanya. Perbarui lewat Edit.'),

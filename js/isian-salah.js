@@ -28,7 +28,7 @@ const PESAN = [
   [/^(Selisih bacaan tinggi|Tinggi cairan|Ullage|Isi tangki melebihi)/, semuaT],
   [/^Tinggi terkoreksi negatif/, (c) => (c.objek === 'kapal' ? ['koreksiTrim'] : semuaT(c))],
   [/^Koreksi trim/, () => ['koreksiTrim']],
-  [/^Suhu cairan tidak boleh negatif/, (c) => isi(c, 's', (v) => v < 0)], [/^Suhu cairan di atas/, (c) => isi(c, 's', (v) => v > 100)],
+  [/^Suhu cairan (minus|di bawah)/, (c) => isi(c, 's', (v) => v < 0)], [/^Suhu cairan di atas/, (c) => isi(c, 's', (v) => v > 100)],
   [/^Selisih suhu/, (c) => isi(c, 's')],
   [/^Suhu atas bukan/, () => ['s.0']], [/^Suhu tengah bukan/, () => ['s.1']], [/^Suhu bawah bukan/, () => ['s.2']],
   [/^Suhu kalibrasi/, () => ['suhuKalibrasi']], [/^Koefisien muai/, () => ['muai']], [/^Faktor koreksi tangki/, () => ['suhuKalibrasi', 'muai']],

@@ -1,5 +1,5 @@
 // Draft survey: LBP, lightship, LCF, dan displacement yang sedang diisi dibandingkan dengan yang sudah diketahui tentang kapal yang sama, yaitu tabelnya di Data Master
-// dan survei yang tersimpan. Hanya peringatan dengan angka saran: yang keliru bisa yang sekarang, bisa juga yang lama.
+// dan survei yang tersimpan. Hanya peringatan: yang keliru bisa yang sekarang, bisa juga yang lama, jadi displacement yang "seharusnya" tidak disebut kecuali dari tabel Data Master.
 import { fmt, fmtRaw, isNum, parseNum, round, waktuPendek } from './util.js';
 import { angka, dispMungkin, hasilSurvei, interpolasiTabel, kunciKapal, qmTabel, sahSurvei } from './draft.js';
 
@@ -56,6 +56,8 @@ function bedaDisplacement(d, survei, tabel) {
     return Math.abs(buku.disp - kini.disp) > Math.max(2 * kini.tpc, buku.disp * 0.005)
       ? catat(`Displacement ${mt(kini.disp)} MT berbeda dari tabel kapal ini di Data Master. Pada draft ${fmt(kini.s, 2)} m, tabelnya menunjukkan sekitar ${mt(buku.disp)} MT.`) : [];
   }
+  // displacement yang sudah ditandai tidak cocok dengan draftnya sendiri tidak diperingatkan dua kali
+  const r = hasilSurvei(d); if ([...r.tolak, ...r.warn].some((t) => t.k.includes('disp'))) return [];
   const lalu = survei.map((x) => ({ x, t: titik(x) })).filter((y) => y.t);
   const beda = lalu.filter((y) => !cocok(y.t, kini));
   if (!beda.length) return [];
@@ -63,12 +65,9 @@ function bedaDisplacement(d, survei, tabel) {
   const sama = lalu.filter((y) => cocok(y.t, kini));
   const dukung = (y) => lalu.filter((z) => z !== y && cocok(z.t, y.t)).length; // survei lama lain yang sejalan dengan y
   const y = beda.sort((a, b) => dukung(b) - dukung(a))[0];
-  const kosong = parseNum(d.kapal.lightship); const mungkin = (t, disp) => dispMungkin(disp, t.tpc, t.s, kosong);
-  const [iniBila, ituBila] = [perkiraan(y.t, kini), perkiraan(kini, y.t)]; const [iniSeharusnya, ituSeharusnya] = [mt(iniBila), mt(ituBila)];
-  if (sama.length > dukung(y)) return [{ l: 3, k: [], p: `Displacement sekarang sejalan dengan survei kapal ini yang lain, tetapi tidak dengan survei ${waktu(y)}. Kemungkinan survei lama itu yang keliru: displacement-nya ${mt(y.t.disp)} MT, seharusnya sekitar ${ituSeharusnya} MT.` }];
-  const awal = `Displacement ${mt(kini.disp)} MT tidak sejalan dengan survei ${waktu(y)}.`;
-  if (dukung(y) > sama.length) return catat(`Displacement ${mt(kini.disp)} MT tidak sejalan dengan ${dukung(y) + 1} survei kapal ini yang tersimpan. Dari survei ${waktu(y)}, seharusnya sekitar ${iniSeharusnya} MT. Periksa lagi baris tabelnya.`);
-  if (!mungkin(kini, iniBila) && !mungkin(y.t, ituBila)) return catat(`${awal} Periksa lagi draft, displacement, dan TPC-nya.`);
-  if (!mungkin(y.t, ituBila)) return catat(`${awal} Displacement sekarang seharusnya sekitar ${iniSeharusnya} MT.`);
-  return catat(`${awal} Bila survei itu benar, displacement sekarang seharusnya sekitar ${iniSeharusnya} MT. Bila angka sekarang benar, displacement survei itu seharusnya sekitar ${ituSeharusnya} MT.`);
+  const periksa = 'Periksa lagi draft, displacement, dan TPC';
+  if (sama.length > dukung(y)) return [{ l: 3, k: [], p: `Displacement sekarang sejalan dengan survei kapal ini yang lain, tetapi tidak dengan survei ${waktu(y)}. Kemungkinan survei lama itu yang keliru. ${periksa}-nya.` }];
+  if (dukung(y) > sama.length) return catat(`Displacement ${mt(kini.disp)} MT tidak sejalan dengan ${dukung(y) + 1} survei kapal ini yang tersimpan. ${periksa}-nya.`);
+  const lamaBisa = dispMungkin(perkiraan(kini, y.t), y.t.tpc, y.t.s, parseNum(d.kapal.lightship));
+  return catat(`Displacement ${mt(kini.disp)} MT tidak sejalan dengan survei ${waktu(y)}. ${periksa}${lamaBisa ? ' di kedua survei' : '-nya'}.`);
 }

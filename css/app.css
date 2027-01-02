@@ -1760,6 +1760,15 @@ details > summary { transition: color .15s ease; }
 .ps-tambah .ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .isi-tanda { position: absolute; z-index: 1; left: 5px; top: 5px; bottom: 5px; width: 44px; padding: 0; border: 0; border-radius: 8px; background: var(--primary-soft); color: var(--primary); font-size: 20px; font-weight: 700; cursor: pointer; }
 .isi-tanda + .input { padding-left: 60px; }
+/* kolom suhu: ± hanya di iPhone dan iPad, yang papan ketik angkanya tidak punya minus */
+:root:not(.ios) .lap .isi-tanda { display: none; }
+:root.ios .lap .isi-tanda { left: 4px; top: 4px; bottom: 4px; width: 34px; }
+:root.ios .lap .isi-tanda + .input { padding-left: 44px; padding-right: 32px; font-size: 18px; }
+.suhu-minus { margin-top: 12px; }
+.suhu-minus[hidden] { display: none; }
+.suhu-minus p { margin: 2px 0 0; }
+.suhu-minus label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 4px; font-weight: 700; cursor: pointer; }
+.suhu-minus input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--primary); }
 .isi-polos { position: relative; }
 :is(.tg-tabel, .ds-tabel, .ds-dua-baris) .isi-tanda { left: 4px; top: 4px; bottom: 4px; width: 36px; }
 :is(.tg-tabel, .ds-tabel, .ds-dua-baris) .isi-tanda + .input { padding-left: 46px; }

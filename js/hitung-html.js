@@ -141,12 +141,14 @@ function htmlLangkah1(c) {
         </div>
         <div class="lap-kol k-mutu">
           <div class="lap-judul">${I.suhu}Suhu Cairan${tombolBantu('suhu')}</div>
-          ${numField('Atas', 's.0', c.s[0], '°C', { ph: CONTOH.s[0] })}
-          ${numField('Tengah', 's.1', c.s[1], '°C', { ph: CONTOH.s[1] })}
-          ${numField('Bawah', 's.2', c.s[2], '°C', { ph: CONTOH.s[2] })}
+          ${numField('Atas', 's.0', c.s[0], '°C', { ph: CONTOH.s[0], awal: TOMBOL_TANDA })}
+          ${numField('Tengah', 's.1', c.s[1], '°C', { ph: CONTOH.s[1], awal: TOMBOL_TANDA })}
+          ${numField('Bawah', 's.2', c.s[2], '°C', { ph: CONTOH.s[2], awal: TOMBOL_TANDA })}
           <div class="avg-chip v"><span>Rata-rata</span><b id="avgS">–</b>${htmlTerisi('isiS')}</div>
         </div>
       </div>
+      <div class="alert warn suhu-minus" id="suhuMinus" hidden>${I.warn}<div><b>Apakah suhunya benar minus?</b><p>Biasanya hanya cairan yang didinginkan, seperti LPG atau amonia.</p>
+        <label><input type="checkbox" id="cbSuhuMinus"><span>Ya, suhu cairannya memang minus</span></label></div></div>
       <div class="k3 k3-tangki"><div id="vizSvg"></div><p class="k3-ket" id="vizKet"></p></div>
     </div>`;
 }

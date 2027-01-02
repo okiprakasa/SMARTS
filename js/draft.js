@@ -141,7 +141,7 @@ function periksaKondisi(k, kapal, r) {
     else if (r.sarat?.qm > 0 && k.disp > 0) {
       const penuh = k.tpc * 100 * r.sarat.qm; const f = k.disp / penuh; // berat bila lambung selebar bidang airnya sampai ke dasar
       const [bawah, ragu, atas] = kotak ? [0.9, 0.85, 1] : besar ? [0.82, 0.75, 0.96] : [0.65, 0.58, 1];
-      const kira = [n(penuh * bawah, 0), n(penuh * atas, 0)];
+      const kira = [kasar(penuh * bawah), kasar(penuh * atas)];
       if (f < 0.45) tolak(3, `Displacement ${n(k.disp, 0)} MT terlalu kecil untuk draft ${n(r.sarat.qm)} m. Perkiraannya ${kira[0]} sampai ${kira[1]} MT. Kemungkinan salah baris, salah kolom, atau digitnya kurang.`, 'disp');
       else if (f > 1.12) tolak(3, `Displacement ${n(k.disp, 0)} MT terlalu besar untuk draft ${n(r.sarat.qm)} m. Perkiraannya ${kira[0]} sampai ${kira[1]} MT. Kemungkinan salah baris, salah kolom, atau digitnya kelebihan.`, 'disp');
       else if (f < ragu || f > 1.03) awas(3, `Displacement ${n(k.disp, 0)} MT kurang cocok dengan draft ${n(r.sarat.qm)} m. Wajarnya sekitar ${kira[0]} sampai ${kira[1]} MT. Periksa lagi baris displacement dan TPC-nya di tabel.`, 'disp');
@@ -200,14 +200,14 @@ export const lcfTerbalik = (baris, lbp) => baris.length > 1 && baris.at(-1).s - 
 
 /** Displacement saran masih mungkin: lebih berat daripada kapal kosong, dan tidak melebihi lambung penuh pada draft itu. */
 export const dispMungkin = (disp, tpc, qm, lightship) => disp > (lightship > 0 ? lightship : 0) && disp <= tpc * 100 * qm * 1.12;
-/** Angka saran bila displacement dua survei tidak sejalan. Dugaan yang angkanya sendiri tidak mungkin gugur. */
+/** Perkiraan ditulis kasar (3 angka penting: 48.768 menjadi 48.800), supaya tidak terbaca sebagai angka pasti yang tinggal disalin. */
+const kasar = (v, angkaPenting = 3) => fmt(Number(v.toPrecision(angkaPenting)), 0);
+/** Survei mana yang diperiksa bila displacement dua survei tidak sejalan. Angka yang "seharusnya" sengaja tidak disebut: petugas harus membaca ulang tabelnya. */
 function saranDua(awal, akhir, a, b, tambah, lightship) {
-  const [akhirnya, awalnya] = [awal.disp + tambah, akhir.disp - tambah]; const mt = (v) => fmt(v, 0);
+  const [akhirnya, awalnya] = [awal.disp + tambah, akhir.disp - tambah];
   const [bisaAkhir, bisaAwal] = [dispMungkin(akhirnya, akhir.tpc, b.sarat.qm, lightship), dispMungkin(awalnya, awal.tpc, a.sarat.qm, lightship)];
-  if (!bisaAkhir && !bisaAwal) return 'Periksa lagi draft, displacement, dan TPC kedua survei.';
-  if (!bisaAwal) return `Kemungkinan yang keliru survei akhir: displacement-nya seharusnya sekitar ${mt(akhirnya)} MT.`;
-  if (!bisaAkhir) return `Kemungkinan yang keliru survei awal: displacement-nya seharusnya sekitar ${mt(awalnya)} MT.`;
-  return `Bila survei awal benar, displacement survei akhir seharusnya sekitar ${mt(akhirnya)} MT. Bila survei akhir benar, displacement survei awal seharusnya sekitar ${mt(awalnya)} MT.`;
+  if (bisaAkhir === bisaAwal) return 'Periksa lagi draft, displacement, dan TPC kedua survei.';
+  return `Kemungkinan yang keliru survei ${bisaAkhir ? 'akhir' : 'awal'}. Periksa lagi draft, displacement, dan TPC-nya.`;
 }
 /** Muatan = selisih displacement bersih. arah: 'muat' (akhir − awal) atau 'bongkar' (awal − akhir). Konstanta dari kondisi kosong. */
 export function hitungDraft({ arah, kapal, awal, akhir }) {
@@ -229,15 +229,14 @@ export function hitungDraft({ arah, kapal, awal, akhir }) {
     const jauh = naik < Math.min(awal.tpc, akhir.tpc) * 0.8 || naik > Math.max(awal.tpc, akhir.tpc) * 1.2;
     const saran = saranDua(awal, akhir, a, b, tambah, kapal.lightship);
     if (jauh) r.tolak.push(`Displacement kedua survei tidak cocok dengan perubahan draft: ${fmt(naik, 1)} t tiap cm, padahal TPC-nya ${fmtRaw(awal.tpc)} dan ${fmtRaw(akhir.tpc)}. ${saran}`);
-    else if (beda > ((awal.tpc + akhir.tpc) / 2) * (0.06 * Math.abs(dSarat) + 2)) r.warn.push(`Displacement kedua survei kurang sejalan dengan perubahan draft, selisihnya ${fmt(beda, 0)} MT. ${saran}`);
+    else if (beda > ((awal.tpc + akhir.tpc) / 2) * (0.06 * Math.abs(dSarat) + 2)) r.warn.push(`Displacement kedua survei kurang sejalan dengan perubahan draft, selisihnya sekitar ${kasar(beda, 2)} MT. ${saran}`);
   }
   if (Math.abs(dSarat) > 200 && bobotTengah(kapal) !== 4) {
     const [ringan, dalam] = dSarat > 0 ? [awal, akhir] : [akhir, awal];
     if (ringan.lcf - dalam.lcf > kapal.lbp * GESER_LCF) r.warn.push('LCF kedua survei bergeser ke depan saat kapal makin dalam, padahal umumnya ke belakang. Periksa tanda plus dan minus LCF di buku kapal.');
   }
-  if (r.konstanta > Math.max(500, kapal.lightship * 0.08)) r.warn.push(arah === 'bongkar'
-    ? 'Konstanta kapal besar. Konstanta adalah berat di kapal kosong yang tidak tercatat. Periksa survei akhir: mungkin masih ada muatan di kapal, atau ada ballast yang belum dicatat.'
-    : 'Konstanta kapal besar. Konstanta adalah berat di kapal kosong yang tidak tercatat. Periksa survei awal: mungkin masih ada muatan lain di kapal, atau ada ballast yang belum dicatat.');
+  if (r.konstanta > Math.max(500, kapal.lightship * 0.08)) r.warn.push(
+    `Konstanta kapal besar. Asalnya displacement bersih survei ${arah === 'bongkar' ? 'akhir' : 'awal'} ${fmt(kosong.bersih, 3)} MT dikurangi lightship ${fmtRaw(kapal.lightship)} MT. Mungkin masih ada muatan di kapal, atau ada ballast yang belum dicatat.`);
   r.ok = !r.err.length;
   return r;
 }

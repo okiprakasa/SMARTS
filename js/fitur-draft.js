@@ -141,7 +141,7 @@ function tampilList(k) {
   if (el.hidden) return;
   const kp = angka(D.kapal); const [ki, ka] = LIST.map(([x]) => draftSisi(k, kp, x));
   const teks = ![ki, ka].every(isNum) ? 'Isi draft tengah kiri dan kanan di Langkah 2 dulu.'
-    : kp.lunas > 0 ? `Baca TPC di tabel kapal pada draft moulded kiri ${fmt(ki, 3)} m dan kanan ${fmt(ka, 3)} m, yaitu draft tengah dikurangi tebal pelat dasar. Boleh dikosongkan.`
+    : kp.lunas > 0 ? `Baca TPC di tabel kapal pada draft moulded kiri ${fmt(ki, 3)} m dan kanan ${fmt(ka, 3)} m. Boleh dikosongkan.`
       : `Baca TPC di tabel kapal pada draft tengah kiri ${fmt(ki, 2)} m dan kanan ${fmt(ka, 2)} m. Boleh dikosongkan.`;
   if ($('#dsListKet').dataset.isi !== teks) { $('#dsListKet').dataset.isi = teks; $('#dsListKet').textContent = teks; }
 }
@@ -303,7 +303,7 @@ export function renderDraft() {
       <p class="ds-tanda" id="dsLcfHasil" hidden></p><p class="small muted petunjuk" id="dsLcfKet"></p>
       <p class="small muted" id="dsLcfKotak" hidden>Tabel tongkangnya tidak memuat LCF dan MTC? Bila kedua ujungnya tegak lurus, titik tumpunya tepat di tengah: isi LCF 0 dan Selisih MTC 0, lalu pilih <b>Dari tengah kapal</b> yang mana saja. Bila ujungnya miring, cara ini tidak berlaku. Minta tabel hidrostatik yang memuat LCF dan MTC kepada pihak kapal.</p>
       <details class="help lain-lipat" id="dsMoulded" ${String(D.kapal.lunas || '').trim() ? 'open' : ''}><summary>Tabelnya memakai draft moulded?</summary>
-        <p class="small">Lihat kepala kolom draft di buku kapal. Bila tertulis <b>moulded</b>, isi tebal pelat dasarnya. Bila tertulis extreme, atau tidak ada keterangan, kosongkan.</p>
+        <p class="small">Lihat judul kolom draft di tabel kapal. Isi hanya bila di situ tertulis <b>moulded</b>.</p>
         <div class="grid g2">${kolom('kapal', 'lunas', 'Tebal pelat dasar', 'mm', '18')}</div><p class="ds-tanda" id="dsQmTabel" hidden></p></details>
       <div id="dsList" class="ds-list" hidden><div class="field ada-bantu"><span class="label">Koreksi list (kapal miring ke samping)</span><button type="button"
         class="bantu tetap" data-ist="koreksiheel" aria-label="Penjelasan koreksi list">?</button></div><p class="small muted" id="dsListKet"></p>

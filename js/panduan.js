@@ -115,7 +115,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
     <ul><li><b>Volume langsung per trim</b>, seperti contoh di atas. Kolom Koreksi Trim / List di menu Sounding dikosongkan.</li>
       <li><b>Koreksi sounding</b> dalam cm atau mm. Ditambahkan ke tinggi cairan sebelum membaca volume. Inilah yang diisi di kolom Koreksi Trim / List, dalam mm.</li>
       <li><b>Koreksi volume</b> dalam m³. Ditambahkan ke volume, bukan ke tinggi.</li></ul>
-    <p>Percayai satuan yang tertulis di kepala tabel. Bila halaman penjelasannya menyebut satuan lain, tanyakan ke mualim I.</p>
+    <p>Percayai satuan yang tertulis di judul tabel. Bila halaman penjelasannya menyebut satuan lain, tanyakan ke mualim I.</p>
     <h3 class="pd-sub">Yang sering terlewat</h3>
     <ul><li>Sounding 0 belum tentu kosong. Air bisa tersisa di bawah atau jauh dari pipa sounding.</li>
       <li>Tangki yang disebut penuh tetap dibuktikan: air keluar dari semua pipa udaranya, atau disounding.</li>

@@ -10,6 +10,11 @@ import { toast } from './lembar.js';
 import { renderHitung } from './muat.js';
 import { atapDariTangki, saveDraft } from './isian.js';
 
+/** Bacaan suhu yang minus, misalnya '02' untuk atas dan bawah. Kosong bila tidak ada. */
+export const suhuMinus = (c) => c.s.map((v, i) => (parseNum(v) < 0 ? i : '')).join('');
+/** c.suhuMinus = bacaan yang sudah dipastikan petugas. Bacaan lain ikut minus: harus dipastikan lagi. */
+export const suhuMinusPasti = (c) => suhuMinus(c) !== '' && c.suhuMinus === suhuMinus(c);
+
 export function calcInput(c, opts = S.settings.opts) {
   const i = {
     metode: c.metode,
@@ -22,6 +27,7 @@ export function calcInput(c, opts = S.settings.opts) {
   // isian tambahan juga hanya ditulis bila dipakai
   if (c.ukur === 'ullage') i.ullageAcuan = parseNum(c.ullageAcuan);
   if (String(c.airBebas ?? '').trim()) i.airBebas = parseNum(c.airBebas);
+  if (suhuMinusPasti(c)) i.suhuMinus = true;
   const acuan = c.atapTabel === 'sudah'; const terisi = (v) => String(v ?? '').trim() !== '';
   if (c.objek !== 'kapal' && (terisi(c.atapBerat) || (acuan && terisi(c.atapAcuan)))) Object.assign(i, { atapBerat: parseNum(c.atapBerat), ...(acuan ? { atapAcuan: parseNum(c.atapAcuan) } : {}) });
   if (c.cairan === 'minyak') { Object.assign(i, { vcf: parseNum(c.vcf), udara: !!c.udara }); if (String(c.bsw).trim()) i.bsw = parseNum(c.bsw); return i; }

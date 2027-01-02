@@ -195,7 +195,7 @@ function bongkar(a) {
     kantor: { kantor },
     input: {
       metode: metode === 'f' ? 'fraksi' : 'interpolasi',
-      tinggi: [t0, t1, t2].map(num), suhu: [s0, s1, s2].map(num),
+      tinggi: [t0, t1, t2].map(num), suhu: [s0, s1, s2].map(num), ...([s0, s1, s2].some((x) => x !== null && num(x) < 0) ? { suhuMinus: true } : {}), // sudah dipastikan saat disimpan
       suhuKalibrasi: num(suhuKalibrasi), tinggiMeja: num(tinggiMeja), muai: num(muai),
       v1: num(v1), v2: num(v2), vFraksi: num(vFraksi), density: num(density),
       ...(Array.isArray(kapal) ? { objek: 'kapal', koreksiTrim: num(kapal[2]) } : {}),

@@ -58,7 +58,9 @@ await uji('rekaman: isinya tidak terbaca di server, kembali utuh, dan sidiknya s
   const aad = K.aadRekaman('u1', 'sounding/s1', 5);
   const [a, b] = [await K.kunciTeks(k, isi, aad), await K.kunciTeks(k, isi, aad)];
   pastikan(K.terkunci(a) && !K.terkunci(isi) && a !== b, 'bentuk isi terkunci');
-  pastikan(!a.includes('Uji') && !atob(a.split('.')[2]).includes('19900101'), 'isi masih terbaca');
+  // potongannya panjang: tiga huruf seperti "Uji" sesekali muncul kebetulan di base64
+  const terbaca = [a, ...a.split('.').map((x) => Buffer.from(x, 'base64').toString('utf8'))];
+  for (const p of ['Uji Coba', '19900101', '"nama"', '测试']) pastikan(!terbaca.some((x) => x.includes(p)), `isi masih terbaca: ${p}`);
   pastikan(await K.bukaTeks(k, a, aad) === isi, 'isi berubah');
 });
 await uji('rekaman yang dipindah, diputar mundur, diubah, atau berkunci lain ditolak', async () => {

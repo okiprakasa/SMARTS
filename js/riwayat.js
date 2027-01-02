@@ -5,6 +5,12 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.47.0', tgl: '2027-01-02', poin: [
+    "Sounding: suhu cairan minus sekarang bisa diisi, misalnya untuk LPG atau amonia dingin. Petugas harus mencentang dulu bahwa suhunya memang minus; sebelum itu hasilnya belum bisa disimpan. Di iPhone dan iPad ada tombol ± di kolom suhunya.",
+    "Draft Survey: peringatan displacement tidak lagi muncul dua kali dengan angka yang berbeda. Kisaran wajarnya dibulatkan, dan SMARTS tidak lagi menyebut angka yang seharusnya dari survei lain, supaya petugas membaca ulang tabel kapalnya.",
+    "Laporan Berat Muatan: peringatan konstanta kapal yang besar sekarang menyebut asal angkanya, yaitu displacement bersih dikurangi lightship.",
+    "Draft Survey: petunjuk draft moulded dan koreksi list dibuat lebih pendek dan jelas.",
+  ] },
   { v: '5.46.0', tgl: '2027-01-02', poin: [
     "Gambar Kapal: bila kapal miring, kapal juga digambar besar dari belakang, lengkap dengan sisi kiri dan kanan, panah, dan beda dalamnya. Di PDF Draft Survey juga ada.",
     "Bandingkan Jumlah: tampilan baru dengan batang untuk kedua angka dan selisihnya di tengah, serta pilihan MT dan KGM di sebelah isian.",

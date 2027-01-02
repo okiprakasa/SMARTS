@@ -3,6 +3,7 @@
 import { fmt, isNum } from './util.js';
 import { nomorIsian as no } from './viz.js';
 import { htmlSimAir } from './simulasi-draft.js';
+import { I } from './ikon.js';
 import { suratIkutBeta } from './beta-tanda.js';
 import { EMAIL_MASUKAN } from './kebijakan.js';
 export { pasangSimAir } from './simulasi-draft.js';
@@ -218,6 +219,10 @@ export const htmlTabelTangkiKapal = () => {
     <tbody data-tetap>${br('1,10', ['166,3', '170,5', '174,9'])}${br('1,20', ['182,4', '186,8', '191,3'], 1)}${br('1,30', ['198,6', '203,2', '207,7'], 1)}${br('1,40', ['215,0', '219,7', '224,3'])}</tbody></table></div>
     <figcaption>Angka yang dipakai ada di empat kotak berwarna: dua baris yang mengapit sounding dan dua kolom yang mengapit trim.</figcaption></figure>`;
 };
+
+/** Pintu ke DraftVision di dekat isian draft, hanya untuk beta tester. Hasilnya tidak mengisi draft. */
+export const pintuVideo = (beta) => (beta ? `<a class="pintu-video" href="draftvision.html">${I.video}<b>Baca dari video</b><small
+  data-tetap>DraftVision</small><em data-tetap>Beta</em><i aria-hidden="true">${I.chevron}</i></a>` : '');
 
 /** Garis pemisah lalu kartu ajakan di bawah kalkulator (bukan bagian perhitungan): HP merekam angka draft, garis airnya naik turun. Isian yang belum disimpan tetap ada sebagai draf (fitur-draft.js titip), kecuali di mode coba: di sana dibuka di tab baru, karena memuat ulang membuang isian percobaan (sesi.js buangSisaCoba). */
 export const htmlAjakVideo = (beta, tabBaru) => `<p class="batas-luar"><span>Di luar perhitungan</span></p>${kartuVideo(beta, tabBaru)}`;

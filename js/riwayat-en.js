@@ -1,6 +1,9 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.41.2': [
+    "Draft Survey: DraftVision beta testers can now tap Read from video right below the draft readings and in Record Waves. Wave records and entries stay in place after DraftVision is closed, and the result is still typed in by hand.",
+  ],
   '5.41.1': [
     "The Sign in and Sign up page now tells you when your network, such as office internet, may be preventing you from signing in, and suggests using mobile data.",
     "When only Google services are blocked, the app no longer says that your internet is off.",

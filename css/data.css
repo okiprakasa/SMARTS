@@ -472,6 +472,19 @@ main.ringkas #dsGambarJarak + figcaption { display: none; }
 .om-keping .chip svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .om-saran { min-height: 60px; margin: 0; line-height: 20px; color: var(--muted); }
 .om-salah { color: var(--danger); }
+/* pintu ke DraftVision untuk beta tester (ilustrasi-draft.js pintuVideo): satu baris tautan di bawah isian */
+.pintu-video { display: flex; align-items: center; gap: 8px; min-height: 48px; color: var(--primary); text-decoration: none; }
+.ds .pintu-video { max-width: 600px; }
+.sheet-body .pintu-video { margin: 4px 0 -12px; border-top: 1px solid var(--line); }
+.pintu-video svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pintu-video b { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+.pintu-video small { font-size: 13px; color: var(--muted); }
+.pintu-video em { padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); font-size: 12px; font-style: normal; font-weight: 700; }
+.pintu-video i { display: grid; }
+.pintu-video i svg { width: 18px; height: 18px; }
+:root[data-theme="dark"] .pintu-video { color: #9cc0ee; }
+@media (max-height: 700px) { .sheet-body:has(.pintu-video) .om-angka { height: clamp(176px, calc(34vh - 30px), 308px); } } /* HP pendek: pintunya muat tanpa menggulung lembar */
+.pintu-video:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .rk-kapal { margin: 0 0 8px; }
 #rkJumlah { margin-top: 14px; }
 #rkSemua { margin-top: 10px; }

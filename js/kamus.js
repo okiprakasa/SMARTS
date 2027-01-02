@@ -4189,6 +4189,7 @@ export const KAMUS = [
   ["Angka dan videonya", "Figures and video", "数值和视频"],
   ["Belum ada bacaan yang disimpan.", "No saved readings yet.", "尚无已保存的读数。"],
   ["Baca Draft", "Read Draft", "读取吃水"],
+  ["Baca dari video", "Read from video", "从视频读取"],
   ["Baca draft dari video, khusus beta tester", "Read draft from video, beta testers only", "从视频读取吃水，仅限测试员"],
   ["Ingin ikut menguji DraftVision?", "Want to help test DraftVision?", "想参与测试 DraftVision 吗？"],
   ["Jumlah pengujinya terbatas dan dipilih pengembang. Tulis nama, kantor, dan email akun Pegawai SMARTS Anda.", "Places are limited and testers are chosen by the developer. Write your name, office, and SMARTS Officer account email.", "名额有限，测试员由开发者挑选。请写明您的姓名、办公室和 SMARTS 关员账户的电子邮件。"],

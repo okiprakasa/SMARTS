@@ -661,6 +661,16 @@ await uji('Draft survey: LCF dari AP, catat ombak, salin berat, sounding tangki 
   pastikan(await nilai('tengahKi') === '6,00' && (await simpanan()).ombak.tengahKi.bawah.length === 3, 'bacaan hilang saat lembar ditutup');
   await pg.locator('[data-ombak=tengahKi]').click();
   pastikan(await lembar(pg).locator('.om-keping .chip').count() === 5, 'bacaan tidak dipulihkan');
+  // pintu DraftVision di lembar ini hanya untuk beta tester, membuka halamannya di atas aplikasi, dan catatannya tetap ada
+  pastikan(!await pg.locator('.pintu-video').count(), 'akun biasa melihat pintu DraftVision');
+  await lembar(pg).locator('.sheet-foot [data-close]').click();
+  await pg.evaluate(() => localStorage.setItem('dv-beta', JSON.stringify({ uid: 'x', no: 1, nama: 'Contoh', sejak: '2027-01', kode: 'x', disambut: true })));
+  await pg.locator('[data-ombak=tengahKi]').click();
+  await lembar(pg).locator('.pintu-video').click();
+  await pg.locator('.lihat-lapis iframe[src="draftvision.html"]').waitFor();
+  await pg.evaluate(() => { localStorage.removeItem('dv-beta'); document.querySelector('.lihat-lapis [data-close]').click(); });
+  await pg.locator('.lihat-lapis').waitFor({ state: 'detached' });
+  pastikan(await lembar(pg).locator('.om-keping .chip').count() === 5, 'catatan ombak hilang sesudah DraftVision ditutup');
   await lembar(pg).locator('#omPakai').click();
   pastikan(await nilai('tengahKi') === '6,02' && await pg.locator('[data-ombak=tengahKi].aktif').count() === 1, 'hasil ombak tidak masuk');
   await pg.locator('#ds-awal-tengahKi').fill('5,5');

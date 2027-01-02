@@ -3,6 +3,8 @@
 import { esc, fmt, fmtRaw, isNum, parseNum, round, waktuPendek } from './util.js';
 import { BACAAN, HIDRO, KAPAL, LIST, PENGURANG, adaList, barisApit, bobotTengah, caraRata, interpolasiTabel, jumlahTangki, qmTabel, rataOmbak, ubahLcf } from './draft.js';
 import { htmlRincianDraft } from './pembulatan.js';
+import { betaTersimpan } from './beta-tanda.js';
+import { pintuVideo } from './ilustrasi-draft.js';
 import { I } from './ikon.js';
 import { $, $$ } from './inti.js';
 import { opt, sheet, toast } from './lembar.js';
@@ -21,7 +23,7 @@ export function bukaOmbak({ label, angka, catatan, ubah, pakai }) {
   const semua = () => [...c.atas, ...c.bawah];
   sheet({
     title: `Catat Ombak: ${label}`,
-    body: '<div class="om" id="omIsi"></div>',
+    body: `<div class="om" id="omIsi"></div>${pintuVideo(betaTersimpan())}`,
     foot: `<button class="btn ghost" data-close>Tutup</button><button class="btn" id="omPakai" disabled>${I.centang} Pakai Angka</button>`,
     onMount: (el, close) => {
       const isi = $('#omIsi', el);

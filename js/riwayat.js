@@ -5,6 +5,9 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.41.2', tgl: '2027-01-02', poin: [
+    "Draft Survey: beta tester DraftVision kini bisa mengetuk Baca dari video langsung di bawah isian draft dan di Catat Ombak. Catatan ombak dan isian tetap ada setelah DraftVision ditutup, dan hasilnya tetap diketik sendiri.",
+  ] },
   { v: '5.41.1', tgl: '2027-01-02', poin: [
     "Halaman Masuk dan Daftar sekarang memberi tahu bila jaringan yang dipakai, misalnya internet kantor, mungkin memblokir proses masuk, lengkap dengan saran memakai data seluler.",
     "Bila hanya layanan Google yang terblokir, aplikasi tidak lagi menulis bahwa internet Anda mati.",

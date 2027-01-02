@@ -12,7 +12,7 @@ import {
   kunciKapal, LAMBUNG, LIST, pekaDraft, PENGURANG, qmTabel, rataOmbak, ribuan, sahSurvei, SARAT, tangkiKapal, tidakCocokTpc, ubahLcf,
 } from './draft.js';
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
-import { aturLcf, htmlAjakVideo, kartuVideo, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, KET_JARAK, ketMiring, svgKapal3d, svgLambung, svgLcf, tampilJarak } from './ilustrasi-draft.js';
+import { aturLcf, htmlAjakVideo, kartuVideo, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, KET_JARAK, pintuVideo, ketMiring, svgKapal3d, svgLambung, svgLcf, tampilJarak } from './ilustrasi-draft.js';
 import { nomorIsian, pasangPutar } from './viz.js';
 import { pasangSimAir } from './simulasi-draft.js';
 import { I } from './ikon.js';
@@ -274,7 +274,7 @@ export function renderDraft() {
       <details class="help" id="dsSarat" data-bantu ${bukaBantu('dsSarat') ? 'open' : ''}><summary>Cara membaca angka draft</summary>${htmlBacaSarat()}<p
         class="small muted">Kiri dan kanan dilihat dari dalam kapal dengan menghadap ke depan (haluan).</p></details>
       <div class="k3"><div id="dsKapal3d"></div><p class="k3-ket" id="dsKet"></p></div>
-      ${htmlBacaan()}
+      ${htmlBacaan()}${pintuVideo(betaTersimpan())}
       <div class="ds-dua"><div class="avg-chip v ada-bantu"><span id="dsQmNama"></span>${tombolIstilah('quartermean', 'draft rata-rata')}<b id="dsQm"
         data-tetap>–</b></div><div class="avg-chip v ada-bantu">${tombolIstilah('trim', 'Trim')}<span>Trim<small>belakang − depan</small></span><b id="dsTrim" data-tetap>–</b></div></div>`, tombolIstilah('angkadraft', 'Angka draft'))}
     ${langkah(3, I.table, 'k-barang', 'Tabel Hidrostatik', `<details class="help" id="dsTabel"
@@ -317,8 +317,12 @@ export function renderDraft() {
     ${htmlCatatanKeliru('Hasil kalkulator hanya alat bantu. Periksa lagi sebelum dipakai di laporan atau berita acara.')}
     ${htmlAjakVideo(betaTersimpan(), S.coba)}
     </div></div>`;
-  // kartu videonya berganti bila akun ini ternyata beta tester DraftVision (diperiksa sekali setiap aplikasi dibuka)
-  if (!umum()) periksaBeta().then((b) => { const a = $('.ajak-video'); if (a && !!b !== !!a.dataset.beta) a.outerHTML = kartuVideo(b); }).catch(() => {});
+  // kartu dan pintu videonya berganti bila akun ini ternyata beta tester DraftVision (diperiksa sekali setiap aplikasi dibuka)
+  if (!umum()) periksaBeta().then((b) => {
+    const a = $('.ajak-video'); if (a && !!b !== !!a.dataset.beta) a.outerHTML = kartuVideo(b);
+    const p = $('.pintu-video', main());
+    if (!b) p?.remove(); else if (!p) $('.ds-baca', main())?.insertAdjacentHTML('afterend', pintuVideo(b));
+  }).catch(() => {});
   main().classList.add('with-result');
   kelasTampilan();
   $$('.resultbar').forEach((e) => e.remove());

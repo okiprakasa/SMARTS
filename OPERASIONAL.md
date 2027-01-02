@@ -9,7 +9,7 @@ Perbarui tabel ini setiap kali ada yang dikerjakan.
 
 | Hal | Status |
 |---|---|
-| Pencadangan Firestore terjadwal | Aktif sejak 22 Desember 2026: mingguan (Minggu), disimpan 14 hari. Cadangan pertama dijadwalkan Minggu, 27 Desember 2026 |
+| Pencadangan Firestore terjadwal | Aktif sejak 22 Desember 2026: mingguan (Minggu), disimpan 14 hari. Cadangan pertama berhasil dibuat Minggu, 27 Desember 2026 |
 | Cloud Functions | Terakhir dipasang 29 Desember 2026 (ketujuh fungsi): App Check diwajibkan. Sebelumnya 27 Desember 2026: `cekKodeReset` untuk v5.12.0. Tanggalnya bisa dilihat dengan `firebase functions:log` |
 | Latihan pemulihan | **Belum pernah** |
 | Admin cadangan GitHub, Firebase, dan Gmail | Dikelola sendiri oleh pengembang (keputusan 22 Desember 2026) |

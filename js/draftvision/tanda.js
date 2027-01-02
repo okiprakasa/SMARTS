@@ -2,7 +2,7 @@
 // Tidak menghitung draft. Pembacanya (baca.js) tetap memakai letak dan nilai tanda apa adanya.
 (() => {
 const A = (v) => (Math.abs(v * 10 - Math.round(v * 10)) < 1e-6 ? v.toFixed(1) : v.toFixed(2)).replace('.', ','), bulat = (v) => Math.round(v * 100) / 100;
-const PALING = 30; // m; draft kapal terbesar sekitar 25 m
+const PALING = 30, LAZIM = 25; // m; draft kapal terbesar sekitar 25 m
 
 // Isian angka: { nilai } bila dapat dipakai, { pesan } bila tidak. Kosong: tidak ada pesan. Titik dan koma sama-sama tanda desimal.
 // usul: angka yang mungkin dimaksud, menjadi tombol. titik: ditulis dengan titik, jadi pembacaannya diperlihatkan. ragu: dipakai, tetapi tidak lazim untuk angka di lambung.
@@ -14,7 +14,7 @@ function baca(teks) {
   if (v > PALING) { const u = Number.isInteger(v) ? [10, 100].map((k) => v / k).find((k) => k <= PALING) : 0; return { nilai: null, pesan: `${s.replace('.', ',')} m terlalu besar untuk draft kapal.`, ...(u ? { usul: bulat(u) } : {}) }; }
   if (v < 0.2) return { nilai: null, pesan: 'Angkanya terlalu kecil. Isi paling sedikit 0,2.' };
   const ragu = Math.abs(v * 10 - Math.round(v * 10)) > 1e-6;
-  return { nilai: bulat(v), pesan: '', ...(asli.includes('.') ? { titik: true } : {}), ...(ragu ? { ragu: true, usul: Math.round(v * 10) / 10 } : {}) };
+  return { nilai: bulat(v), pesan: '', ...(v > LAZIM ? { dalam: true } : {}), ...(asli.includes('.') ? { titik: true } : {}), ...(ragu ? { ragu: true, usul: Math.round(v * 10) / 10 } : {}) };
 }
 
 // Seberapa janggal letak tanda-tanda ini: jarak antarangka boleh berubah perlahan (kamera miring, lambung cembung), tetapi tidak boleh melompat.
@@ -37,7 +37,7 @@ function janggal(titik) {
   // Geseran mendatar: dibandingkan dengan garis lewat dua tanda terdekatnya. Deret angka di haluan memang bisa melengkung, jadi batasnya longgar.
   if (n >= 3) { const s = titik.map((t, i) => ({ ...t, i })).sort((a, b) => a.y - b.y), m = Math.abs((s.at(-1).y - s[0].y) / (s[0].nilai - s.at(-1).nilai)), D = s.map((t, i) => { const [a, b] = s.filter((_, j) => j !== i).sort((p, q) => Math.abs(p.y - t.y) - Math.abs(q.y - t.y)); return { i: t.i, d: Math.abs(t.x - a.x - (b.x - a.x) * (t.y - a.y) / (b.y - a.y || 1e-6)) / m, tengah: i > 0 && i < n - 1 }; }), d = D.filter((q) => q.tengah).sort((a, b) => b.d - a.d)[0], tepi = D.filter((q) => !q.tengah).sort((a, b) => b.d - a.d)[0]; if (d.d > GESER) return { jenis: 'datar', i: n >= 4 ? d.i : -1 }; if (n >= 4 && tepi.d > 2.2 * GESER) return { jenis: 'datar', i: tepi.i }; }
   // Dua tanda: jaraknya dibandingkan dengan besar angkanya sendiri, yang di lambung tingginya sekitar 10 cm.
-  if (n === 2) { const t = titik.map((p) => p.tinggi).filter(Boolean), m = Math.abs((titik[0].y - titik[1].y) / (titik[0].nilai - titik[1].nilai)), r = t.length ? m / (10 * Math.min(...t)) : 1; if (r > 3 || r < 0.33) return { jenis: 'besar', i: -1 }; }
+  if (n === 2) { const t = titik.map((p) => p.tinggi).filter(Boolean), m = Math.abs((titik[0].y - titik[1].y) / (titik[0].nilai - titik[1].nilai)), r = t.length ? m / (10 * Math.min(...t)) : 1; if (r > 3 || r < 0.33) return { jenis: 'besar', i: -1 }; if (Math.abs(titik[0].nilai - titik[1].nilai) > 2 + 1e-6) return { jenis: 'loncat', i: -1 }; }
   if (n === 2 && Math.abs(titik[0].x - titik[1].x) > 1.3 * Math.abs(titik[0].y - titik[1].y)) return { jenis: 'datar', i: -1 };
   return null;
 }

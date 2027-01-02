@@ -205,7 +205,7 @@ async function simpanSounding(simpanTangki) {
     ...saksi,
     kantor: snapKantor(byId(S.kantor, peg.kantorId)),
   };
-  if (prev?.contoh) rec.contoh = prev.contoh; // Lembar Contoh (fitur-lembar.js) tidak ikut hilang saat soundingnya diubah
+  if (prev?.contoh) rec.contoh = prev.contoh; // Pengambilan Contoh (fitur-lembar.js) tidak ikut hilang saat soundingnya diubah
   if (prev?.verifikasi) rec.verifikasi = prev.verifikasi;
   if (prev?.verifikasiLama) rec.verifikasiLama = prev.verifikasiLama;
   await tandaiBilaBerubah(rec, jsonLaporan(dataSounding(rec)), 'Data sounding diubah oleh petugas');
@@ -269,7 +269,7 @@ function langkahSetelahSimpan(rec) {
           <li>Setelah pemuatan selesai, ukur lagi tangki ini sebagai <b>sounding akhir</b>. Data tangkinya sudah terisi di menu Sounding.</li><li>Buat Laporan BA dari pasangan sounding awal dan akhir.</li></ol>`}
       ${rec.input.objek === 'kapal'
         ? (tangkiLain ? `<button type="button" class="j-a12 lc-baris" id="lsRekap"><i>${I.kapal}</i><span><b>Rekap Tangki Kapal</b><small>Jumlahkan semua tangki kapal ini dalam satu lembar.</small></span>${I.chevron}</button>` : '')
-        : `<button type="button" class="j-a12 lc-baris" id="lsContoh"><i>${I.flask}</i><span><b>Lembar Contoh</b><small>Bila contoh barang diambil: kedalaman dan volumenya sudah dihitung.</small></span>${I.chevron}</button>`}
+        : `<button type="button" class="j-a12 lc-baris" id="lsContoh"><i>${I.flask}</i><span><b>Pengambilan Contoh</b><small>Bila contoh barang diambil: kedalaman dan volumenya sudah dihitung.</small></span>${I.chevron}</button>`}
       <p class="j-12-0-0 tiny muted"${ke('Kemudahan')}>Petunjuk ini bisa dimatikan di <b>Setelan › Aplikasi › Kemudahan</b>.</p>`,
     foot: `<button class="btn ghost" id="lsPdf">${I.pdf} Laporan Hitung</button>${awal
       ? `<button class="btn" id="lsBa">${I.docPlus} Buat BA</button>`

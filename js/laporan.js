@@ -7,6 +7,7 @@ import { kena, polaCari } from './sorot.js';
 import * as sync from './sync.js';
 import { kodeTampil } from './tautan.js';
 import { batasTgl, esc, fmt, isNum, kgm, parseLocal, tglPanjang, waktuPendek } from './util.js';
+import { cariPasangan } from './bantuan.js';
 import { I } from './ikon.js';
 import { $, $$, byId, laptop, main, S, umum } from './inti.js';
 import { loadAll } from './data.js';
@@ -376,6 +377,20 @@ const teksLaporan = (r) => [
 /** Data kiriman rekan (fitur-bagi.js): asalnya ditulis di kartu dan panel. */
 export const htmlDiterima = (r) => (r.diterima ? `<div class="it-dari">${I.share}<span>Kiriman dari</span> <span data-tetap>${esc(r.diterima.dari || '-')}</span></div>` : '');
 
+/** Laporan BA yang memakai sounding ini. */
+export const baDari = (id) => S.laporan.find((r) => r.pairs.some((p) => p.awalId === id || p.akhirId === id));
+/** Form Laporan BA dengan sounding ini sudah terpilih, beserta pasangannya bila ada. */
+export function buatBa(s) {
+  const awal = cariPasangan(s, S.sounding, S.laporan);
+  S.dataTab = 'laporan';
+  return bukaLapForm(null, [awal ? { awalId: awal.id, akhirId: s.id } : { awalId: s.id, akhirId: '' }]);
+}
+/** Tombol bergambar mata: melihat laporan satu hasil ukur. Kode cek yang usang: laporannya perlu dicetak ulang, jadi namanya ikut berganti. */
+export const tombolMata = (a, x, nama) => {
+  const teks = x.verifikasi?.usang ? 'Cetak Ulang' : nama;
+  return `<button class="icon-btn" data-a="${a}" data-id="${esc(x.id)}" title="${teks}" aria-label="${teks}">${I.eye}</button>`;
+};
+
 const kartuSounding = (s) => `
       <div class="item" data-id="${s.id}"><div class="tunda-tanda" hidden>${I.awan}<span>Belum sinkron ke server</span></div>
         <div class="item-head ada-tgl">${lencanaTgl(s.waktu)}
@@ -388,11 +403,12 @@ const kartuSounding = (s) => `
           ['Perusahaan', s.namaKapal && s.perusahaan?.nama], ['Metode', s.input.metode],
         ])}
         <div class="item-actions">
-          <button class="btn sm secondary" data-a="pdfS" data-id="${s.id}">${I.pdf} ${s.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Hitung'}</button>
-          ${s.input.objek === 'kapal'
-            ? `<button class="icon-btn" data-a="rekapS" data-id="${s.id}" title="Rekap Tangki Kapal" aria-label="Rekap Tangki Kapal">${I.kapal}</button>`
-            : `<button class="icon-btn${s.contoh ? ' lc-ada' : ''}" data-a="contohS" data-id="${s.id}" title="Lembar Contoh"
-              aria-label="Lembar Contoh">${I.flask}</button>`}
+          ${s.input.objek === 'kapal' ? `<button class="btn sm secondary" data-a="rekapS" data-id="${s.id}">${I.kapal} Rekap Tangki</button>${tombolMata('pdfS', s, 'Lihat Laporan Hitung')}`
+            : `${umum() ? '' : baDari(s.id) ? `<button class="btn sm secondary" data-a="baS" data-id="${esc(s.id)}">${I.doc} Lihat BA</button>`
+              : `<button class="btn sm secondary" data-a="baS" data-id="${esc(s.id)}">${I.docPlus} Buat Laporan</button>`}${umum()
+              ? `<button class="btn sm secondary" data-a="pdfS" data-id="${s.id}">${I.eye} Laporan Hitung</button>`
+              : tombolMata('pdfS', s, 'Lihat Laporan Hitung')}<button class="icon-btn${s.contoh ? ' lc-ada' : ''}" data-a="contohS" data-id="${s.id}" title="Pengambilan Contoh"
+              aria-label="Pengambilan Contoh">${I.flask}</button>`}
           <button class="icon-btn" data-a="editS" data-id="${s.id}" title="Edit" aria-label="Edit">${I.edit}</button>
           <button class="icon-btn danger" data-a="delS" data-id="${s.id}" title="Hapus" aria-label="Hapus">${I.trash}</button>
         </div>
@@ -464,6 +480,7 @@ export function renderList() {
 const AKSI = {
   salinKode: (id, b) => salinKode(b.dataset.kode, b),
   pdfS: (id) => cetakSounding(id),
+  baS: (id) => { const ba = baDari(id); return ba ? cetakLaporan(ba.id) : buatBa(byId(S.sounding, id)); },
   contohS: (id) => bukaLembarContoh(id),
   rekapS: (id) => bukaRekapKapal(id),
   editS: (id) => editSounding(id),

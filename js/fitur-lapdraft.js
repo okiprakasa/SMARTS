@@ -10,7 +10,7 @@ import { bukaAntara, bukaContohLaporan, fitur, ke } from './muat.js';
 import { confirmBox, opt, sheet, toast } from './lembar.js';
 import { go } from './layar.js';
 import { ambilForm } from './isian.js';
-import { barisCocok, cocokCari, dalamTgl, htmlDiterima, htmlKode, infoSaring, kartuBertahap, lencanaTgl, salinKode, tabel, tulisTakKetemu } from './laporan.js';
+import { barisCocok, cocokCari, dalamTgl, htmlDiterima, htmlKode, infoSaring, kartuBertahap, lencanaTgl, salinKode, tabel, tombolMata, tulisTakKetemu } from './laporan.js';
 import { batalkanDokumen } from './dokumen.js';
 import { cetakSekali, siapkanVerifikasi, tampilkanPdf, tandaiBilaBerubah } from './cetak.js';
 import { renderPengingat } from './tunda.js';
@@ -38,7 +38,7 @@ export function kartuSurvei(d) {
     <div class="item-actions">${ok
       ? `${kondisiSurvei(d) === 'antara'
         ? `<button class="btn sm secondary" data-a="antaraV" data-id="${id}">${I.riwayat} Muatan Sementara</button>`
-        : `<button class="btn sm secondary" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button>`}<button class="icon-btn bertulisan" data-a="pdfV" data-id="${id}" title="Cetak Laporan Berat Kapal" aria-label="Cetak Laporan Berat Kapal">${I.pdf}<span data-tetap>PDF</span></button>${ikonKecil('editV', id, 'Edit', I.edit)}`
+        : `<button class="btn sm secondary" data-a="lapV" data-id="${id}">${I.docPlus} Buat Laporan</button>`}${tombolMata('pdfV', d, 'Lihat Laporan Berat Kapal')}${ikonKecil('editV', id, 'Edit', I.edit)}`
       : `<button class="btn sm secondary" data-a="editV" data-id="${id}">${I.edit} Lanjutkan Mengisi</button>`}
       ${ikonKecil('delV', id, 'Hapus', I.trash, 'danger')}</div></div>`;
 }

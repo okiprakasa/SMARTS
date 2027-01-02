@@ -226,6 +226,11 @@ textarea.input { min-height: 72px; resize: vertical; }
 .input::placeholder { color: var(--muted); opacity: .45; }
 .input:focus { outline: none; border-color: var(--primary); background-color: var(--card); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent); }
 .input.invalid { border-color: var(--danger); }
+/* kolom yang dimaksud peringatan di dekatnya: merah = tidak mungkin, kuning = perlu diperiksa */
+.input.salah { border-color: var(--danger); background-color: color-mix(in srgb, var(--danger) 9%, var(--card)); }
+.input.ragu { border-color: var(--warn); background-color: color-mix(in srgb, var(--warn) 11%, var(--card)); }
+.input.salah:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 20%, transparent); }
+.input.ragu:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--warn) 22%, transparent); }
 .input[readonly] { background: var(--bg); }
 .input-unit { position: relative; }
 .input-unit .input { padding-right: 52px; }
@@ -313,7 +318,6 @@ textarea.input { min-height: 72px; resize: vertical; }
   border: 0; background: var(--bg); color: var(--text); cursor: pointer;
 }
 .icon-btn.danger { color: var(--danger); }
-.icon-btn.bertulisan { display: inline-flex; align-items: center; justify-content: center; gap: 5px; width: auto; padding: 0 10px; font-size: 14px; font-weight: 700; }
 
 .fab {
   position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + var(--safe-b)); z-index: 24; padding: 8px 12px;
@@ -1124,7 +1128,7 @@ main { min-height: calc(var(--tinggi-layar, 100vh) - 70px); } /* bukan 100vh saj
 #list .item-actions { padding-top: 12px; border-top: 1px solid var(--line); }
 #list .item-actions .btn { margin-right: auto; }
 :root:not(.min-1024) #list .item-actions :is(.btn, .icon-btn) { min-height: 44px; } /* Hapus bersebelahan dengan Ubah: jangan mudah salah ketuk */
-:root:not(.min-1024) #list .item-actions .icon-btn:not(.bertulisan) { width: 44px; }
+:root:not(.min-1024) #list .item-actions .icon-btn { width: 44px; }
 
 /* versi & cek update dalam satu kapsul */
 
@@ -1355,7 +1359,8 @@ main { touch-action: pan-y pinch-zoom; }
 .baca-angka { position: absolute; z-index: 6; top: calc(100% + 6px); left: 0; width: max-content; min-width: 100%; max-width: min(300px, 82vw); padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--card)); border-radius: 12px; box-shadow: 0 8px 24px #0b142426; pointer-events: none; background: var(--card); color: var(--text); font-size: 13px; line-height: 1.35; opacity: 0; transform: translateY(-4px); transition: opacity .15s, transform .15s; }
 .ada-baca { position: relative; } /* tempat menempelnya bila kolomnya tidak di dalam .input-unit */
 .baca-angka.tampil { opacity: 1; transform: none; }
-.baca-angka button { pointer-events: auto; }
+/* ada tombolnya: seluruh gelembung menerima ketukan. Bila hanya tombolnya, ketukan yang meleset menembus ke tombol di bawahnya (Catat ombak baris berikutnya) */
+.baca-angka:has(button) { pointer-events: auto; }
 .g2 > .field:nth-child(even) .baca-angka, .lap-kol + .lap-kol .baca-angka { left: auto; right: 0; }
 .ba-baris { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .ba-baris + .ba-baris { margin-top: 6px; }
@@ -1369,7 +1374,7 @@ main { touch-action: pan-y pinch-zoom; }
 .ba-salah { color: var(--danger); font-weight: 600; }
 .ba-saran { color: var(--muted); align-items: center; }
 .ba-saran button, .ba-pilih button { border: 0; font: inherit; cursor: pointer; }
-.ba-saran button { padding: 4px 10px; border-radius: 999px; background: var(--primary); color: var(--card); font-size: 12px; font-weight: 700; }
+.ba-saran button { min-height: 36px; padding: 4px 14px; border-radius: 999px; background: var(--primary); color: var(--card); font-size: 12px; font-weight: 700; }
 .ba-ragu { animation: ba-goyang .35s ease 1; }
 .ba-tanya { display: block; margin-bottom: 6px; color: var(--warn); font-weight: 700; }
 .ba-pilih { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -1787,9 +1792,9 @@ details > summary { transition: color .15s ease; }
 /* layar sempit: tombol hapus tidak turun sendirian ke baris kedua */
 :root.maks-400 #list .item-actions { flex-wrap: nowrap; gap: 5px; }
 :root.maks-400 #list .item-actions .btn { min-width: 0; padding: 0 9px; gap: 6px; font-size: 15px; white-space: nowrap; }
-:root.maks-400 #list .item-actions:has([data-a=bandingD], [data-a=pdfV]) :is(.btn, .bertulisan) .ic { display: none; } /* tiga ikon di sampingnya: tulisannya butuh tempat */
+:root.maks-400 #list .item-actions:has([data-a=bandingD], [data-a=pdfV], [data-a=pdfS]) .btn .ic { display: none; } /* tiga atau empat ikon di sampingnya: tulisannya butuh tempat */
 :root.maks-340 #list .item-actions .btn .ic { display: none; }
-:root.maks-340 #list .item-actions:has([data-a=pdfV]) { flex-wrap: wrap; }
+:root.maks-340 #list .item-actions:has([data-a=pdfV], [data-a=pdfS]) { flex-wrap: wrap; }
 main.lihat { min-height: 0; padding-bottom: 14px; }
 
 /* v3.13: pop-up menerima fokus keyboard tanpa bingkai (isinya yang menampilkan fokus), judul langkah bisa difokus */

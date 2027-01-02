@@ -266,7 +266,7 @@ async function simpan(pilih, dari) {
   for (const { jenis, rec, ada } of pilih) {
     if (['kapal', 'jenisBarang'].includes(jenis)) { // disimpan di setelan tersinkron, lihat fitur-master.js putMaster
       setelan[jenis] = [...(setelan[jenis] || S.settings[jenis] || []).filter((x) => x.id !== rec.id), { ...ada, ...rec }];
-    } else if (HASIL_BAGI.includes(jenis)) { // Lembar Contoh yang diisi penerima tidak hilang
+    } else if (HASIL_BAGI.includes(jenis)) { // Pengambilan Contoh yang diisi penerima tidak hilang
       await db.put(jenis, { ...rec, ...(ada?.contoh ? { contoh: ada.contoh } : {}), diterima: { dari, pada: Date.now() } });
     }
     else await db.put(jenis, { ...ada, ...rec });

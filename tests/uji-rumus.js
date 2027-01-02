@@ -2,6 +2,9 @@
 // tidak disalin dari hasil aplikasi. Batas peringatan diuji di kedua sisinya: tepat di batas dan sedikit melewatinya.
 import { fmt, fmtRaw, round } from '../js/util.js';
 import { dariJsonLaporan, jsonLaporan } from '../js/tautan.js';
+import { bandingkanKapal } from '../js/banding-survei.js';
+import { bandingkanTangki } from '../js/banding-tangki.js';
+import { kolomPesan } from '../js/isian-salah.js';
 import { hasilPasangan, hitung, infoTabel, isianLain, salahSatuan, tahapLain, totalHasil } from '../js/calc.js';
 import { asalLcf, balikLcf, bacaTabelKapal, bolehKosong, draftSisi, hasil, hasilSurvei, hitungDraft, hitungKondisi, hitungSarat, interpolasiTabel, janggal, jsonDraft, jsonSurvei, jumlahTangki, keliru, kondisiSurvei, konstantaLalu, lcfTerbalik, patah, qmTabel, rataOmbak, ribuan, sah, sahSurvei, tangkiKapal, tidakCocokTpc, ubahLcf, waktuDraft } from '../js/draft.js';
 import { bacaTabel, bacaTabelTrim, bacaTempel, barisDariSounding, barisJanggal, barisKolom, kolomBarisLama, kunciTangki, pelajari, pilihTrim, ringkasTabel, tebakSatuan, tulisTabel, volumeAir } from '../js/tabel.js';
@@ -38,7 +41,7 @@ export function ujiRumus(catat) {
     [{ v1: NaN }, 'Volume tabel kalibrasi (2,00 m) belum diisi'], [{ tinggi: [2001], v2: NaN }, 'Volume tabel kalibrasi (2,01 m) belum diisi'],
     [{ metode: 'fraksi', v1: NaN }, 'Volume tabel kalibrasi (2,00 m) belum diisi'], [{ metode: 'fraksi', tinggi: [2006], vFraksi: NaN }, 'Volume tabel fraksi (6 mm) belum diisi'],
     [{ vcf: 0 }, 'VCF harus lebih dari 0'], [{ vcf: 0.98, udara: true, density: 0.0011 }, 'Density harus lebih dari 0'],
-    [{ suhu: [20], suhuKalibrasi: 40, muai: 0.05 }, 'Faktor koreksi tangki tidak masuk akal (≤ 0). Periksa suhu dan koefisien muai.'],
+    [{ muai: 0.05 }, 'Koefisien muai tangki terlalu besar. Umumnya 0,00002 sampai 0,00006 per °C, misalnya 0,0000348. Periksa jumlah nolnya.'],
   ]) { const r = h(x); eq(`rumus: ditolak, ${teks}`, [r.ok, r.err], [false, [teks]]); }
 
   // ------------------------------------------------------------ tepat di baris tabel (sisa 0 mm): V2 boleh kosong, dan yang diisi tetap diperiksa
@@ -104,23 +107,33 @@ export function ujiRumus(catat) {
   eq('batas: selisih suhu 5 °C', ada('warn', 'Selisih suhu', { suhu: [30, 35] }, { suhu: [30, 35.1] }), [false, true]);
   eq('batas: suhu cairan 100 °C', ada('warn', 'di atas 100 °C', { suhu: [100] }, { suhu: [100.1] }), [false, true]);
   eq('batas: suhu kalibrasi 60 °C', ada('warn', 'Suhu kalibrasi tangki tidak lazim', { suhuKalibrasi: 60 }, { suhuKalibrasi: 60.1 }), [false, true]);
-  eq('batas: koefisien muai terlalu besar', ada('warn', 'Koefisien muai tidak lazim', { muai: 0.001 }, { muai: 0.0011 }), [false, true]);
+  eq('batas: koefisien muai terlalu besar', [...ada('warn', 'Koefisien muai tidak lazim', { muai: 0.0001 }, { muai: 0.00011 }, { muai: 0.001 }), ...ada('err', 'Koefisien muai tangki terlalu besar', { muai: 0.001 }, { muai: 0.0011 })], [false, true, true, false, true]);
   eq('batas: koefisien muai linier, 0 tetap boleh', ada('warn', 'linier', { muai: 0.00002 }, { muai: 0.000019 }, { muai: 0 }), [false, true, false]);
   eq('batas: density 0,5 sampai 2', ada('warn', 'Density tidak lazim', { density: 0.5 }, { density: 0.49 }, { density: 2 }, { density: 2.01 }), [false, true, false, true]);
   eq('batas: tinggi 30 m', ada('warn', 'lebih dari 30 m', { tinggi: [30000], v1: 1500000, v2: 1500500 }, { tinggi: [30001], v1: 1500000, v2: 1500500 }), [false, true]);
   eq('batas: koreksi trim 1.000 mm', ada('warn', 'Koreksi trim/list lebih dari', { objek: 'kapal', koreksiTrim: 1000 }, { objek: 'kapal', koreksiTrim: -1000 }, { objek: 'kapal', koreksiTrim: 1001 }, { objek: 'kapal', koreksiTrim: -1001 }), [false, false, true, true]);
   eq('batas: BSW 0 sampai di bawah 100%', ada('err', 'BSW harus', { vcf: 0.98, bsw: 0 }, { vcf: 0.98, bsw: 99.9 }, { vcf: 0.98, bsw: 100 }, { vcf: 0.98, bsw: -0.1 }), [false, false, true, true]);
   // suhu 35 °C: 1 − 0,0013 × 20 = 0,974 dan 1 − 0,0005 × 20 = 0,990, masing-masing longgar 0,002
-  eq('batas: VCF untuk suhu cairan', ada('warn', 'VCF tidak lazim', { vcf: 0.9721 }, { vcf: 0.9719 }, { vcf: 0.9919 }, { vcf: 0.9921 }), [false, true, false, true]);
+  eq('batas: VCF mustahil', ada('err', 'tidak mungkin, umumnya 0,9', { vcf: 0.6 }, { vcf: 0.59 }, { vcf: 1.15 }, { vcf: 1.16 }), [false, true, false, true]);
+  eq('batas: VCF untuk suhu cairan', ada('warn', 'tidak lazim untuk suhu', { vcf: 0.9721 }, { vcf: 0.9719 }, { vcf: 0.9919 }, { vcf: 0.9921 }), [false, true, false, true]);
   // di bawah 15 °C batasnya terbalik: 5 °C = 1,005 sampai 1,013
-  eq('batas: VCF di bawah 15 °C lebih dari 1', ada('warn', 'VCF tidak lazim', { suhu: [5], vcf: 1.0031 }, { suhu: [5], vcf: 1.0029 }, { suhu: [5], vcf: 1.0149 }, { suhu: [5], vcf: 1.0151 }), [false, true, false, true]);
+  eq('batas: VCF di bawah 15 °C lebih dari 1', ada('warn', 'tidak lazim untuk suhu', { suhu: [5], vcf: 1.0031 }, { suhu: [5], vcf: 1.0029 }, { suhu: [5], vcf: 1.0149 }, { suhu: [5], vcf: 1.0151 }), [false, true, false, true]);
   eq('batas: air bebas sebanyak isi tabel', ada('err', 'air bebas lebih besar', { airBebas: 100000 }, { airBebas: 100000.1 }), [false, true]);
   eq('batas: selisih dua baris tabel ½ sampai 2 kali', ada('warn', 'Selisih dua baris tabel', { v2: 100250 }, { v2: 100249 }, { v2: 101000 }, { v2: 101001 }), [false, true, false, true]);
   // perkiraan 500 L tiap cm; tinggi dalam cm membuat selisihnya kira-kira 50 L, dikenali di antara 35 dan 75 L
   eq('batas: selisih sepersepuluh perkiraan disebut mungkin cm', ada('warn', 'Bila tinggi diketik dalam cm', { v2: 100035 }, { v2: 100036 }, { v2: 100050 }, { v2: 100074 }, { v2: 100075 }), [false, true, true, true, false]);
   eq('peringatan cm hanya satu dan menyebut selisihnya', h({ v2: 100050 }).warn.filter((x) => x.includes('dua baris tabel')).map((x) => x.slice(0, 32)), ['Selisih dua baris tabel 50 L sek']);
-  eq('batas: density dalam kg/m³', ada('warn', 'Density tampaknya dalam kg/m³', { density: 499.9 }, { density: 500 }, { density: 904.6 }, { density: 2000 }, { density: 2000.1 }), [false, true, true, true, false]);
-  eq('density di luar kg/m³ tetap disebut tidak lazim', ada('warn', 'Density tidak lazim', { density: 499.9 }, { density: 904.6 }, { density: 2000.1 }, { density: 0.9046 }), [true, false, true, false]);
+  eq('batas: density dalam kg/m³', ada('err', 'tampaknya dalam kg/m³', { density: 499.9 }, { density: 500 }, { density: 904.6 }, { density: 2000 }, { density: 2000.1 }), [false, true, true, true, false]);
+  eq('batas: density mustahil', ada('err', 'Cairan umumnya 0,5 sampai 2,0', { density: 0.3 }, { density: 0.29 }, { density: 3 }, { density: 3.1 }, { density: 499.9 }, { density: 904.6 }, { density: 2000.1 }), [false, true, false, true, true, false, true]);
+  eq('density kg/m³ menyebut angka penggantinya', h({ density: 904.6 }).err.find((x) => x.includes('kg/m³'))?.match(/ketik ([\d,]+)/)?.[1], '0,9046');
+  eq('batas: suhu cairan 250 °C', ada('err', '250 °C tidak mungkin', { suhu: [250] }, { suhu: [250.1] }), [false, true]);
+  eq('batas: meja ukur', [...ada('warn', 'lebih dari 500 mm', { tinggiMeja: 500 }, { tinggiMeja: 501 }), ...ada('err', 'lebih dari 5.000 mm', { tinggiMeja: 5000 }, { tinggiMeja: 5001 })], [false, true, false, true]);
+  eq('batas: BSW dan air bebas 5%', [...ada('warn', 'umumnya di bawah 1%. Cocokkan', { vcf: 0.98, bsw: 5 }, { vcf: 0.98, bsw: 5.1 }), ...ada('warn', 'dari isi tangki tidak lazim', { tinggi: [3010], airBebas: 5000 }, { tinggi: [3010], airBebas: 5001 }, { tinggi: [3000], airBebas: 5001 })], [false, true, false, true, false]);
+  eq('batas: tinggi cairan 60 m', ada('err', 'lebih dari 60 m', { tinggi: [60000], v2: 100001 }, { tinggi: [60001], v2: 100001 }), [false, true]);
+  eq('batas: suhu kalibrasi 10 °C, tidak untuk kapal', ada('warn', 'Suhu kalibrasi', { suhuKalibrasi: 10 }, { suhuKalibrasi: 9 }, { objek: 'kapal' }), [false, true, false]);
+  eq('batas: density minyak bumi 1,1', ada('warn', 'untuk minyak bumi', { vcf: 0.98, density: 1.1 }, { vcf: 0.98, density: 1.11 }, { density: 1.11 }), [false, true, false]);
+  eq('volume tabel terhadap tinggi: kurang dari 1 m² atau lebih dari 12.000 m²', [...ada('warn', 'terlalu sedikit', { v1: 2000 }, { v1: 1999 }), ...ada('warn', 'terlalu banyak', { v1: 24e6 }, { v1: 24000001 })], [false, true, false, true]);
+  eq('batas: berat atap 500 kg tiap m²', ada('warn', 'terlalu berat', { atapBerat: 25000 }, { atapBerat: 25001 }), [false, true]);
   const f6 = (vFraksi) => ({ metode: 'fraksi', tinggi: [2006], vFraksi }); // 6 mm × 50 L = 300 L
   eq('batas: volume fraksi ½ sampai 2 kali', ada('warn', 'Volume fraksi tidak sebanding', f6(150), f6(149), f6(600), f6(601)), [false, true, false, true]);
   eq('batas: di bawah 1 m tabelnya tidak dibandingkan', ada('warn', 'Selisih dua baris', { tinggi: [1000], v1: 50000, v2: 55000 }, { tinggi: [999], v1: 50000, v2: 55000 }), [true, false]);
@@ -240,7 +253,7 @@ export function ujiRumus(catat) {
   eq('batas draft: lengkungan diperingatkan', nada('warn', 2, 'melengkung', [dua('tengah', 9.25)], [dua('tengah', 9.26)], [dua('tengah', 8.74)]), [false, true, true]);
   eq('batas draft: TPC terhadap LBP', nada('tolak', 3, 'tidak cocok dengan LBP', [{ tpc: 20.6 }], [{ tpc: 20.4 }], [{ tpc: 172 }], [{ tpc: 172.3 }]), [false, true, false, true]); // 0,05 dan 0,42 × 410
   eq('batas draft: displacement ditolak', [...nada('tolak', 3, 'terlalu kecil', [{ disp: 20251 }], [{ disp: 20249 }]), ...nada('tolak', 3, 'terlalu besar untuk draft', [{ disp: 50399 }], [{ disp: 50401 }])], [false, true, false, true]); // 45.000 × 0,45 dan 1,12
-  eq('batas draft: displacement diperingatkan', nada('warn', 3, 'kurang cocok', [{ disp: 26101 }], [{ disp: 26099 }], [{ disp: 46349 }], [{ disp: 46351 }]), [false, true, false, true]); // 45.000 × 0,58 dan 1,03
+  eq('batas draft: displacement diperingatkan', nada('warn', 3, 'kurang cocok', [{ disp: 33751 }], [{ disp: 33749 }], [{ disp: 46349 }], [{ disp: 46351 }]), [false, true, false, true]); // 45.000 × 0,75 dan 1,03
   eq('batas draft: selisih MTC', nada('tolak', 3, 'Selisih MTC 199,1 terlalu besar', [{ dmtc: 199 }], [{ dmtc: 199.1 }]), [false, true]); // 7 × 50² × 6,5 ÷ 200 × 0,35 = 199,06
   eq('batas draft: LCF 12% LBP dari tengah', nada('tolak', 3, 'terlalu jauh dari tengah', [{ lcf: 24 }], [{ lcf: 24.1 }], [{ lcf: -24.1 }], [{ lcf: 60 }]), [false, true, true, true]);
   eq('draft: LCF dari AP ditolak dengan angka penggantinya', nada('tolak', 3, 'isi ukuran dari tengah kapal: 4.', [{ lcf: 96 }], [{ lcf: 4 }]), [true, false]);
@@ -264,6 +277,24 @@ export function ujiRumus(catat) {
   eq('dua survei: displacement terhadap perubahan draft', [36000, 36001, 34000, 33999].map((disp) => pasang('muat', { ...turun1, disp }, k).tolak.length), [0, 1, 0, 1]);
   // konstanta 640 = 8% lightship; 10.060,683 − 8.000 − 1.420,683
   eq('dua survei: konstanta besar diperingatkan', [1420.683, 1420.682].map((ballast) => pasang('muat', { ...kosong, ballast }, k).warn.length), [0, 1]);
+
+  // ------------------------------------------------------------ dibandingkan dengan data lama kapal dan tangki yang sama
+  const sv = (id, draft, disp, x = {}, kpl = {}) => ({ id, namaKapal: 'MV Uji', tz: 'WIB', kondisi: 'awal', akhir: {}, kapal: { lbp: '182', rhoTabel: '1,025', ...kpl },
+    awal: { ...Object.fromEntries(['haluanKi', 'haluanKa', 'tengahKi', 'tengahKa', 'buritanKi', 'buritanKa'].map((a) => [a, String(draft)])), disp: String(disp), tpc: '50', lcf: '-4', dmtc: '5', rho: '1,025', waktu: `2026-12-${id}T08:00`, ...x } });
+  const bdg = (d, survei, tabel) => bandingkanKapal(d, { survei, tabel }).map((t) => [t.k.join(), ...(t.p.match(/-?\d[\d.,]*(?= (?:MT|m)\b)/g) || [])]);
+  const lama10 = sv('10', 4, 19000); // TPC 50: naik 6 m = +30.000
+  eq('kapal: sejalan dengan survei lama', [bdg(sv('20', 10, 49000), [lama10]), bdg(sv('20', 10, 30000), [])], [[], []]);
+  eq('kapal: satu survei lama, saran dua arah', bdg(sv('20', 10, 46000), [lama10]), [['disp', '46.000', '49.000', '16.000']]);
+  eq('kapal: beberapa survei lama sepakat', bdg(sv('20', 10, 46000), [lama10, sv('11', 5, 24000)]), [['disp', '46.000', '49.000']]);
+  eq('kapal: survei lama yang keliru disebut', bdg(sv('20', 10, 49000), [lama10, sv('11', 5, 20500)]), [['', '20.500', '24.000']]);
+  eq('kapal: nama lain dan dirinya sendiri tidak dibandingkan', [bdg(sv('20', 10, 46000), [{ ...lama10, namaKapal: 'MV Lain' }]), bdg(sv('10', 10, 46000), [lama10])], [[], []]);
+  eq('kapal: tabel Data Master didahulukan', bdg(sv('20', 10, 46000), [lama10], [{ s: 9, disp: 44000, tpc: 50, lcf: -4 }, { s: 11, disp: 54000, tpc: 50, lcf: -4 }]), [['disp', '46.000', '10,00', '49.000']]);
+  eq('kapal: tanda LCF, LBP, dan lightship', [bdg(sv('20', 4, 19000, { lcf: '4' }), [lama10]), bdg(sv('20', 4, 19000, {}, { lbp: '128' }), [lama10]).filter(([a]) => a === 'lbp'), bdg(sv('20', 4, 19000, {}, { lightship: '9950' }), [sv('10', 4, 19000, {}, { lightship: '9850' })])],
+    [[['lcf', '4', '-4']], [['lbp', '128', '182']], [['lightship', '9.950', '9.850']]]);
+  const sdg = (id, tinggi, v1, v2) => { const input = { ...d, tinggi: [tinggi], v1, v2 }; return { id, noTangki: 'T1', raw: { tangkiId: 't' }, waktu: `2026-12-${id}T08:00`, tz: 'WIB', input, hasil: hitung(input, o) }; };
+  const btk = (tinggi, v1, v2, lalu) => bandingkanTangki({ id: 't', nomor: 'T1' }, { id: 'kini', tabel: hitung({ ...d, tinggi: [tinggi], v1, v2 }, o).tabel, metode: 'interpolasi', v1, v2 }, lalu).match(/\d[\d.]*(?= L\b)/g);
+  eq('tangki: sejalan dan melenceng dari sounding lama', [btk(8000, 800000, 801000, [sdg('10', 4000, 400000, 401000)]), btk(8000, 80000, 80100, [sdg('10', 4000, 400000, 401000)])], [null, ['80.000', '800.000']]);
+  eq('pesan menunjuk kolomnya', ['Duplo bukan angka', 'Suhu bawah bukan angka', 'Koefisien muai tidak lazim', 'BSW 50% tidak lazim', 'Volume tabel 10 L terlalu sedikit'].map((p) => kolomPesan(p, { metode: 'interpolasi', t: ['1', 'x', ''], s: ['', '', ''] }).join()), ['f-t.1', 'f-s.2', 'f-muai', 'f-bsw', 'f-v1,f-v2']);
 
   // ------------------------------------------------------------ rekaman draft survey (teks seperti yang diketik)
   const teks = (x) => Object.fromEntries(Object.entries(x).map(([a, v]) => [a, String(v).replace('.', ',')]));
@@ -434,7 +465,7 @@ export function ujiRumus(catat) {
   /** Catatan pertama yang memuat teks itu, utuh. */
   const bunyi = (t, x, kp = {}) => { const r = hitungKondisi({ ...k, ...x }, { ...kapal, ...kp }); return [...r.tolak, ...r.warn].map((y) => y.p).find((y) => y.includes(t))?.match(/\d[\d.,]*(?= |$)/g); };
   eq('pesan draft menyebut perkiraan yang benar', [bunyi('tidak cocok dengan LBP', { tpc: 20.4 }), bunyi('terlalu kecil', { disp: 20249 }), bunyi('terlalu besar untuk draft', { disp: 50401 }), bunyi('kiri dan kanan berbeda', dua('haluan', 8, 11.4)), bunyi('dari AP tidak cocok', { lcf: 30 }, { lcfAp: 70 }), bunyi('lebih ringan', {}, { lightship: 39709 })?.[0], bunyi('di bawah berat', { disp: 39199 }, { lightship: 40000 })],
-    [['20,4', '200', '37', '123'], ['20.249', '9,00', '29.250', '45.000'], ['50.401', '9,00', '29.250', '45.000'], ['3,40'], ['70', '200', '100'], '38.914', ['39.199', '40.000']]); // 410 × 0,09 dan 0,3; 45.000 × 0,65
+    [['20,4', '200', '37', '123'], ['20.249', '9,00', '36.900', '43.200'], ['50.401', '9,00', '36.900', '43.200'], ['3,40'], ['70', '200', '100'], '38.914', ['39.199', '40.000']]); // 410 × 0,09 dan 0,3; 45.000 × 0,82 dan 0,96
 
   // ------------------------------------------------------------ kapal kecil: batasnya berhenti di angka tetap
   const kecil = { lbp: 60 };

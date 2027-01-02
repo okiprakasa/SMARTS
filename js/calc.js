@@ -33,7 +33,7 @@
 //   - vcf (minyak bumi; density = density 15 °C): volume 15 °C = volume × VCF, dikurangi BSW (%), lalu × density.
 //     udara = true: massa di udara, density dikurangi 0,0011 kg/L (daya apung udara)
 
-import { round, isNum, parseNum } from './util.js';
+import { fmt, fmtRaw, round, isNum, parseNum } from './util.js';
 
 export const APUNG_UDARA = 0.0011;
 /** Volume (L) yang masih harus dikurangkan karena didesak atap apung; NaN bila datanya belum lengkap. */
@@ -140,6 +140,7 @@ export function hitung(i, opts = {}) {
     warn.push(`Selisih bacaan tinggi cairan ${String(round(Math.max(...tinggi) - Math.min(...tinggi), 1)).replace('.', ',')} mm (> 3 mm). Sebaiknya ukur ulang.`);
   }
   if (!suhu.length) err.push('Suhu cairan belum diisi');
+  else if (suhu.some((t) => t > 250)) err.push('Suhu cairan di atas 250 °C tidak mungkin. Umumnya 20 sampai 80 °C. Periksa koma dan satuannya.');
   else if (suhu.some((t) => t < 0)) err.push('Suhu cairan tidak boleh negatif. Hapus tanda minusnya, lalu cocokkan dengan bacaan termometer.');
   else {
     if (suhu.some((t) => t > 100)) warn.push('Suhu cairan di atas 100 °C tidak lazim. Pastikan satuannya °C.');
@@ -147,24 +148,30 @@ export function hitung(i, opts = {}) {
     if (suhu.length > 1 && sel > 5) warn.push(`Selisih suhu atas/tengah/bawah ${String(round(sel, 1)).replace('.', ',')} °C (> 5 °C). Sebaiknya ukur ulang.`);
   }
   if (!isNum(i.tinggiMeja)) err.push('Tinggi meja ukur belum diisi');
+  else if (i.tinggiMeja > 5000) err.push('Tinggi meja ukur lebih dari 5.000 mm tidak mungkin. Umumnya 0 sampai 300 mm. Periksa satuannya.');
+  else if (i.tinggiMeja > 500) warn.push('Tinggi meja ukur lebih dari 500 mm tidak lazim, umumnya 0 sampai 300 mm. Cocokkan dengan dokumen tabel kalibrasi.');
   else if (i.tinggiMeja < 0) err.push('Tinggi meja ukur tidak boleh negatif. Salin dari tabel kalibrasi, atau isi 0 bila tabelnya sudah dihitung dari meja ukur.');
   if (!isNum(i.suhuKalibrasi)) err.push('Suhu kalibrasi tangki belum diisi');
   else if (i.suhuKalibrasi < 0) err.push('Suhu kalibrasi tangki tidak boleh negatif. Salin dari dokumen tabel kalibrasi, umumnya 15–40 °C.');
-  else if (i.suhuKalibrasi > 60) warn.push('Suhu kalibrasi tangki tidak lazim (umumnya 15–40 °C). Periksa tabel kalibrasi.');
+  else if (i.suhuKalibrasi > 60 || (i.suhuKalibrasi < 10 && !kapal)) warn.push('Suhu kalibrasi tangki tidak lazim (umumnya 15–40 °C). Periksa tabel kalibrasi.');
   if (!isNum(i.muai)) err.push('Koefisien muai tangki belum diisi');
   else if (i.muai < 0) err.push('Koefisien muai tangki tidak boleh negatif. Salin dari dokumen tabel kalibrasi, misalnya 0,0000348.');
-  else if (i.muai > 0.001) warn.push('Koefisien muai tidak lazim (umumnya 0,00001–0,0001 per °C).');
+  else if (i.muai > 0.001) err.push('Koefisien muai tangki terlalu besar. Umumnya 0,00002 sampai 0,00006 per °C, misalnya 0,0000348. Periksa jumlah nolnya.');
+  else if (i.muai > 0.0001) warn.push('Koefisien muai tidak lazim, umumnya 0,00002 sampai 0,00006 per °C. Periksa jumlah nolnya, dan pastikan bukan koefisien muai cairannya.');
   else if (i.muai > 0 && i.muai < 0.00002)
     warn.push('Koefisien muai ini tampak seperti koefisien muai linier baja (α ≈ 0,0000116). Tabel kalibrasi tangki umumnya mencantumkan koefisien koreksi dinding, misalnya 0,0000348 per °C. Pastikan nilainya sama dengan dokumen tabel kalibrasi.');
   if (!isNum(i.density)) err.push('Density cairan belum diisi');
   else if (i.density <= 0) err.push('Density harus lebih dari 0');
-  else if (densityKgM3(i.density)) warn.push('Density tampaknya dalam kg/m³. Ketik dalam MT/KL (= kg/L), misalnya 904,6 menjadi 0,9046.');
+  else if (densityKgM3(i.density)) err.push(`Density ${fmtRaw(i.density)} tampaknya dalam kg/m³. Dalam MT/KL (= kg/L), ketik ${fmtRaw(round(i.density / 1000, 6))}.`);
+  else if ((i.density < 0.3 && !(i.udara && i.density <= APUNG_UDARA)) || i.density > 3) err.push(`Density ${fmtRaw(i.density)} tidak mungkin. Cairan umumnya 0,5 sampai 2,0 MT/KL (= kg/L). Periksa komanya.`);
   else if (i.density < 0.5 || i.density > 2) warn.push('Density tidak lazim (umumnya 0,5–2,0 MT/KL). Pastikan satuannya MT/KL (= kg/L).');
+  else if ('vcf' in i && i.density > 1.1) warn.push(`Density 15 °C ${fmtRaw(i.density)} tidak lazim untuk minyak bumi, umumnya 0,65 sampai 1,05 kg/L. Periksa angkanya di hasil laboratorium.`);
 
   if (isNum(r.tinggiRata) && isNum(i.tinggiMeja)) {
     r.tinggiTerkoreksiMm = round(r.tinggiRata + i.tinggiMeja + koreksiTrim, 3);
     r.tinggiTerkoreksiM = round(r.tinggiTerkoreksiMm / 1000, 3);
     if (r.tinggiTerkoreksiMm < 0) err.push('Tinggi terkoreksi negatif. Periksa koreksi trim/list.');
+    if (r.tinggiTerkoreksiMm > 60000) err.push('Tinggi cairan lebih dari 60 m tidak mungkin, umumnya di bawah 25 m. Periksa jumlah digitnya dan pastikan satuannya milimeter.');
     if (kapal && Math.abs(koreksiTrim) > 1000) warn.push('Koreksi trim/list lebih dari 1.000 mm tidak lazim. Pastikan satuannya milimeter.');
     r.tabel = infoTabel(r.tinggiTerkoreksiMm);
   }
@@ -215,6 +222,7 @@ export function hitung(i, opts = {}) {
   if (isNum(i.airBebas)) {
     if (i.airBebas < 0) err.push('Volume air bebas tidak boleh negatif. Hapus tanda minusnya, atau kosongkan bila tidak ada air bebas.');
     else if (isNum(r.vApp) && i.airBebas > r.vApp) err.push('Volume air bebas lebih besar dari volume di tabel. Periksa lagi datanya.');
+    else if (isNum(r.vApp) && r.tinggiTerkoreksiMm > 3000 && i.airBebas > r.vApp * 0.05) warn.push(`Volume air bebas ${fmt((i.airBebas / r.vApp) * 100, 1)}% dari isi tangki tidak lazim, umumnya di bawah 1%. Periksa lagi tinggi airnya di tabel.`);
   }
   const atap = 'atapBerat' in i && !kapal;
   if (atap) {
@@ -231,13 +239,15 @@ export function hitung(i, opts = {}) {
   if (minyak) {
     if (!isNum(i.vcf)) err.push('VCF belum diisi');
     else if (i.vcf <= 0) err.push('VCF harus lebih dari 0');
+    else if (i.vcf < 0.6 || i.vcf > 1.15) err.push(`VCF ${fmtRaw(i.vcf)} tidak mungkin, umumnya 0,9 sampai 1,02. Periksa komanya.`);
     else if (isNum(r.suhuRata)) {
       // muai minyak bumi berkisar 0,0005-0,0013 per °C; di luar itu biasanya salah baris atau salah kolom
       const beda = r.suhuRata - 15;
       const batas = [1 - 0.0005 * beda, 1 - 0.0013 * beda].sort((a, b) => a - b);
-      if (i.vcf < batas[0] - 0.002 || i.vcf > batas[1] + 0.002) warn.push('VCF tidak lazim untuk suhu cairan ini. Periksa baris suhu dan density 15 °C di tabel.');
+      if (i.vcf < batas[0] - 0.002 || i.vcf > batas[1] + 0.002) warn.push(`VCF ${fmtRaw(i.vcf)} tidak lazim untuk suhu cairan ini, umumnya ${fmt(batas[0], 4)} sampai ${fmt(batas[1], 4)}. Periksa baris suhu dan density 15 °C di tabel.`);
     }
     if (isNum(i.bsw) && (i.bsw < 0 || i.bsw >= 100)) err.push('BSW harus antara 0 dan 100%');
+    else if (i.bsw > 5) warn.push(`BSW ${fmtRaw(i.bsw)}% tidak lazim, umumnya di bawah 1%. Cocokkan dengan hasil laboratorium.`);
     if (i.udara && i.density > 0 && i.density <= APUNG_UDARA) err.push('Density harus lebih dari 0');
   }
 
@@ -300,9 +310,13 @@ export function ujiPeka(i, opts, { rhoPada = null, fraksi = null } = {}) {
  */
 function periksaTabel(i, r, warn) {
   const { cmMm, sisaMm } = r.tabel;
-  if (r.tinggiTerkoreksiMm > 30000) warn.push('Tinggi cairan lebih dari 30 m tidak lazim. Pastikan satuannya milimeter.');
+  if (r.tinggiTerkoreksiMm > 30000 && r.tinggiTerkoreksiMm <= 60000) warn.push('Tinggi cairan lebih dari 30 m tidak lazim. Pastikan satuannya milimeter.');
   if (cmMm < 1000 || !(i.v1 > 0)) return;
-  const perMm = i.v1 / cmMm;
+  const perMm = i.v1 / cmMm; // liter tiap mm = luas alas tangki dalam m²
+  const garisTengah = fmt(Math.sqrt(perMm / 0.7854), 1);
+  if (cmMm >= 2000 && perMm < 1) warn.push(`Volume tabel ${fmt(i.v1, 0)} L terlalu sedikit untuk tinggi ${fmt(cmMm / 1000, 2)} m, karena garis tengah tangkinya hanya sekitar ${garisTengah} m. Periksa jumlah digitnya dan pastikan satuannya liter.`);
+  else if (perMm > 12000) warn.push(`Volume tabel ${fmt(i.v1, 0)} L terlalu banyak untuk tinggi ${fmt(cmMm / 1000, 2)} m, karena garis tengah tangkinya sekitar ${garisTengah} m. Periksa jumlah digitnya.`);
+  if (i.objek !== 'kapal' && perMm >= 1 && i.atapBerat > perMm * 500) warn.push(`Berat atap apung ${fmt(i.atapBerat, 0)} kg terlalu berat untuk tangki ini, umumnya ${fmt(perMm * 30, 0)} sampai ${fmt(perMm * 150, 0)} kg. Periksa jumlah digitnya.`);
   const janggal = (v, wajar) => v < wajar * 0.5 || v > wajar * 2;
   const kira = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+$)/g, '.');
   if (i.metode === 'fraksi') {

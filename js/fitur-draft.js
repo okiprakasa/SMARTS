@@ -22,6 +22,8 @@ import { KUNCI_DRAF_SURVEI, muatDraft, saveSettings } from './data.js';
 import { bukaButuhBantuan, bukaContohLaporan, bukaPeriksa, bukaTampilan, fitur, htmlTombolContoh } from './muat.js';
 import { confirmBox, htmlAndai, htmlCatatanKeliru, opt, sheet, toast, TOMBOL_TANDA } from './lembar.js';
 import { pasangNama, segZona } from './pilihan.js';
+import { bandingkanKapal } from './banding-survei.js';
+import { warnaiIsian } from './isian-salah.js';
 import { animasiMasuk, go, setTopbar, tempatHasil } from './layar.js';
 import { ambilForm } from './isian.js';
 import { bilahMode, htmlAlat, tombolIstilah } from './hitung-html.js';
@@ -207,6 +209,16 @@ function isiRho(i, teks) {
   if (String(x[1]).trim() || String(x[2]).trim()) D.rho3 = x; else delete D.rho3;
   const ada = x.filter((t) => String(t).trim()); const salah = ada.find((t) => !isNum(parseNum(t)));
   D.awal.rho = salah ?? (ada.length < 2 ? ada[0] || '' : isian(ada.reduce((a, t) => a + parseNum(t), 0) / ada.length, 4));
+}
+/** Catatan dari tabel kapal dan survei tersimpan milik kapal yang sama. Hanya peringatan, jadi tidak ikut menahan penyimpanan. */
+const catatanKapal = () => (umum() || D.contoh ? [] : bandingkanKapal(D, { survei: S.survei, tabel: tabelKapal() }));
+/** Warnai kolom yang dimaksud catatan yang sedang tampil, dan kolom yang isinya sendiri tidak mungkin (minus atau bukan angka). */
+function warnai(catat) {
+  const id = (k) => (k.startsWith('jarak') ? `ds-j-${k}` : `ds-${KAPAL.some(([x]) => x === k) || k === 'lunas' ? 'kapal' : 'awal'}-${k}`);
+  const jenis = (x) => catat.filter((t) => t.x === x).flatMap((t) => (t.k || []).map(id));
+  const minus = [...BACAAN, ...PENGURANG, ['disp'], ['tpc'], ['dmtc'], ['rho'], ['tpcKi'], ['tpcKa']].map(([k]) => k).filter((k) => parseNum(D.awal[k]) < 0).map(id).concat(
+    [D.kapal, D.awal].flatMap((o) => Object.entries(o).filter(([k, v]) => k !== 'waktu' && String(v ?? '').trim() && !isNum(parseNum(v))).map(([k]) => id(k))));
+  warnaiIsian(main(), [...jenis('err'), ...minus], jenis('warn'));
 }
 /** Bacaan antarkedalaman yang berbeda jauh: bisa muara, bisa salah ketik. */
 function catatanRho() {
@@ -410,6 +422,7 @@ function pasang(lama) {
       akibat: [['aman', 'Data yang sudah tersimpan tetap seperti semula']],
     }))) return;
     buangSisa(); ganti(null);
+    Object.assign(S, { dataTab: 'survei', q: '' }); go('data'); // kembali ke daftar tempat Edit ditekan
   });
   $('#dsKapal')?.addEventListener('change', (e) => pakaiKapal(byId(S.kapal, e.target.value)));
   $('#dsKapalBaru')?.addEventListener('click', () => fitur('master').then((x) => x.formMaster('kapal', null, (k) => pakaiKapal(k), { nama: D.namaKapal, ...D.kapal, lcfAsal: D.lcfAsal || 'tengah' })));
@@ -456,7 +469,8 @@ function tunjuk() {
   const b = berikut(); const t = hasilSurvei(D).tolak[0];
   if (!b && !t) return;
   aturLangkah(b ? b[1] : t.l, true);
-  const x = b ? document.getElementById(b[0]) : $(`[data-catat="${t.l}"]`);
+  if (!b) tulis(true); // kolomnya sudah berwarna saat layarnya sampai di sana
+  const x = b ? document.getElementById(b[0]) : $(`.langkah[data-l="${t.l}"] .input.salah`, main()) || $(`[data-catat="${t.l}"]`);
   if (b) x.focus({ preventScroll: true });
   x.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }
@@ -533,11 +547,12 @@ function tulis(lengkap = false) {
   });
 
   // catatan tepat di langkahnya. Saat mengetik, yang baru ditahan dulu dan yang sudah benar langsung hilang.
-  const catat = [...r.tolak.map((t) => ({ ...t, x: 'err' })), ...r.warn.map((t) => ({ ...t, x: 'warn' })), ...[catatanRho()].filter(Boolean).map((p) => ({ l: 4, p, x: 'warn' }))];
+  const catat = [...r.tolak.map((t) => ({ ...t, x: 'err' })), ...r.warn.map((t) => ({ ...t, x: 'warn' })), ...catatanKapal().map((t) => ({ ...t, x: 'warn' })), ...[catatanRho()].filter(Boolean).map((p) => ({ l: 4, p, x: 'warn' }))];
   tampil = new Set(catat.filter((t) => lengkap || tampil.has(t.p)).map((t) => t.p));
   for (const el of $$('[data-catat]', main())) el.innerHTML = catat.filter((t) => t.l === +el.dataset.catat && tampil.has(t.p))
     .map((t) => `<div class="alert ${t.x}">${I.warn}<span>${esc(t.p)}</span></div>`)
     .join('');
+  warnai(catat.filter((t) => tampil.has(t.p)));
 
   const b = berikut(); const siap = sahSurvei(D, r);
   $('#dsNilai').innerHTML = `<span data-tetap>${siap ? mt(r.bersih) : '– MT'}</span>`;
@@ -639,7 +654,7 @@ function simpan() {
   const periksa = [
     ...(tanpaJarak() ? [TANPA_JARAK] : []),
     ...(salinan.length ? [`Masih sama dengan survei sebelumnya: ${salinan.join(', ')}. Pastikan beratnya memang tidak berubah.`] : []),
-    ...r.warn.map((w) => w.p), ...[catatanRho()].filter(Boolean),
+    ...r.warn.map((w) => w.p), ...catatanKapal().map((w) => w.p), ...[catatanRho()].filter(Boolean),
   ];
   sheet({
     title: lama ? 'Perbarui Data Survei' : 'Simpan Survei',

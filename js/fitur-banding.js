@@ -83,7 +83,7 @@ function htmlSelisih(ukur, banding, namaUkur, dasar) {
   return `${baris(namaUkur, angkaMt(ukur))}${baris(dasar, angkaMt(banding))}
     ${baris('<b>Selisih</b>', `${tanda(x.beda, 3)} MT<small>${tanda(round(x.beda * 1000, 0), 0)} KGM</small>`, 'rekap-total')}
     ${baris('Persen dari pembanding', `${tanda(x.persen, 3)}%`)}
-    <p class="tiny muted rekap-ket">${x.beda === 0 ? 'Hasil ukur sama dengan pembandingnya.' : x.beda > 0 ? 'Hasil ukur lebih banyak daripada pembandingnya.' : 'Hasil ukur lebih sedikit daripada pembandingnya.'}</p>`;
+    <p class="tiny muted rekap-ket">${x.beda === 0 ? 'Hasil ukur sama dengan pembandingnya.' : x.beda > 0 ? 'Hasil ukur melebihi pembandingnya.' : 'Hasil ukur kurang dari pembandingnya.'}</p>`;
 }
 
 /** jenis: 'laporan' (Laporan BA sounding) atau 'draft' (Laporan Berat Muatan). */
@@ -164,7 +164,8 @@ export function bukaBanding(jenis, id) {
         const b = e.target.closest('[data-u]');
         if (!b) return;
         satuan = b.dataset.u;
-        $$('button', $('#bdSatuan', el)).forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-checked', x === b); });
+        pilihSeg($('#bdSatuan', el), b); // kapsulnya ikut bergeser
+        $$('button', $('#bdSatuan', el)).forEach((x) => x.setAttribute('aria-checked', x === b));
         tulis(); ingat(id, $('#bdJumlah', el).value, satuan);
       };
       $('#bdJumlah', el).oninput = tulis;

@@ -100,7 +100,7 @@ function bedaSounding(a, b, label = '') {
   tambah(`s${a.id}`, 'Sounding', `${b.noTangki} · ${waktuPendek(b.waktu, b.tz)}`, isi);
   return label ? out.map((x) => (x.jenis === 'Sounding' ? { ...x, label } : x)) : out;
 }
-/** Isi sounding yang dibandingkan (tanpa Lembar Contoh, status QR, waktu simpan, dsb.). */
+/** Isi sounding yang dibandingkan (tanpa Pengambilan Contoh, status QR, waktu simpan, dsb.). */
 const ABAI_SINKRON = new Set(['contoh', 'verifikasi', 'verifikasiLama', 'updatedAt', 'createdAt', 'emailPetugas', 'diterima']);
 // _ubah dsb.: catatan internal penyimpanan; raw.baris: catatan asal angka tabel
 const isiSounding = (s) => JSON.stringify(Object.entries(s || {}).filter(([k]) => !ABAI_SINKRON.has(k) && !k.startsWith('_')), (k, v) => (k === 'baris' ? undefined : v));

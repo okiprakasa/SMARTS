@@ -65,10 +65,10 @@ function buat() {
     if (e.target !== kini) return;
     setTimeout(() => { if (kini && document.activeElement !== kini) { el.classList.remove('tampil'); el.remove(); kini = null; } }, 0);
   });
-  // tombol pilihan tidak mengambil fokus dari kolom, jadi papan ketik tetap terbuka
-  el.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) e.preventDefault(); });
+  // ketukan di gelembung tidak mengambil fokus dari kolom, jadi papan ketik tetap terbuka dan gelembungnya tidak hilang sebelum ketukannya selesai
+  for (const t of ['pointerdown', 'mousedown']) el.addEventListener(t, (e) => e.preventDefault());
   el.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-jadi]');
+    const b = e.target.closest('[data-jadi]') || e.target.closest('.ba-saran')?.querySelector('[data-jadi]'); // sedikit meleset dari tombolnya tetap kena
     if (!b || !kini) return;
     e.preventDefault(); // kolomnya bisa berada di dalam label
     kini.value = b.dataset.jadi;

@@ -44,6 +44,8 @@ export function aturPil() {
   }
 }
 addEventListener('resize', aturPil);
+// bilah yang pilihannya hanya ditandai 'active' oleh pemiliknya: kapsulnya tetap ikut bergeser sesudah diketuk
+document.addEventListener('click', (e) => { if (e.target.closest?.('.seg[id]')) requestAnimationFrame(aturPil); });
 
 // ------------------------------------------------------------------ tombol Kembali
 // Riwayat browser dibuat sedalam layar yang terbuka: satu langkah untuk tiap lembar, form, dan menu selain Hitung.

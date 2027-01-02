@@ -183,7 +183,7 @@ export function cocokkan(D, paket, { profilId = '' } = {}) {
       const rec = ada ? { ...r, id: ada.id } : r;
       peta[k].set(r0.id, rec.id);
       const hasil = ada && HASIL_BAGI.includes(k); const milikSendiri = hasil && !ada.diterima;
-      // kiriman yang baru dicetak atau diberi Lembar Contoh oleh pembuatnya: isinya sama, tetapi kode cek atau lembarnya perlu ikut
+      // kiriman yang baru dicetak atau diberi Pengambilan Contoh oleh pembuatnya: isinya sama, tetapi kode cek atau lembarnya perlu ikut
       const samaIsi = ada && isiBanding(ada) === isiBanding(rec)
         && (!hasil || milikSendiri || ((ada.verifikasi?.kode || '') === (rec.verifikasi?.kode || '') && !(rec.contoh && !ada.contoh)));
       const status = !ada ? 'baru' : samaIsi ? 'sama' : k === 'kantor' || milikSendiri || (k === 'pegawai' && ada.id === profilId) ? 'tetap' : 'beda';

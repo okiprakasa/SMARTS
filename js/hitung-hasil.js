@@ -11,6 +11,8 @@ import { I } from './ikon.js';
 import { $, $$, byId, main, S } from './inti.js';
 import { saveDraft } from './isian.js';
 import { adaAir, airDariTabel, calcInput, catatHasil, isiAirBebas, isiDariTabel, KOLOM_TABEL, lastCalc, tandaBaris, teksBaris, trimKeliru } from './isian-hitung.js';
+import { bandingkanTangki } from './banding-tangki.js';
+import { kolomPesan, warnaiIsian } from './isian-salah.js';
 import { htmlAndai } from './lembar.js';
 import { adaYangTerbuka, kolomBerikut, langkahKolom, tandaiLipat } from './hitung-langkah.js';
 
@@ -229,6 +231,13 @@ function tulisBacaan(c, inp, r) {
 /** Kesalahan yang tidak dikenali hitung(): isian yang ada tulisannya tetapi bukan angka. */
 function periksaBukanAngka(c, r) {
   if (trimKeliru(c)) { r.ok = false; r.err.push('Koreksi trim/list bukan angka'); }
+  // density lab sudah dikoreksi suhu sebelum diperiksa: sarannya harus dari angka yang diketik di kolom Density lab
+  const lab = c.cairan !== 'minyak' && c.densAsal === 'lab' ? parseNum(c.rhoLab) : NaN;
+  const salah = densityKgM3(lab) ? r.err.findIndex((x) => /^Density .* tampaknya dalam kg/.test(x)) : -1;
+  if (salah >= 0) r.err[salah] = `Density ${fmtRaw(lab)} tampaknya dalam kg/m³. Dalam MT/KL (= kg/L), ketik ${fmtRaw(round(lab / 1000, 6))}.`;
+  const bacaan = (k, nama) => nama.forEach((l, i) => { if (String(c[k][i] ?? '').trim() && !isNum(parseNum(c[k][i]))) { r.ok = false; r.err.push(`${l} bukan angka`); } });
+  bacaan('t', ['Simplo', 'Duplo', 'Triplo']); bacaan('s', ['Suhu atas', 'Suhu tengah', 'Suhu bawah']);
+  if (c.objek !== 'kapal' && c.atapTabel === 'sudah' && ![c.atapBerat, c.atapAcuan].some((v) => String(v ?? '').trim())) r.warn.push('Berat atap apung belum diisi, jadi koreksi atapnya belum dihitung.');
   const kolom = [['airBebas', 'Volume air bebas']];
   if (c.cairan === 'minyak') kolom.push(['bsw', 'BSW']);
   if (c.metode !== 'fraksi' && r.tabel?.sisaMm === 0) kolom.push(['v2', 'Tabel kalibrasi berikutnya']);
@@ -406,6 +415,7 @@ function tulisPeringatan(c, r) {
   const belum = (w) => w.endsWith('belum diisi');
   const err = adaIsian ? r.err : [];
   $('#alerts').innerHTML = kotak('warn', I.warn, r.warn) + kotak('err', I.warn, err.filter((w) => !belum(w))) + kotak('info', I.info, err.filter(belum));
+  warnaiIsian(main(), err.filter((w) => !belum(w)).flatMap((w) => kolomPesan(w, c)), r.warn.flatMap((w) => kolomPesan(w, c)));
 }
 
 /** Bilah hasil di bawah layar dan tombol Simpan. */
@@ -431,6 +441,10 @@ export function updateCalc() {
   catatHasil(r);
   // peringatan ditambahkan di depan: yang dipanggil terakhir tampil paling atas
   const lama = tandaBaris(c, r.tabel);
+  if (c.objek !== 'kapal' && !lama.length) { // angka yang masih dari baris lain sudah diperingatkan sendiri
+    const beda = bandingkanTangki(byId(S.tangki, c.tangkiId), { id: S.editId, tabel: r.tabel, metode: c.metode, v1: inp.v1, v2: inp.v2, asal: c.baris, atap: inp.atapBerat > 0 }, S.sounding);
+    if (beda) r.warn.unshift(beda);
+  }
   peringatkanTabelLama(r, lama);
   peringatkanSalahKetik(c, r);
   const isi = tulisPersenIsi(c, r);

@@ -32,7 +32,7 @@ import { bedaDataMaster, rencanaBa, rencanaSounding, salinPJ, soundingBerubah, s
 // hanya selama form BA masih terbuka (setelah Simpan/Batal/Kembali tidak menulis lagi)
 export const simpanDrafLap = debounce(() => { if (S.view === 'lap') tulisDrafLap(true); }, 300);
 
-/** Isian awal Jumlah Contoh Barang selama belum ada Lembar Contoh. */
+/** Isian awal Jumlah Contoh Barang selama belum ada Pengambilan Contoh. */
 const JUMLAH_AWAL = '1 botol @ 1.000 ml';
 
 export async function bukaLapForm(r = null, pairs = null) {
@@ -186,7 +186,7 @@ export function renderPairs() {
   isiJumlahContoh();
 }
 
-/** Tulis baris Lembar Contoh, lalu isi Jumlah Contoh Barang darinya. Isian yang diketik sendiri dan laporan yang sudah tersimpan tidak ditimpa. */
+/** Tulis baris Pengambilan Contoh, lalu isi Jumlah Contoh Barang darinya. Isian yang diketik sendiri dan laporan yang sudah tersimpan tidak ditimpa. */
 function isiJumlahContoh() {
   const L = S.lap;
   const slot = $('#lapLembar');
@@ -203,8 +203,8 @@ function tulisHintJumlah() {
   const slot = $('#hintJumlah');
   if (!slot) return;
   const dari = jumlahContohBa(S.lap.pairs);
-  slot.innerHTML = !dari ? '' : dari === String(S.lap.jumlahContoh || '').trim() ? '<span class="hint">Terisi dari wadah uji lab di Lembar Contoh. Bisa diubah.</span>'
-    : `<span class="hint">Berbeda dengan Lembar Contoh. Ketuk untuk memakai isinya:</span><div class="saran"><button type="button"
+  slot.innerHTML = !dari ? '' : dari === String(S.lap.jumlahContoh || '').trim() ? '<span class="hint">Terisi dari wadah uji lab di Pengambilan Contoh. Bisa diubah.</span>'
+    : `<span class="hint">Berbeda dengan Pengambilan Contoh. Ketuk untuk memakai isinya:</span><div class="saran"><button type="button"
       data-isi="jumlahContoh" data-nilai="${esc(dari)}" data-tetap>${esc(dari)}</button></div>`;
 }
 
@@ -311,7 +311,7 @@ export function renderLapForm() {
       <div class="card">
         <div class="card-title"><h2><span class="step">4</span>BA Pengambilan Contoh (BA‑PCB)</h2></div>
         <div class="grid">
-          <div class="field"><span class="label">Lembar Contoh <span class="badge gray">opsional</span></span><div id="lapLembar" class="lc-daftar-ba"></div></div>
+          <div class="field"><span class="label">Pengambilan Contoh <span class="badge gray">opsional</span></span><div id="lapLembar" class="lc-daftar-ba"></div></div>
           ${f('Jumlah Contoh Barang (ml) *', 'jumlahContoh', L.jumlahContoh, 'placeholder="Cth: 1 botol @ 1.000 ml"', 'baContoh', '<div id="hintJumlah"></div>')}
           ${fNomor('noBaPcb')}
           <div class="field"><label>Tanggal BA *</label><input class="input" type="date" name="tglBaPcb" value="${esc(L.tglBaPcb)}"></div>
@@ -405,7 +405,7 @@ export function renderLapForm() {
     f[b.dataset.isi].value = b.dataset.nilai;
     if (b.dataset.isi === 'produk') isiBentuk();
     Object.assign(L, ambilForm($('#fLap')));
-    if (b.dataset.isi === 'jumlahContoh') { L._jumlahOto = b.dataset.nilai; tulisHintJumlah(); } // dari Lembar Contoh: ikut berubah bila lembarnya berubah
+    if (b.dataset.isi === 'jumlahContoh') { L._jumlahOto = b.dataset.nilai; tulisHintJumlah(); } // dari Pengambilan Contoh: ikut berubah bila lembarnya berubah
     simpanDrafLap();
   };
   // petugas/saksi baru langsung dari form: tersimpan di Data Master lalu terpilih di kolomnya

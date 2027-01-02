@@ -17,3 +17,5 @@ firebase.uji-*.json
 # bahan pribadi pemilik, tidak untuk repo publik
 /promosi/
 /mindmap/
+# PDF rujukan: hak ciptanya milik penerbit
+/riset/pdf/

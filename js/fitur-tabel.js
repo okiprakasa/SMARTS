@@ -1,13 +1,11 @@
 // Dimuat saat dibutuhkan (lihat fitur() di muat.js). Daftar Sounding & Laporan BA berupa tabel dengan panel rincian, untuk laptop.
 // Tombol di panel memakai data-a yang sama dengan kartu di HP, jadi ditangani renderList di laporan.js.
 import { esc, fmt, fmtRaw, isNum, kgm, parseLocal, waktuPendek } from './util.js';
-import { cariPasangan } from './bantuan.js';
 import { KONDISI, caraRata, hasil, hasilSurvei, janggal, kondisiSurvei, sah, sahSurvei, waktuDraft } from './draft.js';
 import { I } from './ikon.js';
 import { $, $$, S } from './inti.js';
 import { catatanDraft } from './data.js';
-import { bukaLapForm } from './muat.js';
-import { desimal, htmlDiterima, htmlKode, renderData } from './laporan.js';
+import { baDari, buatBa, desimal, htmlDiterima, htmlKode, renderData } from './laporan.js';
 import { tandaiTunda } from './tunda.js';
 
 const urut = { sounding: { k: 'tgl', arah: -1 }, survei: { k: 'tgl', arah: -1 }, draft: { k: 'tgl', arah: -1 }, laporan: { k: 'tgl', arah: -1 } };
@@ -15,7 +13,6 @@ const pilih = { sounding: null, survei: null, draft: null, laporan: null };
 const nol = (v) => (isNum(v) ? v : -Infinity);
 const ref = (r) => r.pairs[0]?.awal || r.pairs[0]?.akhir || {};
 const tangkiBa = (r) => [...new Set(r.pairs.map((p) => (p.awal || p.akhir)?.noTangki).filter(Boolean))];
-const baDari = (id) => S.laporan.find((r) => r.pairs.some((p) => p.awalId === id || p.akhirId === id));
 const kapal = (s) => s.input?.objek === 'kapal';
 const tgl = (iso, jam) => {
   const p = parseLocal(iso);
@@ -102,7 +99,7 @@ function panelSounding(s) {
       ? `<button type="button" class="btn" data-ba="${ba.id}">${I.doc} Lihat Laporan BA</button>`
       : `<button type="button" class="btn" data-buat="${s.id}">${I.docPlus} Buat Laporan BA</button>`}
     <button type="button" class="btn ${kapal(s) ? '' : 'secondary'}" data-a="pdfS" data-id="${s.id}">${I.pdf} ${s.verifikasi?.usang ? 'Cetak Ulang' : 'Laporan Hitung'}</button>
-    ${kapal(s) ? `<button type="button" class="btn secondary" data-a="rekapS" data-id="${s.id}">${I.kapal} Rekap Tangki Kapal</button>` : `<button type="button" class="btn secondary" data-a="contohS" data-id="${s.id}">${s.contoh ? I.centang : I.flask} Lembar Contoh</button>`}
+    ${kapal(s) ? `<button type="button" class="btn secondary" data-a="rekapS" data-id="${s.id}">${I.kapal} Rekap Tangki Kapal</button>` : `<button type="button" class="btn secondary" data-a="contohS" data-id="${s.id}">${s.contoh ? I.centang : I.flask} Pengambilan Contoh</button>`}
     ${kaki(s, 'S')}`;
 }
 function panelLaporan(r) {
@@ -187,11 +184,7 @@ export function tulisTabel(el, jenis, list, total) {
     const ba = e.target.closest('[data-ba]')?.dataset.ba;
     if (ba) { pilih.laporan = ba; S.dataTab = 'laporan'; S.q = ''; S.saring.mode = 'semua'; renderData(); return; }
     const s = S.sounding.find((x) => x.id === e.target.closest('[data-buat]')?.dataset.buat);
-    if (s) {
-      const awal = cariPasangan(s, S.sounding, S.laporan);
-      S.dataTab = 'laporan';
-      bukaLapForm(null, [awal ? { awalId: awal.id, akhirId: s.id } : { awalId: s.id, akhirId: '' }]);
-    }
+    if (s) buatBa(s);
   });
   $('tbody', el).addEventListener('keydown', (e) => {
     const i = baris.indexOf(e.target.closest('.dt-baris'));

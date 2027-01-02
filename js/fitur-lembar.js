@@ -1,4 +1,4 @@
-// Dimuat saat dibutuhkan (lihat fitur() di muat.js). Lembar Contoh: rencana pengambilan dan catatan contoh barang satu tangki.
+// Dimuat saat dibutuhkan (lihat fitur() di muat.js). Pengambilan Contoh: rencana pengambilan dan catatan contoh barang satu tangki.
 // Disimpan di rekaman sounding (kolom `contoh`), tidak ikut PDF, QR, dan sidik dokumen. Hitungannya di sampling.js.
 import { esc, fmt, isNum, nowLocalIso, waktuPendek } from './util.js';
 import { aturPil } from './gerak.js';
@@ -61,7 +61,7 @@ const CARA = {
 const seg = (nama, label, pilihan, nilai) => `<div class="seg zona" role="radiogroup" aria-label="${label}">${pilihan.map(([v, l]) =>
   `<label><input type="radio" name="${nama}" value="${v}" ${v === nilai ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`;
 
-/** Buka Lembar Contoh sebuah sounding. onSimpan dijalankan setelah lembar disimpan atau dihapus (dipakai form Laporan BA). */
+/** Buka Pengambilan Contoh sebuah sounding. onSimpan dijalankan setelah lembar disimpan atau dihapus (dipakai form Laporan BA). */
 export function bukaLembarContoh(id, onSimpan = null) {
   const s = byId(S.sounding, id);
   if (!s || umum() || s.input?.objek === 'kapal') return;
@@ -82,7 +82,7 @@ export function bukaLembarContoh(id, onSimpan = null) {
       'Nomor Segel', `segel${k}`, 'maxlength="40" autocapitalize="characters" spellcheck="false" placeholder="Cth: A 012345"'
     )}</div>${lagi}</div>`;
   sheet({
-    title: 'Lembar Contoh',
+    title: 'Pengambilan Contoh',
     body: `<form id="fContoh" autocomplete="off">
       <div class="grid" data-lc="rencana">
         <div class="field"><span class="label">Kelompok Barang</span>${seg(
@@ -101,15 +101,15 @@ export function bukaLembarContoh(id, onSimpan = null) {
         ${kotak(I.arsip, 'Arsip Petugas', 'Arsip', isi('Disimpan di', 'simpanDi', 'maxlength="80" placeholder="Cth: Lemari contoh, rak 2"'))}
         <div class="field"><label for="lc-catatan">Alat dan Catatan <small class="opsional">opsional</small></label>
           <textarea class="input" id="lc-catatan" name="catatan" rows="2" maxlength="200" placeholder="Cth: bottle sampler, suhu 50 °C">${esc(v.catatan)}</textarea></div>
-        ${lama ? `<button type="button" class="di-awal btn sm danger-ghost" id="lcHapus">${I.trash} Hapus Lembar Contoh</button>` : ''}
+        ${lama ? `<button type="button" class="di-awal btn sm danger-ghost" id="lcHapus">${I.trash} Hapus Pengambilan Contoh</button>` : ''}
       </div></form>`,
-    foot: `<button class="btn" id="lcLanjut">Lanjut ke Catatan ${I.chevron}</button><button class="btn hidden" id="lcSimpan">${I.save} Simpan Lembar Contoh</button>`,
+    foot: `<button class="btn" id="lcLanjut">Lanjut ke Catatan ${I.chevron}</button><button class="btn hidden" id="lcSimpan">${I.save} Simpan Pengambilan Contoh</button>`,
     onMount: (el, close) => {
       const f = $('#fContoh', el);
       $('.sheet-head h2', el).insertAdjacentHTML('beforeend', `<small class="lc-sub">Tangki ${esc(s.noTangki)} · tinggi terkoreksi ${ribu(tinggi)} mm</small>`);
       $('.sheet-head', el).insertAdjacentHTML(
         'afterend',
-        '<div class="lc-tab"><div class="seg" id="segLembar" role="group" aria-label="Bagian Lembar Contoh"><button type="button" data-ke="rencana">Rencana</button><button type="button" data-ke="catatan">Catatan</button></div></div>'
+        '<div class="lc-tab"><div class="seg" id="segLembar" role="group" aria-label="Bagian Pengambilan Contoh"><button type="button" data-ke="rencana">Rencana</button><button type="button" data-ke="catatan">Catatan</button></div></div>'
       );
       if (draf) {
         $('.sheet-body', el).insertAdjacentHTML('afterbegin', `<div class="j-0-0-10 alert info draf-lanjut">${I.info}<span>Melanjutkan isian yang belum disimpan.</span>
@@ -189,14 +189,14 @@ export function bukaLembarContoh(id, onSimpan = null) {
           kelompok: o.kelompok, homogen: o.homogen, tinggi, lab: o.lab, arsip: o.arsip, waktu: o.waktu,
           wadahLab: o.wadahLab, segelLab, ...(o.arsip ? { wadahArsip: o.wadahArsip, segelArsip, simpanDi: o.simpanDi } : {}),
           catatan: o.catatan.replace(/\s+/g, ' ').trim(), diubah: Date.now(),
-        } }, 'Lembar Contoh tersimpan');
+        } }, 'Pengambilan Contoh tersimpan');
       });
       $('#lcHapus', el)?.addEventListener('click', async () => {
-        if (!(await confirmBox('Hapus Lembar Contoh ini? Data soundingnya tidak ikut terhapus.', { ok: 'Hapus', danger: true, title: 'Hapus Lembar Contoh', ikon: I.trash }))) return;
+        if (!(await confirmBox('Hapus Pengambilan Contoh ini? Data soundingnya tidak ikut terhapus.', { ok: 'Hapus', danger: true, title: 'Hapus Pengambilan Contoh', ikon: I.trash }))) return;
         const rec = await terbaru();
         if (!rec) return;
         const { contoh, ...sisa } = rec; void contoh;
-        await selesai(sisa, 'Lembar Contoh dihapus');
+        await selesai(sisa, 'Pengambilan Contoh dihapus');
       });
       tulis();
       ke(lama ? 'catatan' : 'rencana');
@@ -205,7 +205,7 @@ export function bukaLembarContoh(id, onSimpan = null) {
 }
 
 // ------------------------------------------------------------------ Laporan BA
-/** Sounding tiap tangki yang membawa Lembar Contoh; belum ada satu pun: sounding awalnya, supaya lembarnya bisa diisi dari form BA. */
+/** Sounding tiap tangki yang membawa Pengambilan Contoh; belum ada satu pun: sounding awalnya, supaya lembarnya bisa diisi dari form BA. */
 const soundingContoh = (pairs) => pairs.flatMap((p) => {
   const ada = [p.awalId, p.akhirId].map((id) => (id && id !== '0' ? cariSounding(id) : null)).filter(Boolean);
   const isi = ada.filter((s) => s.contoh);
@@ -213,7 +213,7 @@ const soundingContoh = (pairs) => pairs.flatMap((p) => {
 });
 export const jumlahContohBa = (pairs) => jumlahContohDari(soundingContoh(pairs).map((s) => s.contoh));
 
-/** Baris Lembar Contoh di form Laporan BA, satu untuk tiap tangki. */
+/** Baris Pengambilan Contoh di form Laporan BA, satu untuk tiap tangki. */
 export function htmlLembarBa(pairs) {
   const daftar = soundingContoh(pairs);
   if (!daftar.length) return '<p class="j-0 hint">Pilih sounding di bagian 1 dulu.</p>';

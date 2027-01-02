@@ -30,11 +30,15 @@ export function svgKapal3d(k, { lbp, putar = 0.5, aktif = '', patah = [] } = {})
   const rata = (x) => { const v = [k[`${x}Ki`], k[`${x}Ka`]].filter(isNum); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN; };
   const [h, t, b] = ['haluan', 'tengah', 'buritan'].map(rata);
   const semua = [h, t, b].filter(isNum);
-  const f = semua.length ? jepit(semua.reduce((a, x) => a + x, 0) / semua.length / (L * 0.075), 0.16, 0.86) : 0.45;
+  // tinggi lambung diperkirakan dari panjangnya, sama seperti gambar di laporan (keadaanKapal di gambar-laporan.js)
+  const f = semua.length ? jepit(semua.reduce((a, x) => a + x, 0) / semua.length / (L * 0.0885), 0.16, 0.8) : 0.45;
   const zAir = f * 1.9;
   const bedaSisi = ['haluan', 'tengah', 'buritan'].map((x) => k[`${x}Ka`] - k[`${x}Ki`]).filter(isNum);
-  const oleng = patah.length || !bedaSisi.length ? 0 : jepit((bedaSisi.reduce((a, x) => a + x, 0) / bedaSisi.length / (L / 6.5)) * 9, -0.24, 0.24);
-  const anggukan = isNum(h) && isNum(b) ? jepit(((b - h) / L) * 7, -0.1, 0.1) : 0;
+  const oleng0 = patah.length || !bedaSisi.length ? 0 : jepit((bedaSisi.reduce((a, x) => a + x, 0) / bedaSisi.length / (L / 6.5)) * 9, -0.24, 0.24);
+  const anggukan0 = isNum(h) && isNum(b) ? jepit(((b - h) / L) * 7, -0.1, 0.1) : 0;
+  // kemiringannya dilebihkan, jadi dibatasi sisa lambung di atas air: geladak tidak boleh tampak tenggelam padahal draftnya wajar
+  const muat = Math.min(1, (1.9 - zAir - 0.16) / (Math.abs(anggukan0) * 5 + Math.abs(oleng0) * 1.08 || 1));
+  const [oleng, anggukan] = [oleng0 * muat, anggukan0 * muat];
   const [co, so, ca, sa, cp, sp] = [Math.cos(oleng), Math.sin(oleng), Math.cos(anggukan), Math.sin(anggukan), Math.cos(putar), Math.sin(putar)];
   const E = 0.42; const [ce, se] = [Math.cos(E), Math.sin(E)];
   /** Titik kapal → ruang laut: [kanan layar, mendekat ke mata, tinggi dari permukaan air]. */

@@ -215,7 +215,7 @@ export function htmlPanduan({ tinggi = null, contoh = '' } = {}) {
         <div id="sampOut" class="pd-samp-out"></div>
       </div>
     </div>
-    <p class="small">Sounding tangkinya sudah tersimpan? Buka <b>Laporan › Sounding › Lap. Hitung</b>, lalu ketuk <b>Lembar Contoh</b> (ikon labu). Kedalaman dan volume tiap pengambilan sudah dihitung, dan catatannya ikut terisi di Laporan BA.</p>
+    <p class="small">Sounding tangkinya sudah tersimpan? Buka <b>Laporan › Sounding › Lap. Hitung</b>, lalu ketuk <b>Pengambilan Contoh</b> (ikon labu). Kedalaman dan volume tiap pengambilan sudah dihitung, dan catatannya ikut terisi di Laporan BA.</p>
     <p class="tiny muted">Catatan: teks PER-24 menulis titik <i>top</i> pada "sepersepuluh tinggi cairan dari dasar" dan <i>bottom</i> pada
       "9/10 tinggi cairan dari dasar". Agar sesuai label top/bottom dan acuan ISO 5555, SMARTS menghitung titik atas = 1/10 kedalaman
       di bawah permukaan dan titik bawah = 1/10 tinggi cairan dari dasar. Bila kantor/BLBC Anda menafsirkan lain, ikuti arahan tersebut.</p>

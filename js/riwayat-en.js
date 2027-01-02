@@ -1,6 +1,15 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.45.0': [
+    "Draft Survey: unusual displacement, TPC, LCF, LBP, and lightship figures are flagged as you enter them, with the normal value. If the ship was surveyed before, the warning names the survey that differs.",
+    "Cargo Weight Report: when the displacements of the two surveys do not match, SMARTS gives two suggestions, the final figure if the initial one is right and the initial figure if the final one is right.",
+    "Sounding and Draft Survey: fields to check turn yellow, and impossible ones turn red.",
+    "Sounding: new checks for height, table volume, density, temperature, floating roof, and free water, also compared with earlier soundings of the same tank.",
+    "Reports: an eye button to view a report, and a Create Report button right on the sounding card. Cancelling an edit now returns to Reports.",
+    "Sample Sheet is now called Sampling Record, and the wording in Compare Quantity is clearer.",
+    "Fixes: the ship drawing no longer looks sunk, the MT and KGM buttons slide correctly, and the wave sheet no longer opens by itself when a dot is changed to a comma.",
+  ],
   '5.44.0': [
     "Draft Survey: the same ship picture as in the report now appears below Step 4 once enough is filled in. Trim, list, ballast, fresh water and fuel oil are drawn too. The calculation is unchanged.",
     "Check Code: a sample report code that the SMARTS version on the device does not know yet now asks you to update SMARTS instead of being called a probable forgery.",

@@ -11,7 +11,7 @@ import {
   bukaButuhBantuan, bukaContohLaporan, bukaMasukan, bukaPanduan, bukaPeriksa, bukaSimpanSounding, bukaTampilan, fitur, formMaster,
 } from './muat.js';
 import { confirmBox, toast } from './lembar.js';
-import { animasiMasuk, pilihSeg, setTopbar, tempatHasil } from './layar.js';
+import { animasiMasuk, go, pilihSeg, setTopbar, tempatHasil } from './layar.js';
 import { atapKeTangki, newCalc, saveDraft } from './isian.js';
 import { catatBaris, isiDariTangki, KOLOM_TABEL, lastCalc, lengkapiBaris, tandaBaris } from './isian-hitung.js';
 import { aturBulat, pasangPutarTangki, updateCalc } from './hitung-hasil.js';
@@ -261,8 +261,8 @@ async function batalEdit(editing) {
     ok: 'Buang', batal: 'Lanjut mengedit', danger: true, title: 'Batal Mengedit', ikon: I.edit,
     akibat: [['aman', 'Data yang sudah tersimpan tetap seperti semula']],
   }))) return;
-  S.calc = newCalc(); S.editId = null; saveDraft(); renderHitung();
-  window.scrollTo({ top: 0 });
+  S.calc = newCalc(); S.editId = null; saveDraft();
+  Object.assign(S, { dataTab: 'sounding', q: '' }); go('data'); // kembali ke daftar tempat Edit ditekan
 }
 
 /** Mode latihan: isi semua kolom dengan contoh. Isian yang sedang dikerjakan dititipkan dan kembali saat latihan selesai. */

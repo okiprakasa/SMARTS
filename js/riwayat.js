@@ -5,6 +5,15 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.45.0', tgl: '2027-01-02', poin: [
+    "Draft Survey: displacement, TPC, LCF, LBP, dan lightship yang janggal diperingatkan sejak diisi, lengkap dengan angka wajarnya. Bila kapalnya pernah disurvei, peringatannya menyebut survei mana yang berbeda.",
+    "Laporan Berat Muatan: bila displacement kedua survei tidak cocok, SMARTS memberi dua saran, yaitu angka akhir bila yang awal benar dan angka awal bila yang akhir benar.",
+    "Sounding dan Draft Survey: kolom yang perlu diperiksa berwarna kuning, dan yang tidak mungkin berwarna merah.",
+    "Sounding: pemeriksaan baru untuk tinggi, volume tabel, density, suhu, atap apung, dan air bebas, juga dibandingkan dengan sounding sebelumnya di tangki yang sama.",
+    "Laporan: tombol mata untuk melihat laporan, dan tombol Buat Laporan langsung di kartu sounding. Batal saat mengubah data kini kembali ke Laporan.",
+    "Lembar Contoh berganti nama menjadi Pengambilan Contoh, dan kalimat di Bandingkan Jumlah lebih jelas.",
+    "Perbaikan: gambar kapal tidak lagi tampak tenggelam, tombol MT dan KGM bergeser dengan benar, dan Catat Ombak tidak terbuka sendiri saat titik diganti koma.",
+  ] },
   { v: '5.44.0', tgl: '2027-01-02', poin: [
     "Draft Survey: gambar kapal yang sama dengan di laporan kini tampil di bawah Langkah 4 begitu isiannya cukup. Trim, miring, ballast, air tawar, dan bahan bakar ikut digambar. Hitungannya tidak berubah.",
     "Cek Kode: kode laporan contoh yang belum dikenal versi SMARTS di perangkat kini diberi pesan untuk memperbarui SMARTS, bukan disebut kemungkinan palsu.",

@@ -14,6 +14,7 @@ import {
 import { bukaDasar, bukaOmbak, bukaTangki } from './alat-draft.js';
 import { aturLcf, htmlAjakVideo, kartuVideo, htmlBacaSarat, htmlCariJarak, htmlTabelHidro, KET_JARAK, pintuVideo, ketMiring, svgKapal3d, svgLambung, svgLcf, tampilJarak } from './ilustrasi-draft.js';
 import { nomorIsian, pasangPutar } from './viz.js';
+import { kapalBesar } from './gambar-layar.js';
 import { pasangSimAir } from './simulasi-draft.js';
 import { I } from './ikon.js';
 import { $, $$, byId, kantorProfil, laptop, main, profil, S, sekali, tzDefault, umum } from './inti.js';
@@ -307,6 +308,7 @@ export function renderDraft() {
     <div class="batas-otomatis"><i aria-hidden="true">${I.otomatis}</i><div><b>Dihitung otomatis</b><span>Hasil dari Langkah 1–4. Bagian ini tidak perlu diisi.</span></div></div>
     ${S.coba ? `<div class="card ajak-pegawai"><p><b>Ingin menyimpan survei?</b> Dengan akun Pegawai, survei tersimpan dan Laporan Berat Muatan bisa dibuat.</p><button type="button"
       class="btn sm" data-coba="daftar">Daftar</button></div>` : ''}
+    <div class="card k-alat ds-gambar" id="dsGambar" hidden><div class="card-title"><h2><i class="ik">${I.kapal}</i><span>Gambar Kapal</span></h2></div><div id="dsGambarIsi"></div></div>
     <div class="card k-mutu"><div class="card-title"><h2><i class="ik">${I.doc}</i><span>Rincian Perhitungan</span></h2></div>
       <div id="dsPesan"></div><table class="detail ds-rinci" id="dsRinci"></table><div class="andai" id="dsPeka"></div>
       <button type="button" class="btn sm ghost hidden" id="dsDasar">${I.table} <span>Dasar perhitungan</span></button></div>
@@ -486,12 +488,23 @@ function gambar(r = hasilSurvei(D)) {
   const k = angka(D.awal);
   $('#dsKapal3d').innerHTML = svgKapal3d(k, { lbp: parseNum(D.kapal.lbp), putar, aktif, patah: r.patah || [] });
 }
+/** Gambar yang sama dengan di laporan, tampil begitu Langkah 1-4 cukup. Bergerak saat pertama muncul; sesudahnya langsung diam supaya tidak berayun di tiap ketukan. */
+function gambarLaporan(r) {
+  const kartu = $('#dsGambar'); const wadah = $('#dsGambarIsi');
+  const html = r.tolak.length ? '' : kapalBesar({ ...D, tunggal: true }, r);
+  const kunci = html.replace(/gbk\d+/g, ''); // nomor potongan gambar selalu baru
+  if (wadah.dataset.kunci === kunci) return;
+  const baru = kartu.hidden;
+  wadah.dataset.kunci = kunci; wadah.innerHTML = html; kartu.hidden = !html;
+  if (!baru) wadah.querySelectorAll('svg.gbr').forEach((s) => s.setCurrentTime?.(60));
+}
 function tulis(lengkap = false) {
   const r = hasilSurvei(D); const k = angka(D.awal);
   const s = parseNum(D.kapal.lbp) > 0 ? r.sarat : hitungSarat(k, { ...angka(D.kapal), lbp: 180, jarakH: 0, jarakT: 0, jarakB: 0 });
   $('#dsQm').textContent = s ? m(s.qm) : '–';
   $('#dsTrim').textContent = s ? m(s.trim) : '–';
   gambar(r);
+  gambarLaporan(r);
   const miring = r.patah?.length ? [] : ketMiring(k);
   $('#dsKet').innerHTML = `${miring.map((x, i) => `<span${!i && x.startsWith('▼') ? ' class="miring"' : ''}>${x}</span>`).join('')}<small>${miring.length
     ? 'Kemiringan dilebihkan agar terlihat. Geser gambar untuk memutar.'

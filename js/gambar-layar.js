@@ -1,5 +1,5 @@
 // Gambar tangki dan kapal untuk layar: gambar kecil (label: false) dan gambar besar berketerangan. Susunannya dari gambar-laporan.js, sama dengan di PDF.
-// Dipakai Contoh Laporan Jadi, Cek Kode, dan form Laporan BA, jadi tidak boleh mengimpor app.js.
+// Dipakai Contoh Laporan Jadi, Cek Kode, form Laporan BA, dan form Draft Survey, jadi tidak boleh mengimpor app.js.
 import { adeganKapal, adeganTangki, keSvg, keadaanKapal, ketKapal, legendaKapal } from './gambar-laporan.js';
 import { angka } from './draft.js';
 import { esc, isNum, parseNum } from './util.js';

@@ -1,6 +1,10 @@
 // Update History in English, keyed by version (same order of points as riwayat.js).
 // Loaded only when the Update History sheet is opened in English. A version missing here falls back to Indonesian.
 export const RIWAYAT_EN = {
+  '5.44.0': [
+    "Draft Survey: the same ship picture as in the report now appears below Step 4 once enough is filled in. Trim, list, ballast, fresh water and fuel oil are drawn too. The calculation is unchanged.",
+    "Check Code: a sample report code that the SMARTS version on the device does not know yet now asks you to update SMARTS instead of being called a probable forgery.",
+  ],
   '5.43.0': [
     "Settings: Back up can now include Video Draft too, meaning the readings, Excel files, and the videos. If Excel files or videos are included, you get one ZIP file that can be restored with Restore. The password locks only the SMARTS data and the readings, not the Excel files and videos.",
     "Settings: on phones, when a backup file takes long to prepare, a Save File button appears so you can still save it.",

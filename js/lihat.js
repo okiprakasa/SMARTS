@@ -488,6 +488,11 @@ async function verifikasi(kode) {
       };
       return;
     }
+    if (/^CNTH/.test(kode)) { // contoh yang lebih baru daripada versi di perangkat ini: jangan disebut palsu, tetapi juga jangan dianggap sah
+      isi.innerHTML = kotak('warn', 'Ini kode contoh, perbarui SMARTS dulu',
+        `Kode <b>${esc(k)}</b> berawalan CNTH, yaitu kode laporan contoh, tetapi belum dikenal SMARTS di perangkat ini. Tutup semua tab SMARTS, buka lagi saat ada internet, lalu periksa kodenya lagi. Kode ini tidak tercatat di server. Laporan contoh berisi data fiktif dan tidak boleh dipakai sebagai dokumen.`) + formKode();
+      return;
+    }
     isi.innerHTML = kotak('no', 'Dokumen TIDAK terdaftar',
       `Kode <b>${esc(k)}</b> tidak ditemukan di SMARTS. Periksa dulu, mungkin kodenya salah ketik.
        Bila sudah benar, dokumen ini kemungkinan palsu atau tidak dibuat dengan SMARTS.`) + formKode();

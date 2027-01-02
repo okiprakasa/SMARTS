@@ -4317,4 +4317,6 @@ export const KAMUS = [
   ["Garis air selalu terlihat", "Waterline always visible", "水线始终可见"],
   ["Dari awal sampai akhir video", "From start to end of the video", "从视频开始到结束"],
   ["{0} bacaan di Laporan › Draft Video", "In Reports › Video Draft: {0}", "报告 › 视频吃水中有 {0} 条读数"],
+  ["Ini kode contoh, perbarui SMARTS dulu", "This is a sample code, update SMARTS first", "这是示例代码，请先更新 SMARTS"],
+  ["Kode <b>{0}</b> berawalan CNTH, yaitu kode laporan contoh, tetapi belum dikenal SMARTS di perangkat ini. Tutup semua tab SMARTS, buka lagi saat ada internet, lalu periksa kodenya lagi. Kode ini tidak tercatat di server. Laporan contoh berisi data fiktif dan tidak boleh dipakai sebagai dokumen.", "Code <b>{0}</b> starts with CNTH, which is used for sample reports, but SMARTS on this device does not recognise it yet. Close all SMARTS tabs, open SMARTS again while online, then check the code again. This code is not recorded on the server. Sample reports contain made-up data and must not be used as documents.", "代码 <b>{0}</b> 以 CNTH 开头，属于示例报告代码，但本设备上的 SMARTS 尚无法识别。请关闭所有 SMARTS 标签页，联网后重新打开，再检查该代码。此代码未记录在服务器上。示例报告中的数据均为虚构，不得作为文件使用。"],
 ];

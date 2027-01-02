@@ -5,6 +5,10 @@
 // setiap rilis; versi yang belum diterjemahkan tampil dalam Bahasa Indonesia.
 
 export const RIWAYAT = [
+  { v: '5.44.0', tgl: '2027-01-02', poin: [
+    "Draft Survey: gambar kapal yang sama dengan di laporan kini tampil di bawah Langkah 4 begitu isiannya cukup. Trim, miring, ballast, air tawar, dan bahan bakar ikut digambar. Hitungannya tidak berubah.",
+    "Cek Kode: kode laporan contoh yang belum dikenal versi SMARTS di perangkat kini diberi pesan untuk memperbarui SMARTS, bukan disebut kemungkinan palsu.",
+  ] },
   { v: '5.43.0', tgl: '2027-01-02', poin: [
     "Setelan: Cadangkan kini juga bisa memuat Draft Video, yaitu angka, file Excel, dan videonya. Bila Excel atau video ikut, hasilnya satu file ZIP yang bisa dipulihkan lewat Pulihkan. Password hanya mengunci data SMARTS dan angkanya, bukan Excel dan video.",
     "Setelan: di HP, bila file cadangan perlu waktu lama untuk disiapkan, muncul tombol Simpan File supaya tetap bisa disimpan.",

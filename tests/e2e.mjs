@@ -3837,6 +3837,37 @@ await uji('Laporan Hitung: tinggi air dari pasta air ikut tercetak di samping vo
   await ctx.close();
 });
 
+await uji('Gambar Kapal di form Draft Survey: sama dengan di laporan, mengikuti isian, dan tidak berayun di tiap ketukan', async () => {
+  const { ctx: c2, pg: p2 } = await halaman({ tanpaAkun: true });
+  await p2.goto(`${DASAR}/`);
+  await p2.locator('#btnSetuju').waitFor(); // layar awal selesai dulu, supaya tidak menimpa form yang dibuka di bawah
+  await p2.evaluate(async () => {
+    const { S, go } = window.__app; S.settings.tampilan = 'ringkas';
+    const { SURVEI_CONTOH } = await import('/js/contoh-draft.js'); const d = structuredClone(SURVEI_CONTOH.find((x) => x.id === 'lengkap-awal'));
+    for (const k of ['ballast', 'airTawar', 'bahanBakar', 'lain']) d.awal[k] = '';
+    const { KUNCI_DRAF_SURVEI } = await import('/js/data.js'); localStorage.setItem(KUNCI_DRAF_SURVEI, JSON.stringify({ ...d, id: 'ujiGambar', tunggal: true, contoh: false }));
+    await go('draft');
+  });
+  const kartu = p2.locator('#dsGambar'); await kartu.locator('svg.gbr').waitFor();
+  const ket = () => kartu.innerText();
+  pastikan(/Trim ke/.test(await ket()) && /Miring ke/.test(await ket()) && !/Air ballast|Air tawar|Bahan bakar/.test(await ket()), `keterangan awal keliru: ${await ket()}`);
+  for (const [k, nama, v] of [['ballast', 'Air ballast', '5000'], ['airTawar', 'Air tawar', '300'], ['bahanBakar', 'Bahan bakar', '900']]) {
+    await p2.locator(`#ds-awal-${k}`).fill(v);
+    pastikan((await ket()).includes(nama) && await kartu.locator(`.gbr .gw-${k}`).count(), `${nama} tidak tampil di gambar`);
+  }
+  pastikan(await kartu.locator('svg.gbr').evaluate((s) => s.getCurrentTime()) >= 60, 'gambar berayun lagi saat mengetik');
+  const sama = await p2.evaluate(async () => {
+    const [{ kapalBesar }, { hasilSurvei }, { KUNCI_DRAF_SURVEI }] = await Promise.all([import('/js/gambar-layar.js'), import('/js/draft.js'), import('/js/data.js')]);
+    const d = JSON.parse(localStorage.getItem(KUNCI_DRAF_SURVEI)); const w = document.createElement('div'); w.innerHTML = kapalBesar({ ...d, tunggal: true }, hasilSurvei(d));
+    const rapi = (e) => e.innerHTML.replace(/gbk\d+/g, ''); return rapi(w) === rapi(document.querySelector('#dsGambarIsi'));
+  });
+  pastikan(sama, 'gambar di form berbeda dari gambar laporan');
+  await p2.locator('#ds-awal-haluanKi').fill('');
+  pastikan(!(await kartu.isVisible()), 'gambar tetap tampil padahal bacaannya belum lengkap');
+  pastikan(!p2.galat.length, p2.galat.join(' | '));
+  await c2.close();
+}, { di: 'mandiri' });
+
 await uji('Kode laporan contoh: setiap contoh punya kode sendiri, bisa diketik di Cek Kode, dan tidak menghubungi server', async () => {
   const { ctx: c2, pg: p2 } = await halaman();
   let keServer = 0;
@@ -3862,6 +3893,14 @@ await uji('Kode laporan contoh: setiap contoh punya kode sendiri, bisa diketik d
     if (['c9', 'b2'].includes(id)) await foto(p2, `contoh-kode-${id}`, true);
   }
   pastikan(!keServer, 'kode contoh ditanyakan ke server');
+  // contoh yang belum dikenal versi di perangkat ini tidak disebut palsu; kode lain yang tidak ada tetap ditolak
+  await c2.unroute('**/documents/verifikasi/**');
+  await c2.route('**/documents/{verifikasi,kartuBeta}/**', (rt) => rt.fulfill({ status: 404, contentType: 'application/json', body: '{}' }));
+  await p2.goto(`${DASAR}/lihat.html?v=CNTHHZZZZZ`);
+  await p2.locator('.verif-warn', { hasText: 'Ini kode contoh, perbarui SMARTS dulu' }).waitFor();
+  pastikan(/data fiktif/.test(await p2.locator('.verif').innerText()) && !(await p2.locator('.verif-ok, .lihat-hero').count()), 'kode contoh yang belum dikenal tampil seperti dokumen');
+  await p2.goto(`${DASAR}/lihat.html?v=ABCDE23456`);
+  await p2.locator('.verif-no', { hasText: 'TIDAK terdaftar' }).waitFor();
   pastikan(!p2.galat.length, p2.galat.join(' | '));
   await c2.close();
 }, { di: 'mandiri' });
